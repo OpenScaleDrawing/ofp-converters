@@ -45,3 +45,27 @@ export function effectiveReserved (
   }
   return out
 }
+
+/**
+ * An element's effective tags (spec section 6.1): its own, plus its host
+ * wall's when it inherits, except the wall's tags in a reserved namespace
+ * where the element has its own value or blocks inheritance.
+ */
+export function effectiveTags (
+  el: Obj,
+  wallById: (id: string) => Obj | undefined,
+  blocks: ReadonlySet<ReservedNamespace> = new Set()
+): Set<string> {
+  const own = Array.isArray(el.tags) ? el.tags.filter((t): t is string => typeof t === 'string') : []
+  const out = new Set(own)
+  const wallId = hostWallId(el)
+  const wall = wallId === undefined ? undefined : wallById(wallId)
+  if (!wall || !Array.isArray(wall.tags)) return out
+  for (const t of wall.tags) {
+    if (typeof t !== 'string') continue
+    const ns = RESERVED_NAMESPACES.find(n => t.startsWith(`${n}:`))
+    if (ns !== undefined && (blocks.has(ns) || ownReserved(el, ns) !== undefined)) continue
+    out.add(t)
+  }
+  return out
+}

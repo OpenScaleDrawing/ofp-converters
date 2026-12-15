@@ -1,11 +1,14 @@
 {
   "browser.ts": 4,
   "conformance.ts": 13,
+  "model.ts": 24,
+  "order.ts": 7,
   "pointers.ts": 54,
   "read-input.ts": 28,
   "reading.ts": 22,
   "render.ts": 7,
   "runner.ts": 10,
+  "stair-outline.ts": 5,
   "svg-text.ts": 4,
   "text.ts": 17,
   "types.ts": 2
