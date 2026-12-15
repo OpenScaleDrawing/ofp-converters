@@ -8,11 +8,10 @@
 // 0.0.1 today, never by the version a file declares: a file declaring another
 // version is read as 0.0.1, and its defaults are 0.0.1's.
 //
-// Only defaults that depend on nothing outside the element (and the file's
-// display units) are here. A few properties' defaults depend on another
-// element, and have no entry: a wall's `height` (its level's), a gate's
-// `height` (the lower of 2.0 and its wall's height) and a staircase's `from`
-// (the file's first level). See DESIGN-NOTES.md, "OFP defaults".
+// defaultFor answers only for defaults that depend on nothing outside the
+// element (and the file's display units). The defaults that depend on another
+// element are listed apart, in CONTEXT_DEFAULTS, and are deliberately never
+// applied. See DESIGN-NOTES.md, "OFP defaults".
 
 export const READ_AS_VERSION = '0.0.1'
 
@@ -218,3 +217,33 @@ export function defaultFor (
   }
   return undefined
 }
+
+// The defaults that depend on another element. They are recorded so that every
+// default the specification states is accounted for, but defaultFor never
+// returns them, and the canonical form must not remove a value equal to one:
+// a fingerprint reads only its own element.
+export type ContextExpr =
+  // The file's first level (the first in `levels`), when the file has levels.
+  | 'first-level'
+  // The height of the element's level.
+  | 'level-height'
+  // The lower of 2.0 and the host wall's height.
+  | 'min-2.0-wall-height'
+
+export interface ContextDefault {
+  kinds: readonly string[]
+  path: string
+  when?: Readonly<Record<string, unknown>>
+  expr: ContextExpr
+}
+
+export const CONTEXT_DEFAULTS: readonly ContextDefault[] = [
+  // A floor plan element without `level` is on the first level (spec section 13.3).
+  { kinds: ['wall', 'separator', 'room', 'area', 'floorOpening', 'item', 'worktop'], path: '/level', expr: 'first-level' },
+  // A wall's height defaults to its level's (14.2).
+  { kinds: ['wall'], path: '/height', expr: 'level-height' },
+  // A gate's height defaults to the lower of 2.0 and its wall's height (15.1).
+  { kinds: ['opening'], path: '/height', when: { '/kind': 'gate' }, expr: 'min-2.0-wall-height' },
+  // A staircase starts on the first level (17.1).
+  { kinds: ['stair'], path: '/from', expr: 'first-level' }
+]

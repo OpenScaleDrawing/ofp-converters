@@ -1,0 +1,18 @@
+{
+  "conformance/README.md": "0265ac65a03cc1374d9e51bc7530715587c70d698280e94c6452a8f8c80b1977",
+  "conformance/manifest.json": "0bdd5afe5dd2fc284b3fab98936a8127fdee52cc949fe843935b8db9a954135d",
+  "conformance/reject-missing-version.json": "de3dae86f7cb1d9eb93da316c32fb92157622b6864f099b75e15247c4d60cf75",
+  "conformance/repair-dangling-default-view.json": "89ea1b0507af7c732957cc4a54aa6073c440744ea59f2f1038c563114cd1458a",
+  "conformance/repair-dangling-wall.json": "f6cb2af7e1201d9d559ad9d93798e171a5c3388ad09f37a5dfb047b579ef4c5c",
+  "conformance/repair-duplicate-id.json": "987f097da496eef2bb5dd794d20693dbbb8616e593e4290b139ecc308ead059c",
+  "conformance/repair-element-missing-property.json": "240ccf102cd902dd1409d67edfa5cf638349c1ea1c51c7f32710ac0b796b3989",
+  "conformance/repair-id-characters.json": "62452ef450a00a5ae3d09d8865c5dd24b09b1f5926feedcedef60959d769a819",
+  "conformance/repair-stair-from-not-landing.json": "563f2f5c744a23a2230a65d714a44e67e597f57e8019effacf4e689d04b1f62f",
+  "conformance/repair-two-layer-tags.json": "9d64e25d0cb655c290ecaef134102712de08c50c2d7b89ccffaef88b2a574a9c",
+  "conformance/repair-two-status-tags.json": "ce352d5075e067520e9d74d311ee8423dbccc06af31e362132584cc8a5760cdc",
+  "conformance/repair-unknown-enum.json": "3b9421c03df3db9f111c8b1906ee63d751bbbe447a0dafded61f64c1b1c69fc4",
+  "examples/01-single-room.json": "123462e089080a763f1d07f545f285691648b45a2dcefaada171df5d1fff9553",
+  "examples/02-open-plan-flat.json": "e631e236946d6efaf018eb1743e52758871e72a5ff62f81d6cdd341be7423ac9",
+  "examples/03-two-level-house.json": "208657c11dcd971d5e1c9d08c28bf2add038df408cd40fca2608dc415495780d",
+  "examples/04-basic-shed-base.json": "bb827fbc488f90f3e0122010622496851b0534cc5006d9319a49cc9fc7c8505a"
+}

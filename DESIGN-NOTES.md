@@ -206,11 +206,21 @@ element's own band; a scale bar's `units` are the file's `displayUnits`). An
 empty optional list, such as `tags`, is a default too. The table is keyed by the
 version a file is read as (0.0.1), not the version it declares.
 
-A default that depends on another element has no entry: a wall's `height` (its
-level's), a gate's `height` (the lower of 2.0 and its wall's height), and an
-element's `level` or a staircase's `from` (the file's first level). A function
-of the element cannot see those.
+A default that depends on another element is a **context default**: a wall's
+`height` (its level's), a gate's `height` (the lower of 2.0 and its wall's
+height), and a floor plan element's `level` or a staircase's `from` (the file's
+first level). These are listed apart, in `CONTEXT_DEFAULTS`, so that every
+default the specification states is accounted for, and `defaultFor` never
+returns them. The canonical form must not apply them: a fingerprint reads only its
+own element. The cost is one-sided. If another tool omits such a value where
+SimpleDraw wrote it (drops `level` on a wall of the first level, say), the
+element's fingerprint changes, so the element is reported as changed and its
+residue is not applied: a reported loss, never a wrong restore. Applying them would
+make every fingerprint depend on other elements, which a change elsewhere in the
+file could then break.
 
 Two tests hold the table to sources it was not written from: every `default`
 keyword in the schema, and `test/expected/ofp-defaults.json`, listed from the
-specification's prose tables by someone who had not seen the table.
+specification's prose tables by someone who had not seen the table. Its context
+defaults are checked against `CONTEXT_DEFAULTS` in both directions, and must have
+no element-local entry.

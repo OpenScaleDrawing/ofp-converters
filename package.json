@@ -33,6 +33,6 @@
     "typescript": "^5.9"
   },
   "dependencies": {
-    "openfloorplan-spec": "file:../../OpenFloorPlan/checks-module"
+    "openfloorplan-spec": "git+https://github.com/OpenScaleDrawing/OpenFloorPlan.git#55bad598e3d86ff352a9bf72451eb97c512086e5"
   }
 }

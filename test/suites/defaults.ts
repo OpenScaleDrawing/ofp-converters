@@ -8,7 +8,7 @@ import fs from 'node:fs'
 import { isDeepStrictEqual } from 'node:util'
 import { DidNotRun, check, fail, type Case, type CaseContext, type SuiteContext } from '../lib/case.ts'
 import { ofpSchemaPath } from '../lib/ofp-package.ts'
-import { ELEMENT_KINDS, defaultFor, type DefaultContext } from '../../src/ofp/defaults.ts'
+import { CONTEXT_DEFAULTS, ELEMENT_KINDS, defaultFor, type DefaultContext } from '../../src/ofp/defaults.ts'
 
 export const ORACLE_PATH = 'test/expected/ofp-defaults.json'
 
@@ -184,6 +184,34 @@ function loadOracle (c: CaseContext): OracleEntry[] {
   })
 }
 
+// The oracle's entries whose default depends on another element are checked
+// against CONTEXT_DEFAULTS, in both directions, and must have no element-local
+// default; every other entry is checked against defaultFor.
+const CONTEXT_EXPRS = new Set<string>(CONTEXT_DEFAULTS.map(d => d.expr))
+
+const sameWhen = (a: Readonly<Record<string, unknown>> | undefined, b: Readonly<Record<string, unknown>> | undefined): boolean =>
+  isDeepStrictEqual(a ?? {}, b ?? {})
+
+function checkContext (oracle: OracleEntry[]): string[] {
+  const problems: string[] = []
+  for (const e of oracle.filter(x => x.expr !== undefined && CONTEXT_EXPRS.has(x.expr))) {
+    for (const kind of kindsOf(e.kind)) {
+      const listed = CONTEXT_DEFAULTS.some(d => d.kinds.includes(kind) && d.path === e.path && sameWhen(d.when, e.when) && d.expr === e.expr)
+      if (!listed) problems.push(`${kind} ${e.path}${whenText(e.when ?? {})}: the oracle gives the context default "${e.expr}", which CONTEXT_DEFAULTS does not list`)
+      const { element, pointer } = holderFor({ kind, path: e.path, when: e.when ?? {} })
+      const local = defaultFor(kind, pointer, element)
+      if (local) problems.push(`${kind} ${e.path}${whenText(e.when ?? {})}: a context default, but the element-local table gives ${JSON.stringify(local.value)}`)
+    }
+  }
+  for (const d of CONTEXT_DEFAULTS) {
+    for (const kind of d.kinds) {
+      const named = oracle.some(e => kindsOf(e.kind).includes(kind) && e.path === d.path && sameWhen(e.when, d.when) && e.expr === d.expr)
+      if (!named) problems.push(`${kind} ${d.path}${whenText((d.when ?? {}) as Record<string, Json>)}: CONTEXT_DEFAULTS lists "${d.expr}", which the oracle does not name`)
+    }
+  }
+  return problems
+}
+
 // The table's answer for one site, and what it should be.
 function checkSite (kind: string, site: Site, want: { value: Json } | { expr: string }): string | undefined {
   const { element, pointer } = holderFor({ ...site, kind })
@@ -209,7 +237,7 @@ function checkSite (kind: string, site: Site, want: { value: Json } | { expr: st
     expected = { material: 'wood', color: '#8a6d4b' }
     setAt(element, source, expected)
   } else {
-    return `${kind} ${site.path}: the oracle's expr "${want.expr}" is not one the oracle's shape allows (half-width, own-band, display-units, same-as:<pointer>)`
+    return `${kind} ${site.path}: unknown expr "${want.expr}" (known: half-width, own-band, display-units, same-as:<pointer>, and the context defaults ${[...CONTEXT_EXPRS].join(', ')})`
   }
   const got = defaultFor(kind, pointer, element, ctx)
   if (!got) return `${kind} ${site.path}${whenText(site.when)}: the table has no default, expected ${JSON.stringify(expected)}`
@@ -277,8 +305,9 @@ export default function suite (_s: SuiteContext): Case[] {
       id: 'defaults/oracle',
       run (c) {
         const oracle = loadOracle(c)
-        const problems: string[] = []
+        const problems: string[] = checkContext(oracle)
         for (const e of oracle) {
+          if (e.expr !== undefined && CONTEXT_EXPRS.has(e.expr)) { c.count(1); continue }
           const want = e.expr !== undefined ? { expr: e.expr } : { value: e.value as Json }
           for (const kind of kindsOf(e.kind)) {
             const p = checkSite(kind, { kind, path: e.path, when: e.when ?? {} }, want)
