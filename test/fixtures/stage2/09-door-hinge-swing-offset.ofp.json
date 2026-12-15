@@ -3,7 +3,7 @@
   "metadata": {
     "name": "Door hinge, swing side and offset",
     "generator": {
-      "tool": "manual LLM conversion from saved file (TASK-001 stage 2, group A)"
+      "tool": "llm-stage2"
     }
   },
   "displayUnits": "m",

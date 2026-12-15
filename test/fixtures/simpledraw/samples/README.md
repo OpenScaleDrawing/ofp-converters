@@ -1,8 +1,8 @@
 # SimpleDraw sample files
 
-> **In this repo:** copied on 2026-12-15 from the OpenFloorPlan project's SimpleDraw samples, unchanged apart from this note. The tests read this copy. `38-l-stair-parts` was written by an agent, not exported by SimpleDraw (see its row below).
+> **In this repo:** copied on 2026-12-15 from the OpenFloorPlan project's SimpleDraw samples, unchanged apart from this note and the removal of references to the project's private working files. The tests read this copy. `38-l-stair-parts` was written by an agent, not exported by SimpleDraw (see its row below).
 
-Sample drawings for the SimpleDraw ↔ OpenFloorPlan converter (ofp-workspace TASK-001).
+Sample drawings for the SimpleDraw ↔ OpenFloorPlan converter.
 The format is described in `../format-reference.md`.
 
 - **App version:** `simple-draw` commit `ede2549c` (dev, 2026-12-13), run locally.
@@ -26,7 +26,7 @@ below:
 | **agent** | Written by an agent, not by SimpleDraw: a copy of another sample with one element changed by hand. Not yet loaded in the app; until Diarmid loads it, it shows only what the format reference says the app reads. |
 
 - **Download Drawing** writes the same file as Save → "To your Computer"
-  (`fileTool.ts`: both call `drawingFile(getDrawingData())`). It was used because a
+  (both go through the same file-writing code in the app). It was used because a
   signed-in paid account's Save goes to the cloud.
 - **gen+resave**, step by step:
   1. A script wrote the drawing in the shape the app's tools write. The defaults for

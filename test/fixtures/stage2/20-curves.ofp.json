@@ -3,7 +3,7 @@
   "metadata": {
     "name": "Curves",
     "generator": {
-      "tool": "TASK-001 stage2 hand conversion (agent C), from saved file only"
+      "tool": "llm-stage2"
     }
   },
   "displayUnits": "m",

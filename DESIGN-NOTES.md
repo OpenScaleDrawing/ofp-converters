@@ -3,6 +3,25 @@
 Why the code is the way it is, by concept. Each section is kept to what a
 maintainer needs before changing the thing it describes.
 
+## Words used in the code
+
+- **Build step** (or just *step*): the converter is built in numbered steps, 1 to
+  15 for the first release, and `test/build-step.json` says which step the code
+  has reached. Every check names the step from which it must pass (`from`).
+- **Phase C**: the kinds of element the first release does not convert. Their
+  checks are registered with steps 16 to 22 and stay pending; `test/phase-c.json`
+  lists their id patterns.
+- **Stage 2 outputs** (`test/fixtures/stage2/`): OFP files written by an LLM from
+  the sample drawings before this converter existed. They are a second opinion
+  with known errors, compared with the converter's output in both directions.
+- **Review pass**: the review each build step's new or changed oracle and expected
+  files go through before the step is done; it writes the file's hash into
+  `test/review-status.json` (`by: "review-pass"`).
+- **Sitting**: a session in which the project owner loads files in SimpleDraw and
+  reviews the import fixtures and sample 38 by hand. Its records are written with
+  `by` set to the owner's name, and `test/sittings.json` names the commit holding
+  each sitting's records.
+
 ## The test runner
 
 `npm test` runs every check registered in `test/scope.json` that is in scope
@@ -79,6 +98,11 @@ reviewed like oracle files, so an edited input makes its manifest's review recor
 stale, which the gate shows. An external input that has not arrived yet (an
 LLM-written file) makes its root's check awaiting rather than a mismatch.
 `tools/manifest.ts <root>` rewrites a manifest.
+
+The stage 2 outputs, and the one import fixture copied from them, had their
+`metadata.generator.tool` value normalised to `"llm-stage2"` when they were copied
+into this repo, because the original values named private working files. Nothing
+else in them was changed.
 
 Text fixtures are committed with LF line endings (`.gitattributes`), because the
 manifests hash bytes.

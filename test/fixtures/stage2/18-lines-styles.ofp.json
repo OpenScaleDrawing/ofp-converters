@@ -3,7 +3,7 @@
   "metadata": {
     "name": "Lines: widths, dashes, colours, endings",
     "generator": {
-      "tool": "TASK-001 stage2 hand conversion (agent C), from saved file only"
+      "tool": "llm-stage2"
     }
   },
   "displayUnits": "m",

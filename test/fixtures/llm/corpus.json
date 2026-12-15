@@ -59,10 +59,8 @@
       "attribution": "None required (public domain). Courtesy credit: Boereck, Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Sample_Floorplan.jpg",
       "author": "Boereck",
       "resolution": "842x569",
-      "description": "Sample single-storey floor plan of a large family home: Eat-in Kitchen (octagonal bay), Pantry, Laundry/Storage, 1/2 Bath, Entrance, Formal Living/Formal Dining, Family; stairs (16 Stg, 17.5/27.7), north arrow, window tags 'BRH 87.50', furniture; no dimension lines or scale. Identical (same SHA-256) to simpledraw-workspace TASK-416 trace/floorplan1.jpg, which is therefore this file; only one copy is kept.",
-      "aliases": [
-        "simpledraw-workspace TASK-416 trace/floorplan1.jpg"
-      ],
+      "description": "Sample single-storey floor plan of a large family home: Eat-in Kitchen (octagonal bay), Pantry, Laundry/Storage, 1/2 Bath, Entrance, Formal Living/Formal Dining, Family; stairs (16 Stg, 17.5/27.7), north arrow, window tags 'BRH 87.50', furniture; no dimension lines or scale. The project owner's earlier trace test used an identical copy (same SHA-256); only one copy is kept.",
+      "aliases": [],
       "sha256": "917a5753feceb65f8401381894bfb0809bd43194879002d2aa2acb74ee80df08",
       "bytes": 235297,
       "date_fetched": "2026-12-15"
@@ -86,7 +84,7 @@
     {
       "slug": "own-sketch-2",
       "file": "own-sketch-2.jpg",
-      "source": "Diarmid's own sketch (simpledraw-workspace claude/reference/TASK-416/sketch/floorplan-sketch2.jpg; provenance in that folder's README.md, Diarmid 2026-12-11)",
+      "source": "The project owner's own sketch, hand-drawn on squared paper and photographed (2026-12-11)",
       "original_url": null,
       "licence": "CC0 1.0 Universal (public domain dedication), chosen by Diarmid 2026-12-15",
       "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
