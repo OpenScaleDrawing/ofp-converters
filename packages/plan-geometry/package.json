@@ -1,0 +1,37 @@
+{
+  "name": "@open-scale-drawing/plan-geometry",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Wall-network geometry for floor plans: joints, joins, wall polygons and gaps, independent of any file format.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OpenScaleDrawing/ofp-converters.git",
+    "directory": "packages/plan-geometry"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "tools/build.mjs"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.src.json && tsc -p tsconfig.build.json --noEmit",
+    "build": "node tools/build.mjs",
+    "test": "node test/run.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "esbuild": "0.28.2",
+    "typescript": "^5.9"
+  }
+}
