@@ -20,6 +20,9 @@ test('the bundle runs with no Node globals', async () => {
   const exports = await evaluateInBrowserLikeContext(bundle)
   assert.equal(typeof exports.distance, 'function')
   assert.equal((exports.distance as (a: [number, number], b: [number, number]) => number)([0, 0], [3, 4]), 5)
+  const compute = exports.computePlanGeometry as (input: unknown) => { walls: Array<{ status: string }> }
+  const r = compute({ walls: [{ id: 'A', start: [0, 0], end: [1, 0], leftWidth: 0.1, rightWidth: 0.1 }] })
+  assert.equal(r.walls[0].status, 'polygon')
 })
 
 test('the evaluation check rejects a bundle that reaches for process', async () => {
