@@ -21,6 +21,16 @@ jobs:
         with:
           node-version: 22.x
 
+      # The lockfiles name OpenFloorPlan by an ssh URL, which a runner has no key
+      # for. Fetch over https instead, with a read token while the repo is private.
+      - name: git dependencies over https
+        env:
+          TOKEN: ${{ secrets.OSD_READ_TOKEN }}
+        run: |
+          if [ -n "$TOKEN" ]; then base="https://x-access-token:${TOKEN}@github.com/"; else base="https://github.com/"; fi
+          git config --global url."$base".insteadOf "ssh://git@github.com/"
+          git config --global --add url."$base".insteadOf "git@github.com:"
+
       - name: plan-geometry install
         working-directory: packages/plan-geometry
         run: npm ci
