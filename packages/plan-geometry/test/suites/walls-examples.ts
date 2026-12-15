@@ -47,6 +47,10 @@ test('three walls at 120°: mitred on the bisectors, meeting at the centre', () 
     [[0, 0], [0.057735, -0.1], 'W240'], [[0.057735, -0.1], [2, -0.1], null], [[2, -0.1], [2, 0.1], null],
     [[2, 0.1], [0.057735, 0.1], null], [[0.057735, 0.1], [0, 0], 'W120']
   ])
+  // Each face ends at the M of the pair it faces.
+  faceEnds(r, 'W0', { left: [[0.057735, 0.1], [2, 0.1]], right: [[0.057735, -0.1], [2, -0.1]] })
+  faceEnds(r, 'W120', { left: [[-0.115470, 0], [-1.086603, 1.682051]], right: [[0.057735, 0.1], [-0.913397, 1.782051]] })
+  faceEnds(r, 'W240', { left: [[0.057735, -0.1], [-0.913397, -1.782051]], right: [[-0.115470, 0], [-1.086603, -1.682051]] })
   assert.deepEqual(checkPlan(walls, [{ ends: [{ wall: 'W0', at: 'start' }, { wall: 'W120', at: 'start' }, { wall: 'W240', at: 'start' }] }], r), [])
 })
 

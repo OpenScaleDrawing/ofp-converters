@@ -46,8 +46,14 @@ never reads a file format, so any wall model can call it. Construction
   own `start` as given, then taken onto the moved line.
 - **An end with both a corner and a T** keeps the corner; a second T at one
   end is ignored. Both are noted.
-- **Two walls leaving a joint in the same direction** (within 1e-9 rad): the
-  later one in input order leaves the joint and its end is square.
+- **Two walls leaving a joint in the same direction** (within 1e-9 rad, on
+  the moved lines): the later one in input order leaves the joint and its
+  end is square. If it is also joined to the same wall at its other end, it
+  is a doubled wall and leaves that joint too, so both copies are drawn
+  free and outlined, never one hidden inside the other with no stroke. A
+  joint left with one end dissolves and that end does not move. The test
+  runs after the move because two walls joined at both ends become exactly
+  parallel once their ends meet, whatever they were before.
 - **Both ends of one wall at one joint:** both leave it, square.
 - **Connections to a wall not on the plan** (cross-level joins) are ignored;
   to a separator, the end is left square; both noted.
@@ -67,7 +73,9 @@ a wall (any zero facing width).
   would pair opposite faces). The divider runs through M.
 - **Both facing widths 0** (|PM| <= 1e-9 m, every inner corner of
   face-measured external walls): the divider is the bisector of the pair's
-  wedge.
+  wedge. Neither strip enters that wedge, so the direction never shows:
+  every path and face end on that side is P, and the code keeps no
+  direction for it.
 - **Collinear (a step):** the pair is within 3° of straight, or within 6° of
   straight with |PM| over 10 × the thicker thickness. At a two-wall joint
   this is decided once for the joint: if either pair qualifies, both step,
@@ -78,12 +86,15 @@ a wall (any zero facing width).
   line. OpenFloorPlan gives no tolerance; without one, near-straight walls of
   unequal widths taper over metres.
 - **Bevel:** on the convex side (the pair's wedge wider than 180°), when
-  |PM| exceeds 10 × the thicker thickness and the divider makes more than
-  90° with both walls' directions, the divider is cut by a line
+  |PM| exceeds 10 × the thicker thickness, the divider is cut by a line
   perpendicular to it at that distance; each wall's corner is where the
-  divider meets the cut. Otherwise such a pair steps, since a cut would run
-  across a wall's whole strip. The concave side keeps its mitre however
-  long.
+  divider meets the cut. The rule's further condition, that the divider
+  make more than 90° with both walls' directions (else step), always holds
+  there: on the convex side M = P + w·n + λ·d with λ <= 0 for each wall
+  (w its facing width, n its facing normal, d its direction), so the
+  divider never points ahead of either wall, and λ = 0 would make |PM| = w,
+  under the bevel distance. So the code has no step branch for it. The
+  concave side keeps its mitre however long.
 - **T end:** the region beyond the other wall's near face, a straight end;
   the near face is on the side of the joining wall's far end (its midpoint
   if the far end is on the other wall's line). The other wall is unchanged.
@@ -113,7 +124,9 @@ width there. Only T ends can leave nothing; such a wall is dropped and
 noted.
 
 **Zero total width** (at most 1e-9 m): drawn as its line, from the further
-in of its two face ends at each joint.
+in of its two face ends at each joint. The two can differ: a line leaving a
+thick wall's corner has one face meeting the near face and the other the
+far one, and the line starts at the near one.
 
 ## Face ends
 
@@ -124,7 +137,7 @@ perpendicular. This follows OpenFloorPlan's "extended or trimmed until it
 meets the matching face", which differs from where the face leaves the
 polygon when the face lies along a divider. A face whose start-side end is
 not before its end-side end has no extent: "none" (a nib's swallowed face).
-Gaps do not change face ends.
+A dropped wall has no face ends. Gaps do not change face ends.
 
 ## Gaps
 
@@ -137,7 +150,9 @@ faces are full), is cut as given and noted.
 
 Each ring edge is split wherever it starts or stops lying along an edge of
 another wall it is joined to (a joint partner or a T partner, either way)
-that is filled, collinear and overlapping within 1e-9 m, and each piece is
+that is filled, collinear and overlapping within 1e-9 m (the shorter
+edge's ends measured against the longer edge's line, so both walls get the
+same answer), and each piece is
 flagged with that wall or with none. Walls that touch without a connection
 are drawn as if free, so they never share. A piece shared with nothing is
 stroked: faces, free ends, gap jambs, the exposed part of a step or nib, a
@@ -148,9 +163,14 @@ that is hidden or open.
 
 1e-9 m for intersections, coincidence and collinearity; 1e-9 rad for
 parallel lines and same-direction walls; 3° and 6° for the collinear bands;
-3° for a parallel T. Coordinates far from the origin (beyond about 1e5 m)
-lose precision against the 1e-9 m tolerance; callers should keep plans near
-the origin.
+3° for a parallel T.
+
+The tolerances are absolute, so the work is done in plan-local
+coordinates: the walls are shifted by an origin near their centre, a
+multiple of 1024 m so the shift is exact and a plan near the true origin
+is not moved, and every output point is shifted back. A plan placed at
+1e6 m (a national grid) gets the same flags as at the origin, and points
+within the rounding of its own coordinates.
 
 ## Notes
 
@@ -169,6 +189,10 @@ points; checks simplicity, that no edge crosses a divider, that the
 reference line away from the ends (further than the largest divider reach
 plus the thickness) is covered, and that face ends lie on their faces. Its
 self-test feeds it wrong geometry (a hole at a hub, overlapping square ends,
-a wall that lost its body, a bow-tie) and must see it fail. The random
-networks run it on 1,000 seeded networks; a network that fails is kept as a
+a wall that lost its body, a bow-tie, a wall dropped at a corner-only
+joint, a face end slid along its face, flipped edge flags) and must see it
+fail. It also places each face end from the definition, and checks each
+edge piece's flag against the polygons alone. The random networks run it on
+1,000 seeded networks, some with joined ends a few millimetres apart, Ts,
+gaps and walls without a fill; a network that fails is kept as a
 named fixture with a hand-worked answer, and the generator is not narrowed.

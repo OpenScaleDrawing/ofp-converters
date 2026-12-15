@@ -76,6 +76,11 @@ test('overlapping gaps are cut as their union; each keeps its own frame', () => 
   assert.deepEqual(r.notes, [])
 })
 
+test('a gap wholly inside another is cut as their union', () => {
+  const r = computePlanGeometry({ walls: [free], gaps: [{ id: 'g1', wall: 'F', centre: 1, width: 1 }, { id: 'g2', wall: 'F', centre: 1, width: 0.2 }] })
+  rings(r, 'F', [[[0, -0.1], [0.5, -0.1], [0.5, 0.1], [0, 0.1]], [[1.5, -0.1], [3, -0.1], [3, 0.1], [1.5, 0.1]]])
+})
+
 test('a gap past a wall end is cut as given and noted', () => {
   const r = computePlanGeometry({ walls: [free], gaps: [{ id: 'g', wall: 'F', centre: 2.9, width: 0.4 }] })
   rings(r, 'F', [[[0, -0.1], [2.7, -0.1], [2.7, 0.1], [0, 0.1]]])

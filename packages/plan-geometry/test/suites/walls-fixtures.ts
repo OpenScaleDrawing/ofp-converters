@@ -55,6 +55,25 @@ test('cross of four', () => {
   rings(r, 'N', [[[0, 0], [0.05, 0.1], [0.05, 2], [-0.05, 2], [-0.05, 0.1]]])
   rings(r, 'W', [[[0, 0], [-0.05, 0.1], [-2, 0.1], [-2, -0.1], [-0.05, -0.1]]])
   rings(r, 'S', [[[0, 0], [-0.05, -0.1], [-0.05, -2], [0.05, -2], [0.05, -0.1]]])
+  faceEnds(r, 'E', { left: [[0.05, 0.1], [2, 0.1]], right: [[0.05, -0.1], [2, -0.1]] })
+  faceEnds(r, 'N', { left: [[-0.05, 0.1], [-0.05, 2]], right: [[0.05, 0.1], [0.05, 2]] })
+  faceEnds(r, 'W', { left: [[-0.05, -0.1], [-2, -0.1]], right: [[-0.05, 0.1], [-2, 0.1]] })
+  faceEnds(r, 'S', { left: [[0.05, -0.1], [0.05, -2]], right: [[-0.05, -0.1], [-0.05, -2]] })
+  clean(walls, [j(['E', 'start'], ['N', 'start'], ['W', 'start'], ['S', 'start'])], r)
+})
+
+test('cross of four with the +y wall hidden: its neighbours keep their mitres, both V edges stroked', () => {
+  const w = (id: string, end: [number, number], width: number, next?: string, filled = true): WallInput =>
+    ({ id, start: [0, 0], end, leftWidth: width, rightWidth: width, filled, connections: next ? corner('start', next, 'start') : [] })
+  const walls = [w('E', [2, 0], 0.1, 'N'), w('N', [0, 2], 0.05, 'W', false), w('W', [-2, 0], 0.1, 'S'), w('S', [0, -2], 0.05)]
+  const r = computePlanGeometry({ walls })
+  rings(r, 'E', [[[0, 0], [0.05, -0.1], [2, -0.1], [2, 0.1], [0.05, 0.1]]])
+  edges(r, 'E', [
+    [[0, 0], [0.05, -0.1], 'S'], [[0.05, -0.1], [2, -0.1], null], [[2, -0.1], [2, 0.1], null], [[2, 0.1], [0.05, 0.1], null], [[0.05, 0.1], [0, 0], null]
+  ])
+  edges(r, 'W', [
+    [[0, 0], [-0.05, 0.1], null], [[-0.05, 0.1], [-2, 0.1], null], [[-2, 0.1], [-2, -0.1], null], [[-2, -0.1], [-0.05, -0.1], null], [[-0.05, -0.1], [0, 0], 'S']
+  ])
   clean(walls, [j(['E', 'start'], ['N', 'start'], ['W', 'start'], ['S', 'start'])], r)
 })
 
@@ -99,6 +118,15 @@ test('a 0.0001 m kink over 0.3 m with unequal widths steps', () => {
   const r = computePlanGeometry({ walls })
   rings(r, 'A', [[[0, -0.1], [0.300016667, -0.1], [0.299983333, 0.1], [0, 0.1]]], 1e-8)
   rings(r, 'B', [[[0.300008333, -0.05], [0.600016667, -0.049899997], [0.59995, 0.150099992], [0.299975, 0.15]]], 1e-8)
+  // Only the overlap of the two end edges is shared; the step either side is stroked.
+  edges(r, 'A', [
+    [[0, -0.1], [0.300016667, -0.1], null], [[0.300016667, -0.1], [0.300008333, -0.05], null], [[0.300008333, -0.05], [0.299983333, 0.1], 'B'],
+    [[0.299983333, 0.1], [0, 0.1], null], [[0, 0.1], [0, -0.1], null]
+  ], 1e-8)
+  edges(r, 'B', [
+    [[0.300008333, -0.05], [0.600016667, -0.049899997], null], [[0.600016667, -0.049899997], [0.59995, 0.150099992], null],
+    [[0.59995, 0.150099992], [0.299975, 0.15], null], [[0.299975, 0.15], [0.299983333, 0.1], null], [[0.299983333, 0.1], [0.300008333, -0.05], 'A']
+  ], 1e-8)
   clean(walls, [j(['A', 'end'], ['B', 'start'])], r)
 })
 
@@ -112,10 +140,18 @@ function nearStraight (alpha: number): { walls: WallInput[], r: PlanGeometry } {
   return { walls, r: computePlanGeometry({ walls }) }
 }
 
+/** A (faces y = 0 and y = -0.3) and B (0.1/0.1) share only B's end edge below P; the rest of each end edge is a stroked step. */
+function steppedEdges (r: PlanGeometry, aStep: readonly [number, number], b: readonly [number, number], bFarR: readonly [number, number], bFarL: readonly [number, number]): void {
+  const bLeft: [number, number] = [-b[0], -b[1]]
+  edges(r, 'A', [[[-3, -0.3], aStep, null], [aStep, b, null], [b, [0, 0], 'B'], [[0, 0], [-3, 0], null], [[-3, 0], [-3, -0.3], null]], 1e-8)
+  edges(r, 'B', [[b, bFarR, null], [bFarR, bFarL, null], [bFarL, bLeft, null], [bLeft, [0, 0], null], [[0, 0], b, 'A']], 1e-8)
+}
+
 test('near-collinear corner at 1° of straight steps', () => {
   const { walls, r } = nearStraight(1)
   rings(r, 'A', [[[-3, -0.3], [0.002618060, -0.3], [0, 0], [-3, 0]]], 1e-8)
   rings(r, 'B', [[[0.000872687, -0.1], [3.001288326, -0.047627550], [2.997797845, 0.152341989], [-0.000872687, 0.1]]], 1e-8)
+  steppedEdges(r, [0.002618060, -0.3], [0.000872687, -0.1], [3.001288326, -0.047627550], [2.997797845, 0.152341989])
   clean(walls, [j(['A', 'end'], ['B', 'start'])], r)
 })
 
@@ -123,6 +159,7 @@ test('near-collinear corner at 0.02° of straight steps', () => {
   const { walls, r } = nearStraight(0.02)
   rings(r, 'A', [[[-3, -0.3], [0.000052360, -0.3], [0, 0], [-3, 0]]], 1e-8)
   rings(r, 'B', [[[0.000017453, -0.1], [3.000034724, -0.098952796], [2.999964911, 0.101047191], [-0.000017453, 0.1]]], 1e-8)
+  steppedEdges(r, [0.000052360, -0.3], [0.000017453, -0.1], [3.000034724, -0.098952796], [2.999964911, 0.101047191])
   clean(walls, [j(['A', 'end'], ['B', 'start'])], r)
 })
 
@@ -130,6 +167,7 @@ test('3.5° of straight, with a mitre past the bevel distance, steps rather than
   const { walls, r } = nearStraight(3.5)
   rings(r, 'A', [[[-3, -0.3], [0.009165829, -0.3], [0, 0], [-3, 0]]], 1e-8)
   rings(r, 'B', [[[0.003055276, -0.1], [3.000509249, 0.083332139], [2.988299541, 0.282959098], [-0.003055276, 0.1]]], 1e-8)
+  steppedEdges(r, [0.009165829, -0.3], [0.003055276, -0.1], [3.000509249, 0.083332139], [2.988299541, 0.282959098])
   // A keeps its whole length: nothing beyond 3 m from P is cut away.
   assert.ok(pointInRings(wall(r, 'A').rings, [-2.99, -0.15]))
   clean(walls, [j(['A', 'end'], ['B', 'start'])], r)
@@ -150,6 +188,12 @@ test('5° corner: convex side bevelled at 10 × thickness, concave side mitred',
   edges(r, 'A', [
     [[-1.998096443, -0.087238775], [-1.997539276, -0.1], null], [[-1.997539276, -0.1], [4, -0.1], null], [[4, -0.1], [4, 0.1], null],
     [[4, 0.1], [2.290376555, 0.1], null], [[2.290376555, 0.1], [-1.998096443, -0.087238775], 'B']
+  ], 1e-8)
+  // The two halves of the cut are each stroked.
+  edges(r, 'B', [
+    [[-1.998096443, -0.087238775], [2.290376555, 0.1], 'A'], [[2.290376555, 0.1], [3.993494367, 0.249003501], null],
+    [[3.993494367, 0.249003501], [3.976063218, 0.448242441], null], [[3.976063218, 0.448242441], [-1.998653610, -0.074477549], null],
+    [[-1.998653610, -0.074477549], [-1.998096443, -0.087238775], null]
   ], 1e-8)
   clean(walls, [j(['A', 'start'], ['B', 'start'])], r)
 })
@@ -289,6 +333,9 @@ test('the notch: a wall continuing an external wall\'s line from the corner leav
   edges(r, 'W', [
     [[0, 0], [0, 4], null], [[0, 4], [-0.3, 4], null], [[-0.3, 4], [-0.3, 0], null], [[-0.3, 0], [-0.1, 0], null], [[-0.1, 0], [0, 0], 'G']
   ])
+  faceEnds(r, 'S', { left: [[0, 0], [4, 0]], right: [[0.1, -0.3], [4, -0.3]] })
+  faceEnds(r, 'W', { left: [[-0.3, 0], [-0.3, 4]], right: [[0, 0], [0, 4]] })
+  faceEnds(r, 'G', { left: [[0.1, -0.3], [0.1, -3]], right: [[-0.1, 0], [-0.1, -3]] })
   clean(walls, [j(['S', 'start'], ['W', 'start'], ['G', 'start'])], r)
 })
 
@@ -305,5 +352,81 @@ test('a straight wall split at a junction, a third wall leaving it: the collinea
   edges(r, 'A', [
     [[0, -0.1], [3, -0.1], null], [[3, -0.1], [3, 0.1], null], [[3, 0.1], [0.05, 0.1], null], [[0.05, 0.1], [0, 0], 'B'], [[0, 0], [0, -0.1], 'C']
   ])
+  edges(r, 'B', [
+    [[0, 0], [0.05, 0.1], 'A'], [[0.05, 0.1], [0.05, 3], null], [[0.05, 3], [-0.05, 3], null], [[-0.05, 3], [-0.05, 0.1], null], [[-0.05, 0.1], [0, 0], 'C']
+  ])
+  edges(r, 'C', [
+    [[0, 0], [-0.05, 0.1], 'B'], [[-0.05, 0.1], [-3, 0.1], null], [[-3, 0.1], [-3, -0.1], null], [[-3, -0.1], [0, -0.1], null], [[0, -0.1], [0, 0], 'A']
+  ])
+  faceEnds(r, 'A', { left: [[0.05, 0.1], [3, 0.1]], right: [[0, -0.1], [3, -0.1]] })
+  faceEnds(r, 'B', { left: [[-0.05, 0.1], [-0.05, 3]], right: [[0.05, 0.1], [0.05, 3]] })
+  faceEnds(r, 'C', { left: [[0, -0.1], [-3, -0.1]], right: [[-0.05, 0.1], [-3, 0.1]] })
   clean(walls, [j(['A', 'start'], ['B', 'start'], ['C', 'start'])], r)
+})
+
+test('a zero-width wall from a thick wall\'s corner starts at its near face; each face ends at the pair it faces', () => {
+  const walls: WallInput[] = [
+    { id: 'W', start: [0, 0], end: [3, 0], leftWidth: 0.1, rightWidth: 0.1, connections: corner('start', 'Z', 'start') },
+    { id: 'Z', start: [0, 0], end: [0, 2], leftWidth: 0, rightWidth: 0 }
+  ]
+  const r = computePlanGeometry({ walls })
+  assert.deepEqual(wall(r, 'Z').lines, [[[0, 0.1], [0, 2]]])
+  faceEnds(r, 'Z', { left: [[0, -0.1], [0, 2]], right: [[0, 0.1], [0, 2]] })
+  rings(r, 'W', [[[0, -0.1], [3, -0.1], [3, 0.1], [0, 0.1]]])
+})
+
+test('a zero-width wall at an acute angle to a thicker one is dropped, with no face ends', () => {
+  const r = computePlanGeometry({
+    walls: [
+      { id: 'A', start: [0, 0], end: [4, 0], leftWidth: 0.5, rightWidth: 0.5 },
+      { id: 'Z', start: [0, 0], end: [3, 0.3], leftWidth: 0, rightWidth: 0, connections: corner('start', 'A', 'start') }
+    ]
+  })
+  assert.equal(wall(r, 'Z').status, 'dropped')
+  faceEnds(r, 'Z', { left: 'none', right: 'none' })
+  assert.deepEqual(noteCodes(r), ['zero-width-wall:Z', 'wall-empty:Z'])
+})
+
+test('a doubled wall, joined to its copy at both ends, is drawn as two free outlined walls', () => {
+  for (const off of [0, 1e-8, 1e-6, 1e-3]) {
+    const r = computePlanGeometry({
+      walls: [
+        { id: 'A', start: [0, 0], end: [4, 0], leftWidth: 0.1, rightWidth: 0.1, connections: [...corner('start', 'B', 'start'), ...corner('end', 'B', 'end')] },
+        { id: 'B', start: [0, off], end: [4, 2 * off], leftWidth: 0.1, rightWidth: 0.1 }
+      ]
+    })
+    rings(r, 'A', [[[0, -0.1], [4, -0.1], [4, 0.1], [0, 0.1]]])
+    // B is free: its faces 0.1 either side of its own line, square at both ends.
+    const l = Math.hypot(4, off)
+    const nb: [number, number] = [-off / l * 0.1, 4 / l * 0.1]
+    rings(r, 'B', [[[-nb[0], off - nb[1]], [4 - nb[0], 2 * off - nb[1]], [4 + nb[0], 2 * off + nb[1]], [nb[0], off + nb[1]]]], 1e-9)
+    assert.ok(r.walls.every(w => w.rings[0].edges.every(e => e.sharedWith === null)), `offset ${off}: an edge is shared`)
+    assert.deepEqual(noteCodes(r), ['same-direction:B', 'same-direction:B'], `offset ${off}`)
+  }
+})
+
+test('far from the origin the geometry and flags are those of the same plan at the origin', () => {
+  const a = 0.5 * Math.PI / 180
+  const u: [number, number] = [Math.cos(a), Math.sin(a)]
+  const n: [number, number] = [-u[1], u[0]]
+  const at = (o: [number, number], t: number, s: number): [number, number] => [o[0] + u[0] * t + n[0] * s, o[1] + u[1] * t + n[1] * s]
+  const plan = (o: [number, number]): { walls: WallInput[] } => ({
+    walls: [
+      { id: 'A', start: at(o, 0, 0), end: at(o, 4, 0), leftWidth: 0.1, rightWidth: 0.1 },
+      { id: 'B', start: at(o, 2, 0), end: at(o, 2, 2), leftWidth: 0.05, rightWidth: 0.05, connections: [{ at: 'start', to: 'A' }] }
+    ]
+  })
+  const near = computePlanGeometry(plan([0, 0]))
+  // B's ring runs up its right face, across its far end, down its left face
+  // and back along its end on A's face, which is shared: no line crosses the junction.
+  assert.deepEqual(wall(near, 'B').rings[0].edges.map(e => e.sharedWith), [null, null, null, 'A'])
+  for (const o of [[1e5, -3e5], [1e6, 7e5], [-1e6, 1e6]] as Array<[number, number]>) {
+    const far = computePlanGeometry(plan(o))
+    for (const id of ['A', 'B']) {
+      const ne = wall(near, id).rings[0].edges
+      const fe = wall(far, id).rings[0].edges
+      assert.deepEqual(fe.map(e => e.sharedWith), ne.map(e => e.sharedWith), `${id} flags at ${o}`)
+      points(fe.flatMap(e => [e.from, e.to]), ne.flatMap(e => [[e.from[0] + o[0], e.from[1] + o[1]], [e.to[0] + o[0], e.to[1] + o[1]]] as Array<[number, number]>), 1e-8, `${id} at ${o}`)
+    }
+  }
 })

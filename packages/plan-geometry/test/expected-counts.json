@@ -2,10 +2,10 @@
   "browser.ts": 4,
   "check-self-test.ts": 9,
   "degenerate.ts": 8,
-  "gaps.ts": 8,
+  "gaps.ts": 9,
   "geometry.ts": 2,
   "random-networks.ts": 11,
   "runner.ts": 10,
   "walls-examples.ts": 3,
-  "walls-fixtures.ts": 21
+  "walls-fixtures.ts": 26
 }
