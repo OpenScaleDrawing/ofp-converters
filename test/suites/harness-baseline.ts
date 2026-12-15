@@ -1,0 +1,72 @@
+// Self-tests of the baseline rules: the real baseline suite runs on a throwaway
+// registry with exactly one rule broken, and exactly that rule must fail.
+
+import { isDeepStrictEqual } from 'node:util'
+import { check, type Case } from '../lib/case.ts'
+import { BASELINE_RULES, type Registry, type RequiredInputs } from '../lib/registry.ts'
+import { runChecks } from '../lib/runner.ts'
+import { makeRoot, remove, repoModule, write } from '../lib/synthetic.ts'
+
+const RULE_IDS = BASELINE_RULES.map(r => `registry/baseline/${r}`)
+
+function base (): { scope: Registry, inputs: RequiredInputs, phaseC: string[] } {
+  const scope: Registry = {
+    'x/core': { from: 3, min: 2, needs: ['in-1'], files: ['test/expected/x.json'] },
+    'p/one': { from: 16 }
+  }
+  for (const id of RULE_IDS) scope[id] = { from: 1 }
+  return {
+    scope,
+    inputs: {
+      'in-1': { path: 'test/fixtures/llm/in-1.json', source: 's-1', imageSha256: '0' },
+      'in-2': { path: 'test/fixtures/llm/in-2.json', source: 's-2', imageSha256: '0' }
+    },
+    phaseC: ['p/*']
+  }
+}
+
+type Mutation = (b: ReturnType<typeof base>) => void
+
+function baselineCase (name: string, mutate: Mutation, failing: string[]): Case {
+  return {
+    id: `harness/baseline/${name}`,
+    async run () {
+      const b = base()
+      const baseline = { checks: structuredClone(b.scope), inputs: structuredClone(b.inputs), phaseC: [...b.phaseC] }
+      mutate(b)
+      const root = makeRoot(`baseline-${name}`, {
+        scope: b.scope,
+        inputs: b.inputs,
+        suites: { 'baseline.ts': `export { default } from ${JSON.stringify(repoModule('test/suites/baseline.ts'))}\n` }
+      })
+      try {
+        write(root, 'test/scope.baseline.json', baseline)
+        write(root, 'test/phase-c.json', b.phaseC)
+        const r = await runChecks({ root, slow: false })
+        const failed = r.lines.filter(l => l.outcome !== 'pass').map(l => l.id).sort()
+        const want = failing.map(f => `registry/baseline/${f}`).sort()
+        check(isDeepStrictEqual(failed, want), `expected exactly ${want.join(', ') || 'nothing'} to fail; got ${failed.join(', ') || 'nothing'}\n${r.output}`)
+        for (const id of want) check(r.lines.find(l => l.id === id)?.outcome === 'fail', `${id} should be FAIL\n${r.output}`)
+        check(r.exitCode === (want.length ? 1 : 0), `exit ${r.exitCode}\n${r.output}`)
+      } finally {
+        remove(root)
+      }
+    }
+  }
+}
+
+export default function suite (): Case[] {
+  return [
+    baselineCase('clean-passes', () => {}, []),
+    baselineCase('id-removed', b => { delete b.scope['x/core'] }, ['ids-kept']),
+    baselineCase('from-later-no-deferred', b => { b.scope['x/core'].from = 5 }, ['from-deferred']),
+    baselineCase('min-lowered-no-reason', b => { b.scope['x/core'].min = 1 }, ['min-reason']),
+    baselineCase('min-deleted', b => { delete b.scope['x/core'].min }, ['min-reason']),
+    baselineCase('needs-added', b => { b.scope['x/core'].needs = ['in-1', 'in-2'] }, ['needs-not-added']),
+    baselineCase('files-path-removed', b => { b.scope['x/core'].files = [] }, ['files-kept']),
+    baselineCase('input-removed', b => { delete b.inputs['in-1'] }, ['inputs-kept']),
+    baselineCase('from-16-no-pattern', b => { b.scope['x/core'].from = 16; b.scope['x/core'].deferred = 'waits for the next build' }, ['phase-c-boundary']),
+    baselineCase('pattern-from-12', b => { b.scope['p/one'].from = 12 }, ['phase-c-boundary']),
+    baselineCase('added-from-16', b => { b.scope['p/new'] = { from: 16 } }, ['added-from'])
+  ]
+}
