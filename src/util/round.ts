@@ -1,0 +1,53 @@
+// Rounding, and sines and cosines that are exact at multiples of 90 degrees.
+
+// Half-way cases go up (towards +infinity), as Math.round does: 0.12345 to four
+// places is 0.1235, and -0.00125 is -0.0012. The result is never -0.
+export function roundTo (x: number, places: number): number {
+  const f = 10 ** places
+  const r = Math.round(x * f) / f
+  return r === 0 ? 0 : r
+}
+
+// OFP's writer precision: lengths to 0.0001 m, angles to 0.001 degrees.
+export const roundLength = (x: number): number => roundTo(x, 4)
+export const roundAngle = (x: number): number => roundTo(x, 3)
+
+// x modulo 360, in [0, 360).
+export function mod360 (x: number): number {
+  const r = x % 360
+  const m = r < 0 ? r + 360 : r
+  // -0 % 360 is -0, and a tiny negative r can round up to 360.
+  return m === 0 || m === 360 ? 0 : m
+}
+
+// The quadrant k (0 to 3) when q is an exact whole number of quarter turns.
+function quadrant (q: number): number | undefined {
+  if (!Number.isInteger(q)) return undefined
+  return ((q % 4) + 4) % 4
+}
+
+const SIN = [0, 1, 0, -1]
+const COS = [1, 0, -1, 0]
+
+// sin and cos of an angle in degrees, exact (0, 1 or -1) at multiples of 90.
+export function sinDeg (deg: number): number {
+  const k = quadrant(deg / 90)
+  return k === undefined ? Math.sin(deg * Math.PI / 180) : SIN[k]
+}
+
+export function cosDeg (deg: number): number {
+  const k = quadrant(deg / 90)
+  return k === undefined ? Math.cos(deg * Math.PI / 180) : COS[k]
+}
+
+// sin and cos of an angle in radians, exact when it is a whole number of
+// Math.PI / 2 (so Math.PI itself gives sin 0, not 1.2e-16).
+export function sinRad (rad: number): number {
+  const k = quadrant(rad / (Math.PI / 2))
+  return k === undefined ? Math.sin(rad) : SIN[k]
+}
+
+export function cosRad (rad: number): number {
+  const k = quadrant(rad / (Math.PI / 2))
+  return k === undefined ? Math.cos(rad) : COS[k]
+}
