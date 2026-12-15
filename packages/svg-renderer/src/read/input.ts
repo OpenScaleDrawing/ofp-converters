@@ -35,7 +35,9 @@ export function parseInput (input: Input): Parsed {
     if (input.length > MAX_FILE_BYTES) return tooBig(input.length)
     // Invalid UTF-8 becomes U+FFFD rather than refusing the file: spec section
     // 20.2 rejects only data that is not an object or has no version.
-    text = new TextDecoder('utf-8').decode(input)
+    // ignoreBOM keeps a BOM in the text, so exactly one is stripped below
+    // whether the file came as bytes or as a string.
+    text = new TextDecoder('utf-8', { ignoreBOM: true }).decode(input)
   } else if (typeof input === 'string') {
     if (input.length > MAX_FILE_BYTES) return tooBig(input.length)
     const bytes = utf8Length(input)

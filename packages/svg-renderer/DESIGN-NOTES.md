@@ -105,6 +105,18 @@ on.
   points is a single property: invalid, it is read as absent, or drops its
   element if required.
 - **A connection naming a missing wall is dropped alone**, keeping the wall.
+  A wall's dropped connections are reported in one line.
+- **A view rule whose selector is unknown or of the wrong type is dropped
+  whole.** This departs from section 20.2's literal wording, which reads an
+  invalid optional property as absent: a rule with no selector selects every
+  element (section 6.2), so "hide the ramps" from a later version would hide
+  the whole plan. Proposed to the spec as a fix to section 20.2.
+- **Properties a kind does not define are ignored** (section 5.5), never
+  repaired: `tags`, `level` or `connections` on a level or view are left as
+  written and not reported.
+- **A parsed object reads as its JSON text would**: a property holding
+  `undefined` (or a function or symbol) is absent, and such an array entry is
+  null.
 - **Tags**: a reserved-namespace tag with an unknown value, and every tag of
   a namespace with more than one (the same tag twice included), is removed
   before validation, and the element still blocks inheritance in that
@@ -120,22 +132,29 @@ on.
 - **A loop of landings** (each staircase starting on the next) is broken by
   treating every staircase on the loop as starting on the first level, so the
   result does not depend on list order. Staircases leading into the loop are
-  not on it and keep their `from`.
+  not on it and keep their `from`. Only links to landings that exist count:
+  a `from` naming anything else is dangling, repaired as such. Loops are
+  found in one pass over the links, so a long chain of staircases is linear.
 - **Placement fallbacks** (section 20.2, "Cascades"): when the reader removes
   a label's attachment, a dimension's `of` or an item's `host`, the element is
   placed by its `derived` position (or ends, or position and rotation), and
-  dropped without one. An item is placed this way too when its host is
-  invalid, taking the spec's MAY.
+  dropped without one. This applies whether the sub-object was dangling or
+  invalid, an object or not. An item is placed this way too, taking the
+  spec's MAY. A label or dimension placed this way with no level of its own
+  goes on the first level, as a staircase with no level does, not on the
+  sheet, where it would be drawn on every plan (section 20.2 does not say;
+  proposed to the spec).
 - **A bow-tie in an optional ring** (a level's `footprint`, a view's
   `bounds`, a room's `derived.polygon`) drops that property only; in any
   other ring it drops the element. Two equal points in a row are treated the
-  same way.
+  same way. Every trailing copy of a ring's first point is removed.
 - **The head-above-top repair** runs with the reference repairs, so a label
   attached to an opening dropped for it follows. The wall's top is its
   `height`, else its level's (2.4 on the implied level); an opening's default
   sill and height are 0.9 and 1.2 for a window, 0 and 2.0 otherwise, a gate's
-  height at most its wall's.
-- **A leading byte order mark is stripped**, and `\r\n` in a name or label
+  height at most its wall's. A lowered height is rounded to 1e-9 m.
+- **One leading byte order mark is stripped**, from bytes and strings
+  alike, and `\r\n` in a name or label
   text is read as `\n` before any line is split.
 
 ## Limits
@@ -154,13 +173,15 @@ other limit is left out whole, never truncated. Both are reported.
 - **50,000 points in all**: with the per-ring limit, bounds the ring checks
   (run twice, per element and in the final check) to a few seconds on hostile
   input.
-- **1,000,000 entries in all** in the arrays inside elements, and **64 levels
+- **1,000,000 entries in all** in the arrays inside elements
+  (`derived.levels` included), and **64 levels
   of nesting**: bound validation; a real element nests about 7 deep.
 - **20,000,000 values visited** by the depth walk: a parsed object can share
   a sub-object many times over, which no text can.
-- **Coordinates within 1,000 km of the origin**, in any point outside
-  `extensions`: far beyond any site a floor plan describes, and it keeps
-  every number the layout and the SVG compute in an ordinary range.
+- **Coordinates, lengths and sizes within 1,000 km of zero**, for every
+  number outside `extensions` except angles, counts and orders: far beyond
+  any site a floor plan describes, and it keeps the numbers the layout and
+  the SVG compute in an ordinary range.
 - **Draw limits**: 200 risers in a flight, 8 leaves on a door, 100 scale-bar
   divisions, 2,000 characters of text: past these a drawing is unreadable,
   and the work to make it is unbounded.

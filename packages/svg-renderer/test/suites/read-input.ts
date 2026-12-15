@@ -3,9 +3,9 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { read } from '../../src/read/read.ts'
+import { read, residue } from '../../src/read/read.ts'
 import {
-  MAX_DEPTH, MAX_ELEMENTS_PER_LIST, MAX_FILE_BYTES, MAX_POINTS_PER_RING, MAX_TOTAL_POINTS
+  MAX_DEPTH, MAX_ELEMENTS_PER_LIST, MAX_FILE_BYTES, MAX_POINTS_PER_RING, MAX_TOTAL_POINTS, MAX_TOTAL_SUB_ENTRIES
 } from '../../src/read/limits.ts'
 import { exampleText } from '../lib/examples.ts'
 import { assertNoRendererFault, deepFreeze, element, ids, pairs } from '../lib/reading.ts'
@@ -242,3 +242,114 @@ for (const site of SITES) {
     if (site.name === 'defaultView') assert.equal(r.doc?.defaultView, undefined)
   })
 }
+
+// The final check every other test relies on finding nothing: it must find
+// each kind of problem when there is one.
+test('the final check reports a schema problem, a dangling reference and a bad ring, each as a renderer fault', () => {
+  const kinds = {
+    schema: file({ walls: [{ id: 'w1', start: [0, 0], leftWidth: 0, rightWidth: 0 }] }),
+    'dangling-reference': file({ walls: [wall('w1')], openings: [{ id: 'o1', wall: 'gone', kind: 'door', position: 1, width: 0.8 }] }),
+    'ring-closed': file({ areas: [{ id: 'a1', polygon: { outer: [[0, 0], [1, 0], [1, 1], [0, 0]] } }] })
+  }
+  for (const [kind, doc] of Object.entries(kinds)) {
+    const found = residue(doc)
+    assert.equal(found.length, 1, `${kind}: ${JSON.stringify(found)}`)
+    assert.equal(found[0].row, 'renderer-bug')
+    assert.ok(found[0].message.includes(kind), found[0].message)
+    // And the assertion every reader test makes fails on it.
+    assert.throws(() => assertNoRendererFault({ report: { rendererFaults: found } } as unknown as Parameters<typeof assertNoRendererFault>[0]))
+  }
+  assert.deepEqual(residue(file({ walls: [wall('w1')] })), [])
+})
+
+test('a property holding undefined in a parsed object reads as absent, as in JSON text', () => {
+  const input = { openfloorplan: '0.0.1', defaultView: undefined, rooms: undefined, walls: [wall('w1', { level: undefined, height: undefined, tags: ['a', undefined] })] }
+  const r = read(input)
+  assertNoRendererFault(r)
+  const fromText = read(JSON.stringify(input))
+  assert.deepEqual(r.report, fromText.report)
+  assert.deepEqual(r.doc, fromText.doc)
+  // In text the undefined tag is null, which makes the tags invalid; nothing else is repaired.
+  assert.deepEqual(pairs(r.report.repaired), [['optional-invalid', 'w1']])
+  const w = element(r, 'walls', 'w1') as Obj
+  assert.ok(!('level' in w) && !('height' in w))
+  assert.ok(!('defaultView' in (r.doc as Obj)) && !('rooms' in (r.doc as Obj)))
+})
+
+test('one leading byte order mark is stripped, from bytes and from strings alike; a second is not', () => {
+  const text = '\uFEFF\uFEFF' + JSON.stringify(file({}))
+  for (const input of [text, new TextEncoder().encode(text)]) assert.equal(read(input).report.rejected?.row, 'not-an-object')
+})
+
+test('a length or size further than the coordinate limit from zero drops its element; angles and counts do not', () => {
+  const r = read(file({
+    walls: [wall('thick', { leftWidth: 1e308 }), wall('high', { height: 2e6 }), wall('ok')],
+    labels: [{ id: 'big', text: 'x', size: 1e300, position: [0, 0] }, { id: 'turned', text: 'x', size: 0.1, position: [0, 0], rotation: 7e6 }],
+    items: [{ id: 'wide', type: 'sofa', width: 1e9, depth: 1, position: [0, 0] }]
+  }))
+  assertNoRendererFault(r)
+  assert.deepEqual(ids(r, 'walls'), ['ok'])
+  assert.deepEqual(ids(r, 'labels'), ['turned'])
+  assert.deepEqual(pairs(r.report.limits), [['limit', 'big'], ['limit', 'high'], ['limit', 'thick'], ['limit', 'wide']])
+})
+
+test('derived.levels entries count towards the cap on entries in all', () => {
+  const levels: string[] = new Array(MAX_TOTAL_SUB_ENTRIES + 1).fill('ground')
+  const r = read(file({ walls: [wall('w1', { derived: { levels } }), wall('w2')] }))
+  assertNoRendererFault(r)
+  assert.deepEqual(ids(r, 'walls'), ['w2'])
+  assert.deepEqual(pairs(r.report.limits), [['limit', 'w1']])
+})
+
+// Inputs that were quadratic: each must now be read in about linear time.
+const timed = <T>(f: () => T): [T, number] => {
+  const t = performance.now()
+  const v = f()
+  return [v, performance.now() - t]
+}
+const stairChain = (n: number): Obj[] => {
+  const stairs: Obj[] = []
+  for (let i = 0; i < n; i++) {
+    const s: Obj = { id: `s${i}`, start: [0, 0], direction: 0, width: 1, segments: [{ type: 'landing', length: 1 }] }
+    if (i + 1 < n) s.from = { stair: `s${i + 1}`, segment: 0 }
+    stairs.push(s)
+  }
+  return stairs
+}
+
+test('a chain of 20,000 staircases, each starting on the next one\'s landing, is read in time (the reader\'s own work)', () => {
+  // OFP's own reference check, run by the final check, walks the chain once
+  // per staircase in the pinned version; this times the reader alone. The
+  // test below runs the final check on a shorter chain.
+  const [r, ms] = timed(() => read(file({ stairs: stairChain(20_000) }), { finalCheck: false }))
+  assert.deepEqual([r.report.repaired, r.report.dropped], [[], []])
+  assert.equal(ids(r, 'stairs').length, 20_000)
+  assert.ok(ms < 5000, `took ${Math.round(ms)} ms`)
+})
+
+test('a chain of 1,000 staircases reads with the final check finding nothing', () => {
+  const r = read(file({ stairs: stairChain(1_000) }))
+  assertNoRendererFault(r)
+  assert.deepEqual([r.report.repaired, r.report.dropped], [[], []])
+})
+
+test('20,000 entries with the same id are renamed in time', () => {
+  const walls: Obj[] = []
+  for (let i = 0; i < 20_000; i++) walls.push(wall('w'))
+  const [r, ms] = timed(() => read(file({ walls })))
+  assertNoRendererFault(r)
+  const kept = ids(r, 'walls')
+  assert.equal(new Set(kept).size, 20_000)
+  assert.deepEqual(kept.slice(0, 3), ['w', 'w_2', 'w_3'])
+  assert.ok(ms < 5000, `took ${Math.round(ms)} ms`)
+})
+
+test('a wall with 180,000 connections, half of them dangling, is read in time, with one report line', () => {
+  const connections: Obj[] = []
+  for (let i = 0; i < 180_000; i++) connections.push({ at: 'start', to: i % 2 === 0 ? 'w2' : 'gone' })
+  const [r, ms] = timed(() => read(file({ walls: [wall('w1', { connections }), wall('w2')] })))
+  assertNoRendererFault(r)
+  assert.equal((element(r, 'walls', 'w1')?.connections as unknown[]).length, 90_000)
+  assert.deepEqual(pairs(r.report.repaired), [['dangling-reference', 'w1']])
+  assert.ok(ms < 5000, `took ${Math.round(ms)} ms`)
+})

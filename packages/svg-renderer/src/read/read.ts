@@ -95,6 +95,8 @@ interface Held {
   before: Obj
   dropped: boolean
   ringsDone: boolean
+  /** Placed at its derived position or ends after losing its attachment, host or `of`. */
+  placedByFallback?: boolean
   /** For a staircase whose segments were dropped: each written segment's new index, or -1. */
   segmentIndex?: number[]
 }
@@ -114,8 +116,16 @@ for (const [kind, entries] of Object.entries(POINTERS) as [Kind, typeof POINTERS
 }
 
 /** Reads a file: string, UTF-8 bytes or an already parsed object. */
-export function read (input: Input): ReadResult {
-  return new Reader().read(input)
+export function read (input: Input, options: ReadOptions = {}): ReadResult {
+  return new Reader().read(input, options)
+}
+
+export interface ReadOptions {
+  /**
+   * Off skips the final check. For tests that time the reader's own work
+   * only; a renderer always runs it.
+   */
+  finalCheck?: boolean
 }
 
 class Reader {
@@ -152,7 +162,7 @@ class Reader {
     this.report.repaired.push(entry(row, id, message, at))
   }
 
-  read (input: Input): ReadResult {
+  read (input: Input, options: ReadOptions): ReadResult {
     const parsed = parseInput(input)
     if (!parsed.ok) {
       if (parsed.row === 'limit') this.report.limits.push({ row: 'limit', message: parsed.message })
@@ -175,8 +185,9 @@ class Reader {
     this.breakStairLoops()
     for (const list of ALL_LISTS) for (const h of this.lists.get(list) ?? []) this.enqueue(h)
     this.drain()
+    this.fallbackLevels()
     const doc = this.assemble()
-    this.finalCheck(doc)
+    if (options.finalCheck !== false) this.report.rendererFaults.push(...residue(doc))
     return this.result(doc)
   }
 
@@ -184,16 +195,19 @@ class Reader {
   // not elements, and anything over a limit are left out here.
   admit (raw: Obj, givenParsed: boolean): void {
     const budget: WalkBudget = { nodes: 0 }
+    // A property holding undefined (possible only in a parsed object) is
+    // absent, as it would be in JSON text.
+    const present = (key: string): boolean => hasOwn(raw, key) && raw[key] !== undefined
     for (const key of FILE_PROPERTIES) {
-      if (!hasOwn(raw, key)) continue
+      if (!present(key)) continue
       const verdict = walkDepth(raw[key], 2, budget, givenParsed)
       if (verdict !== 'ok') this.report.limits.push(entry('limit', undefined, `${key} was left out: ${walkMessage(verdict)}`, key))
-      else this.file[key] = raw[key]
+      else this.file[key] = givenParsed && holdsNonJson(raw[key]) ? asJson(raw[key]) : raw[key]
     }
     let totalPoints = 0
     let totalSub = 0
     for (const list of ALL_LISTS) {
-      if (!hasOwn(raw, list)) continue
+      if (!present(list)) continue
       const value = raw[list]
       const held: Held[] = []
       this.lists.set(list, held)
@@ -222,11 +236,11 @@ class Reader {
         if (stats.longest > MAX_POINTS_PER_RING) return limit(`it has an outline or curve of ${stats.longest} points, more than ${MAX_POINTS_PER_RING}`)
         if (totalPoints + stats.points > MAX_TOTAL_POINTS) return limit(`the file has more than ${MAX_TOTAL_POINTS} points in all`)
         if (totalSub + stats.entries > MAX_TOTAL_SUB_ENTRIES) return limit(`the file has more than ${MAX_TOTAL_SUB_ENTRIES} list entries inside elements in all`)
-        const far = farCoordinate(el)
-        if (far !== undefined) return limit(`it has a coordinate (${far}) further than ${MAX_COORDINATE} m from the origin`)
+        const far = farNumber(el)
+        if (far !== undefined) return limit(`it has a coordinate or length (${far}) further than ${MAX_COORDINATE} m from zero`)
         totalPoints += stats.points
         totalSub += stats.entries
-        const copy = { ...el }
+        const copy = givenParsed && holdsNonJson(el) ? asJson(el) as Obj : { ...el }
         held.push({ list, kind, index, idAsWritten: id, el: copy, before: copy, dropped: false, ringsDone: false })
       })
     }
@@ -239,38 +253,55 @@ class Reader {
   cleanIds (): void {
     const fix = (v: unknown): unknown => typeof v === 'string' ? cleanId(v) : v
     if (typeof this.file.defaultView === 'string') this.file.defaultView = cleanId(this.file.defaultView)
+    const charsReplaced = new Set<Held>()
     for (const h of this.allHeld()) {
       const id = cleanId(h.idAsWritten)
-      if (id !== h.idAsWritten) {
-        this.repaired('id-characters', id, `id "${h.idAsWritten}" has characters ids may not have; read as "${id}"`, `${h.list}[${h.index}]`)
-      }
+      if (id !== h.idAsWritten) charsReplaced.add(h)
       const el = h.el
       el.id = id
-      for (const key of ['level', 'wall', 'to']) if (hasOwn(el, key)) el[key] = fix(el[key])
-      if (h.kind === 'stair' || h.kind === 'floorOpening') {
+      // Only properties the kind defines are references; others are unknown
+      // properties, which a reader ignores (spec section 5.5).
+      const defines = (path: string): boolean => entryFor(h.kind, path, el) !== undefined
+      if (hasOwn(el, 'level') && defines('level')) el.level = fix(el.level)
+      if (hasOwn(el, 'wall') && h.kind === 'opening') el.wall = fix(el.wall)
+      if (h.kind === 'stair') {
+        if (hasOwn(el, 'to')) el.to = fix(el.to)
         if (hasOwn(el, 'from')) el.from = isObject(el.from) ? withKey(el.from, 'stair', fix(el.from.stair)) : fix(el.from)
-        if (hasOwn(el, 'stair')) el.stair = fix(el.stair)
       }
-      if (isObject(el.derived) && Array.isArray(el.derived.levels)) el.derived = { ...el.derived, levels: el.derived.levels.map(fix) }
-      if (Array.isArray(el.connections)) el.connections = el.connections.map(c => isObject(c) && hasOwn(c, 'to') ? { ...c, to: fix(c.to) } : c)
-      for (const key of ['host', 'attachment', 'of']) {
+      if (hasOwn(el, 'stair') && h.kind === 'floorOpening') el.stair = fix(el.stair)
+      if (defines('derived.levels') && isObject(el.derived) && Array.isArray(el.derived.levels)) {
+        el.derived = { ...el.derived, levels: el.derived.levels.map(fix) }
+      }
+      if (defines('connections') && Array.isArray(el.connections)) {
+        el.connections = el.connections.map(c => isObject(c) && hasOwn(c, 'to') ? { ...c, to: fix(c.to) } : c)
+      }
+      for (const [key, ref] of [['host', 'wall'], ['attachment', 'element'], ['of', 'element']]) {
         const sub = el[key]
-        if (isObject(sub)) el[key] = withKey(sub, key === 'host' ? 'wall' : 'element', fix(key === 'host' ? sub.wall : sub.element))
+        if (isObject(sub) && defines(`${key}.${ref}`)) el[key] = withKey(sub, ref, fix(sub[ref]))
       }
     }
+    // Every id in the file is taken before any is renamed, so a new name never
+    // takes an id the file uses. Each base id resumes counting where it
+    // stopped, so renaming is linear in the number of duplicates.
     const taken = new Set<string>()
     for (const h of this.allHeld()) taken.add(h.el.id as string)
     const seen = new Set<string>()
+    const nextSuffix = new Map<string, number>()
     for (const h of this.allHeld()) {
       const id = h.el.id as string
       if (!seen.has(id)) { seen.add(id); continue }
-      let n = 2
+      let n = nextSuffix.get(id) ?? 2
       while (taken.has(`${id}_${n}`)) n++
+      nextSuffix.set(id, n + 1)
       const renamed = `${id}_${n}`
       taken.add(renamed)
       seen.add(renamed)
       h.el.id = renamed
       this.repaired('duplicate-id', renamed, `${h.list}/${id} has the same id as an earlier element, level or view; the later one is read as "${renamed}"`, `${h.list}[${h.index}]`)
+    }
+    for (const h of charsReplaced) {
+      const id = h.el.id as string
+      this.repaired('id-characters', id, `id "${h.idAsWritten}" has characters ids may not have; read as "${id}"`, `${h.list}[${h.index}]`)
     }
     for (const h of this.allHeld()) {
       h.before = { ...h.el }
@@ -305,7 +336,7 @@ class Reader {
     const notes: Note[] = []
     let work = el
     let blocks: Set<ReservedNamespace> | undefined
-    if (first && Array.isArray(work.tags)) {
+    if (first && Array.isArray(work.tags) && entryFor(h.kind, 'tags', work)) {
       const cleaned = cleanTags(work.tags, notes)
       if (cleaned.blocks.size > 0) {
         blocks = cleaned.blocks
@@ -316,7 +347,7 @@ class Reader {
     const extra: RepairExtra = {}
     if (!validate(work)) {
       work = repairObject(h.kind, '', work, notes, extra)
-      work = this.placementCascade(h, work, notes)
+      work = this.placementCascade(h, work, notes, 'invalid-sub-object')
     }
     if (!validate(work)) {
       const row: Row = forbidden(h.kind, work) ? 'forbidden-combination'
@@ -345,22 +376,27 @@ class Reader {
   // placed it falls back to its derived placement, or is dropped. Applies only
   // when the reader removed the placement; an element that never had one is
   // simply invalid.
-  placementCascade (h: Held, el: Obj, notes: Note[]): Obj {
-    const lost = (key: string): boolean => isObject(h.before[key]) && !hasOwn(el, key)
+  //
+  // `row` says why the placement was lost: its reference dangled, or the
+  // sub-object itself was invalid (of any type, an object or not).
+  placementCascade (h: Held, el: Obj, notes: Note[], row: Row): Obj {
+    const lost = (key: string): boolean => hasOwn(h.before, key) && !hasOwn(el, key)
     const derived = isObject(el.derived) ? el.derived : {}
-    if (h.kind === 'label' && lost('attachment') && !hasOwn(el, 'position') && isPoint(derived.position)) {
-      notes.push({ row: 'dangling-reference', at: 'attachment', message: 'placed at its derived.position, having lost its attachment' })
-      return { ...el, position: derived.position }
-    }
-    if (h.kind === 'item' && lost('host') && !hasOwn(el, 'position') && isPoint(derived.position)) {
-      notes.push({ row: 'host-wall-missing', at: 'host', message: 'placed at its derived.position, having lost its host' })
-      const out: Obj = { ...el, position: derived.position }
-      if (typeof derived.rotation === 'number' && Number.isFinite(derived.rotation)) out.rotation = derived.rotation
+    const placed = (message: string, out: Obj): Obj => {
+      h.placedByFallback = true
+      notes.push({ row, at: h.kind === 'label' ? 'attachment' : h.kind === 'item' ? 'host' : 'of', message })
       return out
     }
+    if (h.kind === 'label' && lost('attachment') && !hasOwn(el, 'position') && isPoint(derived.position)) {
+      return placed('placed at its derived.position, having lost its attachment', { ...el, position: derived.position })
+    }
+    if (h.kind === 'item' && lost('host') && !hasOwn(el, 'position') && isPoint(derived.position)) {
+      const out: Obj = { ...el, position: derived.position }
+      if (typeof derived.rotation === 'number' && Number.isFinite(derived.rotation)) out.rotation = derived.rotation
+      return placed('placed at its derived.position, having lost its host', out)
+    }
     if (h.kind === 'dimension' && lost('of') && !hasOwn(el, 'from') && !hasOwn(el, 'to') && isPoint(derived.from) && isPoint(derived.to)) {
-      notes.push({ row: 'dangling-reference', at: 'of', message: 'measured between its derived.from and derived.to, having lost what it measures' })
-      return { ...el, from: derived.from, to: derived.to }
+      return placed('measured between its derived.from and derived.to, having lost what it measures', { ...el, from: derived.from, to: derived.to })
     }
     return el
   }
@@ -407,20 +443,29 @@ class Reader {
   // not depend on list order. Staircases leading into a loop are not on it.
   breakStairLoops (): void {
     const stairs = this.lists.get('stairs') ?? []
+    // Only a link to a landing that exists is followed: a `from` naming
+    // anything else is dangling, and is repaired as such, not as a loop.
     const next = (h: Held): Held | undefined => {
       const from = h.el.from
-      if (!isObject(from) || typeof from.stair !== 'string') return undefined
-      const t = this.byId.get(from.stair)
-      return t && t.list === 'stairs' ? t : undefined
+      if (!isObject(from) || this.landing(from) === undefined) return undefined
+      return this.resolve(from.stair, ['stairs'])
     }
+    // Each staircase has at most one `from`, so the links form a functional
+    // graph: one walk per staircase, never revisiting one already finished,
+    // finds every loop in linear time.
+    const state = new Map<Held, 'path' | 'done'>()
     const onLoop: Held[] = []
     for (const s of stairs) {
-      const seen = new Set<Held>([s])
-      for (let cur = next(s); cur; cur = next(cur)) {
-        if (cur === s) { onLoop.push(s); break }
-        if (seen.has(cur)) break
-        seen.add(cur)
+      if (state.has(s)) continue
+      const path: Held[] = []
+      let cur: Held | undefined = s
+      while (cur && !state.has(cur)) {
+        state.set(cur, 'path')
+        path.push(cur)
+        cur = next(cur)
       }
+      if (cur && state.get(cur) === 'path') onLoop.push(...path.slice(path.indexOf(cur)))
+      for (const p of path) state.set(p, 'done')
     }
     for (const s of onLoop) {
       const { from: _, ...rest } = s.el
@@ -463,25 +508,27 @@ class Reader {
     const dangling = (key: string, value: unknown): void => {
       notes.push({ row: 'dangling-reference', at: key, message: `${key} names "${String(value)}", which is missing or of the wrong kind; read as absent` })
     }
-    if (hasOwn(el, 'level') && !this.resolve(el.level, ['levels'])) {
+    if (hasOwn(el, 'level') && entryFor(h.kind, 'level', el) && !this.resolve(el.level, ['levels'])) {
       dangling('level', el.level)
       el = without(el, 'level')
     }
-    if (isObject(el.derived) && Array.isArray(el.derived.levels)) {
+    if (entryFor(h.kind, 'derived.levels', el) && isObject(el.derived) && Array.isArray(el.derived.levels)) {
       const levels = el.derived.levels.filter(l => this.resolve(l, ['levels']))
       if (levels.length !== el.derived.levels.length) {
         notes.push({ row: 'dangling-reference', at: 'derived.levels', message: 'derived.levels names levels that are missing; those were left out' })
         el = { ...el, derived: { ...el.derived, levels } }
       }
     }
-    if (Array.isArray(el.connections)) {
-      const kept = el.connections.filter(c => isObject(c) && this.resolve(c.to, ['walls', 'separators']))
-      if (kept.length !== el.connections.length) {
-        el.connections.forEach((c, i) => {
-          if (!kept.includes(c)) {
-            notes.push({ row: 'dangling-reference', at: `connections[${i}]`, message: `connection ${i} names "${String((c as Obj).to)}", which is not a wall or separator; the connection was dropped` })
-          }
-        })
+    if ((h.kind === 'wall' || h.kind === 'separator') && Array.isArray(el.connections)) {
+      const kept: unknown[] = []
+      const gone: string[] = []
+      for (const c of el.connections) {
+        if (isObject(c) && this.resolve(c.to, ['walls', 'separators'])) kept.push(c)
+        else gone.push(String(isObject(c) ? c.to : c))
+      }
+      if (gone.length > 0) {
+        const shown = gone.slice(0, 5).map(t => `"${t}"`).join(', ') + (gone.length > 5 ? ` and ${gone.length - 5} more` : '')
+        notes.push({ row: 'dangling-reference', at: 'connections', message: `${gone.length === 1 ? 'a connection names' : `${gone.length} connections name`} ${shown}, not a wall or separator in the file; dropped` })
         el = { ...el, connections: kept }
       }
     }
@@ -544,7 +591,7 @@ class Reader {
         break
     }
     if (!h.ringsDone) el = closeRings(h.kind, el, notes)
-    el = this.placementCascade(h, el, notes)
+    el = this.placementCascade(h, el, notes, h.kind === 'item' ? 'host-wall-missing' : 'dangling-reference')
     if (unplaced(h.kind, el) && !unplaced(h.kind, h.el)) {
       const what = h.kind === 'item' ? 'its host wall is missing' : h.kind === 'label' ? 'what it is attached to is missing' : 'what it measures is missing'
       return this.drop(h, h.kind === 'item' ? 'host-wall-missing' : 'dangling-reference',
@@ -591,13 +638,30 @@ class Reader {
       : kind === 'window' ? 1.2 : kind === 'gate' ? Math.min(2.0, top) : 2.0
     if (sill + height <= top + 1e-9) return undefined
     if (sill >= top) return 'drop'
-    return { ...el, height: top - sill }
+    // Rounded, so the subtraction's float noise is not written into the plan.
+    return { ...el, height: Math.round((top - sill) * 1e9) / 1e9 }
   }
 
   levelHeight (levelId: unknown): number {
     const levels = this.lists.get('levels') ?? []
     const level = this.resolve(levelId, ['levels']) ?? levels.find(l => !l.dropped)
     return level && typeof level.el.height === 'number' ? level.el.height : 2.4
+  }
+
+  // A label or dimension placed by its derived fallback has lost the element
+  // that gave it its level. Rather than land on the sheet and be drawn on
+  // every plan, it goes on the first level, as a staircase with no level does.
+  fallbackLevels (): void {
+    const first = this.lists.get('levels')?.find(l => !l.dropped)
+    if (!first) return
+    for (const list of ['labels', 'dimensions']) {
+      for (const h of this.lists.get(list) ?? []) {
+        if (h.dropped || !h.placedByFallback || hasOwn(h.el, 'level')) continue
+        h.el = { ...h.el, level: first.el.id }
+        const id = h.el.id as string
+        this.repaired('dangling-reference', id, `${list}/${id}: placed on the first level, "${first.el.id as string}", having lost the element that gave its level`, 'level')
+      }
+    }
   }
 
   allHeld (): Held[] {
@@ -624,19 +688,18 @@ class Reader {
     }
     return doc
   }
+}
 
-  // Step 3.8: the repaired file must pass OFP's own checks. Anything left is a
-  // fault of this renderer, not of the file.
-  finalCheck (doc: Obj): void {
-    const c = checks()
-    const residue: string[] = []
-    if (!c.validate(doc)) residue.push(`schema: ${c.ajv.errorsText(c.validate.errors)}`)
-    for (const i of referenceIssues(doc)) residue.push(`${i.issue}: ${i.detail}`)
-    for (const i of ringIssues(doc)) residue.push(`${i.issue}: ${i.detail}`)
-    for (const message of residue) {
-      this.report.rendererFaults.push({ row: 'renderer-bug', message: `the renderer found a problem it should have repaired: ${message}` })
-    }
-  }
+// Step 3.8: the repaired file must pass OFP's own checks. Anything left is a
+// fault of this renderer, not of the file.
+/** The final check: what OFP's schema, reference and ring checks still find in a repaired file, as report entries. */
+export function residue (doc: Obj): ReportEntry[] {
+  const c = checks()
+  const found: string[] = []
+  if (!c.validate(doc)) found.push(`schema: ${c.ajv.errorsText(c.validate.errors)}`)
+  for (const i of referenceIssues(doc)) found.push(`${i.issue}: ${i.detail}`)
+  for (const i of ringIssues(doc)) found.push(`${i.issue}: ${i.detail}`)
+  return found.map(message => ({ row: 'renderer-bug', message: `the renderer found a problem it should have repaired: ${message}` }))
 }
 
 function entry (row: Row, id: string | undefined, message: string, at?: string): ReportEntry {
@@ -724,6 +787,9 @@ function forbidden (kind: Kind, el: Obj): boolean {
   }
 }
 
+/** The properties of a view rule that select elements. */
+const RULE_SELECTORS = ['tag', 'elementType', 'itemCategory'] as const
+
 interface RepairExtra {
   operation?: string
   type?: string
@@ -809,6 +875,15 @@ function repairObject (kind: Kind, base: string, obj: Obj, notes: Note[], extra:
           const before = notes.length
           if (isObject(item)) {
             const fixed = repairObject(kind, `${path}[]`, item, notes, extra)
+            const lost = kind === 'view' && path === 'rules' ? RULE_SELECTORS.filter(k => hasOwn(item, k) && !hasOwn(fixed, k)) : []
+            if (lost.length > 0) {
+              // A rule with no selector selects every element (spec section
+              // 6.2), so reading a selector as absent would turn "hide the
+              // ramps" into "hide everything". The rule is dropped instead.
+              notes.length = before
+              notes.push({ row: 'invalid-sub-object', at: `${path}[${i}]`, message: `${path}[${i}] has a ${lost.join(' and ')} this version does not read; the rule was dropped, not applied to every element` })
+              return
+            }
             if (validItem(fixed)) { items.push(fixed); keptIndexes.push(i); return }
           }
           notes.length = before
@@ -888,9 +963,12 @@ function closeRings (kind: Kind, el: Obj, notes: Note[]): Obj {
     const ring = holder.get()
     if (!Array.isArray(ring) || ring.length < 2) continue
     const a = ring[0]
-    const b = ring[ring.length - 1]
-    if (Array.isArray(a) && Array.isArray(b) && a.length === 2 && b.length === 2 && a[0] === b[0] && a[1] === b[1]) {
-      out = holder.set(out, ring.slice(0, -1))
+    const same = (b: unknown): boolean =>
+      Array.isArray(a) && Array.isArray(b) && a.length === 2 && b.length === 2 && a[0] === b[0] && a[1] === b[1]
+    let end = ring.length
+    while (end > 1 && same(ring[end - 1])) end--
+    if (end < ring.length) {
+      out = holder.set(out, ring.slice(0, end))
       notes.push({ row: 'ring-closed', message: 'a ring repeated its first point at the end; the repeat was dropped' })
     }
   }
@@ -930,6 +1008,7 @@ function pointStats (kind: Kind, el: Obj): { longest: number, points: number, en
   count(el.connections)
   count(el.segments)
   count(el.rules)
+  if (isObject(el.derived)) count(el.derived.levels)
   if (kind === 'view') ring(el.bounds)
   if (kind === 'level') ring(el.footprint)
   if (kind === 'shape') { polygon(el); ring(el.points); count(el.points) }
@@ -938,23 +1017,54 @@ function pointStats (kind: Kind, el: Obj): { longest: number, points: number, en
   return { longest, points, entries }
 }
 
-/** The first coordinate further from the origin than the limit, in any point outside `extensions`. */
-function farCoordinate (v: unknown): number | undefined {
+/** Properties whose numbers are angles, counts or orders, not lengths or coordinates. */
+const NOT_A_LENGTH = new Set(['rotation', 'direction', 'startAngle', 'sweep', 'angle', 'openAngle', 'northAngle',
+  'risers', 'leaves', 'divisions', 'segment', 'order', 'latitude', 'longitude'])
+
+/**
+ * The first number, outside `extensions`, that is not finite or is further
+ * from zero than the limit: every coordinate, length and size. Angles, counts
+ * and orders are not limited here (counts have draw limits).
+ */
+function farNumber (v: unknown, key = ''): number | undefined {
+  if (typeof v === 'number') return NOT_A_LENGTH.has(key) || Math.abs(v) <= MAX_COORDINATE ? undefined : v
   if (Array.isArray(v)) {
-    if (v.length === 2 && typeof v[0] === 'number' && typeof v[1] === 'number') {
-      for (const n of v as number[]) if (!(Math.abs(n) <= MAX_COORDINATE)) return n
-      return undefined
-    }
     for (const c of v) {
-      const far = farCoordinate(c)
+      const far = farNumber(c, key)
       if (far !== undefined) return far
     }
   } else if (isObject(v)) {
     for (const [k, c] of Object.entries(v)) {
       if (k === 'extensions') continue
-      const far = farCoordinate(c)
+      const far = farNumber(c, k)
       if (far !== undefined) return far
     }
   }
   return undefined
+}
+
+/** Whether a parsed value holds anything JSON text cannot: undefined, a function or a symbol. */
+function holdsNonJson (v: unknown): boolean {
+  if (v === undefined || typeof v === 'function' || typeof v === 'symbol') return true
+  if (Array.isArray(v)) return v.some(holdsNonJson)
+  if (isObject(v)) return Object.values(v).some(holdsNonJson)
+  return false
+}
+
+/**
+ * A parsed value as JSON text would give it: properties holding undefined, a
+ * function or a symbol left out, and array entries holding one read as null.
+ * Copies only what it changes; used only when holdsNonJson says so.
+ */
+function asJson (v: unknown): unknown {
+  if (Array.isArray(v)) return v.map(c => holdsNonJson(c) ? (c === undefined || typeof c === 'function' || typeof c === 'symbol' ? null : asJson(c)) : c)
+  if (isObject(v)) {
+    const out: Obj = {}
+    for (const [k, c] of Object.entries(v)) {
+      if (c === undefined || typeof c === 'function' || typeof c === 'symbol') continue
+      Object.defineProperty(out, k, { value: holdsNonJson(c) ? asJson(c) : c, enumerable: true, writable: true, configurable: true })
+    }
+    return out
+  }
+  return v
 }

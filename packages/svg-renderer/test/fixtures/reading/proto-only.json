@@ -1,0 +1,4 @@
+{ "description": "A top-level __proto__ key holding walls, with no walls of the file's own: no wall is read.",
+  "file": { "openfloorplan": "0.0.1",
+    "__proto__": { "walls": [ { "id": "hidden", "start": [0, 0], "end": [1, 0], "leftWidth": 0.1, "rightWidth": 0.1 } ] } },
+  "expect": { "repaired": [], "dropped": [], "kept": { "walls": [] } } }

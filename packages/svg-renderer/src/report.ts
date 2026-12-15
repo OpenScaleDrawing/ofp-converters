@@ -52,7 +52,7 @@ export interface Report {
   rejected?: ReportEntry
   /** Properties and values the renderer changed, and kept the element. */
   repaired: ReportEntry[]
-  /** Elements, levels, views and sub-objects the renderer left out. */
+  /** Elements, levels and views the renderer left out, whatever the reason; a sub-object dropped from an element that is kept is under `repaired`. */
   dropped: ReportEntry[]
   /** Elements read but not drawn by this version of the renderer. */
   notDrawn: ReportEntry[]

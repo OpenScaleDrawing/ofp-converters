@@ -1,0 +1,9 @@
+{ "description": "Only links to landings that exist make a loop: B starts on a segment of A that does not exist, so B's from is dangling; with that, there is no loop, and A keeps its from on B's landing.",
+  "file": { "openfloorplan": "0.0.1",
+    "stairs": [
+      { "id": "A", "from": { "stair": "B", "segment": 0 }, "start": [0, 0], "direction": 0, "width": 1,
+        "segments": [ { "type": "landing", "length": 1 }, { "type": "flight", "risers": 6, "length": 1.5 } ] },
+      { "id": "B", "from": { "stair": "A", "segment": 9 }, "start": [3, 0], "direction": 0, "width": 1,
+        "segments": [ { "type": "landing", "length": 1 }, { "type": "flight", "risers": 6, "length": 1.5 } ] } ] },
+  "expect": { "repaired": [["stair-from", "B"]], "dropped": [],
+    "values": { "stairs/A.from": { "stair": "B", "segment": 0 }, "stairs/B.from": "$absent" } } }
