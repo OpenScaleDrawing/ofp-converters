@@ -771,9 +771,10 @@ function repairObject (kind: Kind, base: string, obj: Obj, notes: Note[], extra:
           continue
         }
         case 'operation':
+          // No report line here: the drawing reports it once, where the leaf
+          // is drawn closed with no movement mark.
           remove(key)
           extra.operation = value
-          notes.push({ row: 'unknown-value', at: path, message: `${path} "${value}" is not one this version defines for a ${String(out.kind)}; drawn closed, with no movement mark` })
           continue
         case 'absent':
           remove(key, e.partners)

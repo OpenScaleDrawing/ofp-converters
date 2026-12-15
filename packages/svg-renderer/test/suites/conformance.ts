@@ -21,7 +21,7 @@ const manifest = JSON.parse(caseText('manifest.json')) as { cases: ManifestCase[
 
 const expectationsPath = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'conformance-expectations.json')
 interface CaseExpect extends Partial<Expect> { expect: string, rejected?: string }
-interface Later { case: string, step: string, check: string }
+interface Later { case: string, stage: 'drawing' | 'opening symbols', check: string }
 const expectations = fs.existsSync(expectationsPath)
   ? JSON.parse(fs.readFileSync(expectationsPath, 'utf8')) as { cases: Record<string, CaseExpect>, later: Later[] }
   : undefined
@@ -41,10 +41,10 @@ test('the checks that need a drawing are registered for later, covering every ca
   assert.ok(Array.isArray(expectations.later) && expectations.later.length > 0)
   for (const l of expectations.later) {
     assert.ok(l.case in expectations.cases, `${l.case} is not a case`)
-    assert.ok(typeof l.step === 'string' && l.step !== '' && typeof l.check === 'string' && l.check !== '', JSON.stringify(l))
+    assert.ok(['drawing', 'opening symbols'].includes(l.stage) && typeof l.check === 'string' && l.check !== '', JSON.stringify(l))
   }
   for (const c of manifest.cases.filter(c => c.reader === 'repair')) {
-    assert.ok(expectations.later.some(l => l.case === c.file && l.step === '5'), `${c.file} has no check that its SVG holds a drawn element`)
+    assert.ok(expectations.later.some(l => l.case === c.file && l.stage === 'drawing'), `${c.file} has no check that its SVG holds a drawn element`)
   }
 })
 
