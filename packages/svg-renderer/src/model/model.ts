@@ -393,6 +393,17 @@ export class Model {
   }
 
   /**
+   * Where an opening's symbol is placed: at its gap's centre on the wall's
+   * reference line, with rotation the wall's direction − 90, so the symbol's
+   * x axis runs along the wall from start to end and its y axis to the
+   * wall's left.
+   */
+  openingPlacement (me: ModelElement): Placed | undefined {
+    const wall = me.list === 'openings' ? this.hostWall(me) : undefined
+    return wall ? { position: openingCentre(me.el, wall).point, rotation: normaliseAngle(lineAngle(wall) - 90) } : undefined
+  }
+
+  /**
    * An element's centre, for attachment (spec section 8.1), in its own
    * level's coordinates: an item's position; an opening's gap centre on the
    * wall's reference line; a wall's or separator's midpoint; a room's point;

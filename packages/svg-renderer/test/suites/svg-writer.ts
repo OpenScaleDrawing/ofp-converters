@@ -11,7 +11,7 @@ import type { LevelInfo } from '../../src/model/model.ts'
 import { addedTextKey } from '../../src/order.ts'
 import { el, formatNumber, placement, placementUnflipped, strokeAttrs, text, Writer } from '../../src/svg.ts'
 import { exampleText } from '../lib/examples.ts'
-import { near } from '../lib/model.ts'
+import { get, modelOf, near } from '../lib/model.ts'
 import { assertWellFormedXml } from '../lib/xml.ts'
 
 type M = [number, number, number, number, number, number]
@@ -80,6 +80,31 @@ test('the placement rule: translate(p) rotate(−r), so OFP\'s clockwise rotatio
   near(toDrawing(placement([3, 4], 90), [0, 1]), [4, 4], 'tip')
   near(toDrawing(placement([3, 4], 90), [0.3, 0]), [3, 3.7], 'its right side, now south')
   near(toDrawing(placement([3, 4], 0), [0, 1]), [3, 5], 'unrotated')
+})
+
+test('an opening in a wall running east is placed at its gap centre with rotation 0: its x along the wall, its y to the wall\'s left', () => {
+  const m = modelOf({
+    openfloorplan: '0.0.1',
+    walls: [
+      { id: 'east', start: [0, 0], end: [4, 0], leftWidth: 0.1, rightWidth: 0.1 },
+      { id: 'north', start: [6, 0], end: [6, 4], leftWidth: 0.1, rightWidth: 0.1 }
+    ],
+    openings: [
+      { id: 'd', wall: 'east', kind: 'door', anchor: 'end', position: 1, width: 0.8 },
+      { id: 'n', wall: 'north', kind: 'window', position: 2, width: 1 }
+    ]
+  })
+  const d = m.openingPlacement(get(m, 'd'))
+  assert.ok(d)
+  near(d.position, [3, 0], 'gap centre, 1 m back from the end')
+  near(d.rotation, 0, 'wall angle 90 − 90')
+  near(toDrawing(placement(d.position, d.rotation), [1, 0]), [4, 0], 'x runs east, along the wall')
+  near(toDrawing(placement(d.position, d.rotation), [0, 1]), [3, 1], 'y runs north, the wall\'s left')
+  const n = m.openingPlacement(get(m, 'n'))
+  assert.ok(n)
+  near(n.rotation, 270, 'wall angle 0 − 90')
+  near(toDrawing(placement(n.position, n.rotation), [1, 0]), [6, 3], 'x runs north, along the wall')
+  near(toDrawing(placement(n.position, n.rotation), [0, 1]), [5, 2], 'y runs west, the wall\'s left')
 })
 
 test('a rotated ellipse: radiusX along x before rotation, turned clockwise', () => {
