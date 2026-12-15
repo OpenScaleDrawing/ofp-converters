@@ -38,9 +38,13 @@ function simplify (ps: readonly V[], tol: number): V[] {
   return out
 }
 
-/** The same polygon: equal as cyclic counter-clockwise vertex lists, any start, within tol. */
+/**
+ * The same polygon: equal as cyclic counter-clockwise vertex lists, any
+ * start, within tol. Only the expected list is cleaned; the actual one must
+ * already be free of coincident and collinear points.
+ */
 function sameCycle (actual: readonly V[], expected: readonly V[], tol: number): boolean {
-  const a = simplify(actual, tol)
+  const a = actual
   const e = simplify(expected, tol)
   if (a.length !== e.length) return false
   for (let k = 0; k < a.length; k++) if (e.every((p, i) => close(a[(i + k) % a.length], p, tol))) return true
@@ -56,6 +60,7 @@ export function rings (r: PlanGeometry, id: string, expected: ReadonlyArray<read
   const w = wall(r, id)
   assert.equal(w.status, 'polygon', `${id} status`)
   assert.equal(w.rings.length, expected.length, `${id}: ${w.rings.length} rings, expected ${expected.length}: ${w.rings.map(x => show(x.points)).join(' | ')}`)
+  w.rings.forEach((ring, i) => assert.equal(simplify(ring.points, 1e-9).length, ring.points.length, `${id} ring ${i} has coincident or collinear points: ${show(ring.points)}`))
   w.rings.forEach((ring, i) => assert.ok(sameCycle(ring.points, expected[i], tol), `${id} ring ${i}:\n  got      ${show(ring.points)}\n  expected ${show(expected[i])}`))
 }
 

@@ -67,5 +67,41 @@ test('the check rejects a self-intersecting ring and a face end off its face', (
   }
   const problems = checkPlan(hub, joints, broken)
   assert.ok(problems.some(p => /edges \d+ and \d+ meet|area/.test(p)), problems.join('\n'))
-  assert.ok(problems.some(p => /left face end .* off its face/.test(p)), problems.join('\n'))
+  assert.ok(problems.some(p => /W0: left face end \(0, 0.2\), by the definition/.test(p)), problems.join('\n'))
+})
+
+test('the check rejects a wall dropped at a corner-only joint, though a note explains it', () => {
+  const r = computePlanGeometry({ walls: hub })
+  const dropped: PlanGeometry = {
+    ...r,
+    walls: [{ ...r.walls[0], status: 'dropped', rings: [], faceEnds: { left: 'none', right: 'none' } }, r.walls[1], r.walls[2]],
+    notes: [{ code: 'wall-empty', wall: 'W0', message: 'dropped' }]
+  }
+  const problems = checkPlan(hub, joints, dropped)
+  assert.ok(problems.some(p => /W0: dropped, though both its ends are joined|W0: dropped, but .* is inside its region/.test(p)), problems.join('\n'))
+})
+
+test('the check rejects a dropped wall whose face ends remain', () => {
+  const r = computePlanGeometry({ walls: hub })
+  const bad: PlanGeometry = { ...r, walls: [{ ...r.walls[0], status: 'dropped', rings: [] }, r.walls[1], r.walls[2]] }
+  assert.ok(checkPlan(hub, joints, bad).some(p => /W0: dropped, but its left face has ends/.test(p)))
+})
+
+test('the check rejects a face end slid 1 cm along its face at a hub', () => {
+  const r = computePlanGeometry({ walls: hub })
+  const w0 = r.walls[0]
+  const left = w0.faceEnds.left as readonly [V, V]
+  const slid: PlanGeometry = { ...r, walls: [{ ...w0, faceEnds: { left: [[left[0][0] + 0.01, left[0][1]], left[1]], right: w0.faceEnds.right } }, r.walls[1], r.walls[2]] }
+  const problems = checkPlan(hub, joints, slid)
+  assert.ok(problems.some(p => /W0: left face end .* by the definition/.test(p)), problems.join('\n'))
+})
+
+test('the check rejects a shared piece flagged unshared, and an exposed piece flagged shared', () => {
+  const r = computePlanGeometry({ walls: hub })
+  const w0 = r.walls[0]
+  const flip = (sharedWith: string | null): string | null => sharedWith === null ? 'W120' : null
+  const bad: PlanGeometry = { ...r, walls: [{ ...w0, rings: w0.rings.map(g => ({ ...g, edges: g.edges.map(e => ({ ...e, sharedWith: flip(e.sharedWith) })) })) }, r.walls[1], r.walls[2]] }
+  const problems = checkPlan(hub, joints, bad)
+  assert.ok(problems.some(p => /is stroked, but lies on W240's boundary/.test(p)), problems.join('\n'))
+  assert.ok(problems.some(p => /flagged W120 is not on its boundary/.test(p)), problems.join('\n'))
 })
