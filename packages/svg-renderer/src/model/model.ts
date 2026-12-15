@@ -185,6 +185,7 @@ export class Model {
   private readonly tagBlocks: ReadonlyMap<string, ReadonlySet<ReservedNamespace>>
   private readonly levelById = new Map<string, LevelInfo>()
   private readonly levelOfCache = new Map<string, LevelInfo | null>()
+  private readonly stairLevelCache = new Map<Obj, string | undefined>()
   private readonly visibleSet = new Set<string>()
   private readonly labelPlaces = new Map<string, Placed | null>()
   private readonly labelLevels = new Map<string, LevelInfo | null>()
@@ -300,7 +301,7 @@ export class Model {
         return this.named(el.level) ?? first
       case 'stairs': {
         const ids = this.levels.flatMap(l => l.id === null ? [] : [l.id])
-        const id = stairLevel(el, s => { const m = this.byId.get(s); return m?.list === 'stairs' ? m.el : undefined }, ids)
+        const id = stairLevel(el, s => { const m = this.byId.get(s); return m?.list === 'stairs' ? m.el : undefined }, ids, this.stairLevelCache)
         return this.named(id) ?? first
       }
       case 'labels':

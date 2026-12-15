@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { test } from 'node:test'
+import { render } from '../../src/index.ts'
 import { itemCategory, itemTypes } from '../../src/model/categories.ts'
 import { exampleText } from '../lib/examples.ts'
 import { get, hidden, modelOf, modelOfText, near } from '../lib/model.ts'
@@ -354,4 +355,22 @@ test('a footprint keeps what lies within or on it: a wall by any part of its lin
   })
   assert.deepEqual([...m.planFor(m.levels[0]).members].sort(), ['crossing', 'edge', 'in', 'on-level', 'through', 'touching'],
     'the area\'s box centre [4, 4] is outside; the sheet shape is on no plan')
+})
+
+test('a chain of 20,000 staircases, each starting on the next one\'s landing, renders in time, each on the first level', () => {
+  const stairs: Obj[] = []
+  for (let i = 0; i < 20_000; i++) {
+    const s: Obj = { id: `s${i}`, start: [0, 0], direction: 0, width: 1, segments: [{ type: 'landing', length: 1 }] }
+    if (i + 1 < 20_000) s.from = { stair: `s${i + 1}`, segment: 0 }
+    stairs.push(s)
+  }
+  const file = { openfloorplan: '0.0.1', levels: [{ id: 'a' }, { id: 'b', elevation: 3 }], stairs }
+  const t = performance.now()
+  const result = render(JSON.stringify(file))
+  const ms = performance.now() - t
+  assert.deepEqual(result.report.rendererFaults, [])
+  assert.equal(typeof result.svg, 'string')
+  assert.ok(ms < 5000, `took ${Math.round(ms)} ms`)
+  const m = modelOf({ ...file, stairs: stairs.slice(0, 3).map((s, i) => i === 2 ? { ...s, from: 'b' } : s) })
+  assert.deepEqual(['s0', 's1', 's2'].map(id => m.levelOf(get(m, id))?.id), ['b', 'b', 'b'])
 })

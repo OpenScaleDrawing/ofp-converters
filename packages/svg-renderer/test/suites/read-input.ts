@@ -317,11 +317,9 @@ const stairChain = (n: number): Obj[] => {
   return stairs
 }
 
-test('a chain of 20,000 staircases, each starting on the next one\'s landing, is read in time (the reader\'s own work)', () => {
-  // OFP's own reference check, run by the final check, walks the chain once
-  // per staircase in the pinned version; this times the reader alone. The
-  // test below runs the final check on a shorter chain.
-  const [r, ms] = timed(() => read(file({ stairs: stairChain(20_000) }), { finalCheck: false }))
+test('a chain of 20,000 staircases, each starting on the next one\'s landing, is read in time, final check included', () => {
+  const [r, ms] = timed(() => read(file({ stairs: stairChain(20_000) })))
+  assertNoRendererFault(r)
   assert.deepEqual([r.report.repaired, r.report.dropped], [[], []])
   assert.equal(ids(r, 'stairs').length, 20_000)
   assert.ok(ms < 5000, `took ${Math.round(ms)} ms`)

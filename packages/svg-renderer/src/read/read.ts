@@ -116,16 +116,8 @@ for (const [kind, entries] of Object.entries(POINTERS) as [Kind, typeof POINTERS
 }
 
 /** Reads a file: string, UTF-8 bytes or an already parsed object. */
-export function read (input: Input, options: ReadOptions = {}): ReadResult {
-  return new Reader().read(input, options)
-}
-
-export interface ReadOptions {
-  /**
-   * Off skips the final check. For tests that time the reader's own work
-   * only; a renderer always runs it.
-   */
-  finalCheck?: boolean
+export function read (input: Input): ReadResult {
+  return new Reader().read(input)
 }
 
 class Reader {
@@ -162,7 +154,7 @@ class Reader {
     this.report.repaired.push(entry(row, id, message, at))
   }
 
-  read (input: Input, options: ReadOptions): ReadResult {
+  read (input: Input): ReadResult {
     const parsed = parseInput(input)
     if (!parsed.ok) {
       if (parsed.row === 'limit') this.report.limits.push({ row: 'limit', message: parsed.message })
@@ -187,7 +179,7 @@ class Reader {
     this.drain()
     this.fallbackLevels()
     const doc = this.assemble()
-    if (options.finalCheck !== false) this.report.rendererFaults.push(...residue(doc))
+    this.report.rendererFaults.push(...residue(doc))
     return this.result(doc)
   }
 
