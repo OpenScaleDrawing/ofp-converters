@@ -17,3 +17,11 @@ declare var TextEncoder: {
   prototype: TextEncoder
   new (): TextEncoder
 }
+
+interface TextDecoder {
+  decode (input?: Uint8Array): string
+}
+declare var TextDecoder: {
+  prototype: TextDecoder
+  new (label?: string, options?: { fatal?: boolean, ignoreBOM?: boolean }): TextDecoder
+}
