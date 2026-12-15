@@ -33,11 +33,14 @@ export interface JointTopo {
   readonly ends: EndRef[]
 }
 
+/** A wall end meeting another wall part-way along, in a T. */
+export interface TeeLink { readonly wall: number, readonly at: WallEndName, readonly other: number }
+
 export interface Topology {
   readonly walls: WallRec[]
   readonly joints: JointTopo[]
-  /** `${wall}:${at}` → the wall it meets in a T. */
-  readonly tEnds: Map<string, number>
+  /** `${wall}:${at}` → the T at that end. */
+  readonly tEnds: Map<string, TeeLink>
   readonly notes: Note[]
 }
 
@@ -91,8 +94,7 @@ export function buildTopology (input: PlanInput, walls: WallRec[], notes: Note[]
 
   const cornerLinks: Array<[EndRef, EndRef]> = []
   const linkSeen = new Set<string>()
-  const tCandidates = new Map<string, number>()
-  const tOrder: string[] = []
+  const tCandidates = new Map<string, TeeLink>()
 
   for (const w of walls) {
     if (!w.usable) continue
@@ -136,13 +138,12 @@ export function buildTopology (input: PlanInput, walls: WallRec[], notes: Note[]
         }
         const key = endKey(w.index, c.at)
         if (tCandidates.has(key)) {
-          if (tCandidates.get(key) !== target) {
+          if (tCandidates.get(key)?.other !== target) {
             notes.push({ code: 'connection-conflict', wall: w.id, other: other.id, message: `wall ${w.id}: its ${c.at} meets more than one wall in a T; the first is kept` })
           }
           continue
         }
-        tCandidates.set(key, target)
-        tOrder.push(key)
+        tCandidates.set(key, { wall: w.index, at: c.at, other: target })
       }
     }
   }
@@ -187,15 +188,13 @@ export function buildTopology (input: PlanInput, walls: WallRec[], notes: Note[]
   const cornered = new Set<string>()
   for (const j of joints) for (const e of j.ends) cornered.add(endKey(e.wall, e.at))
   for (const [a, b] of cornerLinks) { cornered.add(endKey(a.wall, a.at)); cornered.add(endKey(b.wall, b.at)) }
-  const tEnds = new Map<string, number>()
-  for (const key of tOrder) {
-    const target = tCandidates.get(key) as number
-    const wall = Number(key.split(':')[0])
+  const tEnds = new Map<string, TeeLink>()
+  for (const [key, tee] of tCandidates) {
     if (cornered.has(key)) {
-      notes.push({ code: 'connection-conflict', wall: walls[wall].id, other: walls[target].id, message: `wall ${walls[wall].id}: an end with both a corner and a T; the corner is kept` })
+      notes.push({ code: 'connection-conflict', wall: walls[tee.wall].id, other: walls[tee.other].id, message: `wall ${walls[tee.wall].id}: an end with both a corner and a T; the corner is kept` })
       continue
     }
-    tEnds.set(key, target)
+    tEnds.set(key, tee)
   }
   return { walls, joints, tEnds, notes }
 }

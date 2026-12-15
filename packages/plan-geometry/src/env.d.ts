@@ -1,19 +1,6 @@
-// The only globals the source may use beyond the language itself. Declared as
-// interfaces so they merge with the full declarations wherever those are also
-// loaded. Anything else (Node modules, process, Buffer, the DOM) is out of
-// reach of the source, so it runs unchanged in a browser.
+// The globals the source may use beyond the language itself: none, so far.
+// Anything a browser or Node adds (console, TextEncoder, process, the DOM) is
+// out of reach until it is declared here, which makes reaching for one a
+// deliberate act and keeps the source running unchanged in a browser.
 
-interface Console {
-  log (...data: unknown[]): void
-  warn (...data: unknown[]): void
-  error (...data: unknown[]): void
-}
-declare var console: Console
-
-interface TextEncoder {
-  encode (input?: string): Uint8Array
-}
-declare var TextEncoder: {
-  prototype: TextEncoder
-  new (): TextEncoder
-}
+export {}

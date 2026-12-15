@@ -1,7 +1,7 @@
 // Each wall's polygon, face ends and edge flags, from its two end regions.
 
 import { keptIntervals, mergeCuts, noteGaps, readGaps } from './gaps.ts'
-import { buildTopology, endKey, EPS, readWalls, type WallRec } from './links.ts'
+import { buildTopology, endKey, EPS, readWalls, type TeeLink, type WallRec } from './links.ts'
 import {
   buildJoints, clampPL, constantPL, COLLINEAR, evalPL, fromFrame, memberPath, pathToFace, pathToPL, toFrame,
   type Frame, type Joined, type PL
@@ -19,9 +19,72 @@ interface EndRegion {
   readonly facePoint: { readonly left: Vec2, readonly right: Vec2 }
 }
 
+/** One wall's result before its edges are flagged. */
+interface Built {
+  readonly status: WallGeometry['status']
+  readonly rings: Vec2[][]
+  readonly lines: Array<[Vec2, Vec2]>
+  readonly faceEnds: WallGeometry['faceEnds']
+}
+
+const NO_FACES: WallGeometry['faceEnds'] = { left: 'none', right: 'none' }
+
+/**
+ * Works in plan-local coordinates: the walls are shifted by an origin near
+ * their centre (a multiple of 1024 m, so the shift is exact and a plan near
+ * the true origin is not moved at all), and every output point is shifted
+ * back. All tolerances are absolute, so this keeps them meaningful for
+ * plans placed far from the origin (a national grid, say).
+ */
 export function computePlanGeometry (input: PlanInput): PlanGeometry {
-  const notes: Note[] = []
   const plan: PlanInput = input !== null && typeof input === 'object' ? input : { walls: [] }
+  const o = localOrigin(plan)
+  if (o[0] === 0 && o[1] === 0) return computeLocal(plan)
+  const shift = (p: Vec2): Vec2 => [p[0] - o[0], p[1] - o[1]]
+  const back = (p: Vec2): Vec2 => [p[0] + o[0], p[1] + o[1]]
+  const walls = (Array.isArray(plan.walls) ? plan.walls : []).map(w =>
+    isPoint(w?.start) && isPoint(w?.end) ? { ...w, start: shift(w.start), end: shift(w.end) } : w)
+  const r = computeLocal({ ...plan, walls })
+  return {
+    walls: r.walls.map(w => ({
+      ...w,
+      rings: w.rings.map(g => ({ points: g.points.map(back), edges: g.edges.map(e => ({ from: back(e.from), to: back(e.to), sharedWith: e.sharedWith })) })),
+      lines: w.lines.map(l => [back(l[0]), back(l[1])] as const),
+      faceEnds: { left: backEnds(w.faceEnds.left, back), right: backEnds(w.faceEnds.right, back) }
+    })),
+    gaps: r.gaps.map(g => ({ ...g, centre: back(g.centre) })),
+    notes: r.notes
+  }
+}
+
+function isPoint (p: unknown): p is Vec2 {
+  return Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1])
+}
+
+function backEnds (e: FaceEnds, back: (p: Vec2) => Vec2): FaceEnds {
+  return e === 'none' ? e : [back(e[0]), back(e[1])]
+}
+
+function localOrigin (plan: PlanInput): Vec2 {
+  let lo: [number, number] = [Infinity, Infinity]
+  let hi: [number, number] = [-Infinity, -Infinity]
+  for (const w of Array.isArray(plan.walls) ? plan.walls : []) {
+    for (const p of [w?.start, w?.end]) {
+      if (!isPoint(p)) continue
+      lo = [Math.min(lo[0], p[0]), Math.min(lo[1], p[1])]
+      hi = [Math.max(hi[0], p[0]), Math.max(hi[1], p[1])]
+    }
+  }
+  if (!Number.isFinite(lo[0])) return [0, 0]
+  const grid = (v: number): number => {
+    const c = Math.round(v / 1024) * 1024
+    return Number.isFinite(c) ? c + 0 : 0
+  }
+  return [grid((lo[0] + hi[0]) / 2), grid((lo[1] + hi[1]) / 2)]
+}
+
+function computeLocal (plan: PlanInput): PlanGeometry {
+  const notes: Note[] = []
   const walls = readWalls(plan, notes)
   const topo = buildTopology(plan, walls, notes)
   const joined = buildJoints(topo, notes)
@@ -31,17 +94,16 @@ export function computePlanGeometry (input: PlanInput): PlanGeometry {
   for (const j of joined.joints) {
     for (const a of j.members) for (const b of j.members) if (a.wall !== b.wall) partners[a.wall].add(b.wall)
   }
-  for (const [key, other] of topo.tEnds) {
-    const wall = Number(key.split(':')[0])
-    partners[wall].add(other)
-    partners[other].add(wall)
+  for (const tee of topo.tEnds.values()) {
+    partners[tee.wall].add(tee.other)
+    partners[tee.other].add(tee.wall)
   }
 
-  const built: Array<{ status: WallGeometry['status'], rings: Vec2[][], lines: Array<[Vec2, Vec2]>, faceEnds: WallGeometry['faceEnds'] }> = []
+  const built: Built[] = []
   for (const w of walls) {
     const f = joined.frames[w.index]
     if (!w.usable || f === null) {
-      built.push({ status: 'dropped', rings: [], lines: [], faceEnds: { left: 'none', right: 'none' } })
+      built.push({ status: 'dropped', rings: [], lines: [], faceEnds: NO_FACES })
       continue
     }
     const startR = endRegion(w, f, 'start', joined, topo.tEnds, walls, notes)
@@ -65,14 +127,14 @@ export function computePlanGeometry (input: PlanInput): PlanGeometry {
         built.push({ status: 'line', rings: [], lines, faceEnds })
       } else {
         notes.push({ code: 'wall-empty', wall: w.id, message: `wall ${w.id}: its joins leave nothing of it; not drawn` })
-        built.push({ status: 'dropped', rings: [], lines: [], faceEnds })
+        built.push({ status: 'dropped', rings: [], lines: [], faceEnds: NO_FACES })
       }
       continue
     }
     noteGaps(w, f, cuts[w.index], startR.f, endR.f, notes)
     if (regionBetween(f, startR.f, endR.f).length === 0) {
       notes.push({ code: 'wall-empty', wall: w.id, message: `wall ${w.id}: its joins leave nothing of it; not drawn` })
-      built.push({ status: 'dropped', rings: [], lines: [], faceEnds })
+      built.push({ status: 'dropped', rings: [], lines: [], faceEnds: NO_FACES })
       continue
     }
     const rings: Vec2[][] = []
@@ -102,7 +164,7 @@ function faceEndsOf (t0: number, t1: number, p0: Vec2, p1: Vec2): FaceEnds {
 }
 
 function endRegion (
-  w: WallRec, f: Frame, at: WallEndName, joined: Joined, tEnds: Map<string, number>, walls: WallRec[], notes: Note[]
+  w: WallRec, f: Frame, at: WallEndName, joined: Joined, tEnds: Map<string, TeeLink>, walls: WallRec[], notes: Note[]
 ): EndRegion {
   const s0 = -w.rw
   const s1 = w.lw
@@ -137,7 +199,7 @@ function endRegion (
     return { f: pf, lineT, linePoint, faceT: { left: tl, right: tr }, facePoint: { left, right } }
   }
 
-  const otherIndex = tEnds.get(endKey(w.index, at))
+  const otherIndex = tEnds.get(endKey(w.index, at))?.other
   if (otherIndex !== undefined) {
     const o = walls[otherIndex]
     const of = joined.frames[otherIndex] as Frame
@@ -155,6 +217,9 @@ function endRegion (
       return square()
     }
     const nearW = sgn > 0 ? o.lw : o.rw
+    // The point (t, s) of this wall's frame lies at offset c0 + t·cu + s·cn
+    // across the other wall's line; solving offset = sgn·nearW for t gives
+    // where the near face crosses this wall at s.
     const c0 = cross(of.u, sub(f.S, of.S))
     const cn = cross(of.u, f.n)
     const tAt = (s: number): number => (sgn * nearW - c0 - s * cn) / cu
@@ -254,10 +319,23 @@ export function ringArea (pts: readonly Vec2[]): number {
   return a / 2
 }
 
+/**
+ * Whether two segments lie on one line, within EPS. The shorter one's ends
+ * are measured against the longer one's line, whose direction is the more
+ * accurate, so the answer is the same whichever edge asks.
+ */
+function collinear (a: Vec2, b: Vec2, p: Vec2, q: Vec2): boolean {
+  const [base, tip, x, y] = distance(a, b) >= distance(p, q) ? [a, b, p, q] : [p, q, a, b]
+  const d = sub(tip, base)
+  const l = length(d)
+  if (l === 0) return false
+  return Math.abs(cross(d, sub(x, base))) / l <= EPS && Math.abs(cross(d, sub(y, base))) / l <= EPS
+}
+
 /** Splits each edge where what it lies along changes, and flags each piece. */
 function flagEdges (
   points: Vec2[], self: number, partners: Set<number>,
-  built: Array<{ status: WallGeometry['status'], rings: Vec2[][] }>, walls: WallRec[]
+  built: Built[], walls: WallRec[]
 ): RingEdge[] {
   const others = [...partners].sort((a, b) => a - b).filter(i => walls[i].filled && built[i].status === 'polygon')
   const edges: RingEdge[] = []
@@ -273,7 +351,7 @@ function flagEdges (
         for (let k = 0; k < ring.length; k++) {
           const p = ring[k]
           const q = ring[(k + 1) % ring.length]
-          if (Math.abs(cross(dir, sub(p, a))) > EPS || Math.abs(cross(dir, sub(q, a))) > EPS) continue
+          if (!collinear(a, b, p, q)) continue
           const u = Math.max(0, Math.min(dot(sub(p, a), dir), dot(sub(q, a), dir)))
           const v = Math.min(len, Math.max(dot(sub(p, a), dir), dot(sub(q, a), dir)))
           if (v - u > EPS) spans.push([u, v, walls[o].id])

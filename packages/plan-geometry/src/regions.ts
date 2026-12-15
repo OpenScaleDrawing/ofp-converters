@@ -6,9 +6,9 @@
 // t <= f. A wall's polygon is then the set between two such functions, which
 // is always a simple polygon (or several).
 
-import { EPS, endKey, type Topology, type WallRec } from './links.ts'
+import { EPS, endKey, type EndRef, type Topology, type WallRec } from './links.ts'
 import type { Note, WallEndName } from './types.ts'
-import { add, ccwAngle, cross, distance, dot, intersectLines, length, normalize, perp, rotate, scale, sub, type Vec2 } from './vec.ts'
+import { add, ccwAngle, cross, distance, dot, intersectLines, normalize, perp, scale, sub, type Vec2 } from './vec.ts'
 
 const DEG = Math.PI / 180
 /** Within this of straight, two walls step rather than mitre. */
@@ -89,12 +89,12 @@ export interface Member {
   readonly cwW: number
 }
 
-export type PairKind = 'mitre' | 'bevel' | 'collinear' | 'bisector'
+export type PairKind = 'mitre' | 'bevel' | 'collinear' | 'point'
 
 /** The divider between members k and k+1 (k+1 counter-clockwise of k). */
 export interface Pair {
   readonly kind: PairKind
-  /** Unit direction of the divider ray from P. */
+  /** Unit direction of the divider ray from P (unused for a point pair). */
   readonly dir: Vec2
   /** Where the facing faces meet (mitre and bevel). */
   readonly M: Vec2 | null
@@ -115,19 +115,17 @@ export interface Joined {
   readonly at: Map<string, [number, number]>
 }
 
-function farEnd (w: WallRec, at: WallEndName): Vec2 { return at === 'start' ? w.end : w.start }
-
 /**
- * Forms each joint's point (the mean of its ends), moves joined ends there,
- * drops an end that leaves in the same direction as another, and computes
- * the dividers.
+ * Forms each joint's point (the mean of its ends) and moves joined ends
+ * there. Then, on the moved lines, an end leaving a joint in the same
+ * direction as another leaves the joint (the later wall's); if that wall is
+ * also joined to the same wall at its other end, it leaves that joint too,
+ * so a doubled wall is drawn as two free walls rather than one hidden
+ * inside the other. A joint left with one end dissolves. Then the dividers.
  */
 export function buildJoints (topo: Topology, notes: Note[]): Joined {
   const walls = topo.walls
-  const moved = new Map<string, Vec2>()
-  const survivors: Array<{ P: Vec2, ends: Array<{ wall: number, at: WallEndName }> }> = []
-
-  for (const j of topo.joints) {
+  const groups = topo.joints.map(j => {
     let sx = 0
     let sy = 0
     for (const e of j.ends) {
@@ -135,65 +133,78 @@ export function buildJoints (topo: Topology, notes: Note[]): Joined {
       sx += p[0]; sy += p[1]
     }
     const P: Vec2 = [sx / j.ends.length, sy / j.ends.length]
-    const dirOf = (e: { wall: number, at: WallEndName }): Vec2 => {
-      const w = walls[e.wall]
-      const away = sub(farEnd(w, e.at), P)
-      return length(away) > EPS ? normalize(away) : normalize(e.at === 'start' ? sub(w.end, w.start) : sub(w.start, w.end))
-    }
-    let ends = sortEnds(j.ends.map(e => ({ ...e, d: dirOf(e) })))
-    // Two ends leaving in the same direction: the later wall's end leaves the joint.
-    for (let changed = true; changed && ends.length >= 2;) {
-      changed = false
-      for (let i = 0; i < ends.length; i++) {
-        const a = ends[i]
-        const b = ends[(i + 1) % ends.length]
-        if (a === b) continue
-        if (Math.abs(cross(a.d, b.d)) < 1e-9 && dot(a.d, b.d) > 0) {
-          const later = (b.wall > a.wall || (b.wall === a.wall && b.at === 'end')) ? b : a
-          const earlier = later === a ? b : a
-          notes.push({ code: 'same-direction', wall: walls[later.wall].id, other: walls[earlier.wall].id, message: `wall ${walls[later.wall].id}: leaves a joint in the same direction as ${walls[earlier.wall].id}; its end is left square` })
-          ends = ends.filter(e => e !== later)
-          changed = true
-          break
+    return { P, ends: j.ends.slice() }
+  })
+
+  const framesFor = (): Array<Frame | null> => {
+    const moved = new Map<string, Vec2>()
+    for (const g of groups) if (g.ends.length >= 2) for (const e of g.ends) moved.set(endKey(e.wall, e.at), g.P)
+    return walls.map(w => {
+      if (!w.usable) return null
+      const S = moved.get(endKey(w.index, 'start')) ?? w.start
+      const E = moved.get(endKey(w.index, 'end')) ?? w.end
+      const L = distance(S, E)
+      // A joined wall shorter than the tolerance keeps its own direction.
+      const u = L > EPS ? normalize(sub(E, S)) : normalize(sub(w.end, w.start))
+      return { S, E, u, n: perp(u), L }
+    })
+  }
+  const membersOf = (ends: EndRef[], frames: Array<Frame | null>): Member[] => sortEnds(ends.map(e => {
+    const f = frames[e.wall] as Frame
+    const w = walls[e.wall]
+    const d = e.at === 'start' ? f.u : scale(f.u, -1)
+    // Counter-clockwise of u is the left; of -u, the right.
+    return { wall: e.wall, at: e.at, d, ccwW: e.at === 'start' ? w.lw : w.rw, cwW: e.at === 'start' ? w.rw : w.lw }
+  }))
+
+  let frames = framesFor()
+  for (let changed = true; changed;) {
+    changed = false
+    for (const g of groups) {
+      if (g.ends.length < 2) continue
+      const members = membersOf(g.ends, frames)
+      for (let i = 0; i < members.length && !changed; i++) {
+        const a = members[i]
+        const b = members[(i + 1) % members.length]
+        if (a === b || Math.abs(cross(a.d, b.d)) >= 1e-9 || dot(a.d, b.d) <= 0) continue
+        const later = (b.wall > a.wall || (b.wall === a.wall && b.at === 'end')) ? b : a
+        const earlier = later === a ? b : a
+        notes.push({ code: 'same-direction', wall: walls[later.wall].id, other: walls[earlier.wall].id, message: `wall ${walls[later.wall].id}: leaves a joint in the same direction as ${walls[earlier.wall].id}; its end is left square` })
+        g.ends = g.ends.filter(e => !(e.wall === later.wall && e.at === later.at))
+        for (const h of groups) {
+          if (h === g || !h.ends.some(e => e.wall === earlier.wall)) continue
+          const before = h.ends.length
+          h.ends = h.ends.filter(e => e.wall !== later.wall)
+          if (h.ends.length !== before) notes.push({ code: 'same-direction', wall: walls[later.wall].id, other: walls[earlier.wall].id, message: `wall ${walls[later.wall].id}: doubles ${walls[earlier.wall].id}; its other end is left square too` })
         }
+        changed = true
       }
+      if (changed) break
     }
-    if (ends.length < 2) continue
-    survivors.push({ P, ends })
-    for (const e of ends) moved.set(endKey(e.wall, e.at), P)
+    if (changed) frames = framesFor()
   }
 
-  const frames: Array<Frame | null> = walls.map(w => {
-    if (!w.usable) return null
-    const S = moved.get(endKey(w.index, 'start')) ?? w.start
-    const E = moved.get(endKey(w.index, 'end')) ?? w.end
-    for (const [at, from, to] of [['start', w.start, S], ['end', w.end, E]] as const) {
+  for (const w of walls) {
+    const f = frames[w.index]
+    if (f === null) continue
+    for (const [at, from, to] of [['start', w.start, f.S], ['end', w.end, f.E]] as const) {
       const m = distance(from, to)
       if (m > 1e-6) notes.push({ code: 'end-moved', wall: w.id, message: `wall ${w.id}: its ${at} moved ${Math.round(m * 1e6) / 1e6} m to the point where its joined ends meet` })
     }
-    const L = distance(S, E)
-    // A joined wall shorter than the tolerance keeps its own direction.
-    const u = L > EPS ? normalize(sub(E, S)) : normalize(sub(w.end, w.start))
-    return { S, E, u, n: perp(u), L }
-  })
+  }
 
   const joints: Joint[] = []
   const at = new Map<string, [number, number]>()
-  for (const j of survivors) {
-    const members: Member[] = sortEnds(j.ends.map(e => {
-      const f = frames[e.wall] as Frame
-      const w = walls[e.wall]
-      const d = e.at === 'start' ? f.u : scale(f.u, -1)
-      // Counter-clockwise of u is the left; of -u, the right.
-      return { wall: e.wall, at: e.at, d, ccwW: e.at === 'start' ? w.lw : w.rw, cwW: e.at === 'start' ? w.rw : w.lw }
-    }))
+  for (const g of groups) {
+    if (g.ends.length < 2) continue
+    const members = membersOf(g.ends, frames)
     const pairs: Pair[] = []
     for (let k = 0; k < members.length; k++) {
-      pairs.push(makePair(j.P, members[k], members[(k + 1) % members.length], walls, members.length === 2))
+      pairs.push(makePair(g.P, members[k], members[(k + 1) % members.length], walls, members.length === 2))
     }
     const index = joints.length
     members.forEach((m, k) => at.set(endKey(m.wall, m.at), [index, k]))
-    joints.push({ P: j.P, members, pairs })
+    joints.push({ P: g.P, members, pairs })
   }
   return { frames, joints, at }
 }
@@ -230,14 +241,16 @@ function makePair (P: Vec2, a: Member, b: Member, walls: WallRec[], twoWalls: bo
   const collinear = (): Pair => ({ kind: 'collinear', dir: perp(normalize(sub(a.d, b.d))), M: null, C: null })
   if (offStraight <= COLLINEAR || (offStraight <= COLLINEAR_WIDE && (far(M) || far(M2)))) return collinear()
   if (M === null || distance(P, M) <= EPS) {
-    return { kind: 'bisector', dir: rotate(a.d, theta / 2), M: null, C: null }
+    // Both facing faces pass through P (both facing widths 0). The divider
+    // is the wedge's bisector, but neither strip enters the wedge, so its
+    // direction never shows: every path and face end here is P.
+    return { kind: 'point', dir: a.d, M: null, C: null }
   }
   const dir = normalize(sub(M, P))
+  // A convex divider always points behind both walls (DESIGN-NOTES, Bevel),
+  // so a long convex mitre is always bevelled.
   if (theta > Math.PI && distance(P, M) > BEVEL_RATIO * T) {
-    if (dot(dir, a.d) < 0 && dot(dir, b.d) < 0) {
-      return { kind: 'bevel', dir, M, C: add(P, scale(dir, BEVEL_RATIO * T)) }
-    }
-    return collinear()
+    return { kind: 'bevel', dir, M, C: add(P, scale(dir, BEVEL_RATIO * T)) }
   }
   return { kind: 'mitre', dir, M, C: null }
 }
@@ -248,6 +261,7 @@ function makePair (P: Vec2, a: Member, b: Member, walls: WallRec[], twoWalls: bo
  * face). Its last point is the face's end at this joint.
  */
 export function pathToFace (P: Vec2, pair: Pair, m: Member, side: 1 | -1): Vec2[] {
+  if (pair.kind === 'point') return [P]
   const [q, e] = faceLine(P, m, side)
   if (pair.kind === 'mitre') return [P, pair.M as Vec2]
   if (pair.kind === 'bevel') {
