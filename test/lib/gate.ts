@@ -259,7 +259,7 @@ export function runGate (opts: GateOptions): GateResult {
       const count = Object.keys(inputs).filter(k => k.startsWith('llm-') && present(k)).length
       if (count < (llm.min ?? 0)) problems.push(`${count} LLM files present, llm/files needs at least ${llm.min}`)
     }
-    verdict('5', 'every external input in scope is present', problems)
+    verdict('5', 'every external input a check in scope names (needs), and the LLM files llm/files requires, are present', problems)
   }
 
   // Rule 6

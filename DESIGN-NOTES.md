@@ -180,9 +180,11 @@ characters), and `ofp/pin` fails unless the lock and the installed tree name
 the same commit. The `ofp` fixture manifest hashes the package's examples,
 conformance cases, schema and checks module, so a pin move that changes any of
 them fails `manifest/ofp` until the manifest is rewritten and reviewed.
-`ofp/issues/kinds` covers the problems the checks report that the conformance
-cases do not (wrong references, levels in a file with none, stair loops, the
-ring problems, the warnings), each from a clean OFP example with one edit.
+`ofp/issues/kinds` has one case for each kind of problem the checks report that
+the conformance cases do not (wrong references, levels in a file with none,
+stair loops, the three ring problems), and two of the warnings, each from a
+clean OFP example with one edit. A kind is covered through one of its sources
+only; the manifest is what guards the rest of the checks module.
 
 ## Generated OFP types
 

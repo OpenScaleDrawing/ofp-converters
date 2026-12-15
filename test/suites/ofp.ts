@@ -79,11 +79,17 @@ export default function suite (_s: SuiteContext): Case[] {
           if (valid !== (k.schema === 'valid')) {
             problems.push(`${k.file}: expected schema ${k.schema}, got ${valid ? 'valid' : `invalid (${r.schemaErrors.map(e => e.message).join('; ')})`}`)
           }
+          const reported = [...r.referenceIssues, ...r.ringIssues]
           if (k.issue && !r.referenceIssues.some(i => i.issue === k.issue)) {
             problems.push(`${k.file}: expected ${k.issue}, not detected`)
           }
-          // Nothing else may be reported: a case expects its one issue, or none.
-          const unexpected = [...r.referenceIssues, ...r.ringIssues].filter(i => i.issue !== k.issue)
+          // Nothing else may be reported: a case expects its one issue, once, or none.
+          // A second issue of the expected kind counts as unexpected too.
+          let expectedSeen = false
+          const unexpected = reported.filter(i => {
+            if (i.issue === k.issue && !expectedSeen) { expectedSeen = true; return false }
+            return true
+          })
           if (unexpected.length) problems.push(`${k.file}: unexpected ${unexpected.map(i => `${i.issue} (${i.detail})`).join('; ')}`)
           c.count(1)
         }
@@ -185,7 +191,7 @@ export default function suite (_s: SuiteContext): Case[] {
           { name: 'two-level house, unedited', doc: house(), issues: [] },
           { name: 'opening on a room', doc: wrongReference, issues: ['wrong-reference'] },
           { name: 'level named in a file with no levels', doc: levelWithoutLevels, issues: ['dangling-reference', 'level-without-levels'] },
-          { name: 'stairs on each other\'s landings', doc: stairLoop, issues: ['stair-loop'] },
+          { name: 'stairs on each other\'s landings', doc: stairLoop, issues: ['stair-loop', 'stair-loop'] },
           { name: 'ring repeating its first point', doc: ring([[0, 0], [4, 0], [4, 3], [0, 3], [0, 0]]), issues: ['ring-closed'] },
           { name: 'ring with consecutive equal points', doc: ring([[0, 0], [4, 0], [4, 0], [4, 3], [0, 3]]), issues: ['ring-duplicate-point'] },
           { name: 'ring crossing itself', doc: ring([[0, 0], [4, 3], [4, 0], [0, 3]]), issues: ['ring-self-intersection'] },
@@ -196,7 +202,7 @@ export default function suite (_s: SuiteContext): Case[] {
         for (const k of cases) {
           const r = checkOfp(k.doc)
           if (r.schemaErrors.length) problems.push(`${k.name}: not valid against the schema (${r.schemaErrors.map(e => e.message).join('; ')})`)
-          const got = [...new Set([...r.referenceIssues, ...r.ringIssues].map(i => i.issue))].sort()
+          const got = [...r.referenceIssues, ...r.ringIssues].map(i => i.issue).sort()
           if (!isDeepStrictEqual(got, [...k.issues].sort())) problems.push(`${k.name}: issues ${JSON.stringify(got)}, expected ${JSON.stringify(k.issues)}`)
           const wantWarning = k.warnings
           if (wantWarning === undefined ? r.warnings.length > 0 : !(r.warnings.length === 1 && r.warnings[0].includes(wantWarning))) {

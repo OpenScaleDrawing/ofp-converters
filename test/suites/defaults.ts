@@ -176,13 +176,21 @@ function walkSchema (schema: JsonObject): { defaults: SchemaDefault[], arrays: S
   // A site as it is found: where it is, and the conditions found on the way, each
   // on the object at one path.
   interface Anchor { kind: string, path: string, whens: Array<{ at: string, when: Record<string, Json> }> }
+  // References that belong to an element but cannot be written as a site (under a
+  // condition on an ancestor, say), by the definition they point to.
+  const unwritable = new Map<string, string[]>()
   const anchors = (def: string, seen: Set<string> = new Set()): Anchor[] => {
     if (TOP_KINDS.has(def)) return [{ kind: def, path: '', whens: [] }]
     if (seen.has(def)) return []
     const out: Anchor[] = []
     for (const r of refs.filter(x => x.to === def && x.from !== '')) {
       const w = walkPath(defs[r.from], r.steps, false)
-      if (!w) continue
+      if (!w) {
+        // Not the same as belonging to no element: the reference is from a
+        // definition that is part of one, by a path the walk cannot follow.
+        if (anchors(r.from, new Set([...seen, def])).length > 0) unwritable.set(def, [...(unwritable.get(def) ?? []), `/$defs/${r.from}/${r.steps.join('/')}`])
+        continue
+      }
       for (const a of anchors(r.from, new Set([...seen, def]))) {
         const at = a.path + w.path
         out.push({ kind: a.kind, path: at, whens: Object.keys(w.when).length ? [...a.whens, { at, when: w.when }] : a.whens })
@@ -195,7 +203,11 @@ function walkSchema (schema: JsonObject): { defaults: SchemaDefault[], arrays: S
   // than the property's holder cannot be written as a site, and is reported.
   const sitesOf = (def: string, steps: string[], root: Json): { sites: Site[], problem?: string, unanchored?: boolean } => {
     if (def === '') return { sites: [], unanchored: true, problem: 'a property of the file itself: there is no file-level table to check it against' }
-    if (anchors(def).length === 0) return { sites: [], unanchored: true, problem: 'not part of any element or level: no table to check it against' }
+    if (anchors(def).length === 0) {
+      const via = unwritable.get(def)
+      if (via) return { sites: [], problem: `referenced through ${via.join(', ')}, which cannot be written as a site` }
+      return { sites: [], unanchored: true, problem: 'not part of any element or level: no table to check it against' }
+    }
     const w = walkPath(root, steps, true)
     if (!w) return { sites: [], problem: 'no element path found for this property' }
     const sites: Site[] = []
@@ -334,10 +346,6 @@ function probeExpr (kind: string, site: Site, expr: string): string | undefined 
   return undefined
 }
 
-// Oracle entries whose condition is on the element, not on the object holding
-// the property (a curve point's `in` and `out`, when the shape's kind is curve).
-const ON_ANCESTOR = new Set(['shape /points/*/in', 'shape /points/*/out'])
-
 // The values a property takes anywhere in the schema (`enum`s and `if` consts),
 // and one that no schema names.
 function valuesOf (schema: JsonObject, prop: string): Json[] {
@@ -356,20 +364,23 @@ function valuesOf (schema: JsonObject, prop: string): Json[] {
   return out.filter((v, i) => out.findIndex(w => isDeepStrictEqual(w, v)) === i)
 }
 
+// A curve's points are the only point objects, so a default for one is asked of a
+// whole curve shape, not of a bare object standing in for the point.
+function checkCurvePoint (kind: string, e: OracleEntry): string | undefined {
+  const m = /^\/points\/\*\/(\w+)$/.exec(e.path)
+  if (kind !== 'shape' || !m || e.value === undefined) return undefined
+  const curve = { kind: 'curve', points: [{ at: [0, 0] }, { at: [1, 0] }, { at: [2, 1] }] }
+  const got = defaultFor(kind, `/points/1/${m[1]}`, curve)
+  if (!isDeepStrictEqual(got?.value, e.value)) return `a curve's point ${e.path}: the table gives ${JSON.stringify(got?.value)}, expected ${JSON.stringify(e.value)}`
+  return undefined
+}
+
 // A default with a condition is absent where the condition does not hold, unless
 // the oracle has an entry for that other value. Each condition value is replaced
 // by every value the schema gives that property.
 function checkWhenAbsent (schema: JsonObject, oracle: OracleEntry[], kind: string, e: OracleEntry): string[] {
   const problems: string[] = []
   const when = e.when ?? {}
-  if (ON_ANCESTOR.has(`${kind} ${e.path}`)) {
-    // The condition is on the shape, and the property is on a point: a polyline's
-    // points are pairs, which hold no property at all.
-    const { pointer } = holderFor({ kind, path: e.path, when: {} })
-    const got = defaultFor(kind, pointer, { kind: 'polyline', points: [[0, 0], [1, 1]] })
-    if (got) problems.push(`${kind} ${e.path}: the table gives ${JSON.stringify(got.value)} for a polyline's point`)
-    return problems
-  }
   for (const [p, v] of Object.entries(when)) {
     const prop = tokens(p).at(-1) ?? ''
     for (const alt of valuesOf(schema, prop)) {
@@ -463,6 +474,8 @@ export default function suite (_s: SuiteContext): Case[] {
             const p = checkSite(kind, { kind, path: e.path, when: e.when ?? {} }, want)
             if (p) problems.push(p)
             problems.push(...checkWhenAbsent(schema, oracle, kind, e))
+            const pointProblem = checkCurvePoint(kind, e)
+            if (pointProblem) problems.push(pointProblem)
           }
           if (e.expr === 'own-band' && kindsOf(e.kind).includes('shape')) {
             // A closed shape with a fill is in filledShapes; an open one never is.
@@ -489,7 +502,7 @@ export default function suite (_s: SuiteContext): Case[] {
       id: 'defaults/empty-arrays',
       run (c) {
         // Every optional array-valued element property that may be empty has the
-        // default [] (spec section 3.3), whether or not the oracle lists it.
+        // default [] (DESIGN-NOTES.md, "OFP defaults"), whether or not the oracle lists it.
         const schema = c.parseJson(fs.readFileSync(ofpSchemaPath(), 'utf8'), 'the OFP schema')
         if (!isObject(schema)) throw new DidNotRun('the OFP schema is not an object')
         const problems: string[] = []

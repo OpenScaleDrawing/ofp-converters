@@ -446,22 +446,16 @@
   {
     "kind": "shape",
     "path": "/points/*/in",
-    "when": {
-      "/kind": "curve"
-    },
     "value": [
       0,
       0
     ],
     "section": "7.2",
-    "note": "7.2: 'A missing handle is [0, 0]'. Applies to curve points only (a polyline's points are plain arrays). The `when` is read against the shape, not the curve point."
+    "note": "7.2: 'A missing handle is [0, 0]'. Applies to curve points only (a polyline's points are plain arrays), so there is no condition: a point that is an object is a curve's."
   },
   {
     "kind": "shape",
     "path": "/points/*/out",
-    "when": {
-      "/kind": "curve"
-    },
     "value": [
       0,
       0
