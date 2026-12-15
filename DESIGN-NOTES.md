@@ -227,6 +227,19 @@ residue is not applied: a reported loss, never a wrong restore. Applying them wo
 make every fingerprint depend on other elements, which a change elsewhere in the
 file could then break.
 
+A scale bar's `units` is the one element-local default that reads the file: its
+default is the file's `displayUnits`. The canonical form is given `displayUnits`
+and removes a `units` equal to it, as the specification's default says. This
+does not make fingerprints depend on the header in practice: the converter never
+writes a scale bar `units`, so the core it fingerprints has none, and a scale bar
+with no `units` has the same fingerprint whatever `displayUnits` is. The header
+matters only when another tool has written `units` out: equal to `displayUnits`
+it is removed (a default written out is not an edit), and different it is kept,
+which changes the fingerprint (SimpleDraw labels a scale bar in the drawing's own
+units, so a different unit is a real loss, and reported). Not passing
+`displayUnits` would make a tool that writes every default out break every scale
+bar's fingerprint and lose its residue for nothing.
+
 Two tests hold the table to sources it was not written from: every `default`
 keyword in the schema, and `test/expected/ofp-defaults.json`, listed from the
 specification's prose tables by someone who had not seen the table. Its context
@@ -236,3 +249,76 @@ default) and with a second input, a default with a condition is checked to be
 absent where the condition does not hold, and a third test requires `[]` for
 every optional array property that may be empty. A default returned from the
 table is always a copy, never the element's own value.
+
+## Fingerprints
+
+A residue applies only while its element's core is still what it was written
+against, and the fingerprint is how the converter tells. It is the first 16 hex
+digits of the SHA-256 of a canonical form, RFC 8785 JSON of
+`{ "core": <element>, "reads": { "<id>": … } }`, where `reads` holds the
+properties of other elements the element's rebuild reads (an opening reads its
+wall's widths), and is left out when it reads none. `ALSO_COVERS` in
+`src/simpledraw/fingerprint.ts` is that table, by relation; resolving a relation
+in a file belongs to the rule for the kind.
+
+The canonical form exists so that rewriting a file without changing it is not
+mistaken for an edit. In order:
+
+- `extensions` and `derived` are dropped, from the element's top level only;
+  deeper, a key of either name is a value like any other.
+- Orientation angles (`rotation`, `direction`, `startAngle`, `northAngle`, at any
+  depth) are reduced into [0, 360), so -90 and 270 are the same. A `sweep` is not
+  an orientation: 0 and 360 differ.
+- Every number is rounded to four places with `Math.round(x * 1e4) / 1e4`: a value
+  exactly half-way goes up, towards +infinity (0.12345 is 0.1235, and -0.00125 is
+  -0.0012). -0 is written 0, and an orientation that rounds to 360 is 0.
+- Colours (`stroke`, `fill`, `color`, at any depth) are lower-cased.
+- A wall's or a separator's `connections` are sorted by `at`, `to`, `toEnd` (an
+  absent `toEnd` first), since their order means nothing. Every other array keeps
+  its order.
+- Properties equal to their default are removed, at any depth (`src/ofp/defaults.ts`;
+  an empty optional list is a default too). Each default is asked of the element as
+  it was before anything was removed, so the order of removal cannot matter. Context
+  defaults are never removed (see "OFP defaults").
+- An object property left empty is removed, whether it was emptied by removing
+  defaults (`stacking: { order: 0 }`) or written empty (`style: {}`): neither says
+  anything. Members of arrays are never removed.
+
+In `reads`, each element is put in canonical form by its own kind's defaults, and
+then the properties read are picked from it. A property that is absent, or equal to
+its default, reads as `null`, so writing a default out inside `reads` is not an
+edit either; an element the file does not have reads as `null`. The file's
+`metadata` (a compass reads `northAngle`) is keyed `#metadata`, which cannot be an
+OFP id.
+
+An edit smaller than the rounding goes unnoticed; the residue then applies to the
+edited core, which is harmless because a residue holds nothing core holds. A value
+another tool rounds the other way across a boundary breaks the fingerprint, and the
+element is reported as changed: a reported loss, never a wrong restore.
+
+## The residue
+
+An element's residue (`extensions.simpledraw`) is `{ fp, ids, set, unset, drop }`.
+Pointers are RFC 6901 pointers into the SimpleDraw elements rebuilt from the
+element's core, keyed by SimpleDraw id, so one OFP element can carry entries for
+several SimpleDraw elements. An `extensions.simpledraw` without an `fp` string is
+not a residue and is ignored.
+
+The diff descends into objects and sets arrays whole, as it sets any value whose
+type changed; a whole missing element is one `set`, a whole extra one an `unset`.
+Equality is JSON equality, so 0 and -0 do not differ. Applying is `set` then
+`unset`; a `set` creates the missing objects on its path, and a path through a
+value that is not an object (or the name `__proto__`) cannot be applied.
+
+Residues apply in OFP list order. Several carriers may restore the same thing (a
+point two walls share restores its own keys from both), but only with the same
+value: the first carrier in order wins, and one that disagrees with it at any
+pointer is not applied at all, so nothing of an element is half restored. A
+carrier whose entries cannot be applied is not applied either. Each is returned
+for the report. A generated sibling's `drop` (a grid's lines) applies only when its
+own fingerprint matched and its parent's residue applied.
+
+A point id a residue names is claimed by the first wall end the rebuild gives it
+to; a later end shares it only within `POINT_ID_DISTANCE` (1e-6 m) of that first
+end, and otherwise gets a new point.
+

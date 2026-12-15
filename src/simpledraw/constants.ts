@@ -1,0 +1,59 @@
+// Every tolerance and provisional value the converter uses, in one place. A value
+// marked provisional is a judgement no sample settles; each tolerance is tested
+// by a case just inside it and one just outside it.
+
+// ---- Fingerprints -------------------------------------------------------------
+
+// Numbers are compared to four decimal places (OFP's length precision, 0.1 mm).
+export const FINGERPRINT_PLACES = 4
+// A fingerprint is the first 16 hex digits of a SHA-256.
+export const FINGERPRINT_HEX_DIGITS = 16
+
+// ---- Points and ids -------------------------------------------------------------
+
+// A point id a residue names for two ends names both only if they are within
+// this distance (m); otherwise it names the first, and the other gets a new point.
+export const POINT_ID_DISTANCE = 1e-6
+// Corner ends this close (m) share a point without moving.
+export const POINT_SHARING = 1e-6
+
+// ---- Walls and joins (provisional) ------------------------------------------------
+
+// A wall whose total thickness is at most this (m) is internal; thicker is external.
+export const INTERNAL_WALL_MAX_THICKNESS = 0.15
+// A corner gap, or a T end short of its host's face, is joined up to this (m).
+export const JOIN_LIMIT = 0.5
+
+// ---- Staircases (provisional) -----------------------------------------------------
+
+// A part's bottom edge this close (m) to the previous part's top chains to it.
+export const STAIR_CHAINING = 0.01
+// A straight landing this close (m) in length to one going matches the stair pattern.
+export const STAIR_PATTERN = 0.001
+// Two parts' risers are equal within this (m).
+export const RISER_EQUALITY = 1e-9
+
+// ---- Items and drawing order (provisional) ------------------------------------------
+
+// Units this close (m) belong to one worktop run.
+export const WORKTOP_RUN = 0.005
+// Two footprints overlap when they share more than this area (m²).
+export const OVERLAP_AREA = 1e-6
+// Of two elements tied exactly in drawing order, the later is drawn in front.
+export const TIE_LATER_IN_FRONT = true
+// A text's drawn width is estimated as its longest line times this many ems.
+export const TEXT_WIDTH_EM = 0.55
+
+// ---- Reading other tools' files (provisional) ----------------------------------------
+
+// The gap (m) left between levels laid out side by side.
+export const LEVEL_GAP = 2
+// The size (m) of a level's or a room's label.
+export const LEVEL_LABEL_SIZE = 0.3
+// The size (m) of the text naming the type of an OFP item SimpleDraw has no type
+// for, drawn on the outline that stands in for it.
+export const ITEM_TYPE_LABEL_SIZE = 0.1
+// Two curves differ visibly when sampled points are further apart than this (m),
+// sampling each span at CURVE_SAMPLES points.
+export const CURVE_HANDLE_TOLERANCE = 0.001
+export const CURVE_SAMPLES = 24

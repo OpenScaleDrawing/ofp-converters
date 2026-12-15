@@ -1,0 +1,338 @@
+// The canonical form and the fingerprint (DESIGN-NOTES.md, "Fingerprints"):
+// each decided detail of the canonical form, the rewrites by another tool it must
+// not notice, and the edits it must.
+
+import { check, fail, type Case, type CaseContext, type SuiteContext } from '../lib/case.ts'
+import { CONTEXT_DEFAULTS } from '../../src/ofp/defaults.ts'
+import { canonicalJson } from '../../src/util/jcs.ts'
+import { isJsonObject, type Json, type JsonObject } from '../../src/util/json.ts'
+import { getAt, parsePointer } from '../../src/util/pointer.ts'
+import {
+  METADATA_KEY, canonicalElement, canonicalForm, fingerprint, type FingerprintContext, type ReadElement
+} from '../../src/simpledraw/fingerprint.ts'
+import { CONTEXT_EXPRS, OWN_BAND, holderFor, kindsOf, loadOracle } from './defaults.ts'
+
+const show = (v: unknown): string => JSON.stringify(v)
+
+const DOOR: JsonObject = {
+  id: 'o-1', wall: 'w-1', kind: 'door', position: 1.2, width: 0.9, hingeEnd: 'end', swingSide: 'right', insetFace: 'right'
+}
+const WALL: JsonObject = { id: 'w-1', start: [0, 0], end: [4, 0], leftWidth: 0.3, rightWidth: 0 }
+const wallRead = (element: JsonObject | undefined): ReadElement => ({ id: 'w-1', kind: 'wall', element, read: ['leftWidth', 'rightWidth'] })
+
+const fpOf = (kind: string, core: JsonObject, reads: ReadElement[] = [], ctx: FingerprintContext = {}): string => fingerprint(kind, core, reads, ctx)
+const doorFp = (core: JsonObject, wall: JsonObject = WALL): string => fpOf('opening', core, [wallRead(wall)])
+
+function same (what: string, a: string, b: string): void {
+  if (a !== b) fail(`${what}: the fingerprint changed (${a} → ${b})`)
+}
+function differs (what: string, a: string, b: string): void {
+  if (a === b) fail(`${what}: the fingerprint did not change (${a})`)
+}
+
+const edit = (v: JsonObject, f: (x: JsonObject) => void): JsonObject => {
+  const x = structuredClone(v)
+  f(x)
+  return x
+}
+
+function setAt (root: JsonObject, pointer: string, value: Json): void {
+  const ts = parsePointer(pointer)
+  let cur: Json = root
+  for (const t of ts.slice(0, -1)) cur = Array.isArray(cur) ? cur[Number(t)] : (cur as JsonObject)[t]
+  const last = ts[ts.length - 1]
+  if (Array.isArray(cur)) cur[Number(last)] = value
+  else (cur as JsonObject)[last] = value
+}
+
+// Every key of every object, at any depth, in reverse order.
+function reverseKeys (v: Json): Json {
+  if (Array.isArray(v)) return v.map(reverseKeys)
+  if (!isJsonObject(v)) return v
+  const out: JsonObject = {}
+  for (const k of Object.keys(v).reverse()) out[k] = reverseKeys(v[k])
+  return out
+}
+
+// The value an oracle entry's default takes in `element`, after setting up
+// whatever its expression reads. Undefined for an expression this test cannot
+// write out.
+function writtenDefault (kind: string, expr: string | undefined, value: Json | undefined, element: JsonObject, ctx: FingerprintContext): Json | undefined {
+  if (expr === undefined) return value
+  if (expr === 'half-width') { element.width = 1.6; return 0.8 }
+  if (expr === 'display-units') { ctx.displayUnits = 'ftIn'; return 'ftIn' }
+  if (expr === 'own-band') {
+    if (kind !== 'shape') return OWN_BAND[kind]
+    element.kind = 'polyline'
+    return 'shapes'
+  }
+  if (expr.startsWith('same-as:')) {
+    const from = expr.slice('same-as:'.length)
+    setAt(element, from, 1.1)
+    return 1.1
+  }
+  return undefined
+}
+
+export default function suite (_s: SuiteContext): Case[] {
+  return [
+    // ---- Decided details of the canonical form ----------------------------------
+    {
+      id: 'fingerprint/canonical/rounding-boundary',
+      run () {
+        // Four places, half-way cases up (towards +infinity): x * 1e4 is exactly n + 0.5 here.
+        const at = (p: number): string => doorFp({ ...DOOR, position: p })
+        same('0.12345 against 0.1235', at(0.12345), at(0.1235))
+        differs('0.12345 against 0.1234', at(0.12345), at(0.1234))
+        same('2.00025 against 2.0003', at(2.00025), at(2.0003))
+        same('-0.00125 against -0.0012', at(-0.00125), at(-0.0012))
+        differs('-0.00125 against -0.0013', at(-0.00125), at(-0.0013))
+        // A value that rounds to zero is 0, never -0.
+        const c = canonicalElement('opening', { ...DOOR, position: -0.00004 })
+        check(Object.is(c.position, 0), `-0.00004 became ${Object.is(c.position, -0) ? '-0' : show(c.position)}`)
+      }
+    },
+    {
+      id: 'fingerprint/canonical/stacking-order-zero',
+      run () {
+        const base = doorFp(DOOR)
+        same('stacking: { order: 0 } written out', base, doorFp({ ...DOOR, stacking: { order: 0 } }))
+        same('stacking with its own band and order 0', base, doorFp({ ...DOOR, stacking: { band: 'openings', order: 0 } }))
+        differs('stacking order 1', base, doorFp({ ...DOOR, stacking: { order: 1 } }))
+        check(!('stacking' in canonicalElement('opening', { ...DOOR, stacking: { order: 0 } })), 'an emptied stacking object was kept')
+      }
+    },
+    {
+      id: 'fingerprint/canonical/empty-object-written',
+      run () {
+        // An object property written empty says nothing, as one emptied by removing defaults.
+        const base = doorFp(DOOR)
+        same('style: {} written out', base, doorFp({ ...DOOR, style: {} }))
+        same('style: { dash: "solid" } written out', base, doorFp({ ...DOOR, style: { dash: 'solid' } }))
+        differs('style: { dash: "dashed" }', base, doorFp({ ...DOOR, style: { dash: 'dashed' } }))
+        // An array keeps its members, empty objects included.
+        const s = canonicalElement('stair', { id: 's', segments: [{}, { type: 'flight' }] })
+        check(show(s.segments) === '[{},{"type":"flight"}]', `an array lost a member: ${show(s.segments)}`)
+      }
+    },
+    {
+      id: 'fingerprint/canonical/rule-without-reads',
+      run () {
+        const form = canonicalForm('opening', DOOR)
+        check(form === canonicalJson({ core: canonicalElement('opening', DOOR) }), `the form without reads was ${form}`)
+        check(!form.includes('"reads"'), 'the form names reads though the rule reads nothing')
+        same('reads given as an empty list', fpOf('opening', DOOR), fpOf('opening', DOOR, []))
+      }
+    },
+    {
+      id: 'fingerprint/canonical/absent-in-reads',
+      run () {
+        const noRight = edit(WALL, w => { delete w.rightWidth })
+        const form = canonicalForm('opening', DOOR, [wallRead(noRight)])
+        check(form.includes('"reads":{"w-1":{"leftWidth":0.3,"rightWidth":null}}'), `an absent property did not read as null: ${form}`)
+        const gone = canonicalForm('opening', DOOR, [wallRead(undefined)])
+        check(gone.includes('"reads":{"w-1":null}'), `an absent element did not read as null: ${gone}`)
+        differs('rightWidth 0 against absent', doorFp(DOOR, WALL), doorFp(DOOR, noRight))
+        differs('the wall present against absent', doorFp(DOOR, WALL), fpOf('opening', DOOR, [wallRead(undefined)]))
+      }
+    },
+    {
+      id: 'fingerprint/canonical/connections-empty',
+      run () {
+        same('connections: [] on a wall', fpOf('wall', WALL), fpOf('wall', { ...WALL, connections: [] }))
+        same('connections: [] on a separator', fpOf('separator', { id: 's', start: [0, 0], end: [1, 0] }), fpOf('separator', { id: 's', start: [0, 0], end: [1, 0], connections: [] }))
+      }
+    },
+    {
+      id: 'fingerprint/canonical/connections-reordered',
+      run () {
+        const conns: Json[] = [
+          { at: 'end', to: 'w-3', toEnd: 'start' }, { at: 'start', to: 'w-2' }, { at: 'end', to: 'w-2', toEnd: 'end' }, { at: 'end', to: 'w-2' }
+        ]
+        for (const kind of ['wall', 'separator']) {
+          const a = fpOf(kind, { ...WALL, connections: conns })
+          same(`${kind} connections reversed`, a, fpOf(kind, { ...WALL, connections: [...conns].reverse() }))
+          same(`${kind} connections rotated`, a, fpOf(kind, { ...WALL, connections: [...conns.slice(2), ...conns.slice(0, 2)] }))
+          differs(`${kind} with a connection removed`, a, fpOf(kind, { ...WALL, connections: conns.slice(1) }))
+        }
+        const sorted = canonicalElement('wall', { ...WALL, connections: conns }).connections
+        const want = [{ at: 'end', to: 'w-2' }, { at: 'end', to: 'w-2', toEnd: 'end' }, { at: 'end', to: 'w-3', toEnd: 'start' }, { at: 'start', to: 'w-2' }]
+        check(show(sorted) === show(want), `sorted as ${show(sorted)}`)
+        // Order matters in every other array.
+        differs('a polyline\'s points reversed', fpOf('shape', { id: 'p', kind: 'polyline', points: [[0, 0], [1, 0], [1, 1]] }), fpOf('shape', { id: 'p', kind: 'polyline', points: [[1, 1], [1, 0], [0, 0]] }))
+      }
+    },
+    {
+      id: 'fingerprint/canonical/attachment-offset-zero',
+      run () {
+        const label: JsonObject = { id: 't', text: 'Kitchen', position: [1, 1], size: 0.2, attachment: { target: 'i-1' } }
+        const a = fpOf('label', label)
+        same('attachment.offset [0, 0] written out', a, fpOf('label', edit(label, l => { (l.attachment as JsonObject).offset = [0, 0] })))
+        same('attachment.follows "position" written out', a, fpOf('label', edit(label, l => { (l.attachment as JsonObject).follows = 'position' })))
+        differs('attachment.offset [0, 0.1]', a, fpOf('label', edit(label, l => { (l.attachment as JsonObject).offset = [0, 0.1] })))
+      }
+    },
+    {
+      id: 'fingerprint/canonical/default-in-reads',
+      run () {
+        // A kitchen unit reads its run's worktop; the worktop's defaults are its own kind's.
+        const unit: JsonObject = { id: 'i-1', type: 'kitchenCabinet', position: [0, 0], width: 0.6, depth: 0.6 }
+        const worktop: JsonObject = { id: 'i-1.worktop', polygon: { outer: [[0, 0], [1, 0], [1, 1], [0, 1]] } }
+        const read = (w: JsonObject): ReadElement => ({ id: 'i-1.worktop', kind: 'worktop', element: w, read: ['polygon', 'elevation', 'thickness', 'finish'] })
+        const a = fpOf('item', unit, [read(worktop)])
+        same('elevation 0.9 and thickness 0.03 written out', a, fpOf('item', unit, [read({ ...worktop, elevation: 0.9, thickness: 0.03 })]))
+        same('polygon holes [] written out', a, fpOf('item', unit, [read({ ...worktop, polygon: { ...(worktop.polygon as JsonObject), holes: [] } })]))
+        differs('elevation 0.91', a, fpOf('item', unit, [read({ ...worktop, elevation: 0.91 })]))
+        // Read by the item's kind, 0.9 is not a default.
+        differs('the same worktop read as an item', a, fpOf('item', unit, [{ ...read({ ...worktop, elevation: 0.9 }), kind: 'item' }]))
+      }
+    },
+    {
+      id: 'fingerprint/canonical/scale-bar-units',
+      run () {
+        // A scale bar's `units` defaults to the file's displayUnits, which the
+        // canonical form is given; no other default reads the file.
+        const bar: JsonObject = { id: 'sb', position: [0, 0], length: 5 }
+        const m = { displayUnits: 'm' }
+        same('units equal to displayUnits written out', fpOf('scaleBar', bar, [], m), fpOf('scaleBar', { ...bar, units: 'm' }, [], m))
+        differs('units other than displayUnits', fpOf('scaleBar', bar, [], m), fpOf('scaleBar', { ...bar, units: 'ftIn' }, [], m))
+        // With no displayUnits there is no default, so an explicit unit is kept.
+        differs('units with no displayUnits', fpOf('scaleBar', bar), fpOf('scaleBar', { ...bar, units: 'm' }))
+        // A scale bar with no units does not depend on the file's displayUnits.
+        same('no units, displayUnits changed', fpOf('scaleBar', bar, [], m), fpOf('scaleBar', bar, [], { displayUnits: 'ftIn' }))
+        same('no units, displayUnits absent', fpOf('scaleBar', bar, [], m), fpOf('scaleBar', bar))
+        // Nothing else reads displayUnits.
+        same('a door, displayUnits changed', fpOf('opening', DOOR, [], m), fpOf('opening', DOOR, [], { displayUnits: 'ftIn' }))
+      }
+    },
+    {
+      id: 'fingerprint/canonical/context-defaults-kept',
+      run (c) {
+        // A default that depends on another element is never removed: a value
+        // equal to it changes the fingerprint.
+        const written: Record<string, Json> = { 'first-level': 'l-1', 'level-height': 2.4, 'min-2.0-wall-height': 2 }
+        const problems: string[] = []
+        for (const d of CONTEXT_DEFAULTS) {
+          for (const kind of d.kinds) {
+            const site = holderFor({ kind, path: d.path, when: (d.when ?? {}) as Record<string, Json> })
+            const element: JsonObject = { id: 'x', ...site.element }
+            const withValue = structuredClone(element)
+            setAt(withValue, site.pointer, written[d.expr])
+            if (fpOf(kind, element) === fpOf(kind, withValue)) problems.push(`${kind} ${d.path} = ${show(written[d.expr])} was removed`)
+            c.count(1)
+          }
+        }
+        if (problems.length) fail(problems.join(' | '))
+        // The same value where it is an element-local default is removed: a door's height 2.0.
+        same('a door\'s height 2.0', fpOf('opening', DOOR), fpOf('opening', { ...DOOR, height: 2 }))
+      }
+    },
+    {
+      id: 'fingerprint/canonical/not-core-top-level-only',
+      run () {
+        same('extensions and derived at the top', doorFp(DOOR), doorFp({ ...DOOR, extensions: { x: { a: 1 } }, derived: { a: 1 } }))
+        // Deeper, a key of either name is a value like any other.
+        const stair = (v: number): JsonObject => ({ id: 's', finish: { material: 'oak', derived: v } })
+        differs('finish.derived changed', fpOf('stair', stair(1)), fpOf('stair', stair(2)))
+      }
+    },
+
+    // ---- Rewrites another tool may make, which must not count as edits -------------
+    {
+      id: 'fingerprint/invariance/key-order',
+      run () {
+        const label: JsonObject = { id: 't', text: 'A', position: [1, 2], size: 0.2, style: { fill: '#112233' }, attachment: { target: 'i-1', offset: [0, 0.2] } }
+        same('a label with every key reversed', fpOf('label', label), fpOf('label', reverseKeys(label) as JsonObject))
+        same('a door and its wall with keys reversed', doorFp(DOOR), fpOf('opening', reverseKeys(DOOR) as JsonObject, [wallRead(reverseKeys(WALL) as JsonObject)]))
+      }
+    },
+    {
+      id: 'fingerprint/invariance/defaults-written-out',
+      run (c) {
+        // Every default the independent oracle lists, written out, leaves the
+        // fingerprint as it was. Context defaults are the exception (above).
+        const oracle = loadOracle(c)
+        const problems: string[] = []
+        for (const e of oracle) {
+          if (e.expr !== undefined && CONTEXT_EXPRS.has(e.expr)) continue
+          for (const kind of kindsOf(e.kind)) {
+            const site = holderFor({ kind, path: e.path, when: e.when ?? {} })
+            const element: JsonObject = { id: 'x', ...site.element }
+            const ctx: FingerprintContext = {}
+            const value = writtenDefault(kind, e.expr, e.value, element, ctx)
+            if (value === undefined) { problems.push(`${kind} ${e.path}: cannot write out expr ${e.expr}`); continue }
+            const withValue = structuredClone(element)
+            setAt(withValue, site.pointer, value)
+            check(getAt(withValue, site.pointer) !== undefined, `${kind} ${e.path} was not written`)
+            const a = fpOf(kind, element, [], ctx)
+            const b = fpOf(kind, withValue, [], ctx)
+            if (a !== b) problems.push(`${kind} ${e.path}${e.when ? ` when ${show(e.when)}` : ''} = ${show(value)} changed the fingerprint`)
+          }
+          c.count(1)
+        }
+        if (problems.length) fail(problems.join(' | '))
+      }
+    },
+    {
+      id: 'fingerprint/invariance/angle-270',
+      run () {
+        const item = (rotation: number): JsonObject => ({ id: 'i', type: 'bed', position: [0, 0], width: 1, depth: 2, rotation })
+        const a = fpOf('item', item(270))
+        for (const r of [-90, 630, -450, 270.00004, 269.99996]) same(`rotation ${r} against 270`, a, fpOf('item', item(r)))
+        // An orientation that rounds to 360 is 0, which is the default.
+        same('rotation 359.99996 against none', fpOf('item', { id: 'i', type: 'bed', position: [0, 0], width: 1, depth: 2 }), fpOf('item', item(359.99996)))
+        same('rotation 360 against none', fpOf('item', item(0)), fpOf('item', item(360)))
+        differs('rotation 270.001', a, fpOf('item', item(270.001)))
+        // The other orientations, at any depth and in reads; a sweep is not one.
+        const arc = (startAngle: number, sweep: number): JsonObject => ({ id: 'a', kind: 'ellipse', center: [0, 0], radii: [1, 1], startAngle, sweep })
+        same('startAngle -45 against 315', fpOf('shape', arc(315, 90)), fpOf('shape', arc(-45, 90)))
+        differs('sweep 360 against 0', fpOf('shape', arc(0, 360)), fpOf('shape', arc(0, 0)))
+        const stair = (direction: number): JsonObject => ({ id: 's', start: [0, 0], direction, width: 1, segments: [{ type: 'flight', risers: 3, length: 1 }] })
+        same('direction -180 against 180', fpOf('stair', stair(180)), fpOf('stair', stair(-180)))
+        const compass: JsonObject = { id: 'c', position: [0, 0], size: 1 }
+        const north = (n: number): ReadElement => ({ id: METADATA_KEY, kind: 'metadata', element: { northAngle: n }, read: ['northAngle'] })
+        same('northAngle -90 against 270', fpOf('compass', compass, [north(270)]), fpOf('compass', compass, [north(-90)]))
+      }
+    },
+    {
+      id: 'fingerprint/invariance/colour-case',
+      run () {
+        const shape = (stroke: string, fill: string, color: string): JsonObject =>
+          ({ id: 's', kind: 'polygon', points: [[0, 0], [1, 0], [1, 1]], style: { stroke, fill }, finish: { color } })
+        same('upper-case colours', fpOf('shape', shape('#abcdef', '#0a0b0c', '#ffeedd')), fpOf('shape', shape('#ABCDEF', '#0A0B0C', '#FfEeDd')))
+        differs('another colour', fpOf('shape', shape('#abcdef', '#0a0b0c', '#ffeedd')), fpOf('shape', shape('#abcdee', '#0a0b0c', '#ffeedd')))
+        // Only colours: other strings keep their case.
+        differs('a label\'s text in upper case', fpOf('label', { id: 't', text: 'Hall', position: [0, 0], size: 0.2 }), fpOf('label', { id: 't', text: 'HALL', position: [0, 0], size: 0.2 }))
+      }
+    },
+    {
+      id: 'fingerprint/invariance/derived',
+      run () {
+        same('derived hints added', doorFp(DOOR), doorFp({ ...DOOR, derived: { area: 1.8, from: [0, 0], to: [1, 0] } }))
+        same('derived hints added to the wall read', doorFp(DOOR), doorFp(DOOR, { ...WALL, derived: { length: 4 } }))
+      }
+    },
+    {
+      id: 'fingerprint/invariance/other-namespace',
+      run () {
+        same('another tool\'s extension added', doorFp(DOOR), doorFp({ ...DOOR, extensions: { othertool: { note: 'x' } } }))
+        same('the residue itself present', doorFp(DOOR), doorFp({ ...DOOR, extensions: { simpledraw: { fp: 'f', set: { '/o-1/a': 1 } } } }))
+      }
+    },
+
+    // ---- Edits it must notice ---------------------------------------------------------
+    {
+      id: 'fingerprint/sensitivity/one-mm',
+      run (c: CaseContext) {
+        const base = doorFp(DOOR)
+        differs('position + 0.001', base, doorFp({ ...DOOR, position: 1.201 }))
+        differs('width - 0.001', base, doorFp({ ...DOOR, width: 0.899 }))
+        differs('the wall\'s leftWidth + 0.001', base, doorFp(DOOR, { ...WALL, leftWidth: 0.301 }))
+        differs('the wall\'s rightWidth + 0.001', base, doorFp(DOOR, { ...WALL, rightWidth: 0.001 }))
+        const poly = (y: number): JsonObject => ({ id: 'p', kind: 'polyline', points: [[0, 0], [1, y]] })
+        differs('a point moved 0.001', fpOf('shape', poly(1)), fpOf('shape', poly(1.001)))
+        c.count(1)
+      }
+    }
+  ]
+}

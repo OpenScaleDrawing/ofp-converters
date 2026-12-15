@@ -18,18 +18,18 @@ const isObject = (v: unknown): v is JsonObject => typeof v === 'object' && v !==
 
 // Where a default applies: the kind, the pointer within the element (`*` for any
 // array index), and the values the property's holder must have.
-interface Site { kind: string, path: string, when: Record<string, Json> }
+export interface Site { kind: string, path: string, when: Record<string, Json> }
 
 // The kinds a default may be stated for: the element kinds, levels, and the
 // common element definition, which stands for every element kind.
 const TOP_KINDS = new Set<string>([...ELEMENT_KINDS, 'level'])
 const COMMON = 'element'
 
-const kindsOf = (kind: string): string[] => (kind === COMMON ? [...ELEMENT_KINDS] : [kind])
+export const kindsOf = (kind: string): string[] => (kind === COMMON ? [...ELEMENT_KINDS] : [kind])
 
 // Each kind's own band, from spec section 6.3, written out here rather than
 // taken from src/, so a wrong band in the table is caught.
-const OWN_BAND: Record<string, string> = {
+export const OWN_BAND: Record<string, string> = {
   wall: 'walls', separator: 'separators', opening: 'openings', room: 'rooms', area: 'areas', stair: 'stairs',
   floorOpening: 'floorOpenings', item: 'items', worktop: 'worktops', label: 'labels', dimension: 'dimensions',
   image: 'images', compass: 'compasses', scaleBar: 'scaleBars'
@@ -59,7 +59,7 @@ function setAt (root: JsonObject, pointer: string, value: Json): void {
 
 // A minimal element in which the property at `site` has a holder satisfying
 // its `when`. The property itself is not set.
-function holderFor (site: Site): { element: JsonObject, pointer: string, holderPointer: string } {
+export function holderFor (site: Site): { element: JsonObject, pointer: string, holderPointer: string } {
   const ts = tokens(site.path).map(t => (t === '*' ? '0' : t))
   const holderTokens = ts.slice(0, -1)
   const holderPointer = holderTokens.map(t => '/' + t.replace(/~/g, '~0').replace(/\//g, '~1')).join('')
@@ -232,9 +232,9 @@ function walkSchema (schema: JsonObject): { defaults: SchemaDefault[], arrays: S
 
 // ---- The oracle --------------------------------------------------------------
 
-interface OracleEntry { kind: string, path: string, when?: Record<string, Json>, value?: Json, expr?: string }
+export interface OracleEntry { kind: string, path: string, when?: Record<string, Json>, value?: Json, expr?: string }
 
-function loadOracle (c: CaseContext): OracleEntry[] {
+export function loadOracle (c: CaseContext): OracleEntry[] {
   const raw = c.readJson(ORACLE_PATH)
   if (!Array.isArray(raw)) throw new DidNotRun(`${ORACLE_PATH} is not a list`)
   return raw.map((e, i) => {
@@ -249,7 +249,7 @@ function loadOracle (c: CaseContext): OracleEntry[] {
 // The oracle's entries whose default depends on another element are checked
 // against CONTEXT_DEFAULTS, in both directions, and must have no element-local
 // default; every other entry is checked against defaultFor.
-const CONTEXT_EXPRS = new Set<string>(CONTEXT_DEFAULTS.map(d => d.expr))
+export const CONTEXT_EXPRS = new Set<string>(CONTEXT_DEFAULTS.map(d => d.expr))
 
 const sameWhen = (a: Readonly<Record<string, unknown>> | undefined, b: Readonly<Record<string, unknown>> | undefined): boolean =>
   isDeepStrictEqual(a ?? {}, b ?? {})

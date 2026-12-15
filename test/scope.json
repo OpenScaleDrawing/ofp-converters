@@ -114,13 +114,26 @@
   "fingerprint/canonical/connections-reordered": {
     "from": 3
   },
+  "fingerprint/canonical/context-defaults-kept": {
+    "from": 3,
+    "min": 10
+  },
   "fingerprint/canonical/default-in-reads": {
+    "from": 3
+  },
+  "fingerprint/canonical/empty-object-written": {
+    "from": 3
+  },
+  "fingerprint/canonical/not-core-top-level-only": {
     "from": 3
   },
   "fingerprint/canonical/rounding-boundary": {
     "from": 3
   },
   "fingerprint/canonical/rule-without-reads": {
+    "from": 3
+  },
+  "fingerprint/canonical/scale-bar-units": {
     "from": 3
   },
   "fingerprint/canonical/stacking-order-zero": {
@@ -134,6 +147,7 @@
   },
   "fingerprint/invariance/defaults-written-out": {
     "from": 3,
+    "min": 116,
     "files": [
       "test/expected/ofp-defaults.json"
     ]
@@ -2720,10 +2734,25 @@
   "residue/diff-apply/whole-elements": {
     "from": 3
   },
+  "residue/drop/parent-applies": {
+    "from": 3
+  },
   "residue/file-opening-plain-line": {
     "from": 12
   },
+  "residue/ids/point-distance": {
+    "from": 3
+  },
+  "residue/not-a-residue": {
+    "from": 3
+  },
   "residue/set-under-missing-parent": {
+    "from": 3
+  },
+  "residue/shared-point/agree": {
+    "from": 3
+  },
+  "residue/shared-point/conflict": {
     "from": 3
   },
   "sample/01/core-values": {
@@ -4415,7 +4444,8 @@
     "from": 2
   },
   "util/jcs/rfc8785-examples": {
-    "from": 3
+    "from": 3,
+    "min": 24
   },
   "util/pointer/rfc6901-escaping": {
     "from": 3
@@ -4434,6 +4464,7 @@
   },
   "we/1/fingerprints": {
     "from": 3,
+    "min": 2,
     "files": [
       "test/expected/fingerprints.json"
     ]
