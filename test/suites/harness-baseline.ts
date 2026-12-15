@@ -67,6 +67,13 @@ export default function suite (): Case[] {
     baselineCase('input-removed', b => { delete b.inputs['in-1'] }, ['inputs-kept']),
     baselineCase('from-16-no-pattern', b => { b.scope['x/core'].from = 16; b.scope['x/core'].deferred = 'waits for the next build' }, ['phase-c-boundary']),
     baselineCase('pattern-from-12', b => { b.scope['p/one'].from = 12 }, ['phase-c-boundary']),
-    baselineCase('added-from-16', b => { b.scope['p/new'] = { from: 16 } }, ['added-from'])
+    baselineCase('added-from-16', b => { b.scope['p/new'] = { from: 16 } }, ['added-from']),
+    baselineCase('deferred-with-reason', b => { b.scope['x/core'].from = 5; b.scope['x/core'].deferred = 'needs the arrangement stage, built later' }, []),
+    baselineCase('deferred-reason-too-short', b => { b.scope['x/core'].from = 5; b.scope['x/core'].deferred = '.' }, ['from-deferred']),
+    baselineCase('deferred-reason-path', b => { b.scope['x/core'].from = 5; b.scope['x/core'].deferred = 'see claude/plans/the-plan.md for why' }, ['from-deferred']),
+    baselineCase('deferred-reason-finding-id', b => { b.scope['x/core'].from = 5; b.scope['x/core'].deferred = 'moved as review finding G4-1 asked' }, ['from-deferred']),
+    baselineCase('min-reason-too-short', b => { b.scope['x/core'].min = 1; b.scope['x/core'].minReason = 'fewer' }, ['min-reason']),
+    baselineCase('input-source-changed', b => { b.inputs['in-1'].source = 's-9' }, ['inputs-kept']),
+    baselineCase('phase-c-changed', b => { b.phaseC = ['p/*', 'q/*'] }, ['phase-c-unchanged'])
   ]
 }

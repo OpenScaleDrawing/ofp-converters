@@ -92,7 +92,7 @@ export function checkManifest (
     throw new CheckFailed(`hash differs from ${manifestPath(root)}: ${mismatched.join(', ')}`)
   }
   if (absent.length) {
-    throw new Awaiting(`external input absent: ${absent.map(([, id]) => id).join(', ')} (${present.length} present files match)`)
+    throw new Awaiting(`external input absent: ${absent.map(([, id]) => id).join(', ')} (${present.length} present files match)`, absent.map(([, id]) => id))
   }
   return present.length
 }

@@ -15,9 +15,9 @@ Every check has one of five outcomes:
 | Outcome | When |
 |---|---|
 | pass | it ran and held |
-| fail | it ran and did not hold; a suite provides a case with no registry entry; a case id is provided twice; a manifest hash differs; a baseline rule is broken |
-| did not run | in scope but not run: no suite provides it, it threw, it read a missing fixture, its output was not JSON, it covered fewer items than its `min`; a suite file that failed to load |
-| awaiting input | a `needs` input from outside the build is absent |
+| fail | it ran and did not hold; a suite provides a case with no registry entry; a case id is provided twice; a manifest hash differs; a baseline rule is broken; a case reported awaiting for anything but an absent external input |
+| did not run | in scope but not run: no suite provides it, it threw, it read a missing fixture, its output was not JSON, it covered fewer items than its `min`, it did not finish within its time limit; a suite file that failed to load; the process exited before the runner printed its summary |
+| awaiting input | a `needs` input from outside the build is absent, or a case names external inputs (from `test/required-inputs.json`) that are absent, which the runner verifies |
 | pending | its `from` is later than the build step |
 
 The rule behind the table: a check that did not run is never counted as passed,
@@ -25,7 +25,16 @@ and a run in which nothing ran is itself a failure to run. Only `test:slow` with
 no slow check in scope may exit 0 having run nothing, so CI stays green before the
 slow checks exist. A case fails by throwing `CheckFailed` (or a `node:assert`
 error); any other exception means it did not run, so a crash cannot pass as a
-finding.
+finding. Awaiting does not affect the exit code, so the runner accepts it only for
+an input from outside the build that really is absent; a missing fixture the build
+writes is did not run.
+
+Lines are printed as each outcome is known, and the summary line comes last. If
+the process exits before the runner prints its summary (a case called
+`process.exit`, or the event loop emptied with a case still waiting), an exit hook
+prints `DIDNOTRUN harness/runner` and a summary of its own and sets exit code 2,
+so a run cut short cannot look clean. Each case has a time limit (two minutes, a
+quarter of an hour for slow checks), after which it did not run.
 
 The harness tests itself: `test/suites/harness-*.ts` build throwaway registries in
 a temporary folder, break one rule each, and assert the exact outcome and exit
@@ -52,8 +61,9 @@ patterns as first committed, in a commit of their own, and never edited on the
 branch. Its rules stop a check leaving scope silently: a check the baseline binds
 (baseline `from` ≤ 15) cannot be removed, cannot move later without a `deferred`
 reason, cannot lower its `min` without a `minReason`, cannot gain a `needs` and
-cannot lose a `files` path. Reasons must be complete in themselves, since the repo
-is read without the workspace that recorded the decision.
+cannot lose a `files` path. Reasons must be complete in themselves, since the
+repo's readers cannot see where the decision was made: at least 20 characters, and
+not a bare reference (a path outside the repo, a task number or a review finding id).
 
 `test/phase-c.json` lists the id patterns that belong to the next build. An entry
 has `from` ≥ 16 if and only if it matches one, so a check of this build entered
@@ -93,8 +103,18 @@ manifests hash bytes.
    reviewer matches its path's class (the project owner for import case folders
    and sample 38, the review pass otherwise). Records of the project owner's that
    no sitting commit (`test/sittings.json`) holds are printed;
-7. both runs printed a summary, and the slow run ran something, passed and exited 0;
-8. the baseline was touched by exactly one commit since the branch left `main`, and
-   the working tree matches it.
+7. both runs exited 0 and printed exactly one summary line, last, agreeing with
+   their check lines, and the slow run ran something and passed;
+8. the baseline was created on this branch and touched by exactly one commit since
+   the branch left `origin/main`, and the file now has the SHA-256 it had in that
+   commit. The base is always `origin/main`, never an option or a local branch,
+   because a base someone can choose or move could put a second commit that edits
+   the baseline outside the range; fetch before running the gate. If `origin/main`
+   cannot be resolved, rule 8 did not run, and the gate fails. The gate prints the
+   base, the merge base, the baseline commit and both hashes, for comparison with
+   the values recorded when the baseline was reviewed.
+
+A rule that could not be checked is reported as `DIDNOTRUN`, never as a pass; the
+gate exits 1 if any rule failed, 2 if the only problems are rules that did not run.
 
 The gate is not run in CI: rule 6 changes only when the project owner reviews.

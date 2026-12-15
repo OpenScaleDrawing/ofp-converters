@@ -131,11 +131,17 @@ export const BASELINE_RULES: BaselineRule[] = [
   'inputs-kept', 'phase-c-boundary', 'phase-c-unchanged', 'added-from'
 ]
 
-// A reason must stand on its own: it is read in the repo, where the workspace
-// that recorded the decision is not.
+// A reason must stand on its own: it is read in this repo by people who cannot see
+// where the decision was made, so it has to say what the reason is, in words. A
+// reason that is only a reference (a path outside the repo, a task number, a
+// finding id such as "G4-1" or "D-11") says nothing to them.
+export const MIN_REASON_LENGTH = 20
+const REFERENCE_RE = /claude\/|[a-z0-9]+-workspace\b|\bTASK-\d+|\b[A-Z]{1,4}\d*-\d+\b/
+
 export function reasonProblem (reason: unknown): string | undefined {
   if (typeof reason !== 'string' || reason.trim() === '') return 'is missing or empty'
-  if (/claude\/|TASK-\d+/.test(reason)) return 'points into the workspace; it must be complete in itself'
+  if (reason.trim().length < MIN_REASON_LENGTH) return `is shorter than ${MIN_REASON_LENGTH} characters; say what the reason is`
+  if (REFERENCE_RE.test(reason)) return 'cites a reference from outside this repo; it must be complete in itself'
   return undefined
 }
 

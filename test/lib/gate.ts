@@ -7,7 +7,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { LINE_RE, SUMMARY_RE } from './runner.ts'
-import { MANIFEST_ROOTS, manifestPath, sha256File } from './manifest.ts'
+import { MANIFEST_ROOTS, manifestPath, sha256, sha256File } from './manifest.ts'
 import {
   LAST_STEP, PATHS, loadBaseline, loadBuildStep, loadRegistry, loadRequiredInputs, matchesAny, readJsonFile,
   type Baseline, type Registry, type RequiredInputs
@@ -21,10 +21,18 @@ export interface ChildResult {
 export interface GateOptions {
   root: string
   through: number
-  base?: string
   git?: string
   runChild?: (slow: boolean) => ChildResult
 }
+
+// What the branch is measured against for rule 8. Fixed, not an option: a base the
+// caller chooses (or a local branch anyone can move) could be set so that a second
+// commit editing the baseline falls outside the range. Fetching it is the caller's
+// job; if it is absent, rule 8 did not run.
+export const BASE_REF = 'origin/main'
+
+// Each child run may take this long before the gate gives up on it.
+export const CHILD_TIMEOUT_MS = 3 * 60 * 60 * 1000
 
 export type RuleId = '1' | '2' | '3' | '3b' | '4' | '5' | '6' | '7' | '8'
 
@@ -32,6 +40,9 @@ export interface Verdict {
   rule: RuleId
   title: string
   ok: boolean
+  // The rule could not be checked. It is not a pass: the gate fails, exit 2 if
+  // nothing else failed.
+  didNotRun?: boolean
   problems: string[]
 }
 
@@ -68,28 +79,66 @@ interface ReviewRecord {
 }
 type ReviewStatus = Record<string, ReviewRecord>
 
+interface Summary { ran: number, passed: number, failed: number, didnotrun: number, awaiting: number }
+
 interface Parsed {
   lines: Array<{ outcome: string, id: string, raw: string }>
-  summary?: { ran: number, failed: number, didnotrun: number }
+  summary?: Summary
+  summaries: number
+  summaryLast: boolean
 }
 
 function parseChild (stdout: string): Parsed {
   const lines: Parsed['lines'] = []
-  let summary: Parsed['summary']
+  let summary: Summary | undefined
+  let summaries = 0
+  let lastNonEmpty = ''
   for (const raw of stdout.split(/\r?\n/)) {
+    if (raw.trim() !== '') lastNonEmpty = raw
     const m = LINE_RE.exec(raw)
     if (m) lines.push({ outcome: m[1], id: m[2], raw })
     const s = SUMMARY_RE.exec(raw)
-    if (s) summary = { ran: Number(s[1]), failed: Number(s[3]), didnotrun: Number(s[4]) }
+    if (s) {
+      summaries++
+      summary = { ran: Number(s[1]), passed: Number(s[2]), failed: Number(s[3]), didnotrun: Number(s[4]), awaiting: Number(s[5]) }
+    }
   }
-  return { lines, summary }
+  return { lines, summary, summaries, summaryLast: SUMMARY_RE.test(lastNonEmpty) }
 }
 
-function gitRunner (root: string, bin: string) {
-  return (args: string[]): { ok: boolean, out: string, err: string } => {
+// A child run's own report: exactly one summary line, last, agreeing with the
+// check lines above it, and the exit code the runner gives that outcome.
+function childProblems (name: string, child: ChildResult, p: Parsed): string[] {
+  const problems: string[] = []
+  if (child.code !== 0) problems.push(`${name} exited ${child.code === null ? 'without an exit code (killed or timed out)' : child.code}`)
+  if (!p.summary) return [...problems, `${name} printed no summary line`]
+  if (p.summaries > 1) problems.push(`${name} printed ${p.summaries} summary lines`)
+  if (!p.summaryLast) problems.push(`${name}'s summary line is not its last line`)
+  const n = (label: string) => p.lines.filter(l => l.outcome === label).length
+  const s = p.summary
+  const want: Summary = { ran: n('PASS') + n('FAIL'), passed: n('PASS'), failed: n('FAIL'), didnotrun: n('DIDNOTRUN'), awaiting: n('AWAITING') }
+  for (const k of Object.keys(want) as Array<keyof Summary>) {
+    if (s[k] !== want[k]) problems.push(`${name}'s summary says ${k}=${s[k]}, its check lines give ${want[k]}`)
+  }
+  return problems
+}
+
+type Git = (args: string[]) => { ok: boolean, out: string, err: string }
+type GitRaw = (args: string[]) => { ok: boolean, out: Buffer, err: string }
+
+function gitRunner (root: string, bin: string): Git {
+  return (args: string[]) => {
     const r = spawnSync(bin, ['-C', root, ...args], { encoding: 'utf8' })
     if (r.error) return { ok: false, out: '', err: r.error.message }
     return { ok: r.status === 0, out: r.stdout ?? '', err: (r.stderr ?? '').trim() }
+  }
+}
+
+function gitRawRunner (root: string, bin: string): GitRaw {
+  return (args: string[]) => {
+    const r = spawnSync(bin, ['-C', root, ...args], { maxBuffer: 64 * 1024 * 1024 })
+    if (r.error) return { ok: false, out: Buffer.alloc(0), err: r.error.message }
+    return { ok: r.status === 0, out: r.stdout ?? Buffer.alloc(0), err: (r.stderr ?? Buffer.alloc(0)).toString('utf8').trim() }
   }
 }
 
@@ -97,7 +146,7 @@ export function defaultRunChild (root: string): (slow: boolean) => ChildResult {
   return slow => {
     const args = [path.join(root, 'test/run.ts'), '--root', root]
     if (slow) args.push('--slow')
-    const r = spawnSync(process.execPath, args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+    const r = spawnSync(process.execPath, args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: CHILD_TIMEOUT_MS })
     return { code: r.status, stdout: (r.stdout ?? '') + (r.error ? `\n${r.error.message}` : '') }
   }
 }
@@ -107,7 +156,8 @@ export function runGate (opts: GateOptions): GateResult {
   const root = opts.root
   const printed: string[] = []
   const verdicts: Verdict[] = []
-  const verdict = (rule: RuleId, title: string, problems: string[]) => verdicts.push({ rule, title, ok: problems.length === 0, problems })
+  const verdict = (rule: RuleId, title: string, problems: string[], didNotRun = false) =>
+    verdicts.push({ rule, title, ok: problems.length === 0 && !didNotRun, didNotRun: didNotRun || undefined, problems })
 
   let registry: Registry, baseline: Baseline, inputs: RequiredInputs, step: number
   try {
@@ -120,6 +170,7 @@ export function runGate (opts: GateOptions): GateResult {
     return { verdicts, printed, exitCode: 2, output }
   }
   const git = gitRunner(root, opts.git ?? 'git')
+  const gitRaw = gitRawRunner(root, opts.git ?? 'git')
   const runChild = opts.runChild ?? defaultRunChild(root)
   const inScope = (id: string) => registry[id].from <= N
 
@@ -205,51 +256,86 @@ export function runGate (opts: GateOptions): GateResult {
 
   // Rule 7
   {
-    const problems: string[] = []
-    if (!pn.summary) problems.push('npm test printed no summary line')
-    if (!ps.summary) problems.push('npm run test:slow printed no summary line')
-    else {
+    const problems = [...childProblems('npm test', normal, pn), ...childProblems('npm run test:slow', slow, ps)]
+    if (ps.summary) {
       if (ps.summary.ran < 1) problems.push('npm run test:slow ran nothing (ran=0)')
       if (ps.summary.failed !== 0) problems.push(`npm run test:slow: failed=${ps.summary.failed}`)
       if (ps.summary.didnotrun !== 0) problems.push(`npm run test:slow: didnotrun=${ps.summary.didnotrun}`)
     }
-    if (slow.code !== 0) problems.push(`npm run test:slow exited ${slow.code}`)
-    verdict('7', 'both runs reported, and the slow run ran and passed', problems)
+    verdict('7', 'both runs reported and exited 0, and the slow run ran and passed', dedupe(problems))
   }
 
   // Rule 8
   let baselineSha = '(unreadable)'
   try { baselineSha = sha256File(path.join(root, PATHS.baseline)) } catch {}
-  verdict('8', 'the baseline was committed once and is unchanged', baselineProblems(git, opts.base ?? 'main'))
+  const r8 = baselineRule(git, gitRaw, baselineSha)
+  verdict('8', 'the baseline was committed once and is unchanged', r8.problems, r8.didNotRun)
 
   const out: string[] = []
   out.push(`Gate --through ${N}`)
   for (const v of verdicts) {
-    out.push(`rule ${v.rule} ${v.ok ? 'PASS' : 'FAIL'}: ${v.title}`)
+    out.push(`rule ${v.rule} ${v.ok ? 'PASS' : v.didNotRun ? 'DIDNOTRUN' : 'FAIL'}: ${v.title}`)
     for (const p of v.problems.slice(0, 50)) out.push(`  - ${p}`)
     if (v.problems.length > 50) out.push(`  - … and ${v.problems.length - 50} more`)
   }
   out.push(`baseline SHA-256: ${baselineSha}`)
+  out.push(...r8.info)
   out.push(...printed)
   const ok = verdicts.every(v => v.ok)
+  const failed = verdicts.some(v => !v.ok && !v.didNotRun)
   out.push(ok ? 'GATE PASS' : `GATE FAIL: rules ${verdicts.filter(v => !v.ok).map(v => v.rule).join(', ')}`)
-  return { verdicts, printed, exitCode: ok ? 0 : 1, output: out.join('\n') + '\n' }
+  return { verdicts, printed, exitCode: ok ? 0 : failed ? 1 : 2, output: out.join('\n') + '\n' }
 }
 
 function dedupe (xs: string[]): string[] {
   return [...new Set(xs)]
 }
 
-function baselineProblems (git: ReturnType<typeof gitRunner>, base: string): string[] {
-  const mb = git(['merge-base', 'HEAD', base])
-  if (!mb.ok) return [`git merge-base HEAD ${base} failed: ${mb.err || 'no git'}`]
-  const log = git(['log', '--format=%H', `${mb.out.trim()}..HEAD`, '--', PATHS.baseline])
-  if (!log.ok) return [`git log failed: ${log.err}`]
-  const commits = log.out.split('\n').filter(Boolean)
-  if (commits.length !== 1) return [`${PATHS.baseline} is touched by ${commits.length} commits since the branch left ${base}; it must be exactly one`]
-  const diff = git(['diff', '--quiet', commits[0], '--', PATHS.baseline])
-  if (!diff.ok) return [`the working tree's ${PATHS.baseline} differs from commit ${commits[0].slice(0, 12)}${diff.err ? ` (${diff.err})` : ''}`]
-  return []
+// Rule 8. The baseline is created on this branch in a commit of its own and never
+// touched again. Two anchors, each enough on its own to show an edit: the commits
+// that touch the file since the branch left BASE_REF (exactly one), and the
+// file's SHA-256 now against its SHA-256 in that one commit. The base, the merge
+// base, the baseline commit and both hashes are printed, so a reader can compare
+// them with the values recorded when the baseline was reviewed.
+function baselineRule (git: Git, gitRaw: GitRaw, fileSha: string): { problems: string[], didNotRun: boolean, info: string[] } {
+  const info: string[] = []
+  const didNotRun = (why: string) => ({ problems: [why], didNotRun: true, info })
+  const base = git(['rev-parse', '--verify', '--quiet', `${BASE_REF}^{commit}`])
+  if (!base.ok) return didNotRun(`cannot resolve ${BASE_REF}${base.err ? ` (${base.err})` : ''}; fetch it and run the gate again`)
+  const baseSha = base.out.trim()
+  info.push(`rule 8 base: ${BASE_REF} = ${baseSha}`)
+  const mb = git(['merge-base', 'HEAD', baseSha])
+  if (!mb.ok) return didNotRun(`git merge-base HEAD ${BASE_REF} failed: ${mb.err || 'no common commit'}`)
+  const mbSha = mb.out.trim()
+  info.push(`rule 8 merge base: ${mbSha}`)
+
+  const problems: string[] = []
+  const inBase = git(['ls-tree', '--name-only', mbSha, '--', PATHS.baseline])
+  if (!inBase.ok) return didNotRun(`git ls-tree at the merge base failed: ${inBase.err}`)
+  if (inBase.out.trim() !== '') {
+    problems.push(`the merge base ${mbSha.slice(0, 12)} already holds ${PATHS.baseline}; the baseline is created on this branch, so ${BASE_REF} must not contain it`)
+  }
+
+  const log = git(['log', '--reverse', '--format=%H %s', `${mbSha}..HEAD`, '--', PATHS.baseline])
+  if (!log.ok) return didNotRun(`git log failed: ${log.err}`)
+  const commits = log.out.split('\n').filter(Boolean).map(l => ({ sha: l.slice(0, 40), subject: l.slice(41) }))
+  if (commits.length === 0) {
+    problems.push(`no commit since the merge base touches ${PATHS.baseline}`)
+    return { problems, didNotRun: false, info }
+  }
+  const first = commits[0]
+  info.push(`rule 8 baseline commit: ${first.sha} ${first.subject}`)
+  for (const later of commits.slice(1)) {
+    problems.push(`${PATHS.baseline} is touched again by ${later.sha.slice(0, 12)} ${later.subject}; only its first commit may touch it`)
+  }
+  const shown = gitRaw(['show', `${first.sha}:${PATHS.baseline}`])
+  if (!shown.ok) return { problems: [...problems, `cannot read ${PATHS.baseline} at ${first.sha.slice(0, 12)}: ${shown.err}`], didNotRun: true, info }
+  const committedSha = sha256(shown.out)
+  info.push(`rule 8 baseline SHA-256 in that commit: ${committedSha}`)
+  if (committedSha !== fileSha) {
+    problems.push(`${PATHS.baseline} now (SHA-256 ${fileSha.slice(0, 12)}) differs from its baseline commit (${committedSha.slice(0, 12)})`)
+  }
+  return { problems, didNotRun: false, info }
 }
 
 function readReviewStatus (root: string): ReviewStatus | undefined {
@@ -264,7 +350,7 @@ function fileSha (root: string, rel: string): string | undefined {
   try { return sha256File(path.join(root, rel)) } catch { return undefined }
 }
 
-function reviewStatusProblems (root: string, registry: Registry, N: number, git: ReturnType<typeof gitRunner>, printed: string[]): string[] {
+function reviewStatusProblems (root: string, registry: Registry, N: number, git: Git, printed: string[]): string[] {
   const problems: string[] = []
   const rs = readReviewStatus(root)
   if (!rs) return [`cannot read ${PATHS.reviewStatus}`]
@@ -325,7 +411,7 @@ function reviewStatusProblems (root: string, registry: Registry, N: number, git:
 
 // What the project owner's sittings recorded, and every record of his that no
 // sitting commit holds, so a record re-stamped by an agent shows in the output.
-function sittingPrints (root: string, rs: ReviewStatus, git: ReturnType<typeof gitRunner>, printed: string[]): string[] {
+function sittingPrints (root: string, rs: ReviewStatus, git: Git, printed: string[]): string[] {
   const problems: string[] = []
   let sittings: Record<string, string> = {}
   if (fs.existsSync(path.join(root, PATHS.sittings))) {

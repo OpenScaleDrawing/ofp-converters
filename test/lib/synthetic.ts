@@ -61,7 +61,7 @@ export function suiteSource (cases: Record<string, string>, imports = ''): strin
 }
 
 export function caseImports (): string {
-  return `import { fail, check, DidNotRun } from ${JSON.stringify(repoModule('test/lib/case.ts'))}\n`
+  return `import { fail, check, DidNotRun, Awaiting } from ${JSON.stringify(repoModule('test/lib/case.ts'))}\n`
 }
 
 export function lineOf (r: RunResult, id: string): { outcome: Outcome, reason?: string } | undefined {

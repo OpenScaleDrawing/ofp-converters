@@ -31,6 +31,23 @@ export default function suite (s) {
 
 const okSuite = suiteSource({ 'a/ok': '' })
 
+const IN_1 = { 'in-1': { path: 'test/fixtures/llm/in-1.json', source: 'x', imageSha256: '0' } }
+
+// Runs npm test as a child process on a throwaway root, for behaviour that only
+// shows at the process level: what is printed, and the exit code.
+function npmTestCase (name: string, body: string, assert: (r: { status: number | null, stdout: string }) => void): Case {
+  return {
+    id: `harness/runner/${name}`,
+    run: () => withRoot(name, { scope: { 'a/one': OK, 'a/two': OK }, suites: { 's.ts': suiteSource({ 'a/one': '', 'a/two': body }, caseImports()) } }, async root => {
+      const r = spawnSync(process.execPath, [path.join(REPO, 'test/run.ts'), '--root', root], { encoding: 'utf8' })
+      assert({ status: r.status, stdout: r.stdout + r.stderr })
+    })
+  }
+}
+
+const SUMMARY = /^ran=\d+ passed=\d+ failed=\d+ didnotrun=\d+ awaiting=\d+ pending=\d+$/
+const SUMMARIES = new RegExp(SUMMARY.source, 'gm')
+
 export default function suite (): Case[] {
   return [
     runnerCase('empty-case-set', { scope: {}, suites: { 'empty.ts': 'export default function () { return [] }\n' } }, r => {
@@ -107,6 +124,50 @@ export default function suite (): Case[] {
     }, r => {
       check(r.exitCode === 0 && r.summary.ran === 0, `test:slow with no slow entry in scope must exit 0 with ran=0: ${r.output}`)
     }, true),
+    runnerCase('awaiting-names-no-input', {
+      scope: { 'a/ok': OK, 'a/one': OK },
+      suites: { 's.ts': suiteSource({ 'a/ok': '', 'a/one': 'throw new Awaiting("pretend an outside input is missing", [])' }, caseImports()) }
+    }, r => {
+      expectOutcome(r, 'a/one', 'fail', 1)
+    }),
+    runnerCase('awaiting-not-an-input', {
+      scope: { 'a/ok': OK, 'a/one': OK },
+      suites: { 's.ts': suiteSource({ 'a/ok': '', 'a/one': 'throw new Awaiting("a build fixture is missing", ["test/fixtures/made-by-the-build.json"])' }, caseImports()) }
+    }, r => {
+      expectOutcome(r, 'a/one', 'fail', 1)
+    }),
+    runnerCase('awaiting-input-present', {
+      scope: { 'a/ok': OK, 'a/one': OK },
+      inputs: IN_1,
+      files: { 'test/fixtures/llm/in-1.json': '{}' },
+      suites: { 's.ts': suiteSource({ 'a/ok': '', 'a/one': 'throw new Awaiting("waiting for in-1", ["in-1"])' }, caseImports()) }
+    }, r => {
+      expectOutcome(r, 'a/one', 'fail', 1)
+    }),
+    {
+      id: 'harness/runner/case-timeout',
+      run: () => withRoot('case-timeout', {
+        scope: { 'a/ok': OK, 'a/one': OK },
+        suites: { 's.ts': suiteSource({ 'a/ok': '', 'a/one': 'await new Promise(resolve => setTimeout(resolve, 5000))' }) }
+      }, async root => {
+        const r = await runChecks({ root, slow: false, caseTimeoutMs: 200 })
+        expectOutcome(r, 'a/one', 'didnotrun', 2)
+        check(/did not finish within/.test(lineOf(r, 'a/one')?.reason ?? ''), r.output)
+      })
+    },
+    npmTestCase('process-exit-in-case', 'process.exit(0)', r => {
+      check(r.status === 2, `a case that ends the process must make the run did not run (exit 2), got ${r.status}\n${r.stdout}`)
+      check(/^DIDNOTRUN harness\/runner: the process exited/m.test(r.stdout), r.stdout)
+      const lines = r.stdout.trim().split(/\r?\n/)
+      check(SUMMARY.test(lines[lines.length - 1]), `the last line must be a summary line\n${r.stdout}`)
+    }),
+    npmTestCase('forged-summary-then-exit',
+      '(await import("node:fs")).writeSync(1, "PASS a/two\\nran=2 passed=2 failed=0 didnotrun=0 awaiting=0 pending=0\\n"); process.exit(0)',
+      r => {
+        check(r.status === 2, `exit ${r.status}\n${r.stdout}`)
+        check((r.stdout.match(SUMMARIES) ?? []).length === 2, `the runner must add its own summary after the forged one\n${r.stdout}`)
+        check(/^DIDNOTRUN harness\/runner/m.test(r.stdout), r.stdout)
+      }),
     runnerCase('provided-twice', { scope: { 'a/ok': OK }, suites: { 'one.ts': okSuite, 'two.ts': okSuite } }, r => {
       expectOutcome(r, 'a/ok', 'fail', 1)
     }),

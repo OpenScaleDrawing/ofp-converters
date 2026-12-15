@@ -5,7 +5,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { classify, makeCaseContext, type Case, type Outcome, type Suite } from './case.ts'
+import { DidNotRun, classify, makeCaseContext, type Case, type CaseContext, type Outcome, type Suite } from './case.ts'
 import {
   loadBuildStep, loadRegistry, loadRequiredInputs, type Registry, type RequiredInputs
 } from './registry.ts'
@@ -13,7 +13,15 @@ import {
 export interface RunOptions {
   root: string
   slow: boolean
+  // Called with each output line as soon as it is known, so a run cut short has
+  // already shown what it did.
+  emit?: (line: string) => void
+  caseTimeoutMs?: number
 }
+
+// A case that has not settled by then did not run. Generous, because the slow
+// suite's cases cover a whole sample each.
+export const CASE_TIMEOUT_MS = { normal: 120_000, slow: 900_000 }
 
 export interface CheckLine {
   outcome: Outcome
@@ -46,7 +54,8 @@ export function formatSummary (s: RunResult['summary']): string {
 export const SUITES_DIR = 'test/suites'
 
 export async function runChecks (opts: RunOptions): Promise<RunResult> {
-  const lines: CheckLine[] = []
+  const lines = emittingList(opts.emit)
+  const timeoutMs = opts.caseTimeoutMs ?? (opts.slow ? CASE_TIMEOUT_MS.slow : CASE_TIMEOUT_MS.normal)
   const pendingByStep = new Map<number, number>()
   let slowInScope = 0
 
@@ -59,7 +68,7 @@ export async function runChecks (opts: RunOptions): Promise<RunResult> {
     inputs = loadRequiredInputs(opts.root)
   } catch (e) {
     lines.push({ outcome: 'didnotrun', id: 'harness/registry', reason: `cannot load the registry: ${(e as Error).message}` })
-    return finish(lines, pendingByStep, opts.slow, 0)
+    return finish(lines, pendingByStep, opts.slow, 0, opts.emit)
   }
 
   // Load suites. A suite that cannot load did not run, whatever its checks' scope.
@@ -125,10 +134,20 @@ export async function runChecks (opts: RunOptions): Promise<RunResult> {
     const ctx = makeCaseContext(opts.root)
     let outcome: Outcome = 'pass'
     let reason: string | undefined
+    let claimed: string[] | undefined
     try {
-      await c.run(ctx)
+      await runWithTimeout(c, ctx, timeoutMs)
     } catch (err) {
-      ({ outcome, reason } = classify(err))
+      ({ outcome, reason, inputs: claimed } = classify(err))
+    }
+    if (outcome === 'awaiting') {
+      // Awaiting is reserved for an external input that is absent; a case cannot
+      // use it to keep a missing build fixture, or anything else, out of the exit code.
+      const problem = awaitingProblem(claimed, inputs, opts.root)
+      if (problem) {
+        outcome = 'fail'
+        reason = `the case reported awaiting (${reason ?? ''}), but ${problem}`
+      }
     }
     const min = e.min ?? 0
     if (outcome === 'pass' && min > 0 && (ctx.items ?? 0) < min) {
@@ -140,10 +159,43 @@ export async function runChecks (opts: RunOptions): Promise<RunResult> {
     lines.push({ outcome, id, reason })
   }
 
-  return finish(lines, pendingByStep, opts.slow, slowInScope)
+  return finish(lines, pendingByStep, opts.slow, slowInScope, opts.emit)
 }
 
-function finish (lines: CheckLine[], pendingByStep: Map<number, number>, slow: boolean, slowInScope: number): RunResult {
+function emittingList (emit: RunOptions['emit']): CheckLine[] {
+  const lines: CheckLine[] = []
+  if (!emit) return lines
+  const push = lines.push.bind(lines)
+  lines.push = (...ls: CheckLine[]) => {
+    for (const l of ls) emit(formatLine(l))
+    return push(...ls)
+  }
+  return lines
+}
+
+async function runWithTimeout (c: Case, ctx: CaseContext, ms: number): Promise<void> {
+  let timer: NodeJS.Timeout | undefined
+  const expiry = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => reject(new DidNotRun(`the case did not finish within ${ms / 1000} s`)), ms)
+  })
+  try {
+    await Promise.race([Promise.resolve().then(() => c.run(ctx)), expiry])
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+export function awaitingProblem (claimed: string[] | undefined, inputs: RequiredInputs, root: string): string | undefined {
+  if (!claimed || claimed.length === 0) return 'it named no external input'
+  for (const id of claimed) {
+    const input = inputs[id]
+    if (!input) return `"${id}" is not an external input in required-inputs.json`
+    if (fs.existsSync(path.join(root, input.path))) return `the external input "${id}" is present`
+  }
+  return undefined
+}
+
+function finish (lines: CheckLine[], pendingByStep: Map<number, number>, slow: boolean, slowInScope: number, emit?: RunOptions['emit']): RunResult {
   const count = (o: Outcome) => lines.filter(l => l.outcome === o).length
   const passed = count('pass')
   const failed = count('fail')
@@ -159,11 +211,14 @@ function finish (lines: CheckLine[], pendingByStep: Map<number, number>, slow: b
   else exitCode = 0
 
   const out: string[] = lines.map(formatLine)
+  const tail: string[] = []
   for (const s of [...pendingByStep.keys()].sort((a, b) => a - b)) {
-    out.push(`PENDING step ${s}: ${pendingByStep.get(s)} checks`)
+    tail.push(`PENDING step ${s}: ${pendingByStep.get(s)} checks`)
   }
-  if (summary.ran === 0 && exitCode === 2) out.push('NOTHING RAN: a run in which no check ran did not run')
-  out.push(formatSummary(summary))
+  if (summary.ran === 0 && exitCode === 2) tail.push('NOTHING RAN: a run in which no check ran did not run')
+  tail.push(formatSummary(summary))
+  if (emit) for (const t of tail) emit(t)
+  out.push(...tail)
   return { lines, pendingByStep, summary, slowInScope, exitCode, output: out.join('\n') + '\n' }
 }
 

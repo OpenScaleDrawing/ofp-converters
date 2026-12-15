@@ -581,6 +581,18 @@
   "harness/baseline/clean-passes": {
     "from": 1
   },
+  "harness/baseline/deferred-reason-finding-id": {
+    "from": 1
+  },
+  "harness/baseline/deferred-reason-path": {
+    "from": 1
+  },
+  "harness/baseline/deferred-reason-too-short": {
+    "from": 1
+  },
+  "harness/baseline/deferred-with-reason": {
+    "from": 1
+  },
   "harness/baseline/files-path-removed": {
     "from": 1
   },
@@ -596,16 +608,40 @@
   "harness/baseline/input-removed": {
     "from": 1
   },
+  "harness/baseline/input-source-changed": {
+    "from": 1
+  },
   "harness/baseline/min-deleted": {
     "from": 1
   },
   "harness/baseline/min-lowered-no-reason": {
     "from": 1
   },
+  "harness/baseline/min-reason-too-short": {
+    "from": 1
+  },
   "harness/baseline/needs-added": {
     "from": 1
   },
   "harness/baseline/pattern-from-12": {
+    "from": 1
+  },
+  "harness/baseline/phase-c-changed": {
+    "from": 1
+  },
+  "harness/gate/base-option-refused": {
+    "from": 1
+  },
+  "harness/gate/base-ref-missing": {
+    "from": 1
+  },
+  "harness/gate/baseline-edited-base-moved": {
+    "from": 1
+  },
+  "harness/gate/baseline-edited-local-main-moved": {
+    "from": 1
+  },
+  "harness/gate/baseline-id-unregistered": {
     "from": 1
   },
   "harness/gate/baseline-tree-differs": {
@@ -647,6 +683,9 @@
   "harness/gate/id-in-two-lines": {
     "from": 1
   },
+  "harness/gate/import-input-changed-since-sitting": {
+    "from": 1
+  },
   "harness/gate/import-load-stale": {
     "from": 1
   },
@@ -671,6 +710,15 @@
   "harness/gate/no-git": {
     "from": 1
   },
+  "harness/gate/normal-exit-1-clean-summary": {
+    "from": 1
+  },
+  "harness/gate/normal-no-summary": {
+    "from": 1
+  },
+  "harness/gate/normal-two-summaries": {
+    "from": 1
+  },
   "harness/gate/pending-no-pattern": {
     "from": 1
   },
@@ -692,10 +740,25 @@
   "harness/gate/slow-ran-zero": {
     "from": 1
   },
+  "harness/gate/summary-disagrees-with-lines": {
+    "from": 1
+  },
   "harness/gate/withdrawn-fingerprint": {
     "from": 1
   },
   "harness/runner/awaiting-does-not-fail": {
+    "from": 1
+  },
+  "harness/runner/awaiting-input-present": {
+    "from": 1
+  },
+  "harness/runner/awaiting-names-no-input": {
+    "from": 1
+  },
+  "harness/runner/awaiting-not-an-input": {
+    "from": 1
+  },
+  "harness/runner/case-timeout": {
     "from": 1
   },
   "harness/runner/empty-case-set": {
@@ -705,6 +768,9 @@
     "from": 1
   },
   "harness/runner/fewer-than-min": {
+    "from": 1
+  },
+  "harness/runner/forged-summary-then-exit": {
     "from": 1
   },
   "harness/runner/manifest-file-set": {
@@ -735,6 +801,9 @@
     "from": 1
   },
   "harness/runner/output-not-json": {
+    "from": 1
+  },
+  "harness/runner/process-exit-in-case": {
     "from": 1
   },
   "harness/runner/provided-twice": {
@@ -2431,22 +2500,27 @@
     ]
   },
   "manifest/import": {
-    "from": 1
+    "from": 1,
+    "min": 1
   },
   "manifest/llm": {
-    "from": 1
+    "from": 1,
+    "min": 1
   },
   "manifest/ofp": {
-    "from": 2
+    "from": 2,
+    "min": 1
   },
   "manifest/simpledraw/forward": {
     "from": 1
   },
   "manifest/simpledraw/samples": {
-    "from": 1
+    "from": 1,
+    "min": 1
   },
   "manifest/stage2": {
-    "from": 1
+    "from": 1,
+    "min": 1
   },
   "ofp/compile-at/sub-object": {
     "from": 2
