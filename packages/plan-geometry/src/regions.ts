@@ -189,7 +189,7 @@ export function buildJoints (topo: Topology, notes: Note[]): Joined {
     }))
     const pairs: Pair[] = []
     for (let k = 0; k < members.length; k++) {
-      pairs.push(makePair(j.P, members[k], members[(k + 1) % members.length], walls))
+      pairs.push(makePair(j.P, members[k], members[(k + 1) % members.length], walls, members.length === 2))
     }
     const index = joints.length
     members.forEach((m, k) => at.set(endKey(m.wall, m.at), [index, k]))
@@ -218,12 +218,13 @@ function meet (P: Vec2, a: Member, sa: 1 | -1, b: Member, sb: 1 | -1): Vec2 | nu
   return k === undefined ? null : add(pa, scale(da, k))
 }
 
-function makePair (P: Vec2, a: Member, b: Member, walls: WallRec[]): Pair {
+function makePair (P: Vec2, a: Member, b: Member, walls: WallRec[], twoWalls: boolean): Pair {
   const theta = ccwAngle(a.d, b.d) || 2 * Math.PI
   const offStraight = Math.abs(theta - Math.PI)
   const M = meet(P, a, 1, b, -1)
-  // The other pair of faces of the same two walls, for the wide collinear band.
-  const M2 = meet(P, a, -1, b, 1)
+  // At a two-wall joint the other pair is the same two walls' other faces;
+  // collinearity is decided once for the joint, from either pair.
+  const M2 = twoWalls ? meet(P, a, -1, b, 1) : M
   const T = Math.max(walls[a.wall].thickness, walls[b.wall].thickness)
   const far = (m: Vec2 | null): boolean => m === null || distance(P, m) > BEVEL_RATIO * T
   const collinear = (): Pair => ({ kind: 'collinear', dir: perp(normalize(sub(a.d, b.d))), M: null, C: null })

@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { computePlanGeometry, type PlanGeometry, type WallInput } from '../../src/index.ts'
 import { checkPlan, pointInRings, type JointSpec } from '../lib/check.ts'
-import { edges, faceEnds, noteCodes, rings, wall } from '../lib/expect.ts'
+import { edges, faceEnds, noteCodes, points, rings, wall } from '../lib/expect.ts'
 
 type At = 'start' | 'end'
 const j = (...ends: Array<[string, At]>): JointSpec => ({ ends: ends.map(([w, at]) => ({ wall: w, at })) })
@@ -143,7 +143,8 @@ test('5° corner: convex side bevelled at 10 × thickness, concave side mitred',
   ]
   const r = computePlanGeometry({ walls })
   // P lies on the straight line C–M (both dividers on the 2.5° line), so it is not a vertex.
-  rings(r, 'A', [[[-1.998096443, -0.087238775], [-1.997539276, -0.1], [4, -0.1], [4, 0.1], [2.290376555, 0.1]]], 1e-8)
+  rings(r, 'A', [[[-1.997539276, -0.1], [4, -0.1], [4, 0.1], [2.290376555, 0.1], [0, 0], [-1.998096443, -0.087238775]]], 1e-8)
+  points(wall(r, 'A').rings[0].points, [[-1.998096443, -0.087238775], [-1.997539276, -0.1], [4, -0.1], [4, 0.1], [2.290376555, 0.1]], 1e-8, 'A as output')
   rings(r, 'B', [[[-1.998096443, -0.087238775], [2.290376555, 0.1], [3.993494367, 0.249003501], [3.976063218, 0.448242441], [-1.998653610, -0.074477549]]], 1e-8)
   faceEnds(r, 'A', { left: [[2.290376555, 0.1], [4, 0.1]], right: [[-1.997539276, -0.1], [4, -0.1]] }, 1e-8)
   edges(r, 'A', [

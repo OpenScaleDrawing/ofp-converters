@@ -21,12 +21,42 @@ export function points (actual: readonly V[], expected: readonly V[], tol = 1e-6
   assert.ok(ok, `${what}:\n  got      ${show(actual)}\n  expected ${show(expected)}`)
 }
 
-/** The wall's rings, each as the given vertex list. */
+/** Without coincident points and points on a straight run (within tol). */
+function simplify (ps: readonly V[], tol: number): V[] {
+  const out = ps.slice()
+  for (let changed = true; changed && out.length >= 3;) {
+    changed = false
+    for (let i = 0; i < out.length; i++) {
+      const a = out[(i - 1 + out.length) % out.length]
+      const b = out[i]
+      const c = out[(i + 1) % out.length]
+      const l = Math.hypot(c[0] - a[0], c[1] - a[1])
+      const off = l === 0 ? Math.hypot(b[0] - a[0], b[1] - a[1]) : Math.abs((c[0] - a[0]) * (b[1] - a[1]) - (c[1] - a[1]) * (b[0] - a[0])) / l
+      if (Math.hypot(b[0] - a[0], b[1] - a[1]) <= tol || off <= tol) { out.splice(i, 1); changed = true; break }
+    }
+  }
+  return out
+}
+
+/** The same polygon: equal as cyclic counter-clockwise vertex lists, any start, within tol. */
+function sameCycle (actual: readonly V[], expected: readonly V[], tol: number): boolean {
+  const a = simplify(actual, tol)
+  const e = simplify(expected, tol)
+  if (a.length !== e.length) return false
+  for (let k = 0; k < a.length; k++) if (e.every((p, i) => close(a[(i + k) % a.length], p, tol))) return true
+  return false
+}
+
+/**
+ * The wall's rings, in order, each the given polygon: compared as cyclic
+ * counter-clockwise vertex lists, any start, after removing coincident and
+ * collinear points.
+ */
 export function rings (r: PlanGeometry, id: string, expected: ReadonlyArray<readonly V[]>, tol = 1e-6): void {
   const w = wall(r, id)
   assert.equal(w.status, 'polygon', `${id} status`)
   assert.equal(w.rings.length, expected.length, `${id}: ${w.rings.length} rings, expected ${expected.length}: ${w.rings.map(x => show(x.points)).join(' | ')}`)
-  w.rings.forEach((ring, i) => points(ring.points, expected[i], tol, `${id} ring ${i}`))
+  w.rings.forEach((ring, i) => assert.ok(sameCycle(ring.points, expected[i], tol), `${id} ring ${i}:\n  got      ${show(ring.points)}\n  expected ${show(expected[i])}`))
 }
 
 export function faceEnds (r: PlanGeometry, id: string, expected: { left: FaceEnds, right: FaceEnds }, tol = 1e-6): void {

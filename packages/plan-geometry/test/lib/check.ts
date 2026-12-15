@@ -87,7 +87,7 @@ export class Oracle {
       const M = meetLines(pa, a.d, pb, b.d)
       const pa2: V = [P[0] - left(a.d)[0] * a.cwW, P[1] - left(a.d)[1] * a.cwW]
       const pb2: V = [P[0] + left(b.d)[0] * b.ccwW, P[1] + left(b.d)[1] * b.ccwW]
-      const M2 = meetLines(pa2, a.d, pb2, b.d)
+      const M2 = ends.length === 2 ? meetLines(pa2, a.d, pb2, b.d) : M
       const dist = (m: V | undefined): number => m === undefined ? Infinity : len(sub(m, P))
       const off = Math.abs(theta - Math.PI)
       const step: Divider = { dir: left(unit([a.d[0] - b.d[0], a.d[1] - b.d[1]])), reach: 2 * T, cut: null }

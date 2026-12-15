@@ -2,7 +2,7 @@
   "browser.ts": 4,
   "check-self-test.ts": 5,
   "degenerate.ts": 8,
-  "gaps.ts": 7,
+  "gaps.ts": 8,
   "geometry.ts": 2,
   "random-networks.ts": 11,
   "runner.ts": 10,

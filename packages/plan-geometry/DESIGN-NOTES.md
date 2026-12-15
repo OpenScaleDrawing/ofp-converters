@@ -69,8 +69,10 @@ a wall (any zero facing width).
   face-measured external walls): the divider is the bisector of the pair's
   wedge.
 - **Collinear (a step):** the pair is within 3° of straight, or within 6° of
-  straight and either of its two face intersections lies further than 10 ×
-  the thicker thickness from P. The divider is the ray from P, into the
+  straight with |PM| over 10 × the thicker thickness. At a two-wall joint
+  this is decided once for the joint: if either pair qualifies, both step,
+  so near-straight walls never taper on one side and step on the other. At
+  three or more walls it is decided per pair. The divider is the ray from P, into the
   pair's wedge, perpendicular to the mean of the first direction and the
   reverse of the second. At a two-wall joint the two rays make the step
   line. OpenFloorPlan gives no tolerance; without one, near-straight walls of

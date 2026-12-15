@@ -35,6 +35,28 @@ test('a door gap reaching a joint: cut as given, noted, and B\'s mitre stroked w
   assert.deepEqual(r.walls[0].faceEnds.right, [[0, -0.2], [3.05, -0.2]])
 })
 
+test('a door gap at a joint with a face-measured wall: A keeps a sliver, B\'s divider edge is stroked past it', () => {
+  const r = computePlanGeometry({
+    walls: [
+      { id: 'A', start: [0, 0], end: [3, 0], leftWidth: 0.1, rightWidth: 0.1, connections: [{ at: 'start', to: 'B', toEnd: 'start' }] },
+      { id: 'B', start: [0, 0], end: [0, 3], leftWidth: 0.3, rightWidth: 0 }
+    ],
+    gaps: [{ id: 'd', wall: 'A', centre: 0.3, width: 0.8 }]
+  })
+  // Gap from t = -0.1 to 0.7. A's start runs from (-0.3, -0.1) to P, reaching t = -0.1 at s = -1/30.
+  rings(r, 'A', [[[-0.3, -0.1], [-0.1, -0.1], [-0.1, -0.033333333]], [[0.7, -0.1], [3, -0.1], [3, 0.1], [0.7, 0.1]]])
+  edges(r, 'A', [
+    [[-0.3, -0.1], [-0.1, -0.1], null], [[-0.1, -0.1], [-0.1, -0.033333333], null], [[-0.1, -0.033333333], [-0.3, -0.1], 'B'],
+    [[0.7, -0.1], [3, -0.1], null], [[3, -0.1], [3, 0.1], null], [[3, 0.1], [0.7, 0.1], null], [[0.7, 0.1], [0.7, -0.1], null]
+  ])
+  // B's (0, 0)–(0, 0.1) piece, shared with A without the gap, is now stroked with the rest of that face.
+  edges(r, 'B', [
+    [[-0.3, -0.1], [-0.1, -0.033333333], 'A'], [[-0.1, -0.033333333], [0, 0], null], [[0, 0], [0, 3], null],
+    [[0, 3], [-0.3, 3], null], [[-0.3, 3], [-0.3, -0.1], null]
+  ])
+  assert.deepEqual(noteCodes(r), ['gap-past-wall-end:A:d'])
+})
+
 test('a solid wall cornered to an open wall: the solid wall\'s mitre edges are stroked', () => {
   const r = computePlanGeometry({ walls: L(false) })
   edges(r, 'A', [

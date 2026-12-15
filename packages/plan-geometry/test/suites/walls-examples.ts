@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { computePlanGeometry, type WallInput } from '../../src/index.ts'
 import { checkPlan } from '../lib/check.ts'
-import { edges, faceEnds, rings } from '../lib/expect.ts'
+import { edges, faceEnds, points, rings } from '../lib/expect.ts'
 
 test('T-junction: B runs to A\'s near face, A is unchanged', () => {
   const walls: WallInput[] = [
@@ -38,7 +38,9 @@ test('three walls at 120°: mitred on the bisectors, meeting at the centre', () 
   ]
   const r = computePlanGeometry({ walls })
   // M at 0.1 / sin 60° = 0.115470 from the centre on each bisector.
-  rings(r, 'W0', [[[0, 0], [0.057735, -0.1], [2, -0.1], [2, 0.1], [0.057735, 0.1]]])
+  rings(r, 'W0', [[[0.057735, -0.1], [2, -0.1], [2, 0.1], [0.057735, 0.1], [0, 0]]])
+  // Each ring starts at the vertex least far along its wall; here, the joint's point.
+  points(r.walls.map(w => w.rings[0].points[0]), [[0, 0], [0, 0], [0, 0]], 1e-12, 'first vertices')
   rings(r, 'W120', [[[0, 0], [0.057735, 0.1], [-0.913397, 1.782051], [-1.086603, 1.682051], [-0.115470, 0]]])
   rings(r, 'W240', [[[0, 0], [-0.115470, 0], [-1.086603, -1.682051], [-0.913397, -1.782051], [0.057735, -0.1]]])
   edges(r, 'W0', [
