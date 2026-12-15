@@ -17,6 +17,11 @@ export interface RunOptions {
   // already shown what it did.
   emit?: (line: string) => void
   caseTimeoutMs?: number
+  // Called as each case starts, so an error that surfaces later can name it.
+  onCaseStart?: (id: string) => void
+  // Awaited after the last case and before the summary; the lines it returns
+  // (errors no case caught) are counted in the summary like any other.
+  beforeSummary?: () => Promise<CheckLine[]>
 }
 
 // A case that has not settled by then did not run. Generous, because the slow
@@ -68,7 +73,7 @@ export async function runChecks (opts: RunOptions): Promise<RunResult> {
     inputs = loadRequiredInputs(opts.root)
   } catch (e) {
     lines.push({ outcome: 'didnotrun', id: 'harness/registry', reason: `cannot load the registry: ${(e as Error).message}` })
-    return finish(lines, pendingByStep, opts.slow, 0, opts.emit)
+    return finish(lines, pendingByStep, opts.slow, 0, opts)
   }
 
   // Load suites. A suite that cannot load did not run, whatever its checks' scope.
@@ -136,6 +141,7 @@ export async function runChecks (opts: RunOptions): Promise<RunResult> {
     let reason: string | undefined
     let claimed: string[] | undefined
     try {
+      opts.onCaseStart?.(id)
       await runWithTimeout(c, ctx, timeoutMs)
     } catch (err) {
       ({ outcome, reason, inputs: claimed } = classify(err))
@@ -159,7 +165,7 @@ export async function runChecks (opts: RunOptions): Promise<RunResult> {
     lines.push({ outcome, id, reason })
   }
 
-  return finish(lines, pendingByStep, opts.slow, slowInScope, opts.emit)
+  return finish(lines, pendingByStep, opts.slow, slowInScope, opts)
 }
 
 function emittingList (emit: RunOptions['emit']): CheckLine[] {
@@ -195,7 +201,9 @@ export function awaitingProblem (claimed: string[] | undefined, inputs: Required
   return undefined
 }
 
-function finish (lines: CheckLine[], pendingByStep: Map<number, number>, slow: boolean, slowInScope: number, emit?: RunOptions['emit']): RunResult {
+async function finish (lines: CheckLine[], pendingByStep: Map<number, number>, slow: boolean, slowInScope: number, opts: RunOptions): Promise<RunResult> {
+  const emit = opts.emit
+  if (opts.beforeSummary) lines.push(...await opts.beforeSummary())
   const count = (o: Outcome) => lines.filter(l => l.outcome === o).length
   const passed = count('pass')
   const failed = count('fail')

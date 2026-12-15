@@ -168,6 +168,19 @@ export default function suite (): Case[] {
         check((r.stdout.match(SUMMARIES) ?? []).length === 2, `the runner must add its own summary after the forged one\n${r.stdout}`)
         check(/^DIDNOTRUN harness\/runner/m.test(r.stdout), r.stdout)
       }),
+    npmTestCase('floating-async-check', '(async () => { await null; fail("a check nothing awaited") })()', r => {
+      check(r.status === 1, `a failing check nothing awaited must fail the run (exit 1), got ${r.status}\n${r.stdout}`)
+      check(/^FAIL harness\/unhandled: a rejected promise that nothing awaited \(last case started: a\/two\)/m.test(r.stdout), r.stdout)
+      const lines = r.stdout.trim().split(/\r?\n/)
+      const last = lines[lines.length - 1]
+      check(SUMMARY.test(last) && /failed=1 /.test(last), `the summary must come last and count the failure\n${r.stdout}`)
+    }),
+    npmTestCase('late-timer-throw', 'setTimeout(() => { throw new Error("thrown by a timer after the run") }, 300)', r => {
+      check(r.status === 1, `an error thrown after the summary must still fail the run (exit 1), got ${r.status}\n${r.stdout}`)
+      check(/^FAIL harness\/unhandled: an exception that nothing caught/m.test(r.stdout), r.stdout)
+      const lines = r.stdout.trim().split(/\r?\n/)
+      check(!SUMMARY.test(lines[lines.length - 1]), `the late failure must follow the summary, so the summary is no longer last\n${r.stdout}`)
+    }),
     runnerCase('provided-twice', { scope: { 'a/ok': OK }, suites: { 'one.ts': okSuite, 'two.ts': okSuite } }, r => {
       expectOutcome(r, 'a/ok', 'fail', 1)
     }),

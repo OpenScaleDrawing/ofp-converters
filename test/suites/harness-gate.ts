@@ -7,7 +7,7 @@ import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { isDeepStrictEqual } from 'node:util'
 import { check, type Case } from '../lib/case.ts'
-import { BASE_REF, runGate, reviewClass, type ChildResult, type RuleId } from '../lib/gate.ts'
+import { BASELINE_PIN, runGate, reviewClass, type ChildResult, type RuleId } from '../lib/gate.ts'
 import { sha256File } from '../lib/manifest.ts'
 import type { Registry } from '../lib/registry.ts'
 import { REPO, remove, tempRoot, write } from '../lib/synthetic.ts'
@@ -48,9 +48,30 @@ const FILES: Record<string, string> = {
 }
 
 function git (root: string, ...args: string[]): string {
-  const r = spawnSync('git', ['-C', root, '-c', 'user.name=gate-test', '-c', 'user.email=gate-test@example.invalid', '-c', 'core.autocrlf=false', ...args], { encoding: 'utf8' })
+  return gitIn(root, undefined, ...args)
+}
+
+function gitIn (root: string, input: string | undefined, ...args: string[]): string {
+  const r = spawnSync('git', ['-C', root, '-c', 'user.name=gate-test', '-c', 'user.email=gate-test@example.invalid', '-c', 'core.autocrlf=false', ...args], { encoding: 'utf8', input })
   if (r.status !== 0) throw new Error(`git ${args.join(' ')}: ${r.stderr}`)
   return r.stdout.trim()
+}
+
+// Bare repositories standing in for the remote; removed after each test.
+const remotes: string[] = []
+
+function newRemote (): string {
+  const bare = tempRoot('gate-origin')
+  remotes.push(bare)
+  git(bare, 'init', '-q', '--bare', '-b', 'main')
+  return bare
+}
+
+// Points the test repository's origin at a fresh remote whose main is `commit`.
+function originMainAt (r: string, commit: string): void {
+  const bare = newRemote()
+  git(r, 'push', '-q', bare, `${commit}:refs/heads/main`)
+  git(r, 'remote', 'set-url', 'origin', bare)
 }
 
 function reviewStatus (root: string): Record<string, unknown> {
@@ -68,9 +89,9 @@ function reviewStatus (root: string): Record<string, unknown> {
 
 let template: string | undefined
 
-// Built once per run: main with one commit (also standing in for the fetched
-// origin/main), then a branch holding the baseline commit, the fixture commit (the
-// sitting's records), and the sittings commit.
+// Built once per run: main with one commit, pushed to a bare repository that is
+// origin, then a branch holding the baseline commit, the fixture commit (the
+// sitting's records and the baseline's pin), and the sittings commit.
 function buildTemplate (): string {
   if (template && fs.existsSync(template)) return template
   const root = tempRoot('gate-template')
@@ -79,7 +100,11 @@ function buildTemplate (): string {
   write(root, 'README.md', 'gate self-test\n')
   git(root, 'add', 'README.md')
   git(root, 'commit', '-q', '-m', 'start')
-  git(root, 'update-ref', `refs/remotes/${BASE_REF}`, 'HEAD')
+  const origin = tempRoot('gate-template-origin')
+  process.once('exit', () => remove(origin))
+  git(origin, 'init', '-q', '--bare', '-b', 'main')
+  git(root, 'remote', 'add', 'origin', origin)
+  git(root, 'push', '-q', 'origin', 'main')
   git(root, 'checkout', '-q', '-b', 'feature')
   write(root, 'test/scope.baseline.json', { checks: REGISTRY, inputs: INPUTS, phaseC: ['p/*'] })
   git(root, 'add', 'test/scope.baseline.json')
@@ -90,6 +115,7 @@ function buildTemplate (): string {
   write(root, 'test/build-step.json', { step: N })
   for (const [rel, content] of Object.entries(FILES)) write(root, rel, content)
   write(root, 'test/review-status.json', reviewStatus(root))
+  write(root, BASELINE_PIN, sha256File(path.join(root, 'test/scope.baseline.json')) + '\n')
   git(root, 'add', '-A')
   git(root, 'commit', '-q', '-m', 'sitting 1 records')
   const sitting = git(root, 'rev-parse', 'HEAD')
@@ -162,6 +188,7 @@ function gateCase (name: string, s: Scenario): Case {
         if (s.printed) check(s.printed.test(r.output), `expected the output to show ${s.printed}\n${r.output}`)
       } finally {
         remove(root)
+        for (const bare of remotes.splice(0)) remove(bare)
       }
     }
   }
@@ -187,7 +214,7 @@ export default function suite (): Case[] {
   return [
     gateCase('clean-passes', {
       failing: [],
-      printed: /baseline SHA-256: ([0-9a-f]{64})\nrule 8 base: origin\/main = [0-9a-f]{40}\nrule 8 merge base: [0-9a-f]{40}\nrule 8 baseline commit: [0-9a-f]{40} baseline\nrule 8 baseline SHA-256 in that commit: \1\n[\s\S]*SITTING 1: [0-9a-f]{12} .* sitting 1 records; \d+ records first appear in it/
+      printed: /baseline SHA-256: ([0-9a-f]{64})\nrule 8 pinned baseline SHA-256 \(test\/baseline\.sha256\): \1\nrule 8 base: origin refs\/heads\/main = [0-9a-f]{40}\nrule 8 merge base: [0-9a-f]{40}\nrule 8 baseline commit: [0-9a-f]{40} baseline\nrule 8 baseline SHA-256 in that commit: \1\n[\s\S]*SITTING 1: [0-9a-f]{12} .* sitting 1 records; \d+ records first appear in it/
     }),
     gateCase('build-step-behind', { change: r => write(r, 'test/build-step.json', { step: 14 }), failing: ['1'] }),
     gateCase('failing-case', { children: c => withLines([...c.normal.filter(l => l !== 'PASS a/one'), 'FAIL a/one: no'], c.slow), failing: ['2', '7'] }),
@@ -249,11 +276,46 @@ export default function suite (): Case[] {
     gateCase('baseline-tree-differs', { change: r => fs.appendFileSync(path.join(r, 'test/scope.baseline.json'), '\n'), failing: ['8'] }),
     gateCase('no-git', { git: 'git-not-installed-for-this-test', failing: ['6', '8'], didNotRun: ['8'] }),
     gateCase('base-ref-missing', {
-      change: r => git(r, 'update-ref', '-d', `refs/remotes/${BASE_REF}`),
+      change: r => git(r, 'remote', 'set-url', 'origin', path.join(r, 'no-such-remote')),
       failing: ['8'],
       didNotRun: ['8'],
-      printed: /rule 8 DIDNOTRUN[\s\S]*cannot resolve origin\/main/
+      printed: /rule 8 DIDNOTRUN[\s\S]*cannot ask origin for refs\/heads\/main/
     }),
+    gateCase('base-not-fetched', {
+      change: r => {
+        const bare = newRemote()
+        const tree = gitIn(bare, '', 'hash-object', '-t', 'tree', '-w', '--stdin')
+        const commit = git(bare, 'commit-tree', tree, '-m', 'only on the remote')
+        git(bare, 'update-ref', 'refs/heads/main', commit)
+        git(r, 'remote', 'set-url', 'origin', bare)
+      },
+      failing: ['8'],
+      didNotRun: ['8'],
+      printed: /is not in this repository; fetch/
+    }),
+    gateCase('base-not-ancestor', {
+      change: r => {
+        const start = git(r, 'rev-parse', 'main')
+        originMainAt(r, git(r, 'commit-tree', `${start}^{tree}`, '-p', start, '-m', 'elsewhere'))
+      },
+      failing: ['8'],
+      printed: /is not an ancestor of HEAD/
+    }),
+    gateCase('baseline-deleted-and-re-added', {
+      change: r => {
+        git(r, 'rm', '-q', 'test/scope.baseline.json')
+        git(r, 'commit', '-q', '-m', 'remove the baseline')
+        const deletion = git(r, 'rev-parse', 'HEAD')
+        write(r, 'test/scope.baseline.json', { checks: Object.fromEntries(Object.entries(REGISTRY).filter(([k]) => k !== 'a/two')), inputs: INPUTS, phaseC: ['p/*'] })
+        editJson(r, 'test/scope.json', v => { delete v['a/two'] })
+        git(r, 'add', 'test/scope.baseline.json', 'test/scope.json')
+        git(r, 'commit', '-q', '-m', 'baseline')
+        originMainAt(r, deletion)
+      },
+      failing: ['8'],
+      printed: /differs from the pinned SHA-256/
+    }),
+    gateCase('baseline-pin-missing', { change: r => fs.rmSync(path.join(r, BASELINE_PIN)), failing: ['8'] }),
     gateCase('baseline-edited-local-main-moved', {
       change: r => {
         const baselineCommit = editBaselineInLaterCommit(r)
@@ -264,8 +326,7 @@ export default function suite (): Case[] {
     }),
     gateCase('baseline-edited-base-moved', {
       change: r => {
-        const baselineCommit = editBaselineInLaterCommit(r)
-        git(r, 'update-ref', `refs/remotes/${BASE_REF}`, baselineCommit)
+        originMainAt(r, editBaselineInLaterCommit(r))
       },
       failing: ['8'],
       printed: /already holds test\/scope\.baseline\.json/

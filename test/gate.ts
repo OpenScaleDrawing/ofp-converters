@@ -2,7 +2,8 @@
 // Exit 0 every rule passed, 1 a rule failed, 2 the gate (or a rule) could not run.
 //
 // There is no option to choose the branch rule 8 is measured against: it is always
-// origin/main (see BASE_REF), so fetch before running the gate.
+// main as the remote origin reports it (see BASE_REMOTE), so the remote must be
+// reachable and its main fetched.
 
 import path from 'node:path'
 import { parseArgs } from 'node:util'

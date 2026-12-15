@@ -581,10 +581,22 @@
   "harness/baseline/clean-passes": {
     "from": 1
   },
+  "harness/baseline/deferred-reason-en-dash-id": {
+    "from": 1
+  },
   "harness/baseline/deferred-reason-finding-id": {
     "from": 1
   },
   "harness/baseline/deferred-reason-path": {
+    "from": 1
+  },
+  "harness/baseline/deferred-reason-punctuation": {
+    "from": 1
+  },
+  "harness/baseline/deferred-reason-task-lowercase": {
+    "from": 1
+  },
+  "harness/baseline/deferred-reason-technical-terms": {
     "from": 1
   },
   "harness/baseline/deferred-reason-too-short": {
@@ -629,10 +641,19 @@
   "harness/baseline/phase-c-changed": {
     "from": 1
   },
+  "harness/gate/base-not-ancestor": {
+    "from": 1
+  },
+  "harness/gate/base-not-fetched": {
+    "from": 1
+  },
   "harness/gate/base-option-refused": {
     "from": 1
   },
   "harness/gate/base-ref-missing": {
+    "from": 1
+  },
+  "harness/gate/baseline-deleted-and-re-added": {
     "from": 1
   },
   "harness/gate/baseline-edited-base-moved": {
@@ -642,6 +663,9 @@
     "from": 1
   },
   "harness/gate/baseline-id-unregistered": {
+    "from": 1
+  },
+  "harness/gate/baseline-pin-missing": {
     "from": 1
   },
   "harness/gate/baseline-tree-differs": {
@@ -770,7 +794,13 @@
   "harness/runner/fewer-than-min": {
     "from": 1
   },
+  "harness/runner/floating-async-check": {
+    "from": 1
+  },
   "harness/runner/forged-summary-then-exit": {
+    "from": 1
+  },
+  "harness/runner/late-timer-throw": {
     "from": 1
   },
   "harness/runner/manifest-file-set": {

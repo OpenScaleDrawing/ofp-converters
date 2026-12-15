@@ -134,14 +134,22 @@ export const BASELINE_RULES: BaselineRule[] = [
 // A reason must stand on its own: it is read in this repo by people who cannot see
 // where the decision was made, so it has to say what the reason is, in words. A
 // reason that is only a reference (a path outside the repo, a task number, a
-// finding id such as "G4-1" or "D-11") says nothing to them.
+// review finding id such as "G4-1", "D-11" or "S1E-1") says nothing to them. This
+// is a lint, not a proof; each reason is still read in review.
 export const MIN_REASON_LENGTH = 20
-const REFERENCE_RE = /claude\/|[a-z0-9]+-workspace\b|\bTASK-\d+|\b[A-Z]{1,4}\d*-\d+\b/
+const OUTSIDE_PATH_RE = /claude\/|[a-z0-9]+-workspace\b/i
+const TASK_RE = /\btask[\s\-\u2013]?\d+/i
+// Finding ids by the prefixes reviews use. Named prefixes only, so ordinary terms
+// such as SHA-256, UTF-8 or ISO-8601 are not mistaken for one.
+const FINDING_RE = /\b(?:GB|G|B|D|N|FR|S1[CE](?:[\-\u2013]R)?)\d*[\-\u2013]\d+\b|\b(?:N|FR)\u00a7\d/
 
 export function reasonProblem (reason: unknown): string | undefined {
   if (typeof reason !== 'string' || reason.trim() === '') return 'is missing or empty'
-  if (reason.trim().length < MIN_REASON_LENGTH) return `is shorter than ${MIN_REASON_LENGTH} characters; say what the reason is`
-  if (REFERENCE_RE.test(reason)) return 'cites a reference from outside this repo; it must be complete in itself'
+  const meaningful = reason.match(/[\p{L}\p{N}]/gu)?.length ?? 0
+  if (meaningful < MIN_REASON_LENGTH) return `has fewer than ${MIN_REASON_LENGTH} letters or digits; say what the reason is`
+  if (OUTSIDE_PATH_RE.test(reason) || TASK_RE.test(reason) || FINDING_RE.test(reason)) {
+    return 'cites a reference from outside this repo; it must be complete in itself'
+  }
   return undefined
 }
 

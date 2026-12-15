@@ -72,6 +72,10 @@ export default function suite (): Case[] {
     baselineCase('deferred-reason-too-short', b => { b.scope['x/core'].from = 5; b.scope['x/core'].deferred = '.' }, ['from-deferred']),
     baselineCase('deferred-reason-path', b => { b.scope['x/core'].from = 5; b.scope['x/core'].deferred = 'see claude/plans/the-plan.md for why' }, ['from-deferred']),
     baselineCase('deferred-reason-finding-id', b => { b.scope['x/core'].from = 5; b.scope['x/core'].deferred = 'moved as review finding G4-1 asked' }, ['from-deferred']),
+    baselineCase('deferred-reason-technical-terms', b => { b.scope['x/core'].from = 5; b.scope['x/core'].deferred = 'the SHA-256 changes on UTF-8 or ISO-8601 input' }, []),
+    baselineCase('deferred-reason-task-lowercase', b => { b.scope['x/core'].from = 5; b.scope['x/core'].deferred = 'see task 001 for why this waits' }, ['from-deferred']),
+    baselineCase('deferred-reason-en-dash-id', b => { b.scope['x/core'].from = 5; b.scope['x/core'].deferred = 'moved as review finding G4\u20131 asked' }, ['from-deferred']),
+    baselineCase('deferred-reason-punctuation', b => { b.scope['x/core'].from = 5; b.scope['x/core'].deferred = '.'.repeat(25) }, ['from-deferred']),
     baselineCase('min-reason-too-short', b => { b.scope['x/core'].min = 1; b.scope['x/core'].minReason = 'fewer' }, ['min-reason']),
     baselineCase('input-source-changed', b => { b.inputs['in-1'].source = 's-9' }, ['inputs-kept']),
     baselineCase('phase-c-changed', b => { b.phaseC = ['p/*', 'q/*'] }, ['phase-c-unchanged'])

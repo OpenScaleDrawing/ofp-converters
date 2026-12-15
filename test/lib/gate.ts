@@ -25,11 +25,19 @@ export interface GateOptions {
   runChild?: (slow: boolean) => ChildResult
 }
 
-// What the branch is measured against for rule 8. Fixed, not an option: a base the
-// caller chooses (or a local branch anyone can move) could be set so that a second
-// commit editing the baseline falls outside the range. Fetching it is the caller's
-// job; if it is absent, rule 8 did not run.
-export const BASE_REF = 'origin/main'
+// What the branch is measured against for rule 8: main as the remote has it now,
+// asked of the remote itself (git ls-remote), because any local ref, origin/main
+// included, can be moved so that a second commit editing the baseline falls
+// outside the range. Not an option, for the same reason. If the remote cannot be
+// reached, or its commit has not been fetched, rule 8 did not run.
+export const BASE_REMOTE = 'origin'
+export const BASE_BRANCH = 'refs/heads/main'
+export const BASE_REF = `${BASE_REMOTE}/main`
+
+// The baseline's SHA-256, recorded when the baseline was reviewed, in a file of its
+// own. Rule 8 compares the baseline with it, so a baseline rewritten anywhere in the
+// branch's history still fails unless this file changes too, which shows in review.
+export const BASELINE_PIN = 'test/baseline.sha256'
 
 // Each child run may take this long before the gate gives up on it.
 export const CHILD_TIMEOUT_MS = 3 * 60 * 60 * 1000
@@ -123,12 +131,15 @@ function childProblems (name: string, child: ChildResult, p: Parsed): string[] {
   return problems
 }
 
+// The gate runs unattended: git must fail rather than ask for credentials.
+const NO_PROMPT = { ...process.env, GIT_TERMINAL_PROMPT: '0' }
+
 type Git = (args: string[]) => { ok: boolean, out: string, err: string }
 type GitRaw = (args: string[]) => { ok: boolean, out: Buffer, err: string }
 
 function gitRunner (root: string, bin: string): Git {
   return (args: string[]) => {
-    const r = spawnSync(bin, ['-C', root, ...args], { encoding: 'utf8' })
+    const r = spawnSync(bin, ['-C', root, ...args], { encoding: 'utf8', env: NO_PROMPT })
     if (r.error) return { ok: false, out: '', err: r.error.message }
     return { ok: r.status === 0, out: r.stdout ?? '', err: (r.stderr ?? '').trim() }
   }
@@ -136,7 +147,7 @@ function gitRunner (root: string, bin: string): Git {
 
 function gitRawRunner (root: string, bin: string): GitRaw {
   return (args: string[]) => {
-    const r = spawnSync(bin, ['-C', root, ...args], { maxBuffer: 64 * 1024 * 1024 })
+    const r = spawnSync(bin, ['-C', root, ...args], { maxBuffer: 64 * 1024 * 1024, env: NO_PROMPT })
     if (r.error) return { ok: false, out: Buffer.alloc(0), err: r.error.message }
     return { ok: r.status === 0, out: r.stdout ?? Buffer.alloc(0), err: (r.stderr ?? Buffer.alloc(0)).toString('utf8').trim() }
   }
@@ -268,7 +279,7 @@ export function runGate (opts: GateOptions): GateResult {
   // Rule 8
   let baselineSha = '(unreadable)'
   try { baselineSha = sha256File(path.join(root, PATHS.baseline)) } catch {}
-  const r8 = baselineRule(git, gitRaw, baselineSha)
+  const r8 = baselineRule(git, gitRaw, baselineSha, root)
   verdict('8', 'the baseline was committed once and is unchanged', r8.problems, r8.didNotRun)
 
   const out: string[] = []
@@ -297,19 +308,38 @@ function dedupe (xs: string[]): string[] {
 // file's SHA-256 now against its SHA-256 in that one commit. The base, the merge
 // base, the baseline commit and both hashes are printed, so a reader can compare
 // them with the values recorded when the baseline was reviewed.
-function baselineRule (git: Git, gitRaw: GitRaw, fileSha: string): { problems: string[], didNotRun: boolean, info: string[] } {
+function baselineRule (git: Git, gitRaw: GitRaw, fileSha: string, root: string): { problems: string[], didNotRun: boolean, info: string[] } {
   const info: string[] = []
-  const didNotRun = (why: string) => ({ problems: [why], didNotRun: true, info })
-  const base = git(['rev-parse', '--verify', '--quiet', `${BASE_REF}^{commit}`])
-  if (!base.ok) return didNotRun(`cannot resolve ${BASE_REF}${base.err ? ` (${base.err})` : ''}; fetch it and run the gate again`)
-  const baseSha = base.out.trim()
-  info.push(`rule 8 base: ${BASE_REF} = ${baseSha}`)
-  const mb = git(['merge-base', 'HEAD', baseSha])
-  if (!mb.ok) return didNotRun(`git merge-base HEAD ${BASE_REF} failed: ${mb.err || 'no common commit'}`)
-  const mbSha = mb.out.trim()
+  const problems: string[] = []
+  // Not checkable is did not run only if nothing checkable already failed.
+  const didNotRun = (why: string) => ({ problems: [...problems, why], didNotRun: problems.length === 0, info })
+
+  // The pin first: it needs no git, and holds even if the history was rewritten.
+  let pin: string | undefined
+  try { pin = fs.readFileSync(path.join(root, BASELINE_PIN), 'utf8').trim() } catch {}
+  if (pin === undefined) problems.push(`${BASELINE_PIN} is missing; it holds the baseline's reviewed SHA-256`)
+  else if (!/^[0-9a-f]{64}$/.test(pin)) problems.push(`${BASELINE_PIN} does not hold a SHA-256`)
+  else {
+    info.push(`rule 8 pinned baseline SHA-256 (${BASELINE_PIN}): ${pin}`)
+    if (pin !== fileSha) problems.push(`${PATHS.baseline} (SHA-256 ${fileSha.slice(0, 12)}) differs from the pinned SHA-256 ${pin.slice(0, 12)}`)
+  }
+
+  const remote = git(['ls-remote', '--exit-code', BASE_REMOTE, BASE_BRANCH])
+  if (!remote.ok) return didNotRun(`cannot ask ${BASE_REMOTE} for ${BASE_BRANCH}${remote.err ? ` (${remote.err})` : ''}`)
+  const baseSha = remote.out.trim().split(/\s+/)[0]
+  if (!/^[0-9a-f]{40}$/.test(baseSha)) return didNotRun(`${BASE_REMOTE} gave no commit for ${BASE_BRANCH}`)
+  info.push(`rule 8 base: ${BASE_REMOTE} ${BASE_BRANCH} = ${baseSha}`)
+  const known = git(['cat-file', '-e', `${baseSha}^{commit}`])
+  if (!known.ok) return didNotRun(`${BASE_REMOTE}'s main (${baseSha.slice(0, 12)}) is not in this repository; fetch and run the gate again`)
+  const ancestor = git(['merge-base', '--is-ancestor', baseSha, 'HEAD'])
+  if (!ancestor.ok) {
+    if (ancestor.err) return didNotRun(`git merge-base --is-ancestor failed: ${ancestor.err}`)
+    problems.push(`${BASE_REMOTE}'s main (${baseSha.slice(0, 12)}) is not an ancestor of HEAD; merge or rebase onto it first`)
+    return { problems, didNotRun: false, info }
+  }
+  const mbSha = baseSha
   info.push(`rule 8 merge base: ${mbSha}`)
 
-  const problems: string[] = []
   const inBase = git(['ls-tree', '--name-only', mbSha, '--', PATHS.baseline])
   if (!inBase.ok) return didNotRun(`git ls-tree at the merge base failed: ${inBase.err}`)
   if (inBase.out.trim() !== '') {
@@ -329,7 +359,7 @@ function baselineRule (git: Git, gitRaw: GitRaw, fileSha: string): { problems: s
     problems.push(`${PATHS.baseline} is touched again by ${later.sha.slice(0, 12)} ${later.subject}; only its first commit may touch it`)
   }
   const shown = gitRaw(['show', `${first.sha}:${PATHS.baseline}`])
-  if (!shown.ok) return { problems: [...problems, `cannot read ${PATHS.baseline} at ${first.sha.slice(0, 12)}: ${shown.err}`], didNotRun: true, info }
+  if (!shown.ok) return didNotRun(`cannot read ${PATHS.baseline} at ${first.sha.slice(0, 12)}: ${shown.err}`)
   const committedSha = sha256(shown.out)
   info.push(`rule 8 baseline SHA-256 in that commit: ${committedSha}`)
   if (committedSha !== fileSha) {

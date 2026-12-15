@@ -52,8 +52,19 @@ Lines are printed as each outcome is known, and the summary line comes last. If
 the process exits before the runner prints its summary (a case called
 `process.exit`, or the event loop emptied with a case still waiting), an exit hook
 prints `DIDNOTRUN harness/runner` and a summary of its own and sets exit code 2,
-so a run cut short cannot look clean. Each case has a time limit (two minutes, a
-quarter of an hour for slow checks), after which it did not run.
+so a run cut short cannot look clean. An error no case caught (a rejected promise
+nothing awaited, a throw from a timer) is its own `FAIL harness/unhandled` line and
+makes the exit non-zero. The runner yields a few turns before its summary so such
+errors are counted in it; one that surfaces later is printed after the summary,
+which the gate then refuses. After the summary the process ends on its own, so late
+timers still fire. Each case has a time limit (two minutes, a quarter of an hour
+for slow checks), after which it did not run.
+
+Known limits, each needing deliberate code that would show in review: a case can
+still end the process without the exit hook running (`process.reallyExit`, or
+removing the hook first); a case can claim awaiting for any absent external input,
+not only its own; and the time limit cannot interrupt a case that never yields
+(a synchronous loop), which only the gate's limit on each run and CI's job limit stop.
 
 The harness tests itself: `test/suites/harness-*.ts` build throwaway registries in
 a temporary folder, break one rule each, and assert the exact outcome and exit
@@ -81,8 +92,9 @@ branch. Its rules stop a check leaving scope silently: a check the baseline bind
 (baseline `from` ≤ 15) cannot be removed, cannot move later without a `deferred`
 reason, cannot lower its `min` without a `minReason`, cannot gain a `needs` and
 cannot lose a `files` path. Reasons must be complete in themselves, since the
-repo's readers cannot see where the decision was made: at least 20 characters, and
-not a bare reference (a path outside the repo, a task number or a review finding id).
+repo's readers cannot see where the decision was made: at least 20 letters or
+digits, and no reference to something outside the repo (a workspace path, a task
+number, a review finding id). The check is a lint; a reason is still read in review.
 
 `test/phase-c.json` lists the id patterns that belong to the next build. An entry
 has `from` ≥ 16 if and only if it matches one, so a check of this build entered
@@ -129,14 +141,18 @@ manifests hash bytes.
    no sitting commit (`test/sittings.json`) holds are printed;
 7. both runs exited 0 and printed exactly one summary line, last, agreeing with
    their check lines, and the slow run ran something and passed;
-8. the baseline was created on this branch and touched by exactly one commit since
-   the branch left `origin/main`, and the file now has the SHA-256 it had in that
-   commit. The base is always `origin/main`, never an option or a local branch,
-   because a base someone can choose or move could put a second commit that edits
-   the baseline outside the range; fetch before running the gate. If `origin/main`
-   cannot be resolved, rule 8 did not run, and the gate fails. The gate prints the
-   base, the merge base, the baseline commit and both hashes, for comparison with
-   the values recorded when the baseline was reviewed.
+8. the baseline has the SHA-256 pinned in `test/baseline.sha256`, the hash recorded
+   when it was reviewed; it was created on this branch and touched by exactly one
+   commit since the branch left main, and the file now has the SHA-256 it had in
+   that commit. The base is main as the remote `origin` reports it
+   (`git ls-remote`), and it must be an ancestor of `HEAD`. It is never an option
+   or a local ref, because a base someone can choose or move (`origin/main`
+   included) could put a commit that edits the baseline outside the range. The pin
+   is the anchor that holds even against a rewritten history: changing the baseline
+   then means changing the pin file too, which shows in review. If the remote
+   cannot be reached or its main has not been fetched, rule 8 did not run, and the
+   gate fails. The gate prints the pin, the base, the baseline commit and the
+   hashes.
 
 A rule that could not be checked is reported as `DIDNOTRUN`, never as a pass; the
 gate exits 1 if any rule failed, 2 if the only problems are rules that did not run.
