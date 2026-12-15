@@ -91,7 +91,7 @@ test('layout is decided on the levels shown only', () => {
   assert.deepEqual(layout.levels.map(l => [l.level.id, ...l.offset]), [['l0', 0, 0], ['l2', 20, 0]])
 })
 
-test('hidden elements, labels and sheet elements are not part of a plan\'s extent', () => {
+test('labels and sheet elements are not part of a plan\'s extent; hidden elements are', () => {
   const m = modelOf({
     openfloorplan: '0.0.1',
     views: [{ id: 'v', rules: [{ tag: 'hide', visible: false }] }],
@@ -101,7 +101,23 @@ test('hidden elements, labels and sheet elements are not part of a plan\'s exten
     labels: [{ id: 'l', level: 'a', text: 'far', size: 1, position: [50, 50] }],
     shapes: [{ id: 's', kind: 'polyline', points: [[-9, -9], [-8, -8]] }]
   })
-  assert.deepEqual(planExtent(m, m.levels[0]), { minX: 0, minY: 0, maxX: 2, maxY: 2 })
+  assert.deepEqual(planExtent(m, m.levels[0]), { minX: 0, minY: 0, maxX: 11, maxY: 11 })
+})
+
+test('a view hiding a level\'s only wall does not change the layout', () => {
+  const file = {
+    openfloorplan: '0.0.1',
+    views: [{ id: 'bare', rules: [{ tag: 'hide', visible: false }] }],
+    levels: [{ id: 'a', elevation: 0 }, { id: 'b', elevation: 3, offset: [5, 0] }],
+    // a: the wall 0..6 × −0.1..0.1 reaches past b's offset; b: 0..2 × 0..2, at 5..7.
+    walls: [{ id: 'w', level: 'a', start: [0, 0], end: [6, 0], leftWidth: 0.1, rightWidth: 0.1, tags: ['hide'] }],
+    items: [item('ib', [1, 1], 2, 2, 'b')]
+  }
+  const all = layoutLevels(modelOf(file, { view: null }))
+  const bare = layoutLevels(modelOf(file, { view: 'bare' }))
+  assert.equal(all.automatic, true)
+  assert.deepEqual(bare, all)
+  assert.deepEqual(bare.levels.map(l => [...l.offset]), [[0, 0], [7, 0]])
 })
 
 test('a file with nothing to draw gets a fixed frame, reported', () => {

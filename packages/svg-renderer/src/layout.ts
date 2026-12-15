@@ -84,17 +84,21 @@ export function elementBox (model: Model, me: ModelElement): Box {
   }
 }
 
-/** The extent of a level's plan, in its coordinates: the visible walls' polygons and the boxes of the other visible elements on it. */
+/**
+ * The extent of a level's plan, in its coordinates: its walls' polygons and
+ * the boxes of the other elements on it, hidden ones included. A view
+ * chooses only what is drawn, never the geometry, so the layout is the same
+ * in every view.
+ */
 export function planExtent (model: Model, level: LevelInfo): Box {
   const plan = model.planFor(level)
   const box = emptyBox()
   for (const w of plan.geometry.walls) {
-    if (!model.visible(w.id)) continue
     for (const r of w.rings) for (const p of r.points) addPoint(box, p)
     for (const l of w.lines) { addPoint(box, l[0]); addPoint(box, l[1]) }
   }
   for (const me of model.elements) {
-    if (me.list === 'walls' || !plan.members.has(me.id) || !model.visible(me.id)) continue
+    if (me.list === 'walls' || !plan.members.has(me.id)) continue
     addBox(box, elementBox(model, me))
   }
   return box

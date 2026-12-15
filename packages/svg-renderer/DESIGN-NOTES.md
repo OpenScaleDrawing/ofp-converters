@@ -285,8 +285,10 @@ flatten the same way.
 
 ## Layout and frame
 
-`src/layout.ts`. A plan's extent is its shown walls' polygons and the boxes
-of the other shown elements on it: rectangles of items and images, stair
+`src/layout.ts`. A plan's extent is its walls' polygons and the boxes of
+the other elements on it, hidden ones included: a view chooses only what is
+drawn, never the geometry, so a plan is laid out the same in every view.
+The boxes are rectangles of items and images, stair
 outlines, shapes, polygons, separators, dimensions with their dimension
 line, a compass's circle, a scale bar's length, and a room's outline only
 where it is filled. Never labels, text or symbol strokes, so the layout does
