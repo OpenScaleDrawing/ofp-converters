@@ -1,0 +1,52 @@
+name: svg-renderer
+
+on:
+  push:
+    paths:
+      - 'packages/plan-geometry/**'
+      - 'packages/svg-renderer/**'
+      - '.github/workflows/svg-renderer.yml'
+  pull_request:
+    paths:
+      - 'packages/plan-geometry/**'
+      - 'packages/svg-renderer/**'
+      - '.github/workflows/svg-renderer.yml'
+
+jobs:
+  packages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+
+      - name: plan-geometry install
+        working-directory: packages/plan-geometry
+        run: npm ci
+      - name: plan-geometry typecheck (every config)
+        working-directory: packages/plan-geometry
+        run: npm run typecheck
+      - name: plan-geometry build
+        working-directory: packages/plan-geometry
+        run: npm run build
+      - name: plan-geometry test (includes bundle and vm checks)
+        working-directory: packages/plan-geometry
+        run: npm test
+
+      - name: svg-renderer install
+        working-directory: packages/svg-renderer
+        run: npm ci
+      - name: svg-renderer typecheck (every config)
+        working-directory: packages/svg-renderer
+        run: npm run typecheck
+      - name: svg-renderer build
+        working-directory: packages/svg-renderer
+        run: npm run build
+      - name: svg-renderer test (includes bundle and vm checks)
+        working-directory: packages/svg-renderer
+        run: npm test
+
+      - name: consumer check (scratch project, npm ci from clean, render example 01)
+        working-directory: packages/svg-renderer
+        run: npm run consumer-check
