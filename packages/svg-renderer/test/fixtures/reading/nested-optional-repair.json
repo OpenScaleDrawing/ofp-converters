@@ -1,0 +1,6 @@
+{ "description": "Optional-property repair reaches inside optional sub-objects: a bad attachment offset is read as absent and the label stays attached; a bad finish colour leaves the finish's material.",
+  "file": { "openfloorplan": "0.0.1",
+    "walls": [ { "id": "w1", "start": [0, 0], "end": [4, 0], "leftWidth": 0.1, "rightWidth": 0.1, "material": { "material": "brick", "color": "red" } } ],
+    "labels": [ { "id": "l1", "text": "North wall", "size": 0.2, "attachment": { "element": "w1", "offset": [0, "up"] } } ] },
+  "expect": { "dropped": [], "repaired": [["optional-invalid", "w1"], ["optional-invalid", "l1"]],
+    "values": { "walls/w1.material": { "material": "brick" }, "labels/l1.attachment": { "element": "w1" } } } }

@@ -1,0 +1,7 @@
+{ "description": "A wall with two connections, one naming a missing wall: that connection is dropped, the wall and its other connection kept.",
+  "file": { "openfloorplan": "0.0.1",
+    "walls": [ { "id": "w1", "start": [0, 0], "end": [4, 0], "leftWidth": 0.1, "rightWidth": 0.1,
+                 "connections": [ { "at": "end", "to": "w2", "toEnd": "start" }, { "at": "start", "to": "w9" } ] },
+               { "id": "w2", "start": [4, 0], "end": [4, 3], "leftWidth": 0.1, "rightWidth": 0.1 } ] },
+  "expect": { "dropped": [], "repaired": [["dangling-reference", "w1"]], "kept": { "walls": ["w1", "w2"] },
+    "values": { "walls/w1.connections": [ { "at": "end", "to": "w2", "toEnd": "start" } ] } } }

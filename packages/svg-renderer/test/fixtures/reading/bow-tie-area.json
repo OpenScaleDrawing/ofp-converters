@@ -1,0 +1,5 @@
+{ "description": "An area whose outline crosses itself is dropped.",
+  "file": { "openfloorplan": "0.0.1",
+    "areas": [ { "id": "a1", "polygon": { "outer": [[0, 0], [2, 2], [2, 0], [0, 2]] } },
+               { "id": "a2", "polygon": { "outer": [[0, 0], [2, 0], [2, 2], [0, 2]] } } ] },
+  "expect": { "dropped": [["ring-invalid", "a1"]], "repaired": [], "kept": { "areas": ["a2"] } } }

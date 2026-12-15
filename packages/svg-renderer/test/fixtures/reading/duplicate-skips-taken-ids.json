@@ -1,0 +1,9 @@
+{ "description": "Walls w1, w1 and w1_2: the second w1 cannot take w1_2, which the file already uses, so it becomes w1_3; the door on w1_2 resolves to the third wall.",
+  "file": { "openfloorplan": "0.0.1",
+    "walls": [ { "id": "w1", "start": [0, 0], "end": [4, 0], "leftWidth": 0.1, "rightWidth": 0.1 },
+               { "id": "w1", "start": [4, 0], "end": [4, 3], "leftWidth": 0.1, "rightWidth": 0.1 },
+               { "id": "w1_2", "start": [4, 3], "end": [0, 3], "leftWidth": 0.1, "rightWidth": 0.1 } ],
+    "openings": [ { "id": "door-1", "wall": "w1_2", "kind": "door", "position": 1, "width": 0.8 } ] },
+  "expect": { "dropped": [], "repaired": [["duplicate-id", "w1_3"]],
+    "kept": { "walls": ["w1", "w1_3", "w1_2"], "openings": ["door-1"] },
+    "resolved": { "openings/door-1.wall": ["walls", 2] } } }

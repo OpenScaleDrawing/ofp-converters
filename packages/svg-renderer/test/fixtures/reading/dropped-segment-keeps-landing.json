@@ -1,0 +1,9 @@
+{ "description": "A staircase loses an invalid middle segment; another staircase starting on its landing, written as segment 2, still starts on it (now segment 1).",
+  "file": { "openfloorplan": "0.0.1",
+    "stairs": [
+      { "id": "s1", "start": [0, 0], "direction": 0, "width": 1,
+        "segments": [ { "type": "flight", "risers": 6, "length": 1.5 }, { "type": "winder", "turn": "sideways", "risers": 3 }, { "type": "landing", "length": 1 } ] },
+      { "id": "s2", "from": { "stair": "s1", "segment": 2 }, "start": [0, 3], "direction": 90, "width": 1,
+        "segments": [ { "type": "flight", "risers": 6, "length": 1.5 } ] } ] },
+  "expect": { "dropped": [], "repaired": [["invalid-sub-object", "s1"]],
+    "values": { "stairs/s2.from": { "stair": "s1", "segment": 1 } } } }
