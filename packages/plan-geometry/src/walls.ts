@@ -14,6 +14,7 @@ interface EndRegion {
   readonly f: PL
   /** For a zero-width wall, the t at which its line ends here. */
   readonly lineT: number
+  readonly linePoint: Vec2
   readonly faceT: { readonly left: number, readonly right: number }
   readonly facePoint: { readonly left: Vec2, readonly right: Vec2 }
 }
@@ -58,7 +59,7 @@ export function computePlanGeometry (input: PlanInput): PlanGeometry {
           const lo = Math.max(a, startR.lineT)
           const hi = Math.min(b, endR.lineT)
           if (hi - lo > EPS) {
-            lines.push([lo === startR.lineT ? lineEnd(f, startR) : fromFrame(f, lo, 0), hi === endR.lineT ? lineEnd(f, endR) : fromFrame(f, hi, 0)])
+            lines.push([lo === startR.lineT ? startR.linePoint : fromFrame(f, lo, 0), hi === endR.lineT ? endR.linePoint : fromFrame(f, hi, 0)])
           }
         }
         built.push({ status: 'line', rings: [], lines, faceEnds })
@@ -96,10 +97,6 @@ export function computePlanGeometry (input: PlanInput): PlanGeometry {
   return { walls: result, gaps: gapFrames, notes }
 }
 
-function lineEnd (f: Frame, r: EndRegion): Vec2 {
-  return fromFrame(f, r.lineT, 0)
-}
-
 function faceEndsOf (t0: number, t1: number, p0: Vec2, p1: Vec2): FaceEnds {
   return t1 - t0 > EPS ? [p0, p1] : 'none'
 }
@@ -113,6 +110,7 @@ function endRegion (
   const square = (): EndRegion => ({
     f: constantPL(s0, s1, own),
     lineT: own,
+    linePoint: at === 'start' ? f.S : f.E,
     faceT: { left: own, right: own },
     facePoint: { left: fromFrame(f, own, s1), right: fromFrame(f, own, s0) }
   })
@@ -135,7 +133,8 @@ function endRegion (
     const pf = w.zeroWidth ? constantPL(0, 0, own) : pathToPL(f, w, memberPath(j, k), own)
     // A line ends at whichever of its two joined faces is further in.
     const lineT = at === 'start' ? Math.max(tl, tr) : Math.min(tl, tr)
-    return { f: pf, lineT, faceT: { left: tl, right: tr }, facePoint: { left, right } }
+    const linePoint = lineT === tl ? left : right
+    return { f: pf, lineT, linePoint, faceT: { left: tl, right: tr }, facePoint: { left, right } }
   }
 
   const otherIndex = tEnds.get(endKey(w.index, at))
@@ -162,7 +161,7 @@ function endRegion (
     const tl = tAt(s1)
     const tr = tAt(s0)
     const pf: PL = w.zeroWidth ? constantPL(0, 0, tAt(0)) : [{ s: s0, t: tr, w: null }, { s: s1, t: tl, w: null }]
-    return { f: pf, lineT: tAt(0), faceT: { left: tl, right: tr }, facePoint: { left: fromFrame(f, tl, s1), right: fromFrame(f, tr, s0) } }
+    return { f: pf, lineT: tAt(0), linePoint: fromFrame(f, tAt(0), 0), faceT: { left: tl, right: tr }, facePoint: { left: fromFrame(f, tl, s1), right: fromFrame(f, tr, s0) } }
   }
   return square()
 }
