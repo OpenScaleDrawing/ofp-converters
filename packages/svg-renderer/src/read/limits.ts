@@ -10,8 +10,8 @@ export const MAX_ELEMENTS_PER_LIST = 20_000
 /** Most points in one ring, polyline or curve; an element over it is dropped. */
 export const MAX_POINTS_PER_RING = 5_000
 
-/** Most points across the whole file; elements are admitted in list order until it is reached. */
-export const MAX_TOTAL_POINTS = 500_000
+/** Most points across the whole file; an element that would take the total past it is left out. */
+export const MAX_TOTAL_POINTS = 50_000
 
 /**
  * Most entries across the file in the arrays inside elements (holes, stair

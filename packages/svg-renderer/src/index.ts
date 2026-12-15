@@ -1,7 +1,8 @@
-import { createChecks } from 'openfloorplan-spec/checks-core'
-import schema from 'openfloorplan-spec/schema' with { type: 'json' }
+import { read } from './read/read.ts'
+import type { Report } from './report.ts'
 
 export { version as planGeometryVersion } from '@open-scale-drawing/plan-geometry'
+export type { Report, ReportEntry, Row } from './report.ts'
 
 /** Options for render. Every option is optional. */
 export interface RenderOptions {
@@ -19,53 +20,29 @@ export interface RenderOptions {
   idPrefix?: string
 }
 
-/** One line of the report: something the renderer repaired, dropped or could not read. */
-export interface ReportEntry {
-  message: string
-  id?: string
-}
-
-export interface Report {
-  /** The file's version (its openfloorplan property) as written, or null if it has none. */
-  version: string | null
-  entries: ReportEntry[]
-}
-
 export interface RenderResult {
   /** The drawing, absent when the file is rejected. */
   svg?: string
   report: Report
+  /** The ids of the file's views, after repair. */
   views: string[]
+  /** The ids of the file's levels, after repair, lowest first. */
   levels: string[]
 }
 
 /**
- * Renders an OFP file, given as its text or already parsed, as an SVG string.
+ * Renders an OFP file, given as its text, its UTF-8 bytes or already parsed,
+ * as an SVG string. A parsed object is never changed.
  */
-export function render (input: string | object, options: RenderOptions = {}): RenderResult {
+export function render (input: string | Uint8Array | object, options: RenderOptions = {}): RenderResult {
   void options
-  let doc: unknown = input
-  if (typeof input === 'string') {
-    try {
-      doc = JSON.parse(input)
-    } catch (e) {
-      return rejected(null, `the file is not JSON: ${(e as Error).message}`)
-    }
-  }
-  if (doc === null || typeof doc !== 'object' || Array.isArray(doc)) {
-    return rejected(null, 'the file is not a JSON object')
-  }
-  const version = (doc as { openfloorplan?: unknown }).openfloorplan
-  if (typeof version !== 'string') return rejected(null, 'the file has no version')
-  createChecks(schema)
+  const result = read(input)
+  if (!result.doc) return { report: result.report, views: [], levels: [] }
+  const ids = (list: unknown): string[] => Array.isArray(list) ? list.map(e => (e as { id: string }).id) : []
   return {
     svg: '<svg xmlns="http://www.w3.org/2000/svg"/>',
-    report: { version, entries: [] },
-    views: [],
-    levels: []
+    report: result.report,
+    views: ids(result.doc.views),
+    levels: ids(result.doc.levels)
   }
-}
-
-function rejected (version: string | null, message: string): RenderResult {
-  return { report: { version, entries: [{ message }] }, views: [], levels: [] }
 }

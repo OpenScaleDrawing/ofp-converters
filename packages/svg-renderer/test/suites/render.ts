@@ -18,7 +18,7 @@ for (const [what, text] of [['text that is not JSON', '{'], ['a JSON array', '[]
   test(`${what} is rejected with no svg`, () => {
     const result = render(text)
     assert.equal(result.svg, undefined)
-    assert.equal(result.report.entries.length, 1)
+    assert.ok(result.report.rejected)
   })
 }
 
@@ -26,5 +26,5 @@ test('a file with no version is rejected with no svg', () => {
   const result = render('{"levels": []}')
   assert.equal(result.svg, undefined)
   assert.equal(result.report.version, null)
-  assert.equal(result.report.entries.length, 1)
+  assert.ok(result.report.rejected)
 })
