@@ -1,0 +1,92 @@
+// OFP's own checks, from the pinned openfloorplan-spec package: validation
+// against the JSON Schema (whole file, one element, or any part of the schema by
+// JSON pointer), and the identity, reference and ring checks the schema cannot
+// express. Nothing here re-implements a check: a change to the pinned package
+// changes what these functions report. See DESIGN-NOTES.md, "OFP's checks".
+
+import {
+  ELEMENT_LISTS, compileAt, compileElement, compileSchema, referenceIssues, ringIssues, warnings,
+  type Issue
+} from 'openfloorplan-spec/checks'
+
+export { ELEMENT_LISTS, type Issue }
+
+// Each element list's schema definition under `$defs`. The package names the
+// lists (and their order); which definition each list holds is the converter's
+// own reading of the schema, checked against ELEMENT_LISTS by the tests.
+export const ELEMENT_DEFS: Readonly<Record<string, string>> = {
+  walls: 'wall',
+  separators: 'separator',
+  openings: 'opening',
+  rooms: 'room',
+  areas: 'area',
+  stairs: 'stair',
+  floorOpenings: 'floorOpening',
+  items: 'item',
+  worktops: 'worktop',
+  shapes: 'shape',
+  labels: 'label',
+  dimensions: 'dimension',
+  images: 'image',
+  compasses: 'compass',
+  scaleBars: 'scaleBar'
+}
+
+export interface SchemaError {
+  // JSON pointer to the failing value, relative to what was validated.
+  path: string
+  keyword: string
+  message: string
+}
+
+export interface OfpCheckResult {
+  schemaErrors: SchemaError[]
+  referenceIssues: Issue[]
+  ringIssues: Issue[]
+  warnings: string[]
+}
+
+type Validator = ReturnType<typeof compileAt>
+
+function errorsOf (validate: Validator, value: unknown): SchemaError[] {
+  if (validate(value)) return []
+  return (validate.errors ?? []).map(e => ({
+    path: e.instancePath,
+    keyword: e.keyword,
+    message: `${e.instancePath === '' ? 'data' : `data${e.instancePath}`} ${e.message ?? 'is invalid'}`
+  }))
+}
+
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
+
+// The whole-file check. The checks beyond the schema run only on a JSON object:
+// they read the file's lists, and a file that is not an object has none.
+export function checkOfp (doc: unknown): OfpCheckResult {
+  const schemaErrors = errorsOf(compileSchema().validate, doc)
+  if (!isObject(doc)) return { schemaErrors, referenceIssues: [], ringIssues: [], warnings: [] }
+  return {
+    schemaErrors,
+    referenceIssues: referenceIssues(doc),
+    ringIssues: ringIssues(doc),
+    warnings: warnings(doc)
+  }
+}
+
+export function isClean (r: OfpCheckResult): boolean {
+  return r.schemaErrors.length === 0 && r.referenceIssues.length === 0 && r.ringIssues.length === 0
+}
+
+// One element on its own, against its list's definition. Throws for a list
+// name the schema does not have.
+export function validateElement (list: string, element: unknown): SchemaError[] {
+  const def = ELEMENT_DEFS[list]
+  if (def === undefined) throw new Error(`"${list}" is not an OFP element list`)
+  return errorsOf(compileElement(def), element)
+}
+
+// Any value against the part of the schema at a JSON pointer, written without
+// "#": "/$defs/label/allOf/1/properties/attachment". Throws if the schema has
+// nothing there.
+export function validateAt (pointer: string, value: unknown): SchemaError[] {
+  return errorsOf(compileAt(pointer), value)
+}

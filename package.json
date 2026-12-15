@@ -24,10 +24,15 @@
     "gate": "node test/gate.ts",
     "test:core": "node test/gate.ts --through 15",
     "scope": "node tools/scope-from-kinds.ts",
-    "manifest": "node tools/manifest.ts"
+    "manifest": "node tools/manifest.ts",
+    "gen:types": "node tools/gen-types.ts"
   },
   "devDependencies": {
     "@types/node": "^22",
+    "json-schema-to-typescript": "^15.0.4",
     "typescript": "^5.9"
+  },
+  "dependencies": {
+    "openfloorplan-spec": "file:../../OpenFloorPlan/checks-module"
   }
 }

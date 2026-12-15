@@ -21,6 +21,7 @@ npm run build         # compile src/ to dist/
 npm test              # every check in scope, except the slow ones
 npm run test:slow     # the slow checks
 npm run gate -- --through <step>
+npm run gen:types     # regenerate src/ofp/schema-types.ts from the pinned OFP schema
 ```
 
 `npm test` prints one line per check, then a summary:

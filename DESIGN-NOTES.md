@@ -158,3 +158,59 @@ A rule that could not be checked is reported as `DIDNOTRUN`, never as a pass; th
 gate exits 1 if any rule failed, 2 if the only problems are rules that did not run.
 
 The gate is not run in CI: rule 6 changes only when the project owner reviews.
+
+## OFP's checks
+
+The converter validates OFP with OpenFloorPlan's own checks, not a copy of them.
+The `openfloorplan-spec` package (the OpenFloorPlan repository, as a git
+dependency pinned to a commit) exports them as `openfloorplan-spec/checks`:
+the schema validator, a validator for any part of the schema by JSON pointer,
+and the identity, reference and ring checks the schema cannot express.
+`src/ofp/checks.ts` wraps them: `checkOfp` for a whole file, `validateElement`
+for one element against its list's definition, `validateAt` for a property or
+sub-object that has no definition of its own (pointers are written without
+`#`). The list order, `ELEMENT_LISTS`, comes from the package, because it
+decides which of two elements with the same id is the first; the converter only
+maps each list to its definition name, and a test checks that map against the
+schema.
+
+The pin moves only by an edit to `package.json`, and every check then runs
+against the new checks. The `ofp` fixture manifest hashes the package's
+examples and conformance cases, so a pin move that changes them shows in review.
+
+## Generated OFP types
+
+`src/ofp/schema-types.ts` is generated from the pinned schema by
+`npm run gen:types` (`tools/gen-types.ts`) and committed; `types/current` fails
+when it is stale. TypeScript cannot express the schema's conditional keywords,
+and json-schema-to-typescript turns them into types that lose every named
+property (an element type whose `allOf` member has a `oneOf` beside its
+`properties` becomes an index signature; each tag becomes `{…} & string`). So
+the schema goes through a pre-transform first, in memory: every `allOf` member
+with a `contains` or an `if` key is dropped (each member is tested before
+anything is deleted from it), an `allOf` left empty is deleted, then `oneOf`,
+`not`, `if` and `then` are deleted, and `prefixItems` becomes `items` with
+`additionalItems: false`. The types are therefore looser than the schema, and
+only a convenience: validation always runs on the real schema.
+`types/named-properties` fails if a generator or schema change collapses the
+element types again.
+
+## OFP defaults
+
+`src/ofp/defaults.ts` holds OFP's property defaults as functions of the
+element: by path within a kind (`*` for any array index), by the holding
+object's values (a landing's `turn`, a door's `operation`), and by expression
+(`archRise` is half the opening's `width`; a staircase's `treadFinish` is its
+`finish`; a segment's `width` is the staircase's; `stacking.band` is the
+element's own band; a scale bar's `units` are the file's `displayUnits`). An
+empty optional list, such as `tags`, is a default too. The table is keyed by the
+version a file is read as (0.0.1), not the version it declares.
+
+A default that depends on another element has no entry: a wall's `height` (its
+level's), a gate's `height` (the lower of 2.0 and its wall's height), and an
+element's `level` or a staircase's `from` (the file's first level). A function
+of the element cannot see those.
+
+Two tests hold the table to sources it was not written from: every `default`
+keyword in the schema, and `test/expected/ofp-defaults.json`, listed from the
+specification's prose tables by someone who had not seen the table.
