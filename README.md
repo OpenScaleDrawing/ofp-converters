@@ -1,2 +1,39 @@
 # ofp-converters
-Tools to convert OFP files into various other floor plan file formats
+
+Converters between [OpenFloorPlan](https://github.com/OpenScaleDrawing/OpenFloorPlan)
+(OFP) files and other floor plan formats. The first is SimpleDraw ↔ OFP.
+
+## What this version converts
+
+Nothing yet: the converter is being built kind by kind (walls, doors and windows,
+items, labels, staircases, dimensions, then the rest). This section will list the
+SimpleDraw and OFP kinds each version converts. A kind not yet converted is refused
+on export and listed on import, never silently dropped.
+
+## Development
+
+Node 22.18 or later. Tests and tools run directly on the TypeScript sources.
+
+```
+npm ci
+npm run typecheck     # type-check src/, test/ and tools/
+npm run build         # compile src/ to dist/
+npm test              # every check in scope, except the slow ones
+npm run test:slow     # the slow checks
+npm run gate -- --through <step>
+```
+
+`npm test` prints one line per check, then a summary:
+`ran=… passed=… failed=… didnotrun=… awaiting=… pending=…`. It exits 0 when
+nothing failed or did not run and at least one check ran, 1 when a check failed,
+and 2 when a check did not run. A check that did not run is never a pass.
+
+Every check is registered in `test/scope.json` with the build step it comes into
+scope at; `DESIGN-NOTES.md` explains the registry, its baseline and the gate.
+
+## Licence
+
+Code: MIT (`LICENSE`). The SimpleDraw samples in
+`test/fixtures/simpledraw/samples/` say where each file and image came from in that
+folder's README. Files in `test/fixtures/llm/` are under the licences listed in
+`test/fixtures/llm/README.md`.

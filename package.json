@@ -1,0 +1,33 @@
+{
+  "name": "@open-scale-drawing/ofp-converters",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Converters between OpenFloorPlan (OFP) files and other floor plan formats, starting with SimpleDraw.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OpenScaleDrawing/ofp-converters.git"
+  },
+  "bugs": {
+    "url": "https://github.com/OpenScaleDrawing/ofp-converters/issues"
+  },
+  "homepage": "https://github.com/OpenScaleDrawing/ofp-converters#readme",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.build.json",
+    "test": "node test/run.ts",
+    "test:slow": "node test/run.ts --slow",
+    "gate": "node test/gate.ts",
+    "test:core": "node test/gate.ts --through 15",
+    "scope": "node tools/scope-from-kinds.ts",
+    "manifest": "node tools/manifest.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "^5.9"
+  }
+}
