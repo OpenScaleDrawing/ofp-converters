@@ -30,7 +30,8 @@
     "build": "node tools/build.mjs",
     "build-all": "node tools/build-all.mjs",
     "test": "node test/run.ts",
-    "consumer-check": "node tools/consumer-check.mjs"
+    "consumer-check": "node tools/consumer-check.mjs",
+    "gen-types": "node tools/gen-types.ts"
   },
   "dependencies": {
     "@open-scale-drawing/plan-geometry": "file:../plan-geometry",
@@ -39,6 +40,7 @@
   "devDependencies": {
     "@types/node": "^22",
     "esbuild": "0.28.2",
+    "json-schema-to-typescript": "^15.0.4",
     "typescript": "^5.9"
   }
 }

@@ -4,5 +4,6 @@
   "read-input.ts": 28,
   "reading.ts": 22,
   "render.ts": 7,
-  "runner.ts": 10
+  "runner.ts": 10,
+  "types.ts": 2
 }

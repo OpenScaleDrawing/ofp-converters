@@ -8,6 +8,7 @@
 
 import { createChecks, ELEMENT_LISTS, referenceIssues, ringIssues, type Checks } from 'openfloorplan-spec/checks-core'
 import schema from 'openfloorplan-spec/schema' with { type: 'json' }
+import type { OpenFloorPlan001 } from '../schema-types.ts'
 import { emptyReport, type Report, type ReportEntry, type Row } from '../report.ts'
 import { parseInput, walkDepth, type Input, type WalkBudget } from './input.ts'
 import {
@@ -43,7 +44,7 @@ export interface Origin {
 export interface ReadResult {
   report: Report
   /** The repaired file, valid by OFP's checks; absent when the file is rejected. */
-  doc?: Obj
+  doc?: OpenFloorPlan001
   /** For each id in the repaired file, where its element came from. */
   origin: Map<string, Origin>
   /** Openings whose `operation` was a value this version does not define, by id: the value as written. */
@@ -133,7 +134,8 @@ class Reader {
   result (doc?: Obj): ReadResult {
     return {
       report: this.report,
-      doc,
+      // The final check has validated it against the schema these types come from.
+      doc: doc as OpenFloorPlan001 | undefined,
       origin: this.origin,
       unknownOperations: this.unknownOperations,
       unknownTypes: this.unknownTypes,
