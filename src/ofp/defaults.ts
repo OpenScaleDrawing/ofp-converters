@@ -212,8 +212,8 @@ export function defaultFor (
   for (const r of RULES) {
     if (!r.kinds.includes(kind) || !matches(tokens(r.path), path)) continue
     if (!whenHolds(r.when, holder)) continue
-    if (r.expr) return r.expr(element, holder, ctx)
-    return { value: structuredClone(r.value) }
+    const d = r.expr ? r.expr(element, holder, ctx) : { value: r.value }
+    return d && { value: structuredClone(d.value) }
   }
   return undefined
 }

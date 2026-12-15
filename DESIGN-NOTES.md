@@ -175,8 +175,14 @@ maps each list to its definition name, and a test checks that map against the
 schema.
 
 The pin moves only by an edit to `package.json`, and every check then runs
-against the new checks. The `ofp` fixture manifest hashes the package's
-examples and conformance cases, so a pin move that changes them shows in review.
+against the new checks. The dependency must be a commit (`#` and 40 hex
+characters), and `ofp/pin` fails unless the lock and the installed tree name
+the same commit. The `ofp` fixture manifest hashes the package's examples,
+conformance cases, schema and checks module, so a pin move that changes any of
+them fails `manifest/ofp` until the manifest is rewritten and reviewed.
+`ofp/issues/kinds` covers the problems the checks report that the conformance
+cases do not (wrong references, levels in a file with none, stair loops, the
+ring problems, the warnings), each from a clean OFP example with one edit.
 
 ## Generated OFP types
 
@@ -223,4 +229,8 @@ Two tests hold the table to sources it was not written from: every `default`
 keyword in the schema, and `test/expected/ofp-defaults.json`, listed from the
 specification's prose tables by someone who had not seen the table. Its context
 defaults are checked against `CONTEXT_DEFAULTS` in both directions, and must have
-no element-local entry.
+no element-local entry. Each expression is also asked with its input absent (no
+default) and with a second input, a default with a condition is checked to be
+absent where the condition does not hold, and a third test requires `[]` for
+every optional array property that may be empty. A default returned from the
+table is always a copy, never the element's own value.

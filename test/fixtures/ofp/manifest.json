@@ -14,5 +14,9 @@
   "examples/01-single-room.json": "123462e089080a763f1d07f545f285691648b45a2dcefaada171df5d1fff9553",
   "examples/02-open-plan-flat.json": "e631e236946d6efaf018eb1743e52758871e72a5ff62f81d6cdd341be7423ac9",
   "examples/03-two-level-house.json": "208657c11dcd971d5e1c9d08c28bf2add038df408cd40fca2608dc415495780d",
-  "examples/04-basic-shed-base.json": "bb827fbc488f90f3e0122010622496851b0534cc5006d9319a49cc9fc7c8505a"
+  "examples/04-basic-shed-base.json": "bb827fbc488f90f3e0122010622496851b0534cc5006d9319a49cc9fc7c8505a",
+  "schema/openfloorplan-0.0.1.schema.json": "21ce409336909c65821feef2dc6aff56253a263ee2565986d45129ed43d3d682",
+  "scripts/checks.d.mts": "f8a9a86ad18900401df7aafa5518b50724687500a7408cb43851178cd077f54b",
+  "scripts/checks.mjs": "beaceccd720da59f14b700299c36ca5943ae23ec9bd7b59be118656487b8d015",
+  "scripts/validate.mjs": "6cd0a48734ff5c49814df61fc9b3973b86fea2864325b4cbb312ed5f1fc802e1"
 }

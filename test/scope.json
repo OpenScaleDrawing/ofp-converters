@@ -38,6 +38,10 @@
   "control-a/sample-09": {
     "from": 7
   },
+  "defaults/empty-arrays": {
+    "from": 2,
+    "min": 20
+  },
   "defaults/oracle": {
     "from": 2,
     "min": 21,
@@ -2566,7 +2570,14 @@
     "from": 2,
     "min": 4
   },
+  "ofp/issues/kinds": {
+    "from": 2,
+    "min": 10
+  },
   "ofp/per-element/agrees": {
+    "from": 2
+  },
+  "ofp/pin": {
     "from": 2
   },
   "oracle/drawn-geometry/same-encoding": {

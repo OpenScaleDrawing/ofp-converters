@@ -119,18 +119,33 @@ function walkPath (root: Json, steps: string[], forProperty: boolean): { path: s
   return { path, when }
 }
 
-interface SchemaDefault { location: string, value: Json, sites: Site[] }
+interface SchemaDefault { location: string, value: Json, sites: Site[], problem?: string }
+interface SchemaProperty { location: string, sites: Site[], problem?: string, unanchored?: boolean }
 
-// Every `default` keyword in the schema, with every site it applies to. A
-// definition that is not itself a kind applies where kinds reference it: the
-// common element definition in every element kind, a stair segment in a stair's
-// `segments`.
-function schemaDefaults (schema: JsonObject): SchemaDefault[] {
+// Everything in the schema that applies to element properties, with every site it
+// applies to: each `default` keyword, and each property that is an array that may
+// be empty. A definition that is not itself a kind applies where kinds reference
+// it: the common element definition in every element kind, a stair segment in a
+// stair's `segments`, a polygon in the kinds that hold one (unconditionally, or
+// under a condition on the holder, as a shape's polygon is).
+function walkSchema (schema: JsonObject): { defaults: SchemaDefault[], arrays: SchemaProperty[] } {
   const defs = schema.$defs
   if (!isObject(defs)) throw new DidNotRun('the schema has no $defs')
 
   const refs: Array<{ from: string, to: string, steps: string[] }> = []
   const found: Array<{ def: string, steps: string[], value: Json }> = []
+  const arrayProps: Array<{ def: string, steps: string[] }> = []
+  const resolve = (node: Json): Json => {
+    let cur = node
+    for (let i = 0; i < 10 && isObject(cur) && typeof cur.$ref === 'string' && cur.$ref.startsWith('#/$defs/'); i++) cur = defs[cur.$ref.slice('#/$defs/'.length)]
+    return cur
+  }
+  // An array a file may leave empty: not a fixed-length tuple, no minimum length.
+  const mayBeEmptyArray = (node: Json): boolean => {
+    const t = resolve(node)
+    return isObject(t) && t.type === 'array' && t.prefixItems === undefined && !(typeof t.minItems === 'number' && t.minItems >= 1)
+  }
+  // `def` is '' for the file's own properties.
   const visit = (def: string, node: Json, steps: string[]): void => {
     if (Array.isArray(node)) { node.forEach((v, i) => visit(def, v, [...steps, String(i)])); return }
     if (!isObject(node)) return
@@ -139,33 +154,68 @@ function schemaDefaults (schema: JsonObject): SchemaDefault[] {
       if (k === 'default') { found.push({ def, steps, value: v }); continue }
       if (k === 'enum' || k === 'const' || k === 'examples' || k === 'required') continue
       if (k === 'properties' && isObject(v)) {
-        for (const [p, sub] of Object.entries(v)) visit(def, sub, [...steps, 'properties', p])
+        for (const [p, sub] of Object.entries(v)) {
+          if (mayBeEmptyArray(sub)) arrayProps.push({ def, steps: [...steps, 'properties', p] })
+          visit(def, sub, [...steps, 'properties', p])
+        }
         continue
       }
       visit(def, v, [...steps, k])
     }
   }
   for (const [name, d] of Object.entries(defs)) visit(name, d, [])
+  // The file's own properties (the file-level table does not exist yet, so a
+  // default or an array here is reported, never skipped).
+  if (isObject(schema.properties)) {
+    for (const [p, sub] of Object.entries(schema.properties)) {
+      if (mayBeEmptyArray(sub)) arrayProps.push({ def: '', steps: ['properties', p] })
+      visit('', sub, ['properties', p])
+    }
+  }
 
-  // The sites a definition's root applies at.
-  const anchors = (def: string, seen: Set<string> = new Set()): Site[] => {
-    if (TOP_KINDS.has(def)) return [{ kind: def, path: '', when: {} }]
+  // A site as it is found: where it is, and the conditions found on the way, each
+  // on the object at one path.
+  interface Anchor { kind: string, path: string, whens: Array<{ at: string, when: Record<string, Json> }> }
+  const anchors = (def: string, seen: Set<string> = new Set()): Anchor[] => {
+    if (TOP_KINDS.has(def)) return [{ kind: def, path: '', whens: [] }]
     if (seen.has(def)) return []
-    const out: Site[] = []
-    for (const r of refs.filter(x => x.to === def)) {
+    const out: Anchor[] = []
+    for (const r of refs.filter(x => x.to === def && x.from !== '')) {
       const w = walkPath(defs[r.from], r.steps, false)
-      if (!w || Object.keys(w.when).length) continue
-      for (const a of anchors(r.from, new Set([...seen, def]))) out.push({ kind: a.kind, path: a.path + w.path, when: {} })
+      if (!w) continue
+      for (const a of anchors(r.from, new Set([...seen, def]))) {
+        const at = a.path + w.path
+        out.push({ kind: a.kind, path: at, whens: Object.keys(w.when).length ? [...a.whens, { at, when: w.when }] : a.whens })
+      }
     }
     return out
   }
 
-  return found.map(f => {
-    const location = `/$defs/${f.def}/${f.steps.join('/')}/default`
-    const w = walkPath(defs[f.def], f.steps, true)
-    if (!w) return { location, value: f.value, sites: [] }
-    return { location, value: f.value, sites: anchors(f.def).map(a => ({ kind: a.kind, path: a.path + w.path, when: { ...w.when } })) }
-  })
+  // The sites a property at `steps` in `def` has. A condition on any object other
+  // than the property's holder cannot be written as a site, and is reported.
+  const sitesOf = (def: string, steps: string[], root: Json): { sites: Site[], problem?: string, unanchored?: boolean } => {
+    if (def === '') return { sites: [], unanchored: true, problem: 'a property of the file itself: there is no file-level table to check it against' }
+    if (anchors(def).length === 0) return { sites: [], unanchored: true, problem: 'not part of any element or level: no table to check it against' }
+    const w = walkPath(root, steps, true)
+    if (!w) return { sites: [], problem: 'no element path found for this property' }
+    const sites: Site[] = []
+    let elsewhere = false
+    for (const a of anchors(def)) {
+      const holder = a.path + w.path.slice(0, w.path.lastIndexOf('/'))
+      if (a.whens.some(x => x.at !== holder)) { elsewhere = true; continue }
+      const when: Record<string, Json> = { ...w.when }
+      for (const x of a.whens) Object.assign(when, x.when)
+      sites.push({ kind: a.kind, path: a.path + w.path, when })
+    }
+    return { sites, problem: sites.length === 0 ? 'no element path found for this property' : elsewhere ? 'under a condition on an object other than its holder, which cannot be checked' : undefined }
+  }
+
+  const at = (def: string, steps: string[], leaf: string): string => (def === '' ? `/${steps.join('/')}${leaf}` : `/$defs/${def}/${steps.join('/')}${leaf}`)
+  const root = (def: string): Json => (def === '' ? schema : defs[def])
+  return {
+    defaults: found.map(f => ({ location: at(f.def, f.steps, '/default'), value: f.value, ...sitesOf(f.def, f.steps, root(f.def)) })),
+    arrays: arrayProps.map(a => ({ location: at(a.def, a.steps, ''), ...sitesOf(a.def, a.steps, root(a.def)) }))
+  }
 }
 
 // ---- The oracle --------------------------------------------------------------
@@ -212,11 +262,14 @@ function checkContext (oracle: OracleEntry[]): string[] {
   return problems
 }
 
-// The table's answer for one site, and what it should be.
+// The table's answer for one site, and what it should be. An expression is also
+// asked with its input absent (no default), and with a second input value.
 function checkSite (kind: string, site: Site, want: { value: Json } | { expr: string }): string | undefined {
   const { element, pointer } = holderFor({ ...site, kind })
   const ctx: DefaultContext = {}
+  const label = `${kind} ${site.path}${whenText(site.when)}`
   let expected: Json
+  let sourceValue: Json | undefined
   if ('value' in want) {
     expected = want.value
   } else if (want.expr === 'half-width') {
@@ -236,14 +289,108 @@ function checkSite (kind: string, site: Site, want: { value: Json } | { expr: st
     const source = want.expr.slice('same-as:'.length)
     expected = { material: 'wood', color: '#8a6d4b' }
     setAt(element, source, expected)
+    sourceValue = expected
   } else {
     return `${kind} ${site.path}: unknown expr "${want.expr}" (known: half-width, own-band, display-units, same-as:<pointer>, and the context defaults ${[...CONTEXT_EXPRS].join(', ')})`
   }
   const got = defaultFor(kind, pointer, element, ctx)
-  if (!got) return `${kind} ${site.path}${whenText(site.when)}: the table has no default, expected ${JSON.stringify(expected)}`
-  if (!isDeepStrictEqual(got.value, expected)) return `${kind} ${site.path}${whenText(site.when)}: the table gives ${JSON.stringify(got.value)}, expected ${JSON.stringify(expected)}`
+  if (!got) return `${label}: the table has no default, expected ${JSON.stringify(expected)}`
+  if (!isDeepStrictEqual(got.value, expected)) return `${label}: the table gives ${JSON.stringify(got.value)}, expected ${JSON.stringify(expected)}`
+  // A default that is an object is a copy, not the element's own value.
+  if (sourceValue !== undefined && got.value === sourceValue) return `${label}: the table returns the element's own object, not a copy`
+  if ('expr' in want) return probeExpr(kind, site, want.expr)
   return undefined
 }
+
+// An expression's default follows its input: no default when the input is absent,
+// and another answer for another input.
+function probeExpr (kind: string, site: Site, expr: string): string | undefined {
+  const label = `${kind} ${site.path}${whenText(site.when)}`
+  if (expr === 'own-band') return undefined // reads only the element's own kind
+  const ask = (setup: (element: JsonObject, ctx: DefaultContext) => void): Json | undefined => {
+    const { element, pointer } = holderFor({ ...site, kind })
+    const ctx: DefaultContext = {}
+    setup(element, ctx)
+    return defaultFor(kind, pointer, element, ctx)?.value as Json | undefined
+  }
+  if (expr === 'half-width') {
+    const absent = ask(() => {})
+    if (absent !== undefined) return `${label}: with no width the table gives ${JSON.stringify(absent)}, expected no default`
+    const other = ask(e => { e.width = 2.4 })
+    if (other !== 1.2) return `${label}: with width 2.4 the table gives ${JSON.stringify(other)}, expected 1.2`
+  } else if (expr === 'display-units') {
+    const absent = ask(() => {})
+    if (absent !== undefined) return `${label}: with no displayUnits the table gives ${JSON.stringify(absent)}, expected no default (an explicit value must not be removed)`
+    const other = ask((_e, ctx) => { ctx.displayUnits = 'm' })
+    if (other !== 'm') return `${label}: with displayUnits "m" the table gives ${JSON.stringify(other)}, expected "m"`
+  } else if (expr.startsWith('same-as:')) {
+    const source = expr.slice('same-as:'.length)
+    const absent = ask(() => {})
+    if (absent !== undefined) return `${label}: with no ${source} the table gives ${JSON.stringify(absent)}, expected no default`
+    const value = { material: 'stone', color: '#223344' }
+    const other = ask(e => setAt(e, source, value))
+    if (!isDeepStrictEqual(other, value)) return `${label}: with ${source} ${JSON.stringify(value)} the table gives ${JSON.stringify(other)}, expected the same`
+  }
+  return undefined
+}
+
+// Oracle entries whose condition is on the element, not on the object holding
+// the property (a curve point's `in` and `out`, when the shape's kind is curve).
+const ON_ANCESTOR = new Set(['shape /points/*/in', 'shape /points/*/out'])
+
+// The values a property takes anywhere in the schema (`enum`s and `if` consts),
+// and one that no schema names.
+function valuesOf (schema: JsonObject, prop: string): Json[] {
+  const out: Json[] = ['(a value the schema does not name)']
+  const visit = (node: Json): void => {
+    if (Array.isArray(node)) { node.forEach(visit); return }
+    if (!isObject(node)) return
+    const sub = isObject(node.properties) ? node.properties[prop] : undefined
+    if (isObject(sub)) {
+      if (Array.isArray(sub.enum)) out.push(...sub.enum)
+      if ('const' in sub) out.push(sub.const as Json)
+    }
+    Object.values(node).forEach(visit)
+  }
+  visit(schema)
+  return out.filter((v, i) => out.findIndex(w => isDeepStrictEqual(w, v)) === i)
+}
+
+// A default with a condition is absent where the condition does not hold, unless
+// the oracle has an entry for that other value. Each condition value is replaced
+// by every value the schema gives that property.
+function checkWhenAbsent (schema: JsonObject, oracle: OracleEntry[], kind: string, e: OracleEntry): string[] {
+  const problems: string[] = []
+  const when = e.when ?? {}
+  if (ON_ANCESTOR.has(`${kind} ${e.path}`)) {
+    // The condition is on the shape, and the property is on a point: a polyline's
+    // points are pairs, which hold no property at all.
+    const { pointer } = holderFor({ kind, path: e.path, when: {} })
+    const got = defaultFor(kind, pointer, { kind: 'polyline', points: [[0, 0], [1, 1]] })
+    if (got) problems.push(`${kind} ${e.path}: the table gives ${JSON.stringify(got.value)} for a polyline's point`)
+    return problems
+  }
+  for (const [p, v] of Object.entries(when)) {
+    const prop = tokens(p).at(-1) ?? ''
+    for (const alt of valuesOf(schema, prop)) {
+      if (isDeepStrictEqual(alt, v)) continue
+      const other = { ...when, [p]: alt }
+      const named = oracle.some(o => kindsOf(o.kind).includes(kind) && o.path === e.path &&
+        Object.entries(o.when ?? {}).every(([k, val]) => isDeepStrictEqual(other[k], val)))
+      if (named) continue
+      const { element, pointer } = holderFor({ kind, path: e.path, when: other })
+      const got = defaultFor(kind, pointer, element)
+      if (got) problems.push(`${kind} ${e.path}${whenText(other)}: the table gives ${JSON.stringify(got.value)}, and the oracle has no default there`)
+    }
+  }
+  return problems
+}
+
+// Array-valued properties with no empty default, and why. A property whose array
+// cannot be empty (a ring, a point list) is not listed: it is not a candidate.
+const NO_EMPTY_DEFAULT: Array<{ suffix: string, reason: string }> = [
+  { suffix: '/derived', reason: 'computed values, not a property a file may leave out' }
+]
 
 const whenText = (when: Record<string, Json>): string => (Object.keys(when).length ? ` when ${JSON.stringify(when)}` : '')
 
@@ -290,8 +437,9 @@ export default function suite (_s: SuiteContext): Case[] {
         const schema = c.parseJson(fs.readFileSync(ofpSchemaPath(), 'utf8'), 'the OFP schema')
         if (!isObject(schema)) throw new DidNotRun('the OFP schema is not an object')
         const problems: string[] = []
-        for (const d of schemaDefaults(schema)) {
-          if (d.sites.length === 0) { problems.push(`${d.location}: no element path found for this default`); continue }
+        for (const d of walkSchema(schema).defaults) {
+          if (d.problem) problems.push(`${d.location}: ${d.problem}`)
+          if (d.sites.length === 0) continue
           for (const site of d.sites) {
             const p = checkSite(site.kind, site, { value: d.value })
             if (p) problems.push(`${d.location}: ${p}`)
@@ -304,6 +452,8 @@ export default function suite (_s: SuiteContext): Case[] {
     {
       id: 'defaults/oracle',
       run (c) {
+        const schema = c.parseJson(fs.readFileSync(ofpSchemaPath(), 'utf8'), 'the OFP schema')
+        if (!isObject(schema)) throw new DidNotRun('the OFP schema is not an object')
         const oracle = loadOracle(c)
         const problems: string[] = checkContext(oracle)
         for (const e of oracle) {
@@ -312,6 +462,7 @@ export default function suite (_s: SuiteContext): Case[] {
           for (const kind of kindsOf(e.kind)) {
             const p = checkSite(kind, { kind, path: e.path, when: e.when ?? {} }, want)
             if (p) problems.push(p)
+            problems.push(...checkWhenAbsent(schema, oracle, kind, e))
           }
           if (e.expr === 'own-band' && kindsOf(e.kind).includes('shape')) {
             // A closed shape with a fill is in filledShapes; an open one never is.
@@ -330,6 +481,29 @@ export default function suite (_s: SuiteContext): Case[] {
             }
           }
           c.count(1)
+        }
+        if (problems.length) fail(problems.join(' | '))
+      }
+    },
+    {
+      id: 'defaults/empty-arrays',
+      run (c) {
+        // Every optional array-valued element property that may be empty has the
+        // default [] (spec section 3.3), whether or not the oracle lists it.
+        const schema = c.parseJson(fs.readFileSync(ofpSchemaPath(), 'utf8'), 'the OFP schema')
+        if (!isObject(schema)) throw new DidNotRun('the OFP schema is not an object')
+        const problems: string[] = []
+        for (const a of walkSchema(schema).arrays) {
+          // The file's own lists and the parts that belong to no element are not element properties.
+          if (a.unanchored) continue
+          if (NO_EMPTY_DEFAULT.some(x => a.location.endsWith(x.suffix) || a.sites.some(s => s.path.includes(x.suffix)))) continue
+          if (a.problem) problems.push(`${a.location}: ${a.problem}`)
+          if (a.sites.length === 0) continue
+          for (const site of a.sites) {
+            const p = checkSite(site.kind, site, { value: [] })
+            if (p) problems.push(`${a.location}: ${p}`)
+            c.count(1)
+          }
         }
         if (problems.length) fail(problems.join(' | '))
       }

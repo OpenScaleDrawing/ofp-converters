@@ -33,6 +33,6 @@
     "typescript": "^5.9"
   },
   "dependencies": {
-    "openfloorplan-spec": "git+https://github.com/OpenScaleDrawing/OpenFloorPlan.git#55bad598e3d86ff352a9bf72451eb97c512086e5"
+    "openfloorplan-spec": "git+https://github.com/OpenScaleDrawing/OpenFloorPlan.git#e83ed37f452f0af7903284491a05463381e5ca98"
   }
 }
