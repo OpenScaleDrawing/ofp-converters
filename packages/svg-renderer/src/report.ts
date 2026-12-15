@@ -33,6 +33,7 @@ export type Row =
   | 'not-drawn'
   | 'image'
   | 'layout'
+  | 'xml-characters'
   | 'renderer-bug'
 
 export interface ReportEntry {

@@ -206,3 +206,125 @@ from `tools/unicode/DerivedBidiClass.txt` (Unicode 18.0.0, its SHA-256 checked
 by the generator). The `@missing` defaults are applied, so unassigned code
 points in right-to-left blocks are R or AL as Unicode specifies.
 `test/suites/text.ts` fails when the generated file is stale.
+
+## The model
+
+`src/model/model.ts` turns the repaired file into what the drawing needs:
+levels with their defaults, each element's level, which elements the view
+shows, hosted and attached placements, and each level's plan. These are its
+readings of the spec:
+
+- **Levels.** A file with no levels has one implied level (elevation 0,
+  height 2.4, cut height 1.2). An attached label takes its element's level,
+  following a chain of labels; a dimension with `of` takes its wall's.
+- **Views.** Rules are indexed by their selectors (tag, list, category), so
+  each element finds the last rule selecting it without testing every rule:
+  a view with many rules over many elements stays linear. `lock` rules are
+  ignored. A rule with no `tag` that selects a wall also reaches the openings
+  and items hosted on it, as the spec says; a tag rule reaches them only
+  through inheritance. Item categories come from the spec's table, held as
+  data in `src/model/categories.ts` and checked against the schema's list.
+- **Hosting.** A hosted item's centre is the wall's reference point plus the
+  face's normal × (face width + distance + depth / 2), and its rotation the
+  wall's direction + 90 on the left face, − 90 on the right, so its back
+  (12 o'clock at rotation 0) faces the wall. Example 02's radiator pins both.
+- **Attachment centres.** As the spec's list, with: a staircase's centre is
+  the centre of its segment outlines' box; a shape's, area's, floor
+  opening's or worktop's the centre of its box as drawn, stroke excluded,
+  found analytically for arcs (the arc's ends and the turning angles it
+  reaches) and curves (the roots of each Bézier's derivative); a dimension's
+  the midpoint of what it measures (a face from the plan geometry); a
+  label's its own resolved position; an image's its position.
+- **Attachment loops.** Labels attached round a loop are treated as
+  dangling: each is placed at its `derived.position`, on the sheet, or left
+  out, and reported. A label attached into the loop follows the member it is
+  attached to. Chains are walked without recursion.
+
+## What a plan shows
+
+- **Heights within 1e-9 m are equal** when testing whether an extent crosses
+  a cut plane: 2.65 + 1.2 is 3.8499999999999996 in floating point, and a
+  wall whose top is written as 3.85 is at the cut plane, not above it.
+- **Openings on another level's plan** appear when their wall does and their
+  sill-to-head extent crosses that plan's cut plane, with the spec's default
+  sills and heights (a gate's height at most its wall's). Hosted items appear
+  only on their wall's own level, with the wall.
+- **Footprints.** A wall or separator is kept if any part of its reference
+  line lies within or on the footprint. Other elements are tested at their
+  position: a room's point, a stair's `start`, an item's centre (hosted or
+  not), a label's resolved position, a dimension's midpoint, and for an
+  element with no position (areas, floor openings, worktops, polygon and
+  curve shapes) the centre of its box. A footprint never filters sheet
+  elements, which are on no plan: they are drawn once.
+- **Wall joins on a plan** use every wall on it, hidden ones included, and
+  only connections between walls of the same level, so a wall drawn on
+  another level's plan joins nothing there. A wall counts as filled for its
+  neighbours' outlines when it is solid, shown, and (with styling on) its
+  style gives a fill or no colour at all.
+
+## Stair outlines
+
+`src/model/stair-outline.ts` computes each segment's outline in level
+coordinates (spec section 17.1): flights and straight landings as rectangles
+centred on the previous edge's midpoint; turns from the inner corner, the
+entry edge's other end, the meeting point of the outer lines and the exit
+edge's outer end, with an exit width outside the allowed range moved to the
+nearer limit. It is the one source of a stair's box for layout, its
+attachment centre and the outline drawn when no stair symbol is available.
+
+## Drawing order
+
+`src/order.ts` sorts by band, `order`, larger plan area first (rounded to
+0.001 m²), then id by UTF-16 code unit. A shape is a filled shape only when
+it is closed and, with styling on, has a fill. A closed curve's area is that
+of its polygon after flattening: each Bézier segment is cut into n equal
+steps of its parameter, n = ⌈√(0.75 × d / 0.001)⌉ (at most 1,000), where d is
+the larger second difference of its control points, so no chord strays more
+than 0.001 m from the curve. Readers comparing areas at 0.001 m² should
+flatten the same way.
+
+## Layout and frame
+
+`src/layout.ts`. A plan's extent is its shown walls' polygons and the boxes
+of the other shown elements on it: rectangles of items and images, stair
+outlines, shapes, polygons, separators, dimensions with their dimension
+line, a compass's circle, a scale bar's length, and a room's outline only
+where it is filled. Never labels, text or symbol strokes, so the layout does
+not change with fonts or symbols. Plans overlap only if their interiors do:
+touching does not count, and an empty plan overlaps nothing. When any two
+overlap, all levels shown go in a row in elevation order, the lowest at its
+own offset, each next one 1 m right of the previous plan, keeping its own y
+offset; an empty level is a point at its slot.
+
+The frame (`src/index.ts`) is everything drawn plus 0.5 m. With nothing to
+draw it is a fixed 1 m square round the origin, reported. Framed to a view's
+`bounds` it is the bounds' box, with a clip path, unless the layout was
+automatic or the view has none (reported either way).
+
+## Coordinates and the writer
+
+- **The flipped group.** Content sits in `scale(1,-1)`, so `[x, y]` is SVG
+  `(x, −y)` in every file. Anything at p with OFP rotation r is placed by
+  `translate(p) rotate(−r)`; text and images are flipped back inside that
+  (`placementUnflipped`), an image drawn at `x = −w/2, y = −h/2`.
+- **Structure.** The drawing is written band by band, back to front; in each
+  band, a group per level (moved by its offset, lowest level first), then
+  one for the sheet. So bands keep their order across plans and the sheet: a
+  sheet background is under every plan's walls and a sheet note over them.
+  Empty groups are left out. Every element's group carries `data-ofp-id`;
+  ids from the file are never written as `id`.
+- **Numbers** are written to 4 decimals, trailing zeros and `-0` removed. A
+  number that is not finite is written as 0 and reported as a fault of the
+  renderer.
+- **Escaping.** `src/svg.ts` is the one writer: it cleans every string
+  (above), escapes `& < > " '`, and refuses element or attribute names that
+  are not plain names, so no data reaches a name.
+- **Ids the SVG needs** (clip paths) take a prefix: the caller's, with any
+  character outside `A–Z a–z 0–9 _ . -` replaced by `_` (and `ofp-` put in
+  front if it would not start an XML name), or by default `ofp-` and an
+  FNV-1a hash of the input text or bytes (for a parsed object, of the
+  repaired file), so two renders on one page do not collide.
+- **Hairlines.** A line with no `style.width` is 1 px with
+  `vector-effect: non-scaling-stroke` in library output, or a fixed 0.005 m
+  (the command line's choice). Dash patterns are multiples of the width in
+  the same units: pixels for the hairline, metres otherwise.
