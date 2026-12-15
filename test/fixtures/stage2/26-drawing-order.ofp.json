@@ -1,0 +1,334 @@
+{
+  "openfloorplan": "0.0.1",
+  "metadata": {
+    "name": "Drawing order",
+    "generator": {
+      "tool": "TASK-001 stage2 hand conversion (agent C), from saved file only"
+    }
+  },
+  "displayUnits": "m",
+  "extensions": {
+    "simpledraw": {
+      "source": "file",
+      "top": {
+        "name": "Drawing order",
+        "description": "",
+        "versionDescription": "",
+        "width": 8,
+        "height": 6,
+        "precisionZoomDifference": 1.75,
+        "units": "m",
+        "mode": "basic",
+        "measurementSettings": {
+          "textSize": 0.7,
+          "minDisplayValue": 0.1,
+          "maxContextualItemGap": 2
+        },
+        "gridOpacity": 1,
+        "pointSize": 0.04,
+        "drawingVR": {},
+        "drawingStyle3d": {},
+        "drawingOrigin": {
+          "anchor": "top-left",
+          "offsetX": 0,
+          "offsetY": 0,
+          "yDirection": "down"
+        },
+        "legacyText": false,
+        "formatVersion": 4,
+        "exportSettings": {
+          "sizeMode": "pixels",
+          "pixelWidth": 2000,
+          "dpi": 300,
+          "hairlinePx": 2,
+          "hairlineMm": 0.35,
+          "showGrid": false,
+          "showPoints": false,
+          "transparent": false,
+          "includeCredit": true,
+          "blueprint": false
+        }
+      }
+    }
+  },
+  "views": [
+    {
+      "id": "view-canvas",
+      "name": "Canvas",
+      "bounds": [
+        [
+          -4,
+          -3
+        ],
+        [
+          4,
+          -3
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          -4,
+          3
+        ]
+      ],
+      "origin": [
+        -4,
+        3
+      ],
+      "extensions": {
+        "simpledraw": {
+          "drawingOrigin": {
+            "anchor": "top-left",
+            "offsetX": 0,
+            "offsetY": 0,
+            "yDirection": "down"
+          }
+        }
+      }
+    }
+  ],
+  "defaultView": "view-canvas",
+  "shapes": [
+    {
+      "id": "l-iEK7rTW_GI",
+      "kind": "polyline",
+      "points": [
+        [
+          -3,
+          1
+        ],
+        [
+          3,
+          1
+        ]
+      ],
+      "style": {
+        "width": 0.1
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "lineIds": [
+            "l-iEK7rTW_GI"
+          ],
+          "pointIds": [
+            "p-LiyIgUhxU1",
+            "p-1V9JNYPt4E"
+          ],
+          "native": {
+            "draft": false,
+            "lineType": "line",
+            "outsideWidth": 0.05,
+            "insideWidth": 0.05,
+            "displayLayer": "front"
+          }
+        }
+      }
+    },
+    {
+      "id": "l-SMJFHVbPrW",
+      "kind": "polyline",
+      "points": [
+        [
+          -3,
+          -1.5
+        ],
+        [
+          3,
+          -1.5
+        ]
+      ],
+      "style": {
+        "width": 0.1
+      },
+      "stacking": {
+        "band": "filledShapes",
+        "order": -1
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "lineIds": [
+            "l-SMJFHVbPrW"
+          ],
+          "pointIds": [
+            "p-0J4UkAAkP8",
+            "p-XFcXQQujf6"
+          ],
+          "native": {
+            "draft": false,
+            "lineType": "line",
+            "outsideWidth": 0.05,
+            "insideWidth": 0.05
+          }
+        }
+      }
+    },
+    {
+      "id": "i-fj6hDdjSH9",
+      "kind": "polygon",
+      "outer": [
+        [
+          -2.5,
+          -1
+        ],
+        [
+          0.5,
+          -1
+        ],
+        [
+          0.5,
+          1
+        ],
+        [
+          -2.5,
+          1
+        ]
+      ],
+      "style": {
+        "width": 0.01,
+        "stroke": "#000000",
+        "fill": "#ff9999"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "native": {
+            "itemType": "oblong",
+            "x": -1,
+            "y": 0,
+            "angle": 0,
+            "draft": false,
+            "width": 3,
+            "length": 2,
+            "itemAttributes": {
+              "lineWidth": 0.01,
+              "cornerRadius": 0,
+              "strokeColor": "#000000",
+              "strokeStyle": "solid",
+              "fillColor": "#ff9999",
+              "fillOpacity": 1
+            }
+          }
+        }
+      },
+      "stacking": {
+        "order": 0
+      }
+    },
+    {
+      "id": "i-I_hSNtIcvX",
+      "kind": "polygon",
+      "outer": [
+        [
+          -1.5,
+          -1.5
+        ],
+        [
+          1.5,
+          -1.5
+        ],
+        [
+          1.5,
+          0.5
+        ],
+        [
+          -1.5,
+          0.5
+        ]
+      ],
+      "style": {
+        "width": 0.01,
+        "stroke": "#000000",
+        "fill": "#9999ff"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "native": {
+            "itemType": "oblong",
+            "x": 0,
+            "y": -0.5,
+            "angle": 0,
+            "draft": false,
+            "width": 3,
+            "length": 2,
+            "itemAttributes": {
+              "lineWidth": 0.01,
+              "cornerRadius": 0,
+              "strokeColor": "#000000",
+              "strokeStyle": "solid",
+              "fillColor": "#9999ff",
+              "fillOpacity": 1
+            }
+          }
+        }
+      },
+      "stacking": {
+        "order": 1
+      }
+    },
+    {
+      "id": "i-qOD6fBp8-N",
+      "kind": "ellipse",
+      "center": [
+        1,
+        -1
+      ],
+      "radiusX": 0.75,
+      "radiusY": 0.75,
+      "style": {
+        "width": 0.01,
+        "stroke": "#000000",
+        "fill": "#99ff99"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "native": {
+            "itemType": "ellipse",
+            "x": 1,
+            "y": -1,
+            "angle": 0,
+            "draft": false,
+            "width": 1.5,
+            "length": 1.5,
+            "itemAttributes": {
+              "lineWidth": 0.01,
+              "angleStart": 0,
+              "angleEnd": 360,
+              "strokeColor": "#000000",
+              "strokeStyle": "solid",
+              "fillColor": "#99ff99",
+              "fillOpacity": 1,
+              "outlinePosition": "inside"
+            }
+          }
+        }
+      },
+      "stacking": {
+        "order": 2
+      }
+    }
+  ],
+  "labels": [
+    {
+      "id": "t-Xy0FMogdWp",
+      "text": "items overlap in file order; top line front, bottom line back",
+      "size": 0.12,
+      "position": [
+        0,
+        -2.4
+      ],
+      "extensions": {
+        "simpledraw": {
+          "type": "text",
+          "color": "#000000",
+          "draft": false
+        }
+      }
+    }
+  ]
+}

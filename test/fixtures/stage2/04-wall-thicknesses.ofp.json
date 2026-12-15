@@ -1,0 +1,283 @@
+{
+  "openfloorplan": "0.0.1",
+  "metadata": {
+    "name": "Walls of different thicknesses",
+    "generator": {
+      "tool": "manual LLM conversion from saved file (TASK-001 stage 2, group A)"
+    }
+  },
+  "displayUnits": "m",
+  "extensions": {
+    "simpledraw": {
+      "name": "Walls of different thicknesses",
+      "description": "",
+      "versionDescription": "",
+      "width": 12,
+      "height": 10,
+      "precisionZoomDifference": 1.75,
+      "units": "m",
+      "mode": "floorplan",
+      "measurementSettings": {
+        "textSize": 0.7,
+        "minDisplayValue": 0.1,
+        "maxContextualItemGap": 2
+      },
+      "gridOpacity": 1,
+      "pointSize": 0.04,
+      "drawingVR": {},
+      "drawingStyle3d": {},
+      "drawingOrigin": {
+        "anchor": "top-left",
+        "offsetX": 0,
+        "offsetY": 0,
+        "yDirection": "down"
+      },
+      "legacyText": false,
+      "formatVersion": 4,
+      "exportSettings": {
+        "sizeMode": "pixels",
+        "pixelWidth": 2000,
+        "dpi": 300,
+        "hairlinePx": 2,
+        "hairlineMm": 0.35,
+        "showGrid": false,
+        "showPoints": false,
+        "transparent": false,
+        "includeCredit": true,
+        "blueprint": false
+      },
+      "coordinateMapping": "x and y copied unchanged; stored y is up (checked against PNG), so no flip",
+      "dataKeys": [
+        "lines",
+        "points"
+      ]
+    }
+  },
+  "walls": [
+    {
+      "id": "l-cD7co_yxYO",
+      "start": [
+        -4,
+        3
+      ],
+      "end": [
+        4,
+        3
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0,
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "draft": false,
+          "lineType": "externalWall",
+          "outsideWidth": 0.3,
+          "startPoint": "p-uDB1a3pQJF",
+          "endPoint": "p-lkqFRQFLGS"
+        }
+      }
+    },
+    {
+      "id": "l-2Ge6DtraAI",
+      "start": [
+        4,
+        3
+      ],
+      "end": [
+        4,
+        -3
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0,
+      "connections": [
+        {
+          "at": "start",
+          "to": "l-cD7co_yxYO",
+          "toEnd": "end"
+        }
+      ],
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "draft": false,
+          "lineType": "externalWall",
+          "outsideWidth": 0.3,
+          "startPoint": "p-lkqFRQFLGS",
+          "endPoint": "p-Ms0pNeOxBR"
+        }
+      }
+    },
+    {
+      "id": "l-TYbbEC5Fh7",
+      "start": [
+        4,
+        -3
+      ],
+      "end": [
+        -4,
+        -3
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0,
+      "connections": [
+        {
+          "at": "start",
+          "to": "l-2Ge6DtraAI",
+          "toEnd": "end"
+        }
+      ],
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "draft": false,
+          "lineType": "externalWall",
+          "outsideWidth": 0.3,
+          "startPoint": "p-Ms0pNeOxBR",
+          "endPoint": "p-zMEO6yW9TF"
+        }
+      }
+    },
+    {
+      "id": "l-WpfcepiCk4",
+      "start": [
+        -4,
+        -3
+      ],
+      "end": [
+        -4,
+        3
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0,
+      "connections": [
+        {
+          "at": "end",
+          "to": "l-cD7co_yxYO",
+          "toEnd": "start"
+        },
+        {
+          "at": "start",
+          "to": "l-TYbbEC5Fh7",
+          "toEnd": "end"
+        }
+      ],
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "draft": false,
+          "lineType": "externalWall",
+          "outsideWidth": 0.3,
+          "startPoint": "p-zMEO6yW9TF",
+          "endPoint": "p-uDB1a3pQJF"
+        }
+      }
+    },
+    {
+      "id": "l-w3XeJiUeze",
+      "start": [
+        0,
+        3
+      ],
+      "end": [
+        0,
+        -3
+      ],
+      "leftWidth": 0.05,
+      "rightWidth": 0.05,
+      "connections": [
+        {
+          "at": "start",
+          "to": "l-cD7co_yxYO"
+        },
+        {
+          "at": "end",
+          "to": "l-TYbbEC5Fh7"
+        }
+      ],
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "draft": false,
+          "lineType": "internalWall",
+          "outsideWidth": 0.05,
+          "insideWidth": 0.05,
+          "startPoint": "p-Z09fYb0j69",
+          "endPoint": "p-9HmtSdI1RE"
+        }
+      }
+    },
+    {
+      "id": "l-J1KAwT5N9Y",
+      "start": [
+        -4,
+        0
+      ],
+      "end": [
+        0,
+        0
+      ],
+      "leftWidth": 0.1,
+      "rightWidth": 0.1,
+      "connections": [
+        {
+          "at": "start",
+          "to": "l-WpfcepiCk4"
+        },
+        {
+          "at": "end",
+          "to": "l-w3XeJiUeze"
+        }
+      ],
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "draft": false,
+          "lineType": "internalWall",
+          "outsideWidth": 0.1,
+          "insideWidth": 0.1,
+          "startPoint": "p-ObNZtevqs7",
+          "endPoint": "p-wUvGmQcC9g"
+        }
+      }
+    },
+    {
+      "id": "l-z0dvlC8KAY",
+      "start": [
+        0,
+        0
+      ],
+      "end": [
+        4,
+        0
+      ],
+      "leftWidth": 0.025,
+      "rightWidth": 0.025,
+      "connections": [
+        {
+          "at": "start",
+          "to": "l-J1KAwT5N9Y",
+          "toEnd": "end"
+        },
+        {
+          "at": "start",
+          "to": "l-w3XeJiUeze"
+        },
+        {
+          "at": "end",
+          "to": "l-2Ge6DtraAI"
+        }
+      ],
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "draft": false,
+          "lineType": "internalWall",
+          "outsideWidth": 0.025,
+          "insideWidth": 0.025,
+          "startPoint": "p-wUvGmQcC9g",
+          "endPoint": "p-YGXekyiA1B"
+        }
+      }
+    }
+  ]
+}

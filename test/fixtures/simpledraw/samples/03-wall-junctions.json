@@ -1,0 +1,244 @@
+{
+  "name": "Wall junctions L T X",
+  "description": "",
+  "versionDescription": "",
+  "width": 16,
+  "height": 8,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "floorplan",
+  "data": {
+    "lines": [
+      {
+        "id": "l-PzabAUt0y-",
+        "type": "line",
+        "start": "p-l3TAQhprrf",
+        "end": "p-p6rIkNrcUr",
+        "draft": false,
+        "lineType": "internalWall",
+        "outsideWidth": 0.05,
+        "insideWidth": 0.05
+      },
+      {
+        "id": "l-WYPVHi_sh0",
+        "type": "line",
+        "start": "p-p6rIkNrcUr",
+        "end": "p-zUeeI4WAmY",
+        "draft": false,
+        "lineType": "internalWall",
+        "outsideWidth": 0.05,
+        "insideWidth": 0.05
+      },
+      {
+        "id": "l-7UG4W_OPl_",
+        "type": "line",
+        "start": "p-QuT0Shuhsr",
+        "end": "p-RIxBIfdXso",
+        "draft": false,
+        "lineType": "internalWall",
+        "outsideWidth": 0.05,
+        "insideWidth": 0.05
+      },
+      {
+        "id": "l-kWbblU77nZ",
+        "type": "line",
+        "start": "p-4RCZZ7_CaY",
+        "end": "p-K5S9t-ydq5",
+        "draft": false,
+        "lineType": "internalWall",
+        "outsideWidth": 0.05,
+        "insideWidth": 0.05
+      },
+      {
+        "id": "l-S0u8h4MHO6",
+        "type": "line",
+        "start": "p-zRU2xstM10",
+        "end": "p-wOJFPWefEU",
+        "draft": false,
+        "lineType": "internalWall",
+        "outsideWidth": 0.05,
+        "insideWidth": 0.05
+      },
+      {
+        "id": "l-o5LCQxfokH",
+        "type": "line",
+        "start": "p-zRU2xstM10",
+        "end": "p-zbonUHljxb",
+        "draft": false,
+        "lineType": "internalWall",
+        "outsideWidth": 0.05,
+        "insideWidth": 0.05
+      },
+      {
+        "id": "l-C-yzPMq7ae",
+        "type": "line",
+        "start": "p-zRU2xstM10",
+        "end": "p-_rerhgstSQ",
+        "draft": false,
+        "lineType": "internalWall",
+        "outsideWidth": 0.05,
+        "insideWidth": 0.05
+      },
+      {
+        "id": "l-DK2fUAG_zl",
+        "type": "line",
+        "start": "p-zRU2xstM10",
+        "end": "p-_yu1_pqIyW",
+        "draft": false,
+        "lineType": "internalWall",
+        "outsideWidth": 0.05,
+        "insideWidth": 0.05
+      }
+    ],
+    "points": [
+      {
+        "id": "p-l3TAQhprrf",
+        "type": "point",
+        "x": -7,
+        "y": 2,
+        "draft": false
+      },
+      {
+        "id": "p-p6rIkNrcUr",
+        "type": "point",
+        "x": -4,
+        "y": 2,
+        "draft": false
+      },
+      {
+        "id": "p-zUeeI4WAmY",
+        "type": "point",
+        "x": -4,
+        "y": -2,
+        "draft": false
+      },
+      {
+        "id": "p-QuT0Shuhsr",
+        "type": "point",
+        "x": -2,
+        "y": 2,
+        "draft": false
+      },
+      {
+        "id": "p-RIxBIfdXso",
+        "type": "point",
+        "x": 2,
+        "y": 2,
+        "draft": false
+      },
+      {
+        "id": "p-4RCZZ7_CaY",
+        "type": "point",
+        "x": 0,
+        "y": 2,
+        "draft": false
+      },
+      {
+        "id": "p-K5S9t-ydq5",
+        "type": "point",
+        "x": 0,
+        "y": -2,
+        "draft": false
+      },
+      {
+        "id": "p-zRU2xstM10",
+        "type": "point",
+        "x": 5.5,
+        "y": 0,
+        "draft": false
+      },
+      {
+        "id": "p-wOJFPWefEU",
+        "type": "point",
+        "x": 3.5,
+        "y": 0,
+        "draft": false
+      },
+      {
+        "id": "p-zbonUHljxb",
+        "type": "point",
+        "x": 7.5,
+        "y": 0,
+        "draft": false
+      },
+      {
+        "id": "p-_rerhgstSQ",
+        "type": "point",
+        "x": 5.5,
+        "y": 2,
+        "draft": false
+      },
+      {
+        "id": "p-_yu1_pqIyW",
+        "type": "point",
+        "x": 5.5,
+        "y": -2,
+        "draft": false
+      }
+    ],
+    "texts": [
+      {
+        "id": "t-GIHHxtsWNe",
+        "type": "text",
+        "x": -5.5,
+        "y": -3,
+        "draft": false,
+        "content": "L junction (2 walls share a point)",
+        "fontSize": 0.15,
+        "angle": 0,
+        "color": "#000000"
+      },
+      {
+        "id": "t-TymojF6vBp",
+        "type": "text",
+        "x": 0,
+        "y": -3,
+        "draft": false,
+        "content": "T junction (end on another wall)",
+        "fontSize": 0.15,
+        "angle": 0,
+        "color": "#000000"
+      },
+      {
+        "id": "t-qf6dCqHJ-Z",
+        "type": "text",
+        "x": 5.5,
+        "y": -3,
+        "draft": false,
+        "content": "X junction (4 walls share a point)",
+        "fontSize": 0.15,
+        "angle": 0,
+        "color": "#000000"
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "pixels",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

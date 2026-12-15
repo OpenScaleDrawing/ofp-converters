@@ -1,0 +1,434 @@
+{
+  "openfloorplan": "0.0.1",
+  "metadata": {
+    "name": "Staircases",
+    "generator": {
+      "tool": "ofp-workspace TASK-001 stage 2, group B, manual conversion"
+    }
+  },
+  "displayUnits": "m",
+  "views": [
+    {
+      "id": "view-drawing-area",
+      "name": "Drawing area",
+      "bounds": [
+        [
+          -6,
+          -4.5
+        ],
+        [
+          6,
+          -4.5
+        ],
+        [
+          6,
+          4.5
+        ],
+        [
+          -6,
+          4.5
+        ]
+      ]
+    }
+  ],
+  "defaultView": "view-drawing-area",
+  "extensions": {
+    "simpledraw": {
+      "note": "Drawing-level SimpleDraw fields, verbatim.",
+      "drawing": {
+        "versionDescription": "",
+        "width": 12,
+        "height": 9,
+        "precisionZoomDifference": 1.75,
+        "units": "m",
+        "mode": "floorplan",
+        "measurementSettings": {
+          "textSize": 0.7,
+          "minDisplayValue": 0.1,
+          "maxContextualItemGap": 2
+        },
+        "gridOpacity": 1,
+        "pointSize": 0.04,
+        "drawingVR": {},
+        "drawingStyle3d": {},
+        "drawingOrigin": {
+          "anchor": "top-left",
+          "offsetX": 0,
+          "offsetY": 0,
+          "yDirection": "down"
+        },
+        "legacyText": false,
+        "formatVersion": 4,
+        "exportSettings": {
+          "sizeMode": "pixels",
+          "pixelWidth": 2000,
+          "dpi": 300,
+          "hairlinePx": 2,
+          "hairlineMm": 0.35,
+          "showGrid": false,
+          "showPoints": false,
+          "transparent": false,
+          "includeCredit": true,
+          "blueprint": false
+        }
+      },
+      "points": [
+        {
+          "id": "p-QttO25S8iC",
+          "x": -5,
+          "y": 3.5,
+          "draft": false,
+          "type": "point"
+        },
+        {
+          "id": "p-Kil3_UI4Lg",
+          "x": 5,
+          "y": 3.5,
+          "draft": false,
+          "type": "point"
+        },
+        {
+          "id": "p-tWDnmzJQRm",
+          "x": 5,
+          "y": -3.5,
+          "draft": false,
+          "type": "point"
+        },
+        {
+          "id": "p-jKezLK8jGR",
+          "x": -5,
+          "y": -3.5,
+          "draft": false,
+          "type": "point"
+        }
+      ]
+    }
+  },
+  "walls": [
+    {
+      "id": "l-SUgz6O0p5v",
+      "start": [
+        -5,
+        3.5
+      ],
+      "end": [
+        5,
+        3.5
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0,
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "lineType": "externalWall",
+          "startPoint": "p-QttO25S8iC",
+          "endPoint": "p-Kil3_UI4Lg",
+          "outsideWidth": 0.3,
+          "draft": false
+        }
+      },
+      "connections": [
+        {
+          "at": "start",
+          "to": "l-OXJYD7mANL",
+          "toEnd": "end"
+        },
+        {
+          "at": "end",
+          "to": "l-5hL0K9X5UJ",
+          "toEnd": "start"
+        }
+      ]
+    },
+    {
+      "id": "l-5hL0K9X5UJ",
+      "start": [
+        5,
+        3.5
+      ],
+      "end": [
+        5,
+        -3.5
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0,
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "lineType": "externalWall",
+          "startPoint": "p-Kil3_UI4Lg",
+          "endPoint": "p-tWDnmzJQRm",
+          "outsideWidth": 0.3,
+          "draft": false
+        }
+      },
+      "connections": [
+        {
+          "at": "end",
+          "to": "l-2VPyImH8eX",
+          "toEnd": "start"
+        }
+      ]
+    },
+    {
+      "id": "l-2VPyImH8eX",
+      "start": [
+        5,
+        -3.5
+      ],
+      "end": [
+        -5,
+        -3.5
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0,
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "lineType": "externalWall",
+          "startPoint": "p-tWDnmzJQRm",
+          "endPoint": "p-jKezLK8jGR",
+          "outsideWidth": 0.3,
+          "draft": false
+        }
+      },
+      "connections": [
+        {
+          "at": "end",
+          "to": "l-OXJYD7mANL",
+          "toEnd": "start"
+        }
+      ]
+    },
+    {
+      "id": "l-OXJYD7mANL",
+      "start": [
+        -5,
+        -3.5
+      ],
+      "end": [
+        -5,
+        3.5
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0,
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "lineType": "externalWall",
+          "startPoint": "p-jKezLK8jGR",
+          "endPoint": "p-QttO25S8iC",
+          "outsideWidth": 0.3,
+          "draft": false
+        }
+      }
+    }
+  ],
+  "stairs": [
+    {
+      "id": "i-Tfm4WfeDV0",
+      "start": [
+        -4,
+        -1.5
+      ],
+      "direction": 0,
+      "width": 1,
+      "rise": 2.4,
+      "segments": [
+        {
+          "type": "flight",
+          "risers": 12,
+          "length": 3
+        }
+      ],
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "itemType": "staircase",
+          "x": -4,
+          "y": 0,
+          "angle": 0,
+          "width": 1,
+          "length": 3,
+          "draft": false,
+          "itemAttributes": {
+            "height": 2.4,
+            "treads": 12
+          }
+        }
+      }
+    },
+    {
+      "id": "i-ZCs9aQKZiu",
+      "start": [
+        -1,
+        1.5
+      ],
+      "direction": 180,
+      "width": 1,
+      "rise": 2.6,
+      "segments": [
+        {
+          "type": "flight",
+          "risers": 14,
+          "length": 3
+        }
+      ],
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "itemType": "staircase",
+          "x": -1,
+          "y": 0,
+          "angle": 3.141593,
+          "width": 1,
+          "length": 3,
+          "draft": false,
+          "itemAttributes": {
+            "height": 2.6,
+            "treads": 14
+          }
+        }
+      }
+    },
+    {
+      "id": "i-M9qqZwY3u4",
+      "start": [
+        3.85,
+        1.5
+      ],
+      "direction": 270,
+      "width": 0.9,
+      "rise": 2.4,
+      "segments": [
+        {
+          "type": "flight",
+          "risers": 12,
+          "length": 2.7
+        }
+      ],
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "itemType": "staircase",
+          "x": 2.5,
+          "y": 1.5,
+          "angle": 1.570796,
+          "width": 0.9,
+          "length": 2.7,
+          "draft": false,
+          "itemAttributes": {
+            "height": 2.4,
+            "treads": 12
+          }
+        }
+      }
+    },
+    {
+      "id": "i-y1qQaccQCn",
+      "start": [
+        1.1,
+        -2
+      ],
+      "direction": 90,
+      "width": 0.9,
+      "rise": 2.4,
+      "segments": [
+        {
+          "type": "flight",
+          "risers": 6,
+          "length": 1.8
+        },
+        {
+          "type": "landing",
+          "turn": "left",
+          "angle": 90
+        },
+        {
+          "type": "flight",
+          "risers": 6,
+          "length": 1.8
+        }
+      ],
+      "extensions": {
+        "simpledraw": {
+          "mergedFrom": "three SimpleDraw items: lower staircase, oblong used as landing, upper staircase (base = lower height)",
+          "items": [
+            {
+              "id": "i-y1qQaccQCn",
+              "type": "item",
+              "itemType": "staircase",
+              "x": 2,
+              "y": -2,
+              "angle": -1.570796,
+              "draft": false,
+              "width": 0.9,
+              "length": 1.8,
+              "itemAttributes": {
+                "height": 1.2,
+                "treads": 6
+              }
+            },
+            {
+              "id": "i-UQv08ZGIXk",
+              "type": "item",
+              "itemType": "oblong",
+              "x": 3.35,
+              "y": -2,
+              "angle": 0,
+              "draft": false,
+              "width": 0.9,
+              "length": 0.9,
+              "itemAttributes": {
+                "lineWidth": 0.01,
+                "cornerRadius": 0,
+                "strokeColor": "#000000",
+                "strokeStyle": "solid",
+                "fillColor": "#888888",
+                "fillOpacity": 0
+              }
+            },
+            {
+              "id": "i-mlnL85sME4",
+              "type": "item",
+              "itemType": "staircase",
+              "x": 3.35,
+              "y": -0.65,
+              "angle": 0,
+              "draft": false,
+              "width": 0.9,
+              "length": 1.8,
+              "itemAttributes": {
+                "height": 1.2,
+                "treads": 6,
+                "base": 1.2
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "labels": [
+    {
+      "id": "t--LEVmcRgb0",
+      "text": "L stair: 2 flights + a rectangle as landing",
+      "size": 0.17,
+      "style": {
+        "fill": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "fontSize": 0.1,
+          "angle": 0,
+          "color": "#000000",
+          "draft": false
+        }
+      },
+      "position": [
+        2.3,
+        -3
+      ]
+    }
+  ]
+}

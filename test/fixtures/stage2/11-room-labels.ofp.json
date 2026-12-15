@@ -1,0 +1,474 @@
+{
+  "openfloorplan": "0.0.1",
+  "metadata": {
+    "name": "Room names and areas",
+    "generator": {
+      "tool": "ofp-workspace TASK-001 stage 2, group B, manual conversion"
+    }
+  },
+  "displayUnits": "m",
+  "views": [
+    {
+      "id": "view-drawing-area",
+      "name": "Drawing area",
+      "bounds": [
+        [
+          -6,
+          -5
+        ],
+        [
+          6,
+          -5
+        ],
+        [
+          6,
+          5
+        ],
+        [
+          -6,
+          5
+        ]
+      ]
+    }
+  ],
+  "defaultView": "view-drawing-area",
+  "extensions": {
+    "simpledraw": {
+      "note": "Drawing-level SimpleDraw fields, verbatim.",
+      "drawing": {
+        "versionDescription": "",
+        "width": 12,
+        "height": 10,
+        "precisionZoomDifference": 1.75,
+        "units": "m",
+        "mode": "floorplan",
+        "measurementSettings": {
+          "textSize": 0.7,
+          "minDisplayValue": 0.1,
+          "maxContextualItemGap": 2
+        },
+        "gridOpacity": 1,
+        "pointSize": 0.04,
+        "drawingVR": {},
+        "drawingStyle3d": {},
+        "drawingOrigin": {
+          "anchor": "top-left",
+          "offsetX": 0,
+          "offsetY": 0,
+          "yDirection": "down"
+        },
+        "legacyText": false,
+        "formatVersion": 4,
+        "exportSettings": {
+          "sizeMode": "pixels",
+          "pixelWidth": 2000,
+          "dpi": 300,
+          "hairlinePx": 2,
+          "hairlineMm": 0.35,
+          "showGrid": false,
+          "showPoints": false,
+          "transparent": false,
+          "includeCredit": true,
+          "blueprint": false
+        }
+      },
+      "points": [
+        {
+          "id": "p-2WKvhDNJqD",
+          "x": -5,
+          "y": 4,
+          "draft": false,
+          "type": "point"
+        },
+        {
+          "id": "p-_d7XMIrRYy",
+          "x": 5,
+          "y": 4,
+          "draft": false,
+          "type": "point"
+        },
+        {
+          "id": "p-Ryh6j8iBfa",
+          "x": 5,
+          "y": -4,
+          "draft": false,
+          "type": "point"
+        },
+        {
+          "id": "p-zhcvVw8ezU",
+          "x": -5,
+          "y": -4,
+          "draft": false,
+          "type": "point"
+        },
+        {
+          "id": "p-GrjuZqsHB6",
+          "x": 0,
+          "y": 4,
+          "draft": false,
+          "type": "point"
+        },
+        {
+          "id": "p-2yPI82pfQw",
+          "x": 0,
+          "y": -4,
+          "draft": false,
+          "type": "point"
+        },
+        {
+          "id": "p-c8AqB2DHiZ",
+          "x": -5,
+          "y": 0,
+          "draft": false,
+          "type": "point"
+        },
+        {
+          "id": "p-5eT6CRM4HV",
+          "x": 0,
+          "y": 0,
+          "draft": false,
+          "type": "point"
+        }
+      ]
+    }
+  },
+  "walls": [
+    {
+      "id": "l-xnVEaxlEK4",
+      "start": [
+        -5,
+        4
+      ],
+      "end": [
+        5,
+        4
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0,
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "lineType": "externalWall",
+          "startPoint": "p-2WKvhDNJqD",
+          "endPoint": "p-_d7XMIrRYy",
+          "outsideWidth": 0.3,
+          "draft": false
+        }
+      },
+      "connections": [
+        {
+          "at": "start",
+          "to": "l-w7gAcUSNNL",
+          "toEnd": "end"
+        },
+        {
+          "at": "end",
+          "to": "l-hhTLVwmA0F",
+          "toEnd": "start"
+        }
+      ]
+    },
+    {
+      "id": "l-hhTLVwmA0F",
+      "start": [
+        5,
+        4
+      ],
+      "end": [
+        5,
+        -4
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0,
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "lineType": "externalWall",
+          "startPoint": "p-_d7XMIrRYy",
+          "endPoint": "p-Ryh6j8iBfa",
+          "outsideWidth": 0.3,
+          "draft": false
+        }
+      },
+      "connections": [
+        {
+          "at": "end",
+          "to": "l-pXdum_vZ_V",
+          "toEnd": "start"
+        }
+      ]
+    },
+    {
+      "id": "l-pXdum_vZ_V",
+      "start": [
+        5,
+        -4
+      ],
+      "end": [
+        -5,
+        -4
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0,
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "lineType": "externalWall",
+          "startPoint": "p-Ryh6j8iBfa",
+          "endPoint": "p-zhcvVw8ezU",
+          "outsideWidth": 0.3,
+          "draft": false
+        }
+      },
+      "connections": [
+        {
+          "at": "end",
+          "to": "l-w7gAcUSNNL",
+          "toEnd": "start"
+        }
+      ]
+    },
+    {
+      "id": "l-w7gAcUSNNL",
+      "start": [
+        -5,
+        -4
+      ],
+      "end": [
+        -5,
+        4
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0,
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "lineType": "externalWall",
+          "startPoint": "p-zhcvVw8ezU",
+          "endPoint": "p-2WKvhDNJqD",
+          "outsideWidth": 0.3,
+          "draft": false
+        }
+      }
+    },
+    {
+      "id": "l-eQTr76nldF",
+      "start": [
+        0,
+        4
+      ],
+      "end": [
+        0,
+        -4
+      ],
+      "leftWidth": 0.05,
+      "rightWidth": 0.05,
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "lineType": "internalWall",
+          "startPoint": "p-GrjuZqsHB6",
+          "endPoint": "p-2yPI82pfQw",
+          "outsideWidth": 0.05,
+          "insideWidth": 0.05,
+          "draft": false
+        }
+      },
+      "connections": [
+        {
+          "at": "start",
+          "to": "l-xnVEaxlEK4"
+        },
+        {
+          "at": "end",
+          "to": "l-pXdum_vZ_V"
+        }
+      ]
+    },
+    {
+      "id": "l-7OPwC1F8Dx",
+      "start": [
+        -5,
+        0
+      ],
+      "end": [
+        0,
+        0
+      ],
+      "leftWidth": 0.05,
+      "rightWidth": 0.05,
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "lineType": "internalWall",
+          "startPoint": "p-c8AqB2DHiZ",
+          "endPoint": "p-5eT6CRM4HV",
+          "outsideWidth": 0.05,
+          "insideWidth": 0.05,
+          "draft": false
+        }
+      },
+      "connections": [
+        {
+          "at": "start",
+          "to": "l-w7gAcUSNNL"
+        },
+        {
+          "at": "end",
+          "to": "l-eQTr76nldF"
+        }
+      ]
+    }
+  ],
+  "rooms": [
+    {
+      "id": "t-doKD5D3VDB",
+      "name": "Bedroom",
+      "use": "bedroom",
+      "point": [
+        -2.5,
+        2
+      ],
+      "extensions": {
+        "simpledraw": {
+          "fromText": {
+            "content": "Bedroom",
+            "fontSize": 0.3,
+            "angle": 0,
+            "color": "#000000",
+            "draft": false,
+            "x": -2.5,
+            "y": 2
+          },
+          "useInferredFromName": true
+        }
+      }
+    },
+    {
+      "id": "t-xKGK3-MPuR",
+      "name": "Bathroom",
+      "use": "bathroom",
+      "point": [
+        -2.5,
+        -2
+      ],
+      "extensions": {
+        "simpledraw": {
+          "fromText": {
+            "content": "Bathroom",
+            "fontSize": 0.3,
+            "angle": 0,
+            "color": "#000000",
+            "draft": false,
+            "x": -2.5,
+            "y": -2
+          },
+          "useInferredFromName": true
+        }
+      }
+    },
+    {
+      "id": "t-ZOQ0zXKJS-",
+      "name": "Living room",
+      "use": "living",
+      "point": [
+        2.5,
+        0.4
+      ],
+      "extensions": {
+        "simpledraw": {
+          "fromText": {
+            "content": "Living room",
+            "fontSize": 0.3,
+            "angle": 0,
+            "color": "#000000",
+            "draft": false,
+            "x": 2.5,
+            "y": 0.4
+          },
+          "useInferredFromName": true
+        }
+      }
+    }
+  ],
+  "shapes": [
+    {
+      "id": "i-lKri_Mg5oy",
+      "kind": "polygon",
+      "outer": [
+        [
+          0.05,
+          -3.95
+        ],
+        [
+          4.95,
+          -3.95
+        ],
+        [
+          4.95,
+          3.95
+        ],
+        [
+          0.05,
+          3.95
+        ]
+      ],
+      "style": {
+        "fill": "#eeeeee"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "itemType": "oblong",
+          "x": 2.5,
+          "y": 0,
+          "angle": 0,
+          "width": 4.9,
+          "length": 7.9,
+          "draft": false,
+          "itemAttributes": {
+            "lineWidth": 0,
+            "cornerRadius": 0,
+            "strokeColor": "#000000",
+            "strokeStyle": "solid",
+            "fillColor": "#eeeeee",
+            "fillOpacity": 1
+          }
+        }
+      }
+    }
+  ],
+  "labels": [
+    {
+      "id": "t-L8ygFWFIkI",
+      "text": "Area 38.7 m²",
+      "size": 0.34,
+      "style": {
+        "fill": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "fontSize": 0.2,
+          "angle": 0,
+          "color": "#000000",
+          "draft": false,
+          "reference": "i-lKri_Mg5oy",
+          "template": "Area {a}"
+        }
+      },
+      "attachment": {
+        "element": "i-lKri_Mg5oy",
+        "offset": [
+          0,
+          -0.3
+        ]
+      },
+      "derived": {
+        "position": [
+          2.5,
+          -0.3
+        ]
+      }
+    }
+  ]
+}

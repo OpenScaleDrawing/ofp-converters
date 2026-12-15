@@ -1,0 +1,765 @@
+{
+  "openfloorplan": "0.0.1",
+  "metadata": {
+    "name": "Electrical and lighting symbols",
+    "generator": {
+      "tool": "ofp-workspace TASK-001 stage 2, group B, manual conversion"
+    }
+  },
+  "displayUnits": "m",
+  "views": [
+    {
+      "id": "view-drawing-area",
+      "name": "Drawing area",
+      "bounds": [
+        [
+          -5,
+          -4
+        ],
+        [
+          5,
+          -4
+        ],
+        [
+          5,
+          4
+        ],
+        [
+          -5,
+          4
+        ]
+      ]
+    }
+  ],
+  "defaultView": "view-drawing-area",
+  "extensions": {
+    "simpledraw": {
+      "note": "Drawing-level SimpleDraw fields, verbatim.",
+      "drawing": {
+        "versionDescription": "",
+        "width": 10,
+        "height": 8,
+        "precisionZoomDifference": 1.75,
+        "units": "m",
+        "mode": "floorplan",
+        "measurementSettings": {
+          "textSize": 0.7,
+          "minDisplayValue": 0.1,
+          "maxContextualItemGap": 2
+        },
+        "gridOpacity": 1,
+        "pointSize": 0.04,
+        "drawingVR": {},
+        "drawingStyle3d": {},
+        "drawingOrigin": {
+          "anchor": "top-left",
+          "offsetX": 0,
+          "offsetY": 0,
+          "yDirection": "down"
+        },
+        "legacyText": false,
+        "formatVersion": 4,
+        "exportSettings": {
+          "sizeMode": "pixels",
+          "pixelWidth": 2000,
+          "dpi": 300,
+          "hairlinePx": 2,
+          "hairlineMm": 0.35,
+          "showGrid": false,
+          "showPoints": false,
+          "transparent": false,
+          "includeCredit": true,
+          "blueprint": false
+        }
+      },
+      "points": [
+        {
+          "id": "p-o810Ae6CBJ",
+          "x": -4,
+          "y": 3,
+          "draft": false,
+          "type": "point"
+        },
+        {
+          "id": "p-9TryaNbg-t",
+          "x": 4,
+          "y": 3,
+          "draft": false,
+          "type": "point"
+        },
+        {
+          "id": "p-WIm038qxBa",
+          "x": 4,
+          "y": -3,
+          "draft": false,
+          "type": "point"
+        },
+        {
+          "id": "p-UzmoxSoNVq",
+          "x": -4,
+          "y": -3,
+          "draft": false,
+          "type": "point"
+        }
+      ]
+    }
+  },
+  "walls": [
+    {
+      "id": "l-UwBCbD7Q2B",
+      "start": [
+        -4,
+        3
+      ],
+      "end": [
+        4,
+        3
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0,
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "lineType": "externalWall",
+          "startPoint": "p-o810Ae6CBJ",
+          "endPoint": "p-9TryaNbg-t",
+          "outsideWidth": 0.3,
+          "draft": false
+        }
+      },
+      "connections": [
+        {
+          "at": "start",
+          "to": "l-GOgrxq6z7D",
+          "toEnd": "end"
+        },
+        {
+          "at": "end",
+          "to": "l-62sSHPCJlJ",
+          "toEnd": "start"
+        }
+      ]
+    },
+    {
+      "id": "l-62sSHPCJlJ",
+      "start": [
+        4,
+        3
+      ],
+      "end": [
+        4,
+        -3
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0,
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "lineType": "externalWall",
+          "startPoint": "p-9TryaNbg-t",
+          "endPoint": "p-WIm038qxBa",
+          "outsideWidth": 0.3,
+          "draft": false
+        }
+      },
+      "connections": [
+        {
+          "at": "end",
+          "to": "l-synolEqilt",
+          "toEnd": "start"
+        }
+      ]
+    },
+    {
+      "id": "l-synolEqilt",
+      "start": [
+        4,
+        -3
+      ],
+      "end": [
+        -4,
+        -3
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0,
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "lineType": "externalWall",
+          "startPoint": "p-WIm038qxBa",
+          "endPoint": "p-UzmoxSoNVq",
+          "outsideWidth": 0.3,
+          "draft": false
+        }
+      },
+      "connections": [
+        {
+          "at": "end",
+          "to": "l-GOgrxq6z7D",
+          "toEnd": "start"
+        }
+      ]
+    },
+    {
+      "id": "l-GOgrxq6z7D",
+      "start": [
+        -4,
+        -3
+      ],
+      "end": [
+        -4,
+        3
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0,
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "lineType": "externalWall",
+          "startPoint": "p-UzmoxSoNVq",
+          "endPoint": "p-o810Ae6CBJ",
+          "outsideWidth": 0.3,
+          "draft": false
+        }
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "i-ApQRTsWtz8",
+      "type": "other",
+      "vendor": "simpledraw",
+      "catalogId": "electricalOutletDuplex",
+      "position": [
+        -3.2,
+        2.88
+      ],
+      "width": 0.177,
+      "depth": 0.24,
+      "name": "Electrical outlet duplex",
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "itemType": "electricalOutletDuplex",
+          "x": -3.2,
+          "y": 2.88,
+          "angle": 0,
+          "width": 0.177,
+          "length": 0.24,
+          "draft": false,
+          "itemAttributes": {}
+        }
+      }
+    },
+    {
+      "id": "i-m79e1bkinU",
+      "type": "other",
+      "vendor": "simpledraw",
+      "catalogId": "electricalOutletEv",
+      "position": [
+        -2,
+        2.88
+      ],
+      "width": 0.142,
+      "depth": 0.24,
+      "name": "Electrical outlet ev",
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "itemType": "electricalOutletEv",
+          "x": -2,
+          "y": 2.88,
+          "angle": 0,
+          "width": 0.142,
+          "length": 0.24,
+          "draft": false,
+          "itemAttributes": {}
+        }
+      }
+    },
+    {
+      "id": "i-AiLrPXApFv",
+      "type": "other",
+      "vendor": "simpledraw",
+      "catalogId": "electricalSwitch",
+      "position": [
+        -0.8,
+        2.9
+      ],
+      "width": 0.057,
+      "depth": 0.2,
+      "name": "Electrical switch",
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "itemType": "electricalSwitch",
+          "x": -0.8,
+          "y": 2.9,
+          "angle": 0,
+          "width": 0.057,
+          "length": 0.2,
+          "draft": false,
+          "itemAttributes": {
+            "text": "a"
+          }
+        }
+      }
+    },
+    {
+      "id": "i-Za_TKsIELx",
+      "type": "other",
+      "vendor": "simpledraw",
+      "catalogId": "electricalSwitch",
+      "position": [
+        0.4,
+        2.9
+      ],
+      "width": 0.057,
+      "depth": 0.2,
+      "name": "Electrical switch",
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "itemType": "electricalSwitch",
+          "x": 0.4,
+          "y": 2.9,
+          "angle": 0,
+          "width": 0.057,
+          "length": 0.2,
+          "draft": false,
+          "itemAttributes": {
+            "text": "3",
+            "labelSide": "left"
+          }
+        }
+      }
+    },
+    {
+      "id": "i-SCt19TONcd",
+      "type": "other",
+      "vendor": "simpledraw",
+      "catalogId": "electricalLightWall",
+      "position": [
+        1.6,
+        2.875
+      ],
+      "width": 0.25,
+      "depth": 0.25,
+      "name": "Electrical light wall",
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "itemType": "electricalLightWall",
+          "x": 1.6,
+          "y": 2.875,
+          "angle": 0,
+          "width": 0.25,
+          "length": 0.25,
+          "draft": false,
+          "itemAttributes": {}
+        }
+      }
+    },
+    {
+      "id": "i-ReE_K025pn",
+      "type": "other",
+      "vendor": "simpledraw",
+      "catalogId": "electricalLightUnderCabinet",
+      "position": [
+        2.8,
+        2.905
+      ],
+      "width": 0.19,
+      "depth": 0.19,
+      "name": "Electrical light under cabinet",
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "itemType": "electricalLightUnderCabinet",
+          "x": 2.8,
+          "y": 2.905,
+          "angle": 0,
+          "width": 0.19,
+          "length": 0.19,
+          "draft": false,
+          "itemAttributes": {
+            "text": "*UC"
+          }
+        }
+      }
+    },
+    {
+      "id": "i-wp25BMYupA",
+      "type": "other",
+      "vendor": "simpledraw",
+      "catalogId": "electricalAlarmCo",
+      "position": [
+        -3.9615,
+        0
+      ],
+      "width": 0.077,
+      "depth": 0.23,
+      "name": "Electrical alarm co",
+      "rotation": 180,
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "itemType": "electricalAlarmCo",
+          "x": -3.9615,
+          "y": 0,
+          "angle": 3.141593,
+          "width": 0.077,
+          "length": 0.23,
+          "draft": false,
+          "itemAttributes": {
+            "text": "*CM"
+          }
+        }
+      }
+    },
+    {
+      "id": "i-sjl4J66G0z",
+      "type": "other",
+      "vendor": "simpledraw",
+      "catalogId": "electricalOutletFloor",
+      "position": [
+        -2.5,
+        1
+      ],
+      "width": 0.22,
+      "depth": 0.22,
+      "name": "Electrical outlet floor",
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "itemType": "electricalOutletFloor",
+          "x": -2.5,
+          "y": 1,
+          "angle": 0,
+          "width": 0.22,
+          "length": 0.22,
+          "draft": false,
+          "itemAttributes": {}
+        }
+      }
+    },
+    {
+      "id": "i-O7BL-k1Pfa",
+      "type": "other",
+      "vendor": "simpledraw",
+      "catalogId": "electricalOutletCeiling",
+      "position": [
+        -1.1,
+        1
+      ],
+      "width": 0.24,
+      "depth": 0.24,
+      "name": "Electrical outlet ceiling",
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "itemType": "electricalOutletCeiling",
+          "x": -1.1,
+          "y": 1,
+          "angle": 0,
+          "width": 0.24,
+          "length": 0.24,
+          "draft": false,
+          "itemAttributes": {}
+        }
+      }
+    },
+    {
+      "id": "i-yBSTM9gf1U",
+      "type": "other",
+      "vendor": "simpledraw",
+      "catalogId": "electricalOutletJunction",
+      "position": [
+        0.3,
+        1
+      ],
+      "width": 0.15,
+      "depth": 0.15,
+      "name": "Electrical outlet junction",
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "itemType": "electricalOutletJunction",
+          "x": 0.3,
+          "y": 1,
+          "angle": 0,
+          "width": 0.15,
+          "length": 0.15,
+          "draft": false,
+          "itemAttributes": {}
+        }
+      }
+    },
+    {
+      "id": "i-OCPC4QaI5C",
+      "type": "other",
+      "vendor": "simpledraw",
+      "catalogId": "electricalAlarmSmoke",
+      "position": [
+        1.7,
+        1
+      ],
+      "width": 0.15,
+      "depth": 0.15,
+      "name": "Electrical alarm smoke",
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "itemType": "electricalAlarmSmoke",
+          "x": 1.7,
+          "y": 1,
+          "angle": 0,
+          "width": 0.15,
+          "length": 0.15,
+          "draft": false,
+          "itemAttributes": {
+            "text": "*SD"
+          }
+        }
+      }
+    },
+    {
+      "id": "i-UsBdrj9Xu-",
+      "type": "other",
+      "vendor": "simpledraw",
+      "catalogId": "electricalFanExhaust",
+      "position": [
+        3.1,
+        1
+      ],
+      "width": 0.23,
+      "depth": 0.23,
+      "name": "Electrical fan exhaust",
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "itemType": "electricalFanExhaust",
+          "x": 3.1,
+          "y": 1,
+          "angle": 0,
+          "width": 0.23,
+          "length": 0.23,
+          "draft": false,
+          "itemAttributes": {}
+        }
+      }
+    },
+    {
+      "id": "i-EPGKSiUprV",
+      "type": "other",
+      "vendor": "simpledraw",
+      "catalogId": "electricalFanCombo",
+      "position": [
+        -2.5,
+        -0.4
+      ],
+      "width": 0.23,
+      "depth": 0.23,
+      "name": "Electrical fan combo",
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "itemType": "electricalFanCombo",
+          "x": -2.5,
+          "y": -0.4,
+          "angle": 0,
+          "width": 0.23,
+          "length": 0.23,
+          "draft": false,
+          "itemAttributes": {}
+        }
+      }
+    },
+    {
+      "id": "i-Qa2sOfEIOM",
+      "type": "other",
+      "vendor": "simpledraw",
+      "catalogId": "electricalFanCeiling",
+      "position": [
+        -1.1,
+        -0.4
+      ],
+      "width": 0.76,
+      "depth": 0.76,
+      "name": "Electrical fan ceiling",
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "itemType": "electricalFanCeiling",
+          "x": -1.1,
+          "y": -0.4,
+          "angle": 0,
+          "width": 0.76,
+          "length": 0.76,
+          "draft": false,
+          "itemAttributes": {}
+        }
+      }
+    },
+    {
+      "id": "i-8GdMzfg-W9",
+      "type": "other",
+      "vendor": "simpledraw",
+      "catalogId": "electricalLightCeiling",
+      "position": [
+        0.3,
+        -0.4
+      ],
+      "width": 0.13,
+      "depth": 0.13,
+      "name": "Electrical light ceiling",
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "itemType": "electricalLightCeiling",
+          "x": 0.3,
+          "y": -0.4,
+          "angle": 0,
+          "width": 0.13,
+          "length": 0.13,
+          "draft": false,
+          "itemAttributes": {
+            "text": "L1"
+          }
+        }
+      }
+    },
+    {
+      "id": "i-1vHHitjMrX",
+      "type": "other",
+      "vendor": "simpledraw",
+      "catalogId": "electricalLightPendant",
+      "position": [
+        1.7,
+        -0.4
+      ],
+      "width": 0.25,
+      "depth": 0.25,
+      "name": "Electrical light pendant",
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "itemType": "electricalLightPendant",
+          "x": 1.7,
+          "y": -0.4,
+          "angle": 0,
+          "width": 0.25,
+          "length": 0.25,
+          "draft": false,
+          "itemAttributes": {}
+        }
+      }
+    },
+    {
+      "id": "i-4tANPtEc2a",
+      "type": "other",
+      "vendor": "simpledraw",
+      "catalogId": "electricalLightRecessed",
+      "position": [
+        3.1,
+        -0.4
+      ],
+      "width": 0.25,
+      "depth": 0.25,
+      "name": "Electrical light recessed",
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "itemType": "electricalLightRecessed",
+          "x": 3.1,
+          "y": -0.4,
+          "angle": 0,
+          "width": 0.25,
+          "length": 0.25,
+          "draft": false,
+          "itemAttributes": {}
+        }
+      }
+    },
+    {
+      "id": "i-8dvJviuQlW",
+      "type": "other",
+      "vendor": "simpledraw",
+      "catalogId": "electricalLightDirectional",
+      "position": [
+        -2.5,
+        -1.8
+      ],
+      "width": 0.13,
+      "depth": 0.13,
+      "name": "Electrical light directional",
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "itemType": "electricalLightDirectional",
+          "x": -2.5,
+          "y": -1.8,
+          "angle": 0,
+          "width": 0.13,
+          "length": 0.13,
+          "draft": false,
+          "itemAttributes": {}
+        }
+      }
+    },
+    {
+      "id": "i-OI5js4-7zI",
+      "type": "other",
+      "vendor": "simpledraw",
+      "catalogId": "electricalLightVapor",
+      "position": [
+        -1.1,
+        -1.8
+      ],
+      "width": 0.25,
+      "depth": 0.25,
+      "name": "Electrical light vapor",
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "itemType": "electricalLightVapor",
+          "x": -1.1,
+          "y": -1.8,
+          "angle": 0,
+          "width": 0.25,
+          "length": 0.25,
+          "draft": false,
+          "itemAttributes": {
+            "text": "*VP"
+          }
+        }
+      }
+    },
+    {
+      "id": "i-obLYQnM4Aq",
+      "type": "other",
+      "vendor": "simpledraw",
+      "catalogId": "electricalLightFlatPanel",
+      "position": [
+        0.3,
+        -1.8
+      ],
+      "width": 0.6,
+      "depth": 0.21,
+      "name": "Electrical light flat panel",
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "itemType": "electricalLightFlatPanel",
+          "x": 0.3,
+          "y": -1.8,
+          "angle": 0,
+          "width": 0.6,
+          "length": 0.21,
+          "draft": false,
+          "itemAttributes": {}
+        }
+      }
+    }
+  ]
+}

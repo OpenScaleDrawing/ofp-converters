@@ -1,0 +1,81 @@
+{
+  "openfloorplan": "0.0.1",
+  "metadata": {
+    "name": "Single wall",
+    "generator": {
+      "tool": "manual LLM conversion from saved file (TASK-001 stage 2, group A)"
+    }
+  },
+  "displayUnits": "m",
+  "extensions": {
+    "simpledraw": {
+      "name": "Single wall",
+      "description": "",
+      "versionDescription": "",
+      "width": 10,
+      "height": 10,
+      "precisionZoomDifference": 1.75,
+      "units": "m",
+      "mode": "floorplan",
+      "measurementSettings": {
+        "textSize": 0.7,
+        "minDisplayValue": 0.1,
+        "maxContextualItemGap": 2
+      },
+      "gridOpacity": 1,
+      "pointSize": 0.04,
+      "drawingVR": {},
+      "drawingStyle3d": {},
+      "drawingOrigin": {
+        "anchor": "top-left",
+        "offsetX": 0,
+        "offsetY": 0,
+        "yDirection": "down"
+      },
+      "legacyText": false,
+      "formatVersion": 4,
+      "exportSettings": {
+        "sizeMode": "scaleDpi",
+        "pixelWidth": 2000,
+        "dpi": 300,
+        "hairlinePx": 2,
+        "hairlineMm": 0.35,
+        "showGrid": false,
+        "showPoints": false,
+        "transparent": false,
+        "includeCredit": true,
+        "blueprint": false
+      },
+      "coordinateMapping": "x and y copied unchanged; stored y is up (checked against PNG), so no flip",
+      "dataKeys": [
+        "lines",
+        "points"
+      ]
+    }
+  },
+  "walls": [
+    {
+      "id": "l-pTo-rrL4t0",
+      "start": [
+        -3,
+        0
+      ],
+      "end": [
+        3,
+        0
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0,
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "draft": false,
+          "lineType": "externalWall",
+          "outsideWidth": 0.3,
+          "startPoint": "p-vVyMlONy32",
+          "endPoint": "p-HeuXRX63ab"
+        }
+      }
+    }
+  ]
+}

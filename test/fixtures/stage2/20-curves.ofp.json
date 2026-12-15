@@ -1,0 +1,457 @@
+{
+  "openfloorplan": "0.0.1",
+  "metadata": {
+    "name": "Curves",
+    "generator": {
+      "tool": "TASK-001 stage2 hand conversion (agent C), from saved file only"
+    }
+  },
+  "displayUnits": "m",
+  "extensions": {
+    "simpledraw": {
+      "source": "file",
+      "top": {
+        "name": "Curves",
+        "description": "",
+        "versionDescription": "",
+        "width": 10,
+        "height": 10,
+        "precisionZoomDifference": 1.75,
+        "units": "m",
+        "mode": "basic",
+        "measurementSettings": {
+          "textSize": 0.7,
+          "minDisplayValue": 0.1,
+          "maxContextualItemGap": 2
+        },
+        "gridOpacity": 1,
+        "pointSize": 0.04,
+        "drawingVR": {},
+        "drawingStyle3d": {},
+        "drawingOrigin": {
+          "anchor": "top-left",
+          "offsetX": 0,
+          "offsetY": 0,
+          "yDirection": "down"
+        },
+        "legacyText": false,
+        "formatVersion": 4,
+        "exportSettings": {
+          "sizeMode": "pixels",
+          "pixelWidth": 2000,
+          "dpi": 300,
+          "hairlinePx": 2,
+          "hairlineMm": 0.35,
+          "showGrid": false,
+          "showPoints": false,
+          "transparent": false,
+          "includeCredit": true,
+          "blueprint": false
+        }
+      }
+    }
+  },
+  "views": [
+    {
+      "id": "view-canvas",
+      "name": "Canvas",
+      "bounds": [
+        [
+          -5,
+          -5
+        ],
+        [
+          5,
+          -5
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          -5,
+          5
+        ]
+      ],
+      "origin": [
+        -5,
+        5
+      ],
+      "extensions": {
+        "simpledraw": {
+          "drawingOrigin": {
+            "anchor": "top-left",
+            "offsetX": 0,
+            "offsetY": 0,
+            "yDirection": "down"
+          }
+        }
+      }
+    }
+  ],
+  "defaultView": "view-canvas",
+  "shapes": [
+    {
+      "id": "c-MBZVTn6Si-",
+      "kind": "curve",
+      "points": [
+        {
+          "at": [
+            -4,
+            2
+          ],
+          "out": [
+            0.3333,
+            0.3333
+          ]
+        },
+        {
+          "at": [
+            -2,
+            4
+          ],
+          "in": [
+            -0.3333,
+            0
+          ],
+          "out": [
+            0.3333,
+            0
+          ]
+        },
+        {
+          "at": [
+            0,
+            2
+          ],
+          "in": [
+            -0.3333,
+            0
+          ],
+          "out": [
+            0.3333,
+            0
+          ]
+        },
+        {
+          "at": [
+            2,
+            4
+          ],
+          "in": [
+            -0.3333,
+            0
+          ],
+          "out": [
+            0.3333,
+            0
+          ]
+        },
+        {
+          "at": [
+            4,
+            2
+          ],
+          "in": [
+            -0.3333,
+            0.3333
+          ]
+        }
+      ],
+      "style": {
+        "width": 0.01
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "curve",
+          "pointIds": [
+            "p-28pWyq1gZV",
+            "p-zzpOKn1yWt",
+            "p-Ao40_zCQs6",
+            "p-8mOqL6CuAE",
+            "p-FuzXPGhdKK"
+          ],
+          "handlesNote": "in/out handles are a Catmull-Rom approximation computed by the converter (default smoothing assumed 0.5); points and smoothing in native are the authority",
+          "native": {
+            "draft": false,
+            "outsideWidth": 0.005,
+            "insideWidth": 0.005,
+            "displayLayer": "front"
+          }
+        }
+      }
+    },
+    {
+      "id": "c-KtvjWc8ZxH",
+      "kind": "curve",
+      "points": [
+        {
+          "at": [
+            -4,
+            -1
+          ],
+          "out": [
+            0.6667,
+            0.6667
+          ]
+        },
+        {
+          "at": [
+            -2,
+            1
+          ],
+          "in": [
+            -0.6667,
+            0
+          ],
+          "out": [
+            0.6667,
+            0
+          ]
+        },
+        {
+          "at": [
+            0,
+            -1
+          ],
+          "in": [
+            -0.6667,
+            0
+          ],
+          "out": [
+            0.6667,
+            0
+          ]
+        },
+        {
+          "at": [
+            2,
+            1
+          ],
+          "in": [
+            -0.6667,
+            0
+          ],
+          "out": [
+            0.6667,
+            0
+          ]
+        },
+        {
+          "at": [
+            4,
+            -1
+          ],
+          "in": [
+            -0.6667,
+            0.6667
+          ]
+        }
+      ],
+      "style": {
+        "width": 0.04,
+        "stroke": "#aa00aa"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "curve",
+          "pointIds": [
+            "p-DRkSQJ-H8Z",
+            "p-i2KrR2dUsa",
+            "p-q42KCAnMZJ",
+            "p-CPtI2Ss-W-",
+            "p-w3cSa9gI3K"
+          ],
+          "handlesNote": "in/out handles are a Catmull-Rom approximation computed by the converter (default smoothing assumed 0.5); points and smoothing in native are the authority",
+          "native": {
+            "draft": false,
+            "outsideWidth": 0.02,
+            "insideWidth": 0.02,
+            "displayLayer": "front",
+            "smoothing": 0,
+            "color": "#aa00aa"
+          }
+        }
+      }
+    },
+    {
+      "id": "c-3QqGWv9Tww",
+      "kind": "curve",
+      "points": [
+        {
+          "at": [
+            -4,
+            -3.5
+          ]
+        },
+        {
+          "at": [
+            -2,
+            -2
+          ]
+        },
+        {
+          "at": [
+            0,
+            -3.5
+          ]
+        }
+      ],
+      "style": {
+        "width": 0.02,
+        "dash": "dashed"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "curve",
+          "pointIds": [
+            "p-7P2o-DqqRS",
+            "p-ib7DdRi_lS",
+            "p-Q1_yGUEA7q"
+          ],
+          "handlesNote": "in/out handles are a Catmull-Rom approximation computed by the converter (default smoothing assumed 0.5); points and smoothing in native are the authority",
+          "native": {
+            "draft": false,
+            "outsideWidth": 0.01,
+            "insideWidth": 0.01,
+            "displayLayer": "front",
+            "smoothing": 1,
+            "strokeStyle": "dashed"
+          }
+        }
+      }
+    },
+    {
+      "id": "c-9Pz_fHHwfs",
+      "kind": "curve",
+      "points": [
+        {
+          "at": [
+            1,
+            -2
+          ],
+          "in": [
+            -0.125,
+            -0.2333
+          ],
+          "out": [
+            0.125,
+            0.2333
+          ]
+        },
+        {
+          "at": [
+            3,
+            -1.5
+          ],
+          "in": [
+            -0.25,
+            0.125
+          ],
+          "out": [
+            0.25,
+            -0.125
+          ]
+        },
+        {
+          "at": [
+            4,
+            -3.5
+          ],
+          "in": [
+            0.125,
+            0.2333
+          ],
+          "out": [
+            -0.125,
+            -0.2333
+          ]
+        },
+        {
+          "at": [
+            1.5,
+            -4.3
+          ],
+          "in": [
+            0.25,
+            -0.125
+          ],
+          "out": [
+            -0.25,
+            0.125
+          ]
+        }
+      ],
+      "closed": true,
+      "style": {
+        "width": 0.03
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "curve",
+          "pointIds": [
+            "p-WZHnQVKWs5",
+            "p-zNxnEd7VRt",
+            "p-YfegUW_d_E",
+            "p-rJ6zAOnKF8",
+            "p-WZHnQVKWs5"
+          ],
+          "handlesNote": "in/out handles are a Catmull-Rom approximation computed by the converter (default smoothing assumed 0.5); points and smoothing in native are the authority",
+          "native": {
+            "draft": false,
+            "outsideWidth": 0.03,
+            "insideWidth": 0,
+            "displayLayer": "front",
+            "endEnding": "none"
+          }
+        }
+      }
+    },
+    {
+      "id": "c-ZAddDgimA1",
+      "kind": "curve",
+      "points": [
+        {
+          "at": [
+            0.5,
+            -4.5
+          ],
+          "out": [
+            -0.25,
+            0
+          ]
+        },
+        {
+          "at": [
+            -1,
+            -4.5
+          ],
+          "in": [
+            0.25,
+            0
+          ]
+        }
+      ],
+      "style": {
+        "width": 0.02
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "curve",
+          "pointIds": [
+            "p-ofUmbpRDI8",
+            "p-c3hFWVjhF5"
+          ],
+          "handlesNote": "in/out handles are a Catmull-Rom approximation computed by the converter (default smoothing assumed 0.5); points and smoothing in native are the authority",
+          "native": {
+            "draft": false,
+            "outsideWidth": 0.01,
+            "insideWidth": 0.01,
+            "displayLayer": "front",
+            "endEnding": "closedArrow"
+          }
+        }
+      }
+    }
+  ]
+}

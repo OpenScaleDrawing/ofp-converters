@@ -1,0 +1,1052 @@
+{
+  "openfloorplan": "0.0.1",
+  "metadata": {
+    "name": "Shapes and fills",
+    "generator": {
+      "tool": "TASK-001 stage2 hand conversion (agent C), from saved file only"
+    }
+  },
+  "displayUnits": "m",
+  "extensions": {
+    "simpledraw": {
+      "source": "file",
+      "top": {
+        "name": "Shapes and fills",
+        "description": "",
+        "versionDescription": "",
+        "width": 12,
+        "height": 10,
+        "precisionZoomDifference": 1.75,
+        "units": "m",
+        "mode": "basic",
+        "measurementSettings": {
+          "textSize": 0.7,
+          "minDisplayValue": 0.1,
+          "maxContextualItemGap": 2
+        },
+        "gridOpacity": 1,
+        "pointSize": 0.04,
+        "drawingVR": {},
+        "drawingStyle3d": {},
+        "drawingOrigin": {
+          "anchor": "top-left",
+          "offsetX": 0,
+          "offsetY": 0,
+          "yDirection": "down"
+        },
+        "legacyText": false,
+        "formatVersion": 4,
+        "exportSettings": {
+          "sizeMode": "pixels",
+          "pixelWidth": 2000,
+          "dpi": 300,
+          "hairlinePx": 2,
+          "hairlineMm": 0.35,
+          "showGrid": false,
+          "showPoints": false,
+          "transparent": false,
+          "includeCredit": true,
+          "blueprint": false
+        }
+      }
+    }
+  },
+  "views": [
+    {
+      "id": "view-canvas",
+      "name": "Canvas",
+      "bounds": [
+        [
+          -6,
+          -5
+        ],
+        [
+          6,
+          -5
+        ],
+        [
+          6,
+          5
+        ],
+        [
+          -6,
+          5
+        ]
+      ],
+      "origin": [
+        -6,
+        5
+      ],
+      "extensions": {
+        "simpledraw": {
+          "drawingOrigin": {
+            "anchor": "top-left",
+            "offsetX": 0,
+            "offsetY": 0,
+            "yDirection": "down"
+          }
+        }
+      }
+    }
+  ],
+  "defaultView": "view-canvas",
+  "shapes": [
+    {
+      "id": "i-R9VgC-_DU2",
+      "kind": "polygon",
+      "outer": [
+        [
+          -5,
+          3
+        ],
+        [
+          -4,
+          3
+        ],
+        [
+          -4,
+          4
+        ],
+        [
+          -5,
+          4
+        ]
+      ],
+      "style": {
+        "width": 0.01,
+        "stroke": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "native": {
+            "itemType": "oblong",
+            "x": -4.5,
+            "y": 3.5,
+            "angle": 0,
+            "draft": false,
+            "width": 1,
+            "length": 1,
+            "itemAttributes": {
+              "lineWidth": 0.01,
+              "cornerRadius": 0,
+              "strokeColor": "#000000",
+              "strokeStyle": "solid",
+              "fillColor": "#888888",
+              "fillOpacity": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "i-QvjPOKsWX9",
+      "kind": "polygon",
+      "outer": [
+        [
+          -3.25,
+          3
+        ],
+        [
+          -1.75,
+          3
+        ],
+        [
+          -1.75,
+          4
+        ],
+        [
+          -3.25,
+          4
+        ]
+      ],
+      "style": {
+        "width": 0.03,
+        "stroke": "#cc0000",
+        "fill": "#ffcc00"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "native": {
+            "itemType": "oblong",
+            "x": -2.5,
+            "y": 3.5,
+            "angle": 0,
+            "draft": false,
+            "width": 1.5,
+            "length": 1,
+            "itemAttributes": {
+              "lineWidth": 0.03,
+              "cornerRadius": 0.2,
+              "strokeColor": "#cc0000",
+              "strokeStyle": "solid",
+              "fillColor": "#ffcc00",
+              "fillOpacity": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "i-aSjNEvCTy3",
+      "kind": "polygon",
+      "outer": [
+        [
+          -0.95,
+          3
+        ],
+        [
+          0.55,
+          3
+        ],
+        [
+          0.55,
+          4
+        ],
+        [
+          -0.95,
+          4
+        ]
+      ],
+      "style": {
+        "width": 0.02,
+        "stroke": "#000000",
+        "dash": "dashed"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "native": {
+            "itemType": "oblong",
+            "x": -0.2,
+            "y": 3.5,
+            "angle": 0,
+            "draft": false,
+            "width": 1.5,
+            "length": 1,
+            "itemAttributes": {
+              "lineWidth": 0.02,
+              "cornerRadius": 0,
+              "strokeColor": "#000000",
+              "strokeStyle": "dashed",
+              "fillColor": "#888888",
+              "fillOpacity": 0,
+              "dashScale": 4
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "i-EGsIKPFgWa",
+      "kind": "ellipse",
+      "center": [
+        -4.5,
+        1
+      ],
+      "radiusX": 0.5,
+      "radiusY": 0.5,
+      "style": {
+        "width": 0.01,
+        "stroke": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "native": {
+            "itemType": "ellipse",
+            "x": -4.5,
+            "y": 1,
+            "angle": 0,
+            "draft": false,
+            "width": 1,
+            "length": 1,
+            "itemAttributes": {
+              "lineWidth": 0.01,
+              "angleStart": 0,
+              "angleEnd": 360,
+              "strokeColor": "#000000",
+              "strokeStyle": "solid",
+              "fillColor": "#888888",
+              "fillOpacity": 0,
+              "outlinePosition": "inside"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "i-v9k9PMXsB9",
+      "kind": "ellipse",
+      "center": [
+        -2.3,
+        1
+      ],
+      "radiusX": 1,
+      "radiusY": 0.5,
+      "style": {
+        "width": 0.01,
+        "stroke": "#000000",
+        "fill": "#99ccff"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "native": {
+            "itemType": "ellipse",
+            "x": -2.3,
+            "y": 1,
+            "angle": 0,
+            "draft": false,
+            "width": 2,
+            "length": 1,
+            "itemAttributes": {
+              "lineWidth": 0.01,
+              "angleStart": 0,
+              "angleEnd": 360,
+              "strokeColor": "#000000",
+              "strokeStyle": "solid",
+              "fillColor": "#99ccff",
+              "fillOpacity": 1,
+              "outlinePosition": "inside"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "i-hPRDjfAT_I",
+      "kind": "ellipse",
+      "center": [
+        0,
+        1
+      ],
+      "radiusX": 0.5,
+      "radiusY": 0.5,
+      "startAngle": 90,
+      "sweep": -90,
+      "style": {
+        "width": 0.02,
+        "stroke": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "native": {
+            "itemType": "ellipse",
+            "x": 0,
+            "y": 1,
+            "angle": 0,
+            "draft": false,
+            "width": 1,
+            "length": 1,
+            "itemAttributes": {
+              "lineWidth": 0.02,
+              "angleStart": 0,
+              "angleEnd": 90,
+              "strokeColor": "#000000",
+              "strokeStyle": "solid",
+              "fillColor": "#888888",
+              "fillOpacity": 0,
+              "outlinePosition": "inside"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "i-_uqhFjLxHj",
+      "kind": "ellipse",
+      "center": [
+        2,
+        1
+      ],
+      "radiusX": 0.5,
+      "radiusY": 0.5,
+      "startAngle": 45,
+      "sweep": -270,
+      "style": {
+        "width": 0.01,
+        "stroke": "#000000",
+        "fill": "#cccccc"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "native": {
+            "itemType": "ellipse",
+            "x": 2,
+            "y": 1,
+            "angle": 0,
+            "draft": false,
+            "width": 1,
+            "length": 1,
+            "itemAttributes": {
+              "lineWidth": 0.01,
+              "angleStart": 45,
+              "angleEnd": 315,
+              "strokeColor": "#000000",
+              "strokeStyle": "solid",
+              "fillColor": "#cccccc",
+              "fillOpacity": 1,
+              "outlinePosition": "inside"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "i-HLCoBGpEV2",
+      "kind": "ellipse",
+      "center": [
+        4.2,
+        1
+      ],
+      "radiusX": 0.5,
+      "radiusY": 0.5,
+      "style": {
+        "width": 0.08,
+        "stroke": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "native": {
+            "itemType": "ellipse",
+            "x": 4.2,
+            "y": 1,
+            "angle": 0,
+            "draft": false,
+            "width": 1,
+            "length": 1,
+            "itemAttributes": {
+              "lineWidth": 0.08,
+              "angleStart": 0,
+              "angleEnd": 360,
+              "strokeColor": "#000000",
+              "strokeStyle": "solid",
+              "fillColor": "#888888",
+              "fillOpacity": 0,
+              "outlinePosition": "centered"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "i-MG8axjeCW2-col1",
+      "kind": "polyline",
+      "points": [
+        [
+          -4.7,
+          -2.75
+        ],
+        [
+          -4.7,
+          -1.25
+        ]
+      ],
+      "style": {
+        "width": 0.01,
+        "stroke": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "itemPart",
+          "of": "i-MG8axjeCW2",
+          "part": "gridColumnLine"
+        }
+      }
+    },
+    {
+      "id": "i-MG8axjeCW2-col2",
+      "kind": "polyline",
+      "points": [
+        [
+          -4.2,
+          -2.75
+        ],
+        [
+          -4.2,
+          -1.25
+        ]
+      ],
+      "style": {
+        "width": 0.01,
+        "stroke": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "itemPart",
+          "of": "i-MG8axjeCW2",
+          "part": "gridColumnLine"
+        }
+      }
+    },
+    {
+      "id": "i-MG8axjeCW2-col3",
+      "kind": "polyline",
+      "points": [
+        [
+          -3.7,
+          -2.75
+        ],
+        [
+          -3.7,
+          -1.25
+        ]
+      ],
+      "style": {
+        "width": 0.01,
+        "stroke": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "itemPart",
+          "of": "i-MG8axjeCW2",
+          "part": "gridColumnLine"
+        }
+      }
+    },
+    {
+      "id": "i-MG8axjeCW2-row1",
+      "kind": "polyline",
+      "points": [
+        [
+          -5.2,
+          -2
+        ],
+        [
+          -3.2,
+          -2
+        ]
+      ],
+      "style": {
+        "width": 0.01,
+        "stroke": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "itemPart",
+          "of": "i-MG8axjeCW2",
+          "part": "gridRowLine"
+        }
+      }
+    },
+    {
+      "id": "i-MG8axjeCW2",
+      "kind": "polygon",
+      "outer": [
+        [
+          -5.2,
+          -2.75
+        ],
+        [
+          -3.2,
+          -2.75
+        ],
+        [
+          -3.2,
+          -1.25
+        ],
+        [
+          -5.2,
+          -1.25
+        ]
+      ],
+      "style": {
+        "width": 0.01,
+        "stroke": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "native": {
+            "itemType": "grid",
+            "x": -4.2,
+            "y": -2,
+            "angle": 0,
+            "draft": false,
+            "width": 2,
+            "length": 1.5,
+            "itemAttributes": {
+              "columns": 4,
+              "rows": 2,
+              "lineWidth": 0.01,
+              "strokeColor": "#000000",
+              "strokeStyle": "solid",
+              "dashScale": 3,
+              "fillColor": "#888888",
+              "fillOpacity": 0,
+              "differentInnerLines": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "i-X9DyVXouKr-col1",
+      "kind": "polyline",
+      "points": [
+        [
+          -1.8333,
+          -2.75
+        ],
+        [
+          -1.8333,
+          -1.25
+        ]
+      ],
+      "style": {
+        "width": 0.005,
+        "stroke": "#888888",
+        "dash": "dotted"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "itemPart",
+          "of": "i-X9DyVXouKr",
+          "part": "gridColumnLine"
+        }
+      }
+    },
+    {
+      "id": "i-X9DyVXouKr-col2",
+      "kind": "polyline",
+      "points": [
+        [
+          -1.1667,
+          -2.75
+        ],
+        [
+          -1.1667,
+          -1.25
+        ]
+      ],
+      "style": {
+        "width": 0.005,
+        "stroke": "#888888",
+        "dash": "dotted"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "itemPart",
+          "of": "i-X9DyVXouKr",
+          "part": "gridColumnLine"
+        }
+      }
+    },
+    {
+      "id": "i-X9DyVXouKr-row1",
+      "kind": "polyline",
+      "points": [
+        [
+          -2.5,
+          -2.25
+        ],
+        [
+          -0.5,
+          -2.25
+        ]
+      ],
+      "style": {
+        "width": 0.005,
+        "stroke": "#888888",
+        "dash": "dotted"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "itemPart",
+          "of": "i-X9DyVXouKr",
+          "part": "gridRowLine"
+        }
+      }
+    },
+    {
+      "id": "i-X9DyVXouKr-row2",
+      "kind": "polyline",
+      "points": [
+        [
+          -2.5,
+          -1.75
+        ],
+        [
+          -0.5,
+          -1.75
+        ]
+      ],
+      "style": {
+        "width": 0.005,
+        "stroke": "#888888",
+        "dash": "dotted"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "itemPart",
+          "of": "i-X9DyVXouKr",
+          "part": "gridRowLine"
+        }
+      }
+    },
+    {
+      "id": "i-X9DyVXouKr",
+      "kind": "polygon",
+      "outer": [
+        [
+          -2.5,
+          -2.75
+        ],
+        [
+          -0.5,
+          -2.75
+        ],
+        [
+          -0.5,
+          -1.25
+        ],
+        [
+          -2.5,
+          -1.25
+        ]
+      ],
+      "style": {
+        "width": 0.01,
+        "stroke": "#000000",
+        "fill": "#eeeeee"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "native": {
+            "itemType": "grid",
+            "x": -1.5,
+            "y": -2,
+            "angle": 0,
+            "draft": false,
+            "width": 2,
+            "length": 1.5,
+            "itemAttributes": {
+              "columns": 3,
+              "rows": 3,
+              "lineWidth": 0.01,
+              "strokeColor": "#000000",
+              "strokeStyle": "solid",
+              "dashScale": 3,
+              "fillColor": "#eeeeee",
+              "fillOpacity": 1,
+              "differentInnerLines": true,
+              "innerLineWidth": 0.005,
+              "innerStrokeColor": "#888888",
+              "innerStrokeStyle": "dotted",
+              "innerDashScale": 3
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "i-d7e65QVmFH",
+      "kind": "polygon",
+      "outer": [
+        [
+          0.5,
+          -2.2165
+        ],
+        [
+          1.5,
+          -2.2165
+        ],
+        [
+          1.25,
+          -1.7835
+        ],
+        [
+          0.75,
+          -1.7835
+        ]
+      ],
+      "style": {
+        "width": 0.01,
+        "stroke": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "native": {
+            "itemType": "trapezoid",
+            "x": 1,
+            "y": -2,
+            "angle": 0,
+            "draft": false,
+            "width": 1,
+            "length": 0.433,
+            "itemAttributes": {
+              "lineWidth": 0.01,
+              "strokeColor": "#000000",
+              "strokeStyle": "solid",
+              "dashScale": 3,
+              "fillColor": "#888888",
+              "fillOpacity": 0,
+              "form": "trapezoid",
+              "topWidth": 0.5,
+              "topOffset": 0,
+              "symmetric": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "i-0_msjPwxzP",
+      "kind": "polygon",
+      "outer": [
+        [
+          2,
+          -2.433
+        ],
+        [
+          3,
+          -2.433
+        ],
+        [
+          2.5,
+          -1.567
+        ]
+      ],
+      "style": {
+        "width": 0.01,
+        "stroke": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "native": {
+            "itemType": "trapezoid",
+            "x": 2.5,
+            "y": -2,
+            "angle": 0,
+            "draft": false,
+            "width": 1,
+            "length": 0.866,
+            "itemAttributes": {
+              "lineWidth": 0.01,
+              "strokeColor": "#000000",
+              "strokeStyle": "solid",
+              "dashScale": 3,
+              "fillColor": "#888888",
+              "fillOpacity": 0,
+              "form": "triangle",
+              "topWidth": 0,
+              "topOffset": 0,
+              "symmetric": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "i-UU-eKX7fee",
+      "kind": "polygon",
+      "outer": [
+        [
+          3.55,
+          -2.433
+        ],
+        [
+          4.55,
+          -2.433
+        ],
+        [
+          5.05,
+          -1.567
+        ],
+        [
+          4.05,
+          -1.567
+        ]
+      ],
+      "style": {
+        "width": 0.01,
+        "stroke": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "native": {
+            "itemType": "trapezoid",
+            "x": 4.3,
+            "y": -2,
+            "angle": 0,
+            "draft": false,
+            "width": 1,
+            "length": 0.866,
+            "itemAttributes": {
+              "lineWidth": 0.01,
+              "strokeColor": "#000000",
+              "strokeStyle": "solid",
+              "dashScale": 3,
+              "fillColor": "#888888",
+              "fillOpacity": 0,
+              "form": "parallelogram",
+              "topWidth": 1,
+              "topOffset": 0.5,
+              "symmetric": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "i-mdmwTl8Y6O",
+      "kind": "polygon",
+      "outer": [
+        [
+          2.1291,
+          2.9523
+        ],
+        [
+          3.095,
+          3.2112
+        ],
+        [
+          2.3879,
+          3.9182
+        ]
+      ],
+      "style": {
+        "fill": "#339966"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "native": {
+            "itemType": "trapezoid",
+            "x": 2.5,
+            "y": 3.5,
+            "angle": 0.261799,
+            "draft": false,
+            "width": 1,
+            "length": 0.866,
+            "itemAttributes": {
+              "lineWidth": 0,
+              "strokeColor": "#000000",
+              "strokeStyle": "solid",
+              "dashScale": 3,
+              "fillColor": "#339966",
+              "fillOpacity": 1,
+              "form": "triangle",
+              "topWidth": 0,
+              "topOffset": 0,
+              "symmetric": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "i-CrmulsAQLm",
+      "kind": "polygon",
+      "outer": [
+        [
+          3.3,
+          2.5
+        ],
+        [
+          5.3,
+          2.5
+        ],
+        [
+          5.3,
+          4.5
+        ],
+        [
+          3.3,
+          4.5
+        ]
+      ],
+      "style": {
+        "width": 0.01,
+        "stroke": "#000000",
+        "fill": "#666666"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "native": {
+            "itemType": "oblong",
+            "x": 4.3,
+            "y": 3.5,
+            "angle": 0,
+            "draft": false,
+            "width": 2,
+            "length": 2,
+            "itemAttributes": {
+              "lineWidth": 0.01,
+              "cornerRadius": 0,
+              "strokeColor": "#000000",
+              "strokeStyle": "solid",
+              "fillColor": "#666666",
+              "fillOpacity": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "i-muk-GOYB34",
+      "kind": "ellipse",
+      "center": [
+        4.3,
+        3.5
+      ],
+      "radiusX": 0.4,
+      "radiusY": 0.4,
+      "style": {
+        "fill": "#ffffff"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "native": {
+            "itemType": "ellipse",
+            "x": 4.3,
+            "y": 3.5,
+            "angle": 0,
+            "draft": false,
+            "width": 0.8,
+            "length": 0.8,
+            "itemAttributes": {
+              "lineWidth": 0,
+              "angleStart": 0,
+              "angleEnd": 360,
+              "strokeColor": "#000000",
+              "strokeStyle": "solid",
+              "fillColor": "#ffffff",
+              "fillOpacity": 1,
+              "outlinePosition": "inside"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "labels": [
+    {
+      "id": "t-TOgiwej38c",
+      "text": "not a hole: white circle on top",
+      "size": 0.1,
+      "position": [
+        4.3,
+        2.1
+      ],
+      "extensions": {
+        "simpledraw": {
+          "type": "text",
+          "color": "#000000",
+          "draft": false
+        }
+      }
+    }
+  ]
+}

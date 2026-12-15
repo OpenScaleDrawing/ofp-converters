@@ -1,0 +1,176 @@
+{
+  "openfloorplan": "0.0.1",
+  "metadata": {
+    "name": "Rectangular room",
+    "generator": {
+      "tool": "manual LLM conversion from saved file (TASK-001 stage 2, group A)"
+    }
+  },
+  "displayUnits": "m",
+  "extensions": {
+    "simpledraw": {
+      "name": "Rectangular room",
+      "description": "",
+      "versionDescription": "",
+      "width": 10,
+      "height": 10,
+      "precisionZoomDifference": 1.75,
+      "units": "m",
+      "mode": "floorplan",
+      "measurementSettings": {
+        "textSize": 0.7,
+        "minDisplayValue": 0.1,
+        "maxContextualItemGap": 2
+      },
+      "gridOpacity": 1,
+      "pointSize": 0.04,
+      "drawingVR": {},
+      "drawingStyle3d": {},
+      "drawingOrigin": {
+        "anchor": "top-left",
+        "offsetX": 0,
+        "offsetY": 0,
+        "yDirection": "down"
+      },
+      "legacyText": false,
+      "formatVersion": 4,
+      "exportSettings": {
+        "sizeMode": "pixels",
+        "pixelWidth": 2000,
+        "dpi": 300,
+        "hairlinePx": 2,
+        "hairlineMm": 0.35,
+        "showGrid": false,
+        "showPoints": false,
+        "transparent": false,
+        "includeCredit": true,
+        "blueprint": false
+      },
+      "coordinateMapping": "x and y copied unchanged; stored y is up (checked against PNG), so no flip",
+      "dataKeys": [
+        "lines",
+        "points"
+      ]
+    }
+  },
+  "walls": [
+    {
+      "id": "l-0LKUYg_dwO",
+      "start": [
+        -3,
+        3
+      ],
+      "end": [
+        3,
+        3
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0,
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "draft": false,
+          "lineType": "externalWall",
+          "outsideWidth": 0.3,
+          "startPoint": "p-b30Ti2sHlF",
+          "endPoint": "p-sZsQYZa8bB"
+        }
+      }
+    },
+    {
+      "id": "l-QIqASRaNze",
+      "start": [
+        3,
+        3
+      ],
+      "end": [
+        3,
+        -2
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0,
+      "connections": [
+        {
+          "at": "start",
+          "to": "l-0LKUYg_dwO",
+          "toEnd": "end"
+        }
+      ],
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "draft": false,
+          "lineType": "externalWall",
+          "outsideWidth": 0.3,
+          "startPoint": "p-sZsQYZa8bB",
+          "endPoint": "p-i2nsBjcgqS"
+        }
+      }
+    },
+    {
+      "id": "l-f9Mh6nAopZ",
+      "start": [
+        3,
+        -2
+      ],
+      "end": [
+        -3,
+        -2
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0,
+      "connections": [
+        {
+          "at": "start",
+          "to": "l-QIqASRaNze",
+          "toEnd": "end"
+        }
+      ],
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "draft": false,
+          "lineType": "externalWall",
+          "outsideWidth": 0.3,
+          "startPoint": "p-i2nsBjcgqS",
+          "endPoint": "p-zrSy-fMkr3"
+        }
+      }
+    },
+    {
+      "id": "l-ksF7FPdzT3",
+      "start": [
+        -3,
+        -2
+      ],
+      "end": [
+        -3,
+        3
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0,
+      "connections": [
+        {
+          "at": "end",
+          "to": "l-0LKUYg_dwO",
+          "toEnd": "start"
+        },
+        {
+          "at": "start",
+          "to": "l-f9Mh6nAopZ",
+          "toEnd": "end"
+        }
+      ],
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "draft": false,
+          "lineType": "externalWall",
+          "outsideWidth": 0.3,
+          "startPoint": "p-zrSy-fMkr3",
+          "endPoint": "p-b30Ti2sHlF"
+        }
+      }
+    }
+  ]
+}

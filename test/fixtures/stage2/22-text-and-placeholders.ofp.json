@@ -1,0 +1,556 @@
+{
+  "openfloorplan": "0.0.1",
+  "metadata": {
+    "name": "Text and placeholders",
+    "generator": {
+      "tool": "TASK-001 stage2 hand conversion (agent C), from saved file only"
+    }
+  },
+  "displayUnits": "m",
+  "extensions": {
+    "simpledraw": {
+      "source": "file",
+      "top": {
+        "name": "Text and placeholders",
+        "description": "",
+        "versionDescription": "",
+        "width": 12,
+        "height": 11,
+        "precisionZoomDifference": 1.75,
+        "units": "m",
+        "mode": "floorplan",
+        "measurementSettings": {
+          "textSize": 0.7,
+          "minDisplayValue": 0.1,
+          "maxContextualItemGap": 2
+        },
+        "gridOpacity": 1,
+        "pointSize": 0.04,
+        "drawingVR": {},
+        "drawingStyle3d": {},
+        "drawingOrigin": {
+          "anchor": "top-left",
+          "offsetX": 0,
+          "offsetY": 0,
+          "yDirection": "down"
+        },
+        "legacyText": false,
+        "formatVersion": 4,
+        "exportSettings": {
+          "sizeMode": "pixels",
+          "pixelWidth": 2000,
+          "dpi": 300,
+          "hairlinePx": 2,
+          "hairlineMm": 0.35,
+          "showGrid": false,
+          "showPoints": false,
+          "transparent": false,
+          "includeCredit": true,
+          "blueprint": false
+        }
+      }
+    }
+  },
+  "views": [
+    {
+      "id": "view-canvas",
+      "name": "Canvas",
+      "bounds": [
+        [
+          -6,
+          -5.5
+        ],
+        [
+          6,
+          -5.5
+        ],
+        [
+          6,
+          5.5
+        ],
+        [
+          -6,
+          5.5
+        ]
+      ],
+      "origin": [
+        -6,
+        5.5
+      ],
+      "extensions": {
+        "simpledraw": {
+          "drawingOrigin": {
+            "anchor": "top-left",
+            "offsetX": 0,
+            "offsetY": 0,
+            "yDirection": "down"
+          }
+        }
+      }
+    }
+  ],
+  "defaultView": "view-canvas",
+  "shapes": [
+    {
+      "id": "i-Ki7-kOFGMG",
+      "kind": "polygon",
+      "outer": [
+        [
+          -1.5,
+          -1.75
+        ],
+        [
+          0.5,
+          -1.75
+        ],
+        [
+          0.5,
+          -0.25
+        ],
+        [
+          -1.5,
+          -0.25
+        ]
+      ],
+      "style": {
+        "width": 0.01,
+        "stroke": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "native": {
+            "itemType": "oblong",
+            "x": -0.5,
+            "y": -1,
+            "angle": 0,
+            "draft": false,
+            "width": 2,
+            "length": 1.5,
+            "itemAttributes": {
+              "lineWidth": 0.01,
+              "cornerRadius": 0,
+              "strokeColor": "#000000",
+              "strokeStyle": "solid",
+              "fillColor": "#888888",
+              "fillOpacity": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "i-QXjDQtsjZp",
+      "kind": "polygon",
+      "outer": [
+        [
+          1.7,
+          -1.5
+        ],
+        [
+          3.3,
+          -1.5
+        ],
+        [
+          2.75,
+          -0.5
+        ],
+        [
+          2.25,
+          -0.5
+        ]
+      ],
+      "style": {
+        "width": 0.01,
+        "stroke": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "native": {
+            "itemType": "trapezoid",
+            "x": 2.5,
+            "y": -1,
+            "angle": 0,
+            "draft": false,
+            "width": 1.6,
+            "length": 1,
+            "itemAttributes": {
+              "lineWidth": 0.01,
+              "strokeColor": "#000000",
+              "strokeStyle": "solid",
+              "dashScale": 3,
+              "fillColor": "#888888",
+              "fillOpacity": 0,
+              "form": "trapezoid",
+              "topWidth": 0.5,
+              "topOffset": 0,
+              "symmetric": true
+            }
+          }
+        }
+      }
+    }
+  ],
+  "labels": [
+    {
+      "id": "t-TMAbLXAcWF",
+      "text": "Plain text",
+      "size": 0.1,
+      "position": [
+        -4,
+        4.5
+      ],
+      "extensions": {
+        "simpledraw": {
+          "type": "text",
+          "color": "#000000",
+          "draft": false
+        }
+      }
+    },
+    {
+      "id": "t-MwbWzEmI1D",
+      "text": "Large text",
+      "size": 0.3,
+      "position": [
+        -1,
+        4.5
+      ],
+      "extensions": {
+        "simpledraw": {
+          "type": "text",
+          "color": "#000000",
+          "draft": false
+        }
+      }
+    },
+    {
+      "id": "t-PkN6sT0Tdo",
+      "text": "Red text",
+      "size": 0.2,
+      "position": [
+        2.5,
+        4.5
+      ],
+      "style": {
+        "fill": "#cc0000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "text",
+          "color": "#cc0000",
+          "draft": false
+        }
+      }
+    },
+    {
+      "id": "t-QdJ71lwg4i",
+      "text": "Rotated 30 degrees",
+      "size": 0.15,
+      "position": [
+        -4,
+        2.5
+      ],
+      "rotation": 330,
+      "extensions": {
+        "simpledraw": {
+          "type": "text",
+          "color": "#000000",
+          "draft": false
+        }
+      }
+    },
+    {
+      "id": "t-WeK_6EZJ38",
+      "text": "Two lines\nof text",
+      "size": 0.15,
+      "position": [
+        -0.5,
+        2.5
+      ],
+      "extensions": {
+        "simpledraw": {
+          "type": "text",
+          "color": "#000000",
+          "draft": false
+        }
+      }
+    },
+    {
+      "id": "t-63YkcRW9Me",
+      "text": "Vertical",
+      "size": 0.15,
+      "position": [
+        3,
+        2.5
+      ],
+      "rotation": 270,
+      "extensions": {
+        "simpledraw": {
+          "type": "text",
+          "color": "#000000",
+          "draft": false
+        }
+      }
+    },
+    {
+      "id": "t-71SezebsH7",
+      "text": "Bed 1.4 m x 2 m",
+      "size": 0.1,
+      "attachment": {
+        "element": "i-c85Us0V4zY",
+        "offset": [
+          0,
+          -1.3
+        ],
+        "follows": "position"
+      },
+      "derived": {
+        "position": [
+          -4,
+          -2.3
+        ]
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "text",
+          "template": "Bed {w} x {l}",
+          "reference": "i-c85Us0V4zY",
+          "attachment": {
+            "target": "i-c85Us0V4zY",
+            "kind": "centerOffset",
+            "params": {
+              "x": 0,
+              "y": -1.3
+            },
+            "deps": [
+              "i-c85Us0V4zY"
+            ]
+          },
+          "color": "#000000",
+          "draft": false
+        }
+      }
+    },
+    {
+      "id": "t-0RR9w_so4g",
+      "text": "W 2 m L 1.5 m H 1.5 m\nA 3.00 m² P 7 m",
+      "size": 0.1,
+      "attachment": {
+        "element": "i-Ki7-kOFGMG",
+        "offset": [
+          0,
+          0
+        ],
+        "follows": "position"
+      },
+      "derived": {
+        "position": [
+          -0.5,
+          -1
+        ]
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "text",
+          "template": "W {w} L {l} H {h}\nA {a} P {p}",
+          "reference": "i-Ki7-kOFGMG",
+          "attachment": {
+            "target": "i-Ki7-kOFGMG",
+            "kind": "centerOffset",
+            "params": {
+              "x": 0,
+              "y": 0
+            },
+            "deps": [
+              "i-Ki7-kOFGMG"
+            ]
+          },
+          "color": "#000000",
+          "draft": false
+        }
+      }
+    },
+    {
+      "id": "t-Nj_w6ZpZGA",
+      "text": "b 1.6 m t 0.5 m s 1.141 m\nsl 1.141 m sr 1.141 m",
+      "size": 0.09,
+      "position": [
+        2.5,
+        -2
+      ],
+      "extensions": {
+        "simpledraw": {
+          "type": "text",
+          "template": "b {b} t {t} s {s}\nsl {sl} sr {sr}",
+          "reference": "i-QXjDQtsjZp",
+          "color": "#000000",
+          "draft": false
+        }
+      }
+    },
+    {
+      "id": "t-91Ue3XNF4w",
+      "text": "door 0.8 m x 2 m",
+      "size": 0.1,
+      "position": [
+        -4.5,
+        -4.5
+      ],
+      "extensions": {
+        "simpledraw": {
+          "type": "text",
+          "template": "door {w} x {h}",
+          "reference": "li-ueXp83MZUB",
+          "color": "#000000",
+          "draft": false
+        }
+      }
+    },
+    {
+      "id": "t-ZOfLXxevg6",
+      "text": "window 1.2 m; {w} literal",
+      "size": 0.1,
+      "position": [
+        -2.5,
+        -5
+      ],
+      "extensions": {
+        "simpledraw": {
+          "type": "text",
+          "template": "window {w}; \\{w} literal",
+          "reference": "li-vowdkS_-70",
+          "color": "#000000",
+          "draft": false
+        }
+      }
+    },
+    {
+      "id": "t-qZFNRVyNiV",
+      "text": "No reference: {w} shows as typed",
+      "size": 0.1,
+      "position": [
+        2.5,
+        -3.9
+      ],
+      "extensions": {
+        "simpledraw": {
+          "type": "text",
+          "color": "#000000",
+          "draft": false
+        }
+      }
+    }
+  ],
+  "walls": [
+    {
+      "id": "l-Q4Ncyzei5q",
+      "start": [
+        -5,
+        -3.5
+      ],
+      "end": [
+        -1,
+        -3.5
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0,
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "lineType": "externalWall",
+          "pointIds": [
+            "p-OyihJo8NTK",
+            "p-6q7ZnitOaw"
+          ],
+          "native": {
+            "draft": false,
+            "lineType": "externalWall",
+            "outsideWidth": 0.3
+          }
+        }
+      }
+    }
+  ],
+  "openings": [
+    {
+      "id": "li-ueXp83MZUB",
+      "wall": "l-Q4Ncyzei5q",
+      "kind": "door",
+      "anchor": "start",
+      "position": 1.2,
+      "width": 0.8,
+      "operation": "swing",
+      "hingeEnd": "start",
+      "swingSide": "right",
+      "extensions": {
+        "simpledraw": {
+          "type": "lineItem",
+          "anchorPoint": "p-OyihJo8NTK",
+          "native": {
+            "itemType": "door",
+            "draft": false,
+            "itemAttributes": {
+              "width": 0.8,
+              "hinge": "left",
+              "opening": "inward",
+              "offset": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "li-vowdkS_-70",
+      "wall": "l-Q4Ncyzei5q",
+      "kind": "window",
+      "anchor": "start",
+      "position": 3,
+      "width": 1.2,
+      "leaves": 1,
+      "extensions": {
+        "simpledraw": {
+          "type": "lineItem",
+          "anchorPoint": "p-OyihJo8NTK",
+          "native": {
+            "itemType": "window",
+            "draft": false,
+            "itemAttributes": {
+              "width": 1.2,
+              "offset": 0.15,
+              "segments": 1
+            }
+          }
+        }
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "i-c85Us0V4zY",
+      "type": "bed",
+      "position": [
+        -4,
+        -1
+      ],
+      "width": 1.4,
+      "depth": 2,
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "native": {
+            "itemType": "bed",
+            "x": -4,
+            "y": -1,
+            "angle": 0,
+            "draft": false,
+            "width": 1.4,
+            "length": 2,
+            "itemAttributes": {}
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,456 @@
+{
+  "openfloorplan": "0.0.1",
+  "metadata": {
+    "name": "3D heights and colours",
+    "generator": {
+      "tool": "ofp-workspace TASK-001 stage 2, group B, manual conversion"
+    }
+  },
+  "displayUnits": "m",
+  "views": [
+    {
+      "id": "view-drawing-area",
+      "name": "Drawing area",
+      "bounds": [
+        [
+          -5,
+          -3
+        ],
+        [
+          5,
+          -3
+        ],
+        [
+          5,
+          3
+        ],
+        [
+          -5,
+          3
+        ]
+      ]
+    }
+  ],
+  "defaultView": "view-drawing-area",
+  "extensions": {
+    "simpledraw": {
+      "note": "Drawing-level SimpleDraw fields, verbatim.",
+      "drawing": {
+        "versionDescription": "",
+        "width": 10,
+        "height": 6,
+        "precisionZoomDifference": 1.75,
+        "units": "m",
+        "mode": "floorplan",
+        "measurementSettings": {
+          "textSize": 0.7,
+          "minDisplayValue": 0.1,
+          "maxContextualItemGap": 2
+        },
+        "gridOpacity": 1,
+        "pointSize": 0.04,
+        "drawingVR": {},
+        "drawingStyle3d": {
+          "sanitarywareColor": "#f5f5dc",
+          "floorColor": "#deb887",
+          "doorLeafColor": "#8b4513",
+          "windowColor": "#333333"
+        },
+        "drawingOrigin": {
+          "anchor": "top-left",
+          "offsetX": 0,
+          "offsetY": 0,
+          "yDirection": "down"
+        },
+        "legacyText": false,
+        "formatVersion": 4,
+        "exportSettings": {
+          "sizeMode": "pixels",
+          "pixelWidth": 2000,
+          "dpi": 300,
+          "hairlinePx": 2,
+          "hairlineMm": 0.35,
+          "showGrid": false,
+          "showPoints": false,
+          "transparent": false,
+          "includeCredit": true,
+          "blueprint": false
+        }
+      },
+      "points": [
+        {
+          "id": "p-znLI4hPc8D",
+          "x": -4,
+          "y": 2,
+          "draft": false,
+          "type": "point"
+        },
+        {
+          "id": "p-2E6uAsXdBf",
+          "x": 4,
+          "y": 2,
+          "draft": false,
+          "type": "point"
+        },
+        {
+          "id": "p-rpcEObpuZ_",
+          "x": 4,
+          "y": -2,
+          "draft": false,
+          "type": "point"
+        },
+        {
+          "id": "p-UV8jsQMYYC",
+          "x": -4,
+          "y": -2,
+          "draft": false,
+          "type": "point"
+        }
+      ]
+    }
+  },
+  "walls": [
+    {
+      "id": "l-Wv403uyI1L",
+      "start": [
+        -4,
+        2
+      ],
+      "end": [
+        4,
+        2
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0,
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "lineType": "externalWall",
+          "startPoint": "p-znLI4hPc8D",
+          "endPoint": "p-2E6uAsXdBf",
+          "outsideWidth": 0.3,
+          "draft": false
+        }
+      },
+      "connections": [
+        {
+          "at": "start",
+          "to": "l-ZXJ4qAt0-h",
+          "toEnd": "end"
+        },
+        {
+          "at": "end",
+          "to": "l-sS3l3EbC_K",
+          "toEnd": "start"
+        }
+      ]
+    },
+    {
+      "id": "l-sS3l3EbC_K",
+      "start": [
+        4,
+        2
+      ],
+      "end": [
+        4,
+        -2
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0,
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "lineType": "externalWall",
+          "startPoint": "p-2E6uAsXdBf",
+          "endPoint": "p-rpcEObpuZ_",
+          "outsideWidth": 0.3,
+          "draft": false
+        }
+      },
+      "connections": [
+        {
+          "at": "end",
+          "to": "l-viLFXhC69-",
+          "toEnd": "start"
+        }
+      ]
+    },
+    {
+      "id": "l-viLFXhC69-",
+      "start": [
+        4,
+        -2
+      ],
+      "end": [
+        -4,
+        -2
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0,
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "lineType": "externalWall",
+          "startPoint": "p-rpcEObpuZ_",
+          "endPoint": "p-UV8jsQMYYC",
+          "outsideWidth": 0.3,
+          "draft": false
+        }
+      },
+      "connections": [
+        {
+          "at": "end",
+          "to": "l-ZXJ4qAt0-h",
+          "toEnd": "start"
+        }
+      ]
+    },
+    {
+      "id": "l-ZXJ4qAt0-h",
+      "start": [
+        -4,
+        -2
+      ],
+      "end": [
+        -4,
+        2
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0,
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "lineType": "externalWall",
+          "startPoint": "p-UV8jsQMYYC",
+          "endPoint": "p-znLI4hPc8D",
+          "outsideWidth": 0.3,
+          "draft": false
+        }
+      }
+    }
+  ],
+  "openings": [
+    {
+      "id": "li-c0HhFka8wP",
+      "wall": "l-Wv403uyI1L",
+      "kind": "window",
+      "anchor": "start",
+      "position": 4,
+      "width": 1.5,
+      "inset": 0.15,
+      "insetFace": "right",
+      "extensions": {
+        "simpledraw": {
+          "type": "lineItem",
+          "itemType": "window",
+          "line": "l-Wv403uyI1L",
+          "anchorPoint": "p-znLI4hPc8D",
+          "position": 4,
+          "width": 1.5,
+          "draft": false,
+          "itemAttributes": {
+            "width": 1.5,
+            "offset": 0.15,
+            "segments": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "li-Z0lTRutfta",
+      "wall": "l-viLFXhC69-",
+      "kind": "door",
+      "anchor": "start",
+      "position": 4,
+      "width": 0.9,
+      "operation": "swing",
+      "hingeEnd": "start",
+      "swingSide": "right",
+      "finish": {
+        "color": "#006400"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "lineItem",
+          "itemType": "door",
+          "line": "l-viLFXhC69-",
+          "anchorPoint": "p-rpcEObpuZ_",
+          "position": 4,
+          "width": 0.9,
+          "draft": false,
+          "itemAttributes": {
+            "width": 0.9,
+            "hinge": "left",
+            "opening": "inward",
+            "offset": 0,
+            "colors3d": {
+              "leaf": "#006400"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "i-QMGoyCBgNh",
+      "type": "bed",
+      "vendor": "simpledraw",
+      "catalogId": "bed",
+      "position": [
+        -2.5,
+        0.7
+      ],
+      "width": 1.4,
+      "depth": 2,
+      "height": 0.5,
+      "finish": {
+        "color": "#654321"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "itemType": "bed",
+          "x": -2.5,
+          "y": 0.7,
+          "angle": 0,
+          "width": 1.4,
+          "length": 2,
+          "draft": false,
+          "itemAttributes": {
+            "colors3d": {
+              "frame": "#654321",
+              "mattress": "#add8e6"
+            },
+            "height": 0.5
+          }
+        }
+      }
+    },
+    {
+      "id": "i-gSgWVcfp8T",
+      "type": "shelves",
+      "vendor": "simpledraw",
+      "catalogId": "shelves",
+      "position": [
+        -0.5,
+        1.75
+      ],
+      "width": 1,
+      "depth": 0.25,
+      "height": 1.8,
+      "finish": {
+        "color": "#ffffff"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "itemType": "shelves",
+          "x": -0.5,
+          "y": 1.75,
+          "angle": 0,
+          "width": 1,
+          "length": 0.25,
+          "draft": false,
+          "itemAttributes": {
+            "boards": 5,
+            "height": 1.8,
+            "colors3d": {
+              "carcass": "#ffffff"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "i-ZtMp3HimXH",
+      "type": "chestOfDrawers",
+      "vendor": "simpledraw",
+      "catalogId": "drawers",
+      "position": [
+        1.5,
+        1.6
+      ],
+      "width": 1.2,
+      "depth": 0.6,
+      "height": 1.2,
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "itemType": "drawers",
+          "x": 1.5,
+          "y": 1.6,
+          "angle": 0,
+          "width": 1.2,
+          "length": 0.6,
+          "draft": false,
+          "itemAttributes": {
+            "drawers": 6,
+            "height": 1.2
+          }
+        }
+      }
+    },
+    {
+      "id": "i-LOiUMASVAf",
+      "type": "sofa",
+      "vendor": "simpledraw",
+      "catalogId": "sofa",
+      "position": [
+        0,
+        -1.3
+      ],
+      "width": 2,
+      "depth": 0.9,
+      "rotation": 180,
+      "finish": {
+        "color": "#4169e1"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "itemType": "sofa",
+          "x": 0,
+          "y": -1.3,
+          "angle": 3.141593,
+          "width": 2,
+          "length": 0.9,
+          "draft": false,
+          "itemAttributes": {
+            "colors3d": {
+              "upholstery": "#4169e1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "i-1y2aUBJtfE",
+      "type": "bath",
+      "vendor": "simpledraw",
+      "catalogId": "bath",
+      "position": [
+        3.4,
+        0
+      ],
+      "width": 0.8,
+      "depth": 1.7,
+      "height": 0.6,
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "itemType": "bath",
+          "x": 3.4,
+          "y": 0,
+          "angle": 0,
+          "width": 0.8,
+          "length": 1.7,
+          "draft": false,
+          "itemAttributes": {
+            "height": 0.6
+          }
+        }
+      }
+    }
+  ]
+}

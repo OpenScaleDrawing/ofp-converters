@@ -1,0 +1,437 @@
+{
+  "openfloorplan": "0.0.1",
+  "metadata": {
+    "name": "Shed base (feet)",
+    "generator": {
+      "tool": "TASK-001 stage 2 LLM conversion (from saved file and PNG only)",
+      "model": "claude-sonnet-5-5"
+    }
+  },
+  "displayUnits": "ftIn",
+  "views": [
+    {
+      "id": "view-main",
+      "name": "Drawing area",
+      "bounds": [
+        [
+          -1.8288,
+          -1.524
+        ],
+        [
+          1.8288,
+          -1.524
+        ],
+        [
+          1.8288,
+          1.524
+        ],
+        [
+          -1.8288,
+          1.524
+        ]
+      ],
+      "origin": [
+        -1.8288,
+        1.524
+      ],
+      "extensions": {
+        "simpledraw": {
+          "drawingOrigin": {
+            "anchor": "top-left",
+            "offsetX": 0,
+            "offsetY": 0,
+            "yDirection": "down"
+          }
+        }
+      }
+    }
+  ],
+  "defaultView": "view-main",
+  "shapes": [
+    {
+      "id": "l-OcNWuq812w",
+      "kind": "polyline",
+      "points": [
+        [
+          -1.2192,
+          0.9144
+        ],
+        [
+          1.2192,
+          0.9144
+        ]
+      ],
+      "style": {
+        "width": 0.02
+      },
+      "extensions": {
+        "simpledraw": {
+          "kind": "line",
+          "start": "p-PrdFbSoGqj",
+          "end": "p-VdLSARfDaK",
+          "draft": false,
+          "lineType": "line",
+          "outsideWidth": 0.01,
+          "insideWidth": 0.01,
+          "displayLayer": "front",
+          "showSecondaryLength": "always",
+          "showPrimaryLength": "always",
+          "showPrimaryMeasurement": "length",
+          "showSecondaryMeasurement": "length"
+        }
+      }
+    },
+    {
+      "id": "l-2o0pDfZ2CX",
+      "kind": "polyline",
+      "points": [
+        [
+          1.2192,
+          0.9144
+        ],
+        [
+          1.2192,
+          -0.9144
+        ]
+      ],
+      "style": {
+        "width": 0.02
+      },
+      "extensions": {
+        "simpledraw": {
+          "kind": "line",
+          "start": "p-VdLSARfDaK",
+          "end": "p-4o8vrklLSN",
+          "draft": false,
+          "lineType": "line",
+          "outsideWidth": 0.01,
+          "insideWidth": 0.01,
+          "displayLayer": "front",
+          "showSecondaryLength": "always",
+          "showPrimaryLength": "always",
+          "showPrimaryMeasurement": "length",
+          "showSecondaryMeasurement": "length"
+        }
+      }
+    },
+    {
+      "id": "l-BN5iuzWKhA",
+      "kind": "polyline",
+      "points": [
+        [
+          1.2192,
+          -0.9144
+        ],
+        [
+          -1.2192,
+          -0.9144
+        ]
+      ],
+      "style": {
+        "width": 0.02
+      },
+      "extensions": {
+        "simpledraw": {
+          "kind": "line",
+          "start": "p-4o8vrklLSN",
+          "end": "p-Pa5YCI4O5Y",
+          "draft": false,
+          "lineType": "line",
+          "outsideWidth": 0.01,
+          "insideWidth": 0.01,
+          "displayLayer": "front",
+          "showSecondaryLength": "always",
+          "showPrimaryLength": "always",
+          "showPrimaryMeasurement": "length",
+          "showSecondaryMeasurement": "length"
+        }
+      }
+    },
+    {
+      "id": "l-PYa41eyqhl",
+      "kind": "polyline",
+      "points": [
+        [
+          -1.2192,
+          -0.9144
+        ],
+        [
+          -1.2192,
+          0.9144
+        ]
+      ],
+      "style": {
+        "width": 0.02
+      },
+      "extensions": {
+        "simpledraw": {
+          "kind": "line",
+          "start": "p-Pa5YCI4O5Y",
+          "end": "p-PrdFbSoGqj",
+          "draft": false,
+          "lineType": "line",
+          "outsideWidth": 0.01,
+          "insideWidth": 0.01,
+          "displayLayer": "front",
+          "showSecondaryLength": "always",
+          "showPrimaryLength": "always",
+          "showPrimaryMeasurement": "length",
+          "showSecondaryMeasurement": "length"
+        }
+      }
+    },
+    {
+      "id": "l-BH7m8JomJc",
+      "kind": "polyline",
+      "points": [
+        [
+          -0.6096,
+          0.9144
+        ],
+        [
+          -0.6096,
+          -0.9144
+        ]
+      ],
+      "style": {
+        "stroke": "#555555",
+        "width": 0.006,
+        "dash": "dashed"
+      },
+      "extensions": {
+        "simpledraw": {
+          "kind": "line",
+          "start": "p-podMD79_2E",
+          "end": "p-1AGSlWbtp2",
+          "draft": false,
+          "lineType": "line",
+          "outsideWidth": 0.003,
+          "insideWidth": 0.003,
+          "displayLayer": "front"
+        }
+      }
+    },
+    {
+      "id": "l-z6K82osLDs",
+      "kind": "polyline",
+      "points": [
+        [
+          0,
+          0.9144
+        ],
+        [
+          0,
+          -0.9144
+        ]
+      ],
+      "style": {
+        "stroke": "#555555",
+        "width": 0.006,
+        "dash": "dashed"
+      },
+      "extensions": {
+        "simpledraw": {
+          "kind": "line",
+          "start": "p-ErqBfvV75G",
+          "end": "p-ngA0XOgyr-",
+          "draft": false,
+          "lineType": "line",
+          "outsideWidth": 0.003,
+          "insideWidth": 0.003,
+          "displayLayer": "front"
+        }
+      }
+    },
+    {
+      "id": "l-sfzvPVsLCf",
+      "kind": "polyline",
+      "points": [
+        [
+          0.6096,
+          0.9144
+        ],
+        [
+          0.6096,
+          -0.9144
+        ]
+      ],
+      "style": {
+        "stroke": "#555555",
+        "width": 0.006,
+        "dash": "dashed"
+      },
+      "extensions": {
+        "simpledraw": {
+          "kind": "line",
+          "start": "p-1ERTDhNgQM",
+          "end": "p-DYruJRhCPj",
+          "draft": false,
+          "lineType": "line",
+          "outsideWidth": 0.003,
+          "insideWidth": 0.003,
+          "displayLayer": "front"
+        }
+      }
+    }
+  ],
+  "labels": [
+    {
+      "id": "t-7Zaix5ck8C",
+      "text": "Concrete base, 4 in deep",
+      "size": 0.08,
+      "position": [
+        0,
+        0
+      ],
+      "style": {
+        "fill": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "kind": "text",
+          "draft": false,
+          "fontSize": 0.08,
+          "angle": 0
+        }
+      }
+    },
+    {
+      "id": "t-_G2NuXLWkd",
+      "text": "Joists at 2 ft centers",
+      "size": 0.06,
+      "position": [
+        0,
+        -1.2192
+      ],
+      "style": {
+        "fill": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "kind": "text",
+          "draft": false,
+          "fontSize": 0.06,
+          "angle": 0
+        }
+      }
+    }
+  ],
+  "extensions": {
+    "simpledraw": {
+      "sourceFormat": "simpledraw drawing file",
+      "formatVersion": 4,
+      "sourceFile": "28-basic-shed-base-imperial.json",
+      "drawing": {
+        "description": "",
+        "versionDescription": "",
+        "width": 3.6576,
+        "height": 3.048,
+        "precisionZoomDifference": 1.75,
+        "units": "ft",
+        "mode": "basic",
+        "measurementSettings": {
+          "textSize": 0.3,
+          "minDisplayValue": 0.0254,
+          "maxContextualItemGap": 0.6096
+        },
+        "gridOpacity": 1,
+        "pointSize": 0.04,
+        "drawingVR": {},
+        "drawingStyle3d": {},
+        "drawingOrigin": {
+          "anchor": "top-left",
+          "offsetX": 0,
+          "offsetY": 0,
+          "yDirection": "down"
+        },
+        "legacyText": false,
+        "formatVersion": 4,
+        "exportSettings": {
+          "sizeMode": "pixels",
+          "pixelWidth": 2000,
+          "dpi": 300,
+          "hairlinePx": 2,
+          "hairlineMm": 0.35,
+          "showGrid": false,
+          "showPoints": false,
+          "transparent": false,
+          "includeCredit": true,
+          "blueprint": false
+        }
+      },
+      "points": [
+        {
+          "id": "p-PrdFbSoGqj",
+          "type": "point",
+          "x": -1.2192,
+          "y": 0.9144,
+          "draft": false
+        },
+        {
+          "id": "p-VdLSARfDaK",
+          "type": "point",
+          "x": 1.2192,
+          "y": 0.9144,
+          "draft": false
+        },
+        {
+          "id": "p-4o8vrklLSN",
+          "type": "point",
+          "x": 1.2192,
+          "y": -0.9144,
+          "draft": false
+        },
+        {
+          "id": "p-Pa5YCI4O5Y",
+          "type": "point",
+          "x": -1.2192,
+          "y": -0.9144,
+          "draft": false
+        },
+        {
+          "id": "p-podMD79_2E",
+          "type": "point",
+          "x": -0.6096,
+          "y": 0.9144,
+          "draft": false
+        },
+        {
+          "id": "p-1AGSlWbtp2",
+          "type": "point",
+          "x": -0.6096,
+          "y": -0.9144,
+          "draft": false
+        },
+        {
+          "id": "p-ErqBfvV75G",
+          "type": "point",
+          "x": 0,
+          "y": 0.9144,
+          "draft": false
+        },
+        {
+          "id": "p-ngA0XOgyr-",
+          "type": "point",
+          "x": 0,
+          "y": -0.9144,
+          "draft": false
+        },
+        {
+          "id": "p-1ERTDhNgQM",
+          "type": "point",
+          "x": 0.6096,
+          "y": 0.9144,
+          "draft": false
+        },
+        {
+          "id": "p-DYruJRhCPj",
+          "type": "point",
+          "x": 0.6096,
+          "y": -0.9144,
+          "draft": false
+        }
+      ],
+      "coordinateNote": "SimpleDraw coordinates: metres, y up, origin at the centre of the drawing area; angles in radians, anticlockwise. Core values here are already converted."
+    }
+  }
+}
