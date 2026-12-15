@@ -1,9 +1,31 @@
+/**
+ * Wall geometry for a floor plan: how walls meet, the polygons they fill,
+ * the gaps openings cut, and where each face ends. It takes plain wall lines,
+ * not any file format's data. See DESIGN-NOTES.md for each reading of
+ * OpenFloorPlan §14.5 it relies on.
+ *
+ * @packageDocumentation
+ */
+
 export const version: string = '0.0.0'
 
-/** A point or a direction in plan coordinates, in metres. */
-export type Vec2 = readonly [number, number]
+export type { Vec2 } from './vec.ts'
+export { distance } from './vec.ts'
+export type {
+  ConnectionInput, FaceEnds, GapFrame, GapInput, Note, NoteCode, PlanGeometry, PlanInput, Ring, RingEdge,
+  WallEndName, WallGeometry, WallInput, WallStatus
+} from './types.ts'
 
-/** The distance between two points. */
-export function distance (a: Vec2, b: Vec2): number {
-  return Math.hypot(b[0] - a[0], b[1] - a[1])
-}
+/**
+ * Computes every wall's polygon, edge flags and face ends on one plan, and
+ * each gap's frame.
+ *
+ * Pass the walls drawn on that plan, hidden ones included (they still join;
+ * mark them `filled: false`), the plan's separator ids, and the gaps of the
+ * openings drawn. Never throws for input of these types: anything it cannot
+ * use is left out or squared, with a note.
+ *
+ * Output is deterministic: the same input gives the same numbers in the same
+ * order. Walls and gaps come back in input order.
+ */
+export { computePlanGeometry } from './walls.ts'
