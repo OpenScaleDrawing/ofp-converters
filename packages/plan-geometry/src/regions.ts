@@ -89,18 +89,18 @@ export interface Member {
   readonly cwW: number
 }
 
-export type PairKind = 'mitre' | 'bevel' | 'collinear' | 'point'
-
-/** The divider between members k and k+1 (k+1 counter-clockwise of k). */
-export interface Pair {
-  readonly kind: PairKind
-  /** Unit direction of the divider ray from P (unused for a point pair). */
-  readonly dir: Vec2
-  /** Where the facing faces meet (mitre and bevel). */
-  readonly M: Vec2 | null
-  /** Bevel: where the cut crosses the divider. */
-  readonly C: Vec2 | null
-}
+/**
+ * The divider between members k and k+1 (k+1 counter-clockwise of k):
+ * - `point`: both facing faces pass through P, so every boundary on that side is P;
+ * - `mitre`: the divider runs from P through M, where the facing faces meet;
+ * - `bevel`: from P along `dir` to C, then along the cut through C;
+ * - `collinear`: a step, the ray from P along `dir`.
+ */
+export type Pair =
+  | { readonly kind: 'point' }
+  | { readonly kind: 'mitre', readonly M: Vec2 }
+  | { readonly kind: 'bevel', readonly dir: Vec2, readonly M: Vec2, readonly C: Vec2 }
+  | { readonly kind: 'collinear', readonly dir: Vec2 }
 
 export interface Joint {
   readonly P: Vec2
@@ -238,13 +238,13 @@ function makePair (P: Vec2, a: Member, b: Member, walls: WallRec[], twoWalls: bo
   const M2 = twoWalls ? meet(P, a, -1, b, 1) : M
   const T = Math.max(walls[a.wall].thickness, walls[b.wall].thickness)
   const far = (m: Vec2 | null): boolean => m === null || distance(P, m) > BEVEL_RATIO * T
-  const collinear = (): Pair => ({ kind: 'collinear', dir: perp(normalize(sub(a.d, b.d))), M: null, C: null })
+  const collinear = (): Pair => ({ kind: 'collinear', dir: perp(normalize(sub(a.d, b.d))) })
   if (offStraight <= COLLINEAR || (offStraight <= COLLINEAR_WIDE && (far(M) || far(M2)))) return collinear()
   if (M === null || distance(P, M) <= EPS) {
     // Both facing faces pass through P (both facing widths 0). The divider
     // is the wedge's bisector, but neither strip enters the wedge, so its
     // direction never shows: every path and face end here is P.
-    return { kind: 'point', dir: a.d, M: null, C: null }
+    return { kind: 'point' }
   }
   const dir = normalize(sub(M, P))
   // A convex divider always points behind both walls (DESIGN-NOTES, Bevel),
@@ -252,7 +252,7 @@ function makePair (P: Vec2, a: Member, b: Member, walls: WallRec[], twoWalls: bo
   if (theta > Math.PI && distance(P, M) > BEVEL_RATIO * T) {
     return { kind: 'bevel', dir, M, C: add(P, scale(dir, BEVEL_RATIO * T)) }
   }
-  return { kind: 'mitre', dir, M, C: null }
+  return { kind: 'mitre', M }
 }
 
 /**
@@ -263,12 +263,11 @@ function makePair (P: Vec2, a: Member, b: Member, walls: WallRec[], twoWalls: bo
 export function pathToFace (P: Vec2, pair: Pair, m: Member, side: 1 | -1): Vec2[] {
   if (pair.kind === 'point') return [P]
   const [q, e] = faceLine(P, m, side)
-  if (pair.kind === 'mitre') return [P, pair.M as Vec2]
+  if (pair.kind === 'mitre') return [P, pair.M]
   if (pair.kind === 'bevel') {
-    const C = pair.C as Vec2
-    const k = intersectLines(C, perp(pair.dir), q, e)
-    if (k === undefined) return [P, pair.M as Vec2]
-    return [P, C, add(C, scale(perp(pair.dir), k))]
+    const k = intersectLines(pair.C, perp(pair.dir), q, e)
+    if (k === undefined) return [P, pair.M]
+    return [P, pair.C, add(pair.C, scale(perp(pair.dir), k))]
   }
   const k = intersectLines(P, pair.dir, q, e)
   if (k === undefined || k < 0) {
