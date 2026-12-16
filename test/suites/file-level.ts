@@ -1,9 +1,11 @@
 // The file level, both ways (DESIGN-NOTES.md, "The file level" and "The
 // write-time check"): what the export refuses; the write-time check, made to fail
-// by dropping one file-residue entry after the file is complete; the header
-// entries' domain on every sample; free points; and the import's handling of a
-// file residue another tool may have changed: header entries, guards, `elements`,
-// `order` and the canvas, and the residue validation every applied residue gets.
+// by dropping one file-residue entry after the file is complete, or by adding one
+// its own import cannot use; the header entries' domain on every sample; free
+// points; and the import's handling of a file residue another tool may have
+// changed: header entries, guards, `elements` (with what the load would drop or
+// repair in them), `order`, `formatVersion` and the canvas, and the residue
+// validation every applied residue gets.
 
 import fs from 'node:fs'
 import path from 'node:path'
@@ -13,7 +15,9 @@ import { NotConvertedError, toOfp, WriteCheckError } from '../../src/simpledraw/
 import { importOfp } from '../../src/simpledraw/import/index.ts'
 import { loadCheckProblems } from '../../src/simpledraw/import/loadcheck.ts'
 import { placementValidator } from '../../src/simpledraw/import/rebuild.ts'
-import { IdRefusedError, LoadRefusedError, loadSimpleDraw, RefusedError } from '../../src/simpledraw/load.ts'
+import {
+  IdRefusedError, LoadRefusedError, loadSimpleDraw, RefusedError, TypeRefusedError, ValueRefusedError, VersionRefusedError
+} from '../../src/simpledraw/load.ts'
 import { applyCarriers, type Carrier } from '../../src/simpledraw/residue.ts'
 import {
   CANVAS_VIEW_ID, GUARDED_KEYS, canvasFromView, entryKey, forwardHeader, guardFingerprint, headerEntries, outsideHeaderDomain
@@ -23,6 +27,8 @@ import { clone, isJsonObject, jsonEqual, type Json, type JsonObject } from '../.
 
 const show = (v: unknown): string => JSON.stringify(v)
 const FORWARD = 'test/fixtures/simpledraw/forward'
+// The samples the header-domain check counts: those the export must convert whole.
+const HEADER_SAMPLES = /^(0[1-9]|[12]\d|3[0-7])$/
 
 // A drawing with nothing but a header, as the app writes one.
 const header = (extra: JsonObject = {}): JsonObject => ({
@@ -131,6 +137,67 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
+      id: 'export/refuses/format-version',
+      run (c) {
+        // The format names versions 0 (absent) to 4; anything else is refused, and
+        // refused at once, whatever its size.
+        for (const v of [5, 9, -1, 3.5, '4', null, -1e15, 1e300]) {
+          const started = Date.now()
+          const e = refusedWith(VersionRefusedError, header({ formatVersion: v }), `formatVersion ${show(v)}`)
+          check(e.message.includes(`formatVersion ${show(v)}`), `the refusal does not name ${show(v)}: ${e.message}`)
+          check(Date.now() - started < 1000, `formatVersion ${show(v)} took ${Date.now() - started} ms to refuse`)
+          c.count(1)
+        }
+        const absent = header()
+        delete absent.formatVersion
+        exporting(absent, 'no formatVersion')
+        for (const v of [0, 1, 2, 3, 4]) exporting(header({ formatVersion: v }), `formatVersion ${v}`)
+      }
+    },
+    {
+      id: 'export/refuses/element-type',
+      run (c) {
+        const typed = (p: JsonObject): JsonObject => header({ data: { points: [p] } })
+        const noType = point('p-a', 0, 0)
+        delete noType.type
+        const cases: [string, JsonObject, string][] = [
+          ['a point with no type', typed(noType), 'p-a has no type'],
+          ['a point typed as a line', typed(point('p-a', 0, 0, { type: 'line' })), 'p-a has type "line", not "point"'],
+          ['a point typed "Point"', typed(point('p-a', 0, 0, { type: 'Point' })), 'p-a has type "Point", not "point"'],
+          ['a line typed as a point', header({ data: { points: [point('p-1', 0, 0), point('p-2', 1, 0)], lines: [{ id: 'l-1', type: 'point', start: 'p-1', end: 'p-2' }] } }), 'l-1 has type "point", not "line"']
+        ]
+        for (const [what, input, reason] of cases) {
+          const e = refusedWith(TypeRefusedError, input, what)
+          check(e.reasons.includes(reason), `${what}: refused for ${show(e.reasons)}`)
+          c.count(1)
+        }
+        // An element the load removes is never converted, so its type does not matter.
+        exporting(header({ data: { points: [point('p-a', 0, 0), point('p-b', 1, 1, { type: 'line', draft: true })] } }), 'a draft point typed as a line')
+      }
+    },
+    {
+      id: 'export/refuses/uncarriable',
+      run (c) {
+        const name = header({ name: 'x' })
+        const cases: [string, string | Json, string][] = [
+          ['a top-level __proto__ key', '{"name":"x","data":{},"__proto__":{"a":1}}', '/__proto__'],
+          ['a __proto__ key in data', '{"name":"x","data":{"__proto__":1}}', '/data/__proto__'],
+          ['a __proto__ key on a point', '{"data":{"points":[{"id":"p-a","type":"point","x":0,"y":0,"__proto__":{}}]}}', '/data/points/0/__proto__'],
+          ['gridOpacity 1e400', '{"name":"x","data":{},"gridOpacity":1e400}', '/gridOpacity'],
+          ['a lone surrogate in the name', JSON.stringify({ ...name, name: '\ud800' }), '/name'],
+          ['a lone surrogate on a point', JSON.stringify(header({ data: { points: [point('p-a', 0, 0, { label: 'a\udc00' })] } })), '/data/points/0/label'],
+          ['a canvas too small to write', header({ width: 5e-324 }), 'too small to write']
+        ]
+        for (const [what, input, named] of cases) {
+          const e = refusedWith(ValueRefusedError, input, what)
+          check(e.reasons.some(r => r.includes(named)), `${what}: refused for ${show(e.reasons)}, not naming ${named}`)
+          c.count(1)
+        }
+        // The smallest canvases that still have an area convert.
+        exporting(header({ width: 1e-320 }), 'a canvas 1e-320 wide')
+      }
+    },
+    {
       id: 'export/sha256-of-bytes',
       run (c) {
         const inputs: [string, string | Json][] = [...['34', '35'].map(n => [n, c.readText(samplePaths(s.root).get(n)!)] as [string, string]),
@@ -172,13 +239,44 @@ export default function suite (s: SuiteContext): Case[] {
       }
     })),
     {
+      // Faults that leave the rebuild equal to the original, so only what the
+      // import noted shows them: an element of a kind not converted yet, an
+      // `order` key that is not an element array, and an `elements` entry the
+      // import drops.
+      id: 'fault/file-level/import-noted',
+      run (c) {
+        const text = c.readText(samplePaths(s.root).get('34')!)
+        exporting(text, 'sample 34 with no fault')
+        const faults: [string, (d: JsonObject) => void, string][] = [
+          ['a wall added', d => { d.walls = [{ id: 'w-x', start: [0, 0], end: [1, 0], leftWidth: 0.1, rightWidth: 0.1 }] }, 'notConverted'],
+          ['an order for walls', d => { simpledrawOf(d).order = { walls: ['x'] } }, 'ignored'],
+          ['an entry the import drops', d => { simpledrawOf(d).elements = [{ id: 'p-a', type: 'point', x: 'no', y: 0 }] }, 'dropped']
+        ]
+        for (const [what, fault, noted] of faults) {
+          try {
+            toOfp(text, { fault })
+          } catch (e) {
+            if (!(e instanceof WriteCheckError)) throw e
+            check(e.message.includes(`${noted}:`), `${what}: the write-time check stopped it, but not for ${noted}: ${e.message}`)
+            c.count(1)
+            continue
+          }
+          fail(`${what}: sample 34 converted with the fault`)
+        }
+      }
+    },
+    {
       id: 'file-level/header-domain',
       run (c) {
-        const files = [...samplePaths(s.root).values()]
-        const forward = path.join(s.root, FORWARD)
-        if (fs.existsSync(forward)) for (const f of fs.readdirSync(forward).sort()) if (f.endsWith('.json') && f !== 'manifest.json') files.push(`${FORWARD}/${f}`)
+        // The count is of samples 01-37 with a header entry; every forward fixture
+        // file the manifest lists is checked too, and one listed but absent fails.
+        const files = [...samplePaths(s.root).entries()].filter(([n]) => HEADER_SAMPLES.test(n)).map(([, rel]) => rel)
+        const listed = Object.keys(c.readJson(`${FORWARD}/manifest.json`) as JsonObject).filter(f => f.endsWith('.json')).sort()
+        const forward = listed.map(f => `${FORWARD}/${f}`)
+        const absent = forward.filter(rel => !fs.existsSync(path.join(s.root, rel)))
+        if (absent.length > 0) fail(`forward fixtures listed but not there: ${absent.join(', ')}`)
         const problems: string[] = []
-        for (const rel of files) {
+        for (const rel of [...files, ...forward]) {
           const lv = loadSimpleDraw(c.readText(rel))
           const core = forwardHeader(lv.view)
           const e = headerEntries(lv.target, core, canvasFromView(core)!)
@@ -192,7 +290,7 @@ export default function suite (s: SuiteContext): Case[] {
             const k = entryKey(p)
             if (k !== undefined && GUARDED_KEYS.includes(k) && e.guard[p] !== guardFingerprint(k, core)) problems.push(`${rel}: ${op} ${p} has no guard`)
           }
-          if (pointers.length > 0) c.count(1)
+          if (pointers.length > 0 && files.includes(rel)) c.count(1)
         }
         if (problems.length > 0) fail(problems.join(' | '))
       }
@@ -305,6 +403,64 @@ export default function suite (s: SuiteContext): Case[] {
         check(show(notes.attachmentsRemoved) === show(['t-a']), `attachments removed ${show(notes.attachmentsRemoved)}`)
         check(show(notes.dropped.map(d => d.index)) === show([1, 2, 3, 4, 7, 8]), `dropped ${show(notes.dropped)}`)
         check(show(notes.ignored.map(i => i.pointer).sort()) === show(['items', 'walls']), `ignored ${show(notes.ignored)}`)
+      }
+    },
+    {
+      // What the load would drop or repair in `elements` is dropped or repaired
+      // on the way in, so SimpleDraw loads what the import wrote.
+      id: 'file-level/import/elements-load',
+      run (c) {
+        const p = (id: string, x = 0, extra: JsonObject = {}): JsonObject => ({ id, type: 'point', x, y: 0, ...extra })
+        const cases: [string, Json[], { points?: string[], lines?: string[], curves?: string[], lineItems?: string[] }, number[], number[]][] = [
+          ['a curve with a repeated knot', [p('p-a'), p('p-b', 1), { id: 'c-1', type: 'curve', points: ['p-a', 'p-a', 'p-b'] }], { points: ['p-a', 'p-b'], curves: ['c-1'] }, [], [2]],
+          ['a curve with one knot', [p('p-a'), { id: 'c-1', type: 'curve', points: ['p-a'] }], {}, [0, 1], []],
+          ['a line whose start point is deleted', [p('p-a', 0, { delete: true }), p('p-b', 1), { id: 'l-1', type: 'line', start: 'p-a', end: 'p-b' }], { points: ['p-a'] }, [1, 2], []],
+          ['a door on a draft line', [p('p-a'), p('p-b', 1), { id: 'l-1', type: 'line', start: 'p-a', end: 'p-b', draft: true }, { id: 'li-1', type: 'lineItem', itemType: 'door', line: 'l-1' }],
+            { points: ['p-a', 'p-b'], lines: ['l-1'] }, [3], []]
+        ]
+        for (const [what, elements, want, dropped, repaired] of cases) {
+          const { simpledraw: got, notes } = imported(ofpWith({ elements }), what)
+          const data = got.data as JsonObject
+          for (const list of ['points', 'lines', 'curves', 'lineItems']) {
+            const ids = Array.isArray(data[list]) ? (data[list] as JsonObject[]).map(e => e.id) : undefined
+            check(show(ids) === show((want as Record<string, string[] | undefined>)[list]), `${what}: ${list} ${show(ids)}`)
+          }
+          check(show(notes.dropped.map(d => d.index)) === show(dropped), `${what}: dropped ${show(notes.dropped)}`)
+          check(show(notes.repaired.map(d => d.index)) === show(repaired), `${what}: repaired ${show(notes.repaired)}`)
+          check(loadCheckProblems(got).length === 0, `${what}: the load would still change ${show(loadCheckProblems(got))}`)
+          c.count(1)
+        }
+        const curve = imported(ofpWith({ elements: cases[0][1] }), 'the repeated knot').simpledraw
+        check(show(((curve.data as JsonObject).curves as JsonObject[])[0].points) === show(['p-a', 'p-b']), 'the curve was not written as the load repairs it')
+        // Coordinates near the largest number: kept where the move leaves them
+        // finite, dropped where it would not.
+        const off = (bounds: Json, x: number): ReturnType<typeof importing> =>
+          imported(ofpWith({ elements: [p('p-a', x)] }, { views: [{ id: CANVAS_VIEW_ID, bounds }] }), `a point at ${x}`)
+        const huge = off([[0, 0], [10, 0], [10, 10], [0, 10]], 1e305)
+        check(show(((huge.simpledraw.data as JsonObject).points as JsonObject[]).map(q => q.x)) === show([1e305 - 5]), `a point at 1e305: ${show(huge.simpledraw.data)}`)
+        const wide = off([[0, 0], [1e308, 0], [1e308, 1e308], [0, 1e308]], 1)
+        check(((wide.simpledraw.data as JsonObject).points as JsonObject[]).length === 1, `bounds of 1e308: ${show(wide.notes.dropped)}`)
+        const beyond = off([[-1.7e308, 0], [-1e308, 0], [-1e308, 10], [-1.7e308, 10]], 1.7e308)
+        check(show(beyond.notes.dropped.map(d => d.reason)) === show(['moving it onto the canvas takes it beyond the largest number']), `a point the move overflows: ${show(beyond.notes.dropped)}`)
+      }
+    },
+    {
+      // A header entry may not give the file a format version the format does
+      // not name: the load check, and SimpleDraw, could not know what it means.
+      id: 'file-level/import/format-version',
+      run (c) {
+        for (const v of [5, -1, -1e15, 3.5, 'abc', null]) {
+          const started = Date.now()
+          const { simpledraw: got, notes } = imported(ofpWith({ set: { '/formatVersion': v } }), `set /formatVersion ${show(v)}`)
+          check(got.formatVersion === 4, `set /formatVersion ${show(v)} gave ${show(got.formatVersion)}`)
+          check(show(notes.ignored.map(i => i.pointer)) === show(['/formatVersion']), `set /formatVersion ${show(v)}: ignored ${show(notes.ignored)}`)
+          check(Date.now() - started < 1000, `set /formatVersion ${show(v)} took ${Date.now() - started} ms`)
+          c.count(1)
+        }
+        for (const v of [0, 3]) {
+          const { simpledraw: got, notes } = imported(ofpWith({ set: { '/formatVersion': v } }), `set /formatVersion ${v}`)
+          check(got.formatVersion === v && notes.ignored.length === 0, `set /formatVersion ${v}: ${show(got.formatVersion)}, ignored ${show(notes.ignored)}`)
+        }
       }
     },
     {

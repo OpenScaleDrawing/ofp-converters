@@ -1,0 +1,26 @@
+// What an import noted, read as a verdict: a file the export has just written, read
+// back unchanged, must import with nothing ignored, dropped, repaired, refused or
+// moved. The export applies this to its own import of what it writes.
+
+import type { RebuildNotes } from './rebuild.ts'
+
+// Each thing `notes` records that an import of an unchanged file must not, in a
+// stated form; empty if there is none. `allow.staleGuarded` lists header entries
+// whose guard is expected to be stale (a test that edits core); each must be.
+export function notesProblems (n: RebuildNotes, allow: { staleGuarded?: string[] } = {}): string[] {
+  const out: string[] = []
+  const lists: [string, unknown[]][] = [
+    ['ignored', n.ignored], ['ignoredParts', n.ignoredParts], ['dropped', n.dropped], ['repaired', n.repaired],
+    ['conflicts', n.conflicts], ['failed', n.failed], ['attachmentsRemoved', n.attachmentsRemoved], ['notConverted', n.notConverted]
+  ]
+  for (const [k, v] of lists) if (v.length > 0) out.push(`${k}: ${JSON.stringify(v)}`)
+  const stale = n.staleGuarded.filter(p => !(allow.staleGuarded ?? []).includes(p))
+  if (stale.length > 0) out.push(`staleGuarded: ${JSON.stringify(stale)}`)
+  const missing = (allow.staleGuarded ?? []).filter(p => !n.staleGuarded.includes(p))
+  if (missing.length > 0) out.push(`expected the guard of ${JSON.stringify(missing)} to be stale`)
+  if (!n.canvas.fromView) out.push('the canvas did not come from the canvas view')
+  if (n.canvas.notABox || n.canvas.clamped) out.push(`canvas: ${JSON.stringify(n.canvas)}`)
+  if (n.canvas.move[0] !== 0 || n.canvas.move[1] !== 0) out.push(`moved by ${JSON.stringify(n.canvas.move)}`)
+  if (n.otherVersion !== undefined) out.push(`read as another version: ${n.otherVersion}`)
+  return out
+}

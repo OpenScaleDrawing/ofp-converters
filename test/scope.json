@@ -68,7 +68,16 @@
   "export/refuses/duplicate-id": {
     "from": 4
   },
+  "export/refuses/element-type": {
+    "from": 4
+  },
+  "export/refuses/format-version": {
+    "from": 4
+  },
   "export/refuses/id-characters": {
+    "from": 4
+  },
+  "export/refuses/uncarriable": {
     "from": 4
   },
   "export/refuses/unlanded-kind": {
@@ -84,6 +93,9 @@
     "from": 4
   },
   "fault/file-level/header-set-dropped": {
+    "from": 4
+  },
+  "fault/file-level/import-noted": {
     "from": 4
   },
   "fault/order/entry-dropped": {
@@ -106,6 +118,12 @@
     "from": 4
   },
   "file-level/import/elements": {
+    "from": 4
+  },
+  "file-level/import/elements-load": {
+    "from": 4
+  },
+  "file-level/import/format-version": {
     "from": 4
   },
   "file-level/import/header-entries": {
@@ -1475,24 +1493,6 @@
       "test/fixtures/import/llm-cc-beverley-hills-8-61/oracle.json"
     ]
   },
-  "import/llm-cc0-gosschalk-house-sketch/compare": {
-    "from": 13,
-    "needs": [
-      "llm-cc0-gosschalk-house-sketch"
-    ],
-    "files": [
-      "test/fixtures/import/llm-cc0-gosschalk-house-sketch/oracle.json"
-    ]
-  },
-  "import/llm-cc0-gosschalk-house-sketch/repairs": {
-    "from": 12,
-    "needs": [
-      "llm-cc0-gosschalk-house-sketch"
-    ],
-    "files": [
-      "test/fixtures/import/llm-cc0-gosschalk-house-sketch/oracle.json"
-    ]
-  },
   "import/llm-cc-tva-rum-och-kok-1970/compare": {
     "from": 13,
     "needs": [
@@ -1527,6 +1527,24 @@
     ],
     "files": [
       "test/fixtures/import/llm-cc0-30by35-home-plan/oracle.json"
+    ]
+  },
+  "import/llm-cc0-gosschalk-house-sketch/compare": {
+    "from": 13,
+    "needs": [
+      "llm-cc0-gosschalk-house-sketch"
+    ],
+    "files": [
+      "test/fixtures/import/llm-cc0-gosschalk-house-sketch/oracle.json"
+    ]
+  },
+  "import/llm-cc0-gosschalk-house-sketch/repairs": {
+    "from": 12,
+    "needs": [
+      "llm-cc0-gosschalk-house-sketch"
+    ],
+    "files": [
+      "test/fixtures/import/llm-cc0-gosschalk-house-sketch/oracle.json"
     ]
   },
   "import/llm-own-sketch-2/compare": {

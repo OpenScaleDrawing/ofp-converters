@@ -1,9 +1,9 @@
 // The export, SimpleDraw to OFP. The file is read as the app loads it; core is
 // written by the forward rules; the residue is what the import path, run on that
 // core, does not give back; and before anything is returned, the serialised bytes
-// are read back through the real import and must give the original exactly (the
-// write-time check). See DESIGN-NOTES.md, "The file level" and "The write-time
-// check".
+// are read back through the real import and must give the original exactly, with
+// nothing noted on the way (the write-time check). See DESIGN-NOTES.md, "The file
+// level" and "The write-time check".
 
 import { checkOfp, isClean } from '../ofp/checks.ts'
 import { inSchemaOrder } from '../ofp/key-order.ts'
@@ -14,10 +14,11 @@ import { CanonicalError, canonicalJson } from '../util/jcs.ts'
 import { clone, type Json, type JsonObject } from '../util/json.ts'
 import { fileResidue } from './file-residue.ts'
 import { importOfp } from './import/index.ts'
+import { notesProblems } from './import/notes.ts'
 import { readOfp } from './import/read.ts'
-import { rebuild } from './import/rebuild.ts'
+import { rebuild, type RebuildNotes } from './import/rebuild.ts'
 import { unlandedSimpleDrawKinds } from './landed.ts'
-import { ELEMENT_ARRAYS, RefusedError, loadSimpleDraw, type Removed, type Repair } from './load.ts'
+import { ELEMENT_ARRAYS, RefusedError, ValueRefusedError, loadSimpleDraw, type Removed, type Repair } from './load.ts'
 import { canvasFromView, forwardHeader, headerEntries } from './sections/envelope.ts'
 import { freePoints } from './sections/points.ts'
 
@@ -81,12 +82,21 @@ function canonical (v: Json, what: string): string {
   }
 }
 
+// An import of a file the export wrote must note nothing: whatever it ignored,
+// dropped or repaired is something the file holds and SimpleDraw would not get
+// back, even when the rebuild still equals the original.
+function checkNotes (notes: RebuildNotes, what: string): void {
+  const problems = notesProblems(notes)
+  if (problems.length > 0) throw new WriteCheckError(`${what} noted what it could not use: ${problems.join('; ')}`)
+}
+
 // Reads `bytes` back through the import and compares the result with `target`.
 // Returns the SHA-256 of the bytes read.
 function writeTimeCheck (bytes: Uint8Array, target: JsonObject): string {
   const checked = sha256Hex(bytes)
   const back = importOfp(bytes)
   if (!back.ok) throw new WriteCheckError(`the file written does not import: ${back.reason}`)
+  checkNotes(back.notes, 'the import of the file written')
   if (canonical(back.simpledraw, 'the file read back') !== canonical(target, 'the original')) {
     const at = firstDifference(back.simpledraw, target)
     throw new WriteCheckError(`the file written does not read back as the original: they differ at ${JSON.stringify(at)}`, at)
@@ -107,7 +117,9 @@ export function toOfp (input: string | Json, options: ExportOptions = {}): Expor
 
   const core: JsonObject = { openfloorplan: READ_AS_VERSION, ...forwardHeader(lv.view) }
   const canvas = canvasFromView(core)
-  if (canvas === undefined) throw new Error('the canvas view the export wrote gives no canvas')
+  // A canvas whose half width or height is too small to be a number other than 0
+  // gives a view with no area.
+  if (canvas === undefined) throw new ValueRefusedError([`a canvas ${String(lv.view.width)} by ${String(lv.view.height)} m is too small to write as a view`])
   const { set, unset, guard } = headerEntries(lv.target, core, canvas)
   const elements: Json[] = freePoints(lv.target).map(p => clone(p))
 
@@ -116,7 +128,8 @@ export function toOfp (input: string | Json, options: ExportOptions = {}): Expor
   const withoutOrder = clone(core)
   const partial = fileResidue({ set, unset, guard, elements })
   if (partial) withoutOrder.extensions = { simpledraw: partial }
-  const { file: rebuilt } = rebuild(readOfp(withoutOrder))
+  const { file: rebuilt, notes } = rebuild(readOfp(withoutOrder))
+  checkNotes(notes, 'the export\'s own rebuild')
   const order = orderOf(rebuilt, lv.target)
 
   const doc = clone(core)

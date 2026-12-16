@@ -3,7 +3,8 @@
 // export runs it on the file it has just written, to find the residue and to check
 // that file. In order: the header, and the file residue's header entries; the
 // elements, in that header's context, and their residues; the file residue's
-// `elements`; text attachments checked as the load checks them; `order`; and last,
+// `elements`, with what the load would drop or repair in them dropped or repaired
+// here; text attachments checked as the load checks them; `order`; and last,
 // the move that centres the drawing on SimpleDraw's canvas. See DESIGN-NOTES.md,
 // "The file level".
 
@@ -12,11 +13,12 @@ import { clone, isJsonObject, type Json, type JsonObject } from '../../util/json
 import { PointerError } from '../../util/pointer.ts'
 import { roundLength } from '../../util/round.ts'
 import { applyCarriers, type ById, type Carrier, type Conflict, type Validate } from '../residue.ts'
-import { ARRAY_OF_TYPE, ELEMENT_ARRAYS, elementRefusal, headerRefusal, isElementArray, type ElementArray } from '../load.ts'
+import { ARRAY_OF_TYPE, ELEMENT_ARRAYS, elementRefusal, formatVersionProblem, headerRefusal, isElementArray, type ElementArray } from '../load.ts'
 import {
   DEFAULT_CANVAS, GUARDED_KEYS, canvasFromView, entryKey, outsideHeaderDomain, rebuildHeader, type Canvas
 } from '../sections/envelope.ts'
 import { unlandedOfpElements } from '../landed.ts'
+import { KNOT_REPAIR, loadChanges } from './loadcheck.ts'
 import type { ReadOfp } from './read.ts'
 
 export interface IgnoredEntry {
@@ -40,8 +42,11 @@ export interface RebuildNotes {
   ignoredParts: { part: string, reason: string }[]
   // Header entries whose guard no longer matches: the edit in core wins.
   staleGuarded: string[]
-  // File-residue `elements` entries that could not be placed.
+  // File-residue `elements` entries that could not be placed, or that the load
+  // would drop.
   dropped: DroppedEntry[]
+  // File-residue `elements` entries written as the load would repair them.
+  repaired: { index: number, id: string, what: string }[]
   // Residues not applied: a conflict with an earlier carrier, or a failure.
   conflicts: Conflict[]
   failed: { carrier: string, reason: string }[]
@@ -95,6 +100,16 @@ export function placementValidator (owners: Map<string, Set<string>>): Validate 
 
 const isString = (v: Json | undefined): v is string => typeof v === 'string'
 
+// A file-residue `elements` entry kept so far: its place in `elements`, and its array.
+interface Kept { index: number, list: ElementArray, el: JsonObject }
+
+// The arrays whose elements hold absolute positions, which the centring move changes.
+const MOVED: ReadonlySet<string> = new Set(['points', 'items', 'texts'])
+
+// A moved coordinate at OFP's length precision. One too large to scale for
+// rounding has no digits after the point, and is kept as it is.
+const roundMoved = (x: number): number => (Number.isFinite(x * 1e4) ? roundLength(x) : x)
+
 // The canvas an import uses: the canvas view's box when the file has a usable one;
 // otherwise a new drawing's, with nothing moved.
 function canvasOf (doc: JsonObject): { canvas: Canvas, fromView: boolean } {
@@ -134,6 +149,8 @@ function header (read: ReadOfp, canvas: Canvas, notes: RebuildNotes): JsonObject
     }
     const refused = headerRefusal(next)
     if (refused !== undefined) { ignore(`SimpleDraw would not load the result: ${refused}`); continue }
+    const version = formatVersionProblem(next)
+    if (version !== undefined) { ignore(version); continue }
     for (const k of Object.keys(h)) delete h[k]
     Object.assign(h, next)
   }
@@ -150,9 +167,10 @@ function rebuildElements (_read: ReadOfp): Rebuilt {
 // load accepts it, its id is not already placed, and its references (a door's
 // `line`, a line's `start` and `end`) resolve against the elements placed and the
 // other entries; dropping one can leave another unresolved, so this repeats until
-// nothing more drops.
-function placeEntries (entries: readonly Json[], placed: ById, notes: RebuildNotes): { list: ElementArray, el: JsonObject }[] {
-  let kept: { index: number, list: ElementArray, el: JsonObject }[] = []
+// nothing more drops. An entry the centring move would carry beyond the largest
+// number is dropped too.
+function placeEntries (entries: readonly Json[], placed: ById, [dx, dy]: [number, number], notes: RebuildNotes): Kept[] {
+  let kept: Kept[] = []
   const ids = new Set(Object.keys(placed))
   entries.forEach((el, index) => {
     const drop = (reason: string, id?: string): void => { notes.dropped.push({ index, ...(id !== undefined ? { id } : {}), reason }) }
@@ -163,6 +181,8 @@ function placeEntries (entries: readonly Json[], placed: ById, notes: RebuildNot
     const refused = elementRefusal(list, el)
     if (refused !== undefined) return drop(`SimpleDraw would not load it: ${refused}`, id)
     if (id === undefined) return drop('it has no id')
+    const beyond = (v: Json | undefined, d: number): boolean => typeof v === 'number' && !Number.isFinite(v + d)
+    if (MOVED.has(list) && (beyond(el.x, dx) || beyond(el.y, dy))) return drop('moving it onto the canvas takes it beyond the largest number', id)
     if (ids.has(id)) return drop(`its id ${id} is already placed`, id)
     ids.add(id)
     kept.push({ index, list, el: clone(el) })
@@ -172,7 +192,7 @@ function placeEntries (entries: readonly Json[], placed: ById, notes: RebuildNot
   for (;;) {
     const lists = new Map(listOf)
     for (const k of kept) lists.set(k.el.id as string, k.list)
-    const unresolved = (k: { list: ElementArray, el: JsonObject }): string | undefined => {
+    const unresolved = (k: Kept): string | undefined => {
       if (k.list === 'lineItems' && lists.get(k.el.line as string) !== 'lines') return `its line ${String(k.el.line)} is not there`
       if (k.list === 'lines') {
         for (const end of ['start', 'end']) if (lists.get(k.el[end] as string) !== 'points') return `its ${end} point ${String(k.el[end])} is not there`
@@ -189,6 +209,37 @@ function placeEntries (entries: readonly Json[], placed: ById, notes: RebuildNot
   }
   notes.dropped.sort((a, b) => a.index - b.index)
   return kept
+}
+
+// Drops the kept entries the load would drop, and writes the curves among them
+// as the load would repair them, so that what SimpleDraw then loads is what the
+// import wrote. Dropping one can make the load drop another (a door on a line
+// dropped for its point), so this repeats until the load would change no entry;
+// each pass drops an entry or removes a knot, so it ends. An array the header did
+// not hold, left empty, is removed again. What the load would do to elements the
+// import rebuilt from core is left for the load check to find.
+function settleEntries (file: JsonObject, kept: Kept[], hadList: ReadonlySet<string>, notes: RebuildNotes): void {
+  const data = file.data as JsonObject
+  const entryOf = new Map(kept.map(k => [k.el.id as string, k]))
+  for (;;) {
+    const c = loadChanges(file)
+    if (c.refused.length > 0) return
+    const drops = c.removed.filter(r => entryOf.has(r.id))
+    const knots = c.knots.filter(k => entryOf.has(k.id))
+    if (drops.length === 0 && knots.length === 0) return
+    for (const r of drops) {
+      const k = entryOf.get(r.id)!
+      entryOf.delete(r.id)
+      data[k.list] = (data[k.list] as Json[]).filter(el => el !== k.el)
+      if ((data[k.list] as Json[]).length === 0 && !hadList.has(k.list)) delete data[k.list]
+      notes.dropped.push({ index: k.index, id: r.id, reason: `SimpleDraw would drop it on loading (${r.reason})` })
+    }
+    for (const r of knots) {
+      const k = entryOf.get(r.id)!
+      k.el.points = r.points
+      notes.repaired.push({ index: k.index, id: r.id, what: KNOT_REPAIR })
+    }
+  }
 }
 
 // Removes each text attachment whose target or a dependency is not an item, as
@@ -230,11 +281,11 @@ function applyOrder (data: JsonObject, order: Record<string, Json>, notes: Rebui
 // OFP's length precision. Nothing else holds an absolute position.
 function applyMove (data: JsonObject, [dx, dy]: [number, number]): void {
   if (dx === 0 && dy === 0) return
-  for (const list of ['points', 'items', 'texts']) {
+  for (const list of MOVED) {
     for (const el of Array.isArray(data[list]) ? data[list] : []) {
       if (!isJsonObject(el)) continue
-      if (typeof el.x === 'number') el.x = roundLength(el.x + dx)
-      if (typeof el.y === 'number') el.y = roundLength(el.y + dy)
+      if (typeof el.x === 'number') el.x = roundMoved(el.x + dx)
+      if (typeof el.y === 'number') el.y = roundMoved(el.y + dy)
     }
   }
 }
@@ -246,6 +297,7 @@ export function rebuild (read: ReadOfp): { file: JsonObject, notes: RebuildNotes
     ignoredParts: read.ignoredParts,
     staleGuarded: [],
     dropped: [],
+    repaired: [],
     conflicts: [],
     failed: [],
     attachmentsRemoved: [],
@@ -263,7 +315,8 @@ export function rebuild (read: ReadOfp): { file: JsonObject, notes: RebuildNotes
   const placed: ById = {}
   for (const [id, el] of Object.entries(applied.elements)) placed[id] = el
 
-  const kept = placeEntries(read.fileResidue?.elements ?? [], placed, notes)
+  const kept = placeEntries(read.fileResidue?.elements ?? [], placed, canvas.move, notes)
+  const hadList = new Set<string>(ELEMENT_ARRAYS.filter(list => Array.isArray(data[list])))
   const byList = new Map<ElementArray, Json[]>()
   for (const el of Object.values(placed)) {
     const list = ARRAY_OF_TYPE[el.type as string]
@@ -275,6 +328,8 @@ export function rebuild (read: ReadOfp): { file: JsonObject, notes: RebuildNotes
     if (!els || els.length === 0) continue
     data[list] = [...(Array.isArray(data[list]) ? data[list] : []), ...els]
   }
+  settleEntries(file, kept, hadList, notes)
+  notes.dropped.sort((a, b) => a.index - b.index)
 
   checkAttachments(data, notes)
   if (read.fileResidue?.order) applyOrder(data, read.fileResidue.order, notes)
