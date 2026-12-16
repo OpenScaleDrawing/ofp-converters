@@ -1,0 +1,23 @@
+{
+  "test/expected/ofp-defaults.json": {
+    "reviewed": {
+      "sha256": "1c7b870292f2ed9e40d2d16558ee67ccbef0e1b0b9ff129bf057b861bbc16ca4",
+      "by": "review-pass",
+      "date": "2026-12-16"
+    }
+  },
+  "test/expected/fingerprints.json": {
+    "reviewed": {
+      "sha256": "2834c16053f74ca97e938776d7d4d685d6dcbfa75498e51a2dbd4ef9a149abbc",
+      "by": "review-pass",
+      "date": "2026-12-16"
+    }
+  },
+  "test/fixtures/ofp/manifest.json": {
+    "reviewed": {
+      "sha256": "7aa50a968a7d71cb78e5520c9f156755d21e85deb51b5f7b67057ad166a946e4",
+      "by": "review-pass",
+      "date": "2026-12-16"
+    }
+  }
+}
