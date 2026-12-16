@@ -5,10 +5,12 @@ Converters between [OpenFloorPlan](https://github.com/OpenScaleDrawing/OpenFloor
 
 ## What this version converts
 
-Nothing yet: the converter is being built kind by kind (walls, doors and windows,
-items, labels, staircases, dimensions, then the rest). This section will list the
-SimpleDraw and OFP kinds each version converts. A kind not yet converted is refused
-on export and listed on import, never silently dropped.
+The file level only: a drawing's name, description, display unit and canvas, the
+rest of its header (kept in SimpleDraw's extension), and points nothing uses. So a
+SimpleDraw drawing with no elements but such points converts both ways. The
+converter is being built kind by kind (walls, doors and windows, items, labels,
+staircases, dimensions, then the rest). A kind not yet converted is refused on
+export and listed on import, never silently dropped.
 
 ## Development
 

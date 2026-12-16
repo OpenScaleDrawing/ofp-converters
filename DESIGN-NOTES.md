@@ -381,3 +381,150 @@ A point id a residue names is claimed by the first wall end the rebuild gives it
 to; a later end shares it only within `POINT_ID_DISTANCE` (1e-6 m) of that first
 end, and otherwise gets a new point.
 
+
+## Reading a SimpleDraw file
+
+`src/simpledraw/load.ts` reads a file the way the app loads it, because the
+converter must never convert a file SimpleDraw would not load, and its forward
+rules must see what the app sees.
+
+- **Parsing.** One leading byte order mark is ignored (RFC 8259 lets a parser do
+  so, and some editors write one); a mark anywhere else, or a second one, is not
+  JSON and the file is refused.
+- **Refusals** are the format's list of load failures: no `data`, a width or
+  height at or below 0 or above 5000, and the per-element ones (a point with no id,
+  `x` or `y`, or an id not starting `p-` or `point-`; a line with no id; a door or
+  window with no id or `line`; a text with no id, `x`, `y` or `fontSize`, or an id
+  not starting `t-`; a legacy ellipse with no id, `x`, `y`, or a radius at or below
+  0). Where the format names a number, anything but a JSON number counts as
+  missing, and an element array that is not a list, or an element that is not an
+  object, is refused too. The same rules check every element an import places
+  (`elementRefusal`) and every file it writes (the load check, below).
+- **Ids.** The converter also refuses a file it cannot key a residue by: an element
+  with no id, an id with a character outside `A–Z a–z 0–9 _ -`, or an id used twice
+  anywhere in the file (one id space). The app loads such files; refusing names the
+  ids instead of writing an ambiguous residue.
+- **The load view** is a copy with the format's migrations and the load's silent
+  repairs applied; the forward rules read it. The **target** is the original less
+  the elements and text attachments the load removes, and nothing else: it is what
+  an exact round trip gives back, and what the residue is taken against.
+- **Migrations.** Each step after the file's `formatVersion` runs in order (a circle
+  with no `outlinePosition` drawn centred; a line's single older placement copied to
+  the per-kind fields where absent; a plain line hidden on every track gets
+  `measureToLine: false`), then the two that run on every load (`showDimension`
+  read as a primary length at `adjacent`; the old editor flags `selected` and
+  `highlighted` removed). The view's `formatVersion` is then the current one, so
+  loading it again runs nothing. A file at a higher version runs no step. "Hidden on
+  every track" is read as every track's length and intervals being `never`, by the
+  same field precedence the measurement display uses; the format does not spell
+  this out.
+- **Silent repairs.** Drafts and `delete: true` elements are removed (a draft point
+  a committed line uses is kept and no longer a draft); lines whose points are
+  missing go, with the doors and windows on them, and a point only they used; curves
+  lose missing knots and repeated neighbours, and go with fewer than two; a text
+  attachment whose target or any dependency is not an item is removed, and an
+  attached text is put at its target's centre plus `params`; door values the app
+  does not know are removed and `percentOpen` and `leaves` clamped (leaves only for
+  kinds with a stated range); out-of-range 3D values are removed: a height or base
+  that is not a number or is over 1000 m, a count outside its range (`boards` on
+  shelves, `drawers` on side tables and drawers), and a colour that is neither `#`
+  and 3 to 8 hex digits nor a CSS colour name. Gap settings with "malformed keys" are
+  not repaired: the format does not say what makes a key malformed.
+
+## The file level
+
+A SimpleDraw file's top-level keys are its header. Core holds only what OFP has a
+place for: `metadata.name`, `metadata.description` (omitted when empty),
+`displayUnits` (`ft`, which SimpleDraw prints as feet and inches, is OFP's `ftIn`),
+and the canvas, as the view `simpledraw.canvas`, which is also the default view.
+Its ring is the canvas's corners written as exact halves, never rounded, so the
+box's centre is exactly (0, 0).
+
+The **header rebuild** (`src/simpledraw/sections/envelope.ts`) writes a new
+drawing's header, as the app saves one, with an empty `description` and
+`versionDescription`, and with the name, description, unit and canvas taken from
+core. Everything else comes back through the **file residue**, the top-level
+`extensions.simpledraw` (`src/simpledraw/file-residue.ts`):
+
+- **Header entries** (`set`, `unset`): the difference between the rebuilt header
+  and the original's, where a header is the file less the element arrays that hold
+  elements. They may only touch the **header domain**: any pointer whose first token
+  is not `data`; `/data/<k>` for a `k` that is not an element array; and setting an
+  element array to `[]`. Never the whole file, `data` itself, or inside an element
+  array: elements come back only through residues and `elements`. Each entry must
+  also leave a header the app loads. An entry that breaks either rule is ignored and
+  reported, and the others still apply.
+- **Guards.** An entry on a key the rebuild takes from core (`name`, `description`,
+  `units`, `width`, `height`) applies only while that core property is what the
+  entry was written against. `guard` holds, under the entry's pointer, the
+  fingerprint of that one property, absent counting as a value: the canonical form
+  of `{ guard: <key>, value }`, so another tool rounding the canvas ring does not
+  break it. A rename or a new description then wins over the residue, and nothing
+  else is lost. An entry on such a key without a guard is ignored and reported; one
+  whose guard no longer matches is the edit winning, and is noted as such.
+- **`elements`**: SimpleDraw elements with no core form, whole. So far, points
+  nothing uses (markers in the editor). Each goes in the array its `type` names if
+  the app would load it, its id is not already placed, and its references (a door's
+  `line`, a line's ends) resolve against what is placed and the other entries;
+  dropping one can strand another, so this repeats until nothing more drops.
+- **`order`**: for each array whose rebuilt order differs from the original's, the
+  original's ids. Listed ids go first, in that order; ids not in the array are
+  skipped; the rest follow as rebuilt.
+
+A part of the file residue that is not what that part holds (a `set` that is not an
+object, say) is ignored on its own. There is no top-level fingerprint: each part
+applies on its own evidence, so a file that passed through other tools keeps what
+still makes sense.
+
+**The canvas on import** is the axis-aligned box of the `simpledraw.canvas` view's
+ring, clamped to 5000 m, and everything is moved by minus the box's centre (an
+axis within 0.00005 m of zero counts as zero), so a SimpleDraw file comes back
+unmoved, and an off-centre canvas another tool wrote keeps the drawing where it was
+relative to it. A ring that is not its own box is noted. With no usable view the
+canvas is a new drawing's, 10 by 10 m, and nothing moves.
+
+**Residue validation.** Every element residue that applies is checked as it
+applies: each element it touches must be one the app loads, in the array its
+`type` names, under its own id, and the residue may not take an id another element
+was placed under (`placementValidator`). A point several walls' rebuilds share is
+one claim, held by all of them. A residue that fails is undone whole and reported;
+the element is then rebuilt from core.
+
+**The load check** runs on every file the import writes: the app's refusals, and
+its silent drops (lines missing a point, with their doors and windows; curves left
+with fewer than two points or with knots removed; text attachments that do not
+resolve). Everything that could cause one was ignored or dropped on the way in, so
+a hit is a converter bug and the import stops rather than write the file. The app's
+value clamps are not checked: a round trip must give back a value the original
+held, whether or not the app clamps it on load.
+
+## The write-time check
+
+The export never trusts its own residue: once the OFP file is serialised, it reads
+those bytes back through the real import and compares the result with the target
+(the original less what the load removes) as RFC 8785 text. Any difference stops
+the export with an error naming the first differing JSON pointer (objects walked in
+RFC 8785 key order), and nothing is returned, so nothing can be written. The file
+must also pass OFP's own checks. The export returns the SHA-256 of the bytes the
+check read, so a test can show the check ran on exactly the bytes written. Tests
+make it fail on purpose through an internal option that changes the finished
+document before it is serialised.
+
+The residue is found the same way: the export runs the import's rebuild on the core
+it has written, and stores what that rebuild does not give back. So the residue is
+taken against exactly what an import of an unchanged file makes.
+
+OFP output is written with two-space indentation, a final newline, and every
+object's keys in the order the pinned schema lists them (`src/ofp/key-order.ts`).
+SimpleDraw output is written as the app writes it: two-space indentation and no
+final newline.
+
+## Building kind by kind
+
+The converter is built in steps, each converting more kinds. `src/simpledraw/landed.ts`
+lists the SimpleDraw and OFP kinds converted so far, named as `kinds.ts` names them.
+An export of a file holding any other kind, after the load has removed what it
+removes, is refused, naming the kinds; an import notes the OFP elements of other
+kinds as not converted yet and leaves them out. A test holds the list to
+`test/kind-steps.json` at the current build step. The file goes once every kind is
+converted.
