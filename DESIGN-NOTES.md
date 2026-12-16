@@ -404,6 +404,17 @@ rules must see what the app sees.
   with no id, an id with a character outside `A–Z a–z 0–9 _ -`, or an id used twice
   anywhere in the file (one id space). The app loads such files; refusing names the
   ids instead of writing an ambiguous residue.
+- **Other refusals of files the app loads**, each naming what it refuses:
+  - a `formatVersion` other than 0 to 4, the versions the format names. What the
+    app does with another one cannot be known from the format, so neither can what
+    it shows;
+  - a value the converter cannot carry: a `__proto__` key (no entry can write it
+    as a property), a number JSON cannot hold (JSON.parse reads `1e400` as
+    Infinity), a key or string that is not well-formed Unicode (the comparison's
+    canonical form has none), or a canvas too small for its view to have an area;
+  - an element whose `type` is not its array's (a point must be `"point"`), among
+    the elements the load keeps. The export classifies an element by its array and
+    the import places one by its `type`, so the two must agree.
 - **The load view** is a copy with the format's migrations and the load's silent
   repairs applied; the forward rules read it. The **target** is the original less
   the elements and text attachments the load removes, and nothing else: it is what
@@ -414,10 +425,12 @@ rules must see what the app sees.
   `measureToLine: false`), then the two that run on every load (`showDimension`
   read as a primary length at `adjacent`; the old editor flags `selected` and
   `highlighted` removed). The view's `formatVersion` is then the current one, so
-  loading it again runs nothing. A file at a higher version runs no step. "Hidden on
+  loading it again runs nothing. "Hidden on
   every track" is read as every track's length and intervals being `never`, by the
   same field precedence the measurement display uses; the format does not spell
-  this out.
+  this out. Version 3 copies the tertiary track's placement to its length only (the
+  tertiary track has no intervals), and `showDimension` writes a primary
+  measurement and placement only where the line has none.
 - **Silent repairs.** Drafts and `delete: true` elements are removed (a draft point
   a committed line uses is kept and no longer a draft); lines whose points are
   missing go, with the doors and windows on them, and a point only they used; curves
@@ -448,7 +461,8 @@ core. Everything else comes back through the **file residue**, the top-level
 
 - **Header entries** (`set`, `unset`): the difference between the rebuilt header
   and the original's, where a header is the file less the element arrays that hold
-  elements. They may only touch the **header domain**: any pointer whose first token
+  elements. An entry that would give the file a `formatVersion` the format does not
+  name is ignored. They may only touch the **header domain**: any pointer whose first token
   is not `data`; `/data/<k>` for a `k` that is not an element array; and setting an
   element array to `[]`. Never the whole file, `data` itself, or inside an element
   array: elements come back only through residues and `elements`. Each entry must
@@ -466,7 +480,13 @@ core. Everything else comes back through the **file residue**, the top-level
   nothing uses (markers in the editor). Each goes in the array its `type` names if
   the app would load it, its id is not already placed, and its references (a door's
   `line`, a line's ends) resolve against what is placed and the other entries;
-  dropping one can strand another, so this repeats until nothing more drops.
+  dropping one can strand another, so this repeats until nothing more drops. Then
+  what the app's load would do to the entries is done here: an entry it would drop
+  (a line whose point is deleted, a door on a draft line, a curve left with one
+  knot) is dropped, and a curve whose knots it would change is written with the
+  knots it would keep, each reported; this too repeats until the load would change
+  no entry. An entry the canvas move would carry beyond the largest number is
+  dropped.
 - **`order`**: for each array whose rebuilt order differs from the original's, the
   original's ids. Listed ids go first, in that order; ids not in the array are
   skipped; the rest follow as rebuilt.
@@ -493,8 +513,8 @@ the element is then rebuilt from core.
 **The load check** runs on every file the import writes: the app's refusals, and
 its silent drops (lines missing a point, with their doors and windows; curves left
 with fewer than two points or with knots removed; text attachments that do not
-resolve). Everything that could cause one was ignored or dropped on the way in, so
-a hit is a converter bug and the import stops rather than write the file. The app's
+resolve). Everything that could cause one was ignored, dropped or repaired on the
+way in, so a hit is a converter bug and the import stops rather than write the file. The app's
 value clamps are not checked: a round trip must give back a value the original
 held, whether or not the app clamps it on load.
 
@@ -505,7 +525,11 @@ those bytes back through the real import and compares the result with the target
 (the original less what the load removes) as RFC 8785 text. Any difference stops
 the export with an error naming the first differing JSON pointer (objects walked in
 RFC 8785 key order), and nothing is returned, so nothing can be written. The file
-must also pass OFP's own checks. The export returns the SHA-256 of the bytes the
+must also pass OFP's own checks, and the import must note nothing: anything it
+ignored, dropped, repaired, did not convert or moved is content the file holds that
+SimpleDraw would not get back, even when what it rebuilt still equals the original.
+The export's own rebuild, which finds the residue, is held to the same. The export
+returns the SHA-256 of the bytes the
 check read, so a test can show the check ran on exactly the bytes written. Tests
 make it fail on purpose through an internal option that changes the finished
 document before it is serialised.
