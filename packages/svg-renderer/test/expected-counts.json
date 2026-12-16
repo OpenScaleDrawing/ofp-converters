@@ -2,6 +2,7 @@
   "browser.ts": 4,
   "cli.ts": 49,
   "conformance.ts": 13,
+  "dimensions.ts": 13,
   "drawing.ts": 21,
   "golden.ts": 13,
   "layout.ts": 14,
@@ -18,5 +19,6 @@
   "svg-writer.ts": 15,
   "text.ts": 17,
   "types.ts": 2,
+  "units.ts": 6,
   "untrusted.ts": 12
 }

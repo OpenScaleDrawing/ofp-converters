@@ -5,10 +5,13 @@ import { Model } from './model/model.ts'
 import { read } from './read/read.ts'
 import type { Report } from './report.ts'
 import { el, Writer, type Hairline, type SvgNode } from './svg.ts'
+import type { Assets } from './images.ts'
 
 export { version as planGeometryVersion } from '@open-scale-drawing/plan-geometry'
 export type { Report, ReportEntry, Row } from './report.ts'
 export type { Hairline } from './svg.ts'
+export type { Assets } from './images.ts'
+export { formatLength, displayUnit, type DisplayUnit } from './units.ts'
 
 /** Options for render. Every option is optional. */
 export interface RenderOptions {
@@ -22,6 +25,13 @@ export interface RenderOptions {
   levels?: readonly string[]
   /** Frame the drawing to the view's bounds. Default off. */
   bounds?: boolean
+  /**
+   * Images the caller supplies, as bytes keyed by each image's `src` exactly
+   * as the file writes it (a Map or a plain object). The renderer fetches
+   * nothing: an image neither supplied nor carried in a `data:` URL is drawn
+   * as an empty frame and reported.
+   */
+  assets?: Assets
   /** Prefix for the ids the SVG needs. Default a hash of the input. */
   idPrefix?: string
   /** Lines with no width of their own: 1 px that does not scale ("non-scaling", the default), or a fixed 0.005 m ("fixed"). */
@@ -59,10 +69,11 @@ export function render (input: string | Uint8Array | object, options: RenderOpti
   if (layout.automatic) {
     report.layout.push({ row: 'layout', message: 'the levels\' plans overlap where their offsets put them, so they were laid out in a row, lowest first, 1 m apart; sheet elements stay in drawing coordinates' })
   }
-  const drawn = drawModel(model, layout, { hairline: options.hairline ?? 'non-scaling', itemSymbols: options.itemSymbols !== false })
+  const drawn = drawModel(model, layout, { hairline: options.hairline ?? 'non-scaling', itemSymbols: options.itemSymbols !== false, ...(options.assets ? { assets: options.assets } : {}) })
   report.repaired.push(...drawn.repaired)
   report.dropped.push(...drawn.dropped)
   report.notDrawn.push(...drawn.notDrawn)
+  report.images.push(...drawn.images)
 
   const prefix = idPrefix(input, result.doc, options.idPrefix)
   let frame = frameOf(drawn, layout)
