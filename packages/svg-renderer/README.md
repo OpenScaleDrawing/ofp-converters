@@ -42,6 +42,41 @@ down, so the drawing sits in a group flipped in y: a plan point `(x, y)` is at
 a 0.5 m margin (or the view's bounds, with `bounds: true`). The SVG has no
 `width` or `height`; size it with CSS or attributes where it is placed.
 
+## Command line
+
+`ofp-render` (the package's `bin`, built to `dist/cli/main.js`) draws a file as an SVG:
+
+```
+ofp-render <file> [-o out.svg] [--no-item-symbols] [--no-style]
+           [--levels a,b] [--view id | --all] [--bounds] [--assets dir]
+```
+
+The file is a `.ofp.json` or a `.ofp.zip` package (recognised by its bytes,
+not its name). Without `-o` the SVG is written beside the file as
+`<name>.svg`, with `.ofp.json` or `.ofp.zip` removed from the name. The
+options are the library's (`--no-item-symbols` is `itemSymbols: false`,
+`--all` is `view: null`), and lines with no width of their own are drawn
+0.005 m wide, so a file's lines scale with it. What the renderer repaired,
+dropped or could not draw is printed to stderr, one entry to a line.
+
+Images: from a package, the entries its `images` name are read from the
+archive, and only those and `plan.json` are inflated. From a plain file they
+are read from `--assets`, or from the file's own folder without it. A source
+is refused, and noted in the report, if it is an absolute or drive-relative
+path, has `..` in it, is a URL (only `data:` is allowed, and is left to the
+renderer), points through a link out of the folder, or is over 10 MB.
+A package is rejected if `plan.json` (50 MB) or an image (10 MB) inflates past its limit,
+if all of it inflates past 200 MB, or if it has more than 1,000 entries. The
+limits count the bytes that come out, not the sizes the archive declares.
+
+| Exit | Meaning |
+|---|---|
+| 0 | SVG written |
+| 2 | file rejected (not an OFP file, or a package that is over a limit or has no `plan.json`) |
+| 3 | file or assets folder unreadable or not found |
+| 4 | output not writable |
+| 1 | anything else, including a wrong command line |
+
 ## In a browser
 
 The package is ESM that imports its dependencies by package name, so a
