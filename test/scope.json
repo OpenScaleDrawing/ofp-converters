@@ -2776,6 +2776,12 @@
   "registry/stage2-fixtures/in-scope": {
     "from": 1
   },
+  "report/api/names": {
+    "from": 5
+  },
+  "report/cross-check/declaration-withdrawn": {
+    "from": 5
+  },
   "report/format/empty-sections": {
     "from": 5
   },
@@ -2786,6 +2792,15 @@
     "from": 5
   },
   "report/format/singular-plural": {
+    "from": 5
+  },
+  "report/import/file-level-lines": {
+    "from": 5
+  },
+  "report/import/refused": {
+    "from": 5
+  },
+  "report/tables/kinds": {
     "from": 5
   },
   "residue/apply/linear": {
