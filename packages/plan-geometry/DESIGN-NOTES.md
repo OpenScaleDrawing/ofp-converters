@@ -51,9 +51,16 @@ never reads a file format, so any wall model can call it. Construction
   end is square. If it is also joined to the same wall at its other end, it
   is a doubled wall and leaves that joint too, so both copies are drawn
   free and outlined, never one hidden inside the other with no stroke. A
-  joint left with one end dissolves and that end does not move. The test
-  runs after the move because two walls joined at both ends become exactly
-  parallel once their ends meet, whatever they were before.
+  joint left with one end dissolves and that end does not move; a joint
+  that keeps two or more takes the mean of those left as its point. The
+  test runs after the move because two walls joined at both ends become
+  exactly parallel once their ends meet, whatever they were before. It runs
+  in passes, each linear in the plan (every run of same-direction ends in
+  every joint at once, a doubled wall's other joint found through an index),
+  never one removal per rescan, which is quadratic: 10,000 doubled pairs
+  would take minutes. A further pass is needed only when moving a joint's
+  point brings two directions together; passes are capped at four, and any
+  pair still coincident joins as a degenerate pair, which does not throw.
 - **Both ends of one wall at one joint:** both leave it, square.
 - **Connections to a wall not on the plan** (cross-level joins) are ignored;
   to a separator, the end is left square; both noted.
@@ -196,3 +203,12 @@ edge piece's flag against the polygons alone. The random networks run it on
 1,000 seeded networks, some with joined ends a few millimetres apart, Ts,
 gaps and walls without a fill; a network that fails is kept as a
 named fixture with a hand-worked answer, and the generator is not narrowed.
+
+## Performance
+
+`test/suites/performance.ts` bounds the time for plans at the size the
+renderer's reader admits on one level: 20,000 walls in doubled pairs, a fan
+of 4,000 walls in one direction at one joint, and an ordinary grid of
+20,200 walls. Each bound is several times what the linear code takes and
+far below what a quadratic step would; a step that rescans the plan per
+change fails it.

@@ -430,3 +430,41 @@ test('far from the origin the geometry and flags are those of the same plan at t
     }
   }
 })
+
+test('far from the origin a gap\'s sliver at a joint survives, as at the origin', () => {
+  // Without plan-local coordinates, the 3-vertex sliver w3's gap leaves at
+  // its joint with w4 is lost at (1e6, -1e6), and w4's edge along it is stroked.
+  const walls: WallInput[] = [
+    { id: 'w0', start: [2.433442558307323, -0.3980260631780126], end: [1.345824247539134, 2.5169359463247796], leftWidth: 0.2, rightWidth: 0.3, connections: corner('end', 'w1', 'start') },
+    { id: 'w1', start: [1.345824247539134, 2.5169359463247796], end: [-1.8552584757968917, 0.8146913392031822], leftWidth: 0.1, rightWidth: 0, connections: corner('end', 'w2', 'start') },
+    { id: 'w2', start: [-1.8552584757968917, 0.8146913392031822], end: [-1.6408547637313788, -1.7688663190990608], leftWidth: 0, rightWidth: 0.05, connections: corner('end', 'w3', 'start') },
+    { id: 'w3', start: [-1.6408547637313788, -1.7688663190990608], end: [0.5000798713737516, -2.7948103743947854], leftWidth: 0.3, rightWidth: 0.29, connections: corner('end', 'w4', 'start') },
+    { id: 'w4', start: [0.5000798713737516, -2.7948103743947854], end: [2.433442558307323, -0.3980260631780126], leftWidth: 0.21, rightWidth: 0.46, connections: corner('end', 'w0', 'start') },
+    { id: 't', start: [1.8896334029232285, 1.0594549415733834], end: [0.37792668058464574, 0.21189098831467668], leftWidth: 0.25, rightWidth: 0.17, connections: [{ at: 'start', to: 'w0' }] }
+  ]
+  const gaps = [{ id: 'g1', wall: 'w1', centre: 2.521710991859436, width: 0.5336585760116577 }, { id: 'g3', wall: 'w3', centre: 2.204882461577654, width: 1.1280283451080322 }]
+  const o: [number, number] = [1e6, -1e6]
+  const near = computePlanGeometry({ walls, gaps })
+  const far = computePlanGeometry({ walls: walls.map(w => ({ ...w, start: [w.start[0] + o[0], w.start[1] + o[1]], end: [w.end[0] + o[0], w.end[1] + o[1]] })), gaps })
+  assert.equal(wall(near, 'w3').rings.length, 2)
+  assert.equal(wall(near, 'w3').rings[1].points.length, 3)
+  for (const w of near.walls) {
+    const f = wall(far, w.id)
+    assert.deepEqual(f.rings.map(r => r.edges.map(e => e.sharedWith)), w.rings.map(r => r.edges.map(e => e.sharedWith)), `${w.id} flags`)
+    w.rings.forEach((r, i) => points(f.rings[i].points, r.points.map(p => [p[0] + o[0], p[1] + o[1]] as [number, number]), 1e-8, `${w.id} ring ${i}`))
+  }
+})
+
+test('a joint an end leaves takes the mean of the ends that remain', () => {
+  // B doubles A at both ends; at (4, 0) it shared a joint with C as well.
+  const walls: WallInput[] = [
+    { id: 'A', start: [0, 0], end: [4, 0], leftWidth: 0, rightWidth: 0.3, connections: [...corner('start', 'B', 'start'), ...corner('end', 'B', 'end'), ...corner('end', 'C', 'start')] },
+    { id: 'B', start: [0, 0], end: [4, 0.001], leftWidth: 0, rightWidth: 0.3 },
+    { id: 'C', start: [4, 0], end: [4, 3], leftWidth: 0, rightWidth: 0.3 }
+  ]
+  const r = computePlanGeometry({ walls })
+  // A and C keep their own corner (4, 0); nothing moves.
+  rings(r, 'A', [[[0, -0.3], [4.3, -0.3], [4, 0], [0, 0]]])
+  rings(r, 'C', [[[4.3, -0.3], [4.3, 3], [4, 3], [4, 0]]])
+  assert.deepEqual(noteCodes(r), ['same-direction:B', 'same-direction:B'])
+})
