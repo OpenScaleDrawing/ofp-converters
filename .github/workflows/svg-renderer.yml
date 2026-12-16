@@ -57,6 +57,16 @@ jobs:
         working-directory: packages/svg-renderer
         run: npm test
 
+      - name: svg-renderer review page (every test render, item symbols on and off)
+        working-directory: packages/svg-renderer
+        run: npm run review-page
+      - name: upload the review page
+        uses: actions/upload-artifact@v4
+        with:
+          name: svg-renderer-review-page
+          path: packages/svg-renderer/review/
+          if-no-files-found: error
+
       - name: consumer check (scratch project, npm ci from clean, render example 01)
         working-directory: packages/svg-renderer
         run: npm run consumer-check
