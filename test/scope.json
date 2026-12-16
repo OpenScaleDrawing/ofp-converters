@@ -59,6 +59,9 @@
     "from": 2,
     "min": 21
   },
+  "export/free-points": {
+    "from": 4
+  },
   "export/refuses/app-would-refuse": {
     "from": 4
   },
@@ -98,6 +101,15 @@
     "files": [
       "test/expected/file-level/header-off-domain.json"
     ]
+  },
+  "file-level/import/canvas": {
+    "from": 4
+  },
+  "file-level/import/elements": {
+    "from": 4
+  },
+  "file-level/import/header-entries": {
+    "from": 4
   },
   "file-level/migration-proof": {
     "from": 13
@@ -1553,6 +1565,9 @@
       "test/fixtures/import/llm-pd-sample-floorplan/oracle.json"
     ]
   },
+  "import/load-check": {
+    "from": 4
+  },
   "import/ofp-example-01/compare": {
     "from": 13,
     "files": [
@@ -1673,6 +1688,9 @@
       "test/fixtures/import/r25-we7-copied-header-and-view/oracle.json"
     ]
   },
+  "import/refuses": {
+    "from": 4
+  },
   "import/reject-json-array/compare": {
     "from": 13,
     "files": [
@@ -1732,6 +1750,9 @@
     "files": [
       "test/fixtures/import/residue-unset-font-size/oracle.json"
     ]
+  },
+  "import/residue-validation": {
+    "from": 4
   },
   "import/separator-at-corner/compare": {
     "from": 13,
@@ -2541,6 +2562,9 @@
     "from": 1,
     "min": 75
   },
+  "landed/agrees-with-kind-steps": {
+    "from": 4
+  },
   "llm/files": {
     "from": 12,
     "min": 6,
@@ -2558,6 +2582,15 @@
     "files": [
       "test/expected/load-view/36.json"
     ]
+  },
+  "load/leading-bom": {
+    "from": 4
+  },
+  "load/migrations": {
+    "from": 4
+  },
+  "load/repairs": {
+    "from": 4
   },
   "manifest/import": {
     "from": 1,

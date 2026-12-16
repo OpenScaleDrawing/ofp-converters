@@ -1,0 +1,385 @@
+// The file level, both ways (DESIGN-NOTES.md, "The file level" and "The
+// write-time check"): what the export refuses; the write-time check, made to fail
+// by dropping one file-residue entry after the file is complete; the header
+// entries' domain on every sample; free points; and the import's handling of a
+// file residue another tool may have changed: header entries, guards, `elements`,
+// `order` and the canvas, and the residue validation every applied residue gets.
+
+import fs from 'node:fs'
+import path from 'node:path'
+import { check, fail, type Case, type SuiteContext } from '../lib/case.ts'
+import { exporting, importing, notesProblems, samplePaths } from '../lib/convert.ts'
+import { NotConvertedError, toOfp, WriteCheckError } from '../../src/simpledraw/export.ts'
+import { importOfp } from '../../src/simpledraw/import/index.ts'
+import { loadCheckProblems } from '../../src/simpledraw/import/loadcheck.ts'
+import { placementValidator } from '../../src/simpledraw/import/rebuild.ts'
+import { IdRefusedError, LoadRefusedError, loadSimpleDraw, RefusedError } from '../../src/simpledraw/load.ts'
+import { applyCarriers, type Carrier } from '../../src/simpledraw/residue.ts'
+import {
+  CANVAS_VIEW_ID, GUARDED_KEYS, canvasFromView, entryKey, forwardHeader, guardFingerprint, headerEntries, outsideHeaderDomain
+} from '../../src/simpledraw/sections/envelope.ts'
+import { sha256Hex } from '../../src/util/hash.ts'
+import { clone, isJsonObject, jsonEqual, type Json, type JsonObject } from '../../src/util/json.ts'
+
+const show = (v: unknown): string => JSON.stringify(v)
+const FORWARD = 'test/fixtures/simpledraw/forward'
+
+// A drawing with nothing but a header, as the app writes one.
+const header = (extra: JsonObject = {}): JsonObject => ({
+  name: 'Drawing', width: 10, height: 10, units: 'm', mode: 'floorplan', data: {}, formatVersion: 4, ...extra
+})
+const point = (id: string, x: number, y: number, extra: JsonObject = {}): JsonObject => ({ id, type: 'point', x, y, draft: false, ...extra })
+
+function refusedWith<E extends RefusedError> (kind: new (...a: never[]) => E, input: string | Json, what: string): E {
+  try {
+    toOfp(input)
+  } catch (e) {
+    if (e instanceof kind) return e
+    if (e instanceof Error) fail(`${what}: refused with ${e.constructor.name}: ${e.message}`)
+    throw e
+  }
+  fail(`${what}: converted`)
+}
+
+// An OFP file with a canvas view and a file residue, as tests build them.
+function ofpWith (residue: JsonObject, extra: JsonObject = {}): JsonObject {
+  return {
+    openfloorplan: '0.0.1',
+    metadata: { name: 'Drawing' },
+    displayUnits: 'm',
+    views: [{ id: CANVAS_VIEW_ID, bounds: [[-5, -5], [5, -5], [5, 5], [-5, 5]] }],
+    defaultView: CANVAS_VIEW_ID,
+    ...extra,
+    extensions: { simpledraw: residue }
+  }
+}
+
+// What an import of `doc` gives, with what it noted.
+function imported (doc: JsonObject, what: string): ReturnType<typeof importing> {
+  return importing(JSON.stringify(doc), what)
+}
+
+export default function suite (s: SuiteContext): Case[] {
+  return [
+    {
+      id: 'export/refuses/app-would-refuse',
+      run (c) {
+        const refused: [string, string | Json][] = [
+          ['not JSON', '{"name": "x", '],
+          ['a list', '[]'],
+          ['no data', { name: 'x' }],
+          ['data not an object', { data: [] }],
+          ['width 0', header({ width: 0 })],
+          ['height above 5000', header({ height: 5000.5 })],
+          ['width not a number', header({ width: '10' })],
+          ['a point with no id', header({ data: { points: [{ type: 'point', x: 0, y: 0 }] } })],
+          ['a point id not p-', header({ data: { points: [point('x-1', 0, 0)] } })],
+          ['a point with no y', header({ data: { points: [{ id: 'p-1', type: 'point', x: 0 }] } })],
+          ['a line with no id', header({ data: { lines: [{ type: 'line', start: 'p-1', end: 'p-2' }] } })],
+          ['a door with no line', header({ data: { lineItems: [{ id: 'li-1', type: 'lineItem', itemType: 'door' }] } })],
+          ['a text id not t-', header({ data: { texts: [{ id: 'x-1', type: 'text', x: 0, y: 0, fontSize: 0.1 }] } })],
+          ['a text with no fontSize', header({ data: { texts: [{ id: 't-1', type: 'text', x: 0, y: 0 }] } })],
+          ['an ellipse of radius 0', header({ data: { ellipses: [{ id: 'e-1', type: 'ellipse', x: 0, y: 0, radiusX: 0, radiusY: 1 }] } })],
+          ['an element array that is not a list', header({ data: { points: {} } })],
+          ['an element that is not an object', header({ data: { points: [3] } })]
+        ]
+        for (const [what, input] of refused) {
+          refusedWith(LoadRefusedError, input, what)
+          c.count(1)
+        }
+        // The limits themselves load.
+        exporting(header({ width: 5000, height: 0.001 }), 'a 5000 by 0.001 canvas')
+        const noWidth = header()
+        delete noWidth.width
+        exporting(noWidth, 'no width')
+      }
+    },
+    {
+      id: 'export/refuses/duplicate-id',
+      run () {
+        const e = refusedWith(IdRefusedError, header({ data: { points: [point('p-a', 0, 0), point('p-a', 1, 1)] } }), 'two points p-a')
+        check(e.message.includes('p-a is used twice'), `the refusal does not name p-a: ${e.message}`)
+        // One id space across the arrays: checked before kinds, so an item clashes too.
+        const f = refusedWith(IdRefusedError, header({ data: { points: [point('p-x', 0, 0)], items: [{ id: 'p-x', type: 'item', itemType: 'bed', x: 0, y: 0 }] } }), 'a point and an item p-x')
+        check(f.message.includes('p-x is used twice'), `the refusal does not name p-x: ${f.message}`)
+      }
+    },
+    {
+      id: 'export/refuses/id-characters',
+      run () {
+        for (const id of ['p-a b', 'p-é1', 'p-a.b']) {
+          const e = refusedWith(IdRefusedError, header({ data: { points: [point(id, 0, 0)] } }), `point ${id}`)
+          check(e.message.includes(JSON.stringify(id)), `the refusal does not name ${id}: ${e.message}`)
+        }
+        const e = refusedWith(IdRefusedError, header({ data: { items: [{ type: 'item', itemType: 'bed', x: 0, y: 0 }] } }), 'an item with no id')
+        check(e.message.includes('items[0] has no id'), `the refusal does not name items[0]: ${e.message}`)
+      }
+    },
+    {
+      id: 'export/refuses/unlanded-kind',
+      run (c) {
+        const rel = samplePaths(s.root).get('01')
+        if (!rel) fail('there is no sample 01')
+        const e = refusedWith(NotConvertedError, c.readText(rel), 'sample 01')
+        check(show(e.kinds) === show(['wall']), `sample 01 refused naming ${show(e.kinds)}, not wall`)
+        const odd = refusedWith(NotConvertedError, header({ data: { points: [point('p-1', 0, 0), point('p-2', 1, 0)], lines: [{ id: 'l-1', type: 'line', start: 'p-1', end: 'p-2', lineType: 'fence' }] } }), 'a fence')
+        check(show(odd.kinds) === show(['unknown:lineType-fence']), `the fence refused naming ${show(odd.kinds)}`)
+        // A wall the load removes is not converted, so it does not stop the export.
+        const draft = header({ data: { points: [point('p-1', 0, 0), point('p-2', 1, 0)], lines: [{ id: 'l-1', type: 'line', start: 'p-1', end: 'p-2', lineType: 'externalWall', draft: true }] } })
+        const r = exporting(draft, 'a draft wall')
+        check(show(r.removed.map(x => x.id)) === show(['l-1']), `the draft wall: removed ${show(r.removed)}`)
+      }
+    },
+    {
+      id: 'export/sha256-of-bytes',
+      run (c) {
+        const inputs: [string, string | Json][] = [...['34', '35'].map(n => [n, c.readText(samplePaths(s.root).get(n)!)] as [string, string]),
+          ['free points', header({ data: { points: [point('p-1', 1, 2)] } })]]
+        for (const [what, input] of inputs) {
+          const r = exporting(input, what)
+          check(sha256Hex(r.bytes) === r.checkedSha256, `${what}: checked ${r.checkedSha256}, wrote ${sha256Hex(r.bytes)}`)
+          c.count(1)
+        }
+      }
+    },
+    ...([
+      ['fault/file-level/header-set-dropped', '35', '/mode', (d: JsonObject) => {
+        const set = simpledrawOf(d).set
+        if (!isJsonObject(set) || !Object.hasOwn(set, '/mode')) fail('sample 35\'s file residue has no set of /mode')
+        delete set['/mode']
+      }],
+      ['fault/file-level/guarded-unset-dropped', '34', '/description', (d: JsonObject) => {
+        const r = simpledrawOf(d)
+        const unset = Array.isArray(r.unset) ? r.unset : []
+        if (!unset.includes('/description')) fail('sample 34\'s file residue has no unset of /description')
+        r.unset = unset.filter(p => p !== '/description')
+      }]
+    ] as [string, string, string, (d: JsonObject) => void][]).map(([id, n, pointer, fault]): Case => ({
+      id,
+      run (c) {
+        const text = c.readText(samplePaths(s.root).get(n)!)
+        exporting(text, `sample ${n} with no fault`)
+        let result: unknown
+        try {
+          result = toOfp(text, { fault })
+        } catch (e) {
+          if (!(e instanceof WriteCheckError)) throw e
+          check(e.pointer === pointer, `the write-time check named ${show(e.pointer)}, not ${pointer}: ${e.message}`)
+          check(e.message.includes(pointer), `the error does not name ${pointer}: ${e.message}`)
+          return
+        }
+        fail(`sample ${n} converted with the fault, giving ${result === undefined ? 'nothing' : 'a file'}`)
+      }
+    })),
+    {
+      id: 'file-level/header-domain',
+      run (c) {
+        const files = [...samplePaths(s.root).values()]
+        const forward = path.join(s.root, FORWARD)
+        if (fs.existsSync(forward)) for (const f of fs.readdirSync(forward).sort()) if (f.endsWith('.json') && f !== 'manifest.json') files.push(`${FORWARD}/${f}`)
+        const problems: string[] = []
+        for (const rel of files) {
+          const lv = loadSimpleDraw(c.readText(rel))
+          const core = forwardHeader(lv.view)
+          const e = headerEntries(lv.target, core, canvasFromView(core)!)
+          const pointers: [string, 'set' | 'unset', Json | undefined][] = [
+            ...Object.entries(e.set).map(([p, v]) => [p, 'set', v] as [string, 'set', Json]),
+            ...e.unset.map(p => [p, 'unset', undefined] as [string, 'unset', undefined])
+          ]
+          for (const [p, op, v] of pointers) {
+            const outside = outsideHeaderDomain(p, op, v)
+            if (outside !== undefined) problems.push(`${rel}: ${op} ${p}: ${outside}`)
+            const k = entryKey(p)
+            if (k !== undefined && GUARDED_KEYS.includes(k) && e.guard[p] !== guardFingerprint(k, core)) problems.push(`${rel}: ${op} ${p} has no guard`)
+          }
+          if (pointers.length > 0) c.count(1)
+        }
+        if (problems.length > 0) fail(problems.join(' | '))
+      }
+    },
+    {
+      id: 'export/free-points',
+      run () {
+        const original = header({
+          description: 'Two markers', units: 'ft', width: 12.5,
+          data: { points: [point('p-a', 1, 2, { selected: false }), point('point-b', -3.25, 0.1)] }
+        })
+        const r = exporting(original, 'free points')
+        const elements = simpledrawOf(r.ofp).elements
+        check(jsonEqual(elements, (original.data as JsonObject).points), `the points are not in the file residue's elements whole: ${show(elements)}`)
+        check(r.ofp.displayUnits === 'ftIn' && jsonEqual(r.ofp.metadata, { name: 'Drawing', description: 'Two markers' }), `the header's core: ${show(r.ofp)}`)
+        const back = importing(r.bytes, 'free points')
+        check(jsonEqual(back.simpledraw, original), `read back as ${show(back.simpledraw)}`)
+        // A free point still being drawn is not part of the drawing.
+        const drafted = clone(original)
+        ;((drafted.data as JsonObject).points as JsonObject[])[0].draft = true
+        const d = exporting(drafted, 'a draft free point')
+        check(show(d.removed) === show([{ list: 'points', index: 0, id: 'p-a', reason: 'draft' }]), `removed ${show(d.removed)}`)
+        const want = clone(drafted)
+        ;(want.data as JsonObject).points = [((drafted.data as JsonObject).points as Json[])[1]]
+        check(jsonEqual(importing(d.bytes, 'a draft free point').simpledraw, want), 'the draft point came back, or another did not')
+      }
+    },
+    {
+      id: 'import/refuses',
+      run (c) {
+        for (const input of ['[]', '"plan"', '{}', '{"openfloorplan": 1}', '{"openfloorplan": ', new Uint8Array([0x7b, 0xff, 0x7d]), '﻿{"openfloorplan": "0.0.1"}']) {
+          const r = importOfp(input)
+          check(!r.ok, `${show(input)} was imported`)
+          c.count(1)
+        }
+        const other = importOfp('{"openfloorplan": "0.1"}')
+        if (!other.ok) fail(`a file declaring 0.1 was refused: ${other.reason}`)
+        check(other.notes.otherVersion === '0.1', `another version not noted: ${show(other.notes)}`)
+        const empty = imported({ openfloorplan: '0.0.1' } as JsonObject, 'an empty file')
+        check(empty.simpledraw.width === 10 && empty.simpledraw.height === 10 && jsonEqual(empty.simpledraw.data, {}), `an empty file: ${show(empty.simpledraw)}`)
+      }
+    },
+    {
+      id: 'file-level/import/header-entries',
+      run () {
+        const plain = imported(ofpWith({}), 'no entries').simpledraw
+        const fpOf = (k: string, doc: JsonObject): string => guardFingerprint(k, doc)
+        const base = ofpWith({})
+        const doc = ofpWith({
+          set: {
+            '/mode': 'basic',
+            '/data/saved': true,
+            '/data/curves': [],
+            '/data/points': [{ id: 'p-1', type: 'point', x: 0, y: 0 }],
+            '/data/lines/0': {},
+            '/name': 'unguarded',
+            '/units': 'cm',
+            '/width': 6000,
+            '/height': 8,
+            '/measurementSettings/textSize': 1,
+            '': {}
+          },
+          unset: ['/data', '/legacyText', '/description', ''],
+          guard: { '/units': 'not the fingerprint', '/width': fpOf('width', base), '/height': fpOf('height', base), '/description': fpOf('description', base) }
+        })
+        const { simpledraw: got, notes } = imported(doc, 'header entries')
+        const want = clone(plain)
+        want.mode = 'basic'
+        ;(want.data as JsonObject).saved = true
+        ;(want.data as JsonObject).curves = []
+        want.height = 8
+        ;(want.measurementSettings as JsonObject).textSize = 1
+        delete want.legacyText
+        delete want.description
+        check(jsonEqual(got, want), `got ${show(got)}`)
+        const ignored = notes.ignored.map(i => `${i.part} ${i.pointer}`).sort()
+        check(show(ignored) === show(['set ', 'set /data/lines/0', 'set /data/points', 'set /name', 'set /width', 'unset ', 'unset /data'].sort()), `ignored ${show(ignored)}`)
+        check(show(notes.staleGuarded) === show(['/units']), `stale guards ${show(notes.staleGuarded)}`)
+        // A part of the wrong shape is ignored on its own; the others still apply.
+        const bad = imported(ofpWith({ set: [], unset: '/mode', guard: 3, elements: {}, order: [] , extra: 1 }), 'malformed parts')
+        check(show(bad.notes.ignoredParts.map(p => p.part)) === show(['set', 'unset', 'guard', 'elements', 'order']), `ignored parts ${show(bad.notes.ignoredParts)}`)
+        check(jsonEqual(bad.simpledraw, plain), 'a malformed part changed the file')
+      }
+    },
+    {
+      id: 'file-level/import/elements',
+      run () {
+        const doc = ofpWith({
+          elements: [
+            { id: 'p-a', type: 'point', x: 1, y: 1 },
+            { id: 'q-b', type: 'point', x: 1, y: 1 },
+            { id: 'p-a', type: 'point', x: 2, y: 2 },
+            7,
+            { id: 'i-a', type: 'chair', x: 0, y: 0 },
+            { id: 'p-c', type: 'point', x: 3, y: 3 },
+            { id: 'l-ok', type: 'line', start: 'p-a', end: 'p-c' },
+            { id: 'l-bad', type: 'line', start: 'p-a', end: 'p-gone' },
+            { id: 'li-on-bad', type: 'lineItem', itemType: 'door', line: 'l-bad' },
+            { id: 'li-on-ok', type: 'lineItem', itemType: 'door', line: 'l-ok' },
+            { id: 't-a', type: 'text', x: 0, y: 0, fontSize: 0.1, attachment: { target: 'i-none', kind: 'centerOffset', params: { x: 0, y: 0 }, deps: ['i-none'] } }
+          ],
+          order: { points: ['p-c', 'p-missing', 'p-a', 'p-c'], items: 'not a list', walls: ['x'] }
+        })
+        const { simpledraw: got, notes } = imported(doc, 'elements')
+        const data = got.data as JsonObject
+        check(show((data.points as JsonObject[]).map(p => p.id)) === show(['p-c', 'p-a']), `points ${show(data.points)}`)
+        check(show((data.lines as JsonObject[]).map(p => p.id)) === show(['l-ok']), `lines ${show(data.lines)}`)
+        check(show((data.lineItems as JsonObject[]).map(p => p.id)) === show(['li-on-ok']), `doors ${show(data.lineItems)}`)
+        check(jsonEqual(data.texts, [{ id: 't-a', type: 'text', x: 0, y: 0, fontSize: 0.1 }]), `texts ${show(data.texts)}`)
+        check(show(notes.attachmentsRemoved) === show(['t-a']), `attachments removed ${show(notes.attachmentsRemoved)}`)
+        check(show(notes.dropped.map(d => d.index)) === show([1, 2, 3, 4, 7, 8]), `dropped ${show(notes.dropped)}`)
+        check(show(notes.ignored.map(i => i.pointer).sort()) === show(['items', 'walls']), `ignored ${show(notes.ignored)}`)
+      }
+    },
+    {
+      id: 'file-level/import/canvas',
+      run () {
+        const withBounds = (bounds: Json, elements: Json[] = []): ReturnType<typeof importing> =>
+          imported(ofpWith(elements.length > 0 ? { elements } : {}, { views: [{ id: CANVAS_VIEW_ID, bounds }] }), show(bounds))
+        const box = withBounds([[-4, -3], [4, -3], [4, 3], [-4, 3]])
+        check(box.simpledraw.width === 8 && box.simpledraw.height === 6 && notesProblems(box.notes).length === 0, `8 by 6: ${show(box.notes)}`)
+        const off = withBounds([[0, 0], [10, 0], [10, 4], [0, 4]], [{ id: 'p-a', type: 'point', x: 1.00001, y: 1 }])
+        check(show(off.notes.canvas.move) === show([-5, -2]), `moved by ${show(off.notes.canvas.move)}`)
+        check(jsonEqual((off.simpledraw.data as JsonObject).points, [{ id: 'p-a', type: 'point', x: -4, y: -1 }]), `the point after the move: ${show(off.simpledraw.data)}`)
+        const near = withBounds([[-5.00005, -5], [4.99995, -5], [4.99995, 5], [-5.00005, 5]], [{ id: 'p-a', type: 'point', x: 1.00001, y: 1 }])
+        check(show(near.notes.canvas.move) === show([0, 0]) && jsonEqual((near.simpledraw.data as JsonObject).points, [{ id: 'p-a', type: 'point', x: 1.00001, y: 1 }]), `a centre within 0.00005: ${show(near.notes.canvas)}`)
+        const turned = withBounds([[0, -5], [5, 0], [0, 5], [-5, 0]])
+        check(turned.notes.canvas.notABox && turned.simpledraw.width === 10, `a turned ring: ${show(turned.notes.canvas)}`)
+        const huge = withBounds([[-3000, -1], [3000, -1], [3000, 1], [-3000, 1]])
+        check(huge.notes.canvas.clamped && huge.simpledraw.width === 5000 && huge.simpledraw.height === 2, `6000 wide: ${show(huge.notes.canvas)}`)
+        for (const unusable of [[[-1, 0], [1, 0], [1, 0], [-1, 0]], 'none', [[0, 0], [1, 1]]]) {
+          const u = withBounds(unusable)
+          check(!u.notes.canvas.fromView && u.simpledraw.width === 10 && u.simpledraw.height === 10, `${show(unusable)}: ${show(u.notes.canvas)}`)
+        }
+      }
+    },
+    {
+      id: 'import/residue-validation',
+      run () {
+        const rebuilt = {
+          'p-a': { id: 'p-a', type: 'point', x: 0, y: 0 },
+          'p-j': { id: 'p-j', type: 'point', x: 1, y: 0 },
+          'p-b': { id: 'p-b', type: 'point', x: 2, y: 0 }
+        }
+        const owners = new Map([['p-a', new Set(['w-1'])], ['p-j', new Set(['w-1', 'w-2'])], ['p-b', new Set(['w-3'])]])
+        const carrier = (id: string, set: JsonObject): Carrier => ({ id, residue: { fp: '0000000000000000', set }, matched: true })
+        const r = applyCarriers(rebuilt, [
+          carrier('w-1', { '/p-a/selected': true, '/p-j/selected': true }),
+          carrier('w-2', { '/p-j/selected': true }),
+          carrier('w-4', { '/p-a/name': 'taken' }),
+          carrier('w-5', { '/t-x': { id: 't-x', type: 'text', x: 0, y: 0 } }),
+          carrier('w-6', { '/x-1': { id: 'x-1', type: 'point', x: 0, y: 0 } }),
+          carrier('w-7', { '/p-new': { id: 'p-new', type: 'point', x: 5, y: 5 } }),
+          carrier('w-8', { '/p-new/name': 'taken too' }),
+          carrier('w-3', { '/p-b/id': 'p-c' }),
+          carrier('w-9', { '/i-1': { id: 'i-1', type: 'sofa' } })
+        ], placementValidator(owners))
+        check(show([...r.applied]) === show(['w-1', 'w-2', 'w-7']), `applied ${show([...r.applied])}`)
+        check(show(r.failed.map(f => f.carrier)) === show(['w-4', 'w-5', 'w-6', 'w-3', 'w-9']), `failed ${show(r.failed)}`)
+        // A write into an element another carrier set whole is a conflict, found before validation.
+        check(show(r.conflicts.map(f => f.other)) === show(['w-8']), `conflicts ${show(r.conflicts)}`)
+        check(r.elements['p-b'].id === 'p-b' && !Object.hasOwn(r.elements, 't-x') && !Object.hasOwn(r.elements, 'x-1'), 'a refused carrier left a change')
+      }
+    },
+    {
+      id: 'import/load-check',
+      run (c) {
+        const bad: [string, JsonObject][] = [
+          ['width 0', header({ width: 0 })],
+          ['a line missing a point', header({ data: { points: [point('p-1', 0, 0)], lines: [{ id: 'l-1', type: 'line', start: 'p-1', end: 'p-2' }] } })],
+          ['a curve of one point', header({ data: { points: [point('p-1', 0, 0)], curves: [{ id: 'c-1', type: 'curve', points: ['p-1', 'p-9'] }] } })],
+          ['a repeated knot', header({ data: { points: [point('p-1', 0, 0), point('p-2', 1, 0)], curves: [{ id: 'c-1', type: 'curve', points: ['p-1', 'p-1', 'p-2'] }] } })],
+          ['an attachment to nothing', header({ data: { texts: [{ id: 't-1', type: 'text', x: 0, y: 0, fontSize: 0.1, attachment: { target: 'i-1', deps: ['i-1'] } }] } })]
+        ]
+        for (const [what, f] of bad) {
+          check(loadCheckProblems(f).length > 0, `${what}: the load check found nothing`)
+          c.count(1)
+        }
+        const ok = header({ data: { points: [point('p-1', 0, 0, { draft: true })], items: [{ id: 'i-1', type: 'item', x: 0, y: 0, itemAttributes: { colors3d: { body: 'nonsense' } } }] } })
+        check(loadCheckProblems(ok).length === 0, `a draft and a value the load clamps: ${show(loadCheckProblems(ok))}`)
+      }
+    }
+  ]
+}
+
+function simpledrawOf (doc: JsonObject): JsonObject {
+  const ext = isJsonObject(doc.extensions) ? doc.extensions.simpledraw : undefined
+  if (!isJsonObject(ext)) fail(`the file has no file residue: ${JSON.stringify(doc)}`)
+  return ext
+}
