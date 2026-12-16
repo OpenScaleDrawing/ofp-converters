@@ -1,0 +1,10 @@
+Canvas taken from the file's simpledraw.canvas view
+
+Repaired
+  Nothing.
+
+Lost
+  8 entries in the file's SimpleDraw extension ignored, because SimpleDraw could not use them
+
+Changed to fit SimpleDraw
+  Nothing.

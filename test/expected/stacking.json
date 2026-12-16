@@ -1,0 +1,32 @@
+{
+  "15-kitchen": [
+    { "ids": ["i-D2vlpLvrzk", "i-mGziGgYzxs", "i-ooGNEIlNEt"],
+      "expect": { "i-D2vlpLvrzk": { "order": 1 }, "i-mGziGgYzxs": { "order": 2 }, "i-ooGNEIlNEt": {} } }
+  ],
+  "17-3d-heights-and-colours": [
+    { "ids": ["l-viLFXhC69-", "li-Z0lTRutfta", "i-LOiUMASVAf"],
+      "expect": { "l-viLFXhC69-": {}, "li-Z0lTRutfta": { "band": "items", "order": 1 }, "i-LOiUMASVAf": {} } }
+  ],
+  "29-gallery-small-ground-floor-plan": [
+    { "ids": ["l-fvSo_UOGi2", "i-97M1AKtuvd"],
+      "expect": { "l-fvSo_UOGi2": {}, "i-97M1AKtuvd": { "band": "items" } } },
+    { "ids": ["l-zGSw2PT_qV", "i-obzs4OtmEf", "i-tgC7U8oYp1", "i-o87UaSez6t", "i-VEMalGYo51", "i-ChW7vHl6Nu"],
+      "expect": { "l-zGSw2PT_qV": {}, "i-tgC7U8oYp1": {}, "i-obzs4OtmEf": { "order": 1 }, "i-o87UaSez6t": { "order": 2 }, "i-VEMalGYo51": { "order": 3 }, "i-ChW7vHl6Nu": { "order": 4 } } },
+    { "ids": ["l-N0HK0jzgL0", "l-E23uHDfVhW"], "expect": "no correction" },
+    { "ids": ["l-N0HK0jzgL0", "l-t3zdwjc5Kr"], "expect": "no correction" },
+    { "ids": ["l-zGSw2PT_qV", "l-TBGDOlDF3y"], "expect": "no correction" },
+    { "ids": ["l-E23uHDfVhW", "l-SfK9v_U9Z0"], "expect": "no correction" }
+  ],
+  "32-two-storey-house": [
+    { "ids": ["l-Z9opD9iEVl", "i-CBD4Kkcw9O"],
+      "expect": { "l-Z9opD9iEVl": {}, "i-CBD4Kkcw9O": { "band": "items" } } },
+    { "ids": ["l--0zUVqpabZ", "l-OHEIgC8yme", "l-3e6DYdvAX2", "i-_eYVMU_lBA"],
+      "expect": { "l--0zUVqpabZ": {}, "l-OHEIgC8yme": {}, "l-3e6DYdvAX2": {}, "i-_eYVMU_lBA": { "band": "items" } } }
+  ],
+  "36-old-format-v0-small-ground-floor-plan": [
+    { "ids": ["l-fvSo_UOGi2", "i-97M1AKtuvd"],
+      "expect": { "l-fvSo_UOGi2": {}, "i-97M1AKtuvd": { "band": "items" } } },
+    { "ids": ["l-zGSw2PT_qV", "i-obzs4OtmEf", "i-tgC7U8oYp1", "i-o87UaSez6t", "i-VEMalGYo51", "i-ChW7vHl6Nu"],
+      "expect": { "l-zGSw2PT_qV": {}, "i-tgC7U8oYp1": {}, "i-obzs4OtmEf": { "order": 1 }, "i-o87UaSez6t": { "order": 2 }, "i-VEMalGYo51": { "order": 3 }, "i-ChW7vHl6Nu": { "order": 4 } } }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "openfloorplan": "0.0.1",
+  "metadata": { "name": "Header domain test" },
+  "views": [
+    { "id": "simpledraw.canvas", "bounds": [[-5, -5], [5, -5], [5, 5], [-5, 5]] }
+  ],
+  "defaultView": "simpledraw.canvas",
+  "extensions": {
+    "simpledraw": {
+      "set": {
+        "/data/lines/0": { "id": "l-copiedLine", "type": "line", "start": "p-copiedPt01", "end": "p-copiedPt02", "lineType": "internalWall", "outsideWidth": 0.05, "insideWidth": 0.05 },
+        "/data/items": [ { "id": "i-copiedItem", "type": "item", "itemType": "table", "x": 0, "y": 0, "angle": 0, "width": 1, "length": 1, "draft": false, "itemAttributes": {} } ],
+        "/name": "Copied name",
+        "/width": 0,
+        "": { "name": "Whole document replaced", "width": 10, "height": 10, "data": {} },
+        "/mode": "basic",
+        "/data/saved": true
+      },
+      "unset": [ "/data", "/data/texts", "" ],
+      "guard": { "/width": "4c3c81f6fa36cd27" }
+    }
+  }
+}
