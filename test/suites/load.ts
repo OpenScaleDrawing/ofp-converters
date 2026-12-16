@@ -7,7 +7,7 @@
 import { check, fail, type Case, type SuiteContext } from '../lib/case.ts'
 import { exporting, samplePaths } from '../lib/convert.ts'
 import { LANDED_OFP, LANDED_SIMPLEDRAW } from '../../src/simpledraw/landed.ts'
-import { LoadRefusedError, loadSimpleDraw, type LoadView } from '../../src/simpledraw/load.ts'
+import { LoadRefusedError, loadSimpleDraw, loadView, type LoadView } from '../../src/simpledraw/load.ts'
 import { clone, isJsonObject, jsonEqual, type Json, type JsonObject } from '../../src/util/json.ts'
 import { firstDifference } from '../../src/util/diff.ts'
 
@@ -104,6 +104,11 @@ export default function suite (s: SuiteContext): Case[] {
         check(show(v4.migrations) === show(['always']), `version 4: ${show(v4.migrations)}`)
         same('a line\'s older placement at version 4', byId(v4, 'lines', 'l-m')!, measured)
         same('the hidden plain line at version 4', byId(v4, 'lines', 'l-h')!, hidden)
+        // The reader refuses a version below 0, but the load view, which the import's
+        // load check also runs, never takes more steps than the format has.
+        const started = Date.now()
+        const low = loadView(file({}, { formatVersion: -1e6 }))
+        check(show(low.migrations) === show(['1', '2', '3', '4', 'always']) && Date.now() - started < 1000, `version -1e6: ${low.migrations.length} steps in ${Date.now() - started} ms`)
       }
     },
     {
