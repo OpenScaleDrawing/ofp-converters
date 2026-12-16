@@ -1,0 +1,45 @@
+{
+  "openfloorplan": "0.0.1",
+  "metadata": {
+    "name": "Renovation floor plan sketch (pencil)",
+    "description": "Rough pencil sketch with metric dimensions; scale inferred, drawn in the sketch's own orientation (the sketch is rotated 90 degrees on the page).",
+    "generator": { "tool": "image-to-ofp", "model": "claude-sonnet-5-5" }
+  },
+  "displayUnits": "m",
+  "walls": [
+    { "id": "w-south", "start": [-5.3, 0], "end": [6.8, 0], "leftWidth": 0, "rightWidth": 0.3, "confidence": 0.5 },
+    { "id": "w-east", "start": [6.8, 0], "end": [6.8, 3.8], "leftWidth": 0, "rightWidth": 0.3, "confidence": 0.5 },
+    { "id": "w-north-right", "start": [6.8, 3.8], "end": [0.2, 3.8], "leftWidth": 0, "rightWidth": 0.3, "confidence": 0.5 },
+    { "id": "w-mid", "start": [0.2, 3.8], "end": [0.2, 0], "leftWidth": 0.2, "rightWidth": 0.2, "confidence": 0.3 },
+    { "id": "w-west", "start": [-5.3, 0], "end": [-5.3, 3.3], "leftWidth": 0.3, "rightWidth": 0, "confidence": 0.5 },
+    { "id": "w-north-left", "start": [-5.3, 3.3], "end": [0, 3.3], "leftWidth": 0.3, "rightWidth": 0, "confidence": 0.5 },
+    { "id": "w-core-south", "start": [-3.0, 0.5], "end": [0, 0.5], "leftWidth": 0.05, "rightWidth": 0.05, "confidence": 0.5 },
+    { "id": "w-core-west", "start": [-1.5, 1.7], "end": [-1.5, 2.9], "leftWidth": 0.05, "rightWidth": 0.05, "confidence": 0.5 }
+  ],
+  "openings": [
+    { "id": "door-mid", "wall": "w-mid", "kind": "door", "position": 2.5, "width": 0.9, "swingSide": "left", "confidence": 0.5 },
+    { "id": "win-north", "wall": "w-north-left", "kind": "window", "position": 2.3, "width": 1.2, "confidence": 0.5 }
+  ],
+  "rooms": [
+    { "id": "room-left", "name": "Left room", "point": [-3.5, 1.9], "use": "living" },
+    { "id": "room-right", "name": "Right room", "point": [3.5, 1.9], "use": "other" }
+  ],
+  "stairs": [
+    { "id": "stair-1", "name": "Stairs", "start": [-0.4, 3.0], "direction": 180, "width": 0.8, "rise": 2.6,
+      "segments": [ { "type": "flight", "risers": 8, "length": 1.3 } ] }
+  ],
+  "items": [
+    { "id": "item-basin", "type": "basin", "position": [-2.2, 3.0], "width": 0.4, "depth": 0.4 },
+    { "id": "item-other1", "type": "other", "name": "Fixture (diamond symbol)", "position": [-1.9, 2.7], "width": 0.3, "depth": 0.3 },
+    { "id": "item-other2", "type": "other", "name": "Fixture (square symbol)", "position": [-1.9, 2.4], "width": 0.3, "depth": 0.3 }
+  ],
+  "dimensions": [
+    { "id": "dim-left", "from": [-5.3, 0], "to": [0, 0], "offset": -0.6 },
+    { "id": "dim-right", "from": [0.2, 3.8], "to": [6.8, 3.8], "offset": 0.6 }
+  ],
+  "labels": [
+    { "id": "lbl-left", "text": "5.10", "size": 0.2, "position": [-2.7, -0.9] },
+    { "id": "lbl-right", "text": "5.70 + 1.30", "size": 0.2, "position": [3.5, 4.6] },
+    { "id": "lbl-wall", "text": "0.40", "size": 0.15, "position": [0.2, -0.5] }
+  ]
+}

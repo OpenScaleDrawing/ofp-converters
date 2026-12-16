@@ -1,0 +1,1179 @@
+{
+ "openfloorplan": "0.0.1",
+ "metadata": {
+  "name": "Sample house ground floor",
+  "description": "Converted from a floor plan image by an AI reading; scale inferred from stair note (tread 27.7 cm).",
+  "generator": {
+   "tool": "manual image reading",
+   "model": "Claude"
+  },
+  "northAngle": 0
+ },
+ "displayUnits": "m",
+ "levels": [
+  {
+   "id": "ground",
+   "name": "Ground floor",
+   "elevation": 0,
+   "height": 2.5
+  },
+  {
+   "id": "first",
+   "name": "First floor",
+   "elevation": 2.8,
+   "height": 2.5
+  }
+ ],
+ "walls": [
+  {
+   "id": "w-west",
+   "start": [
+    0,
+    0
+   ],
+   "end": [
+    0,
+    13.365
+   ],
+   "leftWidth": 0.3,
+   "rightWidth": 0,
+   "connections": [
+    {
+     "at": "end",
+     "to": "w-kitchen-top",
+     "toEnd": "start"
+    }
+   ]
+  },
+  {
+   "id": "w-kitchen-top",
+   "start": [
+    0,
+    13.365
+   ],
+   "end": [
+    1.914,
+    13.365
+   ],
+   "leftWidth": 0.3,
+   "rightWidth": 0,
+   "connections": [
+    {
+     "at": "end",
+     "to": "w-bay-w",
+     "toEnd": "start"
+    }
+   ]
+  },
+  {
+   "id": "w-bay-w",
+   "start": [
+    1.914,
+    13.365
+   ],
+   "end": [
+    1.914,
+    14.85
+   ],
+   "leftWidth": 0.3,
+   "rightWidth": 0,
+   "connections": [
+    {
+     "at": "end",
+     "to": "w-bay-nw",
+     "toEnd": "start"
+    }
+   ]
+  },
+  {
+   "id": "w-bay-nw",
+   "start": [
+    1.914,
+    14.85
+   ],
+   "end": [
+    3.399,
+    16.368
+   ],
+   "leftWidth": 0.3,
+   "rightWidth": 0,
+   "connections": [
+    {
+     "at": "end",
+     "to": "w-bay-n",
+     "toEnd": "start"
+    }
+   ]
+  },
+  {
+   "id": "w-bay-n",
+   "start": [
+    3.399,
+    16.368
+   ],
+   "end": [
+    6.171,
+    16.368
+   ],
+   "leftWidth": 0.3,
+   "rightWidth": 0,
+   "connections": [
+    {
+     "at": "end",
+     "to": "w-bay-ne",
+     "toEnd": "start"
+    }
+   ]
+  },
+  {
+   "id": "w-bay-ne",
+   "start": [
+    6.171,
+    16.368
+   ],
+   "end": [
+    7.92,
+    14.85
+   ],
+   "leftWidth": 0.3,
+   "rightWidth": 0,
+   "connections": [
+    {
+     "at": "end",
+     "to": "w-bay-e",
+     "toEnd": "start"
+    }
+   ]
+  },
+  {
+   "id": "w-bay-e",
+   "start": [
+    7.92,
+    14.85
+   ],
+   "end": [
+    7.92,
+    12.243
+   ],
+   "leftWidth": 0.3,
+   "rightWidth": 0,
+   "connections": [
+    {
+     "at": "end",
+     "to": "w-living-n",
+     "toEnd": "start"
+    }
+   ]
+  },
+  {
+   "id": "w-living-n",
+   "start": [
+    7.92,
+    12.243
+   ],
+   "end": [
+    16.335,
+    12.243
+   ],
+   "leftWidth": 0.3,
+   "rightWidth": 0,
+   "connections": [
+    {
+     "at": "end",
+     "to": "w-step",
+     "toEnd": "start"
+    }
+   ]
+  },
+  {
+   "id": "w-step",
+   "start": [
+    16.335,
+    12.243
+   ],
+   "end": [
+    16.335,
+    13.365
+   ],
+   "leftWidth": 0.3,
+   "rightWidth": 0,
+   "connections": [
+    {
+     "at": "end",
+     "to": "w-ne-n",
+     "toEnd": "start"
+    }
+   ]
+  },
+  {
+   "id": "w-ne-n",
+   "start": [
+    16.335,
+    13.365
+   ],
+   "end": [
+    23.925,
+    13.365
+   ],
+   "leftWidth": 0.3,
+   "rightWidth": 0,
+   "connections": [
+    {
+     "at": "end",
+     "to": "w-east",
+     "toEnd": "start"
+    }
+   ]
+  },
+  {
+   "id": "w-east",
+   "start": [
+    23.925,
+    13.365
+   ],
+   "end": [
+    23.925,
+    0
+   ],
+   "leftWidth": 0.3,
+   "rightWidth": 0,
+   "connections": [
+    {
+     "at": "end",
+     "to": "w-south",
+     "toEnd": "start"
+    }
+   ]
+  },
+  {
+   "id": "w-south",
+   "start": [
+    23.925,
+    0
+   ],
+   "end": [
+    0,
+    0
+   ],
+   "leftWidth": 0.3,
+   "rightWidth": 0,
+   "connections": [
+    {
+     "at": "end",
+     "to": "w-west",
+     "toEnd": "start"
+    }
+   ]
+  },
+  {
+   "id": "w-kitchen-s",
+   "start": [
+    0,
+    7.689
+   ],
+   "end": [
+    7.92,
+    7.689
+   ],
+   "leftWidth": 0.075,
+   "rightWidth": 0.075,
+   "connections": [
+    {
+     "at": "start",
+     "to": "w-west"
+    }
+   ]
+  },
+  {
+   "id": "w-mid",
+   "start": [
+    7.92,
+    7.689
+   ],
+   "end": [
+    7.92,
+    4.389
+   ],
+   "leftWidth": 0.075,
+   "rightWidth": 0.075,
+   "connections": [
+    {
+     "at": "start",
+     "to": "w-kitchen-s",
+     "toEnd": "end"
+    }
+   ]
+  },
+  {
+   "id": "w-hall-n",
+   "start": [
+    7.92,
+    5.643
+   ],
+   "end": [
+    23.925,
+    5.643
+   ],
+   "leftWidth": 0.075,
+   "rightWidth": 0.075,
+   "connections": [
+    {
+     "at": "start",
+     "to": "w-mid"
+    },
+    {
+     "at": "end",
+     "to": "w-east"
+    }
+   ]
+  },
+  {
+   "id": "w-pantry-s",
+   "start": [
+    0,
+    6.369
+   ],
+   "end": [
+    4.29,
+    6.369
+   ],
+   "leftWidth": 0.075,
+   "rightWidth": 0.075,
+   "connections": [
+    {
+     "at": "start",
+     "to": "w-west"
+    }
+   ]
+  },
+  {
+   "id": "w-store-e",
+   "start": [
+    4.29,
+    7.689
+   ],
+   "end": [
+    4.29,
+    3.069
+   ],
+   "leftWidth": 0.075,
+   "rightWidth": 0.075,
+   "connections": [
+    {
+     "at": "start",
+     "to": "w-kitchen-s"
+    }
+   ]
+  },
+  {
+   "id": "w-bath-n",
+   "start": [
+    3.696,
+    3.069
+   ],
+   "end": [
+    8.316,
+    3.069
+   ],
+   "leftWidth": 0.075,
+   "rightWidth": 0.075,
+   "connections": []
+  },
+  {
+   "id": "w-bath-w",
+   "start": [
+    3.696,
+    3.069
+   ],
+   "end": [
+    3.696,
+    0
+   ],
+   "leftWidth": 0.075,
+   "rightWidth": 0.075,
+   "connections": [
+    {
+     "at": "start",
+     "to": "w-bath-n"
+    },
+    {
+     "at": "end",
+     "to": "w-south"
+    }
+   ]
+  },
+  {
+   "id": "w-bath-e",
+   "start": [
+    8.316,
+    3.069
+   ],
+   "end": [
+    8.316,
+    0
+   ],
+   "leftWidth": 0.075,
+   "rightWidth": 0.075,
+   "connections": [
+    {
+     "at": "start",
+     "to": "w-bath-n"
+    },
+    {
+     "at": "end",
+     "to": "w-south"
+    }
+   ]
+  },
+  {
+   "id": "w-family-w",
+   "start": [
+    16.17,
+    5.643
+   ],
+   "end": [
+    16.17,
+    0
+   ],
+   "leftWidth": 0.075,
+   "rightWidth": 0.075,
+   "connections": [
+    {
+     "at": "start",
+     "to": "w-hall-n"
+    },
+    {
+     "at": "end",
+     "to": "w-south"
+    }
+   ]
+  }
+ ],
+ "separators": [
+  {
+   "id": "sep-kitchen",
+   "start": [
+    7.92,
+    12.243
+   ],
+   "end": [
+    7.92,
+    7.689
+   ]
+  }
+ ],
+ "openings": [
+  {
+   "id": "window-1",
+   "wall": "w-west",
+   "kind": "window",
+   "position": 11.418,
+   "width": 1.2,
+   "sillHeight": 0.875,
+   "height": 1.3
+  },
+  {
+   "id": "window-2",
+   "wall": "w-west",
+   "kind": "window",
+   "position": 9.009,
+   "width": 1.3,
+   "sillHeight": 0.875,
+   "height": 1.3
+  },
+  {
+   "id": "window-3",
+   "wall": "w-west",
+   "kind": "window",
+   "position": 3.894,
+   "width": 1,
+   "sillHeight": 0.875,
+   "height": 1.3
+  },
+  {
+   "id": "window-4",
+   "wall": "w-west",
+   "kind": "window",
+   "position": 1.419,
+   "width": 1,
+   "sillHeight": 0.875,
+   "height": 1.3
+  },
+  {
+   "id": "window-5",
+   "wall": "w-south",
+   "kind": "window",
+   "position": 21.186,
+   "width": 1.5,
+   "sillHeight": 0.875,
+   "height": 1.3
+  },
+  {
+   "id": "window-6",
+   "wall": "w-south",
+   "kind": "window",
+   "position": 19.074,
+   "width": 1.2,
+   "sillHeight": 0.875,
+   "height": 1.3
+  },
+  {
+   "id": "window-7",
+   "wall": "w-south",
+   "kind": "window",
+   "position": 13.992,
+   "width": 1.1,
+   "sillHeight": 0.875,
+   "height": 1.3
+  },
+  {
+   "id": "window-8",
+   "wall": "w-south",
+   "kind": "window",
+   "position": 9.504,
+   "width": 1.2,
+   "sillHeight": 0.875,
+   "height": 1.3
+  },
+  {
+   "id": "window-9",
+   "wall": "w-south",
+   "kind": "window",
+   "position": 12.474,
+   "width": 1,
+   "sillHeight": 0,
+   "height": 2
+  },
+  {
+   "id": "door-10",
+   "wall": "w-south",
+   "kind": "door",
+   "position": 11.286,
+   "width": 1.2,
+   "operation": "swing",
+   "swingSide": "right",
+   "hingeEnd": "start",
+   "glazed": true,
+   "height": 2.1
+  },
+  {
+   "id": "window-11",
+   "wall": "w-east",
+   "kind": "window",
+   "position": 0.99,
+   "width": 1,
+   "sillHeight": 0.875,
+   "height": 1.3,
+   "operation": "sideHung"
+  },
+  {
+   "id": "window-12",
+   "wall": "w-east",
+   "kind": "window",
+   "position": 6.567,
+   "width": 0.9,
+   "sillHeight": 0.875,
+   "height": 1.3,
+   "operation": "sideHung"
+  },
+  {
+   "id": "window-13",
+   "wall": "w-east",
+   "kind": "window",
+   "position": 9.141,
+   "width": 1,
+   "sillHeight": 0.875,
+   "height": 1.3,
+   "operation": "sideHung"
+  },
+  {
+   "id": "window-14",
+   "wall": "w-east",
+   "kind": "window",
+   "position": 10.956,
+   "width": 0.9,
+   "sillHeight": 0.875,
+   "height": 1.3,
+   "operation": "sideHung"
+  },
+  {
+   "id": "window-15",
+   "wall": "w-ne-n",
+   "kind": "window",
+   "position": 1.056,
+   "width": 1.15,
+   "sillHeight": 0.875,
+   "height": 1.3
+  },
+  {
+   "id": "window-16",
+   "wall": "w-ne-n",
+   "kind": "window",
+   "position": 2.97,
+   "width": 1.15,
+   "sillHeight": 0.875,
+   "height": 1.3
+  },
+  {
+   "id": "window-17",
+   "wall": "w-ne-n",
+   "kind": "window",
+   "position": 4.752,
+   "width": 1,
+   "sillHeight": 0.875,
+   "height": 1.3
+  },
+  {
+   "id": "window-18",
+   "wall": "w-ne-n",
+   "kind": "window",
+   "position": 6.468,
+   "width": 1.15,
+   "sillHeight": 0.875,
+   "height": 1.3
+  },
+  {
+   "id": "window-19",
+   "wall": "w-living-n",
+   "kind": "window",
+   "position": 2.211,
+   "width": 2,
+   "sillHeight": 0.875,
+   "height": 1.3,
+   "leaves": 2,
+   "operation": "sideHung",
+   "swingSide": "right"
+  },
+  {
+   "id": "window-20",
+   "wall": "w-living-n",
+   "kind": "window",
+   "position": 5.511,
+   "width": 2,
+   "sillHeight": 0.875,
+   "height": 1.3,
+   "leaves": 2,
+   "operation": "sideHung",
+   "swingSide": "right"
+  },
+  {
+   "id": "window-21",
+   "wall": "w-bay-nw",
+   "kind": "window",
+   "position": 1.0618,
+   "width": 1.2,
+   "sillHeight": 0.875,
+   "height": 1.3
+  },
+  {
+   "id": "window-22",
+   "wall": "w-bay-n",
+   "kind": "window",
+   "position": 1.386,
+   "width": 2.3,
+   "sillHeight": 0.875,
+   "height": 1.3,
+   "leaves": 2
+  },
+  {
+   "id": "window-23",
+   "wall": "w-bay-ne",
+   "kind": "window",
+   "position": 0.5349,
+   "width": 1.2,
+   "sillHeight": 0.875,
+   "height": 1.3
+  },
+  {
+   "id": "door-24",
+   "wall": "w-store-e",
+   "kind": "door",
+   "position": 0.693,
+   "width": 0.8,
+   "swingSide": "right",
+   "hingeEnd": "start"
+  },
+  {
+   "id": "door-25",
+   "wall": "w-store-e",
+   "kind": "door",
+   "position": 3.795,
+   "width": 0.8,
+   "swingSide": "right",
+   "hingeEnd": "start"
+  },
+  {
+   "id": "door-26",
+   "wall": "w-bath-n",
+   "kind": "door",
+   "position": 2.079,
+   "width": 0.8,
+   "swingSide": "right",
+   "hingeEnd": "start"
+  },
+  {
+   "id": "door-27",
+   "wall": "w-kitchen-s",
+   "kind": "door",
+   "position": 6.105,
+   "width": 0.9,
+   "swingSide": "left",
+   "hingeEnd": "start"
+  },
+  {
+   "id": "door-28",
+   "wall": "w-hall-n",
+   "kind": "door",
+   "position": 1.485,
+   "width": 0.9,
+   "swingSide": "left",
+   "hingeEnd": "start"
+  },
+  {
+   "id": "door-29",
+   "wall": "w-hall-n",
+   "kind": "door",
+   "position": 2.904,
+   "width": 0.9,
+   "swingSide": "left",
+   "hingeEnd": "end"
+  },
+  {
+   "id": "door-30",
+   "wall": "w-hall-n",
+   "kind": "door",
+   "position": 10.065,
+   "width": 1.1,
+   "swingSide": "left",
+   "hingeEnd": "start"
+  }
+ ],
+ "rooms": [
+  {
+   "id": "room-1",
+   "name": "Eat-in Kitchen",
+   "use": "kitchen",
+   "point": [
+    5.61,
+    10.659
+   ]
+  },
+  {
+   "id": "room-2",
+   "name": "Formal Living / Formal Dining",
+   "use": "living",
+   "point": [
+    16.995,
+    7.854
+   ]
+  },
+  {
+   "id": "room-3",
+   "name": "Pantry",
+   "use": "storage",
+   "point": [
+    1.98,
+    6.996
+   ]
+  },
+  {
+   "id": "room-4",
+   "name": "Laundry Storage",
+   "use": "utility",
+   "point": [
+    1.815,
+    4.554
+   ]
+  },
+  {
+   "id": "room-5",
+   "name": "1/2 Bath",
+   "use": "toilet",
+   "point": [
+    5.94,
+    1.419
+   ]
+  },
+  {
+   "id": "room-6",
+   "name": "Entrance",
+   "use": "hall",
+   "point": [
+    11.055,
+    2.739
+   ]
+  },
+  {
+   "id": "room-7",
+   "name": "Family",
+   "use": "living",
+   "point": [
+    20.295,
+    2.904
+   ]
+  }
+ ],
+ "items": [
+  {
+   "id": "item-1",
+   "type": "kitchenCabinet",
+   "position": [
+    0.297,
+    10.263
+   ],
+   "width": 4.1,
+   "depth": 0.6,
+   "rotation": 90
+  },
+  {
+   "id": "item-2",
+   "type": "kitchenCabinet",
+   "position": [
+    2.937,
+    8.019
+   ],
+   "width": 3.7,
+   "depth": 0.6
+  },
+  {
+   "id": "item-3",
+   "type": "kitchenIsland",
+   "position": [
+    3.465,
+    10.659
+   ],
+   "width": 1,
+   "depth": 2.6
+  },
+  {
+   "id": "item-4",
+   "type": "diningTable",
+   "position": [
+    4.785,
+    14.355
+   ],
+   "width": 1.65,
+   "depth": 1.65
+  },
+  {
+   "id": "item-5",
+   "type": "diningChair",
+   "position": [
+    3.399,
+    14.289
+   ],
+   "width": 0.5,
+   "depth": 0.5,
+   "rotation": 270
+  },
+  {
+   "id": "item-6",
+   "type": "diningChair",
+   "position": [
+    6.171,
+    14.289
+   ],
+   "width": 0.5,
+   "depth": 0.5,
+   "rotation": 90
+  },
+  {
+   "id": "item-7",
+   "type": "diningChair",
+   "position": [
+    4.686,
+    12.804
+   ],
+   "width": 0.5,
+   "depth": 0.5,
+   "rotation": 180
+  },
+  {
+   "id": "item-8",
+   "type": "diningChair",
+   "position": [
+    4.686,
+    15.774
+   ],
+   "width": 0.5,
+   "depth": 0.5
+  },
+  {
+   "id": "item-9",
+   "type": "diningTable",
+   "position": [
+    11.385,
+    9.108
+   ],
+   "width": 3,
+   "depth": 1.65
+  },
+  {
+   "id": "item-10",
+   "type": "diningChair",
+   "position": [
+    10.89,
+    10.23
+   ],
+   "width": 0.5,
+   "depth": 0.5
+  },
+  {
+   "id": "item-11",
+   "type": "diningChair",
+   "position": [
+    11.781,
+    10.23
+   ],
+   "width": 0.5,
+   "depth": 0.5
+  },
+  {
+   "id": "item-12",
+   "type": "diningChair",
+   "position": [
+    10.89,
+    7.953
+   ],
+   "width": 0.5,
+   "depth": 0.5,
+   "rotation": 180
+  },
+  {
+   "id": "item-13",
+   "type": "diningChair",
+   "position": [
+    11.781,
+    7.953
+   ],
+   "width": 0.5,
+   "depth": 0.5,
+   "rotation": 180
+  },
+  {
+   "id": "item-14",
+   "type": "diningChair",
+   "position": [
+    9.405,
+    9.108
+   ],
+   "width": 0.5,
+   "depth": 0.5,
+   "rotation": 270
+  },
+  {
+   "id": "item-15",
+   "type": "diningChair",
+   "position": [
+    13.299,
+    9.108
+   ],
+   "width": 0.5,
+   "depth": 0.5,
+   "rotation": 90
+  },
+  {
+   "id": "item-16",
+   "type": "sofa",
+   "position": [
+    19.899,
+    12.375
+   ],
+   "width": 1.9,
+   "depth": 0.85
+  },
+  {
+   "id": "item-17",
+   "type": "armchair",
+   "position": [
+    18.051,
+    11.814
+   ],
+   "width": 0.8,
+   "depth": 0.8
+  },
+  {
+   "id": "item-18",
+   "type": "sofa",
+   "position": [
+    17.886,
+    10.329
+   ],
+   "width": 1.7,
+   "depth": 0.8,
+   "rotation": 270
+  },
+  {
+   "id": "item-19",
+   "type": "coffeeTable",
+   "position": [
+    19.8,
+    10.428
+   ],
+   "width": 1.4,
+   "depth": 1.4
+  },
+  {
+   "id": "item-20",
+   "type": "other",
+   "position": [
+    23.331,
+    9.834
+   ],
+   "width": 1.2,
+   "depth": 1.4,
+   "name": "Fireplace"
+  },
+  {
+   "id": "item-21",
+   "type": "other",
+   "position": [
+    21.714,
+    6.039
+   ],
+   "width": 2,
+   "depth": 0.35,
+   "name": "Bench"
+  },
+  {
+   "id": "item-22",
+   "type": "armchair",
+   "position": [
+    19.635,
+    2.475
+   ],
+   "width": 0.9,
+   "depth": 0.9,
+   "rotation": 270
+  },
+  {
+   "id": "item-23",
+   "type": "armchair",
+   "position": [
+    19.635,
+    0.858
+   ],
+   "width": 0.9,
+   "depth": 0.9,
+   "rotation": 270
+  },
+  {
+   "id": "item-24",
+   "type": "other",
+   "position": [
+    16.533,
+    1.914
+   ],
+   "width": 0.6,
+   "depth": 2.6,
+   "name": "Built-in unit"
+  },
+  {
+   "id": "item-25",
+   "type": "other",
+   "position": [
+    23.694,
+    1.188
+   ],
+   "width": 0.8,
+   "depth": 1.5,
+   "name": "Built-in bench"
+  },
+  {
+   "id": "item-26",
+   "type": "toilet",
+   "position": [
+    3.993,
+    0.825
+   ],
+   "width": 0.4,
+   "depth": 0.7,
+   "rotation": 270
+  },
+  {
+   "id": "item-27",
+   "type": "basin",
+   "position": [
+    4.191,
+    2.574
+   ],
+   "width": 0.5,
+   "depth": 0.45
+  },
+  {
+   "id": "item-28",
+   "type": "washingMachine",
+   "position": [
+    7.854,
+    1.98
+   ],
+   "width": 0.6,
+   "depth": 0.6,
+   "rotation": 270
+  },
+  {
+   "id": "item-29",
+   "type": "tumbleDryer",
+   "position": [
+    7.854,
+    0.924
+   ],
+   "width": 0.6,
+   "depth": 0.6,
+   "rotation": 270
+  }
+ ],
+ "stairs": [
+  {
+   "id": "stair-1",
+   "from": "ground",
+   "to": "first",
+   "start": [
+    12.87,
+    4.9995
+   ],
+   "direction": 90,
+   "width": 1.2,
+   "segments": [
+    {
+     "type": "flight",
+     "risers": 8,
+     "length": 1.94
+    },
+    {
+     "type": "landing",
+     "turn": "right",
+     "angle": 90
+    },
+    {
+     "type": "flight",
+     "risers": 8,
+     "length": 1.94
+    }
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "id": "label-stair",
+   "text": "16 Stg. 17.5/27.7",
+   "size": 0.3,
+   "position": [
+    14.124,
+    3.564
+   ],
+   "rotation": 270
+  }
+ ],
+ "compasses": [
+  {
+   "id": "compass-1",
+   "position": [
+    25.245,
+    15.279
+   ],
+   "size": 1.6,
+   "symbol": "arrow"
+  }
+ ]
+}
