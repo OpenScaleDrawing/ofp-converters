@@ -539,6 +539,9 @@ export default function suite (s: SuiteContext): Case[] {
           'guard /mode: the rebuild does not take this key from core, so nothing guards it'
         ]), `ignored ${show(notes.ignored)}`)
         check(got.mode === 'basic' && got.name === 'Drawing' && got.units === 'm', `the rest did not apply: ${show(got)}`)
+        // Metadata and views of the wrong shape.
+        const shapes = imported(ofpWith({}, { metadata: 'Drawing', views: {} }), 'metadata and views of the wrong shape')
+        check(show(shapes.notes.notCarried.map(n => `${n.pointer}: ${n.reason}`)) === show(['/metadata: it is not an object', '/views: it is not a list']), `not carried ${show(shapes.notes.notCarried)}`)
         // A file residue that is not an object is no file residue.
         const listed = ofpWith({})
         listed.extensions = { simpledraw: [] }
