@@ -1,0 +1,9 @@
+
+Lost
+  Nothing.
+
+Kept in the file, but other tools won't show
+  5 lines with arrowheads or other line ends
+      l-NWE_lySFMg l-Pd5WcH_duG l-3LL0eZi7uD l-9YF54Mh76x l-7vDy90qg1v
+  1 dashed line with a different dash length
+      l-SxCa95CzZE

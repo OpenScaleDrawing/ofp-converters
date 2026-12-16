@@ -1,0 +1,11 @@
+
+Lost
+  Nothing.
+
+Kept in the file, but other tools won't show
+  2 compasses with their own label or proportions
+      i-T38cO4AHVm i-H2GIb9L4TQ
+  3 compasses pointing different ways; other tools point them all up
+      i-7APlKitZHr i-T38cO4AHVm i-H2GIb9L4TQ
+  2 scale bars (SimpleDraw's ticks, labels and thickness)
+      i-VvPqY7pcR- i-l719JEjVcx

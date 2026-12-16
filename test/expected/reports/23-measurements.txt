@@ -1,0 +1,13 @@
+
+Lost
+  Nothing.
+
+Kept in the file, but other tools won't show
+  1 table drawn with chairs (4 chairs)
+      i-5B2fBNS4nP
+  1 line with arrowheads or other line ends
+      l-BVA8MuL_pP
+  3 lines and items with measurement figures other tools won't show (intervals, item sizes, gaps)
+      l-qZFNRVyNiV i-2QCTKbsSI1 i-5B2fBNS4nP
+  1 dimension that may show a different length or be drawn differently
+      l-F8CLn8x_lK
