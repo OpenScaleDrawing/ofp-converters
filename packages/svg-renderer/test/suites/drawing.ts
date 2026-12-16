@@ -249,6 +249,15 @@ test('joined walls with a styled width: outlines written after every fill, squar
   }
 })
 
+test('a dashed wall outline ends in butt caps, so its dashes keep the pattern\'s lengths', () => {
+  const svg = svgOf({
+    openfloorplan: '0.0.1',
+    walls: [{ id: 'a', start: [0, 0], end: [3, 0], leftWidth: 0, rightWidth: 0.3, style: { stroke: '#cc0000', width: 0.06, dash: 'dashed' } }]
+  })
+  assert.deepEqual(attrs(drawn(svg, 'a'), 'stroke-linecap'), ['butt'])
+  assert.equal(attrs(drawn(svg, 'a'), 'stroke-dasharray').length, 1)
+})
+
 test('rotations are written reduced to 0..360, as their boxes are computed', () => {
   const svg = svgOf({
     openfloorplan: '0.0.1',

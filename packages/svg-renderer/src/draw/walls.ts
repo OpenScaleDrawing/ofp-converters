@@ -38,9 +38,9 @@ export function exposedRuns (ring: Ring): { runs: Vec2[][], closed: boolean } {
 /**
  * Draws one wall's geometry on a plan: its fill, and its outline in a
  * second group written after every wall's fill in the band, so no fill
- * covers a neighbour's outline at a mitre. Outline runs end in square caps,
- * so where two walls' runs meet at a right-angled corner the corner square
- * is covered.
+ * covers a neighbour's outline at a mitre. Solid outline runs end in square
+ * caps, so where two walls' runs meet at a right-angled corner the corner
+ * square is covered; dashed runs end in butt caps, so dashes keep their length.
  */
 export function drawWall (ctx: DrawContext, target: Target, me: ModelElement, g: WallGeometry): void {
   if (g.status === 'dropped') return
@@ -65,7 +65,11 @@ export function drawWall (ctx: DrawContext, target: Target, me: ModelElement, g:
   }
   const d = ringsPath(closed) + linesPath(open)
   if (d === '') return
-  const outline = el('path', [['d', d], ['fill', 'none'], ['stroke-linejoin', 'miter'], ['stroke-linecap', 'square'], ...ctx.stroke(style)])
+  const strokeAttrs = ctx.stroke(style)
+  // Square caps would lengthen every dash of a dashed outline, so they are
+  // used only for solid strokes.
+  const dashed = strokeAttrs.some(([name, value]) => name === 'stroke-dasharray' && value !== undefined)
+  const outline = el('path', [['d', d], ['fill', 'none'], ['stroke-linejoin', 'miter'], ['stroke-linecap', dashed ? 'butt' : 'square'], ...strokeAttrs])
   ctx.add(target, key, elementGroup(me.id, [outline], [['data-ofp-part', 'outline']]), box, 1)
 }
 

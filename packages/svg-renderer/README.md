@@ -22,7 +22,7 @@ Every option is optional.
 | `style` | `true` | `false` ignores the file's style. |
 | `levels` | all | The level ids to show. |
 | `bounds` | `false` | Frame the drawing to the view's bounds. |
-| `idPrefix` | a hash of the input | Prefix for the ids inside the SVG, so two drawings on one page do not collide. |
+| `idPrefix` | a hash of the repaired file | Prefix for the ids inside the SVG, so two drawings on one page do not collide. |
 | `hairline` | `'non-scaling'` | Lines with no width of their own: 1 px whatever the zoom (`'non-scaling'`), or a fixed 0.005 m (`'fixed'`). |
 
 ## Result
