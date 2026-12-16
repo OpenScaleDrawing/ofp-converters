@@ -33,7 +33,9 @@
     "consumer-check": "node tools/consumer-check.mjs",
     "gen-types": "node tools/gen-types.ts",
     "update-golden": "node tools/update-golden.ts --write",
-    "review-page": "node tools/review-page.ts"
+    "review-page": "node tools/review-page.ts",
+    "gen-bidi": "node tools/gen-bidi.ts",
+    "bundle": "node tools/bundle.ts"
   },
   "dependencies": {
     "@open-scale-drawing/plan-geometry": "file:../plan-geometry",
