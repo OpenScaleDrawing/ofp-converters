@@ -105,7 +105,7 @@ export function optionalNumber (r: Report, x: unknown, name: string, fallback: n
     r.note('invalid-value', `${name} is ${show(x)}, not a finite number, so the default ${fallback} is used.`)
     return fallback
   }
-  if (rule.length === true && x < 0) {
+  if (rule.length === true && rule.positive !== true && rule.min === undefined && x < 0) {
     r.note('invalid-value', `${name} is ${x} m, below 0, so 0 is used.`)
     return 0
   }
