@@ -18,8 +18,12 @@ import { notesProblems } from './import/notes.ts'
 import { readOfp } from './import/read.ts'
 import { rebuild, type RebuildNotes } from './import/rebuild.ts'
 import { unlandedSimpleDrawKinds } from './landed.ts'
-import { ELEMENT_ARRAYS, RefusedError, ValueRefusedError, loadSimpleDraw, type Removed, type Repair } from './load.ts'
-import { canvasFromView, forwardHeader, headerEntries } from './sections/envelope.ts'
+import { ARRAY_OF_TYPE, ELEMENT_ARRAYS, RefusedError, ValueRefusedError, loadSimpleDraw, parseSimpleDraw, type Removed, type Repair } from './load.ts'
+import { canvasFromView, forwardHeader, headerEntries, headerListed, rebuildHeader } from './sections/envelope.ts'
+import { exportReport, fileLevelEntries, type Listed } from './report/build.ts'
+import { HEADER_ID } from './report/kinds-export.ts'
+import type { Declaration } from './report/declarations.ts'
+import { formatReport, type Report } from './report/format.ts'
 import { freePoints } from './sections/points.ts'
 
 // A file holding kinds this build does not convert yet.
@@ -45,6 +49,11 @@ export interface ExportOptions {
   // Test only: changes the OFP document after it is complete and before it is
   // serialised, so a test can show the write-time check stops a faulty file.
   fault?: (doc: JsonObject) => void
+  // Test only: the declarations the report's cross-check reads, so a test can
+  // withdraw one and see the catch-all fill.
+  declarations?: readonly Declaration[]
+  // The input's and output's names, for the report's first line.
+  names?: { input: string, output: string }
 }
 
 export interface ExportResult {
@@ -57,6 +66,8 @@ export interface ExportResult {
   attachmentsRemoved: string[]
   // What the load changed silently, which the forward rules read.
   repairs: Repair[]
+  report: Report
+  reportText: string
 }
 
 // The data arrays whose rebuilt order differs from the original's, each with the
@@ -111,7 +122,8 @@ function writeTimeCheck (bytes: Uint8Array, target: JsonObject): string {
 }
 
 export function toOfp (input: string | Json, options: ExportOptions = {}): ExportResult {
-  const lv = loadSimpleDraw(input)
+  const original = typeof input === 'string' ? parseSimpleDraw(input) : input
+  const lv = loadSimpleDraw(original)
   const unlanded = unlandedSimpleDrawKinds(lv.view)
   if (unlanded.length > 0) throw new NotConvertedError(unlanded)
 
@@ -139,5 +151,21 @@ export function toOfp (input: string | Json, options: ExportOptions = {}): Expor
   const ofp = inSchemaOrder(doc)
   const bytes = new TextEncoder().encode(JSON.stringify(ofp, null, 2) + '\n')
   const checkedSha256 = writeTimeCheck(bytes, lv.target)
-  return { ofp, bytes, checkedSha256, removed: lv.removed, attachmentsRemoved: lv.attachmentsRemoved, repairs: lv.repairs }
+
+  const listed: Listed = new Map()
+  for (const k of headerListed(lv.view)) listed.set(k, new Set([...(listed.get(k) ?? []), HEADER_ID]))
+  const entries = fileLevelEntries({
+    target: lv.target,
+    loaded: lv.view,
+    rebuiltHeader: rebuildHeader(core, canvas),
+    header: { set, unset },
+    elements: elements as JsonObject[],
+    listOf: el => (typeof el.type === 'string' ? ARRAY_OF_TYPE[el.type] : undefined)
+  })
+  const report = exportReport(
+    { original: original as JsonObject, removed: lv.removed, attachmentsRemoved: lv.attachmentsRemoved, listed, entries },
+    options.names ?? { input: 'input', output: 'input.ofp.json' },
+    options.declarations
+  )
+  return { ofp, bytes, checkedSha256, removed: lv.removed, attachmentsRemoved: lv.attachmentsRemoved, repairs: lv.repairs, report, reportText: formatReport(report) }
 }

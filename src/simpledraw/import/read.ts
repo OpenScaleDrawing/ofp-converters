@@ -8,7 +8,21 @@ import { READ_AS_VERSION } from '../../ofp/defaults.ts'
 import { readFileResidue, type FileResidue, type IgnoredEntry, type IgnoredPart } from '../file-residue.ts'
 import { GUARDED_KEYS, entryKey, guardFingerprint } from '../sections/envelope.ts'
 
-export class OfpRefusedError extends Error {}
+// Why a file was refused, as the report names it: not JSON, JSON that is not an
+// object (what it is instead), or an object with no version string.
+export type Refusal = { kind: 'not-json' } | { kind: 'not-an-object', is: string } | { kind: 'no-version' }
+
+export class OfpRefusedError extends Error {
+  readonly refusal: Refusal
+  constructor (message: string, refusal: Refusal) {
+    super(message)
+    this.refusal = refusal
+  }
+}
+
+// What a JSON value that is not an object is, in words.
+const whatJson = (v: Json): string =>
+  v === null ? 'JSON null' : Array.isArray(v) ? 'a JSON array' : `a JSON ${typeof v}`
 
 // The data as a JSON object; anything else is refused, as OFP's reader rules require.
 export function parseOfp (input: string | Uint8Array): JsonObject {
@@ -18,9 +32,9 @@ export function parseOfp (input: string | Uint8Array): JsonObject {
     const text = typeof input === 'string' ? input : new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(input)
     doc = JSON.parse(text) as Json
   } catch (e) {
-    throw new OfpRefusedError(`the data is not JSON (${(e as Error).message})`)
+    throw new OfpRefusedError(`the data is not JSON (${(e as Error).message})`, { kind: 'not-json' })
   }
-  if (!isJsonObject(doc)) throw new OfpRefusedError('the data is not a JSON object')
+  if (!isJsonObject(doc)) throw new OfpRefusedError('the data is not a JSON object', { kind: 'not-an-object', is: whatJson(doc) })
   return doc
 }
 
@@ -46,7 +60,7 @@ export interface ReadOfp {
 // JSON object or has no `openfloorplan` version string.
 export function readOfp (input: string | Uint8Array | JsonObject): ReadOfp {
   const asRead = typeof input === 'string' || input instanceof Uint8Array ? parseOfp(input) : clone(input)
-  if (typeof asRead.openfloorplan !== 'string') throw new OfpRefusedError('the file has no openfloorplan version string')
+  if (typeof asRead.openfloorplan !== 'string') throw new OfpRefusedError('the file has no openfloorplan version string', { kind: 'no-version' })
   const doc = clone(asRead)
   const out: ReadOfp = { asRead, doc, ignoredParts: [], ignoredGuards: [], guards: new Map() }
   if (asRead.openfloorplan !== READ_AS_VERSION) {
