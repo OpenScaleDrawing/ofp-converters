@@ -195,6 +195,10 @@ other limit is left out whole, never truncated. Both are reported.
   scanned plan or site photo at a useful resolution fits, and the SVG, which
   carries each picture as base64 (a third larger), stays a size a browser
   opens.
+- **Images, 50 MB together in one drawing**, each distinct picture counted
+  once: a few large scans fit. Each picture is written once however many
+  images show it, so a file naming one picture many times cannot multiply
+  the SVG; the budget bounds a file naming many different ones.
 
 ## Characters XML cannot carry
 
@@ -449,15 +453,22 @@ stairs and items. These are its readings:
   text: UTF-8 whose first element, after any XML declaration, comments and a
   DOCTYPE without an internal subset, is `svg`. The `data:` URL written into
   the drawing takes its media type from that sniff, never from a label or a
-  file name, so HTML labelled `image/png` is not passed on. The picture goes
-  in an `<image>`, so an SVG picture's own markup never joins the drawing,
-  and browsers draw it with its scripts off and its links unloaded. The
-  `<image>` uses `xlink:href`, declared on the element, because desktop
-  editors such as Inkscape 1.2 read nothing else and every browser still
-  reads it. It is placed by the placement rule and flipped back, like text,
-  with `preserveAspectRatio="none"` (the spec stretches a picture to
-  fill its rectangle). Without usable bytes, an image is an empty frame of
-  its size, placed the same way, and the report's `images` list says why.
+  file name, so HTML labelled `image/png` is not passed on. An SVG picture
+  must be inert: a DOCTYPE or a processing instruction such as
+  `xml-stylesheet` before its `svg` element makes it no image, because a
+  desktop editor opening it may fetch what they name. The picture goes in an
+  `<image>`, so an SVG picture's own markup never joins the drawing, and
+  browsers draw it with its scripts off and its links unloaded. Each
+  distinct picture is defined once, in `<defs>`, as a `<symbol>` with a unit
+  `viewBox` holding a unit-square `<image>`; each image element is a `<use>`
+  of it whose `width` and `height` stretch it (`preserveAspectRatio="none"`
+  on both: the spec stretches a picture to fill its rectangle). Links use
+  `xlink:href`, the namespace declared on the root, because desktop editors
+  such as Inkscape 1.2 read nothing else and every browser still reads it.
+  The `<use>` is placed by the placement rule and flipped back, like text.
+  Without usable bytes, or past the drawing's image budget, an image is an
+  empty frame of its size, placed the same way, and the report's `images`
+  list says why.
 - **Not drawn in this version:** compass roses and scale bars, each reported
   once by id; they wait for the symbol library.
 - **Wall geometry notes** are reported: those for a wall not drawn at all

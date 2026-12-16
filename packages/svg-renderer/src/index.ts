@@ -52,6 +52,7 @@ export interface RenderResult {
 export const FRAME_MARGIN = 0.5
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
+const XLINK_NS = 'http://www.w3.org/1999/xlink'
 
 /**
  * Renders an OFP file, given as its text, its UTF-8 bytes or already parsed,
@@ -69,13 +70,13 @@ export function render (input: string | Uint8Array | object, options: RenderOpti
   if (layout.automatic) {
     report.layout.push({ row: 'layout', message: 'the levels\' plans overlap where their offsets put them, so they were laid out in a row, lowest first, 1 m apart; sheet elements stay in drawing coordinates' })
   }
-  const drawn = drawModel(model, layout, { hairline: options.hairline ?? 'non-scaling', itemSymbols: options.itemSymbols !== false, ...(options.assets ? { assets: options.assets } : {}) })
+  const prefix = idPrefix(result.doc, options.idPrefix)
+  const drawn = drawModel(model, layout, { hairline: options.hairline ?? 'non-scaling', itemSymbols: options.itemSymbols !== false, idPrefix: prefix, ...(options.assets ? { assets: options.assets } : {}) })
   report.repaired.push(...drawn.repaired)
   report.dropped.push(...drawn.dropped)
   report.notDrawn.push(...drawn.notDrawn)
   report.images.push(...drawn.images)
 
-  const prefix = idPrefix(result.doc, options.idPrefix)
   let frame = frameOf(drawn, layout)
   let clip: SvgNode | undefined
   let clipId: string | undefined
@@ -99,10 +100,16 @@ export function render (input: string | Uint8Array | object, options: RenderOpti
   }
 
   const content = el('g', [['transform', 'scale(1,-1)'], ['clip-path', clipId ? `url(#${clipId})` : undefined]], drawn.drawing.nodes(layout.levels))
+  // Each picture once: a unit square its images stretch to their own size.
+  const pictures = drawn.pictures.map(p => el('symbol', [['id', p.id], ['viewBox', '0 0 1 1'], ['preserveAspectRatio', 'none']], [
+    el('image', [['width', 1], ['height', 1], ['preserveAspectRatio', 'none'], ['xlink:href', p.href]])
+  ]))
+  const defs = [...(clip ? [clip] : []), ...pictures]
   const svg = el('svg', [
     ['xmlns', SVG_NS],
+    ['xmlns:xlink', pictures.length > 0 ? XLINK_NS : undefined],
     ['viewBox', [frame.minX, -frame.maxY, frame.maxX - frame.minX, frame.maxY - frame.minY]]
-  ], clip ? [el('defs', [], [clip]), content] : [content])
+  ], defs.length > 0 ? [el('defs', [], defs), content] : [content])
 
   const writer = new Writer()
   const text = writer.write(svg)

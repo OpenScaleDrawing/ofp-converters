@@ -1,14 +1,15 @@
 // Images (spec section 10): drawn only from bytes the caller supplies or a
 // `data:` URL in the file, sniffed by content, carried as a base64 `data:`
-// URL whose media type comes from the sniff; otherwise an empty frame, and
-// the report names the image. Placed by the placement rule and
-// counter-flipped, so the picture's top row is at the top.
+// URL whose media type comes from the sniff, defined once per picture and
+// shown by a <use>; otherwise an empty frame, and the report names the
+// image. Placed by the placement rule and counter-flipped, so the picture's
+// top row is at the top.
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { render, type RenderOptions } from '../../src/index.ts'
-import { base64, parseDataUrl, sniffImage } from '../../src/images.ts'
-import { MAX_IMAGE_BYTES } from '../../src/read/limits.ts'
+import { base64, parseDataUrl, Pictures, sniffImage } from '../../src/images.ts'
+import { MAX_DRAWING_IMAGE_BYTES, MAX_IMAGE_BYTES } from '../../src/read/limits.ts'
 import { png } from '../lib/png.ts'
 import { attrs, drawn } from '../lib/svg.ts'
 import { assertWellFormedXml } from '../lib/xml.ts'
@@ -42,11 +43,15 @@ function renderImages (images: Obj[], options: RenderOptions = {}): { svg: strin
   return { svg, result }
 }
 
-/** The one drawn image's href, or undefined when it is drawn as a frame. */
+/** The picture a drawn image shows (the href of the symbol its <use> names), or undefined when it is drawn as a frame. */
 function hrefOf (svg: string, id = 'img'): string | undefined {
   const g = drawn(svg, id)
   if (g.includes('<rect ')) return undefined
-  return attrs(g, 'xlink:href')[0]
+  const ref = attrs(g, 'xlink:href')[0]
+  assert.ok(ref.startsWith('#'), ref)
+  const m = new RegExp(`<symbol id="${ref.slice(1)}" viewBox="0 0 1 1" preserveAspectRatio="none"><image width="1" height="1" preserveAspectRatio="none" xlink:href="([^"]*)"/></symbol>`).exec(svg)
+  assert.ok(m, `no picture ${ref}`)
+  return m[1]
 }
 
 // ---- sniffing and data: URLs ----
@@ -60,6 +65,12 @@ test('each signature: PNG, JPEG and WebP by their bytes, SVG by its text; HTML i
   assert.equal(sniffImage(HTML), undefined)
   assert.equal(sniffImage(utf8('<svgfoo/>')), undefined)
   assert.equal(sniffImage(utf8('<!DOCTYPE svg [<!ENTITY a "b">]><svg/>')), undefined, 'a DOCTYPE with an internal subset is refused')
+  // Inert SVG only: any DOCTYPE, or a processing instruction, could name something an editor fetches.
+  assert.equal(sniffImage(utf8('<!DOCTYPE svg><svg/>')), undefined, 'a DOCTYPE is refused')
+  assert.equal(sniffImage(utf8('<!DOCTYPE svg SYSTEM "http://example.com/svg.dtd"><svg/>')), undefined, 'an external DOCTYPE is refused')
+  assert.equal(sniffImage(utf8('<?xml-stylesheet href="http://example.com/s.css"?><svg/>')), undefined, 'xml-stylesheet is refused')
+  assert.equal(sniffImage(utf8('<?xml version="1.0"?><?xml-stylesheet href="s.css"?><svg/>')), undefined, 'xml-stylesheet after the declaration is refused')
+  assert.equal(sniffImage(utf8('<!-- c --><?xml version="1.0"?><svg/>')), undefined, 'a declaration not first is refused')
   assert.equal(sniffImage(new Uint8Array([0xff, 0xfe, 0x3c, 0])), undefined, 'not UTF-8')
 })
 
@@ -82,12 +93,62 @@ test('a data: URL with a charset and percent-encoding is decoded; base64 with sp
 
 // ---- drawing ----
 
-test('a PNG in a data: URL is drawn as an <image> carrying it (xlink:href, which desktop editors read too), stretched to width by height', () => {
-  const { svg, result } = renderImages([image(`data:image/png;base64,${b64(redTop)}`)])
-  const g = drawn(svg, 'img')
-  assert.match(g, /^<g data-ofp-id="img"><image transform="translate\(10,5\) scale\(1,-1\)" x="-1" y="-0\.5" width="2" height="1" preserveAspectRatio="none" xmlns:xlink="http:\/\/www\.w3\.org\/1999\/xlink" xlink:href="data:image\/png;base64,/)
+test('a PNG in a data: URL is defined once as a unit-square <image> (xlink:href, which desktop editors read too) and shown by a <use> stretched to width by height', () => {
+  const { svg, result } = renderImages([image(`data:image/png;base64,${b64(redTop)}`)], { idPrefix: 'p' })
+  assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" xmlns:xlink="http:\/\/www\.w3\.org\/1999\/xlink" viewBox="[^"]*"><defs><symbol id="p-image-1" /)
+  assert.equal(drawn(svg, 'img'), '<g data-ofp-id="img"><use transform="translate(10,5) scale(1,-1)" x="-1" y="-0.5" width="2" height="1" xlink:href="#p-image-1"/></g>')
   assert.equal(hrefOf(svg), `data:image/png;base64,${b64(redTop)}`)
   assert.deepEqual(result.report.images, [])
+})
+
+test('a drawing with no picture declares no xlink namespace and has no picture definitions', () => {
+  const { svg } = renderImages([image('missing.png')])
+  assert.doesNotMatch(svg, /xmlns:xlink|<symbol|<use /)
+})
+
+test('one asset named by 1,000 images: its bytes are written once, and each image is a <use> of them', () => {
+  const images = Array.from({ length: 1000 }, (_, i) => image('a.png', { id: `img${i}`, position: [i, 0] }))
+  const { svg, result } = renderImages(images, { assets: { 'a.png': redTop } })
+  assert.equal(svg.split(b64(redTop)).length - 1, 1)
+  assert.equal(svg.match(/<symbol /g)?.length, 1)
+  assert.equal(svg.match(/<use /g)?.length, 1000)
+  assert.equal(hrefOf(svg, 'img999'), `data:image/png;base64,${b64(redTop)}`)
+  assert.deepEqual(result.report.images, [])
+})
+
+test('different sources with the same bytes, and the same data: URL twice, share one picture', () => {
+  const data = `data:image/png;base64,${b64(redTop)}`
+  const { svg } = renderImages([image('a.png'), image('b.png', { id: 'img2' }), image(data, { id: 'img3' }), image(data, { id: 'img4' })], { assets: { 'a.png': redTop, 'b.png': redTop.slice() } })
+  assert.equal(svg.match(/<symbol /g)?.length, 1)
+  assert.equal(svg.split(b64(redTop)).length - 1, 1)
+})
+
+test('pictures past the drawing\'s image budget are frames, reported; a picture already defined is still shown', () => {
+  const p = new Pictures('p', { a: redTop, b: JPEG, c: WEBP }, redTop.length + JPEG.length)
+  assert.deepEqual(p.forSrc('a'), { ok: true, id: 'p-image-1' })
+  assert.deepEqual(p.forSrc('b'), { ok: true, id: 'p-image-2' })
+  const c = p.forSrc('c')
+  assert.equal(c.ok, false)
+  assert.match((c as { reason: string }).reason, /limited to .* MB together/)
+  assert.deepEqual(p.forSrc('a'), { ok: true, id: 'p-image-1' })
+  assert.equal(p.defs.length, 2)
+})
+
+test('in a render, six distinct 10 MB pictures pass the 50 MB budget: the sixth is a frame, reported', () => {
+  assert.equal(MAX_DRAWING_IMAGE_BYTES, 50 * 1024 * 1024)
+  const assets: Record<string, Uint8Array> = {}
+  for (let i = 0; i < 6; i++) {
+    const bytes = new Uint8Array(MAX_IMAGE_BYTES)
+    bytes.set(redTop.subarray(0, 8))
+    bytes[8] = i
+    assets[`p${i}.png`] = bytes
+  }
+  const { svg, result } = renderImages(Array.from({ length: 6 }, (_, i) => image(`p${i}.png`, { id: `img${i}` })), { assets })
+  assert.equal(svg.match(/<symbol /g)?.length, 5)
+  assert.ok(hrefOf(svg, 'img4'))
+  assert.equal(hrefOf(svg, 'img5'), undefined)
+  assert.deepEqual(result.report.images.map(e => e.id), ['img5'])
+  assert.match(result.report.images[0].message, /limited to 50 MB together/)
 })
 
 test('the media type comes from the sniff: JPEG, WebP and SVG bytes labelled otherwise are written as what they are', () => {

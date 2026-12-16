@@ -12,7 +12,7 @@ import { addedTextKey } from '../order.ts'
 import type { ReportEntry } from '../report.ts'
 import type { Hairline } from '../svg.ts'
 import { drawItem, drawOpeningFallback, drawStairFallback } from '../symbols.ts'
-import type { Assets } from '../images.ts'
+import { Pictures, type Assets } from '../images.ts'
 import { DrawContext, INK } from './context.ts'
 import { drawDimension } from './dimensions.ts'
 import { drawImage } from './images.ts'
@@ -37,6 +37,8 @@ export interface DrawOptions {
   hairline: Hairline
   itemSymbols: boolean
   assets?: Assets
+  /** Prefix for the ids of the pictures the drawing defines. */
+  idPrefix: string
 }
 
 export interface Drawn {
@@ -47,10 +49,12 @@ export interface Drawn {
   repaired: ReportEntry[]
   dropped: ReportEntry[]
   images: ReportEntry[]
+  /** Each distinct picture the images show, to be defined once in the SVG. */
+  pictures: Pictures['defs']
 }
 
 export function drawModel (model: Model, layout: Layout, options: DrawOptions): Drawn {
-  const ctx = new DrawContext(model, new Drawing(), options.hairline, options.itemSymbols, options.assets)
+  const ctx = new DrawContext(model, new Drawing(), options.hairline, options.itemSymbols, new Pictures(options.idPrefix, options.assets))
   let items = 0
   for (const { level, extent } of layout.levels) {
     const plan = model.planFor(level)
@@ -80,7 +84,7 @@ export function drawModel (model: Model, layout: Layout, options: DrawOptions): 
       message: `item symbols are not drawn by this version: ${items} item(s) drawn as labelled rectangles`
     })
   }
-  return { drawing: ctx.drawing, boxes: ctx.boxes, notDrawn: ctx.notDrawn, repaired: ctx.repaired, dropped: ctx.dropped, images: ctx.images }
+  return { drawing: ctx.drawing, boxes: ctx.boxes, notDrawn: ctx.notDrawn, repaired: ctx.repaired, dropped: ctx.dropped, images: ctx.images, pictures: ctx.pictures.defs }
 }
 
 /** Draws one element other than a wall; true when it was an item. */

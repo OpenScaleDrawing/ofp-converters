@@ -5,7 +5,7 @@
 import { addBox, addPoint, boxOf, emptyBox, type Box, type Vec2 } from '../geometry.ts'
 import type { Model, ModelElement } from '../model/model.ts'
 import type { Drawing, Target } from '../drawing.ts'
-import type { Assets } from '../images.ts'
+import type { Pictures } from '../images.ts'
 import type { OrderKey } from '../order.ts'
 import type { ReportEntry } from '../report.ts'
 import { el, formatNumber, strokeAttrs, type Attrs, type Hairline, type SvgNode } from '../svg.ts'
@@ -33,14 +33,14 @@ export class DrawContext {
   readonly drawing: Drawing
   readonly hairline: Hairline
   readonly itemSymbols: boolean
-  readonly assets: Assets | undefined
+  readonly pictures: Pictures
 
-  constructor (model: Model, drawing: Drawing, hairline: Hairline, itemSymbols: boolean, assets?: Assets) {
+  constructor (model: Model, drawing: Drawing, hairline: Hairline, itemSymbols: boolean, pictures: Pictures) {
     this.model = model
     this.drawing = drawing
     this.hairline = hairline
     this.itemSymbols = itemSymbols
-    this.assets = assets
+    this.pictures = pictures
   }
 
   /** Adds a drawn node and grows its target's box by the points it covers. */

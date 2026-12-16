@@ -7,16 +7,16 @@
 // base64 `data:` URL in an <image>, so an SVG picture's markup never becomes
 // part of the drawing and its scripts and links never run.
 
-import { MAX_IMAGE_BYTES } from './read/limits.ts'
+import { MAX_DRAWING_IMAGE_BYTES, MAX_IMAGE_BYTES } from './read/limits.ts'
 
 /** Images the caller supplies, keyed by `src` exactly as the file writes it. */
 export type Assets = ReadonlyMap<string, Uint8Array> | Readonly<Record<string, Uint8Array>>
 
 export type ImageType = 'image/png' | 'image/jpeg' | 'image/webp' | 'image/svg+xml'
 
-/** An image ready to draw, or why it is not. */
+/** An image's bytes, sniffed and within the size limit, or why it cannot be drawn. */
 export type ImageSource =
-  | { ok: true, type: ImageType, href: string }
+  | { ok: true, type: ImageType, bytes: Uint8Array }
   | { ok: false, reason: string }
 
 /** The bytes the caller supplied for a `src`, if any. */
@@ -141,8 +141,10 @@ const WEBP = [0x57, 0x45, 0x42, 0x50]
 /**
  * What an image's bytes are, by their content alone: PNG, JPEG and WebP by
  * signature; SVG when the bytes are UTF-8 text whose first element, after
- * any XML declaration, comments and a DOCTYPE with no internal subset, is an
- * `svg` element. Anything else is undefined.
+ * an optional XML declaration and any comments, is an `svg` element. A
+ * processing instruction (such as `xml-stylesheet`) or a DOCTYPE before it
+ * makes the bytes none: either can name something a desktop editor would
+ * fetch when it opens the picture. Anything else is undefined.
  */
 export function sniffImage (bytes: Uint8Array): ImageType | undefined {
   if (startsWith(bytes, PNG)) return 'image/png'
@@ -159,21 +161,18 @@ function looksLikeSvg (bytes: Uint8Array): boolean {
     return false
   }
   let i = 0
-  const skipSpace = (): void => { while (i < text.length && /[\t\n\r ]/.test(text[i])) i++ }
+  // The XML declaration may only come first, and is not a processing instruction.
+  if (/^<\?xml[\t\n\r ]/.test(text.slice(i, i + 6))) {
+    const end = text.indexOf('?>', i)
+    if (end < 0) return false
+    i = end + 2
+  }
   for (;;) {
-    skipSpace()
-    if (text.startsWith('<?xml', i)) {
-      const end = text.indexOf('?>', i)
-      if (end < 0) return false
-      i = end + 2
-    } else if (text.startsWith('<!--', i)) {
+    while (i < text.length && /[\t\n\r ]/.test(text[i])) i++
+    if (text.startsWith('<!--', i)) {
       const end = text.indexOf('-->', i + 4)
       if (end < 0) return false
       i = end + 3
-    } else if (/^<!DOCTYPE/i.test(text.slice(i, i + 9))) {
-      const end = text.indexOf('>', i)
-      if (end < 0 || text.slice(i, end).includes('[')) return false
-      i = end + 1
     } else {
       return /^<svg[\t\n\r />]/.test(text.slice(i, i + 5))
     }
@@ -181,7 +180,7 @@ function looksLikeSvg (bytes: Uint8Array): boolean {
 }
 
 /**
- * The image to draw for an element's `src`: the caller's bytes for it if
+ * The bytes to draw for an element's `src`: the caller's bytes for it if
  * supplied, else a `data:` URL's own bytes; then sniffed and size-checked.
  */
 export function imageSource (src: string, assets: Assets | undefined): ImageSource {
@@ -204,5 +203,66 @@ export function imageSource (src: string, assets: Assets | undefined): ImageSour
     const said = label ? `; it is labelled "${label.slice(0, 64)}"` : ''
     return { ok: false, reason: `its bytes are not a PNG, JPEG, WebP or SVG image${said}` }
   }
-  return { ok: true, type, href: `data:${type};base64,${base64(bytes)}` }
+  return { ok: true, type, bytes }
+}
+
+/** A picture written once into the drawing's definitions, by id; or why an image has none. */
+export type Picture = { ok: true, id: string } | { ok: false, reason: string }
+
+/**
+ * The pictures one drawing inlines. Each distinct picture (by `src`, by the
+ * supplied byte array, and by its encoded bytes) is base64-encoded and
+ * written once, however many images show it, and the pictures together are
+ * held to a byte budget: past it, an image has no picture and is drawn as a
+ * frame. So the SVG grows with the distinct pictures, never with how often
+ * the file names them.
+ */
+export class Pictures {
+  /** The definitions to write, in the order first used. */
+  readonly defs: Array<{ id: string, href: string }> = []
+  private readonly bySrc = new Map<string, Picture>()
+  private readonly byBytes = new Map<Uint8Array, Picture>()
+  private readonly byHref = new Map<string, string>()
+  private total = 0
+  private readonly idPrefix: string
+  private readonly assets: Assets | undefined
+  private readonly budget: number
+
+  constructor (idPrefix: string, assets: Assets | undefined, budget = MAX_DRAWING_IMAGE_BYTES) {
+    this.idPrefix = idPrefix
+    this.assets = assets
+    this.budget = budget
+  }
+
+  /** The picture for an image's `src`. */
+  forSrc (src: string): Picture {
+    const known = this.bySrc.get(src)
+    if (known) return known
+    const picture = this.make(src)
+    this.bySrc.set(src, picture)
+    return picture
+  }
+
+  private make (src: string): Picture {
+    const source = imageSource(src, this.assets)
+    if (!source.ok) return source
+    const same = this.byBytes.get(source.bytes)
+    if (same) return same
+    let picture: Picture
+    if (this.total + source.bytes.length > this.budget) {
+      picture = { ok: false, reason: `the images in one drawing are limited to ${this.budget / 1024 / 1024} MB together, and this one would pass that` }
+    } else {
+      this.total += source.bytes.length
+      const href = `data:${source.type};base64,${base64(source.bytes)}`
+      let id = this.byHref.get(href)
+      if (id === undefined) {
+        id = `${this.idPrefix}-image-${this.defs.length + 1}`
+        this.byHref.set(href, id)
+        this.defs.push({ id, href })
+      }
+      picture = { ok: true, id }
+    }
+    this.byBytes.set(source.bytes, picture)
+    return picture
+  }
 }
