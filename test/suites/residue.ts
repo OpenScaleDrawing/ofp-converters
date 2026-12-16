@@ -3,8 +3,10 @@
 
 import { check, fail, type Case, type SuiteContext } from '../lib/case.ts'
 import { ApplyError, applyEntries } from '../../src/util/diff.ts'
-import { jsonEqual, type JsonObject } from '../../src/util/json.ts'
-import { applyCarriers, asResidue, residueEntries, PointIds, type ById, type Carrier } from '../../src/simpledraw/residue.ts'
+import { jsonEqual, type Json, type JsonObject } from '../../src/util/json.ts'
+import {
+  applyCarriers, asResidue, isMalformed, residueEntries, PointIds, type Applied, type ById, type Carrier, type Validate
+} from '../../src/simpledraw/residue.ts'
 
 const show = (v: unknown): string => JSON.stringify(v)
 
@@ -32,6 +34,26 @@ function roundTrip (rebuilt: ById, original: ById): ReturnType<typeof residueEnt
 
 const carrier = (id: string, set: JsonObject = {}, extra: Partial<Carrier> = {}): Carrier =>
   ({ id, residue: { fp: '0000000000000000', set }, matched: true, ...extra })
+const unsetting = (id: string, unset: string[], set: JsonObject = {}): Carrier =>
+  ({ id, residue: { fp: '0000000000000000', set, unset }, matched: true })
+
+// Validation that keeps every result.
+const keep: Validate = () => undefined
+const apply = (rebuilt: ById, carriers: Carrier[], validate: Validate = keep): Applied => applyCarriers(rebuilt, carriers, validate)
+
+// Applies `carriers` in the order given and in reverse, and requires the later
+// one to be refused as a conflict at `pointer` in both orders, the earlier one's
+// entries alone applied.
+function mustClash (rebuilt: ById, a: Carrier, b: Carrier, pointer: string): void {
+  for (const [first, other] of [[a, b], [b, a]]) {
+    const r = apply(rebuilt, [first, other])
+    const want = apply(rebuilt, [first])
+    check(show(r.conflicts) === show([{ pointer, first: first.id, other: other.id }]),
+      `${first.id} then ${other.id}: conflicts ${show(r.conflicts)}, not one at ${pointer}`)
+    check(r.applied.has(first.id) && !r.applied.has(other.id), `${first.id} then ${other.id}: applied ${show([...r.applied])}`)
+    check(jsonEqual(r.elements, want.elements), `${first.id} then ${other.id}: got ${show(r.elements)}, not ${show(want.elements)}`)
+  }
+}
 
 export default function suite (_s: SuiteContext): Case[] {
   return [
@@ -106,11 +128,43 @@ export default function suite (_s: SuiteContext): Case[] {
       }
     },
     {
+      id: 'residue/malformed',
+      run () {
+        // A residue field of the wrong type makes the whole residue malformed: none
+        // of it is read, so none of it can be half applied.
+        const bad: Json[] = [
+          { fp: 'f', set: [['/a', 1]], unset: '/a', ids: [1] },
+          { fp: 'f', ids: ['p-1', 2], set: { '/l-1/a': 1 } },
+          { fp: 'f', set: 'x' },
+          { fp: 'f', unset: ['/a', 1] },
+          { fp: 'f', drop: 'true' },
+          { fp: 'f', ids: null }
+        ]
+        for (const ext of bad) {
+          const r = asResidue(ext)
+          check(r !== undefined && isMalformed(r), `${show(ext)} was read as ${show(r)}`)
+        }
+        // A matched carrier with a malformed residue is reported as failed and
+        // restores nothing; a later carrier is unaffected by it.
+        const rebuilt: ById = { 'l-1': { type: 'line' }, 'l-2': { type: 'line' } }
+        const m = asResidue({ fp: 'f', ids: ['p-1', 2], set: { '/l-1/a': 1 }, drop: true })!
+        const r = apply(rebuilt, [{ id: 'l-1', residue: m, matched: true }, carrier('l-2', { '/l-2/b': 2 })])
+        check(r.failed.length === 1 && r.failed[0].carrier === 'l-1' && /malformed/.test(r.failed[0].reason), `failed ${show(r.failed)}`)
+        check(!r.applied.has('l-1') && r.applied.has('l-2') && !r.dropped.has('l-1'), `applied ${show([...r.applied])}, dropped ${show([...r.dropped])}`)
+        check(jsonEqual(r.elements, { 'l-1': { type: 'line' }, 'l-2': { type: 'line', b: 2 } }), `got ${show(r.elements)}`)
+        // One whose fingerprint did not match is not reported here: it is a changed element.
+        const u = apply(rebuilt, [{ id: 'l-1', residue: m, matched: false }])
+        check(u.failed.length === 0 && u.applied.size === 0, `an unmatched malformed residue gave ${show(u)}`)
+      }
+    },
+    {
       id: 'residue/ids/point-distance',
       run () {
+        // Exactly 1e-6 m is inside: Math.hypot(1e-6, 0) is 1e-6 exactly.
+        const exact = new PointIds()
+        check(exact.claim('p-1', [0, 0]) && exact.claim('p-1', [1e-6, 0]), 'an end exactly 1e-6 m from the first was refused')
         const ids = new PointIds()
         check(ids.claim('p-1', [1, 1]), 'the first claim of an id was refused')
-        check(ids.claim('p-1', [1 + 1e-6, 1]), 'an end 1e-6 m from the first was refused')
         check(ids.claim('p-1', [1, 1 - 0.7e-6]), 'an end 0.7e-6 m from the first was refused')
         check(!ids.claim('p-1', [1 + 1.5e-6, 1]), 'an end 1.5e-6 m from the first was accepted')
         // Distances are from the first end, not the latest accepted one.
@@ -124,21 +178,27 @@ export default function suite (_s: SuiteContext): Case[] {
         // Two walls' residues both restore a shared point's own keys.
         const rebuilt: ById = { 'p-1': { x: 0, y: 0 }, 'l-1': { type: 'line' }, 'l-2': { type: 'line' } }
         const shared = { '/p-1/selected': false, '/p-1/highlighted': false }
-        const r = applyCarriers(rebuilt, [carrier('l-1', { ...shared, '/l-1/a': 1 }), carrier('l-2', { ...shared, '/l-2/b': 2 })])
+        const r = apply(rebuilt, [carrier('l-1', { ...shared, '/l-1/a': 1 }), carrier('l-2', { ...shared, '/l-2/b': 2 })])
         check(r.conflicts.length === 0 && r.failed.length === 0, `conflicts ${show(r.conflicts)}, failed ${show(r.failed)}`)
         check(r.applied.has('l-1') && r.applied.has('l-2'), `applied only ${show([...r.applied])}`)
         const want = { 'p-1': { x: 0, y: 0, selected: false, highlighted: false }, 'l-1': { type: 'line', a: 1 }, 'l-2': { type: 'line', b: 2 } }
         check(jsonEqual(r.elements, want), `got ${show(r.elements)}`)
         // One edited by another tool: the other still restores the point.
-        const one = applyCarriers(rebuilt, [carrier('l-1', shared, { matched: false }), carrier('l-2', shared)])
+        const one = apply(rebuilt, [carrier('l-1', shared, { matched: false }), carrier('l-2', shared)])
         check(jsonEqual(one.elements['p-1'], want['p-1']), `with one carrier changed, the point was ${show(one.elements['p-1'])}`)
+        // Agreement across overlapping pointers: a whole point, and one of its keys
+        // with the value the whole point has; an unset, and an unset inside it.
+        const whole = apply(rebuilt, [carrier('l-1', { '/p-1': { x: 0, y: 0, selected: false } }), carrier('l-2', { '/p-1/selected': false })])
+        check(whole.conflicts.length === 0 && whole.applied.size === 2, `a whole point and an agreeing key gave conflicts ${show(whole.conflicts)}`)
+        const gone = apply(rebuilt, [unsetting('l-1', ['/p-1/x']), unsetting('l-2', ['/p-1/x/old'])])
+        check(gone.conflicts.length === 0 && gone.applied.size === 2, `an unset and an unset inside it gave conflicts ${show(gone.conflicts)}`)
       }
     },
     {
       id: 'residue/shared-point/conflict',
       run () {
         const rebuilt: ById = { 'p-1': { x: 0, y: 0 }, 'l-1': { type: 'line' }, 'l-2': { type: 'line' } }
-        const r = applyCarriers(rebuilt, [
+        const r = apply(rebuilt, [
           carrier('l-1', { '/p-1/selected': true }),
           carrier('l-2', { '/p-1/selected': false, '/l-2/b': 2 })
         ])
@@ -147,11 +207,115 @@ export default function suite (_s: SuiteContext): Case[] {
         check(r.applied.has('l-1') && !r.applied.has('l-2'), `applied ${show([...r.applied])}`)
         check(jsonEqual(r.elements, { 'p-1': { x: 0, y: 0, selected: true }, 'l-1': { type: 'line' }, 'l-2': { type: 'line' } }), `got ${show(r.elements)}`)
         // A set and an unset of one pointer disagree too.
-        const u = applyCarriers(rebuilt, [carrier('l-1', { '/p-1/x': 0 }), { id: 'l-2', residue: { fp: 'f', unset: ['/p-1/x'] }, matched: true }])
+        const u = apply(rebuilt, [carrier('l-1', { '/p-1/x': 0 }), { id: 'l-2', residue: { fp: 'f', unset: ['/p-1/x'] }, matched: true }])
         check(u.conflicts.length === 1 && u.conflicts[0].other === 'l-2', `a set against an unset gave ${show(u.conflicts)}`)
+        // Pointers that overlap, one inside the other, disagree too, in either order.
+        mustClash(rebuilt, carrier('l-1', { '/p-1': { x: 0, y: 0, selected: false } }), carrier('l-2', { '/p-1/selected': true }), '/p-1/selected')
+        mustClash(rebuilt, carrier('l-1', { '/p-1': { x: 0, y: 0 } }), carrier('l-2', { '/p-1/selected': true }), '/p-1/selected')
+        // A removal and a write under it.
+        mustClash(rebuilt, unsetting('l-1', ['/p-1']), carrier('l-2', { '/p-1/selected': true }), '/p-1/selected')
+        mustClash(rebuilt, carrier('l-1', { '/p-1/meta': { a: 1 } }), carrier('l-2', { '/p-1/meta/a': 2 }), '/p-1/meta/a')
         // A residue whose entry cannot be applied is not applied, and is reported.
-        const f = applyCarriers(rebuilt, [carrier('l-1', { '/p-1/x/deeper': 1 }), carrier('l-2', { '/l-2/b': 2 })])
+        const f = apply(rebuilt, [carrier('l-1', { '/p-1/x/deeper': 1 }), carrier('l-2', { '/l-2/b': 2 })])
         check(f.failed.length === 1 && f.failed[0].carrier === 'l-1' && f.applied.has('l-2') && !f.applied.has('l-1'), `a failing entry gave ${show(f)}`)
+      }
+    },
+    {
+      id: 'residue/unset-absent',
+      run () {
+        // An unset whose path passes through a value that is not an object names
+        // something absent, and changes nothing.
+        const got = applying(() => applyEntries({ a: { b: 1, arr: [1] } }, { unset: ['/a/b/c', '/a/arr/0', '/a/nope/x'] }), 'an unset of something absent')
+        check(jsonEqual(got, { a: { b: 1, arr: [1] } }), `got ${show(got)}`)
+        // So the outcome of two carriers does not depend on their order.
+        const setX = carrier('l-1', { '/p-1/x': 5 })
+        const unsetOld = unsetting('l-2', ['/p-1/x/old'])
+        for (const order of [[setX, unsetOld], [unsetOld, setX]]) {
+          const r = apply({ 'p-1': { x: { old: 1 } } }, order)
+          const names = order.map(o => o.id).join(' then ')
+          check(r.failed.length === 0 && r.conflicts.length === 0 && r.applied.size === 2, `${names}: failed ${show(r.failed)}, conflicts ${show(r.conflicts)}`)
+          check(jsonEqual(r.elements, { 'p-1': { x: 5 } }), `${names}: got ${show(r.elements)}`)
+        }
+      }
+    },
+    {
+      id: 'residue/diff-apply/proto-key',
+      run () {
+        // An original holding a "__proto__" key (JSON.parse makes it an own key)
+        // gives an entry no import could apply, so the diff refuses it.
+        for (const [rebuilt, original] of [
+          [{ a: { type: 'x' } }, JSON.parse('{"a":{"type":"x","__proto__":{"evil":1}}}')],
+          [JSON.parse('{"a":{"type":"x","__proto__":1}}'), { a: { type: 'x' } }]
+        ] as [ById, ById][]) {
+          try {
+            const e = residueEntries(rebuilt, original)
+            fail(`the diff gave ${show(e)}`)
+          } catch (e) {
+            if (!(e instanceof ApplyError)) throw e
+            check(e.message.includes('/a/__proto__'), `the error does not name the pointer: ${e.message}`)
+          }
+        }
+      }
+    },
+    {
+      id: 'residue/apply/validate',
+      run () {
+        const rebuilt: ById = { 'p-1': { x: 0, y: 0 }, 'l-1': { type: 'line' }, 'l-2': { type: 'line' }, 'l-3': { type: 'line' } }
+        const before = structuredClone(rebuilt)
+        // Refuses a point without coordinates, and records what it was shown.
+        const seen: string[] = []
+        const points: Validate = (els, touched, c) => {
+          seen.push(`${c.id}:${touched.join(',')}`)
+          for (const id of touched) {
+            const p = els[id]
+            if (id.startsWith('p-') && p !== undefined && (typeof p.x !== 'number' || typeof p.y !== 'number')) return `${id} has no coordinates`
+          }
+          return undefined
+        }
+        const r = apply(rebuilt, [
+          carrier('l-1', { '/p-1/x': 'far', '/l-1/a': 1, '/l-9': { type: 'line' } }),
+          carrier('l-2', { '/p-1/x': 2, '/l-2/b': 2 }),
+          unsetting('l-3', ['/p-1', '/l-3/type'])
+        ], points)
+        // A conflicting carrier is never validated.
+        check(show(seen) === show(['l-1:p-1,l-1,l-9', 'l-2:p-1,l-2']), `the validation was shown ${show(seen)}`)
+        // The refused carrier is undone whole: no entry of it stays, and the
+        // elements it named are the rebuild's own, in their places.
+        check(show(r.failed.map(f => f.carrier)) === show(['l-1']), `failed ${show(r.failed)}`)
+        // l-2 disagrees only with the refused l-1, so it applies; l-3's removal of
+        // the point then disagrees with l-2's write inside it.
+        check(show([...r.applied]) === show(['l-2']), `applied ${show([...r.applied])}`)
+        check(show(r.conflicts) === show([{ pointer: '/p-1/x', first: 'l-2', other: 'l-3' }]), `conflicts ${show(r.conflicts)}`)
+        const want = { 'p-1': { x: 2, y: 0 }, 'l-1': { type: 'line' }, 'l-2': { type: 'line', b: 2 }, 'l-3': { type: 'line' } }
+        check(show(r.elements) === show(want), `got ${show(r.elements)}`)
+        check(jsonEqual(rebuilt, before), 'applying changed the rebuilt elements')
+        // A refused removal of a whole element puts it back in its place.
+        const order = apply(rebuilt, [unsetting('l-3', ['/p-1'])], () => 'refused')
+        check(show(order.elements) === show(rebuilt), `undoing a removal gave ${show(order.elements)}`)
+        // A sibling whose parent was refused is not dropped.
+        const grid = apply({ 'i-g': { type: 'oblong' } }, [
+          carrier('i-g', { '/i-g/type': 'grid' }),
+          { id: 'i-g.c1', residue: { fp: 'f', drop: true }, matched: true, parent: 'i-g' }
+        ], (_e, _t, c) => (c.id === 'i-g' ? 'refused' : undefined))
+        check(!grid.dropped.has('i-g.c1') && !grid.applied.has('i-g'), `a refused parent's sibling: dropped ${show([...grid.dropped])}`)
+        // With nothing applied, the result is still not the rebuild itself.
+        const none = apply(rebuilt, [])
+        check(none.elements !== rebuilt && none.elements['p-1'] !== rebuilt['p-1'], 'the result shares objects with the rebuild')
+      }
+    },
+    {
+      id: 'residue/apply/linear',
+      run () {
+        // Each carrier changes the elements it names, not a copy of all of them.
+        const n = 2000
+        const rebuilt: ById = {}
+        for (let i = 0; i < n; i++) rebuilt[`l-${i}`] = { type: 'line', a: { b: [1, 2, 3], c: 'x' }, d: i }
+        const carriers = Array.from({ length: n }, (_, i): Carrier => carrier(`o-${i}`, { [`/l-${i}/z`]: 1 }))
+        const t = performance.now()
+        const r = apply(rebuilt, carriers)
+        const ms = performance.now() - t
+        check(r.applied.size === n, `applied ${r.applied.size} of ${n}`)
+        check(ms < 5000, `${n} carriers over ${n} elements took ${Math.round(ms)} ms`)
       }
     },
     {
@@ -162,9 +326,15 @@ export default function suite (_s: SuiteContext): Case[] {
           carrier('i-g', { '/i-g/type': 'grid' }, { matched: parentMatched }),
           { id: 'i-g.c1', residue: { fp: 'f', drop: true }, matched: siblingMatched, parent: 'i-g' }
         ]
-        check(applyCarriers(rebuilt, sibling(true)).dropped.has('i-g.c1'), 'a sibling was not dropped while its parent applied')
-        check(!applyCarriers(rebuilt, sibling(false)).dropped.has('i-g.c1'), 'a sibling was dropped though its parent did not apply')
-        check(!applyCarriers(rebuilt, sibling(true, false)).dropped.has('i-g.c1'), 'a sibling whose own fingerprint failed was dropped')
+        check(apply(rebuilt, sibling(true)).dropped.has('i-g.c1'), 'a sibling was not dropped while its parent applied')
+        check(!apply(rebuilt, sibling(false)).dropped.has('i-g.c1'), 'a sibling was dropped though its parent did not apply')
+        check(!apply(rebuilt, sibling(true, false)).dropped.has('i-g.c1'), 'a sibling whose own fingerprint failed was dropped')
+        // With no parent, a `drop` applies only when its own residue applied: not
+        // when it conflicts with an earlier carrier.
+        const own = (id: string, set: JsonObject): Carrier => ({ id, residue: { fp: 'f', set, drop: true }, matched: true })
+        const lone = apply({ 'l-1': { type: 'line' } }, [carrier('a', { '/l-1/w': 1 }), own('b', { '/l-1/w': 2 })])
+        check(lone.conflicts.length === 1 && !lone.dropped.has('b'), `a conflicting parentless drop: dropped ${show([...lone.dropped])}`)
+        check(apply({ 'l-1': { type: 'line' } }, [own('b', { '/l-1/w': 2 })]).dropped.has('b'), 'a parentless drop that applied was not dropped')
       }
     }
   ]

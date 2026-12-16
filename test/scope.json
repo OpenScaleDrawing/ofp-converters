@@ -2734,6 +2734,12 @@
   "report/format/singular-plural": {
     "from": 5
   },
+  "residue/apply/linear": {
+    "from": 3
+  },
+  "residue/apply/validate": {
+    "from": 3
+  },
   "residue/attachment-unresolved": {
     "from": 12
   },
@@ -2741,6 +2747,9 @@
     "from": 3
   },
   "residue/diff-apply/nested-objects": {
+    "from": 3
+  },
+  "residue/diff-apply/proto-key": {
     "from": 3
   },
   "residue/diff-apply/whole-elements": {
@@ -2755,6 +2764,9 @@
   "residue/ids/point-distance": {
     "from": 3
   },
+  "residue/malformed": {
+    "from": 3
+  },
   "residue/not-a-residue": {
     "from": 3
   },
@@ -2765,6 +2777,9 @@
     "from": 3
   },
   "residue/shared-point/conflict": {
+    "from": 3
+  },
+  "residue/unset-absent": {
     "from": 3
   },
   "sample/01/core-values": {

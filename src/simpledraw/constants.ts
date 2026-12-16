@@ -1,6 +1,6 @@
 // Every tolerance and provisional value the converter uses, in one place. A value
-// marked provisional is a judgement no sample settles; each tolerance is tested
-// by a case just inside it and one just outside it.
+// marked provisional is a judgement no sample settles. Each tolerance gets a case
+// just inside it and one just outside it with the rule that uses it.
 
 // ---- Fingerprints -------------------------------------------------------------
 
@@ -14,7 +14,9 @@ export const FINGERPRINT_HEX_DIGITS = 16
 // A point id a residue names for two ends names both only if they are within
 // this distance (m); otherwise it names the first, and the other gets a new point.
 export const POINT_ID_DISTANCE = 1e-6
-// Corner ends this close (m) share a point without moving.
+// Corner ends this close (m) share a point without moving. Measured as for
+// POINT_ID_DISTANCE, the Euclidean distance between the ends, so that an end
+// which joins a corner is never refused that corner's point id, or the reverse.
 export const POINT_SHARING = 1e-6
 
 // ---- Walls and joins (provisional) ------------------------------------------------

@@ -4,9 +4,9 @@
 // element can carry entries for several SimpleDraw elements. See DESIGN-NOTES.md,
 // "The residue".
 
-import { applyEntries, diff, ApplyError, type Entries } from '../util/diff.ts'
-import { isJsonObject, jsonEqual, type Json, type JsonObject } from '../util/json.ts'
-import { PointerError } from '../util/pointer.ts'
+import { applyInPlace, diff, valueAt, ApplyError, type Entries } from '../util/diff.ts'
+import { clone, isJsonObject, jsonEqual, type Json, type JsonObject } from '../util/json.ts'
+import { parsePointer, PointerError } from '../util/pointer.ts'
 import { POINT_ID_DISTANCE } from './constants.ts'
 
 export interface Residue {
@@ -19,23 +19,51 @@ export interface Residue {
   drop?: true
 }
 
+// A residue with an `fp` whose other fields are not what a residue holds. It is
+// never applied, in part or whole.
+export interface MalformedResidue {
+  fp: string
+  malformed: string
+}
+
+export type ReadResidue = Residue | MalformedResidue
+
+export const isMalformed = (r: ReadResidue): r is MalformedResidue => Object.hasOwn(r, 'malformed')
+
+const isStrings = (v: Json): v is string[] => Array.isArray(v) && v.every(x => typeof x === 'string')
+
 // An `extensions.simpledraw` is a residue only if it has an `fp` string; anything
-// else there is ignored.
-export function asResidue (ext: Json | undefined): Residue | undefined {
+// else there is ignored. A residue field present with the wrong type makes the
+// whole residue malformed. Keys a residue does not have are ignored.
+export function asResidue (ext: Json | undefined): ReadResidue | undefined {
   if (!isJsonObject(ext) || typeof ext.fp !== 'string') return undefined
   const r: Residue = { fp: ext.fp }
-  if (Array.isArray(ext.ids) && ext.ids.every(i => typeof i === 'string')) r.ids = ext.ids as string[]
-  if (isJsonObject(ext.set)) r.set = ext.set
-  if (Array.isArray(ext.unset) && ext.unset.every(p => typeof p === 'string')) r.unset = ext.unset as string[]
-  if (ext.drop === true) r.drop = true
-  return r
+  const bad: string[] = []
+  if (Object.hasOwn(ext, 'ids')) {
+    if (isStrings(ext.ids)) r.ids = ext.ids
+    else bad.push('ids is not a list of strings')
+  }
+  if (Object.hasOwn(ext, 'set')) {
+    if (isJsonObject(ext.set)) r.set = ext.set
+    else bad.push('set is not an object')
+  }
+  if (Object.hasOwn(ext, 'unset')) {
+    if (isStrings(ext.unset)) r.unset = ext.unset
+    else bad.push('unset is not a list of strings')
+  }
+  if (Object.hasOwn(ext, 'drop')) {
+    if (ext.drop === true) r.drop = true
+    else bad.push('drop is not true')
+  }
+  return bad.length > 0 ? { fp: ext.fp, malformed: bad.join('; ') } : r
 }
 
 // The SimpleDraw elements a rebuild made, and the originals, keyed by id.
 export type ById = Record<string, JsonObject>
 
 // The entries that turn `rebuilt` into `original`. A whole element missing from
-// the rebuild is one `set` of the element; a whole extra one, one `unset`.
+// the rebuild is one `set` of the element; a whole extra one, one `unset`. Throws
+// ApplyError for a key no entry can write (`__proto__`).
 export function residueEntries (rebuilt: ById, original: ById): Entries {
   return diff(rebuilt, original)
 }
@@ -71,7 +99,7 @@ export class PointIds {
 export interface Carrier {
   // The OFP element carrying the residue.
   id: string
-  residue: Residue
+  residue: ReadResidue
   // Whether its fingerprint matched at read time.
   matched: boolean
   // For a generated sibling: the OFP id of its parent, whose residue must apply
@@ -80,6 +108,7 @@ export interface Carrier {
 }
 
 export interface Conflict {
+  // Where the two carriers disagree: the deeper of the two pointers.
   pointer: string
   // The carrier whose entry applied, and the one that disagreed with it.
   first: string
@@ -95,52 +124,139 @@ export interface Applied {
   // A carrier that disagrees with an earlier one is not applied; nothing it
   // holds is restored.
   conflicts: Conflict[]
-  // A carrier whose entries cannot be applied (a pointer through a value that
-  // is not an object, say) is not applied either.
+  // A carrier whose residue is malformed, whose entries cannot be applied (a
+  // `set` through a value that is not an object, say), or whose result the
+  // validation refuses, is not applied either.
   failed: { carrier: string, reason: string }[]
 }
 
+// Checks the elements as they stand once a carrier's residue is applied, against
+// what a loaded file must satisfy. `touched` holds the SimpleDraw ids the residue's
+// entries name. Returns why the result is refused, or undefined to keep it. It
+// must not change `elements`. Carriers are validated in order, each against the
+// result of the ones kept before it, so a rule such as "an id not already placed"
+// sees exactly the carriers that applied.
+export type Validate = (elements: Readonly<ById>, touched: readonly string[], carrier: Carrier) => string | undefined
+
+// What a carrier's residue leaves at a pointer it names: undefined if removed.
+interface Write {
+  pointer: string
+  tokens: string[]
+  value: Json | undefined
+}
+
+// The value each of a residue's pointers ends with, `set` then `unset` applied.
+// What a residue leaves at a pointer it names depends on the residue alone (a
+// `set` replaces everything below it), so applying it to an empty document gives
+// the same values as applying it to the rebuild. Throws as applying would.
+function writesOf (r: Residue): Write[] {
+  const scratch: JsonObject = {}
+  applyInPlace(scratch, { set: r.set ?? {}, unset: r.unset ?? [] })
+  const pointers = new Set([...Object.keys(r.set ?? {}), ...(r.unset ?? [])])
+  return [...pointers].map(pointer => {
+    const tokens = parsePointer(pointer)
+    return { pointer, tokens, value: valueAt(scratch, tokens) }
+  })
+}
+
+const isPrefix = (a: readonly string[], b: readonly string[]): boolean =>
+  a.length <= b.length && a.every((t, i) => t === b[i])
+
 // Applies each matching carrier's residue to the rebuilt elements, in the order
-// given (OFP list order): its `set`, then its `unset`. Two carriers may write the
-// same pointer (a point several walls share) only with the same value; the
-// first in order wins, and the other is not applied at all. A `drop` applies only
-// when its parent's residue applied.
-export function applyCarriers (rebuilt: ById, carriers: readonly Carrier[]): Applied {
-  let elements: JsonObject = rebuilt
+// given (OFP list order): its `set`, then its `unset`, then the validation. Two
+// carriers may write the same location (a point several walls share) only with the
+// same value, whether they name it by the same pointer or one names a value the
+// other's pointer lies inside or above; a removal and a write under it disagree.
+// The first in order wins, and the other is not applied at all. A carrier that
+// fails is undone whole, and what it would have written binds no later carrier.
+// A `drop` applies only when its parent's residue applied (or, with no parent,
+// its own). `rebuilt` is not changed.
+export function applyCarriers (rebuilt: ById, carriers: readonly Carrier[], validate: Validate): Applied {
+  const elements: ById = clone(rebuilt)
   const applied = new Set<string>()
   const dropped = new Set<string>()
   const conflicts: Conflict[] = []
   const failed: Applied['failed'] = []
-  const writtenBy = new Map<string, { carrier: string, value: Json | undefined }>()
+  // Every applied carrier's writes, by the SimpleDraw id they start with: two
+  // pointers can overlap only if they name the same element.
+  const written = new Map<string, (Write & { carrier: string })[]>()
+
+  const clashOf = (w: Write): { pointer: string, first: string } | undefined => {
+    for (const r of written.get(w.tokens[0]) ?? []) {
+      if (isPrefix(r.tokens, w.tokens)) {
+        if (!jsonEqual(valueAt(r.value, w.tokens.slice(r.tokens.length)), w.value)) return { pointer: w.pointer, first: r.carrier }
+      } else if (isPrefix(w.tokens, r.tokens)) {
+        if (!jsonEqual(valueAt(w.value, r.tokens.slice(w.tokens.length)), r.value)) return { pointer: r.pointer, first: r.carrier }
+      }
+    }
+    return undefined
+  }
 
   for (const c of carriers) {
     if (!c.matched) continue
-    const set = c.residue.set ?? {}
-    const unset = c.residue.unset ?? []
-    // What each pointer ends as: `set` applies before `unset`.
-    const mine = new Map<string, Json | undefined>(Object.entries(set))
-    for (const p of unset) mine.set(p, undefined)
-    const clash = [...mine].find(([p, v]) => {
-      const w = writtenBy.get(p)
-      return w !== undefined && !jsonEqual(w.value, v)
-    })
-    if (clash) {
-      conflicts.push({ pointer: clash[0], first: writtenBy.get(clash[0])!.carrier, other: c.id })
+    const r = c.residue
+    if (isMalformed(r)) {
+      failed.push({ carrier: c.id, reason: `its residue is malformed: ${r.malformed}` })
       continue
     }
+    let writes: Write[]
     try {
-      elements = applyEntries(elements, { set, unset })
+      writes = writesOf(r)
     } catch (e) {
       if (!(e instanceof ApplyError) && !(e instanceof PointerError)) throw e
       failed.push({ carrier: c.id, reason: e.message })
       continue
     }
-    for (const [p, v] of mine) if (!writtenBy.has(p)) writtenBy.set(p, { carrier: c.id, value: v })
+    let clash: { pointer: string, first: string } | undefined
+    for (const w of writes) if ((clash = clashOf(w)) !== undefined) break
+    if (clash) {
+      conflicts.push({ pointer: clash.pointer, first: clash.first, other: c.id })
+      continue
+    }
+
+    // Each element the residue names is copied before it is written, so undoing
+    // the carrier puts the untouched originals back.
+    const touched = [...new Set(writes.map(w => w.tokens[0]))]
+    const saved = touched.map(id => [id, Object.hasOwn(elements, id) ? elements[id] : undefined] as const)
+    // Removing a whole element and putting it back would move it to the end.
+    const order = writes.some(w => w.tokens.length === 1 && w.value === undefined && Object.hasOwn(elements, w.tokens[0]))
+      ? Object.keys(elements)
+      : undefined
+    for (const [id, v] of saved) if (v !== undefined) elements[id] = clone(v)
+    let reason: string | undefined
+    try {
+      applyInPlace(elements, { set: r.set ?? {}, unset: r.unset ?? [] })
+      reason = validate(elements, touched, c)
+    } catch (e) {
+      if (!(e instanceof ApplyError) && !(e instanceof PointerError)) throw e
+      reason = e.message
+    }
+    if (reason !== undefined) {
+      restore(elements, saved, order)
+      failed.push({ carrier: c.id, reason })
+      continue
+    }
+    for (const w of writes) {
+      const list = written.get(w.tokens[0])
+      if (list) list.push({ ...w, carrier: c.id })
+      else written.set(w.tokens[0], [{ ...w, carrier: c.id }])
+    }
     applied.add(c.id)
   }
   for (const c of carriers) {
-    if (!c.matched || c.residue.drop !== true) continue
+    if (!c.matched || isMalformed(c.residue) || c.residue.drop !== true) continue
     if (c.parent === undefined ? applied.has(c.id) : applied.has(c.parent)) dropped.add(c.id)
   }
-  return { elements: elements as ById, applied, dropped, conflicts, failed }
+  return { elements, applied, dropped, conflicts, failed }
+}
+
+function restore (elements: ById, saved: readonly (readonly [string, JsonObject | undefined])[], order: string[] | undefined): void {
+  for (const [id, v] of saved) {
+    if (v === undefined) delete elements[id]
+    else elements[id] = v
+  }
+  if (order === undefined) return
+  const all = { ...elements }
+  for (const k of Object.keys(elements)) delete elements[k]
+  for (const k of order) elements[k] = all[k]
 }

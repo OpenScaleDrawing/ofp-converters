@@ -333,21 +333,41 @@ An element's residue (`extensions.simpledraw`) is `{ fp, ids, set, unset, drop }
 Pointers are RFC 6901 pointers into the SimpleDraw elements rebuilt from the
 element's core, keyed by SimpleDraw id, so one OFP element can carry entries for
 several SimpleDraw elements. An `extensions.simpledraw` without an `fp` string is
-not a residue and is ignored.
+not a residue and is ignored. A residue field of the wrong type (`set` that is not an
+object, an `ids` or `unset` member that is not a string, a `drop` that is not `true`)
+makes the residue malformed: none of it applies, and it is reported as failed. Keys a
+residue does not have are ignored.
 
 The diff descends into objects and sets arrays whole, as it sets any value whose
 type changed; a whole missing element is one `set`, a whole extra one an `unset`.
 Equality is JSON equality, so 0 and -0 do not differ. Applying is `set` then
-`unset`; a `set` creates the missing objects on its path, and a path through a
-value that is not an object (or the name `__proto__`) cannot be applied.
+`unset`; a `set` creates the missing objects on its path, and a `set` through a
+value that is not an object cannot be applied. An `unset` of something absent changes
+nothing, and something is absent too when the path to it passes through a value that
+is not an object, so the outcome never depends on which carrier came first. No entry
+may name `__proto__` (assigning it replaces a prototype): the diff refuses an
+original holding that key, so the write-time check names the element on export
+rather than its residue failing on every import.
 
-Residues apply in OFP list order. Several carriers may restore the same thing (a
-point two walls share restores its own keys from both), but only with the same
-value: the first carrier in order wins, and one that disagrees with it at any
-pointer is not applied at all, so nothing of an element is half restored. A
-carrier whose entries cannot be applied is not applied either. Each is returned
-for the report. A generated sibling's `drop` (a grid's lines) applies only when its
-own fingerprint matched and its parent's residue applied.
+Residues apply in OFP list order, each carrier's `set`, then its `unset`, then a
+validation the caller gives (the load rules, id prefixes, ids not already placed),
+run on the elements as they stand after that carrier. Several carriers may restore
+the same thing (a point two walls share restores its own keys from both), but only
+with the same value. Two carriers write the same location when their pointers are
+equal or one lies inside the other: a whole point and its `selected` key, or the
+removal of a point and a write under it. They agree only if what the outer entry
+leaves at the inner pointer equals the inner entry's value. The first carrier in
+order wins, and one that disagrees with it is not applied at all, so nothing of an
+element is half restored. A carrier whose residue is malformed, whose entries cannot
+be applied, or whose result the validation refuses is undone whole: the elements it
+named are put back as they were, in their places, and what it would have written
+binds no later carrier. Each is returned for the report. A generated sibling's
+`drop` (a grid's lines) applies only when its own fingerprint matched and its
+parent's residue applied; a `drop` with no parent, only when its own residue applied.
+
+The rebuild is copied once; each carrier then copies only the elements its entries
+name, so that it can be undone, never the whole drawing. The rebuild passed in is
+never changed, and the result shares nothing with it.
 
 A point id a residue names is claimed by the first wall end the rebuild gives it
 to; a later end shares it only within `POINT_ID_DISTANCE` (1e-6 m) of that first
