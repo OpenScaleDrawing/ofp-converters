@@ -14,7 +14,7 @@ import { exporting, importing, notesProblems, samplePaths } from '../lib/convert
 import { NotConvertedError, toOfp, WriteCheckError } from '../../src/simpledraw/export.ts'
 import { importOfp } from '../../src/simpledraw/import/index.ts'
 import { loadCheckProblems } from '../../src/simpledraw/import/loadcheck.ts'
-import { placementValidator } from '../../src/simpledraw/import/rebuild.ts'
+import { placementValidator, removedAsWritten } from '../../src/simpledraw/import/rebuild.ts'
 import {
   ARRAY_OF_TYPE, IdRefusedError, LoadRefusedError, loadSimpleDraw, loadView, RefusedError, TypeRefusedError, ValueRefusedError, VersionRefusedError
 } from '../../src/simpledraw/load.ts'
@@ -521,6 +521,14 @@ export default function suite (s: SuiteContext): Case[] {
         const far = off([[1e308, 0], [1.7e308, 0], [1.7e308, 10], [1e308, 10]], 1.2e308)
         check(show(far.notes.canvas.move) === show([-1.35e308, -5]), `a box from 1e308 to 1.7e308: moved by ${show(far.notes.canvas.move)}`)
         check(show(((far.simpledraw.data as JsonObject).points as JsonObject[] | undefined)?.map(q => q.x)) === show([1.2e308 - 1.35e308]), `a point at 1.2e308 in that box: ${show(far.simpledraw.data)}, dropped ${show(far.notes.dropped)}`)
+        // The drafts and deleted entries the load check lets the app remove are the
+        // input's own, not whatever placement wrote: a kept entry made a draft or
+        // deleted on the way is not among them.
+        const entries: Json[] = [p('p-a'), p('p-b', 1, { draft: true }), p('p-c', 2, { delete: true })]
+        const placedEls = [p('p-a', 0, { delete: true }), p('p-b', 1, { draft: true }), p('p-c', 2)]
+        const candidate: JsonObject = { name: 'Drawing', width: 10, height: 10, units: 'm', mode: 'floorplan', formatVersion: 4, data: { points: placedEls } }
+        const removed = removedAsWritten(candidate, placedEls.map((el, index) => ({ index, list: 'points' as const, el })), entries)
+        check(show([...removed].sort()) === show(['p-b', 'p-c']), `the input's own drafts and deleted entries: ${show([...removed])}`)
       }
     },
     {

@@ -103,7 +103,7 @@ export function placementValidator (owners: Map<string, Set<string>>): Validate 
 const isString = (v: Json | undefined): v is string => typeof v === 'string'
 
 // A file-residue `elements` entry kept so far: its place in `elements`, and its array.
-interface Kept { index: number, list: ElementArray, el: JsonObject }
+export interface Kept { index: number, list: ElementArray, el: JsonObject }
 
 // The arrays whose elements hold absolute positions, which the centring move changes.
 const MOVED: ReadonlySet<string> = new Set(['points', 'items', 'texts'])
@@ -197,7 +197,7 @@ function placeEntries (entries: readonly Json[], placed: ById, [dx, dy]: [number
 // the input wrote it, loaded once. The import writes these as they were, and the app
 // removes them again; the load check counts any other draft or deleted element the
 // load removes as a loss.
-function removedAsWritten (file: JsonObject, kept: Kept[], entries: readonly Json[]): Set<string> {
+export function removedAsWritten (file: JsonObject, kept: Kept[], entries: readonly Json[]): Set<string> {
   const data = file.data as JsonObject
   const at = kept.map(k => (data[k.list] as Json[]).indexOf(k.el))
   const input = clone(file)
