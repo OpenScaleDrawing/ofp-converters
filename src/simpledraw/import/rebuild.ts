@@ -21,14 +21,11 @@ import {
   DEFAULT_CANVAS, GUARDED_KEYS, canvasFromView, entryKey, outsideHeaderDomain, rebuildHeader, type Canvas
 } from '../sections/envelope.ts'
 import { unlandedOfpElements } from '../landed.ts'
+import type { IgnoredEntry } from '../file-residue.ts'
+import { notCarried, type NotCarried } from './not-carried.ts'
 import type { ReadOfp } from './read.ts'
 
-export interface IgnoredEntry {
-  // `set`, `unset`, or `order` (an `order` key).
-  part: string
-  pointer: string
-  reason: string
-}
+export type { IgnoredEntry }
 
 export interface DroppedEntry {
   // The entry's place in the file residue's `elements`, and its id if it has one.
@@ -38,7 +35,7 @@ export interface DroppedEntry {
 }
 
 export interface RebuildNotes {
-  // Header entries and `order` keys SimpleDraw could not use.
+  // Header entries, guards and `order` keys SimpleDraw could not use.
   ignored: IgnoredEntry[]
   // Parts of the file residue that were not what that part holds.
   ignoredParts: { part: string, reason: string }[]
@@ -57,6 +54,8 @@ export interface RebuildNotes {
   attachmentsRemoved: string[]
   // OFP elements of kinds this build does not convert yet.
   notConverted: { list: string, index: number, id: string | undefined, kind: string }[]
+  // Other OFP content SimpleDraw has no place for.
+  notCarried: NotCarried[]
   // Where the canvas came from, and the move.
   canvas: { fromView: boolean, notABox: boolean, clamped: boolean, move: [number, number] }
   // The version the file declared, when it was read as another.
@@ -273,22 +272,29 @@ function checkAttachments (data: JsonObject, notes: RebuildNotes): void {
 }
 
 // Puts each listed array in the order `order` gives: the ids it lists that the
-// array holds, in that order, then the rest as they were.
+// array holds, in that order, then the rest as they were. A key for an array the
+// file does not have, and the ids it lists that the array does not hold or that it
+// lists again, are noted.
 function applyOrder (data: JsonObject, order: Record<string, Json>, notes: RebuildNotes): void {
   for (const [key, ids] of Object.entries(order)) {
     const ignore = (reason: string): void => { notes.ignored.push({ part: 'order', pointer: key, reason }) }
     if (!isElementArray(key)) { ignore('it is not an element array'); continue }
     if (!Array.isArray(ids) || !ids.every(isString)) { ignore('it is not a list of ids'); continue }
     const arr = data[key]
-    if (!Array.isArray(arr)) continue
+    if (!Array.isArray(arr)) { ignore(`the file has no ${key}`); continue }
     const byId = new Map(arr.map(el => [isJsonObject(el) ? el.id : undefined, el] as const))
     const first: Json[] = []
     const taken = new Set<Json>()
+    const missing: string[] = []
+    const again: string[] = []
     for (const id of ids) {
-      if (!byId.has(id) || taken.has(byId.get(id)!)) continue
+      if (!byId.has(id)) { missing.push(id); continue }
+      if (taken.has(byId.get(id)!)) { again.push(id); continue }
       first.push(byId.get(id)!)
       taken.add(byId.get(id)!)
     }
+    if (missing.length > 0) ignore(`it lists ${missing.join(', ')}, which ${key} does not hold`)
+    if (again.length > 0) ignore(`it lists ${again.join(', ')} more than once`)
     data[key] = [...first, ...arr.filter(el => !taken.has(el))]
   }
 }
@@ -309,7 +315,7 @@ function applyMove (data: JsonObject, [dx, dy]: [number, number]): void {
 export function rebuild (read: ReadOfp): { file: JsonObject, notes: RebuildNotes, asWritten: ReadonlySet<string> } {
   const { canvas, fromView } = canvasOf(read.doc)
   const notes: RebuildNotes = {
-    ignored: [],
+    ignored: [...read.ignoredGuards],
     ignoredParts: read.ignoredParts,
     staleGuarded: [],
     dropped: [],
@@ -318,6 +324,7 @@ export function rebuild (read: ReadOfp): { file: JsonObject, notes: RebuildNotes
     failed: [],
     attachmentsRemoved: [],
     notConverted: unlandedOfpElements(read.doc),
+    notCarried: notCarried(read.asRead),
     canvas: { fromView, notABox: canvas.notABox, clamped: canvas.clamped, move: canvas.move },
     ...(read.otherVersion !== undefined ? { otherVersion: read.otherVersion } : {})
   }

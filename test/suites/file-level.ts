@@ -4,8 +4,8 @@
 // its own import cannot use; the header entries' domain on every sample; free
 // points; and the import's handling of a file residue another tool may have
 // changed: header entries, guards, `elements` (with what the load would drop or
-// repair in them), `order`, `formatVersion` and the canvas, and the residue
-// validation every applied residue gets.
+// repair in them), `order`, `formatVersion` and the canvas, the OFP content it
+// does not carry, and the residue validation every applied residue gets.
 
 import fs from 'node:fs'
 import path from 'node:path'
@@ -220,6 +220,8 @@ export default function suite (s: SuiteContext): Case[] {
         const unset = Array.isArray(r.unset) ? r.unset : []
         if (!unset.includes('/description')) fail('sample 34\'s file residue has no unset of /description')
         r.unset = unset.filter(p => p !== '/description')
+        // The entry's guard goes with it.
+        if (isJsonObject(r.guard)) delete r.guard['/description']
       }]
     ] as [string, string, string, (d: JsonObject) => void][]).map(([id, n, pointer, fault]): Case => ({
       id,
@@ -241,23 +243,40 @@ export default function suite (s: SuiteContext): Case[] {
     {
       // Faults that leave the rebuild equal to the original, so only what the
       // import noted shows them: an element of a kind not converted yet, an
-      // `order` key that is not an element array, and an `elements` entry the
-      // import drops.
+      // `elements` entry the import drops, and file-residue parts, guards, `order`
+      // keys and other OFP content the import does not carry.
       id: 'fault/file-level/import-noted',
       run (c) {
-        const text = c.readText(samplePaths(s.root).get('34')!)
-        exporting(text, 'sample 34 with no fault')
-        const faults: [string, (d: JsonObject) => void, string][] = [
-          ['a wall added', d => { d.walls = [{ id: 'w-x', start: [0, 0], end: [1, 0], leftWidth: 0.1, rightWidth: 0.1 }] }, 'notConverted'],
-          ['an order for walls', d => { simpledrawOf(d).order = { walls: ['x'] } }, 'ignored'],
-          ['an entry the import drops', d => { simpledrawOf(d).elements = [{ id: 'p-a', type: 'point', x: 'no', y: 0 }] }, 'dropped']
+        const input = c.parseJson(c.readText(samplePaths(s.root).get('34')!), 'sample 34') as JsonObject
+        ;(input.data as JsonObject).points = [{ id: 'p-a', type: 'point', x: 1, y: 2 }]
+        exporting(input, 'sample 34 with a free point and no fault')
+        const guard = (d: JsonObject): JsonObject => {
+          const r = simpledrawOf(d)
+          if (!isJsonObject(r.guard)) r.guard = {}
+          return r.guard as JsonObject
+        }
+        const view = { id: 'v-2', bounds: [[0, 0], [1, 0], [1, 1], [0, 1]] }
+        const faults: [string, (d: JsonObject) => void, string, string][] = [
+          ['a wall added', d => { d.walls = [{ id: 'w-x', start: [0, 0], end: [1, 0], leftWidth: 0.1, rightWidth: 0.1 }] }, 'notConverted', 'w-x'],
+          ['an order for walls', d => { simpledrawOf(d).order = { walls: ['x'] } }, 'ignored', 'walls'],
+          ['an entry the import drops', d => { simpledrawOf(d).elements = [{ id: 'p-b', type: 'point', x: 'no', y: 0 }] }, 'dropped', 'p-b'],
+          ['an order for an array the file lacks', d => { simpledrawOf(d).order = { lines: ['l-x'] } }, 'ignored', 'the file has no lines'],
+          ['an order naming an id not there', d => { simpledrawOf(d).order = { points: ['p-zzz', 'p-a'] } }, 'ignored', 'p-zzz'],
+          ['a guard with no entry', d => { guard(d)['/nope'] = 'x' }, 'ignored', '/nope'],
+          ['a guard that is not a string', d => { guard(d)['/name'] = 5 }, 'ignored', '/name'],
+          ['a second view', d => { (d.views as Json[]).push(clone(view)) }, 'notCarried', '/views/1'],
+          ['the default view another', d => { (d.views as Json[]).push(clone(view)); d.defaultView = 'v-2' }, 'notCarried', '/defaultView'],
+          ['an unknown file-residue part', d => { simpledrawOf(d).elementz = [{ id: 'p-q', type: 'point', x: 0, y: 0 }] }, 'ignoredParts', 'elementz'],
+          ['another metadata key', d => { (d.metadata as JsonObject).author = 'someone' }, 'notCarried', '/metadata/author'],
+          ['a generator', d => { (d.metadata as JsonObject).generator = { tool: 'another tool' } }, 'notCarried', '/metadata/generator'],
+          ['another tool\'s extension', d => { (d.extensions as JsonObject).acme = { x: 1 } }, 'notCarried', '/extensions/acme']
         ]
-        for (const [what, fault, noted] of faults) {
+        for (const [what, fault, noted, named] of faults) {
           try {
-            toOfp(text, { fault })
+            toOfp(input, { fault })
           } catch (e) {
             if (!(e instanceof WriteCheckError)) throw e
-            check(e.message.includes(`${noted}:`), `${what}: the write-time check stopped it, but not for ${noted}: ${e.message}`)
+            check(e.message.includes(`${noted}:`) && e.message.includes(named), `${what}: the write-time check stopped it, but not for ${noted} naming ${named}: ${e.message}`)
             c.count(1)
             continue
           }
@@ -371,7 +390,7 @@ export default function suite (s: SuiteContext): Case[] {
         check(show(notes.staleGuarded) === show(['/units']), `stale guards ${show(notes.staleGuarded)}`)
         // A part of the wrong shape is ignored on its own; the others still apply.
         const bad = imported(ofpWith({ set: [], unset: '/mode', guard: 3, elements: {}, order: [] , extra: 1 }), 'malformed parts')
-        check(show(bad.notes.ignoredParts.map(p => p.part)) === show(['set', 'unset', 'guard', 'elements', 'order']), `ignored parts ${show(bad.notes.ignoredParts)}`)
+        check(show(bad.notes.ignoredParts.map(p => p.part)) === show(['set', 'unset', 'guard', 'elements', 'order', 'extra']), `ignored parts ${show(bad.notes.ignoredParts)}`)
         check(jsonEqual(bad.simpledraw, plain), 'a malformed part changed the file')
       }
     },
@@ -402,7 +421,10 @@ export default function suite (s: SuiteContext): Case[] {
         check(jsonEqual(data.texts, [{ id: 't-a', type: 'text', x: 0, y: 0, fontSize: 0.1 }]), `texts ${show(data.texts)}`)
         check(show(notes.attachmentsRemoved) === show(['t-a']), `attachments removed ${show(notes.attachmentsRemoved)}`)
         check(show(notes.dropped.map(d => d.index)) === show([1, 2, 3, 4, 7, 8]), `dropped ${show(notes.dropped)}`)
-        check(show(notes.ignored.map(i => i.pointer).sort()) === show(['items', 'walls']), `ignored ${show(notes.ignored)}`)
+        check(show(notes.ignored.map(i => `${i.pointer}: ${i.reason}`)) === show([
+          'points: it lists p-missing, which points does not hold', 'points: it lists p-c more than once',
+          'items: it is not a list of ids', 'walls: it is not an element array'
+        ]), `ignored ${show(notes.ignored)}`)
       }
     },
     {
@@ -471,6 +493,58 @@ export default function suite (s: SuiteContext): Case[] {
         const far = off([[1e308, 0], [1.7e308, 0], [1.7e308, 10], [1e308, 10]], 1.2e308)
         check(show(far.notes.canvas.move) === show([-1.35e308, -5]), `a box from 1e308 to 1.7e308: moved by ${show(far.notes.canvas.move)}`)
         check(show(((far.simpledraw.data as JsonObject).points as JsonObject[] | undefined)?.map(q => q.x)) === show([1.2e308 - 1.35e308]), `a point at 1.2e308 in that box: ${show(far.simpledraw.data)}, dropped ${show(far.notes.dropped)}`)
+      }
+    },
+    {
+      // OFP content SimpleDraw has no place for, and guards the import cannot use,
+      // are noted, each by its pointer, and the rest of the file still applies.
+      id: 'file-level/import/not-carried',
+      run (c) {
+        const doc = ofpWith({
+          set: { '/mode': 'basic' },
+          guard: { '/nope': 'x', '/mode': 'x', '/name': 5 }
+        }, {
+          metadata: { name: 'Drawing', description: 3, generator: { tool: 'a tool' }, northAngle: 10 },
+          displayUnits: 'furlong',
+          views: [
+            { id: 'v-1', name: 'Another' },
+            { id: CANVAS_VIEW_ID, name: 'Canvas', bounds: [[-5, -5], [5, -5], [5, 5], [-5, 5]], origin: [0, 0] },
+            { id: CANVAS_VIEW_ID, bounds: [[0, 0], [1, 0], [1, 1], [0, 1]] }
+          ],
+          defaultView: 'v-1',
+          walls: {},
+          another: [1]
+        })
+        ;(doc.extensions as JsonObject).acme = { x: 1 }
+        const { simpledraw: got, notes } = imported(doc, 'content not carried')
+        check(show(notes.notCarried.map(n => `${n.pointer}: ${n.reason}`)) === show([
+          '/metadata/description: it is not a string',
+          '/metadata/generator: the import does not carry it',
+          '/metadata/northAngle: the import does not carry it',
+          '/displayUnits: SimpleDraw has no such display unit',
+          '/views/0: SimpleDraw has one view, its canvas',
+          '/views/1/name: the canvas has no place for it',
+          '/views/1/origin: the canvas has no place for it',
+          '/views/2: SimpleDraw has one view, its canvas',
+          '/defaultView: SimpleDraw opens on its canvas',
+          '/walls: it is not a list',
+          '/another: OFP does not define it',
+          '/extensions/acme: another tool\'s extension'
+        ]), `not carried ${show(notes.notCarried)}`)
+        check(show(notes.ignored.map(i => `${i.part} ${i.pointer}: ${i.reason}`)) === show([
+          'guard /name: the guard is not a string',
+          'guard /nope: no header entry has this pointer',
+          'guard /mode: the rebuild does not take this key from core, so nothing guards it'
+        ]), `ignored ${show(notes.ignored)}`)
+        check(got.mode === 'basic' && got.name === 'Drawing' && got.units === 'm', `the rest did not apply: ${show(got)}`)
+        // A file residue that is not an object is no file residue.
+        const listed = ofpWith({})
+        listed.extensions = { simpledraw: [] }
+        const none = imported(listed, 'a file residue that is a list')
+        check(show(none.notes.notCarried.map(n => n.pointer)) === show(['/extensions/simpledraw']), `not carried ${show(none.notes.notCarried)}`)
+        // SimpleDraw's own file carries all of it.
+        const own = exporting(c.readText(samplePaths(s.root).get('34')!), 'sample 34')
+        check(importing(own.bytes, 'sample 34').notes.notCarried.length === 0, 'sample 34\'s own file noted content not carried')
       }
     },
     {

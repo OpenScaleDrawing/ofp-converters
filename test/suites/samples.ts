@@ -6,7 +6,7 @@
 
 import { check, fail, type Case, type SuiteContext } from '../lib/case.ts'
 import { exporting, importing, notesProblems, samplePaths } from '../lib/convert.ts'
-import { reserialise } from '../lib/reserialise.ts'
+import { OTHER_NAMESPACE, reserialise } from '../lib/reserialise.ts'
 import { loadOracle } from './defaults.ts'
 import { checkOfp, ELEMENT_DEFS, isClean } from '../../src/ofp/checks.ts'
 import { firstDifference } from '../../src/util/diff.ts'
@@ -89,7 +89,9 @@ export default function suite (s: SuiteContext): Case[] {
           const back = importing(JSON.stringify(rewritten), `${what} rewritten`)
           if (rounded) nearlySameFile(`${what} rewritten and rounded`, back.simpledraw, original)
           else sameFile(`${what} rewritten`, back.simpledraw, original)
-          const problems = notesProblems(back.notes)
+          // The other tool's view, its choice of default view and its extension are
+          // content SimpleDraw has no place for: noted, and nothing else.
+          const problems = notesProblems(back.notes, { notCarried: ['/views/0', '/defaultView', `/extensions/${OTHER_NAMESPACE}`] })
           if (problems.length > 0) fail(`${what} rewritten: the import noted ${problems.join('; ')}`)
         }
       }))

@@ -15,22 +15,36 @@ export interface FileResidue {
   order?: Record<string, Json>
 }
 
-// A part of a file residue that is not what that part holds. It is ignored, and
-// reported, and the other parts still apply.
+// A part of a file residue that is not what that part holds, or is no part the
+// file residue has. It is ignored, and reported, and the other parts still apply.
 export interface IgnoredPart {
   part: string
   reason: string
 }
 
+// One entry of a part that the import cannot use: a header entry, a guard, or an
+// `order` key. It is ignored, and reported.
+export interface IgnoredEntry {
+  // `set`, `unset`, `guard` or `order`.
+  part: string
+  // The entry's pointer, or for `order` its key.
+  pointer: string
+  reason: string
+}
+
+const PARTS: ReadonlySet<string> = new Set(['set', 'unset', 'guard', 'elements', 'order'])
+
 const isStrings = (v: Json): v is string[] => Array.isArray(v) && v.every(x => typeof x === 'string')
 
-// The file residue a document carries, with each malformed part left out and
-// named. No `extensions.simpledraw` object means no file residue.
-export function readFileResidue (doc: JsonObject): { residue: FileResidue, ignored: IgnoredPart[] } | undefined {
+// The file residue a document carries, with each malformed or unknown part, and
+// each guard that is not a string, left out and named. No `extensions.simpledraw`
+// object means no file residue.
+export function readFileResidue (doc: JsonObject): { residue: FileResidue, ignored: IgnoredPart[], ignoredGuards: IgnoredEntry[] } | undefined {
   const ext = isJsonObject(doc.extensions) ? doc.extensions.simpledraw : undefined
   if (!isJsonObject(ext)) return undefined
   const residue: FileResidue = {}
   const ignored: IgnoredPart[] = []
+  const ignoredGuards: IgnoredEntry[] = []
   if (Object.hasOwn(ext, 'set')) {
     if (isJsonObject(ext.set)) residue.set = ext.set
     else ignored.push({ part: 'set', reason: 'not an object' })
@@ -44,7 +58,10 @@ export function readFileResidue (doc: JsonObject): { residue: FileResidue, ignor
     // key without a guard, and is ignored as such.
     if (isJsonObject(ext.guard)) {
       residue.guard = {}
-      for (const [p, g] of Object.entries(ext.guard)) if (typeof g === 'string') residue.guard[p] = g
+      for (const [p, g] of Object.entries(ext.guard)) {
+        if (typeof g === 'string') residue.guard[p] = g
+        else ignoredGuards.push({ part: 'guard', pointer: p, reason: 'the guard is not a string' })
+      }
     } else ignored.push({ part: 'guard', reason: 'not an object' })
   }
   if (Object.hasOwn(ext, 'elements')) {
@@ -55,7 +72,8 @@ export function readFileResidue (doc: JsonObject): { residue: FileResidue, ignor
     if (isJsonObject(ext.order)) residue.order = ext.order
     else ignored.push({ part: 'order', reason: 'not an object' })
   }
-  return { residue, ignored }
+  for (const k of Object.keys(ext)) if (!PARTS.has(k)) ignored.push({ part: k, reason: 'the file residue has no such part' })
+  return { residue, ignored, ignoredGuards }
 }
 
 // The file residue as written: only the parts that hold something, in a fixed

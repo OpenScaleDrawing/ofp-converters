@@ -5,7 +5,7 @@
 
 import { clone, isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
 import { READ_AS_VERSION } from '../../ofp/defaults.ts'
-import { readFileResidue, type FileResidue, type IgnoredPart } from '../file-residue.ts'
+import { readFileResidue, type FileResidue, type IgnoredEntry, type IgnoredPart } from '../file-residue.ts'
 import { GUARDED_KEYS, entryKey, guardFingerprint } from '../sections/envelope.ts'
 
 export class OfpRefusedError extends Error {}
@@ -34,6 +34,9 @@ export interface ReadOfp {
   fileResidue?: FileResidue
   // Parts of the file residue ignored because they are not what that part holds.
   ignoredParts: IgnoredPart[]
+  // Guards ignored: not a string, on no header entry, or on an entry whose key
+  // the rebuild does not take from core.
+  ignoredGuards: IgnoredEntry[]
   // For each header entry on a guarded key that carries a guard: whether the guard
   // matched the file as read.
   guards: Map<string, boolean>
@@ -45,7 +48,7 @@ export function readOfp (input: string | Uint8Array | JsonObject): ReadOfp {
   const asRead = typeof input === 'string' || input instanceof Uint8Array ? parseOfp(input) : clone(input)
   if (typeof asRead.openfloorplan !== 'string') throw new OfpRefusedError('the file has no openfloorplan version string')
   const doc = clone(asRead)
-  const out: ReadOfp = { asRead, doc, ignoredParts: [], guards: new Map() }
+  const out: ReadOfp = { asRead, doc, ignoredParts: [], ignoredGuards: [], guards: new Map() }
   if (asRead.openfloorplan !== READ_AS_VERSION) {
     out.otherVersion = asRead.openfloorplan
     doc.openfloorplan = READ_AS_VERSION
@@ -54,11 +57,18 @@ export function readOfp (input: string | Uint8Array | JsonObject): ReadOfp {
   if (fr) {
     out.fileResidue = fr.residue
     out.ignoredParts = fr.ignored
+    out.ignoredGuards = fr.ignoredGuards
     const guard = fr.residue.guard ?? {}
-    for (const p of [...Object.keys(fr.residue.set ?? {}), ...(fr.residue.unset ?? [])]) {
+    const entries = new Set([...Object.keys(fr.residue.set ?? {}), ...(fr.residue.unset ?? [])])
+    for (const p of entries) {
       const k = entryKey(p)
       if (k === undefined || !GUARDED_KEYS.includes(k) || !Object.hasOwn(guard, p)) continue
       out.guards.set(p, guard[p] === guardFingerprint(k, asRead))
+    }
+    for (const p of Object.keys(guard)) {
+      const k = entryKey(p)
+      if (!entries.has(p)) out.ignoredGuards.push({ part: 'guard', pointer: p, reason: 'no header entry has this pointer' })
+      else if (k === undefined || !GUARDED_KEYS.includes(k)) out.ignoredGuards.push({ part: 'guard', pointer: p, reason: 'the rebuild does not take this key from core, so nothing guards it' })
     }
   }
   return out

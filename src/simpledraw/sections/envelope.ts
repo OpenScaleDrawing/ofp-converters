@@ -65,7 +65,7 @@ export const GUARDED_KEYS: readonly string[] = ['name', 'description', 'units', 
 
 // SimpleDraw's display units, and OFP's for each.
 const UNITS_TO_OFP: Readonly<Record<string, string>> = { m: 'm', cm: 'cm', mm: 'mm', in: 'in', ft: 'ftIn' }
-const UNITS_FROM_OFP: Readonly<Record<string, string>> = { m: 'm', cm: 'cm', mm: 'mm', in: 'in', ftIn: 'ft', ft: 'ft' }
+export const UNITS_FROM_OFP: Readonly<Record<string, string>> = { m: 'm', cm: 'cm', mm: 'mm', in: 'in', ftIn: 'ft', ft: 'ft' }
 
 // ---- Forward --------------------------------------------------------------------
 
