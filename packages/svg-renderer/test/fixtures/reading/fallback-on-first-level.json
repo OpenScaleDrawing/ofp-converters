@@ -1,0 +1,12 @@
+{ "description": "A label or dimension placed at its derived fallback, with no level of its own, goes on the first level rather than on the sheet (drawn on every plan).",
+  "file": { "openfloorplan": "0.0.1",
+    "levels": [ { "id": "first", "elevation": 2.7 }, { "id": "ground" } ],
+    "walls": [ { "id": "w1", "level": "first", "start": [0, 0], "end": [4, 0], "leftWidth": 0.1, "rightWidth": 0.1 } ],
+    "labels": [ { "id": "l1", "text": "A", "size": 0.1, "attachment": { "element": "gone" }, "derived": { "position": [1, 1] } },
+                { "id": "l2", "text": "B", "size": 0.1, "position": [2, 2] } ],
+    "dimensions": [ { "id": "d1", "of": { "element": "gone" }, "derived": { "from": [0, 0], "to": [1, 0] } } ] },
+  "expect": {
+    "repaired": [["levels-order", "levels"], ["dangling-reference", "l1"], ["dangling-reference", "l1"], ["dangling-reference", "l1"],
+                 ["dangling-reference", "d1"], ["dangling-reference", "d1"], ["dangling-reference", "d1"]],
+    "dropped": [],
+    "values": { "labels/l1.level": "ground", "dimensions/d1.level": "ground", "labels/l2.level": "$absent" } } }

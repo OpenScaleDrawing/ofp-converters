@@ -1,0 +1,11 @@
+{ "description": "A view rule whose selector is a value this version does not define, or of the wrong type, is dropped whole: read as absent, the selector would leave a rule that selects every element and hide the whole plan.",
+  "file": { "openfloorplan": "0.0.1",
+    "views": [ { "id": "v", "rules": [ { "elementType": "ramps", "visible": false }, { "itemCategory": "lighting", "visible": false },
+                                      { "tag": 5, "visible": false }, { "tag": "status:new", "visible": false, "lock": "sometimes" } ] } ],
+    "defaultView": "v",
+    "walls": [ { "id": "w1", "start": [0, 0], "end": [4, 0], "leftWidth": 0.1, "rightWidth": 0.1 } ] },
+  "expect": {
+    "repaired": [["invalid-sub-object", "v"], ["invalid-sub-object", "v"], ["invalid-sub-object", "v"], ["unknown-value", "v"]],
+    "dropped": [],
+    "view": "v",
+    "values": { "views/v.rules": [ { "tag": "status:new", "visible": false } ] } } }

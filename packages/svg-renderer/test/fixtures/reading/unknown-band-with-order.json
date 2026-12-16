@@ -1,0 +1,5 @@
+{ "description": "An unknown stacking band is read as absent; the order beside it is kept.",
+  "file": { "openfloorplan": "0.0.1",
+    "shapes": [ { "id": "s1", "kind": "polyline", "points": [[0, 0], [1, 1]], "stacking": { "band": "middle", "order": 3 } } ] },
+  "expect": { "dropped": [], "repaired": [["unknown-value", "s1"]],
+    "values": { "shapes/s1.stacking": { "order": 3 } } } }

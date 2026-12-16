@@ -1,0 +1,5 @@
+{ "description": "A style with one colour that is not #rrggbb loses that colour only; the rest of the style is kept.",
+  "file": { "openfloorplan": "0.0.1",
+    "walls": [ { "id": "w1", "start": [0, 0], "end": [4, 0], "leftWidth": 0.1, "rightWidth": 0.1, "style": { "stroke": "#12345", "fill": "#ffeedd", "width": 0.02 } } ] },
+  "expect": { "dropped": [], "repaired": [["optional-invalid", "w1"]],
+    "values": { "walls/w1.style": { "fill": "#ffeedd", "width": 0.02 } } } }

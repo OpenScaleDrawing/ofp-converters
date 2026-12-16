@@ -1,0 +1,9 @@
+{ "description": "The middle of three levels has no string id, so it is left out; a wall naming it is read on no named level, and the other levels are kept.",
+  "file": { "openfloorplan": "0.0.1",
+    "levels": [ { "id": "ground" }, { "id": 1, "name": "First" }, { "id": "second", "elevation": 5.4 } ],
+    "walls": [ { "id": "w1", "level": "1", "start": [0, 0], "end": [4, 0], "leftWidth": 0.1, "rightWidth": 0.1 } ] },
+  "expect": {
+    "dropped": [["not-an-element", "levels[1]"]],
+    "repaired": [["dangling-reference", "w1"]],
+    "kept": { "levels": ["ground", "second"], "walls": ["w1"] },
+    "values": { "walls/w1.level": "$absent" } } }

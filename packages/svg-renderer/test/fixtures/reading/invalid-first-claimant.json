@@ -1,0 +1,8 @@
+{ "description": "Duplicate ids are resolved before validity: the first w1 keeps the id though it is then dropped as invalid, and the valid second is renamed. The door on w1 is dropped with the first.",
+  "file": { "openfloorplan": "0.0.1",
+    "walls": [ { "id": "w1", "start": [0, 0], "leftWidth": 0.1, "rightWidth": 0.1 },
+               { "id": "w1", "start": [4, 0], "end": [4, 3], "leftWidth": 0.1, "rightWidth": 0.1 } ],
+    "openings": [ { "id": "door-1", "wall": "w1", "kind": "door", "position": 1, "width": 0.8 } ] },
+  "expect": { "repaired": [["duplicate-id", "w1_2"]],
+    "dropped": [["missing-required", "w1"], ["opening-wall-missing", "door-1"]],
+    "kept": { "walls": ["w1_2"], "openings": [] } } }

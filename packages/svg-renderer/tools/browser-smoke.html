@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>svg-renderer browser smoke</title>
+<!--
+  Run `npm run bundle` first, then open this file in a browser (from disk is
+  fine). It renders the four OpenFloorPlan examples through the browser
+  bundle and shows each drawing with its report, then two checks a person
+  confirms by eye:
+  - dash patterns survive vector-effect: non-scaling-stroke (example 02's
+    dashed lines are drawn dashed, not solid);
+  - a label in a script with no font installed shows a fallback mark (a box
+    or similar), not nothing.
+  The line at the top reads "pass" when every render returned a drawing and
+  the dashed lines kept their pattern in the computed style.
+-->
+<style>
+  body { font-family: system-ui, sans-serif; margin: 1rem; }
+  #status { font-weight: bold; padding: 0.5rem; }
+  #status.pass { background: #dfd; }
+  #status.fail { background: #fdd; }
+  section { border-top: 1px solid #ccc; margin-top: 1rem; padding-top: 0.5rem; }
+  .drawing svg { width: 100%; max-width: 48rem; height: 24rem; border: 1px solid #eee; }
+  pre { white-space: pre-wrap; font-size: 0.8rem; background: #f6f6f6; padding: 0.5rem; }
+</style>
+<script src="../review/examples.js"></script>
+<script src="../review/bundle.js"></script>
+</head>
+<body>
+<h1>svg-renderer browser smoke</h1>
+<p id="status">not run</p>
+<div id="out"></div>
+<script>
+'use strict'
+const out = document.getElementById('out')
+const status = document.getElementById('status')
+const failures = []
+
+function show (title, result, note) {
+  const section = document.createElement('section')
+  const h = document.createElement('h2')
+  h.textContent = title
+  section.append(h)
+  if (note) {
+    const p = document.createElement('p')
+    p.textContent = note
+    section.append(p)
+  }
+  const drawing = document.createElement('div')
+  drawing.className = 'drawing'
+  if (typeof result.svg === 'string') {
+    const doc = new DOMParser().parseFromString(result.svg, 'image/svg+xml')
+    if (doc.querySelector('parsererror')) failures.push(title + ': the SVG did not parse')
+    else drawing.append(document.importNode(doc.documentElement, true))
+  } else {
+    failures.push(title + ': no drawing')
+  }
+  section.append(drawing)
+  const pre = document.createElement('pre')
+  pre.textContent = JSON.stringify(result.report, null, 2)
+  section.append(pre)
+  out.append(section)
+  return drawing
+}
+
+function run () {
+  if (typeof OFPRenderer === 'undefined' || typeof OFP_EXAMPLES === 'undefined') {
+    failures.push('the bundle or the examples did not load (run npm run bundle)')
+    return
+  }
+  const { render } = OFPRenderer
+  for (const [name, text] of Object.entries(OFP_EXAMPLES)) {
+    const drawing = show(name, render(text))
+    if (name.startsWith('02-')) {
+      const dashed = [...drawing.querySelectorAll('[stroke-dasharray]')]
+      const nonScaling = dashed.filter(e => e.getAttribute('vector-effect') === 'non-scaling-stroke')
+      const kept = nonScaling.filter(e => getComputedStyle(e).strokeDasharray !== 'none')
+      const line = document.createElement('p')
+      line.textContent = `Dash check: ${dashed.length} dashed element(s), ${nonScaling.length} non-scaling, ${kept.length} with a dash pattern in the computed style. Confirm by eye that they are drawn dashed.`
+      drawing.before(line)
+      if (nonScaling.length === 0) failures.push(name + ': no non-scaling dashed element to check')
+      else if (kept.length !== nonScaling.length) failures.push(name + ': a non-scaling dashed element lost its pattern')
+    }
+  }
+  // Sunuwar (U+11BC0 block, Unicode 16): few systems have a font for it yet.
+  const rare = JSON.parse(OFP_EXAMPLES['01-single-room.json'])
+  rare.rooms[0].name = 'Bedroom \u{11BC0}\u{11BC1}\u{11BC2}'
+  show('Rare script: example 01 with a room named in Sunuwar', render(rare),
+    'The room name must show fallback marks (boxes or similar) after "Bedroom", not nothing.')
+}
+
+try { run() } catch (e) { failures.push('threw: ' + (e && e.stack || e)) }
+status.textContent = failures.length === 0 ? 'pass' : 'fail: ' + failures.join('; ')
+status.className = failures.length === 0 ? 'pass' : 'fail'
+document.title = 'svg-renderer browser smoke: ' + (failures.length === 0 ? 'pass' : 'fail')
+</script>
+</body>
+</html>

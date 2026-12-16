@@ -1,0 +1,4 @@
+{ "description": "A ring ending in two copies of its first point loses both.",
+  "file": { "openfloorplan": "0.0.1",
+    "areas": [ { "id": "a1", "polygon": { "outer": [[0, 0], [1, 0], [1, 1], [0, 0], [0, 0]] } } ] },
+  "expect": { "repaired": [["ring-closed", "a1"]], "dropped": [], "values": { "areas/a1.polygon.outer": [[0, 0], [1, 0], [1, 1]] } } }

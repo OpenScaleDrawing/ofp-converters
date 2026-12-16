@@ -1,0 +1,11 @@
+{ "description": "A door with an unknown status tag in a wall tagged status:demolish: the tag is removed, and the door has no status rather than inheriting the wall's, so a view hiding status:demolish still shows it.",
+  "file": { "openfloorplan": "0.0.1",
+    "views": [ { "id": "proposed", "rules": [ { "tag": "status:demolish", "visible": false } ] } ],
+    "walls": [ { "id": "w1", "start": [0, 0], "end": [4, 0], "leftWidth": 0.1, "rightWidth": 0.1, "tags": ["status:demolish", "Phase 1"] } ],
+    "openings": [ { "id": "door-1", "wall": "w1", "kind": "door", "position": 1, "width": 0.8, "tags": ["status:refurbish", "Phase 2"] },
+                  { "id": "door-2", "wall": "w1", "kind": "door", "position": 2.5, "width": 0.8 } ] },
+  "expect": { "dropped": [], "repaired": [["reserved-tag-unknown", "door-1"]],
+    "kept": { "openings": ["door-1", "door-2"] },
+    "values": { "openings/door-1.tags": ["Phase 2"] },
+    "tagBlocks": { "door-1": ["status"] },
+    "effective": { "door-1": {}, "door-2": { "status": "demolish" }, "w1": { "status": "demolish" } } } }

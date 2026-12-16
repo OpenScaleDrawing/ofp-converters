@@ -1,0 +1,5 @@
+{ "description": "A ring that repeats its first point at the end loses the repeat.",
+  "file": { "openfloorplan": "0.0.1",
+    "areas": [ { "id": "a1", "polygon": { "outer": [[0, 0], [2, 0], [2, 2], [0, 2], [0, 0]] } } ] },
+  "expect": { "dropped": [], "repaired": [["ring-closed", "a1"]], "kept": { "areas": ["a1"] },
+    "values": { "areas/a1.polygon.outer": [[0, 0], [2, 0], [2, 2], [0, 2]] } } }

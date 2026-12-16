@@ -1,0 +1,5 @@
+{ "description": "A level footprint that crosses itself is read as absent; the level is kept.",
+  "file": { "openfloorplan": "0.0.1",
+    "levels": [ { "id": "ground", "footprint": [[0, 0], [2, 2], [2, 0], [0, 2]] } ] },
+  "expect": { "dropped": [], "repaired": [["ring-invalid", "ground"]], "kept": { "levels": ["ground"] },
+    "values": { "levels/ground.footprint": "$absent" } } }

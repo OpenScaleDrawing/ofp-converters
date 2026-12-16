@@ -1,0 +1,18 @@
+{ "description": "Unknown values: an opening kind becomes a doorway and loses its leaf properties; a window operation of swing is unknown for a window (drawn closed, no mark), its original kept and no report line written by the reader; an operation of the wrong type is read as absent, so the default applies; a finish material becomes other; an unknown shape kind drops the shape; an unknown item type becomes other, its original kept.",
+  "file": { "openfloorplan": "0.0.1",
+    "walls": [ { "id": "w1", "start": [0, 0], "end": [8, 0], "leftWidth": 0.1, "rightWidth": 0.1 } ],
+    "openings": [
+      { "id": "o1", "wall": "w1", "kind": "portal", "position": 1, "width": 0.8, "leaves": 2, "operation": "swing", "hingeEnd": "start" },
+      { "id": "o2", "wall": "w1", "kind": "window", "position": 3, "width": 1, "operation": "swing" },
+      { "id": "o3", "wall": "w1", "kind": "door", "position": 5, "width": 0.8, "operation": 7 },
+      { "id": "o4", "wall": "w1", "kind": "door", "position": 7, "width": 0.8, "finish": { "material": "unobtainium" } } ],
+    "shapes": [ { "id": "sh1", "kind": "spiral", "points": [[0, 0], [1, 1]] } ],
+    "items": [ { "id": "i1", "type": "hotTub", "position": [2, 2], "width": 2, "depth": 2 } ] },
+  "expect": {
+    "repaired": [["unknown-value", "o1"], ["optional-invalid", "o3"], ["unknown-value", "o4"], ["unknown-value", "i1"]],
+    "dropped": [["unknown-value", "sh1"]],
+    "values": { "openings/o1.kind": "doorway", "openings/o1.leaves": "$absent", "openings/o1.operation": "$absent", "openings/o1.hingeEnd": "$absent",
+                "openings/o2.operation": "$absent", "openings/o3.operation": "$absent", "openings/o4.finish": { "material": "other" },
+                "items/i1.type": "other" },
+    "unknownOperations": { "o2": "swing" },
+    "unknownTypes": { "i1": "hotTub" } } }

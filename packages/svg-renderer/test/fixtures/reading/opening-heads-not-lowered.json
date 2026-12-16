@@ -1,0 +1,8 @@
+{ "description": "Openings whose heads are not above the top: a gate in a 1 m wall (its default height is at most its wall's), and a window whose head is above the top by less than 1e-9 m. Neither is repaired.",
+  "file": { "openfloorplan": "0.0.1",
+    "walls": [ { "id": "fence", "start": [0, 0], "end": [6, 0], "leftWidth": 0.1, "rightWidth": 0.1, "height": 1.0 },
+               { "id": "w2", "start": [0, 3], "end": [6, 3], "leftWidth": 0.1, "rightWidth": 0.1, "height": 2.0 } ],
+    "openings": [ { "id": "gate-1", "wall": "fence", "kind": "gate", "position": 1, "width": 1 },
+                  { "id": "win-1", "wall": "w2", "kind": "window", "position": 1, "width": 1, "sillHeight": 0.9, "height": 1.1000000005 } ] },
+  "expect": { "repaired": [], "dropped": [], "kept": { "openings": ["gate-1", "win-1"] },
+    "values": { "openings/gate-1.height": "$absent", "openings/win-1.height": 1.1000000005 } } }

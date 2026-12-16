@@ -1,0 +1,5 @@
+{ "description": "A lowered head is rounded to 1e-9 m, so no float noise is written: a window with sill 2.3 in a 2.4 m wall gets height 0.1.",
+  "file": { "openfloorplan": "0.0.1",
+    "walls": [ { "id": "w1", "start": [0, 0], "end": [6, 0], "leftWidth": 0.1, "rightWidth": 0.1, "height": 2.4 } ],
+    "openings": [ { "id": "win-1", "wall": "w1", "kind": "window", "position": 1, "width": 1, "sillHeight": 2.3 } ] },
+  "expect": { "repaired": [["opening-head", "win-1"]], "dropped": [], "values": { "openings/win-1.height": 0.1 } } }

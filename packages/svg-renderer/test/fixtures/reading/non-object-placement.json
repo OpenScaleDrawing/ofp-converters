@@ -1,0 +1,13 @@
+{ "description": "An attachment, host or of that is not an object is invalid like one with a bad field: it is read as absent and the element falls back to its derived placement.",
+  "file": { "openfloorplan": "0.0.1",
+    "walls": [ { "id": "w1", "start": [0, 0], "end": [4, 0], "leftWidth": 0.1, "rightWidth": 0.1 } ],
+    "labels": [ { "id": "l1", "text": "A", "size": 0.2, "attachment": "w1", "derived": { "position": [1, 2] } } ],
+    "items": [ { "id": "i1", "type": "sofa", "width": 1, "depth": 1, "host": "w1", "derived": { "position": [1, 2] } },
+               { "id": "i2", "type": "radiator", "width": 1, "depth": 0.1, "host": { "wall": "w1", "position": 1, "face": "zzz" }, "derived": { "position": [1, 0.2] } } ],
+    "dimensions": [ { "id": "d1", "of": "w1", "derived": { "from": [0, 0], "to": [1, 0] } } ] },
+  "expect": {
+    "repaired": [["optional-invalid", "l1"], ["invalid-sub-object", "l1"], ["optional-invalid", "i1"], ["invalid-sub-object", "i1"],
+                 ["invalid-sub-object", "i2"], ["invalid-sub-object", "i2"], ["optional-invalid", "d1"], ["invalid-sub-object", "d1"]],
+    "dropped": [],
+    "values": { "labels/l1.position": [1, 2], "labels/l1.attachment": "$absent", "items/i1.position": [1, 2], "items/i1.host": "$absent",
+                "items/i2.position": [1, 0.2], "dimensions/d1.from": [0, 0], "dimensions/d1.to": [1, 0], "dimensions/d1.of": "$absent" } } }

@@ -1,0 +1,95 @@
+{
+  "description": "What the renderer must make of each OFP conformance case. 'expect' is the case's text in the pinned manifest, kept here so a change to the manifest fails until these expectations are reviewed. The rest is asserted on the reader: report entries as [row, id] (or [row, where] without an id), kept ids, values, what references resolve to (list and written position), effective reserved tags, staircase levels, the view drawn by default and item types. 'drawing' holds what is asserted on the SVG, each check implemented by name in test/suites/conformance.ts; a test requires one for every case that is not rejected. 'later' holds what can be asserted only at a later stage of the renderer, 'opening symbols' once doors and windows are drawn by plan-symbols; each moves to 'drawing' at the stage that makes it assertable.",
+  "cases": {
+    "reject-missing-version.json": {
+      "expect": "Reject the file.",
+      "rejected": "no-version"
+    },
+    "repair-dangling-default-view.json": {
+      "expect": "Treat defaultView as absent: show everything, nothing locked.",
+      "repaired": [["dangling-reference", "defaultView"]],
+      "dropped": [],
+      "kept": { "views": ["view-existing"], "walls": ["w1"] },
+      "view": null,
+      "effective": { "w1": { "status": "existing" } }
+    },
+    "repair-dangling-wall.json": {
+      "expect": "Drop door-2; keep the rest.",
+      "repaired": [],
+      "dropped": [["opening-wall-missing", "door-2"]],
+      "kept": { "walls": ["w1"], "openings": ["door-1"] },
+      "resolved": { "openings/door-1.wall": ["walls", 0] }
+    },
+    "repair-duplicate-id.json": {
+      "expect": "Keep the first wall as w1, give the second a new id; window-1 resolves to the first.",
+      "repaired": [["duplicate-id", "w1_2"]],
+      "dropped": [],
+      "kept": { "walls": ["w1", "w1_2"], "openings": ["window-1"] },
+      "values": { "walls/w1.end": [4, 0], "walls/w1_2.end": [4, 3] },
+      "resolved": { "openings/window-1.wall": ["walls", 0] }
+    },
+    "repair-id-characters.json": {
+      "expect": "Read the wall as south_wall, and door-1 still resolves to it.",
+      "repaired": [["id-characters", "south_wall"]],
+      "dropped": [],
+      "kept": { "walls": ["south_wall"], "openings": ["door-1"] },
+      "values": { "openings/door-1.wall": "south_wall" },
+      "resolved": { "openings/door-1.wall": ["walls", 0] }
+    },
+    "repair-element-missing-property.json": {
+      "expect": "Drop w2; keep w1.",
+      "repaired": [],
+      "dropped": [["missing-required", "w2"]],
+      "kept": { "walls": ["w1"] }
+    },
+    "repair-stair-from-not-landing.json": {
+      "expect": "Treat stair-left.from as absent, so it starts on the first level.",
+      "repaired": [["stair-from", "stair-left"]],
+      "dropped": [],
+      "kept": { "levels": ["ground", "first"], "stairs": ["stair-main", "stair-left"] },
+      "values": { "stairs/stair-left.from": "$absent", "stairs/stair-left.to": "first" },
+      "stairLevels": { "stair-main": "ground", "stair-left": "ground" }
+    },
+    "repair-two-status-tags.json": {
+      "expect": "Ignore both: w1 has no status.",
+      "repaired": [["reserved-tag-repeated", "w1"]],
+      "dropped": [],
+      "kept": { "walls": ["w1"] },
+      "tagBlocks": { "w1": ["status"] },
+      "effective": { "w1": {} }
+    },
+    "repair-two-layer-tags.json": {
+      "expect": "Ignore both: w1 is on no layer.",
+      "repaired": [["reserved-tag-repeated", "w1"]],
+      "dropped": [],
+      "kept": { "walls": ["w1"] },
+      "tagBlocks": { "w1": ["layer"] },
+      "effective": { "w1": {} }
+    },
+    "repair-unknown-enum.json": {
+      "expect": "Keep door-1 with a closed leaf and no movement symbol (not a swing door); read item-1 as type other.",
+      "repaired": [["unknown-value", "item-1"]],
+      "dropped": [],
+      "kept": { "openings": ["door-1"], "items": ["item-1"] },
+      "values": { "openings/door-1.operation": "$absent", "openings/door-1.kind": "door" },
+      "unknownOperations": { "door-1": "telescopicSliding" },
+      "unknownTypes": { "item-1": "hotTub" },
+      "types": { "item-1": "other" }
+    }
+  },
+  "drawing": [
+    {"case": "repair-dangling-default-view.json", "check": "The SVG holds a drawn element: w1 is drawn, no view hiding anything."},
+    {"case": "repair-dangling-wall.json", "check": "The SVG holds a drawn element: w1, with door-1's gap and no gap for door-2."},
+    {"case": "repair-duplicate-id.json", "check": "The SVG holds a drawn element: both walls; window-1 in the first."},
+    {"case": "repair-id-characters.json", "check": "The SVG holds a drawn element: south_wall, with door-1's gap in it."},
+    {"case": "repair-element-missing-property.json", "check": "The SVG holds a drawn element: w1 only."},
+    {"case": "repair-stair-from-not-landing.json", "check": "The SVG holds a drawn element: both staircases on the ground floor's plan."},
+    {"case": "repair-two-status-tags.json", "check": "The SVG holds a drawn element: w1, drawn with no status styling."},
+    {"case": "repair-two-layer-tags.json", "check": "The SVG holds a drawn element: w1."},
+    {"case": "repair-unknown-enum.json", "check": "The SVG holds a drawn element: item-1 as a rectangle labelled \"Hot tub\"."},
+    {"case": "repair-unknown-enum.json", "check": "Exactly one report line for door-1's unknown operation: the renderer's fallback note until the symbols are wired in, then the symbols' unknown-operation note. The reader writes none."}
+  ],
+  "later": [
+    {"case": "repair-unknown-enum.json", "stage": "opening symbols", "check": "door-1 is drawn as a closed leaf with no movement mark (no arc, no arrow), with one report line for it (from the symbols' unknown-operation note); an ordinary door beside it is drawn with its swing arc."}
+  ]
+}

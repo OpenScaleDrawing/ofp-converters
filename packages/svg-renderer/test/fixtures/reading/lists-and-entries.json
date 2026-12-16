@@ -1,0 +1,8 @@
+{ "description": "A list that is not an array is read as absent; an entry that is not an object, or has no string id, or an empty one, is left out by position; a version other than 0.0.1 is read as 0.0.1 and reported, the version kept as written.",
+  "file": { "openfloorplan": "0.2",
+    "rooms": { "id": "r1" },
+    "walls": [ 7, { "start": [0, 0] }, { "id": "", "start": [0, 0], "end": [1, 0], "leftWidth": 0.1, "rightWidth": 0.1 }, { "id": "w1", "start": [0, 0], "end": [4, 0], "leftWidth": 0.1, "rightWidth": 0.1 } ] },
+  "expect": { "version": "0.2",
+    "repaired": [["version", "openfloorplan"], ["not-a-list", "rooms"]],
+    "dropped": [["not-an-element", "walls[0]"], ["not-an-element", "walls[1]"], ["not-an-element", "walls[2]"]],
+    "kept": { "walls": ["w1"], "rooms": [] } } }
