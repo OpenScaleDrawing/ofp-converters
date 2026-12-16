@@ -1,5 +1,5 @@
 {
-  "description": "What the renderer must make of each OFP conformance case. 'expect' is the case's text in the pinned manifest, kept here so a change to the manifest fails until these expectations are reviewed. The rest is asserted on the reader: report entries as [row, id] (or [row, where] without an id), kept ids, values, what references resolve to (list and written position), effective reserved tags, staircase levels, the view drawn by default and item types. 'later' holds what can only be asserted on a drawing, each with the stage of the renderer that makes it assertable: 'drawing' once elements are drawn (with fallback symbols), 'opening symbols' once doors and windows are drawn by plan-symbols; a test requires it to be there and to cover every case that is not rejected.",
+  "description": "What the renderer must make of each OFP conformance case. 'expect' is the case's text in the pinned manifest, kept here so a change to the manifest fails until these expectations are reviewed. The rest is asserted on the reader: report entries as [row, id] (or [row, where] without an id), kept ids, values, what references resolve to (list and written position), effective reserved tags, staircase levels, the view drawn by default and item types. 'drawing' holds what is asserted on the SVG, each check implemented by name in test/suites/conformance.ts; a test requires one for every case that is not rejected. 'later' holds what can be asserted only at a later stage of the renderer, 'opening symbols' once doors and windows are drawn by plan-symbols; each moves to 'drawing' at the stage that makes it assertable.",
   "cases": {
     "reject-missing-version.json": {
       "expect": "Reject the file.",
@@ -77,17 +77,19 @@
       "types": { "item-1": "other" }
     }
   },
+  "drawing": [
+    {"case": "repair-dangling-default-view.json", "check": "The SVG holds a drawn element: w1 is drawn, no view hiding anything."},
+    {"case": "repair-dangling-wall.json", "check": "The SVG holds a drawn element: w1, with door-1's gap and no gap for door-2."},
+    {"case": "repair-duplicate-id.json", "check": "The SVG holds a drawn element: both walls; window-1 in the first."},
+    {"case": "repair-id-characters.json", "check": "The SVG holds a drawn element: south_wall, with door-1's gap in it."},
+    {"case": "repair-element-missing-property.json", "check": "The SVG holds a drawn element: w1 only."},
+    {"case": "repair-stair-from-not-landing.json", "check": "The SVG holds a drawn element: both staircases on the ground floor's plan."},
+    {"case": "repair-two-status-tags.json", "check": "The SVG holds a drawn element: w1, drawn with no status styling."},
+    {"case": "repair-two-layer-tags.json", "check": "The SVG holds a drawn element: w1."},
+    {"case": "repair-unknown-enum.json", "check": "The SVG holds a drawn element: item-1 as a rectangle labelled \"Hot tub\"."},
+    {"case": "repair-unknown-enum.json", "check": "Exactly one report line for door-1's unknown operation: the renderer's fallback note until the symbols are wired in, then the symbols' unknown-operation note. The reader writes none."}
+  ],
   "later": [
-    { "case": "repair-dangling-default-view.json", "stage": "drawing", "check": "The SVG holds a drawn element: w1 is drawn, no view hiding anything." },
-    { "case": "repair-dangling-wall.json", "stage": "drawing", "check": "The SVG holds a drawn element: w1, with door-1's gap and no gap for door-2." },
-    { "case": "repair-duplicate-id.json", "stage": "drawing", "check": "The SVG holds a drawn element: both walls; window-1 in the first." },
-    { "case": "repair-id-characters.json", "stage": "drawing", "check": "The SVG holds a drawn element: south_wall, with door-1's gap in it." },
-    { "case": "repair-element-missing-property.json", "stage": "drawing", "check": "The SVG holds a drawn element: w1 only." },
-    { "case": "repair-stair-from-not-landing.json", "stage": "drawing", "check": "The SVG holds a drawn element: both staircases on the ground floor's plan." },
-    { "case": "repair-two-status-tags.json", "stage": "drawing", "check": "The SVG holds a drawn element: w1, drawn with no status styling." },
-    { "case": "repair-two-layer-tags.json", "stage": "drawing", "check": "The SVG holds a drawn element: w1." },
-    { "case": "repair-unknown-enum.json", "stage": "drawing", "check": "The SVG holds a drawn element: item-1 as a rectangle labelled \"Hot tub\"." },
-    { "case": "repair-unknown-enum.json", "stage": "drawing", "check": "Exactly one report line for door-1's unknown operation: the renderer's fallback note until the symbols are wired in, then the symbols' unknown-operation note. The reader writes none." },
-    { "case": "repair-unknown-enum.json", "stage": "opening symbols", "check": "door-1 is drawn as a closed leaf with no movement mark (no arc, no arrow), with one report line for it (from the symbols' unknown-operation note); an ordinary door beside it is drawn with its swing arc." }
+    {"case": "repair-unknown-enum.json", "stage": "opening symbols", "check": "door-1 is drawn as a closed leaf with no movement mark (no arc, no arrow), with one report line for it (from the symbols' unknown-operation note); an ordinary door beside it is drawn with its swing arc."}
   ]
 }
