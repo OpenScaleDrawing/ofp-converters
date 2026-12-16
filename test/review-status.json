@@ -15,9 +15,9 @@
   },
   "test/fixtures/ofp/manifest.json": {
     "reviewed": {
-      "sha256": "7aa50a968a7d71cb78e5520c9f156755d21e85deb51b5f7b67057ad166a946e4",
+      "sha256": "0eda0371ffa97f9059e2785d10f948dd332d7614701fd37e479ae1881f23b600",
       "by": "review-pass",
-      "date": "2026-12-16"
+      "date": "2026-12-17"
     }
   },
   "test/expected/load-view/36.json": {
