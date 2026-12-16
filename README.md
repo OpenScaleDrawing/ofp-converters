@@ -12,6 +12,10 @@ converter is being built kind by kind (walls, doors and windows, items, labels,
 staircases, dimensions, then the rest). A kind not yet converted is refused on
 export and listed on import, never silently dropped.
 
+Every conversion, either way, comes with a loss report: what the other format does
+not hold, what it holds but other tools won't show, and, for an import, what was
+repaired or changed to fit SimpleDraw.
+
 ## Development
 
 Node 22.18 or later. Tests and tools run directly on the TypeScript sources.

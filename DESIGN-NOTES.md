@@ -560,6 +560,56 @@ object's keys in the order the pinned schema lists them (`src/ofp/key-order.ts`)
 SimpleDraw output is written as the app writes it: two-space indentation and no
 final newline.
 
+## The loss report
+
+Every conversion writes a plain-text report beside its output, even when there is
+nothing to report, so a missing report means the conversion did not run. It opens
+with the input's and output's base names and the revision of the SimpleDraw ↔ OFP
+mapping the converter implements; an import whose canvas came from the
+`simpledraw.canvas` view says so next. Then the sections, always all of them, an
+empty one saying "Nothing.": for an export "Lost" and "Kept in the file, but other
+tools won't show"; for an import "Repaired", "Lost" and "Changed to fit SimpleDraw".
+A refused conversion's report has one section, "Refused", saying why. Each line is a
+count and a wording, singular or plural by the count, with the ids it counts
+indented beneath in source order (the order of the file's arrays, then index), or a
+line about the file as a whole. An element with no usable id is named
+`<list>[<index>]`. An export report puts five ids on a line; an import report puts
+one, because an OFP id may hold a space before it is repaired.
+
+The code is in `src/simpledraw/report/`. `format.ts` writes the text. The kinds are
+data: `kinds-export.ts` and `kinds-import.ts` hold each kind's wording, in the order
+the report lists them. `build.ts` decides what goes on each line.
+
+**Export: the cross-check.** The "Kept" kinds are tests the forward rules run on the
+original elements, each giving the ids it counts. Independently, every residue entry
+(each header entry, each element of the file residue's `elements`, each entry of an
+element's residue) is looked up in `declarations.ts`. Each row there is a matcher and
+a condition, both code, declaring a kind or "not listed" with a reason. An entry is
+excused when a row that holds says "not listed", or names a kind that counted its
+element. Anything else puts its element under the catch-all, "other SimpleDraw-only
+detail", which the expected reports require to be empty for every sample. So a key no
+row declares, or one declared under a kind that did not count it, cannot pass
+silently. A "rounding" row holds only within half of core's last place; a "same
+value" row only when the value SimpleDraw draws from the stored form equals the one it
+draws from the rebuild's; a "same encoding" row on its matcher alone, its claim
+checked by the drawn-geometry oracle in the tests. The header stands as one element,
+`(header)`, for the two kinds that can count it: a stored floor colour (3D detail),
+and an undeclared header entry (the catch-all). The declarations are an internal
+option of the export, so a test can withdraw a row and see the catch-all fill.
+
+**Import.** Each thing the import notes maps to one kind: the version, the canvas and
+the move; content SimpleDraw has no place for (other views, metadata, other tools'
+extensions, properties OFP does not define); guarded header entries whose core
+property another tool changed; entries of the converter's own extension it could not
+use; residues not applied; and, while the converter is built kind by kind, elements
+of kinds it does not convert yet. A note with no line in the report is an error, not
+a silence. Within a section, the lines about the file lead, then the element kinds in
+the order of the format's topics, then what OFP holds that SimpleDraw has nowhere to
+put, then what SimpleDraw's own extension could not give back.
+
+The public API (`src/index.ts`) returns each report with its conversion; with no
+source name given, the input is called "input".
+
 ## Building kind by kind
 
 The converter is built in steps, each converting more kinds. `src/simpledraw/landed.ts`
