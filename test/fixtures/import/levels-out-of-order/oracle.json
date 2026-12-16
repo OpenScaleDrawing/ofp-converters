@@ -1,0 +1,157 @@
+{
+  "repairs": [
+    "2 levels listed out of elevation order, sorted"
+  ],
+  "dropped": [],
+  "values": {
+    "p-_YNz2n1kQf": {
+      "/type": "point",
+      "/x": 1.2,
+      "/y": -1.9,
+      "/draft": false
+    },
+    "p-TD3VBO6NqU": {
+      "/type": "point",
+      "/x": 5.2,
+      "/y": -1.9,
+      "/draft": false
+    },
+    "p-FXM6Qfs7hc": {
+      "/type": "point",
+      "/x": 5.2,
+      "/y": 1.4,
+      "/draft": false
+    },
+    "p-k0ebXxOuTu": {
+      "/type": "point",
+      "/x": 1.2,
+      "/y": 1.4,
+      "/draft": false
+    },
+    "p-oXh0JIhkE9": {
+      "/type": "point",
+      "/x": -5.2,
+      "/y": -1.9,
+      "/draft": false
+    },
+    "p-8DHpWPKlZi": {
+      "/type": "point",
+      "/x": -1.2,
+      "/y": -1.9,
+      "/draft": false
+    },
+    "p-GgSNzZoCRI": {
+      "/type": "point",
+      "/x": -1.2,
+      "/y": 1.4,
+      "/draft": false
+    },
+    "p-WVubWW7Upr": {
+      "/type": "point",
+      "/x": -5.2,
+      "/y": 1.4,
+      "/draft": false
+    },
+    "l-u4IDDbwryr": {
+      "/type": "line",
+      "/start": "p-_YNz2n1kQf",
+      "/end": "p-TD3VBO6NqU",
+      "/draft": false,
+      "/lineType": "externalWall",
+      "/insideWidth": 0.2,
+      "/fixedDirection": true
+    },
+    "l-bKICyI5Unf": {
+      "/type": "line",
+      "/start": "p-TD3VBO6NqU",
+      "/end": "p-FXM6Qfs7hc",
+      "/draft": false,
+      "/lineType": "externalWall",
+      "/insideWidth": 0.2,
+      "/fixedDirection": true
+    },
+    "l-AR457-IlkP": {
+      "/type": "line",
+      "/start": "p-FXM6Qfs7hc",
+      "/end": "p-k0ebXxOuTu",
+      "/draft": false,
+      "/lineType": "externalWall",
+      "/insideWidth": 0.2,
+      "/fixedDirection": true
+    },
+    "l-6cmBpHmYYh": {
+      "/type": "line",
+      "/start": "p-k0ebXxOuTu",
+      "/end": "p-_YNz2n1kQf",
+      "/draft": false,
+      "/lineType": "externalWall",
+      "/insideWidth": 0.2,
+      "/fixedDirection": true
+    },
+    "l-YMVZD3Lu8p": {
+      "/type": "line",
+      "/start": "p-oXh0JIhkE9",
+      "/end": "p-8DHpWPKlZi",
+      "/draft": false,
+      "/lineType": "externalWall",
+      "/insideWidth": 0.2,
+      "/fixedDirection": true
+    },
+    "l-Bvj66jtfaX": {
+      "/type": "line",
+      "/start": "p-8DHpWPKlZi",
+      "/end": "p-GgSNzZoCRI",
+      "/draft": false,
+      "/lineType": "externalWall",
+      "/insideWidth": 0.2,
+      "/fixedDirection": true
+    },
+    "l-VerlC3Xisp": {
+      "/type": "line",
+      "/start": "p-GgSNzZoCRI",
+      "/end": "p-WVubWW7Upr",
+      "/draft": false,
+      "/lineType": "externalWall",
+      "/insideWidth": 0.2,
+      "/fixedDirection": true
+    },
+    "l-h5zGeoRrVw": {
+      "/type": "line",
+      "/start": "p-WVubWW7Upr",
+      "/end": "p-oXh0JIhkE9",
+      "/draft": false,
+      "/lineType": "externalWall",
+      "/insideWidth": 0.2,
+      "/fixedDirection": true
+    },
+    "t-kpFy-uUefE": {
+      "/type": "text",
+      "/x": -3.2,
+      "/y": 2.1,
+      "/draft": false,
+      "/content": "Ground",
+      "/fontSize": 0.3,
+      "/angle": 0,
+      "/color": "#000000"
+    },
+    "t-3_6FlkJ_xQ": {
+      "/type": "text",
+      "/x": 3.2,
+      "/y": 2.1,
+      "/draft": false,
+      "/content": "First",
+      "/fontSize": 0.3,
+      "/angle": 0,
+      "/color": "#000000"
+    }
+  },
+  "move": [
+    -5.2,
+    -1.9
+  ],
+  "canvas": [
+    13,
+    7
+  ],
+  "report": "\nRepaired\n  2 levels listed out of elevation order, sorted\n      L1\n      L0\n\nLost\n  2 levels: names, elevations and heights\n      L1\n      L0\n\nChanged to fit SimpleDraw\n  Drawing moved by (-5.2, -1.9) to centre it on SimpleDraw's canvas\n  2 levels placed side by side, because their offsets would draw them on top of each other\n      L1\n      L0\n"
+}

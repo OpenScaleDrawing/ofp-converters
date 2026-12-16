@@ -1,0 +1,58 @@
+{
+  "repairs": [],
+  "dropped": [],
+  "values": {
+    "p-XEdvppzGOl": {
+      "/type": "point",
+      "/x": -2,
+      "/y": -1.1,
+      "/draft": false
+    },
+    "p-ExKXaILcoK": {
+      "/type": "point",
+      "/x": 2,
+      "/y": -1.1,
+      "/draft": false
+    },
+    "p-tczDxNLWY9": {
+      "/type": "point",
+      "/x": 0,
+      "/y": 1.2,
+      "/draft": false
+    },
+    "p-d5Nij8BOtJ": {
+      "/type": "point",
+      "/x": 0,
+      "/y": -0.4,
+      "/draft": false
+    },
+    "l-Yz2dLv2MeE": {
+      "/type": "line",
+      "/start": "p-XEdvppzGOl",
+      "/end": "p-ExKXaILcoK",
+      "/draft": false,
+      "/lineType": "externalWall",
+      "/outsideWidth": 0.1,
+      "/insideWidth": 0.1,
+      "/fixedDirection": true
+    },
+    "l-MMEcNA10Ad": {
+      "/type": "line",
+      "/start": "p-tczDxNLWY9",
+      "/end": "p-d5Nij8BOtJ",
+      "/draft": false,
+      "/lineType": "internalWall",
+      "/outsideWidth": 0.05,
+      "/insideWidth": 0.05
+    }
+  },
+  "move": [
+    -2,
+    -1.1
+  ],
+  "canvas": [
+    6,
+    5
+  ],
+  "report": "\nRepaired\n  Nothing.\n\nLost\n  Nothing.\n\nChanged to fit SimpleDraw\n  Drawing moved by (-2, -1.1) to centre it on SimpleDraw's canvas\n  1 T-junction SimpleDraw draws unjoined\n      wall-join\n"
+}

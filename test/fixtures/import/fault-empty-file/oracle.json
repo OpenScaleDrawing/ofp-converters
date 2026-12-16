@@ -1,0 +1,14 @@
+{
+  "repairs": [],
+  "dropped": [],
+  "values": {},
+  "move": [
+    0,
+    0
+  ],
+  "canvas": [
+    10,
+    10
+  ],
+  "report": "\nRepaired\n  Nothing.\n\nLost\n  Nothing.\n\nChanged to fit SimpleDraw\n  Nothing.\n"
+}

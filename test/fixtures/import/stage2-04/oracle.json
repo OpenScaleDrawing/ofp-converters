@@ -1,0 +1,79 @@
+{
+  "repairs": [],
+  "dropped": [],
+  "values": {
+    "p-9z3oiDSg15": {
+      "/x": 4,
+      "/y": 3
+    },
+    "p-UMKC1LZRJ5": {
+      "/x": 4,
+      "/y": -3
+    },
+    "p-9q93jBuRbo": {
+      "/x": -4,
+      "/y": 0
+    },
+    "p-E12i-UdCGT": {
+      "/x": 0,
+      "/y": 0
+    },
+    "p-_TwD292ihN": {
+      "/x": -4,
+      "/y": -3
+    },
+    "p-io-ck0dg69": {
+      "/x": -4,
+      "/y": 3
+    },
+    "p-Q_Z1kxZfd5": {
+      "/x": 0,
+      "/y": 3
+    },
+    "p-wLjb0kijqM": {
+      "/x": 0,
+      "/y": -3
+    },
+    "p-WB_QMw5Zks": {
+      "/x": 4,
+      "/y": 0
+    },
+    "l-2Ge6DtraAI": {
+      "/start": "p-9z3oiDSg15",
+      "/end": "p-UMKC1LZRJ5"
+    },
+    "l-J1KAwT5N9Y": {
+      "/start": "p-9q93jBuRbo",
+      "/end": "p-E12i-UdCGT"
+    },
+    "l-TYbbEC5Fh7": {
+      "/start": "p-UMKC1LZRJ5",
+      "/end": "p-_TwD292ihN"
+    },
+    "l-WpfcepiCk4": {
+      "/start": "p-_TwD292ihN",
+      "/end": "p-io-ck0dg69"
+    },
+    "l-cD7co_yxYO": {
+      "/start": "p-io-ck0dg69",
+      "/end": "p-9z3oiDSg15"
+    },
+    "l-w3XeJiUeze": {
+      "/start": "p-Q_Z1kxZfd5",
+      "/end": "p-wLjb0kijqM"
+    },
+    "l-z0dvlC8KAY": {
+      "/start": "p-E12i-UdCGT",
+      "/end": "p-WB_QMw5Zks"
+    }
+  },
+  "move": [
+    0,
+    0
+  ],
+  "canvas": [
+    11,
+    9
+  ],
+  "report": "\nRepaired\n  Nothing.\n\nLost\n  The file's metadata other than its name and description (generator)\n\nChanged to fit SimpleDraw\n  Nothing.\n"
+}

@@ -1,0 +1,120 @@
+{
+  "openfloorplan": "0.0.1",
+  "views": [
+    {
+      "id": "simpledraw.canvas",
+      "bounds": [
+        [
+          -3000,
+          -3000
+        ],
+        [
+          3000,
+          -3000
+        ],
+        [
+          3000,
+          3000
+        ],
+        [
+          -3000,
+          3000
+        ]
+      ]
+    }
+  ],
+  "defaultView": "simpledraw.canvas",
+  "walls": [
+    {
+      "id": "w1",
+      "start": [
+        0,
+        0
+      ],
+      "end": [
+        4,
+        0
+      ],
+      "leftWidth": 0,
+      "rightWidth": 0.2,
+      "connections": [
+        {
+          "at": "end",
+          "to": "w2",
+          "toEnd": "start"
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "start": [
+        4,
+        0
+      ],
+      "end": [
+        4,
+        3
+      ],
+      "leftWidth": 0,
+      "rightWidth": 0.2,
+      "connections": [
+        {
+          "at": "end",
+          "to": "w3",
+          "toEnd": "start"
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "start": [
+        4,
+        3
+      ],
+      "end": [
+        0,
+        3
+      ],
+      "leftWidth": 0,
+      "rightWidth": 0.2,
+      "connections": [
+        {
+          "at": "end",
+          "to": "w4",
+          "toEnd": "start"
+        }
+      ]
+    },
+    {
+      "id": "w4",
+      "start": [
+        0,
+        3
+      ],
+      "end": [
+        0,
+        0
+      ],
+      "leftWidth": 0,
+      "rightWidth": 0.2,
+      "connections": [
+        {
+          "at": "end",
+          "to": "w1",
+          "toEnd": "start"
+        }
+      ]
+    }
+  ],
+  "labels": [
+    {
+      "id": "far1",
+      "text": "Far",
+      "size": 0.2,
+      "position": [
+        2700,
+        0
+      ]
+    }
+  ]
+}

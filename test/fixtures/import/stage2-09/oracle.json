@@ -1,0 +1,246 @@
+{
+  "repairs": [],
+  "dropped": [],
+  "values": {
+    "p-jy0UrK4ATD": {
+      "/x": -5.5,
+      "/y": 0.6
+    },
+    "p-4C8GLPgMgr": {
+      "/x": -3.1,
+      "/y": 0.6
+    },
+    "p-SyWxSBjqVP": {
+      "/x": -2.6,
+      "/y": 4.6
+    },
+    "p-CBYSb8Fd5C": {
+      "/x": -0.2,
+      "/y": 4.6
+    },
+    "p-EeJDTKz0JE": {
+      "/x": 0.3,
+      "/y": 0.6
+    },
+    "p-6sMx7CruJd": {
+      "/x": 2.7,
+      "/y": 0.6
+    },
+    "p-vrh4-BvBSW": {
+      "/x": -2.6,
+      "/y": 0.6
+    },
+    "p-rUNpqQhS5v": {
+      "/x": -0.2,
+      "/y": 0.6
+    },
+    "p-KGxSyMKUGZ": {
+      "/x": -5.5,
+      "/y": -3.4
+    },
+    "p-pa1QPb12fe": {
+      "/x": -1.5,
+      "/y": -3.4
+    },
+    "p-4_iZNFY3VP": {
+      "/x": 3.2,
+      "/y": 4.6
+    },
+    "p-_t4QJ1WIVK": {
+      "/x": 5.6,
+      "/y": 4.6
+    },
+    "p-dkF4zjMqWm": {
+      "/x": 0.3,
+      "/y": 4.6
+    },
+    "p-mHyj-mLXM-": {
+      "/x": 2.7,
+      "/y": 4.6
+    },
+    "p-4giG0oztM_": {
+      "/x": 3.2,
+      "/y": 0.6
+    },
+    "p-WdLchIhpRN": {
+      "/x": 5.6,
+      "/y": 0.6
+    },
+    "p-6kMve7Kc1y": {
+      "/x": 0,
+      "/y": -3.4
+    },
+    "p-zAX_7ssF3D": {
+      "/x": 4,
+      "/y": -3.4
+    },
+    "p-htGKsARAuJ": {
+      "/x": -5.5,
+      "/y": 4.6
+    },
+    "p-90m8Kw3h-d": {
+      "/x": -3.1,
+      "/y": 4.6
+    },
+    "l-L7ichpxSn4": {
+      "/start": "p-jy0UrK4ATD",
+      "/end": "p-4C8GLPgMgr"
+    },
+    "l-LFYwDgQZg-": {
+      "/start": "p-SyWxSBjqVP",
+      "/end": "p-CBYSb8Fd5C"
+    },
+    "l-RG9lXy_ATP": {
+      "/start": "p-EeJDTKz0JE",
+      "/end": "p-6sMx7CruJd"
+    },
+    "l-lK9d1G99ro": {
+      "/start": "p-vrh4-BvBSW",
+      "/end": "p-rUNpqQhS5v"
+    },
+    "l-lzf8_f_S9P": {
+      "/start": "p-KGxSyMKUGZ",
+      "/end": "p-pa1QPb12fe"
+    },
+    "l-m0H3uXq-EN": {
+      "/start": "p-4_iZNFY3VP",
+      "/end": "p-_t4QJ1WIVK"
+    },
+    "l-sx_yDAOig_": {
+      "/start": "p-dkF4zjMqWm",
+      "/end": "p-mHyj-mLXM-"
+    },
+    "l-tywWj6OsY9": {
+      "/start": "p-4giG0oztM_",
+      "/end": "p-WdLchIhpRN"
+    },
+    "l-wHYmcI5J5L": {
+      "/start": "p-6kMve7Kc1y",
+      "/end": "p-zAX_7ssF3D"
+    },
+    "l-xdvCJnZdXx": {
+      "/start": "p-htGKsARAuJ",
+      "/end": "p-90m8Kw3h-d"
+    },
+    "li-0LADu_FskN": {
+      "/line": "l-sx_yDAOig_",
+      "/anchorPoint": "p-dkF4zjMqWm",
+      "/position": 1.2
+    },
+    "li-0cfPQ_eIh1": {
+      "/line": "l-tywWj6OsY9",
+      "/anchorPoint": "p-4giG0oztM_",
+      "/position": 1.2,
+      "/itemAttributes/doorKind": "arch"
+    },
+    "li-4JCuz7Azwi": {
+      "/line": "l-m0H3uXq-EN",
+      "/anchorPoint": "p-4_iZNFY3VP",
+      "/position": 1.2
+    },
+    "li-8vX9t3hfPW": {
+      "/line": "l-lK9d1G99ro",
+      "/anchorPoint": "p-vrh4-BvBSW",
+      "/position": 1.2
+    },
+    "li-Fr8MoFuo35": {
+      "/line": "l-wHYmcI5J5L",
+      "/anchorPoint": "p-6kMve7Kc1y",
+      "/position": 2
+    },
+    "li-IHb38guK3_": {
+      "/line": "l-RG9lXy_ATP",
+      "/anchorPoint": "p-EeJDTKz0JE",
+      "/position": 1.2
+    },
+    "li-Z2Kjw-vwuw": {
+      "/line": "l-LFYwDgQZg-",
+      "/anchorPoint": "p-SyWxSBjqVP",
+      "/position": 1.2
+    },
+    "li-_xw1Ktv2i-": {
+      "/line": "l-xdvCJnZdXx",
+      "/anchorPoint": "p-htGKsARAuJ",
+      "/position": 1.2
+    },
+    "li-g42VneB34a": {
+      "/line": "l-lzf8_f_S9P",
+      "/anchorPoint": "p-pa1QPb12fe",
+      "/position": 3
+    },
+    "li-xxywzC-GKy": {
+      "/line": "l-L7ichpxSn4",
+      "/anchorPoint": "p-jy0UrK4ATD",
+      "/position": 1.2
+    },
+    "t-4c8UN9JpOi": {
+      "/x": 4.4,
+      "/y": 3,
+      "/content": "hinge right, outward",
+      "/fontSize": 0.0684356689453125
+    },
+    "t-6VPfg_Q0EZ": {
+      "/x": 4.4,
+      "/y": -1,
+      "/content": "arch, height 2.2",
+      "/fontSize": 0.06869888305664062
+    },
+    "t-EAtKOFRqxC": {
+      "/x": -4.3,
+      "/y": -1,
+      "/content": "offset 0.1 into wall",
+      "/fontSize": 0.0684356689453125
+    },
+    "t-G206pbkjcK": {
+      "/x": 2,
+      "/y": -5,
+      "/content": "door in an internal wall",
+      "/fontSize": 0.06826019287109375
+    },
+    "t-UP0J26WHPH": {
+      "/x": 1.5,
+      "/y": 3,
+      "/content": "hinge left, outward",
+      "/fontSize": 0.06849108244243421
+    },
+    "t-UsDi8Nfqo8": {
+      "/x": -1.4,
+      "/y": 3,
+      "/content": "hinge right, inward",
+      "/fontSize": 0.06849108244243421
+    },
+    "t-hyjFFjfP0x": {
+      "/x": 1.5,
+      "/y": -1,
+      "/content": "height 2.1 m (3D)",
+      "/fontSize": 0.06862146714154412
+    },
+    "t-ls7R_ZzHFv": {
+      "/x": -3.5,
+      "/y": -5,
+      "/content": "stored from the wall END point (anchorPoint = end, position 3)",
+      "/fontSize": 0.06772244361139113
+    },
+    "t-nC7ljiEzby": {
+      "/x": -1.4,
+      "/y": -1,
+      "/content": "offset 0.26 (far face)",
+      "/fontSize": 0.06833995472301135
+    },
+    "t-otckRQHqZy": {
+      "/x": -4.3,
+      "/y": 3,
+      "/content": "hinge left, inward",
+      "/fontSize": 0.06855265299479166
+    }
+  },
+  "move": [
+    0,
+    -0.4
+  ],
+  "canvas": [
+    14,
+    12
+  ],
+  "report": "\nRepaired\n  Nothing.\n\nLost\n  The file's metadata other than its name and description (generator)\n\nChanged to fit SimpleDraw\n  Drawing moved by (0, -0.4) to centre it on SimpleDraw's canvas\n"
+}

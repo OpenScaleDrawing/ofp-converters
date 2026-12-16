@@ -1,0 +1,46 @@
+{
+  "repairs": [
+    "1 element whose id was already used, given a new id"
+  ],
+  "dropped": [],
+  "values": {
+    "p-oXh0JIhkE9": {
+      "/x": -2.2,
+      "/y": -1.4
+    },
+    "p-8DHpWPKlZi": {
+      "/x": 1.8,
+      "/y": -1.4
+    },
+    "p-WUNyaszqKj": {
+      "/x": 1.8,
+      "/y": -1.4
+    },
+    "p-3oFcaYtQYF": {
+      "/x": 1.8,
+      "/y": 1.6
+    },
+    "l-YMVZD3Lu8p": {
+      "/start": "p-oXh0JIhkE9",
+      "/end": "p-8DHpWPKlZi"
+    },
+    "l-SO3j6lSYjs": {
+      "/start": "p-WUNyaszqKj",
+      "/end": "p-3oFcaYtQYF"
+    },
+    "li-SAitEsD08p": {
+      "/line": "l-YMVZD3Lu8p",
+      "/anchorPoint": "p-oXh0JIhkE9",
+      "/position": 2
+    }
+  },
+  "move": [
+    -2.2,
+    -1.4
+  ],
+  "canvas": [
+    7,
+    6
+  ],
+  "report": "\nRepaired\n  1 element whose id was already used, given a new id\n      w1\n\nLost\n  Nothing.\n\nChanged to fit SimpleDraw\n  Drawing moved by (-2.2, -1.4) to centre it on SimpleDraw's canvas\n"
+}

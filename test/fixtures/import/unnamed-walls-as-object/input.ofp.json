@@ -1,0 +1,28 @@
+{
+  "openfloorplan": "0.0.1",
+  "walls": {
+    "w1": {
+      "start": [
+        0,
+        0
+      ],
+      "end": [
+        4,
+        0
+      ],
+      "leftWidth": 0,
+      "rightWidth": 0.2
+    }
+  },
+  "labels": [
+    {
+      "id": "lab1",
+      "text": "Hall",
+      "size": 0.2,
+      "position": [
+        2,
+        1.5
+      ]
+    }
+  ]
+}

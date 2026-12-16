@@ -1,0 +1,15 @@
+
+Repaired
+  4 walls missing a required property, or with one of the wrong type, dropped
+      w1
+      w2
+      w3
+      w4
+  1 opening whose wall does not exist, dropped
+      d1
+
+Lost
+  Nothing.
+
+Changed to fit SimpleDraw
+  Nothing.

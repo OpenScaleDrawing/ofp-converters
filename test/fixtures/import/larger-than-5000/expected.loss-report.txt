@@ -1,0 +1,13 @@
+
+Repaired
+  Nothing.
+
+Lost
+  Nothing.
+
+Changed to fit SimpleDraw
+  Canvas reduced to SimpleDraw's largest, 5000 m on a side
+  2 elements lie beyond SimpleDraw's largest canvas; they still load
+      w1
+      w2
+  Drawing moved by (0, 0.1) to centre it on SimpleDraw's canvas

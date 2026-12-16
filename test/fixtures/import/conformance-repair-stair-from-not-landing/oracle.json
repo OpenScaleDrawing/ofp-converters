@@ -1,0 +1,38 @@
+{
+  "repairs": [
+    "1 staircase starting on something that is not a landing of another staircase, read as starting on the first level"
+  ],
+  "dropped": [],
+  "values": {
+    "i-IaQYo9Lj6P": {
+      "/itemType": "staircase",
+      "/x": -0.6,
+      "/y": 0.7
+    },
+    "i-3IfjQyGI1-": {
+      "/itemType": "staircase",
+      "/x": 1,
+      "/y": -0.9
+    },
+    "i-OdBsljE9p_": {
+      "/itemType": "staircase",
+      "/x": 1,
+      "/y": 0.7
+    },
+    "t-27O1DlnHMm": {
+      "/x": 0,
+      "/y": 1.8,
+      "/content": "ground",
+      "/fontSize": 0.3
+    }
+  },
+  "move": [
+    -1.5,
+    -2.1
+  ],
+  "canvas": [
+    6,
+    6
+  ],
+  "report": "\nRepaired\n  1 staircase starting on something that is not a landing of another staircase, read as starting on the first level\n      stair-left\n\nLost\n  2 levels: names, elevations and heights\n      ground\n      first\n\nChanged to fit SimpleDraw\n  Drawing moved by (-1.5, -2.1) to centre it on SimpleDraw's canvas\n  1 staircase with no stated rise, given the level height (2.4 m)\n      stair-main\n  2 staircases whose top riser SimpleDraw's 3D view does not draw\n      stair-main\n      stair-left\n  1 level name added as text\n      ground\n"
+}

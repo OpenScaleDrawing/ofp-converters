@@ -1,0 +1,90 @@
+{
+  "openfloorplan": "0.0.1",
+  "walls": [
+    {
+      "id": "w1",
+      "start": [
+        0,
+        0
+      ],
+      "end": [
+        4,
+        0
+      ],
+      "connections": [
+        {
+          "at": "end",
+          "to": "w2",
+          "toEnd": "start"
+        }
+      ],
+      "thickness": 0.2
+    },
+    {
+      "id": "w2",
+      "start": [
+        4,
+        0
+      ],
+      "end": [
+        4,
+        3
+      ],
+      "connections": [
+        {
+          "at": "end",
+          "to": "w3",
+          "toEnd": "start"
+        }
+      ],
+      "thickness": 0.2
+    },
+    {
+      "id": "w3",
+      "start": [
+        4,
+        3
+      ],
+      "end": [
+        0,
+        3
+      ],
+      "connections": [
+        {
+          "at": "end",
+          "to": "w4",
+          "toEnd": "start"
+        }
+      ],
+      "thickness": 0.2
+    },
+    {
+      "id": "w4",
+      "start": [
+        0,
+        3
+      ],
+      "end": [
+        0,
+        0
+      ],
+      "connections": [
+        {
+          "at": "end",
+          "to": "w1",
+          "toEnd": "start"
+        }
+      ],
+      "thickness": 0.2
+    }
+  ],
+  "openings": [
+    {
+      "id": "d1",
+      "wall": "w1",
+      "kind": "door",
+      "position": 1,
+      "width": 0.9
+    }
+  ]
+}

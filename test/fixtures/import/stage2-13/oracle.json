@@ -1,0 +1,180 @@
+{
+  "repairs": [],
+  "dropped": [],
+  "values": {
+    "i--LEVmcRgb0": {
+      "/itemType": "bed",
+      "/x": -5.5,
+      "/y": 3.1
+    },
+    "i-9T73QJwPLu": {
+      "/itemType": "sofa",
+      "/x": 5.3,
+      "/y": 3.1
+    },
+    "i-1PnJLVxe7H": {
+      "/itemType": "table",
+      "/x": -0.1,
+      "/y": 0.1
+    },
+    "i-joYYR1FgSw": {
+      "/itemType": "bath",
+      "/x": -2.8,
+      "/y": -2.9
+    },
+    "i-66h-re90fS": {
+      "/itemType": "wardrobe",
+      "/x": -0.1,
+      "/y": 3.1
+    },
+    "i-P6O-4uqoEL": {
+      "/itemType": "shower",
+      "/x": -0.1,
+      "/y": -2.9
+    },
+    "i-zsR6GCFe69": {
+      "/itemType": "armchair",
+      "/x": -5.5,
+      "/y": 0.1
+    },
+    "i-jlJHS6nrFh": {
+      "/itemType": "drawers",
+      "/x": 2.6,
+      "/y": 3.1
+    },
+    "i-kGs_G_lljD": {
+      "/itemType": "coffeeTable",
+      "/x": 2.6,
+      "/y": 0.1
+    },
+    "i-R2cGIuARIP": {
+      "/itemType": "sideboard",
+      "/x": 5.3,
+      "/y": 0.1
+    },
+    "i--l3z1o9ht_": {
+      "/itemType": "cupboard",
+      "/x": -5.5,
+      "/y": -2.9
+    },
+    "i-ck5IZSMxNR": {
+      "/itemType": "shelves",
+      "/x": -2.8,
+      "/y": 0.1
+    },
+    "i-7m_ph90Vgv": {
+      "/itemType": "toilet",
+      "/x": 2.6,
+      "/y": -2.9
+    },
+    "i-MOxdT5H8gW": {
+      "/itemType": "sideTable",
+      "/x": -2.8,
+      "/y": 3.1
+    },
+    "i-9K5HQ35csc": {
+      "/itemType": "sink",
+      "/x": 5.3,
+      "/y": -2.9
+    },
+    "t-0zKmmcRAgK": {
+      "/x": -5.5,
+      "/y": -4.2,
+      "/content": "cupboard",
+      "/fontSize": 0.11902542114257812
+    },
+    "t-4D0vSUrDDD": {
+      "/x": 5.3,
+      "/y": -4.2,
+      "/content": "sink",
+      "/fontSize": 0.12350006103515623
+    },
+    "t-Arr3DVhrye": {
+      "/x": -0.1,
+      "/y": 1.8,
+      "/content": "wardrobe",
+      "/fontSize": 0.11902542114257812
+    },
+    "t-DtIDqPrXPS": {
+      "/x": -0.1,
+      "/y": -4.2,
+      "/content": "shower",
+      "/fontSize": 0.12051696777343748
+    },
+    "t-JX-0UEz-fj": {
+      "/x": 2.6,
+      "/y": -1.2,
+      "/content": "coffeeTable",
+      "/fontSize": 0.11780506480823864
+    },
+    "t-NuBS3hSb-D": {
+      "/x": 5.3,
+      "/y": -1.2,
+      "/content": "sideboard",
+      "/fontSize": 0.11852823893229167
+    },
+    "t-P430tFXBp7": {
+      "/x": -5.5,
+      "/y": 1.8,
+      "/content": "bed",
+      "/fontSize": 0.126483154296875
+    },
+    "t-T0ouFcIIe9": {
+      "/x": -5.5,
+      "/y": -1.2,
+      "/content": "armchair",
+      "/fontSize": 0.11902542114257812
+    },
+    "t-UF1TW2V3vn": {
+      "/x": 2.6,
+      "/y": 1.8,
+      "/content": "drawers",
+      "/fontSize": 0.11966465541294642
+    },
+    "t-UKH7VqeGZi": {
+      "/x": 2.6,
+      "/y": -4.2,
+      "/content": "toilet",
+      "/fontSize": 0.12051696777343748
+    },
+    "t-V2MaVCbaEl": {
+      "/x": -2.8,
+      "/y": 1.8,
+      "/content": "sideTable",
+      "/fontSize": 0.11852823893229167
+    },
+    "t-aMk_9piqwz": {
+      "/x": -2.8,
+      "/y": -1.2,
+      "/content": "shelves",
+      "/fontSize": 0.11966465541294642
+    },
+    "t-bNttlLk_7s": {
+      "/x": -0.1,
+      "/y": -1.2,
+      "/content": "table",
+      "/fontSize": 0.121710205078125
+    },
+    "t-h-37nLZODl": {
+      "/x": -2.8,
+      "/y": -4.2,
+      "/content": "bath",
+      "/fontSize": 0.12350006103515623
+    },
+    "t-rDeSvWrTkB": {
+      "/x": 5.3,
+      "/y": 1.8,
+      "/content": "sofa",
+      "/fontSize": 0.12350006103515623
+    }
+  },
+  "move": [
+    0,
+    -0.1
+  ],
+  "canvas": [
+    15,
+    11
+  ],
+  "report": "\nRepaired\n  Nothing.\n\nLost\n  1 view: its rules and bounds\n      view-drawing-area\n  The file's metadata other than its name and description (generator)\n\nChanged to fit SimpleDraw\n  Drawing moved by (0, -0.1) to centre it on SimpleDraw's canvas\n"
+}

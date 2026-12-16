@@ -1,0 +1,205 @@
+{
+  "name": "",
+  "description": "",
+  "versionDescription": "",
+  "width": 13,
+  "height": 7,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "floorplan",
+  "data": {
+    "points": [
+      {
+        "id": "p-_YNz2n1kQf",
+        "type": "point",
+        "x": 1.2,
+        "y": -1.9,
+        "draft": false
+      },
+      {
+        "id": "p-TD3VBO6NqU",
+        "type": "point",
+        "x": 5.2,
+        "y": -1.9,
+        "draft": false
+      },
+      {
+        "id": "p-FXM6Qfs7hc",
+        "type": "point",
+        "x": 5.2,
+        "y": 1.4,
+        "draft": false
+      },
+      {
+        "id": "p-k0ebXxOuTu",
+        "type": "point",
+        "x": 1.2,
+        "y": 1.4,
+        "draft": false
+      },
+      {
+        "id": "p-oXh0JIhkE9",
+        "type": "point",
+        "x": -5.2,
+        "y": -1.9,
+        "draft": false
+      },
+      {
+        "id": "p-8DHpWPKlZi",
+        "type": "point",
+        "x": -1.2,
+        "y": -1.9,
+        "draft": false
+      },
+      {
+        "id": "p-GgSNzZoCRI",
+        "type": "point",
+        "x": -1.2,
+        "y": 1.4,
+        "draft": false
+      },
+      {
+        "id": "p-WVubWW7Upr",
+        "type": "point",
+        "x": -5.2,
+        "y": 1.4,
+        "draft": false
+      }
+    ],
+    "lines": [
+      {
+        "id": "l-u4IDDbwryr",
+        "type": "line",
+        "start": "p-_YNz2n1kQf",
+        "end": "p-TD3VBO6NqU",
+        "draft": false,
+        "lineType": "externalWall",
+        "insideWidth": 0.2,
+        "fixedDirection": true
+      },
+      {
+        "id": "l-bKICyI5Unf",
+        "type": "line",
+        "start": "p-TD3VBO6NqU",
+        "end": "p-FXM6Qfs7hc",
+        "draft": false,
+        "lineType": "externalWall",
+        "insideWidth": 0.2,
+        "fixedDirection": true
+      },
+      {
+        "id": "l-AR457-IlkP",
+        "type": "line",
+        "start": "p-FXM6Qfs7hc",
+        "end": "p-k0ebXxOuTu",
+        "draft": false,
+        "lineType": "externalWall",
+        "insideWidth": 0.2,
+        "fixedDirection": true
+      },
+      {
+        "id": "l-6cmBpHmYYh",
+        "type": "line",
+        "start": "p-k0ebXxOuTu",
+        "end": "p-_YNz2n1kQf",
+        "draft": false,
+        "lineType": "externalWall",
+        "insideWidth": 0.2,
+        "fixedDirection": true
+      },
+      {
+        "id": "l-YMVZD3Lu8p",
+        "type": "line",
+        "start": "p-oXh0JIhkE9",
+        "end": "p-8DHpWPKlZi",
+        "draft": false,
+        "lineType": "externalWall",
+        "insideWidth": 0.2,
+        "fixedDirection": true
+      },
+      {
+        "id": "l-Bvj66jtfaX",
+        "type": "line",
+        "start": "p-8DHpWPKlZi",
+        "end": "p-GgSNzZoCRI",
+        "draft": false,
+        "lineType": "externalWall",
+        "insideWidth": 0.2,
+        "fixedDirection": true
+      },
+      {
+        "id": "l-VerlC3Xisp",
+        "type": "line",
+        "start": "p-GgSNzZoCRI",
+        "end": "p-WVubWW7Upr",
+        "draft": false,
+        "lineType": "externalWall",
+        "insideWidth": 0.2,
+        "fixedDirection": true
+      },
+      {
+        "id": "l-h5zGeoRrVw",
+        "type": "line",
+        "start": "p-WVubWW7Upr",
+        "end": "p-oXh0JIhkE9",
+        "draft": false,
+        "lineType": "externalWall",
+        "insideWidth": 0.2,
+        "fixedDirection": true
+      }
+    ],
+    "texts": [
+      {
+        "id": "t-kpFy-uUefE",
+        "type": "text",
+        "x": -3.2,
+        "y": 2.1,
+        "draft": false,
+        "content": "Ground",
+        "fontSize": 0.3,
+        "angle": 0,
+        "color": "#000000"
+      },
+      {
+        "id": "t-3_6FlkJ_xQ",
+        "type": "text",
+        "x": 3.2,
+        "y": 2.1,
+        "draft": false,
+        "content": "First",
+        "fontSize": 0.3,
+        "angle": 0,
+        "color": "#000000"
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

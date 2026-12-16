@@ -1,0 +1,38 @@
+{
+  "openfloorplan": "0.0.1",
+  "walls": [
+    {
+      "id": "wall-a",
+      "start": [
+        0,
+        0
+      ],
+      "end": [
+        4,
+        0
+      ],
+      "leftWidth": 0,
+      "rightWidth": 0.15,
+      "connections": [
+        {
+          "at": "end",
+          "to": "wall-b",
+          "toEnd": "start"
+        }
+      ]
+    },
+    {
+      "id": "wall-b",
+      "start": [
+        4,
+        -0.6
+      ],
+      "end": [
+        4,
+        3
+      ],
+      "leftWidth": 0,
+      "rightWidth": 0.15
+    }
+  ]
+}

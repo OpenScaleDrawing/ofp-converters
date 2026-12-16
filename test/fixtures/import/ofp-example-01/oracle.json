@@ -1,0 +1,63 @@
+{
+  "repairs": [],
+  "dropped": [],
+  "values": {
+    "p-iI4bmEXC4w": {
+      "/x": 2,
+      "/y": -1.5
+    },
+    "p-0965fx0GVS": {
+      "/x": 2,
+      "/y": 1.5
+    },
+    "p-opZLIPGpdw": {
+      "/x": -2,
+      "/y": 1.5
+    },
+    "p-VVLK_h1Hgd": {
+      "/x": -2,
+      "/y": -1.5
+    },
+    "l-bmnMvxR2Wk": {
+      "/start": "p-iI4bmEXC4w",
+      "/end": "p-0965fx0GVS"
+    },
+    "l-N4fJj8MSl8": {
+      "/start": "p-0965fx0GVS",
+      "/end": "p-opZLIPGpdw"
+    },
+    "l-aZEIRiADvs": {
+      "/start": "p-VVLK_h1Hgd",
+      "/end": "p-iI4bmEXC4w"
+    },
+    "l-QUWUX0ESwT": {
+      "/start": "p-opZLIPGpdw",
+      "/end": "p-VVLK_h1Hgd"
+    },
+    "li-DpX8wzlXsz": {
+      "/line": "l-aZEIRiADvs",
+      "/anchorPoint": "p-VVLK_h1Hgd",
+      "/position": 0.6
+    },
+    "li-SAitEsD08p": {
+      "/line": "l-N4fJj8MSl8",
+      "/anchorPoint": "p-0965fx0GVS",
+      "/position": 2
+    },
+    "t-LLXd9BAVD9": {
+      "/x": 0,
+      "/y": 0,
+      "/content": "Bedroom",
+      "/fontSize": 0.3
+    }
+  },
+  "move": [
+    -2,
+    -1.5
+  ],
+  "canvas": [
+    7,
+    6
+  ],
+  "report": "\nRepaired\n  Nothing.\n\nLost\n  4 walls with a material or face finishes\n      w-south\n      w-east\n      w-north\n      w-west\n  1 window that opens (operation), drawn fixed\n      window-1\n  1 opening with a material, reveal finish or leaf construction\n      window-1\n  5 elements with tags\n      w-south\n      w-east\n      w-north\n      w-west\n      window-1\n  2 views: their rules and bounds\n      view-existing\n      view-proposed\n  1 room use\n      room-1\n  1 room floor finish\n      room-1\n  The file's metadata other than its name and description (author, revision, created, generator)\n\nChanged to fit SimpleDraw\n  Drawing moved by (-2, -1.5) to centre it on SimpleDraw's canvas\n  1 room written as a text\n      room-1\n"
+}

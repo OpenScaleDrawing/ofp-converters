@@ -1,0 +1,7 @@
+{
+  "refused": "The file is not JSON",
+  "repairs": [],
+  "dropped": [],
+  "values": {},
+  "report": "\nRefused\n  The file is not JSON; no SimpleDraw file was written\n"
+}

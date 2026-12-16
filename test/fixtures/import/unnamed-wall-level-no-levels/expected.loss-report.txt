@@ -1,0 +1,10 @@
+
+Repaired
+  1 element names a level that does not exist, read as on the first level
+      w1
+
+Lost
+  Nothing.
+
+Changed to fit SimpleDraw
+  Drawing moved by (-2, -1.5) to centre it on SimpleDraw's canvas

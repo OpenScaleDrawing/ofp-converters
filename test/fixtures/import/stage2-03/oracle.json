@@ -1,0 +1,113 @@
+{
+  "repairs": [],
+  "dropped": [],
+  "values": {
+    "p-8FL_YFX9xz": {
+      "/x": -2.3,
+      "/y": 2.5
+    },
+    "p-kwIjOzplH8": {
+      "/x": 1.7,
+      "/y": 2.5
+    },
+    "p-EqVLUfFh5s": {
+      "/x": 5.2,
+      "/y": 0.5
+    },
+    "p-m3TTlWdsc-": {
+      "/x": 5.2,
+      "/y": 2.5
+    },
+    "p-hbV0qcgWly": {
+      "/x": 5.2,
+      "/y": -1.5
+    },
+    "p-ctLnRRYoN6": {
+      "/x": -7.3,
+      "/y": 2.5
+    },
+    "p-vppx4HB_cT": {
+      "/x": -4.3,
+      "/y": 2.5
+    },
+    "p-fg-cp3aKoG": {
+      "/x": 3.2,
+      "/y": 0.5
+    },
+    "p-wVbeKYDXYF": {
+      "/x": -4.3,
+      "/y": -1.5
+    },
+    "p-GgYFS3tXeo": {
+      "/x": -0.3,
+      "/y": 2.5
+    },
+    "p-XnogbFAbOp": {
+      "/x": -0.3,
+      "/y": -1.5
+    },
+    "p-SD5V1JZlW9": {
+      "/x": 7.2,
+      "/y": 0.5
+    },
+    "l-7UG4W_OPl_": {
+      "/start": "p-8FL_YFX9xz",
+      "/end": "p-kwIjOzplH8"
+    },
+    "l-C-yzPMq7ae": {
+      "/start": "p-EqVLUfFh5s",
+      "/end": "p-m3TTlWdsc-"
+    },
+    "l-DK2fUAG_zl": {
+      "/start": "p-EqVLUfFh5s",
+      "/end": "p-hbV0qcgWly"
+    },
+    "l-PzabAUt0y-": {
+      "/start": "p-ctLnRRYoN6",
+      "/end": "p-vppx4HB_cT"
+    },
+    "l-S0u8h4MHO6": {
+      "/start": "p-EqVLUfFh5s",
+      "/end": "p-fg-cp3aKoG"
+    },
+    "l-WYPVHi_sh0": {
+      "/start": "p-vppx4HB_cT",
+      "/end": "p-wVbeKYDXYF"
+    },
+    "l-kWbblU77nZ": {
+      "/start": "p-GgYFS3tXeo",
+      "/end": "p-XnogbFAbOp"
+    },
+    "l-o5LCQxfokH": {
+      "/start": "p-EqVLUfFh5s",
+      "/end": "p-SD5V1JZlW9"
+    },
+    "t-GIHHxtsWNe": {
+      "/x": -5.8,
+      "/y": -2.5,
+      "/content": "L junction (2 walls share a point)",
+      "/fontSize": 0.08500267477596508
+    },
+    "t-TymojF6vBp": {
+      "/x": -0.3,
+      "/y": -2.5,
+      "/content": "T junction (end on another wall)",
+      "/fontSize": 0.08505105972290038
+    },
+    "t-qf6dCqHJ-Z": {
+      "/x": 5.2,
+      "/y": -2.5,
+      "/content": "X junction (4 walls share a point)",
+      "/fontSize": 0.08500267477596508
+    }
+  },
+  "move": [
+    -0.3,
+    0.5
+  ],
+  "canvas": [
+    17,
+    8
+  ],
+  "report": "\nRepaired\n  Nothing.\n\nLost\n  The file's metadata other than its name and description (generator)\n\nChanged to fit SimpleDraw\n  Drawing moved by (-0.3, 0.5) to centre it on SimpleDraw's canvas\n  4 walls where three or more meet, cut square\n      l-S0u8h4MHO6\n      l-o5LCQxfokH\n      l-C-yzPMq7ae\n      l-DK2fUAG_zl\n"
+}

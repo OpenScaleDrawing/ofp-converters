@@ -1,0 +1,85 @@
+{
+  "openfloorplan": "0.0.1",
+  "walls": [
+    {
+      "id": "w1",
+      "start": [
+        500,
+        500
+      ],
+      "end": [
+        504,
+        500
+      ],
+      "leftWidth": 0,
+      "rightWidth": 0.2,
+      "connections": [
+        {
+          "at": "end",
+          "to": "w2",
+          "toEnd": "start"
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "start": [
+        504,
+        500
+      ],
+      "end": [
+        504,
+        503
+      ],
+      "leftWidth": 0,
+      "rightWidth": 0.2,
+      "connections": [
+        {
+          "at": "end",
+          "to": "w3",
+          "toEnd": "start"
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "start": [
+        504,
+        503
+      ],
+      "end": [
+        500,
+        503
+      ],
+      "leftWidth": 0,
+      "rightWidth": 0.2,
+      "connections": [
+        {
+          "at": "end",
+          "to": "w4",
+          "toEnd": "start"
+        }
+      ]
+    },
+    {
+      "id": "w4",
+      "start": [
+        500,
+        503
+      ],
+      "end": [
+        500,
+        500
+      ],
+      "leftWidth": 0,
+      "rightWidth": 0.2,
+      "connections": [
+        {
+          "at": "end",
+          "to": "w1",
+          "toEnd": "start"
+        }
+      ]
+    }
+  ]
+}

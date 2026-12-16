@@ -1,0 +1,85 @@
+{
+  "repairs": [],
+  "dropped": [],
+  "values": {
+    "p-oXh0JIhkE9": {
+      "/type": "point",
+      "/x": 0,
+      "/y": 0,
+      "/draft": false
+    },
+    "p-8DHpWPKlZi": {
+      "/type": "point",
+      "/x": 4,
+      "/y": 0,
+      "/draft": false
+    },
+    "p-GgSNzZoCRI": {
+      "/type": "point",
+      "/x": 4,
+      "/y": 3,
+      "/draft": false
+    },
+    "p-WVubWW7Upr": {
+      "/type": "point",
+      "/x": 0,
+      "/y": 3,
+      "/draft": false
+    },
+    "l-YMVZD3Lu8p": {
+      "/type": "line",
+      "/start": "p-oXh0JIhkE9",
+      "/end": "p-8DHpWPKlZi",
+      "/draft": false,
+      "/lineType": "externalWall",
+      "/insideWidth": 0.2,
+      "/fixedDirection": true
+    },
+    "l-Bvj66jtfaX": {
+      "/type": "line",
+      "/start": "p-8DHpWPKlZi",
+      "/end": "p-GgSNzZoCRI",
+      "/draft": false,
+      "/lineType": "externalWall",
+      "/insideWidth": 0.2,
+      "/fixedDirection": true
+    },
+    "l-VerlC3Xisp": {
+      "/type": "line",
+      "/start": "p-GgSNzZoCRI",
+      "/end": "p-WVubWW7Upr",
+      "/draft": false,
+      "/lineType": "externalWall",
+      "/insideWidth": 0.2,
+      "/fixedDirection": true
+    },
+    "l-h5zGeoRrVw": {
+      "/type": "line",
+      "/start": "p-WVubWW7Upr",
+      "/end": "p-oXh0JIhkE9",
+      "/draft": false,
+      "/lineType": "externalWall",
+      "/insideWidth": 0.2,
+      "/fixedDirection": true
+    },
+    "t-MDIYvUku_y": {
+      "/type": "text",
+      "/x": 2700,
+      "/y": 0,
+      "/draft": false,
+      "/content": "Far",
+      "/fontSize": 0.12400309244791669,
+      "/angle": 0,
+      "/color": "#000000"
+    }
+  },
+  "move": [
+    0,
+    0
+  ],
+  "canvas": [
+    5000,
+    5000
+  ],
+  "report": "Canvas taken from the file's simpledraw.canvas view\n\nRepaired\n  Nothing.\n\nLost\n  Nothing.\n\nChanged to fit SimpleDraw\n  Canvas reduced to SimpleDraw's largest, 5000 m on a side\n  1 element lies beyond SimpleDraw's largest canvas; it still loads\n      far1\n"
+}
