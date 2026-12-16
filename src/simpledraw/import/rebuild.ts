@@ -166,13 +166,13 @@ function rebuildElements (_read: ReadOfp): Rebuilt {
 }
 
 // The file residue's `elements`: each goes in the array its `type` names, if the
-// load accepts it, its id is not already placed, and its references (a door's
-// `line`, a line's `start` and `end`) resolve against the elements placed and the
-// other entries; dropping one can leave another unresolved, so this repeats until
-// nothing more drops. An entry the centring move would carry beyond the largest
-// number is dropped too.
+// load accepts it and its id is not already placed. An entry the centring move would
+// carry beyond the largest number is dropped too. References (a door's `line`, a
+// line's `start` and `end`, a curve's knots) are left to the load, in
+// `settleEntries`: what the app does with an entry whose reference is not there
+// depends on the rest of the file, as the app loads it whole.
 function placeEntries (entries: readonly Json[], placed: ById, [dx, dy]: [number, number], notes: RebuildNotes): Kept[] {
-  let kept: Kept[] = []
+  const kept: Kept[] = []
   const ids = new Set(Object.keys(placed))
   entries.forEach((el, index) => {
     const drop = (reason: string, id?: string): void => { notes.dropped.push({ index, ...(id !== undefined ? { id } : {}), reason }) }
@@ -189,51 +189,48 @@ function placeEntries (entries: readonly Json[], placed: ById, [dx, dy]: [number
     ids.add(id)
     kept.push({ index, list, el: clone(el) })
   })
-  const listOf = new Map<string, string>()
-  for (const [id, el] of Object.entries(placed)) if (isString(el.type)) listOf.set(id, ARRAY_OF_TYPE[el.type] ?? '')
-  for (;;) {
-    const lists = new Map(listOf)
-    for (const k of kept) lists.set(k.el.id as string, k.list)
-    const unresolved = (k: Kept): string | undefined => {
-      if (k.list === 'lineItems' && lists.get(k.el.line as string) !== 'lines') return `its line ${String(k.el.line)} is not there`
-      if (k.list === 'lines') {
-        for (const end of ['start', 'end']) if (lists.get(k.el[end] as string) !== 'points') return `its ${end} point ${String(k.el[end])} is not there`
-      }
-      return undefined
-    }
-    const next = kept.filter(k => {
-      const why = unresolved(k)
-      if (why !== undefined) notes.dropped.push({ index: k.index, id: k.el.id as string, reason: why })
-      return why === undefined
-    })
-    if (next.length === kept.length) break
-    kept = next
-  }
-  notes.dropped.sort((a, b) => a.index - b.index)
   return kept
+}
+
+// The ids of the drafts and deleted entries the app removes from the input's entries
+// as the input holds them: the file as assembled, with each kept entry put back as
+// the input wrote it, loaded once. The import writes these as they were, and the app
+// removes them again; the load check counts any other draft or deleted element the
+// load removes as a loss.
+function removedAsWritten (file: JsonObject, kept: Kept[], entries: readonly Json[]): Set<string> {
+  const data = file.data as JsonObject
+  const at = kept.map(k => (data[k.list] as Json[]).indexOf(k.el))
+  const input = clone(file)
+  kept.forEach((k, i) => { ((input.data as JsonObject)[k.list] as Json[])[at[i]] = clone(entries[k.index]) })
+  const out = new Set<string>()
+  if (refusals(input).length > 0) return out
+  const ids = new Set(kept.map(k => k.el.id as string))
+  for (const r of loadView(input).removed) if ((r.reason === 'draft' || r.reason === 'delete') && ids.has(r.id)) out.add(r.id)
+  return out
 }
 
 // Writes the kept entries as the app's load leaves them, so that what SimpleDraw
 // then loads is what the import wrote: the app's own load (`loadView`) runs once on
 // the candidate file, and each entry it drops for any reason but being a draft or
-// deleted is dropped here, and each curve entry whose knots it changes is written
-// with the knots it keeps. Drafts and deleted entries it removes stay as written;
-// the app removes them again, and their ids are returned. Dropping entries can take
+// deleted (a line one of whose points is deleted or not there, a door on such a
+// line, a curve left with one knot, a point only such a line or curve used) is
+// dropped here, and each curve entry whose knots it changes is written with the
+// knots it keeps. Drafts and deleted entries it removes stay as written; the app
+// removes them again. Dropping entries can take
 // away the committed line for which the load kept a draft point; the file is then
 // loaded again, and such a point, which that load would remove, is written as the
 // app holds it, no longer a draft. An array the header did not hold, left empty, is
 // removed again. What the load would do to elements the import rebuilt from core
 // is left for the load check to find.
-function settleEntries (file: JsonObject, kept: Kept[], hadList: ReadonlySet<string>, notes: RebuildNotes): Set<string> {
-  const asWritten = new Set<string>()
-  if (refusals(file).length > 0) return asWritten
+function settleEntries (file: JsonObject, kept: Kept[], hadList: ReadonlySet<string>, notes: RebuildNotes): void {
+  if (refusals(file).length > 0) return
   const data = file.data as JsonObject
   const entryOf = new Map(kept.map(k => [k.el.id as string, k]))
   const first = loadView(file)
   for (const r of first.removed) {
     const k = entryOf.get(r.id)
     if (k === undefined) continue
-    if (r.reason === 'draft' || r.reason === 'delete') { asWritten.add(r.id); continue }
+    if (r.reason === 'draft' || r.reason === 'delete') continue
     entryOf.delete(r.id)
     data[k.list] = (data[k.list] as Json[]).filter(el => el !== k.el)
     if ((data[k.list] as Json[]).length === 0 && !hadList.has(k.list)) delete data[k.list]
@@ -254,7 +251,6 @@ function settleEntries (file: JsonObject, kept: Kept[], hadList: ReadonlySet<str
     notes.repaired.push({ index: k.index, id: r.id, what: UNDRAFT_REPAIR })
   }
   notes.repaired.sort((a, b) => a.index - b.index)
-  return asWritten
 }
 
 // Removes each text attachment whose target or a dependency is not an item, as
@@ -351,7 +347,8 @@ export function rebuild (read: ReadOfp): { file: JsonObject, notes: RebuildNotes
     if (!els || els.length === 0) continue
     data[list] = [...(Array.isArray(data[list]) ? data[list] : []), ...els]
   }
-  const asWritten = settleEntries(file, kept, hadList, notes)
+  const asWritten = removedAsWritten(file, kept, read.fileResidue?.elements ?? [])
+  settleEntries(file, kept, hadList, notes)
   notes.dropped.sort((a, b) => a.index - b.index)
 
   checkAttachments(data, notes)

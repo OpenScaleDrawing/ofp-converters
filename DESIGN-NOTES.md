@@ -476,14 +476,15 @@ core. Everything else comes back through the **file residue**, the top-level
   whose guard no longer matches is the edit winning, and is noted as such.
 - **`elements`**: SimpleDraw elements with no core form, whole. So far, points
   nothing uses (markers in the editor). Each goes in the array its `type` names if
-  the app would load it, its id is not already placed, and its references (a door's
-  `line`, a line's ends) resolve against what is placed and the other entries;
-  dropping one can strand another, so this repeats until nothing more drops. Then
-  the app's own load runs on the file, and the entries are written as it leaves
-  them: an entry it drops (a line whose point is deleted, a door on a draft line, a
-  curve left with one knot) is dropped, and a curve whose knots it changes is
-  written with the knots it keeps, each reported. Drafts and deleted entries stay
-  as written, since the app removes them itself. A draft point the load keeps for a
+  the app would load it and its id is not already placed. References (a door's
+  `line`, a line's ends, a curve's knots) are not resolved on the way in: the app's
+  own load runs on the file, and the entries are written as it leaves them. An
+  entry it drops (a line whose point is deleted or not there, a door on a draft
+  line, a curve left with one knot, a point only a dropped line or curve used) is
+  dropped, and a curve whose knots it changes is written with the knots it keeps,
+  each reported. Resolving a line's ends first would hide it from that load, which
+  keeps a draft point for a committed line before it drops the line. Drafts and
+  deleted entries stay as written, since the app removes them itself. A draft point the load keeps for a
   committed line is written no longer a draft once no committed line using it is
   left, since the next load would otherwise remove it. An entry the canvas move would carry
   beyond the largest number is dropped.
