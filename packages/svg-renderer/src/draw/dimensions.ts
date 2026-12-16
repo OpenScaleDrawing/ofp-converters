@@ -70,7 +70,7 @@ export function dimensionGeometry (from: Vec2, to: Vec2, offset: number): Dimens
   const mid = scale(add(a, b), 0.5)
   const figureAt = add(mid, scale(up, FIGURE_GAP + DIMENSION_TEXT_SIZE / 2))
   const r = angleOf(reads) - 90
-  return { length, line: [a, b], extensions, ticks, figureAt, figureRotation: r === -0 ? 0 : r }
+  return { length, line: [a, b], extensions, ticks, figureAt, figureRotation: r || 0 }
 }
 
 /** Draws a dimension, or reports why it is not drawn. */
