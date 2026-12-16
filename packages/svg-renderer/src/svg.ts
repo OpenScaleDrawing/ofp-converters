@@ -4,6 +4,8 @@
 // markup. Numbers are written here too, to 4 decimals, so output is
 // deterministic. Element and attribute names come only from this code.
 
+import { normaliseAngle } from './geometry.ts'
+
 // C0 controls other than tab, newline and carriage return; U+FFFE and U+FFFF;
 // and surrogates not in a pair.
 const NOT_XML = /[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/gu
@@ -63,7 +65,8 @@ export function text (s: string): SvgNode {
 /** The SVG transform placing something at p with OFP rotation r: translate, then rotate(−r) inside the flipped group. */
 export function placement (p: readonly [number, number], r: number): string {
   const t = `translate(${formatNumber(p[0])},${formatNumber(p[1])})`
-  const rr = formatNumber(-r)
+  // Reduced to [0, 360) first, as the geometry reduces it, so a viewer turns it by the same angle its box was found with.
+  const rr = formatNumber(-normaliseAngle(r))
   return rr === '0' ? t : `${t} rotate(${rr})`
 }
 

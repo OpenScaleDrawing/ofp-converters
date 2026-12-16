@@ -4,7 +4,7 @@
 // as path arcs whose ends come from section 7.1's formula; a curve as cubic
 // Béziers (section 7.2).
 
-import { add, cosDeg, rotateCw, sinDeg, type Vec2 } from '../geometry.ts'
+import { add, cosDeg, normaliseAngle, rotateCw, sinDeg, type Vec2 } from '../geometry.ts'
 import type { Target } from '../drawing.ts'
 import { shapeBox, type ModelElement } from '../model/model.ts'
 import { orderKey, shapeIsClosed } from '../order.ts'
@@ -34,11 +34,12 @@ export function ellipsePoint (centre: Vec2, rx: number, ry: number, rotation: nu
  */
 export function arcPath (centre: Vec2, rx: number, ry: number, rotation: number, start: number, sweep: number): string {
   const s = Math.max(-360, Math.min(360, sweep))
+  start = normaliseAngle(start)
   const pieces = Math.abs(s) > 180 ? 2 : 1
   const step = s / pieces
   let d = `M${pt(ellipsePoint(centre, rx, ry, rotation, start))}`
   for (let k = 1; k <= pieces; k++) {
-    d += `A${f(rx)} ${f(ry)} ${f(-rotation)} 0 ${s > 0 ? 0 : 1} ${pt(ellipsePoint(centre, rx, ry, rotation, start + step * k))}`
+    d += `A${f(rx)} ${f(ry)} ${f(-normaliseAngle(rotation))} 0 ${s > 0 ? 0 : 1} ${pt(ellipsePoint(centre, rx, ry, rotation, start + step * k))}`
   }
   return d
 }

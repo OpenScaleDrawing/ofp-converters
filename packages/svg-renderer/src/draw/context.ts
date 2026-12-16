@@ -44,8 +44,8 @@ export class DrawContext {
   }
 
   /** Adds a drawn node and grows its target's box by the points it covers. */
-  add (target: Target, key: OrderKey, node: SvgNode, box: Box): void {
-    this.drawing.add(target, key, node)
+  add (target: Target, key: OrderKey, node: SvgNode, box: Box, pass = 0): void {
+    this.drawing.add(target, key, node, pass)
     let b = this.boxes.get(target)
     if (!b) { b = emptyBox(); this.boxes.set(target, b) }
     addBox(b, box)

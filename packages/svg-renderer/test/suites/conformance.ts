@@ -59,7 +59,7 @@ const DRAWING_CHECKS: Record<string, (r: RenderResult, svg: string) => void> = {
   },
   'The SVG holds a drawn element: w1 only.': (r, svg) => {
     assert.ok(filled(svg, 'w1'))
-    assert.deepEqual([...svg.matchAll(/data-ofp-id="([^"]*)"/g)].map(m => m[1]), ['w1'])
+    assert.deepEqual([...new Set([...svg.matchAll(/data-ofp-id="([^"]*)"/g)].map(m => m[1]))], ['w1'])
   },
   'The SVG holds a drawn element: both staircases on the ground floor\'s plan.': (r, svg) => {
     const stairs = band(svg, 'stairs') ?? ''

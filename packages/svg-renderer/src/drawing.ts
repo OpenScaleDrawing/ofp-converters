@@ -13,19 +13,24 @@ import type { Vec2 } from './geometry.ts'
 /** Where something is drawn: a level's plan, or the sheet. */
 export type Target = LevelInfo | 'sheet'
 
-interface Entry { key: OrderKey, node: SvgNode, seq: number }
+interface Entry { key: OrderKey, node: SvgNode, seq: number, pass: number }
 
 export class Drawing {
   private readonly bands = new Map<Band, Map<Target, Entry[]>>()
   private seq = 0
 
-  /** Adds a drawn node. Nodes with equal keys keep the order they were added in. */
-  add (target: Target, key: OrderKey, node: SvgNode): void {
+  /**
+   * Adds a drawn node. Within a band and target, every node of pass 0 is
+   * written before any of pass 1 (so walls' outlines go over every wall's
+   * fill), each pass in drawing order. Nodes with equal keys keep the order
+   * they were added in.
+   */
+  add (target: Target, key: OrderKey, node: SvgNode, pass = 0): void {
     let byTarget = this.bands.get(key.band)
     if (!byTarget) { byTarget = new Map(); this.bands.set(key.band, byTarget) }
     let list = byTarget.get(target)
     if (!list) { list = []; byTarget.set(target, list) }
-    list.push({ key, node, seq: this.seq++ })
+    list.push({ key, node, seq: this.seq++, pass })
   }
 
   /**
@@ -57,5 +62,5 @@ export class Drawing {
 }
 
 function sorted (entries: Entry[]): SvgNode[] {
-  return [...entries].sort((a, b) => compareOrder(a.key, b.key) || a.seq - b.seq).map(e => e.node)
+  return [...entries].sort((a, b) => a.pass - b.pass || compareOrder(a.key, b.key) || a.seq - b.seq).map(e => e.node)
 }
