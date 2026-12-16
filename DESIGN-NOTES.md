@@ -405,9 +405,7 @@ rules must see what the app sees.
   anywhere in the file (one id space). The app loads such files; refusing names the
   ids instead of writing an ambiguous residue.
 - **Other refusals of files the app loads**, each naming what it refuses:
-  - a `formatVersion` other than 0 to 4, the versions the format names. What the
-    app does with another one cannot be known from the format, so neither can what
-    it shows;
+  - a `formatVersion` other than 0 to 4, the versions the format names;
   - a value the converter cannot carry: a `__proto__` key (no entry can write it
     as a property), a number JSON cannot hold (JSON.parse reads `1e400` as
     Infinity), a key or string that is not well-formed Unicode (the comparison's
@@ -481,20 +479,32 @@ core. Everything else comes back through the **file residue**, the top-level
   the app would load it, its id is not already placed, and its references (a door's
   `line`, a line's ends) resolve against what is placed and the other entries;
   dropping one can strand another, so this repeats until nothing more drops. Then
-  what the app's load would do to the entries is done here: an entry it would drop
-  (a line whose point is deleted, a door on a draft line, a curve left with one
-  knot) is dropped, and a curve whose knots it would change is written with the
-  knots it would keep, each reported; this too repeats until the load would change
-  no entry. An entry the canvas move would carry beyond the largest number is
-  dropped.
+  the app's own load runs on the file, and the entries are written as it leaves
+  them: an entry it drops (a line whose point is deleted, a door on a draft line, a
+  curve left with one knot) is dropped, and a curve whose knots it changes is
+  written with the knots it keeps, each reported. Drafts and deleted entries stay
+  as written, since the app removes them itself. A draft point the load keeps for a
+  committed line is written no longer a draft if that line has been dropped, since
+  the next load would otherwise remove it. An entry the canvas move would carry
+  beyond the largest number is dropped.
 - **`order`**: for each array whose rebuilt order differs from the original's, the
-  original's ids. Listed ids go first, in that order; ids not in the array are
-  skipped; the rest follow as rebuilt.
+  original's ids. Listed ids go first, in that order; ids not in the array, ids
+  listed again, and a key for an array the file does not have are skipped and
+  reported; the rest follow as rebuilt.
 
 A part of the file residue that is not what that part holds (a `set` that is not an
-object, say) is ignored on its own. There is no top-level fingerprint: each part
+object, say), or that the file residue does not have, is ignored on its own and
+reported, as is a guard that is not a string, guards no entry, or guards a key the
+rebuild does not take from core. There is no top-level fingerprint: each part
 applies on its own evidence, so a file that passed through other tools keeps what
 still makes sense.
+
+**What an import does not carry** is reported, each by its JSON pointer: metadata
+other than the name and description (a `generator`, say), a display unit
+SimpleDraw does not have, every view but the first `simpledraw.canvas` view and
+any property of that view but its id and bounds, a default view other than it,
+other tools' extensions, and top-level keys OFP does not define. OFP elements of
+kinds not converted yet are reported by kind.
 
 **The canvas on import** is the axis-aligned box of the `simpledraw.canvas` view's
 ring, clamped to 5000 m, and everything is moved by minus the box's centre (an
@@ -517,7 +527,8 @@ the element is then rebuilt from core.
 **The load check** runs on every file the import writes: the app's refusals, and
 its silent drops (lines missing a point, with their doors and windows; curves left
 with fewer than two points or with knots removed; text attachments that do not
-resolve). Everything that could cause one was ignored, dropped or repaired on the
+resolve; drafts and deleted elements other than those the app removes from the
+input's entries as written). Everything that could cause one was ignored, dropped or repaired on the
 way in, so a hit is a converter bug and the import stops rather than write the file. The app's
 value clamps are not checked: a round trip must give back a value the original
 held, whether or not the app clamps it on load.
@@ -530,7 +541,7 @@ those bytes back through the real import and compares the result with the target
 the export with an error naming the first differing JSON pointer (objects walked in
 RFC 8785 key order), and nothing is returned, so nothing can be written. The file
 must also pass OFP's own checks, and the import must note nothing: anything it
-ignored, dropped, repaired, did not convert or moved is content the file holds that
+ignored, dropped, repaired, did not convert, did not carry or moved is content the file holds that
 SimpleDraw would not get back, even when what it rebuilt still equals the original.
 The export's own rebuild, which finds the residue, is held to the same. The export
 returns the SHA-256 of the bytes the
