@@ -125,16 +125,19 @@ export interface Joined {
  */
 export function buildJoints (topo: Topology, notes: Note[]): Joined {
   const walls = topo.walls
-  const groups = topo.joints.map(j => {
+  const meanOf = (ends: EndRef[]): Vec2 => {
     let sx = 0
     let sy = 0
-    for (const e of j.ends) {
+    for (const e of ends) {
       const p = e.at === 'start' ? walls[e.wall].start : walls[e.wall].end
       sx += p[0]; sy += p[1]
     }
-    const P: Vec2 = [sx / j.ends.length, sy / j.ends.length]
-    return { P, ends: j.ends.slice() }
-  })
+    return [sx / ends.length, sy / ends.length]
+  }
+  const groups = topo.joints.map(j => ({ P: meanOf(j.ends), ends: j.ends.slice() }))
+  // Each wall is in at most two groups (one per end).
+  const groupsOf: number[][] = walls.map(() => [])
+  groups.forEach((g, gi) => { for (const e of g.ends) groupsOf[e.wall].push(gi) })
 
   const framesFor = (): Array<Frame | null> => {
     const moved = new Map<string, Vec2>()
@@ -156,32 +159,51 @@ export function buildJoints (topo: Topology, notes: Note[]): Joined {
     // Counter-clockwise of u is the left; of -u, the right.
     return { wall: e.wall, at: e.at, d, ccwW: e.at === 'start' ? w.lw : w.rw, cwW: e.at === 'start' ? w.rw : w.lw }
   }))
+  const sameDirection = (a: Member, b: Member): boolean => Math.abs(cross(a.d, b.d)) < 1e-9 && dot(a.d, b.d) > 0
+  const earlier = (a: EndRef, b: EndRef): boolean => a.wall < b.wall || (a.wall === b.wall && a.at === 'start' && b.at === 'end')
 
+  // Same-direction ends are removed in passes, each linear in the plan: in
+  // every joint, each run of neighbours leaving in one direction keeps only
+  // its earliest end; a wall doubling the kept one leaves its other joint
+  // too. A joint that lost ends takes the mean of those left. A pass can
+  // only bring two directions together by moving a joint's point, so
+  // further passes are rare; the count is capped, and anything left joins
+  // as a degenerate pair, which never throws.
   let frames = framesFor()
-  for (let changed = true; changed;) {
-    changed = false
-    for (const g of groups) {
-      if (g.ends.length < 2) continue
+  for (let pass = 0; pass < 4; pass++) {
+    const changed = new Set<number>()
+    groups.forEach((g, gi) => {
+      if (g.ends.length < 2) return
       const members = membersOf(g.ends, frames)
-      for (let i = 0; i < members.length && !changed; i++) {
-        const a = members[i]
-        const b = members[(i + 1) % members.length]
-        if (a === b || Math.abs(cross(a.d, b.d)) >= 1e-9 || dot(a.d, b.d) <= 0) continue
-        const later = (b.wall > a.wall || (b.wall === a.wall && b.at === 'end')) ? b : a
-        const earlier = later === a ? b : a
-        notes.push({ code: 'same-direction', wall: walls[later.wall].id, other: walls[earlier.wall].id, message: `wall ${walls[later.wall].id}: leaves a joint in the same direction as ${walls[earlier.wall].id}; its end is left square` })
-        g.ends = g.ends.filter(e => !(e.wall === later.wall && e.at === later.at))
-        for (const h of groups) {
-          if (h === g || !h.ends.some(e => e.wall === earlier.wall)) continue
-          const before = h.ends.length
-          h.ends = h.ends.filter(e => e.wall !== later.wall)
-          if (h.ends.length !== before) notes.push({ code: 'same-direction', wall: walls[later.wall].id, other: walls[earlier.wall].id, message: `wall ${walls[later.wall].id}: doubles ${walls[earlier.wall].id}; its other end is left square too` })
-        }
-        changed = true
+      const n = members.length
+      let first = 0
+      while (first < n && sameDirection(members[(first - 1 + n) % n], members[first])) first++
+      if (first === n) first = 0
+      const leave: Array<[Member, Member]> = []
+      for (let i = 0; i < n;) {
+        const run = [members[(first + i) % n]]
+        i++
+        while (i < n && sameDirection(run[run.length - 1], members[(first + i) % n])) { run.push(members[(first + i) % n]); i++ }
+        if (run.length < 2) continue
+        const keep = run.reduce((k, m) => earlier(m, k) ? m : k)
+        for (const m of run) if (m !== keep) leave.push([m, keep])
       }
-      if (changed) break
-    }
-    if (changed) frames = framesFor()
+      for (const [m, keep] of leave) {
+        notes.push({ code: 'same-direction', wall: walls[m.wall].id, other: walls[keep.wall].id, message: `wall ${walls[m.wall].id}: leaves a joint in the same direction as ${walls[keep.wall].id}; its end is left square` })
+        g.ends = g.ends.filter(e => !(e.wall === m.wall && e.at === m.at))
+        changed.add(gi)
+        for (const hi of groupsOf[m.wall]) {
+          const h = groups[hi]
+          if (hi === gi || !h.ends.some(e => e.wall === keep.wall) || !h.ends.some(e => e.wall === m.wall)) continue
+          h.ends = h.ends.filter(e => e.wall !== m.wall)
+          changed.add(hi)
+          notes.push({ code: 'same-direction', wall: walls[m.wall].id, other: walls[keep.wall].id, message: `wall ${walls[m.wall].id}: doubles ${walls[keep.wall].id}; its other end is left square too` })
+        }
+      }
+    })
+    if (changed.size === 0) break
+    for (const gi of changed) if (groups[gi].ends.length >= 2) groups[gi].P = meanOf(groups[gi].ends)
+    frames = framesFor()
   }
 
   for (const w of walls) {
