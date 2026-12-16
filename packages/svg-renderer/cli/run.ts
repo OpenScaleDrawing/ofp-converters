@@ -139,19 +139,19 @@ export function run (argv: string[], io: Io = processIo, deps: Deps = realDeps):
       const pkg = readPackage(file, planBytes => sources(planBytes).flatMap(s => 'name' in s.lookup ? [s.lookup.name] : []))
       plan = pkg.plan
       for (const source of sources(plan)) {
-        if ('refused' in source.lookup) { notes.push(notRead(source, source.lookup.refused)); continue }
+        if ('refused' in source.lookup) { notes.push(...notRead(source, source.lookup.refused)); continue }
         const name = source.lookup.name
         const inPackage = pkg.assets.get(name)
         if (inPackage !== undefined) { assets.set(source.src, inPackage); continue }
         const failed = pkg.failed.get(name)
-        if (failed !== undefined) { notes.push(notRead(source, failed, 'from the package')); continue }
+        if (failed !== undefined) { notes.push(...notRead(source, failed, 'from the package')); continue }
         if (folder) folder.supply(source, name, assets, notes)
       }
     } else {
       plan = file
       const named = sources(plan)
       for (const source of named) {
-        if ('refused' in source.lookup) { notes.push(notRead(source, source.lookup.refused)); continue }
+        if ('refused' in source.lookup) { notes.push(...notRead(source, source.lookup.refused)); continue }
         if (folder) folder.supply(source, source.lookup.name, assets, notes)
       }
       const files = named.filter(s => 'name' in s.lookup).length
@@ -184,6 +184,11 @@ export function run (argv: string[], io: Io = processIo, deps: Deps = realDeps):
     io.stderr(`ofp-render: the renderer failed: ${error instanceof Error ? error.message : String(error)}\n`)
     return EXIT.other
   }
+  // Where the command line has said why it did not read an image, the
+  // renderer's own line for it, which can only say it was not supplied, is
+  // left out.
+  const explained = new Set(notes.map(n => n.id).filter(id => id !== undefined))
+  result.report.images = result.report.images.filter(e => !(e.id !== undefined && explained.has(e.id) && e.message.includes('was not supplied (the renderer fetches nothing)')))
   result.report.images.push(...notes)
   io.stderr(formatReport(result.report))
   if (result.svg === undefined) return EXIT.rejected
@@ -197,7 +202,8 @@ export function run (argv: string[], io: Io = processIo, deps: Deps = realDeps):
   return EXIT.written
 }
 
-interface Source { src: string, id?: string, lookup: ReturnType<typeof assetName> }
+/** A `src` the plan names, and the ids of every image naming it. */
+interface Source { src: string, ids: string[], lookup: ReturnType<typeof assetName> }
 
 /** The `src` of each of the plan's images that is not a `data:` source. Anything unreadable gives none: the renderer then rejects the file itself. */
 function sources (planBytes: Uint8Array): Source[] {
@@ -210,19 +216,24 @@ function sources (planBytes: Uint8Array): Source[] {
   const images = doc !== null && typeof doc === 'object' ? (doc as { images?: unknown }).images : undefined
   if (!Array.isArray(images)) return []
   const out: Source[] = []
-  const seen = new Set<string>()
+  const seen = new Map<string, Source>()
   for (const image of images) {
     if (image === null || typeof image !== 'object') continue
     const { src, id } = image as { src?: unknown, id?: unknown }
-    if (typeof src !== 'string' || isDataUrl(src) || seen.has(src)) continue
-    seen.add(src)
-    out.push({ src, id: typeof id === 'string' ? id : undefined, lookup: assetName(src) })
+    if (typeof src !== 'string' || isDataUrl(src)) continue
+    const known = seen.get(src)
+    if (known) { if (typeof id === 'string') known.ids.push(id); continue }
+    const source: Source = { src, ids: typeof id === 'string' ? [id] : [], lookup: assetName(src) }
+    seen.set(src, source)
+    out.push(source)
   }
   return out
 }
 
-function notRead (source: Source, reason: string, where = ''): ReportEntry {
-  return { row: 'image', id: source.id, message: `${JSON.stringify(source.src)} was not read${where ? ` ${where}` : ''}: ${reason}` }
+/** The report lines for a source not read: one for each image naming it, or one with no id. */
+function notRead (source: Source, reason: string, where = ''): ReportEntry[] {
+  const message = `${JSON.stringify(source.src)} was not read${where ? ` ${where}` : ''}: ${reason}`
+  return source.ids.length === 0 ? [{ row: 'image', message }] : source.ids.map(id => ({ row: 'image', id, message }))
 }
 
 /** The assets folder: each file read once, however many sources name it, and all of them held to the total. */
@@ -246,7 +257,7 @@ class Folder {
       }
       this.read.set(name, got)
     }
-    if ('refused' in got) notes.push(notRead(source, got.refused))
+    if ('refused' in got) notes.push(...notRead(source, got.refused))
     else assets.set(source.src, got)
   }
 }

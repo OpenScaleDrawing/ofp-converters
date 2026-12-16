@@ -361,12 +361,15 @@ automatic or the view has none (reported either way).
 - **Escaping.** `src/svg.ts` is the one writer: it cleans every string
   (above), escapes `& < > " '`, and refuses element or attribute names that
   are not plain names, so no data reaches a name.
-- **Ids the SVG needs** (clip paths) take a prefix: the caller's, with any
-  character outside `A–Z a–z 0–9 _ . -` replaced by `_` (and `ofp-` put in
-  front if it would not start an XML name), or by default `ofp-` and an
-  FNV-1a hash of the repaired file, so two renders on one page do not
-  collide and the same file gives the same ids whether it was passed as
-  text, bytes or a parsed object.
+- **Ids the SVG needs** (the bounds clip path, pictures) take a prefix: the
+  caller's, with any character outside `A–Z a–z 0–9 _ . -` replaced by `_`
+  (and `ofp-` put in front if it would not start an XML name), or by default
+  `ofp-` and a hash of the repaired file and of the options that change the
+  drawing (view, levels, bounds, item symbols, style, hairline). The same
+  file and options give the same ids whether the file was passed as text,
+  bytes or a parsed object. A picture's id adds a hash of its own encoded
+  bytes, so drawings on one page that share a picture id share the picture,
+  whatever assets each was given.
 - **Hairlines.** A line with no `style.width` is 1 px with
   `vector-effect: non-scaling-stroke` in library output, or a fixed 0.005 m
   (the command line's choice). Dash patterns are multiples of the width in

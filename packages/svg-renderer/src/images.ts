@@ -7,6 +7,7 @@
 // base64 `data:` URL in an <image>, so an SVG picture's markup never becomes
 // part of the drawing and its scripts and links never run.
 
+import { hashHex } from './hash.ts'
 import { MAX_DRAWING_IMAGE_BYTES, MAX_IMAGE_BYTES } from './read/limits.ts'
 
 /** Images the caller supplies, keyed by `src` exactly as the file writes it. */
@@ -212,10 +213,12 @@ export type Picture = { ok: true, id: string } | { ok: false, reason: string }
 /**
  * The pictures one drawing inlines. Each distinct picture (by `src`, by the
  * supplied byte array, and by its encoded bytes) is base64-encoded and
- * written once, however many images show it, and the pictures together are
- * held to a byte budget: past it, an image has no picture and is drawn as a
- * frame. So the SVG grows with the distinct pictures, never with how often
- * the file names them.
+ * written once, however many images show it, and the distinct pictures
+ * together are held to a byte budget: past it, an image has no picture and
+ * is drawn as a frame. So the SVG grows with the distinct pictures, never
+ * with how often the file names them. A picture's id is the prefix and a
+ * hash of its encoded bytes, so two drawings on one page that share an id
+ * share the picture too.
  */
 export class Pictures {
   /** The definitions to write, in the order first used. */
@@ -223,6 +226,9 @@ export class Pictures {
   private readonly bySrc = new Map<string, Picture>()
   private readonly byBytes = new Map<Uint8Array, Picture>()
   private readonly byHref = new Map<string, string>()
+  private readonly ids = new Set<string>()
+  /** The sizes of the pictures defined, so a copy of one is encoded to be recognised even when the budget is spent. */
+  private readonly lengths = new Set<number>()
   private total = 0
   private readonly idPrefix: string
   private readonly assets: Assets | undefined
@@ -248,21 +254,32 @@ export class Pictures {
     if (!source.ok) return source
     const same = this.byBytes.get(source.bytes)
     if (same) return same
-    let picture: Picture
-    if (this.total + source.bytes.length > this.budget) {
-      picture = { ok: false, reason: `the images in one drawing are limited to ${this.budget / 1024 / 1024} MB together, and this one would pass that` }
-    } else {
-      this.total += source.bytes.length
+    const length = source.bytes.length
+    const fits = this.total + length <= this.budget
+    let picture: Picture = { ok: false, reason: `the images in one drawing are limited to ${this.budget / 1024 / 1024} MB together, and this one would pass that` }
+    if (fits || this.lengths.has(length)) {
       const href = `data:${source.type};base64,${base64(source.bytes)}`
-      let id = this.byHref.get(href)
-      if (id === undefined) {
-        id = `${this.idPrefix}-image-${this.defs.length + 1}`
-        this.byHref.set(href, id)
-        this.defs.push({ id, href })
+      const id = this.byHref.get(href)
+      if (id !== undefined) {
+        picture = { ok: true, id }
+      } else if (fits) {
+        picture = { ok: true, id: this.define(href, length) }
       }
-      picture = { ok: true, id }
     }
     this.byBytes.set(source.bytes, picture)
     return picture
+  }
+
+  private define (href: string, length: number): string {
+    this.total += length
+    this.lengths.add(length)
+    const base = `${this.idPrefix}-image-${hashHex(href)}`
+    let id = base
+    // Two different pictures with one hash: vanishingly rare, but kept apart.
+    for (let n = 2; this.ids.has(id); n++) id = `${base}-${n}`
+    this.ids.add(id)
+    this.byHref.set(href, id)
+    this.defs.push({ id, href })
+    return id
   }
 }

@@ -175,7 +175,7 @@ test('output is deterministic and well-formed for every example', () => {
 test('the id prefix: a hash of the input by default, different for different inputs; a caller\'s prefix made safe', () => {
   const file = (n: number): string => JSON.stringify({ openfloorplan: '0.0.1', views: [{ id: 'v', bounds: [[0, 0], [n, 0], [n, 1]] }], defaultView: 'v' })
   const id = (svg: string | undefined): string => /clipPath id="([^"]*)"/.exec(svg ?? '')?.[1] ?? ''
-  assert.match(id(render(file(1), { bounds: true }).svg), /^ofp-[0-9a-f]{8}-bounds$/)
+  assert.match(id(render(file(1), { bounds: true }).svg), /^ofp-[0-9a-f]{16}-bounds$/)
   assert.equal(id(render(file(1), { bounds: true }).svg), id(render(file(1), { bounds: true }).svg))
   assert.notEqual(id(render(file(1), { bounds: true }).svg), id(render(file(2), { bounds: true }).svg))
   const hostile = render(file(1), { bounds: true, idPrefix: '"><script>' })

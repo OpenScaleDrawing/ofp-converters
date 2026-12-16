@@ -6,6 +6,7 @@ import { read } from './read/read.ts'
 import type { Report } from './report.ts'
 import { el, Writer, type Hairline, type SvgNode } from './svg.ts'
 import type { Assets } from './images.ts'
+import { hashHex } from './hash.ts'
 
 export { version as planGeometryVersion } from '@open-scale-drawing/plan-geometry'
 export type { Report, ReportEntry, Row } from './report.ts'
@@ -32,7 +33,7 @@ export interface RenderOptions {
    * as an empty frame and reported.
    */
   assets?: Assets
-  /** Prefix for the ids the SVG needs. Default a hash of the input. */
+  /** Prefix for the ids the SVG needs. Default a hash of the repaired file and of the options that change the drawing. */
   idPrefix?: string
   /** Lines with no width of their own: 1 px that does not scale ("non-scaling", the default), or a fixed 0.005 m ("fixed"). */
   hairline?: Hairline
@@ -70,7 +71,7 @@ export function render (input: string | Uint8Array | object, options: RenderOpti
   if (layout.automatic) {
     report.layout.push({ row: 'layout', message: 'the levels\' plans overlap where their offsets put them, so they were laid out in a row, lowest first, 1 m apart; sheet elements stay in drawing coordinates' })
   }
-  const prefix = idPrefix(result.doc, options.idPrefix)
+  const prefix = idPrefix(result.doc, options)
   const drawn = drawModel(model, layout, { hairline: options.hairline ?? 'non-scaling', itemSymbols: options.itemSymbols !== false, idPrefix: prefix, ...(options.assets ? { assets: options.assets } : {}) })
   report.repaired.push(...drawn.repaired)
   report.dropped.push(...drawn.dropped)
@@ -148,18 +149,27 @@ function frameOf (drawn: Drawn, layout: Layout): Box {
 
 /**
  * The prefix for ids in the SVG: the caller's, made safe for an XML id, or a
- * hash of the repaired file, so two renders on one page do not collide and
- * the same file gives the same ids however it was passed (text, bytes, with
- * a byte-order mark, or parsed).
+ * hash of the repaired file and of the options that change what is drawn,
+ * so two renders on one page do not collide, while the same file and
+ * options give the same ids however the file was passed (text, bytes, with
+ * a byte-order mark, or parsed). Pictures are not in it: their ids hash
+ * their own bytes.
  */
-function idPrefix (doc: object, given: string | undefined): string {
+function idPrefix (doc: object, options: RenderOptions): string {
+  const given = options.idPrefix
   if (given !== undefined) {
     const safe = given.replace(/[^A-Za-z0-9_.-]/g, '_')
     return /^[A-Za-z_]/.test(safe) ? safe : `ofp-${safe}`
   }
-  let h = 0x811c9dc5
-  const s = JSON.stringify(doc)
-  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193) >>> 0
-  return `ofp-${h.toString(16).padStart(8, '0')}`
+  const drawn = {
+    // No view given (the file's default) is kept apart from any view id, and from null (every element).
+    view: options.view === undefined ? [] : options.view,
+    levels: options.levels ?? null,
+    bounds: options.bounds === true,
+    itemSymbols: options.itemSymbols !== false,
+    style: options.style !== false,
+    hairline: options.hairline ?? 'non-scaling'
+  }
+  return `ofp-${hashHex(JSON.stringify(doc), JSON.stringify(drawn))}`
 }
 

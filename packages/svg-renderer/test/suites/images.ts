@@ -71,6 +71,7 @@ test('each signature: PNG, JPEG and WebP by their bytes, SVG by its text; HTML i
   assert.equal(sniffImage(utf8('<?xml-stylesheet href="http://example.com/s.css"?><svg/>')), undefined, 'xml-stylesheet is refused')
   assert.equal(sniffImage(utf8('<?xml version="1.0"?><?xml-stylesheet href="s.css"?><svg/>')), undefined, 'xml-stylesheet after the declaration is refused')
   assert.equal(sniffImage(utf8('<!-- c --><?xml version="1.0"?><svg/>')), undefined, 'a declaration not first is refused')
+  assert.equal(sniffImage(utf8(' \n<?xml version="1.0"?><svg/>')), undefined, 'whitespace before the declaration is refused, as XML requires')
   assert.equal(sniffImage(new Uint8Array([0xff, 0xfe, 0x3c, 0])), undefined, 'not UTF-8')
 })
 
@@ -95,8 +96,10 @@ test('a data: URL with a charset and percent-encoding is decoded; base64 with sp
 
 test('a PNG in a data: URL is defined once as a unit-square <image> (xlink:href, which desktop editors read too) and shown by a <use> stretched to width by height', () => {
   const { svg, result } = renderImages([image(`data:image/png;base64,${b64(redTop)}`)], { idPrefix: 'p' })
-  assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" xmlns:xlink="http:\/\/www\.w3\.org\/1999\/xlink" viewBox="[^"]*"><defs><symbol id="p-image-1" /)
-  assert.equal(drawn(svg, 'img'), '<g data-ofp-id="img"><use transform="translate(10,5) scale(1,-1)" x="-1" y="-0.5" width="2" height="1" xlink:href="#p-image-1"/></g>')
+  const id = /<defs><symbol id="(p-image-[0-9a-f]{16})" /.exec(svg)?.[1]
+  assert.ok(id, 'a picture id of the prefix and a hash')
+  assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" xmlns:xlink="http:\/\/www\.w3\.org\/1999\/xlink" viewBox="[^"]*"><defs><symbol /)
+  assert.equal(drawn(svg, 'img'), `<g data-ofp-id="img"><use transform="translate(10,5) scale(1,-1)" x="-1" y="-0.5" width="2" height="1" xlink:href="#${id}"/></g>`)
   assert.equal(hrefOf(svg), `data:image/png;base64,${b64(redTop)}`)
   assert.deepEqual(result.report.images, [])
 })
@@ -124,14 +127,64 @@ test('different sources with the same bytes, and the same data: URL twice, share
 })
 
 test('pictures past the drawing\'s image budget are frames, reported; a picture already defined is still shown', () => {
-  const p = new Pictures('p', { a: redTop, b: JPEG, c: WEBP }, redTop.length + JPEG.length)
-  assert.deepEqual(p.forSrc('a'), { ok: true, id: 'p-image-1' })
-  assert.deepEqual(p.forSrc('b'), { ok: true, id: 'p-image-2' })
+  const p = new Pictures('p', { a: redTop, b: JPEG, c: WEBP, d: redTop.slice() }, redTop.length + JPEG.length)
+  const a = p.forSrc('a')
+  const b = p.forSrc('b')
+  assert.ok(a.ok && b.ok && a.id !== b.id)
   const c = p.forSrc('c')
   assert.equal(c.ok, false)
   assert.match((c as { reason: string }).reason, /limited to .* MB together/)
-  assert.deepEqual(p.forSrc('a'), { ok: true, id: 'p-image-1' })
+  assert.deepEqual(p.forSrc('a'), a)
+  // A copy of a defined picture, in another array, is that picture: it costs nothing once the budget is spent.
+  assert.deepEqual(p.forSrc('d'), a)
   assert.equal(p.defs.length, 2)
+})
+
+test('seven identical 9 MB pictures in seven arrays count once against the budget: one picture, no frames', () => {
+  const bytes = new Uint8Array(9 * 1024 * 1024)
+  bytes.set(redTop.subarray(0, 8))
+  const assets: Record<string, Uint8Array> = {}
+  for (let i = 0; i < 7; i++) assets[`p${i}.png`] = bytes.slice()
+  const { svg, result } = renderImages(Array.from({ length: 7 }, (_, i) => image(`p${i}.png`, { id: `img${i}` })), { assets })
+  assert.equal(svg.match(/<symbol /g)?.length, 1)
+  assert.equal(svg.match(/<use /g)?.length, 7)
+  assert.deepEqual(result.report.images, [])
+})
+
+test('two renders of one file, with different assets or a different view: an id shared by two drawings is always the same picture', () => {
+  const other = png([[BLUE], [RED]])
+  const file = JSON.stringify({
+    openfloorplan: '0.0.1',
+    images: [image('a.png', { id: 'a', tags: ['first'] }), image('b.png', { id: 'b', tags: ['second'] })],
+    views: [{ id: 'first', rules: [{ tag: 'second', visible: false }] }, { id: 'second', rules: [{ tag: 'first', visible: false }] }]
+  })
+  const pictures = (svg: string): Map<string, string> => new Map([...svg.matchAll(/<symbol id="([^"]*)"[^>]*><image [^>]*xlink:href="([^"]*)"/g)].map(m => [m[1], m[2]]))
+  const renders = [
+    render(file, { view: null, assets: { 'a.png': redTop, 'b.png': other } }),
+    render(file, { view: null, assets: { 'b.png': other } }),
+    render(file, { view: null, assets: { 'a.png': other, 'b.png': redTop } }),
+    render(file, { view: 'first', assets: { 'a.png': redTop, 'b.png': other } }),
+    render(file, { view: 'second', assets: { 'a.png': redTop, 'b.png': other } })
+  ].map(r => pictures(r.svg ?? ''))
+  assert.deepEqual(renders.map(m => m.size), [2, 1, 2, 1, 1], 'the views each show one image')
+  // Across all five drawings, as on one page: no id names two pictures. (One picture may have several ids.)
+  const byId = new Map<string, string>()
+  for (const m of renders) {
+    for (const [id, href] of m) {
+      assert.equal(byId.get(id) ?? href, href, `${id} names two pictures`)
+      byId.set(id, href)
+    }
+  }
+  assert.equal(new Set(byId.values()).size, 2)
+})
+
+test('the default id prefix differs with the options that change the drawing, so a bounds clip does too', () => {
+  const file = JSON.stringify({ openfloorplan: '0.0.1', views: [{ id: 'v', bounds: [[0, 0], [1, 0], [1, 1]] }, { id: 'w', bounds: [[0, 0], [2, 0], [2, 1]] }] })
+  const clip = (options: RenderOptions): string => /clipPath id="([^"]*)"/.exec(render(file, { bounds: true, ...options }).svg ?? '')?.[1] ?? ''
+  assert.notEqual(clip({ view: 'v' }), clip({ view: 'w' }))
+  assert.equal(clip({ view: 'v' }), clip({ view: 'v' }))
+  assert.notEqual(clip({ view: 'v' }), clip({ view: 'v', style: false }))
+  assert.notEqual(clip({ view: 'v' }), clip({ view: 'v', hairline: 'fixed' }))
 })
 
 test('in a render, six distinct 10 MB pictures pass the 50 MB budget: the sixth is a frame, reported', () => {

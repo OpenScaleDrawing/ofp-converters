@@ -322,6 +322,8 @@ test('a referenced image that inflates past 10 MB is stopped: an empty frame, re
   assert.equal(r.code, 0)
   assert.deepEqual([...(r.calls[0].assets as Map<string, Uint8Array>).keys()], ['assets/ok.png'])
   assert.match(r.err, /^ofp-render: image: scan: "assets\/scan\.png" was not read from the package: it is over the 10 MB size limit$/m)
+  // The renderer's own line, which could only say the image was not supplied, is left out.
+  assert.deepEqual(r.err.split('\n').filter(l => l.includes('scan')), ['ofp-render: image: scan: "assets/scan.png" was not read from the package: it is over the 10 MB size limit'])
   assert.deepEqual(frames(path.join(d, 'a.svg')), ['scan'])
 })
 
@@ -524,6 +526,18 @@ test('an asset over 10 MB is not read, and the report says it is over the size l
   const r = cli([file, '--assets', d])
   assert.equal(r.calls[0].assets, undefined)
   assert.match(r.err, /^ofp-render: image: img1: "big\.png" was not read: it is over the 10 MB size limit$/m)
+  assert.doesNotMatch(r.err, /was not supplied/)
+})
+
+test('two images naming one unread source each get the reason; an image never looked for keeps the renderer\'s line', () => {
+  const d = dir()
+  const file = write(d, 'a.ofp.json', plan([image('one', 'big.png'), image('two', 'big.png')]))
+  write(d, 'big.png', new Uint8Array(10 * 1024 * 1024 + 1))
+  const r = cli([file, '--assets', d])
+  assert.equal(r.err.match(/^ofp-render: image: (one|two): "big\.png" was not read: it is over the 10 MB size limit$/gm)?.length, 2)
+  assert.doesNotMatch(r.err, /was not supplied/)
+  const bare = cli([file])
+  assert.equal(bare.err.match(/"big\.png" was not supplied/g)?.length, 2)
 })
 
 // --- end to end: the image's bytes reach the written SVG ---------------------

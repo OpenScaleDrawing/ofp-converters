@@ -16,6 +16,11 @@
 //   did not run;
 // - a failing test, including a file that fails to load: fail.
 //
+// Run on the package's own suites, it also checks that the built package
+// (this one's dist, and plan-geometry's, which it imports) is newer than its
+// source, and counts a stale build as did not run: the command line suite
+// tests the built code. `npm test` builds first (pretest).
+//
 // Options (for the runner's own tests): --suites <dir> and --expected <file>,
 // both relative to the current directory.
 
@@ -24,6 +29,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
 import { fileURLToPath } from 'node:url'
+import { staleBuild } from './lib/stale.ts'
 
 const CHILD_TIMEOUT_MS = 10 * 60_000
 
@@ -178,6 +184,17 @@ function main (): number {
     if (!files.includes(name)) report('didnotrun', name, 'listed in the expected counts, but there is no such file')
   }
   if (files.length === 0) report('didnotrun', '(suites)', `no suite files in ${suitesDir}`)
+  if (!values.suites) {
+    const geometry = path.join(root, '..', 'plan-geometry')
+    const builds = [
+      { sources: [path.join(root, 'src'), path.join(root, 'cli')], outputs: [path.join(root, 'dist', 'index.js'), path.join(root, 'dist', 'cli', 'run.js')] },
+      { sources: [path.join(geometry, 'src')], outputs: [path.join(geometry, 'dist', 'index.js')] }
+    ]
+    for (const build of builds) {
+      const stale = staleBuild(build)
+      if (stale !== undefined) report('didnotrun', '(build)', stale)
+    }
+  }
 
   console.log(`files=${files.length} passed=${counts.pass} failed=${counts.fail} didnotrun=${counts.didnotrun}`)
   if (counts.fail > 0) return 1
