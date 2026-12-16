@@ -9,7 +9,9 @@
 // 1. npm install;
 // 2. node_modules and every dist removed, then npm ci, so the build is from clean;
 // 3. from the root, import @open-scale-drawing/svg-renderer, check that
-//    plan-geometry resolves from svg-renderer's own dist, and render example 01.
+//    plan-geometry resolves from svg-renderer's own dist, and render example 01
+//    (as svg-renderer's own openfloorplan-spec has it), comparing the SVG with
+//    its golden file byte for byte.
 //
 // Exit 0 pass, 1 fail, 2 did not run. The scratch directory is removed on a
 // pass and kept (its path printed) otherwise.
@@ -38,13 +40,18 @@ console.log('consumer-check: svg-renderer at ' + path.relative(process.cwd(), re
 console.log('consumer-check: plan-geometry resolves from it to ' + path.relative(process.cwd(), geometry))
 
 const { render } = await import('@open-scale-drawing/svg-renderer')
-const text = fs.readFileSync(require.resolve('openfloorplan-spec/examples/01-single-room.json'), 'utf8')
+const text = fs.readFileSync(fromRenderer.resolve('openfloorplan-spec/examples/01-single-room.json'), 'utf8')
 const result = render(text)
 if (typeof result.svg !== 'string' || !result.svg.startsWith('<svg ')) {
   console.error('consumer-check: render returned no svg: ' + JSON.stringify(result.report))
   process.exit(1)
 }
-console.log('consumer-check: example 01 rendered, ' + result.svg.length + ' characters')
+const golden = fs.readFileSync(path.join('packages', 'svg-renderer', 'test', 'golden', '01-single-room.view-proposed.symbols-on.svg'), 'utf8')
+if (result.svg + '\\n' !== golden) {
+  console.error('consumer-check: example 01 as installed differs from its golden file')
+  process.exit(1)
+}
+console.log('consumer-check: example 01 rendered, ' + result.svg.length + ' characters, equal to its golden file')
 `
 
 let scratch
@@ -101,4 +108,4 @@ for (const name of PACKAGES) {
   }
 }
 run('render example 01 through the installed package', process.execPath, ['check.mjs'])
-finish('pass', 'npm install, npm ci from clean, import and render of example 01')
+finish('pass', 'npm install, npm ci from clean, import and render of example 01, equal to its golden file')
