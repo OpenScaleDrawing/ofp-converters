@@ -260,7 +260,7 @@ function checkAttachments (file: JsonObject, notes: RebuildNotes): void {
   if (refusals(file).length > 0) return
   const dropped = new Set(loadView(file).attachmentsRemoved)
   for (const t of Array.isArray((file.data as JsonObject).texts) ? (file.data as JsonObject).texts as Json[] : []) {
-    if (!isJsonObject(t) || t.draft === true || t.delete === true || !dropped.has(t.id as string)) continue
+    if (!isJsonObject(t) || !dropped.has(t.id as string)) continue
     delete t.attachment
     notes.attachmentsRemoved.push(String(t.id))
   }
