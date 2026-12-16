@@ -125,8 +125,9 @@ export function canvasFromView (doc: JsonObject): Canvas | undefined {
   const corners = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
   const isCorner = (p: [number, number]): boolean => (p[0] === x0 || p[0] === x1) && (p[1] === y0 || p[1] === y1)
   const notABox = !ring.every(isCorner) || !corners.every(c => ring.some(p => p[0] === c[0] && p[1] === c[1]))
+  // Halved before adding, so corners near the largest number cannot overflow.
   const centre = (a: number, b: number): number => {
-    const c = (a + b) / 2
+    const c = a / 2 + b / 2
     return Math.abs(c) <= CENTRE_ZERO ? 0 : -c
   }
   return {

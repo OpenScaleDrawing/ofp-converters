@@ -467,6 +467,10 @@ export default function suite (s: SuiteContext): Case[] {
         check(((wide.simpledraw.data as JsonObject).points as JsonObject[]).length === 1, `bounds of 1e308: ${show(wide.notes.dropped)}`)
         const beyond = off([[-1.7e308, 0], [-1e308, 0], [-1e308, 10], [-1.7e308, 10]], 1.7e308)
         check(show(beyond.notes.dropped.map(d => d.reason)) === show(['moving it onto the canvas takes it beyond the largest number']), `a point the move overflows: ${show(beyond.notes.dropped)}`)
+        // A box whose corners sum beyond the largest number still has a centre.
+        const far = off([[1e308, 0], [1.7e308, 0], [1.7e308, 10], [1e308, 10]], 1.2e308)
+        check(show(far.notes.canvas.move) === show([-1.35e308, -5]), `a box from 1e308 to 1.7e308: moved by ${show(far.notes.canvas.move)}`)
+        check(show(((far.simpledraw.data as JsonObject).points as JsonObject[] | undefined)?.map(q => q.x)) === show([1.2e308 - 1.35e308]), `a point at 1.2e308 in that box: ${show(far.simpledraw.data)}, dropped ${show(far.notes.dropped)}`)
       }
     },
     {
