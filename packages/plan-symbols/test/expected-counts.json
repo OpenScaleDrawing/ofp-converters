@@ -1,8 +1,9 @@
 {
-  "api.ts": 10,
+  "api.ts": 9,
   "build-self.ts": 2,
   "bundle.ts": 4,
   "dist.ts": 2,
+  "door-simpledraw.ts": 22,
   "geometry.ts": 31,
   "runner.ts": 19,
   "svg.ts": 13

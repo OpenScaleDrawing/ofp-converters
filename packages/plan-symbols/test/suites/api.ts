@@ -49,7 +49,6 @@ test('the data constants cannot be changed by a caller', () => {
 
 const placeholderDrawings: Array<[string, () => api.SymbolDrawing]> = [
   ['drawOfpOpening', () => api.drawOfpOpening({ kind: 'door', width: 0.8, wall: { leftWidth: 0.05, rightWidth: 0.05, height: 2.4 }, sillHeight: 0, cutHeight: 1.2 })],
-  ['drawDoor', () => api.drawDoor({ width: 0.8, insideWidth: 0.05, outsideWidth: 0.05, kind: 'hinged', leaves: 1, percentOpen: 50, offset: 0, hinge: 'left', opening: 'inward', arrows: true })],
   ['drawWindow', () => api.drawWindow({ width: 1.2, segments: 2 })],
   ['drawOfpStair', () => api.drawOfpStair({ width: 1, segments: [{ type: 'flight', risers: 10, length: 2.5 }] })],
   ['drawStair', () => api.drawStair({ width: 1, segments: [{ type: 'flight', risers: 10, length: 2.5 }] })]
