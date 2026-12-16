@@ -575,7 +575,11 @@ export default function suite (s: SuiteContext): Case[] {
         check(show(none.notes.notCarried.map(n => n.pointer)) === show(['/extensions/simpledraw']), `not carried ${show(none.notes.notCarried)}`)
         // SimpleDraw's own file carries all of it.
         const own = exporting(c.readText(samplePaths(s.root).get('34')!), 'sample 34')
-        check(importing(own.bytes, 'sample 34').notes.notCarried.length === 0, 'sample 34\'s own file noted content not carried')
+        const ownNotes = importing(own.bytes, 'sample 34').notes
+        check(ownNotes.notCarried.length === 0, 'sample 34\'s own file noted content not carried')
+        // Content a test expects not to be carried must have been noted.
+        const expected = notesProblems(ownNotes, { notCarried: ['/views/0'] })
+        check(show(expected) === show(['expected ["/views/0"] not to be carried']), `expecting /views/0 not to be carried: ${show(expected)}`)
       }
     },
     {
