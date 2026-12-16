@@ -1,0 +1,194 @@
+{
+  "elements": {
+    "l-36qQ1KMj6x": {
+      "/start": [
+        -5.5,
+        3
+      ],
+      "/end": [
+        -3.1,
+        3
+      ],
+      "/leftWidth": 0.3,
+      "/rightWidth": 0
+    },
+    "l-ALdWHNYfMe": {
+      "/start": [
+        -2.6,
+        3
+      ],
+      "/end": [
+        -0.2,
+        3
+      ],
+      "/leftWidth": 0.3,
+      "/rightWidth": 0
+    },
+    "l-cSqGsVlaFo": {
+      "/start": [
+        0.3,
+        3
+      ],
+      "/end": [
+        2.7,
+        3
+      ],
+      "/leftWidth": 0.3,
+      "/rightWidth": 0
+    },
+    "l-uPyCsq2Zel": {
+      "/start": [
+        3.2,
+        3
+      ],
+      "/end": [
+        5.6,
+        3
+      ],
+      "/leftWidth": 0.3,
+      "/rightWidth": 0
+    },
+    "l-8uWweQBUFc": {
+      "/start": [
+        -5.5,
+        -1
+      ],
+      "/end": [
+        -3.1,
+        -1
+      ],
+      "/leftWidth": 0.3,
+      "/rightWidth": 0
+    },
+    "l-ABLSSsVIvm": {
+      "/start": [
+        -2.6,
+        -1
+      ],
+      "/end": [
+        -0.2,
+        -1
+      ],
+      "/leftWidth": 0.3,
+      "/rightWidth": 0
+    },
+    "l-4UGA6T_3Uz": {
+      "/start": [
+        0.3,
+        -1
+      ],
+      "/end": [
+        2.7,
+        -1
+      ],
+      "/leftWidth": 0.3,
+      "/rightWidth": 0
+    },
+    "l-8ELJIIR9sC": {
+      "/start": [
+        3.2,
+        -1
+      ],
+      "/end": [
+        5.6,
+        -1
+      ],
+      "/leftWidth": 0.3,
+      "/rightWidth": 0
+    },
+    "li-JBoBpWD8Ce": {
+      "/hingeEnd": "start",
+      "/swingSide": "right",
+      "/inset": 0,
+      "/insetFace": "right"
+    },
+    "li-72uF_YR-9v": {
+      "/hingeEnd": "start",
+      "/swingSide": "right",
+      "/inset": 0,
+      "/insetFace": "right"
+    },
+    "li-a5uD0EHnsY": {
+      "/hingeEnd": "start",
+      "/swingSide": "right",
+      "/inset": 0.135,
+      "/insetFace": "right"
+    },
+    "li-xTyv0bPO5M": {
+      "/hingeEnd": "start",
+      "/swingSide": "right"
+    },
+    "li-stiakcnQjq": {
+      "/hingeEnd": "start",
+      "/swingSide": "right",
+      "/inset": 0,
+      "/insetFace": "right"
+    },
+    "li-LwRj9V8WZq": {
+      "/hingeEnd": "start",
+      "/swingSide": "right",
+      "/inset": 0,
+      "/insetFace": "right"
+    },
+    "li-H3UPwWCv5C": {
+      "/hingeEnd": "start",
+      "/swingSide": "right",
+      "/inset": 0,
+      "/insetFace": "right"
+    },
+    "li-odUd0pprqG": {
+      "/hingeEnd": "start",
+      "/swingSide": "right",
+      "/inset": 0,
+      "/insetFace": "right"
+    },
+    "t-LC73rhacbk": {
+      "/size": {
+        "approx": 0.20868781383955912,
+        "tol": 1e-9
+      }
+    },
+    "t-_vsUT8HiKd": {
+      "/size": {
+        "approx": 0.20868781383955912,
+        "tol": 1e-9
+      }
+    },
+    "t-bM-Kzs3XfA": {
+      "/size": {
+        "approx": 0.20868781383955912,
+        "tol": 1e-9
+      }
+    },
+    "t--kvBp0X3ES": {
+      "/size": {
+        "approx": 0.20780091280326687,
+        "tol": 1e-9
+      }
+    },
+    "t-kZS3Y5yytV": {
+      "/size": {
+        "approx": 0.20984686862345,
+        "tol": 1e-9
+      }
+    },
+    "t-O0bHKIY3Nc": {
+      "/size": {
+        "approx": 0.2108396782841823,
+        "tol": 1e-9
+      }
+    },
+    "t-lQjY5dlAd3": {
+      "/size": {
+        "approx": 0.20653306098628538,
+        "tol": 1e-9
+      }
+    },
+    "t-QH19v8WcUB": {
+      "/size": {
+        "approx": 0.20934303460514642,
+        "tol": 1e-9
+      }
+    }
+  }
+}

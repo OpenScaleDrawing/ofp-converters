@@ -1,0 +1,238 @@
+{
+  "elements": {
+    "l-xdvCJnZdXx": {
+      "/start": [
+        -5.5,
+        5
+      ],
+      "/end": [
+        -3.1,
+        5
+      ],
+      "/leftWidth": 0.3,
+      "/rightWidth": 0
+    },
+    "l-LFYwDgQZg-": {
+      "/start": [
+        -2.6,
+        5
+      ],
+      "/end": [
+        -0.2,
+        5
+      ],
+      "/leftWidth": 0.3,
+      "/rightWidth": 0
+    },
+    "l-sx_yDAOig_": {
+      "/start": [
+        0.3,
+        5
+      ],
+      "/end": [
+        2.7,
+        5
+      ],
+      "/leftWidth": 0.3,
+      "/rightWidth": 0
+    },
+    "l-m0H3uXq-EN": {
+      "/start": [
+        3.2,
+        5
+      ],
+      "/end": [
+        5.6,
+        5
+      ],
+      "/leftWidth": 0.3,
+      "/rightWidth": 0
+    },
+    "l-L7ichpxSn4": {
+      "/start": [
+        -5.5,
+        1
+      ],
+      "/end": [
+        -3.1,
+        1
+      ],
+      "/leftWidth": 0.3,
+      "/rightWidth": 0
+    },
+    "l-lK9d1G99ro": {
+      "/start": [
+        -2.6,
+        1
+      ],
+      "/end": [
+        -0.2,
+        1
+      ],
+      "/leftWidth": 0.3,
+      "/rightWidth": 0
+    },
+    "l-RG9lXy_ATP": {
+      "/start": [
+        0.3,
+        1
+      ],
+      "/end": [
+        2.7,
+        1
+      ],
+      "/leftWidth": 0.3,
+      "/rightWidth": 0
+    },
+    "l-tywWj6OsY9": {
+      "/start": [
+        3.2,
+        1
+      ],
+      "/end": [
+        5.6,
+        1
+      ],
+      "/leftWidth": 0.3,
+      "/rightWidth": 0
+    },
+    "l-lzf8_f_S9P": {
+      "/start": [
+        -5.5,
+        -3
+      ],
+      "/end": [
+        -1.5,
+        -3
+      ],
+      "/leftWidth": 0.3,
+      "/rightWidth": 0
+    },
+    "l-wHYmcI5J5L": {
+      "/start": [
+        0,
+        -3
+      ],
+      "/end": [
+        4,
+        -3
+      ],
+      "/leftWidth": 0.05,
+      "/rightWidth": 0.05
+    },
+    "li-_xw1Ktv2i-": {
+      "/hingeEnd": "start",
+      "/swingSide": "right",
+      "/inset": 0,
+      "/insetFace": "right"
+    },
+    "li-Z2Kjw-vwuw": {
+      "/hingeEnd": "end",
+      "/swingSide": "right",
+      "/inset": 0,
+      "/insetFace": "right"
+    },
+    "li-0LADu_FskN": {
+      "/hingeEnd": "end",
+      "/swingSide": "left",
+      "/inset": 0,
+      "/insetFace": "left"
+    },
+    "li-4JCuz7Azwi": {
+      "/hingeEnd": "start",
+      "/swingSide": "left",
+      "/inset": 0,
+      "/insetFace": "left"
+    },
+    "li-xxywzC-GKy": {
+      "/hingeEnd": "start",
+      "/swingSide": "right",
+      "/inset": 0.1,
+      "/insetFace": "right"
+    },
+    "li-8vX9t3hfPW": {
+      "/hingeEnd": "start",
+      "/swingSide": "right",
+      "/inset": 0.26,
+      "/insetFace": "right"
+    },
+    "li-IHb38guK3_": {
+      "/hingeEnd": "start",
+      "/swingSide": "right",
+      "/inset": 0,
+      "/insetFace": "right"
+    },
+    "li-g42VneB34a": {
+      "/hingeEnd": "start",
+      "/swingSide": "right",
+      "/inset": 0,
+      "/insetFace": "right"
+    },
+    "li-Fr8MoFuo35": {
+      "/hingeEnd": "start",
+      "/swingSide": "right",
+      "/inset": 0,
+      "/insetFace": "right"
+    },
+    "t-otckRQHqZy": {
+      "/size": {
+        "approx": 0.21005751595192165,
+        "tol": 1e-9
+      }
+    },
+    "t-UsDi8Nfqo8": {
+      "/size": {
+        "approx": 0.21024634867032502,
+        "tol": 1e-9
+      }
+    },
+    "t-UP0J26WHPH": {
+      "/size": {
+        "approx": 0.21024634867032502,
+        "tol": 1e-9
+      }
+    },
+    "t-4c8UN9JpOi": {
+      "/size": {
+        "approx": 0.21041658862876256,
+        "tol": 1e-9
+      }
+    },
+    "t-EAtKOFRqxC": {
+      "/size": {
+        "approx": 0.21041658862876256,
+        "tol": 1e-9
+      }
+    },
+    "t-nC7ljiEzby": {
+      "/size": {
+        "approx": 0.2107112897332846,
+        "tol": 1e-9
+      }
+    },
+    "t-hyjFFjfP0x": {
+      "/size": {
+        "approx": 0.20984686862345,
+        "tol": 1e-9
+      }
+    },
+    "t-6VPfg_Q0EZ": {
+      "/size": {
+        "approx": 0.20961039480259872,
+        "tol": 1e-9
+      }
+    },
+    "t-ls7R_ZzHFv": {
+      "/size": {
+        "approx": 0.2126326108761066,
+        "tol": 1e-9
+      }
+    },
+    "t-G206pbkjcK": {
+      "/size": {
+        "approx": 0.21095750530904214,
+        "tol": 1e-9
+      }
+    }
+  }
+}

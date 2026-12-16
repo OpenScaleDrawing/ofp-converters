@@ -1,0 +1,46 @@
+{
+  "elements": {
+    "l-SUgz6O0p5v": { "/start": [-5, 3.5], "/end": [5, 3.5], "/leftWidth": 0.3, "/rightWidth": 0 },
+    "l-5hL0K9X5UJ": { "/start": [5, 3.5], "/end": [5, -3.5], "/leftWidth": 0.3, "/rightWidth": 0 },
+    "l-2VPyImH8eX": { "/start": [5, -3.5], "/end": [-5, -3.5], "/leftWidth": 0.3, "/rightWidth": 0 },
+    "l-OXJYD7mANL": { "/start": [-5, -3.5], "/end": [-5, 3.5], "/leftWidth": 0.3, "/rightWidth": 0 },
+    "i-Tfm4WfeDV0": {
+      "/start": [-4, -1.5],
+      "/direction": 0,
+      "/width": 1,
+      "/rise": 2.4,
+      "/segments": [
+        { "type": "flight", "risers": 12, "length": 2.75 },
+        { "type": "landing", "length": 0.25 }
+      ]
+    },
+    "i-ZCs9aQKZiu": {
+      "/start": [-1, 1.5],
+      "/direction": 180,
+      "/width": 1,
+      "/rise": 2.6,
+      "/segments": [
+        { "type": "flight", "risers": 14, "length": 2.7857 },
+        { "type": "landing", "length": 0.2143 }
+      ]
+    },
+    "i-y1qQaccQCn": {
+      "/start": [1.1, -2],
+      "/direction": 90,
+      "/width": 0.9,
+      "/rise": 2.4,
+      "/segments": [
+        { "type": "flight", "risers": 6, "length": 1.5 },
+        { "type": "landing", "length": 0.3 },
+        { "type": "landing", "turn": "left" },
+        { "type": "flight", "risers": 6, "length": 1.5 },
+        { "type": "landing", "length": 0.3 }
+      ]
+    },
+    "t--LEVmcRgb0": {
+      "/text": "L stair: 2 flights + a rectangle as landing",
+      "/position": [2.3, -3],
+      "/size": { "approx": 0.17680205784553613, "tol": 1e-12 }
+    }
+  }
+}
