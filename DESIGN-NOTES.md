@@ -501,7 +501,11 @@ ring, clamped to 5000 m, and everything is moved by minus the box's centre (an
 axis within 0.00005 m of zero counts as zero), so a SimpleDraw file comes back
 unmoved, and an off-centre canvas another tool wrote keeps the drawing where it was
 relative to it. A ring that is not its own box is noted. With no usable view the
-canvas is a new drawing's, 10 by 10 m, and nothing moves.
+canvas is a new drawing's, 10 by 10 m, and nothing moves. The width and height come
+back as the difference of two corners. If another tool rounds each corner half away
+from zero, they can therefore move by up to 0.0001 m. The 0.00005 m a round trip
+promises for a length holds for values the converter writes, not for values another
+tool rounds.
 
 **Residue validation.** Every element residue that applies is checked as it
 applies: each element it touches must be one the app loads, in the array its
