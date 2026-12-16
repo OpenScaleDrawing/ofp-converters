@@ -2,8 +2,8 @@
 //
 //   node tools/manifest.ts <root> [<root> …]   e.g. simpledraw/samples import
 //
-// For the root `ofp`, the files are the installed openfloorplan-spec package's
-// examples and conformance cases, keyed relative to the package root; the
+// For the root `ofp`, the files are those of the installed openfloorplan-spec
+// package that `inOfpManifest` names, keyed relative to the package root; the
 // manifest is still written under test/fixtures/ofp/.
 //
 // A manifest is a review-pass file: rewriting one makes its review record stale,
@@ -34,7 +34,7 @@ for (const r of roots) {
     m = {}
     for (const f of listFiles(pkg).filter(inOfpManifest)) m[f] = sha256File(path.join(pkg, f))
     if (Object.keys(m).length === 0) {
-      console.error(`${pkg}: no examples or conformance files found`)
+      console.error(`${pkg}: none of the package's files found`)
       process.exit(2)
     }
   } else {

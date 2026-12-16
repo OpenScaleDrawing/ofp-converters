@@ -15,6 +15,7 @@
   "examples/02-open-plan-flat.json": "e631e236946d6efaf018eb1743e52758871e72a5ff62f81d6cdd341be7423ac9",
   "examples/03-two-level-house.json": "208657c11dcd971d5e1c9d08c28bf2add038df408cd40fca2608dc415495780d",
   "examples/04-basic-shed-base.json": "bb827fbc488f90f3e0122010622496851b0534cc5006d9319a49cc9fc7c8505a",
+  "package.json": "dfecb9ec594f2e23e6407d5c3bc2bb24cce5d51f4938171cfe4456f4903543f9",
   "schema/openfloorplan-0.0.1.schema.json": "21ce409336909c65821feef2dc6aff56253a263ee2565986d45129ed43d3d682",
   "scripts/checks-core.d.mts": "8fbb34915257ebd27f1f8431da43a044ed1c1412b4d8a2ee9b9ab5755008137f",
   "scripts/checks-core.mjs": "7ce9f65ce3d4d6bb4b330a88c008936cd88e286b2d991123cd40733d8e1e201f",
