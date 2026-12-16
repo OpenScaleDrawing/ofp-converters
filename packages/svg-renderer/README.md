@@ -22,6 +22,7 @@ Every option is optional.
 | `style` | `true` | `false` ignores the file's style. |
 | `levels` | all | The level ids to show. |
 | `bounds` | `false` | Frame the drawing to the view's bounds. |
+| `assets` | none | Images the caller supplies: bytes (`Uint8Array`) keyed by each image's `src` exactly as the file writes it, as a `Map` or a plain object. The renderer fetches nothing; an image neither supplied nor carried in a `data:` URL is drawn as an empty frame and reported. |
 | `idPrefix` | a hash of the input | Prefix for the ids inside the SVG, so two drawings on one page do not collide. |
 | `hairline` | `'non-scaling'` | Lines with no width of their own: 1 px whatever the zoom (`'non-scaling'`), or a fixed 0.005 m (`'fixed'`). |
 
