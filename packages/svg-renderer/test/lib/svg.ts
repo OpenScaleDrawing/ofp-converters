@@ -3,6 +3,21 @@
 // fixed output form (double-quoted attributes, no whitespace between tags),
 // not by sharing its code.
 
+/**
+ * Text is written in hundredths of a metre inside a `scale(0.01)` (so a text
+ * caret is a hairline). Tests assert in metres: this reads each text group
+ * back into metres by dropping that scale and dividing its font-size and its
+ * lines' x and y by 100. Anything else in the SVG is left as it is.
+ */
+export function inMetres (svg: string): string {
+  const metres = (v: string): string => String(Number((Number(v) / 100).toPrecision(12)))
+  return svg.replace(/<g transform="([^"]*) scale\(0\.01\)"([^>]*) font-size="([^"]*)"([^>]*)>(.*?)<\/g>/g,
+    (_m, t: string, a: string, size: string, b: string, inner: string) => {
+      const lines = inner.replace(/<text x="([^"]*)" y="([^"]*)"/g, (_l, x: string, y: string) => `<text x="${metres(x)}" y="${metres(y)}"`)
+      return `<g transform="${t}"${a} font-size="${metres(size)}"${b}>${lines}</g>`
+    })
+}
+
 /** The text of every element starting with `<tag` whose start tag matches `attr`, children included, in document order. */
 function elementsWith (svg: string, tag: string, attr: string): string[] {
   const out: string[] = []
@@ -11,7 +26,7 @@ function elementsWith (svg: string, tag: string, attr: string): string[] {
   for (;;) {
     const i = svg.indexOf(open, from)
     if (i < 0) return out
-    out.push(wholeElement(svg, i, tag))
+    out.push(inMetres(wholeElement(svg, i, tag)))
     from = i + 1
   }
 }
