@@ -484,8 +484,8 @@ core. Everything else comes back through the **file residue**, the top-level
   curve left with one knot) is dropped, and a curve whose knots it changes is
   written with the knots it keeps, each reported. Drafts and deleted entries stay
   as written, since the app removes them itself. A draft point the load keeps for a
-  committed line is written no longer a draft if that line has been dropped, since
-  the next load would otherwise remove it. An entry the canvas move would carry
+  committed line is written no longer a draft once no committed line using it is
+  left, since the next load would otherwise remove it. An entry the canvas move would carry
   beyond the largest number is dropped.
 - **`order`**: for each array whose rebuilt order differs from the original's, the
   original's ids. Listed ids go first, in that order; ids not in the array, ids

@@ -450,7 +450,9 @@ export default function suite (s: SuiteContext): Case[] {
           // so it is written as it was.
           ['a draft point on a committed line, and on a curve',
             [p('p-a', 0, { draft: true }), p('p-b', 1), p('p-c', 2), { id: 'l-1', type: 'line', start: 'p-a', end: 'p-b' }, { id: 'c-1', type: 'curve', points: ['p-a', 'p-b', 'p-c'] }],
-            { points: ['p-a', 'p-b', 'p-c'], lines: ['l-1'], curves: ['c-1'] }, [], []]
+            { points: ['p-a', 'p-b', 'p-c'], lines: ['l-1'], curves: ['c-1'] }, [], []],
+          // A draft point nothing keeps stays a draft, for the app to remove.
+          ['a draft point on no line', [p('p-a', 0, { draft: true }), p('p-b', 1)], { points: ['p-a', 'p-b'] }, [], []]
         ]
         for (const [what, elements, want, dropped, repaired] of cases) {
           const { simpledraw: got, notes } = imported(ofpWith({ elements }), what)
