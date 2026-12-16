@@ -2,13 +2,15 @@
 // each decided detail of the canonical form, the rewrites by another tool it must
 // not notice, and the edits it must.
 
-import { check, fail, type Case, type CaseContext, type SuiteContext } from '../lib/case.ts'
+import { CheckFailed, check, fail, type Case, type CaseContext, type SuiteContext } from '../lib/case.ts'
+import { validateElement } from '../../src/ofp/checks.ts'
 import { CONTEXT_DEFAULTS } from '../../src/ofp/defaults.ts'
 import { canonicalJson } from '../../src/util/jcs.ts'
 import { isJsonObject, type Json, type JsonObject } from '../../src/util/json.ts'
 import { getAt, parsePointer } from '../../src/util/pointer.ts'
 import {
-  METADATA_KEY, canonicalElement, canonicalForm, fingerprint, type FingerprintContext, type ReadElement
+  ALSO_COVERS, CENTRE_FROM, CanonicalError, METADATA_KEY, canonicalElement, canonicalForm, fingerprint,
+  type ElementKind, type FingerprintContext, type FingerprintKind, type ReadElement
 } from '../../src/simpledraw/fingerprint.ts'
 import { CONTEXT_EXPRS, OWN_BAND, holderFor, kindsOf, loadOracle } from './defaults.ts'
 
@@ -20,7 +22,9 @@ const DOOR: JsonObject = {
 const WALL: JsonObject = { id: 'w-1', start: [0, 0], end: [4, 0], leftWidth: 0.3, rightWidth: 0 }
 const wallRead = (element: JsonObject | undefined): ReadElement => ({ id: 'w-1', kind: 'wall', element, read: ['leftWidth', 'rightWidth'] })
 
-const fpOf = (kind: string, core: JsonObject, reads: ReadElement[] = [], ctx: FingerprintContext = {}): string => fingerprint(kind, core, reads, ctx)
+// The kind is a string here because the defaults suites list kinds as strings;
+// fingerprint refuses one it does not know.
+const fpOf = (kind: string, core: JsonObject, reads: ReadElement[] = [], ctx: FingerprintContext = {}): string => fingerprint(kind as FingerprintKind, core, reads, ctx)
 const doorFp = (core: JsonObject, wall: JsonObject = WALL): string => fpOf('opening', core, [wallRead(wall)])
 
 function same (what: string, a: string, b: string): void {
@@ -28,6 +32,14 @@ function same (what: string, a: string, b: string): void {
 }
 function differs (what: string, a: string, b: string): void {
   if (a === b) fail(`${what}: the fingerprint did not change (${a})`)
+}
+
+// A fixture that must be a valid OFP element of its list, so that a default keyed
+// on a sibling property sees what a real element holds.
+function ofp (list: string, element: JsonObject): JsonObject {
+  const errors = validateElement(list, element)
+  if (errors.length > 0) fail(`the fixture ${show(element)} is not a valid OFP element: ${errors.map(e => e.message).join('; ')}`)
+  return element
 }
 
 const edit = (v: JsonObject, f: (x: JsonObject) => void): JsonObject => {
@@ -80,7 +92,9 @@ export default function suite (_s: SuiteContext): Case[] {
     {
       id: 'fingerprint/canonical/rounding-boundary',
       run () {
-        // Four places, half-way cases up (towards +infinity): x * 1e4 is exactly n + 0.5 here.
+        // Four places by Math.round(x * 1e4) / 1e4. Here x * 1e4 is exactly n + 0.5,
+        // so the half-way case goes up (towards +infinity); a decimal half-way value
+        // whose product is not exact may go either way.
         const at = (p: number): string => doorFp({ ...DOOR, position: p })
         same('0.12345 against 0.1235', at(0.12345), at(0.1235))
         differs('0.12345 against 0.1234', at(0.12345), at(0.1234))
@@ -165,7 +179,7 @@ export default function suite (_s: SuiteContext): Case[] {
     {
       id: 'fingerprint/canonical/attachment-offset-zero',
       run () {
-        const label: JsonObject = { id: 't', text: 'Kitchen', position: [1, 1], size: 0.2, attachment: { target: 'i-1' } }
+        const label = ofp('labels', { id: 't', text: 'Kitchen', size: 0.2, attachment: { element: 'i-1' } })
         const a = fpOf('label', label)
         same('attachment.offset [0, 0] written out', a, fpOf('label', edit(label, l => { (l.attachment as JsonObject).offset = [0, 0] })))
         same('attachment.follows "position" written out', a, fpOf('label', edit(label, l => { (l.attachment as JsonObject).follows = 'position' })))
@@ -241,7 +255,7 @@ export default function suite (_s: SuiteContext): Case[] {
     {
       id: 'fingerprint/invariance/key-order',
       run () {
-        const label: JsonObject = { id: 't', text: 'A', position: [1, 2], size: 0.2, style: { fill: '#112233' }, attachment: { target: 'i-1', offset: [0, 0.2] } }
+        const label = ofp('labels', { id: 't', text: 'A', size: 0.2, style: { fill: '#112233' }, attachment: { element: 'i-1', offset: [0, 0.2] } })
         same('a label with every key reversed', fpOf('label', label), fpOf('label', reverseKeys(label) as JsonObject))
         same('a door and its wall with keys reversed', doorFp(DOOR), fpOf('opening', reverseKeys(DOOR) as JsonObject, [wallRead(reverseKeys(WALL) as JsonObject)]))
       }
@@ -284,9 +298,10 @@ export default function suite (_s: SuiteContext): Case[] {
         same('rotation 360 against none', fpOf('item', item(0)), fpOf('item', item(360)))
         differs('rotation 270.001', a, fpOf('item', item(270.001)))
         // The other orientations, at any depth and in reads; a sweep is not one.
-        const arc = (startAngle: number, sweep: number): JsonObject => ({ id: 'a', kind: 'ellipse', center: [0, 0], radii: [1, 1], startAngle, sweep })
+        const arc = (startAngle: number, sweep: number): JsonObject => ofp('shapes', { id: 'a', kind: 'ellipse', center: [0, 0], radiusX: 1, radiusY: 1, startAngle, sweep })
         same('startAngle -45 against 315', fpOf('shape', arc(315, 90)), fpOf('shape', arc(-45, 90)))
-        differs('sweep 360 against 0', fpOf('shape', arc(0, 360)), fpOf('shape', arc(0, 0)))
+        // Reduced as an orientation, both would be 0.
+        differs('sweep 360 against -360', fpOf('shape', arc(0, 360)), fpOf('shape', arc(0, -360)))
         const stair = (direction: number): JsonObject => ({ id: 's', start: [0, 0], direction, width: 1, segments: [{ type: 'flight', risers: 3, length: 1 }] })
         same('direction -180 against 180', fpOf('stair', stair(180)), fpOf('stair', stair(-180)))
         const compass: JsonObject = { id: 'c', position: [0, 0], size: 1 }
@@ -297,12 +312,34 @@ export default function suite (_s: SuiteContext): Case[] {
     {
       id: 'fingerprint/invariance/colour-case',
       run () {
-        const shape = (stroke: string, fill: string, color: string): JsonObject =>
-          ({ id: 's', kind: 'polygon', points: [[0, 0], [1, 0], [1, 1]], style: { stroke, fill }, finish: { color } })
-        same('upper-case colours', fpOf('shape', shape('#abcdef', '#0a0b0c', '#ffeedd')), fpOf('shape', shape('#ABCDEF', '#0A0B0C', '#FfEeDd')))
-        differs('another colour', fpOf('shape', shape('#abcdef', '#0a0b0c', '#ffeedd')), fpOf('shape', shape('#abcdee', '#0a0b0c', '#ffeedd')))
+        const shape = (stroke: string, fill: string): JsonObject =>
+          ofp('shapes', { id: 's', kind: 'polygon', outer: [[0, 0], [1, 0], [1, 1]], style: { stroke, fill } })
+        same('upper-case colours', fpOf('shape', shape('#abcdef', '#0a0b0c')), fpOf('shape', shape('#ABCDEF', '#0A0B0C')))
+        differs('another colour', fpOf('shape', shape('#abcdef', '#0a0b0c')), fpOf('shape', shape('#abcdee', '#0a0b0c')))
+        const bed = (color: string): JsonObject => ofp('items', { id: 'i', type: 'bed', position: [0, 0], width: 1, depth: 2, finish: { color } })
+        same('an upper-case finish colour', fpOf('item', bed('#ffeedd')), fpOf('item', bed('#FfEeDd')))
         // Only colours: other strings keep their case.
         differs('a label\'s text in upper case', fpOf('label', { id: 't', text: 'Hall', position: [0, 0], size: 0.2 }), fpOf('label', { id: 't', text: 'HALL', position: [0, 0], size: 0.2 }))
+      }
+    },
+    {
+      id: 'fingerprint/invariance/null-as-absent',
+      run () {
+        // No OFP property may be null; an optional one that is reads as absent.
+        const label = ofp('labels', { id: 't', text: 'Hall', size: 0.2, attachment: { element: 'i-1' } })
+        const a = fpOf('label', label)
+        same('style: null', a, fpOf('label', { ...label, style: null }))
+        same('tags and rotation null', a, fpOf('label', { ...label, tags: null, rotation: null }))
+        same('attachment.offset null', a, fpOf('label', edit(label, l => { (l.attachment as JsonObject).offset = null })))
+        // In reads too: a wall width written null reads as absent, not as 0.
+        const noRight = edit(WALL, w => { delete w.rightWidth })
+        same('the wall\'s rightWidth null', doorFp(DOOR, noRight), doorFp(DOOR, { ...WALL, rightWidth: null }))
+        // A null is removed before defaults are asked, so it cannot decide one: a
+        // shape whose style.fill is null is in the band of an unfilled shape.
+        const poly = ofp('shapes', { id: 's', kind: 'polygon', outer: [[0, 0], [1, 0], [1, 1]] })
+        same('a fill of null and the shapes band written out', fpOf('shape', poly), fpOf('shape', { ...poly, style: { fill: null }, stacking: { band: 'shapes' } }))
+        // Members of arrays are kept.
+        differs('a null in an array', fpOf('shape', { id: 'p', kind: 'polyline', points: [[0, 0], [1, 1]] }), fpOf('shape', { id: 'p', kind: 'polyline', points: [[0, 0], [1, 1], null] }))
       }
     },
     {
@@ -317,6 +354,79 @@ export default function suite (_s: SuiteContext): Case[] {
       run () {
         same('another tool\'s extension added', doorFp(DOOR), doorFp({ ...DOOR, extensions: { othertool: { note: 'x' } } }))
         same('the residue itself present', doorFp(DOOR), doorFp({ ...DOOR, extensions: { simpledraw: { fp: 'f', set: { '/o-1/a': 1 } } } }))
+      }
+    },
+
+    // ---- What it reads of other elements, and what it refuses ---------------------------
+    {
+      id: 'fingerprint/reads/label-target-centre',
+      run () {
+        // A label's rebuild places its text from its target's centre, which depends
+        // on the target's kind; a shape has no `position`.
+        const row = ALSO_COVERS.find(r => r.kind === 'label' && r.relation === 'attachment-target')
+        if (!row) fail('the also-covers table has no row for a label\'s attachment target')
+        const label = ofp('labels', { id: 't-1', text: 'Bed', size: 0.2, attachment: { element: 's-1' } })
+        const on = (kind: ElementKind, list: string, target: JsonObject): string =>
+          fpOf('label', label, [{ id: 's-1', kind, element: ofp(list, target), read: row.read }])
+        const ellipse = (center: Json, extra: JsonObject = {}): JsonObject => ({ id: 's-1', kind: 'ellipse', center, radiusX: 1, radiusY: 0.5, ...extra })
+        differs('an ellipse target moved', on('shape', 'shapes', ellipse([0, 0])), on('shape', 'shapes', ellipse([3, 0])))
+        differs('an arc target turned', on('shape', 'shapes', ellipse([0, 0], { startAngle: 0, sweep: 90 })), on('shape', 'shapes', ellipse([0, 0], { startAngle: 90, sweep: 90 })))
+        const poly = (x: number): JsonObject => ({ id: 's-1', kind: 'polygon', outer: [[x, 0], [x + 1, 0], [x + 1, 1]] })
+        differs('a polygon target moved', on('shape', 'shapes', poly(0)), on('shape', 'shapes', poly(2)))
+        const bed = (position: Json, width = 1): JsonObject => ({ id: 's-1', type: 'bed', position, width, depth: 2 })
+        differs('an item target moved', on('item', 'items', bed([0, 0])), on('item', 'items', bed([0, 1])))
+        // An item's centre is its position: its size is not read.
+        same('an item target resized', on('item', 'items', bed([0, 0])), on('item', 'items', bed([0, 0], 1.5)))
+        const image = (position: Json, width = 2): JsonObject => ({ id: 's-1', src: 'a.png', position, width, height: 1 })
+        differs('an image target moved', on('image', 'images', image([0, 0])), on('image', 'images', image([1, 0])))
+        differs('a room target\'s point moved', on('room', 'rooms', { id: 's-1', point: [0, 0] }), on('room', 'rooms', { id: 's-1', point: [0, 1] }))
+        differs('an area target moved', on('area', 'areas', { id: 's-1', polygon: { outer: [[0, 0], [1, 0], [1, 1]] } }), on('area', 'areas', { id: 's-1', polygon: { outer: [[0, 0], [2, 0], [2, 1]] } }))
+        // A target replaced by another kind under the same id, at the same place.
+        const item = on('item', 'items', bed([1, 2]))
+        differs('an item replaced by a compass', item, on('compass', 'compasses', { id: 's-1', position: [1, 2], size: 1 }))
+        differs('an item replaced by a scale bar', item, on('scaleBar', 'scaleBars', { id: 's-1', position: [1, 2], length: 1 }))
+        differs('an item replaced by an image', item, on('image', 'images', image([1, 2])))
+        for (const [kind, read] of Object.entries(CENTRE_FROM)) {
+          if (kind !== 'item') check(show(read) !== show(CENTRE_FROM.item), `${kind} reads what an item reads`)
+        }
+      }
+    },
+    {
+      id: 'fingerprint/canonical/known-kinds',
+      run () {
+        // A kind the defaults table does not know would remove no defaults at all.
+        for (const kind of ['stairs', 'door', 'Opening', 'element', '']) {
+          for (const [what, f] of [['canonicalElement', () => canonicalElement(kind as FingerprintKind, { id: 'x' })], ['fingerprint', () => fingerprint(kind as FingerprintKind, { id: 'x' })]] as const) {
+            let threw = false
+            try { f() } catch { threw = true }
+            check(threw, `${what} accepted the kind ${show(kind)}`)
+          }
+        }
+        // Levels and the file's metadata are known, and have defaults or none.
+        check(!('height' in canonicalElement('level', { id: 'l', height: 2.4 })), 'a level\'s default height was kept')
+        check(canonicalElement('metadata', { northAngle: 0 }).northAngle === 0, 'the metadata\'s northAngle 0 was removed')
+      }
+    },
+    {
+      id: 'fingerprint/canonical/uncanonicalisable',
+      run () {
+        // Values JSON.parse can give that have no canonical form fail with their own
+        // error, so a caller can treat one element as changed and read on.
+        const cases: [string, JsonObject][] = [
+          ['a lone surrogate', JSON.parse('{"id":"t","text":"bad \\ud800 text","position":[0,0],"size":0.2}')],
+          ['a number that overflows when rounded', { id: 't', text: 'x', position: [0, 0], size: 1e305 }]
+        ]
+        for (const [what, label] of cases) {
+          try {
+            const f = fingerprint('label', label)
+            fail(`${what} gave the fingerprint ${f}`)
+          } catch (e) {
+            if (e instanceof CheckFailed) throw e
+            if (!(e instanceof CanonicalError)) {
+              fail(`${what} threw ${e instanceof Error ? `${e.constructor.name}: ${e.message}` : show(e)}, not a CanonicalError`)
+            }
+          }
+        }
       }
     },
 

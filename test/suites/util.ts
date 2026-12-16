@@ -6,7 +6,7 @@ import { check, fail, type Case, type SuiteContext } from '../lib/case.ts'
 import { canonicalJson } from '../../src/util/jcs.ts'
 import type { Json } from '../../src/util/json.ts'
 import { PointerError, formatPointer, getAt, parsePointer } from '../../src/util/pointer.ts'
-import { cosDeg, cosRad, sinDeg, sinRad } from '../../src/util/round.ts'
+import { cosDeg, cosRad, mod360, sinDeg, sinRad } from '../../src/util/round.ts'
 
 // RFC 8785 section 3.2.2's example, input and output as the RFC prints them.
 const RFC8785_INPUT = String.raw`{
@@ -136,6 +136,20 @@ export default function suite (_s: SuiteContext): Case[] {
         if (sinRad(Math.PI) !== 0 || cosRad(Math.PI) !== -1) problems.push(`π: sin ${sinRad(Math.PI)}, cos ${cosRad(Math.PI)}`)
         // Anything else is the ordinary function.
         check(Math.abs(sinDeg(30) - 0.5) < 1e-15 && sinRad(1) === Math.sin(1) && cosDeg(45) === Math.cos(45 * Math.PI / 180), 'a non-multiple of 90° is not the ordinary sine or cosine')
+        if (problems.length) fail(problems.join(' | '))
+      }
+    },
+    {
+      id: 'util/round/mod360',
+      run () {
+        // Always in [0, 360): a tiny negative angle plus 360 is 360 in floating
+        // point, and -0 is 0.
+        const cases: [number, number][] = [[-1e-17, 0], [-0, 0], [360, 0], [-360, 0], [720, 0], [-90, 270], [450, 90], [359.5, 359.5]]
+        const problems: string[] = []
+        for (const [x, want] of cases) {
+          const got = mod360(x)
+          if (!Object.is(got, want)) problems.push(`mod360(${Object.is(x, -0) ? '-0' : x}) gave ${Object.is(got, -0) ? '-0' : got}`)
+        }
         if (problems.length) fail(problems.join(' | '))
       }
     }

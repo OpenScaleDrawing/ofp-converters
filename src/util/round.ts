@@ -1,7 +1,10 @@
 // Rounding, and sines and cosines that are exact at multiples of 90 degrees.
 
-// Half-way cases go up (towards +infinity), as Math.round does: 0.12345 to four
-// places is 0.1235, and -0.00125 is -0.0012. The result is never -0.
+// Math.round(x * 10^places) / 10^places. Math.round sees the double nearest to
+// the product, not the decimal, so a decimal half-way value goes up (towards
+// +infinity) only when the product is exactly n + 0.5, as for 0.12345 (0.1235)
+// and -0.00125 (-0.0012); otherwise it may go either way (0.00015 gives 0.0001).
+// The result is never -0.
 export function roundTo (x: number, places: number): number {
   const f = 10 ** places
   const r = Math.round(x * f) / f

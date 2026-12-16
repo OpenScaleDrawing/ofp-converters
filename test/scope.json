@@ -124,6 +124,9 @@
   "fingerprint/canonical/empty-object-written": {
     "from": 3
   },
+  "fingerprint/canonical/known-kinds": {
+    "from": 3
+  },
   "fingerprint/canonical/not-core-top-level-only": {
     "from": 3
   },
@@ -137,6 +140,9 @@
     "from": 3
   },
   "fingerprint/canonical/stacking-order-zero": {
+    "from": 3
+  },
+  "fingerprint/canonical/uncanonicalisable": {
     "from": 3
   },
   "fingerprint/invariance/angle-270": {
@@ -158,7 +164,13 @@
   "fingerprint/invariance/key-order": {
     "from": 3
   },
+  "fingerprint/invariance/null-as-absent": {
+    "from": 3
+  },
   "fingerprint/invariance/other-namespace": {
+    "from": 3
+  },
+  "fingerprint/reads/label-target-centre": {
     "from": 3
   },
   "fingerprint/sensitivity/one-mm": {
@@ -4451,6 +4463,9 @@
     "from": 3
   },
   "util/round/exact-trig-90": {
+    "from": 3
+  },
+  "util/round/mod360": {
     "from": 3
   },
   "we/1/core": {

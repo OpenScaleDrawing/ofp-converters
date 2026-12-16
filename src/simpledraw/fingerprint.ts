@@ -3,13 +3,24 @@
 // against still matches, so the canonical form decides which rewrites by another
 // tool count as edits. See DESIGN-NOTES.md, "Fingerprints".
 
-import { defaultFor } from '../ofp/defaults.ts'
+import { ELEMENT_KINDS, defaultFor } from '../ofp/defaults.ts'
 import { canonicalJson } from '../util/jcs.ts'
 import { sha256Hex } from '../util/hash.ts'
 import { isJsonObject, jsonEqual, type Json, type JsonObject } from '../util/json.ts'
 import { formatPointer } from '../util/pointer.ts'
 import { mod360, roundTo } from '../util/round.ts'
 import { FINGERPRINT_HEX_DIGITS, FINGERPRINT_PLACES } from './constants.ts'
+
+// Thrown for a core or read element with a value that has no canonical form. The
+// element's fingerprint cannot be computed, so it cannot be shown unchanged.
+export { CanonicalError } from '../util/jcs.ts'
+
+export type ElementKind = typeof ELEMENT_KINDS[number]
+// What can be put in canonical form: an element, by its schema definition name; a
+// level, whose defaults the table also knows; or the file's metadata, which has
+// none. A kind outside these would silently remove no defaults, so it is refused.
+export type FingerprintKind = ElementKind | 'level' | 'metadata'
+const KINDS = new Set<string>([...ELEMENT_KINDS, 'level', 'metadata'])
 
 // What the canonical form may know beyond the element and the elements it reads.
 export interface FingerprintContext {
@@ -25,12 +36,15 @@ export interface ReadElement {
   id: string
   // Its schema definition name, whose defaults apply to it; "metadata" for the
   // file's metadata, which has none.
-  kind: string
+  kind: FingerprintKind
   // The element as the file holds it, or undefined if the file has none.
   element: JsonObject | undefined
-  // The properties read, or "core" for the whole core.
-  read: readonly string[] | 'core'
+  read: Read
 }
+
+// The properties read; "core" for the whole core; "centre" for those its centre
+// is computed from, which depend on its kind (CENTRE_FROM).
+export type Read = readonly string[] | 'core' | 'centre'
 
 // The `reads` key of the file's metadata. `#` cannot occur in an OFP id.
 export const METADATA_KEY = '#metadata'
@@ -50,16 +64,15 @@ export type Relation =
   | 'run-worktop' // the worktop of a kitchen unit's run
 
 export interface AlsoCovers {
-  kind: string
+  kind: ElementKind
   relation: Relation
-  read: readonly string[] | 'core'
+  read: Read
 }
 
 export const ALSO_COVERS: readonly AlsoCovers[] = [
   { kind: 'opening', relation: 'host-wall', read: ['leftWidth', 'rightWidth'] },
   { kind: 'dimension', relation: 'measured-wall', read: ['leftWidth', 'rightWidth'] },
-  // The properties a target's centre is computed from.
-  { kind: 'label', relation: 'attachment-target', read: ['position'] },
+  { kind: 'label', relation: 'attachment-target', read: 'centre' },
   { kind: 'label', relation: 'attached-stair', read: 'core' },
   { kind: 'stair', relation: 'from-stair', read: 'core' },
   { kind: 'compass', relation: 'file-metadata', read: ['northAngle'] },
@@ -67,6 +80,33 @@ export const ALSO_COVERS: readonly AlsoCovers[] = [
   { kind: 'shape', relation: 'arc-fill', read: 'core' },
   { kind: 'item', relation: 'run-worktop', read: ['polygon', 'elevation', 'thickness', 'finish'] }
 ]
+
+// The properties an element's centre is computed from, as OFP section 8.1 defines
+// the centre an attached label's offset is measured from: an item's position, a
+// room's point, a shape's or image's bounding box, and so on. Only an element's
+// own properties are listed. An opening's centre and a hosted item's also depend
+// on their wall, which is not read: the converter never writes a label attached
+// to either, so a label with a residue has such a target only if its own core has
+// changed. A kind with no centre is read whole. Each kind's list differs from an
+// item's, so a target replaced by one of another kind under the same id changes
+// the label's fingerprint even where the values agree.
+export const CENTRE_FROM: Readonly<Record<ElementKind, readonly string[] | 'core'>> = {
+  item: ['position', 'host'],
+  compass: ['position'],
+  scaleBar: ['position'],
+  room: ['point'],
+  wall: ['start', 'end'],
+  separator: ['start', 'end'],
+  opening: ['wall', 'anchor', 'position', 'width'],
+  shape: ['kind', 'points', 'outer', 'center', 'radiusX', 'radiusY', 'rotation', 'startAngle', 'sweep', 'closed'],
+  area: ['polygon'],
+  floorOpening: ['polygon'],
+  image: ['position', 'width', 'height', 'rotation'],
+  stair: 'core',
+  dimension: 'core',
+  label: 'core',
+  worktop: 'core'
+}
 
 // Orientation angles, reduced modulo 360 wherever they occur. `sweep` is not
 // one: a sweep of 0 and of 360 differ.
@@ -89,8 +129,10 @@ function normalise (value: Json, key: string | undefined): Json {
   if (typeof value === 'string') return key !== undefined && COLOURS.has(key) ? value.toLowerCase() : value
   if (Array.isArray(value)) return value.map(v => normalise(v, undefined))
   if (isJsonObject(value)) {
+    // No OFP property may be null, and an optional property of the wrong type
+    // is read as absent; a required one makes the element invalid either way.
     const out: JsonObject = {}
-    for (const [k, v] of Object.entries(value)) out[k] = normalise(v, k)
+    for (const [k, v] of Object.entries(value)) if (v !== null) out[k] = normalise(v, k)
     return out
   }
   return value
@@ -112,7 +154,7 @@ function byEnds (a: Json, b: Json): number {
 // `value` with every property equal to its default removed, at any depth, and
 // every object property left empty removed. Defaults are asked of `whole`, the
 // element before anything is removed, so the order of removal cannot matter.
-function withoutDefaults (kind: string, whole: JsonObject, value: Json, at: string[], ctx: FingerprintContext): Json {
+function withoutDefaults (kind: FingerprintKind, whole: JsonObject, value: Json, at: string[], ctx: FingerprintContext): Json {
   if (Array.isArray(value)) return value.map((v, i) => withoutDefaults(kind, whole, v, [...at, String(i)], ctx))
   if (!isJsonObject(value)) return value
   const out: JsonObject = {}
@@ -128,16 +170,22 @@ function withoutDefaults (kind: string, whole: JsonObject, value: Json, at: stri
 }
 
 // An element's core in canonical form: `extensions` and `derived` dropped;
-// orientation angles reduced into [0, 360); every number rounded to four places
+// properties that are null dropped; orientation angles reduced into [0, 360); every number rounded to four places
 // (-0 as 0, an orientation that rounds to 360 as 0); colours lower-cased; a
 // wall's or separator's `connections` sorted by `at`, `to`, `toEnd`; properties
 // equal to their default removed, then object properties left empty.
-export function canonicalElement (kind: string, element: JsonObject, ctx: FingerprintContext = {}): JsonObject {
+export function canonicalElement (kind: FingerprintKind, element: JsonObject, ctx: FingerprintContext = {}): JsonObject {
+  if (!KINDS.has(kind)) throw new Error(`no canonical form for kind ${JSON.stringify(kind)}`)
   const core: JsonObject = {}
   for (const [k, v] of Object.entries(element)) if (!NOT_CORE.includes(k)) core[k] = v
   const n = normalise(core, undefined) as JsonObject
   if (CONNECTED.has(kind) && Array.isArray(n.connections)) n.connections = [...n.connections].sort(byEnds)
   return withoutDefaults(kind, n, n, [], ctx) as JsonObject
+}
+
+function centreFrom (kind: FingerprintKind): readonly string[] | 'core' {
+  if (kind === 'level' || kind === 'metadata') throw new Error(`a ${kind} has no centre`)
+  return CENTRE_FROM[kind]
 }
 
 function readsOf (reads: readonly ReadElement[], ctx: FingerprintContext): JsonObject {
@@ -146,10 +194,11 @@ function readsOf (reads: readonly ReadElement[], ctx: FingerprintContext): JsonO
     if (Object.hasOwn(out, r.id)) throw new Error(`reads names ${r.id} twice`)
     if (r.element === undefined) { out[r.id] = null; continue }
     const c = canonicalElement(r.kind, r.element, ctx)
-    if (r.read === 'core') { out[r.id] = c; continue }
+    const read = r.read === 'centre' ? centreFrom(r.kind) : r.read
+    if (read === 'core') { out[r.id] = c; continue }
     // A property that is absent, or equal to its default, reads as null.
     const picked: JsonObject = {}
-    for (const p of r.read) picked[p] = Object.hasOwn(c, p) ? c[p] : null
+    for (const p of read) picked[p] = Object.hasOwn(c, p) ? c[p] : null
     out[r.id] = picked
   }
   return out
@@ -157,12 +206,12 @@ function readsOf (reads: readonly ReadElement[], ctx: FingerprintContext): JsonO
 
 // The canonical form's text: RFC 8785 JSON of { core, reads }, `reads` left out
 // when the element's rebuild reads no other element.
-export function canonicalForm (kind: string, core: JsonObject, reads: readonly ReadElement[] = [], ctx: FingerprintContext = {}): string {
+export function canonicalForm (kind: FingerprintKind, core: JsonObject, reads: readonly ReadElement[] = [], ctx: FingerprintContext = {}): string {
   const form: JsonObject = { core: canonicalElement(kind, core, ctx) }
   if (reads.length > 0) form.reads = readsOf(reads, ctx)
   return canonicalJson(form)
 }
 
-export function fingerprint (kind: string, core: JsonObject, reads: readonly ReadElement[] = [], ctx: FingerprintContext = {}): string {
+export function fingerprint (kind: FingerprintKind, core: JsonObject, reads: readonly ReadElement[] = [], ctx: FingerprintContext = {}): string {
   return sha256Hex(canonicalForm(kind, core, reads, ctx)).slice(0, FINGERPRINT_HEX_DIGITS)
 }

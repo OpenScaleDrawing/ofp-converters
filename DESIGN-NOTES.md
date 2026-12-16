@@ -266,12 +266,20 @@ mistaken for an edit. In order:
 
 - `extensions` and `derived` are dropped, from the element's top level only;
   deeper, a key of either name is a value like any other.
+- A property whose value is `null` is dropped, at any depth (members of arrays are
+  kept). No OFP property may be null, and OFP reads an optional property of the
+  wrong type as absent; a required one makes the element invalid either way. It is
+  dropped before defaults are asked, so a null cannot decide one. A rebuild must
+  read a null property as absent too, or it would read something the canonical
+  form drops.
 - Orientation angles (`rotation`, `direction`, `startAngle`, `northAngle`, at any
   depth) are reduced into [0, 360), so -90 and 270 are the same. A `sweep` is not
   an orientation: 0 and 360 differ.
-- Every number is rounded to four places with `Math.round(x * 1e4) / 1e4`: a value
-  exactly half-way goes up, towards +infinity (0.12345 is 0.1235, and -0.00125 is
-  -0.0012). -0 is written 0, and an orientation that rounds to 360 is 0.
+- Every number is rounded to four places with `Math.round(x * 1e4) / 1e4`, on the
+  double: `Math.round` sees the double nearest to `x * 1e4`, so a decimal half-way
+  value goes up (towards +infinity) only where that product is exactly `n + 0.5`
+  (0.12345 is 0.1235, and -0.00125 is -0.0012), and may go either way otherwise
+  (0.00015 is 0.0001). -0 is written 0, and an orientation that rounds to 360 is 0.
 - Colours (`stroke`, `fill`, `color`, at any depth) are lower-cased.
 - A wall's or a separator's `connections` are sorted by `at`, `to`, `toEnd` (an
   absent `toEnd` first), since their order means nothing. Every other array keeps
@@ -291,10 +299,33 @@ edit either; an element the file does not have reads as `null`. The file's
 `metadata` (a compass reads `northAngle`) is keyed `#metadata`, which cannot be an
 OFP id.
 
+An attached label reads its target's centre, which OFP section 8.1 defines by the
+target's kind: an item's position, a room's point, a shape's or image's bounding
+box. So what is read depends on the kind (`CENTRE_FROM`): the properties the centre
+is computed from, such as an ellipse's centre, radii, rotation and arc angles. Only
+the target's own properties are read. An opening's centre and a hosted item's also
+depend on their wall, which is not read: the converter never writes a label attached
+to either (SimpleDraw attaches text only to items, and never writes a hosted item),
+so a label with a residue has such a target only when its own core has changed. No
+two kinds read the same list as an item, so a target replaced by another kind under
+the same id changes the label's fingerprint.
+
+The kind is one the defaults table knows (an element kind, `level`, or `metadata`),
+and any other is refused: a misspelt kind would remove no defaults and still give
+the same fingerprint on writing and reading. A value with no canonical form (a lone
+surrogate in a string, or a number too large to round) throws `CanonicalError`, so
+a caller can treat that one element as changed and read on.
+
 An edit smaller than the rounding goes unnoticed; the residue then applies to the
 edited core, which is harmless because a residue holds nothing core holds. A value
 another tool rounds the other way across a boundary breaks the fingerprint, and the
 element is reported as changed: a reported loss, never a wrong restore.
+
+Some rewrites keep the meaning and still break the fingerprint, and are accepted as
+reported losses of that kind: text in another Unicode normalisation form; `tags` in
+another order (the schema makes them a set); a wall's `connections` with a duplicate,
+or with a connection moved to the other wall (OFP applies one stated on either wall
+to both). None restores anything wrongly; each loses that element's residue.
 
 ## The residue
 

@@ -4,19 +4,24 @@
 
 import { isJsonObject, type Json } from './json.ts'
 
+// A value that has no RFC 8785 form. JSON.parse can produce both kinds (a lone
+// surrogate in a string; a number that overflows once scaled), so a caller
+// reading another tool's file can meet it on any element.
+export class CanonicalError extends Error {}
+
 const LONE_SURROGATE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/
 
 function str (s: string): string {
   // The RFC requires well-formed Unicode; JSON.stringify would escape a lone
   // surrogate rather than refuse it.
-  if (LONE_SURROGATE.test(s)) throw new Error(`cannot canonicalise a string holding a lone surrogate: ${JSON.stringify(s)}`)
+  if (LONE_SURROGATE.test(s)) throw new CanonicalError(`cannot canonicalise a string holding a lone surrogate: ${JSON.stringify(s)}`)
   return JSON.stringify(s)
 }
 
 export function canonicalJson (value: Json): string {
   if (value === null || typeof value === 'boolean') return String(value)
   if (typeof value === 'number') {
-    if (!Number.isFinite(value)) throw new Error(`cannot canonicalise ${value}: not a JSON number`)
+    if (!Number.isFinite(value)) throw new CanonicalError(`cannot canonicalise ${value}: not a JSON number`)
     // JSON.stringify writes -0 as 0, as the RFC requires.
     return JSON.stringify(value)
   }
@@ -27,5 +32,5 @@ export function canonicalJson (value: Json): string {
     const keys = Object.keys(value).sort()
     return '{' + keys.map(k => str(k) + ':' + canonicalJson(value[k])).join(',') + '}'
   }
-  throw new Error(`cannot canonicalise a ${typeof value}`)
+  throw new CanonicalError(`cannot canonicalise a ${typeof value}`)
 }
