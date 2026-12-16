@@ -41,7 +41,9 @@ const cases: Array<[fixture: string, status: number, summary: RegExp, verdict: R
   ['todo', 2, DID_NOT_RUN, /^DIDNOTRUN todo\.ts skipped=0 todo=1 cancelled=0$/],
   ['empty', 2, DID_NOT_RUN, /^DIDNOTRUN empty\.ts no TAP written; the file declared nothing$/],
   ['empty-describe', 2, DID_NOT_RUN, /^DIDNOTRUN empty-describe\.ts no tests$/],
-  ['exit-early-zero', 2, DID_NOT_RUN, /^DIDNOTRUN exit-early-zero\.ts no summary /],
+  // Whether Node has written the TAP header before the exit depends on timing;
+  // either way the file did not run.
+  ['exit-early-zero', 2, DID_NOT_RUN, /^DIDNOTRUN exit-early-zero\.ts (no summary |no TAP written; the file declared nothing$)/],
   ['skipped-subtests', 2, DID_NOT_RUN, /^DIDNOTRUN skipped-subtests\.ts skipped=2 todo=0 cancelled=0$/],
   ['too-few', 2, DID_NOT_RUN, /^DIDNOTRUN too-few\.ts tests=1, fewer than the expected 2$/],
   ['too-many', 2, DID_NOT_RUN, /^DIDNOTRUN too-many\.ts tests=2, more than the expected 1$/],

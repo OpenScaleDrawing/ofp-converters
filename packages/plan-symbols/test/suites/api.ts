@@ -70,10 +70,3 @@ test('drawStair and drawOfpStair placeholders have no outlines and no travel lin
     assert.deepEqual(d.travel, [])
   }
 })
-
-test('drawingBounds and the writers are placeholders that throw', () => {
-  const empty: api.SymbolDrawing = { primitives: [], notes: [], bounds: null }
-  assert.throws(() => api.drawingBounds([]), /not implemented/)
-  assert.throws(() => api.writeSvgFragment(empty), /not implemented/)
-  assert.throws(() => api.writeSvgDocument(empty), /not implemented/)
-})

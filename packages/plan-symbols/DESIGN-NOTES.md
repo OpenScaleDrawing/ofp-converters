@@ -45,3 +45,42 @@ so the API is the same in a browser and in Node; `tsconfig.src.json` keeps the
 source from reaching Node or the DOM. `NoteCode` and `PartName` are final:
 codes and part names for later symbols are reserved now, so a caller's
 exhaustive switch keeps compiling as symbols are added.
+
+## Inputs, limits and the two safety nets
+
+Every input passes one guard (`src/guard.ts`). A required value that cannot
+be used gives an empty drawing with an `invalid-value` note naming it; an
+optional one takes its default with `invalid-value` (numbers) or
+`unknown-value` (names). Lengths are clamped to 1e6 m, counts rounded and
+capped at 1000 (SimpleDraw's own cap), and a drawing holds at most 20,000
+primitives; whichever limit fires, the drawing carries one `count-capped`
+note naming the causes. Nothing loops on a value that is not capped.
+
+Two codes mean the library itself failed and are never expected:
+`internal-error` (a builder threw; the entry point caught it) and
+`non-finite-output` (a primitive held NaN or Infinity and was dropped). The
+tests run the non-finite filter in a strict mode that throws, so a test that
+draws proves the builder, not the filter.
+
+Thresholds are compared with a tolerance of 1e-9 in the direction that keeps
+a designed value on its stated side, so no result depends on the order of
+floating-point operations.
+
+## Bounds
+
+A drawing's `bounds` box shapes by their geometry, stroke excluded, with arcs
+and curves by their exact extent, and text by an estimated box: each
+character's width as SimpleDraw's proxy (`m` and `w` 1.69 em, `.`, `'` and
+`"` 0.43 em, anything else 0.61 em) by one em. It is in the drawing's own
+frame; a caller that turns the drawing boxes the turned points.
+
+## The SVG writer
+
+Arcs are `A` commands, a sweep of a whole turn split in two (an arc whose
+ends meet draws nothing). Strokes are centred with butt caps and mitre joins;
+dash arrays are OpenFloorPlan's patterns times the stroke width, or times the
+pixel width when strokes do not scale. Text is written for a y-up group: it is
+un-flipped about its anchor, turned there, and its baseline set 0.3 em below
+the middle of its em box. The writer never throws: bad options take their
+defaults, and a primitive holding a non-finite number, or missing a field, is
+skipped.
