@@ -16,7 +16,7 @@ import { importOfp } from '../../src/simpledraw/import/index.ts'
 import { loadCheckProblems } from '../../src/simpledraw/import/loadcheck.ts'
 import { placementValidator } from '../../src/simpledraw/import/rebuild.ts'
 import {
-  IdRefusedError, LoadRefusedError, loadSimpleDraw, RefusedError, TypeRefusedError, ValueRefusedError, VersionRefusedError
+  ARRAY_OF_TYPE, IdRefusedError, LoadRefusedError, loadSimpleDraw, loadView, RefusedError, TypeRefusedError, ValueRefusedError, VersionRefusedError
 } from '../../src/simpledraw/load.ts'
 import { applyCarriers, type Carrier } from '../../src/simpledraw/residue.ts'
 import {
@@ -416,7 +416,19 @@ export default function suite (s: SuiteContext): Case[] {
           ['a curve with one knot', [p('p-a'), { id: 'c-1', type: 'curve', points: ['p-a'] }], {}, [0, 1], []],
           ['a line whose start point is deleted', [p('p-a', 0, { delete: true }), p('p-b', 1), { id: 'l-1', type: 'line', start: 'p-a', end: 'p-b' }], { points: ['p-a'] }, [1, 2], []],
           ['a door on a draft line', [p('p-a'), p('p-b', 1), { id: 'l-1', type: 'line', start: 'p-a', end: 'p-b', draft: true }, { id: 'li-1', type: 'lineItem', itemType: 'door', line: 'l-1' }],
-            { points: ['p-a', 'p-b'], lines: ['l-1'] }, [3], []]
+            { points: ['p-a', 'p-b'], lines: ['l-1'] }, [3], []],
+          // The load keeps the draft point for the line, then drops the line for its
+          // deleted end; the curve still holds the point. Dropping the line here must
+          // not leave the point a draft the next load removes.
+          ['a draft point on a line that loses its other end, and on a curve',
+            [p('p-a', 0, { draft: true }), p('p-b', 1), p('p-c', 2), p('p-gone', 3, { delete: true }),
+              { id: 'l-1', type: 'line', start: 'p-a', end: 'p-gone' }, { id: 'c-1', type: 'curve', points: ['p-a', 'p-b', 'p-c'] }],
+            { points: ['p-a', 'p-b', 'p-c', 'p-gone'], curves: ['c-1'] }, [4], [0]],
+          // The same draft point with the line intact: the app keeps it on every load,
+          // so it is written as it was.
+          ['a draft point on a committed line, and on a curve',
+            [p('p-a', 0, { draft: true }), p('p-b', 1), p('p-c', 2), { id: 'l-1', type: 'line', start: 'p-a', end: 'p-b' }, { id: 'c-1', type: 'curve', points: ['p-a', 'p-b', 'p-c'] }],
+            { points: ['p-a', 'p-b', 'p-c'], lines: ['l-1'], curves: ['c-1'] }, [], []]
         ]
         for (const [what, elements, want, dropped, repaired] of cases) {
           const { simpledraw: got, notes } = imported(ofpWith({ elements }), what)
@@ -427,7 +439,20 @@ export default function suite (s: SuiteContext): Case[] {
           }
           check(show(notes.dropped.map(d => d.index)) === show(dropped), `${what}: dropped ${show(notes.dropped)}`)
           check(show(notes.repaired.map(d => d.index)) === show(repaired), `${what}: repaired ${show(notes.repaired)}`)
-          check(loadCheckProblems(got).length === 0, `${what}: the load would still change ${show(loadCheckProblems(got))}`)
+          // What the app shows from the file written is what it would show from the
+          // entries as written.
+          const asWritten = clone(got)
+          const asWrittenData: JsonObject = {}
+          for (const el of elements as JsonObject[]) {
+            const list = ARRAY_OF_TYPE[el.type as string]
+            asWrittenData[list] = [...(Array.isArray(asWrittenData[list]) ? asWrittenData[list] : []), el]
+          }
+          asWritten.data = asWrittenData
+          const shown = (f: JsonObject): Json => {
+            const d = loadView(f).view.data as JsonObject
+            return Object.fromEntries(Object.entries(d).filter(([, v]) => !Array.isArray(v) || v.length > 0))
+          }
+          check(jsonEqual(shown(got), shown(asWritten)), `${what}: SimpleDraw shows ${show(shown(got))} from the file written, but ${show(shown(asWritten))} from the entries as written`)
           c.count(1)
         }
         const curve = imported(ofpWith({ elements: cases[0][1] }), 'the repeated knot').simpledraw
@@ -528,7 +553,9 @@ export default function suite (s: SuiteContext): Case[] {
           c.count(1)
         }
         const ok = header({ data: { points: [point('p-1', 0, 0, { draft: true })], items: [{ id: 'i-1', type: 'item', x: 0, y: 0, itemAttributes: { colors3d: { body: 'nonsense' } } }] } })
-        check(loadCheckProblems(ok).length === 0, `a draft and a value the load clamps: ${show(loadCheckProblems(ok))}`)
+        check(loadCheckProblems(ok, new Set(['p-1'])).length === 0, `the input's own draft and a value the load clamps: ${show(loadCheckProblems(ok, new Set(['p-1'])))}`)
+        // A draft the input did not have as one, removed by the load, is a loss.
+        check(show(loadCheckProblems(ok)) === show(['the load would drop points[0] p-1 (draft)']), `a draft that is not the input's own: ${show(loadCheckProblems(ok))}`)
       }
     }
   ]

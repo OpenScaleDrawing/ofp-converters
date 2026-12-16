@@ -7,17 +7,13 @@
 // must give back a value the original held, clamped on load or not.
 
 import type { JsonObject } from '../../util/json.ts'
-import { loadView, refusals, type Removed } from '../load.ts'
-
-// The one silent repair the load check counts: it changes which points a curve
-// passes through.
-export const KNOT_REPAIR = 'missing or repeated points removed'
+import { KNOT_REPAIR, loadView, refusals, type Removed } from '../load.ts'
 
 export interface LoadChanges {
   // Why the load would refuse the file; when not empty, nothing else is computed.
   refused: string[]
-  // Elements the load would drop, other than drafts and `delete: true` ones, which
-  // the app removes as the original's own content.
+  // Elements the load would drop, other than the file's own drafts and deleted
+  // elements (`asWritten`).
   removed: Removed[]
   // Texts whose attachment the load would drop.
   attachmentsRemoved: string[]
@@ -25,8 +21,12 @@ export interface LoadChanges {
   knots: { id: string, points: JsonObject['points'] }[]
 }
 
-// What SimpleDraw would refuse, drop or change in `file`, as the load check counts it.
-export function loadChanges (file: JsonObject): LoadChanges {
+// What SimpleDraw would refuse, drop or change in `file`, as the load check counts
+// it. `asWritten` names the drafts and deleted elements the app removes from the
+// input itself, loaded as it was written: the import writes those as they were, and
+// the app removes them again. Any other draft or deleted element the load removes
+// is one the app would have kept.
+export function loadChanges (file: JsonObject, asWritten: ReadonlySet<string> = new Set()): LoadChanges {
   const refused = refusals(file)
   if (refused.length > 0) return { refused, removed: [], attachmentsRemoved: [], knots: [] }
   const lv = loadView(file)
@@ -37,15 +37,15 @@ export function loadChanges (file: JsonObject): LoadChanges {
   }))
   return {
     refused,
-    removed: lv.removed.filter(r => r.reason !== 'draft' && r.reason !== 'delete'),
+    removed: lv.removed.filter(r => !((r.reason === 'draft' || r.reason === 'delete') && asWritten.has(r.id))),
     attachmentsRemoved: lv.attachmentsRemoved,
     knots
   }
 }
 
 // What SimpleDraw would refuse or silently drop in `file`; empty if nothing.
-export function loadCheckProblems (file: JsonObject): string[] {
-  const c = loadChanges(file)
+export function loadCheckProblems (file: JsonObject, asWritten: ReadonlySet<string> = new Set()): string[] {
+  const c = loadChanges(file, asWritten)
   if (c.refused.length > 0) return c.refused.map(r => `the load would refuse it: ${r}`)
   return [
     ...c.removed.map(r => `the load would drop ${r.list}[${r.index}] ${r.id} (${r.reason})`),

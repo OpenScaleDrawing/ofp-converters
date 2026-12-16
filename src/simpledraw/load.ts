@@ -27,8 +27,7 @@ export const ARRAY_OF_TYPE: Readonly<Record<string, ElementArray>> = {
 const TYPE_OF_ARRAY = Object.fromEntries(Object.entries(ARRAY_OF_TYPE).map(([t, a]) => [a, t])) as Readonly<Record<ElementArray, string>>
 
 // The format version this reader is written for. The format names the versions
-// 0 (absent) to this one; a file declaring any other is refused, because what the
-// app does with it, and so what it shows, cannot be known from the format.
+// 0 (absent) to this one; a file declaring any other is refused.
 export const CURRENT_FORMAT_VERSION = 4
 
 // The canvas size limits: a width or height at or below 0, or above this, makes
@@ -243,6 +242,11 @@ export interface Removed {
   reason: 'draft' | 'delete' | 'missing point' | 'missing line' | 'line dropped' | 'too few points' | 'unused point of a dropped element'
 }
 
+// The two repairs that decide which elements the app shows: a draft point kept for
+// a committed line, and a curve's knots.
+export const UNDRAFT_REPAIR = 'a draft point a line uses, kept and no longer a draft'
+export const KNOT_REPAIR = 'missing or repeated points removed'
+
 export interface Repair {
   // The element changed, and what the load did to it.
   id: string
@@ -373,7 +377,7 @@ export function loadView (file: JsonObject): LoadView {
       else if (el.draft === true) {
         if (list === 'points' && committedEnds.has(el.id as string)) {
           el.draft = false
-          repairs.push({ id: el.id as string, what: 'a draft point a line uses, kept and no longer a draft' })
+          repairs.push({ id: el.id as string, what: UNDRAFT_REPAIR })
         } else remove(list, el, 'draft')
       }
     }
@@ -408,7 +412,7 @@ export function loadView (file: JsonObject): LoadView {
       droppedOwners.push(c)
     } else if (kept.length !== knots.length) {
       c.points = kept
-      repairs.push({ id: c.id as string, what: 'missing or repeated points removed' })
+      repairs.push({ id: c.id as string, what: KNOT_REPAIR })
     }
   }
 

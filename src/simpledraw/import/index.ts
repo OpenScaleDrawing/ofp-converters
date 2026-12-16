@@ -19,8 +19,8 @@ export function importOfp (input: string | Uint8Array | JsonObject): ImportResul
     if (e instanceof OfpRefusedError) return { ok: false, reason: e.message }
     throw e
   }
-  const { file, notes } = rebuild(read)
-  const problems = loadCheckProblems(file)
+  const { file, notes, asWritten } = rebuild(read)
+  const problems = loadCheckProblems(file, asWritten)
   if (problems.length > 0) return { ok: false, reason: `converter bug: ${problems.join('; ')}`, notes }
   // SimpleDraw writes its files with two-space indentation.
   return { ok: true, simpledraw: file, text: JSON.stringify(file, null, 2), notes }

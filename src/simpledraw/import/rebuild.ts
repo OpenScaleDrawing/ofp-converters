@@ -13,12 +13,14 @@ import { clone, isJsonObject, type Json, type JsonObject } from '../../util/json
 import { PointerError } from '../../util/pointer.ts'
 import { roundLength } from '../../util/round.ts'
 import { applyCarriers, type ById, type Carrier, type Conflict, type Validate } from '../residue.ts'
-import { ARRAY_OF_TYPE, ELEMENT_ARRAYS, elementRefusal, formatVersionProblem, headerRefusal, isElementArray, type ElementArray } from '../load.ts'
+import {
+  ARRAY_OF_TYPE, ELEMENT_ARRAYS, KNOT_REPAIR, UNDRAFT_REPAIR, elementRefusal, formatVersionProblem, headerRefusal, isElementArray, loadView,
+  refusals, type ElementArray
+} from '../load.ts'
 import {
   DEFAULT_CANVAS, GUARDED_KEYS, canvasFromView, entryKey, outsideHeaderDomain, rebuildHeader, type Canvas
 } from '../sections/envelope.ts'
 import { unlandedOfpElements } from '../landed.ts'
-import { KNOT_REPAIR, loadChanges } from './loadcheck.ts'
 import type { ReadOfp } from './read.ts'
 
 export interface IgnoredEntry {
@@ -45,7 +47,8 @@ export interface RebuildNotes {
   // File-residue `elements` entries that could not be placed, or that the load
   // would drop.
   dropped: DroppedEntry[]
-  // File-residue `elements` entries written as the load would repair them.
+  // File-residue `elements` entries written as the load would repair them: a
+  // curve's knots, or a draft point the load keeps, no longer a draft.
   repaired: { index: number, id: string, what: string }[]
   // Residues not applied: a conflict with an earlier carrier, or a failure.
   conflicts: Conflict[]
@@ -211,38 +214,48 @@ function placeEntries (entries: readonly Json[], placed: ById, [dx, dy]: [number
   return kept
 }
 
-// Drops the kept entries the load would drop, and writes the curves among them
-// as the load would repair them, so that what SimpleDraw then loads is what the
-// import wrote. Dropping one can make the load drop another (a door on a line
-// dropped for its point), so this repeats until the load would change no entry.
-// Each pass drops an entry or removes a knot, so there are never more passes than
-// entries and knots; should a repair not take, the passes stop there and the load
-// check reports what is left. An array the header did not hold, left empty, is
+// Writes the kept entries as the app's load leaves them, so that what SimpleDraw
+// then loads is what the import wrote: the app's own load (`loadView`) runs once on
+// the candidate file, and each entry it drops for any reason but being a draft or
+// deleted is dropped here, and each curve entry whose knots it changes is written
+// with the knots it keeps. Drafts and deleted entries it removes stay as written;
+// the app removes them again, and their ids are returned. Dropping entries can take
+// away the committed line for which the load kept a draft point; the file is then
+// loaded again, and such a point, which that load would remove, is written as the
+// app holds it, no longer a draft. An array the header did not hold, left empty, is
 // removed again. What the load would do to elements the import rebuilt from core
 // is left for the load check to find.
-function settleEntries (file: JsonObject, kept: Kept[], hadList: ReadonlySet<string>, notes: RebuildNotes): void {
+function settleEntries (file: JsonObject, kept: Kept[], hadList: ReadonlySet<string>, notes: RebuildNotes): Set<string> {
+  const asWritten = new Set<string>()
+  if (refusals(file).length > 0) return asWritten
   const data = file.data as JsonObject
   const entryOf = new Map(kept.map(k => [k.el.id as string, k]))
-  let passes = kept.reduce((n, k) => n + 1 + (Array.isArray(k.el.points) ? k.el.points.length : 0), 0)
-  while (passes-- > 0) {
-    const c = loadChanges(file)
-    if (c.refused.length > 0) return
-    const drops = c.removed.filter(r => entryOf.has(r.id))
-    const knots = c.knots.filter(k => entryOf.has(k.id))
-    if (drops.length === 0 && knots.length === 0) return
-    for (const r of drops) {
-      const k = entryOf.get(r.id)!
-      entryOf.delete(r.id)
-      data[k.list] = (data[k.list] as Json[]).filter(el => el !== k.el)
-      if ((data[k.list] as Json[]).length === 0 && !hadList.has(k.list)) delete data[k.list]
-      notes.dropped.push({ index: k.index, id: r.id, reason: `SimpleDraw would drop it on loading (${r.reason})` })
-    }
-    for (const r of knots) {
-      const k = entryOf.get(r.id)!
-      k.el.points = r.points
-      notes.repaired.push({ index: k.index, id: r.id, what: KNOT_REPAIR })
-    }
+  const first = loadView(file)
+  for (const r of first.removed) {
+    const k = entryOf.get(r.id)
+    if (k === undefined) continue
+    if (r.reason === 'draft' || r.reason === 'delete') { asWritten.add(r.id); continue }
+    entryOf.delete(r.id)
+    data[k.list] = (data[k.list] as Json[]).filter(el => el !== k.el)
+    if ((data[k.list] as Json[]).length === 0 && !hadList.has(k.list)) delete data[k.list]
+    notes.dropped.push({ index: k.index, id: r.id, reason: `SimpleDraw would drop it on loading (${r.reason})` })
   }
+  const curves = new Map(((first.view.data as JsonObject).curves as JsonObject[] | undefined ?? []).map(c => [c.id, c]))
+  for (const r of first.repairs) {
+    const k = entryOf.get(r.id)
+    if (k === undefined || r.what !== KNOT_REPAIR) continue
+    k.el.points = clone(curves.get(r.id)!.points)
+    notes.repaired.push({ index: k.index, id: r.id, what: KNOT_REPAIR })
+  }
+  const keptAsDraft = new Set(first.repairs.filter(r => r.what === UNDRAFT_REPAIR).map(r => r.id))
+  for (const r of loadView(file).removed) {
+    const k = entryOf.get(r.id)
+    if (k === undefined || r.reason !== 'draft' || !keptAsDraft.has(r.id)) continue
+    k.el.draft = false
+    notes.repaired.push({ index: k.index, id: r.id, what: UNDRAFT_REPAIR })
+  }
+  notes.repaired.sort((a, b) => a.index - b.index)
+  return asWritten
 }
 
 // Removes each text attachment whose target or a dependency is not an item, as
@@ -293,7 +306,7 @@ function applyMove (data: JsonObject, [dx, dy]: [number, number]): void {
   }
 }
 
-export function rebuild (read: ReadOfp): { file: JsonObject, notes: RebuildNotes } {
+export function rebuild (read: ReadOfp): { file: JsonObject, notes: RebuildNotes, asWritten: ReadonlySet<string> } {
   const { canvas, fromView } = canvasOf(read.doc)
   const notes: RebuildNotes = {
     ignored: [],
@@ -331,11 +344,11 @@ export function rebuild (read: ReadOfp): { file: JsonObject, notes: RebuildNotes
     if (!els || els.length === 0) continue
     data[list] = [...(Array.isArray(data[list]) ? data[list] : []), ...els]
   }
-  settleEntries(file, kept, hadList, notes)
+  const asWritten = settleEntries(file, kept, hadList, notes)
   notes.dropped.sort((a, b) => a.index - b.index)
 
   checkAttachments(data, notes)
   if (read.fileResidue?.order) applyOrder(data, read.fileResidue.order, notes)
   applyMove(data, canvas.move)
-  return { file, notes }
+  return { file, notes, asWritten }
 }
