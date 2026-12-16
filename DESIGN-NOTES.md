@@ -306,9 +306,11 @@ is computed from, such as an ellipse's centre, radii, rotation and arc angles. O
 the target's own properties are read. An opening's centre and a hosted item's also
 depend on their wall, which is not read: the converter never writes a label attached
 to either (SimpleDraw attaches text only to items, and never writes a hosted item),
-so a label with a residue has such a target only when its own core has changed. No
-two kinds read the same list as an item, so a target replaced by another kind under
-the same id changes the label's fingerprint.
+so a target that has become one changes what the label reads, which breaks its
+fingerprint. No two kinds read the same list as an item, so a target replaced by
+another kind under the same id changes the label's fingerprint. A target that is
+not an element (a level, the metadata) has no centre: it is passed as absent, and
+asking for its centre throws `CanonicalError`.
 
 The kind is one the defaults table knows (an element kind, `level`, or `metadata`),
 and any other is refused: a misspelt kind would remove no defaults and still give
@@ -351,7 +353,9 @@ rather than its residue failing on every import.
 
 Residues apply in OFP list order, each carrier's `set`, then its `unset`, then a
 validation the caller gives (the load rules, id prefixes, ids not already placed),
-run on the elements as they stand after that carrier. Several carriers may restore
+run on the elements as they stand after that carrier, and given the elements the
+carrier named as they stood before it, so a rule about ids already placed can see what
+the carrier overwrote. Several carriers may restore
 the same thing (a point two walls share restores its own keys from both), but only
 with the same value. Two carriers write the same location when their pointers are
 equal or one lies inside the other: a whole point and its `selected` key, or the
@@ -364,9 +368,13 @@ named are put back as they were, in their places, and what it would have written
 binds no later carrier. Each is returned for the report. A generated sibling's
 `drop` (a grid's lines) applies only when its own fingerprint matched and its
 parent's residue applied; a `drop` with no parent, only when its own residue applied.
+A parent whose matched generated sibling has a malformed residue is refused too, so
+a group such as a grid and its lines is restored whole or not at all.
 
 The rebuild is copied once; each carrier then copies only the elements its entries
-name, so that it can be undone, never the whole drawing. The rebuild passed in is
+name, so that it can be undone, never the whole drawing. An element a refused carrier
+removed and put back would sit at the end of the result, so the order is put right once,
+after the last carrier. The rebuild passed in is
 never changed, and the result shares nothing with it.
 
 A point id a residue names is claimed by the first wall end the rebuild gives it

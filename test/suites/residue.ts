@@ -305,6 +305,14 @@ export default function suite (_s: SuiteContext): Case[] {
           { id: 'i-g.c1', residue: { fp: 'f', drop: true }, matched: true, parent: 'i-g' }
         ], (_e, _t, c) => (c.id === 'i-g' ? 'refused' : undefined))
         check(!grid.dropped.has('i-g.c1') && !grid.applied.has('i-g'), `a refused parent's sibling: dropped ${show([...grid.dropped])}`)
+        // The validation is given what the carrier overwrote: an id it names that the
+        // rebuild already holds, and one it does not.
+        const prior: string[] = []
+        apply({ 'l-9': { type: 'line' } }, [carrier('a', { '/l-9': { type: 'line' }, '/l-8': { type: 'line' } })], (_e, _t, _c, was) => {
+          prior.push(show(was))
+          return undefined
+        })
+        check(show(prior) === show([show({ 'l-9': { type: 'line' }, 'l-8': undefined })]), `the validation was given ${show(prior)} as what stood before`)
         // With nothing applied, the result is still not the rebuild itself.
         const none = apply(rebuilt, [])
         check(none.elements !== rebuilt && none.elements['p-1'] !== rebuilt['p-1'], 'the result shares objects with the rebuild')
@@ -323,6 +331,56 @@ export default function suite (_s: SuiteContext): Case[] {
         const ms = performance.now() - t
         check(r.applied.size === n, `applied ${r.applied.size} of ${n}`)
         check(ms < 5000, `${n} carriers over ${n} elements took ${Math.round(ms)} ms`)
+        // Removing whole elements, kept or refused, is no slower per carrier.
+        const removing = Array.from({ length: n }, (_, i): Carrier => unsetting(`o-${i}`, [`/l-${i}`]))
+        for (const [what, validate] of [['kept', keep], ['refused', () => 'refused']] as const) {
+          const t2 = performance.now()
+          const gone = apply(rebuilt, removing, validate)
+          const ms2 = performance.now() - t2
+          check(gone.applied.size === (what === 'kept' ? n : 0), `${what}: applied ${gone.applied.size} of ${n}`)
+          check(ms2 < 2000, `${n} ${what} removals over ${n} elements took ${Math.round(ms2)} ms`)
+        }
+      }
+    },
+    {
+      id: 'residue/apply/refused-removal-order',
+      run () {
+        // A refused removal puts the element back in its place, among the rebuild's
+        // and among the ones kept carriers created.
+        const rebuilt: ById = { 'l-1': { type: 'line' }, 'l-2': { type: 'line' }, 'l-3': { type: 'line' } }
+        const refuseOne: Validate = (_e, _t, c) => (c.id === 'refused' ? 'refused' : undefined)
+        const r = apply(rebuilt, [
+          carrier('n1', { '/n-1': { type: 'line' } }),
+          carrier('n2', { '/n-2': { type: 'line' } }),
+          unsetting('refused', ['/l-2']),
+          carrier('n3', { '/n-3': { type: 'line' } })
+        ], refuseOne)
+        check(show(Object.keys(r.elements)) === show(['l-1', 'l-2', 'l-3', 'n-1', 'n-2', 'n-3']), `the order is ${show(Object.keys(r.elements))}`)
+        check(show([...r.applied]) === show(['n1', 'n2', 'n3']) && show(r.failed.map(f => f.carrier)) === show(['refused']), `applied ${show([...r.applied])}, failed ${show(r.failed)}`)
+        // An element a kept carrier removed stays removed.
+        const again = apply(rebuilt, [unsetting('a', ['/l-1']), unsetting('c', ['/l-3']), unsetting('d', ['/l-2'])],
+          (_e, _t, c) => (c.id === 'd' ? 'refused' : undefined))
+        check(show(Object.keys(again.elements)) === show(['l-2']), `the order is ${show(Object.keys(again.elements))}`)
+      }
+    },
+    {
+      id: 'residue/drop/malformed-sibling',
+      run () {
+        // A group is restored whole or not at all: a parent whose generated
+        // sibling's residue is malformed is not applied, and nothing is dropped.
+        const rebuilt: ById = { 'i-g': { type: 'oblong' }, 'l-c1': { type: 'line' } }
+        const bad = asResidue({ fp: 'f', drop: 'yes' })!
+        const group = (siblingMatched: boolean): Carrier[] => [
+          carrier('i-g', { '/i-g/type': 'grid' }),
+          { id: 'i-g.c1', residue: bad, matched: siblingMatched, parent: 'i-g' }
+        ]
+        const r = apply(rebuilt, group(true))
+        check(show(r.failed.map(f => f.carrier)) === show(['i-g', 'i-g.c1']), `failed ${show(r.failed)}`)
+        check(r.applied.size === 0 && r.dropped.size === 0, `applied ${show([...r.applied])}, dropped ${show([...r.dropped])}`)
+        check(jsonEqual(r.elements, rebuilt), `the result is ${show(r.elements)}`)
+        // A sibling whose fingerprint did not match is a changed element, not a malformed one.
+        const u = apply(rebuilt, group(false))
+        check(u.applied.has('i-g') && u.failed.length === 0, `applied ${show([...u.applied])}, failed ${show(u.failed)}`)
       }
     },
     {

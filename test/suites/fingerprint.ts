@@ -389,6 +389,54 @@ export default function suite (_s: SuiteContext): Case[] {
         for (const [kind, read] of Object.entries(CENTRE_FROM)) {
           if (kind !== 'item') check(show(read) !== show(CENTRE_FROM.item), `${kind} reads what an item reads`)
         }
+        // Every property a centre is computed from is read: changing it alone, on a
+        // target that has it, changes the label's fingerprint. Written out per kind,
+        // so a property added to CENTRE_FROM with no case here fails.
+        const ring = (x: number): JsonObject => ({ outer: [[x, 0], [x + 1, 0], [x + 1, 1]] })
+        const cases: { kind: ElementKind, list: string, element: JsonObject, other: JsonObject }[] = [
+          { kind: 'item', list: 'items', element: { id: 's-1', type: 'bed', width: 1, depth: 2, position: [1, 2] }, other: { position: [3, 4] } },
+          { kind: 'item', list: 'items', element: { id: 's-1', type: 'basin', width: 1, depth: 2, host: { wall: 'w-1', position: 1, face: 'left' } }, other: { host: { wall: 'w-1', position: 2, face: 'left' } } },
+          { kind: 'compass', list: 'compasses', element: { id: 's-1', position: [1, 2], size: 1 }, other: { position: [3, 4] } },
+          { kind: 'scaleBar', list: 'scaleBars', element: { id: 's-1', position: [1, 2], length: 1 }, other: { position: [3, 4] } },
+          { kind: 'room', list: 'rooms', element: { id: 's-1', point: [1, 2] }, other: { point: [3, 4] } },
+          { kind: 'wall', list: 'walls', element: { id: 's-1', start: [0, 0], end: [4, 0], leftWidth: 0.1, rightWidth: 0.1 }, other: { start: [0, 1], end: [4, 1] } },
+          { kind: 'separator', list: 'separators', element: { id: 's-1', start: [0, 0], end: [4, 0] }, other: { start: [0, 1], end: [4, 1] } },
+          { kind: 'opening', list: 'openings', element: { id: 's-1', wall: 'w-1', kind: 'door', position: 1, width: 0.9, anchor: 'end' }, other: { wall: 'w-2', anchor: 'start', position: 2, width: 1 } },
+          { kind: 'shape', list: 'shapes', element: ellipse([0, 0], { rotation: 30, startAngle: 10, sweep: 90 }), other: { center: [1, 1], radiusX: 2, radiusY: 3, rotation: 60, startAngle: 20, sweep: 180, kind: 'curve' } },
+          { kind: 'shape', list: 'shapes', element: { id: 's-1', kind: 'polyline', points: [[0, 0], [1, 0]] }, other: { points: [[0, 0], [2, 0]] } },
+          { kind: 'shape', list: 'shapes', element: { id: 's-1', kind: 'polygon', ...ring(0) }, other: ring(2) },
+          { kind: 'shape', list: 'shapes', element: { id: 's-1', kind: 'curve', points: [{ at: [0, 0] }, { at: [1, 1] }], closed: true }, other: { closed: false } },
+          { kind: 'area', list: 'areas', element: { id: 's-1', polygon: ring(0) }, other: { polygon: ring(2) } },
+          { kind: 'floorOpening', list: 'floorOpenings', element: { id: 's-1', polygon: ring(0) }, other: { polygon: ring(2) } },
+          { kind: 'image', list: 'images', element: { id: 's-1', src: 'a.png', position: [0, 0], width: 2, height: 1, rotation: 30 }, other: { position: [1, 0], width: 3, height: 2, rotation: 60 } }
+        ]
+        // Both ways, so that a property dropped from CENTRE_FROM fails too: each
+        // property a case changes must change the fingerprint, and each one the table
+        // lists must be changed by some case.
+        for (const c of cases) {
+          const base = ofp(c.list, c.element)
+          for (const [property, value] of Object.entries(c.other)) {
+            // The changed target is not validated: only one property differs.
+            differs(`a ${c.kind} target's ${property} changed`, on(c.kind, c.list, base), fpOf('label', label, [{ id: 's-1', kind: c.kind, element: { ...base, [property]: value }, read: row.read }]))
+          }
+        }
+        for (const [kind, read] of Object.entries(CENTRE_FROM)) {
+          if (read === 'core') continue
+          for (const property of read) {
+            check(cases.some(c => c.kind === kind && Object.hasOwn(c.other, property)), `no case changes a ${kind}'s ${property}`)
+          }
+        }
+        // A target that is not an element has no centre; one that is absent reads as null.
+        for (const kind of ['level', 'metadata'] as const) {
+          try {
+            fpOf('label', label, [{ id: 's-1', kind, element: { id: 's-1' }, read: row.read }])
+            fail(`a ${kind} target's centre was read`)
+          } catch (e) {
+            if (e instanceof CheckFailed) throw e
+            check(e instanceof CanonicalError, `a ${kind} target threw ${show(String(e))}, not a CanonicalError`)
+          }
+          check(typeof fpOf('label', label, [{ id: 's-1', kind, element: undefined, read: row.read }]) === 'string', `an absent ${kind} target gave no fingerprint`)
+        }
       }
     },
     {

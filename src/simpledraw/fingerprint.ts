@@ -4,7 +4,7 @@
 // tool count as edits. See DESIGN-NOTES.md, "Fingerprints".
 
 import { ELEMENT_KINDS, defaultFor } from '../ofp/defaults.ts'
-import { canonicalJson } from '../util/jcs.ts'
+import { CanonicalError, canonicalJson } from '../util/jcs.ts'
 import { sha256Hex } from '../util/hash.ts'
 import { isJsonObject, jsonEqual, type Json, type JsonObject } from '../util/json.ts'
 import { formatPointer } from '../util/pointer.ts'
@@ -86,10 +86,12 @@ export const ALSO_COVERS: readonly AlsoCovers[] = [
 // room's point, a shape's or image's bounding box, and so on. Only an element's
 // own properties are listed. An opening's centre and a hosted item's also depend
 // on their wall, which is not read: the converter never writes a label attached
-// to either, so a label with a residue has such a target only if its own core has
-// changed. A kind with no centre is read whole. Each kind's list differs from an
-// item's, so a target replaced by one of another kind under the same id changes
-// the label's fingerprint even where the values agree.
+// to either, so a target that has become one changes what the label reads, which
+// breaks its fingerprint. A kind with no centre is read whole. Each kind's list
+// differs from an item's, so a target replaced by one of another kind under the
+// same id changes the label's fingerprint even where the values agree. A target
+// that is not an element (a level, the metadata) has no centre: a caller passes
+// it as absent, and `centreFrom` refuses it with a CanonicalError.
 export const CENTRE_FROM: Readonly<Record<ElementKind, readonly string[] | 'core'>> = {
   item: ['position', 'host'],
   compass: ['position'],
@@ -184,7 +186,7 @@ export function canonicalElement (kind: FingerprintKind, element: JsonObject, ct
 }
 
 function centreFrom (kind: FingerprintKind): readonly string[] | 'core' {
-  if (kind === 'level' || kind === 'metadata') throw new Error(`a ${kind} has no centre`)
+  if (kind === 'level' || kind === 'metadata') throw new CanonicalError(`a ${kind} has no centre`)
   return CENTRE_FROM[kind]
 }
 

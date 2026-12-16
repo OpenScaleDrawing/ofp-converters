@@ -132,11 +132,18 @@ export interface Applied {
 
 // Checks the elements as they stand once a carrier's residue is applied, against
 // what a loaded file must satisfy. `touched` holds the SimpleDraw ids the residue's
-// entries name. Returns why the result is refused, or undefined to keep it. It
-// must not change `elements`. Carriers are validated in order, each against the
-// result of the ones kept before it, so a rule such as "an id not already placed"
-// sees exactly the carriers that applied.
-export type Validate = (elements: Readonly<ById>, touched: readonly string[], carrier: Carrier) => string | undefined
+// entries name, and `before` holds each of them as it stood before the residue
+// was applied (undefined for an id that was not there), so a rule such as "an id
+// not already placed" can see what the carrier overwrote. Returns why the result
+// is refused, or undefined to keep it. It must change neither `elements` nor
+// `before`. Carriers are validated in order, each against the result of the ones
+// kept before it.
+export type Validate = (
+  elements: Readonly<ById>,
+  touched: readonly string[],
+  carrier: Carrier,
+  before: Readonly<Record<string, JsonObject | undefined>>
+) => string | undefined
 
 // What a carrier's residue leaves at a pointer it names: undefined if removed.
 interface Write {
@@ -170,13 +177,26 @@ const isPrefix = (a: readonly string[], b: readonly string[]): boolean =>
 // The first in order wins, and the other is not applied at all. A carrier that
 // fails is undone whole, and what it would have written binds no later carrier.
 // A `drop` applies only when its parent's residue applied (or, with no parent,
-// its own). `rebuilt` is not changed.
+// its own). A parent whose generated sibling's residue is malformed does not
+// apply either, so the group is restored whole or not at all. `rebuilt` is not
+// changed.
 export function applyCarriers (rebuilt: ById, carriers: readonly Carrier[], validate: Validate): Applied {
   const elements: ById = clone(rebuilt)
   const applied = new Set<string>()
   const dropped = new Set<string>()
   const conflicts: Conflict[] = []
   const failed: Applied['failed'] = []
+  // Where each element sits in the result: the rebuild's order, then the order the
+  // kept carriers created the rest in. An element a refused carrier removed comes
+  // back at the end of the object, so the order is put right once, afterwards.
+  const place = new Map<string, number>(Object.keys(elements).map((id, i) => [id, i]))
+  let nextPlace = place.size
+  let displaced = false
+  // The matched generated siblings whose residue is malformed, by parent.
+  const malformedUnder = new Map<string, string>()
+  for (const c of carriers) {
+    if (c.matched && c.parent !== undefined && isMalformed(c.residue) && !malformedUnder.has(c.parent)) malformedUnder.set(c.parent, c.id)
+  }
   // Every applied carrier's writes, by the SimpleDraw id they start with: two
   // pointers can overlap only if they name the same element.
   const written = new Map<string, (Write & { carrier: string })[]>()
@@ -199,6 +219,11 @@ export function applyCarriers (rebuilt: ById, carriers: readonly Carrier[], vali
       failed.push({ carrier: c.id, reason: `its residue is malformed: ${r.malformed}` })
       continue
     }
+    const sibling = malformedUnder.get(c.id)
+    if (sibling !== undefined) {
+      failed.push({ carrier: c.id, reason: `the residue of its generated element ${sibling} is malformed` })
+      continue
+    }
     let writes: Write[]
     try {
       writes = writesOf(r)
@@ -218,23 +243,25 @@ export function applyCarriers (rebuilt: ById, carriers: readonly Carrier[], vali
     // the carrier puts the untouched originals back.
     const touched = [...new Set(writes.map(w => w.tokens[0]))]
     const saved = touched.map(id => [id, Object.hasOwn(elements, id) ? elements[id] : undefined] as const)
-    // Removing a whole element and putting it back would move it to the end.
-    const order = writes.some(w => w.tokens.length === 1 && w.value === undefined && Object.hasOwn(elements, w.tokens[0]))
-      ? Object.keys(elements)
-      : undefined
+    const before = Object.fromEntries(saved)
+    const removes = writes.some(w => w.tokens.length === 1 && w.value === undefined && Object.hasOwn(elements, w.tokens[0]))
     for (const [id, v] of saved) if (v !== undefined) elements[id] = clone(v)
     let reason: string | undefined
     try {
       applyInPlace(elements, { set: r.set ?? {}, unset: r.unset ?? [] })
-      reason = validate(elements, touched, c)
+      reason = validate(elements, touched, c, before)
     } catch (e) {
       if (!(e instanceof ApplyError) && !(e instanceof PointerError)) throw e
       reason = e.message
     }
     if (reason !== undefined) {
-      restore(elements, saved, order)
+      restore(elements, saved)
+      if (removes) displaced = true
       failed.push({ carrier: c.id, reason })
       continue
+    }
+    for (const id of touched) {
+      if (Object.hasOwn(elements, id) && !place.has(id)) place.set(id, nextPlace++)
     }
     for (const w of writes) {
       const list = written.get(w.tokens[0])
@@ -247,16 +274,21 @@ export function applyCarriers (rebuilt: ById, carriers: readonly Carrier[], vali
     if (!c.matched || isMalformed(c.residue) || c.residue.drop !== true) continue
     if (c.parent === undefined ? applied.has(c.id) : applied.has(c.parent)) dropped.add(c.id)
   }
+  if (displaced) inOrder(elements, place)
   return { elements, applied, dropped, conflicts, failed }
 }
 
-function restore (elements: ById, saved: readonly (readonly [string, JsonObject | undefined])[], order: string[] | undefined): void {
+function restore (elements: ById, saved: readonly (readonly [string, JsonObject | undefined])[]): void {
   for (const [id, v] of saved) {
     if (v === undefined) delete elements[id]
     else elements[id] = v
   }
-  if (order === undefined) return
+}
+
+// Puts the keys of `elements` in the order of `place`, which names every one.
+function inOrder (elements: ById, place: ReadonlyMap<string, number>): void {
   const all = { ...elements }
-  for (const k of Object.keys(elements)) delete elements[k]
-  for (const k of order) elements[k] = all[k]
+  const ids = Object.keys(all).sort((a, b) => place.get(a)! - place.get(b)!)
+  for (const id of ids) delete elements[id]
+  for (const id of ids) elements[id] = all[id]
 }

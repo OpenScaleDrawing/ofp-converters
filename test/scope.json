@@ -2737,6 +2737,9 @@
   "residue/apply/linear": {
     "from": 3
   },
+  "residue/apply/refused-removal-order": {
+    "from": 3
+  },
   "residue/apply/validate": {
     "from": 3
   },
@@ -2753,6 +2756,9 @@
     "from": 3
   },
   "residue/diff-apply/whole-elements": {
+    "from": 3
+  },
+  "residue/drop/malformed-sibling": {
     "from": 3
   },
   "residue/drop/parent-applies": {
