@@ -41,11 +41,16 @@ export function groups (svg: string, id: string): string[] {
   return elementsWith(svg, 'g', `data-ofp-id="${escape(id)}"`)
 }
 
-/** The one group for an id that is not added text (a room's name, an item's label). */
+/**
+ * What is drawn for an id, other than added text (a room's name, an item's
+ * label): its group, or for a wall its fill group and then its outline group,
+ * joined in document order.
+ */
 export function drawn (svg: string, id: string): string {
   const gs = groups(svg, id).filter(g => !/^<g data-ofp-id="[^"]*" data-ofp-text=/.test(g))
-  if (gs.length !== 1) throw new Error(`${gs.length} drawn groups for ${id}`)
-  return gs[0]
+  const outlines = gs.filter(g => /^<g data-ofp-id="[^"]*" data-ofp-part="outline"/.test(g))
+  if (gs.length - outlines.length > 1 || outlines.length > 1 || gs.length === 0) throw new Error(`${gs.length} drawn groups for ${id}`)
+  return gs.join('')
 }
 
 /** A band's group, or undefined if the band is empty. */

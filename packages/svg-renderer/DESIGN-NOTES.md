@@ -243,7 +243,9 @@ readings of the spec:
 
 - **Levels.** A file with no levels has one implied level (elevation 0,
   height 2.4, cut height 1.2). An attached label takes its element's level,
-  following a chain of labels; a dimension with `of` takes its wall's.
+  following a chain of labels to the first that is not attached, which has
+  its own `level` or is on the sheet; a dimension with `of` takes its
+  wall's.
 - **Views.** Rules are indexed by their selectors (tag, list, category), so
   each element finds the last rule selecting it without testing every rule:
   a view with many rules over many elements stays linear. `lock` rules are
@@ -284,8 +286,10 @@ readings of the spec:
   curve shapes) the centre of its box. A footprint never filters sheet
   elements, which are on no plan: they are drawn once.
 - **Wall joins on a plan** use every wall on it, hidden ones included, and
-  only connections between walls of the same level, so a wall drawn on
-  another level's plan joins nothing there. A wall counts as filled for its
+  only connections between walls of the same level that are both on that
+  plan. So a tall wall drawn on another level's plan joins only walls drawn
+  there too; its other joins are simply not made there, which is the
+  expected geometry and not reported. A wall counts as filled for its
   neighbours' outlines when it is solid, shown, and (with styling on) its
   style gives a fill or no colour at all.
 
@@ -352,8 +356,9 @@ automatic or the view has none (reported either way).
 - **Ids the SVG needs** (clip paths) take a prefix: the caller's, with any
   character outside `A–Z a–z 0–9 _ . -` replaced by `_` (and `ofp-` put in
   front if it would not start an XML name), or by default `ofp-` and an
-  FNV-1a hash of the input text or bytes (for a parsed object, of the
-  repaired file), so two renders on one page do not collide.
+  FNV-1a hash of the repaired file, so two renders on one page do not
+  collide and the same file gives the same ids whether it was passed as
+  text, bytes or a parsed object.
 - **Hairlines.** A line with no `style.width` is 1 px with
   `vector-effect: non-scaling-stroke` in library output, or a fixed 0.005 m
   (the command line's choice). Dash patterns are multiples of the width in
@@ -374,7 +379,14 @@ stairs and items. These are its readings:
   pieces joined into runs. So joined walls read as one solid, no line
   crosses a T-joining end, and free ends, gap jambs, an open wall's and a
   hidden neighbour's mitre are outlined. Adjacent fills may show a hairline
-  seam where anti-aliasing meets; that is accepted.
+  seam where anti-aliasing meets; that is accepted. Each wall's outline is
+  its own group (`data-ofp-part="outline"`), written after every wall's
+  fill in the band, so no fill covers a neighbour's outline at a mitre.
+  Outline runs end in square caps: where two walls' runs meet at a
+  right-angled corner each runs on half the width, covering the corner
+  square. At other angles a cap can stand proud of the corner by up to half
+  the width, invisible at the default hairline; joining runs across walls
+  would avoid it but would give one path two walls' ids.
 - **Separators** are a light grey (`#a6a6a6`) dashed line, cut wherever it
   runs inside or along a drawn wall's polygon, so it never strokes over a
   wall fill. A separator's own style replaces the colour, width and dash.
@@ -409,3 +421,22 @@ stairs and items. These are its readings:
 - **Wall geometry notes** are reported: those for a wall not drawn at all
   (invalid, zero length, left with nothing) under `dropped`, the rest under
   `repaired`, once each however many plans show the wall.
+
+## The report, beside the SimpleDraw converter's
+
+The converter's report has two lists. Its "Repaired" lists every repair of
+spec section 20.2 that it applied, drops included; its "Lost" lists what
+SimpleDraw cannot hold, including elements dropped where OFP has no repair.
+This renderer's `dropped` is the converter's Repaired lines whose repair is
+a drop, plus its Lost lines for elements dropped with no OFP repair; its
+`repaired` is the rest of the converter's Repaired lines. A caller showing
+both reports can match them line for line on that rule.
+
+## Paint for symbols
+
+Once the symbol library draws openings, stairs, items, compass roses and
+scale bars, the renderer will pass it the paint options with
+`background: 'var(--ofp-background, #ffffff)'`, so the parts a symbol fills
+to hide what is under it (a door leaf, a window's glazing) take the page's
+background where a page sets `--ofp-background`, and white otherwise. There
+is no code for this yet; the fallbacks fill with white.

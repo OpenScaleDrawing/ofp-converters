@@ -35,33 +35,38 @@ export function exposedRuns (ring: Ring): { runs: Vec2[][], closed: boolean } {
   return { runs, closed: false }
 }
 
-/** Draws one wall's geometry on a plan. */
+/**
+ * Draws one wall's geometry on a plan: its fill, and its outline in a
+ * second group written after every wall's fill in the band, so no fill
+ * covers a neighbour's outline at a mitre. Outline runs end in square caps,
+ * so where two walls' runs meet at a right-angled corner the corner square
+ * is covered.
+ */
 export function drawWall (ctx: DrawContext, target: Target, me: ModelElement, g: WallGeometry): void {
   if (g.status === 'dropped') return
   const style = ctx.style(me)
-  const filled = ctx.model.wallFilled(me)
-  const children = []
-  let box: Box
+  const key = orderKey('walls', me.el, ctx.model.styleOn)
   if (g.status === 'line') {
-    children.push(el('path', [['d', linesPath(g.lines.map(l => [l[0], l[1]]))], ['fill', 'none'], ...ctx.stroke(style)]))
-    box = boxOfAll(g.lines)
-  } else {
-    if (g.rings.length === 0) return
-    if (filled) {
-      const fill = typeof style?.fill === 'string' ? style.fill : WALL_FILL
-      children.push(el('path', [['d', ringsPath(g.rings.map(r => r.points))], ['fill', fill]]))
-    }
-    const closed: Vec2[][] = []
-    const open: Vec2[][] = []
-    for (const r of g.rings) {
-      const { runs, closed: whole } = exposedRuns(r)
-      ;(whole ? closed : open).push(...runs)
-    }
-    const d = ringsPath(closed) + linesPath(open)
-    if (d !== '') children.push(el('path', [['d', d], ['fill', 'none'], ['stroke-linejoin', 'miter'], ...ctx.stroke(style)]))
-    box = boxOfAll(g.rings.map(r => r.points))
+    const node = el('path', [['d', linesPath(g.lines.map(l => [l[0], l[1]]))], ['fill', 'none'], ...ctx.stroke(style)])
+    ctx.add(target, key, elementGroup(me.id, [node]), boxOfAll(g.lines))
+    return
   }
-  ctx.add(target, orderKey('walls', me.el, ctx.model.styleOn), elementGroup(me.id, children), box)
+  if (g.rings.length === 0) return
+  const box = boxOfAll(g.rings.map(r => r.points))
+  if (ctx.model.wallFilled(me)) {
+    const fill = typeof style?.fill === 'string' ? style.fill : WALL_FILL
+    ctx.add(target, key, elementGroup(me.id, [el('path', [['d', ringsPath(g.rings.map(r => r.points))], ['fill', fill]])]), box)
+  }
+  const closed: Vec2[][] = []
+  const open: Vec2[][] = []
+  for (const r of g.rings) {
+    const { runs, closed: whole } = exposedRuns(r)
+    ;(whole ? closed : open).push(...runs)
+  }
+  const d = ringsPath(closed) + linesPath(open)
+  if (d === '') return
+  const outline = el('path', [['d', d], ['fill', 'none'], ['stroke-linejoin', 'miter'], ['stroke-linecap', 'square'], ...ctx.stroke(style)])
+  ctx.add(target, key, elementGroup(me.id, [outline], [['data-ofp-part', 'outline']]), box, 1)
 }
 
 /** The parameters along a→b at which it crosses a ring's edges. */

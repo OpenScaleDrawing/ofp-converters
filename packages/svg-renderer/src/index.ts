@@ -64,7 +64,7 @@ export function render (input: string | Uint8Array | object, options: RenderOpti
   report.dropped.push(...drawn.dropped)
   report.notDrawn.push(...drawn.notDrawn)
 
-  const prefix = idPrefix(input, result.doc, options.idPrefix)
+  const prefix = idPrefix(result.doc, options.idPrefix)
   let frame = frameOf(drawn, layout)
   let clip: SvgNode | undefined
   let clipId: string | undefined
@@ -130,19 +130,18 @@ function frameOf (drawn: Drawn, layout: Layout): Box {
 
 /**
  * The prefix for ids in the SVG: the caller's, made safe for an XML id, or a
- * hash of the input (its text or bytes; for a parsed object, of the repaired
- * file), so two renders on one page do not collide.
+ * hash of the repaired file, so two renders on one page do not collide and
+ * the same file gives the same ids however it was passed (text, bytes, with
+ * a byte-order mark, or parsed).
  */
-function idPrefix (input: string | Uint8Array | object, doc: object, given: string | undefined): string {
+function idPrefix (doc: object, given: string | undefined): string {
   if (given !== undefined) {
     const safe = given.replace(/[^A-Za-z0-9_.-]/g, '_')
     return /^[A-Za-z_]/.test(safe) ? safe : `ofp-${safe}`
   }
   let h = 0x811c9dc5
-  const mix = (n: number): void => { h = Math.imul(h ^ n, 0x01000193) >>> 0 }
-  if (typeof input === 'string') for (let i = 0; i < input.length; i++) mix(input.charCodeAt(i))
-  else if (input instanceof Uint8Array) for (const b of input) mix(b)
-  else { const s = JSON.stringify(doc); for (let i = 0; i < s.length; i++) mix(s.charCodeAt(i)) }
+  const s = JSON.stringify(doc)
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193) >>> 0
   return `ofp-${h.toString(16).padStart(8, '0')}`
 }
 

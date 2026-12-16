@@ -138,7 +138,7 @@ test('example 03: each plan at its offset, its walls joined, each plan named abo
   const svg = svgOf(ex03)
   const walls = band(svg, 'walls') ?? ''
   assert.match(walls, /^<g data-ofp-band="walls"><g data-ofp-level="ground"><g data-ofp-id="g-w1">/)
-  assert.match(walls, /<g data-ofp-level="first" transform="translate\(7,0\)"><g data-ofp-id="f-balustrade">/)
+  assert.match(walls, /<g data-ofp-level="first" transform="translate\(7,0\)"><g data-ofp-id="f-w1">/)
   assert.equal(ds(drawn(svg, 'f-w1'))[0], 'M-0.3 -0.3L5.3 -0.3L5 0L0 0Z')
   // The balustrade is open: outlined, no fill.
   assert.deepEqual(attrs(drawn(svg, 'f-balustrade'), 'fill'), ['none'])
@@ -208,18 +208,106 @@ test('the T-junction: B runs to A\'s near face; A is unchanged and its face is n
 
 test('three walls at 120°: mitred halfway between, meeting at the centre with no gap or overlap', () => {
   const svg = svgOf(threeWay)
-  // Each: the strip 2 × 0.2 less the end cut by the two mitres at 60° to it: 0.4 − 0.1 × 0.1 / tan 60°.
-  const expected = 0.4 - 0.01 / Math.tan(Math.PI / 3)
-  let total = 0
-  for (const id of ['w0', 'w120', 'w240']) {
-    const [fill, stroke] = ds(drawn(svg, id))
-    const ring = pathPoints(fill)[0]
-    assert.deepEqual(ring[0], [0, 0], `${id} reaches the centre`)
-    near(ringArea(ring), expected, id)
-    total += ringArea(ring)
-    assert.ok(!pathPoints(stroke).some(run => run.some(p => p[0] === 0 && p[1] === 0)), `${id}: no stroke at the centre`)
+  // Each pair of neighbours shares the mitre from the centre along their bisector, 0.1 / sin 60° long:
+  // between 0° and 120° at bearing 60°, (0.1, 0.0577); between 120° and 240° at 180°, (0, −0.1155);
+  // between 240° and 0° at 300°, (−0.1, 0.0577). Each wall is the centre, its two mitre ends and its far corners.
+  const m60 = [0.1, 0.0577]
+  const m180 = [0, -0.1155]
+  const m300 = [-0.1, 0.0577]
+  const expected: Record<string, number[][]> = {
+    w0: [[0, 0], m60, [0.1, 2], [-0.1, 2], m300],
+    w120: [[0, 0], m180, [1.6821, -1.0866], [1.7821, -0.9134], m60],
+    w240: [[0, 0], m300, [-1.7821, -0.9134], [-1.6821, -1.0866], m180]
   }
-  near(total, 3 * expected, 'together')
+  for (const [id, ring] of Object.entries(expected)) {
+    const [fill, stroke] = ds(drawn(svg, id))
+    assert.deepEqual(pathPoints(fill), [ring], id)
+    near(ringArea(ring), 0.4 - 0.01 / Math.tan(Math.PI / 3), `${id} area`)
+    // The mitres are shared, so not stroked: the outline runs from one mitre end round the far end to the other.
+    assert.deepEqual(pathPoints(stroke), [ring.slice(1)], `${id} outline`)
+  }
+})
+
+test('joined walls with a styled width: outlines written after every fill, square caps covering the corner', () => {
+  const svg = svgOf({
+    openfloorplan: '0.0.1',
+    walls: [
+      { id: 'a', start: [0, 0], end: [3, 0], leftWidth: 0, rightWidth: 0.3, style: { stroke: '#cc0000', fill: '#dddddd', width: 0.06 }, connections: [{ at: 'end', to: 'b', toEnd: 'start' }] },
+      { id: 'b', start: [3, 0], end: [3, 2], leftWidth: 0, rightWidth: 0.3, style: { stroke: '#cc0000', fill: '#dddddd', width: 0.06 } }
+    ]
+  })
+  const walls = band(svg, 'walls') ?? ''
+  // Both fills, then both outlines.
+  assert.deepEqual([...walls.matchAll(/<g data-ofp-id="(\w)"( data-ofp-part="outline")?>/g)].map(m => m[1] + (m[2] ? ':outline' : '')), ['a', 'b', 'a:outline', 'b:outline'])
+  // a's outer face ends at the outer corner (3.3, −0.3) and b's starts there; with square caps each runs on
+  // 0.03 past it, so the corner square 3.3..3.33 × −0.33..−0.3 is covered by both.
+  assert.deepEqual(pathPoints(ds(drawn(svg, 'a'))[1]), [[[3, 0], [0, 0], [0, -0.3], [3.3, -0.3]]])
+  assert.deepEqual(pathPoints(ds(drawn(svg, 'b'))[1]), [[[3.3, -0.3], [3.3, 2], [3, 2], [3, 0]]])
+  for (const id of ['a', 'b']) {
+    assert.deepEqual(attrs(drawn(svg, id), 'stroke-linecap'), ['square'])
+    assert.deepEqual(attrs(drawn(svg, id), 'stroke-width'), ['0.06'])
+  }
+})
+
+test('rotations are written reduced to 0..360, as their boxes are computed', () => {
+  const svg = svgOf({
+    openfloorplan: '0.0.1',
+    items: [{ id: 'i', type: 'sofa', position: [0, 0], width: 1, depth: 1, rotation: 1e20 }],
+    labels: [{ id: 'l', text: 'x', size: 0.2, position: [2, 0], rotation: -450 }],
+    shapes: [{ id: 's', kind: 'ellipse', center: [4, 0], radiusX: 1, radiusY: 0.5, rotation: 1e300 }]
+  })
+  // 1e20 mod 360 is 280; −450 is 270; 1e300 mod 360 is 0 in doubles, so no rotate at all.
+  assert.deepEqual(attrs(drawn(svg, 'i'), 'transform'), ['translate(0,0) rotate(-280)'])
+  assert.match(drawn(svg, 'l'), /transform="translate\(2,0\) rotate\(-270\) scale\(1,-1\)"/)
+  assert.equal(1e300 % 360, 0)
+  assert.match(drawn(svg, 's'), /<ellipse rx="1" ry="0\.5" transform="translate\(4,0\)"/)
+})
+
+test('a label attached to a label on a level is drawn on that level, moved with it, and not when it is hidden', () => {
+  const file = {
+    openfloorplan: '0.0.1',
+    levels: [{ id: 'g', elevation: 0 }, { id: 'u', elevation: 3, offset: [20, 0] }],
+    walls: [{ id: 'w', level: 'u', start: [0, 0], end: [4, 0], leftWidth: 0.1, rightWidth: 0.1 }],
+    labels: [
+      { id: 'A', level: 'u', text: 'A', size: 0.2, position: [1, 1] },
+      { id: 'B', text: 'B', size: 0.2, attachment: { element: 'A', offset: [0, -0.5] } },
+      { id: 'C', text: 'C', size: 0.2, attachment: { element: 'B', offset: [0, -0.5] } }
+    ]
+  }
+  const labels = band(svgOf(file), 'labels') ?? ''
+  // In level u's group (moved by [20, 0]) at [1, 0.5] and [1, 0], not on the sheet.
+  assert.match(labels, /<g data-ofp-level="u" transform="translate\(20,0\)">.*<g data-ofp-id="B"><g transform="translate\(1,0\.5\) scale/)
+  assert.match(labels, /<g data-ofp-id="C"><g transform="translate\(1,0\) scale/)
+  assert.doesNotMatch(labels, /data-ofp-sheet/)
+  const onlyG = svgOf(file, { levels: ['g'] })
+  for (const id of ['A', 'B', 'C']) assert.equal(groups(onlyG, id).length, 0, id)
+})
+
+test('a tall wall drawn on another level\'s plan joins only walls of that plan, with no report line', () => {
+  const result = render(JSON.stringify({
+    openfloorplan: '0.0.1',
+    levels: [{ id: 'g', elevation: 0 }, { id: 'f', elevation: 2.7, offset: [10, 0] }],
+    walls: [
+      { id: 'tall', level: 'g', start: [0, 0], end: [4, 0], leftWidth: 0.1, rightWidth: 0.1, height: 5.4, connections: [{ at: 'end', to: 'low', toEnd: 'start' }] },
+      { id: 'low', level: 'g', start: [4, 0], end: [4, 3], leftWidth: 0.1, rightWidth: 0.1 }
+    ]
+  }))
+  assert.deepEqual([result.report.repaired, result.report.dropped], [[], []])
+  // On f the tall wall's end is square: 0..4 × −0.1..0.1. On g it is mitred into low.
+  const fWalls = /<g data-ofp-level="f" transform="translate\(10,0\)">(.*)/.exec(band(result.svg ?? '', 'walls') ?? '')?.[1] ?? ''
+  assert.match(fWalls, /<g data-ofp-id="tall"><path d="M0 -0\.1L4 -0\.1L4 0\.1L0 0\.1Z"/)
+})
+
+test('the clip-path id is the same whether the file is passed as text, bytes with a byte-order mark, or parsed', () => {
+  const doc = { openfloorplan: '0.0.1', views: [{ id: 'v', name: 'Été', bounds: [[0, 0], [2, 0], [2, 1]] }], defaultView: 'v', labels: [{ id: 'l', text: 'é', size: 0.2, position: [1, 0.5] }] }
+  const text = JSON.stringify(doc)
+  const ids = [
+    render(text, { bounds: true }),
+    render(new TextEncoder().encode(`\uFEFF${text}`), { bounds: true }),
+    render(doc, { bounds: true })
+  ].map(r => /<clipPath id="([^"]*)"/.exec(r.svg ?? '')?.[1])
+  assert.ok(ids[0])
+  assert.deepEqual(ids, [ids[0], ids[0], ids[0]])
 })
 
 test('walls are drawn from the plan geometry\'s notes: a wall left with nothing is reported, not drawn', () => {

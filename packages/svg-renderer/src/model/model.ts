@@ -538,6 +538,7 @@ export class Model {
     const own = num(el.rotation) ?? 0
     if (!isObj(el.attachment)) {
       this.labelPlaces.set(me.id, isPoint(el.position) ? { position: el.position, rotation: own } : null)
+      this.labelLevels.set(me.id, this.named(el.level) ?? null)
       return
     }
     const centre = target ? this.centre(target) : undefined
@@ -655,7 +656,8 @@ export class Model {
       if (me.list === 'walls') {
         const home = this.levelOf(me)
         const connections = (Array.isArray(me.el.connections) ? me.el.connections as Obj[] : [])
-          .filter(c => { const t = this.byId.get(c.to as string); return t !== undefined && this.levelOf(t) === home })
+          // Joined only to walls of this plan: on another level's plan, a wall's joins to walls not drawn there are not made.
+          .filter(c => { const t = this.byId.get(c.to as string); return t !== undefined && this.levelOf(t) === home && (t.list !== 'walls' || this.onPlan(t, level)) })
           .map(c => ({ at: c.at as 'start' | 'end', to: c.to as string, ...(c.toEnd === 'start' || c.toEnd === 'end' ? { toEnd: c.toEnd as 'start' | 'end' } : {}) }))
         walls.push({
           id: me.id,
