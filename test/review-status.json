@@ -19,5 +19,12 @@
       "by": "review-pass",
       "date": "2026-12-16"
     }
+  },
+  "test/expected/load-view/36.json": {
+    "reviewed": {
+      "sha256": "063c420476b521c487227f0b6b2335acb4b636df27485452c10e2b1ef15e277f",
+      "by": "review-pass",
+      "date": "2026-12-16"
+    }
   }
 }
