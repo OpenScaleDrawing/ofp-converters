@@ -1,4 +1,6 @@
-// npm run build: compiles src to dist with tsconfig.build.json.
+// npm run build: compiles src to dist with tsconfig.build.json, then the
+// command line (cli) to dist/cli with tsconfig.cli.json, which imports the
+// library through its own package name and so needs the first pass's output.
 //
 // TypeScript is found by normal module resolution from this package, so when
 // the package is linked into another project (a file: dependency) and has no
@@ -25,16 +27,18 @@ try {
   process.exit(2)
 }
 
-const result = spawnSync(process.execPath, [tsc, '-p', 'tsconfig.build.json', '--noEmitOnError'], {
-  cwd: packageDir,
-  stdio: 'inherit'
-})
-if (result.error) {
-  console.error(`build ${name}: could not run ${tsc}: ${result.error.message}`)
-  process.exit(2)
-}
-if (result.status !== 0) {
-  console.error(`build ${name}: tsc failed (exit ${result.status ?? result.signal})`)
-  process.exit(1)
+for (const config of ['tsconfig.build.json', 'tsconfig.cli.json']) {
+  const result = spawnSync(process.execPath, [tsc, '-p', config, '--noEmitOnError'], {
+    cwd: packageDir,
+    stdio: 'inherit'
+  })
+  if (result.error) {
+    console.error(`build ${name}: could not run ${tsc}: ${result.error.message}`)
+    process.exit(2)
+  }
+  if (result.status !== 0) {
+    console.error(`build ${name}: tsc failed on ${config} (exit ${result.status ?? result.signal})`)
+    process.exit(1)
+  }
 }
 console.log(`build ${name}: done (typescript from ${path.relative(packageDir, tsc) || tsc})`)
