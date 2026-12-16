@@ -1,0 +1,428 @@
+{
+  "repairs": [],
+  "dropped": [],
+  "values": {
+    "p-oXh0JIhkE9": {
+      "/x": {
+        "approx": -1.9,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 1,
+        "tol": 0.0001
+      }
+    },
+    "p-8DHpWPKlZi": {
+      "/x": {
+        "approx": -1.9,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 1.5,
+        "tol": 0.0001
+      }
+    },
+    "l-YMVZD3Lu8p": {
+      "/start": "p-oXh0JIhkE9",
+      "/end": "p-8DHpWPKlZi",
+      "/lineType": "internalWall",
+      "/outsideWidth": 0.1
+    },
+    "p-GgSNzZoCRI": {
+      "/x": {
+        "approx": -0.4,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 1.5,
+        "tol": 0.0001
+      }
+    },
+    "l-Bvj66jtfaX": {
+      "/start": "p-8DHpWPKlZi",
+      "/end": "p-GgSNzZoCRI",
+      "/lineType": "internalWall",
+      "/outsideWidth": 0.1
+    },
+    "p-WVubWW7Upr": {
+      "/x": {
+        "approx": -0.4,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 1.35,
+        "tol": 0.0001
+      }
+    },
+    "l-VerlC3Xisp": {
+      "/start": "p-GgSNzZoCRI",
+      "/end": "p-WVubWW7Upr",
+      "/lineType": "internalWall",
+      "/outsideWidth": 0.1
+    },
+    "p-CKpDzGHBn1": {
+      "/x": {
+        "approx": -0.1,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 1.35,
+        "tol": 0.0001
+      }
+    },
+    "l-h5zGeoRrVw": {
+      "/start": "p-WVubWW7Upr",
+      "/end": "p-CKpDzGHBn1",
+      "/lineType": "internalWall",
+      "/outsideWidth": 0.1
+    },
+    "p-lahtoobYSg": {
+      "/x": {
+        "approx": -0.1,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 1.5,
+        "tol": 0.0001
+      }
+    },
+    "l-uzSfJpl22X": {
+      "/start": "p-CKpDzGHBn1",
+      "/end": "p-lahtoobYSg",
+      "/lineType": "internalWall",
+      "/outsideWidth": 0.1
+    },
+    "p-wWNxJj8i7e": {
+      "/x": {
+        "approx": 1.9,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 1.5,
+        "tol": 0.0001
+      }
+    },
+    "l-1bwY9ZeCgh": {
+      "/start": "p-lahtoobYSg",
+      "/end": "p-wWNxJj8i7e",
+      "/lineType": "internalWall",
+      "/outsideWidth": 0.1
+    },
+    "p-6r2bYBnM0C": {
+      "/x": {
+        "approx": 1.9,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -1.5,
+        "tol": 0.0001
+      }
+    },
+    "l-xDovycYH45": {
+      "/start": "p-wWNxJj8i7e",
+      "/end": "p-6r2bYBnM0C",
+      "/lineType": "internalWall",
+      "/outsideWidth": 0.1
+    },
+    "p-O2uWTJbOxF": {
+      "/x": {
+        "approx": 0.3,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -1.5,
+        "tol": 0.0001
+      }
+    },
+    "l-y6wjO2G7Yh": {
+      "/start": "p-6r2bYBnM0C",
+      "/end": "p-O2uWTJbOxF",
+      "/lineType": "internalWall",
+      "/outsideWidth": 0.1
+    },
+    "p-7pwCfRbBSw": {
+      "/x": {
+        "approx": 0.3,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -1,
+        "tol": 0.0001
+      }
+    },
+    "l-8G3HT03n06": {
+      "/start": "p-O2uWTJbOxF",
+      "/end": "p-7pwCfRbBSw",
+      "/lineType": "internalWall",
+      "/outsideWidth": 0.1
+    },
+    "p-klliGNgnB0": {
+      "/x": {
+        "approx": -0.3,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -1,
+        "tol": 0.0001
+      }
+    },
+    "l-ST6jfI1_m8": {
+      "/start": "p-7pwCfRbBSw",
+      "/end": "p-klliGNgnB0",
+      "/lineType": "internalWall",
+      "/outsideWidth": 0.1
+    },
+    "p-M2hQGX4OLR": {
+      "/x": {
+        "approx": -0.3,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -1.5,
+        "tol": 0.0001
+      }
+    },
+    "l-64P2wARch0": {
+      "/start": "p-klliGNgnB0",
+      "/end": "p-M2hQGX4OLR",
+      "/lineType": "internalWall",
+      "/outsideWidth": 0.1
+    },
+    "p-vewSTB9Gdf": {
+      "/x": {
+        "approx": -1.9,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -1.5,
+        "tol": 0.0001
+      }
+    },
+    "l-OSl6DJBziw": {
+      "/start": "p-M2hQGX4OLR",
+      "/end": "p-vewSTB9Gdf",
+      "/lineType": "internalWall",
+      "/outsideWidth": 0.1
+    },
+    "p-nffAsClejN": {
+      "/x": {
+        "approx": -1.9,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -1,
+        "tol": 0.0001
+      }
+    },
+    "l-WT3wluvVma": {
+      "/start": "p-vewSTB9Gdf",
+      "/end": "p-nffAsClejN",
+      "/lineType": "internalWall",
+      "/outsideWidth": 0.1
+    },
+    "p-u5XqwwM2gX": {
+      "/x": {
+        "approx": -1.9,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -1,
+        "tol": 0.0001
+      }
+    },
+    "l-877enOItxJ": {
+      "/start": "p-u5XqwwM2gX",
+      "/end": "p-lf4GJsWNP0",
+      "/lineType": "line",
+      "/strokeStyle": "dashed",
+      "/displayLayer": "back"
+    },
+    "p-lf4GJsWNP0": {
+      "/x": {
+        "approx": -1.9,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 1,
+        "tol": 0.0001
+      }
+    },
+    "p-_lSi36TJTD": {
+      "/x": {
+        "approx": -1.9,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 1.5,
+        "tol": 0.0001
+      }
+    },
+    "p-F7-vzdEsR6": {
+      "/x": {
+        "approx": -0.4,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 1.5,
+        "tol": 0.0001
+      }
+    },
+    "l-ESl-Mk2o0d": {
+      "/start": "p-_lSi36TJTD",
+      "/end": "p-F7-vzdEsR6",
+      "/lineType": "line",
+      "/showPrimaryLength": "always",
+      "/primaryLengthOffset": 0.3,
+      "/displayLayer": "front"
+    },
+    "p-q4vVxqzJln": {
+      "/x": {
+        "approx": -0.1,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 1.5,
+        "tol": 0.0001
+      }
+    },
+    "p-ap-uhhyChs": {
+      "/x": {
+        "approx": 1.9,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 1.5,
+        "tol": 0.0001
+      }
+    },
+    "l-cbx7qq69Q9": {
+      "/start": "p-q4vVxqzJln",
+      "/end": "p-ap-uhhyChs",
+      "/lineType": "line",
+      "/showPrimaryLength": "always",
+      "/primaryLengthOffset": 0.3,
+      "/displayLayer": "front"
+    },
+    "p-SpHS5q5AFt": {
+      "/x": {
+        "approx": -0.4,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 1.35,
+        "tol": 0.0001
+      }
+    },
+    "p-1WtbOOL4LP": {
+      "/x": {
+        "approx": -0.4,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 1.5,
+        "tol": 0.0001
+      }
+    },
+    "l-UQNm9L7MFf": {
+      "/start": "p-SpHS5q5AFt",
+      "/end": "p-1WtbOOL4LP",
+      "/lineType": "line",
+      "/showPrimaryLength": "always",
+      "/primaryLengthOffset": 0.2,
+      "/displayLayer": "front"
+    },
+    "p-nYbRIy6WzD": {
+      "/x": {
+        "approx": -0.4,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 1.35,
+        "tol": 0.0001
+      }
+    },
+    "p-FQBib064_w": {
+      "/x": {
+        "approx": -0.1,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 1.35,
+        "tol": 0.0001
+      }
+    },
+    "l-BQegw-lUPc": {
+      "/start": "p-nYbRIy6WzD",
+      "/end": "p-FQBib064_w",
+      "/lineType": "line",
+      "/showPrimaryLength": "always",
+      "/primaryLengthOffset": -0.1,
+      "/displayLayer": "front"
+    },
+    "p-sr3Nw3BsJj": {
+      "/x": {
+        "approx": 1.9,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 1.5,
+        "tol": 0.0001
+      }
+    },
+    "p-YwAYcQR1Ni": {
+      "/x": {
+        "approx": 1.9,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -1.5,
+        "tol": 0.0001
+      }
+    },
+    "l-6OZJ2ldRKv": {
+      "/start": "p-sr3Nw3BsJj",
+      "/end": "p-YwAYcQR1Ni",
+      "/lineType": "line",
+      "/showPrimaryLength": "always",
+      "/primaryLengthOffset": -0.3,
+      "/displayLayer": "front"
+    },
+    "p-abJl7Zw3JZ": {
+      "/x": {
+        "approx": -1.9,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -1,
+        "tol": 0.0001
+      }
+    },
+    "p-Z-wXcNTiu3": {
+      "/x": {
+        "approx": -1.9,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 1,
+        "tol": 0.0001
+      }
+    },
+    "l-a1vMhuJIOS": {
+      "/start": "p-abJl7Zw3JZ",
+      "/end": "p-Z-wXcNTiu3",
+      "/lineType": "line",
+      "/showPrimaryLength": "always",
+      "/primaryLengthOffset": -0.3,
+      "/displayLayer": "front"
+    }
+  },
+  "move": [
+    -1.9,
+    -1.5
+  ],
+  "canvas": [
+    6,
+    6
+  ],
+  "report": "\nRepaired\n  Nothing.\n\nLost\n  1 room with neither a name nor a use, not written\n      room-1\n  1 metadata property (generator)\n\nChanged to fit SimpleDraw\n  Drawing moved by (-1.9, -1.5) to centre it on SimpleDraw's canvas\n  6 dimensions written as lines with their length shown\n      dim-1\n      dim-2\n      dim-3\n      dim-4\n      dim-5\n      dim-6\n  1 separator written as a dashed line\n      sep-1\n"
+}
