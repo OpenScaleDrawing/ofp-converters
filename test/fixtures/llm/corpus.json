@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-15",
+  "generated": "2026-12-16",
   "files": [
     {
       "slug": "cc-beverley-hills-8-61",
@@ -34,19 +34,19 @@
       "aliases": []
     },
     {
-      "slug": "cc-grundriss-kleinsiedlung-1951",
-      "file": "cc-grundriss-kleinsiedlung-1951.png",
-      "source": "https://commons.wikimedia.org/wiki/File:Grundriss_Kleinsiedlung_1951.png",
-      "original_url": "https://upload.wikimedia.org/wikipedia/commons/4/42/Grundriss_Kleinsiedlung_1951.png",
-      "licence": "CC BY-SA 2.5 (Commons template Cc-by-sa-2.5; usage terms: Creative Commons Attribution-Share Alike 2.5)",
-      "licence_url": "https://creativecommons.org/licenses/by-sa/2.5",
-      "attribution": "Arbeitsgemeinschaft für zeitgemäßes Bauen e.V., Kiel - lizensiert durch den II. GF Dietmar Walberg, \"Grundriss Kleinsiedlung 1951\", Wikimedia Commons, CC BY-SA 2.5, https://commons.wikimedia.org/wiki/File:Grundriss_Kleinsiedlung_1951.png",
-      "author": "Arbeitsgemeinschaft für zeitgemäßes Bauen e.V., Kiel - lizensiert durch den II. GF Dietmar Walberg (credit line: Mustergrundrisse für Kleinsiedlungen, 1951, Kiel)",
-      "resolution": "2162x1496",
-      "description": "1951 German smallholding house (Kleinsiedlung), two-storey shown side by side: ground floor (Küche, Flur, Wohnzimmer, Hühner/Hochkeller, Schwein) and upper floor (Boden, Schlafzimmer, Kammer) with stairs. German labels; metric dimension chains in metres (e.g. 7,00 / 14,00) plus wall thicknesses in cm; furniture and fixtures drawn; scanned print, thick hatched walls.",
-      "sha256": "a29d5e02d5c3876d721b9c63f3797ee5121b85ff2b7e499c3648888607f65476",
-      "bytes": 1381563,
-      "date_fetched": "2026-12-15",
+      "slug": "cc0-gosschalk-house-sketch",
+      "file": "cc0-gosschalk-house-sketch.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Plattegrond_van_een_woning,_RP-T-1942-163-21(R).jpg",
+      "original_url": "https://upload.wikimedia.org/wikipedia/commons/f/f7/Plattegrond_van_een_woning%2C_RP-T-1942-163-21%28R%29.jpg",
+      "licence": "CC0 (Commons template CC-zero; usage terms: Creative Commons Zero, Public Domain Dedication); applied by the Rijksmuseum to a work it states is 'Publiek domein' (public domain).",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "None required (CC0). Courtesy credit: Isaac Gosschalk, Rijksmuseum Amsterdam (RP-T-1942-163-21(R)), via Wikimedia Commons, CC0, https://commons.wikimedia.org/wiki/File:Plattegrond_van_een_woning,_RP-T-1942-163-21(R).jpg",
+      "author": "Isaac Gosschalk",
+      "resolution": "2034x1174",
+      "description": "Freehand pencil sketchbook sheet (leaf 21 recto), drawn a quarter turn round on the page, so the plan and its handwritten notes run sideways: a house plan of several rooms with a hatched wall, a stair, fireplaces and fixtures, dimension chains such as 5.10, 4.25, 5.70 and 4.30, notes on heights and beams, and calculations in the margin. No unit is written.",
+      "sha256": "c67ac64aee48e461b72fc521b655829f0e745996cd2b1b1c4f3166f40fd99c4c",
+      "bytes": 233892,
+      "date_fetched": "2026-12-16",
       "aliases": []
     },
     {

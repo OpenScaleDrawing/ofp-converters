@@ -35,7 +35,7 @@ export const IMPORT_FIXTURES: Record<string, string[]> = {
   ],
   'stage 2, stripped': ['01', '02', '03', '04', '06', '07', '08', '09', '10', '12', '13', '15', '16', '17', '29', '32', '34', '35', '36'].map(n => `stage2-${n}`),
   'LLM-written': [
-    'llm-cc-beverley-hills-8-61', 'llm-cc0-30by35-home-plan', 'llm-cc-grundriss-kleinsiedlung-1951',
+    'llm-cc-beverley-hills-8-61', 'llm-cc0-30by35-home-plan', 'llm-cc0-gosschalk-house-sketch',
     'llm-pd-sample-floorplan', 'llm-cc-tva-rum-och-kok-1970', 'llm-own-sketch-2'
   ]
 }

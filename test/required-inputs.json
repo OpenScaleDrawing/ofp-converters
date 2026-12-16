@@ -9,10 +9,10 @@
     "source": "cc0-30by35-home-plan",
     "imageSha256": "b2fc9e847995f3631282a8d519081c985300a400e27a1c1af3385da0ee7d840d"
   },
-  "llm-cc-grundriss-kleinsiedlung-1951": {
-    "path": "test/fixtures/llm/llm-cc-grundriss-kleinsiedlung-1951.ofp.json",
-    "source": "cc-grundriss-kleinsiedlung-1951",
-    "imageSha256": "a29d5e02d5c3876d721b9c63f3797ee5121b85ff2b7e499c3648888607f65476"
+  "llm-cc0-gosschalk-house-sketch": {
+    "path": "test/fixtures/llm/llm-cc0-gosschalk-house-sketch.ofp.json",
+    "source": "cc0-gosschalk-house-sketch",
+    "imageSha256": "c67ac64aee48e461b72fc521b655829f0e745996cd2b1b1c4f3166f40fd99c4c"
   },
   "llm-pd-sample-floorplan": {
     "path": "test/fixtures/llm/llm-pd-sample-floorplan.ofp.json",

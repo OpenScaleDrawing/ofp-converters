@@ -1475,22 +1475,22 @@
       "test/fixtures/import/llm-cc-beverley-hills-8-61/oracle.json"
     ]
   },
-  "import/llm-cc-grundriss-kleinsiedlung-1951/compare": {
+  "import/llm-cc0-gosschalk-house-sketch/compare": {
     "from": 13,
     "needs": [
-      "llm-cc-grundriss-kleinsiedlung-1951"
+      "llm-cc0-gosschalk-house-sketch"
     ],
     "files": [
-      "test/fixtures/import/llm-cc-grundriss-kleinsiedlung-1951/oracle.json"
+      "test/fixtures/import/llm-cc0-gosschalk-house-sketch/oracle.json"
     ]
   },
-  "import/llm-cc-grundriss-kleinsiedlung-1951/repairs": {
+  "import/llm-cc0-gosschalk-house-sketch/repairs": {
     "from": 12,
     "needs": [
-      "llm-cc-grundriss-kleinsiedlung-1951"
+      "llm-cc0-gosschalk-house-sketch"
     ],
     "files": [
-      "test/fixtures/import/llm-cc-grundriss-kleinsiedlung-1951/oracle.json"
+      "test/fixtures/import/llm-cc0-gosschalk-house-sketch/oracle.json"
     ]
   },
   "import/llm-cc-tva-rum-och-kok-1970/compare": {
@@ -2571,7 +2571,7 @@
     "needs": [
       "llm-cc-beverley-hills-8-61",
       "llm-cc0-30by35-home-plan",
-      "llm-cc-grundriss-kleinsiedlung-1951",
+      "llm-cc0-gosschalk-house-sketch",
       "llm-pd-sample-floorplan",
       "llm-cc-tva-rum-och-kok-1970",
       "llm-own-sketch-2"

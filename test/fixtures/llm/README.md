@@ -2,7 +2,8 @@
 
 Import fixtures: OFP files written by a language model from floor-plan images, kept
 exactly as written, faults included. Each image comes from a licence-tracked corpus;
-`corpus.json` here is a copy of that corpus's machine-readable record. The images
+`corpus.json` here is a copy of that corpus's machine-readable record; the
+`cc0-gosschalk-house-sketch` entry is from floor-plan-corpus commit `ec9d2ad`. The images
 themselves are not in this repo; their SHA-256 is.
 
 How each file was written: one model run per image, given that image and the OFP
