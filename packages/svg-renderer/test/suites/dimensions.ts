@@ -22,7 +22,11 @@ const close = (actual: readonly number[], expected: readonly number[], what: str
   actual.forEach((v, i) => assert.ok(Math.abs(v - expected[i]) < 1e-9, `${what}: ${JSON.stringify(actual)} is not ${JSON.stringify(expected)}`))
 }
 
-/** The figure's placement: its translate and its rotate (0 when none). */
+/**
+ * The figure's placement: its translate and its rotate (0 when none). The
+ * rotate is −r for the OFP rotation r reduced to [0, 360), so a figure turned
+ * a quarter anticlockwise (r = −90) is written rotate(-270).
+ */
 function figure (group: string): { at: number[], rotate: number, text: string } {
   const m = /<g transform="translate\(([-\d.]+),([-\d.]+)\)(?: rotate\(([-\d.]+)\))? scale\(1,-1\)"/.exec(group)
   if (!m) throw new Error(`no figure in ${group}`)
@@ -123,14 +127,14 @@ test('attached to a face: the joined face from the wall geometry, the offset mea
   // b runs north: its left face is x = 3.9, from the inside mitre y = 0.1 to y = 3; 0.2 further west is x = 3.7.
   assert.equal(lineOf('d-b-left'), '3.7 0.1L3.7 3')
   const fb = figure(drawn(cornerSvg, 'd-b-left'))
-  assert.deepEqual([fb.text, fb.rotate], ['2.90 m', 90])
+  assert.deepEqual([fb.text, fb.rotate], ['2.90 m', -270])
 })
 
 test('attached to a face of a rotated wall: the face and offset along the wall\'s left normal', () => {
   // Left normal (−1, 1)/√2; the face 0.1 out, the line 0.5 beyond: 0.6/√2 = 0.4243 in each axis.
   assert.equal(lineOf('d-slant'), '9.5757 0.4243L11.5757 2.4243')
   const f = figure(drawn(cornerSvg, 'd-slant'))
-  assert.deepEqual([f.text, f.rotate], ['2.828 m', 45])
+  assert.deepEqual([f.text, f.rotate], ['2.828 m', -315])
 })
 
 test('nothing to measure: not drawn, and each reported once', () => {
@@ -167,7 +171,7 @@ test('example 04: three dimensions in metres, where the file puts them', () => {
   assert.deepEqual(figure(drawn(svg, 'dim-width')), { at: [1.5, 2.98], rotate: 0, text: '3.00 m' })
   // dim-depth: [3, 0] → [3, 2.4] runs north; −0.5 is east, x = 3.5; it reads upwards, figure to the west.
   assert.equal(at('dim-depth'), '3.5 0L3.5 2.4')
-  assert.deepEqual(figure(drawn(svg, 'dim-depth')), { at: [3.42, 1.2], rotate: 90, text: '2.40 m' })
+  assert.deepEqual(figure(drawn(svg, 'dim-depth')), { at: [3.42, 1.2], rotate: -270, text: '2.40 m' })
   // dim-to-tree: [3, 1.6] → [4.1, 1.6], offset 0: on the measured line, no extension lines.
   assert.equal(attrs(drawn(svg, 'dim-to-tree'), 'd')[0].startsWith('M3 1.6L4.1 1.6M'), true)
   assert.deepEqual(figure(drawn(svg, 'dim-to-tree')), { at: [3.55, 1.68], rotate: 0, text: '1.10 m' })
