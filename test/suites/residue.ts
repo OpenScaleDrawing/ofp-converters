@@ -192,6 +192,10 @@ export default function suite (_s: SuiteContext): Case[] {
         check(whole.conflicts.length === 0 && whole.applied.size === 2, `a whole point and an agreeing key gave conflicts ${show(whole.conflicts)}`)
         const gone = apply(rebuilt, [unsetting('l-1', ['/p-1/x']), unsetting('l-2', ['/p-1/x/old'])])
         check(gone.conflicts.length === 0 && gone.applied.size === 2, `an unset and an unset inside it gave conflicts ${show(gone.conflicts)}`)
+        // What a carrier leaves is its entries together: a whole point with a key
+        // set inside it by the same residue agrees with that key.
+        const inner = apply(rebuilt, [carrier('l-1', { '/p-1': { x: 0, y: 0 }, '/p-1/selected': false }), carrier('l-2', { '/p-1/selected': false })])
+        check(inner.conflicts.length === 0 && inner.applied.size === 2, `a whole point with a key set inside it gave conflicts ${show(inner.conflicts)}`)
       }
     },
     {
@@ -209,6 +213,9 @@ export default function suite (_s: SuiteContext): Case[] {
         // A set and an unset of one pointer disagree too.
         const u = apply(rebuilt, [carrier('l-1', { '/p-1/x': 0 }), { id: 'l-2', residue: { fp: 'f', unset: ['/p-1/x'] }, matched: true }])
         check(u.conflicts.length === 1 && u.conflicts[0].other === 'l-2', `a set against an unset gave ${show(u.conflicts)}`)
+        // A carrier that sets a key and then unsets it leaves it absent.
+        const undone = apply(rebuilt, [unsetting('l-1', ['/p-1/selected'], { '/p-1/selected': true }), carrier('l-2', { '/p-1/selected': true })])
+        check(undone.conflicts.length === 1 && undone.conflicts[0].other === 'l-2', `a set its own residue unsets gave ${show(undone.conflicts)}`)
         // Pointers that overlap, one inside the other, disagree too, in either order.
         mustClash(rebuilt, carrier('l-1', { '/p-1': { x: 0, y: 0, selected: false } }), carrier('l-2', { '/p-1/selected': true }), '/p-1/selected')
         mustClash(rebuilt, carrier('l-1', { '/p-1': { x: 0, y: 0 } }), carrier('l-2', { '/p-1/selected': true }), '/p-1/selected')
