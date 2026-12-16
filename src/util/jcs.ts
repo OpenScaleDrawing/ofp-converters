@@ -11,10 +11,13 @@ export class CanonicalError extends Error {}
 
 const LONE_SURROGATE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/
 
+// Whether a string is not well-formed Unicode, and so has no RFC 8785 form.
+export const hasLoneSurrogate = (s: string): boolean => LONE_SURROGATE.test(s)
+
 function str (s: string): string {
   // The RFC requires well-formed Unicode; JSON.stringify would escape a lone
   // surrogate rather than refuse it.
-  if (LONE_SURROGATE.test(s)) throw new CanonicalError(`cannot canonicalise a string holding a lone surrogate: ${JSON.stringify(s)}`)
+  if (hasLoneSurrogate(s)) throw new CanonicalError(`cannot canonicalise a string holding a lone surrogate: ${JSON.stringify(s)}`)
   return JSON.stringify(s)
 }
 

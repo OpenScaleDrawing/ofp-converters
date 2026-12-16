@@ -4,7 +4,9 @@
 // the residue is taken against the original, less what the load removes. See
 // DESIGN-NOTES.md, "Reading a SimpleDraw file".
 
+import { hasLoneSurrogate } from '../util/jcs.ts'
 import { clone, isJsonObject, type Json, type JsonObject } from '../util/json.ts'
+import { formatPointer } from '../util/pointer.ts'
 
 // The element arrays of `data`, in the order the format lists them.
 export const ELEMENT_ARRAYS = ['points', 'lines', 'curves', 'lineItems', 'items', 'texts', 'ellipses'] as const
@@ -22,9 +24,11 @@ export const ARRAY_OF_TYPE: Readonly<Record<string, ElementArray>> = {
   text: 'texts',
   ellipse: 'ellipses'
 }
+const TYPE_OF_ARRAY = Object.fromEntries(Object.entries(ARRAY_OF_TYPE).map(([t, a]) => [a, t])) as Readonly<Record<ElementArray, string>>
 
-// The format version this reader is written for. A file at a higher version is
-// read as it is: the app runs no step on it.
+// The format version this reader is written for. The format names the versions
+// 0 (absent) to this one; a file declaring any other is refused, because what the
+// app does with it, and so what it shows, cannot be known from the format.
 export const CURRENT_FORMAT_VERSION = 4
 
 // The canvas size limits: a width or height at or below 0, or above this, makes
@@ -51,6 +55,24 @@ export class LoadRefusedError extends RefusedError {
 // The file's ids cannot key a residue.
 export class IdRefusedError extends RefusedError {
   constructor (reasons: string[]) { super('the file\'s ids cannot be converted', reasons) }
+}
+
+// The file declares a format version the format does not name.
+export class VersionRefusedError extends RefusedError {
+  constructor (reasons: string[]) { super('the file\'s format version cannot be converted', reasons) }
+}
+
+// An element's `type` is not the one its array holds, so the file and the
+// converter's rebuild would put it in different arrays.
+export class TypeRefusedError extends RefusedError {
+  constructor (reasons: string[]) { super('the file\'s element types cannot be converted', reasons) }
+}
+
+// The file holds a value the converter cannot carry: a key that cannot be written
+// as a property, a number JSON cannot hold, a string that is not well-formed
+// Unicode, or a canvas too small to write.
+export class ValueRefusedError extends RefusedError {
+  constructor (reasons: string[]) { super('the file holds values the converter cannot carry', reasons) }
 }
 
 const BOM = '﻿'
@@ -115,7 +137,7 @@ export function headerRefusal (file: Json): string | undefined {
   return undefined
 }
 
-// Every reason the app would refuse the file (FR's list of load failures). An
+// Every reason the app would refuse the file (the format's list of load failures). An
 // element array that is not an array is refused too: the app reads it as one.
 export function refusals (file: Json): string[] {
   const header = headerRefusal(file)
@@ -152,6 +174,60 @@ export function idProblems (file: JsonObject): string[] {
       const first = seen.get(id)
       if (first !== undefined) out.push(`${id} is used twice (${first} and ${list}[${i}])`)
       else seen.set(id, `${list}[${i}]`)
+    })
+  }
+  return out
+}
+
+// Why the file's `formatVersion` cannot be converted, or undefined: absent, or one
+// of the whole numbers the format names, is accepted.
+export function formatVersionProblem (file: JsonObject): string | undefined {
+  if (!Object.hasOwn(file, 'formatVersion')) return undefined
+  const v = file.formatVersion
+  if (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= CURRENT_FORMAT_VERSION) return undefined
+  return `formatVersion ${JSON.stringify(v) ?? String(v)} is not one of the versions the format names (0 to ${CURRENT_FORMAT_VERSION})`
+}
+
+// Values the converter cannot carry, each named by its JSON pointer: a key
+// `__proto__` (no entry can write it as a property), a number that is not finite
+// (JSON.parse reads 1e400 as Infinity, which JSON cannot write back), and a key or
+// string holding a lone surrogate (RFC 8785, which the comparison uses, has no
+// form for it).
+export function valueProblems (file: Json): string[] {
+  const out: string[] = []
+  const walk = (v: Json, at: string[]): void => {
+    if (typeof v === 'number') {
+      if (!Number.isFinite(v)) out.push(`${formatPointer(at)} is ${v}, which JSON cannot hold`)
+    } else if (typeof v === 'string') {
+      if (hasLoneSurrogate(v)) out.push(`${formatPointer(at)} holds a lone surrogate`)
+    } else if (Array.isArray(v)) {
+      v.forEach((x, i) => walk(x, [...at, String(i)]))
+    } else if (isJsonObject(v)) {
+      for (const k of Object.keys(v)) {
+        if (k === '__proto__') out.push(`${formatPointer([...at, k])} is a key the converter cannot write`)
+        else if (hasLoneSurrogate(k)) out.push(`a key under ${JSON.stringify(formatPointer(at))} holds a lone surrogate`)
+        else walk(v[k], [...at, k])
+      }
+    }
+  }
+  walk(file, [])
+  return out
+}
+
+// Elements whose `type` is not the one their array holds, or that have none. The
+// export classifies an element by its array and the import places it by its
+// `type`, so the two must agree.
+export function typeProblems (file: JsonObject): string[] {
+  const data = file.data as JsonObject
+  const out: string[] = []
+  for (const list of ELEMENT_ARRAYS) {
+    const arr = data[list]
+    if (!Array.isArray(arr)) continue
+    const want = TYPE_OF_ARRAY[list]
+    arr.forEach((el, i) => {
+      if (!isJsonObject(el) || el.type === want) return
+      const which = isString(el.id) ? el.id : `${list}[${i}]`
+      out.push(Object.hasOwn(el, 'type') ? `${which} has type ${JSON.stringify(el.type)}, not "${want}"` : `${which} has no type`)
     })
   }
   return out
@@ -244,15 +320,25 @@ export const isLoadableColour = (v: Json | undefined): boolean =>
 const TRACKS = ['Primary', 'Secondary', 'Tertiary'] as const
 
 // Reads the file as the app loads it. Throws RefusedError for a file the app
-// refuses, and for one whose ids the converter cannot key a residue by.
+// refuses, and for one the converter cannot carry: a format version the format
+// does not name, a value with no JSON or canonical form, ids that cannot key a
+// residue, or an element whose type is not its array's. Types are checked on
+// the target, so an element the load removes is never refused for its type.
 export function loadSimpleDraw (input: string | Json): LoadView {
   const original = typeof input === 'string' ? parseSimpleDraw(input) : clone(input)
   const refused = refusals(original)
   if (refused.length > 0) throw new LoadRefusedError(refused)
   const file = original as JsonObject
+  const version = formatVersionProblem(file)
+  if (version !== undefined) throw new VersionRefusedError([version])
+  const values = valueProblems(file)
+  if (values.length > 0) throw new ValueRefusedError(values)
   const ids = idProblems(file)
   if (ids.length > 0) throw new IdRefusedError(ids)
-  return loadView(file)
+  const lv = loadView(file)
+  const types = typeProblems(lv.target)
+  if (types.length > 0) throw new TypeRefusedError(types)
+  return lv
 }
 
 // The load view of a file that passes `refusals` and `idProblems`.
@@ -394,7 +480,8 @@ function migrate (view: JsonObject, repairs: Repair[]): string[] {
   const version = declared === undefined ? 0 : declared
   const lines = Array.isArray(data.lines) ? (data.lines as Json[]).filter(isJsonObject) : []
   if (typeof version === 'number' && version < CURRENT_FORMAT_VERSION) {
-    for (let to = Math.floor(version) + 1; to <= CURRENT_FORMAT_VERSION; to++) {
+    // Never more steps than the format has, whatever the version.
+    for (let to = Math.max(Math.floor(version) + 1, 1); to <= CURRENT_FORMAT_VERSION; to++) {
       ran.push(String(to))
       if (to === 2) {
         const items = Array.isArray(data.items) ? (data.items as Json[]).filter(isJsonObject) : []
@@ -411,7 +498,9 @@ function migrate (view: JsonObject, repairs: Repair[]): string[] {
           for (const t of TRACKS) {
             const at = l[`show${t}MeasurementAt`]
             if (at === undefined) continue
-            for (const k of [`show${t}LengthAt`, `show${t}IntervalsAt`]) {
+            // The tertiary track has a length but no intervals.
+            const kinds = t === 'Tertiary' ? ['Length'] : ['Length', 'Intervals']
+            for (const k of kinds.map(kind => `show${t}${kind}At`)) {
               if (l[k] === undefined) {
                 l[k] = at
                 repairs.push({ id: l.id as string, what: `${k} from show${t}MeasurementAt` })
@@ -431,11 +520,13 @@ function migrate (view: JsonObject, repairs: Repair[]): string[] {
     view.formatVersion = CURRENT_FORMAT_VERSION
   }
   ran.push('always')
+  // A line that also has the newer fields keeps them: like the other migrations,
+  // this writes only where absent.
   for (const l of lines) {
     if (l.showDimension !== true) continue
     delete l.showDimension
-    l.showPrimaryMeasurement = 'length'
-    l.showPrimaryMeasurementAt = 'adjacent'
+    if (l.showPrimaryMeasurement === undefined) l.showPrimaryMeasurement = 'length'
+    if (l.showPrimaryMeasurementAt === undefined) l.showPrimaryMeasurementAt = 'adjacent'
     repairs.push({ id: l.id as string, what: 'showDimension read as a primary length, adjacent' })
   }
   for (const list of ELEMENT_ARRAYS) {

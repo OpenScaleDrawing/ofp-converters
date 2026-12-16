@@ -72,24 +72,27 @@ export default function suite (s: SuiteContext): Case[] {
       id: 'load/migrations',
       run () {
         const circle = { id: 'i-c', type: 'item', itemType: 'ellipse', x: 0, y: 0, itemAttributes: {} }
-        const measured = { id: 'l-m', type: 'line', start: 'p-1', end: 'p-2', showPrimaryMeasurementAt: 'edges', showSecondaryMeasurementAt: 'adjacent', showSecondaryLengthAt: 'adjacent + edges' }
+        const measured = { id: 'l-m', type: 'line', start: 'p-1', end: 'p-2', showPrimaryMeasurementAt: 'edges', showSecondaryMeasurementAt: 'adjacent', showSecondaryLengthAt: 'adjacent + edges', showTertiaryMeasurementAt: 'edges' }
         const hidden = { id: 'l-h', type: 'line', start: 'p-1', end: 'p-2', showPrimaryLength: 'never', showPrimaryIntervals: 'never', showSecondaryMeasurement: 'never', showTertiaryLength: 'never' }
         const hiddenWall = { ...hidden, id: 'l-w', lineType: 'internalWall' }
         const contextual = { id: 'l-c', type: 'line', start: 'p-1', end: 'p-2' }
         const old = { id: 'l-o', type: 'line', start: 'p-1', end: 'p-2', showDimension: true, selected: true, highlighted: false }
+        const both = { id: 'l-b', type: 'line', start: 'p-1', end: 'p-2', showDimension: true, showPrimaryMeasurement: 'intervals', showPrimaryMeasurementAt: 'edges' }
         const points: JsonObject[] = [{ id: 'p-1', type: 'point', x: 0, y: 0, selected: false }, { id: 'p-2', type: 'point', x: 1, y: 0 }]
-        const data: JsonObject = { points, lines: [measured, hidden, hiddenWall, contextual, old], items: [circle] }
+        const data: JsonObject = { points, lines: [measured, hidden, hiddenWall, contextual, old, both], items: [circle] }
 
         const unversioned = file(clone(data))
         delete unversioned.formatVersion
         const v0 = loadSimpleDraw(unversioned)
         check(show(v0.migrations) === show(['1', '2', '3', '4', 'always']) && v0.view.formatVersion === 4, `version 0: ${show(v0.migrations)}, now ${show(v0.view.formatVersion)}`)
         same('a circle at version 0', byId(v0, 'items', 'i-c')!, { ...circle, itemAttributes: { outlinePosition: 'centered' } })
-        same('a line\'s older placement at version 0', byId(v0, 'lines', 'l-m')!, { ...measured, showPrimaryLengthAt: 'edges', showPrimaryIntervalsAt: 'edges', showSecondaryIntervalsAt: 'adjacent' })
+        // The tertiary track has no intervals, so it gains only a length placement.
+        same('a line\'s older placement at version 0', byId(v0, 'lines', 'l-m')!, { ...measured, showPrimaryLengthAt: 'edges', showPrimaryIntervalsAt: 'edges', showSecondaryIntervalsAt: 'adjacent', showTertiaryLengthAt: 'edges' })
         same('a plain line hidden on every track', byId(v0, 'lines', 'l-h')!, { ...hidden, measureToLine: false })
         same('a wall hidden on every track', byId(v0, 'lines', 'l-w')!, hiddenWall)
         same('a plain line with no display fields', byId(v0, 'lines', 'l-c')!, contextual)
         same('showDimension, and the old editor flags', byId(v0, 'lines', 'l-o')!, { id: 'l-o', type: 'line', start: 'p-1', end: 'p-2', showPrimaryMeasurement: 'length', showPrimaryMeasurementAt: 'adjacent' })
+        same('showDimension beside the field it became', byId(v0, 'lines', 'l-b')!, { id: 'l-b', type: 'line', start: 'p-1', end: 'p-2', showPrimaryMeasurement: 'intervals', showPrimaryMeasurementAt: 'edges', showPrimaryLengthAt: 'edges', showPrimaryIntervalsAt: 'edges' })
         same('a point\'s old editor flags', byId(v0, 'points', 'p-1')!, { id: 'p-1', type: 'point', x: 0, y: 0 })
         // The original is kept as written, for the residue.
         same('the original', (v0.target.data as JsonObject).lines, data.lines)
@@ -101,8 +104,6 @@ export default function suite (s: SuiteContext): Case[] {
         check(show(v4.migrations) === show(['always']), `version 4: ${show(v4.migrations)}`)
         same('a line\'s older placement at version 4', byId(v4, 'lines', 'l-m')!, measured)
         same('the hidden plain line at version 4', byId(v4, 'lines', 'l-h')!, hidden)
-        const v9 = loadSimpleDraw(file(clone(data), { formatVersion: 9 }))
-        check(v9.view.formatVersion === 9 && show(v9.migrations) === show(['always']), `version 9: ${show(v9.migrations)}, now ${show(v9.view.formatVersion)}`)
       }
     },
     {
