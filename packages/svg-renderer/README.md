@@ -95,6 +95,13 @@ browser needs a bundler (esbuild, Vite, webpack and the like). `npm run
 bundle` writes such a bundle to `review/`, and `tools/browser-smoke.html`
 loads it to render the OFP examples in a real browser.
 
+The drawing's units are metres, so its text is very small in its own
+coordinates and scaled up for display. With caret browsing on (F7 in Chrome
+and Edge), clicking a label shows the browser's text caret at that scale: a
+large blinking black block. A viewer that doesn't need its drawings' text to
+be selectable can set `user-select: none` on the `<svg>`, as the review page
+does.
+
 ## Using it from another project
 
 The packages are not published; a project depends on them through `file:`

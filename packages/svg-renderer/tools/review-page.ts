@@ -79,6 +79,7 @@ h3 { font-size: 0.9rem; margin: 0 0 0.5rem; color: #555; }
 .cell { flex: 1 1 28rem; }
 .svg { border: 1px solid #ddd; background: #fff; }
 .svg svg { width: 100%; height: auto; max-height: 36rem; display: block; }
+.svg svg { user-select: none; }
 ul, .none { font-size: 0.8rem; color: #444; }
 </style>
 </head>
