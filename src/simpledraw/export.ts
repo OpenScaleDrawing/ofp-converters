@@ -1,0 +1,130 @@
+// The export, SimpleDraw to OFP. The file is read as the app loads it; core is
+// written by the forward rules; the residue is what the import path, run on that
+// core, does not give back; and before anything is returned, the serialised bytes
+// are read back through the real import and must give the original exactly (the
+// write-time check). See DESIGN-NOTES.md, "The file level" and "The write-time
+// check".
+
+import { checkOfp, isClean } from '../ofp/checks.ts'
+import { inSchemaOrder } from '../ofp/key-order.ts'
+import { READ_AS_VERSION } from '../ofp/defaults.ts'
+import { firstDifference } from '../util/diff.ts'
+import { sha256Hex } from '../util/hash.ts'
+import { CanonicalError, canonicalJson } from '../util/jcs.ts'
+import { clone, type Json, type JsonObject } from '../util/json.ts'
+import { fileResidue } from './file-residue.ts'
+import { importOfp } from './import/index.ts'
+import { readOfp } from './import/read.ts'
+import { rebuild } from './import/rebuild.ts'
+import { unlandedSimpleDrawKinds } from './landed.ts'
+import { ELEMENT_ARRAYS, RefusedError, loadSimpleDraw, type Removed, type Repair } from './load.ts'
+import { canvasFromView, forwardHeader, headerEntries } from './sections/envelope.ts'
+import { freePoints } from './sections/points.ts'
+
+// A file holding kinds this build does not convert yet.
+export class NotConvertedError extends RefusedError {
+  readonly kinds: string[]
+  constructor (kinds: string[]) {
+    super('this version of the converter does not convert every kind in this file yet', [`not yet converted: ${kinds.join(', ')}`])
+    this.kinds = kinds
+  }
+}
+
+// The file written does not read back as the original: a converter bug. Nothing
+// is returned, so nothing can be written.
+export class WriteCheckError extends Error {
+  readonly pointer: string | undefined
+  constructor (message: string, pointer?: string) {
+    super(message)
+    this.pointer = pointer
+  }
+}
+
+export interface ExportOptions {
+  // Test only: changes the OFP document after it is complete and before it is
+  // serialised, so a test can show the write-time check stops a faulty file.
+  fault?: (doc: JsonObject) => void
+}
+
+export interface ExportResult {
+  ofp: JsonObject
+  bytes: Uint8Array
+  // The SHA-256 of the bytes the write-time check read back.
+  checkedSha256: string
+  // What the load removes, which the OFP file does not hold.
+  removed: Removed[]
+  attachmentsRemoved: string[]
+  // What the load changed silently, which the forward rules read.
+  repairs: Repair[]
+}
+
+// The data arrays whose rebuilt order differs from the original's, each with the
+// original's ids.
+function orderOf (rebuilt: JsonObject, target: JsonObject): Record<string, Json> {
+  const out: Record<string, Json> = {}
+  const r = rebuilt.data as JsonObject
+  const t = target.data as JsonObject
+  for (const list of ELEMENT_ARRAYS) {
+    const want = Array.isArray(t[list]) ? (t[list] as JsonObject[]).map(el => el.id as string) : []
+    const got = Array.isArray(r[list]) ? (r[list] as JsonObject[]).map(el => el.id) : []
+    if (want.length > 0 && want.some((id, i) => id !== got[i])) out[list] = want
+  }
+  return out
+}
+
+function canonical (v: Json, what: string): string {
+  try {
+    return canonicalJson(v)
+  } catch (e) {
+    if (e instanceof CanonicalError) throw new WriteCheckError(`${what} cannot be compared: ${e.message}`)
+    throw e
+  }
+}
+
+// Reads `bytes` back through the import and compares the result with `target`.
+// Returns the SHA-256 of the bytes read.
+function writeTimeCheck (bytes: Uint8Array, target: JsonObject): string {
+  const checked = sha256Hex(bytes)
+  const back = importOfp(bytes)
+  if (!back.ok) throw new WriteCheckError(`the file written does not import: ${back.reason}`)
+  if (canonical(back.simpledraw, 'the file read back') !== canonical(target, 'the original')) {
+    const at = firstDifference(back.simpledraw, target)
+    throw new WriteCheckError(`the file written does not read back as the original: they differ at ${JSON.stringify(at)}`, at)
+  }
+  const doc = JSON.parse(new TextDecoder().decode(bytes)) as Json
+  const issues = checkOfp(doc)
+  if (!isClean(issues)) {
+    const all = [...issues.schemaErrors.map(e => e.message), ...issues.referenceIssues.map(i => JSON.stringify(i)), ...issues.ringIssues.map(i => JSON.stringify(i))]
+    throw new WriteCheckError(`the file written is not valid OFP: ${all.join('; ')}`)
+  }
+  return checked
+}
+
+export function toOfp (input: string | Json, options: ExportOptions = {}): ExportResult {
+  const lv = loadSimpleDraw(input)
+  const unlanded = unlandedSimpleDrawKinds(lv.view)
+  if (unlanded.length > 0) throw new NotConvertedError(unlanded)
+
+  const core: JsonObject = { openfloorplan: READ_AS_VERSION, ...forwardHeader(lv.view) }
+  const canvas = canvasFromView(core)
+  if (canvas === undefined) throw new Error('the canvas view the export wrote gives no canvas')
+  const { set, unset, guard } = headerEntries(lv.target, core, canvas)
+  const elements: Json[] = freePoints(lv.target).map(p => clone(p))
+
+  // The import path, run on the core just written with the header's residue and
+  // the elements with no core form, gives the order every array is rebuilt in.
+  const withoutOrder = clone(core)
+  const partial = fileResidue({ set, unset, guard, elements })
+  if (partial) withoutOrder.extensions = { simpledraw: partial }
+  const { file: rebuilt } = rebuild(readOfp(withoutOrder))
+  const order = orderOf(rebuilt, lv.target)
+
+  const doc = clone(core)
+  const residue = fileResidue({ set, unset, guard, elements, order })
+  if (residue) doc.extensions = { simpledraw: residue }
+  options.fault?.(doc)
+  const ofp = inSchemaOrder(doc)
+  const bytes = new TextEncoder().encode(JSON.stringify(ofp, null, 2) + '\n')
+  const checkedSha256 = writeTimeCheck(bytes, lv.target)
+  return { ofp, bytes, checkedSha256, removed: lv.removed, attachmentsRemoved: lv.attachmentsRemoved, repairs: lv.repairs }
+}

@@ -1,0 +1,283 @@
+// The whole-file rebuild: an OFP document back to a SimpleDraw file. It is the one
+// path both directions use: an import runs it on another tool's file, and an
+// export runs it on the file it has just written, to find the residue and to check
+// that file. In order: the header, and the file residue's header entries; the
+// elements, in that header's context, and their residues; the file residue's
+// `elements`; text attachments checked as the load checks them; `order`; and last,
+// the move that centres the drawing on SimpleDraw's canvas. See DESIGN-NOTES.md,
+// "The file level".
+
+import { applyInPlace, ApplyError } from '../../util/diff.ts'
+import { clone, isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
+import { PointerError } from '../../util/pointer.ts'
+import { roundLength } from '../../util/round.ts'
+import { applyCarriers, type ById, type Carrier, type Conflict, type Validate } from '../residue.ts'
+import { ARRAY_OF_TYPE, ELEMENT_ARRAYS, elementRefusal, headerRefusal, isElementArray, type ElementArray } from '../load.ts'
+import {
+  DEFAULT_CANVAS, GUARDED_KEYS, canvasFromView, entryKey, outsideHeaderDomain, rebuildHeader, type Canvas
+} from '../sections/envelope.ts'
+import { unlandedOfpElements } from '../landed.ts'
+import type { ReadOfp } from './read.ts'
+
+export interface IgnoredEntry {
+  // `set`, `unset`, or `order` (an `order` key).
+  part: string
+  pointer: string
+  reason: string
+}
+
+export interface DroppedEntry {
+  // The entry's place in the file residue's `elements`, and its id if it has one.
+  index: number
+  id?: string
+  reason: string
+}
+
+export interface RebuildNotes {
+  // Header entries and `order` keys SimpleDraw could not use.
+  ignored: IgnoredEntry[]
+  // Parts of the file residue that were not what that part holds.
+  ignoredParts: { part: string, reason: string }[]
+  // Header entries whose guard no longer matches: the edit in core wins.
+  staleGuarded: string[]
+  // File-residue `elements` entries that could not be placed.
+  dropped: DroppedEntry[]
+  // Residues not applied: a conflict with an earlier carrier, or a failure.
+  conflicts: Conflict[]
+  failed: { carrier: string, reason: string }[]
+  // Texts whose attachment was removed, as the load would remove it.
+  attachmentsRemoved: string[]
+  // OFP elements of kinds this build does not convert yet.
+  notConverted: { list: string, index: number, id: string | undefined, kind: string }[]
+  // Where the canvas came from, and the move.
+  canvas: { fromView: boolean, notABox: boolean, clamped: boolean, move: [number, number] }
+  // The version the file declared, when it was read as another.
+  otherVersion?: string
+}
+
+// The SimpleDraw elements rebuilt from core, before any residue: each with the
+// array it belongs in and the OFP elements whose rebuild made it (a point several
+// walls share has several).
+export interface Rebuilt {
+  elements: ById
+  owners: Map<string, Set<string>>
+  carriers: Carrier[]
+}
+
+// Checks a carrier's SimpleDraw elements once its residue applies: each must be
+// one the load accepts, in the array its `type` names, under its own id; and the
+// carrier may not take an id another element was placed under. A point that the
+// rebuild gave to several carriers (a joined corner) is one claim, shared by all.
+// `owners` grows as carriers are kept, so a later carrier cannot take an id an
+// earlier one placed.
+export function placementValidator (owners: Map<string, Set<string>>): Validate {
+  return (elements, touched, carrier, before) => {
+    for (const id of touched) {
+      const el = Object.hasOwn(elements, id) ? elements[id] : undefined
+      if (el === undefined) continue
+      const list = typeof el.type === 'string' && Object.hasOwn(ARRAY_OF_TYPE, el.type) ? ARRAY_OF_TYPE[el.type] : undefined
+      if (list === undefined) return `${id} has no element type SimpleDraw knows`
+      if (el.id !== id) return `${id} would be given the id ${JSON.stringify(el.id)}`
+      const refused = elementRefusal(list, el)
+      if (refused !== undefined) return refused
+      const by = owners.get(id)
+      if (by !== undefined && !by.has(carrier.id)) return `${id} is already placed by ${[...by].join(', ')}`
+      if (by === undefined && before[id] !== undefined) return `${id} is already placed`
+    }
+    for (const id of touched) {
+      if (!Object.hasOwn(elements, id)) continue
+      const by = owners.get(id)
+      if (by === undefined) owners.set(id, new Set([carrier.id]))
+    }
+    return undefined
+  }
+}
+
+const isString = (v: Json | undefined): v is string => typeof v === 'string'
+
+// The canvas an import uses: the canvas view's box when the file has a usable one;
+// otherwise a new drawing's, with nothing moved.
+function canvasOf (doc: JsonObject): { canvas: Canvas, fromView: boolean } {
+  const fromView = canvasFromView(doc)
+  if (fromView) return { canvas: fromView, fromView: true }
+  return { canvas: { width: DEFAULT_CANVAS, height: DEFAULT_CANVAS, move: [0, 0], notABox: false, clamped: false }, fromView: false }
+}
+
+// The header, with the file residue's header entries that apply: each inside the
+// header domain, each on a guarded key only with a guard that matched, and each
+// leaving a header the load accepts. An entry that fails is ignored and noted.
+function header (read: ReadOfp, canvas: Canvas, notes: RebuildNotes): JsonObject {
+  const h = rebuildHeader(read.doc, canvas)
+  const r = read.fileResidue
+  if (!r) return h
+  const entries: { op: 'set' | 'unset', pointer: string, value?: Json }[] = [
+    ...Object.entries(r.set ?? {}).map(([pointer, value]) => ({ op: 'set' as const, pointer, value })),
+    ...(r.unset ?? []).map(pointer => ({ op: 'unset' as const, pointer }))
+  ]
+  for (const e of entries) {
+    const ignore = (reason: string): void => { notes.ignored.push({ part: e.op, pointer: e.pointer, reason }) }
+    const outside = outsideHeaderDomain(e.pointer, e.op, e.value)
+    if (outside !== undefined) { ignore(outside); continue }
+    const key = entryKey(e.pointer)!
+    if (GUARDED_KEYS.includes(key)) {
+      const matched = read.guards.get(e.pointer)
+      if (matched === undefined) { ignore(`${key} is taken from core, and the entry has no guard`); continue }
+      if (!matched) { notes.staleGuarded.push(e.pointer); continue }
+    }
+    const next = clone(h)
+    try {
+      applyInPlace(next, e.op === 'set' ? { set: { [e.pointer]: e.value! } } : { unset: [e.pointer] })
+    } catch (err) {
+      if (!(err instanceof ApplyError) && !(err instanceof PointerError)) throw err
+      ignore(err.message)
+      continue
+    }
+    const refused = headerRefusal(next)
+    if (refused !== undefined) { ignore(`SimpleDraw would not load the result: ${refused}`); continue }
+    for (const k of Object.keys(h)) delete h[k]
+    Object.assign(h, next)
+  }
+  return h
+}
+
+// The elements rebuilt from core. Only the file level is converted so far, so
+// there are none; the residue validation still runs, on no carriers.
+function rebuildElements (_read: ReadOfp): Rebuilt {
+  return { elements: {}, owners: new Map(), carriers: [] }
+}
+
+// The file residue's `elements`: each goes in the array its `type` names, if the
+// load accepts it, its id is not already placed, and its references (a door's
+// `line`, a line's `start` and `end`) resolve against the elements placed and the
+// other entries; dropping one can leave another unresolved, so this repeats until
+// nothing more drops.
+function placeEntries (entries: readonly Json[], placed: ById, notes: RebuildNotes): { list: ElementArray, el: JsonObject }[] {
+  let kept: { index: number, list: ElementArray, el: JsonObject }[] = []
+  const ids = new Set(Object.keys(placed))
+  entries.forEach((el, index) => {
+    const drop = (reason: string, id?: string): void => { notes.dropped.push({ index, ...(id !== undefined ? { id } : {}), reason }) }
+    if (!isJsonObject(el)) return drop('it is not an object')
+    const id = isString(el.id) ? el.id : undefined
+    const list = isString(el.type) && Object.hasOwn(ARRAY_OF_TYPE, el.type) ? ARRAY_OF_TYPE[el.type] : undefined
+    if (list === undefined) return drop('it has no element type SimpleDraw knows', id)
+    const refused = elementRefusal(list, el)
+    if (refused !== undefined) return drop(`SimpleDraw would not load it: ${refused}`, id)
+    if (id === undefined) return drop('it has no id')
+    if (ids.has(id)) return drop(`its id ${id} is already placed`, id)
+    ids.add(id)
+    kept.push({ index, list, el: clone(el) })
+  })
+  const listOf = new Map<string, string>()
+  for (const [id, el] of Object.entries(placed)) if (isString(el.type)) listOf.set(id, ARRAY_OF_TYPE[el.type] ?? '')
+  for (;;) {
+    const lists = new Map(listOf)
+    for (const k of kept) lists.set(k.el.id as string, k.list)
+    const unresolved = (k: { list: ElementArray, el: JsonObject }): string | undefined => {
+      if (k.list === 'lineItems' && lists.get(k.el.line as string) !== 'lines') return `its line ${String(k.el.line)} is not there`
+      if (k.list === 'lines') {
+        for (const end of ['start', 'end']) if (lists.get(k.el[end] as string) !== 'points') return `its ${end} point ${String(k.el[end])} is not there`
+      }
+      return undefined
+    }
+    const next = kept.filter(k => {
+      const why = unresolved(k)
+      if (why !== undefined) notes.dropped.push({ index: k.index, id: k.el.id as string, reason: why })
+      return why === undefined
+    })
+    if (next.length === kept.length) break
+    kept = next
+  }
+  notes.dropped.sort((a, b) => a.index - b.index)
+  return kept
+}
+
+// Removes each text attachment whose target or a dependency is not an item, as
+// the load would. The text keeps its `x` and `y`.
+function checkAttachments (data: JsonObject, notes: RebuildNotes): void {
+  const items = new Set((Array.isArray(data.items) ? data.items : []).map(i => (isJsonObject(i) ? i.id : undefined)))
+  for (const t of Array.isArray(data.texts) ? data.texts : []) {
+    if (!isJsonObject(t) || !Object.hasOwn(t, 'attachment')) continue
+    const a = t.attachment
+    const deps = isJsonObject(a) && Array.isArray(a.deps) ? a.deps : []
+    if (isJsonObject(a) && isString(a.target) && items.has(a.target) && deps.every(d => isString(d) && items.has(d))) continue
+    delete t.attachment
+    notes.attachmentsRemoved.push(String(t.id))
+  }
+}
+
+// Puts each listed array in the order `order` gives: the ids it lists that the
+// array holds, in that order, then the rest as they were.
+function applyOrder (data: JsonObject, order: Record<string, Json>, notes: RebuildNotes): void {
+  for (const [key, ids] of Object.entries(order)) {
+    const ignore = (reason: string): void => { notes.ignored.push({ part: 'order', pointer: key, reason }) }
+    if (!isElementArray(key)) { ignore('it is not an element array'); continue }
+    if (!Array.isArray(ids) || !ids.every(isString)) { ignore('it is not a list of ids'); continue }
+    const arr = data[key]
+    if (!Array.isArray(arr)) continue
+    const byId = new Map(arr.map(el => [isJsonObject(el) ? el.id : undefined, el] as const))
+    const first: Json[] = []
+    const taken = new Set<Json>()
+    for (const id of ids) {
+      if (!byId.has(id) || taken.has(byId.get(id)!)) continue
+      first.push(byId.get(id)!)
+      taken.add(byId.get(id)!)
+    }
+    data[key] = [...first, ...arr.filter(el => !taken.has(el))]
+  }
+}
+
+// The move, applied to the coordinates of points, items and texts, rounded to
+// OFP's length precision. Nothing else holds an absolute position.
+function applyMove (data: JsonObject, [dx, dy]: [number, number]): void {
+  if (dx === 0 && dy === 0) return
+  for (const list of ['points', 'items', 'texts']) {
+    for (const el of Array.isArray(data[list]) ? data[list] : []) {
+      if (!isJsonObject(el)) continue
+      if (typeof el.x === 'number') el.x = roundLength(el.x + dx)
+      if (typeof el.y === 'number') el.y = roundLength(el.y + dy)
+    }
+  }
+}
+
+export function rebuild (read: ReadOfp): { file: JsonObject, notes: RebuildNotes } {
+  const { canvas, fromView } = canvasOf(read.doc)
+  const notes: RebuildNotes = {
+    ignored: [],
+    ignoredParts: read.ignoredParts,
+    staleGuarded: [],
+    dropped: [],
+    conflicts: [],
+    failed: [],
+    attachmentsRemoved: [],
+    notConverted: unlandedOfpElements(read.doc),
+    canvas: { fromView, notABox: canvas.notABox, clamped: canvas.clamped, move: canvas.move },
+    ...(read.otherVersion !== undefined ? { otherVersion: read.otherVersion } : {})
+  }
+  const file = header(read, canvas, notes)
+  const data = file.data as JsonObject
+
+  const rebuilt = rebuildElements(read)
+  const applied = applyCarriers(rebuilt.elements, rebuilt.carriers, placementValidator(rebuilt.owners))
+  notes.conflicts = applied.conflicts
+  notes.failed = applied.failed
+  const placed: ById = {}
+  for (const [id, el] of Object.entries(applied.elements)) placed[id] = el
+
+  const kept = placeEntries(read.fileResidue?.elements ?? [], placed, notes)
+  const byList = new Map<ElementArray, Json[]>()
+  for (const el of Object.values(placed)) {
+    const list = ARRAY_OF_TYPE[el.type as string]
+    byList.set(list, [...(byList.get(list) ?? []), el])
+  }
+  for (const k of kept) byList.set(k.list, [...(byList.get(k.list) ?? []), k.el])
+  for (const list of ELEMENT_ARRAYS) {
+    const els = byList.get(list)
+    if (!els || els.length === 0) continue
+    data[list] = [...(Array.isArray(data[list]) ? data[list] : []), ...els]
+  }
+
+  checkAttachments(data, notes)
+  if (read.fileResidue?.order) applyOrder(data, read.fileResidue.order, notes)
+  applyMove(data, canvas.move)
+  return { file, notes }
+}

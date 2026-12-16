@@ -100,3 +100,25 @@ export function valueAt (v: Json | undefined, tokens: readonly string[]): Json |
   }
   return cur
 }
+
+// The pointer of the first place two values differ as JSON, or undefined if they
+// are equal: objects are walked in RFC 8785's key order (UTF-16 code units), arrays
+// by index, so the answer does not depend on either side's key order. A key on one
+// side only, or an array of another length, differs at that key or array.
+export function firstDifference (a: Json | undefined, b: Json | undefined, at: string[] = []): string | undefined {
+  if (jsonEqual(a, b)) return undefined
+  if (isJsonObject(a) && isJsonObject(b)) {
+    const keys = [...new Set([...Object.keys(a), ...Object.keys(b)])].sort()
+    for (const k of keys) {
+      const d = firstDifference(Object.hasOwn(a, k) ? a[k] : undefined, Object.hasOwn(b, k) ? b[k] : undefined, [...at, k])
+      if (d !== undefined) return d
+    }
+  }
+  if (Array.isArray(a) && Array.isArray(b) && a.length === b.length) {
+    for (let i = 0; i < a.length; i++) {
+      const d = firstDifference(a[i], b[i], [...at, String(i)])
+      if (d !== undefined) return d
+    }
+  }
+  return formatPointer(at)
+}

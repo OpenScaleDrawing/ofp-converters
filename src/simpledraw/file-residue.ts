@@ -1,0 +1,71 @@
+// The file residue: the top-level `extensions.simpledraw`. It holds the header's
+// residue (`set`, `unset`, and a `guard` for each entry on a key the rebuild takes
+// from core), the SimpleDraw elements with no core form (`elements`), and the
+// original order of each `data` array whose rebuilt order differs (`order`). It
+// has no fingerprint: each part applies on its own evidence. See DESIGN-NOTES.md,
+// "The file level".
+
+import { isJsonObject, type Json, type JsonObject } from '../util/json.ts'
+
+export interface FileResidue {
+  set?: Record<string, Json>
+  unset?: string[]
+  guard?: Record<string, string>
+  elements?: Json[]
+  order?: Record<string, Json>
+}
+
+// A part of a file residue that is not what that part holds. It is ignored, and
+// reported, and the other parts still apply.
+export interface IgnoredPart {
+  part: string
+  reason: string
+}
+
+const isStrings = (v: Json): v is string[] => Array.isArray(v) && v.every(x => typeof x === 'string')
+
+// The file residue a document carries, with each malformed part left out and
+// named. No `extensions.simpledraw` object means no file residue.
+export function readFileResidue (doc: JsonObject): { residue: FileResidue, ignored: IgnoredPart[] } | undefined {
+  const ext = isJsonObject(doc.extensions) ? doc.extensions.simpledraw : undefined
+  if (!isJsonObject(ext)) return undefined
+  const residue: FileResidue = {}
+  const ignored: IgnoredPart[] = []
+  if (Object.hasOwn(ext, 'set')) {
+    if (isJsonObject(ext.set)) residue.set = ext.set
+    else ignored.push({ part: 'set', reason: 'not an object' })
+  }
+  if (Object.hasOwn(ext, 'unset')) {
+    if (isStrings(ext.unset)) residue.unset = ext.unset
+    else ignored.push({ part: 'unset', reason: 'not a list of strings' })
+  }
+  if (Object.hasOwn(ext, 'guard')) {
+    // A guard that is not a string guards nothing: its entry is then on a guarded
+    // key without a guard, and is ignored as such.
+    if (isJsonObject(ext.guard)) {
+      residue.guard = {}
+      for (const [p, g] of Object.entries(ext.guard)) if (typeof g === 'string') residue.guard[p] = g
+    } else ignored.push({ part: 'guard', reason: 'not an object' })
+  }
+  if (Object.hasOwn(ext, 'elements')) {
+    if (Array.isArray(ext.elements)) residue.elements = ext.elements
+    else ignored.push({ part: 'elements', reason: 'not a list' })
+  }
+  if (Object.hasOwn(ext, 'order')) {
+    if (isJsonObject(ext.order)) residue.order = ext.order
+    else ignored.push({ part: 'order', reason: 'not an object' })
+  }
+  return { residue, ignored }
+}
+
+// The file residue as written: only the parts that hold something, in a fixed
+// order; undefined when it holds nothing.
+export function fileResidue (r: FileResidue): JsonObject | undefined {
+  const out: JsonObject = {}
+  if (r.set && Object.keys(r.set).length > 0) out.set = r.set
+  if (r.unset && r.unset.length > 0) out.unset = r.unset
+  if (r.guard && Object.keys(r.guard).length > 0) out.guard = r.guard
+  if (r.elements && r.elements.length > 0) out.elements = r.elements
+  if (r.order && Object.keys(r.order).length > 0) out.order = r.order
+  return Object.keys(out).length > 0 ? out : undefined
+}
