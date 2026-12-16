@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="104" viewBox="-1.25 -0.15 2.5 0.26">
+<g transform="scale(1,-1)">
+<g>
+<path d="M -0.8 0.02 L -0.5 0.02 L -0.5 0.05 L -0.8 0.05 Z" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<path d="M -0.9 0.02 L -0.8 0.02" stroke="#ffffff" stroke-width="0.01" stroke-dasharray="0.04 0.03" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M -0.9 0.05 L -0.9 0.02" stroke="#ffffff" stroke-width="0.01" stroke-dasharray="0.04 0.03" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M -0.95 0.035 L -1.15 0.035" stroke="#ffffff" stroke-width="0.004" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M -1.15 0.035 L -1.12 0.05" stroke="#ffffff" stroke-width="0.004" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M -1.15 0.035 L -1.12 0.02" stroke="#ffffff" stroke-width="0.004" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M -0.6 -0.01 L -0.2 -0.01 L -0.2 0.02 L -0.6 0.02 Z" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<path d="M -0.65 0.005 L -0.8 0.005" stroke="#000000" stroke-width="0.004" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M -0.8 0.005 L -1.15 0.005" stroke="#ffffff" stroke-width="0.004" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M -1.15 0.005 L -1.12 0.02" stroke="#ffffff" stroke-width="0.004" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M -1.15 0.005 L -1.12 -0.01" stroke="#ffffff" stroke-width="0.004" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M 0.5 0.02 L 0.8 0.02 L 0.8 0.05 L 0.5 0.05 Z" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<path d="M 0.8 0.02 L 0.9 0.02" stroke="#ffffff" stroke-width="0.01" stroke-dasharray="0.04 0.03" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M 0.9 0.02 L 0.9 0.05" stroke="#ffffff" stroke-width="0.01" stroke-dasharray="0.04 0.03" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M 0.95 0.035 L 1.15 0.035" stroke="#ffffff" stroke-width="0.004" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M 1.15 0.035 L 1.12 0.05" stroke="#ffffff" stroke-width="0.004" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M 1.15 0.035 L 1.12 0.02" stroke="#ffffff" stroke-width="0.004" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M 0.2 -0.01 L 0.6 -0.01 L 0.6 0.02 L 0.2 0.02 Z" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<path d="M 0.65 0.005 L 0.8 0.005" stroke="#000000" stroke-width="0.004" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M 0.8 0.005 L 1.15 0.005" stroke="#ffffff" stroke-width="0.004" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M 1.15 0.005 L 1.12 0.02" stroke="#ffffff" stroke-width="0.004" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M 1.15 0.005 L 1.12 -0.01" stroke="#ffffff" stroke-width="0.004" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+</g>
+</g>
+</svg>

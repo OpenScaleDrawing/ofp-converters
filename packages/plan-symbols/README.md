@@ -5,8 +5,8 @@ drawn as plain drawing primitives (lines, polylines, arcs, circles, paths and
 text) that any renderer can paint. It has no runtime dependencies and reads
 no file format.
 
-> The public API is published; the drawing functions are being written and
-> for now return an empty drawing with an `internal-error` note.
+> Openings are drawn. The stair functions are being written and for now
+> return an empty drawing with an `internal-error` note.
 
 ## Two layers
 
@@ -69,6 +69,9 @@ npm run typecheck
 npm run bundle-check
 npm test
 ```
+
+Golden SVGs in `test/golden/` are written only by `npm run update-golden`;
+look at what changed before committing them.
 
 ## Credit
 

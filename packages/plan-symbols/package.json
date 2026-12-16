@@ -30,7 +30,8 @@
     "typecheck": "node tools/build.mjs && tsc -p tsconfig.json && tsc -p tsconfig.src.json && tsc -p tsconfig.build.json --noEmit",
     "pretest": "node tools/build.mjs",
     "test": "node test/run.ts",
-    "bundle-check": "node tools/bundle-check.ts"
+    "bundle-check": "node tools/bundle-check.ts",
+    "update-golden": "node tools/update-golden.ts --write"
   },
   "devDependencies": {
     "@types/node": "^22",

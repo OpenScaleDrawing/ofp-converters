@@ -1,11 +1,15 @@
 {
-  "api.ts": 8,
+  "api.ts": 7,
   "build-self.ts": 2,
   "bundle.ts": 4,
-  "dist.ts": 2,
+  "dist.ts": 3,
   "door-extensions.ts": 31,
   "door-simpledraw.ts": 22,
   "geometry.ts": 31,
+  "golden.ts": 62,
+  "opening-examples.ts": 37,
+  "opening-matrix.ts": 30,
+  "robustness.ts": 5,
   "runner.ts": 19,
   "svg.ts": 13,
   "window.ts": 16
