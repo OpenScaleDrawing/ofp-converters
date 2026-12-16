@@ -25,6 +25,12 @@ test('a rotated elliptical arc: ends turned with the ellipse, x-axis-rotation �
   assert.equal(d('tilted-arc'), 'M1 0A2 1 -90 0 0 0 -2')
 })
 
+test('an arc\'s rotation is reduced to [0, 360) before it is written: 450, −270 and 90 + 360 × 10⁶ draw as 90', () => {
+  for (const rotation of [450, -270, 90 + 360 * 1e6]) {
+    assert.equal(arcPath([0, 0], 2, 1, rotation, 0, 90), 'M1 0A2 1 -90 0 0 0 -2', String(rotation))
+  }
+})
+
 test('a negative sweep runs anticlockwise: sweep-flag 1', () => {
   // t = 90 is [1, 0]; back to t = 0, [0, 1].
   assert.equal(d('back-arc'), 'M1 0A1 1 0 0 1 0 1')

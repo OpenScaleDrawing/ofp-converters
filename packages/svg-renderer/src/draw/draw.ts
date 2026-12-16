@@ -12,7 +12,10 @@ import { addedTextKey } from '../order.ts'
 import type { ReportEntry } from '../report.ts'
 import type { Hairline } from '../svg.ts'
 import { drawItem, drawOpeningFallback, drawStairFallback } from '../symbols.ts'
+import { Pictures, type Assets } from '../images.ts'
 import { DrawContext, INK } from './context.ts'
+import { drawDimension } from './dimensions.ts'
+import { drawImage } from './images.ts'
 import { drawOutlined, drawRoom } from './polygons.ts'
 import { drawLabel, drawShape } from './shapes.ts'
 import { LEVEL_NAME_SIZE, textBlock } from './text.ts'
@@ -20,8 +23,6 @@ import { drawnWallRings, drawSeparator, drawWall } from './walls.ts'
 import { el } from '../svg.ts'
 
 const NOT_DRAWN: Readonly<Record<string, string>> = Object.freeze({
-  dimensions: 'dimension',
-  images: 'image',
   compasses: 'compass rose',
   scaleBars: 'scale bar'
 })
@@ -35,6 +36,9 @@ const WALL_DROPPED = new Set(['invalid-wall', 'duplicate-id', 'zero-length-wall'
 export interface DrawOptions {
   hairline: Hairline
   itemSymbols: boolean
+  assets?: Assets
+  /** Prefix for the ids of the pictures the drawing defines. */
+  idPrefix: string
 }
 
 export interface Drawn {
@@ -44,10 +48,13 @@ export interface Drawn {
   notDrawn: ReportEntry[]
   repaired: ReportEntry[]
   dropped: ReportEntry[]
+  images: ReportEntry[]
+  /** Each distinct picture the images show, to be defined once in the SVG. */
+  pictures: Pictures['defs']
 }
 
 export function drawModel (model: Model, layout: Layout, options: DrawOptions): Drawn {
-  const ctx = new DrawContext(model, new Drawing(), options.hairline, options.itemSymbols)
+  const ctx = new DrawContext(model, new Drawing(), options.hairline, options.itemSymbols, new Pictures(options.idPrefix, options.assets))
   let items = 0
   for (const { level, extent } of layout.levels) {
     const plan = model.planFor(level)
@@ -77,7 +84,7 @@ export function drawModel (model: Model, layout: Layout, options: DrawOptions): 
       message: `item symbols are not drawn by this version: ${items} item(s) drawn as labelled rectangles`
     })
   }
-  return { drawing: ctx.drawing, boxes: ctx.boxes, notDrawn: ctx.notDrawn, repaired: ctx.repaired, dropped: ctx.dropped }
+  return { drawing: ctx.drawing, boxes: ctx.boxes, notDrawn: ctx.notDrawn, repaired: ctx.repaired, dropped: ctx.dropped, images: ctx.images, pictures: ctx.pictures.defs }
 }
 
 /** Draws one element other than a wall; true when it was an item. */
@@ -91,6 +98,8 @@ function drawElement (ctx: DrawContext, target: Target, me: ModelElement, wallRi
     case 'areas': case 'floorOpenings': case 'worktops': drawOutlined(ctx, target, me); return false
     case 'shapes': drawShape(ctx, target, me); return false
     case 'labels': drawLabel(ctx, target, me); return false
+    case 'dimensions': drawDimension(ctx, target, me); return false
+    case 'images': drawImage(ctx, target, me); return false
     default: {
       const what = NOT_DRAWN[me.list]
       if (what) ctx.report(ctx.notDrawn, { row: 'not-drawn', id: me.id, message: `${what}s are not drawn in this version` })

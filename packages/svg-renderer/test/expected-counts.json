@@ -1,8 +1,11 @@
 {
   "browser.ts": 4,
+  "cli.ts": 61,
   "conformance.ts": 13,
+  "dimensions.ts": 13,
   "drawing.ts": 27,
-  "golden.ts": 13,
+  "golden.ts": 15,
+  "images.ts": 19,
   "layout.ts": 14,
   "model.ts": 25,
   "order.ts": 7,
@@ -10,12 +13,13 @@
   "read-input.ts": 40,
   "reading.ts": 34,
   "render.ts": 7,
-  "runner.ts": 10,
-  "shapes.ts": 13,
+  "runner.ts": 12,
+  "shapes.ts": 14,
   "stair-outline.ts": 5,
   "svg-text.ts": 4,
   "svg-writer.ts": 15,
   "text.ts": 17,
   "types.ts": 2,
+  "units.ts": 6,
   "untrusted.ts": 12
 }

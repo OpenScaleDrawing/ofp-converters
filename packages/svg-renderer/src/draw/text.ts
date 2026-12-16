@@ -16,11 +16,19 @@ export const ITEM_LABEL_SIZE = 0.1
 export const LEVEL_NAME_SIZE = 0.35
 
 /**
+ * Text is written in hundredths of a metre inside a `scale(0.01)`. A browser
+ * draws the text caret (caret browsing, or selecting) one unit wide in the
+ * text's own coordinates, so in metres it would be a metre-wide block; in
+ * hundredths it is a hairline. What is drawn is the same either way.
+ */
+const TEXT_UNITS_PER_METRE = 100
+
+/**
  * The text's lines as a group placed at `at` with OFP rotation `rotation`,
  * and the block's estimated box in the coordinates `at` is in.
  */
 export function textBlock (s: string, size: number, colour: string, at: Vec2, rotation: number): { node: SvgNode, box: Box } | undefined {
-  const layout = layoutText(s, size)
+  const layout = layoutText(s, size * TEXT_UNITS_PER_METRE)
   if (layout.lines.length === 0) return undefined
   const lines = layout.lines.map(l => el('text', [
     ['x', l.x],
@@ -31,14 +39,15 @@ export function textBlock (s: string, size: number, colour: string, at: Vec2, ro
     ['xml:space', 'preserve']
   ], [textNode(l.text)]))
   const node = el('g', [
-    ['transform', placementUnflipped(at, rotation)],
+    ['transform', `${placementUnflipped(at, rotation)} scale(${1 / TEXT_UNITS_PER_METRE})`],
     ['font-family', FONT_FAMILY],
-    ['font-size', size],
+    ['font-size', size * TEXT_UNITS_PER_METRE],
     ['fill', colour]
   ], lines)
   // The text's frame has y down; flipped back, (x, y) is (x, −y) before the turn.
+  const k = 1 / TEXT_UNITS_PER_METRE
   const b = layout.box
-  const corners: Vec2[] = [[b.minX, b.minY], [b.maxX, b.minY], [b.maxX, b.maxY], [b.minX, b.maxY]]
+  const corners: Vec2[] = [[b.minX * k, b.minY * k], [b.maxX * k, b.minY * k], [b.maxX * k, b.maxY * k], [b.minX * k, b.maxY * k]]
   return { node, box: boxOf(corners.map(c => add(at, rotateCw([c[0], -c[1]], rotation)))) }
 }
 

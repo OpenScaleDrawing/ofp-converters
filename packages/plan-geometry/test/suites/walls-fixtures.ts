@@ -468,3 +468,46 @@ test('a joint an end leaves takes the mean of the ends that remain', () => {
   rings(r, 'C', [[[4.3, -0.3], [4.3, 3], [4, 3], [4, 0]]])
   assert.deepEqual(noteCodes(r), ['same-direction:B', 'same-direction:B'])
 })
+
+test('a doubled wall whose other end is also doubled leaves both joints, each noted for what it doubles', () => {
+  const walls: WallInput[] = [
+    { id: 'A', start: [0, 0], end: [5, 0], leftWidth: 0.1, rightWidth: 0.1, connections: [...corner('start', 'B', 'start'), ...corner('end', 'B', 'end')] },
+    { id: 'B', start: [0, 0], end: [5, 0], leftWidth: 0.05, rightWidth: 0.05 }
+  ]
+  const r = computePlanGeometry({ walls })
+  rings(r, 'A', [[[0, -0.1], [5, -0.1], [5, 0.1], [0, 0.1]]])
+  rings(r, 'B', [[[0, -0.05], [5, -0.05], [5, 0.05], [0, 0.05]]])
+  // At the first joint B leaves A's direction; its other end, also on A, leaves because B doubles A.
+  assert.deepEqual(r.notes.map(n => n.message), [
+    'wall B: leaves a joint in the same direction as A; its end is left square',
+    'wall B: doubles A; its other end is left square too'
+  ])
+})
+
+test('an end that leaves one joint can move another into line at a second joint, which a second pass removes', () => {
+  // The joint of A, B and X is at the mean of (0, 0.1), (0, 0.3) and (0, −0.1): (0, 0.1).
+  // There A and B both run to (4, 0), so B leaves, and the joint moves to the
+  // mean of A's and X's ends, (0, 0). That turns X, from (−3, −3), to 45°:
+  // along Y, which it joins at (−3, −3), so Y leaves that joint in a second pass.
+  const walls: WallInput[] = [
+    { id: 'A', start: [0, 0.1], end: [4, 0], leftWidth: 0.1, rightWidth: 0.1, connections: [...corner('start', 'B', 'start'), ...corner('start', 'X', 'end')] },
+    { id: 'B', start: [0, 0.3], end: [4, 0], leftWidth: 0.1, rightWidth: 0.1 },
+    { id: 'X', start: [-3, -3], end: [0, -0.1], leftWidth: 0.1, rightWidth: 0.1, connections: corner('start', 'Y', 'start') },
+    { id: 'Y', start: [-3, -3], end: [1, 1], leftWidth: 0.1, rightWidth: 0.1 }
+  ]
+  const r = computePlanGeometry({ walls })
+  assert.deepEqual(noteCodes(r), ['same-direction:B', 'same-direction:Y', 'end-moved:A', 'end-moved:X'])
+  const h = 0.1 / Math.SQRT2
+  // X arrives at (0, 0) heading north-east and A leaves east: a 45° corner.
+  // X's faces are y = x ± 0.1√2, A's are y = ±0.1; they meet at (∓(0.1√2 − 0.1), ±0.1).
+  const m = 0.1 * Math.SQRT2 - 0.1
+  rings(r, 'A', [[[m, -0.1], [4, -0.1], [4, 0.1], [-m, 0.1], [0, 0]]], 1e-9)
+  // X's start is free again: square across (−3, −3), its faces h either side in x and y.
+  rings(r, 'X', [[[-3 + h, -3 - h], [m, -0.1], [0, 0], [-m, 0.1], [-3 - h, -3 + h]]], 1e-9)
+  // Y and B are free walls, square at both ends.
+  rings(r, 'Y', [[[-3 + h, -3 - h], [1 + h, 1 - h], [1 - h, 1 + h], [-3 - h, -3 + h]]], 1e-9)
+  // B runs along (4, −0.3), so its left normal, scaled to its 0.1 width, is (0.3, 4) × 0.1 / |(4, −0.3)|.
+  const l = Math.hypot(4, 0.3)
+  const nb: [number, number] = [0.3 / l * 0.1, 4 / l * 0.1]
+  rings(r, 'B', [[[-nb[0], 0.3 - nb[1]], [4 - nb[0], -nb[1]], [4 + nb[0], nb[1]], [nb[0], 0.3 + nb[1]]]], 1e-9)
+})

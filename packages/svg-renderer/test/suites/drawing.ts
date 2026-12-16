@@ -6,7 +6,7 @@ import { test } from 'node:test'
 import { render } from '../../src/index.ts'
 import { exampleText } from '../lib/examples.ts'
 import { blueWall, demolish, redLabel, room, separatorAcrossWall, threeWay, tJunction } from '../lib/fixtures.ts'
-import { attrs, band, drawn, groups, pathPoints, ringArea, texts } from '../lib/svg.ts'
+import { attrs, band, drawn, groups, inMetres, pathPoints, ringArea, texts } from '../lib/svg.ts'
 
 const svgOf = (file: object | string, options = {}): string => render(typeof file === 'string' ? file : JSON.stringify(file), options).svg ?? ''
 const ds = (g: string): string[] => attrs(g, 'd')
@@ -38,6 +38,18 @@ test('example 01: "Bedroom" at the room\'s point, 0.2 m text, in the labels band
   assert.match(name[0], /transform="translate\(2,1\.5\) scale\(1,-1\)" font-family="sans-serif" font-size="0\.2"/)
   assert.deepEqual(texts(name[0]), ['Bedroom'])
   assert.ok(band(svg, 'labels')?.includes('Bedroom'))
+})
+
+test('text is written in hundredths of a metre inside scale(0.01), so a text caret is a hairline, not a metre-wide block', () => {
+  // The raw SVG, not read back into metres: "Bedroom" is 0.2 m, so font-size 20 under a group ending in scale(0.01).
+  const raw = svgOf(ex01)
+  assert.match(raw, /<g transform="translate\(2,1\.5\) scale\(1,-1\) scale\(0\.01\)" font-family="sans-serif" font-size="20" /)
+  const blocks = [...raw.matchAll(/<g transform="([^"]*)"[^>]*font-size="([^"]*)"[^>]*><text/g)]
+  assert.ok(blocks.length > 0)
+  for (const [, transform, size] of blocks) {
+    assert.match(transform, / scale\(0\.01\)$/)
+    assert.ok(Number(size) >= 1, `font-size ${size} is in hundredths of a metre`)
+  }
 })
 
 test('example 01, "Existing": the window is hidden and that stretch of wall is unbroken', () => {
@@ -143,7 +155,7 @@ test('example 03: each plan at its offset, its walls joined, each plan named abo
   // The balustrade is open: outlined, no fill.
   assert.deepEqual(attrs(drawn(svg, 'f-balustrade'), 'fill'), ['none'])
   // Each extent is −0.3..5.3 × −0.3..4.3; the name is centred 0.5 above it, at [2.5, 4.8].
-  const names = [...svg.matchAll(/<g data-ofp-level-name="([^"]*)"><g transform="([^"]*)"[^>]*font-size="0\.35"[^>]*><text[^>]*>([^<]*)<\/text>/g)].map(m => [m[1], m[2], m[3]])
+  const names = [...inMetres(svg).matchAll(/<g data-ofp-level-name="([^"]*)"><g transform="([^"]*)"[^>]*font-size="0\.35"[^>]*><text[^>]*>([^<]*)<\/text>/g)].map(m => [m[1], m[2], m[3]])
   assert.deepEqual(names, [['ground', 'translate(2.5,4.8) scale(1,-1)', 'Ground floor'], ['first', 'translate(2.5,4.8) scale(1,-1)', 'First floor']])
   assert.equal(render(ex03).report.layout.length, 0)
 })

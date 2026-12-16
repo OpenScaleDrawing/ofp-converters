@@ -191,6 +191,14 @@ other limit is left out whole, never truncated. Both are reported.
 - **Draw limits**: 200 risers in a flight, 8 leaves on a door, 100 scale-bar
   divisions, 2,000 characters of text: past these a drawing is unreadable,
   and the work to make it is unbounded.
+- **Images, 10 MB each** once decoded, supplied or in a `data:` URL: a
+  scanned plan or site photo at a useful resolution fits, and the SVG, which
+  carries each picture as base64 (a third larger), stays a size a browser
+  opens.
+- **Images, 50 MB together in one drawing**, each distinct picture counted
+  once: a few large scans fit. Each picture is written once however many
+  images show it, so a file naming one picture many times cannot multiply
+  the SVG; the budget bounds a file naming many different ones.
 
 ## Characters XML cannot carry
 
@@ -353,12 +361,15 @@ automatic or the view has none (reported either way).
 - **Escaping.** `src/svg.ts` is the one writer: it cleans every string
   (above), escapes `& < > " '`, and refuses element or attribute names that
   are not plain names, so no data reaches a name.
-- **Ids the SVG needs** (clip paths) take a prefix: the caller's, with any
-  character outside `A–Z a–z 0–9 _ . -` replaced by `_` (and `ofp-` put in
-  front if it would not start an XML name), or by default `ofp-` and an
-  FNV-1a hash of the repaired file, so two renders on one page do not
-  collide and the same file gives the same ids whether it was passed as
-  text, bytes or a parsed object.
+- **Ids the SVG needs** (the bounds clip path, pictures) take a prefix: the
+  caller's, with any character outside `A–Z a–z 0–9 _ . -` replaced by `_`
+  (and `ofp-` put in front if it would not start an XML name), or by default
+  `ofp-` and a hash of the repaired file and of the options that change the
+  drawing (view, levels, bounds, item symbols, style, hairline). The same
+  file and options give the same ids whether the file was passed as text,
+  bytes or a parsed object. A picture's id adds a hash of its own encoded
+  bytes, so drawings on one page that share a picture id share the picture,
+  whatever assets each was given.
 - **Hairlines.** A line with no `style.width` is 1 px with
   `vector-effect: non-scaling-stroke` in library output, or a fixed 0.005 m
   (the command line's choice). Dash patterns are multiples of the width in
@@ -416,8 +427,53 @@ stairs and items. These are its readings:
   it. Every item is a rectangle of its width and depth, labelled with its
   name or its type in words; with item symbols asked for, one report line
   says so.
-- **Not drawn in this version:** dimensions, images, compass roses and scale
-  bars, each reported once by id.
+- **Dimensions.** The measured points are `from` and `to`; for one attached
+  with `edge` `"reference"` (the default), the wall's or separator's `start`
+  and `end`; with `"left"` or `"right"`, the ends of the joined face from
+  plan-geometry, the nearer the wall's start first, so "left" keeps its
+  meaning along the wall. The spec calls `offset` the distance "from the
+  measured line", so a face dimension's offset counts from the face, not the
+  reference line. The dimension line is the measured line moved `offset` to
+  its left. Extension lines run from the measured points to 0.05 m past the
+  line (none with a zero offset); each end has a 0.1 m tick at 45°, rising to
+  the line's left. The figure is 0.1 m text, its box 0.03 m above the line at
+  its middle, turned with the line so it reads left to right, or upwards
+  on a vertical line, as drawings are read from the bottom or the right:
+  never upside down. Lines and figure take the style's stroke colour, else
+  black. A dimension whose ends coincide, or whose face has no extent, is
+  not drawn and is reported.
+- **Lengths** (`src/units.ts`) are shown in the file's `displayUnits`, else
+  metres (`displayUnit` puts an element's own `units` first). Metres to the
+  millimetre with at least two places ("3.00 m"), centimetres to the
+  millimetre, millimetres whole, decimal feet to two places, and inches or
+  feet and inches to the nearest 1/16 inch ("9′ 10 1/8″"). Finer than 1/16
+  inch is noise on a drawing, though the spec's rounding keeps 1/64.
+- **Images.** The renderer fetches nothing. An image is drawn from the bytes
+  the caller supplies for its `src` (the `assets` option, keyed by `src` as
+  written), else from a `data:` URL in the file, parsed as browsers parse
+  them (percent-decoding, then base64 if the label ends `;base64`). The
+  bytes must be a PNG, JPEG or WebP by their signature, or SVG by their
+  text: UTF-8 whose first element, after any XML declaration, comments and a
+  DOCTYPE without an internal subset, is `svg`. The `data:` URL written into
+  the drawing takes its media type from that sniff, never from a label or a
+  file name, so HTML labelled `image/png` is not passed on. An SVG picture
+  must be inert: a DOCTYPE or a processing instruction such as
+  `xml-stylesheet` before its `svg` element makes it no image, because a
+  desktop editor opening it may fetch what they name. The picture goes in an
+  `<image>`, so an SVG picture's own markup never joins the drawing, and
+  browsers draw it with its scripts off and its links unloaded. Each
+  distinct picture is defined once, in `<defs>`, as a `<symbol>` with a unit
+  `viewBox` holding a unit-square `<image>`; each image element is a `<use>`
+  of it whose `width` and `height` stretch it (`preserveAspectRatio="none"`
+  on both: the spec stretches a picture to fill its rectangle). Links use
+  `xlink:href`, the namespace declared on the root, because desktop editors
+  such as Inkscape 1.2 read nothing else and every browser still reads it.
+  The `<use>` is placed by the placement rule and flipped back, like text.
+  Without usable bytes, or past the drawing's image budget, an image is an
+  empty frame of its size, placed the same way, and the report's `images`
+  list says why.
+- **Not drawn in this version:** compass roses and scale bars, each reported
+  once by id; they wait for the symbol library.
 - **Wall geometry notes** are reported: those for a wall not drawn at all
   (invalid, zero length, left with nothing) under `dropped`, the rest under
   `repaired`, once each however many plans show the wall.

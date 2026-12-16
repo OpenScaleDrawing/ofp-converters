@@ -41,3 +41,9 @@ export const MAX_SCALE_BAR_DIVISIONS = 100
 
 /** Most characters of one text drawn. */
 export const MAX_TEXT_CHARACTERS = 2_000
+
+/** Largest image drawn, in bytes once decoded, whether supplied or carried in a `data:` URL. */
+export const MAX_IMAGE_BYTES = 10 * 1024 * 1024
+
+/** Most image bytes, once decoded, inlined in one drawing: each distinct picture counts once, however many images show it. */
+export const MAX_DRAWING_IMAGE_BYTES = 50 * 1024 * 1024
