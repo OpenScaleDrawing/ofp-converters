@@ -9,7 +9,7 @@
 // "The file level".
 
 import { applyInPlace, ApplyError } from '../../util/diff.ts'
-import { clone, isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
+import { clone, isJsonObject, jsonEqual, type Json, type JsonObject } from '../../util/json.ts'
 import { PointerError } from '../../util/pointer.ts'
 import { roundLength } from '../../util/round.ts'
 import { applyCarriers, type ById, type Carrier, type Conflict, type Validate } from '../residue.ts'
@@ -215,9 +215,10 @@ function placeEntries (entries: readonly Json[], placed: ById, [dx, dy]: [number
 // as the load would repair them, so that what SimpleDraw then loads is what the
 // import wrote. Dropping one can make the load drop another (a door on a line
 // dropped for its point), so this repeats until the load would change no entry;
-// each pass drops an entry or removes a knot, so it ends. An array the header did
-// not hold, left empty, is removed again. What the load would do to elements the
-// import rebuilt from core is left for the load check to find.
+// each pass drops an entry or removes a knot, so it ends, and a pass that would
+// change nothing stops it, leaving the rest to the load check. An array the
+// header did not hold, left empty, is removed again. What the load would do to
+// elements the import rebuilt from core is left for the load check to find.
 function settleEntries (file: JsonObject, kept: Kept[], hadList: ReadonlySet<string>, notes: RebuildNotes): void {
   const data = file.data as JsonObject
   const entryOf = new Map(kept.map(k => [k.el.id as string, k]))
@@ -234,11 +235,15 @@ function settleEntries (file: JsonObject, kept: Kept[], hadList: ReadonlySet<str
       if ((data[k.list] as Json[]).length === 0 && !hadList.has(k.list)) delete data[k.list]
       notes.dropped.push({ index: k.index, id: r.id, reason: `SimpleDraw would drop it on loading (${r.reason})` })
     }
+    let changed = drops.length > 0
     for (const r of knots) {
       const k = entryOf.get(r.id)!
+      if (jsonEqual(k.el.points, r.points)) continue
       k.el.points = r.points
+      changed = true
       notes.repaired.push({ index: k.index, id: r.id, what: KNOT_REPAIR })
     }
+    if (!changed) return
   }
 }
 
