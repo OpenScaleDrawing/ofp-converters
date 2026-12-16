@@ -5,7 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { after, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { zipSync } from 'fflate'
+import { Zip, ZipDeflate, zipSync } from 'fflate'
 import { render } from '@open-scale-drawing/svg-renderer'
 import { outputPath, run, type Deps, type Io } from '../../cli/run.ts'
 import { exampleText } from '../lib/examples.ts'
@@ -106,6 +106,35 @@ test('exit 1: no file, an unknown option, --view with --all, and an output that 
   assert.equal(process_([file, '--view', 'x', '--all']).status, 1)
   assert.equal(process_([file, '-o', file]).status, 1)
   assert.equal(fs.readFileSync(file, 'utf8'), plan())
+})
+
+test('an output that is the input by another name is refused: a hard link, and on Windows and macOS a change of case', () => {
+  const d = dir()
+  const file = write(d, 'e.ofp.json', plan())
+  const link = path.join(d, 'link.svg')
+  fs.linkSync(file, link)
+  assert.equal(process_([file, '-o', link]).status, 1)
+  if (process.platform === 'win32' || process.platform === 'darwin') {
+    const r = process_([file, '-o', path.join(d, 'E.OFP.JSON')])
+    assert.equal(r.status, 1)
+    assert.match(r.stderr, /would overwrite the input/)
+  }
+  assert.equal(fs.readFileSync(file, 'utf8'), plan())
+})
+
+test('exit 2 from the size on disk, before reading: a plain file over 50 MB, a package over 256 MB', () => {
+  const d = dir()
+  const big = write(d, 'big.ofp.json', '{}')
+  fs.truncateSync(big, 50 * 1024 * 1024 + 1)
+  const r = process_([big])
+  assert.equal(r.status, 2)
+  assert.match(r.stderr, /^ofp-render: rejected: the file is 52428801 bytes, over the 50 MB limit/m)
+  const pkg = write(d, 'big.ofp.zip', Uint8Array.from([0x50, 0x4b, 3, 4]))
+  fs.truncateSync(pkg, 256 * 1024 * 1024 + 1)
+  const z = process_([pkg])
+  assert.equal(z.status, 2)
+  assert.match(z.stderr, /^ofp-render: rejected: the package is 268435457 bytes, over the 256 MB limit/m)
+  assert.equal(fs.existsSync(path.join(d, 'big.svg')), false)
 })
 
 test('--help prints usage to stdout and exits 0', () => {
@@ -214,9 +243,9 @@ test('a .ofp.zip with plan.json and an asset renders, names its output without .
   const r = cli([file])
   assert.equal(r.code, 0)
   assert.equal(fs.existsSync(path.join(d, 'house.svg')), true)
-  const assets = r.calls[0].assets as Record<string, Uint8Array>
-  assert.deepEqual(Object.keys(assets), ['assets/floor.png'])
-  assert.deepEqual(Array.from(assets['assets/floor.png']), Array.from(PNG))
+  const assets = r.calls[0].assets as Map<string, Uint8Array>
+  assert.deepEqual([...assets.keys()], ['assets/floor.png'])
+  assert.deepEqual(Array.from(assets.get('assets/floor.png') ?? []), Array.from(PNG))
 })
 
 test('a package is recognised by its bytes, whatever its name', () => {
@@ -275,27 +304,79 @@ test('a plan.json that inflates past 50 MB is aborted and reported, whatever siz
   assert.ok(bomb.length < 1024 * 1024)
   const r = cli([write(d, 'a.ofp.zip', bomb)])
   assert.equal(r.code, 2)
-  assert.match(r.err, /^ofp-render: rejected: "plan\.json" is larger than 52428800 bytes when inflated/m)
+  assert.match(r.err, /^ofp-render: rejected: "plan\.json": it is larger than 52428800 bytes when inflated/m)
   assert.equal(fs.existsSync(path.join(d, 'a.svg')), false)
 })
 
-test('a referenced image that inflates past 10 MB is aborted and reported', () => {
+/** The ids of the images drawn as empty frames in the SVG written at p. */
+function frames (p: string): string[] {
+  return [...fs.readFileSync(p, 'utf8').matchAll(/<g data-ofp-id="([^"]*)"><rect /g)].map(m => m[1])
+}
+
+test('a referenced image that inflates past 10 MB is stopped: an empty frame, reported, and the rest of the package drawn (exit 0)', () => {
   const d = dir()
-  const bomb = declareSize(zip({ 'plan.json': plan([image('p', 'big.png')]), 'big.png': new Uint8Array(11 * 1024 * 1024) }), 10)
+  const scan = new Uint8Array(12 * 1024 * 1024)
+  scan.set(PNG.subarray(0, 8))
+  const bomb = declareSize(zip({ 'plan.json': plan([image('scan', 'assets/scan.png'), image('ok', 'assets/ok.png')]), 'assets/scan.png': scan, 'assets/ok.png': PNG }), 10)
   const r = cli([write(d, 'a.ofp.zip', bomb)])
-  assert.equal(r.code, 2)
-  assert.match(r.err, /"big\.png" is larger than 10485760 bytes when inflated/)
+  assert.equal(r.code, 0)
+  assert.deepEqual([...(r.calls[0].assets as Map<string, Uint8Array>).keys()], ['assets/ok.png'])
+  assert.match(r.err, /^ofp-render: image: scan: "assets\/scan\.png" was not read from the package: it is over the 10 MB size limit$/m)
+  assert.deepEqual(frames(path.join(d, 'a.svg')), ['scan'])
 })
 
-test('assets that together inflate past 200 MB are aborted and reported', () => {
+test('the same, in a package whose sizes come after each entry\'s data: the entry after the stopped one is still read', () => {
+  const d = dir()
+  const parts: Uint8Array[] = []
+  let done = false
+  const archive = new Zip((error, data, final) => { if (error) throw error; parts.push(data); if (final) done = true })
+  const add = (name: string, data: Uint8Array): void => { const f = new ZipDeflate(name, { level: 1 }); archive.add(f); f.push(data, true) }
+  const scan = new Uint8Array(12 * 1024 * 1024)
+  scan.set(PNG.subarray(0, 8))
+  add('plan.json', text(plan([image('scan', 'scan.png'), image('ok', 'ok.png')])))
+  add('scan.png', scan)
+  add('ok.png', PNG)
+  archive.end()
+  assert.ok(done)
+  const bytes = new Uint8Array(parts.reduce((n, p) => n + p.length, 0))
+  parts.reduce((at, p) => { bytes.set(p, at); return at + p.length }, 0)
+  const r = cli([write(d, 'a.ofp.zip', bytes)])
+  assert.equal(r.code, 0, r.err)
+  assert.deepEqual([...(r.calls[0].assets as Map<string, Uint8Array>).keys()], ['ok.png'])
+  assert.match(r.err, /"scan\.png" was not read from the package: it is over the 10 MB size limit/)
+})
+
+test('a referenced image whose data does not inflate is an empty frame, reported, and the rest drawn (exit 0)', () => {
+  const d = dir()
+  const bytes = zip({ 'plan.json': plan([image('bad', 'bad.png'), image('ok', 'ok.png')]), 'bad.png': new Uint8Array(4096), 'ok.png': PNG })
+  // Overwrite bad.png's compressed data: a first byte of 0xff is a deflate block of the reserved type.
+  const view = new DataView(bytes.buffer)
+  for (let i = 0; i + 30 <= bytes.length; i++) {
+    if (view.getUint32(i, true) !== 0x04034b50) continue
+    const nameLength = view.getUint16(i + 26, true)
+    if (new TextDecoder().decode(bytes.subarray(i + 30, i + 30 + nameLength)) !== 'bad.png') continue
+    const start = i + 30 + nameLength + view.getUint16(i + 28, true)
+    bytes.fill(0xff, start, start + view.getUint32(i + 18, true))
+  }
+  const r = cli([write(d, 'a.ofp.zip', bytes)])
+  assert.equal(r.code, 0, r.err)
+  assert.deepEqual([...(r.calls[0].assets as Map<string, Uint8Array>).keys()], ['ok.png'])
+  assert.match(r.err, /^ofp-render: image: bad: "bad\.png" was not read from the package: it could not be inflated/m)
+  assert.deepEqual(frames(path.join(d, 'a.svg')), ['bad'])
+})
+
+test('assets past the 200 MB total are left out, each reported, and the rest drawn (exit 0)', () => {
   const d = dir()
   const names = Array.from({ length: 21 }, (_, i) => `a${i}.png`)
   const block = new Uint8Array(10 * 1024 * 1024)
+  block.set(PNG.subarray(0, 8))
   const entries: Record<string, Uint8Array | string> = { 'plan.json': plan(names.map((n, i) => image(`i${i}`, n))) }
   for (const n of names) entries[n] = block
   const r = cli([write(d, 'a.ofp.zip', zip(entries))])
-  assert.equal(r.code, 2)
-  assert.match(r.err, /larger than 209715200 bytes when inflated/)
+  assert.equal(r.code, 0)
+  // plan.json and 19 blocks fit in 200 MB; the 20th would pass it.
+  assert.equal((r.calls[0].assets as Map<string, Uint8Array>).size, 19)
+  assert.equal(r.err.match(/was not read from the package: the package's contents read together would be over the 200 MB limit/g)?.length, 2)
 })
 
 test('a zip with more than 1,000 entries is rejected', () => {
@@ -322,17 +403,57 @@ test('an asset inside the assets folder is read and supplied; a data: source is 
   write(d, 'pics/floor.png', PNG)
   const r = cli([file, '--assets', d])
   assert.equal(r.code, 0)
-  const assets = r.calls[0].assets as Record<string, Uint8Array>
-  assert.deepEqual(Object.keys(assets), ['pics/floor.png'])
+  const assets = r.calls[0].assets as Map<string, Uint8Array>
+  assert.deepEqual([...assets.keys()], ['pics/floor.png'])
   assert.doesNotMatch(r.err, /was not read/)
 })
 
-test('without --assets, a plain file\'s images are looked for beside it', () => {
+test('without --assets, a plain file\'s images are read from no folder, not even its own: empty frames, reported once', () => {
   const d = dir()
-  const file = write(d, 'a.ofp.json', plan([image('a', 'floor.png')]))
+  const file = write(d, 'a.ofp.json', plan([image('a', 'floor.png'), image('b', 'Photos/passport.jpg')]))
   write(d, 'floor.png', PNG)
+  write(d, 'Photos/passport.jpg', PNG)
   const r = cli([file])
-  assert.deepEqual(Object.keys(r.calls[0].assets as object), ['floor.png'])
+  assert.equal(r.code, 0)
+  assert.equal(r.calls[0].assets, undefined)
+  assert.match(r.err, /^ofp-render: image: 2 image file\(s\) the plan names were not looked for: images are read from a folder only when --assets names one$/m)
+  assert.deepEqual(frames(path.join(d, 'a.svg')), ['a', 'b'])
+})
+
+test('a relative source is resolved as a link is before it is looked up: "./", "a/../" and percent-encoding, in a package and in a folder', () => {
+  const srcs = ['./assets/x.png', 'assets/my%20pic.png', 'assets/sub/../x.png']
+  const d = dir()
+  const pkg = write(d, 'a.ofp.zip', zip({ 'plan.json': plan(srcs.map((s, i) => image(`i${i}`, s))), 'assets/x.png': PNG, 'assets/my pic.png': PNG }))
+  const fromPackage = cli([pkg])
+  assert.equal(fromPackage.code, 0)
+  assert.deepEqual([...(fromPackage.calls[0].assets as Map<string, Uint8Array>).keys()], srcs)
+  assert.doesNotMatch(fromPackage.err, /not read|not supplied/)
+  const e = dir()
+  const file = write(e, 'a.ofp.json', plan(srcs.map((s, i) => image(`i${i}`, s))))
+  write(e, 'assets/x.png', PNG)
+  write(e, 'assets/my pic.png', PNG)
+  const fromFolder = cli([file, '--assets', e])
+  assert.deepEqual([...(fromFolder.calls[0].assets as Map<string, Uint8Array>).keys()], srcs)
+  assert.doesNotMatch(fromFolder.err, /not read|not supplied/)
+})
+
+test('an image whose src is __proto__ is supplied like any other name', () => {
+  const d = dir()
+  const file = write(d, 'a.ofp.json', plan([image('p', '__proto__')]))
+  write(d, '__proto__', PNG)
+  const r = cli([file, '--assets', d])
+  assert.deepEqual([...(r.calls[0].assets as Map<string, Uint8Array>).keys()], ['__proto__'])
+  assert.deepEqual(frames(path.join(d, 'a.svg')), [])
+})
+
+test('a data: source with leading spaces is left to the renderer, which draws it; nothing says it was not read', () => {
+  const d = dir()
+  const src = ` data:image/png;base64,${Buffer.from(PNG).toString('base64')}`
+  const file = write(d, 'a.ofp.json', plan([image('p', src)]))
+  const r = cli([file, '--assets', d])
+  assert.equal(r.code, 0)
+  assert.equal(r.err.includes('was not read'), false)
+  assert.deepEqual(frames(path.join(d, 'a.svg')), [])
 })
 
 test('an assets folder that is not there is unreadable (exit 3)', () => {
@@ -343,6 +464,8 @@ test('an assets folder that is not there is unreadable (exit 3)', () => {
 const refusals: Array<[string, string]> = [
   ['a leading ..', '../secret.png'],
   ['a .. inside', 'pics/../../secret.png'],
+  ['a percent-encoded ..', '%2e%2e/secret.png'],
+  ['a percent-encoded absolute path', '%2Fetc%2Fpasswd'],
   ['a backslash ..', '..\\secret.png'],
   ['an absolute path', '/etc/passwd'],
   ['a Windows drive path', 'C:\\Windows\\win.ini'],
@@ -394,13 +517,13 @@ test('a package asset with an unsafe source is not taken from the package', () =
   assert.match(r.err, /leaves its folder/)
 })
 
-test('an asset over 10 MB is not read', () => {
+test('an asset over 10 MB is not read, and the report says it is over the size limit', () => {
   const d = dir()
   const file = write(d, 'a.ofp.json', plan([image('img1', 'big.png')]))
   write(d, 'big.png', new Uint8Array(10 * 1024 * 1024 + 1))
-  const r = cli([file])
+  const r = cli([file, '--assets', d])
   assert.equal(r.calls[0].assets, undefined)
-  assert.match(r.err, /larger than 10485760 bytes/)
+  assert.match(r.err, /^ofp-render: image: img1: "big\.png" was not read: it is over the 10 MB size limit$/m)
 })
 
 // --- end to end: the image's bytes reach the written SVG ---------------------

@@ -61,19 +61,29 @@ options are the library's (`--no-item-symbols` is `itemSymbols: false`,
 dropped or could not draw is printed to stderr, one entry to a line.
 
 Images: from a package, the entries its `images` name are read from the
-archive, and only those and `plan.json` are inflated. From a plain file they
-are read from `--assets`, or from the file's own folder without it. A source
-is refused, and noted in the report, if it is an absolute or drive-relative
-path, has `..` in it, is a URL (only `data:` is allowed, and is left to the
-renderer), points through a link out of the folder, or is over 10 MB.
-A package is rejected if `plan.json` (50 MB) or an image (10 MB) inflates past its limit,
-if all of it inflates past 200 MB, or if it has more than 1,000 entries. The
-limits count the bytes that come out, not the sizes the archive declares.
+archive, and only those and `plan.json` are inflated. From a plain file,
+images are read only from the folder `--assets` names; without it none are
+read, not even from the file's own folder, so a plan from someone else cannot
+copy other files from beside it into an SVG you may share. Each unread image
+is drawn as an empty frame and reported. A source is looked up as a relative
+link is resolved (`./` and `a/../` dropped, percent-encoding decoded), and is
+refused, and noted in the report, if it is an absolute or drive-relative path,
+a URL (only `data:` is allowed, and is left to the renderer), or leaves its
+folder with `..`, or points through a link out of the folder. An image over
+10 MB, or one that would take the images read past 200 MB together (with
+`plan.json`, for a package), is left out the same way; so is an image in a
+package that does not inflate. The rest of the plan is still drawn.
+
+The file's size is checked before it is read: a plain file over 50 MB or a
+package over 256 MB is rejected. A package is also rejected if its
+`plan.json` is missing or inflates past 50 MB, if it has more than 1,000
+entries, or if the archive is damaged. The limits count the bytes that come
+out, not the sizes the archive declares.
 
 | Exit | Meaning |
 |---|---|
 | 0 | SVG written |
-| 2 | file rejected (not an OFP file, or a package that is over a limit or has no `plan.json`) |
+| 2 | file rejected (not an OFP file, a file over its size limit, or a package that is damaged, has too many entries, or has no usable `plan.json`) |
 | 3 | file or assets folder unreadable or not found |
 | 4 | output not writable |
 | 1 | anything else, including a wrong command line |
@@ -109,7 +119,7 @@ and renders an example.
 npm ci
 npm run typecheck
 npm run build-all   # plan-geometry, then this package
-npm test
+npm test            # builds both first, so the command line is tested as it is now
 npm run consumer-check
 npm run review-page # review/index.html: every test render with its report
 npm run bundle      # review/bundle.js for tools/browser-smoke.html

@@ -32,6 +32,7 @@
     "typecheck": "node tools/build.mjs && tsc -p tsconfig.json && tsc -p tsconfig.src.json && tsc -p tsconfig.build.json --noEmit && tsc -p tsconfig.cli.json --noEmit",
     "build": "node tools/build.mjs",
     "build-all": "node tools/build-all.mjs",
+    "pretest": "node tools/build-all.mjs",
     "test": "node test/run.ts",
     "consumer-check": "node tools/consumer-check.mjs",
     "gen-types": "node tools/gen-types.ts",

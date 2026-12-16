@@ -1,6 +1,6 @@
 {
   "browser.ts": 4,
-  "cli.ts": 51,
+  "cli.ts": 60,
   "conformance.ts": 13,
   "dimensions.ts": 13,
   "drawing.ts": 27,
