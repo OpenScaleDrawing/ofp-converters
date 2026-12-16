@@ -17,7 +17,7 @@ const outDir = path.join(root, 'review')
 
 const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
-interface Entry { title: string, text: string, view?: string }
+interface Entry { title: string, text: string, view?: string, expected?: string }
 
 const entries: Entry[] = []
 for (const name of ['01-single-room.json', '02-open-plan-flat.json', '03-two-level-house.json', '04-basic-shed-base.json']) {
@@ -31,7 +31,22 @@ const manifest = JSON.parse(fs.readFileSync(path.join(conformanceDir, 'manifest.
 for (const c of manifest.cases) {
   entries.push({ title: `Conformance ${c.file}: ${c.expect}`, text: fs.readFileSync(path.join(conformanceDir, c.file), 'utf8') })
 }
-for (const [name, file] of Object.entries(FIXTURES)) entries.push({ title: `Fixture: ${name}`, text: JSON.stringify(file) })
+// What each fixture should look like, so a reviewer can tell a rule from a bug.
+const EXPECTED: Readonly<Record<string, string>> = {
+  'demolished wall': 'The view hides the wall tagged status:demolish. Views choose only what is drawn, never the geometry, so its neighbours keep their mitres; the door tagged status:existing is drawn on its own; the label attached to the hidden wall is still drawn.',
+  'blue-stroke wall': 'A wall whose style gives only a stroke is outlined in that colour with no fill; the unstyled walls beside it are filled grey.',
+  'red label': '"red" is not a #rrggbb colour, so it is treated as absent: the label is drawn in the default colour, and the report says so.',
+  'T-junction': 'Wall B runs to wall A\'s near face (y = 0.1): B is x 1.95 to 2.05, y 0.1 to 2; A is unchanged and drawn as one outline across the joint.',
+  'three walls at 120°': 'Each neighbouring pair is mitred along the line halfway between them; the three meet at the centre with no gap or overlap, and the mitres are not stroked.',
+  'separator across a wall': 'The separator is a light dashed line, cut where it runs over the wall.',
+  shapes: 'Arcs (a 90° gate swing, a rotated elliptical arc, a negative sweep, a full turn), a rotated filled ellipse, a polygon with a hole, a dashed polyline, an open and a closed curve.',
+  scripts: 'Arabic and Hebrew run right to left; Chinese; a two-line label in two directions; a line starting with Arabic-Indic digits; one starting with a right-to-left mark; runs of spaces kept; a CRLF label on two lines, turned 30° clockwise.'
+}
+for (const [name, file] of Object.entries(FIXTURES)) {
+  const expected = EXPECTED[name]
+  if (expected === undefined) throw new Error(`review page: no expected-behaviour caption for the fixture "${name}"`)
+  entries.push({ title: `Fixture: ${name}`, text: JSON.stringify(file), expected })
+}
 
 function report (r: RenderResult): string {
   const lines: string[] = []
@@ -49,7 +64,7 @@ function cell (e: Entry, itemSymbols: boolean): string {
   return `<div class="cell"><h3>Item symbols ${itemSymbols ? 'on' : 'off'}</h3><div class="svg">${picture}</div>${report(r)}</div>`
 }
 
-const sections = entries.map((e, i) => `<section id="r${i}"><h2>${esc(e.title)}</h2><div class="pair">${cell(e, true)}${cell(e, false)}</div></section>`)
+const sections = entries.map((e, i) => `<section id="r${i}"><h2>${esc(e.title)}</h2>${e.expected ? `<p class="expected">Expected: ${esc(e.expected)}</p>` : ''}<div class="pair">${cell(e, true)}${cell(e, false)}</div></section>`)
 const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
