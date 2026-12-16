@@ -270,21 +270,26 @@ function checkAttachments (data: JsonObject, notes: RebuildNotes): void {
 // Puts each listed array in the order `order` gives: the ids it lists that the
 // array holds, in that order, then the rest as they were. A key for an array the
 // file does not have, and the ids it lists that the array does not hold or that it
-// lists again, are noted.
+// lists again, are noted; an id of an entry already noted as dropped is not noted
+// again, since its place in the order is part of what was dropped.
 function applyOrder (data: JsonObject, order: Record<string, Json>, notes: RebuildNotes): void {
+  const dropped = new Set(notes.dropped.map(d => d.id))
   for (const [key, ids] of Object.entries(order)) {
     const ignore = (reason: string): void => { notes.ignored.push({ part: 'order', pointer: key, reason }) }
     if (!isElementArray(key)) { ignore('it is not an element array'); continue }
     if (!Array.isArray(ids) || !ids.every(isString)) { ignore('it is not a list of ids'); continue }
     const arr = data[key]
-    if (!Array.isArray(arr)) { ignore(`the file has no ${key}`); continue }
+    if (!Array.isArray(arr)) {
+      if (ids.length === 0 || !ids.every(id => dropped.has(id))) ignore(`the file has no ${key}`)
+      continue
+    }
     const byId = new Map(arr.map(el => [isJsonObject(el) ? el.id : undefined, el] as const))
     const first: Json[] = []
     const taken = new Set<Json>()
     const missing: string[] = []
     const again: string[] = []
     for (const id of ids) {
-      if (!byId.has(id)) { missing.push(id); continue }
+      if (!byId.has(id)) { if (!dropped.has(id)) missing.push(id); continue }
       if (taken.has(byId.get(id)!)) { again.push(id); continue }
       first.push(byId.get(id)!)
       taken.add(byId.get(id)!)

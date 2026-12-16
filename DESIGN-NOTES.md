@@ -491,7 +491,8 @@ core. Everything else comes back through the **file residue**, the top-level
 - **`order`**: for each array whose rebuilt order differs from the original's, the
   original's ids. Listed ids go first, in that order; ids not in the array, ids
   listed again, and a key for an array the file does not have are skipped and
-  reported; the rest follow as rebuilt.
+  reported, except the ids of entries already reported dropped; the rest follow as
+  rebuilt.
 
 A part of the file residue that is not what that part holds (a `set` that is not an
 object, say), or that the file residue does not have, is ignored on its own and

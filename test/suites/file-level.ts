@@ -425,6 +425,17 @@ export default function suite (s: SuiteContext): Case[] {
           'points: it lists p-missing, which points does not hold', 'points: it lists p-c more than once',
           'items: it is not a list of ids', 'walls: it is not an element array'
         ]), `ignored ${show(notes.ignored)}`)
+        // An entry the import drops is noted once: its place in `order` is not noted
+        // again, whether its array is left empty or not. An id never there still is.
+        const line = (id: string, start: string, end: string): JsonObject => ({ id, type: 'line', start, end })
+        const gone = imported(ofpWith({ elements: [line('l-1', 'p-a', 'p-gone')], order: { lines: ['l-1'] } }), 'an ordered line dropped, no lines left')
+        check(show(gone.notes.dropped.map(d => d.id)) === show(['l-1']) && gone.notes.ignored.length === 0, `no lines left: dropped ${show(gone.notes.dropped)}, ignored ${show(gone.notes.ignored)}`)
+        const left = imported(ofpWith({
+          elements: [{ id: 'p-a', type: 'point', x: 0, y: 0 }, { id: 'p-b', type: 'point', x: 1, y: 0 }, line('l-ok', 'p-a', 'p-b'), line('l-1', 'p-a', 'p-gone')],
+          order: { lines: ['l-1', 'l-ok', 'l-none'] }
+        }), 'an ordered line dropped, another left')
+        check(show(left.notes.dropped.map(d => d.id)) === show(['l-1']), `another left: dropped ${show(left.notes.dropped)}`)
+        check(show(left.notes.ignored.map(i => i.reason)) === show(['it lists l-none, which lines does not hold']), `another left: ignored ${show(left.notes.ignored)}`)
       }
     },
     {
