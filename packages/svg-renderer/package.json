@@ -31,7 +31,8 @@
     "build-all": "node tools/build-all.mjs",
     "test": "node test/run.ts",
     "consumer-check": "node tools/consumer-check.mjs",
-    "gen-types": "node tools/gen-types.ts"
+    "gen-types": "node tools/gen-types.ts",
+    "update-golden": "node tools/update-golden.ts --write"
   },
   "dependencies": {
     "@open-scale-drawing/plan-geometry": "file:../plan-geometry",
