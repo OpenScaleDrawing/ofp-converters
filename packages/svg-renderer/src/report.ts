@@ -31,6 +31,8 @@ export type Row =
   | 'not-an-element'
   | 'limit'
   | 'not-drawn'
+  | 'fallback'
+  | 'wall-geometry'
   | 'image'
   | 'layout'
   | 'xml-characters'

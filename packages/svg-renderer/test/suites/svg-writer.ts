@@ -157,8 +157,9 @@ test('the drawing is written band by band, each level moved by its offset, then 
 
 test('render gives an svg element with a viewBox in metres and the flipped group', () => {
   const svg = render(exampleText('03-two-level-house.json')).svg ?? ''
-  // Walls −0.3..5.3 on the ground floor and 6.7..12.3 on the first, −0.3..4.3 up; plus 0.5.
-  assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="-0\.8 -4\.8 13\.6 5\.6"><g transform="scale\(1,-1\)"/)
+  // Walls −0.3..5.3 on the ground floor and 6.7..12.3 on the first, −0.3..4.3 up; each level's
+  // name (0.35 m) centred 0.5 above, its top at 4.975; plus 0.5.
+  assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="-0\.8 -5\.475 13\.6 6\.275"><g transform="scale\(1,-1\)"/)
 })
 
 test('output is deterministic and well-formed for every example', () => {

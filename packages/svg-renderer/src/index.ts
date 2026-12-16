@@ -1,6 +1,6 @@
-import { Drawing } from './drawing.ts'
-import { addBox, addPoint, boxOf, emptyBox, isEmpty, translateBox, type Box, type Vec2 } from './geometry.ts'
-import { elementBox, layoutLevels, type Layout } from './layout.ts'
+import { drawModel, type Drawn } from './draw/draw.ts'
+import { addBox, boxOf, emptyBox, isEmpty, translateBox, type Box, type Vec2 } from './geometry.ts'
+import { layoutLevels, type Layout } from './layout.ts'
 import { Model } from './model/model.ts'
 import { read } from './read/read.ts'
 import type { Report } from './report.ts'
@@ -59,10 +59,13 @@ export function render (input: string | Uint8Array | object, options: RenderOpti
   if (layout.automatic) {
     report.layout.push({ row: 'layout', message: 'the levels\' plans overlap where their offsets put them, so they were laid out in a row, lowest first, 1 m apart; sheet elements stay in drawing coordinates' })
   }
-  const drawing = new Drawing()
+  const drawn = drawModel(model, layout, { hairline: options.hairline ?? 'non-scaling', itemSymbols: options.itemSymbols !== false })
+  report.repaired.push(...drawn.repaired)
+  report.dropped.push(...drawn.dropped)
+  report.notDrawn.push(...drawn.notDrawn)
 
   const prefix = idPrefix(input, result.doc, options.idPrefix)
-  let frame = frameOf(model, layout)
+  let frame = frameOf(drawn, layout)
   let clip: SvgNode | undefined
   let clipId: string | undefined
   if (options.bounds === true) {
@@ -84,7 +87,7 @@ export function render (input: string | Uint8Array | object, options: RenderOpti
     frame = { minX: frame.minX - FRAME_MARGIN, minY: frame.minY - FRAME_MARGIN, maxX: frame.maxX + FRAME_MARGIN, maxY: frame.maxY + FRAME_MARGIN }
   }
 
-  const content = el('g', [['transform', 'scale(1,-1)'], ['clip-path', clipId ? `url(#${clipId})` : undefined]], drawing.nodes(layout.levels))
+  const content = el('g', [['transform', 'scale(1,-1)'], ['clip-path', clipId ? `url(#${clipId})` : undefined]], drawn.drawing.nodes(layout.levels))
   const svg = el('svg', [
     ['xmlns', SVG_NS],
     ['viewBox', [frame.minX, -frame.maxY, frame.maxX - frame.minX, frame.maxY - frame.minY]]
@@ -111,30 +114,17 @@ function viewBounds (model: Model): Vec2[] | undefined {
 }
 
 /**
- * Everything drawn, in drawing coordinates: each plan's extent moved by its
- * offset, each visible label's position, and each visible sheet element's
- * box.
+ * Everything drawn, in drawing coordinates: each plan's drawing (text by its
+ * estimated box included) moved by its offset, and the sheet's.
  */
-export function frameOf (model: Model, layout: Layout): Box {
+function frameOf (drawn: Drawn, layout: Layout): Box {
   const frame = emptyBox()
-  for (const { level, offset, extent } of layout.levels) {
-    addBox(frame, translateBox(extent, offset))
-    const plan = model.planFor(level)
-    for (const me of model.elements) {
-      if (me.list !== 'labels' || !plan.members.has(me.id) || !model.visible(me.id)) continue
-      const p = model.labelPlacement(me)
-      if (p) addPoint(frame, [p.position[0] + offset[0], p.position[1] + offset[1]])
-    }
+  for (const { level, offset } of layout.levels) {
+    const b = drawn.boxes.get(level)
+    if (b) addBox(frame, translateBox(b, offset))
   }
-  for (const me of model.elements) {
-    if (model.levelOf(me) !== null || !model.visible(me.id)) continue
-    if (me.list === 'labels') {
-      const p = model.labelPlacement(me)
-      if (p) addPoint(frame, p.position)
-    } else {
-      addBox(frame, elementBox(model, me))
-    }
-  }
+  const sheet = drawn.boxes.get('sheet')
+  if (sheet) addBox(frame, sheet)
   return frame
 }
 

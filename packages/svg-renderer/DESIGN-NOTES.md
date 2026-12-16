@@ -319,7 +319,8 @@ overlap, all levels shown go in a row in elevation order, the lowest at its
 own offset, each next one 1 m right of the previous plan, keeping its own y
 offset; an empty level is a point at its slot.
 
-The frame (`src/index.ts`) is everything drawn plus 0.5 m. With nothing to
+The frame (`src/index.ts`) is everything drawn, text by its estimated box
+and hidden elements left out, plus 0.5 m. With nothing to
 draw it is a fixed 1 m square round the origin, reported. Framed to a view's
 `bounds` it is the bounds' box, with a clip path, unless the layout was
 automatic or the view has none (reported either way).
@@ -351,3 +352,54 @@ automatic or the view has none (reported either way).
   `vector-effect: non-scaling-stroke` in library output, or a fixed 0.005 m
   (the command line's choice). Dash patterns are multiples of the width in
   the same units: pixels for the hairline, metres otherwise.
+
+## Drawing
+
+`src/draw/` draws each kind; `src/symbols.ts` holds the symbols for openings,
+stairs and items. These are its readings:
+
+- **Colour.** An element with no `style` is drawn in black, a wall filled
+  `#4d4d4d`. With a `style` it follows it in full: a wall whose style gives
+  a stroke and no fill is outlined only; a wall whose style gives neither is
+  drawn as one with no style. A colour other than `#rrggbb` is read as
+  absent (and reported) before drawing.
+- **Wall outlines.** A wall's rings are filled, and each edge piece not
+  shared with a filled wall drawn in this view is stroked, as consecutive
+  pieces joined into runs. So joined walls read as one solid, no line
+  crosses a T-joining end, and free ends, gap jambs, an open wall's and a
+  hidden neighbour's mitre are outlined. Adjacent fills may show a hairline
+  seam where anti-aliasing meets; that is accepted.
+- **Separators** are a light grey (`#a6a6a6`) dashed line, cut wherever it
+  runs inside or along a drawn wall's polygon, so it never strokes over a
+  wall fill. A separator's own style replaces the colour, width and dash.
+- **Rooms** show their name, or their use in words, as 0.2 m text at their
+  point, in the labels band. A room is filled only when its style gives a
+  fill and it has a `derived.polygon`.
+- **Areas, floor openings and worktops** are outlines (holes even-odd),
+  filled only by their style.
+- **Shapes.** An arc's ends come from the spec's formula; OFP's clockwise
+  sweep is SVG's `sweep-flag` 0 in the flipped group, its rotation an
+  x-axis-rotation of −rotation. A sweep over 180° is drawn as two equal arcs,
+  so a full turn draws and `large-arc` is always 0. A whole ellipse is an
+  `<ellipse>` placed by the placement rule; a curve is cubic Béziers.
+- **Text** is one `<text>` per line, with `direction`, `unicode-bidi:
+  plaintext` and `xml:space="preserve"`, in a group carrying the generic
+  `sans-serif` family, the size and the colour. Text the renderer adds is in
+  the labels band, order 0, area 0: room names 0.2 m, item labels 0.1 m (not
+  turned with the item), level names 0.35 m, centred 0.5 m above each plan's
+  extent when more than one level is drawn. A type or use is shown in
+  lower-case words ("kitchen cabinet"); a few that read badly have their own
+  ("TV", "living room").
+- **Fallbacks, until the symbol library is wired in.** An opening is a
+  closed leaf across its gap: 0.04 m thick (or the wall's thickness, if
+  less), centred between the wall's faces, with no movement mark; a doorway
+  has no leaf, so it is drawn as its gap. A staircase is its segment
+  outlines. Each is reported once under `notDrawn`, however many plans show
+  it. Every item is a rectangle of its width and depth, labelled with its
+  name or its type in words; with item symbols asked for, one report line
+  says so.
+- **Not drawn in this version:** dimensions, images, compass roses and scale
+  bars, each reported once by id.
+- **Wall geometry notes** are reported: those for a wall not drawn at all
+  (invalid, zero length, left with nothing) under `dropped`, the rest under
+  `repaired`, once each however many plans show the wall.
