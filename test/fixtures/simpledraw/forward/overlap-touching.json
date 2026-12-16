@@ -1,0 +1,67 @@
+{
+  "name": "Overlap, touching",
+  "description": "",
+  "versionDescription": "",
+  "width": 10,
+  "height": 10,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "floorplan",
+  "data": {
+    "items": [
+      {
+        "id": "i-OtTable001",
+        "type": "item",
+        "itemType": "coffeeTable",
+        "x": 0,
+        "y": 0,
+        "angle": 0.0000017453292519943294,
+        "draft": false,
+        "width": 0.6,
+        "length": 0.6,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-OtTable002",
+        "type": "item",
+        "itemType": "coffeeTable",
+        "x": 0.5999999999990862,
+        "y": 0.000001047197551196066,
+        "angle": 0.0000017453292519943294,
+        "draft": false,
+        "width": 0.6,
+        "length": 0.6,
+        "itemAttributes": {}
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

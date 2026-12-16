@@ -1,0 +1,7 @@
+
+Lost
+  3 text attachments to something that is not an item, dropped as SimpleDraw drops them on load
+      t-AdMissing1 t-AdStale001 t-AdOnWall01
+
+Kept in the file, but other tools won't show
+  Nothing.

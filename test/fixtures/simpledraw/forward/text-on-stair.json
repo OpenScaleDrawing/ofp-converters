@@ -1,0 +1,98 @@
+{
+  "name": "Text on stair",
+  "description": "",
+  "versionDescription": "",
+  "width": 10,
+  "height": 10,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "floorplan",
+  "data": {
+    "items": [
+      {
+        "id": "i-TsStairA01",
+        "type": "item",
+        "itemType": "staircase",
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "draft": false,
+        "width": 1,
+        "length": 1.8,
+        "itemAttributes": {
+          "height": 1.2,
+          "treads": 6
+        }
+      },
+      {
+        "id": "i-TsStairB01",
+        "type": "item",
+        "itemType": "staircase",
+        "x": 0,
+        "y": 1.8,
+        "angle": 0,
+        "draft": false,
+        "width": 1,
+        "length": 1.8,
+        "itemAttributes": {
+          "height": 1.2,
+          "treads": 6,
+          "base": 1.2
+        }
+      }
+    ],
+    "texts": [
+      {
+        "id": "t-TsLabel001",
+        "type": "text",
+        "x": 0,
+        "y": 1.8,
+        "draft": false,
+        "content": "Up",
+        "fontSize": 0.1,
+        "angle": 0,
+        "color": "#000000",
+        "attachment": {
+          "target": "i-TsStairB01",
+          "kind": "centerOffset",
+          "params": {
+            "x": 0,
+            "y": 0
+          },
+          "deps": [
+            "i-TsStairB01"
+          ]
+        }
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}
