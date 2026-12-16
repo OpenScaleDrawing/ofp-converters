@@ -115,6 +115,13 @@ for (const [kind, entries] of Object.entries(POINTERS) as [Kind, typeof POINTERS
   parentPaths.set(kind, s)
 }
 
+/**
+ * For the reader's own tests only: a change made to the repaired file just
+ * before the final check, standing in for a repair the reader got wrong, so
+ * a test can see that the final check runs and its findings are reported.
+ */
+export const beforeFinalCheck: { change?: (doc: Obj) => void } = {}
+
 /** Reads a file: string, UTF-8 bytes or an already parsed object. */
 export function read (input: Input): ReadResult {
   return new Reader().read(input)
@@ -179,6 +186,7 @@ class Reader {
     this.drain()
     this.fallbackLevels()
     const doc = this.assemble()
+    beforeFinalCheck.change?.(doc)
     this.report.rendererFaults.push(...residue(doc))
     return this.result(doc)
   }
@@ -228,7 +236,7 @@ class Reader {
         if (stats.longest > MAX_POINTS_PER_RING) return limit(`it has an outline or curve of ${stats.longest} points, more than ${MAX_POINTS_PER_RING}`)
         if (totalPoints + stats.points > MAX_TOTAL_POINTS) return limit(`the file has more than ${MAX_TOTAL_POINTS} points in all`)
         if (totalSub + stats.entries > MAX_TOTAL_SUB_ENTRIES) return limit(`the file has more than ${MAX_TOTAL_SUB_ENTRIES} list entries inside elements in all`)
-        const far = farNumber(el)
+        const far = farNumber(kind, el)
         if (far !== undefined) return limit(`it has a coordinate or length (${far}) further than ${MAX_COORDINATE} m from zero`)
         totalPoints += stats.points
         totalSub += stats.entries
@@ -1013,31 +1021,47 @@ function pointStats (kind: Kind, el: Obj): { longest: number, points: number, en
 const NOT_A_LENGTH = new Set(['rotation', 'direction', 'startAngle', 'sweep', 'angle', 'openAngle', 'northAngle',
   'risers', 'leaves', 'divisions', 'segment', 'order', 'latitude', 'longitude'])
 
+/** The derived keys this version defines that hold coordinates, which the renderer uses as hints. */
+const DERIVED_GEOMETRY = new Set(['derived.position', 'derived.polygon'])
+
 /**
- * The first number, outside `extensions`, that is not finite or is further
- * from zero than the limit: every coordinate, length and size. Angles, counts
- * and orders are not limited here (counts have draw limits).
+ * The first coordinate, length or size further from zero than the limit, at
+ * a property the element's kind defines (or a derived key holding
+ * coordinates). Unknown properties are ignored, as a reader ignores them
+ * (spec section 5.5), and so is `extensions`. Angles, counts and orders are
+ * not limited here (counts have draw limits). A number that is not finite is
+ * left to validation, which reads it as an invalid value.
  */
-function farNumber (v: unknown, key = ''): number | undefined {
-  if (typeof v === 'number') return NOT_A_LENGTH.has(key) || Math.abs(v) <= MAX_COORDINATE ? undefined : v
-  if (Array.isArray(v)) {
-    for (const c of v) {
-      const far = farNumber(c, key)
-      if (far !== undefined) return far
+function farNumber (kind: Kind, el: Obj): number | undefined {
+  const defined = (path: string, holder: Obj): boolean =>
+    entryFor(kind, path, holder) !== undefined || hasEntry(kind, path) || [...DERIVED_GEOMETRY].some(d => path === d || path.startsWith(`${d}.`))
+  const walk = (v: unknown, path: string, key: string): number | undefined => {
+    if (typeof v === 'number') return Number.isFinite(v) && !NOT_A_LENGTH.has(key) && Math.abs(v) > MAX_COORDINATE ? v : undefined
+    if (Array.isArray(v)) {
+      for (const c of v) {
+        const far = walk(c, isObject(c) && hasEntry(kind, `${path}[]`) ? `${path}[]` : path, key)
+        if (far !== undefined) return far
+      }
+    } else if (isObject(v)) {
+      for (const [k, c] of Object.entries(v)) {
+        if (k === 'extensions') continue
+        const sub = path === '' ? k : `${path}.${k}`
+        if (!defined(sub, v)) continue
+        const far = walk(c, sub, k)
+        if (far !== undefined) return far
+      }
     }
-  } else if (isObject(v)) {
-    for (const [k, c] of Object.entries(v)) {
-      if (k === 'extensions') continue
-      const far = farNumber(c, k)
-      if (far !== undefined) return far
-    }
+    return undefined
   }
-  return undefined
+  return walk(el, '', '')
 }
+
+/** Whether a number is one JSON text cannot carry, so that a parsed object holding it reads as its JSON text would: null. */
+const notJsonNumber = (v: unknown): boolean => typeof v === 'number' && !Number.isFinite(v)
 
 /** Whether a parsed value holds anything JSON text cannot: undefined, a function or a symbol. */
 function holdsNonJson (v: unknown): boolean {
-  if (v === undefined || typeof v === 'function' || typeof v === 'symbol') return true
+  if (v === undefined || typeof v === 'function' || typeof v === 'symbol' || notJsonNumber(v)) return true
   if (Array.isArray(v)) return v.some(holdsNonJson)
   if (isObject(v)) return Object.values(v).some(holdsNonJson)
   return false
@@ -1045,10 +1069,12 @@ function holdsNonJson (v: unknown): boolean {
 
 /**
  * A parsed value as JSON text would give it: properties holding undefined, a
- * function or a symbol left out, and array entries holding one read as null.
+ * function or a symbol left out, array entries holding one read as null, and
+ * NaN and ±Infinity read as null wherever they are.
  * Copies only what it changes; used only when holdsNonJson says so.
  */
 function asJson (v: unknown): unknown {
+  if (notJsonNumber(v)) return null
   if (Array.isArray(v)) return v.map(c => holdsNonJson(c) ? (c === undefined || typeof c === 'function' || typeof c === 'symbol' ? null : asJson(c)) : c)
   if (isObject(v)) {
     const out: Obj = {}

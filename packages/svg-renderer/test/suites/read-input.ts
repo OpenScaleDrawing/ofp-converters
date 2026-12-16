@@ -3,7 +3,7 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { read, residue } from '../../src/read/read.ts'
+import { beforeFinalCheck, read, residue } from '../../src/read/read.ts'
 import {
   MAX_DEPTH, MAX_ELEMENTS_PER_LIST, MAX_FILE_BYTES, MAX_POINTS_PER_RING, MAX_TOTAL_POINTS, MAX_TOTAL_SUB_ENTRIES
 } from '../../src/read/limits.ts'
@@ -131,7 +131,7 @@ test('a parsed object that contains itself is read, the element holding the cycl
   assert.deepEqual(pairs(r.report.limits), [['limit', 'metadata'], ['limit', 'w1']])
 })
 
-test('a coordinate of 1e300, or one that is not finite in a parsed object, drops its element', () => {
+test('a coordinate of 1e300 drops its element; one that is not finite in a parsed object reads as its JSON text, null', () => {
   const r = read(file({
     walls: [wall('far', { end: [1e300, 0] }), wall('nan', { start: [Number.NaN, 0] }), wall('ok')],
     labels: [{ id: 'l1', text: 'x', size: 0.1, attachment: { element: 'ok' }, derived: { position: [0, -1e7] } }]
@@ -139,7 +139,44 @@ test('a coordinate of 1e300, or one that is not finite in a parsed object, drops
   assertNoRendererFault(r)
   assert.deepEqual(ids(r, 'walls'), ['ok'])
   assert.deepEqual(ids(r, 'labels'), [])
-  assert.deepEqual(pairs(r.report.limits), [['limit', 'far'], ['limit', 'l1'], ['limit', 'nan']])
+  assert.deepEqual(pairs(r.report.limits), [['limit', 'far'], ['limit', 'l1']])
+  const asText = read(JSON.stringify(file({ walls: [wall('nan', { start: [null, 0] })] })))
+  assert.deepEqual(pairs(r.report.dropped), pairs(asText.report.dropped))
+  assert.deepEqual(pairs(r.report.dropped), [['missing-required', 'nan']])
+})
+
+test('NaN or Infinity in an optional length of a parsed object is read as absent, as null in JSON text is; the element is kept', () => {
+  for (const bad of [Number.NaN, Infinity, -Infinity]) {
+    const r = read(file({ walls: [wall('w', { height: bad })] }))
+    assertNoRendererFault(r)
+    assert.deepEqual(ids(r, 'walls'), ['w'])
+    assert.deepEqual(r.report.limits, [])
+    const asText = read(JSON.stringify(file({ walls: [wall('w', { height: null })] })))
+    assert.deepEqual(r.report.repaired, asText.report.repaired)
+    assert.deepEqual(pairs(r.report.repaired), [['optional-invalid', 'w']])
+  }
+})
+
+test('large numbers in properties OFP does not define are ignored: the element is kept, nothing reported', () => {
+  const r = read(file({
+    walls: [wall('w1', { sourceId: 4294967295 }), wall('w2', { modified: 1734300000000, extra: { at: [1e300, 0] } })],
+    items: [{ id: 'i', type: 'sofa', width: 1, depth: 1, position: [0, 0], price: 2500000 }]
+  }))
+  assertNoRendererFault(r)
+  assert.deepEqual([ids(r, 'walls'), ids(r, 'items')], [['w1', 'w2'], ['i']])
+  assert.deepEqual([r.report.limits, r.report.dropped, r.report.repaired], [[], [], []])
+})
+
+test('read reports what the final check finds: a repaired file broken just before it is caught', () => {
+  beforeFinalCheck.change = doc => { ((doc.walls as Obj[])[0]).start = 'nowhere' }
+  try {
+    const r = read(file({ walls: [wall('w1')] }))
+    assert.ok(r.report.rendererFaults.length > 0, 'the final check did not run, or its findings were not reported')
+    assert.ok(r.report.rendererFaults.some(e => /w1|start/.test(`${e.id ?? ''} ${e.at ?? ''} ${e.message}`)), JSON.stringify(r.report.rendererFaults))
+  } finally {
+    delete beforeFinalCheck.change
+  }
+  assertNoRendererFault(read(file({ walls: [wall('w1')] })))
 })
 
 test('a chain of 20,000 labels, each attached to the next and the last to nothing, is dropped label by label in time', () => {

@@ -116,7 +116,9 @@ on.
   written and not reported.
 - **A parsed object reads as its JSON text would**: a property holding
   `undefined` (or a function or symbol) is absent, and such an array entry is
-  null.
+  null; NaN and ±Infinity are null wherever they are, so an optional length
+  holding one is read as absent and a required one makes its element
+  invalid, never a limit.
 - **Tags**: a reserved-namespace tag with an unknown value, and every tag of
   a namespace with more than one (the same tag twice included), is removed
   before validation, and the element still blocks inheritance in that
@@ -179,7 +181,11 @@ other limit is left out whole, never truncated. Both are reported.
 - **20,000,000 values visited** by the depth walk: a parsed object can share
   a sub-object many times over, which no text can.
 - **Coordinates, lengths and sizes within 1,000 km of zero**, for every
-  number outside `extensions` except angles, counts and orders: far beyond
+  number at a property the element's kind defines (found through the pointer
+  table), and in the derived keys holding coordinates (`derived.position`,
+  `derived.polygon`), except angles, counts and orders. Properties OFP does
+  not define are ignored, as a reader ignores them, however large their
+  numbers (a source id, a timestamp); so is `extensions`. Far beyond
   any site a floor plan describes, and it keeps the numbers the layout and
   the SVG compute in an ordinary range.
 - **Draw limits**: 200 risers in a flight, 8 leaves on a door, 100 scale-bar
