@@ -402,3 +402,31 @@ test('an asset over 10 MB is not read', () => {
   assert.equal(r.calls[0].assets, undefined)
   assert.match(r.err, /larger than 10485760 bytes/)
 })
+
+// --- end to end: the image's bytes reach the written SVG ---------------------
+
+/** The hrefs of the <image> elements in the SVG file written at p. */
+function imageHrefs (p: string): string[] {
+  const svg = fs.readFileSync(p, 'utf8')
+  return [...svg.matchAll(/<image\b[^>]*?\bxlink:href="([^"]*)"/g)].map(m => m[1])
+}
+
+const PNG_HREF = `data:image/png;base64,${Buffer.from(PNG).toString('base64')}`
+
+test('end to end, a .ofp.zip: the packaged PNG is written into the SVG as a data: URL of its bytes', () => {
+  const d = dir()
+  const file = write(d, 'house.ofp.zip', zip({ 'plan.json': plan([image('pic', 'assets/floor.png')]), 'assets/floor.png': PNG }))
+  const r = process_([file])
+  assert.equal(r.status, 0, r.stderr)
+  assert.deepEqual(imageHrefs(path.join(d, 'house.svg')), [PNG_HREF])
+})
+
+test('end to end, a .ofp.json with --assets: the PNG from that folder is written into the SVG as a data: URL of its bytes', () => {
+  const d = dir()
+  const file = write(d, 'house.ofp.json', plan([image('pic', 'pics/floor.png')]))
+  const assets = path.join(d, 'elsewhere')
+  write(assets, 'pics/floor.png', PNG)
+  const r = process_([file, '--assets', assets])
+  assert.equal(r.status, 0, r.stderr)
+  assert.deepEqual(imageHrefs(path.join(d, 'house.svg')), [PNG_HREF])
+})
