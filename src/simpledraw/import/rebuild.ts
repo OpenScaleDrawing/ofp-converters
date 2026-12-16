@@ -212,14 +212,12 @@ export function removedAsWritten (file: JsonObject, kept: Kept[], entries: reado
 // Writes the kept entries as the app's load leaves them, so that what SimpleDraw
 // then loads is what the import wrote: the app's own load (`loadView`) runs once on
 // the candidate file, and each entry it drops for any reason but being a draft or
-// deleted (a line one of whose points is deleted or not there, a door on such a
-// line, a curve left with one knot, a point only such a line or curve used) is
-// dropped here, and each curve entry whose knots it changes is written with the
-// knots it keeps. Drafts and deleted entries it removes stay as written; the app
-// removes them again. Dropping entries can take
-// away the committed line for which the load kept a draft point; the file is then
-// loaded again, and such a point, which that load would remove, is written as the
-// app holds it, no longer a draft. An array the header did not hold, left empty, is
+// deleted is dropped here, and each curve entry whose knots it changes is written
+// with the knots it keeps. Drafts and deleted entries it removes stay as written;
+// the app removes them again. Dropping entries can take away the committed line for
+// which the load kept a draft point; the file is then loaded again, and such a
+// point, which that load would remove, is written as the app holds it, no longer a
+// draft. An array the header did not hold, left empty, is
 // removed again. What the load would do to elements the import rebuilt from core
 // is left for the load check to find.
 function settleEntries (file: JsonObject, kept: Kept[], hadList: ReadonlySet<string>, notes: RebuildNotes): void {
@@ -253,15 +251,16 @@ function settleEntries (file: JsonObject, kept: Kept[], hadList: ReadonlySet<str
   notes.repaired.sort((a, b) => a.index - b.index)
 }
 
-// Removes each text attachment whose target or a dependency is not an item, as
-// the load would. The text keeps its `x` and `y`.
-function checkAttachments (data: JsonObject, notes: RebuildNotes): void {
-  const items = new Set((Array.isArray(data.items) ? data.items : []).map(i => (isJsonObject(i) ? i.id : undefined)))
-  for (const t of Array.isArray(data.texts) ? data.texts : []) {
-    if (!isJsonObject(t) || !Object.hasOwn(t, 'attachment')) continue
-    const a = t.attachment
-    const deps = isJsonObject(a) && Array.isArray(a.deps) ? a.deps : []
-    if (isJsonObject(a) && isString(a.target) && items.has(a.target) && deps.every(d => isString(d) && items.has(d))) continue
+// Removes each text attachment the app's load would drop, taking them from the load
+// itself: it resolves an attachment against live items only, so a text attached to a
+// draft or deleted item loses its attachment, and a check made against every item in
+// the file would keep it. The text keeps its `x` and `y`. A file the app would refuse
+// has no load to take them from.
+function checkAttachments (file: JsonObject, notes: RebuildNotes): void {
+  if (refusals(file).length > 0) return
+  const dropped = new Set(loadView(file).attachmentsRemoved)
+  for (const t of Array.isArray((file.data as JsonObject).texts) ? (file.data as JsonObject).texts as Json[] : []) {
+    if (!isJsonObject(t) || t.draft === true || t.delete === true || !dropped.has(t.id as string)) continue
     delete t.attachment
     notes.attachmentsRemoved.push(String(t.id))
   }
@@ -356,7 +355,7 @@ export function rebuild (read: ReadOfp): { file: JsonObject, notes: RebuildNotes
   settleEntries(file, kept, hadList, notes)
   notes.dropped.sort((a, b) => a.index - b.index)
 
-  checkAttachments(data, notes)
+  checkAttachments(file, notes)
   if (read.fileResidue?.order) applyOrder(data, read.fileResidue.order, notes)
   applyMove(data, canvas.move)
   return { file, notes, asWritten }

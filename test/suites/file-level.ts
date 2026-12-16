@@ -14,7 +14,8 @@ import { exporting, importing, notesProblems, samplePaths } from '../lib/convert
 import { NotConvertedError, toOfp, WriteCheckError } from '../../src/simpledraw/export.ts'
 import { importOfp } from '../../src/simpledraw/import/index.ts'
 import { loadCheckProblems } from '../../src/simpledraw/import/loadcheck.ts'
-import { placementValidator, removedAsWritten } from '../../src/simpledraw/import/rebuild.ts'
+import { readOfp } from '../../src/simpledraw/import/read.ts'
+import { placementValidator, rebuild, removedAsWritten } from '../../src/simpledraw/import/rebuild.ts'
 import {
   ARRAY_OF_TYPE, IdRefusedError, LoadRefusedError, loadSimpleDraw, loadView, RefusedError, TypeRefusedError, ValueRefusedError, VersionRefusedError
 } from '../../src/simpledraw/load.ts'
@@ -436,6 +437,9 @@ export default function suite (s: SuiteContext): Case[] {
         }), 'an ordered line dropped, another left')
         check(show(left.notes.dropped.map(d => d.id)) === show(['l-1']), `another left: dropped ${show(left.notes.dropped)}`)
         check(show(left.notes.ignored.map(i => i.reason)) === show(['it lists l-none, which lines does not hold']), `another left: ignored ${show(left.notes.ignored)}`)
+        // An empty list for an array the file does not have is noted too.
+        const empty = imported(ofpWith({ elements: [], order: { lines: [] } }), 'an empty list for a missing array')
+        check(show(empty.notes.ignored.map(i => i.reason)) === show(['the file has no lines']), `an empty list: ignored ${show(empty.notes.ignored)}`)
       }
     },
     {
@@ -505,6 +509,23 @@ export default function suite (s: SuiteContext): Case[] {
           check(jsonEqual(shown(got), shown(asWritten)), `${what}: SimpleDraw shows ${show(shown(got))} from the file written, but ${show(shown(asWritten))} from the entries as written`)
           c.count(1)
         }
+        // A text attached to an item the app does not keep, a draft or a deleted one,
+        // loses its attachment, as the app does; the import does not stop for it.
+        const bed = (id: string, extra: JsonObject = {}): JsonObject => ({ id, type: 'item', itemType: 'bed', x: 1, y: 1, ...extra })
+        const text = (attachment: JsonObject): JsonObject => ({ id: 't-1', type: 'text', x: 0, y: 0, fontSize: 1, text: 'a', attachment })
+        const attached: [string, Json[], string[]][] = [
+          ['a text attached to a draft item', [bed('i-1', { draft: true }), text({ target: 'i-1', params: { x: 0, y: 0 } })], ['t-1']],
+          ['a text attached to a deleted item', [bed('i-1', { delete: true }), text({ target: 'i-1', params: { x: 0, y: 0 } })], ['t-1']],
+          ['a text depending on a draft item', [bed('i-1'), bed('i-2', { draft: true }), text({ target: 'i-1', deps: ['i-2'], params: { x: 0, y: 0 } })], ['t-1']],
+          ['a text attached to a live item', [bed('i-1'), text({ target: 'i-1', params: { x: 0, y: 0 } })], []]
+        ]
+        for (const [what, elements, removed] of attached) {
+          const { simpledraw: got, notes } = imported(ofpWith({ elements }), what)
+          check(show(notes.attachmentsRemoved) === show(removed), `${what}: attachments removed ${show(notes.attachmentsRemoved)}`)
+          const texts = (got.data as JsonObject).texts as JsonObject[]
+          check(show(texts.map(t => Object.hasOwn(t, 'attachment'))) === show([removed.length === 0]), `${what}: texts ${show(texts)}`)
+          c.count(1)
+        }
         const curve = imported(ofpWith({ elements: cases[0][1] }), 'the repeated knot').simpledraw
         check(show(((curve.data as JsonObject).curves as JsonObject[])[0].points) === show(['p-a', 'p-b']), 'the curve was not written as the load repairs it')
         // Coordinates near the largest number: kept where the move leaves them
@@ -529,6 +550,14 @@ export default function suite (s: SuiteContext): Case[] {
         const candidate: JsonObject = { name: 'Drawing', width: 10, height: 10, units: 'm', mode: 'floorplan', formatVersion: 4, data: { points: placedEls } }
         const removed = removedAsWritten(candidate, placedEls.map((el, index) => ({ index, list: 'points' as const, el })), entries)
         check(show([...removed].sort()) === show(['p-b', 'p-c']), `the input's own drafts and deleted entries: ${show([...removed])}`)
+        // `rebuild` hands the load check that same set, whatever it then does to the
+        // file: here it un-drafts p-a, which the app keeps for a line the file then loses.
+        const rebuilt = rebuild(readOfp(ofpWith({ elements: [
+          p('p-a', 0, { draft: true }), p('p-b', 1), p('p-c', 2, { delete: true }), p('p-d', 3, { draft: true }),
+          { id: 'l-1', type: 'line', start: 'p-a', end: 'p-gone' }, { id: 'c-1', type: 'curve', points: ['p-a', 'p-b'] }
+        ] })))
+        check(show([...rebuilt.asWritten].sort()) === show(['p-c', 'p-d']), `what rebuild exempts: ${show([...rebuilt.asWritten])}`)
+        check(show(((rebuilt.file.data as JsonObject).points as JsonObject[]).map(q => q.draft ?? 'none')) === show([false, 'none', 'none', true]), `the settled points ${show((rebuilt.file.data as JsonObject).points)}`)
       }
     },
     {
