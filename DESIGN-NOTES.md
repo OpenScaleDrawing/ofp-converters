@@ -575,9 +575,11 @@ line there):
 
 - **Two lines share a point.** Two walls make a corner, stated once, on the later
   wall in the file. SimpleDraw mitres each side that has width by extending or
-  trimming it to the neighbour's face of the same name; when that adjustment is
-  longer than 7.5 times the wider of the two faces, or longer than the wall itself,
-  it cuts that end square. Both ends square: no connection, as OFP draws free
+  trimming it to the neighbour's face of the same name. It cuts that end square
+  when, on either side, the whole corner offset (the adjustment along the wall and
+  the face's width across it, as one vector) is longer than 7.5 times the wider of
+  the two faces, or, for a trim only, longer than the wall itself. Each wall's end
+  is judged on its own wall. Both ends square: no connection, as OFP draws free
   ends. Head to head or tail to tail (SimpleDraw pairs faces by name, so it draws a
   notch), or only one end square: a corner, and both walls are reported as drawn
   differently. A wall and a wall of no length: no connection, the wall's end

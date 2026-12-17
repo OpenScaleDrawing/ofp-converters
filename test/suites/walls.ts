@@ -206,17 +206,19 @@ export default function suite (s: SuiteContext): Case[] {
     {
       // Two walls whose corner offset is longer than 7.5 times their width at both
       // ends: SimpleDraw cuts both square, as OFP draws free ends, so no connection.
-      // Built either side of the ratio too: a bend of 164.7 degrees mitres (offset
-      // 7.44 widths), one of 164.9 does not (7.545).
+      // Built either side of the ratio too, on the whole offset (the trim t along the
+      // wall and the 0.3 m width across it): a bend of 164.6 degrees mitres (t =
+      // 0.3 / tan 7.7° = 2.2188 m, whole offset 2.2390 m, under 2.25), one of 164.7
+      // does not (t = 0.3 / tan 7.65° = 2.2335 m, under 2.25 alone, whole 2.2536 m).
       id: 'tolerance/mitre-fallback/both-square',
       run (c) {
         const r = exporting(fixture(c, 'mitre-fallback-both-square'), 'mitre-fallback-both-square')
         check(walls(r.ofp).every(w => connections(w).length === 0), `connections: ${show(walls(r.ofp).map(w => w.connections))}`)
         check(counted(r, 'corner').length === 0, `wall corners counted ${show(counted(r, 'corner'))}`)
-        const inside = exporting(bend(164.7), 'a bend of 164.7 degrees')
-        check(connections(wall(inside.ofp, 'l-BendWallB1')).length === 1 && counted(inside, 'corner').length === 0, `164.7 degrees: ${show(walls(inside.ofp).map(w => w.connections))}, corners ${show(counted(inside, 'corner'))}`)
-        const outside = exporting(bend(164.9), 'a bend of 164.9 degrees')
-        check(walls(outside.ofp).every(w => connections(w).length === 0), `164.9 degrees: ${show(walls(outside.ofp).map(w => w.connections))}`)
+        const inside = exporting(bend(164.6), 'a bend of 164.6 degrees')
+        check(connections(wall(inside.ofp, 'l-BendWallB1')).length === 1 && counted(inside, 'corner').length === 0, `164.6 degrees: ${show(walls(inside.ofp).map(w => w.connections))}, corners ${show(counted(inside, 'corner'))}`)
+        const outside = exporting(bend(164.7), 'a bend of 164.7 degrees')
+        check(walls(outside.ofp).every(w => connections(w).length === 0) && counted(outside, 'corner').length === 0, `164.7 degrees: ${show(walls(outside.ofp).map(w => w.connections))}, corners ${show(counted(outside, 'corner'))}`)
         c.count(3)
       }
     },

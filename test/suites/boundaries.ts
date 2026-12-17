@@ -40,15 +40,17 @@ const linesOf = (file: JsonObject): JsonObject[] => (data(file).lines ?? []) as 
 const textsOf = (file: JsonObject): JsonObject[] => (data(file).texts ?? []) as JsonObject[]
 
 // Wall A runs east into (0, 0) from `length` m west of it; wall B leaves (0, 0) at
-// `degrees` from east, 5 m long. A's outside width is `widthA`, B's 0.3 m.
-function corner (degrees: number, length = 5, widthA = 0.3, headToHead = false): JsonObject {
+// `degrees` from east, 5 m long. A's outside width is `widthA`, B's 0.3 m; both
+// have an inside width of `inside` (none when 0).
+function corner (degrees: number, length = 5, widthA = 0.3, headToHead = false, inside = 0): JsonObject {
   const a = degrees * Math.PI / 180
   const far = point('p-CnFar00001', 5 * Math.cos(a), 5 * Math.sin(a))
+  const both: JsonObject = inside > 0 ? { insideWidth: inside } : {}
   return drawing({
     points: [point('p-CnStart001', -length, 0), point('p-CnCorner01', 0, 0), far],
     lines: [
-      externalWall('l-CnWallA001', 'p-CnStart001', 'p-CnCorner01', { outsideWidth: widthA }),
-      headToHead ? externalWall('l-CnWallB001', 'p-CnFar00001', 'p-CnCorner01') : externalWall('l-CnWallB001', 'p-CnCorner01', 'p-CnFar00001')
+      externalWall('l-CnWallA001', 'p-CnStart001', 'p-CnCorner01', { outsideWidth: widthA, ...both }),
+      headToHead ? externalWall('l-CnWallB001', 'p-CnFar00001', 'p-CnCorner01', both) : externalWall('l-CnWallB001', 'p-CnCorner01', 'p-CnFar00001', both)
     ]
   })
 }
@@ -83,37 +85,92 @@ export default function suite (): Case[] {
       }
     },
     {
-      // The fallback's own-length test (|t| longer than the wall, 1e-9 m allowed):
-      // at a right angle, A's face moves 0.3 m. A wall 0.3 m less 5e-10 is within
-      // the allowance (a corner, nothing reported); 0.3 m less 2e-9 is not (A cut
-      // square, so a corner with both walls reported).
+      // The fallback's own-length test, on a trimmed face: the whole corner offset
+      // (the trim along the wall and the face's width across it) longer than the
+      // wall, 1e-9 m allowed. At a right angle A's face is trimmed 0.3 m, so the
+      // whole offset is √(0.3² + 0.3²) = 0.42426 m. A wall that much less 5e-10 is
+      // within the allowance (a corner, nothing reported); less 2e-9 is not (A cut
+      // square, so a corner with both walls reported). The trim alone, 0.3 m, is
+      // shorter than both walls.
       id: 'tolerance/mitre-fallback/own-length',
       run (c) {
-        const inside = exporting(corner(90, 0.3 - 5e-10), 'a 0.3 m wall less 5e-10')
+        const whole = Math.hypot(0.3, 0.3)
+        const inside = exporting(corner(90, whole - 5e-10), 'a wall as long as its corner offset, less 5e-10')
         check(show(connections(wall(inside.ofp, 'l-CnWallB001'))) === show(B_ON_A) && corners(inside).length === 0, `within the allowance: ${show(allConnections(inside))}, corners ${show(corners(inside))}`)
-        const outside = exporting(corner(90, 0.3 - 2e-9), 'a 0.3 m wall less 2e-9')
+        const outside = exporting(corner(90, whole - 2e-9), 'a wall as long as its corner offset, less 2e-9')
         check(show(connections(wall(outside.ofp, 'l-CnWallB001'))) === show(B_ON_A) && show(corners(outside)) === show(['l-CnWallA001', 'l-CnWallB001']),
           `past the allowance: ${show(allConnections(outside))}, corners ${show(corners(outside))}`)
         c.count(2)
       }
     },
     {
-      // The fallback squares an end whose face would be extended by more than the
-      // wall's own length, not only one trimmed by more: wall A is 1 m long and
-      // bends by 150°, so its outside face would extend 0.3·tan 75° = 1.12 m, under
-      // 7.5 widths (2.25 m). A is cut square, the corner is written, and both walls
-      // are reported.
+      // An extended face is not limited by the wall's own length: wall A is 1 m
+      // long and bends by 150°, so its outside face extends 0.3·tan 75° = 1.120 m
+      // (whole offset 1.159 m), past its length but under 7.5 widths (2.25 m). B's
+      // face extends as far, B being 5 m. Both mitre: the corner is written and
+      // nothing is reported.
       id: 'tolerance/mitre-fallback/extends',
       run (c) {
         const r = exporting(corner(-150, 1), 'a 1 m wall bent by 150 degrees')
+        check(show(connections(wall(r.ofp, 'l-CnWallB001'))) === show(B_ON_A) && corners(r).length === 0,
+          `${show(allConnections(r))}, corners ${show(corners(r))}`)
+        c.count(1)
+      }
+    },
+    {
+      // A trim and an extension of the same size get different limits. Walls 0.3 m
+      // outside and 0.05 m inside, A 1 m long and B 5 m. Bent by 150° one way, A's
+      // outside face extends 1.120 m (whole offset 1.159 m), under 7.5 × 0.3, and its
+      // inside face is trimmed 0.187 m (whole 0.193 m), under 7.5 × 0.05 and A's
+      // length: A mitres, and so does B; a corner, nothing reported. Bent the other
+      // way, A's outside face is trimmed by as much, past A's 1 m (min(2.25, 1)), so A
+      // is cut square while B mitres: a corner, both walls reported.
+      id: 'tolerance/mitre-fallback/trim-or-extension',
+      run (c) {
+        const extended = exporting(corner(-150, 1, 0.3, false, 0.05), 'a 1 m wall bent by 150 degrees, its outside face extended')
+        check(show(connections(wall(extended.ofp, 'l-CnWallB001'))) === show(B_ON_A) && corners(extended).length === 0,
+          `extended: ${show(allConnections(extended))}, corners ${show(corners(extended))}`)
+        const trimmed = exporting(corner(150, 1, 0.3, false, 0.05), 'a 1 m wall bent by 150 degrees, its outside face trimmed')
+        check(show(connections(wall(trimmed.ofp, 'l-CnWallB001'))) === show(B_ON_A) && show(corners(trimmed)) === show(['l-CnWallA001', 'l-CnWallB001']),
+          `trimmed: ${show(allConnections(trimmed))}, corners ${show(corners(trimmed))}`)
+        c.count(2)
+      }
+    },
+    {
+      // Each wall decides its own end: at a 150° bend both outside faces are trimmed
+      // 1.120 m (whole offset 1.159 m). That is past the 1 m wall A, which is cut
+      // square, and under 7.5 widths for the 5 m wall B, which mitres. A corner, and
+      // both walls reported.
+      id: 'tolerance/mitre-fallback/one-line-squares',
+      run (c) {
+        const r = exporting(corner(150, 1), 'a 1 m wall and a 5 m wall at 150 degrees')
         check(show(connections(wall(r.ofp, 'l-CnWallB001'))) === show(B_ON_A) && show(corners(r)) === show(['l-CnWallA001', 'l-CnWallB001']),
           `${show(allConnections(r))}, corners ${show(corners(r))}`)
         c.count(1)
       }
     },
     {
+      // Two 10 m walls, 0.1 m each side, meeting at 10°: on each wall one face is
+      // trimmed and the other extended by 0.1 / tan 5° = 1.143 m (whole offset
+      // 1.147 m), past 7.5 × 0.1 = 0.75 m. Both ends are cut square: no connection,
+      // and nothing reported.
+      id: 'tolerance/mitre-fallback/ten-degrees',
+      run (c) {
+        const far = 10 * Math.cos(170 * Math.PI / 180)
+        const r = exporting(drawing({
+          points: [point('p-TdStart001', -10, 0), point('p-TdCorner01', 0, 0), point('p-TdFar00001', far, 10 * Math.sin(170 * Math.PI / 180))],
+          lines: [
+            externalWall('l-TdWallA001', 'p-TdStart001', 'p-TdCorner01', { outsideWidth: 0.1, insideWidth: 0.1 }),
+            externalWall('l-TdWallB001', 'p-TdCorner01', 'p-TdFar00001', { outsideWidth: 0.1, insideWidth: 0.1 })
+          ]
+        }), 'two 10 m walls at 10 degrees')
+        check(walls(r.ofp).every(w => connections(w).length === 0) && corners(r).length === 0, `${show(allConnections(r))}, corners ${show(corners(r))}`)
+        c.count(1)
+      }
+    },
+    {
       // The ratio is taken on the wider of the two walls' same-name widths: a
-      // 0.05 m wall meeting a 0.3 m one at 150° has an offset of about 0.69 m,
+      // 0.05 m wall meeting a 0.3 m one at 150° has a whole offset of about 0.69 m,
       // past 7.5 × 0.05 but within 7.5 × 0.3, so the corner mitres.
       id: 'tolerance/mitre-fallback/unequal-widths',
       run (c) {
@@ -123,16 +180,23 @@ export default function suite (): Case[] {
       }
     },
     {
-      // Head to head with both ends cut square (two 0.2 m walls 0.3 m thick at a
-      // right angle): no connection, and nothing reported (OFP's free ends match).
+      // Head to head with both ends cut square (two 5 m walls 0.3 m thick, B coming
+      // back in at 10°: each outside face moves 0.3 / tan 5° = 3.429 m, past 7.5
+      // widths): no connection, and nothing reported (OFP's free ends match). Two
+      // 0.2 m walls at a right angle are not both square: A's face extends 0.3 m
+      // (whole offset 0.424 m, under 2.25 m), and B's is trimmed as much, past B's
+      // 0.2 m. So a corner, and both walls reported.
       id: 'joins/head-to-head-both-square',
       run (c) {
-        const r = exporting(drawing({
+        const r = exporting(corner(10, 5, 0.3, true), 'two walls head to head at 10 degrees')
+        check(walls(r.ofp).every(w => connections(w).length === 0) && corners(r).length === 0, `${show(allConnections(r))}, corners ${show(corners(r))}`)
+        const short = exporting(drawing({
           points: [point('p-HsStartA01', -0.2, 0), point('p-HsCorner01', 0, 0), point('p-HsStartB01', 0, 0.2)],
           lines: [externalWall('l-HsWallA001', 'p-HsStartA01', 'p-HsCorner01'), externalWall('l-HsWallB001', 'p-HsStartB01', 'p-HsCorner01')]
         }), 'two short walls head to head')
-        check(walls(r.ofp).every(w => connections(w).length === 0) && corners(r).length === 0, `${show(allConnections(r))}, corners ${show(corners(r))}`)
-        c.count(1)
+        check(show(connections(wall(short.ofp, 'l-HsWallB001'))) === show([{ at: 'end', to: 'l-HsWallA001', toEnd: 'end' }]) && show(corners(short)) === show(['l-HsWallA001', 'l-HsWallB001']),
+          `short walls: ${show(allConnections(short))}, corners ${show(corners(short))}`)
+        c.count(2)
       }
     },
     {

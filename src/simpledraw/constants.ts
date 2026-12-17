@@ -66,8 +66,9 @@ export const MAX_ROTATION = 1e12
 
 // ---- Joins and text -------------------------------------------------------------
 
-// SimpleDraw cuts a mitred end square when the corner offset is longer than this
-// many times the wider of the two faces' widths.
+// SimpleDraw cuts a mitred end square when the whole corner offset is longer than
+// this many times the wider of the two faces' widths (for a trimmed face, the
+// wall's own length, when that is shorter).
 export const MITRE_FALLBACK_RATIO = 7.5
 // An unshared wall end abuts another wall's segment (a T) when it is within this
 // (m), plus that wall's width on the end's side, of the segment.

@@ -4623,10 +4623,19 @@
   "tolerance/mitre-fallback/extends": {
     "from": 6
   },
+  "tolerance/mitre-fallback/one-line-squares": {
+    "from": 6
+  },
   "tolerance/mitre-fallback/one-square": {
     "from": 6
   },
   "tolerance/mitre-fallback/own-length": {
+    "from": 6
+  },
+  "tolerance/mitre-fallback/ten-degrees": {
+    "from": 6
+  },
+  "tolerance/mitre-fallback/trim-or-extension": {
     "from": 6
   },
   "tolerance/mitre-fallback/unequal-widths": {

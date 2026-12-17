@@ -94,13 +94,16 @@ function linesOf (file: JsonObject): Line[] {
 
 const parallel = (a: Vec, b: Vec): boolean => Math.abs(cross(a, b)) <= ANGLE_EPSILON
 
-// How SimpleDraw cuts an end of wall `w` against the one other line `n` at that
+// How SimpleDraw cuts end `we` of wall `w` against the one other line `n` at that
 // point, whose end there is `ne`: each side with width has its face extended or
 // trimmed along the wall by `t` to meet the neighbour's face of the same name. The
-// end is cut square instead when the neighbour's end has an ending, or when any
-// side's adjustment is longer than MITRE_FALLBACK_RATIO times the wider of the two
-// widths, or than the wall itself.
-function cut (w: Line, n: Line, ne: End): { square: boolean, adjustments: number[] } {
+// end is cut square instead when the neighbour's end has an ending, or when, on
+// either side, the whole corner offset (`t` along the wall and the side's width
+// across it, as one vector) is longer than its limit: MITRE_FALLBACK_RATIO times
+// the wider of the two widths, or the wall's own length if that is shorter and the
+// face is trimmed. An extension is not limited by the wall's length. Each wall's
+// end is judged on its own wall.
+function cut (w: Line, we: End, n: Line, ne: End): { square: boolean, adjustments: number[] } {
   if (n.ending[ne]) return { square: true, adjustments: [] }
   const dw = w.dir!
   const dn = n.dir!
@@ -115,7 +118,12 @@ function cut (w: Line, n: Line, ne: End): { square: boolean, adjustments: number
     const r = sub(scale(leftOf(dn), sign * wn), scale(leftOf(dw), sign * ww))
     const t = cross(dn, r) / cross(dn, dw)
     adjustments.push(t)
-    if (Math.abs(t) > MITRE_FALLBACK_RATIO * Math.max(ww, wn) + LENGTH_EPSILON || Math.abs(t) > w.length + LENGTH_EPSILON) square = true
+    // `t` runs along the wall's direction, so a trim moves the face's corner back
+    // towards the wall's other end.
+    const trim = we === 'end' ? t < 0 : t > 0
+    const ratio = MITRE_FALLBACK_RATIO * Math.max(ww, wn)
+    const limit = trim ? Math.min(ratio, w.length) : ratio
+    if (Math.hypot(t, ww) > limit + LENGTH_EPSILON) square = true
   }
   return { square, adjustments }
 }
@@ -157,15 +165,15 @@ export function wallJoins (file: JsonObject): Joins {
       const n = other.line
       if (n.zero) { corners.add(w.id); continue }
       if (!n.wall) {
-        const c = cut(w, n, other.end)
+        const c = cut(w, e, n, other.end)
         if (!c.square && c.adjustments.some(t => Math.abs(t) > LENGTH_EPSILON)) corners.add(w.id)
         continue
       }
       const key = [`${w.id}:${e}`, `${n.id}:${other.end}`].sort().join('|')
       if (pairs.has(key)) continue
       pairs.add(key)
-      const sw = cut(w, n, other.end).square
-      const sn = cut(n, w, e).square
+      const sw = cut(w, e, n, other.end).square
+      const sn = cut(n, other.end, w, e).square
       if (sw && sn) continue
       corner(w, e, n, other.end)
       if (e === other.end || sw !== sn) { corners.add(w.id); corners.add(n.id) }
