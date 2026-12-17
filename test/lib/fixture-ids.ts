@@ -33,8 +33,8 @@ export const IMPORT_FIXTURES: Record<string, string[]> = {
     'corner-06-a', 'corner-06-b', 'point-share-5e-7', 'point-join-1e-5', 'zero-length-wall', 'zero-length-separator',
     'separator-at-corner', 'far-from-origin', 'larger-than-5000', 'canvas-whole-number', 'connection-moved'
   ],
-  // Added after step 1: a landing within or outside the stair-pattern tolerance of
-  // the flight before it, which no SimpleDraw file can build.
+  // Cases no SimpleDraw file can build: a landing within or outside the
+  // stair-pattern tolerance of the flight before it.
   'stair pattern': ['stair-pattern-00005', 'stair-pattern-005'],
   'stage 2, stripped': ['01', '02', '03', '04', '06', '07', '08', '09', '10', '12', '13', '15', '16', '17', '29', '32', '34', '35', '36'].map(n => `stage2-${n}`),
   'LLM-written': [
