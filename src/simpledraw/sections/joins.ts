@@ -5,7 +5,8 @@
 // draws those connections ("wall corners" in the loss report).
 //
 // Every line counts when counting the lines at a point: walls and plain lines, of
-// any width, and a wall of no length too. No connection names a wall of no
+// any width, and a wall of no length too, once even when both its ends name the
+// point. No connection names a wall of no
 // length, which has no core form. At a point exactly two lines share:
 // - two walls: a corner, unless SimpleDraw cuts both ends square (its mitre falls
 //   back to a square end when the corner offset is too long), when there is none.
@@ -139,7 +140,9 @@ export function wallJoins (file: JsonObject): Joins {
     state(later, { at: le, to: earlier.id, toEnd: ee })
   }
   const walls = lines.filter(l => l.wall && !l.zero)
-  const shared = (l: Line, e: End): number => byPoint.get(l.pointId[e])!.length
+  // The number of lines with an end at the point, each counted once.
+  const linesAt = (pointId: string): number => new Set(byPoint.get(pointId)!.map(x => x.line)).size
+  const shared = (l: Line, e: End): number => linesAt(l.pointId[e])
 
   // Ends shared with exactly one other line, and ends no other line shares.
   const pairs = new Set<string>()
@@ -147,9 +150,10 @@ export function wallJoins (file: JsonObject): Joins {
   for (const w of walls) {
     for (const e of ENDS) {
       const here = byPoint.get(w.pointId[e])!
-      if (here.length === 1) { unshared.push({ w, e }); continue }
-      if (here.length !== 2) continue
-      const other = here.find(x => !(x.line === w && x.end === e))!
+      const count = linesAt(w.pointId[e])
+      if (count === 1) { unshared.push({ w, e }); continue }
+      if (count !== 2) continue
+      const other = here.find(x => x.line !== w)!
       const n = other.line
       if (n.zero) { corners.add(w.id); continue }
       if (!n.wall) {

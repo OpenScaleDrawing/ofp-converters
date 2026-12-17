@@ -2618,6 +2618,9 @@
   "joins/rules": {
     "from": 6
   },
+  "joins/zero-length-both-ends": {
+    "from": 6
+  },
   "kinds/classified": {
     "from": 1,
     "min": 75
