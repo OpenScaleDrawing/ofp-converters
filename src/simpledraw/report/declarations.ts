@@ -134,12 +134,23 @@ function sameValue (e: EntryFacts, defaults: Readonly<Record<string, Json>> = {}
 
 // Lengths within half a unit of core's last place (m). An item's `angle` is in
 // radians, and compares within half of core's last place in degrees, modulo a full
-// turn. An arc's `angleStart` and `angleEnd` are degrees, compared as written:
-// their difference is the sweep, so a full turn added to one is another arc.
+// turn. An arc's `angleStart` and `angleEnd` are degrees, each within that rounding
+// of the rebuilt value plus a whole number of turns, the same number for both: their
+// difference is the sweep, so a full turn added to one alone is another arc, and a
+// full turn added to both is the same arc.
 const LENGTH_ROUNDING = 0.00005
 const DEGREE_ROUNDING = 0.0005
 const RADIAN_ROUNDING = (DEGREE_ROUNDING * Math.PI) / 180
 const TURN = 2 * Math.PI
+const ARC_ANGLES = ['angleStart', 'angleEnd']
+
+// The whole turns by which a stored arc angle differs from the rebuilt one, when it
+// is within the rounding of a whole number of them.
+function turnsOff (a: number, b: number): number | undefined {
+  const k = Math.round((a - b) / 360)
+  return Math.abs(a - b - k * 360) <= DEGREE_ROUNDING + 1e-12 ? k : undefined
+}
+
 function withinRounding (e: EntryFacts): boolean {
   const a = stored(e)
   const b = rebuiltAt(e)
@@ -149,8 +160,15 @@ function withinRounding (e: EntryFacts): boolean {
     const d = Math.abs((((a - b) % TURN) + TURN) % TURN)
     return Math.min(d, TURN - d) <= RADIAN_ROUNDING + 1e-12
   }
-  const tol = key === 'angleStart' || key === 'angleEnd' ? DEGREE_ROUNDING : LENGTH_ROUNDING
-  return Math.abs(a - b) <= tol + 1e-12
+  if (ARC_ANGLES.includes(key)) {
+    const k = turnsOff(a, b)
+    if (k === 0 || k === undefined) return k === 0
+    const other = ARC_ANGLES.find(x => x !== key)!
+    const oa = attrOf(e.original, other)
+    const ob = e.rebuilt === undefined ? undefined : attrOf(e.rebuilt, other)
+    return typeof oa === 'number' && typeof ob === 'number' && turnsOff(oa, ob) === k
+  }
+  return Math.abs(a - b) <= LENGTH_ROUNDING + 1e-12
 }
 
 // The load changed the stored value (read it as absent, or clamped it), and the

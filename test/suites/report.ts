@@ -675,6 +675,19 @@ export default function suite (s: SuiteContext): Case[] {
       const arc = item('ellipse', { angleStart: 10.0004, angleEnd: 90 })
       yes('an arc angle within 0.0005 degrees', elementEntry('items', arc, ['itemAttributes', 'angleStart'], { rebuilt: attrs(arc, { angleStart: 10 }) }))
       no('an arc angle a full turn round', elementEntry('items', arc, ['itemAttributes', 'angleStart'], { rebuilt: attrs(arc, { angleStart: 10.0004 - 360 }) }))
+      // Both of an arc's angles a full turn round is the same arc; one alone is not.
+      const turnedArc = item('ellipse', { angleStart: 400.0004, angleEnd: 460 })
+      for (const k of ['angleStart', 'angleEnd']) {
+        yes(`${k} of an arc a full turn round at both ends`, elementEntry('items', turnedArc, ['itemAttributes', k], { rebuilt: attrs(turnedArc, { angleStart: 40, angleEnd: 100 }) }))
+        yes(`${k} of an arc two turns round at both ends`, elementEntry('items', turnedArc, ['itemAttributes', k], { rebuilt: attrs(turnedArc, { angleStart: -319.9996, angleEnd: -260 }) }))
+      }
+      const fullCircle = item('ellipse', { angleStart: 10, angleEnd: 370 })
+      no('the end of an arc a full turn round at one end only', elementEntry('items', fullCircle, ['itemAttributes', 'angleEnd'], { rebuilt: attrs(fullCircle, { angleEnd: 10 }) }))
+      const noEnd = item('ellipse', { angleStart: 400 })
+      no('an arc angle a full turn round, the other absent', elementEntry('items', noEnd, ['itemAttributes', 'angleStart'], { rebuilt: attrs(noEnd, { angleStart: 40 }) }))
+      // Each end within its own rounding, rounded opposite ways, is still within it.
+      const rounded = item('ellipse', { angleStart: 10.0004, angleEnd: 90.0006 })
+      yes('arc ends rounded opposite ways', elementEntry('items', rounded, ['itemAttributes', 'angleEnd'], { rebuilt: attrs(rounded, { angleStart: 10, angleEnd: 90.001 }) }))
     }
   })
 

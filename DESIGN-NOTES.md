@@ -617,7 +617,8 @@ that holds says "not listed". Anything else puts its element under the catch-all
 every sample. So a key no row declares, or one declared under a kind that did not
 count it, cannot pass silently. A "rounding" row holds only within half of core's
 last place (an item's angle in radians modulo a full turn; an arc's angles in
-degrees, as written, since their difference is the sweep); a "same value" row only
+degrees modulo a full turn, both ends by the same number of turns, since their
+difference is the sweep); a "same value" row only
 when the value SimpleDraw draws from the stored form equals the one it draws from
 the rebuild's, colours compared as the colour they name (a CSS name as its hex
 value, `#rgb` as `#rrggbb`; an alpha byte kept, so never equal to a colour without
