@@ -337,8 +337,10 @@ element's core, keyed by SimpleDraw id, so one OFP element can carry entries for
 several SimpleDraw elements. An `extensions.simpledraw` without an `fp` string is
 not a residue and is ignored. A residue field of the wrong type (`set` that is not an
 object, an `ids` or `unset` member that is not a string, a `drop` that is not `true`)
-makes the residue malformed: none of it applies, and it is reported as failed. Keys a
-residue does not have are ignored.
+makes the residue malformed: none of it applies, and it is reported as failed. So
+does a wall residue whose `ids` holds a name that is not a point's: one SimpleDraw
+would not load a point under, or the id of another element. Keys a residue does not
+have are ignored.
 
 The diff descends into objects and sets arrays whole, as it sets any value whose
 type changed; a whole missing element is one `set`, a whole extra one an `unset`.
@@ -410,6 +412,10 @@ rules must see what the app sees.
     as a property), a number JSON cannot hold (JSON.parse reads `1e400` as
     Infinity), a key or string that is not well-formed Unicode (the comparison's
     canonical form has none), or a canvas too small for its view to have an area;
+  - a value the arithmetic cannot carry: a core number that works out to Infinity
+    or NaN, one too large for the fingerprint to round, or a text whose `fontSize`
+    is 0 or less (OFP's label size must be above 0). On import, a rebuilt number
+    that is not finite refuses the file the same way;
   - an element whose `type` is not its array's (a point must be `"point"`), among
     the elements the load keeps. The export classifies an element by its array and
     the import places one by its `type`, so the two must agree.
@@ -551,7 +557,8 @@ windows on it and the points only it uses.
 
 **Joins** (`sections/joins.ts`) are worked out from the file as the app loads it.
 SimpleDraw stores only shared point ids, and counts every line at a point, plain
-lines included:
+lines included, each once (a wall of no length whose ends name one point is one
+line there):
 
 - **Two lines share a point.** Two walls make a corner, stated once, on the later
   wall in the file. SimpleDraw mitres each side that has width by extending or
@@ -584,7 +591,9 @@ rotation. The label's `size` is the em height SimpleDraw draws, which depends on
 longest line `L` (UTF-16 code units, at least 1): `fontSize × (42 / 23.583984375) ×
 1.6L / (1.6L + 0.5)`, written unrounded. Back, `fontSize` is the shortest decimal
 whose drawn size, by the same floating-point expression, is exactly the label's
-size, so a text another tool retypes keeps its drawn size.
+size, so a text another tool retypes keeps its drawn size. A rotation comes back
+reduced to one turn in degrees, which is exact, as an angle in (−π, π]; one larger
+than `MAX_ROTATION` is read as 0 and reported.
 
 ## Ids for what an import rebuilds
 
@@ -595,7 +604,9 @@ stronger claim holds it; otherwise its id is the prefix and the first 10 charact
 of the base64url SHA-256 of a name: the OFP id, or for a point the smallest
 `<wall id>:<end>` among the ends it joins, with `#2`, `#3` … added on a clash. Claims
 are taken in order: ids that residues which apply give back, then OFP ids with
-SimpleDraw's form, then the file residue's elements' ids.
+SimpleDraw's form, then the file residue's elements' ids. So that the converter's
+own files keep every id SimpleDraw loads, the export gives an element whose id
+lacks the form a residue holding its fingerprint alone.
 
 ## The write-time check
 
