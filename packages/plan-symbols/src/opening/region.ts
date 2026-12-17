@@ -33,7 +33,7 @@ function edgesOf (p: Primitive): Array<[Vec, Vec]> | null {
 /** Whether a shape lies wholly inside the region: lines and polyline edges
  *  by interval cover over the boxes, to 1e-9; other shapes by their exact
  *  extent inside one box. */
-export function insideRegion (p: Primitive, boxes: readonly Bounds[], index = new BoxIndex(boxes)): boolean {
+function insideRegion (p: Primitive, boxes: readonly Bounds[], index = new BoxIndex(boxes)): boolean {
   const edges = edgesOf(p)
   if (edges !== null) return edges.every(([a, b]) => segmentCovered(a, b, index, EPS))
   const own = primitiveBox(p)

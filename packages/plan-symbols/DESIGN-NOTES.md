@@ -157,8 +157,12 @@ the construction rule below is flagged piece by piece.
 
 ## Openings: lines on the same line are drawn once
 
-A straight piece lying on a line that keeps before it (collinear and
-overlapping, to 1e-9 m) is not drawn over that overlap. The renderer's lines
+A straight piece lying on a line that keeps before it (parallel to 1e-9 rad,
+within 1e-6 m of it, and overlapping) is not drawn over that overlap. The
+distance is the coincidence check's own, so a pair of pieces is either drawn
+once or far enough apart for the check to call them two lines: neighbouring
+casement or pivot panes opened by a hair leave their shared edges well under
+a micrometre apart, and are drawn once. The renderer's lines
 keep first of all: each wall face from its jamb outwards, and the jambs, but
 only on a side whose jamb is drawn (beyond a missing jamb there is no wall).
 Then sill lines, heads, uprights, leaf and pane outlines with their arrows,

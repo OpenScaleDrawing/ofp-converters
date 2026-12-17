@@ -1,8 +1,8 @@
 // What an opening builder draws into before it becomes primitives: stroked
 // straight pieces, arcs and fills, each with its paint, part and mark. Turning
 // a sketch into primitives applies the construction rule: a straight piece
-// lying on a line that keeps before it (collinear and overlapping, to 1e-9)
-// is not drawn over that overlap. The renderer's wall faces and jambs keep
+// lying on a line that keeps before it (parallel to 1e-9 rad, within 1e-6 m
+// of it, and overlapping) is not drawn over that overlap. The renderer's wall faces and jambs keep
 // first of all, then sill lines, heads, uprights, leaf and pane outlines with
 // their arrows, glass, and "door above"; between equals, the piece drawn
 // first keeps the line.
@@ -80,6 +80,12 @@ export class Sketch {
 
 interface Line { ux: number, uy: number, a: Vec, length: number }
 
+/** How far apart two parallel pieces may be and still be one line. The same
+ *  distance the tests use to call two strokes one line drawn twice, so a
+ *  piece is either merged or clearly apart: panes turned by a hair about
+ *  neighbouring centres leave their shared edges this close. */
+const SAME_LINE = 1e-6
+
 function lineOf (a: Vec, b: Vec): Line | null {
   const dx = b.x - a.x
   const dy = b.y - a.y
@@ -89,12 +95,12 @@ function lineOf (a: Vec, b: Vec): Line | null {
 }
 
 /** The parameter interval (in metres along p) that q covers, if q lies on
- *  p's line to EPS; otherwise null. */
+ *  p's line (parallel to EPS, within SAME_LINE); otherwise null. */
 function overlapOn (p: Line, q: Line): [number, number] | null {
   if (Math.abs(p.ux * q.uy - p.uy * q.ux) > EPS) return null
   const pbx = p.a.x + p.ux * p.length - q.a.x
   const pby = p.a.y + p.uy * p.length - q.a.y
-  if (Math.abs((p.a.x - q.a.x) * q.uy - (p.a.y - q.a.y) * q.ux) > EPS || Math.abs(pbx * q.uy - pby * q.ux) > EPS) return null
+  if (Math.abs((p.a.x - q.a.x) * q.uy - (p.a.y - q.a.y) * q.ux) > SAME_LINE || Math.abs(pbx * q.uy - pby * q.ux) > SAME_LINE) return null
   const t0 = (q.a.x - p.a.x) * p.ux + (q.a.y - p.a.y) * p.uy
   const t1 = t0 + q.length * (q.ux * p.ux + q.uy * p.uy)
   return [Math.min(t0, t1), Math.max(t0, t1)]

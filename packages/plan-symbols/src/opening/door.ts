@@ -22,9 +22,9 @@ import { flagBeyond, regionBoxes } from './region.ts'
 import { type Frame, KEEP, resolveSketch, Sketch, type Style } from './sketch.ts'
 
 /** Leaf thickness (SimpleDraw's). */
-export const LEAF = 0.03
+const LEAF = 0.03
 /** The clear space at each end of a slide arrow. */
-export const ARROW_GAP = 0.05
+const ARROW_GAP = 0.05
 /** Free lines across the gap keep this far from the faces and each other. */
 export const CLEARANCE = 0.02
 /** Below this a swing draws no arc. */
@@ -73,7 +73,7 @@ export function stackDepth (kind: DoorKind, n: number): number {
 /** The largest percentOpen: a swing leaf may be asked for up to 360°. */
 const maxPercent = (kind: DoorKind): number => kind === 'hinged' || kind === 'doubleActing' ? 200 : 100
 
-export function readDoorParams (r: Report, x: unknown): DoorSpec {
+function readDoorParams (r: Report, x: unknown): DoorSpec {
   if (!isRecord(x)) {
     r.note('invalid-value', 'The door settings are not an object, so nothing is drawn.')
     throw new Unusable('params')
@@ -316,7 +316,7 @@ function pocketOrFace (c: Ctx): void {
   const { s, e, n, p } = sp
   const face = sp.kind === 'slidingFront'
   const cut = !face && sp.pocketDashed
-  const ell = n === 1 ? sp.width : sp.width / n
+  const ell = sp.width / n
   const groups = n === 1 ? [{ g: e, k: 1 }] : [{ g: e, k: Math.ceil(n / 2) }, { g: -e, k: Math.floor(n / 2) }]
   const filled = isFilled(sp.look, paint)
   for (const { g, k } of groups) {
@@ -458,7 +458,7 @@ function doorway (c: Ctx): void {
 }
 
 /** Draws a door into a new sketch. */
-export function sketchDoor (sp: DoorSpec, paint: Paint, report?: Report): { sketch: Sketch, frame: Frame } {
+function sketchDoor (sp: DoorSpec, paint: Paint, report?: Report): { sketch: Sketch, frame: Frame } {
   const W = sp.width / 2
   const T = sp.L + sp.R
   const D = stackDepth(sp.kind, sp.n)

@@ -12,7 +12,7 @@ import {
 } from '../guard.ts'
 import { INTERIOR_WIDTH, type Paint, resolvePaint } from '../paint.ts'
 import type { Primitive, SymbolDrawing, SymbolPaint, Vec, WindowOperation, WindowParams } from '../types.ts'
-import { arrowStrokes, CLEARANCE, DEFAULT_WIDTH, splitAtWall, zoneOf } from './door.ts'
+import { ARC_MIN, arrowStrokes, CLEARANCE, DEFAULT_WIDTH, splitAtWall, zoneOf } from './door.ts'
 import { interiorStyle, normalStyle } from './leaf.ts'
 import { flagBeyond, regionBoxes } from './region.ts'
 import { type Frame, KEEP, resolveSketch, Sketch, type Style } from './sketch.ts'
@@ -44,7 +44,7 @@ export interface WindowSpec {
   sillLines: boolean
 }
 
-export function readWindowParams (r: Report, x: unknown, sillLines: boolean): WindowSpec {
+function readWindowParams (r: Report, x: unknown, sillLines: boolean): WindowSpec {
   if (!isRecord(x)) {
     r.note('invalid-value', 'The window settings are not an object, so nothing is drawn.')
     throw new Unusable('params')
@@ -183,8 +183,10 @@ function walledWindow (sk: Sketch, sp: WindowSpec, paint: Paint, frame: Frame): 
           y: cy + (x - cx) * Math.sin(turn) + (y - cy) * Math.cos(turn)
         })
         sk.outline([rot(xa, b0), rot(xb, b0), rot(xb, b1), rot(xa, b1)], KEEP.leaf, 'pane', mark, normalStyle(paint))
-        sk.arc({ x: cx, y: cy }, length / 2, 0, turn, 'swing', mark, normalStyle(paint))
-        sk.arc({ x: cx, y: cy }, length / 2, Math.PI, turn, 'swing', mark, normalStyle(paint))
+        if (phi > ARC_MIN) {
+          sk.arc({ x: cx, y: cy }, length / 2, 0, turn, 'swing', mark, normalStyle(paint))
+          sk.arc({ x: cx, y: cy }, length / 2, Math.PI, turn, 'swing', mark, normalStyle(paint))
+        }
         continue
       }
       const centre = (xa + xb) / 2
@@ -195,7 +197,7 @@ function walledWindow (sk: Sketch, sp: WindowSpec, paint: Paint, frame: Frame): 
       const nrm = { x: -pe * Math.sin(phi), y: -s * Math.cos(phi) }
       const tip = { x: P.x + length * uu.x, y: P.y + length * uu.y }
       sk.outline([P, tip, { x: tip.x + g * nrm.x, y: tip.y + g * nrm.y }, { x: P.x + g * nrm.x, y: P.y + g * nrm.y }], KEEP.leaf, 'pane', mark, normalStyle(paint))
-      if (phi > 1e-4) sk.arc(P, length, pe === 1 ? Math.PI : 0, -pe * s * phi, 'swing', mark, normalStyle(paint))
+      if (phi > ARC_MIN) sk.arc(P, length, pe === 1 ? Math.PI : 0, -pe * s * phi, 'swing', mark, normalStyle(paint))
     }
     return
   }

@@ -489,6 +489,26 @@ test('fixed window 1.2 set in 0.05 from the right face of a 0.3 m wall: its glas
   assert.deepEqual(codes(d), [])
 })
 
+test('narrow casement and pivot windows barely open: panes sharing an upright line never draw it twice', () => {
+  const cases: Array<{ width: number, leaves: number }> = [{ width: 0.2, leaves: 4 }, { width: 0.05, leaves: 7 }]
+  for (const operation of ['pivot', 'sideHung'] as const) {
+    for (const { width, leaves } of cases) {
+      for (const openFraction of [1e-4, 0.001, 0.002, 0.005, 0.01, 0.02]) {
+        const d = draw({ kind: 'window', operation, width, leaves, openFraction })
+        assert.deepEqual(coincidences(d.primitives, { W: width / 2, L: 0.05, R: 0.05 }), [], `${operation} ${width} × ${leaves} at ${openFraction}`)
+      }
+    }
+  }
+})
+
+test('pivot and side-hung windows turned less than 1e-4 rad draw no swing arc, as doors do', () => {
+  for (const operation of ['pivot', 'sideHung'] as const) {
+    // 6e-5 × 90° is 9.4e-5 rad; 7e-5 × 90° is 1.1e-4 rad.
+    assert.deepEqual(byPart(draw({ kind: 'window', operation, width: 1.2, openFraction: 6e-5 }).primitives, 'swing'), [], `${operation} below`)
+    assert.ok(byPart(draw({ kind: 'window', operation, width: 1.2, openFraction: 7e-5 }).primitives, 'swing').length > 0, `${operation} above`)
+  }
+})
+
 test('closed glazed face-sliding door 0.8: the glass kept, the arrow beside it in the stroke colour, no two lines on one line', () => {
   const d = draw({ operation: 'slidingFace', glazed: true, openFraction: 0 })
   const leaf = byPart(d.primitives, 'leaf')[0]

@@ -12,7 +12,7 @@ export interface LeafLook {
   glazed: boolean
 }
 
-export const TICK_SPACING = 0.1
+const TICK_SPACING = 0.1
 
 export const normalStyle = (p: Paint): Style => ({ color: p.stroke, width: p.width, dash: p.dash })
 export const interiorStyle = (p: Paint): Style => ({ color: p.stroke, width: Math.min(p.width, INTERIOR_WIDTH), dash: p.dash })
@@ -22,7 +22,7 @@ export const isFilled = (look: LeafLook, paint: Paint): boolean =>
   look.construction === 'solid' && !look.glazed && paint.fill !== null
 
 /** The number of railing ticks across a leaf `length` long. */
-export const tickCount = (length: number): number => Math.max(0, Math.ceil(length / TICK_SPACING - 1e-9) - 1)
+const tickCount = (length: number): number => Math.max(0, Math.ceil(length / TICK_SPACING - 1e-9) - 1)
 
 /** Draws a leaf whose corners run P0 → P1 along its length, P1 → P2 across
  *  its thickness. `clipX`, when given, keeps only the part with x inside it
