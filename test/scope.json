@@ -2615,6 +2615,15 @@
       "test/fixtures/import/zero-length-wall/oracle.json"
     ]
   },
+  "joins/connections-sorted": {
+    "from": 6
+  },
+  "joins/head-to-head-both-square": {
+    "from": 6
+  },
+  "joins/plain-line-ends": {
+    "from": 6
+  },
   "joins/rules": {
     "from": 6
   },
@@ -4587,10 +4596,22 @@
   "tokens/units/mm": {
     "from": 9
   },
+  "tolerance/ends-meet": {
+    "from": 6
+  },
   "tolerance/mitre-fallback/both-square": {
     "from": 6
   },
+  "tolerance/mitre-fallback/extends": {
+    "from": 6
+  },
   "tolerance/mitre-fallback/one-square": {
+    "from": 6
+  },
+  "tolerance/mitre-fallback/own-length": {
+    "from": 6
+  },
+  "tolerance/mitre-fallback/unequal-widths": {
     "from": 6
   },
   "tolerance/overlap/inside": {
@@ -4603,6 +4624,9 @@
     "from": 6
   },
   "tolerance/p20/outside": {
+    "from": 6
+  },
+  "tolerance/right-angle": {
     "from": 6
   },
   "tolerance/riser-equality/outside": {
@@ -4619,6 +4643,9 @@
   },
   "tolerance/stair-pattern/outside": {
     "from": 10
+  },
+  "tolerance/t-host": {
+    "from": 6
   },
   "tolerance/worktop-run/inside": {
     "from": 8
