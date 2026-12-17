@@ -35,6 +35,9 @@
   "cli/zip-refused": {
     "from": 14
   },
+  "colour/defaults-and-alpha": {
+    "from": 6
+  },
   "control-a/sample-09": {
     "from": 7
   },
@@ -2752,6 +2755,12 @@
   "preview/calibration/sample-02": {
     "from": 15
   },
+  "rebuild/corner-apart": {
+    "from": 6
+  },
+  "rebuild/id-claims": {
+    "from": 6
+  },
   "rebuild/point-ids": {
     "from": 6
   },
@@ -4572,6 +4581,9 @@
   "sweep/planted-key": {
     "from": 6
   },
+  "text/rotation-and-size": {
+    "from": 6
+  },
   "text/rotation-reduced": {
     "from": 6
   },
@@ -4626,6 +4638,9 @@
   "tolerance/p20/outside": {
     "from": 6
   },
+  "tolerance/p20/sum-inexact": {
+    "from": 6
+  },
   "tolerance/right-angle": {
     "from": 6
   },
@@ -4653,6 +4668,9 @@
   "tolerance/worktop-run/outside": {
     "from": 8
   },
+  "tolerance/zero-length": {
+    "from": 6
+  },
   "types/current": {
     "from": 2
   },
@@ -4671,6 +4689,12 @@
   },
   "util/round/mod360": {
     "from": 3
+  },
+  "walls/front-band": {
+    "from": 6
+  },
+  "walls/negative-width": {
+    "from": 6
   },
   "we/1/core": {
     "from": 7

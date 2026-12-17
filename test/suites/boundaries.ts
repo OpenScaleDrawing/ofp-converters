@@ -222,6 +222,147 @@ export default function suite (): Case[] {
           c.count(1)
         }
       }
+    },
+    {
+      // P20 in floating point: 0.1 + 0.05 is 0.15000000000000002, and is internal,
+      // both when another tool writes such a wall and when SimpleDraw stores one;
+      // 0.1 + 0.0500001 is external.
+      id: 'tolerance/p20/sum-inexact',
+      run (c) {
+        const other = (right: number): JsonObject => importing(JSON.stringify({ openfloorplan: '0.0.1', walls: [{ id: 'w-1', start: [0, 0], end: [4, 0], leftWidth: 0.1, rightWidth: right }] }), `another tool's 0.1 + ${right} m wall`).simpledraw
+        check(linesOf(other(0.05))[0]?.lineType === 'internalWall', `0.1 + 0.05: ${show(linesOf(other(0.05)))}`)
+        check(linesOf(other(0.0500001))[0]?.lineType === 'externalWall', `0.1 + 0.0500001: ${show(linesOf(other(0.0500001)))}`)
+        const r = exporting(drawing({
+          points: [point('p-PsStart001', 0, 0), point('p-PsEnd00001', 4, 0)],
+          lines: [{ id: 'l-PsWall0001', type: 'line', start: 'p-PsStart001', end: 'p-PsEnd00001', draft: false, lineType: 'internalWall', outsideWidth: 0.1, insideWidth: 0.05 }]
+        }), 'an internal wall 0.1 + 0.05 m')
+        const res = residueOf(walls(r.ofp)[0])
+        check(!Object.keys(res?.set ?? {}).some(k => k.endsWith('/lineType')), `the residue restores the type: ${show(res)}`)
+        c.count(3)
+      }
+    },
+    {
+      // A wall is of no length when its ends are within 1e-6 m: exactly 1e-6 m
+      // apart, it has no core form and is held; 2e-6 m apart, it is a wall.
+      id: 'tolerance/zero-length',
+      run (c) {
+        const short = (x: number): ExportResult => exporting(drawing({
+          points: [point('p-ZlStart001', 0, 0), point('p-ZlEnd00001', x, 0)],
+          lines: [externalWall('l-ZlWall0001', 'p-ZlStart001', 'p-ZlEnd00001')]
+        }), `a wall ${x} m long`)
+        check(walls(short(1e-6).ofp).length === 0, `1e-6 m: ${show(walls(short(1e-6).ofp))}`)
+        check(show(walls(short(2e-6).ofp).map(w => w.id)) === show(['l-ZlWall0001']), `2e-6 m: ${show(walls(short(2e-6).ofp))}`)
+        c.count(2)
+      }
+    },
+    {
+      // A width that is not a number of 0 or more is read as 0 in core, and the
+      // stored value comes back through the residue.
+      id: 'walls/negative-width',
+      run (c) {
+        const r = exporting(drawing({
+          points: [point('p-NwStart001', 0, 0), point('p-NwEnd00001', 4, 0)],
+          lines: [externalWall('l-NwWall0001', 'p-NwStart001', 'p-NwEnd00001', { outsideWidth: -0.3, insideWidth: 0.2 })]
+        }), 'a wall with a negative width')
+        const w = walls(r.ofp)[0]
+        check(w.leftWidth === 0 && w.rightWidth === 0.2, `core widths ${show([w.leftWidth, w.rightWidth])}`)
+        c.count(1)
+      }
+    },
+    {
+      // Another tool's wall drawn in front of items (a band above `items`) is
+      // rebuilt with `displayLayer: front`; one in the `items` band itself is not.
+      id: 'walls/front-band',
+      run (c) {
+        const layer = (band: string): unknown => linesOf(importing(JSON.stringify({
+          openfloorplan: '0.0.1', walls: [{ id: 'w-1', start: [0, 0], end: [4, 0], leftWidth: 0.1, rightWidth: 0.1, stacking: { band } }]
+        }), `a wall in band ${band}`).simpledraw)[0]?.displayLayer
+        check(layer('items') === undefined, `items: ${show(layer('items'))}`)
+        check(layer('worktops') === 'front', `worktops: ${show(layer('worktops'))}`)
+        check(layer('walls') === undefined, `walls: ${show(layer('walls'))}`)
+        c.count(3)
+      }
+    },
+    {
+      // Colours: another tool's label with no fill is rebuilt black as the text tool
+      // writes it, `#000000`; a wall colour with an alpha byte has the colour
+      // without it in core.
+      id: 'colour/defaults-and-alpha',
+      run (c) {
+        const back = importing(JSON.stringify({ openfloorplan: '0.0.1', labels: [{ id: 'l', text: 'Hall', size: 0.2, position: [1, 2] }] }), 'a label with no fill')
+        check(textsOf(back.simpledraw)[0]?.color === '#000000', `the text's colour: ${show(textsOf(back.simpledraw)[0])}`)
+        const r = exporting(drawing({
+          points: [point('p-CaStart001', 0, 0), point('p-CaEnd00001', 4, 0)],
+          lines: [externalWall('l-CaWall0001', 'p-CaStart001', 'p-CaEnd00001', { color: '#FF000080' })]
+        }), 'a wall colour with an alpha byte')
+        const style = walls(r.ofp)[0].style
+        check(isJsonObject(style) && style.stroke === '#ff0000', `the wall's style: ${show(style)}`)
+        c.count(2)
+      }
+    },
+    {
+      // Text fields: a rotation is rounded to 0.001° (0.1 rad is 354.270422…° the
+      // other way, so 354.27), and a label's size follows the longest line counted
+      // in UTF-16 code units (one emoji is two), by the format's text size rule,
+      // computed here.
+      id: 'text/rotation-and-size',
+      run (c) {
+        const r = exporting(drawing({ texts: [text('t-TrAngle001', { angle: 0.1 }), text('t-TrEmoji001', { content: '\u{1F600}', fontSize: 0.1 })] }), 'two texts')
+        const label = (id: string): JsonObject => ((r.ofp.labels ?? []) as JsonObject[]).find(l => l.id === id)!
+        check(label('t-TrAngle001').rotation === 354.27, `rotation ${show(label('t-TrAngle001').rotation)}`)
+        const size = 0.1 * (42 / 23.583984375) * (1.6 * 2) / (1.6 * 2 + 0.5)
+        check(label('t-TrEmoji001').size === size, `size ${show(label('t-TrEmoji001').size)}, not ${size}`)
+        c.count(2)
+      }
+    },
+    {
+      // A corner connection shares a point only between ends within 1e-6 m: another
+      // tool's corner whose ends are 0.3 m apart comes back on four points.
+      id: 'rebuild/corner-apart',
+      run (c) {
+        const back = importing(JSON.stringify({
+          openfloorplan: '0.0.1',
+          walls: [
+            { id: 'w-a', start: [0, 0], end: [4, 0], leftWidth: 0.1, rightWidth: 0.1 },
+            { id: 'w-b', start: [4.3, 0], end: [4.3, 4], leftWidth: 0.1, rightWidth: 0.1, connections: [{ at: 'start', to: 'w-a', toEnd: 'end' }] }
+          ]
+        }), 'a corner whose ends are apart')
+        const points = (data(back.simpledraw).points ?? []) as JsonObject[]
+        check(points.length === 4 && new Set(linesOf(back.simpledraw).flatMap(l => [l.start, l.end])).size === 4, `points ${show(points)}`)
+        c.count(1)
+      }
+    },
+    {
+      // Claims on ids (M§20.1): an id a residue that applies gives back is that
+      // residue's, so another tool's label with that id gets a new one; and a new
+      // id is clear of every claim, so a hashed id that another element holds as its
+      // own takes the clash suffix (computed here).
+      id: 'rebuild/id-claims',
+      run (c) {
+        const r = exporting(drawing({
+          points: [point('p-IcStart001', 0, 0), point('p-IcEnd00001', 4, 0)],
+          lines: [externalWall('l-IcWall0001', 'p-IcStart001', 'p-IcEnd00001')]
+        }), 'one wall')
+        const doc = clone(r.ofp)
+        const res = (walls(doc)[0].extensions as JsonObject).simpledraw as JsonObject
+        const fromResidue = text('t-IcClaimed1', { content: 'From the residue' })
+        res.set = { ...(isJsonObject(res.set) ? res.set : {}), '/t-IcClaimed1': fromResidue }
+        doc.labels = [{ id: 't-IcClaimed1', text: 'Another tool', size: 0.2, position: [3, 3] }]
+        const back = importOfp(JSON.stringify(doc))
+        if (!back.ok) fail(`the import failed: ${back.reason}`)
+        const got = textsOf(back.simpledraw).map(t => [t.id, t.content])
+        check(show(got.slice().sort()) === show([[hash('t', 't-IcClaimed1'), 'Another tool'], ['t-IcClaimed1', 'From the residue']].sort()) && back.notes.failed.length === 0,
+          `texts ${show(got)}, failed ${show(back.notes.failed)}`)
+
+        const held = hash('t', 't-abc')
+        const clash = importing(JSON.stringify({
+          openfloorplan: '0.0.1',
+          labels: [{ id: 't-abc', text: 'First', size: 0.2, position: [1, 1] }, { id: held, text: 'Second', size: 0.2, position: [2, 2] }]
+        }), 'a label whose hashed id another label holds')
+        const ids = textsOf(clash.simpledraw).map(t => [t.id, t.content])
+        check(show(ids.slice().sort()) === show([[hash('t', 't-abc#2'), 'First'], [held, 'Second']].sort()), `texts ${show(ids)}`)
+        c.count(2)
+      }
     }
   ]
 }
