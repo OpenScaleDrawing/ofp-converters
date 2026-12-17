@@ -386,10 +386,10 @@ export default function suite (): Case[] {
       }
     },
     {
-      // Claims on ids (M§20.1): an id a residue that applies gives back is that
-      // residue's, so another tool's label with that id gets a new one; and a new
-      // id is clear of every claim, so a hashed id that another element holds as its
-      // own takes the clash suffix (computed here).
+      // Claims on ids (the import's id rule): an id a residue that applies gives
+      // back is that residue's, so another tool's label with that id gets a new
+      // one; and a new id is clear of every claim, so a hashed id that another
+      // element holds as its own takes the clash suffix (computed here).
       id: 'rebuild/id-claims',
       run (c) {
         const r = exporting(drawing({

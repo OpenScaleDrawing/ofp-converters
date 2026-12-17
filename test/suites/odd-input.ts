@@ -31,12 +31,13 @@ const extensionOf = (el: JsonObject): JsonObject | undefined => (isJsonObject(el
 export default function suite (): Case[] {
   return [
     {
-      // FR §5 checks only a text id's `t-` prefix, so `t-abc` loads. The import keeps
-      // an id without SimpleDraw's form only from a residue that applies, so such a
-      // text carries its fingerprint alone, and comes back under its own id; one with
-      // the form carries nothing. Another tool's label with such an id gets a new one,
-      // by M§20.1's rule (computed here); and once another tool edits the label, its
-      // fingerprint-only extension is not counted as a residue another tool changed.
+      // SimpleDraw checks only a text id's `t-` prefix, so `t-abc` loads. The import
+      // keeps an id without SimpleDraw's form only from a residue that applies, so
+      // such a text carries its fingerprint alone, and comes back under its own id;
+      // one with the form carries nothing. Another tool's label with such an id gets
+      // a new one, by the import's id rule (computed here); and once another tool
+      // edits the label, its fingerprint-only extension is not counted as a residue
+      // another tool changed.
       id: 'ids/text-without-form',
       run (c) {
         for (const id of ['t-abc', 't-ABCDEFGHIJK']) {
