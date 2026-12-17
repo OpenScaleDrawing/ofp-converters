@@ -12,7 +12,7 @@
   "conformance/repair-two-status-tags.json": "ce352d5075e067520e9d74d311ee8423dbccc06af31e362132584cc8a5760cdc",
   "conformance/repair-unknown-enum.json": "3b9421c03df3db9f111c8b1906ee63d751bbbe447a0dafded61f64c1b1c69fc4",
   "examples/01-single-room.json": "123462e089080a763f1d07f545f285691648b45a2dcefaada171df5d1fff9553",
-  "examples/02-open-plan-flat.json": "a92b78465b25fe267b4a57d6d54efe1510146ffc8448a3b1fa475ac9a953a2be",
+  "examples/02-open-plan-flat.json": "8435ca2f7bbcfa16b40351ecfc138fa6ed1fe4a5950a4b69422b95ddb8688b50",
   "examples/03-two-level-house.json": "ffba16aa9c2cc1f78c9106ce1d2f2cff73cf6dfa1b6026e3a99a689d6990d4fe",
   "examples/04-basic-shed-base.json": "668ee5dbbdf275200d87efbb3ce6081abbad29092152d691a089ec8154975145",
   "package.json": "dfecb9ec594f2e23e6407d5c3bc2bb24cce5d51f4938171cfe4456f4903543f9",
