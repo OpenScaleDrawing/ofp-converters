@@ -52,6 +52,34 @@ export default function suite (): Case[] {
         check(back.notes.changed.length === 0 && !back.reportText.includes('changed by another tool'), `an extension holding only fp was counted as changed: ${show(back.notes.changed)}\n${back.reportText}`)
         c.count(3)
       }
+    },
+    {
+      // A label's rotation is reduced to one turn in degrees, into an angle in
+      // (-π, π]: half a turn either way is π. Up to MAX_ROTATION (1e12°) it is used
+      // (1e12° is 280° past a whole number of turns);
+      // beyond it, it is read as 0 and reported, at once rather than after a loop
+      // that never ends (1e20°).
+      id: 'text/rotation-reduced',
+      run (c) {
+        const angleFrom = (rotation: number): { angle: unknown, report: string } => {
+          const doc = { openfloorplan: '0.0.1', labels: [{ id: 'other', text: 'Hall', size: 0.2, position: [1, 2], rotation }] }
+          const back = importOfp(JSON.stringify(doc))
+          if (!back.ok) fail(`rotation ${rotation}: the import failed: ${back.reason}`)
+          return { angle: texts(back.simpledraw)[0].angle, report: back.reportText }
+        }
+        const LINE = 'label with a rotation too large to use, drawn unrotated'
+        const want: [number, number][] = [[180, Math.PI], [-180, Math.PI], [540, Math.PI], [-540, Math.PI], [720.5, -0.5 * Math.PI / 180], [90, -Math.PI / 2], [1e12, -280 * Math.PI / 180 + 2 * Math.PI]]
+        for (const [rotation, angle] of want) {
+          const got = angleFrom(rotation)
+          check(got.angle === angle && !got.report.includes(LINE), `rotation ${rotation}: angle ${show(got.angle)}, not ${angle}; ${got.report}`)
+          c.count(1)
+        }
+        for (const rotation of [1000000000000.001, -1e20, 1e20]) {
+          const got = angleFrom(rotation)
+          check(got.angle === 0 && got.report.includes(`${LINE}\n      other`), `rotation ${rotation}: angle ${show(got.angle)}; ${got.report}`)
+          c.count(1)
+        }
+      }
     }
   ]
 }

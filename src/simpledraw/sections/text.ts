@@ -7,6 +7,7 @@
 import { isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
 import { mod360, roundAngle } from '../../util/round.ts'
 import { ofpColour } from '../colour.ts'
+import { MAX_ROTATION } from '../constants.ts'
 
 // The ratio of the font's em to the nominal size, from the font asset.
 const EM_RATIO = 42 / 23.583984375
@@ -56,12 +57,18 @@ export function forwardText (t: JsonObject): JsonObject {
 
 // ---- Backward ---------------------------------------------------------------------
 
-// A text's angle from a label's rotation: radians anticlockwise, in (-π, π].
+// Whether a label's rotation is a number too large to reduce to one turn.
+export const rotationTooLarge = (rotation: Json | undefined): boolean =>
+  typeof rotation === 'number' && Number.isFinite(rotation) && Math.abs(rotation) > MAX_ROTATION
+
+// A text's angle from a label's rotation: radians anticlockwise, in (-π, π]. The
+// rotation is reduced to one turn in degrees first, which is exact; one too large
+// to reduce is read as 0.
 export function angleOf (rotation: Json | undefined): number {
-  if (typeof rotation !== 'number' || !Number.isFinite(rotation)) return 0
-  let a = -rotation * Math.PI / 180
-  while (a <= -Math.PI) a += 2 * Math.PI
-  while (a > Math.PI) a -= 2 * Math.PI
+  if (typeof rotation !== 'number' || !Number.isFinite(rotation) || rotationTooLarge(rotation)) return 0
+  let a = -(rotation % 360) * Math.PI / 180
+  if (a <= -Math.PI) a += 2 * Math.PI
+  else if (a > Math.PI) a -= 2 * Math.PI
   return a === 0 ? 0 : a
 }
 

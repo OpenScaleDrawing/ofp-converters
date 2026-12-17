@@ -59,6 +59,10 @@ export const ITEM_TYPE_LABEL_SIZE = 0.1
 // sampling each span at CURVE_SAMPLES points.
 export const CURVE_HANDLE_TOLERANCE = 0.001
 export const CURVE_SAMPLES = 24
+// Up to this size (degrees), neighbouring numbers are under 0.001° apart (a
+// rotation's rounding, P15), so reducing a label's rotation to one turn keeps its
+// meaning. A rotation larger than this is read as 0, and reported.
+export const MAX_ROTATION = 1e12
 
 // ---- Joins and text -------------------------------------------------------------
 

@@ -17,7 +17,7 @@ import { ELEMENT_DEFS } from '../../ofp/checks.ts'
 import { CanonicalError, fingerprint, type ElementKind } from '../fingerprint.ts'
 import { POINT_SHARING } from '../constants.ts'
 import { rebuildPoint, rebuildWall } from '../sections/walls.ts'
-import { rebuildText } from '../sections/text.ts'
+import { rebuildText, rotationTooLarge } from '../sections/text.ts'
 import { Ids, PREFIX_OF } from './ids.ts'
 import {
   ARRAY_OF_TYPE, ELEMENT_ARRAYS, KNOT_REPAIR, UNDRAFT_REPAIR, elementRefusal, formatVersionProblem, headerRefusal, isElementArray, loadView,
@@ -66,6 +66,8 @@ export interface RebuildNotes {
   attachmentsRemoved: string[]
   // OFP elements of kinds this build does not convert yet.
   notConverted: { list: string, index: number, id: string | undefined, kind: string }[]
+  // Labels whose rotation is too large to reduce to one turn, read as 0.
+  rotationsTooLarge: { list: string, index: number, id: string }[]
   // Other OFP content SimpleDraw has no place for.
   notCarried: NotCarried[]
   // Where the canvas came from, and the move.
@@ -180,6 +182,7 @@ export type Names = ReadonlyMap<string, readonly string[]>
 // and whether its fingerprint matched the element as read.
 interface Source {
   list: string
+  index: number
   id: string
   // Who claims ids for it: its list and place, unique even when ids are not.
   by: string
@@ -206,15 +209,15 @@ function sourcesOf (read: ReadOfp, names: Names | undefined): Source[] {
     const el = (read.doc[ref.list] as JsonObject[])[ref.index]
     const id = el.id as string
     const by = `${ref.list}[${ref.index}]`
-    if (names !== undefined) return { list: ref.list, id, by, el, matched: true, onlyFp: false, names: names.get(id) }
+    if (names !== undefined) return { list: ref.list, index: ref.index, id, by, el, matched: true, onlyFp: false, names: names.get(id) }
     const asRead = (read.asRead[ref.list] as JsonObject[])[ref.index]
     const ext = isJsonObject(asRead.extensions) ? asRead.extensions.simpledraw : undefined
     const residue = asResidue(ext)
-    if (residue === undefined) return { list: ref.list, id, by, el, matched: false, onlyFp: false }
+    if (residue === undefined) return { list: ref.list, index: ref.index, id, by, el, matched: false, onlyFp: false }
     const matched = fingerprintOf(ref.list, asRead) === residue.fp
     const onlyFp = isJsonObject(ext) && Object.keys(ext).length === 1
     const usable = matched && !isMalformed(residue)
-    return { list: ref.list, id, by, el, residue, matched, onlyFp, ...(usable && residue.ids !== undefined ? { names: residue.ids } : {}) }
+    return { list: ref.list, index: ref.index, id, by, el, residue, matched, onlyFp, ...(usable && residue.ids !== undefined ? { names: residue.ids } : {}) }
   })
 }
 
@@ -245,7 +248,7 @@ interface WallEnd { s: Source, end: End, at: [number, number], name?: string, po
 // one point, which an end with no name takes from a named end it is joined to, or
 // which is given a new id. A residue that applies names its elements; every other
 // element is named by ids.ts.
-export function rebuildElements (read: ReadOfp, names?: Names): Rebuilt & { changed: string[] } {
+export function rebuildElements (read: ReadOfp, names?: Names): Rebuilt & { changed: string[], rotationsTooLarge: RebuildNotes['rotationsTooLarge'] } {
   const sources = sourcesOf(read, names)
   const usable = (s: Source): boolean => s.matched && (s.residue === undefined || !isMalformed(s.residue))
   const ids = new Ids()
@@ -327,7 +330,8 @@ export function rebuildElements (read: ReadOfp, names?: Names): Rebuilt & { chan
 
   const carriers: Carrier[] = sources.filter(s => s.residue !== undefined).map(s => ({ id: s.id, residue: s.residue!, matched: s.matched }))
   const changed = sources.filter(s => s.residue !== undefined && !s.matched && !s.onlyFp).map(s => s.id)
-  return { elements, owners, carriers, changed }
+  const rotationsTooLarge = sources.filter(s => s.list === 'labels' && rotationTooLarge(s.el.rotation)).map(s => ({ list: s.list, index: s.index, id: s.id }))
+  return { elements, owners, carriers, changed, rotationsTooLarge }
 }
 
 // The file residue's `elements`: each goes in the array its `type` names, if the
@@ -490,6 +494,7 @@ export function rebuild (read: ReadOfp): { file: JsonObject, notes: RebuildNotes
     failed: [],
     attachmentsRemoved: [],
     notConverted: unlandedOfpElements(read.doc),
+    rotationsTooLarge: [],
     notCarried: notCarried(read.asRead),
     canvas: { fromView, notABox: canvas.notABox, clamped: canvas.clamped, move: canvas.move },
     ...(read.otherVersion !== undefined ? { otherVersion: read.otherVersion } : {})
@@ -499,6 +504,7 @@ export function rebuild (read: ReadOfp): { file: JsonObject, notes: RebuildNotes
 
   const rebuilt = rebuildElements(read)
   notes.changed = rebuilt.changed
+  notes.rotationsTooLarge = rebuilt.rotationsTooLarge
   const applied = applyCarriers(rebuilt.elements, rebuilt.carriers, placementValidator(rebuilt.owners))
   notes.conflicts = applied.conflicts
   notes.failed = applied.failed

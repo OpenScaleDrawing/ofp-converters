@@ -4554,6 +4554,9 @@
   "sweep/planted-key": {
     "from": 6
   },
+  "text/rotation-reduced": {
+    "from": 6
+  },
   "texts/attached-derived-position": {
     "from": 9
   },

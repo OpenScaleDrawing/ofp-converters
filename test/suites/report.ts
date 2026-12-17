@@ -98,6 +98,7 @@ const quietNotes = (): RebuildNotes => ({
   failed: [],
   attachmentsRemoved: [],
   notConverted: [],
+  rotationsTooLarge: [],
   notCarried: [],
   canvas: { fromView: true, notABox: false, clamped: false, move: [0, 0] }
 })
