@@ -4665,6 +4665,9 @@
   "tolerance/mitre-fallback/own-length": {
     "from": 6
   },
+  "tolerance/mitre-fallback/readings": {
+    "from": 6
+  },
   "tolerance/mitre-fallback/ten-degrees": {
     "from": 6
   },

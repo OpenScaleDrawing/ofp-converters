@@ -756,17 +756,18 @@ export default function suite (s: SuiteContext): Case[] {
       const rect = [[0, 0], [4, 0], [4, 2], [0, 2]]
 
       // 1. A default view with usable bounds, whichever view it is: 4 by 2 m centred
-      // on (2, 1), so moved by (-2, -1). The canvas view is then lost.
+      // on (2, 1), so moved by (-2, -1). The canvas view is then lost, and so is the
+      // default view's id, since the next export names the canvas simpledraw.canvas.
       const first = imported([canvas, plan(rect)], 'v-plan')
       check(size(first) === show([4, 2, [-2, -1]]), `the default view's canvas: ${size(first)}`)
       check(show(opening(first)) === show(from('v-plan')), `opening ${show(opening(first))}`)
-      check(lost(first) === '  1 view: its rules and bounds\n      simpledraw.canvas', `lost:\n${lost(first)}`)
+      check(lost(first) === '  1 view: its rules and bounds\n      simpledraw.canvas\n  The v-plan view\'s id', `lost:\n${lost(first)}`)
       check(sectionOf(first.reportText, 'Changed to fit SimpleDraw').join('\n') === '  Drawing moved by (-2, -1) to centre it on SimpleDraw\'s canvas', `changed:\n${first.reportText}`)
       // The same when the default view comes first in the list, and when there is no
       // canvas view at all.
       check(size(imported([plan(rect), canvas], 'v-plan')) === show([4, 2, [-2, -1]]), 'the default view first in the list')
       const only = imported([plan(rect)], 'v-plan')
-      check(size(only) === show([4, 2, [-2, -1]]) && show(opening(only)) === show(from('v-plan')) && lost(only) === '  Nothing.', `the only view: ${size(only)}\n${only.reportText}`)
+      check(size(only) === show([4, 2, [-2, -1]]) && show(opening(only)) === show(from('v-plan')) && lost(only) === '  The v-plan view\'s id', `the only view: ${size(only)}\n${only.reportText}`)
       // The default view being the canvas view: as SimpleDraw writes it.
       const own = imported([canvas, plan(rect)], 'simpledraw.canvas')
       check(size(own) === show([10, 10, [0, 0]]) && show(opening(own)) === show(from('simpledraw.canvas')) && lost(own) === '  1 view: its rules and bounds\n      v-plan', `the canvas view as default: ${size(own)}\n${own.reportText}`)
@@ -791,14 +792,21 @@ export default function suite (s: SuiteContext): Case[] {
       const none = imported([plan()], 'v-plan')
       check(none.notes.canvas.fromView === undefined && show(opening(none)) === show([]), `no usable view: ${show(none.notes.canvas)}, opening ${show(opening(none))}`)
       check(lost(none) === '  1 view: its rules and bounds\n      v-plan', `no usable view: lost:\n${lost(none)}`)
+      // The simpledraw.canvas view is still the canvas view when it gives no canvas:
+      // not listed as a view, its other properties listed, its id kept.
+      const unusable = { id: 'simpledraw.canvas', name: 'Canvas' }
+      const ownOnly = imported([unusable], 'simpledraw.canvas')
+      check(ownOnly.notes.canvas.fromView === undefined && lost(ownOnly) === '  The simpledraw.canvas view\'s other properties (name)', `a canvas view with no bounds: lost:\n${lost(ownOnly)}`)
+      const both = imported([unusable, plan()], 'v-plan')
+      check(both.notes.canvas.fromView === undefined && lost(both) === '  1 view: its rules and bounds\n      v-plan\n  The simpledraw.canvas view\'s other properties (name)', `a canvas view with no bounds beside the default: lost:\n${lost(both)}`)
 
-      // The view the canvas is taken from is the one whose other properties are
-      // listed, and whose ring is named when it is not a box.
+      // The view the canvas is taken from is the one whose id and other properties
+      // are listed, and whose ring is named when it is not a box.
       const props = imported([canvas, plan([[0, -1], [1, 0], [0, 1], [-1, 0]], { name: 'Plan', rules: [] })], 'v-plan')
       check(size(props) === show([2, 2, [0, 0]]), `a turned default view: ${size(props)}`)
-      check(lost(props) === '  1 view: its rules and bounds\n      simpledraw.canvas\n  The v-plan view\'s other properties (name, rules)', `other properties:\n${lost(props)}`)
+      check(lost(props) === '  1 view: its rules and bounds\n      simpledraw.canvas\n  The v-plan view\'s id and other properties (name, rules)', `other properties:\n${lost(props)}`)
       check(sectionOf(props.reportText, 'Changed to fit SimpleDraw').join('\n') === '  Canvas taken from the box around the file\'s v-plan view, which is not a rectangle on the axes', `not a box:\n${props.reportText}`)
-      c.count(9)
+      c.count(11)
     }
   })
 

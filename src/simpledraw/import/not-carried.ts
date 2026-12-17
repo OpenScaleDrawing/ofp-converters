@@ -1,16 +1,17 @@
 // The OFP content outside the elements that an import has no place for in
 // SimpleDraw, each named by its JSON pointer in the file as read, so that what the
 // import drops is reported rather than lost silently. Carried: the version, the
-// name and description, a display unit SimpleDraw has, the id and bounds of the
-// view the import treats as its canvas, a default view that names a view the file
-// has, and the file residue (whose own parts are checked as it is read). Elements are noted by kind elsewhere, as
-// not converted yet (an entry of `views` that is not an object among them); a list
-// that is not a list is noted here.
+// name and description, a display unit SimpleDraw has, the bounds of the view the
+// import treats as its canvas, and its id only when that is `simpledraw.canvas`,
+// the id every export gives it, a default view that names a view the file has,
+// and the file residue (whose own parts are checked as it is read). Elements are
+// noted by kind elsewhere, as not converted yet (an entry of `views` that is not an
+// object among them); a list that is not a list is noted here.
 
 import { ELEMENT_DEFS } from '../../ofp/checks.ts'
 import { isJsonObject, type Json } from '../../util/json.ts'
 import { formatPointer } from '../../util/pointer.ts'
-import { UNITS_FROM_OFP, canvasViewOf } from '../sections/envelope.ts'
+import { CANVAS_VIEW_ID, UNITS_FROM_OFP, canvasViewOf } from '../sections/envelope.ts'
 
 export interface NotCarried {
   pointer: string
@@ -47,7 +48,11 @@ export function notCarried (doc: Json): NotCarried[] {
         const canvas = canvasViewOf(doc)
         v.forEach((view, i) => {
           if (view === canvas) {
-            for (const p of Object.keys(view)) if (p !== 'id' && p !== 'bounds') note([k, String(i), p], 'the canvas has no place for it')
+            for (const p of Object.keys(view)) {
+              if (p === 'bounds') continue
+              if (p !== 'id') note([k, String(i), p], 'the canvas has no place for it')
+              else if (view.id !== CANVAS_VIEW_ID) note([k, String(i), p], `SimpleDraw names its canvas view ${CANVAS_VIEW_ID}`)
+            }
           } else if (isJsonObject(view)) note([k, String(i)], 'SimpleDraw has one view, its canvas')
         })
         break

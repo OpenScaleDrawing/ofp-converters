@@ -515,10 +515,10 @@ still makes sense.
 **What an import does not carry** is reported, each by its JSON pointer: metadata
 other than the name and description (a `generator`, say), a display unit
 SimpleDraw does not have, every view but the one the import treats as its canvas
-(below) and any property of that view but its id and bounds, a default view that
-names no view the file has, other tools' extensions, and top-level keys OFP does not
-define. OFP elements of
-kinds not converted yet are reported by kind.
+(below) and any property of that view but its bounds (its id too, unless it is
+`simpledraw.canvas`, the id every export gives the canvas view), a default view
+that names no view the file has, other tools' extensions, and top-level keys OFP
+does not define. OFP elements of kinds not converted yet are reported by kind.
 
 **The canvas on import** comes from the default view when its bounds give a box of
 some width and height, else from the `simpledraw.canvas` view when its bounds do:
@@ -528,10 +528,10 @@ the two agree. When neither view gives a canvas, the `simpledraw.canvas` view, i
 there is one, is still the view treated as the canvas: its id and bounds are not
 reported. The canvas guard reads the bounds of the view the canvas is taken from, so
 a default view another tool changed makes a header entry on the width or height
-stale. The canvas is the axis-aligned box of that view's ring, clamped to 5000 m, and everything is moved by minus the box's centre (an
-axis within 0.00005 m of zero counts as zero), so a SimpleDraw file comes back
-unmoved, and an off-centre canvas another tool wrote keeps the drawing where it was
-relative to it. A ring that is not its own box is noted. With no usable view the
+stale. The canvas is the axis-aligned box of that view's ring, clamped to 5000 m,
+and everything is moved by minus the box's centre (an axis within 0.00005 m of zero
+counts as zero), so a SimpleDraw file comes back unmoved, and an off-centre canvas
+another tool wrote keeps the drawing where it was relative to it. A ring that is not its own box is noted. With no usable view the
 canvas is a new drawing's, 10 by 10 m, and nothing moves. The width and height come
 back as the difference of two corners. If another tool rounds each corner half away
 from zero, they can therefore move by up to 0.0001 m. The 0.00005 m a round trip

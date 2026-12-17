@@ -85,5 +85,5 @@
     12,
     9
   ],
-  "report": "Canvas taken from the file's view-drawing-area view\n\nRepaired\n  Nothing.\n\nLost\n  The view-drawing-area view's other properties (name)\n  The file's metadata other than its name and description (generator)\n\nChanged to fit SimpleDraw\n  4 staircases whose top riser SimpleDraw's 3D view does not draw\n      i-Tfm4WfeDV0\n      i-ZCs9aQKZiu\n      i-M9qqZwY3u4\n      i-y1qQaccQCn\n"
+  "report": "Canvas taken from the file's view-drawing-area view\n\nRepaired\n  Nothing.\n\nLost\n  The view-drawing-area view's id and other properties (name)\n  The file's metadata other than its name and description (generator)\n\nChanged to fit SimpleDraw\n  4 staircases whose top riser SimpleDraw's 3D view does not draw\n      i-Tfm4WfeDV0\n      i-ZCs9aQKZiu\n      i-M9qqZwY3u4\n      i-y1qQaccQCn\n"
 }

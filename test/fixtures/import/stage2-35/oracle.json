@@ -10,5 +10,5 @@
     10,
     10
   ],
-  "report": "Canvas taken from the file's view-main view\n\nRepaired\n  Nothing.\n\nLost\n  The view-main view's other properties (extensions, name, origin)\n  The file's metadata other than its name and description (generator)\n\nChanged to fit SimpleDraw\n  Nothing.\n"
+  "report": "Canvas taken from the file's view-main view\n\nRepaired\n  Nothing.\n\nLost\n  The view-main view's id and other properties (extensions, name, origin)\n  The file's metadata other than its name and description (generator)\n\nChanged to fit SimpleDraw\n  Nothing.\n"
 }

@@ -192,6 +192,42 @@ export default function suite (): Case[] {
       }
     },
     {
+      // Three readings of the fallback that SimpleDraw has not confirmed, each pinned
+      // here so that an answer changing one fails a check. Wall A runs east into a
+      // right angle with wall B, 5 m north; at a right angle A's outside face is
+      // trimmed and its inside face extended, each by B's same-name width.
+      // - The offset uses the face's own width, not the wider wall's: A 0.35 m long,
+      //   0.05 m outside, B 0.3 m outside. √(0.3² + 0.05²) = 0.304 m, under A's
+      //   0.35 m, so a corner, nothing reported (with the wider width, 0.424 m would
+      //   cut A square).
+      // - A shift of exactly 0 is not a trim: A 0.2 m long, 0.3 m outside, B 0 m
+      //   outside and 0.1 m inside. A's outside face moves 0, whole offset 0.3 m,
+      //   limited only by 7.5 × 0.3 m: a corner, nothing reported (as a trim it would
+      //   be limited by A's 0.2 m and cut A square).
+      // - A side with no width is not measured (SimpleDraw adjusts "each side that has
+      //   width"): A 0.2 m long, 0 m outside and 0.1 m inside, B 0.3 m outside and
+      //   0.1 m inside. Only A's inside face counts, extended 0.1 m: a corner,
+      //   nothing reported (measured, A's outside would be trimmed 0.3 m, past 0.2 m).
+      id: 'tolerance/mitre-fallback/readings',
+      run (c) {
+        const rightAngle = (length: number, a: JsonObject, b: JsonObject): JsonObject => drawing({
+          points: [point('p-RdStart001', -length, 0), point('p-RdCorner01', 0, 0), point('p-RdFar00001', 0, 5)],
+          lines: [externalWall('l-RdWallA001', 'p-RdStart001', 'p-RdCorner01', a), externalWall('l-RdWallB001', 'p-RdCorner01', 'p-RdFar00001', b)]
+        })
+        const cases: [string, JsonObject][] = [
+          ['the face\'s own width', rightAngle(0.35, { outsideWidth: 0.05 }, { outsideWidth: 0.3 })],
+          ['a shift of 0 not a trim', rightAngle(0.2, { outsideWidth: 0.3 }, { outsideWidth: 0, insideWidth: 0.1 })],
+          ['a side with no width not measured', rightAngle(0.2, { outsideWidth: 0, insideWidth: 0.1 }, { outsideWidth: 0.3, insideWidth: 0.1 })]
+        ]
+        for (const [what, f] of cases) {
+          const r = exporting(f, what)
+          check(show(connections(wall(r.ofp, 'l-RdWallB001'))) === show([{ at: 'start', to: 'l-RdWallA001', toEnd: 'end' }]) && corners(r).length === 0,
+            `${what}: ${show(allConnections(r))}, corners ${show(corners(r))}`)
+          c.count(1)
+        }
+      }
+    },
+    {
       // Head to head with both ends cut square (two 5 m walls 0.3 m thick, B coming
       // back in at 10°: each outside face moves 0.3 / tan 5° = 3.429 m, past 7.5
       // widths): no connection, and nothing reported (OFP's free ends match). Two
@@ -328,11 +364,15 @@ export default function suite (): Case[] {
       // perpendicular plain line with width moves the wall's faces (one trimmed,
       // one extended), so it is reported, as a perpendicular hairline is not; a
       // skew plain line is reported unless its end there has an ending, which cuts
-      // the wall square.
+      // the wall square. The wall's own end decides which of its faces is trimmed: a
+      // 0.2 m wall meeting a plain line 0.3 m wide at a right angle has its 0.3 m face
+      // trimmed by 0.3 m when the line runs north (whole offset √(0.3² + 0.3²) =
+      // 0.424 m, past the wall's 0.2 m, so cut square and not reported), and extended
+      // by as much when it runs south (under 7.5 × 0.3 m, so mitred and reported).
       id: 'joins/plain-line-ends',
       run (c) {
-        const withLine = (x: number, y: number, extra: JsonObject = {}): JsonObject => drawing({
-          points: [point('p-PlStart001', -4, 0), point('p-PlCorner01', 0, 0), point('p-PlLineEnd1', x, y)],
+        const withLine = (x: number, y: number, extra: JsonObject = {}, length = 4): JsonObject => drawing({
+          points: [point('p-PlStart001', -length, 0), point('p-PlCorner01', 0, 0), point('p-PlLineEnd1', x, y)],
           lines: [externalWall('l-PlWall0001', 'p-PlStart001', 'p-PlCorner01'), { id: 'l-PlLine0001', type: 'line', start: 'p-PlCorner01', end: 'p-PlLineEnd1', draft: false, lineType: 'line', ...extra }]
         })
         const listed = (f: JsonObject): string[] => [...(partialExport(f).listed.get('wall corners') ?? [])]
@@ -341,7 +381,9 @@ export default function suite (): Case[] {
           ['a perpendicular plain line 0.1 m wide each side', withLine(0, 3, { outsideWidth: 0.1, insideWidth: 0.1 }), ['l-PlWall0001']],
           ['a skew plain line', withLine(2, 3), ['l-PlWall0001']],
           ['a skew plain line with an ending at the wall', withLine(2, 3, { startEnding: 'closedArrow' }), []],
-          ['a skew plain line with an ending at its far end', withLine(2, 3, { endEnding: 'closedArrow' }), ['l-PlWall0001']]
+          ['a skew plain line with an ending at its far end', withLine(2, 3, { endEnding: 'closedArrow' }), ['l-PlWall0001']],
+          ['a 0.2 m wall, the plain line running north', withLine(0, 3, { outsideWidth: 0.3 }, 0.2), []],
+          ['a 0.2 m wall, the plain line running south', withLine(0, -3, { outsideWidth: 0.3 }, 0.2), ['l-PlWall0001']]
         ]
         for (const [what, f, want] of cases) {
           check(show(listed(f)) === show(want), `${what}: ${show(listed(f))}`)

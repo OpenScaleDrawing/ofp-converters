@@ -294,7 +294,7 @@ function found (notes: RebuildNotes, asRead: JsonObject): Found[] {
   const met = (id: string): Ref => ({ id, at: 'met' })
 
   if (notes.otherVersion !== undefined) add({ key: 'version', ids: [], detail: notes.otherVersion })
-  if (notes.canvas.notABox) add({ key: 'canvas-not-a-box', ids: [], detail: notes.canvas.fromView })
+  if (notes.canvas.notABox) add({ key: 'canvas-not-a-box', ids: [], view: notes.canvas.fromView })
   if (notes.canvas.clamped) add({ key: 'canvas-clamped', ids: [] })
   const [dx, dy] = notes.canvas.move
   if (dx !== 0 || dy !== 0) add({ key: 'moved', ids: [], detail: `${formatNumber(dx)}, ${formatNumber(dy)}` })
@@ -305,6 +305,7 @@ function found (notes: RebuildNotes, asRead: JsonObject): Found[] {
   const unknownProperties: string[] = []
   const extensions: string[] = []
   const canvasProperties: string[] = []
+  let canvasId = false
   const notLists: string[] = []
   const views = Array.isArray(asRead.views) ? asRead.views : []
   const canvasView = canvasViewOf(asRead)
@@ -330,7 +331,8 @@ function found (notes: RebuildNotes, asRead: JsonObject): Found[] {
           const i = Number(t[1])
           const v = views[i]
           add({ key: 'views', ids: [ofpRef('views', i, isJsonObject(v) ? v.id : undefined)] })
-        } else canvasProperties.push(t[2])
+        } else if (t[2] === 'id') canvasId = true
+        else canvasProperties.push(t[2])
         break
       case 'defaultView': {
         const dv = asRead.defaultView
@@ -351,7 +353,10 @@ function found (notes: RebuildNotes, asRead: JsonObject): Found[] {
     }
   }
   if (notLists.length > 0) add({ key: 'list-not-a-list', ids: sorted(notLists).map(met) })
-  if (canvasProperties.length > 0) add({ key: 'canvas-view-properties', ids: [], view: canvasView?.id as string, detail: sorted(canvasProperties).join(', ') })
+  if (canvasId || canvasProperties.length > 0) {
+    const key = !canvasId ? 'canvas-view-properties' : canvasProperties.length > 0 ? 'canvas-view-id-and-properties' : 'canvas-view-id'
+    add({ key, ids: [], view: canvasView?.id as string, detail: sorted(canvasProperties).join(', ') })
+  }
   if (metadata.length > 0) add({ key: 'metadata', ids: [], detail: sorted(metadata).join(', ') })
   if (unknownProperties.length > 0) add({ key: 'unknown-properties', ids: [], detail: sorted(unknownProperties).join(', ') })
   if (extensions.length > 0) add({ key: 'file-extensions', ids: [], detail: sorted(extensions).join(', ') })
