@@ -2737,6 +2737,9 @@
   "preview/calibration/sample-02": {
     "from": 15
   },
+  "rebuild/point-ids": {
+    "from": 6
+  },
   "registry/baseline/added-from": {
     "from": 1
   },

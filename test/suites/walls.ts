@@ -5,6 +5,7 @@
 // a shared point's entries, and `order`; and an edit another tool makes winning
 // over the residue.
 
+import crypto from 'node:crypto'
 import { check, fail, type Case, type SuiteContext } from '../lib/case.ts'
 import { exporting, importing, notesProblems, samplePaths } from '../lib/convert.ts'
 import { residue as residueOf } from '../lib/residues.ts'
@@ -132,6 +133,33 @@ export default function suite (s: SuiteContext): Case[] {
         check(r.report.sections.every(x => x.lines.length === 0), `the report: ${r.reportText}`)
         const back = importing(r.bytes, 'a text with no angle or colour')
         sameFile('a text with no angle or colour', back.simpledraw, f)
+        c.count(1)
+      }
+    },
+    {
+      // Another tool's walls, with no residue, get SimpleDraw ids by the mapping's
+      // rule, computed here: a wall's OFP id kept when it has SimpleDraw's form,
+      // else `l-` and the first 10 characters of the base64url SHA-256 of it; a
+      // point named by the smallest `<wall id>:<end>` among the ends it joins, so
+      // the corner's two ends share one point whichever wall comes first.
+      id: 'rebuild/point-ids',
+      run (c) {
+        const hash = (prefix: string, name: string): string => `${prefix}-${crypto.createHash('sha256').update(name, 'utf8').digest('base64url').slice(0, 10)}`
+        const doc = {
+          openfloorplan: '0.0.1',
+          walls: [
+            { id: 'w-b', start: [0, 0], end: [4, 0], leftWidth: 0.1, rightWidth: 0.1, connections: [{ at: 'start', to: 'w-a', toEnd: 'end' }] },
+            { id: 'l-KeepsItsId', start: [0, 4], end: [0, 0], leftWidth: 0.1, rightWidth: 0.1 }
+          ]
+        }
+        ;(doc.walls[0].connections as JsonObject[])[0].to = 'l-KeepsItsId'
+        const back = importing(JSON.stringify(doc), 'two walls from another tool')
+        const data = back.simpledraw.data as JsonObject
+        const corner = hash('p', 'l-KeepsItsId:end')
+        const lines = (data.lines as JsonObject[]).map(l => [l.id, l.start, l.end])
+        check(show(lines) === show([[hash('l', 'w-b'), corner, hash('p', 'w-b:end')], ['l-KeepsItsId', hash('p', 'l-KeepsItsId:start'), corner]]), `lines ${show(lines)}`)
+        const points = (data.points as JsonObject[]).map(p => [p.id, p.x, p.y])
+        check(show(points) === show([[corner, 0, 0], [hash('p', 'w-b:end'), 4, 0], [hash('p', 'l-KeepsItsId:start'), 0, 4]]), `points ${show(points)}`)
         c.count(1)
       }
     },
