@@ -111,7 +111,10 @@
   "file-level/header-off-domain": {
     "from": 5,
     "files": [
-      "test/expected/file-level/header-off-domain.json"
+      "test/expected/file-level/header-off-domain.json",
+      "test/fixtures/file-level/header-off-domain/input.ofp.json",
+      "test/fixtures/file-level/header-off-domain/expected.json",
+      "test/fixtures/file-level/header-off-domain/expected.loss-report.txt"
     ]
   },
   "file-level/import/canvas": {
