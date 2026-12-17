@@ -5,9 +5,6 @@ drawn as plain drawing primitives (lines, polylines, arcs, circles, paths and
 text) that any renderer can paint. It has no runtime dependencies and reads
 no file format.
 
-> Openings are drawn. The stair functions are being written and for now
-> return an empty drawing with an `internal-error` note.
-
 ## Two layers
 
 - **The OpenFloorPlan layer** (`drawOfpOpening`, `drawOfpStair`) takes an

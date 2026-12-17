@@ -22,3 +22,11 @@ test('a swing door drawn through the build equals the same door drawn through th
   assert.ok(fromBuild.primitives.length > 0)
   assert.deepEqual(fromBuild, noSafetyNet(source.drawOfpOpening(input)))
 })
+
+test('a U stair drawn through the build equals the same stair drawn through the source', () => {
+  const flight = { type: 'flight', risers: 7, length: 1.5 }
+  const input = { width: 0.9, segments: [flight, { type: 'landing', turn: 'left' }, { type: 'landing', turn: 'left' }, flight] }
+  const fromBuild = noSafetyNet(built.drawOfpStair(input))
+  assert.ok(fromBuild.primitives.length > 0)
+  assert.deepEqual(fromBuild, noSafetyNet(source.drawOfpStair(input)))
+})

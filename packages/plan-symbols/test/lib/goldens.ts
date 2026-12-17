@@ -8,8 +8,8 @@
 import { createHash } from 'node:crypto'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { drawOfpOpening, writeSvgDocument } from '../../src/index.ts'
-import type { OfpOpeningInput, SymbolPaint } from '../../src/index.ts'
+import { drawOfpOpening, drawOfpStair, writeSvgDocument } from '../../src/index.ts'
+import type { OfpOpeningInput, OfpStairSegment, Placement, SymbolPaint } from '../../src/index.ts'
 import { noSafetyNet } from './check.ts'
 
 export const GOLDEN_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'golden')
@@ -98,11 +98,55 @@ const OPENINGS: Array<[string, Opening, SymbolPaint?]> = [
   ['opening window with a door operation', { kind: 'window', width: 1.2, leaves: 2, operation: 'pocket' }]
 ]
 
+const F: OfpStairSegment = { type: 'flight', risers: 7, length: 1.5 }
+const L: OfpStairSegment = { type: 'landing', turn: 'left' }
+const R: OfpStairSegment = { type: 'landing', turn: 'right' }
+
+/** Staircases: width, segments, and a placement for the placed ones. */
+export const STAIRS: Array<[string, number, OfpStairSegment[], Placement?]> = [
+  ['stair one flight of 14 risers', 0.9, [{ type: 'flight', risers: 14, length: 3.25 }]],
+  ['stair flight left landing flight', 0.9, [F, L, F]],
+  ['stair U left', 0.9, [F, L, L, F]],
+  ['stair left winder of 3', 0.9, [F, { type: 'winder', turn: 'left', risers: 3 }, F]],
+  ['stair right landing 45', 0.9, [F, { ...R, angle: 45 }, F]],
+  ['stair right landing 45 clamped wide', 0.9, [F, { ...R, angle: 45, width: 1.5 }, F]],
+  ['stair right landing 45 clamped narrow', 0.9, [F, { ...R, angle: 45, width: 0.6 }, F]],
+  ['stair right landing 45 snapped', 0.9, [F, { ...R, angle: 45, width: 1.2728 }, F]],
+  ['stair ending in a clamped 45 landing', 0.9, [F, { ...R, angle: 45, width: 1.5 }]],
+  ['stair ending in a 45 landing 1.27 wide', 0.9, [F, { ...R, angle: 45, width: 1.27 }]],
+  ['stair ending in a 45 landing', 0.9, [F, { ...R, angle: 45 }]],
+  ['stair straight 8 risers 1 m wide', 1, [{ type: 'flight', risers: 8, length: 2 }]],
+  ['stair one riser', 0.9, [{ type: 'flight', risers: 1, length: 0.3 }]],
+  ['stair 3 risers 0.15 long', 0.9, [{ type: 'flight', risers: 3, length: 0.15 }]],
+  ['stair 2 risers 0.06 long', 0.9, [{ type: 'flight', risers: 2, length: 0.06 }]],
+  ['stair 0.04 wide', 0.04, [{ type: 'flight', risers: 5, length: 1 }]],
+  ['stair unknown segment dropped', 0.9, [F, { type: 'spiral' }, F]],
+  ['stair right winder of 3', 0.9, [F, { type: 'winder', turn: 'right', risers: 3 }, F]],
+  ['stair placed at 1 1 facing east', 0.9, [F, L, F], { origin: { x: 1, y: 1 }, rotation: 90, mirror: false }],
+  ['stair branching main', 1.2, [{ type: 'flight', risers: 8, length: 1.75 }, { type: 'landing', turn: 'none', length: 1.2 }], { origin: { x: 2, y: 0 }, rotation: 0, mirror: false }],
+  ['stair branching left', 1, [{ type: 'flight', risers: 8, length: 2 }], { origin: { x: 1.4, y: 2.35 }, rotation: 270, mirror: false }],
+  ['stair branching right', 1, [{ type: 'flight', risers: 8, length: 2 }], { origin: { x: 2.6, y: 2.35 }, rotation: 90, mirror: false }],
+  ['stair U right', 0.9, [F, R, R, F]],
+  ['stair right landing 75 clamped', 0.9, [F, { ...R, angle: 75, width: 6 }]],
+  ['stair flight and four left landings', 0.9, [F, L, L, L, L]],
+  ['stair two-storey dog-leg', 0.9, [F, L, L, F, L, L, F]],
+  ['stair straight landing 5e-7', 0.9, [F, { type: 'landing', turn: 'none', length: 5e-7 }, F]],
+  ['stair winder 0.01 degrees of 200', 0.9, [F, { type: 'winder', turn: 'left', angle: 0.01, risers: 200 }, F]],
+  ['stair null flight then a 45 landing', 0.9, [{ type: 'flight', risers: 3, length: 5e-7, width: 3 }, { ...L, angle: 45, width: 0.9 }]],
+  ['stair F L L R R R R F', 0.9, [F, L, L, R, R, R, R, F]]
+]
+
 export function goldenCases (): GoldenCase[] {
-  const cases = OPENINGS.map(([key, o, paint]) => ({
-    key,
-    render: () => writeSvgDocument(noSafetyNet(drawOfpOpening(opening(o), paint), key), { pixelsPerMetre: 400 })
-  }))
+  const cases = [
+    ...OPENINGS.map(([key, o, paint]) => ({
+      key,
+      render: () => writeSvgDocument(noSafetyNet(drawOfpOpening(opening(o), paint), key), { pixelsPerMetre: 400 })
+    })),
+    ...STAIRS.map(([key, width, segments, placement]) => ({
+      key,
+      render: () => writeSvgDocument(noSafetyNet(drawOfpStair({ width, segments }), key), { pixelsPerMetre: 200, ...(placement !== undefined ? { placement } : {}) })
+    }))
+  ]
   const counts = new Map<string, number>()
   for (const c of cases) counts.set(slug(c.key), (counts.get(slug(c.key)) ?? 0) + 1)
   return cases.map(c => {

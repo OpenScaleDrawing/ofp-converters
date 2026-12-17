@@ -6,8 +6,8 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { drawDoor, drawOfpOpening, drawWindow, NOTE_CODES, writeSvgDocument, writeSvgFragment } from '../../src/index.ts'
-import type { DashName, PartName, Primitive, SymbolDrawing } from '../../src/index.ts'
+import { drawDoor, drawOfpOpening, drawOfpStair, drawStair, drawWindow, NOTE_CODES, writeSvgDocument, writeSvgFragment } from '../../src/index.ts'
+import type { DashName, PartName, Primitive, StairDrawing, SymbolDrawing } from '../../src/index.ts'
 import { noSafetyNet, rng } from '../lib/check.ts'
 
 const CALLS = 2000
@@ -132,6 +132,78 @@ test('drawWindow: 2,000 seeded random calls', () => {
     if (chance(0.01)) params = pick([undefined, null, 'window', []])
     checkDrawing(drawWindow(params as never), `call ${i}: ${JSON.stringify(params)}`)
   }
+})
+
+function checkStair (d: StairDrawing, label: string): void {
+  checkDrawing(d, label)
+  assert.ok(Array.isArray(d.outlines) && d.outlines.length <= 1000, `${label}: ${d.outlines.length} outlines`)
+  assert.ok(Array.isArray(d.travel), `${label}: travel`)
+  if (d.primitives.length === 0) assert.deepEqual([d.outlines, d.travel], [[], []], `${label}: an empty drawing has no outlines or travel`)
+  for (const o of d.outlines) if (o !== null) assert.ok(o.length >= 3 && o.every(p => Number.isFinite(p.x) && Number.isFinite(p.y)), `${label}: outline`)
+  assert.ok(d.travel.every(p => Number.isFinite(p.x) && Number.isFinite(p.y)), `${label}: travel not finite`)
+}
+
+const SEGMENT_TYPES: readonly unknown[] = ['flight', 'flight', 'landing', 'winder', 'spiral', 3, undefined]
+const TURNS: readonly unknown[] = ['left', 'right', 'none', undefined, 'around', 1]
+
+function randomSegments (pick: <T>(xs: readonly T[]) => T, chance: (p: number) => boolean, random: () => number, wild: (sane: () => unknown, p?: number) => unknown): unknown[] {
+  const n = chance(0.01) ? Math.floor(random() * 1500) : Math.floor(random() * 8)
+  return Array.from({ length: n }, () => chance(0.03)
+    ? pick(WILD)
+    : {
+        type: pick(SEGMENT_TYPES),
+        risers: chance(0.9) ? wild(() => pick([1, 2, 7, 14, 200, 2.5, 1000])) : undefined,
+        length: chance(0.9) ? wild(() => pick([0, 1e-7, 5e-7, 0.01, 0.3, 1.5, 3, 1e6, 1e12])) : undefined,
+        width: chance(0.4) ? wild(() => pick([1e-10, 0.01, 0.6, 0.9, 1.5, 6, 1e12])) : undefined,
+        turn: chance(0.8) ? pick(TURNS) : undefined,
+        angle: chance(0.7) ? wild(() => pick([1e-300, 0.005, 0.01, 1, 30, 45, 60, 75, 90, 120])) : undefined
+      })
+}
+
+test('drawOfpStair: 2,000 seeded random calls', () => {
+  const { pick, chance, random } = picker(15)
+  for (let i = 0; i < CALLS; i++) {
+    const wild = (sane: () => unknown, p = 0.06): unknown => chance(p) ? pick(WILD) : sane()
+    let input: unknown = { width: wild(() => pick([0.01, 0.9, 1.2, 5, 1e12])), segments: chance(0.03) ? pick(WILD) : randomSegments(pick, chance, random, wild) }
+    if (chance(0.01)) input = pick([undefined, null, 'stair', []])
+    const paint = chance(0.2) ? { stroke: pick(['#123456', 3]), width: pick([0.02, -1, Number.NaN]), dash: pick(['dashed', 'wavy']) } : undefined
+    checkStair(drawOfpStair(input as never, paint as never), `call ${i}: ${String(JSON.stringify(input)).slice(0, 400)}`)
+  }
+})
+
+test('drawStair: 2,000 seeded random calls', () => {
+  const { pick, chance, random } = picker(16)
+  for (let i = 0; i < CALLS; i++) {
+    const wild = (sane: () => unknown, p = 0.06): unknown => chance(p) ? pick(WILD) : sane()
+    let params: unknown = {
+      width: wild(() => pick([0.01, 0.9, 1.2, 5])),
+      segments: chance(0.03) ? pick(WILD) : randomSegments(pick, chance, random, wild),
+      arrow: chance(0.3) ? pick([true, false, 'no']) : undefined
+    }
+    if (chance(0.01)) params = pick([undefined, null, 'stair', []])
+    checkStair(drawStair(params as never), `call ${i}: ${String(JSON.stringify(params)).slice(0, 400)}`)
+  }
+})
+
+test('stairs at the limits: 10^5 segments, 1000 flights of 1000 risers, 1000 winders of 1000 risers, angles of 1e-300, 1e12 lengths', () => {
+  const started = Date.now()
+  const many = drawOfpStair({ width: 0.9, segments: Array.from({ length: 100_000 }, () => ({ type: 'flight', risers: 3, length: 0.3 })) })
+  checkStair(many, '10^5 segments')
+  assert.equal(many.outlines.length, 1000)
+  assert.deepEqual(many.notes.map(n => n.code), ['count-capped'])
+  const flights = drawOfpStair({ width: 0.9, segments: Array.from({ length: 1000 }, () => ({ type: 'flight', risers: 1000, length: 3 })) })
+  checkStair(flights, '1000 flights of 1000 risers')
+  assert.deepEqual(flights.notes.map(n => n.code), ['count-capped'])
+  assert.equal(flights.primitives.length, 20_000)
+  assert.equal(flights.travel.length, 2)
+  const outlineLines = flights.primitives.filter(p => p.part === 'outline').length
+  assert.ok(outlineLines > 0 && flights.primitives.slice(0, outlineLines).every(p => p.part === 'outline' || p.part === 'tread'), 'outline lines first')
+  const winders = drawStair({ width: 0.9, segments: Array.from({ length: 1000 }, (_, i) => ({ type: 'winder' as const, turn: i % 2 === 0 ? 'left' as const : 'right' as const, risers: 1000, angle: 1e-300 })) })
+  checkStair(winders, '1000 winders')
+  const huge = drawOfpStair({ width: 1e12, segments: [{ type: 'flight', risers: 1e9, length: 1e12, width: 1e12 }, { type: 'landing', turn: 'left', angle: 1e-300 }, { type: 'flight', risers: 3, length: 1e12 }] })
+  checkStair(huge, '1e12 lengths')
+  assert.ok(huge.primitives.length > 0)
+  assert.ok(Date.now() - started < 10_000, `took ${Date.now() - started} ms`)
 })
 
 const PARTS: readonly PartName[] = ['leaf', 'swing', 'glass', 'label', 'outline']

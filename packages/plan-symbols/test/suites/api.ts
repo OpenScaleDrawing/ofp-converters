@@ -1,5 +1,4 @@
-// The public API at run time: the names exported, the data constants, and the
-// placeholder behaviour of functions whose bodies are not written yet.
+// The public API at run time: the names exported and the data constants.
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
@@ -45,25 +44,4 @@ test('the data constants cannot be changed by a caller', () => {
   assert.ok(Object.isFrozen(api.NOTE_CODES))
   assert.ok(Object.isFrozen(api.DASH_PATTERNS))
   for (const pattern of Object.values(api.DASH_PATTERNS)) assert.ok(Object.isFrozen(pattern))
-})
-
-const placeholderDrawings: Array<[string, () => api.SymbolDrawing]> = [
-  ['drawOfpStair', () => api.drawOfpStair({ width: 1, segments: [{ type: 'flight', risers: 10, length: 2.5 }] })],
-  ['drawStair', () => api.drawStair({ width: 1, segments: [{ type: 'flight', risers: 10, length: 2.5 }] })]
-]
-
-for (const [name, draw] of placeholderDrawings) {
-  test(`${name} is a placeholder: an empty drawing with one internal-error note`, () => {
-    const d = draw()
-    assert.deepEqual(d.primitives, [])
-    assert.equal(d.bounds, null)
-    assert.deepEqual(d.notes, [{ code: 'internal-error', message: 'not implemented' }])
-  })
-}
-
-test('drawStair and drawOfpStair placeholders have no outlines and no travel line', () => {
-  for (const d of [api.drawStair({ width: 1, segments: [] }), api.drawOfpStair({ width: 1, segments: [] })]) {
-    assert.deepEqual(d.outlines, [])
-    assert.deepEqual(d.travel, [])
-  }
 })
