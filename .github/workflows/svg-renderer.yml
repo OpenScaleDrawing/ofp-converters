@@ -4,11 +4,13 @@ on:
   push:
     paths:
       - 'packages/plan-geometry/**'
+      - 'packages/plan-symbols/**'
       - 'packages/svg-renderer/**'
       - '.github/workflows/svg-renderer.yml'
   pull_request:
     paths:
       - 'packages/plan-geometry/**'
+      - 'packages/plan-symbols/**'
       - 'packages/svg-renderer/**'
       - '.github/workflows/svg-renderer.yml'
 
@@ -43,6 +45,10 @@ jobs:
       - name: plan-geometry test (includes bundle and vm checks)
         working-directory: packages/plan-geometry
         run: npm test
+
+      - name: plan-symbols install
+        working-directory: packages/plan-symbols
+        run: npm ci
 
       - name: svg-renderer install
         working-directory: packages/svg-renderer

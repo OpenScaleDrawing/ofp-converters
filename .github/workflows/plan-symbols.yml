@@ -1,0 +1,73 @@
+name: plan-symbols
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/plan-symbols
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+
+      - name: install
+        run: npm ci
+      - name: build
+        id: build
+        run: npm run build
+      - name: typecheck (every config)
+        run: npm run typecheck
+      - name: bundle check (source and build, for the browser)
+        run: npm run bundle-check
+      - name: test
+        run: npm test
+
+      # The review page is written and kept even when a test fails, so a
+      # changed golden can be looked at; not when the build itself failed.
+      - name: review page (every opening and staircase, at each line width)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: npm run review-page
+      - name: upload the review page
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: plan-symbols-review-page
+          path: packages/plan-symbols/review/
+          if-no-files-found: error
+
+  # Builds the package as a project that depends on it does: from a root that
+  # holds packages/ and has typescript installed there only, never in the
+  # package.
+  consumer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+
+      - name: build from a consumer's root
+        run: |
+          scratch="$RUNNER_TEMP/consumer"
+          mkdir -p "$scratch"
+          cp -R packages "$scratch/packages"
+          cd "$scratch"
+          echo '{ "name": "plan-symbols-consumer", "version": "0.0.0", "private": true, "type": "module" }' > package.json
+          npm install --no-audit --no-fund typescript@^5.9
+          test ! -e packages/plan-symbols/node_modules
+          node packages/plan-symbols/tools/build.mjs
+          test -f packages/plan-symbols/dist/index.d.ts
+          node --input-type=module -e "
+            const m = await import(new URL('packages/plan-symbols/dist/index.js', 'file://' + process.cwd() + '/'))
+            if (!Array.isArray(m.NOTE_CODES) || typeof m.drawOfpOpening !== 'function') {
+              console.error('dist/index.js does not export the public API')
+              process.exit(1)
+            }
+            console.log('dist/index.js imported: ' + Object.keys(m).length + ' exports')
+          "

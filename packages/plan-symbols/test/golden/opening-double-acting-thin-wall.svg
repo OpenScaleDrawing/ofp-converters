@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="572" viewBox="-0.5 -0.91 1 1.43">
+<g transform="scale(1,-1)">
+<g>
+<path d="M -0.4 0.01 L -0.4 0.81 L -0.37 0.81 L -0.37 0.01 Z" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<path d="M 0.4 0.01 A 0.8 0.8 0 0 1 -0.4 0.81" stroke="#000000" stroke-width="0.01" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M 0.4 -0.02 A 0.8 0.8 0 0 0 0.2928 -0.42" stroke="#000000" stroke-width="0.01" stroke-dasharray="0.04 0.03" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+</g>
+</g>
+</svg>

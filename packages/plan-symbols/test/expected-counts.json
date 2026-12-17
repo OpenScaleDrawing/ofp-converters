@@ -1,0 +1,18 @@
+{
+  "api.ts": 4,
+  "build-self.ts": 2,
+  "bundle.ts": 4,
+  "dist.ts": 4,
+  "door-extensions.ts": 31,
+  "door-simpledraw.ts": 22,
+  "geometry.ts": 34,
+  "golden.ts": 92,
+  "opening-examples.ts": 42,
+  "opening-matrix.ts": 30,
+  "robustness.ts": 10,
+  "runner.ts": 19,
+  "stair-examples.ts": 38,
+  "stair-properties.ts": 15,
+  "svg.ts": 16,
+  "window.ts": 16
+}
