@@ -7,8 +7,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { drawDoor, drawOfpOpening, drawOfpStair, drawStair, drawWindow, NOTE_CODES, writeSvgDocument, writeSvgFragment } from '../../src/index.ts'
-import type { DashName, PartName, Primitive, StairDrawing, SymbolDrawing } from '../../src/index.ts'
+import type { DashName, OfpStairSegment, PartName, Primitive, StairDrawing, SymbolDrawing } from '../../src/index.ts'
 import { noSafetyNet, rng } from '../lib/check.ts'
+import { coincidences, describeCoincidence } from '../lib/coincidence.ts'
 
 const CALLS = 2000
 
@@ -228,17 +229,22 @@ test('stairs at the limits: 10^5 segments, 1000 flights of 1000 risers, 1000 win
   assert.ok(Date.now() - started < 10_000, `took ${Date.now() - started} ms`)
 })
 
-test('a staircase up to a billion metres long keeps every outline and its arrowhead', () => {
-  for (const count of [200, 999, 1000]) {
-    const d = noSafetyNet(drawOfpStair({ width: 1, segments: Array.from({ length: count }, () => ({ type: 'flight', risers: 2, length: 1e6 })) }))
-    assert.deepEqual(d.notes, [], `${count} flights`)
-    assert.equal(d.outlines.filter(o => o !== null).length, count, `${count} flights: outlines`)
-    assert.equal(d.primitives.filter(p => p.part === 'travel').length, 2, `${count} flights: the travel line and its head`)
-    const top = count * 1e6
-    assert.ok(d.primitives.some(p => p.kind === 'line' && p.part === 'outline' && Math.abs(p.from.y - top) < 1e-3 && Math.abs(p.to.y - top) < 1e-3 && Math.abs(Math.abs(p.from.x - p.to.x) - 1) < 1e-3), `${count} flights: the top edge`)
-    // Two sides and the top edge, and each flight's bottom edge.
-    assert.equal(d.primitives.filter(p => p.kind === 'line').length, 3 + count, `${count} flights: lines`)
-  }
+test('a turning staircase ten thousand kilometres across draws every line once and keeps its outlines and arrowhead', () => {
+  // A zigzag of 500 flights of 4e4 m, each followed by a landing turning 89°,
+  // alternately left and right: its extent is about 1e7 m, far past one
+  // segment's length limit, and the short landing edges far from the origin
+  // lie in directions that are not axial.
+  const segments: OfpStairSegment[] = Array.from({ length: 999 }, (_, i) => i % 2 === 0
+    ? { type: 'flight', risers: 3, length: 4e4 }
+    : { type: 'landing', turn: i % 4 === 1 ? 'left' : 'right', angle: 89 })
+  const d = noSafetyNet(drawOfpStair({ width: 1, segments }))
+  let extent = 0
+  for (const o of d.outlines) for (const q of o ?? []) extent = Math.max(extent, Math.abs(q.x), Math.abs(q.y))
+  assert.ok(extent > 5e6 && extent < 2e7, `extent ${extent}`)
+  const twice = coincidences(d.primitives)
+  assert.deepEqual(twice.slice(0, 3).map(describeCoincidence), [], `${twice.length} lines drawn twice`)
+  assert.equal(d.outlines.filter(o => o !== null).length, segments.length, 'outlines')
+  assert.equal(d.primitives.filter(p => p.part === 'travel').length, 2, 'the travel line and its head')
 })
 
 test('the one count-capped note stays short however many segments are capped: each cause once, with a count', () => {

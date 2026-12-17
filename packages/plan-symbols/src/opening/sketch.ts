@@ -2,10 +2,10 @@
 // straight pieces, arcs and fills, each with its paint, part and mark. Turning
 // a sketch into primitives applies the construction rule: a straight piece
 // lying on a line that keeps before it (parallel to 1e-9 rad, within 1e-6 m
-// of it, and overlapping) is not drawn over that overlap. The renderer's wall faces and jambs keep
-// first of all, then sill lines, heads, uprights, leaf and pane outlines with
-// their arrows, glass, and "door above"; between equals, the piece drawn
-// first keeps the line.
+// of it, and overlapping) is not drawn over that overlap. The renderer's wall
+// faces and jambs keep first of all, then sill lines, heads, uprights, leaf
+// and pane outlines with their arrows, glass, and "door above"; between
+// equals, the piece drawn first keeps the line.
 
 import { EPS } from '../geometry.ts'
 import { MAX_PRIMITIVES, type Jambs, type Report } from '../guard.ts'

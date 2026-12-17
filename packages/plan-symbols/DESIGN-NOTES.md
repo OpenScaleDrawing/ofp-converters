@@ -107,7 +107,11 @@ pixel width when strokes do not scale. Text is written for a y-up group: it is
 un-flipped about its anchor, turned there, and its baseline set 0.3 em below
 the middle of its em box. Text loses characters XML does not allow. The
 writer never throws: bad options take their defaults, and a primitive holding
-a non-finite number, missing a field, or otherwise unreadable is skipped. A
+a non-finite number, missing a field, or otherwise unreadable is skipped.
+The finiteness test walks every value a primitive holds, so a caller-built
+primitive that refers to itself, or shares objects many levels deep, is still
+skipped and never throws, but can take from milliseconds to minutes or more
+to reject; the library's own drawings never hold one. A
 document whose size would not be a finite number uses the default padding and
 scale, or failing that an empty frame, and says so in a comment.
 
@@ -166,7 +170,10 @@ within 1e-6 m of it, and overlapping) is not drawn over that overlap. The
 distance is the coincidence check's own, so a pair of pieces is either drawn
 once or far enough apart for the check to call them two lines: neighbouring
 casement or pivot panes opened by a hair leave their shared edges well under
-a micrometre apart, and are drawn once. The renderer's lines
+a micrometre apart, and are drawn once. A pane that loses an edge this way
+is no longer whole, so it is drawn as separate lines rather than one closed
+outline (butt-capped corners, and a sub-millimetre sliver where its edges
+nearly met); only windows opened by well under 1° show it. The renderer's lines
 keep first of all: each wall face from its jamb outwards, and the jambs, but
 only on a side whose jamb is drawn (beyond a missing jamb there is no wall).
 Then sill lines, heads, uprights, leaf and pane outlines with their arrows,
@@ -280,14 +287,13 @@ the flight's top.
 - A straight segment shorter than 1e-6 m is drawn as nothing and does not
   move the walk, so the segments either side meet on one line; a segment that
   is drawn but too narrow to have an area still moves the walk. Points closer
-  than 1e-9 × the walk's largest coordinate count as one, with that
-  coordinate taken as at least 1 m and at most 1e6 m: so 1e-9 m for a stair
-  of ordinary size, growing to stay above double precision, and at most
-  1 mm. One segment's length is limited to 1e6 m but the walk's extent is
-  not (up to 1000 segments), so the cap is what keeps a walk of many long
-  segments from swallowing its own lines and arrowhead; in such a walk a
-  segment less than 1 mm wide or long is drawn as nothing. A staircase with
-  nothing to draw is an empty drawing noted `not-drawn`.
+  than 1e-9 × the walk's largest coordinate (taken as at least 1 m) count as
+  one: 1e-9 m for a stair of ordinary size, growing with the walk so it stays
+  above double precision. One segment's length is limited to 1e6 m but the
+  walk's extent is not (up to 1000 segments), and because the tolerance grows
+  with it, a walk beyond about 1e8 m may lose its short pieces and its
+  arrowhead. A staircase with nothing to draw is an empty drawing noted
+  `not-drawn`.
 
 ## Stairs: every line drawn once
 

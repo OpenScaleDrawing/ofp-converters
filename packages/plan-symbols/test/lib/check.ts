@@ -104,15 +104,21 @@ export function assertArc (p: Primitive | undefined, spec: ArcSpec, label: strin
   assert.ok(samePoint(from, { x: spec.from[0], y: spec.from[1] }), `${label}: starts at (${from.x}, ${from.y})`)
   assert.ok(samePoint(to, { x: spec.to[0], y: spec.to[1] }), `${label}: ends at (${to.x}, ${to.y})`)
   let sweep: number
+  // A stated sweep is exact. One worked out from the hand-worked ends carries
+  // their error, up to 1e-6 m, which on a small arc is more than 1e-6 rad: so
+  // it is compared to 1e-6 m along the arc, or 1e-6 rad on an arc over 1 m.
+  let tol = 1e-6
   if (spec.sweepDeg !== undefined) {
     sweep = spec.sweepDeg * Math.PI / 180
   } else {
+    assert.ok(spec.radius > 0, `${label}: an arc of radius 0 must state its sweep`)
     const a0 = Math.atan2(spec.from[1] - spec.center[1], spec.from[0] - spec.center[0])
     const a1 = Math.atan2(spec.to[1] - spec.center[1], spec.to[0] - spec.center[0])
     sweep = Math.atan2(Math.sin(a1 - a0), Math.cos(a1 - a0))
     assert.ok(Math.abs(Math.abs(sweep) - Math.PI) > 1e-6, `${label}: a half turn must state its sweep`)
+    tol = 1e-6 / Math.min(1, spec.radius)
   }
-  assertClose(p.sweep, sweep, `${label} sweep`)
+  assertClose(p.sweep, sweep, `${label} sweep`, tol)
 }
 
 export const beyond = (p: Primitive): boolean => p.kind !== 'text' && p.beyondOutline === true

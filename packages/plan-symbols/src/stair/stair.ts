@@ -208,9 +208,6 @@ function interiorRoom (c: Collector): boolean {
   return false
 }
 
-/** The extent past which the walk's tolerance stops growing. */
-const TOLERANCE_EXTENT = 1e6
-
 /** Draws a walked staircase. */
 export function stairPrimitives (segments: ReadonlyArray<Segment | null>, count: number, arrow: boolean, paint: Paint, r: Report): StairBuild {
   const { placed, travel: rawTravel } = walk(segments, r)
@@ -221,11 +218,7 @@ export function stairPrimitives (segments: ReadonlyArray<Segment | null>, count:
   let largest = 1
   for (const p of placed) for (const q of p.corners) largest = Math.max(largest, Math.abs(q.x), Math.abs(q.y))
   for (const q of rawTravel) largest = Math.max(largest, Math.abs(q.x), Math.abs(q.y))
-  // Points this close count as one. It grows with the walk's extent, so the
-  // tolerance stays above double precision, up to 1e6 m (one segment's
-  // length limit); past that it holds at 1 mm, so a walk of many long
-  // segments does not swallow its own lines.
-  const tol = EPS * Math.min(largest, TOLERANCE_EXTENT)
+  const tol = EPS * largest
 
   const outlines: Array<Vec[] | null> = new Array<Vec[] | null>(count).fill(null)
   const c: Collector = { pieces: [], interiorStopped: false }
