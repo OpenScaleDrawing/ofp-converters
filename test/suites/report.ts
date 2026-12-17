@@ -265,6 +265,30 @@ export default function suite (s: SuiteContext): Case[] {
         // The same file with its keys in another order gives the same report.
         const reordered = ofpFile({ walls: doc.walls, stairs: doc.stairs, items: doc.items, openings: doc.openings, worktops: doc.worktops })
         sameText('OFP ids whatever the key order', importText(notes, reordered), importText(notes, doc))
+        // List names and the keys a line lists are in code point order (U+FF01 before
+        // U+1F600, which UTF-16 order reverses), so two files that differ only in key
+        // order report the same.
+        const bounds = [[-5, -5], [5, -5], [5, 5], [-5, 5]]
+        const keys = (reverse: boolean): string => {
+          const o = (entries: [string, Json][]): JsonObject => Object.fromEntries(reverse ? [...entries].reverse() : entries)
+          const file = o([
+            ['openfloorplan', '0.0.1'],
+            ['views', [o([['id', 'simpledraw.canvas'], ['bounds', bounds], ['zeta', 1], ['Name', 2]])]],
+            ['walls', 1], ['openings', 2], ['zeta', 1], ['alpha', 2], ['\u00e9', 3], ['\u{1f600}', 4], ['\uff01', 5],
+            ['metadata', o([['name', 'D'], ['m2', 1], ['m1', 2]])],
+            ['extensions', o([['b', {}], ['a', {}]])]
+          ])
+          const r = importOfp(JSON.stringify(file))
+          if (!r.ok) fail(`the file did not import: ${r.reason}`)
+          return bodyOf(r.reportText)
+        }
+        sameText('a file\'s report whatever its key order', keys(true), keys(false))
+        const lines = keys(false).split('\n')
+        for (const want of ['      openings', '  The simpledraw.canvas view\'s other properties (Name, zeta)', '  The file\'s metadata other than its name and description (m1, m2)',
+          '  The file\'s properties OFP 0.0.1 does not define (alpha, zeta, \u00e9, \uff01, \u{1f600})', '  The file\'s extensions from other tools (a, b)']) {
+          check(lines.includes(want), `no line ${show(want)} in\n${lines.join('\n')}`)
+        }
+        check(lines.indexOf('      openings') + 1 === lines.indexOf('      walls'), `list names not in code point order:\n${lines.join('\n')}`)
       }
     },
     {
@@ -425,7 +449,7 @@ export default function suite (s: SuiteContext): Case[] {
           '  1 view: its rules and bounds',
           '      v-other',
           '  The simpledraw.canvas view\'s other properties (name)',
-          '  The file\'s metadata other than its name and description (generator, author)',
+          '  The file\'s metadata other than its name and description (author, generator)',
           '  The north angle: SimpleDraw keeps north only on a compass, and the file has none',
           '  The file\'s properties OFP 0.0.1 does not define (sparkle)',
           '  The file\'s extensions from other tools (other)',
@@ -452,6 +476,11 @@ export default function suite (s: SuiteContext): Case[] {
           ofpFile({ compasses: [{ id: 'c-1' }], walls: {} }))
         const other = importText({ ...quietNotes(), notCarried: [{ pointer: '/views/1', reason: '' }, { pointer: '/defaultView', reason: '' }] },
           ofpFile({ views: [{ id: 'simpledraw.canvas', bounds: [[-5, -5], [5, -5], [5, 5], [-5, 5]] }, { id: 'v-plan' }], defaultView: 'v-plan' }))
+        // The guarded properties are named in the report's order, whatever order the
+        // file residue's entries are in.
+        const guarded = (stale: string[]): string => sectionOf(importText({ ...quietNotes(), staleGuarded: stale }), 'Lost').join('\n')
+        sameText('guarded properties in the report\'s order', guarded(['/height', '/units', '/name']), guarded(['/name', '/units', '/height']))
+        sameText('guarded properties named', guarded(['/height', '/units', '/name']), '  The drawing\'s name, units and canvas were changed by another tool; their original form was not restored')
         sameText('another view as the default', other.split('\n').slice(6, 9).join('\n'),
           '  1 view: its rules and bounds\n      v-plan\n  The file\'s default view, v-plan: SimpleDraw opens on its canvas')
         sameText('one guarded property', one, [

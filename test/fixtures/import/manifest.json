@@ -143,7 +143,7 @@
   "llm-cc0-gosschalk-house-sketch/oracle.json": "392b707055092f50113d0d465098be6fd43d9956db447b03068652c8a4608881",
   "llm-own-sketch-2/oracle.json": "34c97810acda4de4e0dee0c1b51b44f120f5f5418df30efd66d5bc7cffe3a5b5",
   "llm-pd-sample-floorplan/oracle.json": "b134ecb6c76cebf7f1555e4f68a27fbbb4699b348fbff731ac87479a333e9243",
-  "ofp-example-01/oracle.json": "c9d8babadc8f83bb8eab086e11f20b58b5b04b7828a2aded7e00d305225a1bcf",
+  "ofp-example-01/oracle.json": "053e9e67e55c26570639ed187caa59bc2941ce7208011e2e4ee22eeedae69d5c",
   "ofp-example-02/oracle.json": "56987b1a34b3c8ead798b3b1512a58063354de11af2ed0ffd1abae3e578c2d5c",
   "ofp-example-03/oracle.json": "a0078a00cbc162b85dc9329ed6ce62003a16ff883390436c032d21e442989302",
   "point-join-1e-5/expected.json": "527ac592045860ee7f0eef94279e1bfe63d3b204485e858a637675dde513d100",

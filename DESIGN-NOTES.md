@@ -586,8 +586,11 @@ after `items`) on import. Never the order of the file's keys: JSON gives that no
 meaning, and two files that differ only in key order report the same. A duplicate id
 is two elements, listed twice. An id a note names with its element's place sorts by
 that place; one a note names alone sorts by the first element holding it; one no
-list holds (a SimpleDraw id from the extension, a list's name) keeps the order it
-was met in, ahead of the rest.
+list holds (a SimpleDraw id from the extension) keeps the order it was met in, ahead
+of the rest. Names that are not elements' ids (the lists written as something other
+than a list, and the keys a line names in brackets) are in Unicode code point order;
+the drawing properties another tool changed are named in a fixed order (name,
+description, units, canvas).
 
 **Escaping.** Every value printed from a file (a name, an id, a key, a version) is
 written with each backslash doubled and each character that could break a line, or

@@ -256,10 +256,25 @@ export function ofpRef (list: string, index: number, id: Json | undefined): Ref 
   return { id: usableId(id) ? id : `${list}[${index}]`, at: [at, index] }
 }
 
-// The canvas properties the header entries guard, as the report names them.
+// The canvas properties the header entries guard, as the report names them, in the
+// order the report lists them.
 const GUARDED_NAMES: Readonly<Record<string, string>> = { name: 'name', description: 'description', units: 'units', width: 'canvas', height: 'canvas' }
 
 const formatNumber = (x: number): string => (Object.is(x, -0) ? '0' : String(x))
+
+// Two strings in Unicode code point order. The names a line lists that are not
+// elements (lists, keys) are sorted this way, so the order of the file's keys never
+// shows in the report.
+export function byCodePoint (a: string, b: string): number {
+  const x = [...a]
+  const y = [...b]
+  for (let i = 0; i < Math.min(x.length, y.length); i++) {
+    const d = x[i].codePointAt(0)! - y[i].codePointAt(0)!
+    if (d !== 0) return d
+  }
+  return x.length - y.length
+}
+const sorted = (names: readonly string[]): string[] => [...names].sort(byCodePoint)
 
 function joinWords (words: readonly string[]): string {
   if (words.length <= 1) return words.join('')
@@ -284,6 +299,7 @@ function found (notes: RebuildNotes, asRead: JsonObject): Found[] {
   const unknownProperties: string[] = []
   const extensions: string[] = []
   const canvasProperties: string[] = []
+  const notLists: string[] = []
   const views = Array.isArray(asRead.views) ? asRead.views : []
   const compasses = Array.isArray(asRead.compasses) ? asRead.compasses : []
   for (const c of notes.notCarried) {
@@ -302,7 +318,7 @@ function found (notes: RebuildNotes, asRead: JsonObject): Found[] {
         wrongType('displayUnits')
         break
       case 'views':
-        if (t.length === 1) add({ key: 'list-not-a-list', ids: [met('views')] })
+        if (t.length === 1) notLists.push('views')
         else if (t.length === 2) {
           const i = Number(t[1])
           const v = views[i]
@@ -325,15 +341,16 @@ function found (notes: RebuildNotes, asRead: JsonObject): Found[] {
         else extensions.push(t[1])
         break
       default:
-        if (t.length === 1 && OFP_LISTS.includes(t[0])) add({ key: 'list-not-a-list', ids: [met(t[0])] })
+        if (t.length === 1 && OFP_LISTS.includes(t[0])) notLists.push(t[0])
         else if (t.length === 1) unknownProperties.push(t[0])
         else noLine()
     }
   }
-  if (canvasProperties.length > 0) add({ key: 'canvas-view-properties', ids: [], detail: canvasProperties.join(', ') })
-  if (metadata.length > 0) add({ key: 'metadata', ids: [], detail: metadata.join(', ') })
-  if (unknownProperties.length > 0) add({ key: 'unknown-properties', ids: [], detail: unknownProperties.join(', ') })
-  if (extensions.length > 0) add({ key: 'file-extensions', ids: [], detail: extensions.join(', ') })
+  if (notLists.length > 0) add({ key: 'list-not-a-list', ids: sorted(notLists).map(met) })
+  if (canvasProperties.length > 0) add({ key: 'canvas-view-properties', ids: [], detail: sorted(canvasProperties).join(', ') })
+  if (metadata.length > 0) add({ key: 'metadata', ids: [], detail: sorted(metadata).join(', ') })
+  if (unknownProperties.length > 0) add({ key: 'unknown-properties', ids: [], detail: sorted(unknownProperties).join(', ') })
+  if (extensions.length > 0) add({ key: 'file-extensions', ids: [], detail: sorted(extensions).join(', ') })
 
   for (const n of notes.notConverted) add({ key: 'not-converted', ids: [ofpRef(n.list, n.index, n.id)] })
 
@@ -341,11 +358,13 @@ function found (notes: RebuildNotes, asRead: JsonObject): Found[] {
   const restored = [...notes.conflicts.map(c => c.other), ...notes.failed.map(f => f.carrier)]
   if (restored.length > 0) add({ key: 'not-restored', ids: restored.map(id => ({ id })) })
 
-  const changed = [...new Set(notes.staleGuarded.map(p => {
-    const name = GUARDED_NAMES[parsePointer(p)[0]]
+  const stale = new Set(notes.staleGuarded.map(p => {
+    const key = parsePointer(p)[0]
+    const name = Object.hasOwn(GUARDED_NAMES, key) ? GUARDED_NAMES[key] : undefined
     if (name === undefined) throw new ReportError(`the report has no name for the guarded property ${p}`)
     return name
-  }))]
+  }))
+  const changed = [...new Set(Object.values(GUARDED_NAMES))].filter(n => stale.has(n))
   if (changed.length > 0) add({ key: changed.length === 1 ? 'header-changed' : 'header-changed-several', ids: [], detail: joinWords(changed) })
 
   // An entry of `elements` the load drops lost what it was on; any other dropped
