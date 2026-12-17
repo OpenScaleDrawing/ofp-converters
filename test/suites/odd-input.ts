@@ -131,6 +131,22 @@ export default function suite (): Case[] {
           `ids[0] naming a wall in a point's form: failed ${show(named.notes.failed)}, lines ${show(lines(named.simpledraw))}`)
         c.count(1)
 
+        // The same for an element held whole in the file residue: a wall of no
+        // length, whose id has a point's form. The residue naming it is set aside,
+        // and the held wall comes back.
+        const heldFormed = exporting(drawing({
+          points: [point('p-NpStart001', 0, 0), point('p-NpCorner01', 4, 0), point('p-NpZero0001', 8, 8)],
+          lines: [externalWall('l-NpWallA001', 'p-NpStart001', 'p-NpCorner01'), externalWall('p-NpZeroW001', 'p-NpZero0001', 'p-NpZero0001')]
+        }), 'a wall of no length whose id has a point\'s form')
+        const heldDoc = JSON.parse(JSON.stringify(heldFormed.ofp)) as JsonObject
+        ;(extensionOf(walls(heldDoc).find(w => w.id === 'l-NpWallA001')!)!.ids as string[])[0] = 'p-NpZeroW001'
+        const held = importOfp(JSON.stringify(heldDoc))
+        if (!held.ok) fail(`ids[0] naming a held element: the import was refused: ${held.reason}`)
+        check(held.notes.failed.length === 1 && held.notes.failed[0].carrier === 'l-NpWallA001' && held.notes.dropped.length === 0 &&
+          lines(held.simpledraw).some(l => l.id === 'p-NpZeroW001' && l.start === 'p-NpZero0001'),
+        `ids[0] naming a held element: failed ${show(held.notes.failed)}, dropped ${show(held.notes.dropped)}, lines ${show(lines(held.simpledraw))}`)
+        c.count(1)
+
         const fine = withName('p-NpRenamed1')
         if (!fine.ok) fail(`a point name: the import was refused: ${fine.reason}`)
         check(lines(fine.simpledraw).find(l => l.id === 'l-NpWallA001')?.start === 'p-NpRenamed1' && fine.notes.failed.length === 0, `a point name: ${show(lines(fine.simpledraw))}, failed ${show(fine.notes.failed)}`)

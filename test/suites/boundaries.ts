@@ -69,7 +69,17 @@ export default function suite (): Case[] {
         }), 'a wall ending where a wall of no length names one point twice')
         check(walls(r.ofp).length === 1 && connections(walls(r.ofp)[0]).length === 0, `walls: ${show(walls(r.ofp))}`)
         check(show(corners(r)) === show(['l-ZbWall0001']), `wall corners counted ${show(corners(r))}`)
-        c.count(1)
+        // The same wall of no length, with the wall's end unshared at the same place:
+        // each of the two ends of no length is a line's only end at its point, so the
+        // wall's end could pair with either, and is reported.
+        const apart = exporting(drawing({
+          points: [point('p-ZbStart001', -3, 0), point('p-ZbEnd00001', 0, 0), point('p-ZbShared01', 0, 0)],
+          lines: [externalWall('l-ZbWall0001', 'p-ZbStart001', 'p-ZbEnd00001'),
+            { id: 'l-ZbZero0001', type: 'line', start: 'p-ZbShared01', end: 'p-ZbShared01', draft: false, lineType: 'internalWall', outsideWidth: 0.05, insideWidth: 0.05 }]
+        }), 'an unshared wall end where a wall of no length names one point twice')
+        check(walls(apart.ofp).length === 1 && connections(walls(apart.ofp)[0]).length === 0, `unshared: walls ${show(walls(apart.ofp))}`)
+        check(show(corners(apart)) === show(['l-ZbWall0001']), `unshared: wall corners counted ${show(corners(apart))}`)
+        c.count(2)
       }
     },
     {
@@ -145,6 +155,46 @@ export default function suite (): Case[] {
         const tie = exporting(hosts(-0.2), 'two hosts at the same distance')
         check(show(connections(wall(tie.ofp, 'l-ThWall0001'))) === show([{ at: 'end', to: 'l-ThHost1001' }]), `tie: ${show(allConnections(tie))}`)
         c.count(2)
+      }
+    },
+    {
+      // The T tolerance is T_TOLERANCE (0.01 m) plus the host's width on the end's
+      // side. The end is at (0, 0); the host runs north at x = `x`. With 0.3 m on
+      // the end's side the limit is 0.31 m, and with nothing on that side 0.01 m:
+      // 1e-4 m inside each is a T, 1e-4 m outside is not.
+      id: 'tolerance/t',
+      run (c) {
+        const host = (x: number, widths: JsonObject): ExportResult => exporting(drawing({
+          points: [point('p-TtStart001', -4, 0), point('p-TtEnd00001', 0, 0), point('p-TtSouth001', x, -2), point('p-TtNorth001', x, 2)],
+          lines: [externalWall('l-TtHost0001', 'p-TtSouth001', 'p-TtNorth001', widths), externalWall('l-TtWall0001', 'p-TtStart001', 'p-TtEnd00001')]
+        }), `a host ${x} m away with ${show(widths)}`)
+        const wide = { outsideWidth: 0.3 }
+        const bare = { outsideWidth: 0, insideWidth: 0.3 }
+        const T = [{ at: 'end', to: 'l-TtHost0001' }]
+        for (const [x, widths, want] of [[0.31 - 1e-4, wide, T], [0.31 + 1e-4, wide, []], [0.01 - 1e-4, bare, T], [0.01 + 1e-4, bare, []]] as const) {
+          const r = host(x, widths)
+          check(show(connections(wall(r.ofp, 'l-TtWall0001'))) === show(want), `${x} m, ${show(widths)}: ${show(allConnections(r))}`)
+          c.count(1)
+        }
+      }
+    },
+    {
+      // A T needs the end's projection more than 1e-6 m (POINT_SHARING) inside the
+      // host's segment, at either end of it: 2e-6 m inside is a T, 5e-7 m is not.
+      // The end is at (0, 0); the host runs north at x = 0.2 m, from y = `south` to
+      // y = `north`.
+      id: 'tolerance/t-margin',
+      run (c) {
+        const host = (south: number, north: number): ExportResult => exporting(drawing({
+          points: [point('p-TmStart001', -4, 0), point('p-TmEnd00001', 0, 0), point('p-TmSouth001', 0.2, south), point('p-TmNorth001', 0.2, north)],
+          lines: [externalWall('l-TmHost0001', 'p-TmSouth001', 'p-TmNorth001'), externalWall('l-TmWall0001', 'p-TmStart001', 'p-TmEnd00001')]
+        }), `a host from ${south} to ${north}`)
+        const T = [{ at: 'end', to: 'l-TmHost0001' }]
+        for (const [south, north, want] of [[-2e-6, 4, T], [-5e-7, 4, []], [-4, 2e-6, T], [-4, 5e-7, []]] as const) {
+          const r = host(south, north)
+          check(show(connections(wall(r.ofp, 'l-TmWall0001'))) === show(want), `host from ${south} to ${north}: ${show(allConnections(r))}`)
+          c.count(1)
+        }
       }
     },
     {
@@ -317,19 +367,22 @@ export default function suite (): Case[] {
     },
     {
       // A corner connection shares a point only between ends within 1e-6 m: another
-      // tool's corner whose ends are 0.3 m apart comes back on four points.
+      // tool's corner whose ends are 0.3 m or 2e-6 m apart comes back on four
+      // points, and one 5e-7 m apart on three.
       id: 'rebuild/corner-apart',
       run (c) {
-        const back = importing(JSON.stringify({
-          openfloorplan: '0.0.1',
-          walls: [
-            { id: 'w-a', start: [0, 0], end: [4, 0], leftWidth: 0.1, rightWidth: 0.1 },
-            { id: 'w-b', start: [4.3, 0], end: [4.3, 4], leftWidth: 0.1, rightWidth: 0.1, connections: [{ at: 'start', to: 'w-a', toEnd: 'end' }] }
-          ]
-        }), 'a corner whose ends are apart')
-        const points = (data(back.simpledraw).points ?? []) as JsonObject[]
-        check(points.length === 4 && new Set(linesOf(back.simpledraw).flatMap(l => [l.start, l.end])).size === 4, `points ${show(points)}`)
-        c.count(1)
+        for (const [gap, want] of [[0.3, 4], [2e-6, 4], [5e-7, 3]] as const) {
+          const back = importing(JSON.stringify({
+            openfloorplan: '0.0.1',
+            walls: [
+              { id: 'w-a', start: [0, 0], end: [4, 0], leftWidth: 0.1, rightWidth: 0.1 },
+              { id: 'w-b', start: [4 + gap, 0], end: [4 + gap, 4], leftWidth: 0.1, rightWidth: 0.1, connections: [{ at: 'start', to: 'w-a', toEnd: 'end' }] }
+            ]
+          }), `a corner whose ends are ${gap} m apart`)
+          const points = (data(back.simpledraw).points ?? []) as JsonObject[]
+          check(points.length === want && new Set(linesOf(back.simpledraw).flatMap(l => [l.start, l.end])).size === want, `${gap} m apart: points ${show(points)}`)
+          c.count(1)
+        }
       }
     },
     {

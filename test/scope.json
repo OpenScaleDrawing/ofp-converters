@@ -4662,7 +4662,13 @@
   "tolerance/stair-pattern/outside": {
     "from": 10
   },
+  "tolerance/t": {
+    "from": 6
+  },
   "tolerance/t-host": {
+    "from": 6
+  },
+  "tolerance/t-margin": {
     "from": 6
   },
   "tolerance/worktop-run/inside": {
