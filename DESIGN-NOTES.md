@@ -535,6 +535,68 @@ way in, so a hit is a converter bug and the import stops rather than write the f
 value clamps are not checked: a round trip must give back a value the original
 held, whether or not the app clamps it on load.
 
+## Walls and joins
+
+A SimpleDraw wall is a line whose `lineType` is `externalWall` or `internalWall`.
+Its two points' coordinates become the OFP wall's reference line, `outsideWidth`
+(left of start to end) its `leftWidth` and `insideWidth` its `rightWidth`, a width
+that is not a number of 0 or more being read as 0. The rebuild writes a line as
+the wall tools do: external, with a fixed direction, when it is thicker than 0.15 m
+in total, internal otherwise; a width of 0 left out; no `displayLayer` unless the
+wall's band is above `items`. Each wall's residue names its two points in `ids`, so
+the rebuild gives them back, and a point several walls name is one point. A wall
+whose ends are at the same place has no core form (OFP requires the ends to
+differ): it is kept whole in the file residue's `elements`, with the doors and
+windows on it and the points only it uses.
+
+**Joins** (`sections/joins.ts`) are worked out from the file as the app loads it.
+SimpleDraw stores only shared point ids, and counts every line at a point, plain
+lines included:
+
+- **Two lines share a point.** Two walls make a corner, stated once, on the later
+  wall in the file. SimpleDraw mitres each side that has width by extending or
+  trimming it to the neighbour's face of the same name; when that adjustment is
+  longer than 7.5 times the wider of the two faces, or longer than the wall itself,
+  it cuts that end square. Both ends square: no connection, as OFP draws free
+  ends. Head to head or tail to tail (SimpleDraw pairs faces by name, so it draws a
+  notch), or only one end square: a corner, and both walls are reported as drawn
+  differently. A wall and a wall of no length: no connection, the wall's end
+  reported. A wall and a plain line: no connection, reported where SimpleDraw's cut
+  is not square at the point.
+- **Three or more lines share a point:** no connection; SimpleDraw cuts every end
+  square.
+- **An end no other line shares** is a T on the nearest wall whose segment's
+  interior it lies within 0.01 m, plus that wall's width on the end's side, of,
+  unless the two are parallel. Against a plain line with width SimpleDraw's T is
+  reported and nothing is written. Otherwise, with exactly one other such wall end
+  at the same place, it is a corner, reported unless the walls are at right angles.
+  Several such ends at one place are reported and joined to none.
+
+On import, ends a corner joins share one point when they are within 1e-6 m. An end
+whose residue names a point takes it; an end with no name takes the point of a named
+end it is joined to, or a new one.
+
+## Texts
+
+A text with neither an `attachment` nor a `reference` becomes a label at its `x`,
+`y`, with its `content`, its colour as the label's fill and its angle as the
+rotation. The label's `size` is the em height SimpleDraw draws, which depends on the
+longest line `L` (UTF-16 code units, at least 1): `fontSize × (42 / 23.583984375) ×
+1.6L / (1.6L + 0.5)`, written unrounded. Back, `fontSize` is the shortest decimal
+whose drawn size, by the same floating-point expression, is exactly the label's
+size, so a text another tool retypes keeps its drawn size.
+
+## Ids for what an import rebuilds
+
+An element whose residue applies keeps its own id and the names its residue gives.
+Any other element keeps its OFP id when that has SimpleDraw's form for its kind
+(`l-`, `t-` and so on, then 10 characters from `A–Z a–z 0–9 _ -`) and nothing with a
+stronger claim holds it; otherwise its id is the prefix and the first 10 characters
+of the base64url SHA-256 of a name: the OFP id, or for a point the smallest
+`<wall id>:<end>` among the ends it joins, with `#2`, `#3` … added on a clash. Claims
+are taken in order: ids that residues which apply give back, then OFP ids with
+SimpleDraw's form, then the file residue's elements' ids.
+
 ## The write-time check
 
 The export never trusts its own residue: once the OFP file is serialised, it reads
@@ -662,3 +724,24 @@ removes, is refused, naming the kinds; an import notes the OFP elements of other
 kinds as not converted yet and leaves them out. A test holds the list to
 `test/kind-steps.json` at the current build step. The file goes once every kind is
 converted.
+
+An element of a converted kind that OFP's schema refuses, or a wall whose ends are
+at the same place, is listed with the kinds not converted yet: the repairs that
+make such an element usable come later in the build.
+
+**The partial export** (`src/simpledraw/partial.ts`, for tests only) converts the
+elements of the kinds converted so far and skips the rest, reading the whole file
+so that joins count every line. It gives the core and residues of what it
+converted, and nothing else. The per-kind sweep runs every sample through it and
+requires every residue entry of every converted element to be declared, so the
+declarations are checked on samples that are not whole yet.
+
+## Stage 2 comparison
+
+Stage 2's OFP files were written by an LLM from the samples, without this converter.
+`tools/compare-stage2.ts` lists every element-level difference between the
+converter's output and stage 2's (elements matched by id, then by list and position
+within 0.05 m; numbers within 0.0001 m and 0.001°), and
+`test/expected/stage2-differences.json` explains each, citing a mapping rule or a
+stage 2 error. A difference with no explanation fails, and so does an explanation
+that no longer matches a difference.
