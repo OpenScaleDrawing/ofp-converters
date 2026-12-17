@@ -33,7 +33,8 @@ const expectations = fs.existsSync(expectationsPath)
 const pieces = (svg: string, id: string): number[][] =>
   pathPoints(attrs(drawn(svg, id), 'd')[0]).map(r => [Math.min(...r.map(p => p[0])), Math.max(...r.map(p => p[0]))])
 const filled = (svg: string, id: string): boolean => attrs(drawn(svg, id), 'fill')[0] === '#4d4d4d'
-const movementMark = /[AC]\d|<circle|<line|<polyline/
+
+const reportLines = (r: RenderResult) => [...r.report.repaired, ...r.report.dropped, ...r.report.notDrawn, ...r.report.limits, ...r.report.rendererFaults]
 
 /** The drawing checks, by their text in the expectations file. Each runs on the case's render. */
 const DRAWING_CHECKS: Record<string, (r: RenderResult, svg: string) => void> = {
@@ -77,13 +78,20 @@ const DRAWING_CHECKS: Record<string, (r: RenderResult, svg: string) => void> = {
     assert.match(drawn(svg, 'item-1'), /<rect x="-1" y="-1" width="2" height="2" transform="translate\(2,1\.5\)"/)
     assert.deepEqual(groups(svg, 'item-1').flatMap(texts), ['Hot tub'])
   },
-  'Exactly one report line for door-1\'s unknown operation: the renderer\'s fallback note until the symbols are wired in, then the symbols\' unknown-operation note. The reader writes none.': (r, svg) => {
-    const all = [...r.report.repaired, ...r.report.dropped, ...r.report.notDrawn, ...r.report.limits, ...r.report.rendererFaults]
-    assert.deepEqual(all.filter(e => e.id === 'door-1').map(e => e.row), ['fallback'])
-    // Until then the fallback: a closed leaf with no movement mark.
+  'Exactly one report line for door-1\'s unknown operation, the symbols\' unknown-operation note; the reader writes none. door-1 is drawn closed with no movement mark (no arc, no arrow); the same door with no operation is drawn with its swing arc and no report line.': (r, svg) => {
+    const lines = reportLines(r).filter(e => e.id === 'door-1')
+    assert.deepEqual(lines.map(e => e.row), ['symbol'])
+    assert.match(lines[0].message, /operation .* is not one of its own, so it is drawn closed with no movement mark/)
     const door = drawn(svg, 'door-1')
-    assert.match(door, /<path d="M-1 -0\.17L1 -0\.17L1 -0\.13L-1 -0\.13Z"/)
-    assert.doesNotMatch(door, movementMark)
+    assert.ok(attrs(door, 'data-ofp-part').includes('leaf'))
+    assert.doesNotMatch(door, /data-ofp-part="(swing|swingOther|slideArrow|slideArrowInWall)"/)
+    assert.doesNotMatch(door, /A\d/, 'no arc')
+    // The converse: an ordinary door.
+    const doc = JSON.parse(caseText('repair-unknown-enum.json')) as { openings: Array<Record<string, unknown>> }
+    delete doc.openings[0].operation
+    const ordinary = render(doc)
+    assert.match(drawn(ordinary.svg ?? '', 'door-1'), /data-ofp-part="swing"/)
+    assert.deepEqual(reportLines(ordinary).filter(e => e.id === 'door-1'), [])
   }
 }
 

@@ -59,12 +59,15 @@ export function groups (svg: string, id: string): string[] {
 /**
  * What is drawn for an id, other than added text (a room's name, an item's
  * label): its group, or for a wall its fill group and then its outline group,
- * joined in document order.
+ * or for an opening its parts over the wall fill and then its group, joined
+ * in document order.
  */
 export function drawn (svg: string, id: string): string {
   const gs = groups(svg, id).filter(g => !/^<g data-ofp-id="[^"]*" data-ofp-text=/.test(g))
-  const outlines = gs.filter(g => /^<g data-ofp-id="[^"]*" data-ofp-part="outline"/.test(g))
-  if (gs.length - outlines.length > 1 || outlines.length > 1 || gs.length === 0) throw new Error(`${gs.length} drawn groups for ${id}`)
+  const second = (part: string): number => gs.filter(g => new RegExp(`^<g data-ofp-id="[^"]*" data-ofp-part="${part}"`).test(g)).length
+  const outlines = second('outline')
+  const inWall = second('inWall')
+  if (gs.length - outlines - inWall > 1 || outlines > 1 || inWall > 1 || gs.length === 0) throw new Error(`${gs.length} drawn groups for ${id}`)
   return gs.join('')
 }
 

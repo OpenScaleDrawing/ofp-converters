@@ -12,7 +12,7 @@ The package builds with `npm run build` (`tools/build.mjs`) and has no
 links between packages exist and without its devDependencies, so the build
 could not see `plan-geometry`. A project that depends on this package runs
 `node packages/svg-renderer/tools/build-all.mjs` from its own `prepare`,
-which builds `plan-geometry`, `plan-symbols` (if present) and this package in
+which builds `plan-geometry`, `plan-symbols` and this package in
 order. `tools/build.mjs` finds `typescript` by module resolution from the
 package directory, so a linked package uses the project's own.
 
@@ -308,8 +308,12 @@ coordinates (spec section 17.1): flights and straight landings as rectangles
 centred on the previous edge's midpoint; turns from the inner corner, the
 entry edge's other end, the meeting point of the outer lines and the exit
 edge's outer end, with an exit width outside the allowed range moved to the
-nearer limit. It is the one source of a stair's box for layout, its
-attachment centre and the outline drawn when no stair symbol is available.
+nearer limit. They are the outline drawn when the stair symbol cannot be
+drawn. A stair's box for layout and its attachment centre come from the
+symbol's own outlines (the library's `outlines`, placed), and from these
+only when the library draws none: the two agree on the fixtures in
+`test/suites/stair-outline.ts`, but the library alone handles the edge cases
+it treats specially, such as a first segment it does not draw.
 
 ## Drawing order
 
@@ -419,13 +423,42 @@ stairs and items. These are its readings:
   extent when more than one level is drawn. A type or use is shown in
   lower-case words ("kitchen cabinet"); a few that read badly have their own
   ("TV", "living room").
-- **Fallbacks, until the symbol library is wired in.** An opening is a
-  closed leaf across its gap: 0.04 m thick (or the wall's thickness, if
-  less), centred between the wall's faces, with no movement mark; a doorway
-  has no leaf, so it is drawn as its gap. A staircase is its segment
-  outlines. Each is reported once under `notDrawn`, however many plans show
-  it. Every item is a rectangle of its width and depth, labelled with its
-  name or its type in words; with item symbols asked for, one report line
+- **Openings and stairs** are drawn by `@open-scale-drawing/plan-symbols`,
+  through `src/plan-symbols.ts`, the only module that imports it, and placed
+  by the renderer. An opening is drawn in its gap frame as plan-geometry cut
+  it: at the gap's centre on the joined reference line (which differs from
+  the file's line only where a joined end moved), x along the wall from its
+  start, y to its left, with the wall's widths there. Its heights are
+  measured from the floor of its own level, so the plan's cut plane is given
+  in that datum; the wall's height is its own, or its level's. A side of the
+  gap has no jamb where the wall's cut runs on past it: where another gap in
+  the same wall touches or overlaps it (plan-geometry cuts the two as one),
+  or where the gap reaches an end of the wall's reference line. The library
+  then draws the lines it would otherwise leave to the jamb. An operation the
+  reader removed as unknown is passed as written, so the library draws the
+  door closed with no movement mark, and its note is the one report line. A
+  staircase is drawn in its stair frame, placed at `start` and turned by
+  `direction`.
+- **Parts over the wall fill.** The library names the parts an opening
+  draws over the wall beside its gap: a pocket leaf in its pocket, its
+  arrows, a sliding pane behind the wall. They go in the walls band, after
+  every wall's fill and before every wall's outline, so a light part never
+  paints over half of a face or jamb line; the rest of the opening is in the
+  openings band. They are stroked in the page colour where the wall is
+  filled, and in the opening's own ink where it is drawn without fill or
+  hidden.
+- **What the library notes** about an element is reported once, by id,
+  under `repaired` with the row `symbol`; a count it capped, under `limits`;
+  a failure, under `rendererFaults`. Where the library fails, the element is
+  drawn by a fallback and reported under `notDrawn`: an opening as a closed
+  leaf across its gap, 0.04 m thick (or the wall's thickness, if less),
+  centred between the wall's faces, with no movement mark, or a doorway as
+  its gap alone; a staircase as its segment outlines.
+- **Caps.** Before calling the library the renderer draws at most 8 leaves
+  on a door or gate and 200 risers in a flight, each cap reported under
+  `limits`.
+- **Items** are rectangles of their width and depth, labelled with their
+  name or their type in words; with item symbols asked for, one report line
   says so.
 - **Dimensions.** The measured points are `from` and `to`; for one attached
   with `edge` `"reference"` (the default), the wall's or separator's `start`
@@ -473,7 +506,8 @@ stairs and items. These are its readings:
   empty frame of its size, placed the same way, and the report's `images`
   list says why.
 - **Not drawn in this version:** compass roses and scale bars, each reported
-  once by id; they wait for the symbol library.
+  once by id; they wait for the symbol library's next release, with item
+  symbols.
 - **Wall geometry notes** are reported: those for a wall not drawn at all
   (invalid, zero length, left with nothing) under `dropped`, the rest under
   `repaired`, once each however many plans show the wall.
@@ -490,9 +524,20 @@ both reports can match them line for line on that rule.
 
 ## Paint for symbols
 
-Once the symbol library draws openings, stairs, items, compass roses and
-scale bars, the renderer will pass it the paint options with
-`background: 'var(--ofp-background, #ffffff)'`, so the parts a symbol fills
-to hide what is under it (a door leaf, a window's glazing) take the page's
-background where a page sets `--ofp-background`, and white otherwise. There
-is no code for this yet; the fallbacks fill with white.
+The library takes its paint from the element's style: `stroke` (black by
+default); `fill` for filled parts such as a solid door leaf (the stroke's
+colour by default, so an unstyled solid leaf is black); `width`; and `dash`.
+The page's colour is passed as `var(--ofp-background, #ffffff)`. The library
+strokes lines drawn over a filled leaf with it, and the parts over the wall
+fill; it never fills a leaf or a pane with it. A viewer without CSS
+variables would draw nothing for such a colour, so one of that form is
+written as its fallback in the attribute, and the variable in `style`.
+
+With no width in the style the library is given 0.005 m, and each line is
+written as the renderer's hairline: 1 non-scaling pixel per 0.005 m, so the
+library's thinner interior lines (glass, arrows) stay thinner, or the width
+in metres for the fixed hairline. A width the style gives scales with the
+drawing, as every styled stroke does. Strokes have butt caps and mitre
+joins, as the library draws them. Paint that every part of one symbol shares
+is written once, on its group: a plan has many symbols, each mostly lines of
+one stroke.

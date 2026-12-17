@@ -7,11 +7,11 @@ import type { Note } from '@open-scale-drawing/plan-geometry'
 import { isEmpty, type Vec2 } from '../geometry.ts'
 import { Drawing, type Target } from '../drawing.ts'
 import type { Layout } from '../layout.ts'
-import type { Model, ModelElement } from '../model/model.ts'
+import type { LevelInfo, Model, ModelElement } from '../model/model.ts'
 import { addedTextKey } from '../order.ts'
 import type { ReportEntry } from '../report.ts'
 import type { Hairline } from '../svg.ts'
-import { drawItem, drawOpeningFallback, drawStairFallback } from '../symbols.ts'
+import { drawItem, drawOpening, drawStair, placedGaps, type PlacedGap } from '../symbols.ts'
 import { Pictures, type Assets } from '../images.ts'
 import { DrawContext, INK } from './context.ts'
 import { drawDimension } from './dimensions.ts'
@@ -49,6 +49,8 @@ export interface Drawn {
   repaired: ReportEntry[]
   dropped: ReportEntry[]
   images: ReportEntry[]
+  limits: ReportEntry[]
+  faults: ReportEntry[]
   /** Each distinct picture the images show, to be defined once in the SVG. */
   pictures: Pictures['defs']
 }
@@ -60,13 +62,14 @@ export function drawModel (model: Model, layout: Layout, options: DrawOptions): 
     const plan = model.planFor(level)
     for (const n of plan.geometry.notes) reportNote(ctx, n)
     const wallRings = drawnWallRings(model, plan)
+    const gaps = placedGaps(plan.geometry, id => model.element(id))
     for (const g of plan.geometry.walls) {
       const me = model.element(g.id)
       if (me && model.visible(me.id)) drawWall(ctx, level, me, g)
     }
     for (const me of model.elements) {
       if (me.list === 'walls' || !plan.members.has(me.id) || !model.visible(me.id)) continue
-      if (drawElement(ctx, level, me, wallRings)) items++
+      if (drawElement(ctx, level, me, wallRings, { level, gaps })) items++
     }
     if (layout.levels.length > 1) {
       const at: Vec2 = isEmpty(extent) ? [0, LEVEL_NAME_GAP] : [(extent.minX + extent.maxX) / 2, extent.maxY + LEVEL_NAME_GAP]
@@ -76,7 +79,7 @@ export function drawModel (model: Model, layout: Layout, options: DrawOptions): 
   }
   for (const me of model.elements) {
     if (model.levelOf(me) !== null || !model.visible(me.id)) continue
-    if (drawElement(ctx, 'sheet', me, [])) items++
+    if (drawElement(ctx, 'sheet', me, [], undefined)) items++
   }
   if (items > 0 && options.itemSymbols) {
     ctx.report(ctx.notDrawn, {
@@ -84,15 +87,28 @@ export function drawModel (model: Model, layout: Layout, options: DrawOptions): 
       message: `item symbols are not drawn by this version: ${items} item(s) drawn as labelled rectangles`
     })
   }
-  return { drawing: ctx.drawing, boxes: ctx.boxes, notDrawn: ctx.notDrawn, repaired: ctx.repaired, dropped: ctx.dropped, images: ctx.images, pictures: ctx.pictures.defs }
+  return {
+    drawing: ctx.drawing,
+    boxes: ctx.boxes,
+    notDrawn: ctx.notDrawn,
+    repaired: ctx.repaired,
+    dropped: ctx.dropped,
+    images: ctx.images,
+    limits: ctx.limits,
+    faults: ctx.faults,
+    pictures: ctx.pictures.defs
+  }
 }
 
-/** Draws one element other than a wall; true when it was an item. */
-function drawElement (ctx: DrawContext, target: Target, me: ModelElement, wallRings: ReadonlyArray<readonly Vec2[]>): boolean {
+/** Draws one element other than a wall; true when it was an item. An opening is drawn only on a plan, in its gap there. */
+function drawElement (
+  ctx: DrawContext, target: Target, me: ModelElement, wallRings: ReadonlyArray<readonly Vec2[]>,
+  plan: { level: LevelInfo, gaps: ReadonlyMap<string, PlacedGap> } | undefined
+): boolean {
   switch (me.list) {
     case 'separators': drawSeparator(ctx, target, me, wallRings); return false
-    case 'openings': drawOpeningFallback(ctx, target, me); return false
-    case 'stairs': drawStairFallback(ctx, target, me); return false
+    case 'openings': if (plan) drawOpening(ctx, plan.level, me, plan.gaps); return false
+    case 'stairs': drawStair(ctx, target, me); return false
     case 'items': return drawItem(ctx, target, me)
     case 'rooms': drawRoom(ctx, target, me); return false
     case 'areas': case 'floorOpenings': case 'worktops': drawOutlined(ctx, target, me); return false

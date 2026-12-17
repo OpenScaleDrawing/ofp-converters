@@ -20,6 +20,16 @@ export const WALL_FILL = '#4d4d4d'
 export const SEPARATOR_STROKE = '#a6a6a6'
 /** A fallback leaf's or rectangle's fill, so what is under it does not show through. */
 export const PAPER = '#ffffff'
+/** The page's colour, for symbol parts drawn to stand out from a dark wall: a page may set --ofp-background. */
+export const BACKGROUND = 'var(--ofp-background, #ffffff)'
+
+/**
+ * The passes within a band and target (see Drawing.add): in the walls band,
+ * every wall's fill, then the opening parts drawn over the fill beside their
+ * gaps, then every wall's outline, so a light in-wall part never paints over
+ * half of a face or jamb line.
+ */
+export const PASS = Object.freeze({ fill: 0, inWall: 1, outline: 2 })
 
 export class DrawContext {
   readonly boxes = new Map<Target, Box>()
@@ -27,6 +37,8 @@ export class DrawContext {
   readonly repaired: ReportEntry[] = []
   readonly dropped: ReportEntry[] = []
   readonly images: ReportEntry[] = []
+  readonly limits: ReportEntry[] = []
+  readonly faults: ReportEntry[] = []
   private readonly reportedKeys = new Set<string>()
 
   readonly model: Model

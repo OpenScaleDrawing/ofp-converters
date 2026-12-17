@@ -4,7 +4,8 @@
 /**
  * Which rule an entry follows. Most are rows of spec section 20.2's tables;
  * the rest name the renderer's own rules (limits, forbidden combinations,
- * self-crossing rings) or a fault of the renderer itself.
+ * self-crossing rings), a note from the plan symbol library (`symbol`), or a
+ * fault of the renderer itself.
  */
 export type Row =
   | 'not-an-object'
@@ -33,6 +34,7 @@ export type Row =
   | 'not-drawn'
   | 'fallback'
   | 'wall-geometry'
+  | 'symbol'
   | 'image'
   | 'layout'
   | 'xml-characters'

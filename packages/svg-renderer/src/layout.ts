@@ -53,7 +53,7 @@ export function elementBox (model: Model, me: ModelElement): Box {
     }
     case 'images':
       return isPoint(el.position) ? boxOf(rectangleCorners(el.position, num(el.width) ?? 0, num(el.height) ?? 0, num(el.rotation) ?? 0)) : emptyBox()
-    case 'stairs': return stairBox(el)
+    case 'stairs': return stairBox(el, model.styleOn)
     case 'shapes': return shapeBox(el)
     case 'areas': case 'floorOpenings': case 'worktops':
       return isObj(el.polygon) && Array.isArray(el.polygon.outer) ? boxOf((el.polygon.outer as unknown[]).filter(isPoint)) : emptyBox()

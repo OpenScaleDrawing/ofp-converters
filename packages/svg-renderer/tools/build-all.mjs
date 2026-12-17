@@ -1,5 +1,5 @@
 // Builds this package and the packages it depends on, in dependency order:
-// plan-geometry, then plan-symbols if it is present, then svg-renderer. Each
+// plan-geometry, then plan-symbols, then svg-renderer. Each
 // is built by its own tools/build.mjs. A project that depends on these
 // packages through file: links runs this from its own prepare script, which
 // npm runs after every link exists.
@@ -15,17 +15,12 @@ import { fileURLToPath } from 'node:url'
 
 const here = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const packages = path.dirname(here)
-const order = [
-  { dir: path.join(packages, 'plan-geometry'), required: true },
-  { dir: path.join(packages, 'plan-symbols'), required: false },
-  { dir: here, required: true }
-]
+const order = [path.join(packages, 'plan-geometry'), path.join(packages, 'plan-symbols'), here]
 
-for (const { dir, required } of order) {
+for (const dir of order) {
   const name = path.basename(dir)
   const script = path.join(dir, 'tools', 'build.mjs')
   if (!fs.existsSync(dir)) {
-    if (!required) continue
     console.error(`build-all: ${name} is missing (expected at ${dir})`)
     process.exit(2)
   }

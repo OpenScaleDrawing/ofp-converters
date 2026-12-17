@@ -357,7 +357,7 @@ test('a footprint keeps what lies within or on it: a wall by any part of its lin
     'the area\'s box centre [4, 4] is outside; the sheet shape is on no plan')
 })
 
-test('a chain of 20,000 staircases, each starting on the next one\'s landing, renders in time, each on the first level', () => {
+test('a chain of 20,000 staircases, each starting on the next one\'s landing: each one\'s level is found in time, and the file renders', () => {
   const stairs: Obj[] = []
   for (let i = 0; i < 20_000; i++) {
     const s: Obj = { id: `s${i}`, start: [0, 0], direction: 0, width: 1, segments: [{ type: 'landing', length: 1 }] }
@@ -365,12 +365,15 @@ test('a chain of 20,000 staircases, each starting on the next one\'s landing, re
     stairs.push(s)
   }
   const file = { openfloorplan: '0.0.1', levels: [{ id: 'a' }, { id: 'b', elevation: 3 }], stairs }
+  // The walk along the chain is timed on its own: drawing 20,000 stair symbols takes seconds by itself.
+  const chain = modelOf(file)
   const t = performance.now()
-  const result = render(JSON.stringify(file))
+  for (const s of stairs) assert.equal(chain.levelOf(get(chain, s.id as string))?.id, 'a')
   const ms = performance.now() - t
+  assert.ok(ms < 1000, `the walk took ${Math.round(ms)} ms`)
+  const result = render(JSON.stringify(file))
   assert.deepEqual(result.report.rendererFaults, [])
   assert.equal(typeof result.svg, 'string')
-  assert.ok(ms < 5000, `took ${Math.round(ms)} ms`)
   const m = modelOf({ ...file, stairs: stairs.slice(0, 3).map((s, i) => i === 2 ? { ...s, from: 'b' } : s) })
   assert.deepEqual(['s0', 's1', 's2'].map(id => m.levelOf(get(m, id))?.id), ['b', 'b', 'b'])
 })

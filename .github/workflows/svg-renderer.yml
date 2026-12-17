@@ -49,6 +49,10 @@ jobs:
       - name: plan-symbols install
         working-directory: packages/plan-symbols
         run: npm ci
+      # svg-renderer imports plan-symbols' built dist, so it is built before svg-renderer is typechecked.
+      - name: plan-symbols build
+        working-directory: packages/plan-symbols
+        run: npm run build
 
       - name: svg-renderer install
         working-directory: packages/svg-renderer
