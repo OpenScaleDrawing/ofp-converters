@@ -95,7 +95,7 @@ test('an opening in a wall running east is placed at its gap centre with rotatio
       { id: 'n', wall: 'north', kind: 'window', position: 2, width: 1 }
     ]
   })
-  const gaps = placedGaps(m.planFor(m.levels[0]).geometry, id => m.element(id))
+  const gaps = placedGaps(m.planFor(m.levels[0]).geometry, id => m.element(id), id => m.visible(id))
   const placed = (id: string) => { const g = gaps.get(id); assert.ok(g, id); return gapPlacement(g.frame) }
   const d = placed('d')
   near(d.position, [3, 0], 'gap centre, 1 m back from the end')

@@ -44,14 +44,16 @@ export interface PlacedGap {
  * Each gap on a plan, by opening id, with its jambs. A side has no jamb
  * where the wall's cut runs on past it: where another gap in the same wall
  * overlaps or touches it (plan-geometry cuts the two as one), or where the
- * gap reaches a free end of the wall's line, one joined to no other wall on
- * the plan. At a joined end the next wall's end stands there, outlined, as a
+ * gap reaches a free end of the wall's line, one joined to no other wall
+ * drawn on the plan. At a joined end the next wall's end stands there, outlined, as a
  * jamb. Measured along the wall from its start, as the gaps were given to
  * plan-geometry.
  */
-export function placedGaps (geometry: PlanGeometry, lookup: (id: string) => ModelElement | undefined): Map<string, PlacedGap> {
-  // Each wall end joined to another wall on this plan, by either wall's connection, as "id start" or "id end".
-  const onPlan = new Set(geometry.walls.map(w => w.id))
+export function placedGaps (
+  geometry: PlanGeometry, lookup: (id: string) => ModelElement | undefined, shown: (id: string) => boolean
+): Map<string, PlacedGap> {
+  // Each wall end joined to another wall drawn on this plan, by either wall's connection, as "id start" or "id end".
+  const onPlan = new Set(geometry.walls.map(w => w.id).filter(shown))
   const joined = new Set<string>()
   for (const id of onPlan) {
     const connections = lookup(id)?.el.connections
@@ -89,7 +91,10 @@ export function placedGaps (geometry: PlanGeometry, lookup: (id: string) => Mode
   return out
 }
 
-/** Whether a `#rrggbb` colour is light (relative luminance over 0.5), so the page's colour would not show on it. */
+/**
+ * Whether a `#rrggbb` colour is light: relative luminance over 0.18, where
+ * black and white lines on it have about equal contrast, so ink shows better.
+ */
 export function isLight (colour: string): boolean {
   const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(colour)
   if (!m) return false
@@ -97,7 +102,7 @@ export function isLight (colour: string): boolean {
     const c = parseInt(h, 16) / 255
     return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
   })
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.5
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.18
 }
 
 /** Where an opening's symbol is placed: at its gap's centre, x along the wall from its start, y to its left. */

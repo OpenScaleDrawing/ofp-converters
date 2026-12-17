@@ -436,8 +436,10 @@ stairs and items. These are its readings:
   gap has no jamb where the wall's cut runs on past it: where another gap in
   the same wall touches or overlaps it (plan-geometry cuts the two as one),
   or where the gap reaches a free end of the wall's line as the file gives
-  it, one joined to no other wall on the plan (at a joined end the next
-  wall's end stands there as a jamb).
+  it, one joined to no other wall drawn on the plan (at a joined end the
+  next wall's end stands there as a jamb). Joins are read from the file's
+  connections; one plan-geometry declines (its ends too far apart) still
+  counts, so that gap's side is drawn as if a jamb were there.
   An opening plan-geometry gives no gap (its wall is not on the plan, or its
   width is not above 0) is not drawn; plan-geometry's note reports it. The library
   then draws the lines it would otherwise leave to the jamb. An operation the
@@ -452,7 +454,7 @@ stairs and items. These are its readings:
   paints over half of a face or jamb line; the rest of the opening is in the
   openings band. They are stroked in the page colour where the wall's fill
   is dark, and in the opening's own ink where the fill is light (relative
-  luminance over 0.5) or the wall is drawn without fill or hidden.
+  luminance over 0.18, where ink and white show about equally) or the wall is drawn without fill or hidden.
 - **What the library notes** about an element is reported once, by id,
   under `repaired` with the row `symbol`; a count it capped, under `limits`;
   a failure or a number it had to drop, under `rendererFaults`. Where the

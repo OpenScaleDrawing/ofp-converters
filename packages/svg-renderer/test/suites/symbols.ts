@@ -186,7 +186,7 @@ test('jambs: none where two gaps touch or overlap, none where a gap reaches the 
       { id: 'far', wall: 'w', kind: 'door', position: 7.6, width: 0.8 }
     ]
   })
-  const gaps = placedGaps(model.planFor(model.levels[0]).geometry, id => model.element(id))
+  const gaps = placedGaps(model.planFor(model.levels[0]).geometry, id => model.element(id), id => model.visible(id))
   const jambs = Object.fromEntries([...gaps].map(([id, g]) => [id, [g.jambs.start, g.jambs.end]]))
   assert.deepEqual(jambs, {
     end: [false, true],
@@ -209,9 +209,24 @@ test('jambs: a gap reaching an end joined to another wall keeps its jamb there, 
       ],
       openings: [{ id: 'p', wall: 'A', kind: 'door', position: 3.6, width: 0.8, operation: 'pocket', hingeEnd: 'end' }]
     })
-    const gap = placedGaps(model.planFor(model.levels[0]).geometry, id => model.element(id)).get('p')
+    const gap = placedGaps(model.planFor(model.levels[0]).geometry, id => model.element(id), id => model.visible(id)).get('p')
     assert.deepEqual(gap?.jambs, { start: true, end: true })
   }
+})
+
+test('jambs: an end joined to a wall the view hides is a free end', () => {
+  const model = modelOf({
+    openfloorplan: '0.0.1',
+    views: [{ id: 'v', rules: [{ tag: 'status:demolish', visible: false }] }],
+    defaultView: 'v',
+    walls: [
+      { id: 'A', start: [0, 0], end: [4, 0], leftWidth: 0.1, rightWidth: 0.1, connections: [{ at: 'end', to: 'B', toEnd: 'start' }] },
+      { id: 'B', start: [4, 0], end: [8, 0], leftWidth: 0.1, rightWidth: 0.1, tags: ['status:demolish'] }
+    ],
+    openings: [{ id: 'p', wall: 'A', kind: 'door', position: 3.6, width: 0.8, operation: 'pocket', hingeEnd: 'end' }]
+  })
+  const gap = placedGaps(model.planFor(model.levels[0]).geometry, id => model.element(id), id => model.visible(id)).get('p')
+  assert.deepEqual(gap?.jambs, { start: true, end: false })
 })
 
 // ---- paint, and the parts over the wall fill ----

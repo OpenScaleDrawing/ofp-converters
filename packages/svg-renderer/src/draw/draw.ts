@@ -62,7 +62,7 @@ export function drawModel (model: Model, layout: Layout, options: DrawOptions): 
     const plan = model.planFor(level)
     for (const n of plan.geometry.notes) reportNote(ctx, n)
     const wallRings = drawnWallRings(model, plan)
-    const gaps = placedGaps(plan.geometry, id => model.element(id))
+    const gaps = placedGaps(plan.geometry, id => model.element(id), id => model.visible(id))
     for (const g of plan.geometry.walls) {
       const me = model.element(g.id)
       if (me && model.visible(me.id)) drawWall(ctx, level, me, g)
