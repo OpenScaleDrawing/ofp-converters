@@ -12,28 +12,33 @@ export const MAX_COUNT = 1000
 export const MAX_PRIMITIVES = 20_000
 
 /** The notes of one drawing. `count-capped` is kept to one note, naming
- *  every cause. */
+ *  each cause once with how many times it happened, so its length does not
+ *  grow with the input. */
 export class Report {
   readonly notes: Note[] = []
-  private readonly capCauses: string[] = []
+  private readonly capCauses = new Map<string, { count: number, first: string | undefined }>()
 
   note (code: NoteCode, message: string): void {
     this.notes.push({ code, message })
   }
 
-  capped (cause: string): void {
-    if (!this.capCauses.includes(cause)) this.capCauses.push(cause)
-  }
-
-  get cappedAny (): boolean {
-    return this.capCauses.length > 0
+  /** A cause of the `count-capped` note; `where` names the first place it
+   *  happened. */
+  capped (cause: string, where?: string): void {
+    const seen = this.capCauses.get(cause)
+    if (seen === undefined) this.capCauses.set(cause, { count: 1, first: where })
+    else seen.count++
   }
 
   /** The notes, with the one `count-capped` note last. */
   finish (): Note[] {
     const out = [...this.notes]
-    if (this.capCauses.length > 0) {
-      out.push({ code: 'count-capped', message: `Over the library's limit, so less was drawn: ${this.capCauses.join('; ')}.` })
+    if (this.capCauses.size > 0) {
+      const causes = [...this.capCauses].map(([cause, { count, first }]) => {
+        if (count === 1) return first === undefined ? cause : `${cause} (${first})`
+        return `${cause} (${count} times${first === undefined ? '' : `, first ${first}`})`
+      })
+      out.push({ code: 'count-capped', message: `Over the library's limit, so less was drawn: ${causes.join('; ')}.` })
     }
     return out
   }
@@ -150,7 +155,7 @@ export function readCount (r: Report, x: unknown, name: string, opts: { fallback
   let n = Math.round(x)
   if (n !== x) r.note('invalid-value', `${name} is ${x}, not a whole number, so ${n} is used.`)
   if (n > MAX_COUNT) {
-    r.capped(`${name} ${n} capped at ${MAX_COUNT}`)
+    r.capped(`${name} over ${MAX_COUNT} capped at ${MAX_COUNT}`, `${n} given`)
     n = MAX_COUNT
   }
   return n

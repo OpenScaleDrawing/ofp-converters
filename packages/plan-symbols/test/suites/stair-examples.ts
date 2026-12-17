@@ -129,20 +129,23 @@ test('one flight of 14 risers over 3.25 m: its outline, 13 tread lines from the 
   assert.deepEqual(d.bounds, { minX: -0.45, minY: 0, maxX: 0.45, maxY: 3.25 })
 })
 
+/** Flight, left landing, flight: every line. */
+const F_LEFT_F: Want[] = [
+  ...FIRST,
+  outline(null, [0.45, 0], [0.45, 2.4]),
+  outline(0, [-0.45, 0], [-0.45, 1.5]),
+  outline(null, [-1.95, 1.5], [0.45, 1.5]),
+  outline(null, [-1.95, 2.4], [0.45, 2.4]),
+  outline(2, [-1.95, 1.5], [-1.95, 2.4]),
+  ...treadsAtX(2, 1.5, 2.4, [-0.45, -0.7, -0.95, -1.2, -1.45, -1.7], true)
+]
+
 test('flight, left landing, flight: the landing, the second flight going -x, its bottom edge a join tread', () => {
   const d = draw([F, left(), F])
   assert.deepEqual(codes(d), [])
   assertRing(d.outlines[1], [[-0.45, 1.5], [0.45, 1.5], [0.45, 2.4], [-0.45, 2.4]], 'landing')
   assertRing(d.outlines[2], [[-0.45, 1.5], [-0.45, 2.4], [-1.95, 2.4], [-1.95, 1.5]], 'second flight')
-  assertLines(d, [
-    ...FIRST,
-    outline(null, [0.45, 0], [0.45, 2.4]),
-    outline(0, [-0.45, 0], [-0.45, 1.5]),
-    outline(null, [-1.95, 1.5], [0.45, 1.5]),
-    outline(null, [-1.95, 2.4], [0.45, 2.4]),
-    outline(2, [-1.95, 1.5], [-1.95, 2.4]),
-    ...treadsAtX(2, 1.5, 2.4, [-0.45, -0.7, -0.95, -1.2, -1.45, -1.7], true)
-  ], 'lines')
+  assertLines(d, F_LEFT_F, 'lines')
   assertTravel(d, [[0, 0], [0, 1.95], [-1.95, 1.95]], [[-1.75, 1.85], [-1.75, 2.05]], 'travel')
   assertPaint(d, 'paint')
 })
@@ -370,10 +373,28 @@ test('a one-riser flight: its outline and no tread line; the head 0.15 long', ()
 
 test('arrowhead sizes: half the depth of a short flight, the 0.05 floor, the floor at half a narrow stair\'s width', () => {
   const short = draw([{ type: 'flight', risers: 3, length: 0.15 }])
+  assertLines(short, [
+    ...treadsAtY(0, -0.45, 0.45, [0, 0.075]),
+    outline(0, [-0.45, 0.15], [0.45, 0.15]),
+    outline(0, [-0.45, 0], [-0.45, 0.15]),
+    outline(0, [0.45, 0], [0.45, 0.15])
+  ], '0.15 long lines')
   assertTravel(short, [[0, 0], [0, 0.15]], [[-0.0375, 0.075], [0.0375, 0.075]], '0.15 long')
   const shorter = draw([{ type: 'flight', risers: 2, length: 0.06 }])
+  assertLines(shorter, [
+    tread(0, [-0.45, 0], [0.45, 0]),
+    outline(0, [-0.45, 0.06], [0.45, 0.06]),
+    outline(0, [-0.45, 0], [-0.45, 0.06]),
+    outline(0, [0.45, 0], [0.45, 0.06])
+  ], '0.06 long lines')
   assertTravel(shorter, [[0, 0], [0, 0.06]], [[-0.025, 0.01], [0.025, 0.01]], '0.06 long')
   const narrow = draw([{ type: 'flight', risers: 5, length: 1 }], 0.04)
+  assertLines(narrow, [
+    ...treadsAtY(0, -0.02, 0.02, [0, 0.25, 0.5, 0.75]),
+    outline(0, [-0.02, 1], [0.02, 1]),
+    outline(0, [-0.02, 0], [-0.02, 1]),
+    outline(0, [0.02, 0], [0.02, 1])
+  ], '0.04 wide lines')
   assertTravel(narrow, [[0, 0], [0, 1]], [[-0.01, 0.98], [0.01, 0.98]], '0.04 wide')
 })
 
@@ -528,6 +549,7 @@ test('flight, two left and four right landings, flight: eight outlines, the trav
 test('placed at (1, 1) facing 90° (east), the left-turning stair\'s travel line runs east then north', () => {
   const d = draw([F, left(), F])
   const at: Placement = { origin: { x: 1, y: 1 }, rotation: 90, mirror: false }
+  assertLines(d, F_LEFT_F, 'lines, in its own frame')
   assertPoints(d.travel.map(p => placePoint(at, p)), [[1, 1], [2.95, 1], [2.95, 2.95]], 'placed travel')
 })
 
@@ -539,7 +561,21 @@ test('a branching stair as three staircases, each placed at its own start: outli
   const l = place([1.4, 2.35], 270)
   const r = place([2.6, 2.35], 90)
   assertRing(main.outlines[0]?.map(m), [[1.4, 0], [2.6, 0], [2.6, 1.75], [1.4, 1.75]], 'main flight')
-  assert.equal(linesOf(main).filter(x => x.part === 'tread').length, 7)
+  // In the main staircase's own frame: the flight's top edge is shared with
+  // a landing, not a flight, so it is an outline line of neither segment.
+  assertLines(main, [
+    ...treadsAtY(0, -0.6, 0.6, ys(0, 0.25, 7)),
+    outline(null, [-0.6, 1.75], [0.6, 1.75]),
+    outline(null, [-0.6, 0], [-0.6, 2.95]),
+    outline(null, [0.6, 0], [0.6, 2.95]),
+    outline(1, [-0.6, 2.95], [0.6, 2.95])
+  ], 'main lines')
+  assertLines(side, [
+    ...treadsAtY(0, -0.5, 0.5, ys(0, 2 / 7, 7)),
+    outline(0, [-0.5, 2], [0.5, 2]),
+    outline(0, [-0.5, 0], [-0.5, 2]),
+    outline(0, [0.5, 0], [0.5, 2])
+  ], 'side lines')
   assertRing(main.outlines[1]?.map(m), [[1.4, 1.75], [2.6, 1.75], [2.6, 2.95], [1.4, 2.95]], 'landing')
   assertPoints(main.travel.map(m), [[2, 0], [2, 2.95]], 'main travel')
   assertRing(side.outlines[0]?.map(l), [[1.4, 1.85], [1.4, 2.85], [-0.6, 2.85], [-0.6, 1.85]], 'left flight')

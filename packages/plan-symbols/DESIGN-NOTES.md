@@ -76,7 +76,9 @@ optional one takes its default with `invalid-value` (numbers) or
 `unknown-value` (names). Lengths are clamped to 1e6 m, counts rounded and
 capped at 1000 (SimpleDraw's own cap), and a drawing holds at most 20,000
 primitives; whichever limit fires, the drawing carries one `count-capped`
-note naming the causes. Nothing loops on a value that is not capped.
+note naming each cause once, with how many times it fired and where first,
+so the note stays short however large the input. Nothing loops on a value
+that is not capped.
 
 Two codes mean the library itself failed and are never expected:
 `internal-error` (a builder threw; the entry point caught it) and

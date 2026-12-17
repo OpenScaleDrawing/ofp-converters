@@ -57,7 +57,7 @@ function readRisers (r: Report, x: unknown, name: string): number | null {
   let n = Math.round(x)
   if (n !== x) r.note('invalid-value', `${name} is ${x}, not a whole number, so ${n} is used.`)
   if (n > MAX_COUNT) {
-    r.capped(`${name} ${n} capped at ${MAX_COUNT}`)
+    r.capped(`risers over ${MAX_COUNT} capped at ${MAX_COUNT}`, `${name} ${n}`)
     n = MAX_COUNT
   }
   return n

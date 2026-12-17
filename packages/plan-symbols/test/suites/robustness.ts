@@ -196,14 +196,49 @@ test('stairs at the limits: 10^5 segments, 1000 flights of 1000 risers, 1000 win
   assert.deepEqual(flights.notes.map(n => n.code), ['count-capped'])
   assert.equal(flights.primitives.length, 20_000)
   assert.equal(flights.travel.length, 2)
-  const outlineLines = flights.primitives.filter(p => p.part === 'outline').length
-  assert.ok(outlineLines > 0 && flights.primitives.slice(0, outlineLines).every(p => p.part === 'outline' || p.part === 'tread'), 'outline lines first')
+  // The cut keeps every edge and the direction of travel: the stair runs up
+  // +y, 0.9 wide about x = 0, 3000 m long. Its edges are the two sides (one
+  // line each), the top edge, and each flight's bottom edge at y = 3k (a join
+  // from the second on); then the travel line and its head; then interior
+  // tread lines until the limit.
+  const key = (part: string, segment: number | null, join: boolean, a: [number, number], b: [number, number]): string => {
+    const [p, q] = a[1] < b[1] || (a[1] === b[1] && a[0] < b[0]) ? [a, b] : [b, a]
+    return `${part} ${segment} ${join} ${p[0].toFixed(6)},${p[1].toFixed(6)} ${q[0].toFixed(6)},${q[1].toFixed(6)}`
+  }
+  const edges = [
+    key('outline', null, false, [-0.45, 0], [-0.45, 3000]),
+    key('outline', null, false, [0.45, 0], [0.45, 3000]),
+    key('outline', 999, false, [-0.45, 3000], [0.45, 3000]),
+    ...Array.from({ length: 1000 }, (_, k) => key('tread', k, k > 0, [-0.45, 3 * k], [0.45, 3 * k]))
+  ].sort()
+  const firstTravel = flights.primitives.findIndex(p => p.part === 'travel')
+  assert.equal(firstTravel, edges.length, 'the travel line follows the edges')
+  const got = flights.primitives.slice(0, firstTravel).map(p => {
+    assert.ok(p.kind === 'line', `${p.part} is a line`)
+    return key(p.part, p.segment ?? null, p.join === true, [p.from.x, p.from.y], [p.to.x, p.to.y])
+  }).sort()
+  assert.deepEqual(got, edges, 'every edge kept')
+  assert.deepEqual(flights.primitives.slice(firstTravel, firstTravel + 2).map(p => [p.part, p.kind]), [['travel', 'polyline'], ['travel', 'polyline']], 'the travel line and its head kept')
+  assert.ok(flights.primitives.slice(firstTravel + 2).every(p => p.kind === 'line' && p.part === 'tread' && p.join !== true), 'then interior tread lines')
   const winders = drawStair({ width: 0.9, segments: Array.from({ length: 1000 }, (_, i) => ({ type: 'winder' as const, turn: i % 2 === 0 ? 'left' as const : 'right' as const, risers: 1000, angle: 1e-300 })) })
   checkStair(winders, '1000 winders')
   const huge = drawOfpStair({ width: 1e12, segments: [{ type: 'flight', risers: 1e9, length: 1e12, width: 1e12 }, { type: 'landing', turn: 'left', angle: 1e-300 }, { type: 'flight', risers: 3, length: 1e12 }] })
   checkStair(huge, '1e12 lengths')
   assert.ok(huge.primitives.length > 0)
   assert.ok(Date.now() - started < 10_000, `took ${Date.now() - started} ms`)
+})
+
+test('the one count-capped note stays short however many segments are capped: each cause once, with a count', () => {
+  const d = noSafetyNet(drawOfpStair({
+    width: 0.9,
+    segments: Array.from({ length: 1000 }, (_, i) => i % 2 === 1 ? { type: 'flight', risers: 5000, length: 1 } : { type: 'landing', turn: 'left', angle: 45, width: 9 })
+  }))
+  const capped = d.notes.filter(n => n.code === 'count-capped')
+  assert.equal(capped.length, 1)
+  assert.ok(capped[0].message.length < 300, `${capped[0].message.length} characters: ${capped[0].message.slice(0, 300)}`)
+  assert.match(capped[0].message, /\b500\b/)
+  assert.match(capped[0].message, /segments\[1\]\.risers/)
+  assert.equal(capped[0].message.match(/capped at 1000/g)?.length, 1)
 })
 
 const PARTS: readonly PartName[] = ['leaf', 'swing', 'glass', 'label', 'outline']
