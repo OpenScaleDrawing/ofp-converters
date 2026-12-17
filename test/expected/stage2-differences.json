@@ -54,5 +54,565 @@
     "element": "l-z0dvlC8KAY",
     "field": "connections",
     "reason": "mapping 5.3 (exactly two lines share the point id l-J1KAwT5N9Y's end and l-z0dvlC8KAY's start: a corner, stated on the later wall; the T rule is for ends no other line shares); stage 2 also wrote T-junctions where those ends lie on l-w3XeJiUeze's line, scorecard row 16 (Partly right: an end on another wall's line read as a T)"
+  },
+  {
+    "sample": "06",
+    "direction": "export",
+    "element": "li-OqcvrBlzlb",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "06",
+    "direction": "export",
+    "element": "li-jFZMcp9lXT",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "06",
+    "direction": "export",
+    "element": "li-DEFHaxIqBn",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "06",
+    "direction": "export",
+    "element": "li-mE7Qup08La",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "06",
+    "direction": "export",
+    "element": "t-7STKCxHwq6",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "06",
+    "direction": "export",
+    "element": "t-nFkR8Jknt8",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "06",
+    "direction": "export",
+    "element": "t-Dprca6obqD",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "06",
+    "direction": "export",
+    "element": "t-lxQSGX5gOA",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "06",
+    "direction": "export",
+    "element": "t-qFi2SyrEeO",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "06",
+    "direction": "export",
+    "element": "t-eZ9yabLcK3",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "06",
+    "direction": "export",
+    "element": "t-6zoAPa8swS",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "06",
+    "direction": "export",
+    "element": "t-gtTxnwfNdC",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "07",
+    "direction": "export",
+    "element": "li-JBoBpWD8Ce",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "07",
+    "direction": "export",
+    "element": "li-72uF_YR-9v",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "07",
+    "direction": "export",
+    "element": "li-stiakcnQjq",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "07",
+    "direction": "export",
+    "element": "li-LwRj9V8WZq",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "07",
+    "direction": "export",
+    "element": "li-H3UPwWCv5C",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "07",
+    "direction": "export",
+    "element": "li-odUd0pprqG",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "07",
+    "direction": "export",
+    "element": "t-LC73rhacbk",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "07",
+    "direction": "export",
+    "element": "t-_vsUT8HiKd",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "07",
+    "direction": "export",
+    "element": "t-bM-Kzs3XfA",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "07",
+    "direction": "export",
+    "element": "t--kvBp0X3ES",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "07",
+    "direction": "export",
+    "element": "t-kZS3Y5yytV",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "07",
+    "direction": "export",
+    "element": "t-O0bHKIY3Nc",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "07",
+    "direction": "export",
+    "element": "t-lQjY5dlAd3",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "07",
+    "direction": "export",
+    "element": "t-QH19v8WcUB",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "08",
+    "direction": "export",
+    "element": "li-e1LHR9VAIn",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "08",
+    "direction": "export",
+    "element": "li-RH0U_nJttR",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "08",
+    "direction": "export",
+    "element": "li-XCftnKhWEK",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "08",
+    "direction": "export",
+    "element": "li-oQ63BFi2kd",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "08",
+    "direction": "export",
+    "element": "li-bGRa52R470",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "08",
+    "direction": "export",
+    "element": "li-VnKeqZ5tHy",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "08",
+    "direction": "export",
+    "element": "t-uVGA61hAbW",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "08",
+    "direction": "export",
+    "element": "t-8iS8WCrykJ",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "08",
+    "direction": "export",
+    "element": "t-f4PpSu1djj",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "08",
+    "direction": "export",
+    "element": "t-hRk860Nqq2",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "08",
+    "direction": "export",
+    "element": "t-BgV3FxVg_w",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "08",
+    "direction": "export",
+    "element": "t-lLc-4pSQNa",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "08",
+    "direction": "export",
+    "element": "t-19AIbtn44q",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "08",
+    "direction": "export",
+    "element": "t-Gi0gHHPQ3F",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "09",
+    "direction": "export",
+    "element": "li-_xw1Ktv2i-",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "09",
+    "direction": "export",
+    "element": "li-Z2Kjw-vwuw",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "09",
+    "direction": "export",
+    "element": "li-IHb38guK3_",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "09",
+    "direction": "export",
+    "element": "li-g42VneB34a",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "09",
+    "direction": "export",
+    "element": "li-Fr8MoFuo35",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "09",
+    "direction": "export",
+    "element": "t-otckRQHqZy",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "09",
+    "direction": "export",
+    "element": "t-UsDi8Nfqo8",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "09",
+    "direction": "export",
+    "element": "t-UP0J26WHPH",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "09",
+    "direction": "export",
+    "element": "t-4c8UN9JpOi",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "09",
+    "direction": "export",
+    "element": "t-EAtKOFRqxC",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "09",
+    "direction": "export",
+    "element": "t-nC7ljiEzby",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "09",
+    "direction": "export",
+    "element": "t-hyjFFjfP0x",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "09",
+    "direction": "export",
+    "element": "t-6VPfg_Q0EZ",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "09",
+    "direction": "export",
+    "element": "t-ls7R_ZzHFv",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "09",
+    "direction": "export",
+    "element": "t-G206pbkjcK",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "10",
+    "direction": "export",
+    "element": "li-d_3RXc9iQb",
+    "field": "sillHeight",
+    "reason": "mapping 7.3 (base gives sillHeight, the resolved value always written: 0.8 m with no base, since OFP's default is 0.9); stage 2 left it out, which reads as 0.9, scorecard row 54 (Correct, but A did not know the 0.8 m default)"
+  },
+  {
+    "sample": "10",
+    "direction": "export",
+    "element": "li-d_3RXc9iQb",
+    "field": "insetFace",
+    "reason": "mapping 7.3 (a window whose offset is no further out than outsideWidth is measured from the left face: inset = outsideWidth - offset); stage 2 measured from the right face, which is the reference line in this wall (no insideWidth), so both put the frame in the same place, scorecard rows 52 and 53 (the two readings coincide where the wall has no insideWidth)"
+  },
+  {
+    "sample": "10",
+    "direction": "export",
+    "element": "li-XRbgeqSR49",
+    "field": "sillHeight",
+    "reason": "mapping 7.3 (base gives sillHeight, the resolved value always written: 0.8 m with no base, since OFP's default is 0.9); stage 2 left it out, which reads as 0.9, scorecard row 54 (Correct, but A did not know the 0.8 m default)"
+  },
+  {
+    "sample": "10",
+    "direction": "export",
+    "element": "li-XRbgeqSR49",
+    "field": "insetFace",
+    "reason": "mapping 7.3 (a window whose offset is no further out than outsideWidth is measured from the left face: inset = outsideWidth - offset); stage 2 measured from the right face, which is the reference line in this wall (no insideWidth), so both put the frame in the same place, scorecard rows 52 and 53 (the two readings coincide where the wall has no insideWidth)"
+  },
+  {
+    "sample": "10",
+    "direction": "export",
+    "element": "li-7Eyy-DT9tD",
+    "field": "sillHeight",
+    "reason": "mapping 7.3 (base gives sillHeight, the resolved value always written: 0.8 m with no base, since OFP's default is 0.9); stage 2 left it out, which reads as 0.9, scorecard row 54 (Correct, but A did not know the 0.8 m default)"
+  },
+  {
+    "sample": "10",
+    "direction": "export",
+    "element": "li-7Eyy-DT9tD",
+    "field": "insetFace",
+    "reason": "mapping 7.3 (a window whose offset is no further out than outsideWidth is measured from the left face: inset = outsideWidth - offset); stage 2 measured from the right face, which is the reference line in this wall (no insideWidth), so both put the frame in the same place, scorecard rows 52 and 53 (the two readings coincide where the wall has no insideWidth)"
+  },
+  {
+    "sample": "10",
+    "direction": "export",
+    "element": "li-46_AOqm4Bo",
+    "field": "height",
+    "reason": "mapping 7.3 (a window with segments 0 is a doorway with its sill and height written out: P3, sillHeight 0.8 and height 1.2); stage 2 wrote a doorway from the floor at the doorway default height 2.0, scorecard row 51 (Correct that 0 panes is a bare opening, but the sill and height were dropped)"
+  },
+  {
+    "sample": "10",
+    "direction": "export",
+    "element": "li-46_AOqm4Bo",
+    "field": "sillHeight",
+    "reason": "mapping 7.3 (a window with segments 0 is a doorway with its sill and height written out: P3, sillHeight 0.8 and height 1.2); stage 2 wrote a doorway from the floor at the doorway default height 2.0, scorecard row 51 (Correct that 0 panes is a bare opening, but the sill and height were dropped)"
+  },
+  {
+    "sample": "10",
+    "direction": "export",
+    "element": "li-46_AOqm4Bo",
+    "field": "insetFace",
+    "reason": "mapping 7.3 (a window whose offset is no further out than outsideWidth is measured from the left face: inset = outsideWidth - offset); stage 2 measured from the right face, which is the reference line in this wall (no insideWidth), so both put the frame in the same place, scorecard rows 52 and 53 (the two readings coincide where the wall has no insideWidth)"
+  },
+  {
+    "sample": "10",
+    "direction": "export",
+    "element": "li-M-2wozS9il",
+    "field": "sillHeight",
+    "reason": "mapping 7.3 (base gives sillHeight, the resolved value always written: 0.8 m with no base, since OFP's default is 0.9); stage 2 left it out, which reads as 0.9, scorecard row 54 (Correct, but A did not know the 0.8 m default)"
+  },
+  {
+    "sample": "10",
+    "direction": "export",
+    "element": "li-M-2wozS9il",
+    "field": "inset",
+    "reason": "mapping 7.3 (offset 0 puts the frame on the reference line: left face, inset = outsideWidth = 0.3); stage 2 wrote no inset, which reads as 0 from the left (outside) face, scorecard row 52 (Partly right: measured from the inside face, which stage 2 then wrote with no face)"
+  },
+  {
+    "sample": "10",
+    "direction": "export",
+    "element": "li-lforkPJvZ5",
+    "field": "sillHeight",
+    "reason": "mapping 7.3 (base gives sillHeight, the resolved value always written: 0.8 m with no base, since OFP's default is 0.9); stage 2 left it out, which reads as 0.9, scorecard row 54 (Correct, but A did not know the 0.8 m default)"
+  },
+  {
+    "sample": "10",
+    "direction": "export",
+    "element": "li-lforkPJvZ5",
+    "field": "inset",
+    "reason": "mapping 7.3 (a window whose offset is no further out than outsideWidth is measured from the left face: inset = outsideWidth - offset); stage 2 measured from the right face, which is the reference line in this wall (no insideWidth), so both put the frame in the same place, scorecard rows 52 and 53 (the two readings coincide where the wall has no insideWidth)"
+  },
+  {
+    "sample": "10",
+    "direction": "export",
+    "element": "li-lforkPJvZ5",
+    "field": "insetFace",
+    "reason": "mapping 7.3 (a window whose offset is no further out than outsideWidth is measured from the left face: inset = outsideWidth - offset); stage 2 measured from the right face, which is the reference line in this wall (no insideWidth), so both put the frame in the same place, scorecard rows 52 and 53 (the two readings coincide where the wall has no insideWidth)"
+  },
+  {
+    "sample": "10",
+    "direction": "export",
+    "element": "li-uAotZkKgUe",
+    "field": "insetFace",
+    "reason": "mapping 7.3 (a window whose offset is no further out than outsideWidth is measured from the left face: inset = outsideWidth - offset); stage 2 measured from the right face, which is the reference line in this wall (no insideWidth), so both put the frame in the same place, scorecard rows 52 and 53 (the two readings coincide where the wall has no insideWidth)"
+  },
+  {
+    "sample": "10",
+    "direction": "export",
+    "element": "li-XYgeT2YeL-",
+    "field": "sillHeight",
+    "reason": "mapping 7.3 (base gives sillHeight, the resolved value always written: 0.8 m with no base, since OFP's default is 0.9); stage 2 left it out, which reads as 0.9, scorecard row 54 (Correct, but A did not know the 0.8 m default)"
+  },
+  {
+    "sample": "10",
+    "direction": "export",
+    "element": "li-XYgeT2YeL-",
+    "field": "insetFace",
+    "reason": "mapping 7.3 (a window whose offset is no further out than outsideWidth is measured from the left face: inset = outsideWidth - offset); stage 2 measured from the right face, which is the reference line in this wall (no insideWidth), so both put the frame in the same place, scorecard rows 52 and 53 (the two readings coincide where the wall has no insideWidth)"
+  },
+  {
+    "sample": "10",
+    "direction": "export",
+    "element": "t-jx_wC60fXM",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "10",
+    "direction": "export",
+    "element": "t-qYZXoB96Xp",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "10",
+    "direction": "export",
+    "element": "t-qKXvkLYWZl",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "10",
+    "direction": "export",
+    "element": "t-9z83CQiIrI",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "10",
+    "direction": "export",
+    "element": "t-Q9k9OwrhFd",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "10",
+    "direction": "export",
+    "element": "t-VinmafMcKl",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "10",
+    "direction": "export",
+    "element": "t-FvEuRalAgi",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "10",
+    "direction": "export",
+    "element": "t-hrhwFrLprg",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
   }
 ]

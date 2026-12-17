@@ -598,6 +598,54 @@ On import, ends a corner joins share one point when they are within 1e-6 m. An e
 whose residue names a point takes it; an end with no name takes the point of a named
 end it is joined to, or a new one.
 
+## Doors and windows
+
+A door or window (`sections/openings.ts`) becomes an OFP opening on its wall, at its
+position from the wall end its `anchorPoint` names (anything but the start counts as
+the end, as in the app), with its width. Its 3D defaults resolve in the drawing's
+context: the units family (`ft` and `in` are imperial: 80 in doors, 32 in sills,
+48 in windows) and the 3D style's leaf and frame colours.
+
+- **Doors.** `opening` gives the side the leaf swings into (`swingSide`: inward is
+  right of start to end), and `hinge` with `opening` gives the jamb it is hinged on
+  (`hingeEnd`: start for left and inward, or right and outward). Each `doorKind` has
+  its operation; `opening` and `arch` are doorways, which carry no leaf at all, so
+  every leaf key comes back through the residue. `percentOpen` (absent 50) is an
+  open angle of 1.8 per cent for a swinging door, at most 90 when the leaf is set
+  back, else an open fraction. `offset` is the inset from the face the door opens
+  toward, which is exact (a barn door ignores it, so core has none). The leaf count
+  is the kind's, rounded and clamped; absent, the kind's fewest.
+- **Arches.** The head is the height clamped to 0.1-2.4 m: a semicircle while the
+  opening is no wider, else a rise of half the head; at 2.4 m a plain doorway.
+- **Windows.** A window is a frame at its `offset` from the reference line, measured
+  from the outside (left) face when it is no further out than that face, else from
+  the inside (right) face, so the inset is never negative. Its sill is always
+  written (OFP's default is 0.9 m, SimpleDraw's 0.8 m). One with no panes is a
+  doorway with its sill and height.
+- **Colours.** A leaf's or frame's resolved colour is written as its finish, except
+  SimpleDraw's own grey leaf or white frame, which is left out: an opening with no
+  finish is rebuilt with that colour.
+- **Back.** The rebuild writes what the door and window tools write (`width`,
+  `hinge`, `opening`, `offset` for a door; `offset` and `segments` for a window),
+  plus each value that is not the drawing's default. Heights within 0.0001 m of the
+  default (and 1e-9 m for floating-point error) are left out. A percent open is the
+  shortest decimal that gives the angle or fraction back. An offset measured from the
+  other face is what the wall's thickness leaves, less the leaf. A doorway with a sill
+  is a window with no panes. A door kind SimpleDraw lacks is drawn as the nearest it
+  has (a double-acting or revolving door as hinged, a roller door as vertical
+  sliding).
+- **Listed** as drawn differently: an opening that runs past either end of its wall,
+  a door whose leaf the app clamps (set back further than the wall's thickness less
+  the leaf allows, or, but for a hinged door, in a wall thinner than the leaf), and a
+  window whose head is above the wall's 2.4 m top.
+- An opening whose head is above the wall's top always carries its fingerprint, the
+  one sign a later import has that the head is SimpleDraw's own and not to be
+  lowered. An opening's fingerprint also covers its wall's widths, which its rebuild
+  reads.
+- An opening OFP cannot hold (a width of 0 or less, a negative position, a height of
+  0 or less, a negative sill) is kept whole in the file residue's `elements`, as one
+  on a wall of no length is, and listed as drawn differently.
+
 ## Texts
 
 A text with neither an `attachment` nor a `reference` becomes a label at its `x`,
@@ -771,5 +819,6 @@ Stage 2's OFP files were written by an LLM from the samples, without this conver
 converter's output and stage 2's (elements matched by id, then by list and position
 within 0.05 m; numbers within 0.0001 m and 0.001°), and
 `test/expected/stage2-differences.json` explains each, citing a mapping rule or a
-stage 2 error. A difference with no explanation fails, and so does an explanation
+stage 2 error. A property one side leaves out reads as its OFP default, so writing a
+default out, or leaving one out, is no difference. A difference with no explanation fails, and so does an explanation
 that no longer matches a difference.

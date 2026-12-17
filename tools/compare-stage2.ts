@@ -6,7 +6,9 @@
 // position within STAGE2_MATCH_DISTANCE; an element matched by neither is itself a
 // difference. Each matched pair is compared property by property, extensions
 // aside, numbers within STAGE2_LENGTH_TOLERANCE (STAGE2_ANGLE_TOLERANCE for
-// angles, modulo 360 for orientations), a wall's connections as a set.
+// angles, modulo 360 for orientations), a wall's connections as a set. A top-level
+// property one side leaves out reads as its OFP default, so writing a default out
+// is no difference.
 //
 //   node tools/compare-stage2.ts <sample number> …   print the export differences
 
@@ -14,6 +16,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { ELEMENT_DEFS } from '../src/ofp/checks.ts'
+import { defaultFor } from '../src/ofp/defaults.ts'
 import { STAGE2_ANGLE_TOLERANCE, STAGE2_LENGTH_TOLERANCE, STAGE2_MATCH_DISTANCE } from '../src/simpledraw/constants.ts'
 import { toOfp } from '../src/simpledraw/export.ts'
 import { isJsonObject, type Json, type JsonObject } from '../src/util/json.ts'
@@ -87,11 +90,13 @@ export function elementDifferences (sample: string, direction: Difference['direc
     }
     for (const x of freeA) out.push({ sample, direction, element: String(x.id), field: ONLY_OURS })
     for (const y of freeB) out.push({ sample, direction, element: String(y.id), field: ONLY_THEIRS })
+    const valueOf = (el: JsonObject, k: string): Json | undefined =>
+      Object.hasOwn(el, k) ? el[k] : defaultFor(ELEMENT_DEFS[list], `/${k}`, el)?.value as Json | undefined
     for (const [x, y] of pairs) {
       const keys = new Set([...Object.keys(x), ...Object.keys(y)].filter(k => k !== 'extensions'))
       for (const k of keys) {
-        const u = k === 'connections' ? byEnds(x[k]) : x[k]
-        const v = k === 'connections' ? byEnds(y[k]) : y[k]
+        const u = k === 'connections' ? byEnds(valueOf(x, k)) : valueOf(x, k)
+        const v = k === 'connections' ? byEnds(valueOf(y, k)) : valueOf(y, k)
         if (!same(u, v, k)) out.push({ sample, direction, element: String(x.id), field: k })
       }
     }
