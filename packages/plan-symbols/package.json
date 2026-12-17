@@ -31,7 +31,8 @@
     "pretest": "node tools/build.mjs",
     "test": "node test/run.ts",
     "bundle-check": "node tools/bundle-check.ts",
-    "update-golden": "node tools/update-golden.ts --write"
+    "update-golden": "node tools/update-golden.ts --write",
+    "review-page": "node tools/review-page.ts"
   },
   "devDependencies": {
     "@types/node": "^22",

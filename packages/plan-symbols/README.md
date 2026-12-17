@@ -46,7 +46,47 @@ const { primitives, notes, bounds } = drawOfpOpening({
 })
 ```
 
+```ts
+import { drawOfpStair } from '@open-scale-drawing/plan-symbols'
+
+// A flight, a quarter-turn landing to the left, and a second flight.
+const stair = drawOfpStair({
+  width: 0.9,
+  segments: [
+    { type: 'flight', risers: 7, length: 1.5 },
+    { type: 'landing', turn: 'left' },
+    { type: 'flight', risers: 7, length: 1.5 }
+  ]
+})
+// stair.outlines: each segment's outline; stair.travel: the direction-of-travel line.
+```
+
 ESM, TypeScript declarations included. In a browser it needs a bundler.
+
+## What a drawing holds
+
+- `primitives`: lines, polylines, arcs, circles, paths and text, in paint
+  order, each with its `part` (`leaf`, `swing`, `glass`, `outline`, `tread`,
+  `travel`, …) so a caller can style parts apart, and its `mark` (the parts a
+  reader sees as one thing share a mark). A shape reaching beyond the
+  element's closed outline (a swung leaf, its arc) carries `beyondOutline`.
+  A stair line belonging to one segment carries that segment's index, and a
+  tread on the edge between two segments is a `join`.
+- `notes`: what the library changed or could not draw, each
+  `{ code, message }`; act on `code`, show `message` to a person. A required
+  value that cannot be used gives an empty drawing with a note naming it; the
+  library never throws.
+- `bounds`: the box of everything drawn, in the drawing's own frame.
+- For a staircase, also `outlines` (each segment's outline, index-aligned
+  with the input segments) and `travel`.
+
+Paint (`stroke`, `fill`, `background`, `inWall`, `width`, `dash`) is the
+caller's; no position depends on the line width. Lines an opening draws over
+the wall fill beside its gap are stroked in `inWall` (default: `background`),
+so they show on a dark wall.
+
+A branching stair is several staircases, each drawn alone and placed at its
+own start.
 
 ## Using it from another project
 
@@ -68,7 +108,10 @@ npm test
 ```
 
 Golden SVGs in `test/golden/` are written only by `npm run update-golden`;
-look at what changed before committing them.
+look at what changed before committing them. `npm run review-page` writes
+`review/index.html`, every opening and staircase at each line width and
+inside a dark wall, for judging by eye; CI keeps it as an artefact. Why the
+drawings are the way they are is in `DESIGN-NOTES.md`.
 
 ## Credit
 

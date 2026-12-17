@@ -28,6 +28,19 @@ jobs:
       - name: test
         run: npm test
 
+      # The review page is written and kept even when a test fails, so a
+      # changed golden can be looked at; not when the build itself failed.
+      - name: review page (every opening and staircase, at each line width)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: npm run review-page
+      - name: upload the review page
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: plan-symbols-review-page
+          path: packages/plan-symbols/review/
+          if-no-files-found: error
+
   # Builds the package as a project that depends on it does: from a root that
   # holds packages/ and has typescript installed there only, never in the
   # package.

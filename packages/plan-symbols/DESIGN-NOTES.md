@@ -38,6 +38,28 @@ because the `dist` and `bundle` suites test the build. `npm test` builds
 first. The runner's guarantees are tested by `test/suites/runner.ts` against
 one fixture directory per verdict under `test/fixtures/runner/`.
 
+**The coincidence check** (`test/lib/coincidence.ts`) is the one automated
+test of crowding, and it looks for true duplicates only: two strokes on the
+same line. Two straight pieces coincide when their lines, compared
+undirected, are within 1e-9 rad, and at least 1e-4 m of one lies within
+1e-6 m of the other; two arcs when their centres and radii are within 1e-6 m
+and they share 1e-4 m of arc; never a line and an arc. There is no exemption
+for pieces that share an endpoint. For an opening, the renderer's wall faces
+and jambs are pieces too, on the sides whose jamb is drawn. A staircase's
+`travel` pieces are compared only with each other, because a later, wider
+segment's lines can correctly lie on the travel line.
+
+On staircases the check runs only within the stated ranges (turns of 1° or
+more, segment lengths and widths of 0.01 m or more) and on walks whose
+heading stays within 180°: the running total of the turns, the start's 0
+included, spreads at most 180°. Every heading of such a walk lies in one
+half-plane of directions, so its travel line cannot retrace itself. The scope
+is decided from the inputs, never from the drawing under test, so a builder
+bug cannot shrink it, and the property suite fails if fewer than 450 of its
+500 walks are in scope. Outside the scope, drawings are defined and pinned by
+worked examples but not checked: a walk that turns back over itself draws one
+travel line that retraces itself, which is correct.
+
 ## Public API
 
 Every exported type is plain data, and output is primitives or an SVG string,
@@ -84,6 +106,42 @@ un-flipped about its anchor, turned there, and its baseline set 0.3 em below
 the middle of its em box. The writer never throws: bad options take their
 defaults, and a primitive holding a non-finite number, or missing a field, is
 skipped.
+
+## Openings: reading OpenFloorPlan's properties
+
+The OpenFloorPlan layer maps an opening onto the generic door or window and
+adds the OpenFloorPlan look: arrows on, a pocket leaf dashed in its wall,
+rising doors drawn by the cut plane, no overhead tracks, the wall's swing
+limit, and sill lines wherever the opening has a sill. Where the
+specification leaves a drawing open, these readings are taken:
+
+- `hingeEnd` on a sliding, pocket or folding door is the jamb the leaves
+  park at; `swingSide` is the side the leaf is on.
+- `inset` is measured to the leaf's near face for doors and to the frame
+  line for windows, from the `insetFace` face. `insetFace` defaults to left
+  whatever `swingSide` is, as the specification says.
+- `openAngle` is an amount, clamped to 0–360 and never reduced modulo 360. A
+  leaf cannot pass through its wall, so it is held at 180° on the face and
+  at 90° when set back, noted `swing-clamped`.
+- Two or more leaves of a swing, double-acting, pocket or face-sliding door
+  part into two groups, the larger (`⌈n/2⌉` leaves) at `hingeEnd`, so an
+  odd count parts off-centre. A sliding door of one leaf is drawn sliding
+  along the wall face; with more, the fixed panel is at `hingeEnd` and the
+  others slide over it. Folding leaves fold by angle.
+- A slide arrow shows the way the leaf opens while it is less than half
+  open and the way it closes from half open on, as SimpleDraw draws it.
+- A revolving door with no `leaves` draws 4 wings (an explicit 1 draws one);
+  `openFraction` does not apply to it.
+- A window's side-hung and pivot panes turn 90° at `openFraction` 1,
+  tilt-and-turn is drawn as side-hung, a pivot pane turns towards
+  `swingSide`, and each pane of a multi-pane casement hinges on its side
+  nearer the window's end (one pane: at `hingeEnd`). Panes that open out of
+  the plan's plane (top-hung, bottom-hung, vertical sliding) are drawn
+  closed.
+- An operation that is not among the kind's own (another kind's name
+  included) is drawn closed with no movement mark and noted
+  `unknown-operation`; an unknown kind is drawn as a doorway, noted
+  `unknown-kind`. Either way the note is the report: the caller adds none.
 
 ## Openings: one rule for what is "beyond the outline"
 
@@ -186,3 +244,80 @@ used, a constant.
   beside the pane; the closed look below 0.02). One sliding pane is dashed
   where it slides behind its upright, and painted for the wall fill beyond
   the jamb.
+
+## Stairs: construction
+
+Staircases follow OpenFloorPlan's segment model literally. The walk goes from
+the bottom up carrying the current edge (its midpoint, the direction of
+travel and its width). A flight or straight landing is a rectangle centred on
+the edge; a turn (a turning landing or a winder) joins its inner corner, the
+entry edge's other end, the outer corner and the exit edge's other end. A
+flight of `n` risers draws `n − 1` tread lines, the first its bottom edge, so
+a one-riser flight draws its outline only. A segment of another width after a
+turn is centred on the turn's exit edge, as one after a flight is centred on
+the flight's top.
+
+- A turn's exit width is held to between the entry width × cos(angle) and the
+  entry width ÷ cos(angle). More than 0.1 mm outside, it is clamped and
+  noted `exit-width-clamped`; within 0.1 mm of a limit, on either side, it is
+  set to the nearer limit without a note, so a file written to 0.1 mm draws
+  as if exact. At a limit the outline is a triangle (no repeated points).
+- A turn angle below 0.01° is raised to 0.01° without a note, so a turn's two
+  directions are never parallel; an angle at or below 0, above 90 or not a
+  number is 90°, noted.
+- A winder of `k` risers divides its turn into `k` equal angles from the
+  inner corner: `k − 1` lines, each running to the outline's far side.
+- A straight segment shorter than 1e-6 m is drawn as nothing and does not
+  move the walk, so the segments either side meet on one line; a segment that
+  is drawn but too narrow to have an area still moves the walk. Points closer
+  than 1e-9 m, or 1e-9 × the walk's largest coordinate where that is more,
+  count as one, so the tolerance stays above double precision at the 1e6 m
+  length limit. A staircase with
+  nothing to draw is an empty drawing noted `not-drawn`.
+
+## Stairs: every line drawn once
+
+Each segment only collects its lines: its boundary as `outline`, its tread or
+winder lines as `tread`, each with its segment's index. The lines are then
+grouped by the line they lie on and swept. A tread line is never split; where
+two overlap, which only a walk crossing itself makes, the later keeps what
+the earlier leaves. The outline lines, less the tread lines, are drawn with
+touching pieces joined, so a side shared by several segments is one line and
+a dashed side runs unbroken (a dash pattern restarts at each line's start).
+An outline line carries `segment` only when one segment covers it; a tread on
+the edge between two segments is a `join`.
+
+Lines on segments' edges are drawn first, then the travel line, then the
+interior tread and winder lines in walk order. So when a staircase reaches
+the 20,000-primitive limit, the top treads go and the outline and the travel
+line stay; collection of interior lines stops at 20,000 too, which bounds the
+work.
+
+## Stairs: the direction of travel
+
+The travel line runs from the middle of the bottom edge through one corner
+per turn (where the centre lines before and after it meet) to the middle of
+the last segment's top or exit edge, with an open arrowhead and no text, and
+no start dot. The head points along the last segment's direction, so a stair
+ending in a turn has its head along the turn, not along its last leg. Its
+length is set by the last segment's own depth (with a floor of 0.05 m or half
+the width, whichever is less; at most 0.2 m, and never more than the depth)
+and it shrinks until it fits inside the last segment. Whether the
+part of a stair above the cut plane should look different is open in the
+specification; it is not distinguished.
+
+`drawStair` with `arrow: false` draws SimpleDraw's staircase: the box and its
+tread lines.
+
+## The review page
+
+`npm run review-page` writes `review/index.html`: every opening operation
+closed, half and fully open, both swing sides and hinge ends, one to four
+leaves, each leaf construction, the particular cases, openings in thick,
+thin and zero walls, windows in their walls, and the staircases, each drawn
+at line widths 0.005, 0.01 and 0.02 m, with 1 px lines that do not scale,
+and (openings) inside a dark wall band as the renderer draws walls. How close
+neighbouring lines may sit is judged there: 0.02 m is outside what is
+guaranteed, and at coarse widths neighbouring lines may merge, as on any plan
+drawn with a coarse pen. CI writes and keeps the page even when a test
+fails.
