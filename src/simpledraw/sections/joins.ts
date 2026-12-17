@@ -1,0 +1,221 @@
+// Wall joins. SimpleDraw stores only shared point ids, and computes each wall's
+// outline from them when it draws; OFP states each join as a connection, on one
+// of the two walls. This module works out the connections from the file as the
+// app loads it, and which walls SimpleDraw draws differently from the way OFP
+// draws those connections ("wall corners" in the loss report).
+//
+// Every line counts when counting the lines at a point: walls and plain lines, of
+// any width, and a wall of no length too. No connection names a wall of no
+// length, which has no core form. At a point exactly two lines share:
+// - two walls: a corner, unless SimpleDraw cuts both ends square (its mitre falls
+//   back to a square end when the corner offset is too long), when there is none.
+//   Reported when the walls run head to head or tail to tail (SimpleDraw pairs
+//   faces by name, and draws a notch) or when only one end is cut square;
+// - a wall and a wall of no length: no connection, the wall's end reported;
+// - a wall and a plain line: no connection (OFP joins walls only), reported where
+//   SimpleDraw's end is not square.
+// At a point three or more lines share, no connection: SimpleDraw cuts every end
+// square, as OFP draws free ends. A wall end no other line shares is, in order: a
+// T on the nearest wall whose segment's interior it lies within SimpleDraw's T
+// tolerance of, unless the two are parallel (against a plain line with width,
+// SimpleDraw's T is reported and nothing is written); else a corner with the one
+// other unshared wall end at the same place, reported unless the walls are at
+// right angles; else free.
+//
+// A corner is stated on the later of its two walls in the file's lines, a T on
+// the wall that ends there.
+
+import { isJsonObject, type JsonObject } from '../../util/json.ts'
+import { cross, distance, dot, leftOf, scale, sub, unit, type Vec } from '../../util/geometry.ts'
+import { ANGLE_EPSILON, LENGTH_EPSILON, MITRE_FALLBACK_RATIO, POINT_SHARING, T_TOLERANCE } from '../constants.ts'
+import { coordsOf, isWallLine, isZeroLength, pointsById, widthOf } from './walls.ts'
+
+export type End = 'start' | 'end'
+export interface Connection { at: End, to: string, toEnd?: End }
+
+interface Line {
+  id: string
+  index: number
+  wall: boolean
+  zero: boolean
+  start: Vec
+  end: Vec
+  pointId: Record<End, string>
+  left: number
+  right: number
+  // Plain lines only: whether an ending other than `none` is at that end.
+  ending: Record<End, boolean>
+  // Unit direction, start to end; undefined for a line of no length.
+  dir: Vec | undefined
+  length: number
+}
+
+export interface Joins {
+  // The connections each wall states, by wall id.
+  connections: Map<string, Connection[]>
+  // The walls SimpleDraw draws differently from these connections.
+  corners: Set<string>
+}
+
+const ENDS: readonly End[] = ['start', 'end']
+const at = (l: Line, e: End): Vec => (e === 'start' ? l.start : l.end)
+const hasEnding = (v: unknown): boolean => v !== undefined && v !== 'none'
+
+function linesOf (file: JsonObject): Line[] {
+  const data = isJsonObject(file.data) ? file.data : {}
+  const points = pointsById(file)
+  const out: Line[] = []
+  ;(Array.isArray(data.lines) ? data.lines : []).forEach((l, index) => {
+    if (!isJsonObject(l) || typeof l.id !== 'string' || typeof l.start !== 'string' || typeof l.end !== 'string') return
+    const start = coordsOf(points.get(l.start))
+    const end = coordsOf(points.get(l.end))
+    if (start === undefined || end === undefined) return
+    const wall = isWallLine(l)
+    const zero = l.start === l.end || isZeroLength(start, end)
+    out.push({
+      id: l.id,
+      index,
+      wall,
+      zero,
+      start,
+      end,
+      pointId: { start: l.start, end: l.end },
+      left: widthOf(l.outsideWidth),
+      right: widthOf(l.insideWidth),
+      ending: { start: !wall && hasEnding(l.startEnding), end: !wall && hasEnding(l.endEnding) },
+      dir: zero ? undefined : unit(sub(end, start)),
+      length: distance(start, end)
+    })
+  })
+  return out
+}
+
+const parallel = (a: Vec, b: Vec): boolean => Math.abs(cross(a, b)) <= ANGLE_EPSILON
+
+// How SimpleDraw cuts an end of wall `w` against the one other line `n` at that
+// point, whose end there is `ne`: each side with width has its face extended or
+// trimmed along the wall by `t` to meet the neighbour's face of the same name. The
+// end is cut square instead when the neighbour's end has an ending, or when any
+// side's adjustment is longer than MITRE_FALLBACK_RATIO times the wider of the two
+// widths, or than the wall itself.
+function cut (w: Line, n: Line, ne: End): { square: boolean, adjustments: number[] } {
+  if (n.ending[ne]) return { square: true, adjustments: [] }
+  const dw = w.dir!
+  const dn = n.dir!
+  const adjustments: number[] = []
+  let square = false
+  for (const side of ['left', 'right'] as const) {
+    const ww = w[side]
+    if (ww <= 0) continue
+    const wn = n[side]
+    if (parallel(dw, dn)) { adjustments.push(0); continue }
+    const sign = side === 'left' ? 1 : -1
+    const r = sub(scale(leftOf(dn), sign * wn), scale(leftOf(dw), sign * ww))
+    const t = cross(dn, r) / cross(dn, dw)
+    adjustments.push(t)
+    if (Math.abs(t) > MITRE_FALLBACK_RATIO * Math.max(ww, wn) + LENGTH_EPSILON || Math.abs(t) > w.length + LENGTH_EPSILON) square = true
+  }
+  return { square, adjustments }
+}
+
+export function wallJoins (file: JsonObject): Joins {
+  const lines = linesOf(file)
+  const byPoint = new Map<string, { line: Line, end: End }[]>()
+  for (const l of lines) for (const e of ENDS) {
+    const list = byPoint.get(l.pointId[e]) ?? []
+    list.push({ line: l, end: e })
+    byPoint.set(l.pointId[e], list)
+  }
+  const connections = new Map<string, Connection[]>()
+  const corners = new Set<string>()
+  const state = (wall: Line, c: Connection): void => {
+    const list = connections.get(wall.id) ?? []
+    list.push(c)
+    connections.set(wall.id, list)
+  }
+  const corner = (a: Line, ae: End, b: Line, be: End): void => {
+    const [later, le, earlier, ee] = b.index > a.index ? [b, be, a, ae] : [a, ae, b, be]
+    state(later, { at: le, to: earlier.id, toEnd: ee })
+  }
+  const walls = lines.filter(l => l.wall && !l.zero)
+  const shared = (l: Line, e: End): number => byPoint.get(l.pointId[e])!.length
+
+  // Ends shared with exactly one other line, and ends no other line shares.
+  const pairs = new Set<string>()
+  const unshared: { w: Line, e: End }[] = []
+  for (const w of walls) {
+    for (const e of ENDS) {
+      const here = byPoint.get(w.pointId[e])!
+      if (here.length === 1) { unshared.push({ w, e }); continue }
+      if (here.length !== 2) continue
+      const other = here.find(x => !(x.line === w && x.end === e))!
+      const n = other.line
+      if (n.zero) { corners.add(w.id); continue }
+      if (!n.wall) {
+        const c = cut(w, n, other.end)
+        if (!c.square && c.adjustments.some(t => Math.abs(t) > LENGTH_EPSILON)) corners.add(w.id)
+        continue
+      }
+      const key = [`${w.id}:${e}`, `${n.id}:${other.end}`].sort().join('|')
+      if (pairs.has(key)) continue
+      pairs.add(key)
+      const sw = cut(w, n, other.end).square
+      const sn = cut(n, w, e).square
+      if (sw && sn) continue
+      corner(w, e, n, other.end)
+      if (e === other.end || sw !== sn) { corners.add(w.id); corners.add(n.id) }
+    }
+  }
+
+  // Unshared ends: a T first.
+  const taken = new Set<string>()
+  for (const { w, e } of unshared) {
+    const p = at(w, e)
+    const within = (h: Line): number | undefined => {
+      if (h === w || h.zero || parallel(w.dir!, h.dir!)) return undefined
+      const rel = sub(p, h.start)
+      const u = dot(rel, h.dir!)
+      if (!(u > POINT_SHARING && u < h.length - POINT_SHARING)) return undefined
+      const d = cross(h.dir!, rel)
+      const tolerance = T_TOLERANCE + (d >= 0 ? h.left : h.right)
+      return Math.abs(d) <= tolerance + LENGTH_EPSILON ? Math.abs(d) : undefined
+    }
+    let host: Line | undefined
+    let best = Infinity
+    for (const h of walls) {
+      const d = within(h)
+      if (d !== undefined && d < best) { best = d; host = h }
+    }
+    if (host !== undefined) {
+      state(w, { at: e, to: host.id })
+      taken.add(`${w.id}:${e}`)
+      continue
+    }
+    if (lines.some(h => !h.wall && (h.left > 0 || h.right > 0) && within(h) !== undefined)) {
+      corners.add(w.id)
+      taken.add(`${w.id}:${e}`)
+    }
+  }
+
+  // Then two unshared ends at the same place.
+  const ends = lines.flatMap(l => (l.wall ? ENDS.filter(e => shared(l, e) === 1).map(e => ({ l, e })) : []))
+  for (const { w, e } of unshared) {
+    if (taken.has(`${w.id}:${e}`)) continue
+    const p = at(w, e)
+    const others = ends.filter(o => o.l !== w && distance(at(o.l, o.e), p) <= POINT_SHARING && !taken.has(`${o.l.id}:${o.e}`) &&
+      (o.l.zero || !parallel(w.dir!, o.l.dir!)))
+    if (others.length === 0) continue
+    if (others.length > 1 || others[0].l.zero) { corners.add(w.id); continue }
+    const o = others[0]
+    const key = [`${w.id}:${e}`, `${o.l.id}:${o.e}`].sort().join('|')
+    if (pairs.has(key)) continue
+    pairs.add(key)
+    corner(w, e, o.l, o.e)
+    if (Math.abs(dot(w.dir!, o.l.dir!)) > ANGLE_EPSILON) { corners.add(w.id); corners.add(o.l.id) }
+  }
+
+  for (const list of connections.values()) {
+    list.sort((a, b) => (a.at === b.at ? (a.to < b.to ? -1 : a.to > b.to ? 1 : 0) : a.at === 'start' ? -1 : 1))
+  }
+  return { connections, corners }
+}

@@ -10,9 +10,15 @@
 
 import { applyInPlace, ApplyError } from '../../util/diff.ts'
 import { clone, isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
-import { PointerError } from '../../util/pointer.ts'
+import { parsePointer, PointerError } from '../../util/pointer.ts'
 import { roundLength } from '../../util/round.ts'
-import { applyCarriers, type ById, type Carrier, type Conflict, type Validate } from '../residue.ts'
+import { applyCarriers, asResidue, isMalformed, PointIds, type ById, type Carrier, type Conflict, type ReadResidue, type Validate } from '../residue.ts'
+import { ELEMENT_DEFS } from '../../ofp/checks.ts'
+import { CanonicalError, fingerprint, type ElementKind } from '../fingerprint.ts'
+import { POINT_SHARING } from '../constants.ts'
+import { rebuildPoint, rebuildWall } from '../sections/walls.ts'
+import { rebuildText } from '../sections/text.ts'
+import { Ids } from './ids.ts'
 import {
   ARRAY_OF_TYPE, ELEMENT_ARRAYS, KNOT_REPAIR, UNDRAFT_REPAIR, elementRefusal, formatVersionProblem, headerRefusal, isElementArray, loadView,
   refusals, type ElementArray
@@ -20,7 +26,7 @@ import {
 import {
   DEFAULT_CANVAS, GUARDED_KEYS, canvasFromView, entryKey, outsideHeaderDomain, rebuildHeader, type Canvas
 } from '../sections/envelope.ts'
-import { unlandedOfpElements } from '../landed.ts'
+import { landedOfpElements, unlandedOfpElements } from '../landed.ts'
 import type { IgnoredEntry } from '../file-residue.ts'
 import { notCarried, type NotCarried } from './not-carried.ts'
 import type { ReadOfp } from './read.ts'
@@ -50,6 +56,9 @@ export interface RebuildNotes {
   // File-residue `elements` entries written as the load would repair them: a
   // curve's knots, or a draft point the load keeps, no longer a draft.
   repaired: { index: number, id: string, what: string }[]
+  // Elements whose residue was not applied because their fingerprint no longer
+  // matches: another tool changed their core, and its edit wins.
+  changed: string[]
   // Residues not applied: a conflict with an earlier carrier, or a failure.
   conflicts: Conflict[]
   failed: { carrier: string, reason: string }[]
@@ -162,10 +171,163 @@ function header (read: ReadOfp, canvas: Canvas, notes: RebuildNotes): JsonObject
   return h
 }
 
-// The elements rebuilt from core. Only the file level is converted so far, so
-// there are none; the residue validation still runs, on no carriers.
-function rebuildElements (_read: ReadOfp): Rebuilt {
-  return { elements: {}, owners: new Map(), carriers: [] }
+// The names the export gives the rebuild of the core it has just written, before
+// any residue is in it: each OFP element's residue `ids`, by its OFP id. Every
+// element is then treated as one whose residue applies.
+export type Names = ReadonlyMap<string, readonly string[]>
+
+// An OFP element of a kind this build converts, with its residue, if it has one,
+// and whether its fingerprint matched the element as read.
+interface Source {
+  list: string
+  id: string
+  // Who claims ids for it: its list and place, unique even when ids are not.
+  by: string
+  el: JsonObject
+  residue?: ReadResidue
+  matched: boolean
+  // Its extension holds an `fp` and nothing else.
+  onlyFp: boolean
+  // The names its residue gives the elements its rebuild makes.
+  names?: readonly string[]
+}
+
+function fingerprintOf (list: string, el: JsonObject): string | undefined {
+  try {
+    return fingerprint(ELEMENT_DEFS[list] as ElementKind, el)
+  } catch (e) {
+    if (e instanceof CanonicalError) return undefined
+    throw e
+  }
+}
+
+function sourcesOf (read: ReadOfp, names: Names | undefined): Source[] {
+  return landedOfpElements(read.doc).map(ref => {
+    const el = (read.doc[ref.list] as JsonObject[])[ref.index]
+    const id = el.id as string
+    const by = `${ref.list}[${ref.index}]`
+    if (names !== undefined) return { list: ref.list, id, by, el, matched: true, onlyFp: false, names: names.get(id) }
+    const asRead = (read.asRead[ref.list] as JsonObject[])[ref.index]
+    const ext = isJsonObject(asRead.extensions) ? asRead.extensions.simpledraw : undefined
+    const residue = asResidue(ext)
+    if (residue === undefined) return { list: ref.list, id, by, el, matched: false, onlyFp: false }
+    const matched = fingerprintOf(ref.list, asRead) === residue.fp
+    const onlyFp = isJsonObject(ext) && Object.keys(ext).length === 1
+    const usable = matched && !isMalformed(residue)
+    return { list: ref.list, id, by, el, residue, matched, onlyFp, ...(usable && residue.ids !== undefined ? { names: residue.ids } : {}) }
+  })
+}
+
+// The ids a residue that applies gives back: its element's own, the names in its
+// `ids`, and the element each of its entries names.
+function residueClaims (s: Source): string[] {
+  const out = [s.id, ...(s.names ?? [])]
+  if (s.residue !== undefined && !isMalformed(s.residue)) {
+    for (const p of [...Object.keys(s.residue.set ?? {}), ...(s.residue.unset ?? [])]) {
+      try {
+        const t = parsePointer(p)
+        if (t.length > 0) out.push(t[0])
+      } catch (e) {
+        if (!(e instanceof PointerError)) throw e
+      }
+    }
+  }
+  return out
+}
+
+type End = 'start' | 'end'
+interface WallEnd { s: Source, end: End, at: [number, number], name?: string, point?: string, group: number }
+
+// The elements rebuilt from core, before any residue: each wall as a line and its
+// two points, and each label with a position as a text. A wall end takes the point
+// its residue's `ids` names (the first end a name is claimed for, or another within
+// POINT_ID_DISTANCE of it); ends a corner connection joins within POINT_SHARING share
+// one point, which an end with no name takes from a named end it is joined to, or
+// which is given a new id. A residue that applies names its elements; every other
+// element is named by ids.ts.
+export function rebuildElements (read: ReadOfp, names?: Names): Rebuilt & { changed: string[] } {
+  const sources = sourcesOf(read, names)
+  const usable = (s: Source): boolean => s.matched && (s.residue === undefined || !isMalformed(s.residue))
+  const ids = new Ids()
+  for (const s of sources) if (usable(s)) for (const id of residueClaims(s)) ids.claim(id, s.by)
+  for (const s of sources) ids.claim(s.id, s.by)
+  for (const e of read.fileResidue?.elements ?? []) if (isJsonObject(e) && isString(e.id)) ids.claim(e.id, 'elements')
+
+  // Wall ends, joined into groups by the corners between them.
+  const walls = sources.filter(s => s.list === 'walls')
+  const ends: WallEnd[] = walls.flatMap(s => (['start', 'end'] as const).map((end, k) => {
+    const at = s.el[end] as [number, number]
+    const name = s.names?.[k]
+    return { s, end, at: [at[0], at[1]] as [number, number], ...(isString(name) ? { name } : {}), group: -1 }
+  }))
+  const parent = ends.map((_, i) => i)
+  const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i])))
+  const endOf = new Map(ends.map((e, i) => [`${e.s.by}:${e.end}`, i]))
+  const firstById = new Map<string, Source>()
+  for (const s of walls) if (!firstById.has(s.id)) firstById.set(s.id, s)
+  for (const s of walls) {
+    for (const c of Array.isArray(s.el.connections) ? s.el.connections : []) {
+      if (!isJsonObject(c) || (c.at !== 'start' && c.at !== 'end') || (c.toEnd !== 'start' && c.toEnd !== 'end') || !isString(c.to)) continue
+      const other = firstById.get(c.to)
+      if (other === undefined || other === s) continue
+      const a = endOf.get(`${s.by}:${c.at}`)!
+      const b = endOf.get(`${other.by}:${c.toEnd}`)!
+      if (Math.hypot(ends[a].at[0] - ends[b].at[0], ends[a].at[1] - ends[b].at[1]) <= POINT_SHARING) parent[find(a)] = find(b)
+    }
+  }
+  ends.forEach((e, i) => { e.group = find(i) })
+
+  // Named ends first: a name is a claim on the point.
+  const claims = new PointIds()
+  const pointAt = new Map<string, [number, number]>()
+  for (const e of ends) {
+    if (e.name === undefined || !claims.claim(e.name, e.at)) continue
+    e.point = e.name
+    if (!pointAt.has(e.name)) pointAt.set(e.name, e.at)
+  }
+
+  const elements: ById = {}
+  const owners = new Map<string, Set<string>>()
+  const own = (sdId: string, by: string): void => {
+    const set = owners.get(sdId)
+    if (set) set.add(by)
+    else owners.set(sdId, new Set([by]))
+  }
+  const groupPoint = new Map<number, string>()
+  for (const s of sources) {
+    if (s.list === 'walls') {
+      const lineId = usable(s) ? ids.take(s.id) : ids.own(s.id, 'l', s.by, s.id)
+      const mine = ends.filter(e => e.s === s)
+      for (const e of mine) {
+        if (e.point !== undefined) continue
+        const named = ends.find(o => o.group === e.group && o.point !== undefined && o.name === o.point)
+        if (named !== undefined) { e.point = named.point; continue }
+        let id = groupPoint.get(e.group)
+        if (id === undefined) {
+          const name = ends.filter(o => o.group === e.group && o.point === undefined).map(o => `${o.s.id}:${o.end}`).sort()[0]
+          id = ids.fresh('p', name)
+          groupPoint.set(e.group, id)
+          pointAt.set(id, e.at)
+        }
+        e.point = id
+      }
+      const [start, end] = mine
+      elements[lineId] = rebuildWall(s.el, lineId, start.point!, end.point!)
+      own(lineId, s.id)
+      for (const e of mine) {
+        if (!Object.hasOwn(elements, e.point!)) elements[e.point!] = rebuildPoint(e.point!, pointAt.get(e.point!)!)
+        own(e.point!, s.id)
+      }
+    } else if (s.list === 'labels') {
+      const textId = usable(s) ? ids.take(s.id) : ids.own(s.id, 't', s.by, s.id)
+      elements[textId] = rebuildText(s.el, textId)
+      own(textId, s.id)
+    }
+  }
+
+  const carriers: Carrier[] = sources.filter(s => s.residue !== undefined).map(s => ({ id: s.id, residue: s.residue!, matched: s.matched }))
+  const changed = sources.filter(s => s.residue !== undefined && !s.matched && !s.onlyFp).map(s => s.id)
+  return { elements, owners, carriers, changed }
 }
 
 // The file residue's `elements`: each goes in the array its `type` names, if the
@@ -323,6 +485,7 @@ export function rebuild (read: ReadOfp): { file: JsonObject, notes: RebuildNotes
     staleGuarded: [],
     dropped: [],
     repaired: [],
+    changed: [],
     conflicts: [],
     failed: [],
     attachmentsRemoved: [],
@@ -335,6 +498,7 @@ export function rebuild (read: ReadOfp): { file: JsonObject, notes: RebuildNotes
   const data = file.data as JsonObject
 
   const rebuilt = rebuildElements(read)
+  notes.changed = rebuilt.changed
   const applied = applyCarriers(rebuilt.elements, rebuilt.carriers, placementValidator(rebuilt.owners))
   notes.conflicts = applied.conflicts
   notes.failed = applied.failed

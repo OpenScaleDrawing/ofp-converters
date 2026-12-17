@@ -59,3 +59,17 @@ export const ITEM_TYPE_LABEL_SIZE = 0.1
 // sampling each span at CURVE_SAMPLES points.
 export const CURVE_HANDLE_TOLERANCE = 0.001
 export const CURVE_SAMPLES = 24
+
+// ---- Joins and text -------------------------------------------------------------
+
+// SimpleDraw cuts a mitred end square when the corner offset is longer than this
+// many times the wider of the two faces' widths.
+export const MITRE_FALLBACK_RATIO = 7.5
+// An unshared wall end abuts another wall's segment (a T) when it is within this
+// (m), plus that wall's width on the end's side, of the segment.
+export const T_TOLERANCE = 0.01
+// Two directions whose cross product is at most this are parallel; two whose dot
+// product is at most this are at right angles.
+export const ANGLE_EPSILON = 1e-9
+// Comparisons of computed lengths allow for this much floating-point error (m).
+export const LENGTH_EPSILON = 1e-9

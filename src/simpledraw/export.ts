@@ -11,20 +11,24 @@ import { READ_AS_VERSION } from '../ofp/defaults.ts'
 import { firstDifference } from '../util/diff.ts'
 import { sha256Hex } from '../util/hash.ts'
 import { CanonicalError, canonicalJson } from '../util/jcs.ts'
-import { clone, type Json, type JsonObject } from '../util/json.ts'
+import { clone, isJsonObject, type Json, type JsonObject } from '../util/json.ts'
 import { fileResidue } from './file-residue.ts'
 import { importOfp } from './import/index.ts'
 import { notesProblems } from './import/notes.ts'
 import { readOfp } from './import/read.ts'
-import { rebuild, type RebuildNotes } from './import/rebuild.ts'
+import { rebuild, rebuildElements, type RebuildNotes } from './import/rebuild.ts'
+import { ELEMENT_DEFS } from '../ofp/checks.ts'
+import { fingerprint, type ElementKind } from './fingerprint.ts'
+import { forward, type Forward } from './forward.ts'
+import { isEmpty, residueEntries, type ById } from './residue.ts'
+import { ApplyError } from '../util/diff.ts'
 import { unlandedSimpleDrawKinds } from './landed.ts'
 import { ARRAY_OF_TYPE, ELEMENT_ARRAYS, RefusedError, ValueRefusedError, loadSimpleDraw, parseSimpleDraw, type Removed, type Repair } from './load.ts'
 import { canvasFromView, forwardHeader, headerEntries, headerListed, rebuildHeader } from './sections/envelope.ts'
-import { ReportError, exportReport, fileLevelEntries, refusedExportReport, type Listed } from './report/build.ts'
+import { ReportError, elementEntries, exportReport, fileLevelEntries, refusedExportReport, type Listed } from './report/build.ts'
 import { HEADER_ID } from './report/kinds-export.ts'
-import type { Declaration } from './report/declarations.ts'
+import type { Declaration, EntryFacts } from './report/declarations.ts'
 import { formatReport, printable, type Report } from './report/format.ts'
-import { freePoints } from './sections/points.ts'
 
 // A file holding kinds this build does not convert yet.
 export class NotConvertedError extends RefusedError {
@@ -149,6 +153,48 @@ export function toOfpWithReport (input: string | Json, options: ExportOptions & 
   }
 }
 
+// The residue of each converted element: the difference between the SimpleDraw
+// elements the import path rebuilds from its core (named by its provenance, no
+// residue applied) and the originals, with the fingerprint of the core. An element
+// whose rebuild is exact and that names nothing carries none. Returns the core
+// with each residue in place, and the residue entries for the report.
+export function residues (fw: Forward, header: JsonObject, target: JsonObject, view: JsonObject): { lists: Record<string, JsonObject[]>, entries: EntryFacts[], rebuilt: ById } {
+  const lists: Record<string, JsonObject[]> = {}
+  const written = fw.converted.map(c => {
+    const el = clone(c.core)
+    ;(lists[c.list] ??= []).push(el)
+    return el
+  })
+  const bare: JsonObject = { ...clone(header), ...clone(lists) }
+  const names = new Map(fw.converted.filter(c => c.names !== undefined).map(c => [c.core.id as string, c.names!]))
+  const rebuilt = rebuildElements(readOfp(bare), names)
+  const originals = byId(target)
+  const loaded = byId(view)
+  const listOf = (el: JsonObject): string | undefined => (typeof el.type === 'string' ? ARRAY_OF_TYPE[el.type] : undefined)
+  const entries: EntryFacts[] = []
+  fw.converted.forEach((c, i) => {
+    const id = c.core.id as string
+    const mine = new Set(c.sdIds)
+    for (const [sd, by] of rebuilt.owners) if (by.has(id)) mine.add(sd)
+    const pick = (from: ById): ById => Object.fromEntries([...mine].filter(k => Object.hasOwn(from, k)).map(k => [k, from[k]]))
+    let e
+    try {
+      e = residueEntries(pick(rebuilt.elements), pick(originals))
+    } catch (err) {
+      if (err instanceof ApplyError) throw new WriteCheckError(`the residue of ${id} cannot be written: ${err.message}`)
+      throw err
+    }
+    entries.push(...elementEntries({ entries: e, original: originals, loaded, rebuilt: rebuilt.elements, file: target, loadedFile: view, listOf }))
+    if (isEmpty(e, c.names)) return
+    const r: JsonObject = { fp: fingerprint(ELEMENT_DEFS[c.list] as ElementKind, c.core) }
+    if (c.names !== undefined) r.ids = [...c.names]
+    if (Object.keys(e.set).length > 0) r.set = e.set
+    if (e.unset.length > 0) r.unset = e.unset
+    written[i].extensions = { simpledraw: r }
+  })
+  return { lists, entries, rebuilt: rebuilt.elements }
+}
+
 export function toOfp (input: string | Json, options: ExportOptions = {}): ExportResult {
   const original = typeof input === 'string' ? parseSimpleDraw(input) : input
   const lv = loadSimpleDraw(original)
@@ -161,7 +207,10 @@ export function toOfp (input: string | Json, options: ExportOptions = {}): Expor
   // gives a view with no area.
   if (canvas === undefined) throw new ValueRefusedError([`a canvas ${String(lv.view.width)} by ${String(lv.view.height)} m is too small to write as a view`])
   const { set, unset, guard } = headerEntries(lv.target, core, canvas)
-  const elements: Json[] = freePoints(lv.target).map(p => clone(p))
+  const fw = forward(lv)
+  const elements: Json[] = fw.held.map(p => clone(p))
+  const withResidues = residues(fw, core, lv.target, lv.view)
+  Object.assign(core, withResidues.lists)
 
   // The import path, run on the core just written with the header's residue and
   // the elements with no core form, gives the order every array is rebuilt in.
@@ -181,19 +230,36 @@ export function toOfp (input: string | Json, options: ExportOptions = {}): Expor
   const checkedSha256 = writeTimeCheck(bytes, lv.target)
 
   const listed: Listed = new Map()
+  for (const [k, ids] of fw.listed) listed.set(k, new Set(ids))
   for (const k of headerListed(lv.view)) listed.set(k, new Set([...(listed.get(k) ?? []), HEADER_ID]))
-  const entries = fileLevelEntries({
-    target: lv.target,
-    loaded: lv.view,
-    rebuiltHeader: rebuildHeader(core, canvas),
-    header: { set, unset },
-    elements: elements as JsonObject[],
-    listOf: el => (typeof el.type === 'string' ? ARRAY_OF_TYPE[el.type] : undefined)
-  })
+  const entries = [
+    ...fileLevelEntries({
+      target: lv.target,
+      loaded: lv.view,
+      rebuiltHeader: rebuildHeader(core, canvas),
+      header: { set, unset },
+      elements: elements as JsonObject[],
+      listOf: el => (typeof el.type === 'string' ? ARRAY_OF_TYPE[el.type] : undefined)
+    }),
+    ...withResidues.entries
+  ]
   const report = exportReport(
     { original: original as JsonObject, removed: lv.removed, attachmentsRemoved: lv.attachmentsRemoved, listed, entries },
     options.names ?? { input: 'input', output: 'input.ofp.json' },
     options.declarations
   )
   return { ofp, bytes, checkedSha256, removed: lv.removed, attachmentsRemoved: lv.attachmentsRemoved, repairs: lv.repairs, report, reportText: formatReport(report) }
+}
+
+// The elements of a SimpleDraw file by id: the first element with each id, in the
+// format's array order.
+export function byId (file: JsonObject): ById {
+  const data = isJsonObject(file.data) ? file.data : {}
+  const out: ById = {}
+  for (const list of ELEMENT_ARRAYS) {
+    for (const el of Array.isArray(data[list]) ? data[list] : []) {
+      if (isJsonObject(el) && typeof el.id === 'string' && !Object.hasOwn(out, el.id)) out[el.id] = el
+    }
+  }
+  return out
 }

@@ -8,6 +8,8 @@
 // returned as `unknown:<detail>`, which no step lists, so anything reading the step
 // table fails on it rather than guessing.
 
+import { POINT_SHARING } from './constants.ts'
+
 export type Json = null | boolean | number | string | Json[] | { [k: string]: Json }
 type Obj = { [k: string]: Json }
 
@@ -63,10 +65,18 @@ export function simpledrawKinds (file: unknown): ClassifiedElement[] {
 
   const lineType = new Map<string, string>()
   const usedPoints = new Set<string>()
+  const at = new Map<string, [number, number]>()
+  for (const p of arr('points')) {
+    if (isObj(p) && typeof p.id === 'string' && typeof p.x === 'number' && typeof p.y === 'number' && !at.has(p.id)) at.set(p.id, [p.x, p.y])
+  }
+  const zeroLength = new Set<string>()
   for (const l of arr('lines')) {
     if (!isObj(l)) continue
     if (typeof l.id === 'string') lineType.set(l.id, str(l.lineType) ?? 'line')
     for (const k of ['start', 'end']) if (typeof l[k] === 'string') usedPoints.add(l[k] as string)
+    const a = typeof l.start === 'string' ? at.get(l.start) : undefined
+    const b = typeof l.end === 'string' ? at.get(l.end) : undefined
+    if (typeof l.id === 'string' && a !== undefined && b !== undefined && Math.hypot(a[0] - b[0], a[1] - b[1]) <= POINT_SHARING) zeroLength.add(l.id)
   }
   for (const c of arr('curves')) {
     if (isObj(c) && Array.isArray(c.points)) for (const p of c.points) if (typeof p === 'string') usedPoints.add(p)
@@ -75,13 +85,13 @@ export function simpledrawKinds (file: unknown): ClassifiedElement[] {
   for (const list of SD_ARRAYS) {
     arr(list).forEach((el, index) => {
       const id = isObj(el) && typeof el.id === 'string' ? el.id : undefined
-      out.push({ list, index, id, kinds: isObj(el) ? elementKinds(list, el, lineType, usedPoints) : [`unknown:${list}-not-an-object`] })
+      out.push({ list, index, id, kinds: isObj(el) ? elementKinds(list, el, lineType, usedPoints, zeroLength) : [`unknown:${list}-not-an-object`] })
     })
   }
   return out
 }
 
-function elementKinds (list: string, el: Obj, lineType: Map<string, string>, usedPoints: Set<string>): string[] {
+function elementKinds (list: string, el: Obj, lineType: Map<string, string>, usedPoints: Set<string>, zeroLength: Set<string>): string[] {
   switch (list) {
     case 'points':
       // A point named by a line or curve belongs to that element, not a kind of its own.
@@ -102,7 +112,11 @@ function elementKinds (list: string, el: Obj, lineType: Map<string, string>, use
       const t = str(el.itemType)
       if (t !== 'door' && t !== 'window') return [`unknown:lineItem-${t ?? 'no-itemType'}`]
       const host = typeof el.line === 'string' ? lineType.get(el.line) : undefined
-      return host === 'line' ? [t, 'opening-on-line'] : [t]
+      if (host === 'line') return [t, 'opening-on-line']
+      // A door or window on a wall of no length has no core form: it is kept whole,
+      // with its wall, and is not converted as a door or window.
+      if ((host === 'externalWall' || host === 'internalWall') && zeroLength.has(el.line as string)) return ['opening-on-zero-length-wall']
+      return [t]
     }
     case 'items': {
       const t = str(el.itemType)

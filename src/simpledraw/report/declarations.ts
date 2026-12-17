@@ -18,8 +18,10 @@
 import { valueAt } from '../../util/diff.ts'
 import { isJsonObject, jsonEqual, type Json, type JsonObject } from '../../util/json.ts'
 import { lineTracks } from '../kinds.ts'
-import { CSS_COLOURS } from '../css-colours.ts'
-import { isElementArray, isLoadableColour } from '../load.ts'
+import { colourKey } from '../colour.ts'
+import { isElementArray } from '../load.ts'
+
+export { colourKey }
 
 // One residue entry, with what the rows read to decide it.
 export interface EntryFacts {
@@ -106,16 +108,6 @@ const isText = (e: EntryFacts): boolean => e.list === 'texts'
 const isElectrical = (e: EntryFacts): boolean => e.list === 'items' && (itemType(e) ?? '').startsWith('electrical')
 
 // ---- Conditions -----------------------------------------------------------------
-
-// Colours compare as the colour they name: a CSS name as its hex value, `#rgb` as
-// `#rrggbb`, without regard to case. A colour with an alpha byte keeps it, so it
-// never equals one without (whether the app draws the alpha is not known).
-export function colourKey (v: Json | undefined): Json | undefined {
-  if (typeof v !== 'string' || !isLoadableColour(v)) return v
-  const s = v.toLowerCase()
-  if (Object.hasOwn(CSS_COLOURS, s)) return CSS_COLOURS[s]
-  return /^#[0-9a-f]{3,4}$/.test(s) ? `#${[...s.slice(1)].map(c => c + c).join('')}` : s
-}
 
 // Whether SimpleDraw draws the stored value the same as the rebuilt one: the
 // value the load reads (with the row's default, or the forward rule's, for an

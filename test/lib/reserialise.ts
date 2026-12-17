@@ -19,9 +19,21 @@ export const OTHER_NAMESPACE = 'othertool'
 export const OTHER_VIEW = 'othertool-view'
 
 // The oracle's constant defaults for an element of `kind` that it does not state,
-// written out. A path with `*` is written at every index the element has.
-function writeDefaults (kind: string, element: JsonObject, oracle: readonly OracleEntry[]): void {
+// written out. A path with `*` is written at every index the element has. A
+// default whose writing would make a valid element invalid (one inside an object
+// the element must not have, such as a label's `attachment` beside its
+// `position`) is not written: another tool writes only what OFP allows.
+function writeDefaults (kind: string, element: JsonObject, oracle: readonly OracleEntry[], list?: string): void {
   for (const e of oracle) {
+    if (list !== undefined && validateElement(list, element).length === 0) {
+      const before = clone(element)
+      writeDefaults(kind, element, [e])
+      if (validateElement(list, element).length > 0) {
+        for (const k of Object.keys(element)) delete element[k]
+        Object.assign(element, before)
+      }
+      continue
+    }
     if (e.kind !== kind && e.kind !== 'element') continue
     if (!Object.hasOwn(e, 'value')) continue
     for (const tokens of expand(element, parsePointer(e.path))) {
@@ -80,7 +92,7 @@ export function reserialise (doc: JsonObject, oracle: readonly OracleEntry[], ro
     if (!Array.isArray(arr)) continue
     for (const el of arr) {
       if (!isJsonObject(el)) continue
-      writeDefaults(kind, el, oracle)
+      writeDefaults(kind, el, oracle, list)
       if (!Object.hasOwn(el, 'derived')) {
         el.derived = {}
         if (validateElement(list, el).length > 0) delete el.derived

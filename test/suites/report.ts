@@ -93,6 +93,7 @@ const quietNotes = (): RebuildNotes => ({
   staleGuarded: [],
   dropped: [],
   repaired: [],
+  changed: [],
   conflicts: [],
   failed: [],
   attachmentsRemoved: [],

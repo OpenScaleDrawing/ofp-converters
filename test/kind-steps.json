@@ -3,6 +3,7 @@
     "point": 4,
     "wall": 6,
     "text": 6,
+    "opening-on-zero-length-wall": 6,
     "door": 7,
     "window": 7,
     "item": 8,

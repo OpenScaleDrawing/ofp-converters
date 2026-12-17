@@ -4,10 +4,13 @@
 // converted yet, rather than drop them silently. The kind names are those of
 // kinds.ts. This file goes once every kind is converted.
 
+import { validateElement } from '../ofp/checks.ts'
+import { isJsonObject, type Json } from '../util/json.ts'
 import { ofpKinds, simpledrawKinds } from './kinds.ts'
+import { isZeroLength } from './sections/walls.ts'
 
-export const LANDED_SIMPLEDRAW: ReadonlySet<string> = new Set(['point'])
-export const LANDED_OFP: ReadonlySet<string> = new Set(['view'])
+export const LANDED_SIMPLEDRAW: ReadonlySet<string> = new Set(['point', 'wall', 'text', 'opening-on-zero-length-wall'])
+export const LANDED_OFP: ReadonlySet<string> = new Set(['view', 'wall', 'label'])
 
 // The SimpleDraw kinds in a file that this build does not convert, each once, in
 // the order first met.
@@ -17,14 +20,36 @@ export function unlandedSimpleDrawKinds (file: unknown): string[] {
   return [...out]
 }
 
+export interface OfpElementRef { list: string, index: number, id: string | undefined, kind: string }
+
+const isPoint = (v: Json | undefined): v is [number, number] =>
+  Array.isArray(v) && v.length === 2 && v.every(x => typeof x === 'number')
+
+// Why an element of a landed kind is not converted yet: the repairs that make an
+// invalid element valid, and the rule for a wall of no length, come later in the
+// build. Until then such an element is listed with those of kinds not converted.
+function notYet (list: string, el: Json): boolean {
+  if (validateElement(list, el).length > 0) return true
+  if (list === 'walls' && isJsonObject(el) && isPoint(el.start) && isPoint(el.end)) return isZeroLength(el.start, el.end)
+  return false
+}
+
 // The OFP elements of a file that this build does not convert: list, index, id
 // and kind. A top-level array OFP does not define holds no OFP elements.
-export function unlandedOfpElements (doc: unknown): { list: string, index: number, id: string | undefined, kind: string }[] {
-  const out: { list: string, index: number, id: string | undefined, kind: string }[] = []
+export function unlandedOfpElements (doc: unknown): OfpElementRef[] {
+  const out: OfpElementRef[] = []
   for (const el of ofpKinds(doc)) {
     if (el.kinds.some(k => k.startsWith('unknown:list-'))) continue
     const kind = el.kinds.find(k => !LANDED_OFP.has(k))
     if (kind !== undefined) out.push({ list: el.list, index: el.index, id: el.id, kind })
+    else if (el.list !== 'views' && notYet(el.list, (doc as Record<string, Json[]>)[el.list][el.index])) out.push({ list: el.list, index: el.index, id: el.id, kind: el.kinds[0] })
   }
   return out
+}
+
+// The OFP elements of a file this build converts, by list, in list order.
+export function landedOfpElements (doc: unknown): OfpElementRef[] {
+  const not = new Set(unlandedOfpElements(doc).map(r => `${r.list}\u0000${r.index}`))
+  return ofpKinds(doc).filter(el => el.list !== 'views' && !el.kinds.some(k => k.startsWith('unknown:')) && !not.has(`${el.list}\u0000${el.index}`))
+    .map(el => ({ list: el.list, index: el.index, id: el.id, kind: el.kinds[0] }))
 }

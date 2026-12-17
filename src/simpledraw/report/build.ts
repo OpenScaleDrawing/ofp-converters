@@ -355,6 +355,7 @@ function found (notes: RebuildNotes, asRead: JsonObject): Found[] {
   for (const n of notes.notConverted) add({ key: 'not-converted', ids: [ofpRef(n.list, n.index, n.id)] })
 
   // Carriers are OFP elements, named by id.
+  if (notes.changed.length > 0) add({ key: 'changed-by-another-tool', ids: notes.changed.map(id => ({ id })) })
   const restored = [...notes.conflicts.map(c => c.other), ...notes.failed.map(f => f.carrier)]
   if (restored.length > 0) add({ key: 'not-restored', ids: restored.map(id => ({ id })) })
 

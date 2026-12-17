@@ -1,0 +1,95 @@
+// The forward rules of every kind this build converts, run over a file as the app
+// loads it: the OFP core of each element, with its provenance (the SimpleDraw
+// elements it absorbs, and the names its residue's `ids` give back), the
+// SimpleDraw elements with no core form, kept whole for the file residue, and
+// the elements each Listed kind counts. Joins are worked out over the whole file,
+// every line counting, whichever lines are converted.
+
+import { isJsonObject, type JsonObject } from '../util/json.ts'
+import { ELEMENT_ARRAYS, type LoadView } from './load.ts'
+import { simpledrawKinds } from './kinds.ts'
+import { wallJoins } from './sections/joins.ts'
+import { freePoints } from './sections/points.ts'
+import { forwardText } from './sections/text.ts'
+import { coordsOf, forwardWall, isWallLine, lineIsZeroLength, pointsById } from './sections/walls.ts'
+
+export interface Converted {
+  list: 'walls' | 'labels'
+  core: JsonObject
+  // The SimpleDraw ids the element absorbs: the element's own, then the points
+  // its rebuild makes, in the order of its residue's `ids`.
+  sdIds: string[]
+  names?: string[]
+}
+
+export interface Forward {
+  converted: Converted[]
+  // SimpleDraw elements with no core form, whole, as the file holds them, in the
+  // format's array order.
+  held: JsonObject[]
+  // Kind → the SimpleDraw ids it counts.
+  listed: Map<string, Set<string>>
+}
+
+const arr = (file: JsonObject, list: string): JsonObject[] => {
+  const data = isJsonObject(file.data) ? file.data : {}
+  return (Array.isArray(data[list]) ? data[list] : []).filter(isJsonObject)
+}
+
+// `include` says whether an element (by its array and the element as loaded) is
+// one to convert; the whole-file export converts every element, the partial export
+// only those of landed kinds.
+export function forward (lv: LoadView, include: (list: string, el: JsonObject) => boolean = () => true): Forward {
+  const view = lv.view
+  const points = pointsById(view)
+  const joins = wallJoins(view)
+  const converted: Converted[] = []
+  const listed = new Map<string, Set<string>>()
+  const count = (kind: string, id: string): void => { listed.set(kind, new Set([...(listed.get(kind) ?? []), id])) }
+
+  // Walls of no length, and the points only they use, are kept whole with their
+  // doors and windows.
+  const zeroLength = new Set<string>()
+  const usedElsewhere = new Set<string>()
+  for (const l of arr(view, 'lines')) {
+    const zero = isWallLine(l) && lineIsZeroLength(l, points)
+    if (zero && include('lines', l)) zeroLength.add(l.id as string)
+    else for (const k of ['start', 'end']) if (typeof l[k] === 'string') usedElsewhere.add(l[k] as string)
+  }
+  for (const c of arr(view, 'curves')) for (const k of Array.isArray(c.points) ? c.points : []) if (typeof k === 'string') usedElsewhere.add(k)
+
+  for (const l of arr(view, 'lines')) {
+    const id = l.id as string
+    if (!isWallLine(l) || zeroLength.has(id) || !include('lines', l)) continue
+    const start = coordsOf(points.get(l.start as string))!
+    const end = coordsOf(points.get(l.end as string))!
+    const core = forwardWall(l, start, end)
+    const connections = joins.connections.get(id)
+    if (connections !== undefined && connections.length > 0) core.connections = connections.map(c => ({ ...c }))
+    const names = [l.start as string, l.end as string]
+    converted.push({ list: 'walls', core, sdIds: [id, ...names], names })
+    if (joins.corners.has(id)) count('wall corners', id)
+  }
+  const kinds = new Map(simpledrawKinds(view).filter(k => k.list === 'texts').map(k => [k.index, k.kinds]))
+  arr(view, 'texts').forEach((t, i) => {
+    if (!(kinds.get(i) ?? []).includes('text') || !include('texts', t)) return
+    converted.push({ list: 'labels', core: forwardText(t), sdIds: [t.id as string] })
+  })
+
+  // Held whole: points no line or curve uses, walls of no length, the points only
+  // they use, and the doors and windows on them; as the file holds them.
+  const freeIds = new Set(freePoints(lv.target).map(p => p.id))
+  const held: JsonObject[] = []
+  for (const list of ELEMENT_ARRAYS) {
+    for (const el of arr(lv.target, list)) {
+      const id = el.id as string
+      const keep = (list === 'points' && ((freeIds.has(id) && include('points', el)) || (!usedElsewhere.has(id) && arr(view, 'lines').some(l => zeroLength.has(l.id as string) && (l.start === id || l.end === id))))) ||
+        (list === 'lines' && zeroLength.has(id)) ||
+        (list === 'lineItems' && typeof el.line === 'string' && zeroLength.has(el.line))
+      if (!keep) continue
+      held.push(el)
+      if (list === 'lineItems') count('openings', id)
+    }
+  }
+  return { converted, held, listed }
+}
