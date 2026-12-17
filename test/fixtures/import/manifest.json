@@ -144,7 +144,7 @@
   "llm-own-sketch-2/oracle.json": "34c97810acda4de4e0dee0c1b51b44f120f5f5418df30efd66d5bc7cffe3a5b5",
   "llm-pd-sample-floorplan/oracle.json": "b134ecb6c76cebf7f1555e4f68a27fbbb4699b348fbff731ac87479a333e9243",
   "ofp-example-01/oracle.json": "971b4fa4819d1664486d720697e263bcd43493f7254b8065824dd5de36aa2984",
-  "ofp-example-02/oracle.json": "f4dc944a5d78df2910e7d4739d244648d1d853428f84ba322037c70dac216b79",
+  "ofp-example-02/oracle.json": "c99124077ebfb162d389af556bcca44f750483d3ad49d964e0187c2ea3cc99d4",
   "ofp-example-03/oracle.json": "5b5e352f67ed99d466b94eb42ee4b045cf065371d15243a12389711938f9b97c",
   "point-join-1e-5/expected.json": "527ac592045860ee7f0eef94279e1bfe63d3b204485e858a637675dde513d100",
   "point-join-1e-5/expected.loss-report.txt": "862dd2f46a69b94fce911d1d45c065f6174cbaf1e7d96c41f0ac58a3013881e0",
