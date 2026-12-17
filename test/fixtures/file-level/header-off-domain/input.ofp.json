@@ -17,7 +17,7 @@
         "/data/saved": true
       },
       "unset": [ "/data", "/data/texts", "" ],
-      "guard": { "/width": "4c3c81f6fa36cd27" }
+      "guard": { "/width": "7d93f0423d73b291" }
     }
   }
 }
