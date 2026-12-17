@@ -124,7 +124,9 @@ export default function suite (): Case[] {
       // inside face is trimmed 0.187 m (whole 0.193 m), under 7.5 × 0.05 and A's
       // length: A mitres, and so does B; a corner, nothing reported. Bent the other
       // way, A's outside face is trimmed by as much, past A's 1 m (min(2.25, 1)), so A
-      // is cut square while B mitres: a corner, both walls reported.
+      // is cut square while B mitres: a corner, both walls reported. The same with
+      // the widths swapped, 0.05 m outside and 0.3 m inside, bent the first way: now
+      // the inside face is the one trimmed past A's length, and squares A alone.
       id: 'tolerance/mitre-fallback/trim-or-extension',
       run (c) {
         const extended = exporting(corner(-150, 1, 0.3, false, 0.05), 'a 1 m wall bent by 150 degrees, its outside face extended')
@@ -133,7 +135,17 @@ export default function suite (): Case[] {
         const trimmed = exporting(corner(150, 1, 0.3, false, 0.05), 'a 1 m wall bent by 150 degrees, its outside face trimmed')
         check(show(connections(wall(trimmed.ofp, 'l-CnWallB001'))) === show(B_ON_A) && show(corners(trimmed)) === show(['l-CnWallA001', 'l-CnWallB001']),
           `trimmed: ${show(allConnections(trimmed))}, corners ${show(corners(trimmed))}`)
-        c.count(2)
+        const swapped = drawing({
+          points: [point('p-CnStart001', -1, 0), point('p-CnCorner01', 0, 0), point('p-CnFar00001', 5 * Math.cos(-150 * Math.PI / 180), 5 * Math.sin(-150 * Math.PI / 180))],
+          lines: [
+            externalWall('l-CnWallA001', 'p-CnStart001', 'p-CnCorner01', { outsideWidth: 0.05, insideWidth: 0.3 }),
+            externalWall('l-CnWallB001', 'p-CnCorner01', 'p-CnFar00001', { outsideWidth: 0.05, insideWidth: 0.3 })
+          ]
+        })
+        const inside = exporting(swapped, 'a 1 m wall bent by 150 degrees, its inside face trimmed')
+        check(show(connections(wall(inside.ofp, 'l-CnWallB001'))) === show(B_ON_A) && show(corners(inside)) === show(['l-CnWallA001', 'l-CnWallB001']),
+          `inside face trimmed: ${show(allConnections(inside))}, corners ${show(corners(inside))}`)
+        c.count(3)
       }
     },
     {
