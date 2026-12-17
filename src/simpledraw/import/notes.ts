@@ -3,6 +3,7 @@
 // moved. The export applies this to its own import of what it writes.
 
 import type { RebuildNotes } from './rebuild.ts'
+import { CANVAS_VIEW_ID } from '../sections/envelope.ts'
 
 // Each thing `notes` records that an import of an unchanged file must not, in a
 // stated form; empty if there is none. `allow.staleGuarded` lists header entries
@@ -23,7 +24,7 @@ export function notesProblems (n: RebuildNotes, allow: { staleGuarded?: string[]
   if (stale.length > 0) out.push(`staleGuarded: ${JSON.stringify(stale)}`)
   const missing = (allow.staleGuarded ?? []).filter(p => !n.staleGuarded.includes(p))
   if (missing.length > 0) out.push(`expected the guard of ${JSON.stringify(missing)} to be stale`)
-  if (!n.canvas.fromView) out.push('the canvas did not come from the canvas view')
+  if (n.canvas.fromView !== CANVAS_VIEW_ID) out.push(`the canvas did not come from the ${CANVAS_VIEW_ID} view`)
   if (n.canvas.notABox || n.canvas.clamped) out.push(`canvas: ${JSON.stringify(n.canvas)}`)
   if (n.canvas.move[0] !== 0 || n.canvas.move[1] !== 0) out.push(`moved by ${JSON.stringify(n.canvas.move)}`)
   if (n.otherVersion !== undefined) out.push(`read as another version: ${n.otherVersion}`)

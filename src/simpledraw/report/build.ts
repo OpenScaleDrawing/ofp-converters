@@ -13,8 +13,8 @@ import type { RebuildNotes } from '../import/rebuild.ts'
 import type { Refusal } from '../import/read.ts'
 import { ELEMENT_ARRAYS, type Removed } from '../load.ts'
 import type { ById } from '../residue.ts'
-import { firstViewId } from '../import/not-carried.ts'
-import { CANVAS_VIEW_ID } from '../sections/envelope.ts'
+import { namesAView } from '../import/not-carried.ts'
+import { canvasViewOf } from '../sections/envelope.ts'
 import { DECLARATIONS, chairsOf, type Declaration, type EntryFacts } from './declarations.ts'
 import { EXPORT_SECTIONS, IMPORT_SECTIONS, REFUSED_SECTION, baseName, counted, type Report, type ReportLine } from './format.ts'
 import { CATCH_ALL, HEADER_ID, KEPT_KEYS, KEPT_KINDS, LOST_ATTACHMENTS, LOST_DROPPED } from './kinds-export.ts'
@@ -244,6 +244,8 @@ export interface Found {
   count?: number
   list?: string
   detail?: string
+  // The view a file-level line names.
+  view?: string
 }
 
 const OFP_LISTS = [...Object.keys(ELEMENT_DEFS), 'levels', 'views']
@@ -288,7 +290,7 @@ function found (notes: RebuildNotes, asRead: JsonObject): Found[] {
   const met = (id: string): Ref => ({ id, at: 'met' })
 
   if (notes.otherVersion !== undefined) add({ key: 'version', ids: [], detail: notes.otherVersion })
-  if (notes.canvas.notABox) add({ key: 'canvas-not-a-box', ids: [] })
+  if (notes.canvas.notABox) add({ key: 'canvas-not-a-box', ids: [], detail: notes.canvas.fromView })
   if (notes.canvas.clamped) add({ key: 'canvas-clamped', ids: [] })
   const [dx, dy] = notes.canvas.move
   if (dx !== 0 || dy !== 0) add({ key: 'moved', ids: [], detail: `${formatNumber(dx)}, ${formatNumber(dy)}` })
@@ -301,6 +303,7 @@ function found (notes: RebuildNotes, asRead: JsonObject): Found[] {
   const canvasProperties: string[] = []
   const notLists: string[] = []
   const views = Array.isArray(asRead.views) ? asRead.views : []
+  const canvasView = canvasViewOf(asRead)
   const compasses = Array.isArray(asRead.compasses) ? asRead.compasses : []
   for (const c of notes.notCarried) {
     const t = parsePointer(c.pointer)
@@ -328,10 +331,7 @@ function found (notes: RebuildNotes, asRead: JsonObject): Found[] {
       case 'defaultView': {
         const dv = asRead.defaultView
         if (typeof dv !== 'string') wrongType('defaultView')
-        else if (!views.some(v => isJsonObject(v) && v.id === dv)) add({ key: 'default-view-missing', ids: [] })
-        // A default view other than the first, and other than the canvas view the
-        // canvas is taken from, is lost: SimpleDraw opens on its canvas.
-        else if (dv !== firstViewId(asRead.views)) add({ key: 'default-view', ids: [], detail: dv })
+        else if (!namesAView(asRead.views, dv)) add({ key: 'default-view-missing', ids: [] })
         else noLine()
         break
       }
@@ -347,7 +347,7 @@ function found (notes: RebuildNotes, asRead: JsonObject): Found[] {
     }
   }
   if (notLists.length > 0) add({ key: 'list-not-a-list', ids: sorted(notLists).map(met) })
-  if (canvasProperties.length > 0) add({ key: 'canvas-view-properties', ids: [], detail: sorted(canvasProperties).join(', ') })
+  if (canvasProperties.length > 0) add({ key: 'canvas-view-properties', ids: [], view: canvasView?.id as string, detail: sorted(canvasProperties).join(', ') })
   if (metadata.length > 0) add({ key: 'metadata', ids: [], detail: sorted(metadata).join(', ') })
   if (unknownProperties.length > 0) add({ key: 'unknown-properties', ids: [], detail: sorted(unknownProperties).join(', ') })
   if (extensions.length > 0) add({ key: 'file-extensions', ids: [], detail: sorted(extensions).join(', ') })
@@ -380,10 +380,12 @@ function found (notes: RebuildNotes, asRead: JsonObject): Found[] {
   return out
 }
 
-function lineOf (kind: ImportKind, f: { ids: string[], count?: number, list?: string, detail?: string }): ReportLine {
+function lineOf (kind: ImportKind, f: { ids: string[], count?: number, list?: string, detail?: string, view?: string }): ReportLine {
   const fill = (s: string, n: number): string => {
     const noun = f.list !== undefined && Object.hasOwn(NOUNS, f.list) ? NOUNS[f.list][n === 1 ? 0 : 1] : n === 1 ? 'element' : 'elements'
-    return s.replaceAll('{noun}', noun).replaceAll('{detail}', f.detail ?? '')
+    // One pass, so a value from the file is never read as a placeholder.
+    const values: Record<string, string> = { noun, view: f.view ?? '', detail: f.detail ?? '' }
+    return s.replace(/\{(noun|view|detail)\}/g, (_, k: string) => values[k])
   }
   if (kind.line !== undefined) return { text: fill(kind.line, 1) }
   const n = f.count ?? f.ids.length
@@ -425,7 +427,7 @@ export function importSections (all: readonly Found[], order: (refs: Iterable<Re
   return IMPORT_SECTIONS.map(title => ({ title, lines: sections.get(title)! }))
 }
 
-export const CANVAS_FROM_VIEW = `Canvas taken from the file's ${CANVAS_VIEW_ID} view`
+export const canvasFromViewLine = (view: string): string => `Canvas taken from the file's ${view} view`
 
 // Throws ReportError for a note the report has no line for.
 export function importReport (notes: RebuildNotes, asRead: JsonObject, names: { input: string, output: string }): Report {
@@ -433,7 +435,7 @@ export function importReport (notes: RebuildNotes, asRead: JsonObject, names: { 
     direction: 'import',
     input: baseName(names.input),
     output: baseName(names.output),
-    opening: notes.canvas.fromView ? [CANVAS_FROM_VIEW] : [],
+    opening: notes.canvas.fromView !== undefined ? [canvasFromViewLine(notes.canvas.fromView)] : [],
     sections: importSections(found(notes, asRead), sortBy(ranks(asRead, OFP_LIST_ORDER)))
   }
 }

@@ -100,7 +100,7 @@ const quietNotes = (): RebuildNotes => ({
   notConverted: [],
   rotationsTooLarge: [],
   notCarried: [],
-  canvas: { fromView: true, notABox: false, clamped: false, move: [0, 0] }
+  canvas: { fromView: 'simpledraw.canvas', notABox: false, clamped: false, move: [0, 0] }
 })
 const names = { input: 'in.ofp.json', output: 'in.json' }
 const importText = (notes: RebuildNotes, doc: JsonObject = ofpFile()): string => bodyOf(formatReport(importReport(notes, doc, names)))
@@ -437,7 +437,7 @@ export default function suite (s: SuiteContext): Case[] {
           notConverted: [{ list: 'walls', index: 0, id: 'w-1', kind: 'wall' }],
           notCarried: ['/metadata/generator', '/metadata/author', '/metadata/northAngle', '/displayUnits', '/views/0/name', '/views/1', '/defaultView', '/sparkle', '/extensions/other']
             .map(pointer => ({ pointer, reason: '' })),
-          canvas: { fromView: true, notABox: true, clamped: true, move: [-5, -5] }
+          canvas: { fromView: 'simpledraw.canvas', notABox: true, clamped: true, move: [-5, -5] }
         }
         sameText('every file-level line', importText(notes, doc), [
           'Canvas taken from the file\'s simpledraw.canvas view',
@@ -476,15 +476,15 @@ export default function suite (s: SuiteContext): Case[] {
         // One guarded property; a compass that keeps north; a list that is not a list.
         const one = importText({ ...quietNotes(), staleGuarded: ['/description'], notCarried: [{ pointer: '/metadata/northAngle', reason: '' }, { pointer: '/walls', reason: '' }] },
           ofpFile({ compasses: [{ id: 'c-1' }], walls: {} }))
-        const other = importText({ ...quietNotes(), notCarried: [{ pointer: '/views/1', reason: '' }, { pointer: '/defaultView', reason: '' }] },
+        const other = importText({ ...quietNotes(), notCarried: [{ pointer: '/views/1', reason: '' }] },
           ofpFile({ views: [{ id: 'simpledraw.canvas', bounds: [[-5, -5], [5, -5], [5, 5], [-5, 5]] }, { id: 'v-plan' }], defaultView: 'v-plan' }))
         // The guarded properties are named in the report's order, whatever order the
         // file residue's entries are in.
         const guarded = (stale: string[]): string => sectionOf(importText({ ...quietNotes(), staleGuarded: stale }), 'Lost').join('\n')
         sameText('guarded properties in the report\'s order', guarded(['/height', '/units', '/name']), guarded(['/name', '/units', '/height']))
         sameText('guarded properties named', guarded(['/height', '/units', '/name']), '  The drawing\'s name, units and canvas were changed by another tool; their original form was not restored')
-        sameText('another view as the default', other.split('\n').slice(6, 9).join('\n'),
-          '  1 view: its rules and bounds\n      v-plan\n  The file\'s default view, v-plan: SimpleDraw opens on its canvas')
+        // A default view with no bounds has no line of its own: it is a view like any other.
+        sameText('another view as the default', sectionOf(other, 'Lost').join('\n'), '  1 view: its rules and bounds\n      v-plan')
         sameText('one guarded property', one, [
           'Canvas taken from the file\'s simpledraw.canvas view', '', 'Repaired',
           '  1 element list written as something other than a list, read as absent', '      walls', '', 'Lost',
@@ -728,25 +728,77 @@ export default function suite (s: SuiteContext): Case[] {
     }
   })
 
-  // ---- The default view -------------------------------------------------------------------
+  // ---- The default view gives the canvas ---------------------------------------------------
+  // The canvas comes from the default view when its bounds give one, else from the
+  // simpledraw.canvas view when its bounds do, else from the content. The report's
+  // opening line names the view it came from; the default view has no line of its
+  // own, and the canvas view the canvas is not taken from is lost like any other.
   cases.push({
     id: 'report/import/default-view',
-    run () {
+    run (c) {
       const canvas = { id: 'simpledraw.canvas', bounds: [[-5, -5], [5, -5], [5, 5], [-5, 5]] }
-      const lost = (views: Json[], defaultView: string): string[] => {
-        const r = importOfp(JSON.stringify(ofpFile({ views, defaultView })))
+      const plan = (bounds?: Json, extra: JsonObject = {}): JsonObject => ({ id: 'v-plan', ...(bounds === undefined ? {} : { bounds }), ...extra })
+      const imported = (views: Json[], defaultView?: string): Extract<ReturnType<typeof importOfp>, { ok: true }> => {
+        const doc = ofpFile({ views })
+        if (defaultView === undefined) delete doc.defaultView
+        else doc.defaultView = defaultView
+        const r = importOfp(JSON.stringify(doc))
         if (!r.ok) fail(`the file did not import: ${r.reason}`)
-        return sectionOf(r.reportText, 'Lost').filter(l => l.includes('default view'))
+        return r
       }
-      const line = (id: string): string => `  The file's default view, ${id}: SimpleDraw opens on its canvas`
-      check(show(lost([canvas, { id: 'v-2' }], 'simpledraw.canvas')) === show([]), 'the canvas view, first, was reported')
-      check(show(lost([{ id: 'v-all' }, canvas], 'v-all')) === show([]), 'another tool\'s first view was reported')
-      check(show(lost([{ id: 'v-only' }], 'v-only')) === show([]), 'the only view was reported')
-      // The canvas view the canvas is taken from is what SimpleDraw opens on, wherever
-      // it is in the list; a canvas view the canvas is not taken from is not.
-      check(show(lost([{ id: 'v-other' }, canvas], 'simpledraw.canvas')) === show([]), 'the canvas view, second, was reported')
-      check(show(lost([{ id: 'v-other' }, { id: 'simpledraw.canvas' }], 'simpledraw.canvas')) === show([line('simpledraw.canvas')]), 'a second canvas view with no bounds was not reported')
-      check(show(lost([canvas, { id: 'v-2' }], 'v-2')) === show([line('v-2')]), 'a second view was not reported')
+      const opening = (r: { reportText: string }): string[] => {
+        const body = bodyOf(r.reportText).split('\n')
+        return body.slice(0, body.indexOf('Repaired')).filter(l => l !== '')
+      }
+      const from = (id: string): string[] => [`Canvas taken from the file's ${id} view`]
+      const lost = (r: { reportText: string }): string => sectionOf(r.reportText, 'Lost').join('\n')
+      const size = (r: { simpledraw: JsonObject, notes: RebuildNotes }): string => show([r.simpledraw.width, r.simpledraw.height, r.notes.canvas.move])
+      const rect = [[0, 0], [4, 0], [4, 2], [0, 2]]
+
+      // 1. A default view with usable bounds, whichever view it is: 4 by 2 m centred
+      // on (2, 1), so moved by (-2, -1). The canvas view is then lost.
+      const first = imported([canvas, plan(rect)], 'v-plan')
+      check(size(first) === show([4, 2, [-2, -1]]), `the default view's canvas: ${size(first)}`)
+      check(show(opening(first)) === show(from('v-plan')), `opening ${show(opening(first))}`)
+      check(lost(first) === '  1 view: its rules and bounds\n      simpledraw.canvas', `lost:\n${lost(first)}`)
+      check(sectionOf(first.reportText, 'Changed to fit SimpleDraw').join('\n') === '  Drawing moved by (-2, -1) to centre it on SimpleDraw\'s canvas', `changed:\n${first.reportText}`)
+      // The same when the default view comes first in the list, and when there is no
+      // canvas view at all.
+      check(size(imported([plan(rect), canvas], 'v-plan')) === show([4, 2, [-2, -1]]), 'the default view first in the list')
+      const only = imported([plan(rect)], 'v-plan')
+      check(size(only) === show([4, 2, [-2, -1]]) && show(opening(only)) === show(from('v-plan')) && lost(only) === '  Nothing.', `the only view: ${size(only)}\n${only.reportText}`)
+      // The default view being the canvas view: as SimpleDraw writes it.
+      const own = imported([canvas, plan(rect)], 'simpledraw.canvas')
+      check(size(own) === show([10, 10, [0, 0]]) && show(opening(own)) === show(from('simpledraw.canvas')) && lost(own) === '  1 view: its rules and bounds\n      v-plan', `the canvas view as default: ${size(own)}\n${own.reportText}`)
+
+      // 2. Otherwise the canvas view: the default view has no bounds, a box of no
+      // height, names no view, or there is none.
+      for (const [what, views, dv] of [
+        ['no bounds', [canvas, plan()], 'v-plan'],
+        ['no height', [canvas, plan([[0, 0], [4, 0], [4, 0], [0, 0]])], 'v-plan'],
+        ['names no view', [canvas, plan(rect)], 'v-gone'],
+        ['no default view', [canvas, plan(rect)], undefined]
+      ] as [string, Json[], string | undefined][]) {
+        const r = imported(views, dv)
+        check(size(r) === show([10, 10, [0, 0]]) && show(opening(r)) === show(from('simpledraw.canvas')), `${what}: ${size(r)}, opening ${show(opening(r))}`)
+        check(lost(r) === '  1 view: its rules and bounds\n      v-plan', `${what}: lost:\n${lost(r)}`)
+        const repaired = sectionOf(r.reportText, 'Repaired').join('\n')
+        check(repaired === (dv === 'v-gone' ? '  The default view names a view that does not exist; read as absent' : '  Nothing.'), `${what}: repaired:\n${repaired}`)
+        c.count(1)
+      }
+
+      // 3. Otherwise the content: no view gives a canvas, and no line opens the report.
+      const none = imported([plan()], 'v-plan')
+      check(none.notes.canvas.fromView === undefined && show(opening(none)) === show([]), `no usable view: ${show(none.notes.canvas)}, opening ${show(opening(none))}`)
+      check(lost(none) === '  1 view: its rules and bounds\n      v-plan', `no usable view: lost:\n${lost(none)}`)
+
+      // The view the canvas is taken from is the one whose other properties are
+      // listed, and whose ring is named when it is not a box.
+      const props = imported([canvas, plan([[0, -1], [1, 0], [0, 1], [-1, 0]], { name: 'Plan', rules: [] })], 'v-plan')
+      check(size(props) === show([2, 2, [0, 0]]), `a turned default view: ${size(props)}`)
+      check(lost(props) === '  1 view: its rules and bounds\n      simpledraw.canvas\n  The v-plan view\'s other properties (name, rules)', `other properties:\n${lost(props)}`)
+      check(sectionOf(props.reportText, 'Changed to fit SimpleDraw').join('\n') === '  Canvas taken from the box around the file\'s v-plan view, which is not a rectangle on the axes', `not a box:\n${props.reportText}`)
+      c.count(9)
     }
   })
 
@@ -760,7 +812,7 @@ export default function suite (s: SuiteContext): Case[] {
       const doc = ofpFile({
         openfloorplan: `9${forged}`,
         metadata: { name: 'Drawing', [`a${forged}`]: 1 },
-        views: [{ id: 'simpledraw.canvas', bounds: [[-5, -5], [5, -5], [5, 5], [-5, 5]] }, { id: `v${forged}` }],
+        views: [{ id: 'simpledraw.canvas', bounds: [[-5, -5], [5, -5], [5, 5], [-5, 5]] }, { id: `v${forged}`, bounds: [[-5, -5], [5, -5], [5, 5], [-5, 5]] }],
         defaultView: `v${forged}`,
         [`top${forged}`]: 1,
         walls: [{ id: `w-1${forged}`, start: [0, 0], end: [1, 0] }]
@@ -771,7 +823,7 @@ export default function suite (s: SuiteContext): Case[] {
       check(lines.filter(l => l === 'Repaired').length === 1 && !lines.includes('  The file is fine'), `a value added a line:\n${r.reportText}`)
       check(lines[0] === 'Loss report: in\\n\\nRepaired\\n  The file is fine.ofp.json -> out.json', `header: ${show(lines[0])}`)
       check(lines.includes('      w-1\\n\\nRepaired\\n  The file is fine'), `the wall's id: \n${r.reportText}`)
-      check(lines.includes('  The file\'s default view, v\\n\\nRepaired\\n  The file is fine: SimpleDraw opens on its canvas'), `the default view:\n${r.reportText}`)
+      check(lines.includes('Canvas taken from the file\'s v\\n\\nRepaired\\n  The file is fine view'), `the view the canvas is taken from:\n${r.reportText}`)
       // An export refusal names the id the load objects to, escaped too.
       try {
         simpledraw.toOfp(JSON.stringify(header({ data: { points: [point('x\n\nLost\n  forged', 0)] } })))

@@ -24,7 +24,7 @@ import {
   refusals, type ElementArray
 } from '../load.ts'
 import {
-  DEFAULT_CANVAS, GUARDED_KEYS, canvasFromView, entryKey, outsideHeaderDomain, rebuildHeader, type Canvas
+  DEFAULT_CANVAS, GUARDED_KEYS, canvasSource, entryKey, outsideHeaderDomain, rebuildHeader, type Canvas
 } from '../sections/envelope.ts'
 import { landedOfpElements, unlandedOfpElements } from '../landed.ts'
 import type { IgnoredEntry } from '../file-residue.ts'
@@ -70,8 +70,8 @@ export interface RebuildNotes {
   rotationsTooLarge: { list: string, index: number, id: string }[]
   // Other OFP content SimpleDraw has no place for.
   notCarried: NotCarried[]
-  // Where the canvas came from, and the move.
-  canvas: { fromView: boolean, notABox: boolean, clamped: boolean, move: [number, number] }
+  // The id of the view the canvas came from, if one did, and the move.
+  canvas: { fromView: string | undefined, notABox: boolean, clamped: boolean, move: [number, number] }
   // The version the file declared, when it was read as another.
   otherVersion?: string
 }
@@ -137,12 +137,12 @@ const MOVED: ReadonlySet<string> = new Set(['points', 'items', 'texts'])
 // rounding has no digits after the point, and is kept as it is.
 const roundMoved = (x: number): number => (Number.isFinite(x * 1e4) ? roundLength(x) : x)
 
-// The canvas an import uses: the canvas view's box when the file has a usable one;
-// otherwise a new drawing's, with nothing moved.
-function canvasOf (doc: JsonObject): { canvas: Canvas, fromView: boolean } {
-  const fromView = canvasFromView(doc)
-  if (fromView) return { canvas: fromView, fromView: true }
-  return { canvas: { width: DEFAULT_CANVAS, height: DEFAULT_CANVAS, move: [0, 0], notABox: false, clamped: false }, fromView: false }
+// The canvas an import uses, and the id of the view it came from: the box of the
+// view canvasSource picks; with none, a new drawing's, with nothing moved.
+function canvasOf (doc: JsonObject): { canvas: Canvas, fromView: string | undefined } {
+  const source = canvasSource(doc)
+  if (source) return { canvas: source.canvas, fromView: source.view.id as string }
+  return { canvas: { width: DEFAULT_CANVAS, height: DEFAULT_CANVAS, move: [0, 0], notABox: false, clamped: false }, fromView: undefined }
 }
 
 // The header, with the file residue's header entries that apply: each inside the

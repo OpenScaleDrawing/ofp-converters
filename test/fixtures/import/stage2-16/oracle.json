@@ -140,8 +140,8 @@
     0
   ],
   "canvas": [
-    11,
-    9
+    10,
+    8
   ],
-  "report": "\nRepaired\n  Nothing.\n\nLost\n  1 view: its rules and bounds\n      view-drawing-area\n  The file's metadata other than its name and description (generator)\n\nChanged to fit SimpleDraw\n  Nothing.\n"
+  "report": "Canvas taken from the file's view-drawing-area view\n\nRepaired\n  Nothing.\n\nLost\n  The view-drawing-area view's other properties (name)\n  The file's metadata other than its name and description (generator)\n\nChanged to fit SimpleDraw\n  Nothing.\n"
 }

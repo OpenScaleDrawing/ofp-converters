@@ -14,7 +14,7 @@
 //
 // An element kind counts OFP elements, each once, and lists their ids; its wording
 // takes `{noun}` (the element's kind, "wall", "opening") or `{detail}` where the
-// line names one. A file kind is one line with no count. See DESIGN-NOTES.md,
+// line names one; `{view}` names a view. A file kind is one line with no count. See DESIGN-NOTES.md,
 // "The loss report".
 
 export type ImportSection = 'Repaired' | 'Lost' | 'Changed to fit SimpleDraw' | 'Refused'
@@ -131,8 +131,7 @@ export const IMPORT_KINDS: readonly ImportKind[] = [
   element('tags', L, 'element with tags', 'elements with tags'),
   element('locks', L, 'element with a lock', 'elements with locks'),
   element('views', L, 'view: its rules and bounds', 'views: their rules and bounds'),
-  file('default-view', L, 'The file\'s default view, {detail}: SimpleDraw opens on its canvas'),
-  file('canvas-view-properties', L, 'The simpledraw.canvas view\'s other properties ({detail})'),
+  file('canvas-view-properties', L, 'The {view} view\'s other properties ({detail})'),
   element('confidence', L, 'confidence value', 'confidence values'),
   // Derived values the import does not use to place anything.
   element('derived', L, 'element with derived values SimpleDraw does not use', 'elements with derived values SimpleDraw does not use'),
@@ -163,7 +162,7 @@ export const IMPORT_KINDS: readonly ImportKind[] = [
   element('not-converted', L, 'element of a kind this version of the converter does not convert yet', 'elements of a kind this version of the converter does not convert yet'),
 
   // ---- Changed to fit SimpleDraw: the file, then element kinds by topic --------------------
-  file('canvas-not-a-box', C, 'Canvas taken from the box around the file\'s simpledraw.canvas view, which is not a rectangle on the axes'),
+  file('canvas-not-a-box', C, 'Canvas taken from the box around the file\'s {detail} view, which is not a rectangle on the axes'),
   file('canvas-clamped', C, 'Canvas reduced to SimpleDraw\'s largest, 5000 m on a side'),
   file('moved', C, 'Drawing moved by ({detail}) to centre it on SimpleDraw\'s canvas'),
   file('decimal-feet', C, 'The file\'s display unit, decimal feet (ft), shown as feet and inches'),

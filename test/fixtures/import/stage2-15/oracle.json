@@ -110,8 +110,8 @@
     0
   ],
   "canvas": [
-    9,
-    8
+    8,
+    7
   ],
-  "report": "\nRepaired\n  Nothing.\n\nLost\n  1 view: its rules and bounds\n      view-drawing-area\n  The file's metadata other than its name and description (generator)\n\nChanged to fit SimpleDraw\n  5 kitchen units with no worktop in the file, given SimpleDraw's worktop\n      i-D2vlpLvrzk\n      i-mGziGgYzxs\n      i-YhOaObBXP2\n      i-fGgH_IZzkq\n      i-cs6Sm-7z-M\n"
+  "report": "Canvas taken from the file's view-drawing-area view\n\nRepaired\n  Nothing.\n\nLost\n  The view-drawing-area view's other properties (name)\n  The file's metadata other than its name and description (generator)\n\nChanged to fit SimpleDraw\n  5 kitchen units with no worktop in the file, given SimpleDraw's worktop\n      i-D2vlpLvrzk\n      i-mGziGgYzxs\n      i-YhOaObBXP2\n      i-fGgH_IZzkq\n      i-cs6Sm-7z-M\n"
 }

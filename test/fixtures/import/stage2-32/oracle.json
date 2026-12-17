@@ -4,103 +4,103 @@
   "values": {
     "p-4SnbyKwH3S": {
       "/x": 8.5,
-      "/y": 4.4
+      "/y": 5
     },
     "p-mE0djjdLEm": {
       "/x": 7.5,
-      "/y": 4.4
+      "/y": 5
     },
     "p-e4XeBzeBXf": {
       "/x": 7.5,
-      "/y": 1.4
+      "/y": 2
     },
     "p-Wpxfu8Vbm4": {
       "/x": 8.5,
-      "/y": 1.4
+      "/y": 2
     },
     "p-oOrG7xT-Y8": {
       "/x": 7,
-      "/y": 1.4
+      "/y": 2
     },
     "p-DlURnIm-JH": {
       "/x": 9,
-      "/y": 1.4
+      "/y": 2
     },
     "p-hxCz9AFTCU": {
       "/x": 11,
-      "/y": 4.4
+      "/y": 5
     },
     "p-JP7liO1E5c": {
       "/x": 11,
-      "/y": -3.6
+      "/y": -3
     },
     "p-kiQ68-pweT": {
       "/x": 11,
-      "/y": 1.4
+      "/y": 2
     },
     "p-0aBDZeR8tN": {
       "/x": -1,
-      "/y": -3.6
+      "/y": -3
     },
     "p-Q1-U4GpMc2": {
       "/x": -11,
-      "/y": -3.6
+      "/y": -3
     },
     "p-pVgR0HlUHH": {
       "/x": 1,
-      "/y": 0.4
+      "/y": 1
     },
     "p-WU2WcSry3t": {
       "/x": 7,
-      "/y": 0.4
+      "/y": 1
     },
     "p-jr_iYKZ5Hv": {
       "/x": -3,
-      "/y": 1.4
+      "/y": 2
     },
     "p-obdly0fNJJ": {
       "/x": -3,
-      "/y": 4.4
+      "/y": 5
     },
     "p-Uor-aVYJUZ": {
       "/x": 9,
-      "/y": 4.4
+      "/y": 5
     },
     "p-mGqpPSIePM": {
       "/x": -11,
-      "/y": 4.4
+      "/y": 5
     },
     "p-vGT5SI-hOt": {
       "/x": -1,
-      "/y": 4.4
+      "/y": 5
     },
     "p-_PTMZcLFXx": {
       "/x": -5,
-      "/y": 4.4
+      "/y": 5
     },
     "p-a_to3qGfVZ": {
       "/x": -5,
-      "/y": -3.6
+      "/y": -3
     },
     "p-WQeYSQMXIs": {
       "/x": 1,
-      "/y": 4.4
+      "/y": 5
     },
     "p-hrbcpX0zyS": {
       "/x": -5,
-      "/y": 1.4
+      "/y": 2
     },
     "p-BeHnQu0A_n": {
       "/x": 7,
-      "/y": 4.4
+      "/y": 5
     },
     "p-2_jntcF31r": {
       "/x": 7,
-      "/y": -3.6
+      "/y": -3
     },
     "p-qiZG2nnYrX": {
       "/x": 1,
-      "/y": -3.6
+      "/y": -3
     },
     "l-aWbb3TVtzi": {
       "/start": "p-4SnbyKwH3S",
@@ -230,145 +230,145 @@
     "i-CBD4Kkcw9O": {
       "/itemType": "staircase",
       "/x": -4,
-      "/y": 2.9
+      "/y": 3.5
     },
     "i-doBiaf53_5": {
       "/itemType": "bed",
       "/x": 3.5,
-      "/y": 3.4
+      "/y": 4
     },
     "i-7ORlIvNh6l": {
       "/itemType": "sofa",
       "/x": -8.5,
-      "/y": -2.4
+      "/y": -1.8
     },
     "i-HnD4_lHqAb": {
       "/itemType": "bed",
       "/x": 2.5,
-      "/y": -2.6
+      "/y": -2
     },
     "i-voi-A0vhBZ": {
       "/itemType": "table",
       "/x": -8,
-      "/y": 2.4
+      "/y": 3
     },
     "i-Gku0d4YLc0": {
       "/itemType": "bath",
       "/x": 10.55,
-      "/y": -1.1
+      "/y": -0.5
     },
     "i--mGGnhLeJM": {
       "/itemType": "wardrobe",
       "/x": 6.625,
-      "/y": 2.4
+      "/y": 3
     },
     "i-PGrrPQRsBd": {
       "/itemType": "armchair",
       "/x": -10.4,
-      "/y": -0.1
+      "/y": 0.5
     },
     "i-8xOvqVSb2f": {
       "/itemType": "coffeeTable",
       "/x": -8.5,
-      "/y": -0.9
+      "/y": -0.3
     },
     "i-oDguwwo7lz": {
       "/itemType": "drawers",
       "/x": 5.8,
-      "/y": -3.2
+      "/y": -2.6
     },
     "i-LrvZ09P8th": {
       "/itemType": "kitchenSink",
       "/x": -1.3,
-      "/y": -1.8
+      "/y": -1.2
     },
     "i-D3xUFvZjyy": {
       "/itemType": "kitchenCabinet",
       "/x": -3.2,
-      "/y": -3.3
+      "/y": -2.7
     },
     "i-kfL_1-V_ec": {
       "/itemType": "kitchenCabinet",
       "/x": -2,
-      "/y": -3.3
+      "/y": -2.7
     },
     "i-ptaBvGMqex": {
       "/itemType": "kitchenCabinet",
       "/x": -2.6,
-      "/y": -3.3
+      "/y": -2.7
     },
     "i-a5CbgKL-B5": {
       "/itemType": "toilet",
       "/x": 9.6,
-      "/y": -3.2
+      "/y": -2.6
     },
     "i-gkwWKDDeT_": {
       "/itemType": "sink",
       "/x": 8.5,
-      "/y": -3.4
+      "/y": -2.8
     },
     "t-u2_R2-LMB0": {
       "/x": -8,
-      "/y": 3.6,
+      "/y": 4.2,
       "/content": "Living / dining",
       "/fontSize": 0.3
     },
     "t-G73la94XI8": {
       "/x": -3,
-      "/y": -0.6,
+      "/y": 0,
       "/content": "Kitchen",
       "/fontSize": 0.3
     },
     "t-UZ99U_fL65": {
       "/x": 4,
-      "/y": 1.2,
+      "/y": 1.8,
       "/content": "Bedroom 1",
       "/fontSize": 0.3
     },
     "t-NxqT5TxuVy": {
       "/x": 4,
-      "/y": -0.6,
+      "/y": 0,
       "/content": "Bedroom 2",
       "/fontSize": 0.3
     },
     "t-xFTgrtBmUV": {
       "/x": 9.5,
-      "/y": 0.2,
+      "/y": 0.8,
       "/content": "Bathroom",
       "/fontSize": 0.3
     },
     "t-09RD3-nydv": {
       "/x": 6,
-      "/y": -5.1,
+      "/y": -4.5,
       "/content": "First floor",
       "/fontSize": 0.2309903231534091
     },
     "t-gkp5tdod7a": {
       "/x": -6,
-      "/y": -5.1,
+      "/y": -4.5,
       "/content": "Ground floor",
       "/fontSize": 0.23045857747395834
     },
     "t-27O1DlnHMm": {
       "/x": -6,
-      "/y": 5.2,
+      "/y": 5.8,
       "/content": "Ground floor",
       "/fontSize": 0.3
     },
     "t-p5N7ZLjKpY": {
       "/x": 6,
-      "/y": 5.2,
+      "/y": 5.8,
       "/content": "First floor",
       "/fontSize": 0.3
     }
   },
   "move": [
     0,
-    -0.6
+    0
   ],
   "canvas": [
-    25,
-    13
+    24,
+    12
   ],
-  "report": "\nRepaired\n  Nothing.\n\nLost\n  2 levels: names, elevations and heights\n      ground\n      first\n  1 view: its rules and bounds\n      view-canvas\n  16 elements with derived values SimpleDraw does not use\n      l-OOO09Nza1N\n      l-WBwskpOcHn\n      l-70DOcWqptX\n      l-YsYImJ4YGU\n      l-PxspjmP9kM\n      l-Z9opD9iEVl\n      l-KTtt-JncNH\n      l-Sz-TKL5zzP\n      l-32W949Whq1\n      l-qTn0N0NHXU\n      l-nEnTdSuJwp\n      l-e36M5UjLtU\n      l--0zUVqpabZ\n      l-OHEIgC8yme\n      l-ClXKMCwASw\n      l-3e6DYdvAX2\n  5 room uses\n      room-t-uVcTO3hplK\n      room-t-wGzyRdWwR1\n      room-t-NsdpbWJIPX\n      room-t-xWX2mz3sC1\n      room-t-ocFVfsp8V4\n  1 floor opening: its staircase link\n      fo-i-_eYVMU_lBA\n  The file's metadata other than its name and description (generator)\n\nChanged to fit SimpleDraw\n  Drawing moved by (0, -0.6) to centre it on SimpleDraw's canvas\n  2 level names added as text\n      ground\n      first\n  3 walls where three or more meet, cut square\n      l--0zUVqpabZ\n      l-OHEIgC8yme\n      l-3e6DYdvAX2\n  4 kitchen units with no worktop in the file, given SimpleDraw's worktop\n      i-D3xUFvZjyy\n      i-ptaBvGMqex\n      i-kfL_1-V_ec\n      i-LrvZ09P8th\n  1 staircase whose top riser SimpleDraw's 3D view does not draw\n      i-CBD4Kkcw9O\n  5 rooms written as texts\n      room-t-uVcTO3hplK\n      room-t-wGzyRdWwR1\n      room-t-NsdpbWJIPX\n      room-t-xWX2mz3sC1\n      room-t-ocFVfsp8V4\n  1 floor opening drawn as an outline\n      fo-i-_eYVMU_lBA\n"
+  "report": "Canvas taken from the file's view-canvas view\n\nRepaired\n  Nothing.\n\nLost\n  2 levels: names, elevations and heights\n      ground\n      first\n  The view-canvas view's other properties (name)\n  16 elements with derived values SimpleDraw does not use\n      l-OOO09Nza1N\n      l-WBwskpOcHn\n      l-70DOcWqptX\n      l-YsYImJ4YGU\n      l-PxspjmP9kM\n      l-Z9opD9iEVl\n      l-KTtt-JncNH\n      l-Sz-TKL5zzP\n      l-32W949Whq1\n      l-qTn0N0NHXU\n      l-nEnTdSuJwp\n      l-e36M5UjLtU\n      l--0zUVqpabZ\n      l-OHEIgC8yme\n      l-ClXKMCwASw\n      l-3e6DYdvAX2\n  5 room uses\n      room-t-uVcTO3hplK\n      room-t-wGzyRdWwR1\n      room-t-NsdpbWJIPX\n      room-t-xWX2mz3sC1\n      room-t-ocFVfsp8V4\n  1 floor opening: its staircase link\n      fo-i-_eYVMU_lBA\n  The file's metadata other than its name and description (generator)\n\nChanged to fit SimpleDraw\n  2 level names added as text\n      ground\n      first\n  3 walls where three or more meet, cut square\n      l--0zUVqpabZ\n      l-OHEIgC8yme\n      l-3e6DYdvAX2\n  4 kitchen units with no worktop in the file, given SimpleDraw's worktop\n      i-D3xUFvZjyy\n      i-ptaBvGMqex\n      i-kfL_1-V_ec\n      i-LrvZ09P8th\n  1 staircase whose top riser SimpleDraw's 3D view does not draw\n      i-CBD4Kkcw9O\n  5 rooms written as texts\n      room-t-uVcTO3hplK\n      room-t-wGzyRdWwR1\n      room-t-NsdpbWJIPX\n      room-t-xWX2mz3sC1\n      room-t-ocFVfsp8V4\n  1 floor opening drawn as an outline\n      fo-i-_eYVMU_lBA\n"
 }

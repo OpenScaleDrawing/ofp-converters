@@ -110,17 +110,39 @@ export interface Canvas {
 const isPoint = (p: Json): p is [number, number] =>
   Array.isArray(p) && p.length === 2 && p.every(v => typeof v === 'number' && Number.isFinite(v))
 
-// The first view with the canvas view's id, if the file has one.
-function canvasView (doc: JsonObject): JsonObject | undefined {
+// The first view with this id, if the file has one.
+function viewById (doc: JsonObject, id: Json | undefined): JsonObject | undefined {
+  if (typeof id !== 'string') return undefined
   const views = Array.isArray(doc.views) ? doc.views : []
-  return views.find((v): v is JsonObject => isJsonObject(v) && v.id === CANVAS_VIEW_ID)
+  return views.find((v): v is JsonObject => isJsonObject(v) && v.id === id)
 }
 
-// The canvas a file's `simpledraw.canvas` view gives: the axis-aligned box of its
-// ring. A view with no bounds, bounds that are not a ring of points, or a box of
-// zero width or height gives none.
-export function canvasFromView (doc: JsonObject): Canvas | undefined {
-  const bounds = canvasView(doc)?.bounds
+// The view an import takes its canvas from, with the canvas it gives: the default
+// view when its bounds give a canvas, else the `simpledraw.canvas` view when its
+// bounds do. None when neither does. SimpleDraw's own files name the canvas view as
+// the default, so either way it is that view for them.
+export function canvasSource (doc: JsonObject): { view: JsonObject, canvas: Canvas } | undefined {
+  for (const view of [viewById(doc, doc.defaultView), viewById(doc, CANVAS_VIEW_ID)]) {
+    const canvas = view === undefined ? undefined : canvasOfView(view)
+    if (view !== undefined && canvas !== undefined) return { view, canvas }
+  }
+  return undefined
+}
+
+// The view the import treats as its canvas, whose id and bounds it carries: the one
+// the canvas is taken from, else the `simpledraw.canvas` view, whatever its bounds.
+export function canvasViewOf (doc: JsonObject): JsonObject | undefined {
+  return canvasSource(doc)?.view ?? viewById(doc, CANVAS_VIEW_ID)
+}
+
+// The canvas the file's views give (see canvasSource).
+export const canvasFromView = (doc: JsonObject): Canvas | undefined => canvasSource(doc)?.canvas
+
+// The canvas a view gives: the axis-aligned box of its ring. A view with no
+// bounds, bounds that are not a ring of points, or a box of zero width or height
+// gives none.
+function canvasOfView (view: JsonObject): Canvas | undefined {
+  const bounds = view.bounds
   if (!Array.isArray(bounds) || bounds.length < 3 || !bounds.every(isPoint)) return undefined
   const ring = bounds as [number, number][]
   const xs = ring.map(p => p[0])
@@ -210,7 +232,7 @@ export function guardFingerprint (key: string, doc: JsonObject): string {
     case 'description': value = metadata.description; break
     case 'units': value = doc.displayUnits; break
     case 'width':
-    case 'height': value = canvasView(doc)?.bounds; break
+    case 'height': value = canvasViewOf(doc)?.bounds; break
     default: throw new Error(`${key} is not a guarded header key`)
   }
   const canonical = canonicalElement('metadata', value === undefined ? {} : { value })

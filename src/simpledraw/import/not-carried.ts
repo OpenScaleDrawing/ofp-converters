@@ -1,17 +1,16 @@
 // The OFP content outside the elements that an import has no place for in
 // SimpleDraw, each named by its JSON pointer in the file as read, so that what the
 // import drops is reported rather than lost silently. Carried: the version, the
-// name and description, a display unit SimpleDraw has, the first canvas view's id
-// and bounds, a default view that is the file's first view or the canvas view the
-// canvas is taken from, and the file residue (whose own parts are checked as it is
-// read). Elements are noted by kind elsewhere, as
+// name and description, a display unit SimpleDraw has, the id and bounds of the
+// view the import treats as its canvas, a default view that names a view the file
+// has, and the file residue (whose own parts are checked as it is read). Elements are noted by kind elsewhere, as
 // not converted yet (an entry of `views` that is not an object among them); a list
 // that is not a list is noted here.
 
 import { ELEMENT_DEFS } from '../../ofp/checks.ts'
 import { isJsonObject, type Json } from '../../util/json.ts'
 import { formatPointer } from '../../util/pointer.ts'
-import { CANVAS_VIEW_ID, UNITS_FROM_OFP, canvasFromView } from '../sections/envelope.ts'
+import { UNITS_FROM_OFP, canvasViewOf } from '../sections/envelope.ts'
 
 export interface NotCarried {
   pointer: string
@@ -20,11 +19,9 @@ export interface NotCarried {
 
 const LISTS: ReadonlySet<string> = new Set([...Object.keys(ELEMENT_DEFS), 'levels'])
 
-// The id of the file's first view, if it has one.
-export const firstViewId = (views: Json | undefined): string | undefined => {
-  const first = Array.isArray(views) ? views[0] : undefined
-  return isJsonObject(first) && typeof first.id === 'string' ? first.id : undefined
-}
+// Whether a view in the list has this id.
+export const namesAView = (views: Json | undefined, id: Json | undefined): boolean =>
+  typeof id === 'string' && Array.isArray(views) && views.some(v => isJsonObject(v) && v.id === id)
 
 export function notCarried (doc: Json): NotCarried[] {
   const out: NotCarried[] = []
@@ -47,18 +44,16 @@ export function notCarried (doc: Json): NotCarried[] {
         break
       case 'views': {
         if (!Array.isArray(v)) { note([k], 'it is not a list'); break }
-        let canvas = false
+        const canvas = canvasViewOf(doc)
         v.forEach((view, i) => {
-          if (!canvas && isJsonObject(view) && view.id === CANVAS_VIEW_ID) {
-            canvas = true
+          if (view === canvas) {
             for (const p of Object.keys(view)) if (p !== 'id' && p !== 'bounds') note([k, String(i), p], 'the canvas has no place for it')
           } else if (isJsonObject(view)) note([k, String(i)], 'SimpleDraw has one view, its canvas')
         })
         break
       }
       case 'defaultView':
-        if (v === CANVAS_VIEW_ID && canvasFromView(doc) !== undefined) break
-        if (typeof v !== 'string' || v !== firstViewId(doc.views)) note([k], 'SimpleDraw opens on its canvas')
+        if (!namesAView(doc.views, v)) note([k], 'it names no view the file has')
         break
       case 'extensions':
         if (!isJsonObject(v)) { note([k], 'it is not an object'); break }

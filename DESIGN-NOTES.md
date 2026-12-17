@@ -514,13 +514,21 @@ still makes sense.
 
 **What an import does not carry** is reported, each by its JSON pointer: metadata
 other than the name and description (a `generator`, say), a display unit
-SimpleDraw does not have, every view but the first `simpledraw.canvas` view and
-any property of that view but its id and bounds, a default view other than the
-file's first view or the canvas view the canvas is taken from, other tools' extensions, and top-level keys OFP does not define. OFP elements of
+SimpleDraw does not have, every view but the one the import treats as its canvas
+(below) and any property of that view but its id and bounds, a default view that
+names no view the file has, other tools' extensions, and top-level keys OFP does not
+define. OFP elements of
 kinds not converted yet are reported by kind.
 
-**The canvas on import** is the axis-aligned box of the `simpledraw.canvas` view's
-ring, clamped to 5000 m, and everything is moved by minus the box's centre (an
+**The canvas on import** comes from the default view when its bounds give a box of
+some width and height, else from the `simpledraw.canvas` view when its bounds do:
+SimpleDraw opens on its canvas, and a file's default view is what its author meant
+to open on. SimpleDraw's own files name the canvas view as the default, so for them
+the two agree. When neither view gives a canvas, the `simpledraw.canvas` view, if
+there is one, is still the view treated as the canvas: its id and bounds are not
+reported. The canvas guard reads the bounds of the view the canvas is taken from, so
+a default view another tool changed makes a header entry on the width or height
+stale. The canvas is the axis-aligned box of that view's ring, clamped to 5000 m, and everything is moved by minus the box's centre (an
 axis within 0.00005 m of zero counts as zero), so a SimpleDraw file comes back
 unmoved, and an off-centre canvas another tool wrote keeps the drawing where it was
 relative to it. A ring that is not its own box is noted. With no usable view the
@@ -645,8 +653,8 @@ final newline.
 Every conversion writes a plain-text report beside its output, even when there is
 nothing to report, so a missing report means the conversion did not run. It opens
 with the input's and output's base names and the revision of the SimpleDraw ↔ OFP
-mapping the converter implements; an import whose canvas came from the
-`simpledraw.canvas` view says so next. Then the sections, always all of them, an
+mapping the converter implements; an import whose canvas came from a view names that
+view next. Then the sections, always all of them, an
 empty one saying "Nothing.": for an export "Lost" and "Kept in the file, but other
 tools won't show"; for an import "Repaired", "Lost" and "Changed to fit SimpleDraw".
 A refused conversion's report has one section, "Refused", saying why in the
@@ -716,8 +724,8 @@ the move; content SimpleDraw has no place for (other views, metadata, other tool
 extensions, properties OFP does not define); guarded header entries whose core
 property another tool changed; entries of the converter's own extension it could not
 use; residues not applied; and, while the converter is built kind by kind, elements
-of kinds it does not convert yet. A default view is lost only when it is neither the
-file's first view nor the `simpledraw.canvas` view the canvas is taken from.
+of kinds it does not convert yet. A default view has no line of its own: it gives the
+canvas, or it is lost with the other views.
 
 **Nothing found goes unreported.** A note the import report has no line for, a
 counted export kind or a declared kind the report does not have, stops the

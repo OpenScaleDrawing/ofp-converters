@@ -267,7 +267,9 @@ export default function suite (s: SuiteContext): Case[] {
           ['a guard with no entry', d => { guard(d)['/nope'] = 'x' }, 'ignored', '/nope'],
           ['a guard that is not a string', d => { guard(d)['/name'] = 5 }, 'ignored', '/name'],
           ['a second view', d => { (d.views as Json[]).push(clone(view)) }, 'notCarried', '/views/1'],
-          ['the default view another', d => { (d.views as Json[]).push(clone(view)); d.defaultView = 'v-2' }, 'notCarried', '/defaultView'],
+          // The canvas then comes from that view, and the canvas view is lost.
+          ['the default view another', d => { (d.views as Json[]).push(clone(view)); d.defaultView = 'v-2' }, 'notCarried', '/views/0'],
+          ['a default view naming no view', d => { d.defaultView = 'v-gone' }, 'notCarried', '/defaultView'],
           ['an unknown file-residue part', d => { simpledrawOf(d).elementz = [{ id: 'p-q', type: 'point', x: 0, y: 0 }] }, 'ignoredParts', 'elementz'],
           ['another metadata key', d => { (d.metadata as JsonObject).author = 'someone' }, 'notCarried', '/metadata/author'],
           ['a generator', d => { (d.metadata as JsonObject).generator = { tool: 'another tool' } }, 'notCarried', '/metadata/generator'],
@@ -394,6 +396,18 @@ export default function suite (s: SuiteContext): Case[] {
         const bad = imported(ofpWith({ set: [], unset: '/mode', guard: 3, elements: {}, order: [] , extra: 1 }), 'malformed parts')
         check(show(bad.notes.ignoredParts.map(p => p.part)) === show(['set', 'unset', 'guard', 'elements', 'order', 'extra']), `ignored parts ${show(bad.notes.ignoredParts)}`)
         check(jsonEqual(bad.simpledraw, plain), 'a malformed part changed the file')
+        // The canvas guard reads the view the canvas is taken from: another tool making
+        // a 4 by 2 m view the default changes the canvas, so the height entry written
+        // against the canvas view is stale, and the canvas is that view's.
+        const heightEntry = { set: { '/height': 8 }, guard: { '/height': fpOf('height', base) } }
+        const kept = imported(ofpWith(heightEntry), 'a height entry, canvas view the default')
+        check(kept.simpledraw.height === 8 && kept.notes.staleGuarded.length === 0, `canvas view the default: height ${show(kept.simpledraw.height)}, stale ${show(kept.notes.staleGuarded)}`)
+        const moved = imported(ofpWith(heightEntry, {
+          views: [{ id: CANVAS_VIEW_ID, bounds: [[-5, -5], [5, -5], [5, 5], [-5, 5]] }, { id: 'v-2', bounds: [[0, 0], [4, 0], [4, 2], [0, 2]] }],
+          defaultView: 'v-2'
+        }), 'a height entry, another view the default')
+        check(moved.simpledraw.width === 4 && moved.simpledraw.height === 2 && show(moved.notes.staleGuarded) === show(['/height']),
+          `another view the default: ${show([moved.simpledraw.width, moved.simpledraw.height])}, stale ${show(moved.notes.staleGuarded)}`)
       }
     },
     {
@@ -606,7 +620,7 @@ export default function suite (s: SuiteContext): Case[] {
         check(got.mode === 'basic' && got.name === 'Drawing' && got.units === 'm', `the rest did not apply: ${show(got)}`)
         // Metadata and views of the wrong shape: the default view then names no view.
         const shapes = imported(ofpWith({}, { metadata: 'Drawing', views: {} }), 'metadata and views of the wrong shape')
-        check(show(shapes.notes.notCarried.map(n => `${n.pointer}: ${n.reason}`)) === show(['/metadata: it is not an object', '/views: it is not a list', '/defaultView: SimpleDraw opens on its canvas']), `not carried ${show(shapes.notes.notCarried)}`)
+        check(show(shapes.notes.notCarried.map(n => `${n.pointer}: ${n.reason}`)) === show(['/metadata: it is not an object', '/views: it is not a list', '/defaultView: it names no view the file has']), `not carried ${show(shapes.notes.notCarried)}`)
         // A file residue that is not an object is no file residue.
         const listed = ofpWith({})
         listed.extensions = { simpledraw: [] }
