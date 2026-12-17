@@ -20,7 +20,7 @@ import {
 import { MAX_DOOR_LEAVES, MAX_RISERS_PER_FLIGHT } from './read/limits.ts'
 import type { ReportEntry } from './report.ts'
 import { el, placement } from './svg.ts'
-import { boxOfAll, DrawContext, elementGroup, INK, PAPER, PASS, ringsPath } from './draw/context.ts'
+import { boxOfAll, DrawContext, elementGroup, INK, PAPER, PASS, ringsPath, WALL_FILL } from './draw/context.ts'
 import { symbolGroup, type SymbolStrokes } from './draw/symbols-svg.ts'
 import { ITEM_LABEL_SIZE, textBlock, typeWords } from './draw/text.ts'
 
@@ -44,10 +44,23 @@ export interface PlacedGap {
  * Each gap on a plan, by opening id, with its jambs. A side has no jamb
  * where the wall's cut runs on past it: where another gap in the same wall
  * overlaps or touches it (plan-geometry cuts the two as one), or where the
- * gap reaches an end of the wall's reference line. Measured along the wall
- * from its start, as the gaps were given to plan-geometry.
+ * gap reaches a free end of the wall's line, one joined to no other wall on
+ * the plan. At a joined end the next wall's end stands there, outlined, as a
+ * jamb. Measured along the wall from its start, as the gaps were given to
+ * plan-geometry.
  */
 export function placedGaps (geometry: PlanGeometry, lookup: (id: string) => ModelElement | undefined): Map<string, PlacedGap> {
+  // Each wall end joined to another wall on this plan, by either wall's connection, as "id start" or "id end".
+  const onPlan = new Set(geometry.walls.map(w => w.id))
+  const joined = new Set<string>()
+  for (const id of onPlan) {
+    const connections = lookup(id)?.el.connections
+    for (const c of Array.isArray(connections) ? connections as Array<Record<string, unknown>> : []) {
+      if (typeof c.to !== 'string' || c.to === id || !onPlan.has(c.to)) continue
+      joined.add(`${id} ${String(c.at)}`)
+      if (c.toEnd === 'start' || c.toEnd === 'end') joined.add(`${c.to} ${c.toEnd}`)
+    }
+  }
   interface Span { frame: GapFrame, lo: number, hi: number, length: number }
   const byWall = new Map<string, Span[]>()
   for (const frame of geometry.gaps) {
@@ -67,12 +80,24 @@ export function placedGaps (geometry: PlanGeometry, lookup: (id: string) => Mode
   for (const spans of byWall.values()) {
     for (const g of spans) {
       const others = spans.filter(o => o !== g)
-      const start = g.lo > TOUCHING && !others.some(o => o.lo < g.lo - TOUCHING && o.hi >= g.lo - TOUCHING)
-      const end = g.hi < g.length - TOUCHING && !others.some(o => o.hi > g.hi + TOUCHING && o.lo <= g.hi + TOUCHING)
+      const wall = g.frame.wall
+      const start = (g.lo > TOUCHING || joined.has(`${wall} start`)) && !others.some(o => o.lo < g.lo - TOUCHING && o.hi >= g.lo - TOUCHING)
+      const end = (g.hi < g.length - TOUCHING || joined.has(`${wall} end`)) && !others.some(o => o.hi > g.hi + TOUCHING && o.lo <= g.hi + TOUCHING)
       out.set(g.frame.id, { frame: g.frame, jambs: { start, end } })
     }
   }
   return out
+}
+
+/** Whether a `#rrggbb` colour is light (relative luminance over 0.5), so the page's colour would not show on it. */
+export function isLight (colour: string): boolean {
+  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(colour)
+  if (!m) return false
+  const [r, g, b] = m.slice(1).map(h => {
+    const c = parseInt(h, 16) / 255
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.5
 }
 
 /** Where an opening's symbol is placed: at its gap's centre, x along the wall from its start, y to its left. */
@@ -148,7 +173,7 @@ function openingInput (ctx: DrawContext, me: ModelElement, gap: PlacedGap, plan:
  */
 export function drawOpening (ctx: DrawContext, plan: LevelInfo, me: ModelElement, gaps: ReadonlyMap<string, PlacedGap>): void {
   const gap = gaps.get(me.id)
-  // No gap: its wall is not on this plan as a wall with a direction, which plan-geometry has reported.
+  // No gap: plan-geometry left it out (its wall is not on this plan with a direction, or its width is not above 0) and noted why.
   if (!gap) return
   const model = ctx.model
   const wall = model.element(gap.frame.wall)
@@ -157,9 +182,11 @@ export function drawOpening (ctx: DrawContext, plan: LevelInfo, me: ModelElement
   if (leavesCapped) {
     ctx.report(ctx.limits, { row: 'limit', id: me.id, message: `${me.list}/${me.id}: ${String(me.el.leaves)} leaves; the first ${MAX_DOOR_LEAVES} are drawn` })
   }
-  // Parts over the wall fill are drawn in the page's colour by default, to show on the dark fill; with no fill under them, in ink.
+  // Parts over the wall fill are drawn in the page's colour by default, to show on a dark fill; with no fill or a light one under them, in ink.
   const style = ctx.style(me)
-  const paint = paintFromStyle(style, wallFilled ? undefined : (typeof style?.stroke === 'string' ? style.stroke : INK))
+  const wallStyle = wall ? ctx.style(wall) : undefined
+  const darkFill = wallFilled && !isLight(typeof wallStyle?.fill === 'string' ? wallStyle.fill : WALL_FILL)
+  const paint = paintFromStyle(style, darkFill ? undefined : (typeof style?.stroke === 'string' ? style.stroke : INK))
   const strokes = strokesFor(ctx, me)
   const drawing = drawOfpOpening(input, paint)
   reportNotes(ctx, me, drawing.notes)
@@ -216,8 +243,8 @@ function drawOpeningFallback (ctx: DrawContext, target: Target, me: ModelElement
 
 /** Draws a staircase by the library, placed at its `start` and turned by its `direction`. */
 export function drawStair (ctx: DrawContext, target: Target, me: ModelElement): void {
-  for (const i of stairInput(me.el).capped) {
-    ctx.report(ctx.limits, { row: 'limit', id: me.id, message: `${me.list}/${me.id}: segment ${i} has more than ${MAX_RISERS_PER_FLIGHT} risers; ${MAX_RISERS_PER_FLIGHT} are drawn` })
+  if (stairInput(me.el).capped.length > 0) {
+    ctx.report(ctx.limits, { row: 'limit', id: me.id, message: `${me.list}/${me.id}: a flight has more than ${MAX_RISERS_PER_FLIGHT} risers; ${MAX_RISERS_PER_FLIGHT} are drawn` })
   }
   const drawing = stairDrawing(me.el, ctx.model.styleOn)
   reportNotes(ctx, me, drawing.notes)

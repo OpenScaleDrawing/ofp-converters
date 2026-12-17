@@ -86,6 +86,10 @@ const DRAWING_CHECKS: Record<string, (r: RenderResult, svg: string) => void> = {
     assert.ok(attrs(door, 'data-ofp-part').includes('leaf'))
     assert.doesNotMatch(door, /data-ofp-part="(swing|swingOther|slideArrow|slideArrowInWall)"/)
     assert.doesNotMatch(door, /A\d/, 'no arc')
+    // Closed: the leaf lies across the gap, inside the wall (w1 is 0.3 thick to its right, the frame's −y).
+    const leaf = attrs(door, 'd').filter((_, i) => attrs(door, 'data-ofp-part')[i] === 'leaf').flatMap(d => pathPoints(d).flat())
+    assert.ok(leaf.length > 0)
+    for (const [, y] of leaf) assert.ok(y >= -0.3 - 1e-9 && y <= 1e-9, `leaf point at y ${y}`)
     // The converse: an ordinary door.
     const doc = JSON.parse(caseText('repair-unknown-enum.json')) as { openings: Array<Record<string, unknown>> }
     delete doc.openings[0].operation

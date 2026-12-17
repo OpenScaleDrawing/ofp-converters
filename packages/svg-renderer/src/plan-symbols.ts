@@ -63,7 +63,7 @@ export function paintFromStyle (style: Obj | undefined, inWall?: string): Symbol
   }
 }
 
-/** Whether the library failed on a drawing: it is then empty, and the renderer's fallback draws the element. */
+/** Whether the library failed on a drawing: it is then empty, and the caller falls back to the renderer's own drawing or outlines. */
 export const failed = (d: SymbolDrawing): boolean => d.notes.some(n => n.code === 'internal-error')
 
 /** A staircase's input for the library, with each flight's risers capped, and the segments whose risers were. */

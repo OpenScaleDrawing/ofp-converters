@@ -371,7 +371,11 @@ test('a chain of 20,000 staircases, each starting on the next one\'s landing: ea
   for (const s of stairs) assert.equal(chain.levelOf(get(chain, s.id as string))?.id, 'a')
   const ms = performance.now() - t
   assert.ok(ms < 1000, `the walk took ${Math.round(ms)} ms`)
+  // The whole render is bounded loosely (about 3 s on a laptop): a cost quadratic in the stairs would take far longer.
+  const r0 = performance.now()
   const result = render(JSON.stringify(file))
+  const renderMs = performance.now() - r0
+  assert.ok(renderMs < 20_000, `the render took ${Math.round(renderMs)} ms`)
   assert.deepEqual(result.report.rendererFaults, [])
   assert.equal(typeof result.svg, 'string')
   const m = modelOf({ ...file, stairs: stairs.slice(0, 3).map((s, i) => i === 2 ? { ...s, from: 'b' } : s) })

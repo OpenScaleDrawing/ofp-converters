@@ -311,9 +311,9 @@ edge's outer end, with an exit width outside the allowed range moved to the
 nearer limit. They are the outline drawn when the stair symbol cannot be
 drawn. A stair's box for layout and its attachment centre come from the
 symbol's own outlines (the library's `outlines`, placed), and from these
-only when the library draws none: the two agree on the fixtures in
-`test/suites/stair-outline.ts`, but the library alone handles the edge cases
-it treats specially, such as a first segment it does not draw.
+only when the library draws none. A test checks the two agree on ordinary
+stairs; the library alone handles the edge cases it treats specially, such
+as a first segment it does not draw.
 
 ## Drawing order
 
@@ -335,7 +335,9 @@ The boxes are rectangles of items and images, stair
 outlines, shapes, polygons, separators, dimensions with their dimension
 line, a compass's circle, a scale bar's length, and a room's outline only
 where it is filled. Never labels, text or symbol strokes, so the layout does
-not change with fonts or symbols. Plans overlap only if their interiors do:
+not change with fonts or line widths. A stair's outlines are the stair
+symbol's footprint, so a change to the symbol library's stair geometry can
+move the layout. Plans overlap only if their interiors do:
 touching does not count, and an empty plan overlaps nothing. When any two
 overlap, all levels shown go in a row in elevation order, the lowest at its
 own offset, each next one 1 m right of the previous plan, keeping its own y
@@ -433,7 +435,11 @@ stairs and items. These are its readings:
   in that datum; the wall's height is its own, or its level's. A side of the
   gap has no jamb where the wall's cut runs on past it: where another gap in
   the same wall touches or overlaps it (plan-geometry cuts the two as one),
-  or where the gap reaches an end of the wall's reference line. The library
+  or where the gap reaches a free end of the wall's line as the file gives
+  it, one joined to no other wall on the plan (at a joined end the next
+  wall's end stands there as a jamb).
+  An opening plan-geometry gives no gap (its wall is not on the plan, or its
+  width is not above 0) is not drawn; plan-geometry's note reports it. The library
   then draws the lines it would otherwise leave to the jamb. An operation the
   reader removed as unknown is passed as written, so the library draws the
   door closed with no movement mark, and its note is the one report line. A
@@ -444,16 +450,20 @@ stairs and items. These are its readings:
   arrows, a sliding pane behind the wall. They go in the walls band, after
   every wall's fill and before every wall's outline, so a light part never
   paints over half of a face or jamb line; the rest of the opening is in the
-  openings band. They are stroked in the page colour where the wall is
-  filled, and in the opening's own ink where it is drawn without fill or
-  hidden.
+  openings band. They are stroked in the page colour where the wall's fill
+  is dark, and in the opening's own ink where the fill is light (relative
+  luminance over 0.5) or the wall is drawn without fill or hidden.
 - **What the library notes** about an element is reported once, by id,
   under `repaired` with the row `symbol`; a count it capped, under `limits`;
-  a failure, under `rendererFaults`. Where the library fails, the element is
+  a failure or a number it had to drop, under `rendererFaults`. Where the
+  library fails (its drawing is empty, noted `internal-error`), the element is
   drawn by a fallback and reported under `notDrawn`: an opening as a closed
   leaf across its gap, 0.04 m thick (or the wall's thickness, if less),
   centred between the wall's faces, with no movement mark, or a doorway as
   its gap alone; a staircase as its segment outlines.
+- **Boxes.** A symbol's box for the frame is its drawing's box in its own
+  frame, turned and boxed again, so a symbol at an angle other than a right
+  angle gets a little extra margin round it; nothing is clipped.
 - **Caps.** Before calling the library the renderer draws at most 8 leaves
   on a door or gate and 200 risers in a flight, each cap reported under
   `limits`.

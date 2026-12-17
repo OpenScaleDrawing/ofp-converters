@@ -10,7 +10,7 @@ import { test } from 'node:test'
 import { render } from '../../src/index.ts'
 import { primitiveNodes, symbolGroup } from '../../src/draw/symbols-svg.ts'
 import { stairBox } from '../../src/model/stair-outline.ts'
-import type { Primitive } from '../../src/plan-symbols.ts'
+import { stairFootprint, type Primitive } from '../../src/plan-symbols.ts'
 import { Writer } from '../../src/svg.ts'
 import { placedGaps } from '../../src/symbols.ts'
 import { modelOf } from '../lib/model.ts'
@@ -161,6 +161,12 @@ test('a staircase heading east (direction 90): placed at its start, +y up the fl
   close(apply(m, [0, 0]), [1, 1], 'start')
   close(apply(m, [0, 1]), [2, 1], '+y')
   close(apply(m, [1, 0]), [1, 0], '+x, the walker\'s right')
+  // The box is the symbol's footprint, not the renderer's own outlines.
+  const footprint = stairFootprint(stair, true)
+  assert.ok(footprint)
+  const xs = footprint.flat().map(p => p[0])
+  const ys = footprint.flat().map(p => p[1])
+  assert.deepEqual([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], [1, 0.5, 3, 1.5])
   assert.deepEqual(stairBox(stair, true), { minX: 1, minY: 0.5, maxX: 3, maxY: 1.5 })
 })
 
@@ -176,7 +182,8 @@ test('jambs: none where two gaps touch or overlap, none where a gap reaches the 
       { id: 'b', wall: 'w', kind: 'window', position: 3, width: 1 },
       { id: 'c', wall: 'w', kind: 'window', position: 5, width: 1 },
       { id: 'd', wall: 'w', kind: 'window', position: 5.8, width: 1 },
-      { id: 'alone', wall: 'w', kind: 'window', position: 7, width: 0.5 }
+      { id: 'alone', wall: 'w', kind: 'window', position: 6.75, width: 0.3 },
+      { id: 'far', wall: 'w', kind: 'door', position: 7.6, width: 0.8 }
     ]
   })
   const gaps = placedGaps(model.planFor(model.levels[0]).geometry, id => model.element(id))
@@ -187,8 +194,24 @@ test('jambs: none where two gaps touch or overlap, none where a gap reaches the 
     b: [false, true],
     c: [true, false],
     d: [false, true],
-    alone: [true, true]
+    alone: [true, true],
+    far: [true, false]
   })
+})
+
+test('jambs: a gap reaching an end joined to another wall keeps its jamb there, whichever wall declares the join', () => {
+  for (const [aConn, bConn] of [[[{ at: 'end', to: 'B', toEnd: 'start' }], []], [[], [{ at: 'start', to: 'A', toEnd: 'end' }]]]) {
+    const model = modelOf({
+      openfloorplan: '0.0.1',
+      walls: [
+        { id: 'A', start: [0, 0], end: [4, 0], leftWidth: 0.1, rightWidth: 0.1, connections: aConn },
+        { id: 'B', start: [4, 0], end: [8, 0], leftWidth: 0.1, rightWidth: 0.1, connections: bConn }
+      ],
+      openings: [{ id: 'p', wall: 'A', kind: 'door', position: 3.6, width: 0.8, operation: 'pocket', hingeEnd: 'end' }]
+    })
+    const gap = placedGaps(model.planFor(model.levels[0]).geometry, id => model.element(id)).get('p')
+    assert.deepEqual(gap?.jambs, { start: true, end: true })
+  }
 })
 
 // ---- paint, and the parts over the wall fill ----
@@ -217,6 +240,15 @@ test('a pocket door in a wall drawn without fill: the leaf in its pocket in the 
   assert.match(parts[0], /data-ofp-part="leafInWall"/)
   assert.match(parts[0], /stroke="#000000"/)
   assert.doesNotMatch(parts[0], /ofp-background/)
+  const styled = groups(render(pocket({ style: { stroke: '#336699' } }, { style: { stroke: '#aa0000' } })).svg ?? '', 'p')
+  assert.match(styled[0], /stroke="#aa0000"/)
+})
+
+test('a pocket door in a wall with a light fill: the leaf in its pocket in ink, not the page\'s colour', () => {
+  const parts = groups(render(pocket({ style: { fill: '#eeeeee' } })).svg ?? '', 'p')
+  assert.match(parts[0], /data-ofp-part="leafInWall"/)
+  assert.match(parts[0], /stroke="#000000"/)
+  assert.doesNotMatch(parts[0], /ofp-background/)
 })
 
 test('a styled door: its stroke and fill, and its width in metres, scaling with the drawing', () => {
@@ -231,13 +263,15 @@ test('a styled door: its stroke and fill, and its width in metres, scaling with 
 
 // ---- caps ----
 
-test('a door with more leaves than the cap: the first 8 drawn, and one limit line', () => {
-  const r = render(file({
+test('a door with more leaves than the cap: drawn as with 8, and one limit line', () => {
+  const folding = (leaves: number) => render(file({
     walls: [{ id: 'w', start: [0, 0], end: [12, 0], leftWidth: 0.1, rightWidth: 0.1 }],
-    openings: [{ id: 'd', wall: 'w', kind: 'door', position: 6, width: 8, leaves: 50, operation: 'folding' }]
+    openings: [{ id: 'd', wall: 'w', kind: 'door', position: 6, width: 8, leaves, operation: 'folding' }]
   }))
+  const r = folding(50)
   assert.deepEqual(r.report.limits.map(e => [e.row, e.id, e.message]), [['limit', 'd', 'openings/d: 50 leaves; the first 8 are drawn']])
   assert.deepEqual(r.report.rendererFaults, [])
+  assert.equal(drawn(r.svg ?? '', 'd'), drawn(folding(8).svg ?? '', 'd'))
 })
 
 test('a flight with more risers than the cap: 200 drawn (a tread line at the bottom and between each pair), and one limit line', () => {
