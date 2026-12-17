@@ -235,6 +235,8 @@ export default function suite (s: SuiteContext): Case[] {
           // The open angle is capped at 90 when the leaf is set back.
           [{ percentOpen: 80, offset: 0.1 }, { kind: 'door', inset: 0.1, insetFace: 'right', hingeEnd: 'start', swingSide: 'right', openAngle: 90 }],
           [{ percentOpen: 80 }, { kind: 'door', inset: 0, insetFace: 'right', hingeEnd: 'start', swingSide: 'right', openAngle: 144 }],
+          // A leaf count is drawn rounded: 1.6 leaves are 2.
+          [{ leaves: 1.6 }, { kind: 'door', inset: 0, insetFace: 'right', leaves: 2, hingeEnd: 'start', swingSide: 'right', openAngle: 90 }],
           // A glazed door, and one 2.1 m tall.
           [{ glazed: true, height: 2.1 }, { kind: 'door', height: 2.1, inset: 0, insetFace: 'right', glazed: true, hingeEnd: 'start', swingSide: 'right', openAngle: 90 }]
         ]
@@ -281,7 +283,10 @@ export default function suite (s: SuiteContext): Case[] {
           [{ outsideWidth: 0.3 }, { segments: 3 }, { kind: 'window', inset: 0.15, insetFace: 'left', sillHeight: 0.8, leaves: 3 }],
           [{ outsideWidth: 0.3 }, { base: 1, height: 1 }, { kind: 'window', height: 1, inset: 0.15, insetFace: 'left', sillHeight: 1 }],
           [{ outsideWidth: 0.3 }, { colors3d: { frame: '#2f4f4f' } }, { kind: 'window', inset: 0.15, insetFace: 'left', sillHeight: 0.8, finish: { color: '#2f4f4f' } }],
-          [{ outsideWidth: 0.3 }, { segments: 0 }, { kind: 'doorway', height: 1.2, inset: 0.15, insetFace: 'left', sillHeight: 0.8 }]
+          [{ outsideWidth: 0.3 }, { segments: 0 }, { kind: 'doorway', height: 1.2, inset: 0.15, insetFace: 'left', sillHeight: 0.8 }],
+          // Panes are read to the nearest whole number; fewer than one is none.
+          [{ outsideWidth: 0.3 }, { segments: 2.4 }, { kind: 'window', inset: 0.15, insetFace: 'left', sillHeight: 0.8, leaves: 2 }],
+          [{ outsideWidth: 0.3 }, { segments: 0.4 }, { kind: 'doorway', height: 1.2, inset: 0.15, insetFace: 'left', sillHeight: 0.8 }]
         ]
         for (const [widths, attrs, want] of cases) {
           const id = 'li-OpWin00001'
