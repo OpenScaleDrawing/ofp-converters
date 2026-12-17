@@ -19,7 +19,7 @@ import { valueAt } from '../../util/diff.ts'
 import { isJsonObject, jsonEqual, type Json, type JsonObject } from '../../util/json.ts'
 import { lineTracks } from '../kinds.ts'
 import { CSS_COLOURS } from '../css-colours.ts'
-import { isLoadableColour } from '../load.ts'
+import { isElementArray, isLoadableColour } from '../load.ts'
 
 // One residue entry, with what the rows read to decide it.
 export interface EntryFacts {
@@ -291,6 +291,11 @@ export const DECLARATIONS: readonly Declaration[] = [
     e.path.length === 1
       ? (isJsonObject(stored(e)) && Object.hasOwn(stored(e) as JsonObject, 'floorColor') ? kind('3D detail') : notListed(SAME_VALUE))
       : e.path[1] === 'floorColor' && loadedAt(e) !== undefined ? kind('3D detail') : notListed(SAME_VALUE)), '3D detail'),
+  // An element array with nothing in it, as loaded, which the rebuild leaves out:
+  // an empty list draws what an absent one does, whether the file held it empty or
+  // the load emptied it.
+  row('header/empty-list', when(e => header(e) && e.path.length === 2 && e.path[0] === 'data' && isElementArray(e.path[1]), e =>
+    jsonEqual(loadedAt(e), []) && rebuiltAt(e) === undefined ? notListed(SAME_VALUE) : undefined)),
   row('header/guarded-absent', when(e => headerKey(e, 'name', 'description', 'units') && e.path.length === 1, e =>
     stored(e) === undefined && rebuiltAt(e) === GUARDED_DEFAULTS[e.path[0]] ? notListed(SAME_VALUE) : undefined)),
   row('file/free-point', when(e => e.where === 'file-element' && e.list === 'points', notListed(EDITOR))),

@@ -302,6 +302,25 @@ export default function suite (s: SuiteContext): Case[] {
       const free = header({ data: { points: [point('p-free', 1)] } })
       sameText('a free point', kept(free), nothing)
       sameText('a free point, its row withdrawn', kept(free, 'file/free-point'), catchAll('p-free'))
+      // An element array with nothing in it draws what an absent one does, whether the
+      // file holds it empty or the load empties it; without that row, the catch-all.
+      const draftOnly = header({ data: { points: [point('p-a', 0), point('p-b', 1)], lines: [{ id: 'l-a', type: 'line', start: 'p-a', end: 'p-b', draft: true }] } })
+      const empty = header({ data: { lines: [] } })
+      for (const [what, file] of [['a draft-only line', draftOnly], ['an empty lines array', empty]] as [string, JsonObject][]) {
+        sameText(what, kept(file), nothing)
+        sameText(`${what}, its row withdrawn`, kept(file, 'header/empty-list'), catchAll('(header)'))
+      }
+      sameText('a draft-only line is lost', sectionOf(bodyOf(exporting(draftOnly, 'a draft-only line').reportText), 'Lost').join('\n'),
+        '  1 unfinished, deleted or broken element, dropped as SimpleDraw drops it on load\n      l-a')
+      // A list the rebuild leaves out is the same value only while it is empty.
+      // An empty array of `data` that is not an element array is not declared.
+      const listEntry = (key: string, value: Json): EntryFacts => {
+        const file = header({ data: { [key]: value } })
+        return { where: 'header', id: '(header)', path: ['data', key], original: file, loaded: file, rebuilt: header(), file, loadedFile: file }
+      }
+      check(crossCheck([listEntry('lines', [])], new Map()).size === 0, 'an empty list went to the catch-all')
+      check(crossCheck([listEntry('lines', [{ id: 'l-a' }])], new Map()).has('(header)'), 'a list with something in it was excused')
+      check(crossCheck([listEntry('sparkle', [])], new Map()).has('(header)'), 'an empty array that is not an element array was excused')
       // A header key no row declares goes to the catch-all with every row in place.
       sameText('an undeclared header key', kept(header({ sparkle: true })), catchAll('(header)'))
       // Header keys the app does not read; without that row, the catch-all.
