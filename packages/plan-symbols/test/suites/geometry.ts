@@ -14,7 +14,7 @@ import { drawingBounds } from '../../src/index.ts'
 import type { Bounds, Primitive, Vec } from '../../src/index.ts'
 import { flagBeyond, regionBoxes } from '../../src/opening/region.ts'
 import { resolvePaint } from '../../src/paint.ts'
-import { assertClose, beyond, rng } from '../lib/check.ts'
+import { assertArc, assertClose, beyond, rng } from '../lib/check.ts'
 import { coincidences } from '../lib/coincidence.ts'
 
 const black = { color: '#000000', width: 0.01, dash: 'solid' as const }
@@ -329,4 +329,17 @@ test('coincidence: 1° winder lines of 200 risers from one corner pass', () => {
   const step = (Math.PI / 180) / 200
   for (let j = 1; j < 200; j++) lines.push(line([0, 0], [Math.cos(j * step), Math.sin(j * step)]))
   assert.deepEqual(coincidences(lines), [])
+})
+
+// The arc assertion the known answers use
+
+test('assertArc: an arc drawn the long way round to the same end fails; a half turn must state its sweep', () => {
+  const spec = { center: [0, 0] as [number, number], radius: 1, from: [1, 0] as [number, number], to: [0, 1] as [number, number] }
+  assertArc(arc([0, 0], 1, 0, Math.PI / 2), spec, 'quarter')
+  assert.throws(() => assertArc(arc([0, 0], 1, 0, -3 * Math.PI / 2), spec, 'long way'))
+  assert.throws(() => assertArc(arc([0, 0], 1, 0, 5 * Math.PI / 2), spec, 'once round and on'))
+  const half = { center: [0, 0] as [number, number], radius: 1, from: [1, 0] as [number, number], to: [-1, 0] as [number, number] }
+  assert.throws(() => assertArc(arc([0, 0], 1, 0, Math.PI), half, 'half, unstated'))
+  assertArc(arc([0, 0], 1, 0, Math.PI), { ...half, sweepDeg: 180 }, 'half')
+  assert.throws(() => assertArc(arc([0, 0], 1, 0, -Math.PI), { ...half, sweepDeg: 180 }, 'half, the other way'))
 })

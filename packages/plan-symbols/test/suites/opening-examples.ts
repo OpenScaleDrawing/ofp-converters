@@ -64,7 +64,7 @@ test('swing door 0.8 in a wall all on its left: the leaf at 90° and its arc; at
   assert.deepEqual(marks(d), [0, 0])
   const flat = draw({ wall: { leftWidth: 0.3, rightWidth: 0 }, openAngle: 360 })
   assertCorners(flat.primitives[0], [[-0.4, 0.3], [-1.2, 0.3], [-1.2, 0.33], [-0.4, 0.33]], 'leaf at 180°')
-  assertArc(flat.primitives[1], { center: [-0.4, 0.3], radius: 0.8, from: [0.4, 0.3], to: [-1.2, 0.3] }, 'arc to 180°')
+  assertArc(flat.primitives[1], { center: [-0.4, 0.3], radius: 0.8, from: [0.4, 0.3], to: [-1.2, 0.3], sweepDeg: 180 }, 'arc to 180°')
   assert.deepEqual(codes(flat), ['swing-clamped'])
   assertFlagged(flat, flat.primitives, 'flags at 180°')
   assert.deepEqual(marks(flat), [0, 0])
@@ -460,6 +460,33 @@ test('sliding window 1.2 of one pane a quarter open: its arrow wholly over the w
     assert.equal((strokeOf(p) as { color: string }).color, BLACK)
   }
   assertFlagged(d, [...inWall, ...arrow], 'flags: the in-wall edges and the arrow')
+})
+
+test('swing door 0.8 set in 0.02 from its face in a 0.2 m wall: from the swing face, from the other face, and swinging the other way', () => {
+  const wall = { leftWidth: 0.1, rightWidth: 0.1 }
+  // From the left face, swinging left: the leaf's near face 0.02 inside it.
+  const a = draw({ inset: 0.02, wall })
+  assertCorners(byPart(a.primitives, 'leaf')[0], [[-0.4, 0.08], [-0.4, 0.88], [-0.37, 0.88], [-0.37, 0.08]], 'from the swing face')
+  assertArc(byPart(a.primitives, 'swing')[0], { center: [-0.4, 0.08], radius: 0.8, from: [0.4, 0.08], to: [-0.4, 0.88] }, 'from the swing face')
+  assertCorners(byPart(draw({ inset: 0.02, wall, openAngle: 0 }).primitives, 'leaf')[0], [[-0.4, 0.08], [0.4, 0.08], [0.4, 0.05], [-0.4, 0.05]], 'closed')
+  // From the right face, swinging left: the leaf's far face 0.02 inside the
+  // right face, so it swings from 0.2 − 0.02 − 0.03 = 0.15 below the left.
+  const b = draw({ inset: 0.02, insetFace: 'right', wall })
+  assertCorners(byPart(b.primitives, 'leaf')[0], [[-0.4, -0.05], [-0.4, 0.75], [-0.37, 0.75], [-0.37, -0.05]], 'from the other face')
+  assertArc(byPart(b.primitives, 'swing')[0], { center: [-0.4, -0.05], radius: 0.8, from: [0.4, -0.05], to: [-0.4, 0.75] }, 'from the other face')
+  assertCorners(byPart(draw({ inset: 0.02, insetFace: 'right', wall, openAngle: 0 }).primitives, 'leaf')[0], [[-0.4, -0.05], [0.4, -0.05], [0.4, -0.08], [-0.4, -0.08]], 'closed')
+  // From the right face, swinging right.
+  const c = draw({ inset: 0.02, insetFace: 'right', swingSide: 'right', wall })
+  assertCorners(byPart(c.primitives, 'leaf')[0], [[-0.4, -0.08], [-0.4, -0.88], [-0.37, -0.88], [-0.37, -0.08]], 'swinging right')
+  assertArc(byPart(c.primitives, 'swing')[0], { center: [-0.4, -0.08], radius: 0.8, from: [0.4, -0.08], to: [-0.4, -0.88] }, 'swinging right')
+  for (const d of [a, b, c]) assert.deepEqual(codes(d), [])
+})
+
+test('fixed window 1.2 set in 0.05 from the right face of a 0.3 m wall: its glass either side of 0.1 to the right of the reference line', () => {
+  const d = draw({ kind: 'window', width: 1.2, leaves: 1, inset: 0.05, insetFace: 'right', wall: { leftWidth: 0.15, rightWidth: 0.15 } })
+  assertSegments(segmentsOf(byPart(d.primitives, 'glass')), [...along(-0.08, [[-0.555, 0.555]]), ...along(-0.12, [[-0.555, 0.555]])], 'glass')
+  assertSegments(segmentsOf(byPart(d.primitives, 'frame')), across([-0.555, 0.555], -0.15, 0.15), 'uprights')
+  assert.deepEqual(codes(d), [])
 })
 
 test('closed glazed face-sliding door 0.8: the glass kept, the arrow beside it in the stroke colour, no two lines on one line', () => {

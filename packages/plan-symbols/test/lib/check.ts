@@ -86,9 +86,13 @@ export function assertCorners (p: Primitive | undefined, corners: ReadonlyArray<
   }
 }
 
-export interface ArcSpec { center: [number, number], radius: number, from: [number, number], to: [number, number] }
+/** An arc by centre, radius and its two ends, closed end first. It runs the
+ *  short way round from `from` to `to`; an arc of a half turn or more states
+ *  its signed sweep in degrees (positive anticlockwise). */
+export interface ArcSpec { center: [number, number], radius: number, from: [number, number], to: [number, number], sweepDeg?: number }
 
-/** An arc primitive by centre, radius and its two ends, closed end first. */
+/** An arc primitive by centre, radius, its two ends and its sweep: the
+ *  sweep's size and direction are checked, not just where it ends. */
 export function assertArc (p: Primitive | undefined, spec: ArcSpec, label: string): void {
   assert.ok(p !== undefined && p.kind === 'arc', `${label}: not an arc`)
   assertClose(p.center.x, spec.center[0], `${label} centre x`)
@@ -99,6 +103,16 @@ export function assertArc (p: Primitive | undefined, spec: ArcSpec, label: strin
   const to = at(p.start + p.sweep)
   assert.ok(samePoint(from, { x: spec.from[0], y: spec.from[1] }), `${label}: starts at (${from.x}, ${from.y})`)
   assert.ok(samePoint(to, { x: spec.to[0], y: spec.to[1] }), `${label}: ends at (${to.x}, ${to.y})`)
+  let sweep: number
+  if (spec.sweepDeg !== undefined) {
+    sweep = spec.sweepDeg * Math.PI / 180
+  } else {
+    const a0 = Math.atan2(spec.from[1] - spec.center[1], spec.from[0] - spec.center[0])
+    const a1 = Math.atan2(spec.to[1] - spec.center[1], spec.to[0] - spec.center[0])
+    sweep = Math.atan2(Math.sin(a1 - a0), Math.cos(a1 - a0))
+    assert.ok(Math.abs(Math.abs(sweep) - Math.PI) > 1e-6, `${label}: a half turn must state its sweep`)
+  }
+  assertClose(p.sweep, sweep, `${label} sweep`)
 }
 
 export const beyond = (p: Primitive): boolean => p.kind !== 'text' && p.beyondOutline === true
