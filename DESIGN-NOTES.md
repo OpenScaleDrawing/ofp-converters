@@ -413,9 +413,10 @@ rules must see what the app sees.
     Infinity), a key or string that is not well-formed Unicode (the comparison's
     canonical form has none), or a canvas too small for its view to have an area;
   - a value the arithmetic cannot carry: a core number that works out to Infinity
-    or NaN, one too large for the fingerprint to round, or a text whose `fontSize`
-    is 0 or less (OFP's label size must be above 0). On import, a rebuilt number
-    that is not finite refuses the file the same way;
+    or NaN, or one too large for the fingerprint to round. On import, a rebuilt
+    number that is not finite refuses the file the same way. Each is named as the
+    file the converter was given holds it: by the SimpleDraw field on export
+    (`angle`, `fontSize`), and by the OFP element and property on import;
   - an element whose `type` is not its array's (a point must be `"point"`), among
     the elements the load keeps. The export classifies an element by its array and
     the import places one by its `type`, so the two must agree.
@@ -480,8 +481,10 @@ core. Everything else comes back through the **file residue**, the top-level
   break it. A rename or a new description then wins over the residue, and nothing
   else is lost. An entry on such a key without a guard is ignored and reported; one
   whose guard no longer matches is the edit winning, and is noted as such.
-- **`elements`**: SimpleDraw elements with no core form, whole. So far, points
-  nothing uses (markers in the editor). Each goes in the array its `type` names if
+- **`elements`**: SimpleDraw elements with no core form, whole: points nothing
+  uses (markers in the editor), walls of no length with the points only they use
+  and the doors and windows on them, and texts whose `fontSize` is 0 or less
+  (OFP's label size must be above 0). Each goes in the array its `type` names if
   the app would load it and its id is not already placed. References (a door's
   `line`, a line's ends, a curve's knots) are not resolved on the way in: the app's
   own load runs on the file, and the entries are written as it leaves them. An
@@ -593,7 +596,9 @@ longest line `L` (UTF-16 code units, at least 1): `fontSize × (42 / 23.58398437
 whose drawn size, by the same floating-point expression, is exactly the label's
 size, so a text another tool retypes keeps its drawn size. A rotation comes back
 reduced to one turn in degrees, which is exact, as an angle in (−π, π]; one larger
-than `MAX_ROTATION` is read as 0 and reported.
+than `MAX_ROTATION` is read as 0 and reported. A text whose `fontSize` is 0 or less,
+which the app loads, has no label: it is kept whole in the file residue's
+`elements`, and listed as kept but not shown by other tools.
 
 ## Ids for what an import rebuilds
 

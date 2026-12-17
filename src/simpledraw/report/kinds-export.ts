@@ -65,6 +65,7 @@ export const KEPT_KINDS: readonly ExportKind[] = [
     many: 'images linked from SimpleDraw\'s image store: anyone with the link can fetch them, and they stop showing if the image or the account is deleted'
   },
   { key: 'image placeholders', one: 'empty image frame, which SimpleDraw draws as a placeholder', many: 'empty image frames, which SimpleDraw draws as placeholders' },
+  { key: 'texts of no size', one: 'text with a size of 0 or less', many: 'texts with a size of 0 or less' },
   { key: 'other', one: 'element with other SimpleDraw-only detail', many: 'elements with other SimpleDraw-only detail' }
 ]
 

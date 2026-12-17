@@ -312,6 +312,7 @@ export const DECLARATIONS: readonly Declaration[] = [
   row('file/legacy-ellipse', when(e => e.where === 'file-element' && e.list === 'ellipses', notListed(NOT_READ))),
   row('file/image-placeholder', when(e => e.where === 'file-element' && isItem(e, 'image') && attrOf(e.original, 'imageId') === undefined, kind('image placeholders')), 'image placeholders'),
   row('file/opening-not-on-a-wall', when(e => e.where === 'file-element' && e.list === 'lineItems', kind('openings')), 'openings'),
+  row('file/text-of-no-size', when(e => e.where === 'file-element' && e.list === 'texts' && typeof e.loaded.fontSize === 'number' && e.loaded.fontSize <= 0, kind('texts of no size')), 'texts of no size'),
 
   // Every element.
   row('element/flags', when(e => e.where === 'element' && e.path.length === 1 && ['draft', 'selected', 'highlighted', 'name'].includes(e.path[0]), e =>

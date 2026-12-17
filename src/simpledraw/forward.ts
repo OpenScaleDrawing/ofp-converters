@@ -70,14 +70,23 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
     converted.push({ list: 'walls', core, sdIds: [id, ...names], names })
     if (joins.corners.has(id)) count('wall corners', id)
   }
+  // A text whose `fontSize` is 0 or less has no core form (OFP's label size is
+  // above 0): it is kept whole.
+  const noSize = new Set<string>()
   const kinds = new Map(simpledrawKinds(view).filter(k => k.list === 'texts').map(k => [k.index, k.kinds]))
   arr(view, 'texts').forEach((t, i) => {
     if (!(kinds.get(i) ?? []).includes('text') || !include('texts', t)) return
+    if ((t.fontSize as number) <= 0) {
+      noSize.add(t.id as string)
+      count('texts of no size', t.id as string)
+      return
+    }
     converted.push({ list: 'labels', core: forwardText(t), sdIds: [t.id as string] })
   })
 
   // Held whole: points no line or curve uses, walls of no length, the points only
-  // they use, and the doors and windows on them; as the file holds them.
+  // they use, the doors and windows on them, and texts of no size; as the file
+  // holds them.
   const freeIds = new Set(freePoints(lv.target).map(p => p.id))
   const held: JsonObject[] = []
   for (const list of ELEMENT_ARRAYS) {
@@ -85,7 +94,8 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
       const id = el.id as string
       const keep = (list === 'points' && ((freeIds.has(id) && include('points', el)) || (!usedElsewhere.has(id) && arr(view, 'lines').some(l => zeroLength.has(l.id as string) && (l.start === id || l.end === id))))) ||
         (list === 'lines' && zeroLength.has(id)) ||
-        (list === 'lineItems' && typeof el.line === 'string' && zeroLength.has(el.line))
+        (list === 'lineItems' && typeof el.line === 'string' && zeroLength.has(el.line)) ||
+        (list === 'texts' && noSize.has(id))
       if (!keep) continue
       held.push(el)
       if (list === 'lineItems') count('openings', id)

@@ -4,13 +4,14 @@
 // the load check finds SimpleDraw would not load, or something found that the
 // report has no line for) stops it. Either way the result carries its loss report.
 
-import type { JsonObject } from '../../util/json.ts'
-import { notFinite } from '../../util/pointer.ts'
-import { ReportError, importReport, refusedImportReport } from '../report/build.ts'
+import { isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
+import { notFinite, parsePointer } from '../../util/pointer.ts'
+import { ReportError, importReport, ofpRef, refusedImportReport } from '../report/build.ts'
+import { NOUNS } from '../report/kinds-import.ts'
 import { formatReport, printable, type Report } from '../report/format.ts'
 import { loadCheckProblems } from './loadcheck.ts'
 import { OfpRefusedError, readOfp } from './read.ts'
-import { rebuild, type RebuildNotes } from './rebuild.ts'
+import { rebuild, type MadeFrom, type RebuildNotes } from './rebuild.ts'
 
 export type ImportResult =
   | { ok: true, simpledraw: JsonObject, text: string, notes: RebuildNotes, report: Report, reportText: string }
@@ -37,13 +38,14 @@ export function importOfp (input: string | Uint8Array | JsonObject, options: Imp
     }
     throw e
   }
-  const { file, notes, asWritten } = rebuild(read)
+  const { file, notes, asWritten, madeFrom } = rebuild(read)
   options.fault?.(file, notes)
   // A number the rebuild's arithmetic took past the largest (a label's size so
-  // large that its fontSize is Infinity) cannot be written as JSON.
-  const unworkable = notFinite(file)
+  // large that its fontSize is Infinity) cannot be written as JSON. It is named as
+  // the OFP file holds it.
+  const unworkable = [...new Set(notFinite(file).map(p => tooLarge(file, p, madeFrom)))]
   if (unworkable.length > 0) {
-    const reason = `${unworkable.join(', ')} works out to a number too large to write`
+    const reason = unworkable.join('; ')
     const report = refusedImportReport({ kind: 'value', reason }, names)
     return { ok: false, reason: printable(reason), notes, report, reportText: formatReport(report) }
   }
@@ -63,4 +65,16 @@ export function importOfp (input: string | Uint8Array | JsonObject, options: Imp
   }
   // SimpleDraw writes its files with two-space indentation.
   return { ok: true, simpledraw: file, text: JSON.stringify(file, null, 2), notes, report, reportText: formatReport(report) }
+}
+
+// A value of the file written that is too large to write, by the OFP element and
+// property it was rebuilt from; a value no OFP property gave, generically.
+function tooLarge (file: JsonObject, pointer: string, madeFrom: ReadonlyMap<string, MadeFrom>): string {
+  const [top, list, index, key] = parsePointer(pointer)
+  const data = isJsonObject(file.data) ? file.data : {}
+  const el: Json | undefined = top === 'data' && Array.isArray(data[list]) ? data[list][Number(index)] : undefined
+  const from = isJsonObject(el) && typeof el.id === 'string' ? madeFrom.get(el.id) : undefined
+  if (from === undefined || !Object.hasOwn(from.fields, key)) return 'a value in the file is too large to convert'
+  const noun = Object.hasOwn(NOUNS, from.list) ? NOUNS[from.list][0] : 'element'
+  return `${noun} ${ofpRef(from.list, from.index, from.id).id}'s ${from.fields[key]} is too large to convert`
 }

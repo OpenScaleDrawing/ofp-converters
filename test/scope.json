@@ -4584,6 +4584,9 @@
   "sweep/planted-key": {
     "from": 6
   },
+  "text/no-size": {
+    "from": 6
+  },
   "text/rotation-and-size": {
     "from": 6
   },

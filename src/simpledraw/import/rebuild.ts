@@ -85,6 +85,17 @@ export interface Rebuilt {
   carriers: Carrier[]
 }
 
+// The OFP element a SimpleDraw element was rebuilt from (for a point several walls
+// share, the first), with the OFP property each of its numbers that arithmetic
+// makes comes from, so that a value too large to write is named as the OFP file
+// holds it.
+export interface MadeFrom {
+  list: string
+  index: number
+  id: string
+  fields: Readonly<Record<string, string>>
+}
+
 // Checks a carrier's SimpleDraw elements once its residue applies: each must be
 // one the load accepts, in the array its `type` names, under its own id; and the
 // carrier may not take an id another element was placed under. A point that the
@@ -261,7 +272,7 @@ interface WallEnd { s: Source, end: End, at: [number, number], name?: string, po
 // one point, which an end with no name takes from a named end it is joined to, or
 // which is given a new id. A residue that applies names its elements; every other
 // element is named by ids.ts.
-export function rebuildElements (read: ReadOfp, names?: Names): Rebuilt & { changed: string[], rotationsTooLarge: RebuildNotes['rotationsTooLarge'] } {
+export function rebuildElements (read: ReadOfp, names?: Names): Rebuilt & { changed: string[], rotationsTooLarge: RebuildNotes['rotationsTooLarge'], madeFrom: Map<string, MadeFrom> } {
   const sources = sourcesOf(read, names)
   const usable = (s: Source): boolean => s.matched && (s.residue === undefined || !isMalformed(s.residue))
   const ids = new Ids()
@@ -304,6 +315,10 @@ export function rebuildElements (read: ReadOfp, names?: Names): Rebuilt & { chan
 
   const elements: ById = {}
   const owners = new Map<string, Set<string>>()
+  const madeFrom = new Map<string, MadeFrom>()
+  const made = (sdId: string, s: Source, fields: Record<string, string>): void => {
+    if (!madeFrom.has(sdId)) madeFrom.set(sdId, { list: s.list, index: s.index, id: s.id, fields })
+  }
   const own = (sdId: string, by: string): void => {
     const set = owners.get(sdId)
     if (set) set.add(by)
@@ -333,18 +348,20 @@ export function rebuildElements (read: ReadOfp, names?: Names): Rebuilt & { chan
       for (const e of mine) {
         if (!Object.hasOwn(elements, e.point!)) elements[e.point!] = rebuildPoint(e.point!, pointAt.get(e.point!)!)
         own(e.point!, s.id)
+        made(e.point!, s, { x: e.end, y: e.end })
       }
     } else if (s.list === 'labels') {
       const textId = usable(s) ? ids.take(s.id) : ids.own(s.id, PREFIX_OF.labels, s.by, s.id)
       elements[textId] = rebuildText(s.el, textId)
       own(textId, s.id)
+      made(textId, s, { x: 'position', y: 'position', fontSize: 'size' })
     }
   }
 
   const carriers: Carrier[] = sources.filter(s => s.residue !== undefined).map(s => ({ id: s.id, residue: s.residue!, matched: s.matched }))
   const changed = sources.filter(s => s.residue !== undefined && !s.matched && !s.onlyFp).map(s => s.id)
   const rotationsTooLarge = sources.filter(s => s.list === 'labels' && rotationTooLarge(s.el.rotation)).map(s => ({ list: s.list, index: s.index, id: s.id }))
-  return { elements, owners, carriers, changed, rotationsTooLarge }
+  return { elements, owners, carriers, changed, rotationsTooLarge, madeFrom }
 }
 
 // The file residue's `elements`: each goes in the array its `type` names, if the
@@ -494,7 +511,7 @@ function applyMove (data: JsonObject, [dx, dy]: [number, number]): void {
   }
 }
 
-export function rebuild (read: ReadOfp): { file: JsonObject, notes: RebuildNotes, asWritten: ReadonlySet<string> } {
+export function rebuild (read: ReadOfp): { file: JsonObject, notes: RebuildNotes, asWritten: ReadonlySet<string>, madeFrom: ReadonlyMap<string, MadeFrom> } {
   const { canvas, fromView } = canvasOf(read.doc)
   const notes: RebuildNotes = {
     ignored: [...read.ignoredGuards],
@@ -544,5 +561,5 @@ export function rebuild (read: ReadOfp): { file: JsonObject, notes: RebuildNotes
   checkAttachments(file, notes)
   if (read.fileResidue?.order) applyOrder(data, read.fileResidue.order, notes)
   applyMove(data, canvas.move)
-  return { file, notes, asWritten }
+  return { file, notes, asWritten, madeFrom: rebuilt.madeFrom }
 }

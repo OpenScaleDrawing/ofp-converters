@@ -155,6 +155,17 @@ export function toOfpWithReport (input: string | Json, options: ExportOptions & 
   }
 }
 
+// The SimpleDraw field a core number is computed from, for the numbers arithmetic
+// can take past the largest.
+const SOURCE_FIELD: Readonly<Record<string, Readonly<Record<string, string>>>> = { labels: { size: 'fontSize', rotation: 'angle' } }
+
+// Why a core number that is not finite cannot be written, named as the SimpleDraw
+// file holds it.
+function tooLargeToWrite (c: Forward['converted'][number], pointer: string): string {
+  const field = SOURCE_FIELD[c.list]?.[pointer.slice(1).split('/')[0]]
+  return field === undefined ? `${c.core.id as string} holds a value too large to convert` : `${c.core.id as string}'s ${field} is too large to convert`
+}
+
 // The residue of each converted element: the difference between the SimpleDraw
 // elements the import path rebuilds from its core (named by its provenance, no
 // residue applied) and the originals, with the fingerprint of the core. An element
@@ -163,15 +174,14 @@ export function toOfpWithReport (input: string | Json, options: ExportOptions & 
 // element whose residue applies, so it carries its fingerprint alone. Returns the
 // core with each residue in place, and the residue entries for the report. Values
 // the arithmetic cannot carry refuse the file, in the converter's words: a core
-// number that works out to Infinity or NaN, one too large for the fingerprint to
-// round, and a text whose `fontSize` is 0 or less (OFP's label size must be above 0).
+// number that works out to Infinity or NaN, and one too large for the fingerprint
+// to round.
 export function residues (fw: Forward, header: JsonObject, target: JsonObject, view: JsonObject): { lists: Record<string, JsonObject[]>, entries: EntryFacts[], rebuilt: ById } {
   const originals = byId(target)
   const unworkable: string[] = []
   for (const c of fw.converted) {
     const id = c.core.id as string
-    for (const p of notFinite(c.core)) unworkable.push(`${id}'s ${p.slice(1)} works out to a number too large to write`)
-    if (c.list === 'labels' && (c.core.size as number) <= 0) unworkable.push(`text ${id} has a fontSize of ${String(originals[id]?.fontSize)}, and the converter converts only one above 0`)
+    for (const p of notFinite(c.core)) unworkable.push(tooLargeToWrite(c, p))
   }
   if (unworkable.length > 0) throw new ValueRefusedError(unworkable)
   const lists: Record<string, JsonObject[]> = {}
