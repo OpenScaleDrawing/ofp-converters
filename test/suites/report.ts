@@ -287,6 +287,12 @@ export default function suite (s: SuiteContext): Case[] {
       }
       check(show([...crossCheck([door], new Map())]) === show(['li-1']), 'an entry declared under a kind that did not count it was excused')
       check(crossCheck([door], new Map([['openings', new Set(['li-1'])]])).size === 0, 'an entry declared under a kind that counted it went to the catch-all')
+      // A stored floor colour is declared 3D detail, not "not listed": uncounted,
+      // it goes to the catch-all.
+      const style = header({ drawingStyle3d: { floorColor: '#808080' } })
+      const floor: EntryFacts = { where: 'header', id: '(header)', path: ['drawingStyle3d', 'floorColor'], original: style, loaded: style, rebuilt: header({ drawingStyle3d: {} }), file: style }
+      check(crossCheck([floor], new Map()).has('(header)'), 'an uncounted floor colour was excused')
+      check(crossCheck([floor], new Map([['3D detail', new Set(['(header)'])]])).size === 0, 'a counted floor colour went to the catch-all')
     }
   })
 
