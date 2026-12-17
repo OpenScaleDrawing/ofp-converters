@@ -605,8 +605,8 @@ of the base64url SHA-256 of a name: the OFP id, or for a point the smallest
 `<wall id>:<end>` among the ends it joins, with `#2`, `#3` … added on a clash. Claims
 are taken in order: ids that residues which apply give back, then OFP ids with
 SimpleDraw's form, then the file residue's elements' ids. So that the converter's
-own files keep every id SimpleDraw loads, the export gives an element whose id
-lacks the form a residue holding its fingerprint alone.
+own files keep every id SimpleDraw loads, the export writes a residue for an element
+whose id lacks the form even when its rebuild is exact: its fingerprint alone.
 
 ## The write-time check
 
