@@ -1,0 +1,58 @@
+[
+  {
+    "sample": "03",
+    "direction": "export",
+    "element": "l-o5LCQxfokH",
+    "field": "connections",
+    "reason": "mapping 5.3 (three or more lines share a point: no connection, as SimpleDraw cuts every end square); stage 2 wrote corners at sample 03's four-wall point, scorecard row 17 (Wrong)"
+  },
+  {
+    "sample": "03",
+    "direction": "export",
+    "element": "l-C-yzPMq7ae",
+    "field": "connections",
+    "reason": "mapping 5.3 (three or more lines share a point: no connection, as SimpleDraw cuts every end square); stage 2 wrote corners at sample 03's four-wall point, scorecard row 17 (Wrong)"
+  },
+  {
+    "sample": "03",
+    "direction": "export",
+    "element": "l-DK2fUAG_zl",
+    "field": "connections",
+    "reason": "mapping 5.3 (three or more lines share a point: no connection, as SimpleDraw cuts every end square); stage 2 wrote corners at sample 03's four-wall point, scorecard row 17 (Wrong)"
+  },
+  {
+    "sample": "03",
+    "direction": "export",
+    "element": "t-GIHHxtsWNe",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "03",
+    "direction": "export",
+    "element": "t-TymojF6vBp",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "03",
+    "direction": "export",
+    "element": "t-qf6dCqHJ-Z",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "04",
+    "direction": "export",
+    "element": "l-J1KAwT5N9Y",
+    "field": "connections",
+    "reason": "mapping 5.3 (exactly two lines share the point id l-J1KAwT5N9Y's end and l-z0dvlC8KAY's start: a corner, stated on the later wall; the T rule is for ends no other line shares); stage 2 also wrote T-junctions where those ends lie on l-w3XeJiUeze's line, scorecard row 16 (Partly right: an end on another wall's line read as a T)"
+  },
+  {
+    "sample": "04",
+    "direction": "export",
+    "element": "l-z0dvlC8KAY",
+    "field": "connections",
+    "reason": "mapping 5.3 (exactly two lines share the point id l-J1KAwT5N9Y's end and l-z0dvlC8KAY's start: a corner, stated on the later wall; the T rule is for ends no other line shares); stage 2 also wrote T-junctions where those ends lie on l-w3XeJiUeze's line, scorecard row 16 (Partly right: an end on another wall's line read as a T)"
+  }
+]

@@ -73,3 +73,12 @@ export const T_TOLERANCE = 0.01
 export const ANGLE_EPSILON = 1e-9
 // Comparisons of computed lengths allow for this much floating-point error (m).
 export const LENGTH_EPSILON = 1e-9
+
+// ---- Stage 2 comparison -------------------------------------------------------------
+
+// An element the converter writes matches one of stage 2's of the same kind whose
+// position is within this (m), when no element has its id.
+export const STAGE2_MATCH_DISTANCE = 0.05
+// Numbers in the two compare equal within these: lengths (m) and angles (degrees).
+export const STAGE2_LENGTH_TOLERANCE = 0.0001
+export const STAGE2_ANGLE_TOLERANCE = 0.001
