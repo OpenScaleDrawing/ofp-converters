@@ -489,28 +489,34 @@
     "from": 10
   },
   "forward/stair-pattern-00005/report": {
-    "from": 10,
+    "from": 12,
+    "deferred": "a SimpleDraw file cannot build a landing that follows a flight within the stair-pattern tolerance, so this export never reaches it; the import fixture stair-pattern-00005 tests that case in its place",
     "files": [
       "test/expected/reports/forward/stair-pattern-00005.txt"
     ]
   },
   "forward/stair-pattern-00005/round-trip": {
-    "from": 10
+    "from": 12,
+    "deferred": "a SimpleDraw file cannot build a landing that follows a flight within the stair-pattern tolerance, so this export never reaches it; the import fixture stair-pattern-00005 tests that case in its place"
   },
   "forward/stair-pattern-00005/validation": {
-    "from": 10
+    "from": 12,
+    "deferred": "a SimpleDraw file cannot build a landing that follows a flight within the stair-pattern tolerance, so this export never reaches it; the import fixture stair-pattern-00005 tests that case in its place"
   },
   "forward/stair-pattern-005/report": {
-    "from": 10,
+    "from": 12,
+    "deferred": "a SimpleDraw file cannot build a landing that follows a flight outside the stair-pattern tolerance, so this export never reaches it; the import fixture stair-pattern-005 tests that case in its place",
     "files": [
       "test/expected/reports/forward/stair-pattern-005.txt"
     ]
   },
   "forward/stair-pattern-005/round-trip": {
-    "from": 10
+    "from": 12,
+    "deferred": "a SimpleDraw file cannot build a landing that follows a flight outside the stair-pattern tolerance, so this export never reaches it; the import fixture stair-pattern-005 tests that case in its place"
   },
   "forward/stair-pattern-005/validation": {
-    "from": 10
+    "from": 12,
+    "deferred": "a SimpleDraw file cannot build a landing that follows a flight outside the stair-pattern tolerance, so this export never reaches it; the import fixture stair-pattern-005 tests that case in its place"
   },
   "forward/text-on-stair/fingerprint-reads-stair": {
     "from": 10
@@ -2235,6 +2241,30 @@
     "from": 20,
     "files": [
       "test/fixtures/import/stage2-37/oracle.json"
+    ]
+  },
+  "import/stair-pattern-00005/compare": {
+    "from": 13,
+    "files": [
+      "test/fixtures/import/stair-pattern-00005/oracle.json"
+    ]
+  },
+  "import/stair-pattern-00005/repairs": {
+    "from": 12,
+    "files": [
+      "test/fixtures/import/stair-pattern-00005/oracle.json"
+    ]
+  },
+  "import/stair-pattern-005/compare": {
+    "from": 13,
+    "files": [
+      "test/fixtures/import/stair-pattern-005/oracle.json"
+    ]
+  },
+  "import/stair-pattern-005/repairs": {
+    "from": 12,
+    "files": [
+      "test/fixtures/import/stair-pattern-005/oracle.json"
     ]
   },
   "import/t-overshoot-005-a/compare": {
