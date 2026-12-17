@@ -630,7 +630,10 @@ context: the units family (`ft` and `in` are imperial: 80 in doors, 32 in sills,
   plus each value that is not the drawing's default. Heights within 0.0001 m of the
   default (and 1e-9 m for floating-point error) are left out. A percent open is the
   shortest decimal that gives the angle or fraction back. An offset measured from the
-  other face is what the wall's thickness leaves, less the leaf. A doorway with a sill
+  other face is what the wall's thickness leaves, less the leaf. An offset worked out
+  by subtraction (a window's always, a door's from the other face) is likewise the
+  shortest decimal whose inset, at OFP's 0.0001 m, is core's, so floating-point noise
+  never reaches the file or the report. A doorway with a sill
   is a window with no panes. A door kind SimpleDraw lacks is drawn as the nearest it
   has (a double-acting or revolving door as hinged, a roller door as vertical
   sliding).

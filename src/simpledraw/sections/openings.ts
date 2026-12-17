@@ -329,9 +329,16 @@ function offsetFrom (o: JsonObject, host: JsonObject, kind: string, leaves: numb
   const inset = isNumber(o.inset) ? o.inset : 0
   const face = o.insetFace === 'right' ? 'right' : 'left'
   if (face === swingSide) return inset
-  const thickness = widthOf(host.leftWidth) + widthOf(host.rightWidth)
-  return Math.max(0, thickness - inset - leafThickness(kind, leaves))
+  const rest = widthOf(host.leftWidth) + widthOf(host.rightWidth) - leafThickness(kind, leaves)
+  const raw = rest - inset
+  return raw <= 0 ? 0 : lengthBack(raw, c => rest - c, inset)
 }
+
+// A length rebuilt by subtraction, as the shortest decimal whose forward value
+// (`forward(c)`), at OFP's precision, is core's: without it a subtraction that is
+// not exact in binary leaves noise such as 0.15000000000000002.
+const lengthBack = (raw: number, forward: (c: number) => number, want: number): number =>
+  shortest(raw, c => roundLength(forward(c)) === roundLength(want))
 
 // A colour slot, written when core's colour differs from the drawing's default; an
 // absent finish is SimpleDraw's own colour.
@@ -354,7 +361,9 @@ export function rebuildOpening (o: JsonObject, id: string, host: RebuiltHost, ct
     li.itemType = 'window'
     const face = o.insetFace === 'right' ? 'right' : 'left'
     const inset = isNumber(o.inset) ? o.inset : 0
-    a.offset = face === 'left' ? widthOf(host.wall.leftWidth) - inset : inset - widthOf(host.wall.rightWidth)
+    const lw = widthOf(host.wall.leftWidth)
+    const rw = widthOf(host.wall.rightWidth)
+    a.offset = face === 'left' ? lengthBack(lw - inset, c => lw - c, inset) : lengthBack(inset - rw, c => rw + c, inset)
     a.segments = o.kind === 'window' ? (isNumber(o.leaves) ? o.leaves : 1) : 0
     const height = isNumber(o.height) ? o.height : o.kind === 'window' ? 1.2 : 2.0
     if (differs(sill, windowBase(ctx))) a.base = sill

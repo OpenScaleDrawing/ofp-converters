@@ -447,6 +447,12 @@ export default function suite (s: SuiteContext): Case[] {
           ['a doorway with a sill', { id: 'li-OpOther001', wall: 'l-OpWall0001', kind: 'doorway', position: 2, width: 0.9, sillHeight: 1 }, item('window', { offset: 0.3, segments: 0, base: 1, height: 2 })],
           ['a window', { id: 'li-OpOther001', wall: 'l-OpWall0001', kind: 'window', position: 2, width: 0.9 }, item('window', { offset: 0.3, segments: 1, base: 0.9 })],
           ['a window of 2 panes on the right face', { id: 'li-OpOther001', wall: 'l-OpWall0001', kind: 'window', position: 2, width: 0.9, leaves: 2, sillHeight: 0.8, inset: 0.2, insetFace: 'right' }, item('window', { offset: 0.1, segments: 2 }), { leftWidth: 0.2, rightWidth: 0.1 }],
+          // Offsets worked out by subtraction come back as the shortest decimal for
+          // the same place: 0.3 - 0.1 is 0.2, and 0.3 - 0.1 - 0.03 is 0.17.
+          ['a window inset 0.1 m in a 0.3 m wall', { id: 'li-OpOther001', wall: 'l-OpWall0001', kind: 'window', position: 2, width: 0.9, inset: 0.1 }, item('window', { offset: 0.2, segments: 1, base: 0.9 })],
+          ['a door inset 0.1 m from the face it does not swing into', ofpDoor({ swingSide: 'right', inset: 0.1, insetFace: 'left' }), item('door', { hinge: 'left', opening: 'inward', offset: 0.17 })],
+          // An inset deeper than the wall leaves room for: the leaf at the other face.
+          ['a door inset 0.29 m from the face it does not swing into', ofpDoor({ swingSide: 'right', inset: 0.29, insetFace: 'left' }), item('door', { hinge: 'left', opening: 'inward', offset: 0 })],
           ['a window anchored at the end, framed white', { id: 'li-OpOther001', wall: 'l-OpWall0001', kind: 'window', anchor: 'end', position: 1, width: 0.9, sillHeight: 0.8, inset: 0.15, finish: { color: '#ffffff' } }, item('window', { offset: 0.15, segments: 1 }, { position: 1, anchorPoint: END })]
         ]
         for (const [what, o, want, widths] of cases) {
@@ -575,14 +581,25 @@ export default function suite (s: SuiteContext): Case[] {
           ['glazed: false written out', door('li-OpDoor0001', { glazed: false })],
           ['doorKind hinged written out', door('li-OpDoor0001', { doorKind: 'hinged' })],
           ['a door 2.00005 m tall', door('li-OpDoor0001', { height: 2.00005 })],
-          ['a grey leaf beside a colour slot the app does not know', door('li-OpDoor0001', { colors3d: { leaf: 'grey', trim: 'red' } })],
-          // On the right face: inset 0.05 + 0.15 m, and back 0.2 - 0.05, which is
-          // 0.15000000000000002 in floating point.
-          ['a window measured from the inside face', window_('li-OpWin00001', { offset: 0.15 }), { outsideWidth: 0.05, insideWidth: 0.05 }]
+          ['a grey leaf beside a colour slot the app does not know', door('li-OpDoor0001', { colors3d: { leaf: 'grey', trim: 'red' } })]
         ]
         for (const [what, li, widths] of caught) {
           const r = roundTrips(onWall([li], widths ?? { outsideWidth: 0.3 }), what)
           check(show(catchAll(r)) === show([li.id]) && r.report.sections[1].lines.length === 1, `${what}: ${show(r.report.sections[1].lines)}`)
+          c.count(1)
+        }
+        // A window's offset is rebuilt by subtraction from its inset; each of these
+        // subtractions is inexact in binary (0.3 - 0.2 is 0.09999999999999998), and
+        // each offset still comes back as stored, with no extension at all.
+        const exact: [JsonObject, number][] = [
+          [{ outsideWidth: 0.3 }, 0.1], [{ outsideWidth: 0.3 }, 0.2], [{ outsideWidth: 0.2 }, 0.05],
+          [{ outsideWidth: 0.3048 }, 0.0762], [{ outsideWidth: 0.3048 }, 0.1016],
+          // On the right face: inset 0.05 + 0.15 m, and back 0.2 - 0.05.
+          [{ outsideWidth: 0.05, insideWidth: 0.05 }, 0.15]
+        ]
+        for (const [widths, offset] of exact) {
+          const r = roundTrips(onWall([window_('li-OpWin00001', { offset })], widths), `a window at offset ${offset} in ${show(widths)}`)
+          check(opening(r, 'li-OpWin00001').extensions === undefined, `a window at offset ${offset} in ${show(widths)}: ${show(opening(r, 'li-OpWin00001').extensions)}`)
           c.count(1)
         }
       }

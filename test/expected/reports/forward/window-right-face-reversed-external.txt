@@ -3,5 +3,4 @@ Lost
   Nothing.
 
 Kept in the file, but other tools won't show
-  1 element with other SimpleDraw-only detail
-      li-WrWin00001
+  Nothing.
