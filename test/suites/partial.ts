@@ -1,7 +1,7 @@
-// Checks on samples that are not whole yet, through the partial export (3.9 of
-// the plan): the per-kind sweep over every sample, which asserts that every
-// residue entry of every converted element is declared, and element-level
-// assertions on samples whose other kinds come later.
+// Checks on samples that are not whole yet, through the partial export
+// (DESIGN-NOTES.md, "Building kind by kind"): the per-kind sweep over every
+// sample, which asserts that every residue entry of every converted element is
+// declared, and element-level assertions on samples whose other kinds come later.
 
 import fs from 'node:fs'
 import path from 'node:path'
