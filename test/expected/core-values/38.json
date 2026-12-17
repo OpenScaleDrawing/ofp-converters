@@ -24,6 +24,15 @@
         { "type": "landing", "length": 0.2143 }
       ]
     },
+    "i-M9qqZwY3u4": {
+      "/start/0": { "approx": 3.85, "tol": 0.00005 },
+      "/start/1": { "approx": 1.5, "tol": 0.00005 },
+      "/direction": 270,
+      "/segments": [
+        { "type": "flight", "risers": 12, "length": 2.475 },
+        { "type": "landing", "length": 0.225 }
+      ]
+    },
     "i-y1qQaccQCn": {
       "/start": [1.1, -2],
       "/direction": 90,
