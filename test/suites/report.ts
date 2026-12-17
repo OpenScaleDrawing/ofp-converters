@@ -694,7 +694,10 @@ export default function suite (s: SuiteContext): Case[] {
       check(show(lost([canvas, { id: 'v-2' }], 'simpledraw.canvas')) === show([]), 'the canvas view, first, was reported')
       check(show(lost([{ id: 'v-all' }, canvas], 'v-all')) === show([]), 'another tool\'s first view was reported')
       check(show(lost([{ id: 'v-only' }], 'v-only')) === show([]), 'the only view was reported')
-      check(show(lost([{ id: 'v-other' }, canvas], 'simpledraw.canvas')) === show([line('simpledraw.canvas')]), 'the canvas view, second, was not reported')
+      // The canvas view the canvas is taken from is what SimpleDraw opens on, wherever
+      // it is in the list; a canvas view the canvas is not taken from is not.
+      check(show(lost([{ id: 'v-other' }, canvas], 'simpledraw.canvas')) === show([]), 'the canvas view, second, was reported')
+      check(show(lost([{ id: 'v-other' }, { id: 'simpledraw.canvas' }], 'simpledraw.canvas')) === show([line('simpledraw.canvas')]), 'a second canvas view with no bounds was not reported')
       check(show(lost([canvas, { id: 'v-2' }], 'v-2')) === show([line('v-2')]), 'a second view was not reported')
     }
   })

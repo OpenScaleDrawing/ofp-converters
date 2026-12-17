@@ -505,7 +505,7 @@ still makes sense.
 other than the name and description (a `generator`, say), a display unit
 SimpleDraw does not have, every view but the first `simpledraw.canvas` view and
 any property of that view but its id and bounds, a default view other than the
-file's first view, other tools' extensions, and top-level keys OFP does not define. OFP elements of
+file's first view or the canvas view the canvas is taken from, other tools' extensions, and top-level keys OFP does not define. OFP elements of
 kinds not converted yet are reported by kind.
 
 **The canvas on import** is the axis-aligned box of the `simpledraw.canvas` view's
@@ -631,8 +631,8 @@ the move; content SimpleDraw has no place for (other views, metadata, other tool
 extensions, properties OFP does not define); guarded header entries whose core
 property another tool changed; entries of the converter's own extension it could not
 use; residues not applied; and, while the converter is built kind by kind, elements
-of kinds it does not convert yet. A default view is lost only when it is not the
-file's first view: an OFP reader opens on the first view anyway.
+of kinds it does not convert yet. A default view is lost only when it is neither the
+file's first view nor the `simpledraw.canvas` view the canvas is taken from.
 
 **Nothing found goes unreported.** A note the import report has no line for, a
 counted export kind or a declared kind the report does not have, stops the

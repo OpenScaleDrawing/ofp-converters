@@ -576,7 +576,8 @@ export default function suite (s: SuiteContext): Case[] {
             { id: CANVAS_VIEW_ID, name: 'Canvas', bounds: [[-5, -5], [5, -5], [5, 5], [-5, 5]], origin: [0, 0] },
             { id: CANVAS_VIEW_ID, bounds: [[0, 0], [1, 0], [1, 1], [0, 1]] }
           ],
-          // The default view is not the first view: lost.
+          // The default view is not the first view, but it is the canvas view the
+          // canvas is taken from: carried.
           defaultView: CANVAS_VIEW_ID,
           walls: {},
           another: [1]
@@ -592,7 +593,6 @@ export default function suite (s: SuiteContext): Case[] {
           '/views/1/name: the canvas has no place for it',
           '/views/1/origin: the canvas has no place for it',
           '/views/2: SimpleDraw has one view, its canvas',
-          '/defaultView: SimpleDraw opens on its canvas',
           '/walls: it is not a list',
           '/another: OFP does not define it',
           '/extensions/acme: another tool\'s extension'

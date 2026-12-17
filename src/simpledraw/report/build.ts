@@ -313,7 +313,8 @@ function found (notes: RebuildNotes, asRead: JsonObject): Found[] {
         const dv = asRead.defaultView
         if (typeof dv !== 'string') wrongType('defaultView')
         else if (!views.some(v => isJsonObject(v) && v.id === dv)) add({ key: 'default-view-missing', ids: [] })
-        // A default view other than the first is lost: SimpleDraw opens on its canvas.
+        // A default view other than the first, and other than the canvas view the
+        // canvas is taken from, is lost: SimpleDraw opens on its canvas.
         else if (dv !== firstViewId(asRead.views)) add({ key: 'default-view', ids: [], detail: dv })
         else noLine()
         break

@@ -2,16 +2,16 @@
 // SimpleDraw, each named by its JSON pointer in the file as read, so that what the
 // import drops is reported rather than lost silently. Carried: the version, the
 // name and description, a display unit SimpleDraw has, the first canvas view's id
-// and bounds, a default view that is the file's first view (OFP opens on the first
-// view anyway, so naming it loses nothing), and the file residue (whose
-// own parts are checked as it is read). Elements are noted by kind elsewhere, as
+// and bounds, a default view that is the file's first view or the canvas view the
+// canvas is taken from, and the file residue (whose own parts are checked as it is
+// read). Elements are noted by kind elsewhere, as
 // not converted yet (an entry of `views` that is not an object among them); a list
 // that is not a list is noted here.
 
 import { ELEMENT_DEFS } from '../../ofp/checks.ts'
 import { isJsonObject, type Json } from '../../util/json.ts'
 import { formatPointer } from '../../util/pointer.ts'
-import { CANVAS_VIEW_ID, UNITS_FROM_OFP } from '../sections/envelope.ts'
+import { CANVAS_VIEW_ID, UNITS_FROM_OFP, canvasFromView } from '../sections/envelope.ts'
 
 export interface NotCarried {
   pointer: string
@@ -57,6 +57,7 @@ export function notCarried (doc: Json): NotCarried[] {
         break
       }
       case 'defaultView':
+        if (v === CANVAS_VIEW_ID && canvasFromView(doc) !== undefined) break
         if (typeof v !== 'string' || v !== firstViewId(doc.views)) note([k], 'SimpleDraw opens on its canvas')
         break
       case 'extensions':
