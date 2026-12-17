@@ -18,7 +18,7 @@ import { CanonicalError, fingerprint, type ElementKind } from '../fingerprint.ts
 import { POINT_SHARING } from '../constants.ts'
 import { rebuildPoint, rebuildWall } from '../sections/walls.ts'
 import { rebuildText, rotationTooLarge } from '../sections/text.ts'
-import { Ids, PREFIX_OF } from './ids.ts'
+import { Ids, PREFIX_OF, hasForm } from './ids.ts'
 import {
   ARRAY_OF_TYPE, ELEMENT_ARRAYS, ID_CHARACTERS, KNOT_REPAIR, UNDRAFT_REPAIR, elementRefusal, formatVersionProblem, headerRefusal, isElementArray, loadView,
   refusals, type ElementArray
@@ -216,8 +216,8 @@ function fingerprintOf (list: string, el: JsonObject): string | undefined {
 }
 
 // Why a wall residue's `ids` cannot name its points, or undefined: each name must
-// be an id SimpleDraw loads a point under, and not the id of an OFP element, or of
-// a file-residue element that is not a point.
+// be an id SimpleDraw loads a point under, and not an id another element is
+// rebuilt under (`others`).
 function pointNamesProblem (ids: readonly string[], others: ReadonlySet<string>): string | undefined {
   const bad = ids.find(n => !ID_CHARACTERS.test(n) || elementRefusal('points', { id: n, type: 'point', x: 0, y: 0 }) !== undefined || others.has(n))
   return bad === undefined ? undefined : `ids names ${JSON.stringify(bad)}, which is not a point id`
@@ -225,20 +225,31 @@ function pointNamesProblem (ids: readonly string[], others: ReadonlySet<string>)
 
 function sourcesOf (read: ReadOfp, names: Names | undefined): Source[] {
   const refs = landedOfpElements(read.doc)
-  const others = new Set<string>(refs.map(ref => (read.doc[ref.list] as JsonObject[])[ref.index].id as string))
-  for (const e of read.fileResidue?.elements ?? []) if (isJsonObject(e) && isString(e.id) && e.type !== 'point') others.add(e.id)
-  return refs.map(ref => {
+  const seen = refs.map(ref => {
     const el = (read.doc[ref.list] as JsonObject[])[ref.index]
-    const id = el.id as string
-    const by = `${ref.list}[${ref.index}]`
-    if (names !== undefined) return { list: ref.list, index: ref.index, id, by, el, matched: true, onlyFp: false, names: names.get(id) }
     const asRead = (read.asRead[ref.list] as JsonObject[])[ref.index]
     const ext = isJsonObject(asRead.extensions) ? asRead.extensions.simpledraw : undefined
-    let residue = asResidue(ext)
+    const residue = names === undefined ? asResidue(ext) : undefined
+    const matched = residue !== undefined && fingerprintOf(ref.list, asRead) === residue.fp
+    return { ref, el, id: el.id as string, ext, residue, matched }
+  })
+  // The ids other elements are rebuilt under: an OFP id with SimpleDraw's form for
+  // its kind, the id of an element whose residue applies, and the id of a
+  // file-residue element that is not a point. Any other OFP id is given a new one,
+  // so a point name equal to it cannot clash.
+  const others = new Set<string>()
+  for (const r of seen) {
+    const prefix = Object.hasOwn(PREFIX_OF, r.ref.list) ? PREFIX_OF[r.ref.list] : undefined
+    if (prefix === undefined || hasForm(r.id, prefix) || (r.matched && !isMalformed(r.residue!))) others.add(r.id)
+  }
+  for (const e of read.fileResidue?.elements ?? []) if (isJsonObject(e) && isString(e.id) && e.type !== 'point') others.add(e.id)
+  return seen.map(({ ref, el, id, ext, residue: found, matched }) => {
+    const by = `${ref.list}[${ref.index}]`
+    if (names !== undefined) return { list: ref.list, index: ref.index, id, by, el, matched: true, onlyFp: false, names: names.get(id) }
+    let residue = found
     if (residue === undefined) return { list: ref.list, index: ref.index, id, by, el, matched: false, onlyFp: false }
     const problem = ref.list === 'walls' && !isMalformed(residue) && residue.ids !== undefined ? pointNamesProblem(residue.ids, others) : undefined
     if (problem !== undefined) residue = { fp: residue.fp, malformed: problem }
-    const matched = fingerprintOf(ref.list, asRead) === residue.fp
     const onlyFp = isJsonObject(ext) && Object.keys(ext).length === 1
     const usable = matched && !isMalformed(residue)
     return { list: ref.list, index: ref.index, id, by, el, residue, matched, onlyFp, ...(usable && !isMalformed(residue) && residue.ids !== undefined ? { names: residue.ids } : {}) }

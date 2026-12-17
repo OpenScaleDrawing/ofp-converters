@@ -90,10 +90,11 @@ export default function suite (): Case[] {
     {
       // Another tool edits a wall's residue `ids` and leaves its core alone, so the
       // fingerprint still matches. A name SimpleDraw would not load a point under,
-      // or that names another element, makes the residue unusable: the wall comes
-      // back as the rebuild makes it, its points given new ids, and is listed as
-      // detail not restored. The file is never refused, and the name never written.
-      // A name that is a point id applies.
+      // or that is an id another element is rebuilt under, makes the residue
+      // unusable: the wall comes back as the rebuild makes it, its points given new
+      // ids, and is listed as detail not restored. The file is never refused, and
+      // the name never written. A name that is a point id applies, including one
+      // equal to another tool's id that is rebuilt under a new one.
       id: 'residue/ids-not-points',
       run (c) {
         const sd = drawing({
@@ -145,6 +146,20 @@ export default function suite (): Case[] {
         check(held.notes.failed.length === 1 && held.notes.failed[0].carrier === 'l-NpWallA001' && held.notes.dropped.length === 0 &&
           lines(held.simpledraw).some(l => l.id === 'p-NpZeroW001' && l.start === 'p-NpZero0001'),
         `ids[0] naming a held element: failed ${show(held.notes.failed)}, dropped ${show(held.notes.dropped)}, lines ${show(lines(held.simpledraw))}`)
+        c.count(1)
+
+        // Another tool's wall and label whose OFP ids are names in our wall's `ids`:
+        // neither id has its kind's form, so both are rebuilt under new ids, and the
+        // names still apply.
+        const clashFree = JSON.parse(JSON.stringify(r.ofp)) as JsonObject
+        walls(clashFree).push({ id: 'p-NpCorner01', start: [10, 10], end: [14, 10], leftWidth: 0.1, rightWidth: 0.1 })
+        labels(clashFree).push({ id: 'p-NpStart001', text: 'Other', size: 0.2, position: [10, 12] })
+        const other = importOfp(JSON.stringify(clashFree))
+        if (!other.ok) fail(`another tool's elements with our point names: the import was refused: ${other.reason}`)
+        const wallA = lines(other.simpledraw).find(l => l.id === 'l-NpWallA001')
+        check(other.notes.failed.length === 0 && wallA?.start === 'p-NpStart001' && wallA?.end === 'p-NpCorner01' &&
+          lines(other.simpledraw).some(l => l.id === hash('l', 'p-NpCorner01')) && texts(other.simpledraw).some(t => t.id === hash('t', 'p-NpStart001')),
+        `another tool's elements with our point names: failed ${show(other.notes.failed)}, lines ${show(lines(other.simpledraw))}, texts ${show(texts(other.simpledraw).map(t => t.id))}`)
         c.count(1)
 
         const fine = withName('p-NpRenamed1')

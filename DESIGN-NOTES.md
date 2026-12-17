@@ -339,8 +339,9 @@ not a residue and is ignored. A residue field of the wrong type (`set` that is n
 object, an `ids` or `unset` member that is not a string, a `drop` that is not `true`)
 makes the residue malformed: none of it applies, and it is reported as failed. So
 does a wall residue whose `ids` holds a name that is not a point's: one SimpleDraw
-would not load a point under, or the id of another element. Keys a residue does not
-have are ignored.
+would not load a point under, or an id another element is rebuilt under (an OFP id
+with SimpleDraw's form for its kind, the id of an element whose residue applies, or
+a file-residue element's). Keys a residue does not have are ignored.
 
 The diff descends into objects and sets arrays whole, as it sets any value whose
 type changed; a whole missing element is one `set`, a whole extra one an `unset`.
