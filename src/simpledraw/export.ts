@@ -13,6 +13,7 @@ import { sha256Hex } from '../util/hash.ts'
 import { CanonicalError, canonicalJson } from '../util/jcs.ts'
 import { clone, isJsonObject, type Json, type JsonObject } from '../util/json.ts'
 import { fileResidue } from './file-residue.ts'
+import { hasForm, PREFIX_OF } from './import/ids.ts'
 import { importOfp } from './import/index.ts'
 import { notesProblems } from './import/notes.ts'
 import { readOfp } from './import/read.ts'
@@ -156,8 +157,10 @@ export function toOfpWithReport (input: string | Json, options: ExportOptions & 
 // The residue of each converted element: the difference between the SimpleDraw
 // elements the import path rebuilds from its core (named by its provenance, no
 // residue applied) and the originals, with the fingerprint of the core. An element
-// whose rebuild is exact and that names nothing carries none. Returns the core
-// with each residue in place, and the residue entries for the report.
+// whose rebuild is exact and that names nothing carries none, unless its own id
+// lacks SimpleDraw's form for its kind: the import keeps such an id only for an
+// element whose residue applies, so it carries its fingerprint alone. Returns the
+// core with each residue in place, and the residue entries for the report.
 export function residues (fw: Forward, header: JsonObject, target: JsonObject, view: JsonObject): { lists: Record<string, JsonObject[]>, entries: EntryFacts[], rebuilt: ById } {
   const lists: Record<string, JsonObject[]> = {}
   const written = fw.converted.map(c => {
@@ -185,7 +188,7 @@ export function residues (fw: Forward, header: JsonObject, target: JsonObject, v
       throw err
     }
     entries.push(...elementEntries({ entries: e, original: originals, loaded, rebuilt: rebuilt.elements, file: target, loadedFile: view, listOf }))
-    if (isEmpty(e, c.names)) return
+    if (isEmpty(e, c.names) && Object.hasOwn(PREFIX_OF, c.list) && hasForm(id, PREFIX_OF[c.list])) return
     const r: JsonObject = { fp: fingerprint(ELEMENT_DEFS[c.list] as ElementKind, c.core) }
     if (c.names !== undefined) r.ids = [...c.names]
     if (Object.keys(e.set).length > 0) r.set = e.set

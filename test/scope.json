@@ -923,6 +923,9 @@
   "harness/runner/thrown-case": {
     "from": 1
   },
+  "ids/text-without-form": {
+    "from": 6
+  },
   "import/canvas-view-no-bounds/compare": {
     "from": 13,
     "files": [

@@ -18,7 +18,7 @@ import { CanonicalError, fingerprint, type ElementKind } from '../fingerprint.ts
 import { POINT_SHARING } from '../constants.ts'
 import { rebuildPoint, rebuildWall } from '../sections/walls.ts'
 import { rebuildText } from '../sections/text.ts'
-import { Ids } from './ids.ts'
+import { Ids, PREFIX_OF } from './ids.ts'
 import {
   ARRAY_OF_TYPE, ELEMENT_ARRAYS, KNOT_REPAIR, UNDRAFT_REPAIR, elementRefusal, formatVersionProblem, headerRefusal, isElementArray, loadView,
   refusals, type ElementArray
@@ -296,7 +296,7 @@ export function rebuildElements (read: ReadOfp, names?: Names): Rebuilt & { chan
   const groupPoint = new Map<number, string>()
   for (const s of sources) {
     if (s.list === 'walls') {
-      const lineId = usable(s) ? ids.take(s.id) : ids.own(s.id, 'l', s.by, s.id)
+      const lineId = usable(s) ? ids.take(s.id) : ids.own(s.id, PREFIX_OF.walls, s.by, s.id)
       const mine = ends.filter(e => e.s === s)
       for (const e of mine) {
         if (e.point !== undefined) continue
@@ -319,7 +319,7 @@ export function rebuildElements (read: ReadOfp, names?: Names): Rebuilt & { chan
         own(e.point!, s.id)
       }
     } else if (s.list === 'labels') {
-      const textId = usable(s) ? ids.take(s.id) : ids.own(s.id, 't', s.by, s.id)
+      const textId = usable(s) ? ids.take(s.id) : ids.own(s.id, PREFIX_OF.labels, s.by, s.id)
       elements[textId] = rebuildText(s.el, textId)
       own(textId, s.id)
     }

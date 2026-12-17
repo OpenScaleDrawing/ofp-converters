@@ -14,6 +14,10 @@ export type Prefix = 'p' | 'l' | 'c' | 'li' | 'i' | 't'
 
 export const hasForm = (id: string, prefix: Prefix): boolean => new RegExp(`^${prefix}-[A-Za-z0-9_-]{10}$`).test(id)
 
+// The prefix of the SimpleDraw element each OFP list's element is rebuilt as, under
+// its own id.
+export const PREFIX_OF: Readonly<Record<string, Prefix>> = { walls: 'l', labels: 't' }
+
 const hashed = (prefix: Prefix, name: string): string =>
   `${prefix}-${crypto.createHash('sha256').update(name, 'utf8').digest('base64url').slice(0, 10)}`
 
