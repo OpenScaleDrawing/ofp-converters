@@ -2743,6 +2743,9 @@
   "rebuild/point-ids": {
     "from": 6
   },
+  "refusal/values": {
+    "from": 6
+  },
   "registry/baseline/added-from": {
     "from": 1
   },

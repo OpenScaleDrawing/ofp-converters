@@ -28,6 +28,15 @@ const INDEX = /^(0|[1-9]\d*)$/
 
 // The value at `pointer`, or undefined if there is none. An array is entered
 // only by a decimal index without leading zeros.
+// The pointers of the numbers in `v` that are not finite: values arithmetic made,
+// since JSON cannot hold one.
+export function notFinite (v: Json, at: readonly string[] = []): string[] {
+  if (typeof v === 'number') return Number.isFinite(v) ? [] : [formatPointer(at)]
+  if (Array.isArray(v)) return v.flatMap((x, i) => notFinite(x, [...at, String(i)]))
+  if (v !== null && typeof v === 'object') return Object.entries(v).flatMap(([k, x]) => notFinite(x, [...at, k]))
+  return []
+}
+
 export function getAt (doc: Json, pointer: string | readonly string[]): Json | undefined {
   let cur: Json | undefined = doc
   for (const t of typeof pointer === 'string' ? parsePointer(pointer) : pointer) {

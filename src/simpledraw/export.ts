@@ -12,6 +12,7 @@ import { firstDifference } from '../util/diff.ts'
 import { sha256Hex } from '../util/hash.ts'
 import { CanonicalError, canonicalJson } from '../util/jcs.ts'
 import { clone, isJsonObject, type Json, type JsonObject } from '../util/json.ts'
+import { notFinite } from '../util/pointer.ts'
 import { fileResidue } from './file-residue.ts'
 import { hasForm, PREFIX_OF } from './import/ids.ts'
 import { importOfp } from './import/index.ts'
@@ -160,8 +161,19 @@ export function toOfpWithReport (input: string | Json, options: ExportOptions & 
 // whose rebuild is exact and that names nothing carries none, unless its own id
 // lacks SimpleDraw's form for its kind: the import keeps such an id only for an
 // element whose residue applies, so it carries its fingerprint alone. Returns the
-// core with each residue in place, and the residue entries for the report.
+// core with each residue in place, and the residue entries for the report. Values
+// the arithmetic cannot carry refuse the file, in the converter's words: a core
+// number that works out to Infinity or NaN, one too large for the fingerprint to
+// round, and a text whose `fontSize` is 0 or less (OFP's label size must be above 0).
 export function residues (fw: Forward, header: JsonObject, target: JsonObject, view: JsonObject): { lists: Record<string, JsonObject[]>, entries: EntryFacts[], rebuilt: ById } {
+  const originals = byId(target)
+  const unworkable: string[] = []
+  for (const c of fw.converted) {
+    const id = c.core.id as string
+    for (const p of notFinite(c.core)) unworkable.push(`${id}'s ${p.slice(1)} works out to a number too large to write`)
+    if (c.list === 'labels' && (c.core.size as number) <= 0) unworkable.push(`text ${id} has a fontSize of ${String(originals[id]?.fontSize)}, and the converter converts only one above 0`)
+  }
+  if (unworkable.length > 0) throw new ValueRefusedError(unworkable)
   const lists: Record<string, JsonObject[]> = {}
   const written = fw.converted.map(c => {
     const el = clone(c.core)
@@ -171,7 +183,6 @@ export function residues (fw: Forward, header: JsonObject, target: JsonObject, v
   const bare: JsonObject = { openfloorplan: READ_AS_VERSION, ...clone(header), ...clone(lists) }
   const names = new Map(fw.converted.filter(c => c.names !== undefined).map(c => [c.core.id as string, c.names!]))
   const rebuilt = rebuildElements(readOfp(bare), names)
-  const originals = byId(target)
   const loaded = byId(view)
   const listOf = (el: JsonObject): string | undefined => (typeof el.type === 'string' ? ARRAY_OF_TYPE[el.type] : undefined)
   const entries: EntryFacts[] = []
@@ -189,7 +200,14 @@ export function residues (fw: Forward, header: JsonObject, target: JsonObject, v
     }
     entries.push(...elementEntries({ entries: e, original: originals, loaded, rebuilt: rebuilt.elements, file: target, loadedFile: view, listOf }))
     if (isEmpty(e, c.names) && Object.hasOwn(PREFIX_OF, c.list) && hasForm(id, PREFIX_OF[c.list])) return
-    const r: JsonObject = { fp: fingerprint(ELEMENT_DEFS[c.list] as ElementKind, c.core) }
+    let fp: string
+    try {
+      fp = fingerprint(ELEMENT_DEFS[c.list] as ElementKind, c.core)
+    } catch (err) {
+      if (err instanceof CanonicalError) throw new ValueRefusedError([`${id} holds a number too large to round to OFP's precision`])
+      throw err
+    }
+    const r: JsonObject = { fp }
     if (c.names !== undefined) r.ids = [...c.names]
     if (Object.keys(e.set).length > 0) r.set = e.set
     if (e.unset.length > 0) r.unset = e.unset

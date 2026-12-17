@@ -8,6 +8,7 @@ import { check, fail, type Case } from '../lib/case.ts'
 import { exporting, importing } from '../lib/convert.ts'
 import { residue as residueOf } from '../lib/residues.ts'
 import { importOfp } from '../../src/simpledraw/import/index.ts'
+import { ConversionRefused, simpledraw } from '../../src/index.ts'
 import { isJsonObject, type JsonObject } from '../../src/util/json.ts'
 
 const show = (v: unknown): string => JSON.stringify(v)
@@ -120,6 +121,45 @@ export default function suite (): Case[] {
         if (!fine.ok) fail(`a point name: the import was refused: ${fine.reason}`)
         check(lines(fine.simpledraw).find(l => l.id === 'l-NpWallA001')?.start === 'p-NpRenamed1' && fine.notes.failed.length === 0, `a point name: ${show(lines(fine.simpledraw))}, failed ${show(fine.notes.failed)}`)
         c.count(1)
+      }
+    },
+    {
+      // Values SimpleDraw loads that the arithmetic cannot carry: each export is
+      // refused with a report in the converter's own words, never a raw error, and
+      // a text whose fontSize is 0 or less is refused saying so. An import whose
+      // label size makes a fontSize too large to write is refused the same way, not
+      // as a converter bug. A text at 1e300 m is still converted.
+      id: 'refusal/values',
+      run (c) {
+        const twoPoints = (a: number, b: number, extra: JsonObject = {}): JsonObject => drawing({
+          points: [point('p-RvStart001', a, 0), point('p-RvEnd00001', b, 0)],
+          lines: [externalWall('l-RvWall0001', 'p-RvStart001', 'p-RvEnd00001', extra)]
+        })
+        const cases: [string, JsonObject, string][] = [
+          ['a text angle of 1e307', drawing({ texts: [text('t-RvText0001', { angle: 1e307 })] }), "t-RvText0001's rotation works out to a number too large to write"],
+          ['a text angle of -1e307', drawing({ texts: [text('t-RvText0001', { angle: -1e307 })] }), "t-RvText0001's rotation works out to a number too large to write"],
+          ['a fontSize of 1e308', drawing({ texts: [text('t-RvText0001', { fontSize: 1e308 })] }), "t-RvText0001's size works out to a number too large to write"],
+          ['an outsideWidth of 1e308', twoPoints(0, 4, { outsideWidth: 1e308 }), 'l-RvWall0001 holds a number too large to round'],
+          ['coordinates of 1e308', twoPoints(-1e308, 1e308), 'l-RvWall0001 holds a number too large to round'],
+          ['a fontSize of 0', drawing({ texts: [text('t-RvText0001', { fontSize: 0 })] }), 'text t-RvText0001 has a fontSize of 0, and the converter converts only one above 0'],
+          ['a fontSize of -0.3', drawing({ texts: [text('t-RvText0001', { fontSize: -0.3 })] }), 'text t-RvText0001 has a fontSize of -0.3, and the converter converts only one above 0']
+        ]
+        for (const [what, sd, reason] of cases) {
+          try {
+            simpledraw.toOfp(sd)
+            fail(`${what}: the export wrote a file`)
+          } catch (e) {
+            if (!(e instanceof ConversionRefused)) fail(`${what}: threw ${(e as Error)?.constructor?.name}: ${(e as Error)?.message}`)
+            check(e.reportText.includes('The file holds values the converter cannot carry: ') && e.reportText.includes(reason), `${what}: ${e.reportText}`)
+          }
+          c.count(1)
+        }
+        exporting(drawing({ texts: [text('t-RvText0001', { x: 1e300 })] }), 'a text at 1e300 m')
+
+        const back = simpledraw.fromOfp(JSON.stringify({ openfloorplan: '0.0.1', labels: [{ id: 'huge', text: 'Hall', size: 1e308, position: [0, 0] }] }))
+        check(!back.ok && back.reportText.includes('The file holds a value the converter cannot carry (/data/texts/0/fontSize works out to a number too large to write)') && !back.reportText.includes('converter bug'),
+          `a label size of 1e308: ${back.reportText}`)
+        c.count(2)
       }
     }
   ]

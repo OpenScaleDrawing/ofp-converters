@@ -1,10 +1,11 @@
 // The import, OFP to SimpleDraw: read the file, rebuild it, and check that
 // SimpleDraw would load the result as written. Only a file OFP's reader rules
-// refuse, or a converter bug (a file the load check finds SimpleDraw would not
-// load, or something found that the report has no line for) stops it. Either way
-// the result carries its loss report.
+// refuse, a value the rebuild's arithmetic cannot carry, or a converter bug (a file
+// the load check finds SimpleDraw would not load, or something found that the
+// report has no line for) stops it. Either way the result carries its loss report.
 
 import type { JsonObject } from '../../util/json.ts'
+import { notFinite } from '../../util/pointer.ts'
 import { ReportError, importReport, refusedImportReport } from '../report/build.ts'
 import { formatReport, printable, type Report } from '../report/format.ts'
 import { loadCheckProblems } from './loadcheck.ts'
@@ -38,6 +39,14 @@ export function importOfp (input: string | Uint8Array | JsonObject, options: Imp
   }
   const { file, notes, asWritten } = rebuild(read)
   options.fault?.(file, notes)
+  // A number the rebuild's arithmetic took past the largest (a label's size so
+  // large that its fontSize is Infinity) cannot be written as JSON.
+  const unworkable = notFinite(file)
+  if (unworkable.length > 0) {
+    const reason = `${unworkable.join(', ')} works out to a number too large to write`
+    const report = refusedImportReport({ kind: 'value', reason }, names)
+    return { ok: false, reason: printable(reason), notes, report, reportText: formatReport(report) }
+  }
   const problems = loadCheckProblems(file, asWritten)
   if (problems.length > 0) {
     const reason = printable(`converter bug: ${problems.join('; ')}`)
