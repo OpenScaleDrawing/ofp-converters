@@ -45,17 +45,19 @@ export function partialExport (input: string | JsonObject, declarations: readonl
   }
   const fw = forward(lv, include)
 
-  // A door or window on a wall of no length goes with that wall.
+  // A door or window goes with its wall: one on a wall that is not converted, or
+  // not held, is skipped.
   const lines = new Map((Array.isArray(data.lines) ? data.lines : []).filter(isJsonObject).map(l => [l.id, l]))
   const heldIds = new Set(fw.held.map(el => el.id as string))
   const skipped: PartialExport['skipped'] = []
   const converted: string[] = fw.converted.map(c => c.sdIds[0])
+  const done = new Set([...converted, ...heldIds])
   for (const c of classified) {
     if (!landed(c.kinds) || c.id === undefined) continue
     if (heldIds.has(c.id)) { converted.push(c.id); continue }
-    if (c.list === 'lineItems' && c.kinds.includes('opening-on-zero-length-wall')) {
+    if (c.list === 'lineItems' && !done.has(c.id)) {
       const line = (data.lineItems as JsonObject[])[c.index].line as string
-      if (lines.has(line) && !heldIds.has(line)) skipped.push({ id: c.id, needs: line })
+      if (lines.has(line) && !done.has(line)) skipped.push({ id: c.id, needs: line })
     }
   }
 

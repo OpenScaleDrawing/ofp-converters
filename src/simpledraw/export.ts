@@ -18,7 +18,8 @@ import { hasForm, PREFIX_OF } from './import/ids.ts'
 import { importOfp } from './import/index.ts'
 import { notesProblems } from './import/notes.ts'
 import { readOfp } from './import/read.ts'
-import { rebuild, rebuildElements, type RebuildNotes } from './import/rebuild.ts'
+import { readsOf, rebuild, rebuildElements, type RebuildNotes } from './import/rebuild.ts'
+import { coreHeadAboveWall, openingContext, openingDefault } from './sections/openings.ts'
 import { ELEMENT_DEFS } from '../ofp/checks.ts'
 import { fingerprint, type ElementKind } from './fingerprint.ts'
 import { forward, type Forward } from './forward.ts'
@@ -157,7 +158,7 @@ export function toOfpWithReport (input: string | Json, options: ExportOptions & 
 
 // The SimpleDraw field a core number is computed from, for the numbers arithmetic
 // can take past the largest.
-const SOURCE_FIELD: Readonly<Record<string, Readonly<Record<string, string>>>> = { labels: { size: 'fontSize', rotation: 'angle' } }
+const SOURCE_FIELD: Readonly<Record<string, Readonly<Record<string, string>>>> = { labels: { size: 'fontSize', rotation: 'angle' }, openings: { inset: 'offset' } }
 
 // Why a core number that is not finite cannot be written, named as the SimpleDraw
 // file holds it.
@@ -168,10 +169,13 @@ function tooLargeToWrite (c: Forward['converted'][number], pointer: string): str
 
 // The residue of each converted element: the difference between the SimpleDraw
 // elements the import path rebuilds from its core (named by its provenance, no
-// residue applied) and the originals, with the fingerprint of the core. An element
-// whose rebuild is exact and that names nothing carries none, unless its own id
-// lacks SimpleDraw's form for its kind: the import keeps such an id only for an
-// element whose residue applies, so it carries its fingerprint alone. Returns the
+// residue applied, in the drawing's context) and the originals, with the
+// fingerprint of the core and what its rebuild reads. An element whose rebuild is
+// exact and that names nothing carries none, unless its own id lacks SimpleDraw's
+// form for its kind (the import keeps such an id only for an element whose residue
+// applies), or it is an opening whose head is above the wall's top (the import
+// lowers the head of any opening whose residue does not apply): either carries its
+// fingerprint alone. Returns the
 // core with each residue in place, and the residue entries for the report. Values
 // the arithmetic cannot carry refuse the file, in the converter's words: a core
 // number that works out to Infinity or NaN, and one too large for the fingerprint
@@ -192,7 +196,8 @@ export function residues (fw: Forward, header: JsonObject, target: JsonObject, v
   })
   const bare: JsonObject = { openfloorplan: READ_AS_VERSION, ...clone(header), ...clone(lists) }
   const names = new Map(fw.converted.filter(c => c.names !== undefined).map(c => [c.core.id as string, c.names!]))
-  const rebuilt = rebuildElements(readOfp(bare), names)
+  const ctx = openingContext(target)
+  const rebuilt = rebuildElements(readOfp(bare), ctx, names)
   const loaded = byId(view)
   const listOf = (el: JsonObject): string | undefined => (typeof el.type === 'string' ? ARRAY_OF_TYPE[el.type] : undefined)
   const entries: EntryFacts[] = []
@@ -208,11 +213,13 @@ export function residues (fw: Forward, header: JsonObject, target: JsonObject, v
       if (err instanceof ApplyError) throw new WriteCheckError(`the residue of ${id} cannot be written: ${err.message}`)
       throw err
     }
-    entries.push(...elementEntries({ entries: e, original: originals, loaded, rebuilt: rebuilt.elements, file: target, loadedFile: view, listOf }))
-    if (isEmpty(e, c.names) && Object.hasOwn(PREFIX_OF, c.list) && hasForm(id, PREFIX_OF[c.list])) return
+    const defaultOf = (el: JsonObject, path: readonly string[]): Json | undefined => (el.type === 'lineItem' ? openingDefault(el, path, ctx) : undefined)
+    entries.push(...elementEntries({ entries: e, original: originals, loaded, rebuilt: rebuilt.elements, file: target, loadedFile: view, listOf, defaultOf }))
+    const keep = (c.list === 'openings' && coreHeadAboveWall(c.core)) || !(Object.hasOwn(PREFIX_OF, c.list) && hasForm(id, PREFIX_OF[c.list]))
+    if (isEmpty(e, c.names) && !keep) return
     let fp: string
     try {
-      fp = fingerprint(ELEMENT_DEFS[c.list] as ElementKind, c.core)
+      fp = fingerprint(ELEMENT_DEFS[c.list] as ElementKind, c.core, readsOf(c.list, c.core, bare))
     } catch (err) {
       if (err instanceof CanonicalError) throw new ValueRefusedError([`${id} holds a number too large to round to OFP's precision`])
       throw err

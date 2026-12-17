@@ -11,10 +11,11 @@ import { simpledrawKinds } from './kinds.ts'
 import { wallJoins } from './sections/joins.ts'
 import { freePoints } from './sections/points.ts'
 import { forwardText } from './sections/text.ts'
+import { arrowsOff, forwardOpening, hasCoreForm, headAboveWall, hostOf, leafClamped, openingContext, overhangs } from './sections/openings.ts'
 import { coordsOf, forwardWall, isWallLine, lineIsZeroLength, pointsById } from './sections/walls.ts'
 
 export interface Converted {
-  list: 'walls' | 'labels'
+  list: 'walls' | 'labels' | 'openings'
   core: JsonObject
   // The SimpleDraw ids the element absorbs: the element's own, then the points
   // its rebuild makes, in the order of its residue's `ids`.
@@ -58,9 +59,11 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
   }
   for (const c of arr(view, 'curves')) for (const k of Array.isArray(c.points) ? c.points : []) if (typeof k === 'string') usedElsewhere.add(k)
 
+  const wallsConverted = new Map<string, JsonObject>()
   for (const l of arr(view, 'lines')) {
     const id = l.id as string
     if (!isWallLine(l) || zeroLength.has(id) || !include('lines', l)) continue
+    wallsConverted.set(id, l)
     const start = coordsOf(points.get(l.start as string))!
     const end = coordsOf(points.get(l.end as string))!
     const core = forwardWall(l, start, end)
@@ -70,6 +73,25 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
     converted.push({ list: 'walls', core, sdIds: [id, ...names], names })
     if (joins.corners.has(id)) count('wall corners', id)
   }
+  // Doors and windows on the walls converted. One whose values OFP cannot hold (a
+  // width of 0 or less, a negative position, a height of 0 or less, a negative
+  // sill) has no core form: it is kept whole.
+  const ctx = openingContext(view)
+  const noForm = new Set<string>()
+  for (const li of arr(view, 'lineItems')) {
+    const id = li.id as string
+    const line = typeof li.line === 'string' ? wallsConverted.get(li.line) : undefined
+    if (line === undefined || !include('lineItems', li)) continue
+    if (!hasCoreForm(li, ctx)) {
+      noForm.add(id)
+      continue
+    }
+    const host = hostOf(line, coordsOf(points.get(line.start as string))!, coordsOf(points.get(line.end as string))!)
+    converted.push({ list: 'openings', core: forwardOpening(li, line, host, ctx), sdIds: [id] })
+    if (overhangs(li, host) || leafClamped(li, host) || headAboveWall(li, ctx)) count('openings', id)
+    if (arrowsOff(li)) count('slide arrows', id)
+  }
+
   // A text whose `fontSize` is 0 or less has no core form (OFP's label size is
   // above 0): it is kept whole.
   const noSize = new Set<string>()
@@ -85,8 +107,8 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
   })
 
   // Held whole: points no line or curve uses, walls of no length, the points only
-  // they use, the doors and windows on them, and texts of no size; as the file
-  // holds them.
+  // they use, the doors and windows on them, doors and windows with no core form,
+  // and texts of no size; as the file holds them.
   const freeIds = new Set(freePoints(lv.target).map(p => p.id))
   const held: JsonObject[] = []
   for (const list of ELEMENT_ARRAYS) {
@@ -94,7 +116,7 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
       const id = el.id as string
       const keep = (list === 'points' && ((freeIds.has(id) && include('points', el)) || (!usedElsewhere.has(id) && arr(view, 'lines').some(l => zeroLength.has(l.id as string) && (l.start === id || l.end === id))))) ||
         (list === 'lines' && zeroLength.has(id)) ||
-        (list === 'lineItems' && typeof el.line === 'string' && zeroLength.has(el.line)) ||
+        (list === 'lineItems' && ((typeof el.line === 'string' && zeroLength.has(el.line)) || noForm.has(id))) ||
         (list === 'texts' && noSize.has(id))
       if (!keep) continue
       held.push(el)

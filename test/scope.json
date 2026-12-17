@@ -2714,6 +2714,27 @@
   "ofp/pin": {
     "from": 2
   },
+  "openings/colours": {
+    "from": 7
+  },
+  "openings/door-kinds": {
+    "from": 7
+  },
+  "openings/hinge-and-swing": {
+    "from": 7
+  },
+  "openings/no-core-form": {
+    "from": 7
+  },
+  "openings/reads-wall-widths": {
+    "from": 7
+  },
+  "openings/rebuild": {
+    "from": 7
+  },
+  "openings/windows": {
+    "from": 7
+  },
   "oracle/drawn-geometry/same-encoding": {
     "from": 15,
     "min": 1,
@@ -2763,6 +2784,9 @@
   },
   "rebuild/point-ids": {
     "from": 6
+  },
+  "refusal/opening-values": {
+    "from": 7
   },
   "refusal/values": {
     "from": 6
@@ -2856,6 +2880,9 @@
   },
   "report/export/chairs": {
     "from": 5
+  },
+  "report/export/opening-same-value": {
+    "from": 7
   },
   "report/export/text-defaults": {
     "from": 6
@@ -4614,8 +4641,14 @@
   "tokens/units/mm": {
     "from": 9
   },
+  "tolerance/arch": {
+    "from": 7
+  },
   "tolerance/ends-meet": {
     "from": 6
+  },
+  "tolerance/leaf-clamp": {
+    "from": 7
   },
   "tolerance/mitre-fallback/both-square": {
     "from": 6
@@ -4640,6 +4673,12 @@
   },
   "tolerance/mitre-fallback/unequal-widths": {
     "from": 6
+  },
+  "tolerance/opening-default": {
+    "from": 7
+  },
+  "tolerance/opening-overhang": {
+    "from": 7
   },
   "tolerance/overlap/inside": {
     "from": 11
@@ -4682,6 +4721,9 @@
   },
   "tolerance/t-margin": {
     "from": 6
+  },
+  "tolerance/window-head": {
+    "from": 7
   },
   "tolerance/worktop-run/inside": {
     "from": 8

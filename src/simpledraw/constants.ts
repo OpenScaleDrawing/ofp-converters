@@ -26,6 +26,19 @@ export const INTERNAL_WALL_MAX_THICKNESS = 0.15
 // A corner gap, or a T end short of its host's face, is joined up to this (m).
 export const JOIN_LIMIT = 0.5
 
+// ---- Doors and windows ----------------------------------------------------------
+
+// SimpleDraw's walls are this tall (m), and an opening's head is drawn no higher.
+export const WALL_TOP = 2.4
+// An arch's head is clamped to at least this (m) when drawn.
+export const ARCH_MIN_TOP = 0.1
+// The thickness (m) of one door leaf, for working out where the app clamps a
+// leaf set back into the wall.
+export const LEAF_THICKNESS = 0.03
+// A door's or window's height or sill height comes back as the drawing's default
+// (left out) when core's differs from that default by no more than this (m).
+export const OPENING_DEFAULT_TOLERANCE = 0.0001
+
 // ---- Staircases (provisional) -----------------------------------------------------
 
 // A part's bottom edge this close (m) to the previous part's top chains to it.

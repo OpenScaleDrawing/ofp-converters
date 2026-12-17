@@ -14,10 +14,11 @@ import { parsePointer, PointerError } from '../../util/pointer.ts'
 import { roundLength } from '../../util/round.ts'
 import { applyCarriers, asResidue, isMalformed, PointIds, type ById, type Carrier, type Conflict, type ReadResidue, type Validate } from '../residue.ts'
 import { ELEMENT_DEFS } from '../../ofp/checks.ts'
-import { CanonicalError, fingerprint, type ElementKind } from '../fingerprint.ts'
+import { ALSO_COVERS, CanonicalError, fingerprint, type ElementKind, type ReadElement } from '../fingerprint.ts'
 import { POINT_SHARING } from '../constants.ts'
 import { rebuildPoint, rebuildWall } from '../sections/walls.ts'
 import { rebuildText, rotationTooLarge } from '../sections/text.ts'
+import { openingContext, rebuildOpening, type OpeningContext, type RebuiltHost } from '../sections/openings.ts'
 import { Ids, PREFIX_OF, hasForm } from './ids.ts'
 import {
   ARRAY_OF_TYPE, ELEMENT_ARRAYS, ID_CHARACTERS, KNOT_REPAIR, UNDRAFT_REPAIR, elementRefusal, formatVersionProblem, headerRefusal, isElementArray, loadView,
@@ -206,13 +207,25 @@ interface Source {
   names?: readonly string[]
 }
 
-function fingerprintOf (list: string, el: JsonObject): string | undefined {
+// The fingerprint of an element as read, over what its rebuild also reads: for an
+// opening, its wall's widths (the first wall with its id, as read).
+function fingerprintOf (list: string, el: JsonObject, doc: JsonObject): string | undefined {
   try {
-    return fingerprint(ELEMENT_DEFS[list] as ElementKind, el)
+    return fingerprint(ELEMENT_DEFS[list] as ElementKind, el, readsOf(list, el, doc))
   } catch (e) {
     if (e instanceof CanonicalError) return undefined
     throw e
   }
+}
+
+// The other elements an element's rebuild reads, for its fingerprint: an
+// opening's wall's widths, the wall found by id in `doc`, absent if none.
+export function readsOf (list: string, el: JsonObject, doc: JsonObject): ReadElement[] {
+  if (list !== 'openings') return []
+  const row = ALSO_COVERS.find(r => r.kind === 'opening' && r.relation === 'host-wall')!
+  const walls = Array.isArray(doc.walls) ? doc.walls : []
+  const wall = typeof el.wall === 'string' ? walls.find((w): w is JsonObject => isJsonObject(w) && w.id === el.wall) : undefined
+  return [{ id: typeof el.wall === 'string' ? el.wall : '', kind: 'wall', element: wall, read: row.read }]
 }
 
 // Why a wall residue's `ids` cannot name its points, or undefined: each name must
@@ -230,7 +243,7 @@ function sourcesOf (read: ReadOfp, names: Names | undefined): Source[] {
     const asRead = (read.asRead[ref.list] as JsonObject[])[ref.index]
     const ext = isJsonObject(asRead.extensions) ? asRead.extensions.simpledraw : undefined
     const residue = names === undefined ? asResidue(ext) : undefined
-    const matched = residue !== undefined && fingerprintOf(ref.list, asRead) === residue.fp
+    const matched = residue !== undefined && fingerprintOf(ref.list, asRead, read.asRead) === residue.fp
     return { ref, el, id: el.id as string, ext, residue, matched }
   })
   // The ids other elements are rebuilt under: an OFP id with SimpleDraw's form for
@@ -277,13 +290,14 @@ type End = 'start' | 'end'
 interface WallEnd { s: Source, end: End, at: [number, number], name?: string, point?: string, group: number }
 
 // The elements rebuilt from core, before any residue: each wall as a line and its
-// two points, and each label with a position as a text. A wall end takes the point
+// two points, each label with a position as a text, and each opening as a door or
+// window on its wall's line, in the drawing's context. A wall end takes the point
 // its residue's `ids` names (the first end a name is claimed for, or another within
 // POINT_ID_DISTANCE of it); ends a corner connection joins within POINT_SHARING share
 // one point, which an end with no name takes from a named end it is joined to, or
 // which is given a new id. A residue that applies names its elements; every other
 // element is named by ids.ts.
-export function rebuildElements (read: ReadOfp, names?: Names): Rebuilt & { changed: string[], rotationsTooLarge: RebuildNotes['rotationsTooLarge'], madeFrom: Map<string, MadeFrom> } {
+export function rebuildElements (read: ReadOfp, ctx: OpeningContext, names?: Names): Rebuilt & { changed: string[], rotationsTooLarge: RebuildNotes['rotationsTooLarge'], madeFrom: Map<string, MadeFrom> } {
   const sources = sourcesOf(read, names)
   const usable = (s: Source): boolean => s.matched && (s.residue === undefined || !isMalformed(s.residue))
   const ids = new Ids()
@@ -336,6 +350,8 @@ export function rebuildElements (read: ReadOfp, names?: Names): Rebuilt & { chan
     else owners.set(sdId, new Set([by]))
   }
   const groupPoint = new Map<number, string>()
+  // The first wall with each OFP id, as rebuilt: the wall an opening names.
+  const hosts = new Map<string, RebuiltHost>()
   for (const s of sources) {
     if (s.list === 'walls') {
       const lineId = usable(s) ? ids.take(s.id) : ids.own(s.id, PREFIX_OF.walls, s.by, s.id)
@@ -356,6 +372,7 @@ export function rebuildElements (read: ReadOfp, names?: Names): Rebuilt & { chan
       const [start, end] = mine
       elements[lineId] = rebuildWall(s.el, lineId, start.point!, end.point!)
       own(lineId, s.id)
+      if (!hosts.has(s.id)) hosts.set(s.id, { line: lineId, start: start.point!, end: end.point!, wall: s.el })
       for (const e of mine) {
         if (!Object.hasOwn(elements, e.point!)) elements[e.point!] = rebuildPoint(e.point!, pointAt.get(e.point!)!)
         own(e.point!, s.id)
@@ -367,6 +384,16 @@ export function rebuildElements (read: ReadOfp, names?: Names): Rebuilt & { chan
       own(textId, s.id)
       made(textId, s, { x: 'position', y: 'position', fontSize: 'size' })
     }
+  }
+
+  // Openings, once every wall is rebuilt: each on the first wall with its id.
+  for (const s of sources) {
+    if (s.list !== 'openings') continue
+    const host = hosts.get(s.el.wall as string)!
+    const liId = usable(s) ? ids.take(s.id) : ids.own(s.id, PREFIX_OF.openings, s.by, s.id)
+    elements[liId] = rebuildOpening(s.el, liId, host, ctx)
+    own(liId, s.id)
+    made(liId, s, { position: 'position', width: 'width', offset: 'inset' })
   }
 
   const carriers: Carrier[] = sources.filter(s => s.residue !== undefined).map(s => ({ id: s.id, residue: s.residue!, matched: s.matched }))
@@ -543,7 +570,7 @@ export function rebuild (read: ReadOfp): { file: JsonObject, notes: RebuildNotes
   const file = header(read, canvas, notes)
   const data = file.data as JsonObject
 
-  const rebuilt = rebuildElements(read)
+  const rebuilt = rebuildElements(read, openingContext(file))
   notes.changed = rebuilt.changed
   notes.rotationsTooLarge = rebuilt.rotationsTooLarge
   const applied = applyCarriers(rebuilt.elements, rebuilt.carriers, placementValidator(rebuilt.owners))

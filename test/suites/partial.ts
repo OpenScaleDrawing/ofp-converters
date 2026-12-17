@@ -75,20 +75,22 @@ export default function suite (s: SuiteContext): Case[] {
       // must reach the catch-all, so an empty catch-all in the sweep means something.
       id: 'sweep/planted-key',
       run (c) {
-        const file = sample(c, '03')
-        check(partialExport(file).catchAll.size === 0, 'sample 03 has a catch-all entry before anything is planted')
-        const plant = (list: string, id: string): void => {
+        const plant = (n: string, list: string, id: string): void => {
+          const file = sample(c, n)
+          check(partialExport(file).catchAll.size === 0, `sample ${n} has a catch-all entry before anything is planted`)
           const f = clone(file)
           const el = ((f.data as JsonObject)[list] as JsonObject[]).find(e => e.id === id)
-          if (el === undefined) fail(`sample 03 has no ${id}`)
+          if (el === undefined) fail(`sample ${n} has no ${id}`)
           el.sparkle = true
           const r = partialExport(f)
           check(r.catchAll.has(id), `sparkle on ${id} did not reach the catch-all: ${show([...r.catchAll])}`)
           c.count(1)
         }
-        plant('lines', 'l-PzabAUt0y-')
-        plant('points', 'p-l3TAQhprrf')
-        plant('texts', 't-GIHHxtsWNe')
+        plant('03', 'lines', 'l-PzabAUt0y-')
+        plant('03', 'points', 'p-l3TAQhprrf')
+        plant('03', 'texts', 't-GIHHxtsWNe')
+        plant('09', 'lineItems', 'li-g42VneB34a')
+        plant('10', 'lineItems', 'li-d_3RXc9iQb')
       }
     },
     {

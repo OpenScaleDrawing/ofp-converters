@@ -1,0 +1,397 @@
+// Doors and windows: SimpleDraw line items of type `door` or `window`, and OFP
+// openings. Forward, an opening keeps its wall, its anchor end, its position and
+// width; a door's hinge and opening side become the jamb it is hinged on and the
+// side it swings into, and its other keys their OFP counterparts by kind; a
+// window becomes a frame at its offset from the reference line, measured from the
+// face it lies nearer. Backward, an opening is rebuilt as the door and window
+// tools write one, in the drawing's units and 3D style. See DESIGN-NOTES.md,
+// "Doors and windows".
+
+import { isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
+import { distance, type Vec } from '../../util/geometry.ts'
+import { roundAngle, roundLength } from '../../util/round.ts'
+import { colourKey, ofpColour } from '../colour.ts'
+import { isLoadableColour } from '../load.ts'
+import { ARCH_MIN_TOP, LEAF_THICKNESS, LENGTH_EPSILON, OPENING_DEFAULT_TOLERANCE, WALL_TOP } from '../constants.ts'
+import { widthOf } from './walls.ts'
+
+const isNumber = (v: Json | undefined): v is number => typeof v === 'number' && Number.isFinite(v)
+const attrsOf = (li: JsonObject): JsonObject => (isJsonObject(li.itemAttributes) ? li.itemAttributes : {})
+
+// ---- The drawing's defaults --------------------------------------------------------
+
+// What a door's or window's absent 3D values resolve to in a drawing: by its units
+// family, and its 3D style's leaf and frame colours, as the app loads them.
+export interface OpeningContext {
+  imperial: boolean
+  leafColour: string
+  frameColour: string
+}
+
+const SYSTEM_LEAF = 'grey'
+const SYSTEM_FRAME = 'white'
+
+// The context of a header: `units` of `ft` or `in` is imperial; a 3D style colour
+// the load would remove is read as absent.
+export function openingContext (header: JsonObject): OpeningContext {
+  const style = isJsonObject(header.drawingStyle3d) ? header.drawingStyle3d : {}
+  const colour = (k: string, d: string): string => (isLoadableColour(style[k]) ? style[k] as string : d)
+  return {
+    imperial: header.units === 'ft' || header.units === 'in',
+    leafColour: colour('doorLeafColor', SYSTEM_LEAF),
+    frameColour: colour('windowColor', SYSTEM_FRAME)
+  }
+}
+
+// The drawing's default door height, window sill and window height (m).
+export const doorHeight = (ctx: OpeningContext): number => (ctx.imperial ? 2.032 : 2.0)
+export const windowBase = (ctx: OpeningContext): number => (ctx.imperial ? 0.8128 : 0.8)
+export const windowHeight = (ctx: OpeningContext): number => (ctx.imperial ? 1.2192 : 1.2)
+
+// The value an absent key of a door or window resolves to in the drawing, by its
+// path in the element; undefined where the format gives none.
+export function openingDefault (li: JsonObject, path: readonly string[], ctx: OpeningContext): Json | undefined {
+  const p = path[0] === 'itemAttributes' ? path.slice(1) : path
+  const window = li.itemType === 'window'
+  if (p.length === 1 && p[0] === 'height') return window ? windowHeight(ctx) : doorHeight(ctx)
+  if (p.length === 1 && p[0] === 'base') return window ? windowBase(ctx) : 0
+  if (p.length === 1 && p[0] === 'colors3d') return window ? { frame: ctx.frameColour } : { leaf: ctx.leafColour }
+  if (p.length === 2 && p[0] === 'colors3d') {
+    if (!window && p[1] === 'leaf') return ctx.leafColour
+    if (window && p[1] === 'frame') return ctx.frameColour
+  }
+  return undefined
+}
+
+// ---- Door kinds ---------------------------------------------------------------------
+
+// Each door kind: its OFP operation (none for a doorway), its leaf count's range
+// (none where the app does not show leaves), and whether it reads `offset`.
+interface DoorKind { operation?: string, leaves?: readonly [number, number], offset: boolean }
+const DOOR_KINDS: Readonly<Record<string, DoorKind>> = {
+  hinged: { operation: 'swing', leaves: [1, 2], offset: true },
+  pocket: { operation: 'pocket', leaves: [1, 2], offset: true },
+  slidingFront: { operation: 'slidingFace', leaves: [1, 2], offset: false },
+  slidingInOpening: { operation: 'sliding', leaves: [2, 3], offset: true },
+  bifold: { operation: 'folding', leaves: [2, 8], offset: true },
+  verticalSliding: { operation: 'verticalSliding', offset: true },
+  opening: { offset: false },
+  arch: { offset: false }
+}
+
+// A door's kind as the app reads it: an absent or unknown `doorKind` is hinged.
+export function doorKindOf (li: JsonObject): string {
+  const k = attrsOf(li).doorKind
+  return typeof k === 'string' && Object.hasOwn(DOOR_KINDS, k) ? k : 'hinged'
+}
+
+export const isDoorway = (kind: string): boolean => kind === 'opening' || kind === 'arch'
+
+// A door kind's fewest leaves: the count an absent `leaves` stands for.
+export const minLeaves = (kind: string): number => DOOR_KINDS[kind]?.leaves?.[0] ?? 1
+
+// A door's leaf count as the app draws it: rounded, then clamped to its kind's
+// range; absent, the kind's fewest.
+export function leavesOf (li: JsonObject, kind: string): number {
+  const range = DOOR_KINDS[kind].leaves
+  const v = attrsOf(li).leaves
+  const n = isNumber(v) ? Math.round(v) : minLeaves(kind)
+  return range === undefined ? Math.max(1, n) : Math.min(range[1], Math.max(range[0], n))
+}
+
+// The thickness one leaf, or the stack of sliding panels, takes up in the wall.
+const leafThickness = (kind: string, leaves: number): number => (kind === 'slidingInOpening' ? leaves * LEAF_THICKNESS : LEAF_THICKNESS)
+
+// ---- Arches -------------------------------------------------------------------------
+
+// An arch's head as drawn: its height, clamped to the arch's range. At the wall's
+// top it is drawn as a plain opening.
+const archTop = (height: number): number => Math.min(WALL_TOP, Math.max(ARCH_MIN_TOP, height))
+const isFullHeight = (top: number): boolean => top >= WALL_TOP
+
+// ---- Forward --------------------------------------------------------------------
+
+// The wall an opening is on, as the converter reads it: its two ends and its
+// widths, outside first.
+export interface Host { start: Vec, end: Vec, outside: number, inside: number }
+
+export function hostOf (line: JsonObject, start: Vec, end: Vec): Host {
+  return { start, end, outside: widthOf(line.outsideWidth), inside: widthOf(line.insideWidth) }
+}
+
+const resolvedHeight = (li: JsonObject, ctx: OpeningContext): number => {
+  const h = attrsOf(li).height
+  return isNumber(h) ? h : li.itemType === 'window' ? windowHeight(ctx) : doorHeight(ctx)
+}
+const resolvedBase = (li: JsonObject, ctx: OpeningContext): number => {
+  const b = attrsOf(li).base
+  return isNumber(b) ? b : windowBase(ctx)
+}
+
+// The colour core holds for a door's leaf or a window's frame: the resolved one,
+// left out when it is SimpleDraw's own (grey for a leaf, white for a frame), so a
+// leaf or frame whose colour nobody chose carries none.
+function finishOf (li: JsonObject, ctx: OpeningContext): JsonObject | undefined {
+  const window = li.itemType === 'window'
+  const slot = window ? 'frame' : 'leaf'
+  const colours = attrsOf(li).colors3d
+  const own = isJsonObject(colours) ? colours[slot] : undefined
+  const resolved = own ?? (window ? ctx.frameColour : ctx.leafColour)
+  if (colourKey(resolved) === colourKey(window ? SYSTEM_FRAME : SYSTEM_LEAF)) return undefined
+  const color = ofpColour(resolved)
+  return color === undefined ? undefined : { color }
+}
+
+// Whether an opening can be held in OFP core: a width above 0, a position of 0 or
+// more, and, where core writes one, a height above 0 and a sill of 0 or more.
+export function hasCoreForm (li: JsonObject, ctx: OpeningContext): boolean {
+  if (!isNumber(li.width) || li.width <= 0 || !isNumber(li.position) || li.position < 0) return false
+  if (li.itemType === 'window') return resolvedHeight(li, ctx) > 0 && resolvedBase(li, ctx) >= 0
+  return resolvedHeight(li, ctx) > 0
+}
+
+// An opening's core, from a line item as the app loads it, its wall's line, and
+// that wall's ends and widths.
+export function forwardOpening (li: JsonObject, line: JsonObject, host: Host, ctx: OpeningContext): JsonObject {
+  const o: JsonObject = { id: li.id as string, wall: line.id as string }
+  const anchor = li.anchorPoint === line.start ? 'start' : 'end'
+  const place = (): void => {
+    if (anchor === 'end') o.anchor = 'end'
+    o.position = li.position as number
+    o.width = li.width as number
+  }
+  if (li.itemType === 'window') return forwardWindow(o, li, host, ctx, place)
+  const kind = doorKindOf(li)
+  const a = attrsOf(li)
+  const height = resolvedHeight(li, ctx)
+  if (isDoorway(kind)) {
+    o.kind = 'doorway'
+    place()
+    if (height !== 2.0) o.height = height
+    if (kind === 'arch') {
+      const top = archTop(height)
+      if (!isFullHeight(top)) {
+        o.shape = 'arched'
+        if ((li.width as number) > top) o.archRise = roundLength(top / 2)
+      }
+    }
+    return o
+  }
+  const k = DOOR_KINDS[kind]
+  o.kind = 'door'
+  place()
+  if (height !== 2.0) o.height = height
+  const inward = a.opening !== 'outward'
+  const left = a.hinge !== 'right'
+  const swingSide = inward ? 'right' : 'left'
+  if (k.offset) {
+    o.inset = isNumber(a.offset) ? a.offset : 0
+    o.insetFace = swingSide
+  }
+  if (k.operation !== 'swing') o.operation = k.operation!
+  const leaves = leavesOf(li, kind)
+  if (leaves !== 1) o.leaves = leaves
+  if (a.glazed === true) o.glazed = true
+  o.hingeEnd = (left && inward) || (!left && !inward) ? 'start' : 'end'
+  o.swingSide = swingSide
+  const p = isNumber(a.percentOpen) ? a.percentOpen : 50
+  if (k.operation === 'swing') {
+    const angle = roundAngle(1.8 * p)
+    o.openAngle = isNumber(a.offset) && a.offset > 0 ? Math.min(angle, 90) : angle
+  } else o.openFraction = p / 100
+  const finish = finishOf(li, ctx)
+  if (finish !== undefined) o.finish = finish
+  return o
+}
+
+// A window with panes is a window; one with none is a doorway with a sill. Either
+// is a frame at the window's offset from the reference line, measured from the
+// face it is nearer: the outside (left) face when the offset is no further out
+// than it, else the inside (right) face, so that the inset is never negative.
+function forwardWindow (o: JsonObject, li: JsonObject, host: Host, ctx: OpeningContext, place: () => void): JsonObject {
+  const a = attrsOf(li)
+  const panes = panesOf(li)
+  o.kind = panes >= 1 ? 'window' : 'doorway'
+  place()
+  const height = resolvedHeight(li, ctx)
+  if (panes < 1 || height !== 1.2) o.height = height
+  o.sillHeight = resolvedBase(li, ctx)
+  const offset = isNumber(a.offset) ? a.offset : 0
+  if (offset <= host.outside) {
+    o.inset = roundLength(host.outside - offset)
+    o.insetFace = 'left'
+  } else {
+    o.inset = roundLength(host.inside + offset)
+    o.insetFace = 'right'
+  }
+  if (panes > 1) o.leaves = panes
+  const finish = finishOf(li, ctx)
+  if (finish !== undefined) o.finish = finish
+  return o
+}
+
+// A window's panes as the converter reads them: `segments` to the nearest whole
+// number; absent, or anything that is not a number, none.
+export function panesOf (li: JsonObject): number {
+  const s = attrsOf(li).segments
+  return isNumber(s) ? Math.max(0, Math.round(s)) : 0
+}
+
+// ---- Listed ---------------------------------------------------------------------
+
+// Whether an opening runs past either end of its wall, which the app does not draw.
+export function overhangs (li: JsonObject, host: Host): boolean {
+  const p = li.position as number
+  const half = (li.width as number) / 2
+  return p - half < -LENGTH_EPSILON || p + half > distance(host.start, host.end) + LENGTH_EPSILON
+}
+
+// Whether the app clamps a door's leaf when it draws it: set back further than the
+// wall leaves room for, or in a wall thinner than the leaf (where every kind but a
+// hinged one is centred instead).
+export function leafClamped (li: JsonObject, host: Host): boolean {
+  if (li.itemType !== 'door') return false
+  const kind = doorKindOf(li)
+  if (!DOOR_KINDS[kind].offset) return false
+  const offset = attrsOf(li).offset
+  const t = leafThickness(kind, leavesOf(li, kind))
+  const thickness = host.outside + host.inside
+  if (kind !== 'hinged' && thickness < t - LENGTH_EPSILON) return true
+  return isNumber(offset) && offset > Math.max(0, thickness - t) + LENGTH_EPSILON
+}
+
+// Whether a window's head is above the wall's top, where the app lowers it.
+export function headAboveWall (li: JsonObject, ctx: OpeningContext): boolean {
+  return li.itemType === 'window' && resolvedBase(li, ctx) + resolvedHeight(li, ctx) > WALL_TOP + LENGTH_EPSILON
+}
+
+// Whether a sliding door's direction arrows are turned off.
+export function arrowsOff (li: JsonObject): boolean {
+  return li.itemType === 'door' && attrsOf(li).arrows === false && ['pocket', 'slidingFront', 'slidingInOpening'].includes(doorKindOf(li))
+}
+
+// Whether an OFP opening's head is above the wall's top: its own residue is then
+// the only evidence that the head is SimpleDraw's, so the export always writes one.
+export function coreHeadAboveWall (o: JsonObject): boolean {
+  const kind = o.kind
+  const sill = isNumber(o.sillHeight) ? o.sillHeight : kind === 'window' ? 0.9 : 0
+  const height = isNumber(o.height) ? o.height : kind === 'window' ? 1.2 : 2.0
+  return sill + height > WALL_TOP + LENGTH_EPSILON
+}
+
+// ---- Backward ---------------------------------------------------------------------
+
+// The wall an opening is rebuilt on: its line's id and point ids, and its core.
+export interface RebuiltHost { line: string, start: string, end: string, wall: JsonObject }
+
+const str = (v: Json | undefined): string | undefined => (typeof v === 'string' ? v : undefined)
+
+// The shortest decimal `c` for which `back(c)` gives `want`, else `first`.
+function shortest (first: number, ok: (c: number) => boolean): number {
+  for (let p = 1; p <= 17; p++) {
+    const c = Number(first.toPrecision(p))
+    if (ok(c)) return c
+  }
+  return first
+}
+
+// A swinging door's percent open from its open angle, at most 100: the shortest
+// decimal whose angle, at OFP's precision, is the angle's.
+export function percentFromAngle (angle: number): number {
+  if (angle / 1.8 >= 100) return 100
+  const want = roundAngle(angle)
+  return shortest(angle / 1.8, c => roundAngle(1.8 * c) === want)
+}
+
+// Any other door's percent open from its open fraction: the shortest decimal that
+// gives the fraction back.
+export function percentFromFraction (fraction: number): number {
+  return shortest(fraction * 100, c => c / 100 === fraction)
+}
+
+// The SimpleDraw door kind each OFP operation is drawn as.
+const KIND_OF_OPERATION: Readonly<Record<string, string>> = {
+  swing: 'hinged',
+  doubleActing: 'hinged',
+  revolving: 'hinged',
+  pocket: 'pocket',
+  slidingFace: 'slidingFront',
+  sliding: 'slidingInOpening',
+  folding: 'bifold',
+  verticalSliding: 'verticalSliding',
+  rollUp: 'verticalSliding'
+}
+
+// How far a door sits back from the face it opens toward, from where its leaf
+// sits in core: the inset itself when measured from that face, else what is left
+// of the wall's thickness, less the leaf, and never below 0.
+function offsetFrom (o: JsonObject, host: JsonObject, kind: string, leaves: number, swingSide: string): number {
+  const inset = isNumber(o.inset) ? o.inset : 0
+  const face = o.insetFace === 'right' ? 'right' : 'left'
+  if (face === swingSide) return inset
+  const thickness = widthOf(host.leftWidth) + widthOf(host.rightWidth)
+  return Math.max(0, thickness - inset - leafThickness(kind, leaves))
+}
+
+// A colour slot, written when core's colour differs from the drawing's default; an
+// absent finish is SimpleDraw's own colour.
+function colourSlot (o: JsonObject, slot: string, system: string, drawing: string): JsonObject | undefined {
+  const finish = isJsonObject(o.finish) ? ofpColour(o.finish.color) : undefined
+  const want = finish ?? ofpColour(system)!
+  return colourKey(want) === colourKey(drawing) ? undefined : { [slot]: want }
+}
+
+// The line item an OFP opening gives, as the tools write one, with the id given,
+// on the rebuilt wall.
+export function rebuildOpening (o: JsonObject, id: string, host: RebuiltHost, ctx: OpeningContext): JsonObject {
+  const anchorPoint = o.anchor === 'end' ? host.end : host.start
+  const li: JsonObject = { id, type: 'lineItem', itemType: 'door', line: host.line, position: o.position as number, anchorPoint, width: o.width as number, draft: false }
+  const a: JsonObject = { width: o.width as number }
+  li.itemAttributes = a
+  const sill = isNumber(o.sillHeight) ? o.sillHeight : o.kind === 'window' ? 0.9 : 0
+  const differs = (v: number, d: number): boolean => Math.abs(v - d) > OPENING_DEFAULT_TOLERANCE + LENGTH_EPSILON
+  if (o.kind === 'window' || (o.kind === 'doorway' && sill > 0)) {
+    li.itemType = 'window'
+    const face = o.insetFace === 'right' ? 'right' : 'left'
+    const inset = isNumber(o.inset) ? o.inset : 0
+    a.offset = face === 'left' ? widthOf(host.wall.leftWidth) - inset : inset - widthOf(host.wall.rightWidth)
+    a.segments = o.kind === 'window' ? (isNumber(o.leaves) ? o.leaves : 1) : 0
+    const height = isNumber(o.height) ? o.height : o.kind === 'window' ? 1.2 : 2.0
+    if (differs(sill, windowBase(ctx))) a.base = sill
+    if (differs(height, windowHeight(ctx))) a.height = height
+    const c = colourSlot(o, 'frame', SYSTEM_FRAME, ctx.frameColour)
+    if (c !== undefined) a.colors3d = c
+    return li
+  }
+  const height = isNumber(o.height) ? o.height : 2.0
+  if (o.kind === 'doorway') {
+    a.hinge = 'left'
+    a.opening = 'inward'
+    a.offset = 0
+    a.doorKind = o.shape === 'arched' ? 'arch' : 'opening'
+    if (differs(height, doorHeight(ctx))) a.height = height
+    return li
+  }
+  const operation = str(o.operation) ?? 'swing'
+  const kind = Object.hasOwn(KIND_OF_OPERATION, operation) ? KIND_OF_OPERATION[operation] : 'hinged'
+  const swingSide = o.swingSide === 'right' ? 'right' : 'left'
+  const inward = swingSide === 'right'
+  const atStart = o.hingeEnd !== 'end'
+  a.hinge = inward === atStart ? 'left' : 'right'
+  a.opening = inward ? 'inward' : 'outward'
+  const range = DOOR_KINDS[kind].leaves
+  const asked = operation === 'revolving' ? 1 : isNumber(o.leaves) ? o.leaves : 1
+  const leaves = range === undefined ? asked : Math.min(range[1], Math.max(range[0], asked))
+  a.offset = DOOR_KINDS[kind].offset ? offsetFrom(o, host.wall, kind, leaves, swingSide) : 0
+  if (kind !== 'hinged') a.doorKind = kind
+  if (leaves !== 1) a.leaves = leaves
+  const p = operation === 'swing' || operation === 'doubleActing'
+    ? percentFromAngle(isNumber(o.openAngle) ? o.openAngle : 90)
+    : percentFromFraction(isNumber(o.openFraction) ? o.openFraction : 1)
+  if (p !== 50) a.percentOpen = p
+  if (o.glazed === true) a.glazed = true
+  if (differs(height, doorHeight(ctx))) a.height = height
+  const c = colourSlot(o, 'leaf', SYSTEM_LEAF, ctx.leafColour)
+  if (c !== undefined) a.colors3d = c
+  return li
+}

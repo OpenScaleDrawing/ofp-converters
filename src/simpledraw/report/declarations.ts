@@ -20,6 +20,7 @@ import { isJsonObject, jsonEqual, type Json, type JsonObject } from '../../util/
 import { lineTracks } from '../kinds.ts'
 import { colourKey } from '../colour.ts'
 import { isElementArray } from '../load.ts'
+import { minLeaves } from '../sections/openings.ts'
 
 export { colourKey }
 
@@ -109,15 +110,20 @@ const isElectrical = (e: EntryFacts): boolean => e.list === 'items' && (itemType
 
 // ---- Conditions -----------------------------------------------------------------
 
+// A value with each colour in it as the colour it names: a colour, or an object
+// of colours by slot.
+const coloursOf = (v: Json | undefined): Json | undefined =>
+  isJsonObject(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, colourKey(x) ?? null])) : colourKey(v)
+
 // Whether SimpleDraw draws the stored value the same as the rebuilt one: the
 // value the load reads (with the row's default, or the forward rule's, for an
 // absent one) equals the rebuild's (likewise).
 function sameValue (e: EntryFacts, defaults: Readonly<Record<string, Json>> = {}): boolean {
   const key = attr(e).join('/')
   const resolve = (v: Json | undefined): Json | undefined => {
-    if (v !== undefined) return colourKey(v)
-    if (Object.hasOwn(defaults, key)) return colourKey(defaults[key])
-    return colourKey(e.defaultOf?.(e.path))
+    if (v !== undefined) return coloursOf(v)
+    if (Object.hasOwn(defaults, key)) return coloursOf(defaults[key])
+    return coloursOf(e.defaultOf?.(e.path))
   }
   const a = resolve(loadedAt(e))
   const b = resolve(rebuiltAt(e))
@@ -348,8 +354,9 @@ export const DECLARATIONS: readonly Declaration[] = [
   row('window/hinge-opening', when(e => isLineItem(e, 'window') && keyIs(e, 'hinge', 'opening'), notListed(NOT_READ))),
   row('doorway/leaf-keys', when(e => isLineItem(e, 'door') && DOORWAY_KINDS.includes(doorKind(e) ?? '') &&
     keyIs(e, 'hinge', 'opening', 'offset', 'percentOpen', 'leaves', 'glazed', 'arrows'), notListed(`${NOT_READ}: a doorway draws no leaf`))),
+  // An absent `leaves` is the kind's fewest.
   row('door/same-value', when(e => isLineItem(e, 'door') && keyIs(e, 'percentOpen', 'offset', 'leaves'), e =>
-    sameValue(e, { percentOpen: 50, offset: 0, leaves: 1 }) || slidingFrontOffset(e) || cappedPercentOpen(e) ? notListed(SAME_VALUE) : undefined)),
+    sameValue(e, { percentOpen: 50, offset: 0, leaves: minLeaves(doorKind(e) ?? 'hinged') }) || slidingFrontOffset(e) || cappedPercentOpen(e) ? notListed(SAME_VALUE) : undefined)),
   row('door/arch-at-full-height', when(e => isLineItem(e, 'door') && keyIs(e, 'doorKind'), e => {
     const h = attrOf(e.loaded, 'height')
     return stored(e) === 'arch' && rebuiltAt(e) === 'opening' && typeof h === 'number' && h >= 2.4 ? notListed(SAME_VALUE) : undefined

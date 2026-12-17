@@ -214,12 +214,16 @@ export function elementEntries (facts: {
   file: JsonObject
   loadedFile: JsonObject
   listOf: (el: JsonObject) => string | undefined
+  // What an absent key of an element resolves to, as the rebuild resolves it.
+  defaultOf?: (el: JsonObject, path: readonly string[]) => Json | undefined
 }): EntryFacts[] {
   const out: EntryFacts[] = []
   for (const pointer of [...Object.keys(facts.entries.set), ...facts.entries.unset]) {
     const [id, ...path] = parsePointer(pointer)
     const original = facts.original[id] ?? facts.rebuilt[id] ?? {}
+    const defaultOf = facts.defaultOf
     out.push({
+      ...(defaultOf !== undefined ? { defaultOf: (p: readonly string[]) => defaultOf(original, p) } : {}),
       where: 'element',
       id,
       list: facts.listOf(original),

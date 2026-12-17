@@ -9,8 +9,8 @@ import { isJsonObject, type Json } from '../util/json.ts'
 import { ofpKinds, simpledrawKinds } from './kinds.ts'
 import { isZeroLength } from './sections/walls.ts'
 
-export const LANDED_SIMPLEDRAW: ReadonlySet<string> = new Set(['point', 'wall', 'text', 'opening-on-zero-length-wall'])
-export const LANDED_OFP: ReadonlySet<string> = new Set(['view', 'wall', 'label'])
+export const LANDED_SIMPLEDRAW: ReadonlySet<string> = new Set(['point', 'wall', 'text', 'opening-on-zero-length-wall', 'door', 'window'])
+export const LANDED_OFP: ReadonlySet<string> = new Set(['view', 'wall', 'opening', 'label'])
 
 // The SimpleDraw kinds in a file that this build does not convert, each once, in
 // the order first met.
@@ -35,17 +35,30 @@ function notYet (list: string, el: Json): boolean {
 }
 
 // The OFP elements of a file that this build does not convert: list, index, id
-// and kind. A top-level array OFP does not define holds no OFP elements.
+// and kind. A top-level array OFP does not define holds no OFP elements. An
+// opening is converted only on a wall that is: the repair that drops one whose
+// wall is missing comes later in the build.
 export function unlandedOfpElements (doc: unknown): OfpElementRef[] {
   const out: OfpElementRef[] = []
+  const openings: OfpElementRef[] = []
+  const walls = new Set<string>()
   for (const el of ofpKinds(doc)) {
     if (el.kinds.some(k => k.startsWith('unknown:list-'))) continue
     const kind = el.kinds.find(k => !LANDED_OFP.has(k))
     if (kind !== undefined) out.push({ list: el.list, index: el.index, id: el.id, kind })
     else if (el.list !== 'views' && notYet(el.list, (doc as Record<string, Json[]>)[el.list][el.index])) out.push({ list: el.list, index: el.index, id: el.id, kind: el.kinds[0] })
+    else if (el.list === 'walls' && el.id !== undefined) walls.add(el.id)
+    else if (el.list === 'openings') openings.push({ list: el.list, index: el.index, id: el.id, kind: el.kinds[0] })
   }
-  return out
+  for (const o of openings) {
+    const wall = ((doc as Record<string, Json[]>).openings[o.index] as Record<string, Json>).wall
+    if (typeof wall !== 'string' || !walls.has(wall)) out.push(o)
+  }
+  return out.sort((a, b) => listRank(doc, a.list) - listRank(doc, b.list) || a.index - b.index)
 }
+
+// A list's place among the file's keys, so that what is listed keeps the file's order.
+const listRank = (doc: unknown, list: string): number => Object.keys(doc as object).indexOf(list)
 
 // The OFP elements of a file this build converts, by list, in list order.
 export function landedOfpElements (doc: unknown): OfpElementRef[] {
