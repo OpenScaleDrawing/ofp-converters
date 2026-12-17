@@ -623,6 +623,8 @@ export default function suite (s: SuiteContext): Case[] {
       const uncapped = door({ percentOpen: 80, offset: 0 })
       no('percentOpen 80 with no offset, written back as 50', elementEntry('lineItems', uncapped, ['itemAttributes', 'percentOpen'], { rebuilt: door({ offset: 0 }) }))
       const cappedPocket = door({ doorKind: 'pocket', percentOpen: 80, offset: 0.1 })
+      const cappedOther = door({ percentOpen: 95, offset: 0.2 })
+      no('percentOpen 95 with an offset, written back as 30', elementEntry('lineItems', cappedOther, ['itemAttributes', 'percentOpen'], { rebuilt: door({ percentOpen: 30, offset: 0.2 }) }))
       no('percentOpen 80 on a pocket door, written back as 50', elementEntry('lineItems', cappedPocket, ['itemAttributes', 'percentOpen'], { rebuilt: door({ doorKind: 'pocket', offset: 0.1 }) }))
 
       // Colours compare as colours.
@@ -656,6 +658,8 @@ export default function suite (s: SuiteContext): Case[] {
       const tokens = { id: 't-1', type: 'text', x: 0, y: 0, content: 'Width {w}', reference: 'i-1' }
       yes('content with tokens', elementEntry('texts', tokens, ['content'], { rebuilt: { ...tokens, content: 'Width 1 m' } }))
       const noRef = { id: 't-1', type: 'text', x: 0, y: 0, content: 'Width {w}' }
+      const refNoTokens = { id: 't-1', type: 'text', x: 0, y: 0, content: 'Kitchen', reference: 'i-1' }
+      no('content with a reference and no tokens', elementEntry('texts', refNoTokens, ['content'], { rebuilt: { ...refNoTokens, content: 'Kitchen 2' } }))
       no('content with braces and no reference', elementEntry('texts', noRef, ['content'], { rebuilt: { ...noRef, content: 'Width' } }))
 
       // An absent dashScale is the default length, 3.
