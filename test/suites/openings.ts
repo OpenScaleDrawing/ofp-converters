@@ -226,6 +226,8 @@ export default function suite (s: SuiteContext): Case[] {
           [{ doorKind: 'pocket', offset: 0.135 }, { kind: 'door', operation: 'pocket', inset: 0.135, insetFace: 'right', hingeEnd: 'start', swingSide: 'right', openFraction: 0.5 }],
           [{ doorKind: 'slidingFront', percentOpen: 60 }, { kind: 'door', operation: 'slidingFace', hingeEnd: 'start', swingSide: 'right', openFraction: 0.6 }],
           [{ doorKind: 'slidingInOpening' }, { kind: 'door', operation: 'sliding', inset: 0, insetFace: 'right', leaves: 2, hingeEnd: 'start', swingSide: 'right', openFraction: 0.5 }],
+          // 0.57 × 100 is 56.99999999999999 in floating point: the percent comes back as 57.
+          [{ doorKind: 'pocket', offset: 0.135, percentOpen: 57 }, { kind: 'door', operation: 'pocket', inset: 0.135, insetFace: 'right', hingeEnd: 'start', swingSide: 'right', openFraction: 0.57 }],
           [{ doorKind: 'bifold', leaves: 4, percentOpen: 30 }, { kind: 'door', operation: 'folding', inset: 0, insetFace: 'right', leaves: 4, hingeEnd: 'start', swingSide: 'right', openFraction: 0.3 }],
           [{ doorKind: 'verticalSliding', percentOpen: 100 }, { kind: 'door', operation: 'verticalSliding', inset: 0, insetFace: 'right', hingeEnd: 'start', swingSide: 'right', openFraction: 1 }],
           // A doorway carries no leaf at all; an arch no wider than its 2.0 m head is
@@ -285,7 +287,8 @@ export default function suite (s: SuiteContext): Case[] {
           [{ outsideWidth: 0.3 }, { colors3d: { frame: '#2f4f4f' } }, { kind: 'window', inset: 0.15, insetFace: 'left', sillHeight: 0.8, finish: { color: '#2f4f4f' } }],
           [{ outsideWidth: 0.3 }, { segments: 0 }, { kind: 'doorway', height: 1.2, inset: 0.15, insetFace: 'left', sillHeight: 0.8 }],
           // Panes are read to the nearest whole number; fewer than one is none.
-          [{ outsideWidth: 0.3 }, { segments: 2.4 }, { kind: 'window', inset: 0.15, insetFace: 'left', sillHeight: 0.8, leaves: 2 }],
+          [{ outsideWidth: 0.3 }, { segments: 2.6 }, { kind: 'window', inset: 0.15, insetFace: 'left', sillHeight: 0.8, leaves: 3 }],
+          [{ outsideWidth: 0.3 }, { segments: 0.6 }, { kind: 'window', inset: 0.15, insetFace: 'left', sillHeight: 0.8 }],
           [{ outsideWidth: 0.3 }, { segments: 0.4 }, { kind: 'doorway', height: 1.2, inset: 0.15, insetFace: 'left', sillHeight: 0.8 }]
         ]
         for (const [widths, attrs, want] of cases) {
@@ -431,6 +434,7 @@ export default function suite (s: SuiteContext): Case[] {
           ['a door at 60° (percentOpen 33.33…)', ofpDoor({ openAngle: 60, swingSide: 'left', insetFace: 'left' }), item('door', { hinge: 'right', opening: 'outward', offset: 0, percentOpen: 33.3333 })],
           ['a double-acting door', ofpDoor({ operation: 'doubleActing', openAngle: 90, swingSide: 'left' }), item('door', { hinge: 'right', opening: 'outward', offset: 0 })],
           ['a pocket door, no fraction', ofpDoor({ operation: 'pocket', swingSide: 'left' }), item('door', { hinge: 'right', opening: 'outward', offset: 0, doorKind: 'pocket', percentOpen: 100 })],
+          ['a barn door at 0.07 (7.000000000000001 if multiplied)', ofpDoor({ operation: 'slidingFace', openFraction: 0.07, swingSide: 'left' }), item('door', { hinge: 'right', opening: 'outward', offset: 0, doorKind: 'slidingFront', percentOpen: 7 })],
           ['a barn door at 0.3', ofpDoor({ operation: 'slidingFace', openFraction: 0.3, swingSide: 'left' }), item('door', { hinge: 'right', opening: 'outward', offset: 0, doorKind: 'slidingFront', percentOpen: 30 })],
           ['sliding panels, one leaf', ofpDoor({ operation: 'sliding', openFraction: 0.5, swingSide: 'right', insetFace: 'right' }), item('door', { hinge: 'left', opening: 'inward', offset: 0, doorKind: 'slidingInOpening', leaves: 2 })],
           ['a bifold of 9 leaves', ofpDoor({ operation: 'folding', leaves: 9, openFraction: 0.5, swingSide: 'left' }), item('door', { hinge: 'right', opening: 'outward', offset: 0, doorKind: 'bifold', leaves: 8 })],
@@ -466,7 +470,12 @@ export default function suite (s: SuiteContext): Case[] {
           ['an opening on a missing wall', ofpWith([{ ...ofpDoor({}), wall: 'l-Missing001' }])],
           ['an opening on a wall of no length', ofpWith([ofpDoor({})], {}, { start: [0, 0], end: [0, 0] })]
         ] as [string, JsonObject][]) {
-          const back = importing(doc, what)
+          let back
+          try {
+            back = importing(doc, what)
+          } catch (e) {
+            fail(`${what}: the import threw ${(e as Error)?.message}`)
+          }
           check((back.simpledraw.data as JsonObject).lineItems === undefined, `${what}: ${show((back.simpledraw.data as JsonObject).lineItems)}`)
           check(back.notes.notConverted.some(n => n.list === 'openings' && n.id === 'li-OpOther001'), `${what}: not converted ${show(back.notes.notConverted)}`)
         }
