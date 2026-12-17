@@ -119,7 +119,7 @@ test('example 02: the rug is drawn under the coffee table, by the larger-area-fi
 test('example 02: the worktop is an outline over the units', () => {
   const svg = svgOf(ex02)
   const worktop = drawn(svg, 'worktop-1')
-  assert.deepEqual(ds(worktop), ['M0 0.7L0.62 0.7L0.62 1.9L0 1.9Z'])
+  assert.deepEqual(ds(worktop), ['M0 0.7L0.6 0.7L0.6 1.9L0 1.9Z'])
   assert.deepEqual(attrs(worktop, 'fill'), ['none'])
   assert.ok(svg.indexOf('data-ofp-band="worktops"') > svg.indexOf('data-ofp-band="items"'))
 })
