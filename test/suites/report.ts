@@ -14,8 +14,8 @@ import { checkOfp, isClean } from '../../src/ofp/checks.ts'
 import { importOfp } from '../../src/simpledraw/import/index.ts'
 import type { RebuildNotes } from '../../src/simpledraw/import/rebuild.ts'
 import { loadSimpleDraw } from '../../src/simpledraw/load.ts'
-import { importReport, refusedImportReport } from '../../src/simpledraw/report/build.ts'
-import { DECLARATIONS } from '../../src/simpledraw/report/declarations.ts'
+import { crossCheck, importReport, refusedImportReport } from '../../src/simpledraw/report/build.ts'
+import { DECLARATIONS, type EntryFacts } from '../../src/simpledraw/report/declarations.ts'
 import { EXPORT_SECTIONS, IMPORT_SECTIONS, MAPPING_REVISION, counted, formatReport, reportBody } from '../../src/simpledraw/report/format.ts'
 import { CATCH_ALL, KEPT_KINDS } from '../../src/simpledraw/report/kinds-export.ts'
 import { IMPORT_KINDS } from '../../src/simpledraw/report/kinds-import.ts'
@@ -279,8 +279,14 @@ export default function suite (s: SuiteContext): Case[] {
       sameText('a floor colour', kept(header({ drawingStyle3d: { floorColor: '#808080', handleColor: 'black' } })),
         'Kept in the file, but other tools won\'t show\n  The drawing\'s floor colour (3D detail)\n')
       sameText('no floor colour', kept(header({ drawingStyle3d: { handleColor: 'black' } })), nothing)
-      // A row naming a kind excuses only an element that kind counted.
+      // A floor colour the load drops is drawn as none: the same value.
       sameText('a floor colour the load drops', kept(header({ drawingStyle3d: { floorColor: 'not a colour' } })), nothing)
+      // A row naming a kind excuses only an element that kind counted.
+      const door: EntryFacts = {
+        where: 'file-element', id: 'li-1', list: 'lineItems', path: [], original: { id: 'li-1', type: 'lineItem' }, loaded: { id: 'li-1', type: 'lineItem' }, file: header()
+      }
+      check(show([...crossCheck([door], new Map())]) === show(['li-1']), 'an entry declared under a kind that did not count it was excused')
+      check(crossCheck([door], new Map([['openings', new Set(['li-1'])]])).size === 0, 'an entry declared under a kind that counted it went to the catch-all')
     }
   })
 
