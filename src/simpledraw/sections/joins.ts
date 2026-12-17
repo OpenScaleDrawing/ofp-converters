@@ -20,7 +20,8 @@
 // tolerance of, unless the two are parallel (against a plain line with width,
 // SimpleDraw's T is reported and nothing is written); else a corner with the one
 // other unshared wall end at the same place, reported unless the walls are at
-// right angles; else free.
+// right angles (several such ends at one place are all reported, and none is
+// joined); else free.
 //
 // A corner is stated on the later of its two walls in the file's lines, a T on
 // the wall that ends there.
@@ -197,16 +198,20 @@ export function wallJoins (file: JsonObject): Joins {
     }
   }
 
-  // Then two unshared ends at the same place.
+  // Then two unshared ends at the same place: a corner when each is the only
+  // other such end, not parallel to it, that the other can pair with. Where an
+  // end could pair with more than one, which SimpleDraw draws is not known: every
+  // end there is reported, and none is joined.
   const ends = lines.flatMap(l => (l.wall ? ENDS.filter(e => shared(l, e) === 1).map(e => ({ l, e })) : []))
+  const free = (o: { l: Line, e: End }): boolean => !taken.has(`${o.l.id}:${o.e}`)
+  const partners = (w: Line, e: End): { l: Line, e: End }[] => ends.filter(o => o.l !== w && free(o) && distance(at(o.l, o.e), at(w, e)) <= POINT_SHARING &&
+    (o.l.zero || w.zero || !parallel(w.dir!, o.l.dir!)))
   for (const { w, e } of unshared) {
     if (taken.has(`${w.id}:${e}`)) continue
-    const p = at(w, e)
-    const others = ends.filter(o => o.l !== w && distance(at(o.l, o.e), p) <= POINT_SHARING && !taken.has(`${o.l.id}:${o.e}`) &&
-      (o.l.zero || !parallel(w.dir!, o.l.dir!)))
+    const others = partners(w, e)
     if (others.length === 0) continue
-    if (others.length > 1 || others[0].l.zero) { corners.add(w.id); continue }
     const o = others[0]
+    if (others.length > 1 || o.l.zero || partners(o.l, o.e).length > 1) { corners.add(w.id); continue }
     const key = [`${w.id}:${e}`, `${o.l.id}:${o.e}`].sort().join('|')
     if (pairs.has(key)) continue
     pairs.add(key)

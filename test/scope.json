@@ -2612,6 +2612,9 @@
       "test/fixtures/import/zero-length-wall/oracle.json"
     ]
   },
+  "joins/rules": {
+    "from": 6
+  },
   "kinds/classified": {
     "from": 1,
     "min": 75
@@ -2823,6 +2826,9 @@
   },
   "report/export/chairs": {
     "from": 5
+  },
+  "report/export/text-defaults": {
+    "from": 6
   },
   "report/format/empty-sections": {
     "from": 5

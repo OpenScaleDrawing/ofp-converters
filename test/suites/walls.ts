@@ -8,6 +8,7 @@
 import { check, fail, type Case, type SuiteContext } from '../lib/case.ts'
 import { exporting, importing, notesProblems, samplePaths } from '../lib/convert.ts'
 import { residue as residueOf } from '../lib/residues.ts'
+import { partialExport } from '../../src/simpledraw/partial.ts'
 import { toOfp, WriteCheckError } from '../../src/simpledraw/export.ts'
 import { importOfp } from '../../src/simpledraw/import/index.ts'
 import { firstDifference } from '../../src/util/diff.ts'
@@ -75,6 +76,65 @@ export default function suite (s: SuiteContext): Case[] {
   }
 
   return [
+    {
+      // The join rules no fixture covers on its own: two unshared ends meeting at
+      // a right angle (a corner, nothing reported) and at 60 degrees (a corner,
+      // both reported); three unshared ends at one place (reported, joined to
+      // none); and, through the partial export, since plain lines are converted
+      // later, a wall meeting a plain line (reported only where the cut is not
+      // square at the point) and a wall's end on a plain line with width.
+      id: 'joins/rules',
+      run (c) {
+        const two = (degrees: number, third = false): JsonObject => {
+          const a = degrees * Math.PI / 180
+          const pts = [point('p-TwoStartA1', -4, 0), point('p-TwoEndA001', 0, 0), point('p-TwoStartB1', 0, 0), point('p-TwoEndB001', 4 * Math.cos(a), 4 * Math.sin(a))]
+          const ls = [externalWall('l-TwoWallA01', 'p-TwoStartA1', 'p-TwoEndA001'), externalWall('l-TwoWallB01', 'p-TwoStartB1', 'p-TwoEndB001')]
+          if (third) { pts.push(point('p-TwoStartC1', -3, -3), point('p-TwoEndC001', 0, 0)); ls.push(externalWall('l-TwoWallC01', 'p-TwoStartC1', 'p-TwoEndC001')) }
+          return drawing({ points: pts, lines: ls })
+        }
+        const right = exporting(two(90), 'two unshared ends at a right angle')
+        check(show(connections(wall(right.ofp, 'l-TwoWallB01'))) === show([{ at: 'start', to: 'l-TwoWallA01', toEnd: 'end' }]) && counted(right, 'corner').length === 0,
+          `at a right angle: ${show(walls(right.ofp).map(w => w.connections))}, corners ${show(counted(right, 'corner'))}`)
+        const sixty = exporting(two(60), 'two unshared ends at 60 degrees')
+        check(connections(wall(sixty.ofp, 'l-TwoWallB01')).length === 1 && show(counted(sixty, 'corner')) === show(['l-TwoWallA01', 'l-TwoWallB01']),
+          `at 60 degrees: ${show(walls(sixty.ofp).map(w => w.connections))}, corners ${show(counted(sixty, 'corner'))}`)
+        const three = exporting(two(90, true), 'three unshared ends at one place')
+        check(walls(three.ofp).every(w => connections(w).length === 0) && counted(three, 'corner').length === 3,
+          `three ends: ${show(walls(three.ofp).map(w => w.connections))}, corners ${show(counted(three, 'corner'))}`)
+
+        const withLine = (x: number, y: number, extra: JsonObject = {}, at = 'p-WlCorner01'): JsonObject => drawing({
+          points: [point('p-WlStart001', -4, 0), point('p-WlCorner01', 0, 0), point('p-WlLineEnd1', x, y), point('p-WlLineSt01', -1, 2)],
+          lines: [externalWall('l-WlWall0001', 'p-WlStart001', 'p-WlCorner01'), { id: 'l-WlLine0001', type: 'line', start: at, end: 'p-WlLineEnd1', draft: false, lineType: 'line', ...extra }]
+        })
+        const corners = (f: JsonObject): string[] => [...(partialExport(f).listed.get('wall corners') ?? [])]
+        check(corners(withLine(0, 3)).length === 0, `a square plain line: ${show(corners(withLine(0, 3)))}`)
+        check(show(corners(withLine(2, 3))) === show(['l-WlWall0001']), `a skew plain line: ${show(corners(withLine(2, 3)))}`)
+        // The wall's end 0.05 m short of a plain line 0.1 m wide on that side.
+        const t = drawing({
+          points: [point('p-WtStart001', -4, 0), point('p-WtEnd00001', -0.05, 0), point('p-WtLineA001', 0, -2), point('p-WtLineB001', 0, 2)],
+          lines: [externalWall('l-WtWall0001', 'p-WtStart001', 'p-WtEnd00001'), { id: 'l-WtLine0001', type: 'line', start: 'p-WtLineA001', end: 'p-WtLineB001', draft: false, lineType: 'line', outsideWidth: 0.1 }]
+        })
+        const tr = partialExport(t)
+        check(show(corners(t)) === show(['l-WtWall0001']) && ((tr.doc.walls ?? []) as JsonObject[]).every(w => connections(w).length === 0),
+          `a T on a plain line with width: corners ${show(corners(t))}, ${show(tr.doc.walls)}`)
+        c.count(7)
+      }
+    },
+    {
+      // A text with no angle and no colour is drawn at 0 and in black, which is
+      // what the rebuild writes: nothing to report.
+      id: 'report/export/text-defaults',
+      run (c) {
+        const f = drawing({ texts: [{ id: 't-PlainText1', type: 'text', x: 1, y: 2, content: 'Hall', fontSize: 0.1 }] })
+        const r = exporting(f, 'a text with no angle or colour')
+        const res = residueOf(((r.ofp.labels ?? []) as JsonObject[])[0])
+        check(res !== undefined && show(res.unset) === show(['/t-PlainText1/draft', '/t-PlainText1/angle', '/t-PlainText1/color']), `the residue: ${show(res)}`)
+        check(r.report.sections.every(x => x.lines.length === 0), `the report: ${r.reportText}`)
+        const back = importing(r.bytes, 'a text with no angle or colour')
+        sameFile('a text with no angle or colour', back.simpledraw, f)
+        c.count(1)
+      }
+    },
     {
       id: 'forward/head-to-head-corner/corner-written',
       run (c) {
