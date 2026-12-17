@@ -2860,6 +2860,9 @@
   "report/export/text-defaults": {
     "from": 6
   },
+  "report/export/wall-same-value": {
+    "from": 6
+  },
   "report/format/empty-sections": {
     "from": 5
   },

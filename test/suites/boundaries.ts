@@ -363,6 +363,30 @@ export default function suite (): Case[] {
         check(show(ids.slice().sort()) === show([[hash('t', 't-abc#2'), 'First'], [held, 'Second']].sort()), `texts ${show(ids)}`)
         c.count(2)
       }
+    },
+    {
+      // A wall's stored value that SimpleDraw draws the same as the rebuilt one is
+      // not reported: a width of 0 written out (the app stores 0 by leaving the key
+      // out), and a colour naming the rebuilt colour in another case or form. A
+      // colour with an alpha byte, and a negative width, still reach the catch-all.
+      id: 'report/export/wall-same-value',
+      run (c) {
+        const other = (extra: JsonObject): string[] => {
+          const r = exporting(drawing({
+            points: [point('p-SvStart001', 0, 0), point('p-SvEnd00001', 4, 0)],
+            lines: [externalWall('l-SvWall0001', 'p-SvStart001', 'p-SvEnd00001', extra)]
+          }), `a wall with ${show(extra)}`)
+          return r.report.sections.flatMap(x => x.lines).filter(l => l.text.includes('other SimpleDraw-only detail')).flatMap(l => l.ids ?? [])
+        }
+        for (const extra of [{ color: '#F00' }, { color: '#FF0000' }, { color: 'Red' }, { insideWidth: 0 }, { outsideWidth: 0, insideWidth: 0.2 }] as JsonObject[]) {
+          check(other(extra).length === 0, `${show(extra)}: listed ${show(other(extra))}`)
+          c.count(1)
+        }
+        for (const extra of [{ color: '#FF000080' }, { insideWidth: -0.1 }] as JsonObject[]) {
+          check(show(other(extra)) === show(['l-SvWall0001']), `${show(extra)}: listed ${show(other(extra))}`)
+          c.count(1)
+        }
+      }
     }
   ]
 }
