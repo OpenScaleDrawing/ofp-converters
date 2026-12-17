@@ -207,7 +207,7 @@ export default function suite (s: SuiteContext): Case[] {
       // Two walls whose corner offset is longer than 7.5 times their width at both
       // ends: SimpleDraw cuts both square, as OFP draws free ends, so no connection.
       // Built either side of the ratio too: a bend of 164.7 degrees mitres (offset
-      // 7.44 widths), one of 164.9 does not (7.56).
+      // 7.44 widths), one of 164.9 does not (7.545).
       id: 'tolerance/mitre-fallback/both-square',
       run (c) {
         const r = exporting(fixture(c, 'mitre-fallback-both-square'), 'mitre-fallback-both-square')
