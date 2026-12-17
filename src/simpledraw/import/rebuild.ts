@@ -32,6 +32,9 @@ export interface DroppedEntry {
   index: number
   id?: string
   reason: string
+  // Dropped because SimpleDraw's load would drop it from the file written: what it
+  // was on is not there. Otherwise it could not be placed at all.
+  byLoad: boolean
 }
 
 export interface RebuildNotes {
@@ -175,7 +178,7 @@ function placeEntries (entries: readonly Json[], placed: ById, [dx, dy]: [number
   const kept: Kept[] = []
   const ids = new Set(Object.keys(placed))
   entries.forEach((el, index) => {
-    const drop = (reason: string, id?: string): void => { notes.dropped.push({ index, ...(id !== undefined ? { id } : {}), reason }) }
+    const drop = (reason: string, id?: string): void => { notes.dropped.push({ index, ...(id !== undefined ? { id } : {}), reason, byLoad: false }) }
     if (!isJsonObject(el)) return drop('it is not an object')
     const id = isString(el.id) ? el.id : undefined
     const list = isString(el.type) && Object.hasOwn(ARRAY_OF_TYPE, el.type) ? ARRAY_OF_TYPE[el.type] : undefined
@@ -232,7 +235,7 @@ function settleEntries (file: JsonObject, kept: Kept[], hadList: ReadonlySet<str
     entryOf.delete(r.id)
     data[k.list] = (data[k.list] as Json[]).filter(el => el !== k.el)
     if ((data[k.list] as Json[]).length === 0 && !hadList.has(k.list)) delete data[k.list]
-    notes.dropped.push({ index: k.index, id: r.id, reason: `SimpleDraw would drop it on loading (${r.reason})` })
+    notes.dropped.push({ index: k.index, id: r.id, reason: `SimpleDraw would drop it on loading (${r.reason})`, byLoad: true })
   }
   const curves = new Map(((first.view.data as JsonObject).curves as JsonObject[] | undefined ?? []).map(c => [c.id, c]))
   for (const r of first.repairs) {

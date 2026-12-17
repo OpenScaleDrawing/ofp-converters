@@ -5,7 +5,7 @@
 // kind. See DESIGN-NOTES.md, "The loss report".
 
 import { ELEMENT_DEFS } from '../../ofp/checks.ts'
-import { isJsonObject, type JsonObject } from '../../util/json.ts'
+import { isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
 import { parsePointer } from '../../util/pointer.ts'
 import type { Entries } from '../../util/diff.ts'
 import type { IgnoredEntry } from '../file-residue.ts'
@@ -13,75 +13,109 @@ import type { RebuildNotes } from '../import/rebuild.ts'
 import type { Refusal } from '../import/read.ts'
 import { ELEMENT_ARRAYS, type Removed } from '../load.ts'
 import type { ById } from '../residue.ts'
+import { firstViewId } from '../import/not-carried.ts'
 import { CANVAS_VIEW_ID } from '../sections/envelope.ts'
-import { DECLARATIONS, type Declaration, type EntryFacts } from './declarations.ts'
+import { DECLARATIONS, chairsOf, type Declaration, type EntryFacts } from './declarations.ts'
 import { EXPORT_SECTIONS, IMPORT_SECTIONS, REFUSED_SECTION, baseName, counted, type Report, type ReportLine } from './format.ts'
-import { CATCH_ALL, HEADER_ID, KEPT_KINDS, LOST_ATTACHMENTS, LOST_DROPPED } from './kinds-export.ts'
+import { CATCH_ALL, HEADER_ID, KEPT_KEYS, KEPT_KINDS, LOST_ATTACHMENTS, LOST_DROPPED } from './kinds-export.ts'
 import { IMPORT_KIND, IMPORT_KINDS, NOUNS, type ImportKind } from './kinds-import.ts'
 
 // The kinds the forward rules counted: kind → SimpleDraw ids.
 export type Listed = Map<string, Set<string>>
 
+// A conversion found something the report has no line or rule for: a converter
+// bug. The conversion stops with a report that says so, rather than leave it out.
+export class ReportError extends Error {}
+
 // ---- Source order ---------------------------------------------------------------------
 
-// Where each id sits in the source file: the place of its array among the
-// file's keys, then its index. An element with no id is placed by its
-// `<list>[<index>]`.
-function ranks (file: JsonObject, arrays: readonly string[]): Map<string, [number, number]> {
+// The order of the lists of each format, which the ids under a line follow, then
+// their position in their list: never the order of the file's keys, which JSON
+// does not give a meaning. OFP's is the fixed order of OFP 20.2 (which decides which
+// of two equal ids is kept), with `worktops`, which that list leaves out, after
+// `items`, as OFP's schema lists them. SimpleDraw's is its format's order of `data`.
+export const OFP_LIST_ORDER: readonly string[] = [
+  'views', 'levels', 'walls', 'separators', 'openings', 'rooms', 'areas', 'stairs', 'floorOpenings', 'items', 'worktops',
+  'shapes', 'labels', 'dimensions', 'images', 'compasses', 'scaleBars'
+]
+
+// An id the report lists, with where its element sits: its list's place in the
+// format's order and its index; or `met`, for an id no list of the file holds (a
+// SimpleDraw id from the extension, a list's name), which keeps the order it was
+// met in, before the rest. An id with no `at` is looked up in the file.
+export interface Ref {
+  id: string
+  at?: readonly [number, number] | 'met'
+}
+
+const usableId = (v: Json | undefined): v is string => typeof v === 'string' && v !== ''
+
+// Where each id sits in the source file, by its first place: lists in `order`,
+// then index. An element with no usable id has no place to look up; the note that
+// names it carries its place.
+function ranks (file: JsonObject, order: readonly string[]): Map<string, [number, number]> {
   const rank = new Map<string, [number, number]>()
-  Object.keys(file).filter(k => arrays.includes(k)).forEach((list, a) => {
+  order.forEach((list, a) => {
     const arr = file[list]
     if (!Array.isArray(arr)) return
     arr.forEach((el, i) => {
-      const id = isJsonObject(el) && typeof el.id === 'string' ? el.id : `${list}[${i}]`
-      if (!rank.has(id)) rank.set(id, [a, i])
+      if (!isJsonObject(el) || !usableId(el.id)) return
+      if (!rank.has(el.id)) rank.set(el.id, [a, i])
     })
   })
   return rank
 }
 
-// Sorts ids into source order, stably; ids the file's arrays do not place (the
-// header, the names of lists) keep their order, before the rest.
-function sortBy (rank: ReadonlyMap<string, [number, number]>): (ids: Iterable<string>) => string[] {
-  return ids => [...ids].sort((x, y) => {
-    const a = rank.get(x) ?? [-1, -1]
-    const b = rank.get(y) ?? [-1, -1]
+// Sorts refs into source order, stably, and gives their ids.
+function sortBy (rank: ReadonlyMap<string, [number, number]>): (refs: Iterable<Ref>) => string[] {
+  const place = (r: Ref): readonly [number, number] | undefined => (r.at === 'met' ? undefined : r.at ?? rank.get(r.id))
+  return refs => [...refs].map(r => ({ id: r.id, p: place(r) })).sort((x, y) => {
+    const a = x.p ?? [-1, -1]
+    const b = y.p ?? [-1, -1]
     return a[0] - b[0] || a[1] - b[1]
-  })
+  }).map(r => r.id)
 }
 
 // ---- SimpleDraw → OFP -----------------------------------------------------------------
 
 export interface ExportFacts {
-  // The input as read, before the load: its `data` gives the source order.
+  // The input as read, before the load: its `data` gives the source order and the
+  // tables' chairs.
   original: JsonObject
   removed: readonly Removed[]
   attachmentsRemoved: readonly string[]
   listed: Listed
-  // Chairs drawn with each table the chairs kind counted.
-  chairs?: ReadonlyMap<string, number>
   entries: readonly EntryFacts[]
 }
 
-// The ids the cross-check puts under the catch-all: those with a residue entry no
-// row declares, or whose rows name only kinds that did not count them.
+// The ids the cross-check puts under the catch-all. A row that holds for an entry
+// and names a kind claims it: the entry is excused only if every kind so named
+// counted its element. Only an entry no such row claims is excused by a row that
+// holds and says "not listed". An entry no row holds for is not excused.
 export function crossCheck (entries: readonly EntryFacts[], listed: Listed, declarations: readonly Declaration[] = DECLARATIONS): Set<string> {
   const out = new Set<string>()
   for (const e of entries) {
-    const excused = declarations.some(d => {
+    const kinds: string[] = []
+    let notListed = false
+    for (const d of declarations) {
       const v = d.declare(e)
-      if (v === undefined) return false
-      return 'notListed' in v || (listed.get(v.kind)?.has(e.id) ?? false)
-    })
+      if (v === undefined) continue
+      if ('notListed' in v) { notListed = true; continue }
+      if (!d.kinds.includes(v.kind) || !KEPT_KEYS.has(v.kind) || v.kind === CATCH_ALL) throw new ReportError(`declaration ${d.id} names the kind ${v.kind}, which it does not list or the report does not have`)
+      kinds.push(v.kind)
+    }
+    const excused = kinds.length > 0 ? kinds.every(k => listed.get(k)?.has(e.id) ?? false) : notListed
     if (!excused) out.add(e.id)
   }
   return out
 }
 
 export function exportReport (facts: ExportFacts, names: { input: string, output: string }, declarations: readonly Declaration[] = DECLARATIONS): Report {
+  for (const k of facts.listed.keys()) if (!KEPT_KEYS.has(k) || k === CATCH_ALL) throw new ReportError(`a forward rule counted elements under ${k}, which the report does not have`)
   const data = isJsonObject(facts.original.data) ? facts.original.data : {}
   const sorted = sortBy(ranks(data, ELEMENT_ARRAYS))
-  const order = (ids: Iterable<string>): string[] => sorted(new Set(ids))
+  const order = (ids: Iterable<string>): string[] => sorted([...new Set(ids)].map(id => ({ id })))
+  const items = new Map((Array.isArray(data.items) ? data.items : []).filter(isJsonObject).map(el => [el.id, el]))
   const lost: ReportLine[] = []
   if (facts.removed.length > 0) {
     const ids = order(facts.removed.map(r => r.id))
@@ -108,7 +142,7 @@ export function exportReport (facts: ExportFacts, names: { input: string, output
     }
     if (ids.length === 0) continue
     if (k.key === 'chairs') {
-      const m = ids.reduce((sum, id) => sum + (facts.chairs?.get(id) ?? 0), 0)
+      const m = ids.reduce((sum, id) => sum + chairsOf(items.get(id) ?? {}), 0)
       suffix = ` (${counted(m, 'chair', 'chairs')})`
     }
     kept.push({ text: counted(ids.length, k.one, k.many) + suffix, ids })
@@ -124,13 +158,24 @@ export function exportReport (facts: ExportFacts, names: { input: string, output
 
 const capitalise = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1)
 
-export function refusedExportReport (reason: string, names: { input: string, output: string }): Report {
+// Why an export wrote nothing: the converter's reason for refusing the file (its
+// own words, with the file's values in them); a file written that failed the
+// converter's own check; or something found that the report has no line for.
+export type ExportRefusal = { kind: 'refused', reason: string } | { kind: 'write-check' } | { kind: 'report', reason: string }
+
+export function refusedExportReport (refusal: ExportRefusal, names: { input: string, output: string }): Report {
+  let text: string
+  switch (refusal.kind) {
+    case 'refused': text = capitalise(refusal.reason); break
+    case 'write-check': text = 'The converter could not write an OFP file that reads back as this drawing'; break
+    case 'report': text = `The converter has no loss report line for something it found (${refusal.reason})`
+  }
   return {
     direction: 'export',
     input: baseName(names.input),
     output: baseName(names.output),
     opening: [],
-    sections: [{ title: REFUSED_SECTION, lines: [{ text: `${capitalise(reason)}; no OFP file was written` }] }]
+    sections: [{ title: REFUSED_SECTION, lines: [{ text: `${text}; no OFP file was written` }] }]
   }
 }
 
@@ -147,14 +192,14 @@ export function fileLevelEntries (facts: {
 }): EntryFacts[] {
   const out: EntryFacts[] = []
   for (const pointer of [...Object.keys(facts.header.set), ...facts.header.unset]) {
-    out.push({ where: 'header', id: HEADER_ID, path: parsePointer(pointer), original: facts.target, loaded: facts.loaded, rebuilt: facts.rebuiltHeader, file: facts.target })
+    out.push({ where: 'header', id: HEADER_ID, path: parsePointer(pointer), original: facts.target, loaded: facts.loaded, rebuilt: facts.rebuiltHeader, file: facts.target, loadedFile: facts.loaded })
   }
   const loadedData = isJsonObject(facts.loaded.data) ? facts.loaded.data : {}
   for (const el of facts.elements) {
     const list = facts.listOf(el)
     const loadedList = list !== undefined && Array.isArray(loadedData[list]) ? loadedData[list] : []
     const loaded = loadedList.find((x): x is JsonObject => isJsonObject(x) && x.id === el.id) ?? el
-    out.push({ where: 'file-element', id: String(el.id), list, path: [], original: el, loaded, file: facts.target })
+    out.push({ where: 'file-element', id: String(el.id), list, path: [], original: el, loaded, file: facts.target, loadedFile: facts.loaded })
   }
   return out
 }
@@ -167,6 +212,7 @@ export function elementEntries (facts: {
   loaded: ById
   rebuilt: ById
   file: JsonObject
+  loadedFile: JsonObject
   listOf: (el: JsonObject) => string | undefined
 }): EntryFacts[] {
   const out: EntryFacts[] = []
@@ -181,7 +227,8 @@ export function elementEntries (facts: {
       original,
       loaded: facts.loaded[id] ?? original,
       rebuilt: facts.rebuilt[id],
-      file: facts.file
+      file: facts.file,
+      loadedFile: facts.loadedFile
     })
   }
   return out
@@ -189,10 +236,10 @@ export function elementEntries (facts: {
 
 // ---- OFP → SimpleDraw -----------------------------------------------------------------
 
-interface Found {
+export interface Found {
   key: string
-  // OFP ids, or `<list>[<index>]`, in the order they are met.
-  ids: string[]
+  // The elements the line counts, in the order they are met.
+  ids: Ref[]
   // A count with no ids (entries of the extension, which are not elements).
   count?: number
   list?: string
@@ -201,9 +248,13 @@ interface Found {
 
 const OFP_LISTS = [...Object.keys(ELEMENT_DEFS), 'levels', 'views']
 
-// An OFP element's id for the report: its own, or its place in its list when it
-// has no usable one.
-export const ofpId = (list: string, index: number, id: string | undefined): string => id ?? `${list}[${index}]`
+// An OFP element for the report: its own id, or its place in its list when it has
+// no usable one (none, not a string, or empty); either way it sorts by its place.
+export function ofpRef (list: string, index: number, id: Json | undefined): Ref {
+  const at = OFP_LIST_ORDER.indexOf(list)
+  if (at < 0) throw new ReportError(`${list} is not an OFP list`)
+  return { id: usableId(id) ? id : `${list}[${index}]`, at: [at, index] }
+}
 
 // The canvas properties the header entries guard, as the report names them.
 const GUARDED_NAMES: Readonly<Record<string, string>> = { name: 'name', description: 'description', units: 'units', width: 'canvas', height: 'canvas' }
@@ -219,12 +270,15 @@ function joinWords (words: readonly string[]): string {
 function found (notes: RebuildNotes, asRead: JsonObject): Found[] {
   const out: Found[] = []
   const add = (f: Found): void => { out.push(f) }
+  const met = (id: string): Ref => ({ id, at: 'met' })
 
   if (notes.otherVersion !== undefined) add({ key: 'version', ids: [], detail: notes.otherVersion })
   if (notes.canvas.notABox) add({ key: 'canvas-not-a-box', ids: [] })
   if (notes.canvas.clamped) add({ key: 'canvas-clamped', ids: [] })
   const [dx, dy] = notes.canvas.move
   if (dx !== 0 || dy !== 0) add({ key: 'moved', ids: [], detail: `${formatNumber(dx)}, ${formatNumber(dy)}` })
+  // SimpleDraw's feet are feet and inches; it has no decimal feet.
+  if (asRead.displayUnits === 'ft') add({ key: 'decimal-feet', ids: [] })
 
   const metadata: string[] = []
   const unknownProperties: string[] = []
@@ -235,6 +289,7 @@ function found (notes: RebuildNotes, asRead: JsonObject): Found[] {
   for (const c of notes.notCarried) {
     const t = parsePointer(c.pointer)
     const wrongType = (what: string): void => add({ key: 'file-property-wrong-type', ids: [], detail: what })
+    const noLine = (): never => { throw new ReportError(`the report has no line for ${c.pointer} (${c.reason})`) }
     switch (t[0]) {
       case 'metadata':
         if (t.length === 1) wrongType('metadata')
@@ -247,19 +302,20 @@ function found (notes: RebuildNotes, asRead: JsonObject): Found[] {
         wrongType('displayUnits')
         break
       case 'views':
-        if (t.length === 1) add({ key: 'list-not-a-list', ids: ['views'] })
+        if (t.length === 1) add({ key: 'list-not-a-list', ids: [met('views')] })
         else if (t.length === 2) {
           const i = Number(t[1])
           const v = views[i]
-          add({ key: 'views', ids: [ofpId('views', i, isJsonObject(v) && typeof v.id === 'string' ? v.id : undefined)] })
+          add({ key: 'views', ids: [ofpRef('views', i, isJsonObject(v) ? v.id : undefined)] })
         } else canvasProperties.push(t[2])
         break
       case 'defaultView': {
         const dv = asRead.defaultView
         if (typeof dv !== 'string') wrongType('defaultView')
         else if (!views.some(v => isJsonObject(v) && v.id === dv)) add({ key: 'default-view-missing', ids: [] })
-        // Another view as the default is lost too: SimpleDraw opens on its canvas.
-        else if (dv !== CANVAS_VIEW_ID) add({ key: 'default-view', ids: [], detail: dv })
+        // A default view other than the first is lost: SimpleDraw opens on its canvas.
+        else if (dv !== firstViewId(asRead.views)) add({ key: 'default-view', ids: [], detail: dv })
+        else noLine()
         break
       }
       case 'extensions':
@@ -268,9 +324,9 @@ function found (notes: RebuildNotes, asRead: JsonObject): Found[] {
         else extensions.push(t[1])
         break
       default:
-        if (t.length === 1 && OFP_LISTS.includes(t[0])) add({ key: 'list-not-a-list', ids: [t[0]] })
+        if (t.length === 1 && OFP_LISTS.includes(t[0])) add({ key: 'list-not-a-list', ids: [met(t[0])] })
         else if (t.length === 1) unknownProperties.push(t[0])
-        else throw new Error(`the report has no line for ${c.pointer} (${c.reason})`)
+        else noLine()
     }
   }
   if (canvasProperties.length > 0) add({ key: 'canvas-view-properties', ids: [], detail: canvasProperties.join(', ') })
@@ -278,19 +334,24 @@ function found (notes: RebuildNotes, asRead: JsonObject): Found[] {
   if (unknownProperties.length > 0) add({ key: 'unknown-properties', ids: [], detail: unknownProperties.join(', ') })
   if (extensions.length > 0) add({ key: 'file-extensions', ids: [], detail: extensions.join(', ') })
 
-  for (const n of notes.notConverted) add({ key: 'not-converted', ids: [ofpId(n.list, n.index, n.id)] })
+  for (const n of notes.notConverted) add({ key: 'not-converted', ids: [ofpRef(n.list, n.index, n.id)] })
 
+  // Carriers are OFP elements, named by id.
   const restored = [...notes.conflicts.map(c => c.other), ...notes.failed.map(f => f.carrier)]
-  if (restored.length > 0) add({ key: 'not-restored', ids: restored })
+  if (restored.length > 0) add({ key: 'not-restored', ids: restored.map(id => ({ id })) })
 
-  const changed = [...new Set(notes.staleGuarded.map(p => GUARDED_NAMES[parsePointer(p)[0]]).filter(Boolean))]
+  const changed = [...new Set(notes.staleGuarded.map(p => {
+    const name = GUARDED_NAMES[parsePointer(p)[0]]
+    if (name === undefined) throw new ReportError(`the report has no name for the guarded property ${p}`)
+    return name
+  }))]
   if (changed.length > 0) add({ key: changed.length === 1 ? 'header-changed' : 'header-changed-several', ids: [], detail: joinWords(changed) })
 
   // An entry of `elements` the load drops lost what it was on; any other dropped
-  // entry is extension data SimpleDraw could not use.
-  const onLoad = notes.dropped.filter(d => d.reason.startsWith('SimpleDraw would drop it on loading') && d.id !== undefined)
-  if (onLoad.length > 0) add({ key: 'residue-elements-dropped', ids: onLoad.map(d => d.id!) })
-  if (notes.attachmentsRemoved.length > 0) add({ key: 'attachments-dropped', ids: [...notes.attachmentsRemoved] })
+  // entry is extension data SimpleDraw could not use. Their ids are SimpleDraw's.
+  const onLoad = notes.dropped.filter(d => d.byLoad)
+  if (onLoad.length > 0) add({ key: 'residue-elements-dropped', ids: onLoad.map(d => met(d.id ?? `elements[${d.index}]`)) })
+  if (notes.attachmentsRemoved.length > 0) add({ key: 'attachments-dropped', ids: notes.attachmentsRemoved.map(met) })
   const ignored: (IgnoredEntry | { part: string, reason: string })[] = [...notes.ignored, ...notes.ignoredParts]
   const unusable = ignored.length + notes.dropped.length - onLoad.length
   if (unusable > 0) add({ key: 'entries-ignored', ids: [], count: unusable })
@@ -309,18 +370,23 @@ function lineOf (kind: ImportKind, f: { ids: string[], count?: number, list?: st
 }
 
 // The report's sections from what was found: one line per kind (and per OFP list
-// and detail, for the kinds that name them), in the table's order.
-function importSections (all: readonly Found[], order: (ids: Iterable<string>) => string[]): Report['sections'] {
+// and detail, for the kinds that name them), in the table's order. Something found
+// that the table has no line for is a converter bug, never left out.
+export function importSections (all: readonly Found[], order: (refs: Iterable<Ref>) => string[]): Report['sections'] {
+  for (const f of all) {
+    const kind = IMPORT_KIND.get(f.key)
+    if (kind === undefined || kind.section === REFUSED_SECTION) throw new ReportError(`the report has no line for ${f.key}`)
+  }
   const sections = new Map<string, ReportLine[]>(IMPORT_SECTIONS.map(s => [s, []]))
   for (const kind of IMPORT_KINDS) {
     if (kind.section === REFUSED_SECTION) continue
     const mine = all.filter(f => f.key === kind.key)
     if (mine.length === 0) continue
     if (kind.line !== undefined) {
-      for (const f of mine) sections.get(kind.section)!.push(lineOf(kind, f))
+      for (const f of mine) sections.get(kind.section)!.push(lineOf(kind, { ...f, ids: f.ids.map(r => r.id) }))
       continue
     }
-    const groups = new Map<string, { ids: string[], count: number, list?: string, detail?: string }>()
+    const groups = new Map<string, { ids: Ref[], count: number, list?: string, detail?: string }>()
     for (const f of mine) {
       const g = `${f.list ?? ''}\u0000${f.detail ?? ''}`
       const at = groups.get(g) ?? { ids: [], count: 0, list: f.list, detail: f.detail }
@@ -328,7 +394,7 @@ function importSections (all: readonly Found[], order: (ids: Iterable<string>) =
       at.count += f.count ?? f.ids.length
       groups.set(g, at)
     }
-    const listRank = (l: string | undefined): number => (l === undefined ? -1 : OFP_LISTS.indexOf(l))
+    const listRank = (l: string | undefined): number => (l === undefined ? -1 : OFP_LIST_ORDER.indexOf(l))
     for (const g of [...groups.values()].sort((a, b) => listRank(a.list) - listRank(b.list))) {
       const ids = order(g.ids)
       sections.get(kind.section)!.push(lineOf(kind, { ids, count: g.ids.length > 0 ? ids.length : g.count, list: g.list, detail: g.detail }))
@@ -339,26 +405,30 @@ function importSections (all: readonly Found[], order: (ids: Iterable<string>) =
 
 export const CANVAS_FROM_VIEW = `Canvas taken from the file's ${CANVAS_VIEW_ID} view`
 
+// Throws ReportError for a note the report has no line for.
 export function importReport (notes: RebuildNotes, asRead: JsonObject, names: { input: string, output: string }): Report {
-  // OFP ids sort by the file's own list order; the SimpleDraw ids of the
-  // extension's elements keep the order they were met in.
-  const order = sortBy(ranks(asRead, OFP_LISTS))
   return {
     direction: 'import',
     input: baseName(names.input),
     output: baseName(names.output),
     opening: notes.canvas.fromView ? [CANVAS_FROM_VIEW] : [],
-    sections: importSections(found(notes, asRead), order)
+    sections: importSections(found(notes, asRead), sortBy(ranks(asRead, OFP_LIST_ORDER)))
   }
 }
 
-export function refusedImportReport (refusal: Refusal | { kind: 'converter-bug', reason: string }, names: { input: string, output: string }): Report {
+// Why an import wrote nothing: a refusal OFP's reader rules require, a file the
+// converter wrote that SimpleDraw would not load, or something found that the
+// report has no line for.
+export type ImportRefusal = Refusal | { kind: 'converter-bug', reason: string } | { kind: 'report', reason: string }
+
+export function refusedImportReport (refusal: ImportRefusal, names: { input: string, output: string }): Report {
   let text: string
   switch (refusal.kind) {
     case 'not-json': text = IMPORT_KIND.get('refused/not-json')!.line!; break
     case 'not-an-object': text = IMPORT_KIND.get('refused/not-an-object')!.line!.replace('{detail}', refusal.is); break
     case 'no-version': text = IMPORT_KIND.get('refused/no-version')!.line!; break
-    case 'converter-bug': text = `The converter could not write a file SimpleDraw would load (${refusal.reason}); no SimpleDraw file was written`
+    case 'converter-bug': text = `The converter could not write a file SimpleDraw would load (${refusal.reason}); no SimpleDraw file was written`; break
+    case 'report': text = `The converter has no loss report line for something it found (${refusal.reason}); no SimpleDraw file was written`
   }
   return {
     direction: 'import',

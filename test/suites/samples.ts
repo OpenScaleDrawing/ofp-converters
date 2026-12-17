@@ -89,9 +89,10 @@ export default function suite (s: SuiteContext): Case[] {
           const back = importing(JSON.stringify(rewritten), `${what} rewritten`)
           if (rounded) nearlySameFile(`${what} rewritten and rounded`, back.simpledraw, original)
           else sameFile(`${what} rewritten`, back.simpledraw, original)
-          // The other tool's view, its choice of default view and its extension are
-          // content SimpleDraw has no place for: noted, and nothing else.
-          const problems = notesProblems(back.notes, { notCarried: ['/views/0', '/defaultView', `/extensions/${OTHER_NAMESPACE}`] })
+          // The other tool's view and its extension are content SimpleDraw has no
+          // place for: noted, and nothing else. Its default view is its first view,
+          // which loses nothing.
+          const problems = notesProblems(back.notes, { notCarried: ['/views/0', `/extensions/${OTHER_NAMESPACE}`] })
           if (problems.length > 0) fail(`${what} rewritten: the import noted ${problems.join('; ')}`)
         }
       }))

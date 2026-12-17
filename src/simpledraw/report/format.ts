@@ -4,8 +4,9 @@
 // mapping revision the converter implements, then any opening lines (where an
 // import took its canvas from), then its sections, always all of them, in a fixed
 // order. An empty section says "Nothing.". Each line is a count and a wording, or
-// a line about the file as a whole; the ids it counts follow, indented. See
-// DESIGN-NOTES.md, "The loss report".
+// a line about the file as a whole; the ids it counts follow, indented. Every
+// value from a file (a name, an id, a key) is printed escaped, so that no value can
+// break a line or start one. See DESIGN-NOTES.md, "The loss report".
 
 // The revision of the SimpleDraw ↔ OFP mapping this converter implements.
 export const MAPPING_REVISION = 15
@@ -44,15 +45,27 @@ export function counted (n: number, one: string, many: string): string {
   return `${n} ${n === 1 ? one : many}`
 }
 
+// A backslash, a control character (C0, DEL, C1), a line or paragraph separator,
+// or half a surrogate pair.
+const UNPRINTABLE = /[\\\u0000-\u001f\u007f-\u009f\u2028\u2029]|[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g
+const SHORT: Readonly<Record<string, string>> = { '\\': '\\\\', '\n': '\\n', '\r': '\\r', '\t': '\\t' }
+
+// The text with each character that could break a line, or be misread as one that
+// does, written as a JSON string writes it (`\n`, `\u2028`); a backslash is doubled,
+// so the escaped form is never ambiguous. The converter's own wording holds none.
+export function printable (text: string): string {
+  return text.replace(UNPRINTABLE, c => SHORT[c] ?? `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`)
+}
+
 export function formatReport (r: Report): string {
-  const out: string[] = [`Loss report: ${r.input} -> ${r.output}`, `Mapping revision ${MAPPING_REVISION}`, ...r.opening]
+  const out: string[] = [`Loss report: ${printable(r.input)} -> ${printable(r.output)}`, `Mapping revision ${MAPPING_REVISION}`, ...r.opening.map(printable)]
   const perLine = IDS_PER_LINE[r.direction]
   for (const s of r.sections) {
-    out.push('', s.title)
+    out.push('', printable(s.title))
     if (s.lines.length === 0) out.push('  Nothing.')
     for (const l of s.lines) {
-      out.push(`  ${l.text}`)
-      const ids = l.ids ?? []
+      out.push(`  ${printable(l.text)}`)
+      const ids = (l.ids ?? []).map(printable)
       for (let i = 0; i < ids.length; i += perLine) out.push(`      ${ids.slice(i, i + perLine).join(' ')}`)
     }
   }

@@ -1,8 +1,11 @@
 // What each residue entry is, for the report: every key a forward rule can leave
 // in the residue is declared under a kind the report lists, or as not listed,
 // with the reason it draws the same in other OFP readers. The report's cross-check
-// (build.ts) looks every residue entry up here; an entry no row declares, or one
-// whose row names a kind that did not count its element, goes to the catch-all.
+// (build.ts) looks every residue entry up here. An entry that a row naming a kind
+// holds for is excused only when each kind so named counted its element; only an
+// entry no such row claims can be excused by a "not listed" row; an entry no row
+// holds for goes to the catch-all. A row matches only the element types and keys
+// the mapping names for it: the same key on another type is not declared.
 //
 // A row is a matcher and a condition, both code. A row whose reason is "rounding"
 // holds only when the stored and rebuilt values differ by no more than the
@@ -15,6 +18,7 @@
 import { valueAt } from '../../util/diff.ts'
 import { isJsonObject, jsonEqual, type Json, type JsonObject } from '../../util/json.ts'
 import { lineTracks } from '../kinds.ts'
+import { CSS_COLOURS } from '../css-colours.ts'
 import { isLoadableColour } from '../load.ts'
 
 // One residue entry, with what the rows read to decide it.
@@ -35,8 +39,10 @@ export interface EntryFacts {
   loaded: JsonObject
   rebuilt?: JsonObject
   // The original file, for rows that look beyond the element (another compass,
-  // the line a door names).
+  // the line a door names), and the file as SimpleDraw loads it, for rows that ask
+  // what the app draws there (which lines a point ends).
   file: JsonObject
+  loadedFile?: JsonObject
   // The value a forward rule resolved for a path when the element leaves it out
   // (a 3D default by the drawing's units, say); undefined where no rule says.
   defaultOf?: (path: readonly string[]) => Json | undefined
@@ -47,6 +53,8 @@ export type Verdict = { kind: string } | { notListed: string }
 export interface Declaration {
   // A stable name, so a test can withdraw one row.
   id: string
+  // The kinds the row may name; a verdict naming another is a converter bug.
+  kinds: readonly string[]
   // Undefined when the row does not hold for this entry.
   declare (e: EntryFacts): Verdict | undefined
 }
@@ -99,10 +107,15 @@ const isElectrical = (e: EntryFacts): boolean => e.list === 'items' && (itemType
 
 // ---- Conditions -----------------------------------------------------------------
 
-// Colours compare as SimpleDraw draws them: a CSS name without regard to case, a
-// hex value without regard to case.
-const colourKey = (v: Json | undefined): Json | undefined =>
-  typeof v === 'string' && isLoadableColour(v) ? v.toLowerCase() : v
+// Colours compare as the colour they name: a CSS name as its hex value, `#rgb` as
+// `#rrggbb`, without regard to case. A colour with an alpha byte keeps it, so it
+// never equals one without (whether the app draws the alpha is not known).
+export function colourKey (v: Json | undefined): Json | undefined {
+  if (typeof v !== 'string' || !isLoadableColour(v)) return v
+  const s = v.toLowerCase()
+  if (Object.hasOwn(CSS_COLOURS, s)) return CSS_COLOURS[s]
+  return /^#[0-9a-f]{3,4}$/.test(s) ? `#${[...s.slice(1)].map(c => c + c).join('')}` : s
+}
 
 // Whether SimpleDraw draws the stored value the same as the rebuilt one: the
 // value the load reads (with the row's default, or the forward rule's, for an
@@ -119,16 +132,24 @@ function sameValue (e: EntryFacts, defaults: Readonly<Record<string, Json>> = {}
   return a !== undefined && b !== undefined ? jsonEqual(a, b) : a === b
 }
 
-// Lengths within half a unit of core's last place (m); angles in radians within
-// half of core's last place in degrees.
+// Lengths within half a unit of core's last place (m). An item's `angle` is in
+// radians, and compares within half of core's last place in degrees, modulo a full
+// turn. An arc's `angleStart` and `angleEnd` are degrees, compared as written:
+// their difference is the sweep, so a full turn added to one is another arc.
 const LENGTH_ROUNDING = 0.00005
-const ANGLE_ROUNDING = (0.0005 * Math.PI) / 180
-const ANGLE_KEYS = ['angle', 'angleStart', 'angleEnd']
+const DEGREE_ROUNDING = 0.0005
+const RADIAN_ROUNDING = (DEGREE_ROUNDING * Math.PI) / 180
+const TURN = 2 * Math.PI
 function withinRounding (e: EntryFacts): boolean {
   const a = stored(e)
   const b = rebuiltAt(e)
   if (typeof a !== 'number' || typeof b !== 'number') return false
-  const tol = ANGLE_KEYS.includes(attr(e)[0]) ? ANGLE_ROUNDING : LENGTH_ROUNDING
+  const key = attr(e)[0]
+  if (key === 'angle') {
+    const d = Math.abs((((a - b) % TURN) + TURN) % TURN)
+    return Math.min(d, TURN - d) <= RADIAN_ROUNDING + 1e-12
+  }
+  const tol = key === 'angleStart' || key === 'angleEnd' ? DEGREE_ROUNDING : LENGTH_ROUNDING
   return Math.abs(a - b) <= tol + 1e-12
 }
 
@@ -149,14 +170,29 @@ const strokeIsDashed = (e: EntryFacts): boolean => {
   return s !== undefined && s !== 'solid'
 }
 
-const POINTS_OF_PLAIN_LINES = (file: JsonObject): Set<string> => {
-  const out = new Set<string>()
-  const data = isJsonObject(file.data) ? file.data : {}
-  for (const l of Array.isArray(data.lines) ? data.lines : []) {
-    if (!isJsonObject(l) || lineTypeOf(l) !== 'line') continue
-    for (const k of ['start', 'end']) if (typeof l[k] === 'string') out.add(l[k] as string)
-  }
-  return out
+// A plain line whose two sides differ in width: core draws it as a centred stroke
+// on a line offset from the stored one.
+const isOffset = (line: JsonObject): boolean => !jsonEqual(attrOf(line, 'outsideWidth'), attrOf(line, 'insideWidth'))
+
+// Whether a point, as SimpleDraw loads the file, ends only plain lines, one of them
+// offset: its stored coordinates are then the offset chain's, which core holds as
+// the offset line's.
+function inOffsetChainOnly (loadedFile: JsonObject | undefined, id: string): boolean {
+  const data = loadedFile !== undefined && isJsonObject(loadedFile.data) ? loadedFile.data : {}
+  const lines = (Array.isArray(data.lines) ? data.lines : []).filter((l): l is JsonObject => isJsonObject(l) && (l.start === id || l.end === id))
+  return lines.length > 0 && lines.every(l => lineTypeOf(l) === 'line') && lines.some(isOffset)
+}
+
+// A plain line the rebuild wrote the other way round.
+const isReversed = (e: EntryFacts): boolean =>
+  e.rebuilt !== undefined && e.loaded.start !== e.loaded.end && e.loaded.start === e.rebuilt.end && e.loaded.end === e.rebuilt.start
+
+// A text whose content holds placeholder tokens: they are live only when the text
+// has a reference, and core holds the text they fill in.
+const hasTokens = (e: EntryFacts): boolean => {
+  const ref = attrOf(e.loaded, 'reference')
+  const content = attrOf(e.loaded, 'content')
+  return ref !== undefined && ref !== null && ref !== '' && typeof content === 'string' && /[{\\]/.test(content)
 }
 
 const lineOf = (e: EntryFacts): JsonObject | undefined => {
@@ -173,6 +209,33 @@ const showsAlways = (v: Json | undefined): boolean =>
 const DOORWAY_KINDS = ['opening', 'arch']
 const doorKind = (e: EntryFacts): string | undefined => str(attrOf(e.loaded, 'doorKind'))
 const SLIDING_KINDS = ['pocket', 'slidingFront', 'slidingInOpening']
+const num = (v: Json | undefined): number | undefined => (typeof v === 'number' ? v : undefined)
+
+// `offset` on a `slidingFront` door, which ignores it: core has nothing to differ.
+const slidingFrontOffset = (e: EntryFacts): boolean => keyIs(e, 'offset') && doorKind(e) === 'slidingFront'
+
+// A swinging door's `percentOpen` above 50 with an `offset`: its open angle is
+// capped at 90 degrees, which the rebuild writes back as 50.
+const cappedPercentOpen = (e: EntryFacts): boolean => {
+  const kind = doorKind(e)
+  if (!keyIs(e, 'percentOpen') || (kind !== undefined && kind !== 'hinged')) return false
+  const p = num(loadedAt(e))
+  const offset = num(attrOf(e.loaded, 'offset'))
+  const rebuilt = rebuiltAt(e) ?? 50
+  return p !== undefined && p > 50 && offset !== undefined && offset > 0 && rebuilt === 50
+}
+
+// The chairs a table draws: two per end and two per side, a negative count as 0.
+export function chairsOf (table: JsonObject): number {
+  const n = (k: string): number => { const v = attrOf(table, k); return typeof v === 'number' && v > 0 ? v : 0 }
+  return 2 * n('chairsPerEnd') + 2 * n('chairsPerSide')
+}
+
+// The item types the item rows name (mapping 10.3).
+const HINGED_UNITS = ['cupboard', 'kitchenCabinet', 'wallCabinet', 'kitchenSink']
+const FRONT_TYPES = ['cupboard', 'sideboard', 'wardrobe', 'kitchenCabinet', 'wallCabinet', 'kitchenSink', 'fridgeFreezer']
+const COUNT_TYPES = ['sideTable', 'drawers', 'shelves']
+const APPLIANCES = ['oven', 'dishwasher', 'washingMachine', 'tumbleDryer', 'fridgeFreezer']
 
 // The 3D colour slot each type's `finish.color` comes from; the others, but for
 // the worktop's, are 3D detail.
@@ -215,7 +278,7 @@ const headerKey = (e: EntryFacts, ...keys: string[]): boolean => header(e) && ke
 
 // ---- The rows -----------------------------------------------------------------------
 
-const row = (id: string, declare: Declaration['declare']): Declaration => ({ id, declare })
+const row = (id: string, declare: Declaration['declare'], ...kinds: string[]): Declaration => ({ id, kinds, declare })
 const when = (cond: (e: EntryFacts) => boolean, v: Verdict | ((e: EntryFacts) => Verdict | undefined)) =>
   (e: EntryFacts): Verdict | undefined => (cond(e) ? (typeof v === 'function' ? v(e) : v) : undefined)
 
@@ -227,13 +290,13 @@ export const DECLARATIONS: readonly Declaration[] = [
   row('header/drawing-style-3d', when(e => headerKey(e, 'drawingStyle3d'), e =>
     e.path.length === 1
       ? (isJsonObject(stored(e)) && Object.hasOwn(stored(e) as JsonObject, 'floorColor') ? kind('3D detail') : notListed(SAME_VALUE))
-      : e.path[1] === 'floorColor' && loadedAt(e) !== undefined ? kind('3D detail') : notListed(SAME_VALUE))),
+      : e.path[1] === 'floorColor' && loadedAt(e) !== undefined ? kind('3D detail') : notListed(SAME_VALUE)), '3D detail'),
   row('header/guarded-absent', when(e => headerKey(e, 'name', 'description', 'units') && e.path.length === 1, e =>
     stored(e) === undefined && rebuiltAt(e) === GUARDED_DEFAULTS[e.path[0]] ? notListed(SAME_VALUE) : undefined)),
   row('file/free-point', when(e => e.where === 'file-element' && e.list === 'points', notListed(EDITOR))),
   row('file/legacy-ellipse', when(e => e.where === 'file-element' && e.list === 'ellipses', notListed(NOT_READ))),
-  row('file/image-placeholder', when(e => e.where === 'file-element' && isItem(e, 'image') && attrOf(e.original, 'imageId') === undefined, kind('image placeholders'))),
-  row('file/opening-not-on-a-wall', when(e => e.where === 'file-element' && e.list === 'lineItems', kind('openings'))),
+  row('file/image-placeholder', when(e => e.where === 'file-element' && isItem(e, 'image') && attrOf(e.original, 'imageId') === undefined, kind('image placeholders')), 'image placeholders'),
+  row('file/opening-not-on-a-wall', when(e => e.where === 'file-element' && e.list === 'lineItems', kind('openings')), 'openings'),
 
   // Every element.
   row('element/flags', when(e => e.where === 'element' && e.path.length === 1 && ['draft', 'selected', 'highlighted', 'name'].includes(e.path[0]), e =>
@@ -241,20 +304,21 @@ export const DECLARATIONS: readonly Declaration[] = [
   row('element/load-reads-as-rebuilt', when(e => e.where === 'element' && e.path.length > 0, e => (loadReadsAsRebuilt(e) ? notListed(SAME_VALUE) : undefined))),
 
   // Points and lines.
-  row('chain/offset', when(e => (e.list === 'points' && ['x', 'y'].includes(e.path[0]) && POINTS_OF_PLAIN_LINES(e.file).has(e.id)) ||
-    (isPlainLine(e) && keyIs(e, 'outsideWidth', 'insideWidth')), notListed(SAME_ENCODING))),
+  row('chain/offset', when(e => (e.list === 'points' && ['x', 'y'].includes(e.path[0]) && inOffsetChainOnly(e.loadedFile, e.id)) ||
+    (isPlainLine(e) && keyIs(e, 'outsideWidth', 'insideWidth') && isOffset(e.loaded)), notListed(SAME_ENCODING))),
   row('wall/editor', when(e => isWall(e) && keyIs(e, 'lineType', 'fixedDirection'), notListed(EDITOR))),
   row('wall/not-read', when(e => isWall(e) && keyIs(e, 'strokeStyle', 'dashScale', 'startEnding', 'endEnding', 'endingSize', 'endingAspect'), notListed(NOT_READ))),
   row('line/line-type', when(e => isPlainLine(e) && keyIs(e, 'lineType'), e => (stored(e) === undefined && rebuiltAt(e) === 'line' ? notListed(SAME_VALUE) : undefined))),
-  row('line/reversed', when(e => isPlainLine(e) && keyIs(e, 'start', 'end'), notListed(SAME_ENCODING))),
+  row('line/reversed', when(e => isPlainLine(e) && keyIs(e, 'start', 'end') && isReversed(e), notListed(SAME_ENCODING))),
+  // An absent `dashScale` is 3, the default length.
   row('dash-scale', when(e => (isPlainLine(e) || isCurve(e) || isShape(e)) && keyIs(e, 'dashScale'), e =>
-    strokeIsDashed(e) && attrOf(e.loaded, 'dashScale') !== 3 ? kind('dash lengths') : sameValue(e, { dashScale: 3 }) || !strokeIsDashed(e) ? notListed(SAME_VALUE) : undefined)),
+    strokeIsDashed(e) && (attrOf(e.loaded, 'dashScale') ?? 3) !== 3 ? kind('dash lengths') : notListed(SAME_VALUE)), 'dash lengths'),
   row('line-ends', when(e => (isPlainLine(e) || isCurve(e)) && keyIs(e, 'startEnding', 'endEnding', 'endingSize', 'endingAspect'), e =>
-    hasEnding(e) ? kind('line ends') : notListed(NOT_READ))),
+    hasEnding(e) ? kind('line ends') : notListed(NOT_READ)), 'line ends'),
   row('line/measure-to-line', when(e => isPlainLine(e) && keyIs(e, 'measureToLine'), notListed('it changes only interval and gap figures, which the measurement figures kind tests'))),
   row('curve/smoothing', when(e => isCurve(e) && keyIs(e, 'smoothing'), notListed(SAME_ENCODING))),
   row('curve/widths', when(e => isCurve(e) && keyIs(e, 'outsideWidth', 'insideWidth'), e =>
-    !jsonEqual(attrOf(e.loaded, 'outsideWidth'), attrOf(e.loaded, 'insideWidth')) ? kind('centred curves') : sameValue(e) ? notListed(SAME_VALUE) : undefined)),
+    !jsonEqual(attrOf(e.loaded, 'outsideWidth'), attrOf(e.loaded, 'insideWidth')) ? kind('centred curves') : sameValue(e) ? notListed(SAME_VALUE) : undefined), 'centred curves'),
 
   // Doors and windows.
   row('opening/not-read', when(e => isLineItem(e) && (keyIs(e, 'width') && e.path[0] === 'itemAttributes'), notListed(NOT_READ))),
@@ -267,54 +331,52 @@ export const DECLARATIONS: readonly Declaration[] = [
   row('doorway/leaf-keys', when(e => isLineItem(e, 'door') && DOORWAY_KINDS.includes(doorKind(e) ?? '') &&
     keyIs(e, 'hinge', 'opening', 'offset', 'percentOpen', 'leaves', 'glazed', 'arrows'), notListed(`${NOT_READ}: a doorway draws no leaf`))),
   row('door/same-value', when(e => isLineItem(e, 'door') && keyIs(e, 'percentOpen', 'offset', 'leaves'), e =>
-    sameValue(e, { percentOpen: 50, offset: 0, leaves: 1 }) ? notListed(SAME_VALUE) : undefined)),
+    sameValue(e, { percentOpen: 50, offset: 0, leaves: 1 }) || slidingFrontOffset(e) || cappedPercentOpen(e) ? notListed(SAME_VALUE) : undefined)),
   row('door/arch-at-full-height', when(e => isLineItem(e, 'door') && keyIs(e, 'doorKind'), e => {
     const h = attrOf(e.loaded, 'height')
     return stored(e) === 'arch' && rebuiltAt(e) === 'opening' && typeof h === 'number' && h >= 2.4 ? notListed(SAME_VALUE) : undefined
   })),
   row('door/arrows', when(e => isLineItem(e, 'door') && keyIs(e, 'arrows'), e =>
-    stored(e) === false && SLIDING_KINDS.includes(doorKind(e) ?? '') ? kind('slide arrows') : notListed(NOT_READ))),
+    stored(e) === false && SLIDING_KINDS.includes(doorKind(e) ?? '') ? kind('slide arrows') : notListed(NOT_READ)), 'slide arrows'),
   row('3d/same-value', when(e => (isLineItem(e) || isItem(e)) && (keyIs(e, 'colors3d', 'height', 'base') || (isLineItem(e, 'window') && keyIs(e, 'segments'))), e =>
     sameValue(e, { segments: 0 }) ? notListed(SAME_VALUE) : undefined)),
 
   // Items.
   row('item/measurements', when(e => isItem(e) && keyIs(e, 'measurements'), e =>
-    showsAlways(attrOf(e.loaded, 'measurements')) ? kind('measurement figures') : notListed(EDITOR))),
+    showsAlways(attrOf(e.loaded, 'measurements')) ? kind('measurement figures') : notListed(EDITOR)), 'measurement figures'),
   row('rounding', when(e => (isItem(e) || isText(e)) && keyIs(e, 'x', 'y', 'angle', 'width', 'length', 'angleStart', 'angleEnd'), e =>
     withinRounding(e) ? notListed(ROUNDING) : undefined)),
-  row('text/same-encoding', when(e => isText(e) && (keyIs(e, 'fontSize', 'content', 'reference') ||
+  row('text/same-encoding', when(e => isText(e) && (keyIs(e, 'fontSize', 'reference') || (keyIs(e, 'content') && hasTokens(e)) ||
     (e.path[0] === 'attachment' && ['kind', 'deps', 'follows'].includes(e.path[1]))), notListed(SAME_ENCODING))),
   row('text/colour', when(e => isText(e) && keyIs(e, 'color'), e => (sameValue(e, { color: 'black' }) ? notListed(SAME_VALUE) : undefined))),
-  row('item/unknown-type', when(e => isItem(e) && keyIs(e, 'itemType'), kind('unknown items'))),
+  row('item/unknown-type', when(e => isItem(e) && keyIs(e, 'itemType'), kind('unknown items')), 'unknown items'),
   row('item/colours-3d', when(e => isItem(e) && attr(e)[0] === 'colors3d', e => {
     const slot = attr(e)[1]
     if (slot === 'worktop') return notListed(`${ELSEWHERE}: the worktop's finish`)
     if (slot === undefined || slot !== PRIMARY_SLOT[itemType(e) ?? '']) return kind('3D detail')
     return undefined
-  })),
-  row('item/counts-3d', when(e => isItem(e) && keyIs(e, 'drawers', 'boards'), kind('3D detail'))),
-  row('unit/hinge-left', when(e => isItem(e) && keyIs(e, 'hinge'), e => (stored(e) === 'left' && rebuiltAt(e) === undefined ? notListed(SAME_VALUE) : undefined))),
-  row('unit/fronts', when(e => isItem(e) && keyIs(e, 'doors', 'doorWidth', 'doorType', 'unitType'), e =>
+  }), '3D detail'),
+  row('item/counts-3d', when(e => isItem(e, ...COUNT_TYPES) && keyIs(e, 'drawers', 'boards'), kind('3D detail')), '3D detail'),
+  row('unit/hinge-left', when(e => isItem(e, ...HINGED_UNITS) && keyIs(e, 'hinge'), e => (stored(e) === 'left' && rebuiltAt(e) === undefined ? notListed(SAME_VALUE) : undefined))),
+  row('unit/fronts', when(e => isItem(e, ...FRONT_TYPES) && keyIs(e, 'doors', 'doorWidth', 'doorType', 'unitType'), e =>
     attrOf(e.loaded, 'doors') === undefined && attrOf(e.loaded, 'unitType') === undefined ? undefined
-      : (attrOf(e.loaded, 'unitType') === 'drawers' || (typeof attrOf(e.loaded, 'doors') === 'number' && (attrOf(e.loaded, 'doors') as number) >= 1)) ? kind('unit fronts') : notListed(SAME_VALUE))),
-  row('table/chairs', when(e => isItem(e, 'table') && keyIs(e, 'chairsPerEnd', 'chairsPerSide'), e => {
-    const n = (k: string): number => { const v = attrOf(e.loaded, k); return typeof v === 'number' && v > 0 ? v : 0 }
-    return 2 * n('chairsPerEnd') + 2 * n('chairsPerSide') > 0 ? kind('chairs') : notListed(SAME_VALUE)
-  })),
-  row('hob/rings', when(e => isItem(e) && keyIs(e, 'rings'), e =>
-    isItem(e, 'stovetop') && [2, 4, 5].includes(attrOf(e.loaded, 'rings') as number) ? kind('hob burners') : notListed(NOT_READ))),
-  row('appliance/mark', when(e => isItem(e) && keyIs(e, 'applianceId', 'text'), e => {
+      : (attrOf(e.loaded, 'unitType') === 'drawers' || (typeof attrOf(e.loaded, 'doors') === 'number' && (attrOf(e.loaded, 'doors') as number) >= 1)) ? kind('unit fronts') : notListed(SAME_VALUE)), 'unit fronts'),
+  row('table/chairs', when(e => isItem(e, 'table') && keyIs(e, 'chairsPerEnd', 'chairsPerSide'), e =>
+    chairsOf(e.loaded) > 0 ? kind('chairs') : notListed(SAME_VALUE)), 'chairs'),
+  row('hob/rings', when(e => isItem(e, 'stovetop', 'extractorHood') && keyIs(e, 'rings'), e =>
+    isItem(e, 'stovetop') && [2, 4, 5].includes(attrOf(e.loaded, 'rings') as number) ? kind('hob burners') : notListed(NOT_READ)), 'hob burners'),
+  row('appliance/mark', when(e => isItem(e, ...APPLIANCES) && keyIs(e, 'applianceId', 'text'), e => {
     const id = attrOf(e.loaded, 'applianceId')
     const text = attrOf(e.loaded, 'text')
     return id === 'icon' || (id === 'text' && typeof text === 'string' && text !== '') ? kind('appliance marks') : notListed(NOT_READ)
-  })),
+  }), 'appliance marks'),
 
   // Staircases.
-  row('stair/treads', when(e => isItem(e, 'staircase') && keyIs(e, 'treads', 'height'), kind('staircases'))),
+  row('stair/treads', when(e => isItem(e, 'staircase') && keyIs(e, 'treads', 'height'), kind('staircases')), 'staircases'),
   row('stair/base', when(e => isItem(e, 'staircase') && keyIs(e, 'base'), e => (sameValue(e, { base: 0 }) ? notListed(SAME_VALUE) : undefined))),
 
   // Shapes.
-  row('shape/no-outline', when(e => isShape(e) && keyIs(e, 'lineWidth'), e => (attrOf(e.loaded, 'lineWidth') === 0 ? kind('no outline') : undefined))),
+  row('shape/no-outline', when(e => isShape(e) && keyIs(e, 'lineWidth'), e => (attrOf(e.loaded, 'lineWidth') === 0 ? kind('no outline') : undefined)), 'no outline'),
   row('shape/not-read', when(e => isShape(e) && (
     (keyIs(e, 'strokeColor', 'strokeStyle') && attrOf(e.loaded, 'lineWidth') === 0) ||
     (keyIs(e, 'fillColor') && !((attrOf(e.loaded, 'fillOpacity') as number) > 0)) ||
@@ -322,21 +384,21 @@ export const DECLARATIONS: readonly Declaration[] = [
   row('ellipse/outline', when(e => isItem(e, 'ellipse') && keyIs(e, 'outlinePosition', 'width', 'length'), notListed(SAME_ENCODING))),
   row('shape/corner-radius', when(e => isShape(e) && keyIs(e, 'cornerRadius'), notListed(SAME_ENCODING))),
   row('grid/lines', when(e => isItem(e, 'grid') && keyIs(e, 'columns', 'rows', 'differentInnerLines', 'innerLineWidth', 'innerStrokeColor', 'innerStrokeStyle'), notListed(`${ELSEWHERE}: the grid's lines`))),
-  row('grid/inner-dash-scale', when(e => isItem(e, 'grid') && keyIs(e, 'innerDashScale'), kind('dash lengths'))),
+  row('grid/inner-dash-scale', when(e => isItem(e, 'grid') && keyIs(e, 'innerDashScale'), kind('dash lengths')), 'dash lengths'),
   row('arc/fill', when(e => isItem(e, 'ellipse') && keyIs(e, 'fillColor', 'fillOpacity'), notListed(`${ELSEWHERE}: the fill polygon`))),
   row('trapezoid/form', when(e => isItem(e, 'trapezoid') && keyIs(e, 'form', 'topWidth', 'topOffset', 'symmetric'), notListed(SAME_ENCODING))),
 
   // Compasses, scale bars, electrical symbols.
   row('compass/angle', when(e => isItem(e, 'compassRose') && keyIs(e, 'angle'), e =>
-    compassesDisagree(e.file) ? kind('compass directions') : withinRounding(e) ? notListed(ROUNDING) : undefined)),
-  row('compass/details', when(e => isItem(e, 'compassRose') && keyIs(e, 'width', 'northLabel'), kind('compass details'))),
-  row('scale-bar', when(e => isItem(e, 'scale') && keyIs(e, 'length', 'scaleSize'), kind('scale bars'))),
-  row('electrical', when(e => isElectrical(e) && keyIs(e, 'text', 'labelSide'), kind('electrical symbols'))),
+    compassesDisagree(e.file) ? kind('compass directions') : withinRounding(e) ? notListed(ROUNDING) : undefined), 'compass directions'),
+  row('compass/details', when(e => isItem(e, 'compassRose') && keyIs(e, 'width', 'northLabel'), kind('compass details')), 'compass details'),
+  row('scale-bar', when(e => isItem(e, 'scale') && keyIs(e, 'length', 'scaleSize'), kind('scale bars')), 'scale bars'),
+  row('electrical', when(e => isElectrical(e) && keyIs(e, 'text', 'labelSide'), kind('electrical symbols')), 'electrical symbols'),
 
   // Images.
-  row('image/opacity', when(e => isItem(e, 'image') && keyIs(e, 'opacity'), kind('faded images'))),
+  row('image/opacity', when(e => isItem(e, 'image') && keyIs(e, 'opacity'), kind('faded images')), 'faded images'),
   row('image/frame', when(e => isItem(e, 'image') && keyIs(e, 'width', 'length', 'aspectRatio', 'scaleFactor', 'fit'), e =>
-    keyIs(e, 'fit') && attrOf(e.loaded, 'fit') === 'cover' ? kind('cropped images') : notListed(SAME_ENCODING))),
+    keyIs(e, 'fit') && attrOf(e.loaded, 'fit') === 'cover' ? kind('cropped images') : notListed(SAME_ENCODING)), 'cropped images'),
   row('image/defaults', when(e => isItem(e, 'image') && keyIs(e, 'background', 'draft', 'fit'), e =>
     (keyIs(e, 'background') && stored(e) === false) || stored(e) === undefined ? notListed(SAME_VALUE) : undefined)),
 
@@ -347,7 +409,7 @@ export const DECLARATIONS: readonly Declaration[] = [
   notListed(`${ELSEWHERE}: the generated dimension; or ${EDITOR}`))),
   row('measurements/intervals', when(e => e.list === 'lines' && e.path.length >= 1 &&
     (/^show(Primary|Secondary|Tertiary)Intervals(At)?$/.test(e.path[0]) || /^(primary|secondary)IntervalOffset$/.test(e.path[0])), e =>
-    lineTracks(e.loaded).intervals ? kind('measurement figures') : notListed(EDITOR))),
+    lineTracks(e.loaded).intervals ? kind('measurement figures') : notListed(EDITOR)), 'measurement figures'),
   row('measurements/styling', when(e => e.list === 'lines' && /^(primary|secondary|tertiary)Measurement(TextSize|MinDisplayValue)$/.test(e.path[0] ?? ''),
     notListed('reader styling; a dimension hidden by its minimum is tested by the dimensions kind'))),
   row('display-layer', when(e => e.where === 'element' && keyIs(e, 'displayLayer'), notListed('it matters only where elements overlap, and there the drawing order is written as stacking')))

@@ -7,6 +7,7 @@
 import { hasLoneSurrogate } from '../util/jcs.ts'
 import { clone, isJsonObject, type Json, type JsonObject } from '../util/json.ts'
 import { formatPointer } from '../util/pointer.ts'
+import { CSS_COLOURS } from './css-colours.ts'
 
 // The element arrays of `data`, in the order the format lists them.
 export const ELEMENT_ARRAYS = ['points', 'lines', 'curves', 'lineItems', 'items', 'texts', 'ellipses'] as const
@@ -77,13 +78,14 @@ export class ValueRefusedError extends RefusedError {
 const BOM = '﻿'
 
 // The text as JSON. One leading byte order mark is ignored (RFC 8259 lets a
-// parser do so, and editors write one); anywhere else it is not JSON.
+// parser do so, and editors write one); anywhere else it is not JSON. The parser's
+// own message is not kept: it quotes the input, and its wording is the runtime's.
 export function parseSimpleDraw (text: string): Json {
   const body = text.startsWith(BOM) ? text.slice(1) : text
   try {
     return JSON.parse(body) as Json
-  } catch (e) {
-    throw new LoadRefusedError([`the text is not JSON (${(e as Error).message})`])
+  } catch {
+    throw new LoadRefusedError(['the text is not JSON'])
   }
 }
 
@@ -302,24 +304,9 @@ const STYLE_HEIGHTS = ['counterHeight', 'wallCabinetBase', 'wallCabinetHeight']
 const STYLE_COLOURS = ['carcassColor', 'cabinetDoorColor', 'handleColor', 'worktopColor', 'sanitarywareColor', 'floorColor', 'doorLeafColor', 'windowColor']
 
 const HEX_COLOUR = /^#[0-9A-Fa-f]{3,8}$/
-// CSS's named colours (CSS Color 4), compared without regard to case.
-const CSS_COLOURS = new Set(('aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue ' +
-  'blueviolet brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue ' +
-  'darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid ' +
-  'darkred darksalmon darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink ' +
-  'deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold ' +
-  'goldenrod gray green greenyellow grey honeydew hotpink indianred indigo ivory khaki lavender lavenderblush ' +
-  'lawngreen lemonchiffon lightblue lightcoral lightcyan lightgoldenrodyellow lightgray lightgreen lightgrey ' +
-  'lightpink lightsalmon lightseagreen lightskyblue lightslategray lightslategrey lightsteelblue lightyellow lime ' +
-  'limegreen linen magenta maroon mediumaquamarine mediumblue mediumorchid mediumpurple mediumseagreen ' +
-  'mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin ' +
-  'navajowhite navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen paleturquoise ' +
-  'palevioletred papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red rosybrown royalblue ' +
-  'saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue slategray slategrey snow ' +
-  'springgreen steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow yellowgreen').split(' '))
 
 export const isLoadableColour = (v: Json | undefined): boolean =>
-  typeof v === 'string' && (HEX_COLOUR.test(v) || CSS_COLOURS.has(v.toLowerCase()))
+  typeof v === 'string' && (HEX_COLOUR.test(v) || Object.hasOwn(CSS_COLOURS, v.toLowerCase()))
 
 const TRACKS = ['Primary', 'Secondary', 'Tertiary'] as const
 

@@ -2818,7 +2818,19 @@
   "report/cross-check/declaration-withdrawn": {
     "from": 5
   },
+  "report/cross-check/declarations": {
+    "from": 5
+  },
+  "report/cross-check/kind-rows-claim": {
+    "from": 5
+  },
+  "report/export/chairs": {
+    "from": 5
+  },
   "report/format/empty-sections": {
+    "from": 5
+  },
+  "report/format/escaped": {
     "from": 5
   },
   "report/format/ids-in-source-order": {
@@ -2830,10 +2842,25 @@
   "report/format/singular-plural": {
     "from": 5
   },
+  "report/import/decimal-feet": {
+    "from": 5
+  },
+  "report/import/default-view": {
+    "from": 5
+  },
   "report/import/file-level-lines": {
     "from": 5
   },
+  "report/import/id-order": {
+    "from": 5
+  },
   "report/import/refused": {
+    "from": 5
+  },
+  "report/import/residue-elements": {
+    "from": 5
+  },
+  "report/refusals": {
     "from": 5
   },
   "report/tables/kinds": {

@@ -1,8 +1,9 @@
 // The loss report: its format; each sample's and each forward fixture's report
 // against the expected report written from the format rules; the expected core
 // values; the header-entry domain fixture, imported; the cross-check, shown to
-// fill its catch-all when a declaration is withdrawn; and the import report's
-// lines for what the file level notes.
+// fill its catch-all when a declaration is withdrawn, and each declaration's
+// condition; the import report's lines for what the file level notes, and the
+// order of their ids; escaping; and every refusal's report.
 
 import fs from 'node:fs'
 import path from 'node:path'
@@ -10,14 +11,15 @@ import { check, fail, type Case, type CaseContext, type SuiteContext } from '../
 import { exporting, importing, notesProblems, samplePaths } from '../lib/convert.ts'
 import { FORWARD_FIXTURES } from '../lib/fixture-ids.ts'
 import { ConversionRefused, simpledraw } from '../../src/index.ts'
-import { checkOfp, isClean } from '../../src/ofp/checks.ts'
+import { ELEMENT_DEFS, checkOfp, isClean } from '../../src/ofp/checks.ts'
+import { toOfpWithReport } from '../../src/simpledraw/export.ts'
 import { importOfp } from '../../src/simpledraw/import/index.ts'
 import type { RebuildNotes } from '../../src/simpledraw/import/rebuild.ts'
 import { loadSimpleDraw } from '../../src/simpledraw/load.ts'
-import { crossCheck, importReport, refusedImportReport } from '../../src/simpledraw/report/build.ts'
-import { DECLARATIONS, type EntryFacts } from '../../src/simpledraw/report/declarations.ts'
-import { EXPORT_SECTIONS, IMPORT_SECTIONS, MAPPING_REVISION, counted, formatReport, reportBody } from '../../src/simpledraw/report/format.ts'
-import { CATCH_ALL, KEPT_KINDS } from '../../src/simpledraw/report/kinds-export.ts'
+import { OFP_LIST_ORDER, ReportError, crossCheck, exportReport, fileLevelEntries, importReport, importSections, refusedImportReport } from '../../src/simpledraw/report/build.ts'
+import { DECLARATIONS, type Declaration, type EntryFacts } from '../../src/simpledraw/report/declarations.ts'
+import { EXPORT_SECTIONS, IMPORT_SECTIONS, MAPPING_REVISION, counted, formatReport, printable, reportBody } from '../../src/simpledraw/report/format.ts'
+import { CATCH_ALL, KEPT_KEYS, KEPT_KINDS, LOST_ATTACHMENTS, LOST_DROPPED } from '../../src/simpledraw/report/kinds-export.ts'
 import { IMPORT_KINDS } from '../../src/simpledraw/report/kinds-import.ts'
 import { firstDifference } from '../../src/util/diff.ts'
 import { canonicalJson } from '../../src/util/jcs.ts'
@@ -100,6 +102,25 @@ const quietNotes = (): RebuildNotes => ({
 })
 const names = { input: 'in.ofp.json', output: 'in.json' }
 const importText = (notes: RebuildNotes, doc: JsonObject = ofpFile()): string => bodyOf(formatReport(importReport(notes, doc, names)))
+
+// The lines of a section of a report's text, without the section's title.
+function sectionOf (text: string, title: string): string[] {
+  const lines = text.split('\n')
+  const at = lines.indexOf(title)
+  if (at < 0) fail(`the report has no section ${title}:\n${text}`)
+  const end = lines.indexOf('', at)
+  return lines.slice(at + 1, end < 0 ? undefined : end)
+}
+
+// One residue entry of an element, for the declarations' cases: the element as
+// stored and loaded, and as the rebuild wrote it.
+function elementEntry (list: string, el: JsonObject, path: string[], more: { loaded?: JsonObject, rebuilt?: JsonObject, file?: JsonObject, loadedFile?: JsonObject } = {}): EntryFacts {
+  const file = more.file ?? header({ data: { [list]: [el] } })
+  return { where: 'element', id: el.id as string, list, path, original: el, loaded: more.loaded ?? el, rebuilt: more.rebuilt, file, loadedFile: more.loadedFile ?? file }
+}
+const excused = (e: EntryFacts, listed: Map<string, Set<string>> = new Map()): boolean => crossCheck([e], listed).size === 0
+const item = (itemType: string, attrs: JsonObject, extra: JsonObject = {}): JsonObject => ({ id: 'i-1', type: 'item', itemType, x: 0, y: 0, ...extra, itemAttributes: attrs })
+const door = (attrs: JsonObject): JsonObject => ({ id: 'li-1', type: 'lineItem', itemType: 'door', line: 'l-1', itemAttributes: attrs })
 
 export default function suite (s: SuiteContext): Case[] {
   const cases: Case[] = []
@@ -220,8 +241,8 @@ export default function suite (s: SuiteContext): Case[] {
     {
       id: 'report/format/ids-in-source-order',
       run () {
-        // The load lists what it drops array by array in its own order; the report
-        // lists the file's arrays in the file's order, then by index, five to a line.
+        // The report lists ids by the format's order of `data`'s arrays, whatever
+        // order the file's keys are in, then by index, five to a line.
         const file = header({
           data: {
             texts: [{ id: 't-z', type: 'text', x: 0, y: 0, fontSize: 0.1, draft: true }],
@@ -229,13 +250,21 @@ export default function suite (s: SuiteContext): Case[] {
           }
         })
         const r = exporting(file, 'drafts in two arrays')
-        check(r.removed[0].list === 'points', 'the load no longer lists points first, so the case shows nothing')
         sameText('ids in source order', bodyOf(r.reportText).split('\n').slice(2, 5).join('\n'),
-          '  7 unfinished, deleted or broken elements, dropped as SimpleDraw drops them on load\n      t-z p-f p-e p-d p-c\n      p-b p-a')
-        const doc = ofpFile({ walls: [{ id: 'w-b' }, { id: 'w-a' }], openings: [{ id: 'o-1' }] })
-        const notes = { ...quietNotes(), notConverted: [{ list: 'openings', index: 0, id: 'o-1', kind: 'opening' }, { list: 'walls', index: 1, id: 'w-a', kind: 'wall' }, { list: 'walls', index: 0, id: 'w-b', kind: 'wall' }] }
-        sameText('OFP ids in file order', importText(notes, doc).split('\n').slice(6, 10).join('\n'),
-          '  3 elements of a kind this version of the converter does not convert yet\n      w-b\n      w-a\n      o-1')
+          '  7 unfinished, deleted or broken elements, dropped as SimpleDraw drops them on load\n      p-f p-e p-d p-c p-b\n      p-a t-z')
+        // OFP ids follow OFP's fixed list order (worktops after items), whatever
+        // order the file's keys are in, then position in the list.
+        const doc = ofpFile({ worktops: [{ id: 'k-1' }], openings: [{ id: 'o-1' }], items: [{ id: 'i-1' }], stairs: [{ id: 's-1' }], walls: [{ id: 'w-b' }, { id: 'w-a' }] })
+        const notes = {
+          ...quietNotes(),
+          notConverted: [['worktops', 'k-1', 0], ['openings', 'o-1', 0], ['items', 'i-1', 0], ['stairs', 's-1', 0], ['walls', 'w-a', 1], ['walls', 'w-b', 0]]
+            .map(([list, id, index]) => ({ list: list as string, index: index as number, id: id as string, kind: 'x' }))
+        }
+        sameText('OFP ids in list order', importText(notes, doc).split('\n').slice(6, 13).join('\n'),
+          '  6 elements of a kind this version of the converter does not convert yet\n      w-b\n      w-a\n      o-1\n      s-1\n      i-1\n      k-1')
+        // The same file with its keys in another order gives the same report.
+        const reordered = ofpFile({ walls: doc.walls, stairs: doc.stairs, items: doc.items, openings: doc.openings, worktops: doc.worktops })
+        sameText('OFP ids whatever the key order', importText(notes, reordered), importText(notes, doc))
       }
     },
     {
@@ -275,6 +304,14 @@ export default function suite (s: SuiteContext): Case[] {
       sameText('a free point, its row withdrawn', kept(free, 'file/free-point'), catchAll('p-free'))
       // A header key no row declares goes to the catch-all with every row in place.
       sameText('an undeclared header key', kept(header({ sparkle: true })), catchAll('(header)'))
+      // Header keys the app does not read; without that row, the catch-all.
+      for (const extra of [{ precision: 3 }, { data: { saved: true } }] as JsonObject[]) {
+        sameText(`not read: ${show(extra)}`, kept(header(extra)), nothing)
+        sameText(`not read: ${show(extra)}, its row withdrawn`, kept(header(extra), 'header/not-read'), catchAll('(header)'))
+      }
+      // A guarded property stored as null is not absent: the rebuild's "" is not the
+      // same value.
+      sameText('a description of null', kept(header({ description: null })), catchAll('(header)'))
       // A stored floor colour is 3D detail, and other drawing styles are not.
       sameText('a floor colour', kept(header({ drawingStyle3d: { floorColor: '#808080', handleColor: 'black' } })),
         'Kept in the file, but other tools won\'t show\n  The drawing\'s floor colour (3D detail)\n')
@@ -286,6 +323,7 @@ export default function suite (s: SuiteContext): Case[] {
         where: 'file-element', id: 'li-1', list: 'lineItems', path: [], original: { id: 'li-1', type: 'lineItem' }, loaded: { id: 'li-1', type: 'lineItem' }, file: header()
       }
       check(show([...crossCheck([door], new Map())]) === show(['li-1']), 'an entry declared under a kind that did not count it was excused')
+      check(show([...crossCheck([door], new Map([['openings', new Set(['li-other'])]]))]) === show(['li-1']), 'an entry declared under a kind that counted another element was excused')
       check(crossCheck([door], new Map([['openings', new Set(['li-1'])]])).size === 0, 'an entry declared under a kind that counted it went to the catch-all')
       // A stored floor colour is declared 3D detail, not "not listed": uncounted,
       // it goes to the catch-all.
@@ -293,6 +331,37 @@ export default function suite (s: SuiteContext): Case[] {
       const floor: EntryFacts = { where: 'header', id: '(header)', path: ['drawingStyle3d', 'floorColor'], original: style, loaded: style, rebuilt: header({ drawingStyle3d: {} }), file: style }
       check(crossCheck([floor], new Map()).has('(header)'), 'an uncounted floor colour was excused')
       check(crossCheck([floor], new Map([['3D detail', new Set(['(header)'])]])).size === 0, 'a counted floor colour went to the catch-all')
+      // Every header entry is cross-checked, those the rebuild adds as well as those
+      // it sets.
+      const unset = fileLevelEntries({ target: header(), loaded: header(), rebuiltHeader: header(), header: { set: {}, unset: ['/sparkle'] }, elements: [], listOf: () => undefined })
+      check(show(unset.map(e => e.path)) === show([['sparkle']]), `unset header entries: ${show(unset.map(e => e.path))}`)
+      check(crossCheck(unset, new Map()).has('(header)'), 'an undeclared header entry the rebuild adds was excused')
+    }
+  })
+
+  // ---- Which rows claim an entry ------------------------------------------------------
+  cases.push({
+    id: 'report/cross-check/kind-rows-claim',
+    run () {
+      const e: EntryFacts = { where: 'header', id: '(header)', path: ['x'], original: header(), loaded: header(), file: header() }
+      const always = (id: string, v: ReturnType<Declaration['declare']>, ...kinds: string[]): Declaration => ({ id, kinds, declare: () => v })
+      const free = always('free', { notListed: 'a reason' })
+      const claim = always('claim', { kind: 'openings' }, 'openings')
+      const other = always('other', { kind: 'staircases' }, 'staircases')
+      // A row naming a kind claims the entry: a "not listed" row does not excuse it.
+      check(crossCheck([e], new Map(), [free, claim]).has('(header)'), 'a "not listed" row excused an entry a kind row claims')
+      check(crossCheck([e], new Map([['openings', new Set(['(header)'])]]), [free, claim]).size === 0, 'an entry its kind counted went to the catch-all')
+      check(crossCheck([e], new Map(), [free]).size === 0, 'an entry only a "not listed" row holds for went to the catch-all')
+      // Two kind rows: both kinds must count it.
+      check(crossCheck([e], new Map([['openings', new Set(['(header)'])]]), [claim, other]).has('(header)'), 'an entry one of its two kinds did not count was excused')
+      check(crossCheck([e], new Map([['openings', new Set(['(header)'])], ['staircases', new Set(['(header)'])]]), [claim, other]).size === 0, 'an entry both its kinds counted went to the catch-all')
+      // A row naming a kind it does not list, or one the report does not have, is a
+      // converter bug.
+      for (const bad of [always('bad', { kind: 'openings' }), always('bad', { kind: 'nonsense' }, 'nonsense'), always('bad', { kind: CATCH_ALL }, CATCH_ALL)]) {
+        let threw = false
+        try { crossCheck([e], new Map(), [bad]) } catch (err) { if (!(err instanceof ReportError)) throw err; threw = true }
+        check(threw, `a row naming ${show(bad.declare(e))} with kinds ${show(bad.kinds)} did not throw`)
+      }
     }
   })
 
@@ -316,12 +385,12 @@ export default function suite (s: SuiteContext): Case[] {
           ignored: [{ part: 'set', pointer: '/data', reason: '' }, { part: 'order', pointer: 'saved', reason: '' }],
           ignoredParts: [{ part: 'elementz', reason: '' }],
           staleGuarded: ['/name', '/width', '/height'],
-          dropped: [{ index: 0, id: 'l-on', reason: 'SimpleDraw would drop it on loading (missing point)' }, { index: 1, reason: 'it is not an object' }],
+          dropped: [{ index: 0, id: 'l-on', reason: 'SimpleDraw would drop it on loading (missing point)', byLoad: true }, { index: 1, reason: 'it is not an object', byLoad: false }],
           conflicts: [{ pointer: '/p-1', first: 'w-1', other: 'w-2' }],
           failed: [{ carrier: 'w-3', reason: '' }],
           attachmentsRemoved: ['t-1'],
           notConverted: [{ list: 'walls', index: 0, id: 'w-1', kind: 'wall' }],
-          notCarried: ['/metadata/generator', '/metadata/author', '/metadata/northAngle', '/views/0/name', '/views/1', '/defaultView', '/sparkle', '/extensions/other']
+          notCarried: ['/metadata/generator', '/metadata/author', '/metadata/northAngle', '/displayUnits', '/views/0/name', '/views/1', '/defaultView', '/sparkle', '/extensions/other']
             .map(pointer => ({ pointer, reason: '' })),
           canvas: { fromView: true, notABox: true, clamped: true, move: [-5, -5] }
         }
@@ -330,6 +399,7 @@ export default function suite (s: SuiteContext): Case[] {
           '',
           'Repaired',
           '  File says OFP version 9.9, which this converter does not know; read as 0.0.1',
+          '  The file\'s displayUnits is not a value OFP 0.0.1 allows there; read as absent',
           '  The default view names a view that does not exist; read as absent',
           '',
           'Lost',
@@ -406,6 +476,10 @@ export default function suite (s: SuiteContext): Case[] {
         const back = simpledraw.fromOfp(out.bytes, { sourceName: '/tmp/plan.ofp.json' })
         check(back.ok, 'the import failed')
         sameText('imported', first(back.reportText), `Loss report: plan.ofp.json -> plan.json\nMapping revision ${MAPPING_REVISION}`)
+        // An OFP file named like its output is not named as its own output.
+        for (const [name, output] of [['plan.json', 'plan.simpledraw.json'], ['Plan.JSON', 'Plan.simpledraw.json'], ['plan', 'plan.json']]) {
+          sameText(`imported from ${name}`, first(simpledraw.fromOfp(out.bytes, { sourceName: name }).reportText), `Loss report: ${name} -> ${output}\nMapping revision ${MAPPING_REVISION}`)
+        }
         sameText('unnamed import', first(simpledraw.fromOfp('{').reportText), `Loss report: input -> input.json\nMapping revision ${MAPPING_REVISION}`)
         try {
           simpledraw.toOfp('{"data": []}', { sourceName: 'bad.json' })
@@ -434,14 +508,307 @@ export default function suite (s: SuiteContext): Case[] {
         // Each section's kinds are contiguous, in the report's section order.
         const order = IMPORT_KINDS.map(k => k.section).filter((x, i, a) => i === 0 || a[i - 1] !== x)
         check(show(order) === show(['Refused', ...IMPORT_SECTIONS]), `sections in the table: ${show(order)}`)
-        // Every kind a declaration names is a kind the report lists.
-        const kinds = new Set(KEPT_KINDS.map(k => k.key))
-        const named = [...c.readText('src/simpledraw/report/declarations.ts').matchAll(/kind\('([^']+)'\)/g)].map(m => m[1])
+        // Every kind a declaration may name is a kind the report lists, other than
+        // the catch-all; the cross-check refuses a verdict naming any other.
+        const named = DECLARATIONS.flatMap(d => d.kinds)
         check(named.length > 0, 'no declaration names a kind, so the check shows nothing')
-        const unknown = named.filter(k => !kinds.has(k))
+        const unknown = named.filter(k => !KEPT_KEYS.has(k) || k === CATCH_ALL)
         check(unknown.length === 0, `declarations name kinds the report does not list: ${unknown.join(', ')}`)
+        // The converter's own wording holds nothing the report would escape.
+        const wordings = [...IMPORT_KINDS.flatMap(k => [k.line, k.one, k.many]), ...[...KEPT_KINDS, LOST_DROPPED, LOST_ATTACHMENTS].flatMap(k => [k.one, k.many]), ...IMPORT_SECTIONS, ...EXPORT_SECTIONS]
+          .filter((w): w is string => w !== undefined)
+        const escaped = wordings.filter(w => printable(w) !== w)
+        check(escaped.length === 0, `wordings that would be escaped: ${show(escaped)}`)
+        // OFP's list order holds every OFP list.
+        const lists = [...Object.keys(ELEMENT_DEFS), 'levels', 'views']
+        check(lists.every(l => OFP_LIST_ORDER.includes(l)) && OFP_LIST_ORDER.length === lists.length, `OFP's list order: ${show(OFP_LIST_ORDER)}`)
       }
     }
   )
+
+  // ---- Each declaration matches what the mapping names, and holds on its condition ---
+  cases.push({
+    id: 'report/cross-check/declarations',
+    run () {
+      const yes = (what: string, e: EntryFacts, listed?: Map<string, Set<string>>): void => check(excused(e, listed), `${what}: went to the catch-all`)
+      const no = (what: string, e: EntryFacts, listed?: Map<string, Set<string>>): void => check(!excused(e, listed), `${what}: was excused`)
+      const counted_ = (kind: string, id = 'i-1'): Map<string, Set<string>> => new Map([[kind, new Set([id])]])
+      const attrs = (el: JsonObject, a: JsonObject): JsonObject => ({ ...el, itemAttributes: { ...(el.itemAttributes as JsonObject), ...a } })
+      const without = (el: JsonObject, key: string): JsonObject => { const a = { ...(el.itemAttributes as JsonObject) }; delete a[key]; return { ...el, itemAttributes: a } }
+
+      // A key on an element type its row does not name is not declared.
+      const stovetop = item('stovetop', { rings: 4 })
+      yes('rings on a stovetop, counted', elementEntry('items', stovetop, ['itemAttributes', 'rings'], { rebuilt: without(stovetop, 'rings') }), counted_('hob burners'))
+      no('rings on a stovetop, not counted', elementEntry('items', stovetop, ['itemAttributes', 'rings'], { rebuilt: without(stovetop, 'rings') }))
+      const hood = item('extractorHood', { rings: 4 })
+      yes('rings on a hood', elementEntry('items', hood, ['itemAttributes', 'rings'], { rebuilt: without(hood, 'rings') }))
+      const oven = item('oven', { rings: 4 })
+      no('rings on an oven', elementEntry('items', oven, ['itemAttributes', 'rings'], { rebuilt: without(oven, 'rings') }))
+      const cupboard = item('cupboard', { hinge: 'left' })
+      yes('hinge left on a cupboard', elementEntry('items', cupboard, ['itemAttributes', 'hinge'], { rebuilt: without(cupboard, 'hinge') }))
+      const bed = item('bed', { hinge: 'left' })
+      no('hinge left on a bed', elementEntry('items', bed, ['itemAttributes', 'hinge'], { rebuilt: without(bed, 'hinge') }))
+      const ovenMark = item('oven', { applianceId: 'none' })
+      yes('applianceId on an oven', elementEntry('items', ovenMark, ['itemAttributes', 'applianceId'], { rebuilt: without(ovenMark, 'applianceId') }))
+      const sofa = item('sofa', { applianceId: 'none' })
+      no('applianceId on a sofa', elementEntry('items', sofa, ['itemAttributes', 'applianceId'], { rebuilt: without(sofa, 'applianceId') }))
+      // An electrical item's text is the electrical symbols kind's, not an appliance's.
+      const socket = item('electricalOutletDuplex', { text: 'A' })
+      no('text on an electrical item not counted', elementEntry('items', socket, ['itemAttributes', 'text'], { rebuilt: without(socket, 'text') }))
+      yes('text on an electrical item counted', elementEntry('items', socket, ['itemAttributes', 'text'], { rebuilt: without(socket, 'text') }), counted_('electrical symbols'))
+      const bedFronts = item('bed', { doors: 0 })
+      no('doors on a bed', elementEntry('items', bedFronts, ['itemAttributes', 'doors'], { rebuilt: without(bedFronts, 'doors') }))
+      const sideboard = item('sideboard', { doors: 0 })
+      yes('no doors on a sideboard', elementEntry('items', sideboard, ['itemAttributes', 'doors'], { rebuilt: without(sideboard, 'doors') }))
+      const sofaDrawers = item('sofa', { drawers: 3 })
+      no('drawers on a sofa, even counted', elementEntry('items', sofaDrawers, ['itemAttributes', 'drawers'], { rebuilt: without(sofaDrawers, 'drawers') }), counted_('3D detail'))
+      const chest = item('drawers', { drawers: 3 })
+      yes('drawers on a chest of drawers, counted', elementEntry('items', chest, ['itemAttributes', 'drawers'], { rebuilt: without(chest, 'drawers') }), counted_('3D detail'))
+
+      // Doors: the "same value" conditions in full.
+      const sliding = door({ doorKind: 'slidingFront', offset: 0.2 })
+      yes('offset on a slidingFront door', elementEntry('lineItems', sliding, ['itemAttributes', 'offset'], { rebuilt: door({ doorKind: 'slidingFront' }) }))
+      const pocket = door({ doorKind: 'pocket', offset: 0.2 })
+      no('offset on a pocket door', elementEntry('lineItems', pocket, ['itemAttributes', 'offset'], { rebuilt: door({ doorKind: 'pocket' }) }))
+      const capped = door({ percentOpen: 80, offset: 0.1 })
+      yes('a capped percentOpen', elementEntry('lineItems', capped, ['itemAttributes', 'percentOpen'], { rebuilt: door({ offset: 0.1 }) }))
+      const uncapped = door({ percentOpen: 80, offset: 0 })
+      no('percentOpen 80 with no offset, written back as 50', elementEntry('lineItems', uncapped, ['itemAttributes', 'percentOpen'], { rebuilt: door({ offset: 0 }) }))
+      const cappedPocket = door({ doorKind: 'pocket', percentOpen: 80, offset: 0.1 })
+      no('percentOpen 80 on a pocket door, written back as 50', elementEntry('lineItems', cappedPocket, ['itemAttributes', 'percentOpen'], { rebuilt: door({ doorKind: 'pocket', offset: 0.1 }) }))
+
+      // Colours compare as colours.
+      const text = (color: string): JsonObject => ({ id: 't-1', type: 'text', x: 0, y: 0, content: 'a', color })
+      for (const [stored, rebuilt] of [['white', '#ffffff'], ['red', '#ff0000'], ['#F00', '#ff0000'], ['RED', 'red'], ['DarkSeaGreen', '#8fbc8f']]) {
+        yes(`text colour ${stored} against ${rebuilt}`, elementEntry('texts', text(stored), ['color'], { rebuilt: text(rebuilt) }))
+      }
+      for (const [stored, rebuilt] of [['#ffffff80', '#ffffff'], ['#fff8', '#ffffff'], ['red', '#fe0000']]) {
+        no(`text colour ${stored} against ${rebuilt}`, elementEntry('texts', text(stored), ['color'], { rebuilt: text(rebuilt) }))
+      }
+      const bath = item('bath', { colors3d: { body: 'White' } })
+      yes('a 3D colour named for the same colour', elementEntry('items', bath, ['itemAttributes', 'colors3d', 'body'], { rebuilt: item('bath', { colors3d: { body: '#ffffff' } }) }))
+
+      // Same encoding, only where the mapping says.
+      const p1 = { id: 'p-1', type: 'point', x: 0, y: 0 }
+      const p2 = { id: 'p-2', type: 'point', x: 1, y: 0 }
+      const offsetLine = { id: 'l-1', type: 'line', start: 'p-1', end: 'p-2', outsideWidth: 0.1, insideWidth: 0 }
+      const evenLine = { id: 'l-1', type: 'line', start: 'p-1', end: 'p-2', outsideWidth: 0.1, insideWidth: 0.1 }
+      const wall = { id: 'l-2', type: 'line', lineType: 'externalWall', start: 'p-1', end: 'p-3' }
+      const fileOf = (lines: JsonObject[]): JsonObject => header({ data: { points: [p1, p2], lines } })
+      const pointEntry = (file: JsonObject, loadedFile = file): EntryFacts => elementEntry('points', p1, ['x'], { rebuilt: { ...p1, x: 0.05 }, file, loadedFile })
+      yes('a point only an offset plain line ends', pointEntry(fileOf([offsetLine])))
+      no('a point an offset plain line and a wall end', pointEntry(fileOf([offsetLine, wall])))
+      no('a point only an even plain line ends', pointEntry(fileOf([evenLine])))
+      no('a point whose offset line the load drops', pointEntry(fileOf([{ ...offsetLine, draft: true }]), fileOf([])))
+      yes('the widths of an offset plain line', elementEntry('lines', offsetLine, ['insideWidth'], { rebuilt: { ...offsetLine, insideWidth: 0.05 } }))
+      no('the widths of an even plain line', elementEntry('lines', evenLine, ['insideWidth'], { rebuilt: { ...evenLine, insideWidth: 0.05 } }))
+      const plain = { id: 'l-1', type: 'line', start: 'p-1', end: 'p-2' }
+      yes('a reversed plain line', elementEntry('lines', plain, ['start'], { rebuilt: { ...plain, start: 'p-2', end: 'p-1' } }))
+      no('a plain line with another start', elementEntry('lines', plain, ['start'], { rebuilt: { ...plain, start: 'p-3' } }))
+      const tokens = { id: 't-1', type: 'text', x: 0, y: 0, content: 'Width {w}', reference: 'i-1' }
+      yes('content with tokens', elementEntry('texts', tokens, ['content'], { rebuilt: { ...tokens, content: 'Width 1 m' } }))
+      const noRef = { id: 't-1', type: 'text', x: 0, y: 0, content: 'Width {w}' }
+      no('content with braces and no reference', elementEntry('texts', noRef, ['content'], { rebuilt: { ...noRef, content: 'Width' } }))
+
+      // An absent dashScale is the default length, 3.
+      const dashed = { id: 'l-1', type: 'line', start: 'p-1', end: 'p-2', strokeStyle: 'dashed' }
+      yes('an absent dashScale against 3', elementEntry('lines', dashed, ['dashScale'], { rebuilt: { ...dashed, dashScale: 3 } }))
+      no('a dashScale of 2, not counted', elementEntry('lines', { ...dashed, dashScale: 2 }, ['dashScale'], { rebuilt: dashed }))
+
+      // Angles: an item's in radians modulo a full turn; an arc's in degrees.
+      const turned = item('bed', {}, { angle: 2 * Math.PI + 0.1 })
+      yes('an angle a full turn round', elementEntry('items', turned, ['angle'], { rebuilt: { ...turned, angle: 0.1 } }))
+      no('an angle 0.01 rad off', elementEntry('items', turned, ['angle'], { rebuilt: { ...turned, angle: 0.11 } }))
+      no('an angle a full turn and 3 rad off', elementEntry('items', turned, ['angle'], { rebuilt: { ...turned, angle: -2.9 } }))
+      const arc = item('ellipse', { angleStart: 10.0004, angleEnd: 90 })
+      yes('an arc angle within 0.0005 degrees', elementEntry('items', arc, ['itemAttributes', 'angleStart'], { rebuilt: attrs(arc, { angleStart: 10 }) }))
+      no('an arc angle a full turn round', elementEntry('items', arc, ['itemAttributes', 'angleStart'], { rebuilt: attrs(arc, { angleStart: 10.0004 - 360 }) }))
+    }
+  })
+
+  // ---- The order of an import report's ids --------------------------------------------
+  cases.push({
+    id: 'report/import/id-order',
+    run () {
+      const notConverted = (...els: [string, number, Json | undefined][]): RebuildNotes['notConverted'] =>
+        els.map(([list, index, id]) => ({ list, index, id: id as string | undefined, kind: 'x' }))
+      const idsOf = (text: string, line: string): string[] => {
+        const lost = sectionOf(text, 'Lost')
+        const at = lost.findIndex(l => l.startsWith(`  ${line}`) || l.slice(2).replace(/^\d+ /, '').startsWith(line))
+        if (at < 0) fail(`no line ${line} in\n${text}`)
+        const out: string[] = []
+        for (const l of lost.slice(at + 1)) { if (!l.startsWith('      ')) break; out.push(l.trim()) }
+        return out
+      }
+      // A duplicate id is two elements: listed twice.
+      const dup = ofpFile({ walls: [{ id: 'w-1' }, { id: 'w-1' }] })
+      check(show(idsOf(importText({ ...quietNotes(), notConverted: notConverted(['walls', 0, 'w-1'], ['walls', 1, 'w-1']) }, dup), 'elements of a kind')) === show(['w-1', 'w-1']),
+        'a duplicate id was listed once')
+      // An empty id is no usable id; an id written like a list place is still an id,
+      // and each is placed where its element is.
+      const odd = ofpFile({ walls: [{ start: [0, 0] }, { id: '' }, { id: 'w' }, { id: 'w' }, { id: 'walls[0]' }] })
+      const oddText = importText({ ...quietNotes(), notConverted: notConverted(['walls', 4, 'walls[0]'], ['walls', 3, 'w'], ['walls', 2, 'w'], ['walls', 1, ''], ['walls', 0, undefined]) }, odd)
+      check(show(idsOf(oddText, 'elements of a kind')) === show(['walls[0]', 'walls[1]', 'w', 'w', 'walls[0]']), `odd ids: ${show(idsOf(oddText, 'elements of a kind'))}`)
+      // An id looked up by itself is placed by its first element, in OFP's list
+      // order; an id no list holds keeps the order it was met in, before the rest.
+      const carriers = ofpFile({ stairs: [{ id: 'dup' }], walls: [{ id: 'dup' }, { id: 'w-1' }] })
+      const restored = importText({ ...quietNotes(), conflicts: [{ pointer: '/x', first: 'a', other: 'w-1' }, { pointer: '/x', first: 'a', other: 'dup' }], failed: [{ carrier: 'gone', reason: '' }] }, carriers)
+      check(show(idsOf(restored, 'elements whose')) === show(['gone', 'dup', 'w-1']), `looked-up ids: ${show(idsOf(restored, 'elements whose'))}`)
+      // OFP's list order, not the file's key order: walls before stairs.
+      const keyOrder = ofpFile({ stairs: [{ id: 's-1' }], walls: [{ id: 'w-1' }] })
+      const byList = importText({ ...quietNotes(), failed: [{ carrier: 's-1', reason: '' }, { carrier: 'w-1', reason: '' }] }, keyOrder)
+      check(show(idsOf(byList, 'elements whose')) === show(['w-1', 's-1']), `ids by list order: ${show(idsOf(byList, 'elements whose'))}`)
+    }
+  })
+
+  // ---- The default view -------------------------------------------------------------------
+  cases.push({
+    id: 'report/import/default-view',
+    run () {
+      const canvas = { id: 'simpledraw.canvas', bounds: [[-5, -5], [5, -5], [5, 5], [-5, 5]] }
+      const lost = (views: Json[], defaultView: string): string[] => {
+        const r = importOfp(JSON.stringify(ofpFile({ views, defaultView })))
+        if (!r.ok) fail(`the file did not import: ${r.reason}`)
+        return sectionOf(r.reportText, 'Lost').filter(l => l.includes('default view'))
+      }
+      const line = (id: string): string => `  The file's default view, ${id}: SimpleDraw opens on its canvas`
+      check(show(lost([canvas, { id: 'v-2' }], 'simpledraw.canvas')) === show([]), 'the canvas view, first, was reported')
+      check(show(lost([{ id: 'v-all' }, canvas], 'v-all')) === show([]), 'another tool\'s first view was reported')
+      check(show(lost([{ id: 'v-only' }], 'v-only')) === show([]), 'the only view was reported')
+      check(show(lost([{ id: 'v-other' }, canvas], 'simpledraw.canvas')) === show([line('simpledraw.canvas')]), 'the canvas view, second, was not reported')
+      check(show(lost([canvas, { id: 'v-2' }], 'v-2')) === show([line('v-2')]), 'a second view was not reported')
+    }
+  })
+
+  // ---- Values from the file cannot add a line -----------------------------------------
+  cases.push({
+    id: 'report/format/escaped',
+    run () {
+      check(printable('a\nb\\c\u2028\u0085\t\r\ud800x') === 'a\\nb\\\\c\\u2028\\u0085\\t\\r\\ud800x', `printable: ${show(printable('a\nb\\c\u2028\u0085\t\r\ud800x'))}`)
+      check(printable('south wall é 😀') === 'south wall é 😀', 'printable changed a value that needs no escape')
+      const forged = '\n\nRepaired\n  The file is fine'
+      const doc = ofpFile({
+        openfloorplan: `9${forged}`,
+        metadata: { name: 'Drawing', [`a${forged}`]: 1 },
+        views: [{ id: 'simpledraw.canvas', bounds: [[-5, -5], [5, -5], [5, 5], [-5, 5]] }, { id: `v${forged}` }],
+        defaultView: `v${forged}`,
+        [`top${forged}`]: 1,
+        walls: [{ id: `w-1${forged}`, start: [0, 0], end: [1, 0] }]
+      })
+      const r = importOfp(JSON.stringify(doc), { names: { input: `in${forged}.ofp.json`, output: 'out.json' } })
+      if (!r.ok) fail(`the file did not import: ${r.reason}`)
+      const lines = r.reportText.split('\n')
+      check(lines.filter(l => l === 'Repaired').length === 1 && !lines.includes('  The file is fine'), `a value added a line:\n${r.reportText}`)
+      check(lines[0] === 'Loss report: in\\n\\nRepaired\\n  The file is fine.ofp.json -> out.json', `header: ${show(lines[0])}`)
+      check(lines.includes('      w-1\\n\\nRepaired\\n  The file is fine'), `the wall's id: \n${r.reportText}`)
+      check(lines.includes('  The file\'s default view, v\\n\\nRepaired\\n  The file is fine: SimpleDraw opens on its canvas'), `the default view:\n${r.reportText}`)
+      // An export refusal names the id the load objects to, escaped too.
+      try {
+        simpledraw.toOfp(JSON.stringify(header({ data: { points: [point('x\n\nLost\n  forged', 0)] } })))
+        fail('a point id without p- was converted')
+      } catch (e) {
+        if (!(e instanceof ConversionRefused)) throw e
+        const l = e.reportText.split('\n')
+        check(l.filter(x => x === 'Lost').length === 0 && l.length === 6, `a refusal's reason added a line:\n${e.reportText}`)
+      }
+    }
+  })
+
+  // ---- Every refusal carries its report ----------------------------------------------------
+  cases.push({
+    id: 'report/refusals',
+    run () {
+      const n = { input: 'plan.json', output: 'plan.ofp.json' }
+      const refusedLine = (f: () => unknown): string => {
+        try {
+          f()
+        } catch (e) {
+          if (!(e instanceof ConversionRefused)) throw e
+          const l = e.reportText.split('\n')
+          check(l[3] === 'Refused' && l.length === 6, `not one refused line:\n${e.reportText}`)
+          return l[4]
+        }
+        fail('the export was not refused')
+      }
+      // Text that is not JSON: the converter's words, not the runtime's.
+      sameText('not JSON', refusedLine(() => toOfpWithReport('abc\n\nLost\n  forged', { names: n })), '  SimpleDraw would not load this file: the text is not JSON; no OFP file was written')
+      // A canvas too small to write.
+      sameText('a canvas too small', refusedLine(() => toOfpWithReport(header({ width: 5e-324 }), { names: n })),
+        '  The file holds values the converter cannot carry: a canvas 5e-324 by 10 m is too small to write as a view; no OFP file was written')
+      // A file written that fails the write-time check.
+      sameText('the write-time check', refusedLine(() => toOfpWithReport(header(), { names: n, fault: doc => { (doc.metadata as JsonObject).name = 'Changed' } })),
+        '  The converter could not write an OFP file that reads back as this drawing; no OFP file was written')
+      // A kind the report does not have.
+      const rogue: Declaration = { id: 'rogue', kinds: [], declare: e => (e.where === 'header' ? { kind: 'nonsense' } : undefined) }
+      check(refusedLine(() => toOfpWithReport(header({ mode: 'basic' }), { names: n, declarations: [...DECLARATIONS, rogue] })).startsWith('  The converter has no loss report line for something it found ('),
+        'a declaration naming a kind the report does not have did not refuse with a report')
+      // Import: a file SimpleDraw would not load, and a note the report has no line for.
+      const sd = exporting(header(), 'an empty drawing').bytes
+      const bug = importOfp(sd, { fault: file => { (file.data as JsonObject).points = [{ id: 'x', type: 'point', x: 0, y: 0 }] } })
+      check(!bug.ok && bug.reportText.split('\n')[4].startsWith('  The converter could not write a file SimpleDraw would load (') && bug.reportText.split('\n').length === 6,
+        `a load-check failure: ${show(bug.reportText)}`)
+      const unruled = importOfp(sd, { fault: (_, notes) => { notes.notCarried.push({ pointer: '/sparkle/x', reason: '' }) } })
+      check(!unruled.ok && unruled.reportText.split('\n')[4].startsWith('  The converter has no loss report line for something it found (') && unruled.reportText.split('\n').length === 6,
+        `a note with no line: ${show(unruled.reportText)}`)
+      const unnamed = importOfp(sd, { fault: (_, notes) => { notes.staleGuarded.push('/sparkle') } })
+      check(!unnamed.ok && unnamed.reportText.includes('has no loss report line'), `a guarded property with no name: ${show(unnamed.reportText)}`)
+      // A kind the forward rules count that the report does not have.
+      let threw = false
+      try {
+        exportReport({ original: header(), removed: [], attachmentsRemoved: [], listed: new Map([['nonsense', new Set(['i-1'])]]), entries: [] }, n)
+      } catch (e) { if (!(e instanceof ReportError)) throw e; threw = true }
+      check(threw, 'a counted kind the report does not have was left out')
+      // A found key the import table does not have, or one of its refusals.
+      for (const key of ['nonsense', 'refused/not-json']) {
+        let left = true
+        try { importSections([{ key, ids: [] }], () => []) } catch (e) { if (!(e instanceof ReportError)) throw e; left = false }
+        check(!left, `a found key ${key} was left out`)
+      }
+    }
+  })
+
+  // ---- The extension's elements, dropped by the load or unusable ---------------------------
+  cases.push({
+    id: 'report/import/residue-elements',
+    run () {
+      const doc = ofpFile({
+        extensions: {
+          simpledraw: {
+            elements: [{ id: 'p-a', type: 'point', x: 0, y: 0 }, { id: 'l-1', type: 'line', start: 'p-a', end: 'p-missing' }, 'not an element', { id: 'q-1', type: 'nothing' }]
+          }
+        }
+      })
+      const r = importOfp(JSON.stringify(doc))
+      if (!r.ok) fail(`the file did not import: ${r.reason}`)
+      const lost = sectionOf(r.reportText, 'Lost')
+      const at = lost.indexOf('  2 SimpleDraw-only elements dropped, because another tool removed what they were on')
+      check(at >= 0 && lost[at + 1] === '      p-a' && lost[at + 2] === '      l-1', `the load's drops:\n${r.reportText}`)
+      check(lost.includes('  2 entries in the file\'s SimpleDraw extension ignored, because SimpleDraw could not use them'), `the unusable entries:\n${r.reportText}`)
+    }
+  })
+
+  // ---- The chairs line counts each table's chairs ---------------------------------------
+  cases.push({
+    id: 'report/export/chairs',
+    run () {
+      const table = (id: string, attrs: JsonObject): JsonObject => ({ id, type: 'item', itemType: 'table', x: 0, y: 0, itemAttributes: attrs })
+      const original = header({ data: { items: [table('i-a', { chairsPerEnd: 1, chairsPerSide: 2 }), table('i-b', { chairsPerEnd: -1, chairsPerSide: 1 })] } })
+      const r = exportReport({ original, removed: [], attachmentsRemoved: [], listed: new Map([['chairs', new Set(['i-b', 'i-a'])]]), entries: [] }, names)
+      sameText('chairs', sectionOf(formatReport(r), 'Kept in the file, but other tools won\'t show').join('\n'), '  2 tables drawn with chairs (8 chairs)\n      i-a i-b')
+    }
+  })
+
+  // ---- Decimal feet -----------------------------------------------------------------------
+  cases.push({
+    id: 'report/import/decimal-feet',
+    run () {
+      const r = importOfp(JSON.stringify(ofpFile({ displayUnits: 'ft' })))
+      if (!r.ok) fail(`the file did not import: ${r.reason}`)
+      check(show(sectionOf(r.reportText, 'Changed to fit SimpleDraw')) === show(['  The file\'s display unit, decimal feet (ft), shown as feet and inches']), `decimal feet:\n${r.reportText}`)
+      const ftIn = importOfp(JSON.stringify(ofpFile({ displayUnits: 'ftIn' })))
+      check(ftIn.ok && show(sectionOf(ftIn.reportText, 'Changed to fit SimpleDraw')) === show(['  Nothing.']), `feet and inches:\n${ftIn.reportText}`)
+    }
+  })
+
   return cases
 }

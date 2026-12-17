@@ -504,8 +504,8 @@ still makes sense.
 **What an import does not carry** is reported, each by its JSON pointer: metadata
 other than the name and description (a `generator`, say), a display unit
 SimpleDraw does not have, every view but the first `simpledraw.canvas` view and
-any property of that view but its id and bounds, a default view other than it,
-other tools' extensions, and top-level keys OFP does not define. OFP elements of
+any property of that view but its id and bounds, a default view other than the
+file's first view, other tools' extensions, and top-level keys OFP does not define. OFP elements of
 kinds not converted yet are reported by kind.
 
 **The canvas on import** is the axis-aligned box of the `simpledraw.canvas` view's
@@ -569,12 +569,31 @@ mapping the converter implements; an import whose canvas came from the
 `simpledraw.canvas` view says so next. Then the sections, always all of them, an
 empty one saying "Nothing.": for an export "Lost" and "Kept in the file, but other
 tools won't show"; for an import "Repaired", "Lost" and "Changed to fit SimpleDraw".
-A refused conversion's report has one section, "Refused", saying why. Each line is a
-count and a wording, singular or plural by the count, with the ids it counts
-indented beneath in source order (the order of the file's arrays, then index), or a
-line about the file as a whole. An element with no usable id is named
-`<list>[<index>]`. An export report puts five ids on a line; an import report puts
-one, because an OFP id may hold a space before it is repaired.
+A refused conversion's report has one section, "Refused", saying why in the
+converter's own words: never an error's message from elsewhere, such as the
+runtime's JSON parser, which quotes the input and words it by version. Each line is
+a count and a wording, singular or plural by the count, with the ids it counts
+indented beneath, or a line about the file as a whole. An element with no usable id
+(none, not a string, or empty) is named `<list>[<index>]`. An export report puts
+five ids on a line; an import report puts one, because an OFP id may hold a space
+before it is repaired.
+
+**Id order** is the fixed order of the source format's lists, then position within a
+list: SimpleDraw's order of `data`'s arrays (points, lines, curves, lineItems, items,
+texts, ellipses) on export, and OFP's order for keeping the first of two equal ids
+(views, levels, walls, … scaleBars, with `worktops`, which that list leaves out,
+after `items`) on import. Never the order of the file's keys: JSON gives that no
+meaning, and two files that differ only in key order report the same. A duplicate id
+is two elements, listed twice. An id a note names with its element's place sorts by
+that place; one a note names alone sorts by the first element holding it; one no
+list holds (a SimpleDraw id from the extension, a list's name) keeps the order it
+was met in, ahead of the rest.
+
+**Escaping.** Every value printed from a file (a name, an id, a key, a version) is
+written with each backslash doubled and each character that could break a line, or
+look like one, written as JSON writes it (`\n`, `\u2028`; half a surrogate pair
+too). A value can therefore never start a line or a section. The report object the
+API returns holds the values as found; only its text is escaped.
 
 The code is in `src/simpledraw/report/`. `format.ts` writes the text. The kinds are
 data: `kinds-export.ts` and `kinds-import.ts` hold each kind's wording, in the order
@@ -584,15 +603,25 @@ the report lists them. `build.ts` decides what goes on each line.
 original elements, each giving the ids it counts. Independently, every residue entry
 (each header entry, each element of the file residue's `elements`, each entry of an
 element's residue) is looked up in `declarations.ts`. Each row there is a matcher and
-a condition, both code, declaring a kind or "not listed" with a reason. An entry is
-excused when a row that holds says "not listed", or names a kind that counted its
-element. Anything else puts its element under the catch-all, "other SimpleDraw-only
-detail", which the expected reports require to be empty for every sample. So a key no
-row declares, or one declared under a kind that did not count it, cannot pass
-silently. A "rounding" row holds only within half of core's last place; a "same
-value" row only when the value SimpleDraw draws from the stored form equals the one it
-draws from the rebuild's; a "same encoding" row on its matcher alone, its claim
-checked by the drawn-geometry oracle in the tests. The header stands as one element,
+a condition, both code, declaring a kind or "not listed" with a reason. A row matches
+only the element types and keys the mapping names for it, so a key on another type
+(`rings` on an oven) is not declared. A row that holds and names a kind claims the
+entry: it is excused only when every kind so named counted its element, and no "not
+listed" row can excuse it instead. An entry no kind's row claims is excused when a row
+that holds says "not listed". Anything else puts its element under the catch-all,
+"other SimpleDraw-only detail", which the expected reports require to be empty for
+every sample. So a key no row declares, or one declared under a kind that did not
+count it, cannot pass silently. A "rounding" row holds only within half of core's
+last place (an item's angle in radians modulo a full turn; an arc's angles in
+degrees, as written, since their difference is the sweep); a "same value" row only
+when the value SimpleDraw draws from the stored form equals the one it draws from
+the rebuild's, colours compared as the colour they name (a CSS name as its hex
+value, `#rgb` as `#rrggbb`; an alpha byte kept, so never equal to a colour without
+one); a "same encoding" row on its matcher and the condition the mapping states (a
+point that only an offset plain line ends; a plain line the rebuild reversed;
+content with live tokens), its claim checked by the drawn-geometry oracle in the
+tests. Each row lists the kinds it may name, and a verdict naming any other is a
+converter bug. The header stands as one element,
 `(header)`, for the two kinds that can count it: a stored floor colour (3D detail),
 and an undeclared header entry (the catch-all). The declarations are an internal
 option of the export, so a test can withdraw a row and see the catch-all fill.
@@ -602,13 +631,22 @@ the move; content SimpleDraw has no place for (other views, metadata, other tool
 extensions, properties OFP does not define); guarded header entries whose core
 property another tool changed; entries of the converter's own extension it could not
 use; residues not applied; and, while the converter is built kind by kind, elements
-of kinds it does not convert yet. A note with no line in the report is an error, not
-a silence. Within a section, the lines about the file lead, then the element kinds in
+of kinds it does not convert yet. A default view is lost only when it is not the
+file's first view: an OFP reader opens on the first view anyway.
+
+**Nothing found goes unreported.** A note the import report has no line for, a
+counted export kind or a declared kind the report does not have, stops the
+conversion as a converter bug, with a "Refused" report naming it: an import returns
+`ok: false`, an export throws `ConversionRefused`. Within a section, the lines about the file lead, then the element kinds in
 the order of the format's topics, then what OFP holds that SimpleDraw has nowhere to
 put, then what SimpleDraw's own extension could not give back.
 
 The public API (`src/index.ts`) returns each report with its conversion; with no
-source name given, the input is called "input".
+source name given, the input is called "input". An import's output is the input's
+name without `.json` and `.ofp`, plus `.json`, or `<name>.simpledraw.json` where that
+would be the input's own name. Every export refusal, including a failed write-time
+check, throws `ConversionRefused` with its report (`toOfpWithReport` in `export.ts`,
+which a test can drive with a fault).
 
 ## Building kind by kind
 

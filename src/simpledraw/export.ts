@@ -20,7 +20,7 @@ import { rebuild, type RebuildNotes } from './import/rebuild.ts'
 import { unlandedSimpleDrawKinds } from './landed.ts'
 import { ARRAY_OF_TYPE, ELEMENT_ARRAYS, RefusedError, ValueRefusedError, loadSimpleDraw, parseSimpleDraw, type Removed, type Repair } from './load.ts'
 import { canvasFromView, forwardHeader, headerEntries, headerListed, rebuildHeader } from './sections/envelope.ts'
-import { exportReport, fileLevelEntries, type Listed } from './report/build.ts'
+import { ReportError, exportReport, fileLevelEntries, refusedExportReport, type Listed } from './report/build.ts'
 import { HEADER_ID } from './report/kinds-export.ts'
 import type { Declaration } from './report/declarations.ts'
 import { formatReport, type Report } from './report/format.ts'
@@ -42,6 +42,18 @@ export class WriteCheckError extends Error {
   constructor (message: string, pointer?: string) {
     super(message)
     this.pointer = pointer
+  }
+}
+
+// A SimpleDraw file the export did not convert. Nothing is written; the report
+// says why.
+export class ConversionRefused extends Error {
+  readonly report: Report
+  readonly reportText: string
+  constructor (message: string, report: Report) {
+    super(message)
+    this.report = report
+    this.reportText = formatReport(report)
   }
 }
 
@@ -119,6 +131,21 @@ function writeTimeCheck (bytes: Uint8Array, target: JsonObject): string {
     throw new WriteCheckError(`the file written is not valid OFP: ${all.join('; ')}`)
   }
   return checked
+}
+
+// The export as the public API runs it: a file the converter refuses, a file
+// written that fails the write-time check, and something found that the report
+// has no line for each throw a ConversionRefused, which carries a report saying
+// why in the converter's own words.
+export function toOfpWithReport (input: string | Json, options: ExportOptions & { names: { input: string, output: string } }): ExportResult {
+  try {
+    return toOfp(input, options)
+  } catch (e) {
+    if (e instanceof RefusedError) throw new ConversionRefused(e.message, refusedExportReport({ kind: 'refused', reason: e.message }, options.names))
+    if (e instanceof WriteCheckError) throw new ConversionRefused(e.message, refusedExportReport({ kind: 'write-check' }, options.names))
+    if (e instanceof ReportError) throw new ConversionRefused(e.message, refusedExportReport({ kind: 'report', reason: e.message }, options.names))
+    throw e
+  }
 }
 
 export function toOfp (input: string | Json, options: ExportOptions = {}): ExportResult {
