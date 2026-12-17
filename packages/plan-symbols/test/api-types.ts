@@ -1,6 +1,9 @@
 // The public API at the type level, checked by npm run typecheck. Removing or
 // renaming an exported type, or changing a function's signature, fails to
-// compile. The two records are also read at run time by the api suite.
+// compile; so does changing a member of the shapes a renderer relies on (the
+// note, the paint, an opening's wall and jambs). Other types are checked by
+// name here and by their use in the suites. The two records are also read at
+// run time by the api suite.
 
 import type * as api from '../src/index.ts'
 import type {
@@ -34,6 +37,14 @@ export type Signatures = [
   Assert<Equal<typeof api.writeSvgDocument, (d: SymbolDrawing, options?: { padding?: number, pixelsPerMetre?: number, decimals?: number, placement?: Placement }) => string>>,
   Assert<Equal<typeof api.NOTE_CODES, readonly NoteCode[]>>,
   Assert<Equal<typeof api.DASH_PATTERNS, Readonly<Record<DashName, readonly number[]>>>>
+]
+
+/** The shapes a renderer relies on, member by member. */
+export type RendererShapes = [
+  Assert<Equal<Note, { code: NoteCode, message: string }>>,
+  Assert<Equal<SymbolPaint, { stroke?: string, fill?: string | null, background?: string | null, inWall?: string | null, width?: number, dash?: DashName }>>,
+  Assert<Equal<OfpOpeningInput['wall'], { leftWidth: number, rightWidth: number, height: number }>>,
+  Assert<Equal<OfpOpeningInput['jambs'], { start?: boolean, end?: boolean } | undefined>>
 ]
 
 /** Every note code: the type checker refuses a missing key and an extra one. */

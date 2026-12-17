@@ -35,7 +35,7 @@ export type PartName =
   | 'leafInWall' | 'slideArrowInWall' | 'paneInWall'
   // stairs
   | 'outline' | 'tread' | 'travel'
-  // compass rose and scale bar
+  // reserved for the compass rose and scale bar
   | 'background' | 'quarter' | 'needle' | 'block' | 'label' | 'unknownMark'
   // reserved for item symbols
   | 'body' | 'detail' | 'icon'
@@ -44,10 +44,9 @@ interface ShapeBase {
   /** Which mark the primitive belongs to: one thing a reader sees as one (a
    *  leaf with its arcs, arrow, seams and in-wall parts; one sill, head or
    *  glass line; one upright; one "door above" line; a revolving door's drum
-   *  with its wings; one stair line, or the travel line with its head; a
-   *  compass or scale bar's whole drawing). Numbered from 0 in emission order
-   *  within a drawing. Information for callers; nothing in this package
-   *  relies on it. */
+   *  with its wings; one stair line, or the travel line with its head).
+   *  Numbered from 0 in emission order within a drawing. Information for
+   *  callers; nothing in this package relies on it. */
   mark: number
   part: PartName
   stroke?: StrokePaint
@@ -143,7 +142,7 @@ export type NoteCode =
   | 'segment-dropped'
   /** A count, an array's length or the drawing's size over the library's limit. */
   | 'count-capped'
-  /** Scale-bar labels of the wrong length, ignored. */
+  /** Reserved for the scale bar: labels of the wrong length, ignored. */
   | 'labels-ignored'
   /** Nothing to draw. */
   | 'not-drawn'
@@ -151,9 +150,9 @@ export type NoteCode =
   | 'internal-error'
   /** A primitive held a number that is not finite and was dropped. Never expected. */
   | 'non-finite-output'
-  /** An item too small for its symbol, drawn as its box. */
+  /** Reserved for item symbols: an item too small for its symbol, drawn as its box. */
   | 'drawn-as-box'
-  /** An item type with no symbol, drawn as a rectangle. */
+  /** Reserved for item symbols: an item type with no symbol, drawn as a rectangle. */
   | 'unknown-type'
 
 /** A caller acts on `code` and never parses `message`. */
@@ -170,16 +169,15 @@ export interface Note {
 export interface SymbolPaint {
   /** Default '#000000'. */
   stroke?: string
-  /** Filled parts (solid door leaves, compass quarters, scale-bar blocks).
-   *  null: none; each filled part is then stroked instead, so it still shows.
-   *  Default '#000000'. */
+  /** Filled parts (solid door leaves). null: none; each filled part is then
+   *  stroked instead, so it still shows. Default '#000000'. */
   fill?: string | null
-  /** The page colour. It never fills a leaf or a pane. It is the ground under
-   *  a compass rose or scale bar, the stroke of lines drawn over a filled
-   *  leaf, and the default stroke of an opening's parts over the wall fill.
-   *  Passed through unchanged (a CSS variable with a fallback works). null:
-   *  none; lines over a filled leaf are then omitted, and parts over the wall
-   *  fill take the stroke colour. Default '#ffffff'. */
+  /** The page colour. It never fills a leaf or a pane. It is the stroke of
+   *  lines drawn over a filled leaf, and the default stroke of an opening's
+   *  parts over the wall fill. Passed through unchanged (a CSS variable with
+   *  a fallback works). null: none; lines over a filled leaf are then
+   *  omitted, and parts over the wall fill take the stroke colour. Default
+   *  '#ffffff'. */
   background?: string | null
   /** Stroke colour of an opening's parts over the wall fill (`leafInWall`,
    *  `slideArrowInWall`, `paneInWall`). Default: `background`. A caller whose

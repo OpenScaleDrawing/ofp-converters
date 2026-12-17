@@ -85,6 +85,44 @@ test('a primitive holding a non-finite number, or a malformed one, is skipped; b
   assert.doesNotMatch(doc, /NaN|Infinity/)
 })
 
+test('a document whose size overflows falls back to the default frame, says so in a comment, and never writes Infinity', () => {
+  const p: Primitive = { kind: 'line', mark: 0, part: 'leaf', stroke: stroke(), from: { x: 0, y: 0 }, to: { x: 1, y: 2 } }
+  for (const options of [{ padding: 1e308 }, { pixelsPerMetre: 1e308 }, { padding: 1e308, pixelsPerMetre: 1e308 }]) {
+    const doc = writeSvgDocument(drawing(p), options)
+    assert.doesNotMatch(doc, /NaN|Infinity/, JSON.stringify(options))
+    assert.match(doc, /width="240" height="440" viewBox="-0.1 -2.1 1.2 2.2"/, JSON.stringify(options))
+    assert.match(doc, /<!-- [^>]*default[^>]* -->/)
+  }
+  const wide: Primitive = { kind: 'line', mark: 0, part: 'leaf', stroke: stroke(), from: { x: -1e308, y: 0 }, to: { x: 1e308, y: 0 } }
+  const doc = writeSvgDocument(drawing(wide))
+  assert.doesNotMatch(doc, /NaN|Infinity/)
+  assert.match(doc, /width="40" height="40" viewBox="-0.1 -0.1 0.2 0.2"/)
+  assert.match(doc, /<!-- [^>]* -->/)
+  assert.doesNotMatch(writeSvgDocument(drawing(p)), /<!--/, 'no comment when nothing overflows')
+})
+
+test('the writers never throw: a cyclic primitive, or one whose getter throws, is skipped', () => {
+  const good: Primitive = { kind: 'circle', mark: 0, part: 'leaf', stroke: stroke(), center: { x: 0, y: 0 }, radius: 1 }
+  const cyclic = { kind: 'line', mark: 0, part: 'leaf', stroke: stroke(), from: { x: 0, y: 0 }, to: { x: 1, y: 1 } } as Record<string, unknown>
+  cyclic.self = cyclic
+  const getter = { kind: 'line', mark: 0, part: 'leaf', stroke: stroke(), from: { x: 0, y: 0 }, get to (): never { throw new Error('g') } }
+  for (const bad of [cyclic, getter] as unknown as Primitive[]) {
+    let fragment = ''
+    let doc = ''
+    assert.doesNotThrow(() => { fragment = writeSvgFragment(drawing(bad, good)) })
+    assert.doesNotThrow(() => { doc = writeSvgDocument(drawing(bad, good)) })
+    assert.match(fragment, /<circle cx="0" cy="0" r="1"/)
+    assert.doesNotMatch(fragment, /<path/)
+    assert.match(doc, /<circle cx="0" cy="0" r="1"/)
+  }
+})
+
+test('text loses characters XML does not allow: C0 controls other than tab, newline and return, and lone surrogates', () => {
+  const t: Primitive = { ...(text() as Extract<Primitive, { kind: 'text' }>), text: 'a\u0001b\uD800c\tdé😀\uFFFE' }
+  const out = writeSvgFragment(drawing(t))
+  assert.ok(out.includes('>ab' + 'c\tdé😀<'), out)
+})
+
 test('a document flips y itself and frames the drawing with padding', () => {
   const p: Primitive = { kind: 'line', mark: 0, part: 'leaf', stroke: stroke(), from: { x: 0, y: 0 }, to: { x: 1, y: 2 } }
   const doc = writeSvgDocument(drawing(p), { padding: 0.5, pixelsPerMetre: 10 })

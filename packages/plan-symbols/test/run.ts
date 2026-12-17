@@ -10,7 +10,8 @@
 //
 // A file passes only if every leaf test in it passed (a test with subtests is
 // not counted: its result is its children's), none was skipped, todo or
-// cancelled, Node's summary is present and agrees, the process exited 0, and
+// cancelled, Node's summary is present and counts no failure, skip, todo or
+// cancel (its test and pass totals are not compared), the process exited 0, and
 // the file ran exactly the number of leaf tests test/expected-counts.json
 // gives it. Anything else is a failure or did not run, never a pass:
 // - no TAP written: fail if the process exited non-zero (it failed to load or

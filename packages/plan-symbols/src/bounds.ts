@@ -74,10 +74,12 @@ export function primitiveBox (p: Primitive): Bounds {
   return b
 }
 
-/** Box of everything in `primitives`, in their frame; null when nothing is drawn. */
+/** Box of everything in `primitives`, in their frame; null when nothing is
+ *  drawn. An entry that is not an object is skipped. */
 export function drawingBounds (primitives: readonly Primitive[]): Bounds | null {
   const b = emptyBox()
   for (const p of primitives) {
+    if (typeof p !== 'object' || p === null) continue
     const pb = primitiveBox(p)
     if (!isEmptyBox(pb)) addBox(b, pb)
   }

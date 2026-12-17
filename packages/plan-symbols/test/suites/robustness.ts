@@ -228,6 +228,19 @@ test('stairs at the limits: 10^5 segments, 1000 flights of 1000 risers, 1000 win
   assert.ok(Date.now() - started < 10_000, `took ${Date.now() - started} ms`)
 })
 
+test('a staircase up to a billion metres long keeps every outline and its arrowhead', () => {
+  for (const count of [200, 999, 1000]) {
+    const d = noSafetyNet(drawOfpStair({ width: 1, segments: Array.from({ length: count }, () => ({ type: 'flight', risers: 2, length: 1e6 })) }))
+    assert.deepEqual(d.notes, [], `${count} flights`)
+    assert.equal(d.outlines.filter(o => o !== null).length, count, `${count} flights: outlines`)
+    assert.equal(d.primitives.filter(p => p.part === 'travel').length, 2, `${count} flights: the travel line and its head`)
+    const top = count * 1e6
+    assert.ok(d.primitives.some(p => p.kind === 'line' && p.part === 'outline' && Math.abs(p.from.y - top) < 1e-3 && Math.abs(p.to.y - top) < 1e-3 && Math.abs(Math.abs(p.from.x - p.to.x) - 1) < 1e-3), `${count} flights: the top edge`)
+    // Two sides and the top edge, and each flight's bottom edge.
+    assert.equal(d.primitives.filter(p => p.kind === 'line').length, 3 + count, `${count} flights: lines`)
+  }
+})
+
 test('the one count-capped note stays short however many segments are capped: each cause once, with a count', () => {
   const d = noSafetyNet(drawOfpStair({
     width: 0.9,

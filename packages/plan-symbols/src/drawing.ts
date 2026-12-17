@@ -37,6 +37,20 @@ export function finiteOnly (primitives: readonly Primitive[], report: Report): P
   return kept
 }
 
+/** A stair's outlines and travel line under the same rule as primitives: a
+ *  non-finite outline becomes null, a non-finite travel line empty, with a
+ *  `non-finite-output` note; in strict mode, throws instead. */
+function finiteStairFields (b: StairBuild, report: Report): Pick<StairBuild, 'outlines' | 'travel'> {
+  const outlines = b.outlines.map(o => o === null || finiteValue(o) ? o : null)
+  const dropped = outlines.filter((o, i) => o !== b.outlines[i]).length
+  const travelOk = finiteValue(b.travel)
+  if (dropped > 0 || !travelOk) {
+    if (strictFinite) throw new Error('a builder produced a non-finite outline or travel line')
+    report.note('non-finite-output', 'Some of the staircase\'s outlines or its travel line held a number that is not finite and were left out.')
+  }
+  return { outlines, travel: travelOk ? b.travel : [] }
+}
+
 /** Keeps at most MAX_PRIMITIVES, noting the cut. */
 export function budget (primitives: Primitive[], report: Report): Primitive[] {
   if (primitives.length <= MAX_PRIMITIVES) return primitives
@@ -77,7 +91,8 @@ export function runStair (build: (report: Report) => StairBuild): StairDrawing {
   try {
     const b = build(report)
     const primitives = budget(finiteOnly(b.primitives, report), report)
-    return { primitives, notes: report.finish(), bounds: drawingBounds(primitives), outlines: b.outlines, travel: b.travel }
+    const { outlines, travel } = finiteStairFields(b, report)
+    return { primitives, notes: report.finish(), bounds: drawingBounds(primitives), outlines, travel }
   } catch (e) {
     if (e instanceof Unusable) return emptyStair(report.finish())
     return emptyStair([{ code: 'internal-error', message: `The library failed: ${messageOf(e)}` }])

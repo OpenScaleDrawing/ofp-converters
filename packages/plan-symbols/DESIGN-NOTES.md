@@ -105,9 +105,11 @@ ends meet draws nothing). Strokes are centred with butt caps and mitre joins;
 dash arrays are OpenFloorPlan's patterns times the stroke width, or times the
 pixel width when strokes do not scale. Text is written for a y-up group: it is
 un-flipped about its anchor, turned there, and its baseline set 0.3 em below
-the middle of its em box. The writer never throws: bad options take their
-defaults, and a primitive holding a non-finite number, or missing a field, is
-skipped.
+the middle of its em box. Text loses characters XML does not allow. The
+writer never throws: bad options take their defaults, and a primitive holding
+a non-finite number, missing a field, or otherwise unreadable is skipped. A
+document whose size would not be a finite number uses the default padding and
+scale, or failing that an empty frame, and says so in a comment.
 
 ## Openings: reading OpenFloorPlan's properties
 
@@ -278,9 +280,13 @@ the flight's top.
 - A straight segment shorter than 1e-6 m is drawn as nothing and does not
   move the walk, so the segments either side meet on one line; a segment that
   is drawn but too narrow to have an area still moves the walk. Points closer
-  than 1e-9 m, or 1e-9 × the walk's largest coordinate where that is more,
-  count as one, so the tolerance stays above double precision at the 1e6 m
-  length limit. A staircase with
+  than 1e-9 × the walk's largest coordinate count as one, with that
+  coordinate taken as at least 1 m and at most 1e6 m: so 1e-9 m for a stair
+  of ordinary size, growing to stay above double precision, and at most
+  1 mm. One segment's length is limited to 1e6 m but the walk's extent is
+  not (up to 1000 segments), so the cap is what keeps a walk of many long
+  segments from swallowing its own lines and arrowhead; in such a walk a
+  segment less than 1 mm wide or long is drawn as nothing. A staircase with
   nothing to draw is an empty drawing noted `not-drawn`.
 
 ## Stairs: every line drawn once

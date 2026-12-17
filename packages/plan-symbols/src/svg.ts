@@ -11,8 +11,13 @@ import type { Bounds, PathSegment, Placement, Primitive, ShapePrimitive, SvgFrag
 
 const TWO_PI = 2 * Math.PI
 
+/** Characters XML 1.0 does not allow: C0 controls other than tab, newline
+ *  and return; lone surrogates; U+FFFE and U+FFFF. */
+const NOT_XML = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g
+
+/** Escapes text for XML, dropping characters XML does not allow. */
 export function escapeXml (s: string): string {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  return s.replace(NOT_XML, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;').replace(/'/g, '&apos;')
 }
 
@@ -150,12 +155,22 @@ function element (w: Writer, p: Primitive): string {
   }
 }
 
-/** A malformed caller-built primitive (a missing field) is skipped. */
+/** A primitive holding a non-finite number, or a malformed caller-built one
+ *  (a missing field, a cycle, a getter that throws), is skipped. */
 function safeElement (w: Writer, p: Primitive): string {
   try {
-    return element(w, p)
+    return isFinitePrimitive(p) ? element(w, p) : ''
   } catch {
     return ''
+  }
+}
+
+/** Whether a primitive is finite and can be boxed; never throws. */
+function usable (p: Primitive): boolean {
+  try {
+    return isFinitePrimitive(p) && drawingBounds([p]) !== null
+  } catch {
+    return false
   }
 }
 
@@ -179,24 +194,19 @@ export function writeSvgFragment (d: SymbolDrawing, options?: SvgFragmentOptions
     }
   }
   const primitives = Array.isArray(d?.primitives) ? d.primitives : []
-  const body = primitives.filter(isFinitePrimitive).map(p => safeElement(w, p)).filter(s => s !== '')
+  const body = primitives.map(p => safeElement(w, p)).filter(s => s !== '')
   return `<g${attrs.length > 0 ? ' ' + attrs.join(' ') : ''}>${body.length > 0 ? '\n' + body.join('\n') + '\n' : ''}</g>`
 }
 
-/** A whole SVG document (it flips y itself), for galleries and tests. */
+/** A whole SVG document (it flips y itself), for galleries and tests. When
+ *  the options and the drawing's extent give a size that is not a finite
+ *  number, the default padding and scale are used, and failing that an empty
+ *  frame; a comment in the document says so. */
 export function writeSvgDocument (d: SymbolDrawing, options?: { padding?: number, pixelsPerMetre?: number, decimals?: number, placement?: Placement }): string {
   const o = typeof options === 'object' && options !== null ? options : {}
-  const padding = finitePositive(o.padding, 0.1)
-  const ppm = finitePositive(o.pixelsPerMetre, 200)
   const placement = validPlacement(o.placement)
-  const primitives = Array.isArray(d?.primitives) ? d.primitives.filter(isFinitePrimitive) : []
-  let box: Bounds | null = drawingBounds(primitives.filter(p => {
-    try {
-      return drawingBounds([p]) !== null
-    } catch {
-      return false
-    }
-  }))
+  const primitives = Array.isArray(d?.primitives) ? d.primitives.filter(usable) : []
+  let box: Bounds | null = drawingBounds(primitives)
   if (box !== null && placement !== undefined) {
     const placed = emptyBox()
     for (const q of [{ x: box.minX, y: box.minY }, { x: box.maxX, y: box.minY }, { x: box.maxX, y: box.maxY }, { x: box.minX, y: box.maxY }]) {
@@ -204,13 +214,35 @@ export function writeSvgDocument (d: SymbolDrawing, options?: { padding?: number
     }
     box = placed
   }
-  const b = box ?? { minX: 0, minY: 0, maxX: 0, maxY: 0 }
-  const minX = b.minX - padding
-  const maxY = b.maxY + padding
-  const width = b.maxX - b.minX + 2 * padding
-  const height = b.maxY - b.minY + 2 * padding
+  const given = { padding: finitePositive(o.padding, DEFAULT_PADDING), ppm: finitePositive(o.pixelsPerMetre, DEFAULT_PPM) }
+  const defaults = { padding: DEFAULT_PADDING, ppm: DEFAULT_PPM }
+  const empty = { minX: 0, minY: 0, maxX: 0, maxY: 0 }
+  const b = box ?? empty
+  let frame = frameOf(b, given)
+  let comment = ''
+  if (frame === null) {
+    frame = frameOf(b, defaults)
+    comment = frame !== null
+      ? 'The padding and scale asked for give a document size that is not a finite number, so the default padding and scale are used.'
+      : 'The drawing is too large for a document size that is a finite number, so the default frame is used and the drawing lies outside it.'
+    frame ??= frameOf(empty, defaults) as Frame
+  }
   const w = makeWriter(o.decimals, undefined, false)
   const fragment = writeSvgFragment({ primitives, notes: [], bounds: null }, { decimals: o.decimals, placement })
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w.n(width * ppm)}" height="${w.n(height * ppm)}" viewBox="${w.n(minX)} ${w.n(-maxY)} ${w.n(width)} ${w.n(height)}">\n` +
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w.n(frame.pxWidth)}" height="${w.n(frame.pxHeight)}" viewBox="${w.n(frame.minX)} ${w.n(-frame.maxY)} ${w.n(frame.width)} ${w.n(frame.height)}">\n` +
+    (comment === '' ? '' : `<!-- ${comment} -->\n`) +
     `<g transform="scale(1,-1)">\n${fragment}\n</g>\n</svg>\n`
+}
+
+const DEFAULT_PADDING = 0.1
+const DEFAULT_PPM = 200
+
+interface Frame { minX: number, maxY: number, width: number, height: number, pxWidth: number, pxHeight: number }
+
+/** The document's frame, or null when any of its numbers is not finite. */
+function frameOf (b: Bounds, o: { padding: number, ppm: number }): Frame | null {
+  const width = b.maxX - b.minX + 2 * o.padding
+  const height = b.maxY - b.minY + 2 * o.padding
+  const f = { minX: b.minX - o.padding, maxY: b.maxY + o.padding, width, height, pxWidth: width * o.ppm, pxHeight: height * o.ppm }
+  return Object.values(f).every(Number.isFinite) ? f : null
 }

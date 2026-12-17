@@ -4,7 +4,7 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { budget, finiteOnly, runSymbol, setStrictFinite } from '../../src/drawing.ts'
+import { budget, finiteOnly, runStair, runSymbol, setStrictFinite, type StairBuild } from '../../src/drawing.ts'
 import { arcBox, BoxIndex, segmentCovered } from '../../src/geometry.ts'
 import {
   clampedNumber, MAX_PRIMITIVES, optionalEnum, optionalNumber, readCount, readJambs, Report,
@@ -199,6 +199,30 @@ test('in strict mode a non-finite primitive throws, and the entry point reports 
   assert.deepEqual(d.primitives, [])
   assert.equal(d.bounds, null)
   assert.deepEqual(d.notes.map(n => n.code), ['internal-error'])
+})
+
+test('a stair\'s outlines and travel pass the same finiteness check: a non-finite outline becomes null and travel empty, noted; strict mode throws', () => {
+  const build = (): StairBuild => ({
+    primitives: [line([0, 0], [1, 1])],
+    outlines: [[{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }], [{ x: Number.NaN, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }], null],
+    travel: [{ x: 0, y: 0 }, { x: 0, y: Infinity }]
+  })
+  setStrictFinite(false)
+  try {
+    const d = runStair(build)
+    assert.equal(d.primitives.length, 1)
+    assert.deepEqual(d.outlines.map(o => o === null ? null : o.length), [3, null, null])
+    assert.deepEqual(d.travel, [])
+    assert.deepEqual(d.notes.map(n => n.code), ['non-finite-output'])
+  } finally {
+    setStrictFinite(true)
+  }
+  assert.deepEqual(runStair(build).notes.map(n => n.code), ['internal-error'])
+})
+
+test('drawingBounds skips entries that are not primitives', () => {
+  assertBox(drawingBounds([null, line([0, 0], [1, 2]), undefined, 3] as unknown as Primitive[]), [0, 0, 1, 2], 'skipping')
+  assert.equal(drawingBounds([null] as unknown as Primitive[]), null)
 })
 
 test('a builder that throws gives an empty drawing with one internal-error note', () => {
