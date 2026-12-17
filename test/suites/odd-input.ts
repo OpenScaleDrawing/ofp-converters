@@ -117,6 +117,20 @@ export default function suite (): Case[] {
           check(back.reportText.includes('element whose SimpleDraw-only detail could not be restored\n      l-NpWallA001'), `ids[0] ${show(name)}: ${back.reportText}`)
           c.count(1)
         }
+        // A line's id is not checked for a prefix, so a wall may have one in a
+        // point's form; a name equal to it names that wall, not a point.
+        const pointFormed = exporting(drawing({
+          points: [point('p-NpStart001', 0, 0), point('p-NpCorner01', 4, 0), point('p-NpOther001', 0, 4), point('p-NpOther002', 4, 4)],
+          lines: [externalWall('l-NpWallA001', 'p-NpStart001', 'p-NpCorner01'), externalWall('p-NpWallC001', 'p-NpOther001', 'p-NpOther002')]
+        }), 'a wall whose id has a point\'s form')
+        const doc = JSON.parse(JSON.stringify(pointFormed.ofp)) as JsonObject
+        ;(extensionOf(walls(doc).find(w => w.id === 'l-NpWallA001')!)!.ids as string[])[0] = 'p-NpWallC001'
+        const named = importOfp(JSON.stringify(doc))
+        if (!named.ok) fail(`ids[0] naming a wall in a point's form: the import was refused: ${named.reason}`)
+        check(named.notes.failed.length === 1 && named.notes.failed[0].carrier === 'l-NpWallA001' && lines(named.simpledraw).find(l => l.id === 'l-NpWallA001')?.start !== 'p-NpWallC001',
+          `ids[0] naming a wall in a point's form: failed ${show(named.notes.failed)}, lines ${show(lines(named.simpledraw))}`)
+        c.count(1)
+
         const fine = withName('p-NpRenamed1')
         if (!fine.ok) fail(`a point name: the import was refused: ${fine.reason}`)
         check(lines(fine.simpledraw).find(l => l.id === 'l-NpWallA001')?.start === 'p-NpRenamed1' && fine.notes.failed.length === 0, `a point name: ${show(lines(fine.simpledraw))}, failed ${show(fine.notes.failed)}`)
