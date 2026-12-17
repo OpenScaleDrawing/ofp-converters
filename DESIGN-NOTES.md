@@ -596,7 +596,8 @@ description, units, canvas).
 written with each backslash doubled and each character that could break a line, or
 look like one, written as JSON writes it (`\n`, `\u2028`; half a surrogate pair
 too). A value can therefore never start a line or a section. The report object the
-API returns holds the values as found; only its text is escaped.
+API returns holds the values as found; only its text is escaped, and the message of
+the error a refused export throws, which can quote the same values.
 
 The code is in `src/simpledraw/report/`. `format.ts` writes the text. The kinds are
 data: `kinds-export.ts` and `kinds-import.ts` hold each kind's wording, in the order

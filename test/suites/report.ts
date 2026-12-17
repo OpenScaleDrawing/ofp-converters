@@ -765,6 +765,8 @@ export default function suite (s: SuiteContext): Case[] {
         if (!(e instanceof ConversionRefused)) throw e
         const l = e.reportText.split('\n')
         check(l.filter(x => x === 'Lost').length === 0 && l.length === 6, `a refusal's reason added a line:\n${e.reportText}`)
+        // The error's message is escaped as the report is.
+        check(e.message.includes(printable('x\n\nLost\n  forged')) && !e.message.includes('\n'), `the refusal's message: ${show(e.message)}`)
       }
     }
   })

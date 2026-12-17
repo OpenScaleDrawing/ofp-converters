@@ -23,7 +23,7 @@ import { canvasFromView, forwardHeader, headerEntries, headerListed, rebuildHead
 import { ReportError, exportReport, fileLevelEntries, refusedExportReport, type Listed } from './report/build.ts'
 import { HEADER_ID } from './report/kinds-export.ts'
 import type { Declaration } from './report/declarations.ts'
-import { formatReport, type Report } from './report/format.ts'
+import { formatReport, printable, type Report } from './report/format.ts'
 import { freePoints } from './sections/points.ts'
 
 // A file holding kinds this build does not convert yet.
@@ -46,12 +46,13 @@ export class WriteCheckError extends Error {
 }
 
 // A SimpleDraw file the export did not convert. Nothing is written; the report
-// says why.
+// says why. The message is escaped as the report's text is, since it can hold the
+// file's values.
 export class ConversionRefused extends Error {
   readonly report: Report
   readonly reportText: string
   constructor (message: string, report: Report) {
-    super(message)
+    super(printable(message))
     this.report = report
     this.reportText = formatReport(report)
   }
