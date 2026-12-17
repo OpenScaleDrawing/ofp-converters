@@ -281,19 +281,16 @@
     "from": 10
   },
   "forward/free-point/report": {
-    "from": 6,
-    "deferred": "the fixture holds a wall, which the converter first converts at step 6",
+    "from": 5,
     "files": [
       "test/expected/reports/forward/free-point.txt"
     ]
   },
   "forward/free-point/round-trip": {
-    "from": 6,
-    "deferred": "the fixture holds a wall, which the converter first converts at step 6"
+    "from": 5
   },
   "forward/free-point/validation": {
-    "from": 6,
-    "deferred": "the fixture holds a wall, which the converter first converts at step 6"
+    "from": 5
   },
   "forward/head-to-head-corner/corner-written": {
     "from": 6
@@ -2971,6 +2968,9 @@
   "sample/02/edit-isolation": {
     "from": 13,
     "suite": "slow"
+  },
+  "sample/02/edit-wins": {
+    "from": 6
   },
   "sample/02/report": {
     "from": 6,

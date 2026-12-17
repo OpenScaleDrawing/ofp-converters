@@ -1,0 +1,283 @@
+// Walls, their points and joins, and plain texts: what the forward fixtures and
+// samples whole at this step show beyond a round trip. The corner, the walls of no
+// length and the mitre fallback written as the mapping says; P20's threshold both
+// ways; the write-time check made to fail by dropping an element's residue entry,
+// a shared point's entries, and `order`; and an edit another tool makes winning
+// over the residue.
+
+import { check, fail, type Case, type SuiteContext } from '../lib/case.ts'
+import { exporting, importing, notesProblems, samplePaths } from '../lib/convert.ts'
+import { residue as residueOf } from '../lib/residues.ts'
+import { toOfp, WriteCheckError } from '../../src/simpledraw/export.ts'
+import { importOfp } from '../../src/simpledraw/import/index.ts'
+import { firstDifference } from '../../src/util/diff.ts'
+import { canonicalJson } from '../../src/util/jcs.ts'
+import { clone, isJsonObject, jsonEqual, type Json, type JsonObject } from '../../src/util/json.ts'
+
+const show = (v: unknown): string => JSON.stringify(v)
+const FORWARD = 'test/fixtures/simpledraw/forward'
+
+const walls = (doc: JsonObject): JsonObject[] => (Array.isArray(doc.walls) ? doc.walls : []) as JsonObject[]
+const wall = (doc: JsonObject, id: string): JsonObject => {
+  const w = walls(doc).find(x => x.id === id)
+  if (w === undefined) fail(`no wall ${id} in ${show(walls(doc).map(x => x.id))}`)
+  return w
+}
+const connections = (w: JsonObject): JsonObject[] => (Array.isArray(w.connections) ? w.connections : []) as JsonObject[]
+const fileElements = (doc: JsonObject): JsonObject[] => {
+  const ext = isJsonObject(doc.extensions) && isJsonObject(doc.extensions.simpledraw) ? doc.extensions.simpledraw : {}
+  return (Array.isArray(ext.elements) ? ext.elements : []) as JsonObject[]
+}
+const counted = (r: ReturnType<typeof toOfp>, kind: string): string[] =>
+  r.report.sections.flatMap(s => s.lines).filter(l => l.text.includes(kind)).flatMap(l => l.ids ?? [])
+
+function sameFile (what: string, got: Json, want: Json): void {
+  if (canonicalJson(got) !== canonicalJson(want)) fail(`${what}: differs at ${show(firstDifference(got, want))}`)
+}
+
+// A drawing as the app saves one, with the elements given.
+const drawing = (data: JsonObject): JsonObject => ({
+  name: 'Walls', description: '', width: 20, height: 20, units: 'm', mode: 'floorplan', data, formatVersion: 4
+})
+const point = (id: string, x: number, y: number): JsonObject => ({ id, type: 'point', x, y, draft: false })
+const externalWall = (id: string, start: string, end: string, extra: JsonObject = {}): JsonObject =>
+  ({ id, type: 'line', start, end, draft: false, lineType: 'externalWall', fixedDirection: true, outsideWidth: 0.3, ...extra })
+
+// Two 5 m external walls meeting head to tail at (0, 0), the second turned by
+// `degrees` from the first's direction.
+function bend (degrees: number): JsonObject {
+  const a = degrees * Math.PI / 180
+  return drawing({
+    points: [point('p-BendStart1', -5, 0), point('p-BendCorner', 0, 0), point('p-BendEnd001', 5 * Math.cos(a), 5 * Math.sin(a))],
+    lines: [externalWall('l-BendWallA1', 'p-BendStart1', 'p-BendCorner'), externalWall('l-BendWallB1', 'p-BendCorner', 'p-BendEnd001')]
+  })
+}
+
+export default function suite (s: SuiteContext): Case[] {
+  const fixture = (c: Parameters<Case['run']>[0], id: string): JsonObject => c.parseJson(c.readText(`${FORWARD}/${id}.json`), id) as JsonObject
+  const sample = (c: Parameters<Case['run']>[0], n: string): JsonObject => {
+    const rel = samplePaths(s.root).get(n)
+    if (rel === undefined) fail(`there is no sample ${n}`)
+    return c.parseJson(c.readText(rel), rel) as JsonObject
+  }
+
+  // Exports `input` with `fault` applied to the finished document, and requires the
+  // write-time check to stop it at a pointer into the element named.
+  const stopped = (input: JsonObject, what: string, fault: (doc: JsonObject) => void, within: RegExp): void => {
+    try {
+      toOfp(input, { fault })
+    } catch (e) {
+      if (!(e instanceof WriteCheckError)) throw e
+      check(e.pointer !== undefined && within.test(e.pointer), `${what}: stopped at ${show(e.pointer)}, not inside ${within}: ${e.message}`)
+      return
+    }
+    fail(`${what}: the export wrote the file`)
+  }
+
+  return [
+    {
+      id: 'forward/head-to-head-corner/corner-written',
+      run (c) {
+        const r = exporting(fixture(c, 'head-to-head-corner'), 'head-to-head-corner')
+        const a = connections(wall(r.ofp, 'l-HhWallA001'))
+        const b = connections(wall(r.ofp, 'l-HhWallB001'))
+        check(a.length === 0, `l-HhWallA001 states ${show(a)}`)
+        check(show(b) === show([{ at: 'end', to: 'l-HhWallA001', toEnd: 'end' }]), `l-HhWallB001 states ${show(b)}, not the corner at both walls' ends`)
+        c.count(1)
+      }
+    },
+    {
+      id: 'forward/zero-length-wall-fresh-points-door/kept-in-elements',
+      run (c) {
+        const input = fixture(c, 'zero-length-wall-fresh-points-door')
+        const r = exporting(input, 'zero-length-wall-fresh-points-door')
+        check(walls(r.ofp).length === 0 && !Object.hasOwn(r.ofp, 'openings'), `the wall of no length has a core form: ${show({ walls: r.ofp.walls, openings: r.ofp.openings })}`)
+        const kept = fileElements(r.ofp)
+        const data = input.data as JsonObject
+        const want = [...(data.points as JsonObject[]), ...(data.lines as JsonObject[]), ...(data.lineItems as JsonObject[])]
+        check(jsonEqual(kept, want), `the file residue's elements are ${show(kept.map(e => e.id))}, not the wall, its two points and its door as written`)
+        const back = importing(r.bytes, 'zero-length-wall-fresh-points-door')
+        const problems = notesProblems(back.notes)
+        check(problems.length === 0, `the import noted ${problems.join('; ')}`)
+        check(show(counted(r, 'door or window')) === show(['li-ZfDoor0001']), `openings counted ${show(counted(r, 'door or window'))}`)
+        c.count(kept.length)
+      }
+    },
+    {
+      id: 'forward/zero-length-wall-shared-end/end-unconnected',
+      run (c) {
+        const r = exporting(fixture(c, 'zero-length-wall-shared-end'), 'zero-length-wall-shared-end')
+        check(walls(r.ofp).length === 1, `walls: ${show(walls(r.ofp).map(w => w.id))}`)
+        check(connections(wall(r.ofp, 'l-ZsWall0001')).length === 0, `l-ZsWall0001 states ${show(connections(wall(r.ofp, 'l-ZsWall0001')))}`)
+        const kept = fileElements(r.ofp).map(e => e.id)
+        check(show(kept) === show(['p-ZsZeroEnd1', 'l-ZsZero0001', 'li-ZsDoor0001']), `the file residue's elements are ${show(kept)}: the shared point comes back with the wall that uses it`)
+        check(show(counted(r, 'wall or line corner')) === show(['l-ZsWall0001']), `wall corners counted ${show(counted(r, 'corner'))}`)
+        c.count(1)
+      }
+    },
+    {
+      // Two walls whose corner offset is longer than 7.5 times their width at both
+      // ends: SimpleDraw cuts both square, as OFP draws free ends, so no connection.
+      // Built either side of the ratio too: a bend of 164.7 degrees mitres (offset
+      // 7.44 widths), one of 164.9 does not (7.56).
+      id: 'tolerance/mitre-fallback/both-square',
+      run (c) {
+        const r = exporting(fixture(c, 'mitre-fallback-both-square'), 'mitre-fallback-both-square')
+        check(walls(r.ofp).every(w => connections(w).length === 0), `connections: ${show(walls(r.ofp).map(w => w.connections))}`)
+        check(counted(r, 'corner').length === 0, `wall corners counted ${show(counted(r, 'corner'))}`)
+        const inside = exporting(bend(164.7), 'a bend of 164.7 degrees')
+        check(connections(wall(inside.ofp, 'l-BendWallB1')).length === 1 && counted(inside, 'corner').length === 0, `164.7 degrees: ${show(walls(inside.ofp).map(w => w.connections))}, corners ${show(counted(inside, 'corner'))}`)
+        const outside = exporting(bend(164.9), 'a bend of 164.9 degrees')
+        check(walls(outside.ofp).every(w => connections(w).length === 0), `164.9 degrees: ${show(walls(outside.ofp).map(w => w.connections))}`)
+        c.count(3)
+      }
+    },
+    {
+      // One end cut square (its corner offset is longer than the wall), the other
+      // mitred: a corner, and both walls drawn differently.
+      id: 'tolerance/mitre-fallback/one-square',
+      run (c) {
+        const r = exporting(fixture(c, 'mitre-fallback-one-square'), 'mitre-fallback-one-square')
+        const b = connections(wall(r.ofp, 'l-MoWallB001'))
+        check(show(b) === show([{ at: 'start', to: 'l-MoWallA001', toEnd: 'end' }]), `l-MoWallB001 states ${show(b)}`)
+        check(show(counted(r, 'corner')) === show(['l-MoWallA001', 'l-MoWallB001']), `wall corners counted ${show(counted(r, 'corner'))}`)
+        c.count(1)
+      }
+    },
+    ...([['inside', 'p20-internal-015', 'internalWall'], ['outside', 'p20-external-016', 'externalWall']] as const).map(([side, id, lineType]): Case => ({
+      // A wall 0.15 m thick in total is internal, 0.16 m external: the rebuild
+      // gives each its stored type, so neither residue holds one; and another
+      // tool's wall of each thickness comes in as that type.
+      id: `tolerance/p20/${side}`,
+      run (c) {
+        const r = exporting(fixture(c, id), id)
+        const w = walls(r.ofp)[0]
+        const res = residueOf(w)
+        const pointers = res === undefined ? [] : [...Object.keys(res.set ?? {}), ...(res.unset ?? [])]
+        check(!pointers.some(p => p.endsWith('/lineType') || p.endsWith('/fixedDirection')), `${id}: the residue holds ${show(pointers)}`)
+        const bare = clone(r.ofp)
+        for (const x of walls(bare)) delete x.extensions
+        const back = importing(JSON.stringify(bare), `${id} with no residue`)
+        const lines = (back.simpledraw.data as JsonObject).lines as JsonObject[]
+        check(lines.length === 1 && lines[0].lineType === lineType && (lines[0].fixedDirection === true) === (lineType === 'externalWall'),
+          `another tool's wall of ${(w.leftWidth as number) + (w.rightWidth as number)} m came in as ${show(lines)}`)
+        c.count(1)
+      }
+    })),
+    {
+      // Dropping one entry of an element's residue: a residue entry where the
+      // sample has one, else its `ids`.
+      id: 'fault/element/residue-entry-dropped',
+      run (c) {
+        for (const n of ['01', '02', '03', '04']) {
+          const input = sample(c, n)
+          const r = exporting(input, `sample ${n}`)
+          const carrier = walls(r.ofp).find(w => { const x = residueOf(w); return x !== undefined && (x.unset !== undefined || x.set !== undefined) }) ?? walls(r.ofp).find(w => residueOf(w)?.ids !== undefined)
+          if (carrier === undefined) fail(`sample ${n} has no wall with a residue`)
+          const id = carrier.id as string
+          const lines = (input.data as JsonObject).lines as JsonObject[]
+          const at = lines.findIndex(l => l.id === id)
+          const drop = (doc: JsonObject): void => {
+            const res = residueOf(wall(doc, id))!
+            if (res.unset !== undefined) { res.unset = res.unset.slice(1); if (res.unset.length === 0) delete res.unset } else if (res.set !== undefined) { delete res.set[Object.keys(res.set)[0]] } else delete res.ids
+          }
+          const within = residueOf(carrier)!.unset !== undefined || residueOf(carrier)!.set !== undefined ? new RegExp(`^/data/lines/${at}(/|$)`) : /^\/data\/(lines|points)(\/|$)/
+          stopped(input, `sample ${n}, ${id}'s residue less one entry`, drop, within)
+          c.count(1)
+        }
+      }
+    },
+    {
+      // A point two walls share restores its own entries from both: dropping them
+      // from one still gives the original back; dropping them from both does not.
+      id: 'fault/shared-point/entry-dropped',
+      run (c) {
+        const input = sample(c, '02')
+        const lines = (input.data as JsonObject).lines as JsonObject[]
+        const shared = lines[0].end as string
+        const points = (input.data as JsonObject).points as JsonObject[]
+        const at = points.findIndex(p => p.id === shared)
+        delete points[at].draft
+        const r = exporting(input, `sample 02 with ${shared} stored without draft`)
+        const holders = walls(r.ofp).filter(w => (residueOf(w)?.unset ?? []).includes(`/${shared}/draft`))
+        check(holders.length === 2, `${holders.length} walls hold ${shared}'s entry, not the 2 that share it: ${show(walls(r.ofp).map(w => residueOf(w)))}`)
+        const without = (doc: JsonObject, id: string): void => {
+          const res = residueOf(wall(doc, id))!
+          res.unset = res.unset!.filter(p => p !== `/${shared}/draft`)
+          if (res.unset.length === 0) delete res.unset
+        }
+        exporting(input, 'one carrier without the shared point\'s entry', { fault: d => without(d, holders[0].id as string) })
+        stopped(input, 'both carriers without the shared point\'s entry', d => { for (const h of holders) without(d, h.id as string) }, new RegExp(`^/data/points/${at}(/|$)`))
+        c.count(2)
+      }
+    },
+    {
+      id: 'fault/order/entry-dropped',
+      run (c) {
+        const input = fixture(c, 'order-injection-points')
+        const r = exporting(input, 'order-injection-points')
+        const order = isJsonObject(r.ofp.extensions) && isJsonObject(r.ofp.extensions.simpledraw) ? r.ofp.extensions.simpledraw.order : undefined
+        check(isJsonObject(order) && Array.isArray(order.points), `the file residue holds no order for points: ${show(order)}`)
+        stopped(input, 'the file residue without its order', d => { delete ((d.extensions as JsonObject).simpledraw as JsonObject).order }, /^\/data\/points(\/|$)/)
+        c.count(1)
+      }
+    },
+    {
+      // Retyping a label: the text is taken, and nothing else changes but its
+      // `fontSize`, which follows the new text's longest line so that it draws at the
+      // label's size (the format's text size rule, computed here). Sample 03's
+      // labels come back from core exactly, so they carry no residue to drop, and
+      // nothing is listed as changed.
+      id: 'sample/03/edit-wins',
+      run (c) {
+        const input = sample(c, '03')
+        const r = exporting(input, 'sample 03')
+        const doc = clone(r.ofp)
+        const label = ((doc.labels ?? []) as JsonObject[]).find(l => l.id === 't-TymojF6vBp')
+        if (label === undefined) fail('sample 03 has no label t-TymojF6vBp')
+        check(residueOf(label) === undefined, `t-TymojF6vBp has a residue: ${show(label.extensions)}`)
+        label.text = 'T junction, retyped'
+        const back = importOfp(JSON.stringify(doc))
+        if (!back.ok) fail(`the import failed: ${back.reason}`)
+        const want = clone(input)
+        const text = ((want.data as JsonObject).texts as JsonObject[]).find(t => t.id === 't-TymojF6vBp')!
+        text.content = 'T junction, retyped'
+        const got = ((back.simpledraw.data as JsonObject).texts as JsonObject[]).find(t => t.id === 't-TymojF6vBp')!
+        const longest = 'T junction, retyped'.length
+        const em = (got.fontSize as number) * (42 / 23.583984375) * 1.6 * longest / (1.6 * longest + 0.5)
+        check(Math.abs(em - (label.size as number)) <= 1e-12, `the retyped text draws at ${em}, not the label's ${label.size as number}`)
+        text.fontSize = got.fontSize
+        sameFile('sample 03 with a label retyped', back.simpledraw, want)
+        const problems = notesProblems(back.notes)
+        check(problems.length === 0, `the import noted ${problems.join('; ')}`)
+        c.count(1)
+      }
+    },
+    {
+      // Another tool thinning a wall: the width is taken, the wall's residue is
+      // not applied (it comes back as the wall tools write an external wall, with
+      // a fixed direction), it is listed as changed, and every other element comes
+      // back exactly, the corners it shares included.
+      id: 'sample/02/edit-wins',
+      run (c) {
+        const input = sample(c, '02')
+        const r = exporting(input, 'sample 02')
+        const doc = clone(r.ofp)
+        const w = wall(doc, 'l-QIqASRaNze')
+        check(residueOf(w) !== undefined, 'l-QIqASRaNze has no residue to drop')
+        w.leftWidth = 0.25
+        const back = importOfp(JSON.stringify(doc))
+        if (!back.ok) fail(`the import failed: ${back.reason}`)
+        const want = clone(input)
+        const line = ((want.data as JsonObject).lines as JsonObject[]).find(l => l.id === 'l-QIqASRaNze')!
+        line.outsideWidth = 0.25
+        line.fixedDirection = true
+        sameFile('sample 02 with a wall thinned', back.simpledraw, want)
+        check(show(back.notes.changed) === show(['l-QIqASRaNze']), `changed: ${show(back.notes.changed)}`)
+        const listed = back.report.sections.flatMap(x => x.lines).filter(l => l.text.includes('changed by another tool'))
+        check(listed.length === 1 && show(listed[0].ids) === show(['l-QIqASRaNze']), `the report lists ${show(listed)}`)
+        c.count(1)
+      }
+    }
+  ]
+}
