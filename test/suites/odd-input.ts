@@ -16,8 +16,13 @@ const hash = (prefix: string, name: string): string => `${prefix}-${crypto.creat
 const drawing = (data: JsonObject): JsonObject => ({
   name: 'Odd', description: '', width: 20, height: 20, units: 'm', mode: 'floorplan', data, formatVersion: 4
 })
+const point = (id: string, x: number, y: number): JsonObject => ({ id, type: 'point', x, y, draft: false })
+const externalWall = (id: string, start: string, end: string, extra: JsonObject = {}): JsonObject =>
+  ({ id, type: 'line', start, end, draft: false, lineType: 'externalWall', fixedDirection: true, outsideWidth: 0.3, ...extra })
 const text = (id: string, extra: JsonObject = {}): JsonObject =>
   ({ id, type: 'text', x: 1, y: 2, draft: false, content: 'Hall', fontSize: 0.1, angle: 0, color: '#000000', ...extra })
+const walls = (doc: JsonObject): JsonObject[] => (Array.isArray(doc.walls) ? doc.walls : []) as JsonObject[]
+const lines = (file: JsonObject): JsonObject[] => ((file.data as JsonObject).lines ?? []) as JsonObject[]
 const labels = (doc: JsonObject): JsonObject[] => (Array.isArray(doc.labels) ? doc.labels : []) as JsonObject[]
 const texts = (file: JsonObject): JsonObject[] => ((file.data as JsonObject).texts ?? []) as JsonObject[]
 const extensionOf = (el: JsonObject): JsonObject | undefined => (isJsonObject(el.extensions) && isJsonObject(el.extensions.simpledraw) ? el.extensions.simpledraw : undefined)
@@ -79,6 +84,42 @@ export default function suite (): Case[] {
           check(got.angle === 0 && got.report.includes(`${LINE}\n      other`), `rotation ${rotation}: angle ${show(got.angle)}; ${got.report}`)
           c.count(1)
         }
+      }
+    },
+    {
+      // Another tool edits a wall's residue `ids` and leaves its core alone, so the
+      // fingerprint still matches. A name SimpleDraw would not load a point under,
+      // or that names another element, makes the residue unusable: the wall comes
+      // back as the rebuild makes it, its points given new ids, and is listed as
+      // detail not restored. The file is never refused, and the name never written.
+      // A name that is a point id applies.
+      id: 'residue/ids-not-points',
+      run (c) {
+        const sd = drawing({
+          points: [point('p-NpStart001', 0, 0), point('p-NpCorner01', 4, 0), point('p-NpEnd00001', 4, 4)],
+          lines: [externalWall('l-NpWallA001', 'p-NpStart001', 'p-NpCorner01'), externalWall('l-NpWallB001', 'p-NpCorner01', 'p-NpEnd00001')],
+          texts: [text('t-NpText0001')]
+        })
+        const r = exporting(sd, 'two walls and a text')
+        const withName = (name: string): ReturnType<typeof importOfp> => {
+          const doc = JSON.parse(JSON.stringify(r.ofp)) as JsonObject
+          const res = extensionOf(walls(doc).find(w => w.id === 'l-NpWallA001')!)!
+          ;(res.ids as string[])[0] = name
+          return importOfp(JSON.stringify(doc))
+        }
+        for (const name of ['l-NpWallB001', 'l-NpWallA001', 't-NpText0001', 'x-1', 'p-a b', 'point-x.y']) {
+          const back = withName(name)
+          if (!back.ok) fail(`ids[0] ${show(name)}: the import was refused: ${back.reason}`)
+          const a = lines(back.simpledraw).find(l => l.id === 'l-NpWallA001')
+          check(a !== undefined && a.start !== name && !((back.simpledraw.data as JsonObject).points as JsonObject[]).some(p => p.id === name), `ids[0] ${show(name)}: wall A came back as ${show(a)}`)
+          check(back.notes.failed.length === 1 && back.notes.failed[0].carrier === 'l-NpWallA001' && /not a point id/.test(back.notes.failed[0].reason), `ids[0] ${show(name)}: failed ${show(back.notes.failed)}`)
+          check(back.reportText.includes('element whose SimpleDraw-only detail could not be restored\n      l-NpWallA001'), `ids[0] ${show(name)}: ${back.reportText}`)
+          c.count(1)
+        }
+        const fine = withName('p-NpRenamed1')
+        if (!fine.ok) fail(`a point name: the import was refused: ${fine.reason}`)
+        check(lines(fine.simpledraw).find(l => l.id === 'l-NpWallA001')?.start === 'p-NpRenamed1' && fine.notes.failed.length === 0, `a point name: ${show(lines(fine.simpledraw))}, failed ${show(fine.notes.failed)}`)
+        c.count(1)
       }
     }
   ]

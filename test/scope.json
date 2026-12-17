@@ -2908,6 +2908,9 @@
   "residue/file-opening-plain-line": {
     "from": 12
   },
+  "residue/ids-not-points": {
+    "from": 6
+  },
   "residue/ids/point-distance": {
     "from": 3
   },
