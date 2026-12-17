@@ -781,6 +781,10 @@ export default function suite (s: SuiteContext): Case[] {
         // The error's message is escaped as the report is.
         check(e.message.includes(printable('x\n\nLost\n  forged')) && !e.message.includes('\n'), `the refusal's message: ${show(e.message)}`)
       }
+      // So is an import refusal's reason, which can quote the input.
+      const refused = importOfp('{"a":\n\nLost\n  forged')
+      if (refused.ok) fail('data that is not JSON was imported')
+      else check(!refused.reason.includes('\n'), `the import refusal's reason: ${show(refused.reason)}`)
     }
   })
 

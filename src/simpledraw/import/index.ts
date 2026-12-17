@@ -6,7 +6,7 @@
 
 import type { JsonObject } from '../../util/json.ts'
 import { ReportError, importReport, refusedImportReport } from '../report/build.ts'
-import { formatReport, type Report } from '../report/format.ts'
+import { formatReport, printable, type Report } from '../report/format.ts'
 import { loadCheckProblems } from './loadcheck.ts'
 import { OfpRefusedError, readOfp } from './read.ts'
 import { rebuild, type RebuildNotes } from './rebuild.ts'
@@ -32,7 +32,7 @@ export function importOfp (input: string | Uint8Array | JsonObject, options: Imp
   } catch (e) {
     if (e instanceof OfpRefusedError) {
       const report = refusedImportReport(e.refusal, names)
-      return { ok: false, reason: e.message, report, reportText: formatReport(report) }
+      return { ok: false, reason: printable(e.message), report, reportText: formatReport(report) }
     }
     throw e
   }
