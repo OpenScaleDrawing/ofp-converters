@@ -143,7 +143,8 @@ function turnsOff (a: number, b: number): number | undefined {
 }
 
 function withinRounding (e: EntryFacts): boolean {
-  const a = stored(e)
+  // A text with no `angle` is drawn at 0, the format's value for an absent one.
+  const a = stored(e) ?? (isText(e) && e.path.length === 1 && e.path[0] === 'angle' ? 0 : undefined)
   const b = rebuiltAt(e)
   if (typeof a !== 'number' || typeof b !== 'number') return false
   const key = attr(e)[0]

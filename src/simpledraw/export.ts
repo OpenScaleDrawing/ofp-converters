@@ -165,7 +165,7 @@ export function residues (fw: Forward, header: JsonObject, target: JsonObject, v
     ;(lists[c.list] ??= []).push(el)
     return el
   })
-  const bare: JsonObject = { ...clone(header), ...clone(lists) }
+  const bare: JsonObject = { openfloorplan: READ_AS_VERSION, ...clone(header), ...clone(lists) }
   const names = new Map(fw.converted.filter(c => c.names !== undefined).map(c => [c.core.id as string, c.names!]))
   const rebuilt = rebuildElements(readOfp(bare), names)
   const originals = byId(target)
