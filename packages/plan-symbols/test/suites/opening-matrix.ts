@@ -102,7 +102,8 @@ function checkCell (cell: Cell, failures: string[], opts: { reflectX: boolean, r
     if (hits.length > 0) fail(`${paint}: ${describeCoincidence(hits[0])}`)
   }
   // Parts over the wall fill lie over it, painted for it; nothing else of a
-  // pocket door's leaves and arrows, or a one-pane sliding window's pane, does.
+  // pocket door's leaves and arrows, or a one-pane sliding window's pane and
+  // arrow, does.
   const T = wall.L + wall.R
   const startDrawn = input.jambs?.start !== false
   const endDrawn = input.jambs?.end !== false
@@ -124,7 +125,7 @@ function checkCell (cell: Cell, failures: string[], opts: { reflectX: boolean, r
     if (endDrawn) fills.push(box(wall.W, -wall.R, 1e9, wall.L))
     for (const p of d.primitives) {
       if (IN_WALL.includes(p.part)) continue
-      if (onePane ? p.part !== 'pane' : p.part === 'sill') continue
+      if (onePane ? p.part !== 'pane' && p.part !== 'slideArrow' : p.part === 'sill') continue
       const pieces = piecesOf(p)
       if (p.kind === 'polyline' && p.fill !== undefined && p.points.some(q => fills.some(k => q.x > k.x0 + 1e-9 && q.x < k.x1 - 1e-9 && q.y > k.y0 + 1e-9 && q.y < k.y1 - 1e-9))) fail(`a filled ${p.part} over the wall fill`)
       if (pieces.some(([a, b]) => fills.some(k => segmentCrosses(a, b, k)))) fail(`a ${p.part} over the wall fill`)
@@ -193,7 +194,7 @@ for (const operation of WINDOW_OPERATIONS) {
   test(`matrix: window, ${operation}`, () => {
     const failures: string[] = []
     let count = 0
-    for (const state of [{ openFraction: 0 }, { openFraction: 0.5 }, {}] as Array<Partial<OfpOpeningInput>>)
+    for (const state of [{ openFraction: 0 }, { openFraction: 0.25 }, { openFraction: 0.5 }, {}] as Array<Partial<OfpOpeningInput>>)
       for (const swingSide of ['left', 'right']) for (const hingeEnd of ['start', 'end']) for (const leaves of [1, 2, 3, 4])
         for (const [L, R] of WALLS) for (const sillHeight of [0, 0.9]) for (const width of [1.2, 0.2, 0.08]) for (const jambs of JAMBS) {
           const input: OfpOpeningInput = {

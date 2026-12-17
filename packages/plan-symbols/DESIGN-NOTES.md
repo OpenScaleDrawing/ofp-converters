@@ -135,7 +135,8 @@ specification leaves a drawing open, these readings are taken:
 - A window's side-hung and pivot panes turn 90° at `openFraction` 1,
   tilt-and-turn is drawn as side-hung, a pivot pane turns towards
   `swingSide`, and each pane of a multi-pane casement hinges on its side
-  nearer the window's end (one pane: at `hingeEnd`). Panes that open out of
+  nearer the jamb it is closer to (one pane, or a pane centred in the
+  window, at `hingeEnd`). Panes that open out of
   the plan's plane (top-hung, bottom-hung, vertical sliding) are drawn
   closed.
 - An operation that is not among the kind's own (another kind's name
@@ -237,13 +238,14 @@ used, a constant.
   to 0.08 m (none beside sills under 0.04 m), none below. It runs between the
   upright lines actually drawn.
 - Casement and pivot panes are stroked rectangles the depth of a 0.05 m band
-  (or the wall less 0.015 m each side), hinged on their upright's line.
+  (or the wall less 0.015 m each side). Casement panes are hinged on their
+  upright's line; pivot panes turn about their centre.
   Moving panes are glass in a frame, never filled.
 - Sliding windows have no mullions or glass lines; their panes sit on tracks
   at least 0.02 m deep (single lines from 0.02 to 0.025 m, with the arrow
   beside the pane; the closed look below 0.02). One sliding pane is dashed
-  where it slides behind its upright, and painted for the wall fill beyond
-  the jamb.
+  where it slides behind its upright; it and its arrow are painted for the
+  wall fill beyond the jamb (`paneInWall`, `slideArrowInWall`).
 
 ## Stairs: construction
 

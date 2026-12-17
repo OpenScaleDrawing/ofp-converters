@@ -443,6 +443,25 @@ test('sliding window 1.2 of one pane half open: dashed behind its upright, paint
   assertFlagged(d, inWall, 'flags: the three in-wall edges')
 })
 
+test('sliding window 1.2 of one pane a quarter open: its arrow wholly over the wall fill, solid, in the background colour', () => {
+  const d = draw({ kind: 'window', width: 1.2, leaves: 1, operation: 'sliding', openFraction: 0.25 })
+  const panes = byPart(d.primitives, 'pane')
+  const solid = panes.filter(p => (strokeOf(p) as { dash: string }).dash === 'solid')
+  const dashed = panes.filter(p => (strokeOf(p) as { dash: string }).dash === 'dashed')
+  assertSegments(segmentsOf(solid), [[[-0.555, -0.015], [0.2775, -0.015]], [[-0.555, 0.035], [0.2775, 0.035]], [[0.2775, -0.015], [0.2775, 0.035]]], 'solid')
+  assertSegments(segmentsOf(dashed), [[[-0.6, -0.015], [-0.555, -0.015]], [[-0.6, 0.035], [-0.555, 0.035]]], 'dashed behind the upright')
+  const inWall = byPart(d.primitives, 'paneInWall')
+  assertSegments(segmentsOf(inWall), [[[-0.8325, -0.015], [-0.6, -0.015]], [[-0.8325, 0.035], [-0.6, 0.035]], [[-0.8325, -0.015], [-0.8325, 0.035]]], 'pane over the wall fill')
+  const arrow = byPart(d.primitives, 'slideArrowInWall')
+  assertSegments(segmentsOf(arrow), [[[-0.8825, 0.01], [-1.615, 0.01]], [[-1.615, 0.01], [-1.565, 0.035]], [[-1.615, 0.01], [-1.565, -0.015]]], 'arrow')
+  for (const p of arrow) assert.deepEqual(strokeOf(p), { color: WHITE, width: 0.004, dash: 'solid' })
+  assert.deepEqual(byPart(d.primitives, 'slideArrow'), [])
+  for (const p of byPart(draw({ kind: 'window', width: 1.2, leaves: 1, operation: 'sliding', openFraction: 0.25 }, { background: null }).primitives, 'slideArrowInWall')) {
+    assert.equal((strokeOf(p) as { color: string }).color, BLACK)
+  }
+  assertFlagged(d, [...inWall, ...arrow], 'flags: the in-wall edges and the arrow')
+})
+
 test('closed glazed face-sliding door 0.8: the glass kept, the arrow beside it in the stroke colour, no two lines on one line', () => {
   const d = draw({ operation: 'slidingFace', glazed: true, openFraction: 0 })
   const leaf = byPart(d.primitives, 'leaf')[0]

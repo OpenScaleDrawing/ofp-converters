@@ -202,16 +202,24 @@ function walledWindow (sk: Sketch, sp: WindowSpec, paint: Paint, frame: Frame): 
 
   // Sliding: panes on their own tracks in a band between the outer uprights'
   // inner lines, the moving ones nearer the swing side; single lines on
-  // shallow tracks, with the arrow beside the pane.
+  // shallow tracks, with the arrow beside the pane. One pane's arrow can run
+  // past the jamb; its parts over the wall fill are painted for it.
   const Wp = innerLine(n)
   const cB = clamp(sp.c0, -R + BAND_MARGIN + B / 2, L - BAND_MARGIN - B / 2)
   const yS = s > 0 ? cB + B / 2 : cB - B / 2
   const lines = track < 0.025 - EPS
-  const arrowSt: Style = { color: paint.stroke, width: Math.min(0.75 * paint.width, INTERIOR_WIDTH), dash: paint.dash }
+  const arrowWidth = Math.min(0.75 * paint.width, INTERIOR_WIDTH)
+  const arrowSt: Style = { color: paint.stroke, width: arrowWidth, dash: paint.dash }
+  const arrowInWall: Style = { color: paint.inWall, width: arrowWidth, dash: 'solid' }
   const arrow = (from: number, to: number, yc: number, mark: number): void => {
     const y = lines ? yc + s * track / 4 : yc
     const head = lines ? track / 2 : track
-    for (const [a, b] of arrowStrokes(from, to, y, head, head / 2)) sk.seg(a, b, KEEP.leaf, 'slideArrow', mark, arrowSt)
+    for (const [a, b] of arrowStrokes(from, to, y, head, head / 2)) {
+      for (const [p, q] of splitAtWall(a, b, frame)) {
+        if (zoneOf({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }, frame) === 'wall') sk.seg(p, q, KEEP.leaf, 'slideArrowInWall', mark, arrowInWall)
+        else sk.seg(p, q, KEEP.leaf, 'slideArrow', mark, arrowSt)
+      }
+    }
   }
   if (look === 'slidingOne') {
     const mark = sk.mark()
