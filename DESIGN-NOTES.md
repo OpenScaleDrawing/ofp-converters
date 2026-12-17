@@ -583,7 +583,7 @@ list: SimpleDraw's order of `data`'s arrays (points, lines, curves, lineItems, i
 texts, ellipses) on export, and OFP's order for keeping the first of two equal ids
 (views, levels, walls, … scaleBars, with `worktops`, which that list leaves out,
 after `items`) on import. Never the order of the file's keys: JSON gives that no
-meaning, and two files that differ only in key order report the same. A duplicate id
+meaning. A duplicate id
 is two elements, listed twice. An id a note names with its element's place sorts by
 that place; one a note names alone sorts by the first element holding it; one no
 list holds (a SimpleDraw id from the extension) keeps the order it was met in, ahead

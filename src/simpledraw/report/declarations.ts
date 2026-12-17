@@ -136,8 +136,7 @@ function sameValue (e: EntryFacts, defaults: Readonly<Record<string, Json>> = {}
 // radians, and compares within half of core's last place in degrees, modulo a full
 // turn. An arc's `angleStart` and `angleEnd` are degrees, each within that rounding
 // of the rebuilt value plus a whole number of turns, the same number for both: their
-// difference is the sweep, so a full turn added to one alone is another arc, and a
-// full turn added to both is the same arc.
+// difference is the sweep.
 const LENGTH_ROUNDING = 0.00005
 const DEGREE_ROUNDING = 0.0005
 const RADIAN_ROUNDING = (DEGREE_ROUNDING * Math.PI) / 180

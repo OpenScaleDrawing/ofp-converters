@@ -40,7 +40,7 @@ export function importOfp (input: string | Uint8Array | JsonObject, options: Imp
   options.fault?.(file, notes)
   const problems = loadCheckProblems(file, asWritten)
   if (problems.length > 0) {
-    const reason = `converter bug: ${problems.join('; ')}`
+    const reason = printable(`converter bug: ${problems.join('; ')}`)
     const report = refusedImportReport({ kind: 'converter-bug', reason: problems.join('; ') }, names)
     return { ok: false, reason, notes, report, reportText: formatReport(report) }
   }
@@ -50,7 +50,7 @@ export function importOfp (input: string | Uint8Array | JsonObject, options: Imp
   } catch (e) {
     if (!(e instanceof ReportError)) throw e
     const refused = refusedImportReport({ kind: 'report', reason: e.message }, names)
-    return { ok: false, reason: `converter bug: ${e.message}`, notes, report: refused, reportText: formatReport(refused) }
+    return { ok: false, reason: printable(`converter bug: ${e.message}`), notes, report: refused, reportText: formatReport(refused) }
   }
   // SimpleDraw writes its files with two-space indentation.
   return { ok: true, simpledraw: file, text: JSON.stringify(file, null, 2), notes, report, reportText: formatReport(report) }
