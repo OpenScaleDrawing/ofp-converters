@@ -12,7 +12,7 @@ import type { Target } from '../drawing.ts'
 import type { Model, ModelElement, Plan } from '../model/model.ts'
 import { orderKey } from '../order.ts'
 import { el } from '../svg.ts'
-import { boxOfAll, DrawContext, elementGroup, linesPath, ringsPath, SEPARATOR_STROKE, WALL_FILL } from './context.ts'
+import { boxOfAll, DrawContext, elementGroup, linesPath, PASS, ringsPath, SEPARATOR_STROKE, WALL_FILL } from './context.ts'
 
 /** The exposed edges of a ring as polylines: consecutive pieces not shared with a filled wall, joined. */
 export function exposedRuns (ring: Ring): { runs: Vec2[][], closed: boolean } {
@@ -55,7 +55,7 @@ export function drawWall (ctx: DrawContext, target: Target, me: ModelElement, g:
   const box = boxOfAll(g.rings.map(r => r.points))
   if (ctx.model.wallFilled(me)) {
     const fill = typeof style?.fill === 'string' ? style.fill : WALL_FILL
-    ctx.add(target, key, elementGroup(me.id, [el('path', [['d', ringsPath(g.rings.map(r => r.points))], ['fill', fill]])]), box)
+    ctx.add(target, key, elementGroup(me.id, [el('path', [['d', ringsPath(g.rings.map(r => r.points))], ['fill', fill]])]), box, PASS.fill)
   }
   const closed: Vec2[][] = []
   const open: Vec2[][] = []
@@ -70,7 +70,7 @@ export function drawWall (ctx: DrawContext, target: Target, me: ModelElement, g:
   // used only for solid strokes.
   const dashed = strokeAttrs.some(([name, value]) => name === 'stroke-dasharray' && value !== undefined)
   const outline = el('path', [['d', d], ['fill', 'none'], ['stroke-linejoin', 'miter'], ['stroke-linecap', dashed ? 'butt' : 'square'], ...strokeAttrs])
-  ctx.add(target, key, elementGroup(me.id, [outline], [['data-ofp-part', 'outline']]), box, 1)
+  ctx.add(target, key, elementGroup(me.id, [outline], [['data-ofp-part', 'outline']]), box, PASS.outline)
 }
 
 /** The parameters along a→b at which it crosses a ring's edges. */

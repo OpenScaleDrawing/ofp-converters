@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { stairBox, stairOutlines } from '../../src/model/stair-outline.ts'
+import { stairFootprint } from '../../src/plan-symbols.ts'
 import { near } from '../lib/model.ts'
 
 type Pts = ReadonlyArray<readonly number[]>
@@ -18,7 +19,7 @@ test('example 03\'s straight flight: 0.9 wide centred on [0.45, 0.2], 3.25 long,
   const stair = { start: [0.45, 0.2], direction: 0, width: 0.9, segments: [{ type: 'flight', risers: 14, length: 3.25 }] }
   const [o] = stairOutlines(stair)
   sameOutline(o, [[0.9, 0.2], [0.9, 3.45], [0, 3.45], [0, 0.2]], 'flight')
-  assert.deepEqual(stairBox(stair), { minX: 0, minY: 0.2, maxX: 0.9, maxY: 3.45 })
+  assert.deepEqual(stairBox(stair, true), { minX: 0, minY: 0.2, maxX: 0.9, maxY: 3.45 })
 })
 
 test('a flight, a right-turning landing and a flight', () => {
@@ -60,4 +61,23 @@ test('a 45° left turn, and an exit width past the allowed range moved to its li
 
 test('a stair with no usable start gives no outlines', () => {
   assert.deepEqual(stairOutlines({ start: 'x', direction: 0, width: 1, segments: [{ type: 'flight', risers: 2, length: 1 }] }), [null])
+})
+
+test('these outlines, the fallback\'s, match the stair symbol\'s footprint on these fixtures, placed and turned', () => {
+  // Compared as each outline's distinct corners, to 1e-6 m: the symbol leaves out repeated vertices, and may start elsewhere.
+  const corners = (o: Pts): string[] => [...new Set(o.map(p => p.map(x => x.toFixed(6)).join(',')))].sort()
+  const fixtures = [
+    { start: [0.45, 0.2], direction: 0, width: 0.9, segments: [{ type: 'flight', risers: 14, length: 3.25 }] },
+    { start: [0, 0], direction: 0, width: 1, segments: [{ type: 'flight', risers: 10, length: 2 }, { type: 'landing', turn: 'right' }, { type: 'flight', risers: 12, length: 3 }] },
+    { start: [0, 0], direction: 0, width: 0.9, segments: [{ type: 'winder', turn: 'right', risers: 3, width: 1.2 }] },
+    { start: [0, 0], direction: 0, width: 1, segments: [{ type: 'flight', risers: 4, length: 1, width: 1 }, { type: 'winder', turn: 'left', angle: 45, risers: 2, width: 1.2 }] },
+    { start: [0, 0], direction: 0, width: 1, segments: [{ type: 'flight', risers: 4, length: 1, width: 1 }, { type: 'winder', turn: 'left', angle: 45, risers: 2, width: 2 }] },
+    { start: [2, 1], direction: 90, width: 1, segments: [{ type: 'flight', risers: 7, length: 1.5 }, { type: 'landing', turn: 'left' }, { type: 'flight', risers: 7, length: 1.5 }] }
+  ]
+  for (const [i, f] of fixtures.entries()) {
+    const own = stairOutlines(f).map(o => { assert.ok(o, `fixture ${i}`); return corners(o) })
+    const symbol = stairFootprint(f, true)
+    assert.ok(symbol, `fixture ${i}: no footprint`)
+    assert.deepEqual(own, symbol.map(corners), `fixture ${i}`)
+  }
 })

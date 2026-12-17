@@ -17,7 +17,7 @@
 // - a failing test, including a file that fails to load: fail.
 //
 // Run on the package's own suites, it also checks that the built package
-// (this one's dist, and plan-geometry's, which it imports) is newer than its
+// (this one's dist, and plan-geometry's and plan-symbols', which it imports) is newer than its
 // source, and counts a stale build as did not run: the command line suite
 // tests the built code. `npm test` builds first (pretest).
 //
@@ -186,9 +186,11 @@ function main (): number {
   if (files.length === 0) report('didnotrun', '(suites)', `no suite files in ${suitesDir}`)
   if (!values.suites) {
     const geometry = path.join(root, '..', 'plan-geometry')
+    const symbols = path.join(root, '..', 'plan-symbols')
     const builds = [
       { sources: [path.join(root, 'src'), path.join(root, 'cli')], outputs: [path.join(root, 'dist', 'index.js'), path.join(root, 'dist', 'cli', 'run.js')] },
-      { sources: [path.join(geometry, 'src')], outputs: [path.join(geometry, 'dist', 'index.js')] }
+      { sources: [path.join(geometry, 'src')], outputs: [path.join(geometry, 'dist', 'index.js')] },
+      { sources: [path.join(symbols, 'src')], outputs: [path.join(symbols, 'dist', 'index.js')] }
     ]
     for (const build of builds) {
       const stale = staleBuild(build)

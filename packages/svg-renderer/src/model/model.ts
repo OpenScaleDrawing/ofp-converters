@@ -181,6 +181,8 @@ export class Model {
   readonly repaired: ReportEntry[] = []
   readonly dropped: ReportEntry[] = []
   readonly styleOn: boolean
+  /** Openings whose `operation` the reader removed as unknown, by id: the value as written. */
+  readonly unknownOperations: ReadonlyMap<string, string>
 
   private readonly tagBlocks: ReadonlyMap<string, ReadonlySet<ReservedNamespace>>
   private readonly levelById = new Map<string, LevelInfo>()
@@ -198,6 +200,7 @@ export class Model {
     this.doc = doc
     this.styleOn = options.style !== false
     this.tagBlocks = read.tagBlocks
+    this.unknownOperations = read.unknownOperations
 
     const levels: LevelInfo[] = []
     for (const l of Array.isArray(doc.levels) ? doc.levels as Obj[] : []) {
@@ -394,17 +397,6 @@ export class Model {
   }
 
   /**
-   * Where an opening's symbol is placed: at its gap's centre on the wall's
-   * reference line, with rotation the wall's direction − 90, so the symbol's
-   * x axis runs along the wall from start to end and its y axis to the
-   * wall's left.
-   */
-  openingPlacement (me: ModelElement): Placed | undefined {
-    const wall = me.list === 'openings' ? this.hostWall(me) : undefined
-    return wall ? { position: openingCentre(me.el, wall).point, rotation: normaliseAngle(lineAngle(wall) - 90) } : undefined
-  }
-
-  /**
    * An element's centre, for attachment (spec section 8.1), in its own
    * level's coordinates: an item's position; an opening's gap centre on the
    * wall's reference line; a wall's or separator's midpoint; a room's point;
@@ -424,7 +416,7 @@ export class Model {
         return scale(add(el.start as Vec2, el.end as Vec2), 0.5)
       case 'rooms': return isPoint(el.point) ? el.point : undefined
       case 'compasses': case 'scaleBars': case 'images': return isPoint(el.position) ? el.position : undefined
-      case 'stairs': { const b = stairBox(el); return b.minX <= b.maxX ? boxCentre(b) : undefined }
+      case 'stairs': { const b = stairBox(el, this.styleOn); return b.minX <= b.maxX ? boxCentre(b) : undefined }
       case 'shapes': { const b = shapeBox(el); return b.minX <= b.maxX ? boxCentre(b) : undefined }
       case 'areas': case 'floorOpenings': case 'worktops': return polygonCentre(el.polygon)
       case 'dimensions': {

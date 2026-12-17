@@ -9,9 +9,10 @@ import { Drawing } from '../../src/drawing.ts'
 import { render } from '../../src/index.ts'
 import type { LevelInfo } from '../../src/model/model.ts'
 import { addedTextKey } from '../../src/order.ts'
+import { gapPlacement, placedGaps } from '../../src/symbols.ts'
 import { el, formatNumber, placement, placementUnflipped, strokeAttrs, text, Writer } from '../../src/svg.ts'
 import { exampleText } from '../lib/examples.ts'
-import { get, modelOf, near } from '../lib/model.ts'
+import { modelOf, near } from '../lib/model.ts'
 import { assertWellFormedXml } from '../lib/xml.ts'
 
 type M = [number, number, number, number, number, number]
@@ -94,14 +95,14 @@ test('an opening in a wall running east is placed at its gap centre with rotatio
       { id: 'n', wall: 'north', kind: 'window', position: 2, width: 1 }
     ]
   })
-  const d = m.openingPlacement(get(m, 'd'))
-  assert.ok(d)
+  const gaps = placedGaps(m.planFor(m.levels[0]).geometry, id => m.element(id), id => m.visible(id))
+  const placed = (id: string) => { const g = gaps.get(id); assert.ok(g, id); return gapPlacement(g.frame) }
+  const d = placed('d')
   near(d.position, [3, 0], 'gap centre, 1 m back from the end')
   near(d.rotation, 0, 'wall angle 90 − 90')
   near(toDrawing(placement(d.position, d.rotation), [1, 0]), [4, 0], 'x runs east, along the wall')
   near(toDrawing(placement(d.position, d.rotation), [0, 1]), [3, 1], 'y runs north, the wall\'s left')
-  const n = m.openingPlacement(get(m, 'n'))
-  assert.ok(n)
+  const n = placed('n')
   near(n.rotation, 270, 'wall angle 0 − 90')
   near(toDrawing(placement(n.position, n.rotation), [1, 0]), [6, 3], 'x runs north, along the wall')
   near(toDrawing(placement(n.position, n.rotation), [0, 1]), [5, 2], 'y runs west, the wall\'s left')

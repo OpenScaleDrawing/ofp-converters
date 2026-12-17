@@ -43,8 +43,9 @@
   },
   "dependencies": {
     "@open-scale-drawing/plan-geometry": "file:../plan-geometry",
+    "@open-scale-drawing/plan-symbols": "file:../plan-symbols",
     "fflate": "^0.8.4",
-    "openfloorplan-spec": "git+https://github.com/OpenScaleDrawing/OpenFloorPlan.git#b402ea40f729c8e1edcecbb496f9b7edc2a97bae"
+    "openfloorplan-spec": "git+https://github.com/OpenScaleDrawing/OpenFloorPlan.git#6aa008d401b65e46f095a3ac4199ffdceef32211"
   },
   "devDependencies": {
     "@types/node": "^22",

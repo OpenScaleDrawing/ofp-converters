@@ -63,16 +63,28 @@ test('example 01, "Existing": the window is hidden and that stretch of wall is u
   assert.deepEqual(texts(existing).filter(t => t === 'Bedroom'), ['Bedroom'])
 })
 
-test('a door before the opening symbols: a closed leaf across its gap, no movement mark, one report line', () => {
+test('example 01: the door and the two-pane window drawn by the plan symbols, each in its gap, with no report line', () => {
   const result = render(ex01)
-  const door = drawn(result.svg ?? '', 'door-1')
-  // The leaf: 0.9 wide across the gap, 0.04 thick, centred between the faces (y −0.15), at the gap centre [0.6, 0].
-  assert.deepEqual(ds(door), ['M-0.45 -0.17L0.45 -0.17L0.45 -0.13L-0.45 -0.13Z'])
+  const svg = result.svg ?? ''
+  const door = drawn(svg, 'door-1')
+  // The gap frame: centre [0.6, 0] on w-south's reference line, which runs east, so the frame is not turned.
   assert.deepEqual(attrs(door, 'transform'), ['translate(0.6,0)'])
-  assert.doesNotMatch(door, /[AC]\d|<circle|<line/, 'no arc or arrow')
-  const lines = result.report.notDrawn.filter(e => e.id === 'door-1')
-  assert.equal(lines.length, 1)
-  assert.equal(lines[0].row, 'fallback')
+  // The leaf, 0.03 thick, hinged at the gap's start (x −0.45) and swung 90° to the wall's left (+y, into the room); its arc from the far jamb.
+  assert.deepEqual(attrs(door, 'data-ofp-part'), ['leaf', 'swing'])
+  assert.deepEqual(ds(door), ['M-0.45 0L-0.45 0.9L-0.42 0.9L-0.42 0Z', 'M0.45 0A0.9 0.9 0 0 1 -0.45 0.9'])
+  const window = drawn(svg, 'window-1')
+  // w-north runs west from [4, 3], so the frame is turned 180°; the gap is 2 ± 0.6 along it.
+  assert.deepEqual(attrs(window, 'transform'), ['translate(2,3) rotate(-180)'])
+  const parts = attrs(window, 'data-ofp-part')
+  assert.equal(parts.filter(p => p === 'swing').length, 2, 'two casements, each with its arc')
+  assert.equal(parts.filter(p => p === 'sill').length, 2, 'a line at each face')
+  // Every sill and frame line lies in the gap, between the faces (the wall is 0.3 thick to the frame's −y).
+  for (const [i, d] of ds(window).entries()) {
+    if (parts[i] !== 'sill' && parts[i] !== 'frame') continue
+    for (const [x, y] of pathPoints(d)[0]) assert.ok(Math.abs(x) <= 0.6 + 1e-9 && y >= -0.3 - 1e-9 && y <= 1e-9, `${parts[i]} ${d}`)
+  }
+  const all = [...result.report.repaired, ...result.report.notDrawn, ...result.report.limits, ...result.report.rendererFaults]
+  assert.deepEqual(all.filter(e => e.id === 'door-1' || e.id === 'window-1'), [])
 })
 
 // ---- example 02 ----
@@ -107,7 +119,7 @@ test('example 02: the rug is drawn under the coffee table, by the larger-area-fi
 test('example 02: the worktop is an outline over the units', () => {
   const svg = svgOf(ex02)
   const worktop = drawn(svg, 'worktop-1')
-  assert.deepEqual(ds(worktop), ['M0 0.7L0.62 0.7L0.62 1.9L0 1.9Z'])
+  assert.deepEqual(ds(worktop), ['M0 0.7L0.6 0.7L0.6 1.9L0 1.9Z'])
   assert.deepEqual(attrs(worktop, 'fill'), ['none'])
   assert.ok(svg.indexOf('data-ofp-band="worktops"') > svg.indexOf('data-ofp-band="items"'))
 })
@@ -164,9 +176,18 @@ test('example 03: the floor opening on the first floor, the stair on the ground 
   const svg = svgOf(ex03)
   const fo = band(svg, 'floorOpenings') ?? ''
   assert.match(fo, /^<g data-ofp-band="floorOpenings"><g data-ofp-level="first" transform="translate\(7,0\)"><g data-ofp-id="f-stairwell"><path d="M0 1L0\.9 1L0\.9 3\.45L0 3\.45Z"/)
-  // The stair's outline: 0.9 wide centred on x 0.45, from y 0.2 for 3.25.
-  assert.match(band(svg, 'stairs') ?? '', /^<g data-ofp-band="stairs"><g data-ofp-level="ground"><g data-ofp-id="stair-1"><path d="M0\.9 0\.2L0\.9 3\.45L0 3\.45L0 0\.2Z"/)
-  assert.equal(render(ex03).report.notDrawn.filter(e => e.id === 'stair-1' && e.row === 'fallback').length, 1)
+  // The stair symbol at its start [0.45, 0.2], heading north, so not turned.
+  assert.match(band(svg, 'stairs') ?? '', /^<g data-ofp-band="stairs"><g data-ofp-level="ground"><g data-ofp-id="stair-1"><g transform="translate\(0\.45,0\.2\)"/)
+  const stair = drawn(svg, 'stair-1')
+  const parts = attrs(stair, 'data-ofp-part')
+  // Its outline: 0.9 wide centred on the start, 3.25 long.
+  const outline = ds(stair).filter((_, i) => parts[i] === 'outline').flatMap(d => pathPoints(d)[0])
+  assert.deepEqual([Math.min(...outline.map(p => p[0])), Math.max(...outline.map(p => p[0])), Math.min(...outline.map(p => p[1])), Math.max(...outline.map(p => p[1]))], [-0.45, 0.45, 0, 3.25])
+  // 14 risers: a tread line at the bottom and at each of the 12 steps between, 0.25 apart; and the direction-of-travel line.
+  assert.equal(parts.filter(p => p === 'tread').length, 13)
+  assert.ok(parts.includes('travel'))
+  const result = render(ex03)
+  assert.deepEqual([...result.report.notDrawn, ...result.report.repaired].filter(e => e.id === 'stair-1'), [])
 })
 
 test('one level drawn: no level name', () => {

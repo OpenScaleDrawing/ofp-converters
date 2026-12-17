@@ -77,6 +77,8 @@ export function render (input: string | Uint8Array | object, options: RenderOpti
   report.dropped.push(...drawn.dropped)
   report.notDrawn.push(...drawn.notDrawn)
   report.images.push(...drawn.images)
+  report.limits.push(...drawn.limits)
+  report.rendererFaults.push(...drawn.faults)
 
   let frame = frameOf(drawn, layout)
   let clip: SvgNode | undefined

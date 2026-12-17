@@ -67,11 +67,14 @@ function process_ (args: string[]): { status: number | null, stdout: string, std
 
 test('exit 0: the svg is written next to the file and the report goes to stderr, not stdout', () => {
   const d = dir()
-  const file = write(d, 'house.ofp.json', plan())
+  // The door's operation is one the renderer does not know, so the report has a line for it.
+  const doc = JSON.parse(plan()) as { openings: Array<Record<string, unknown>> }
+  doc.openings[0].operation = 'telescopic'
+  const file = write(d, 'house.ofp.json', JSON.stringify(doc))
   const r = process_([file])
   assert.equal(r.status, 0)
   assert.equal(r.stdout, '')
-  assert.match(r.stderr, /^ofp-render: not drawn: door-1:/m)
+  assert.match(r.stderr, /^ofp-render: repaired: door-1: openings\/door-1: The door's operation "telescopic"/m)
   assert.match(fs.readFileSync(path.join(d, 'house.svg'), 'utf8'), /^<svg xmlns=/)
 })
 

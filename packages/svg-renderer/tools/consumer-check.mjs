@@ -1,8 +1,8 @@
-// npm run consumer-check: installs plan-geometry and svg-renderer into a
+// npm run consumer-check: installs plan-geometry, plan-symbols and svg-renderer into a
 // scratch project laid out as the simpledraw converter's root is, and renders
 // OpenFloorPlan example 01 through the installed package.
 //
-// The scratch project is <tmp>/<dir>/package.json with the two packages
+// The scratch project is <tmp>/<dir>/package.json with the three packages
 // copied (without node_modules, dist or review) to <tmp>/<dir>/packages/. Its
 // root has the converter's settings: typescript and @types/node in
 // devDependencies with a file: dependency on svg-renderer, its own
@@ -15,7 +15,7 @@
 // 4. consumer.ts, importing render and its types, typechecks with tsc --noEmit,
 //    which checks every built .d.ts it reaches;
 // 5. from the root, import @open-scale-drawing/svg-renderer, check that
-//    plan-geometry resolves from svg-renderer's own dist, that the root and
+//    plan-geometry and plan-symbols resolve from svg-renderer's own dist, that the root and
 //    svg-renderer each resolve their own openfloorplan-spec, and render example
 //    01 (as svg-renderer's own openfloorplan-spec has it), comparing the SVG
 //    with its golden file byte for byte.
@@ -30,7 +30,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const packagesDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
-const PACKAGES = ['plan-geometry', 'svg-renderer']
+const PACKAGES = ['plan-geometry', 'plan-symbols', 'svg-renderer']
 const SKIP = new Set(['node_modules', 'dist', 'review'])
 
 // The consumer's own pin of the spec, deliberately not svg-renderer's.
@@ -77,11 +77,14 @@ const fail = message => { console.error('consumer-check: ' + message); process.e
 const rel = p => path.relative(process.cwd(), p).split(path.sep).join('/')
 const require = createRequire(path.join(process.cwd(), 'package.json'))
 const rendererEntry = fs.realpathSync(require.resolve('@open-scale-drawing/svg-renderer'))
-// plan-geometry must resolve from svg-renderer's own dist, where its import is.
+// plan-geometry and plan-symbols must resolve from svg-renderer's own dist, where their imports are.
 const fromRenderer = createRequire(rendererEntry)
 const geometry = fs.realpathSync(fromRenderer.resolve('@open-scale-drawing/plan-geometry'))
+const symbols = fs.realpathSync(fromRenderer.resolve('@open-scale-drawing/plan-symbols'))
 console.log('consumer-check: svg-renderer at ' + rel(rendererEntry))
 console.log('consumer-check: plan-geometry resolves from it to ' + rel(geometry))
+console.log('consumer-check: plan-symbols resolves from it to ' + rel(symbols))
+if (!symbols.endsWith(path.join('packages', 'plan-symbols', 'dist', 'index.js'))) fail('plan-symbols resolves to ' + rel(symbols) + ', not packages/plan-symbols/dist/index.js')
 
 // Each side's openfloorplan-spec, and the commit the lockfile records for it.
 const lock = JSON.parse(fs.readFileSync('package-lock.json', 'utf8')).packages

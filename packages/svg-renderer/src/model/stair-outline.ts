@@ -1,8 +1,11 @@
 // A staircase's segment outlines on plan, in level coordinates (spec section
-// 17.1). The one source for a stair's box: layout extents, the centre a label
-// attaches to, and the outline drawn when no stair symbol is available.
+// 17.1), as the renderer works them out itself: the outline drawn when the
+// stair symbol cannot be drawn. A stair's box (layout extents, the centre a
+// label attaches to) is the symbol's footprint, and these outlines only when
+// there is none.
 
 import { add, boxOf, cosDeg, direction, leftOf, rightOf, scale, sub, type Box, type Vec2 } from '../geometry.ts'
+import { stairFootprint } from '../plan-symbols.ts'
 
 type Obj = Record<string, unknown>
 
@@ -86,7 +89,8 @@ function intersect (p: Vec2, u: Vec2, q: Vec2, v: Vec2): Vec2 {
   return add(p, scale(u, s))
 }
 
-/** The box of a stair's outlines, in level coordinates. */
-export function stairBox (stair: Obj): Box {
-  return boxOf(stairOutlines(stair).flatMap(o => o ?? []))
+/** The box of a stair's footprint as drawn, in level coordinates: the symbol's outlines, or these when it draws none. */
+export function stairBox (stair: Obj, styleOn: boolean): Box {
+  const drawn = stairFootprint(stair, styleOn)
+  return boxOf(drawn ? drawn.flat() : stairOutlines(stair).flatMap(o => o ?? []))
 }

@@ -105,8 +105,8 @@ The packages are not published; a project depends on them through `file:`
 links and builds them itself:
 
 - Add `"prepare": "node packages/svg-renderer/tools/build-all.mjs"` to the
-  project's root `package.json`. It builds `plan-geometry`, then this
-  package, after npm has made every link, on `npm install` and `npm ci`.
+  project's root `package.json`. It builds `plan-geometry`, then
+  `plan-symbols`, then this package, after npm has made every link, on `npm install` and `npm ci`.
 - Install `typescript` (5.x) in the consuming project. The build finds it by
   normal module resolution from each package's directory, so the project's
   root must be an ancestor of `packages/`.
@@ -122,8 +122,8 @@ and renders an example.
 ```
 npm ci
 npm run typecheck
-npm run build-all   # plan-geometry, then this package
-npm test            # builds both first, so the command line is tested as it is now
+npm run build-all   # plan-geometry, then plan-symbols, then this package
+npm test            # builds all three first, so the command line is tested as it is now
 npm run consumer-check
 npm run review-page # review/index.html: every test render with its report
 npm run bundle      # review/bundle.js for tools/browser-smoke.html
