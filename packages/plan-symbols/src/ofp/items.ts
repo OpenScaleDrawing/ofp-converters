@@ -6,9 +6,12 @@
 
 import { defaultEnv, defaultParams, type ItemDefinition } from '../format/define.ts'
 import type { RoleStroke } from '../format/format.ts'
+import { deskChair } from '../format/definitions/deskChair.ts'
+import { diningChair } from '../format/definitions/diningChair.ts'
 import {
-  bath, cupboard, drawers, extractorHood, fridgeFreezer, kitchenCabinet, kitchenSink, kitchenSinkGrooves,
-  RING_RADIUS, shower, sideboard, sideTable, sink, stovetop, stovetopRings, toilet, wallCabinet, wardrobe, bed
+  bath, bed, cotBed, cupboard, dishwasher, drawers, extractorHood, filingCabinet, fridgeFreezer, kitchenCabinet,
+  kitchenIsland, kitchenSink, kitchenSinkGrooves, oven, RING_RADIUS, shower, sideboard, sideTable, sink, stovetop,
+  stovetopRings, table, toilet, tumbleDryer, wallCabinet, wardrobe, washingMachine
 } from '../format/definitions/furniture.ts'
 import { HIDDEN_CENTERED, HIDDEN_INSIDE, OUTLINE_CENTERED, OUTLINE_INSIDE, roleBox } from '../format/definitions/role-pieces.ts'
 import { armchair, sofa } from '../format/definitions/sofa.ts'
@@ -33,6 +36,9 @@ export interface ItemSymbol {
    *  drawn. May note to the report. */
   settings?: (w: number, d: number, r: Report) => ItemSettings | null
 }
+
+/** An item's size, for a note. */
+const size = (w: number, d: number): string => `${w} × ${d} m`
 
 // --- Counts that follow size ------------------------------------------------
 
@@ -108,6 +114,19 @@ function pictogram (w: number, d: number): 'icon' | 'none' {
   return Math.min(w, d) >= PICTOGRAM_MIN_SIDE ? 'icon' : 'none'
 }
 
+/** An appliance drawn as its box and pictogram: too small for the pictogram, it is its box, noted. */
+function pictogramAppliance (def: ItemDefinition<unknown>): ItemSymbol {
+  return {
+    def,
+    box: OUTLINE_CENTERED,
+    settings: (w, d, r) => {
+      const applianceId = pictogram(w, d)
+      if (applianceId === 'none') r.note('drawn-as-box', `The ${def.type} at ${size(w, d)} is too small for its pictogram, so it is drawn as its box.`)
+      return { applianceId }
+    }
+  }
+}
+
 // --- The type table ---------------------------------------------------------
 
 const plain = (def: ItemDefinition<unknown>, box: RoleStroke = OUTLINE_INSIDE): ItemSymbol => ({ def, box })
@@ -174,7 +193,24 @@ export const ITEM_SYMBOLS: Readonly<Record<string, ItemSymbol>> = {
     def: fridgeFreezer,
     box: OUTLINE_CENTERED,
     settings: (w, d) => ({ doors: 2, doorWidth: w / 2, doorsOpen: false, applianceId: pictogram(w, d) })
-  }
+  },
+  // The fridge is the fridge-freezer's definition with one door, so it shows
+  // the snowflake, which SimpleDraw's pictograms key by fridgeFreezer.
+  fridge: {
+    def: fridgeFreezer,
+    box: OUTLINE_CENTERED,
+    settings: (w, d) => ({ doors: 1, doorsOpen: false, applianceId: pictogram(w, d) })
+  },
+  cotBed: plain(cotBed),
+  filingCabinet: { def: filingCabinet, box: OUTLINE_INSIDE, settings: () => ({ drawerOpening: 0 }) },
+  kitchenIsland: { def: kitchenIsland, box: OUTLINE_CENTERED, settings: (w, _d, r) => ({ doors: hingedDoors(w, r) }) },
+  diningTable: { def: table, box: OUTLINE_INSIDE, settings: () => ({ chairsPerEnd: 0, chairsPerSide: 0 }) },
+  diningChair: plain(diningChair),
+  deskChair: plain(deskChair),
+  oven: pictogramAppliance(oven),
+  dishwasher: pictogramAppliance(dishwasher),
+  washingMachine: pictogramAppliance(washingMachine),
+  tumbleDryer: pictogramAppliance(tumbleDryer)
 }
 
 /**
@@ -183,11 +219,6 @@ export const ITEM_SYMBOLS: Readonly<Record<string, ItemSymbol>> = {
  */
 export const RECTANGLE_TYPES: readonly string[] = [
   'other',
-  // Adapted from SimpleDraw's definitions.
-  'cotBed', 'fridge', 'filingCabinet', 'kitchenIsland', 'diningTable', 'diningChair', 'deskChair',
-  // Appliances with SimpleDraw's pictograms.
-  'oven', 'dishwasher', 'washingMachine', 'tumbleDryer',
-  // New designs.
   'shelves', 'bookcase', 'wallShelf', 'coffeeTable', 'desk', 'gardenTable', 'tvStand', 'tvUnit', 'tv',
   'barStool', 'floorLamp', 'ottoman', 'uprightPiano', 'radiator', 'rangeCooker', 'mirror', 'picture',
   'plant', 'rug', 'shrub', 'tree'
@@ -210,8 +241,6 @@ function rectangle (stroke: RoleStroke, w: number, d: number, mapping: OfpMappin
   return lowerDrawn({ primitives: roleBox(stroke, -w / 2, d / 2, w / 2, -d / 2) }, mapping, itemPart)
 }
 
-const size = (w: number, d: number): string => `${w} × ${d} m`
-
 function drawSymbol (type: string, symbol: ItemSymbol, w: number, d: number, mapping: OfpMapping, r: Report): Primitive[] {
   const settings = symbol.settings !== undefined ? symbol.settings(w, d, r) : {}
   if (settings === null) {
@@ -222,7 +251,8 @@ function drawSymbol (type: string, symbol: ItemSymbol, w: number, d: number, map
   const drawn = def.draw({ ...defaultParams(def), ...settings, width: w, length: d }, { ...defaultEnv(def), ...mapping.env })
   const lowered = lowerDrawn(drawn, mapping, itemPart)
   if (!withinRectangle(drawingBounds(lowered), w, d)) {
-    r.note('drawn-as-box', `The ${type}'s symbol does not fit in ${size(w, d)}, so it is drawn as its box.`)
+    // Once is enough: an appliance too small for its pictogram has said so.
+    if (!r.notes.some(n => n.code === 'drawn-as-box')) r.note('drawn-as-box', `The ${type}'s symbol does not fit in ${size(w, d)}, so it is drawn as its box.`)
     return rectangle(symbol.box, w, d, mapping)
   }
   return lowered

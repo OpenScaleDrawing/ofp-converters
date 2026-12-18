@@ -378,6 +378,22 @@ text.
 - **Pictograms** are two-thirds of the shorter side, centred, so they never
   leave the rectangle. Below a shorter side of 0.2 m (taste) none is drawn.
   The fridge-freezer keeps its doors then, so no note.
+- **Adapted types** (taste, for the gallery): `diningTable` is SimpleDraw's
+  table with no chairs; `fridge` the fridge-freezer's definition with one
+  door, so it keeps the snowflake; `cotBed` the bed with no pillow and its
+  bars along both long sides, 0.05 m in; `filingCabinet` one closed drawer
+  with a handle a third of its width across the middle of the front panel;
+  `kitchenIsland` a kitchen unit with closed hinged doors on both long sides,
+  one per 0.6 m on each. The chairs are new: `diningChair` a rounded seat
+  filling the rectangle with a back-rail line 0.08 m in from the back (at
+  most a quarter of the depth); `deskChair` a round seat inscribed in the
+  rectangle with the back as an arc of a third of a turn at 0.85 of its
+  radius.
+- **Pictogram appliances** (`oven`, `dishwasher`, `washingMachine`,
+  `tumbleDryer`) are a centred box with SimpleDraw's pictogram. Below a
+  shorter side of 0.2 m they are the box alone, noted `drawn-as-box`, once
+  even if the box is also too small. A pictogram's lines keep their own pen
+  (`artwork`) and are solid whatever the paint's dash.
 - **Shower screens.** OFP cannot say whether a shower has a screen, so
   `shower` and `showerTray` both draw the tray with no screen, as SimpleDraw
   does. The definition's `screens` choice (front, front and one side, or

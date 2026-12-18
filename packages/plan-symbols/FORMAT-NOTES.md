@@ -160,8 +160,13 @@ beyond `define.ts`, `format.ts` and their own imports):
 | `northArrow`: a shaft, a filled arrowhead and the north label, the rose's pen and label size | `definitions/north-arrow.ts` | `needle`, `needleShaft`, `labels` | `label-em.ts`; `compass-rose.ts` (`COMPASS_ROSE_PEN_PER_RADIUS`) |
 | `northUnknown`: a "?" in the lower-right quarter of a compass's box, drawn over a compass pointing to 12 o'clock | `definitions/north-unknown.ts` | `labels` | none |
 | `ofpScaleBar`: OpenFloorPlan's scale bar (below) | `definitions/ofp-scale-bar.ts` | `background`, `blocks`, `outline` | none |
+| `diningChair`: its seat, the whole rectangle, rounded (`outline` inside), and the back rail as a `detail` line 0.08 m in from the back | `definitions/diningChair.ts` | `fill`, `stroke`, `text`, `icon` | `role-pieces.ts` (and its closure: `role-icons.ts`, `transform.ts`, `label-em.ts`) |
+| `deskChair`: a round seat inscribed in the rectangle (`outline` inside), and the back as a `detail` arc at 0.85 of its radius, a third of a turn centred on the back | `definitions/deskChair.ts` | `fill`, `stroke`, `text`, `icon` | as `diningChair` |
 
-`compassRose`'s closure is `label-em.ts`. All four are `symbol: true`.
+`compassRose`'s closure is `label-em.ts`. The compass and scale-bar
+definitions are `symbol: true`. SimpleDraw's `chair` is a strip drawn beside
+a table, not an item that fills its own rectangle, so the two chairs are new
+designs rather than copies of it.
 
 ## OpenFloorPlan's scale bar, apart from SimpleDraw's
 
@@ -254,6 +259,9 @@ except where listed. Parts are unchanged: `fill`, `stroke`, `text`, `icon`.
 | `fridgeFreezer` | carcass `outline` **centred**; doors `detail` inside; snowflake icon |
 | `oven`, `dishwasher`, `washingMachine`, `tumbleDryer` | box `outline` **centred**; icon |
 | `sofa`, `armchair` | arms, backs and seats `outline` inside |
+| `cotBed` (new) | as `bed` with no pillow; bars `detail` lines along both long sides, 0.05 m in |
+| `filingCabinet` (new) | as `drawers`, its drawer closed by default (`drawerOpening` 0), with a handle `detail` line a third of its width across the middle of the front panel |
+| `kitchenIsland` (new) | carcass `outline` **centred**, between door strips on both long sides; doors `detail` inside, always closed; `doors` per side |
 
 - **Hidden lines.** The wall cabinet and the extractor hood are above the
   plan's cut, so every line is `hidden`, which a mapping dashes. SimpleDraw
@@ -269,6 +277,10 @@ except where listed. Parts are unchanged: `fill`, `stroke`, `text`, `icon`.
   `furniture.ts`. SimpleDraw has them as plain boxes; here they are redesigned
   in files of their own, and a copy of those into SimpleDraw replaces
   SimpleDraw's plain boxes, since its registry is keyed by type.
+- **Three new types** are added to `furniture.ts` beside the definitions they
+  are built from: `cotBed` (from `bed`), `filingCabinet` (from `drawers`) and
+  `kitchenIsland` (from `kitchenCabinet`). SimpleDraw has none of them; a copy
+  of the file gives it all three.
 - **`kitchenSinkGrooves(l)`** is exported, the groove count before the
   1000 cap, so a host can note the cap; the body caps it as before.
 - **`RING_RADIUS`** is exported, for a host that checks ring layouts.

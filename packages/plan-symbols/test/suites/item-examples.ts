@@ -291,6 +291,102 @@ test('the extractor hood is hidden throughout', () => {
   assert.ok(d.primitives.every(p => p.kind !== 'text' && p.stroke?.role === 'hidden' && p.stroke.dash === 'dashed'))
 })
 
+test('diningTable 1.8 × 0.9: a plain table, no chairs; any chairs are their own items', () => {
+  const d = drawItem('diningTable', 1.8, 0.9)
+  assert.deepEqual(codes(d), [])
+  const p = assertRectangle(d, 1.8, 0.9, 'the table')
+  assert.equal(p.part, 'body')
+})
+
+test('fridge: one door, closed across the front, and the snowflake', () => {
+  const d = drawItem('fridge', 0.6, 0.65)
+  assert.deepEqual(codes(d), [])
+  assert.ok(sameBox(boxOf(d.primitives[0]), [-0.3, -0.225, 0.3, 0.325]))
+  assertBoxes(d.primitives.filter(p => p.part === 'detail'), [[-0.3, -0.325, 0.3, -0.225]], 'one door')
+  assert.equal(d.primitives.filter(p => p.part === 'icon').length, 18)
+  assert.equal(d.primitives.filter(p => p.kind === 'arc').length, 0)
+})
+
+test('cotBed: the bed with no pillow, and its bars along both long sides, 0.05 m in', () => {
+  const d = drawItem('cotBed', 0.7, 1.4)
+  assert.deepEqual(codes(d), [])
+  assert.deepEqual(d.primitives.map(p => [p.kind, p.part]), [['path', 'body'], ['polyline', 'detail'], ['line', 'detail'], ['line', 'detail']])
+  assertBoxes(d.primitives.slice(1), [[-0.35, 0.1, 0.35, 0.3], [-0.3, -0.65, -0.3, 0.65], [0.3, -0.65, 0.3, 0.65]], 'band and bars')
+  const across = drawItem('cotBed', 1.4, 0.7)
+  assertBoxes(across.primitives.slice(2), [[-0.65, 0.3, 0.65, 0.3], [-0.65, -0.3, 0.65, -0.3]], 'bars along the long sides of a cot set across')
+})
+
+test('filingCabinet: one drawer, closed, with a handle across the middle of its front panel', () => {
+  const d = drawItem('filingCabinet', 0.47, 0.62)
+  assert.deepEqual(codes(d), [])
+  assertBoxes(d.primitives, [[-0.235, -0.28, 0.235, 0.31], [-0.205, -0.31, 0.205, -0.28], [-0.47 / 6, -0.295, 0.47 / 6, -0.295]], 'carcass, front and handle')
+})
+
+test('kitchenIsland: doors closed on both long sides, the carcass centred', () => {
+  const d = drawItem('kitchenIsland', 1.2, 0.9)
+  assert.deepEqual(codes(d), [])
+  const carcass = d.primitives[0]
+  assert.ok(carcass.kind === 'polyline' && carcass.stroke?.side === undefined && carcass.part === 'body')
+  assert.ok(sameBox(boxOf(carcass), [-0.6, -0.43, 0.6, 0.43]))
+  assertBoxes(d.primitives.slice(1), [[-0.6, -0.45, 0, -0.43], [0, -0.45, 0.6, -0.43], [-0.6, 0.43, 0, 0.45], [0, 0.43, 0.6, 0.45]], 'four doors')
+})
+
+test('diningChair: the seat fills its rectangle, rounded, with the back rail across the back', () => {
+  const d = drawItem('diningChair', 0.45, 0.5)
+  assert.deepEqual(codes(d), [])
+  assert.deepEqual(d.primitives.map(p => [p.kind, p.part]), [['path', 'body'], ['line', 'detail']])
+  assert.ok(sameBox(bounds(d.primitives[0]), [-0.225, -0.25, 0.225, 0.25]))
+  assertBoxes([d.primitives[1]], [[-0.225, 0.17, 0.225, 0.17]], 'the rail')
+})
+
+test('deskChair: a round seat inscribed in its rectangle, and the back as an arc at the back', () => {
+  for (const [w, depth] of [[0.6, 0.6], [0.4, 0.6]]) {
+    const d = drawItem('deskChair', w, depth)
+    assert.deepEqual(codes(d), [])
+    const [seat, back] = d.primitives
+    const r = Math.min(w, depth) / 2
+    assert.ok(seat.kind === 'circle' && seat.part === 'body' && samePoint(seat.center, { x: 0, y: 0 }))
+    assertClose(seat.radius, r, 'seat')
+    assert.ok(back.kind === 'arc' && back.part === 'detail')
+    assertClose(back.radius, 0.85 * r, 'back radius')
+    assertClose(back.start + back.sweep / 2, Math.PI / 2, 'centred on the back')
+  }
+})
+
+test('oven, dishwasher, washing machine and tumble dryer: a centred box and the pictogram, two-thirds of the shorter side', () => {
+  for (const type of ['oven', 'dishwasher', 'washingMachine', 'tumbleDryer']) {
+    const d = drawItem(type, 0.6, 0.9)
+    assert.deepEqual(codes(d), [], type)
+    const box = assertRectangle({ ...d, primitives: d.primitives.filter(p => p.part === 'body') }, 0.6, 0.9, type)
+    assert.ok(box.kind === 'polyline' && box.stroke?.side === undefined, `${type}: centred`)
+    const icon = d.primitives.filter(p => p.part === 'icon')
+    assert.equal(icon.length, d.primitives.length - 1, type)
+    const b = drawingBounds(icon)
+    assert.ok(b !== null && b.minX >= -0.2 - 1e-9 && b.maxX <= 0.2 + 1e-9 && b.minY >= -0.2 - 1e-9 && b.maxY <= 0.2 + 1e-9, `${type}: the pictogram's square`)
+    for (const p of icon) {
+      if (p.kind === 'text' || p.stroke === undefined) continue
+      assert.equal(p.stroke.artwork, true, `${type}: an icon line keeps its own pen`)
+      assert.equal(p.stroke.dash, 'solid')
+    }
+    const small = drawItem(type, 0.6, 0.15)
+    assert.deepEqual(codes(small), ['drawn-as-box'], `${type} 0.6 × 0.15`)
+    assertRectangle(small, 0.6, 0.15, `${type} 0.6 × 0.15`)
+  }
+})
+
+test('the washing machine\'s door rings lower to annuli of the ring\'s width, at a pictogram of side 0.4', () => {
+  const d = drawItem('washingMachine', 0.6, 0.6)
+  const k = 0.4 / 512
+  const rings = circles(d).filter(c => c.stroke !== undefined && c.stroke.width > 0.0124)
+  assert.equal(rings.length, 2)
+  for (const [c, mid] of rings.map((c, i) => [c, [120, 83][i]] as const)) {
+    assertClose(c.radius, mid * k, 'ring middle')
+    assertClose(c.stroke?.width ?? 0, 16 * k, 'ring width')
+    assert.ok(samePoint(c.center, { x: 0, y: (0.5 - 283 / 512) * 0.4 }))
+    assert.equal(c.stroke?.artwork, true)
+  }
+})
+
 test('every type at its typical size draws its symbol inside its rectangle, at every line width and side', () => {
   assert.deepEqual(Object.keys(TYPICAL).sort(), Object.keys(ITEM_SYMBOLS).sort(), 'every type with a symbol has a typical size')
   for (const [type, [w, depth]] of Object.entries(TYPICAL)) {
@@ -298,8 +394,7 @@ test('every type at its typical size draws its symbol inside its rectangle, at e
       for (const side of [undefined, 'inside', 'centered', 'outside'] as const) {
         const label = `${type} at ${width}${side !== undefined ? `, ${side}` : ''}`
         const d = drawItem(type, w, depth, { width, ...(side !== undefined ? { side } : {}) })
-        assert.deepEqual(codes(d), [], label)
-        assert.ok(d.primitives.length > 1, `${label}: boxed`)
+        assert.deepEqual(codes(d), [], `${label}: boxed or noted`)
         assert.ok(within(d.bounds, w, depth), `${label}: outside its rectangle`)
         assert.ok(d.primitives.every(p => p.kind !== 'text' && p.beyondOutline !== true), `${label}: beyond the outline`)
       }

@@ -31,7 +31,18 @@ export const TYPICAL: Readonly<Record<string, readonly [number, number]>> = {
   kitchenSink: [0.8, 0.6],
   stovetop: [0.6, 0.52],
   extractorHood: [0.6, 0.5],
-  fridgeFreezer: [0.6, 0.65]
+  fridgeFreezer: [0.6, 0.65],
+  fridge: [0.6, 0.65],
+  cotBed: [0.7, 1.4],
+  filingCabinet: [0.47, 0.62],
+  kitchenIsland: [1.2, 0.9],
+  diningTable: [1.8, 0.9],
+  diningChair: [0.45, 0.5],
+  deskChair: [0.6, 0.6],
+  oven: [0.6, 0.6],
+  dishwasher: [0.6, 0.6],
+  washingMachine: [0.6, 0.6],
+  tumbleDryer: [0.6, 0.6]
 }
 
 /** An item drawn through the public entry point, failing on either safety net. */

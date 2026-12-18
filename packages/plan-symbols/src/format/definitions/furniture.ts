@@ -1,5 +1,6 @@
 // Copied from SimpleDraw src/data/vector-items/definitions/furniture.ts, taken 2026-12-18. Changes:
-// paint by role over role-pieces.ts, new parameters, run units centred, shelves and coffeeTable left out; see FORMAT-NOTES.md.
+// paint by role over role-pieces.ts, new parameters, run units centred, cotBed, filingCabinet and
+// kitchenIsland added, shelves and coffeeTable left out; see FORMAT-NOTES.md.
 
 // The furniture and fixture types not built in `sofa.ts`: each a short body
 // over the shared pieces (`role-pieces.ts`). The numbers are each type's fixed
@@ -188,6 +189,26 @@ export const bed = define('bed', 1.4, 2, [], ({ w, x1, x2, y1, y2 }) => {
   ]
 })
 
+/** How far in from the cot's long sides its bars run, at most a quarter of its width. */
+const COT_BARS_INSET = 0.05
+
+/** A cot bed: a bed with no pillow, and its bars along both long sides. */
+export const cotBed = define('cotBed', 0.7, 1.4, [], ({ w, l, x1, x2, y1, y2 }) => {
+  const foldoverTop = y1 - (PILLOW_DEPTH + 2 * PILLOW_MARGIN)
+  const out = [
+    ...roleRoundedBox(OUTLINE_INSIDE, x1, y1, x2, y2, BED_RADIUS),
+    ...roleBox(DETAIL_INSIDE, x1, foldoverTop, x2, foldoverTop - FOLDOVER_DEPTH),
+  ]
+  if (l >= w) {
+    const i = Math.min(COT_BARS_INSET, w / 4)
+    out.push(roleLine(DETAIL, { x: x1 + i, y: y2 + i }, { x: x1 + i, y: y1 - i }), roleLine(DETAIL, { x: x2 - i, y: y2 + i }, { x: x2 - i, y: y1 - i }))
+  } else {
+    const i = Math.min(COT_BARS_INSET, l / 4)
+    out.push(roleLine(DETAIL, { x: x1 + i, y: y1 - i }, { x: x2 - i, y: y1 - i }), roleLine(DETAIL, { x: x1 + i, y: y2 + i }, { x: x2 - i, y: y2 + i }))
+  }
+  return out
+})
+
 const CABINET_THICKNESS = 0.03
 
 /** A side table or chest of drawers: the carcass and one drawer front. */
@@ -199,6 +220,20 @@ const drawerUnit = (type: string, width: number, length: number, opening: number
 
 export const sideTable = drawerUnit('sideTable', 0.4, 0.4, 0.05)
 export const drawers = drawerUnit('drawers', 1.2, 0.6, 0.1)
+
+/** The handle across a filing cabinet's drawer front, as a fraction of its width. */
+const FILING_HANDLE = 1 / 3
+
+/** A filing cabinet: the chest of drawers' carcass and drawer front, closed by default, with a handle across the front panel. */
+export const filingCabinet = define('filingCabinet', 0.47, 0.62, [drawerOpening(0)], ({ w, lw, x1, x2, y1, y2 }, p) => {
+  const opening = openingOf(p, 0)
+  const handleY = y2 - opening + CABINET_THICKNESS / 2
+  return [
+    ...roleBox(OUTLINE_INSIDE, x1, y1, x2, y2 + CABINET_THICKNESS),
+    ...roleDrawerFront(DETAIL_INSIDE, lw, x1, x2, y2, w - 2 * CABINET_THICKNESS, CABINET_THICKNESS, opening, w - 4 * CABINET_THICKNESS),
+    roleLine(DETAIL, { x: -w * FILING_HANDLE / 2, y: handleY }, { x: w * FILING_HANDLE / 2, y: handleY }),
+  ]
+})
 
 export const wardrobe = define('wardrobe', 1.5, 0.65, [DOORS, DOOR_TYPE, DOORS_OPEN], ({ w, x1, x2, y1, y2 }, p) => {
   const doors = count(p.doors)
@@ -296,6 +331,19 @@ export const kitchenCabinet = define('kitchenCabinet', 0.6, 0.6, [
   return [...roleBox(OUTLINE_CENTERED, x1, y1, x2, y2 + UNIT_THICKNESS), ...front]
 }, OUTLINE_CENTERED)
 
+/** A kitchen island: a kitchen unit with doors on both long sides, closed. Its outline is centred, as a run unit's. */
+export const kitchenIsland = define('kitchenIsland', 1.2, 0.9, [DOORS], ({ w, x1, x2, y1, y2 }, p) => {
+  const doors = count(p.doors)
+  const side = (y: number) => roleCabinetDoors(DETAIL_INSIDE, {
+    x1, x2, y, doors, doorWidth: w / doors, thickness: UNIT_THICKNESS, hinged: false, hinge: 'left',
+  })
+  return [
+    ...roleBox(OUTLINE_CENTERED, x1, y1 - UNIT_THICKNESS, x2, y2 + UNIT_THICKNESS),
+    ...side(y2),
+    ...side(y1 - UNIT_THICKNESS),
+  ]
+}, OUTLINE_CENTERED)
+
 const BOWL_EDGE = 0.05
 const BOWL_RADIUS = 0.05
 const GROOVE_GAP = 0.1
@@ -389,5 +437,5 @@ export const tumbleDryer = plainBox('tumbleDryer', 0.6, 0.6)
 export const FURNITURE_DEFINITIONS: readonly ItemDefinition<Params>[] = [
   shower, bath, toilet, sink, bed, sideTable, wardrobe, table, sideboard, drawers,
   cupboard, kitchenCabinet, wallCabinet, kitchenSink, oven, fridgeFreezer, dishwasher, stovetop,
-  extractorHood, washingMachine, tumbleDryer,
+  extractorHood, washingMachine, tumbleDryer, cotBed, filingCabinet, kitchenIsland,
 ]

@@ -22,9 +22,9 @@ export const DEFINITION_USE: Readonly<Record<string, { family: SymbolFamily, par
   northUnknown: { family: 'compass', partFor: unknownMarkPart },
   ofpScaleBar: { family: 'scaleBar', partFor: scaleBarPart },
   ...Object.fromEntries([
-    'armchair', 'bath', 'bed', 'cupboard', 'dishwasher', 'drawers', 'extractorHood', 'fridgeFreezer', 'kitchenCabinet',
-    'kitchenSink', 'oven', 'shower', 'sideTable', 'sideboard', 'sink', 'sofa', 'stovetop', 'table', 'toilet',
-    'tumbleDryer', 'wallCabinet', 'wardrobe', 'washingMachine'
+    'armchair', 'bath', 'bed', 'cotBed', 'cupboard', 'deskChair', 'diningChair', 'dishwasher', 'drawers', 'extractorHood',
+    'filingCabinet', 'fridgeFreezer', 'kitchenCabinet', 'kitchenIsland', 'kitchenSink', 'oven', 'shower', 'sideTable',
+    'sideboard', 'sink', 'sofa', 'stovetop', 'table', 'toilet', 'tumbleDryer', 'wallCabinet', 'wardrobe', 'washingMachine'
   ].map(type => [type, { family: 'item' as const, partFor: itemPart }]))
 }
 

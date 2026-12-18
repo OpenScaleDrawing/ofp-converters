@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="-0.4 -0.4 0.8 0.8">
+<g transform="scale(1,-1)">
+<g>
+<path d="M -0.3 -0.3 L 0.3 -0.3 L 0.3 0.3 L -0.3 0.3 Z" stroke="#000000" stroke-width="0.01" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M -0.152 -0.168 L 0.152 -0.168 L 0.152 0.168 L -0.152 0.168 Z" stroke="#000000" stroke-width="0.016" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M -0.144 0.088 L 0.144 0.088" stroke="#000000" stroke-width="0.016" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<circle cx="0.016" cy="0.128" r="0.016" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<circle cx="0.064" cy="0.128" r="0.016" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<circle cx="0.112" cy="0.128" r="0.016" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<path d="M -0.12 0 L -0.024 0 L -0.024 -0.032 A 0.048 0.048 0 0 0 -0.12 -0.032 Z" stroke="#000000" stroke-width="0.016" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M -0.072 -0.088 L -0.072 -0.12" stroke="#000000" stroke-width="0.016" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M -0.104 -0.12 L -0.04 -0.12" stroke="#000000" stroke-width="0.016" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M 0.024 0.048 L 0.024 -0.128" stroke="#000000" stroke-width="0.016" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M 0.056 -0.088 L 0.056 0.008 A 0.016 0.016 0 0 1 0.04 0.024 A 0.016 0.016 0 0 1 0.024 0.008 L 0.024 -0.088 A 0.016 0.016 0 0 1 0.04 -0.104 A 0.016 0.016 0 0 1 0.056 -0.088 Z" stroke="#000000" stroke-width="0.016" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M 0.088 0.048 L 0.088 -0.128" stroke="#000000" stroke-width="0.016" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M 0.12 -0.088 L 0.12 0.008 A 0.016 0.016 0 0 1 0.104 0.024 A 0.016 0.016 0 0 1 0.088 0.008 L 0.088 -0.088 A 0.016 0.016 0 0 1 0.104 -0.104 A 0.016 0.016 0 0 1 0.12 -0.088 Z" stroke="#000000" stroke-width="0.016" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+</g>
+</g>
+</svg>

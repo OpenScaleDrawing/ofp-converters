@@ -173,7 +173,8 @@ const ITEMS: Array<[string, string, number, number, Placement?]> = [
   ['item wallCabinet 0.6 x 0.3', 'wallCabinet', 0.6, 0.3],
   ['item other 1.0 x 0.5', 'other', 1, 0.5],
   ['item cupboard 1.2 x 0.4', 'cupboard', 1.2, 0.4],
-  ['item sideboard 2.7 x 0.5', 'sideboard', 2.7, 0.5]
+  ['item sideboard 2.7 x 0.5', 'sideboard', 2.7, 0.5],
+  ['item diningTable 1.8 x 0.9', 'diningTable', 1.8, 0.9]
 ]
 
 export function goldenCases (): GoldenCase[] {
