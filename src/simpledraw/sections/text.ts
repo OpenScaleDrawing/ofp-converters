@@ -53,7 +53,7 @@ export interface CoreAttachment { element: string, offset: [number, number] }
 // attached, or its `params` are not two numbers, which the load does not place it by.
 export function coreAttachment (t: JsonObject, item: JsonObject | undefined): CoreAttachment | undefined {
   const a = t.attachment
-  if (item === undefined || !isJsonObject(a) || a.target !== item.id) return undefined
+  if (item === undefined || !isJsonObject(a) || a.target !== item.id || a.kind !== 'centerOffset') return undefined
   const p = a.params
   if (!isJsonObject(p) || typeof p.x !== 'number' || typeof p.y !== 'number') return undefined
   return { element: item.id as string, offset: [p.x, p.y] }

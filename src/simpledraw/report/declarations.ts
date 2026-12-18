@@ -494,6 +494,7 @@ export const DECLARATIONS: readonly Declaration[] = [
     withinRounding(e) ? notListed(ROUNDING) : undefined)),
   row('text/same-encoding', when(e => isText(e) && (keyIs(e, 'fontSize', 'reference') || (keyIs(e, 'content') && hasTokens(e)) ||
     (e.path[0] === 'attachment' && (['deps', 'follows'].includes(e.path[1]) || (e.path[1] === 'kind' && centreOffset(e))))), notListed(SAME_ENCODING))),
+  row('text/attachment-not-read', when(e => isText(e) && e.path[0] === 'attachment' && isJsonObject(e.loaded.attachment) && !centreOffset(e), notListed(NOT_READ))),
   row('text/colour', when(e => isText(e) && keyIs(e, 'color'), e => (sameValue(e, { color: 'black' }) ? notListed(SAME_VALUE) : undefined))),
   row('item/unknown-type', when(e => isItem(e) && keyIs(e, 'itemType'), kind('unknown items')), 'unknown items'),
   row('item/colours-3d', when(e => isItem(e) && attr(e)[0] === 'colors3d', e => {

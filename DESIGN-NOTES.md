@@ -449,8 +449,9 @@ rules must see what the app sees.
   a committed line uses is kept and no longer a draft); lines whose points are
   missing go, with the doors and windows on them, and a point only they used; curves
   lose missing knots and repeated neighbours, and go with fewer than two; a text
-  attachment whose target or any dependency is not an item is removed, and an
-  attached text is put at its target's centre plus `params`; door values the app
+  attachment whose target or any dependency is not an item is removed, and a text
+  attached by a `centerOffset` attachment is put at its target's centre plus
+  `params` (an attachment of any other kind, or none, is kept and does nothing); door values the app
   does not know are removed and `percentOpen` and `leaves` clamped (leaves only for
   kinds with a stated range); out-of-range 3D values are removed: a height or base
   that is not a number or is over 1000 m, a count outside its range (`boards` on
@@ -883,9 +884,9 @@ a reference to a text, or one that is not a string, so that text shows exactly a
 typed. Areas, perimeters and a trapezoid's sides are read from a shape's
 outline and come with the shapes.
 
-**Attachments.** A text attached to an item with a core form is a label attached
-to that item, its `params` as the offset: an OFP item's centre is its position, as
-SimpleDraw's is, so no correction is needed. The label has no position; where it is
+**Attachments.** A text with a `centerOffset` attachment to an item with a core
+form is a label attached to that item, its `params` as the offset: an OFP item's
+centre is its position, as SimpleDraw's is, so no correction is needed. The label has no position; where it is
 drawn goes in `derived.position`. The text's own `x`, `y` are a copy the load
 rewrites, so a stale copy is given back by the residue and not listed. Back, an
 attached label is placed at its item's position plus the offset, never at
@@ -895,8 +896,9 @@ places the text from the item whatever it stores, so nothing in the label's resi
 depends on where the item is, and a label whose item another tool moved keeps its
 residue and its template. A text attached to anything without a core
 attachment (an item with no core form, `params` that are not numbers) is placed
-where it is drawn, with its attachment in the residue, and goes to the catch-all.
-On import, only labels attached to an item that converts, following its position,
+where it is drawn, with its attachment in the residue, and goes to the catch-all;
+one whose attachment is of another kind, or none, which the app keeps but does not
+read, is placed at its stored position and not listed. On import, only labels attached to an item that converts, following its position,
 are converted so far; the others are listed as not converted yet.
 
 ## Dimensions

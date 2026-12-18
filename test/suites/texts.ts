@@ -390,18 +390,23 @@ function attachedDerivedPosition (): Case {
       const sl = labelOf(sr, 't-AtDeps0001')
       sameJson('the text whose dependency is missing', { position: sl.position, attachment: sl.attachment ?? null }, { position: [5, 5], attachment: null })
 
-      // An attachment of a kind other than `centerOffset`, or of no kind: what the
-      // app does with it is not known, so its kind is not declared and is listed
-      // with other SimpleDraw-only detail.
+      // An attachment of a kind other than `centerOffset`, or of no kind, is kept by
+      // the load and does nothing: the text stays at its stored position (here not
+      // the bed plus `params`), unattached in core, and the attachment is not read,
+      // so not listed.
       const kinds = drawing({
         items: [bed('i-AtBed00003', 0, 0)],
         texts: [
-          text('t-AtKind0001', 0, 1, 'Other', { attachment: { ...attach('i-AtBed00003', 0, 1), kind: 'other' } }),
-          text('t-AtKind0002', 0, 2, 'None', { attachment: (({ kind: _, ...a }) => a)(attach('i-AtBed00003', 0, 2)) })
+          text('t-AtKind0001', 3, 4, 'Other', { attachment: { ...attach('i-AtBed00003', 0, 1), kind: 'other' } }),
+          text('t-AtKind0002', 5, 6, 'None', { attachment: (({ kind: _, ...a }) => a)(attach('i-AtBed00003', 0, 2)) })
         ]
       })
       const kr = roundTrip('attachments of other kinds', kinds)
-      sameJson('other SimpleDraw-only detail, attachments of other kinds', [...catchAll(kr)].sort(), ['t-AtKind0001', 't-AtKind0002'])
+      sameJson('other SimpleDraw-only detail, attachments of other kinds', [...catchAll(kr)].sort(), [])
+      for (const [id, at] of [['t-AtKind0001', [3, 4]], ['t-AtKind0002', [5, 6]]] as const) {
+        const l = labelOf(kr, id)
+        sameJson(`${id} as drawn`, { position: l.position, attachment: l.attachment ?? null }, { position: [...at], attachment: null })
+      }
     }
   }
 }

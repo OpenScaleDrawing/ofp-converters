@@ -412,8 +412,9 @@ export function loadView (file: JsonObject): LoadView {
     for (const p of live('points')) if (freed.has(p.id as string)) remove('points', p, 'unused point of a dropped element')
   }
 
-  // Attachments: the target and every dependency must be an item. The text then
-  // sits at the target's centre plus `params`.
+  // Attachments: the target and every dependency must be an item. A `centerOffset`
+  // attachment then puts the text at the target's centre plus `params`; one of any
+  // other kind, or none, is kept and does nothing.
   const items = new Map(live('items').map(i => [i.id as string, i]))
   for (const t of live('texts')) {
     if (!Object.hasOwn(t, 'attachment')) continue
@@ -425,6 +426,7 @@ export function loadView (file: JsonObject): LoadView {
       attachmentsRemoved.push(t.id as string)
       continue
     }
+    if (a.kind !== 'centerOffset') continue
     const item = items.get(a.target as string)!
     const p = a.params
     if (isJsonObject(p) && isNumber(p.x) && isNumber(p.y) && isNumber(item.x) && isNumber(item.y)) {
