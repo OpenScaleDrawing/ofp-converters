@@ -37,7 +37,10 @@
       "/lineType": "externalWall",
       "/outsideWidth": 0.2,
       "/fixedDirection": true,
-      "/showPrimaryLength": "always"
+      "/showPrimaryLength": "always",
+      "/primaryLengthOffset": {
+        "absent": true
+      }
     },
     "li-TrDoor001": {
       "/type": "lineItem",

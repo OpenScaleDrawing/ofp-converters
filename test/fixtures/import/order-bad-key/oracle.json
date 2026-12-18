@@ -632,5 +632,5 @@
     10,
     10
   ],
-  "report": "Canvas taken from the file's simpledraw.canvas view\n\nRepaired\n  Nothing.\n\nLost\n  1 entry in the file's SimpleDraw extension ignored, because SimpleDraw could not use it\n      order.saved\n\nChanged to fit SimpleDraw\n  Nothing.\n"
+  "report": "Canvas taken from the file's simpledraw.canvas view\n\nRepaired\n  Nothing.\n\nLost\n  2 entries in the file's SimpleDraw extension ignored, because SimpleDraw could not use them\n\nChanged to fit SimpleDraw\n  Nothing.\n"
 }
