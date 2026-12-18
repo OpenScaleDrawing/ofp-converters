@@ -758,6 +758,29 @@ than `MAX_ROTATION` is read as 0 and reported. A text whose `fontSize` is 0 or l
 which the app loads, has no label: it is kept whole in the file residue's
 `elements`, and listed as kept but not shown by other tools.
 
+**Tokens.** A text with a `reference` shows its element's sizes in place of its
+tokens, and OFP labels are literal, so the label's text is the content as
+SimpleDraw shows it now, in the drawing's units, and `L` is counted on that. The
+template and the reference come back through the residue, which applies while the
+label is unchanged: another tool that resizes the item gets the tokens refilled by
+SimpleDraw, and one that retypes the label keeps its own text, with no tokens.
+Areas, perimeters and a trapezoid's sides are read from a shape's outline and come
+with the shapes.
+
+**Attachments.** A text attached to an item with a core form is a label attached
+to that item, its `params` as the offset: an OFP item's centre is its position, as
+SimpleDraw's is, so no correction is needed. The label has no position; where it is
+drawn goes in `derived.position`. The text's own `x`, `y` are a copy the load
+rewrites, so a stale copy is given back by the residue and not listed. Back, an
+attached label is placed at its item's position plus the offset, never at
+`derived.position`, which the fingerprint does not cover and another tool may have
+recomputed; the label's fingerprint does cover the item's position, so moving the
+item makes the label another tool's. A text attached to anything without a core
+attachment (an item with no core form, `params` that are not numbers) is placed
+where it is drawn, with its attachment in the residue, and goes to the catch-all.
+On import, only labels attached to an item that converts, following its position,
+are converted so far; the others are listed as not converted yet.
+
 ## Ids for what an import rebuilds
 
 An element whose residue applies keeps its own id and the names its residue gives.
