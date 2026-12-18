@@ -24,7 +24,9 @@ export const DEFINITION_USE: Readonly<Record<string, { family: SymbolFamily, par
   ...Object.fromEntries([
     'armchair', 'bath', 'bed', 'cotBed', 'cupboard', 'deskChair', 'diningChair', 'dishwasher', 'drawers', 'extractorHood',
     'filingCabinet', 'fridgeFreezer', 'kitchenCabinet', 'kitchenIsland', 'kitchenSink', 'oven', 'shower', 'sideTable',
-    'sideboard', 'sink', 'sofa', 'stovetop', 'table', 'toilet', 'tumbleDryer', 'wallCabinet', 'wardrobe', 'washingMachine'
+    'sideboard', 'sink', 'sofa', 'stovetop', 'table', 'toilet', 'tumbleDryer', 'wallCabinet', 'wardrobe', 'washingMachine',
+    'barStool', 'bookcase', 'coffeeTable', 'desk', 'floorLamp', 'gardenTable', 'mirror', 'ottoman', 'picture', 'plant',
+    'radiator', 'rangeCooker', 'rug', 'shelves', 'shrub', 'tree', 'tv', 'tvStand', 'tvUnit', 'uprightPiano', 'wallShelf'
   ].map(type => [type, { family: 'item' as const, partFor: itemPart }]))
 }
 

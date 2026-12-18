@@ -402,10 +402,76 @@ text.
   enclosed: front and both sides, the back being the wall) draws each screen
   as a detail line 0.03 m inside the edge (at most a quarter of the tray), a
   side screen running to the back.
-- **Types without a symbol yet**, and `other`, draw the rectangle as `body`,
-  stroked inside, with no note; a type OFP does not list (or a `type` that is
-  not a string) does the same noted `unknown-type`. The renderer reports a
-  read-as-other repair itself.
+- **New symbols** (taste, for the gallery; each in a file of its own under
+  `definitions/`). Closed outlines are stroked inside, SimpleDraw's
+  convention, except the range cooker's, centred as a run unit. Fixed
+  insets are capped at a fraction of the item, so small items keep their
+  detail inside rather than boxing.
+  - `shelves`: the box, and a shelf line across it per 0.3 m of depth (at
+    least one), evenly spaced front to back. `bookcase` adds its back panel
+    as a line 0.02 m in front of the back (at most a quarter of the depth),
+    the shelves spaced between the front and that line. `wallShelf` is
+    `shelves` with every line hidden.
+  - `coffeeTable`: a rounded top (radius 0.05 m) and a rounded inner
+    outline 0.06 m in (at most a quarter of the shorter side), the shelf
+    below. `ottoman`: the same shape, rounder (0.08 m) with the seam 0.05 m
+    in.
+  - `desk`: its top; wider than 1 m, a 0.4 m drawer pedestal at the
+    right-hand end, 0.03 m inside the top. Mirrored, it is at the left.
+  - `gardenTable`: round, inscribed, when width and depth agree within 1%
+    of the larger; otherwise a rectangle with 0.1 m corners.
+  - `tvStand`: the stand, and the screen as a rectangle four-fifths of its
+    width and 0.05 m deep, 0.04 m in front of the back.
+  - `tvUnit`: the box; a door line 0.03 m behind the front, and a divider
+    between each pair of doors, one door per 0.6 m (the hinged-door count).
+  - `tv`, `mirror`, `picture`: the item's thin rectangle, hidden. All three
+    are on the wall, above the plan's cut, so they draw in the `detail` part
+    only, as do `wallShelf`, the wall cabinet and the extractor hood.
+  - `barStool`: a round footrest inscribed, and the seat at 0.6 of its
+    radius. `floorLamp`: the shade inscribed, crossed by two diagonals
+    ending on it (`mark`, the drafting sign for a light).
+  - `uprightPiano`: the case; the keyboard as a strip 0.15 m deep at the
+    front (at most a third of the depth) between 0.05 m cheeks, divided into
+    white keys of 0.0235 m (59 on a 1.5 m piano).
+  - `radiator`: the box, and fins across the depth, one between each pair of
+    0.05 m sections.
+  - `rangeCooker`: a centred box; the oven door's line 0.06 m behind the
+    front (at most a quarter of the depth); and the hob, everything behind
+    that line, with rings by the stovetop's rule (5, 4, then 2, at least
+    0.02 m apart) laid out over the hob, not the whole top. "Over the hob
+    half" is read as the hob's part of the top: a cooker's oven is under
+    its hob, so the plan shows only the door's edge, and rings over the
+    back half of a 0.6 m cooker would fit only two.
+  - `plant`: the pot inscribed, and the leaves as a scalloped outline of
+    eight lobes reaching 0.85 of its radius, centred (no side), so it needs
+    no concave inside route in SimpleDraw.
+  - `shrub`: its canopy as a scalloped outline of nine half-circle lobes,
+    inscribed, one lobe straight back, stroked inside. `tree`: the canopy
+    inscribed and the trunk a circle of 0.15 m (at most a quarter of the
+    canopy) at the centre. OFP gives a tree's and a shrub's size as their
+    canopy's.
+  - `rug`: the body, and a fringe 0.05 m long (at most an eighth of the
+    longer side) of ticks 0.03 m apart at both short ends, outside the body
+    and inside the rectangle; left and right when the rug is at least as
+    wide as deep.
+- **Counts that follow size** among the new symbols (shelf lines, the tv
+  unit's doors, piano keys, radiator fins, fringe ticks) are capped at 1000
+  by the definition itself; the item layer works out the count first and
+  notes `count-capped`.
+- **`other`** draws the rectangle as `body`, stroked inside, with no note; a
+  type OFP does not list (or a `type` that is not a string) does the same
+  noted `unknown-type`. The renderer reports a read-as-other repair itself.
+- **The type table** names exactly OFP 18.1's 57 types (`item-types`). The
+  list is a checked-in copy of the schema's `item.type` enum at the commit
+  svg-renderer pins: that dependency is svg-renderer's and is not installed
+  for this package, so the test compares with the copy alone, and the copy
+  is updated by hand when the pin moves.
+- **The matrix** (`item-matrix`) draws every type at its typical size and at
+  0.2 × 0.2, 0.02 × 0.02, 3 × 0.3 and 0.3 × 3 m, at line widths 0.005, 0.01,
+  0.02 and 0.03 m and with each side the caller may give: always inside the
+  rectangle, never beyond the outline, never boxed at its typical size, a
+  box always in the type's own role and side, and no two hob rings closer
+  than 0.02 m.
 - **A width or depth** that is missing, not a finite number or not above 0
   draws nothing, noted `invalid-value`; above 1e6 m it is clamped to it.
 - **Typical sizes** (`test/lib/items.ts`) are the sizes the goldens draw

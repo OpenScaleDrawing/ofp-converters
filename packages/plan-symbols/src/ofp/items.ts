@@ -6,8 +6,29 @@
 
 import { defaultEnv, defaultParams, type ItemDefinition } from '../format/define.ts'
 import type { RoleStroke } from '../format/format.ts'
+import { barStool } from '../format/definitions/barStool.ts'
+import { bookcase } from '../format/definitions/bookcase.ts'
+import { coffeeTable } from '../format/definitions/coffeeTable.ts'
+import { desk } from '../format/definitions/desk.ts'
 import { deskChair } from '../format/definitions/deskChair.ts'
 import { diningChair } from '../format/definitions/diningChair.ts'
+import { floorLamp } from '../format/definitions/floorLamp.ts'
+import { gardenTable } from '../format/definitions/gardenTable.ts'
+import { mirror } from '../format/definitions/mirror.ts'
+import { ottoman } from '../format/definitions/ottoman.ts'
+import { picture } from '../format/definitions/picture.ts'
+import { plant } from '../format/definitions/plant.ts'
+import { radiator, radiatorFins } from '../format/definitions/radiator.ts'
+import { rangeCooker, rangeCookerStrip } from '../format/definitions/rangeCooker.ts'
+import { rug, rugTicks } from '../format/definitions/rug.ts'
+import { shelfCount, shelves } from '../format/definitions/shelves.ts'
+import { shrub } from '../format/definitions/shrub.ts'
+import { tree } from '../format/definitions/tree.ts'
+import { tv } from '../format/definitions/tv.ts'
+import { tvStand } from '../format/definitions/tvStand.ts'
+import { tvUnit } from '../format/definitions/tvUnit.ts'
+import { pianoKeys, uprightPiano } from '../format/definitions/uprightPiano.ts'
+import { wallShelf } from '../format/definitions/wallShelf.ts'
 import {
   bath, bed, cotBed, cupboard, dishwasher, drawers, extractorHood, filingCabinet, fridgeFreezer, kitchenCabinet,
   kitchenIsland, kitchenSink, kitchenSinkGrooves, oven, RING_RADIUS, shower, sideboard, sideTable, sink, stovetop,
@@ -57,6 +78,11 @@ function capped (r: Report, n: number, what: string): number {
   return MAX_COUNT
 }
 
+/** Notes the cap on a count a definition caps itself, before it is drawn. */
+function noteCap (r: Report, n: number, what: string): void {
+  capped(r, n, what)
+}
+
 /** Hinged doors across a width: one per 0.6 m, at least one. */
 export function hingedDoors (w: number, r: Report): number {
   return capped(r, Math.max(1, Math.floor(w / HINGED_DOOR_WIDTH + 1e-9)), 'doors')
@@ -104,6 +130,11 @@ export function hobRings (w: number, d: number): number {
   return ringCandidates(w).find(n => ringsFit(w, d, n)) ?? 0
 }
 
+/** The hob rings drawn as `rings`, or null (the box) when none fit. */
+function withRings (rings: number): ItemSettings | null {
+  return rings === 0 ? null : { rings }
+}
+
 // --- Pictograms -------------------------------------------------------------
 
 /** Below this shorter side an appliance shows no pictogram. */
@@ -112,6 +143,18 @@ export const PICTOGRAM_MIN_SIDE = 0.2
 /** The appliance display: the pictogram, unless the item is too small for one. */
 function pictogram (w: number, d: number): 'icon' | 'none' {
   return Math.min(w, d) >= PICTOGRAM_MIN_SIDE ? 'icon' : 'none'
+}
+
+/** Shelving: its shelf lines follow its depth, a count the definition caps itself. */
+function shelving (def: ItemDefinition<unknown>, box: RoleStroke = OUTLINE_INSIDE): ItemSymbol {
+  return {
+    def,
+    box,
+    settings: (_w, d, r) => {
+      noteCap(r, shelfCount(d), 'shelves')
+      return {}
+    }
+  }
 }
 
 /** An appliance drawn as its box and pictogram: too small for the pictogram, it is its box, noted. */
@@ -183,10 +226,7 @@ export const ITEM_SYMBOLS: Readonly<Record<string, ItemSymbol>> = {
   stovetop: {
     def: stovetop,
     box: OUTLINE_CENTERED,
-    settings: (w, d) => {
-      const rings = hobRings(w, d)
-      return rings === 0 ? null : { rings }
-    }
+    settings: (w, d) => withRings(hobRings(w, d))
   },
   extractorHood: plain(extractorHood, HIDDEN_INSIDE),
   fridgeFreezer: {
@@ -210,19 +250,54 @@ export const ITEM_SYMBOLS: Readonly<Record<string, ItemSymbol>> = {
   oven: pictogramAppliance(oven),
   dishwasher: pictogramAppliance(dishwasher),
   washingMachine: pictogramAppliance(washingMachine),
-  tumbleDryer: pictogramAppliance(tumbleDryer)
+  tumbleDryer: pictogramAppliance(tumbleDryer),
+  shelves: shelving(shelves),
+  bookcase: shelving(bookcase),
+  wallShelf: shelving(wallShelf, HIDDEN_INSIDE),
+  coffeeTable: plain(coffeeTable),
+  desk: plain(desk),
+  gardenTable: plain(gardenTable),
+  tvStand: plain(tvStand),
+  tvUnit: { def: tvUnit, box: OUTLINE_INSIDE, settings: (w, _d, r) => ({ doors: hingedDoors(w, r) }) },
+  tv: plain(tv, HIDDEN_INSIDE),
+  barStool: plain(barStool),
+  floorLamp: plain(floorLamp),
+  ottoman: plain(ottoman),
+  uprightPiano: {
+    def: uprightPiano,
+    box: OUTLINE_INSIDE,
+    settings: (w, _d, r) => {
+      noteCap(r, pianoKeys(w), 'piano keys')
+      return {}
+    }
+  },
+  radiator: {
+    def: radiator,
+    box: OUTLINE_INSIDE,
+    settings: (w, _d, r) => {
+      noteCap(r, radiatorFins(w), 'radiator fins')
+      return {}
+    }
+  },
+  // The rings sit on the hob, behind the strip at the front.
+  rangeCooker: { def: rangeCooker, box: OUTLINE_CENTERED, settings: (w, d) => withRings(hobRings(w, d - rangeCookerStrip(d))) },
+  mirror: plain(mirror, HIDDEN_INSIDE),
+  picture: plain(picture, HIDDEN_INSIDE),
+  plant: plain(plant),
+  rug: {
+    def: rug,
+    box: OUTLINE_INSIDE,
+    settings: (w, d, r) => {
+      noteCap(r, rugTicks(w, d), 'fringe ticks')
+      return {}
+    }
+  },
+  shrub: plain(shrub),
+  tree: plain(tree)
 }
 
-/**
- * The OFP types drawn as their rectangle, with no note: `other`, and the
- * types that have no symbol of their own yet.
- */
-export const RECTANGLE_TYPES: readonly string[] = [
-  'other',
-  'shelves', 'bookcase', 'wallShelf', 'coffeeTable', 'desk', 'gardenTable', 'tvStand', 'tvUnit', 'tv',
-  'barStool', 'floorLamp', 'ottoman', 'uprightPiano', 'radiator', 'rangeCooker', 'mirror', 'picture',
-  'plant', 'rug', 'shrub', 'tree'
-]
+/** The OFP types drawn as their rectangle, with no note: `other`, for anything that fits no type. */
+export const RECTANGLE_TYPES: readonly string[] = ['other']
 
 /** Every OFP type this layer knows. */
 export const ITEM_TYPES: readonly string[] = [...Object.keys(ITEM_SYMBOLS), ...RECTANGLE_TYPES]
@@ -263,8 +338,7 @@ function drawSymbol (type: string, symbol: ItemSymbol, w: number, d: number, map
  * its back at +y. The caller places it (position, rotation, mirror) and adds
  * its label. `width` and `depth` are required and positive; otherwise the
  * drawing is empty, noted `invalid-value`. A type this package draws no
- * symbol for draws the rectangle, noted `unknown-type` unless it is an OFP
- * type (`other` among them). A symbol that would reach outside the rectangle
+ * symbol for draws the rectangle, noted `unknown-type` unless it is `other`. A symbol that would reach outside the rectangle
  * draws the rectangle instead, noted `drawn-as-box`.
  */
 export function drawOfpItem (input: OfpItemInput, paint?: SymbolPaint): SymbolDrawing {

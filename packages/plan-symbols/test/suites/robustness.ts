@@ -99,6 +99,7 @@ test('drawOfpCompass: 2,000 seeded random calls', () => {
 test('drawOfpItem: 2,000 seeded random calls, inside the rectangle whenever a symbol is drawn', () => {
   const { pick, chance } = picker(23)
   const SIZES = [1e-12, 1e-5, 0.02, 0.05, 0.2, 0.3, 0.45, 0.6, 0.9, 1.4, 2, 3, 12]
+  const seen = new Set<unknown>()
   for (let i = 0; i < CALLS; i++) {
     const wild = (sane: () => unknown, p = 0.08): unknown => chance(p) ? pick(WILD) : sane()
     const size = (): unknown => chance(0.02) ? pick([MAX_LENGTH, 2 * MAX_LENGTH, 1e12, 1e-300]) : wild(() => pick(SIZES))
@@ -112,6 +113,7 @@ test('drawOfpItem: 2,000 seeded random calls, inside the rectangle whenever a sy
       ? { width: pick([0.005, 0.01, 0.02, 0.03, -1, Number.NaN, 1e9, undefined]), side: pick(['inside', 'centered', 'outside', 'middle', 3, undefined]), dash: pick(['dashed', 'wavy', undefined]), fill: pick([null, '#123456', undefined]) }
       : undefined
     const label = `call ${i}: ${JSON.stringify(input)} ${JSON.stringify(paint)}`
+    seen.add((input as { type?: unknown } | null)?.type)
     const d = drawOfpItem(input as never, paint as never)
     checkDrawing(d, label)
     const x = input as { width?: unknown, depth?: unknown } | null
@@ -123,6 +125,7 @@ test('drawOfpItem: 2,000 seeded random calls, inside the rectangle whenever a sy
       assert.ok(b.minX >= -w / 2 - tol && b.maxX <= w / 2 + tol && b.minY >= -depth / 2 - tol && b.maxY <= depth / 2 + tol, `${label}: outside its rectangle`)
     }
   }
+  assert.deepEqual(ITEM_TYPES.filter(t => !seen.has(t)), [], 'every item type is drawn')
 })
 
 const UNIT_VALUES: readonly unknown[] = ['m', 'cm', 'mm', 'ft', 'in', 'ftIn', 'yd', '', 3, null]

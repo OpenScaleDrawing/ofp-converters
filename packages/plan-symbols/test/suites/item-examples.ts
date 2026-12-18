@@ -464,12 +464,123 @@ test('a width or depth that cannot be used draws nothing, noted invalid-value', 
   }
 })
 
+test('shelves, bookcase and wall shelf: a shelf line across per 0.3 m of depth, at least one; the bookcase adds its back panel', () => {
+  for (const [depth, lines] of [[0.2, 1], [0.3, 1], [0.6, 2], [0.9, 3]] as const) {
+    const d = drawItem('shelves', 0.8, depth)
+    assert.deepEqual(codes(d), [], `${depth}`)
+    assert.ok(sameBox(boxOf(d.primitives[0]), [-0.4, -depth / 2, 0.4, depth / 2]), `${depth}: the box`)
+    const step = depth / (lines + 1)
+    assertBoxes(d.primitives.slice(1), Array.from({ length: lines }, (_, i): Box => [-0.4, -depth / 2 + step * (i + 1), 0.4, -depth / 2 + step * (i + 1)]), `${depth} deep`)
+  }
+  const book = drawItem('bookcase', 0.8, 0.3)
+  assertBoxes(book.primitives.slice(1), [[-0.4, -0.01, 0.4, -0.01], [-0.4, 0.13, 0.4, 0.13]], 'shelf and back panel')
+  const wall = drawItem('wallShelf', 0.8, 0.25)
+  assert.ok(wall.primitives.every(p => p.kind !== 'text' && p.stroke?.role === 'hidden' && p.stroke.dash === 'dashed' && p.part === 'detail'))
+})
+
+test('tv, mirror and picture: a thin box, hidden, all in the detail part', () => {
+  for (const [type, w, depth] of [['tv', 1.2, 0.08], ['mirror', 0.6, 0.03], ['picture', 0.6, 0.03]] as const) {
+    const d = drawItem(type, w, depth)
+    assert.deepEqual(codes(d), [], type)
+    const p = assertRectangle(d, w, depth, type)
+    assert.ok(p.kind === 'polyline' && p.stroke?.role === 'hidden' && p.stroke.dash === 'dashed' && p.stroke.side === 'inside', type)
+    assert.equal(p.part, 'detail')
+  }
+})
+
+test('gardenTable: round when width and depth agree within 1%, otherwise a rounded rectangle', () => {
+  for (const [w, depth] of [[1, 1], [1, 0.995], [0.995, 1]] as const) {
+    const d = drawItem('gardenTable', w, depth)
+    assert.equal(d.primitives.length, 1)
+    const c = d.primitives[0]
+    assert.ok(c.kind === 'circle' && c.part === 'body', `${w} × ${depth}`)
+    assertClose(c.radius, Math.min(w, depth) / 2, 'inscribed')
+  }
+  const rect = drawItem('gardenTable', 1, 0.98)
+  assert.ok(rect.primitives[0].kind === 'path' && sameBox(bounds(rect.primitives[0]), [-0.5, -0.49, 0.5, 0.49]))
+})
+
+test('desk: a drawer pedestal at the right-hand end only when wider than 1 m', () => {
+  assert.equal(drawItem('desk', 1, 0.6).primitives.length, 1)
+  const d = drawItem('desk', 1.2, 0.6)
+  assertBoxes(d.primitives, [[-0.6, -0.3, 0.6, 0.3], [0.17, -0.27, 0.57, 0.27]], 'top and pedestal')
+})
+
+test('rangeCooker: a centred box, the oven door line 0.06 m behind the front, and hob rings by the stovetop rule behind it', () => {
+  const d = drawItem('rangeCooker', 1, 0.6)
+  assert.deepEqual(codes(d), [])
+  const box = d.primitives[0]
+  assert.ok(box.kind === 'polyline' && box.stroke?.side === undefined && box.part === 'body', 'centred, as a run unit')
+  assertBoxes([d.primitives[1]], [[-0.5, -0.24, 0.5, -0.24]], 'the door line')
+  // The hob is 1 × 0.54, centred 0.03 behind the item's centre: five rings.
+  const top = 0.27 - 1 / 6 + 0.03
+  const bottom = -0.27 + 1 / 6 + 0.03
+  assertRings(d, [[-1 / 3, top], [-1 / 3, bottom], [1 / 3, top], [1 / 3, bottom], [0, 0.03]], '1 × 0.6')
+  assertRings(drawItem('rangeCooker', 0.6, 0.6), [[-0.15, 0.165], [-0.15, -0.105], [0.15, 0.165], [0.15, -0.105]], '0.6 × 0.6')
+  const small = drawItem('rangeCooker', 0.2, 0.2)
+  assert.deepEqual(codes(small), ['drawn-as-box'])
+  const p = assertRectangle(small, 0.2, 0.2, 'the box')
+  assert.ok(p.kind === 'polyline' && p.stroke?.role === 'outline' && p.stroke.side === undefined)
+})
+
+test('rug: a fringe of ticks at both short ends, between the body and the edge', () => {
+  const across = drawItem('rug', 2, 1.4)
+  assert.deepEqual(codes(across), [])
+  assert.ok(sameBox(boxOf(across.primitives[0]), [-0.95, -0.7, 0.95, 0.7]), 'the body')
+  const ticks = across.primitives.slice(1)
+  assert.equal(ticks.length, 2 * 46)
+  assert.ok(ticks.every(p => p.kind === 'line' && p.part === 'detail' && Math.abs(p.from.y - p.to.y) < 1e-12 && Math.abs(Math.abs(p.from.x - p.to.x) - 0.05) < 1e-12))
+  const along = drawItem('rug', 1, 1.6)
+  assert.ok(sameBox(boxOf(along.primitives[0]), [-0.5, -0.75, 0.5, 0.75]), 'set the other way, the fringe is at front and back')
+})
+
+test('round symbols are inscribed in their rectangle: bar stool, floor lamp, plant, tree, and the shrub\'s lobes', () => {
+  for (const type of ['barStool', 'floorLamp', 'plant', 'shrub', 'tree']) {
+    for (const [w, depth] of [[0.6, 0.6], [1, 0.5]] as const) {
+      const d = drawItem(type, w, depth)
+      assert.deepEqual(codes(d), [], type)
+      const r = Math.min(w, depth) / 2
+      const b = bounds(d.primitives[0])
+      if (type === 'shrub') {
+        // Its lobes touch the circle only on their own axes, one of them straight back.
+        assertClose(b.maxY, r, `${type} ${w} × ${depth}: the back lobe`)
+        assert.ok(b.minX >= -r && b.maxX <= r && b.minY >= -r, `${type} ${w} × ${depth}: inside the circle's box`)
+      } else {
+        assert.ok(sameBox(b, [-r, -r, r, r]), `${type} ${w} × ${depth}: the outline`)
+      }
+      assert.equal(d.primitives[0].part, 'body')
+    }
+  }
+  const lamp = drawItem('floorLamp', 0.4, 0.4)
+  assert.ok(lamp.primitives.slice(1).every(p => p.kind === 'line' && p.stroke?.role === 'mark'), 'the lamp\'s cross is a drafting mark')
+  const shrub = drawItem('shrub', 1, 1).primitives[0]
+  assert.ok(shrub.kind === 'path' && shrub.closed && shrub.segments.length === 9 && shrub.segments.every(g => g.kind === 'arc'), 'nine lobes')
+  assert.equal(shrub.stroke?.side, 'inside')
+})
+
+test('radiator, piano and tv unit: fins every 0.05 m, a key per 0.0235 m, a door per 0.6 m', () => {
+  assert.equal(drawItem('radiator', 1, 0.1).primitives.length, 1 + 19)
+  // The piano: case, keyboard line, two cheeks and a line between each of its 59 keys.
+  assert.equal(drawItem('uprightPiano', 1.5, 0.6).primitives.length, 4 + 58)
+  const unit = drawItem('tvUnit', 1.6, 0.45)
+  assertBoxes(unit.primitives.slice(1), [[-0.8, -0.195, 0.8, -0.195], [0, -0.225, 0, -0.195]], 'the door line and one divider')
+})
+
 test('counts that follow size are capped at 1000 before drawing, with one count-capped note', () => {
   const wardrobe = drawItem('wardrobe', MAX_LENGTH, 0.6)
   assert.deepEqual(codes(wardrobe), ['count-capped'])
   assert.equal(wardrobe.primitives.length, 1001)
   const sink = drawItem('kitchenSink', 0.8, MAX_LENGTH)
   assert.deepEqual(codes(sink), ['count-capped'])
+  for (const [type, w, depth, length] of [
+    ['shelves', 0.8, MAX_LENGTH, 1001], ['bookcase', 0.8, MAX_LENGTH, 1002], ['wallShelf', 0.8, MAX_LENGTH, 1001],
+    ['radiator', MAX_LENGTH, 0.1, 1001], ['uprightPiano', MAX_LENGTH, 0.6, 1003], ['tvUnit', MAX_LENGTH, 0.45, 1001],
+    ['rug', MAX_LENGTH, MAX_LENGTH, 2001]
+  ] as const) {
+    const d = drawItem(type, w, depth)
+    assert.deepEqual(codes(d), ['count-capped'], type)
+    assert.equal(d.primitives.length, length, type)
+  }
   const sofa = drawItem('sofa', 2 * MAX_LENGTH, 0.9)
   assert.deepEqual(codes(sofa), ['invalid-value', 'count-capped'])
   assert.equal(sofa.primitives.length, 2 + 2 * 1000)
