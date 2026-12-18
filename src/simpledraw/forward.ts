@@ -16,9 +16,10 @@ import { arrowsOff, belowLeastHeight, forwardOpening, hasCoreForm, headAboveWall
 import { coordsOf, forwardWall, isWallLine, lineIsZeroLength, pointsById } from './sections/walls.ts'
 import { UNIT_TYPES, forwardItem, hasCoreForm as itemHasCoreForm, itemContext, itemListed } from './sections/items.ts'
 import { forwardWorktops } from './sections/worktops.ts'
+import { forwardStairs, partOf, stairHasCoreForm, stairListed, type Part } from './sections/stairs.ts'
 
 export interface Converted {
-  list: 'walls' | 'labels' | 'openings' | 'items' | 'worktops'
+  list: 'walls' | 'labels' | 'openings' | 'items' | 'worktops' | 'stairs'
   core: JsonObject
   // The SimpleDraw ids the element absorbs: the element's own, then the points
   // its rebuild makes, in the order of its residue's `ids`. None for a worktop,
@@ -171,6 +172,22 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
     noWorktop.add(id)
     count('3D detail', id)
   }
+
+  // Staircases: each run of parts that chain is one staircase. One with no core
+  // form (no numeric centre, no size, a negative height, a tread count or angle
+  // that is not a number) is kept whole.
+  const parts: Part[] = []
+  arr(view, 'items').forEach((it, i) => {
+    if (!(itemKinds.get(i) ?? []).includes('staircase') || !include('items', it)) return
+    const id = it.id as string
+    if (!stairHasCoreForm(it, ictx.imperial)) {
+      noItemForm.add(id)
+      return
+    }
+    parts.push(partOf(it, i, ictx.imperial))
+    for (const k of stairListed(it, ictx.imperial)) count(k, id)
+  })
+  for (const s of forwardStairs(parts)) converted.push({ list: 'stairs', core: s.core, sdIds: s.sdIds, ...(s.names !== undefined ? { names: s.names } : {}) })
 
   // Held whole: points no line or curve uses, walls of no length, the points only
   // they use, the doors and windows on them, doors and windows with no core form,

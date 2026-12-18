@@ -10,7 +10,7 @@
 
 import { applyInPlace, ApplyError } from '../../util/diff.ts'
 import { clone, isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
-import { parsePointer, PointerError } from '../../util/pointer.ts'
+import { formatPointer, parsePointer, PointerError } from '../../util/pointer.ts'
 import { roundLength } from '../../util/round.ts'
 import { applyCarriers, asResidue, isMalformed, PointIds, type ById, type Carrier, type Conflict, type ReadResidue, type Validate } from '../residue.ts'
 import { ELEMENT_DEFS } from '../../ofp/checks.ts'
@@ -22,6 +22,8 @@ import { hasReference, isShape, referenced, shownContent, tokenContext, tokensSh
 import { openingContext, rebuildOpening, type RebuiltHost } from '../sections/openings.ts'
 import { itemContext, rebuildItem, sdTypeOf, type ItemContext } from '../sections/items.ts'
 import { absorbedColour, ofpUnit, worktopOver, worktopRuns, type OfpUnit } from '../sections/worktops.ts'
+import { landingHeight, rebuildStairPart, risersOf, stairParts } from '../sections/stairs.ts'
+import { ofpColour } from '../colour.ts'
 import { Ids, PREFIX_OF, hasForm } from './ids.ts'
 import {
   ARRAY_OF_TYPE, ELEMENT_ARRAYS, ID_CHARACTERS, KNOT_REPAIR, UNDRAFT_REPAIR, elementRefusal, formatVersionProblem, headerRefusal, isElementArray, loadView,
@@ -227,9 +229,10 @@ function wallHeight (wall: JsonObject, doc: JsonObject): number {
 // The fingerprint of an element as read, over what its rebuild also reads: for an
 // opening, its wall's widths (the first wall with its id, as read); for a kitchen
 // unit, its worktop, in the drawing's context (`ctx`).
-function fingerprintOf (list: string, el: JsonObject, doc: JsonObject, ctx: ItemContext): string | undefined {
+function fingerprintOf (list: string, el: JsonObject, doc: JsonObject, ctx: ItemContext, residue: ReadResidue | undefined): string | undefined {
   try {
-    return fingerprint(ELEMENT_DEFS[list] as ElementKind, el, readsOf(list, el, doc, ctx))
+    const stairTarget = list === 'labels' && residue !== undefined ? attachmentTargetOf(residue, el.id as string) : undefined
+    return fingerprint(ELEMENT_DEFS[list] as ElementKind, el, readsOf(list, el, doc, ctx, stairTarget === undefined ? undefined : { target: stairTarget, namesOf: residueNamesOf }))
   } catch (e) {
     if (e instanceof CanonicalError) return undefined
     throw e
@@ -240,15 +243,60 @@ function fingerprintOf (list: string, el: JsonObject, doc: JsonObject, ctx: Item
 // cannot occur in an OFP id.
 export const NO_WORKTOP_KEY = '#worktop'
 
+const stairsOf = (doc: JsonObject): JsonObject[] => (Array.isArray(doc.stairs) ? doc.stairs : []).filter(isJsonObject)
+
+// The SimpleDraw item a label's residue attaches its text to, when the label has no
+// core attachment: a staircase part, whose staircase the label's fingerprint reads.
+export interface AttachedStair {
+  target: string
+  // The names a staircase's residue gives its later parts.
+  namesOf: (stair: JsonObject) => readonly string[]
+}
+
+// The names a staircase's residue, as read, gives its later parts.
+export const residueNamesOf = (stair: JsonObject): readonly string[] => {
+  const r = asResidue(isJsonObject(stair.extensions) ? stair.extensions.simpledraw : undefined)
+  return r !== undefined && !isMalformed(r) && r.ids !== undefined ? r.ids : []
+}
+
+// The item a residue's entries attach a text to: the `target` of a whole
+// attachment it sets, or the target it sets alone.
+export function attachmentTargetOf (r: ReadResidue, id: string): string | undefined {
+  if (isMalformed(r)) return undefined
+  const set = r.set ?? {}
+  const whole = set[formatPointer([id, 'attachment'])]
+  if (isJsonObject(whole) && isString(whole.target)) return whole.target
+  const alone = set[formatPointer([id, 'attachment', 'target'])]
+  return isString(alone) ? alone : undefined
+}
+
+// The staircase a label's text is attached to, read whole: the one whose id, or
+// whose residue's later parts, name the item; of several, the one with the
+// smallest id; keyed by its id. None reads as absent, keyed by the item's id.
+export function stairRead (a: AttachedStair, doc: JsonObject): ReadElement {
+  const row = ALSO_COVERS.find(r => r.kind === 'label' && r.relation === 'attached-stair')!
+  const named = stairsOf(doc).filter(st => isString(st.id) && (st.id === a.target || a.namesOf(st).includes(a.target)))
+    .sort((x, y) => ((x.id as string) < (y.id as string) ? -1 : (x.id as string) > (y.id as string) ? 1 : 0))
+  const st = named[0]
+  return { id: st !== undefined ? st.id as string : a.target, kind: 'stair', element: st, read: row.read }
+}
+
 // The other elements an element's rebuild reads, for its fingerprint: an
 // opening's wall's widths, the wall found by id in `doc`, absent if none; a
 // kitchen unit's worktop, the first in `doc` that rests on it, absent if none (the
 // unit's top in the drawing's context, `ctx`); an attached label's element, what
 // its centre is computed from less an item's position, the element its attachment
 // resolves to, absent if none.
-export function readsOf (list: string, el: JsonObject, doc: JsonObject, ctx: ItemContext): ReadElement[] {
+export function readsOf (list: string, el: JsonObject, doc: JsonObject, ctx: ItemContext, attachedStair?: AttachedStair): ReadElement[] {
+  if (list === 'stairs') {
+    const f = el.from
+    if (!isJsonObject(f) || !isString(f.stair)) return []
+    const row = ALSO_COVERS.find(r => r.kind === 'stair' && r.relation === 'from-stair')!
+    return [{ id: f.stair, kind: 'stair', element: stairsOf(doc).find(st => st.id === f.stair), read: row.read }]
+  }
   if (list === 'labels') {
     const a = el.attachment
+    if (!isJsonObject(a) && attachedStair !== undefined) return [stairRead(attachedStair, doc)]
     if (!isJsonObject(a) || !isString(a.element)) return []
     const row = ALSO_COVERS.find(r => r.kind === 'label' && r.relation === 'attachment-target')!
     const target = firstElement(doc, a.element)
@@ -275,12 +323,33 @@ export function readsOf (list: string, el: JsonObject, doc: JsonObject, ctx: Ite
   return [{ id: typeof el.wall === 'string' ? el.wall : '', kind: 'wall', element: wall, read: row.read }]
 }
 
+// A staircase's starting height: the height of the landing it starts on, else its
+// `baseHeight`. The staircases this build converts start on no loop.
+function startHeight (stair: JsonObject, doc: JsonObject, seen: Set<JsonObject>): number {
+  const f = stair.from
+  if (isJsonObject(f) && !seen.has(stair)) {
+    seen.add(stair)
+    const other = stairsOf(doc).find(st => st.id === f.stair)
+    if (other !== undefined && typeof f.segment === 'number') return landingHeight(other, startHeight(other, doc, seen), f.segment)
+  }
+  return typeof stair.baseHeight === 'number' ? stair.baseHeight : 0
+}
+
 // Why a wall residue's `ids` cannot name its points, or undefined: each name must
 // be an id SimpleDraw loads a point under, and not an id another element is
 // rebuilt under (`others`).
 function pointNamesProblem (ids: readonly string[], others: ReadonlySet<string>): string | undefined {
   const bad = ids.find(n => !ID_CHARACTERS.test(n) || elementRefusal('points', { id: n, type: 'point', x: 0, y: 0 }) !== undefined || others.has(n))
   return bad === undefined ? undefined : `ids names ${JSON.stringify(bad)}, which is not a point id`
+}
+
+// Why a staircase residue's `ids` cannot name its later parts, or undefined: each
+// name must be an id SimpleDraw loads a staircase under, named once, and not the
+// staircase's own id or an id another element is rebuilt under (`others`).
+function partNamesProblem (ids: readonly string[], own: string, others: ReadonlySet<string>): string | undefined {
+  const part = (n: string): JsonObject => ({ id: n, type: 'item', itemType: 'staircase', x: 0, y: 0, width: 1, length: 1 })
+  const bad = ids.find((n, i) => !ID_CHARACTERS.test(n) || elementRefusal('items', part(n)) !== undefined || n === own || others.has(n) || ids.indexOf(n) !== i)
+  return bad === undefined ? undefined : `ids names ${JSON.stringify(bad)}, which cannot name a staircase part`
 }
 
 function sourcesOf (read: ReadOfp, names: Names | undefined, ctx: ItemContext): Source[] {
@@ -291,7 +360,7 @@ function sourcesOf (read: ReadOfp, names: Names | undefined, ctx: ItemContext): 
     // A worktop makes no SimpleDraw element, so it carries no residue.
     const ext = ref.list !== 'worktops' && isJsonObject(asRead.extensions) ? asRead.extensions.simpledraw : undefined
     const residue = names === undefined ? asResidue(ext) : undefined
-    const matched = residue !== undefined && fingerprintOf(ref.list, asRead, read.asRead, ctx) === residue.fp
+    const matched = residue !== undefined && fingerprintOf(ref.list, asRead, read.asRead, ctx, residue) === residue.fp
     return { ref, el, id: el.id as string, ext, residue, matched }
   })
   // The ids other elements are rebuilt under: an OFP id with SimpleDraw's form for
@@ -309,7 +378,9 @@ function sourcesOf (read: ReadOfp, names: Names | undefined, ctx: ItemContext): 
     if (names !== undefined) return { list: ref.list, index: ref.index, id, by, el, matched: true, onlyFp: false, names: names.get(id) }
     let residue = found
     if (residue === undefined) return { list: ref.list, index: ref.index, id, by, el, matched: false, onlyFp: false }
-    const problem = ref.list === 'walls' && !isMalformed(residue) && residue.ids !== undefined ? pointNamesProblem(residue.ids, others) : undefined
+    const problem = !isMalformed(residue) && residue.ids !== undefined
+      ? ref.list === 'walls' ? pointNamesProblem(residue.ids, others) : ref.list === 'stairs' ? partNamesProblem(residue.ids, id, others) : undefined
+      : undefined
     if (problem !== undefined) residue = { fp: residue.fp, malformed: problem }
     const onlyFp = isJsonObject(ext) && Object.keys(ext).length === 1
     const usable = matched && !isMalformed(residue)
@@ -447,6 +518,23 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
       } else elements[textId] = rebuildText(s.el, textId)
       own(textId, s.id)
       made(textId, s, target !== undefined ? { x: 'attachment', y: 'attachment', fontSize: 'size' } : { x: 'position', y: 'position', fontSize: 'size' })
+    } else if (s.list === 'stairs') {
+      // Each part the staircase gives back, the first under the staircase's id, the
+      // later ones under its residue's names or new ids.
+      const parts = stairParts(s.el)!
+      const all = risersOf(s.el)
+      const rise = typeof s.el.rise === 'number' ? s.el.rise : 0
+      const colour = isJsonObject(s.el.treadFinish) ? ofpColour(s.el.treadFinish.color) : undefined
+      const start = startHeight(s.el, read.doc, new Set())
+      parts.forEach((p, k) => {
+        const name = k === 0 ? undefined : s.names?.[k - 1]
+        const partId = k === 0
+          ? (usable(s) ? ids.take(s.id) : ids.own(s.id, PREFIX_OF.stairs, s.by, s.id))
+          : usable(s) && isString(name) ? ids.take(name) : ids.fresh(PREFIX_OF.stairs, `${s.id}#${k + 1}`)
+        elements[partId] = rebuildStairPart(p, partId, start, rise, all, colour)
+        own(partId, s.id)
+        made(partId, s, { x: 'start', y: 'start' })
+      })
     } else if (s.list === 'items') {
       const itemId = usable(s) ? ids.take(s.id) : ids.own(s.id, PREFIX_OF.items, s.by, s.id)
       if (!itemIds.has(s.index)) itemIds.set(s.index, itemId)

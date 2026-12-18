@@ -5,13 +5,14 @@
 // kinds.ts. This file goes once every kind is converted.
 
 import { validateElement } from '../ofp/checks.ts'
-import { isJsonObject, type Json } from '../util/json.ts'
+import { isJsonObject, type Json, type JsonObject } from '../util/json.ts'
 import { ofpKinds, simpledrawKinds } from './kinds.ts'
 import { isZeroLength } from './sections/walls.ts'
 import { sdTypeOf } from './sections/items.ts'
+import { stairParts } from './sections/stairs.ts'
 
-export const LANDED_SIMPLEDRAW: ReadonlySet<string> = new Set(['point', 'wall', 'text', 'opening-on-zero-length-wall', 'door', 'window', 'item', 'text-attached', 'text-reference'])
-export const LANDED_OFP: ReadonlySet<string> = new Set(['view', 'wall', 'opening', 'label', 'item', 'worktop', 'label-attached'])
+export const LANDED_SIMPLEDRAW: ReadonlySet<string> = new Set(['point', 'wall', 'text', 'opening-on-zero-length-wall', 'door', 'window', 'item', 'text-attached', 'text-reference', 'staircase'])
+export const LANDED_OFP: ReadonlySet<string> = new Set(['view', 'wall', 'opening', 'label', 'item', 'worktop', 'label-attached', 'stair'])
 
 // The SimpleDraw kinds in a file that this build does not convert, each once, in
 // the order first met.
@@ -28,14 +29,35 @@ const isPoint = (v: Json | undefined): v is [number, number] =>
 
 // Why an element of a landed kind is not converted yet: the repairs that make an
 // invalid element valid, the rule for a wall of no length, the placing of an item
-// hosted on a wall, and the outline drawn for an item of a type SimpleDraw has
-// none for, come later in the build. Until then such an element is listed with
-// those of kinds not converted.
+// hosted on a wall, the outline drawn for an item of a type SimpleDraw has none
+// for, and the report's lines for what a staircase loses, come later in the build.
+// Until then such an element is listed with those of kinds not converted.
 function notYet (list: string, el: Json): boolean {
   if (validateElement(list, el).length > 0) return true
   if (list === 'walls' && isJsonObject(el) && isPoint(el.start) && isPoint(el.end)) return isZeroLength(el.start, el.end)
   if (list === 'items' && isJsonObject(el)) return el.host !== undefined || !isPoint(el.position) || sdTypeOf(el) === undefined
+  if (list === 'stairs' && isJsonObject(el)) return !stairConvertsNow(el)
   return false
+}
+
+// A staircase this build converts: one whose every segment gives back a part that
+// draws as the segment does (a flight with the landing one going after it, a
+// straight landing, a 90° turn), with a stated rise if it has risers, no levels,
+// no structure finish, a tread finish that is only a colour, and, if it starts on
+// another staircase's landing, a landing of one this build converts. Another
+// staircase loses something the report has no line for yet.
+function stairConvertsNow (stair: JsonObject): boolean {
+  if (stair.to !== undefined || typeof stair.from === 'string' || stair.finish !== undefined) return false
+  if (stair.treadFinish !== undefined && !(isJsonObject(stair.treadFinish) && Object.keys(stair.treadFinish).every(k => k === 'color'))) return false
+  const parts = stairParts(stair)
+  if (parts === undefined) return false
+  const risers = parts.reduce((n, p) => n + p.rises, 0)
+  const segments = (stair.segments as Json[]).filter(isJsonObject)
+  // A flight with no landing one going after it gives a part that draws one riser
+  // fewer.
+  if (risers !== segments.reduce((n, s) => n + (s.type === 'flight' ? (s.risers as number) : 0), 0)) return false
+  if (risers > 0 && typeof stair.rise !== 'number') return false
+  return true
 }
 
 // The order OFP's reader takes lists in to find the first of two elements, levels
@@ -73,6 +95,7 @@ export function unlandedOfpElements (doc: unknown): OfpElementRef[] {
   const out: OfpElementRef[] = []
   const openings: OfpElementRef[] = []
   const attached: OfpElementRef[] = []
+  const stairs: OfpElementRef[] = []
   // The first wall with each id, and whether it converts; the items that convert,
   // by list index.
   const walls = new Map<string, boolean>()
@@ -85,6 +108,7 @@ export function unlandedOfpElements (doc: unknown): OfpElementRef[] {
     else if (el.list !== 'views' && notYet(el.list, (doc as Record<string, Json[]>)[el.list][el.index])) out.push({ list: el.list, index: el.index, id: el.id, kind: el.kinds[0] })
     else {
       converts = true
+      if (el.list === 'stairs') stairs.push({ list: el.list, index: el.index, id: el.id, kind: el.kinds[0] })
       if (el.list === 'openings') openings.push({ list: el.list, index: el.index, id: el.id, kind: el.kinds[0] })
       if (el.kinds[0] === 'label-attached') attached.push({ list: el.list, index: el.index, id: el.id, kind: el.kinds[0] })
       if (el.list === 'items') items.add(el.index)
@@ -95,6 +119,34 @@ export function unlandedOfpElements (doc: unknown): OfpElementRef[] {
     const wall = ((doc as Record<string, Json[]>).openings[o.index] as Record<string, Json>).wall
     if (typeof wall !== 'string' || walls.get(wall) !== true) out.push(o)
   }
+  // A staircase that starts on another's landing converts only when the other is
+  // the first staircase with its id, converts, and has a landing at that segment,
+  // and the starts lead round in no loop.
+  const stairList = (doc as Record<string, Json[]>).stairs
+  const converting = new Map<number, JsonObject>()
+  for (const r of stairs) converting.set(r.index, stairList[r.index] as JsonObject)
+  const firstStair = new Map<string, number>()
+  if (Array.isArray(stairList)) stairList.forEach((st, i) => { if (isJsonObject(st) && typeof st.id === 'string' && !firstStair.has(st.id)) firstStair.set(st.id, i) })
+  const fromOf = (i: number): number | undefined => {
+    const f = converting.get(i)?.from
+    if (!isJsonObject(f)) return undefined
+    const at = typeof f.stair === 'string' ? firstStair.get(f.stair) : undefined
+    const other = at === undefined ? undefined : converting.get(at)
+    const seg = other !== undefined && Array.isArray(other.segments) && typeof f.segment === 'number' ? other.segments[f.segment] : undefined
+    return isJsonObject(seg) && seg.type === 'landing' ? at : -1
+  }
+  for (let changed = true; changed;) {
+    changed = false
+    for (const i of [...converting.keys()]) {
+      let at: number | undefined = i
+      const seen = new Set<number>()
+      while (at !== undefined && at >= 0 && !seen.has(at)) { seen.add(at); at = fromOf(at) }
+      if (at === undefined) continue
+      converting.delete(i)
+      changed = true
+    }
+  }
+  for (const r of stairs) if (!converting.has(r.index)) out.push(r)
   for (const l of attached) {
     const a = ((doc as Record<string, Json[]>).labels[l.index] as Record<string, Json>).attachment as Record<string, Json>
     const target = typeof a.element === 'string' ? firstElement(doc, a.element) : undefined

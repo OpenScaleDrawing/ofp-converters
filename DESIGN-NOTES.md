@@ -754,6 +754,60 @@ worktop's `elevation` is its **top** surface, its underside `elevation` less
 - A worktop makes no SimpleDraw element, so it carries no residue: what it does not
   give back, its units carry.
 
+## Staircases
+
+A SimpleDraw staircase is one straight part: `treads` boxes of rise `height /
+treads` and going `length / treads`, the top one level with the floor above, inside
+the footprint. OFP holds exactly that as a flight of `treads` risers over all but
+the last going, then a straight landing one going long (`sections/stairs.ts`).
+
+- **Forward.** A part's direction is its angle in OFP's terms at 0.001°, and its
+  start the centre of its bottom edge, worked out from that direction, so a stair
+  turned by 180° starts where it should, exactly. Its rise is its height (2.4 m, or
+  96 in, when it stores none); a part with no height is a landing, written with no
+  rise. A part with one riser and some height would need a flight of length 0,
+  which OFP refuses, so it is a landing too, a staircase of its own, never merged,
+  and listed as drawn differently. The tread count is rounded and clamped as the
+  plan draws it (1 to 1000, 12 when absent); the stored count comes back through the
+  residue, and a count that differs is listed.
+- **Runs.** Parts chain into one staircase when the next one's base is the last
+  one's top (within 1e-9 m), its tread colour is the same, its risers, if it has
+  any, are the run's height (within 1e-9 m), and it starts where the last one ends:
+  straight on, its bottom edge centred on the last top edge and along it, within
+  0.01 m; or, after a landing part whose footprint is a 90° turn's outline from the
+  edge it is entered by (every corner within 0.01 m), on one of that outline's two
+  exit edges, which makes the landing a left or a right turn. A landing part with
+  no turning part after it is a straight landing. Runs start from a part no other
+  part could be followed by, in `items` order, and each takes the first part, in
+  that order, that chains. The staircase takes the first part's id; its residue's
+  `ids` name the others, in order, and its entries give back what the run's segments
+  do not place exactly (a later part's position, angle or size within the chaining
+  tolerance; its height or base within 1e-6 m, the drift of sharing the rise
+  equally over risers equal within their tolerance).
+- **Starting on a landing.** A part that does not join a run, but whose base is
+  another part's top and whose bottom edge lies on that part's top landing (within
+  0.01 m), is a staircase of its own starting `from` that landing, unless that
+  would make the starts a loop. Its fingerprint reads the staircase it starts on.
+- **Back.** Each segment gives a part: a flight and a straight landing one going
+  after it (within 0.001 m) one part, its length the decimal whose two segments the
+  export writes are those exactly; a straight landing a flat part; a 90° turn a flat
+  part on the turn's outline, facing the way it is entered, its width the entry
+  edge's and its length the turn's width. The rise is shared equally over the
+  risers, and each part's height and base are cleaned of the arithmetic's last
+  digits. The first part takes the staircase's id, the later ones the residue's
+  names, or new ids hashed from `<id>#2`, `<id>#3`, … A staircase another tool
+  writes that this rebuild would change (a winder, a turn of another angle, a
+  flight of one riser, or one with no landing one going after it, levels, a
+  structure finish, a tread finish with more than a colour, risers with no stated
+  rise, a start on a landing of one that does not convert) is listed as not
+  converted yet, until the report has lines for what each loses.
+- **A text attached to a staircase** has no core attachment, since OFP gives a
+  staircase no centre: it is written where it is drawn, and its attachment comes
+  back through its residue. Its fingerprint reads the staircase whose id, or whose
+  residue's `ids`, names the part it is attached to (of several, the smallest id),
+  keyed by that staircase's id, so a staircase moved or deleted by another tool
+  leaves the text unattached where the label stands.
+
 ## Texts
 
 A text with neither an `attachment` nor a `reference` becomes a label at its `x`,

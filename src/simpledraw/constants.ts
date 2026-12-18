@@ -50,6 +50,10 @@ export const STAIR_CHAINING = 0.01
 export const STAIR_PATTERN = 0.001
 // Two parts' risers are equal within this (m).
 export const RISER_EQUALITY = 1e-9
+// A part's height or base that its run's rebuild gives back this close (m) is the
+// same: the drift of sharing a run's rise equally over risers equal within
+// RISER_EQUALITY.
+export const STAIR_HEIGHT_DRIFT = 1e-6
 
 // ---- Items and drawing order (provisional) ------------------------------------------
 

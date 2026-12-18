@@ -51,8 +51,9 @@ export function partialExport (input: string | JsonObject, declarations: readonl
   const lines = new Map((Array.isArray(data.lines) ? data.lines : []).filter(isJsonObject).map(l => [l.id, l]))
   const heldIds = new Set(fw.held.map(el => el.id as string))
   const skipped: PartialExport['skipped'] = []
-  // A worktop is no SimpleDraw element: its units are converted.
-  const converted: string[] = fw.converted.filter(c => c.sdIds.length > 0).map(c => c.sdIds[0])
+  // A worktop is no SimpleDraw element: its units are converted. A staircase
+  // absorbs every part of its run; a wall's other ids name its points.
+  const converted: string[] = fw.converted.flatMap(c => (c.list === 'stairs' ? c.sdIds : c.sdIds.slice(0, 1)))
   const done = new Set([...converted, ...heldIds])
   for (const c of classified) {
     if (!landed(c.kinds) || c.id === undefined) continue

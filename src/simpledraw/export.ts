@@ -18,9 +18,10 @@ import { hasForm, PREFIX_OF } from './import/ids.ts'
 import { importOfp } from './import/index.ts'
 import { notesProblems } from './import/notes.ts'
 import { readOfp } from './import/read.ts'
-import { readsOf, rebuild, rebuildElements, type RebuildNotes } from './import/rebuild.ts'
+import { attachmentTargetOf, readsOf, rebuild, rebuildElements, type RebuildNotes } from './import/rebuild.ts'
 import { coreHeadAboveWall, openingContext, openingDefault } from './sections/openings.ts'
 import { itemContext, itemDefault } from './sections/items.ts'
+import { stairDefault } from './sections/stairs.ts'
 import { ELEMENT_DEFS } from '../ofp/checks.ts'
 import { fingerprint, type ElementKind } from './fingerprint.ts'
 import { forward, type Forward } from './forward.ts'
@@ -219,13 +220,15 @@ export function residues (fw: Forward, header: JsonObject, target: JsonObject, v
       throw err
     }
     const defaultOf = (el: JsonObject, path: readonly string[]): Json | undefined =>
-      el.type === 'lineItem' ? openingDefault(el, path, ctx) : el.type === 'item' ? itemDefault(el, path, ictx) : undefined
+      el.type === 'lineItem' ? openingDefault(el, path, ctx) : el.type === 'item' ? (el.itemType === 'staircase' ? stairDefault(path, ictx.imperial) : itemDefault(el, path, ictx)) : undefined
     entries.push(...elementEntries({ entries: e, original: originals, loaded, rebuilt: rebuilt.elements, file: target, loadedFile: view, listOf, defaultOf, noWorktop: fw.noWorktop }))
     const keep = (c.list === 'openings' && coreHeadAboveWall(c.core)) || !(Object.hasOwn(PREFIX_OF, c.list) && hasForm(id, PREFIX_OF[c.list]))
     if (isEmpty(e, c.names) && !keep) return
     let fp: string
     try {
-      fp = fingerprint(ELEMENT_DEFS[c.list] as ElementKind, c.core, readsOf(c.list, c.core, bare, ictx))
+      const target = c.list === 'labels' && c.core.attachment === undefined ? attachmentTargetOf({ fp: '', set: e.set }, id) : undefined
+      const stair = target === undefined ? undefined : { target, namesOf: (st: JsonObject) => names.get(st.id as string) ?? [] }
+      fp = fingerprint(ELEMENT_DEFS[c.list] as ElementKind, c.core, readsOf(c.list, c.core, bare, ictx, stair))
     } catch (err) {
       if (err instanceof CanonicalError) throw new ValueRefusedError([`${id} holds a number too large to round to OFP's precision`])
       throw err

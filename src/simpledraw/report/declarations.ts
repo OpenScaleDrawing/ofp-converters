@@ -24,7 +24,8 @@ import { isElementArray } from '../load.ts'
 import { minLeaves, windowInset } from '../sections/openings.ts'
 import { widthOf } from '../sections/walls.ts'
 import { HOOD_MAX_BASE, PRIMARY_SLOT, chairsOf, drawnAtFixedHeight, unitCoreHeight } from '../sections/items.ts'
-import { ITEM_DEFAULT_TOLERANCE, LENGTH_EPSILON } from '../constants.ts'
+import { ITEM_DEFAULT_TOLERANCE, LENGTH_EPSILON, STAIR_HEIGHT_DRIFT } from '../constants.ts'
+import { footprintOf, sameFootprint, treadsOf } from '../sections/stairs.ts'
 
 export { colourKey, chairsOf }
 
@@ -234,6 +235,28 @@ const loadedLineOf = (e: EntryFacts): JsonObject | undefined => lineIn(e.loadedF
 // in an export: a setting of `always` anywhere in them.
 const showsAlways = (v: Json | undefined): boolean =>
   v === 'always' || (Array.isArray(v) ? v.some(showsAlways) : isJsonObject(v) && Object.values(v).some(showsAlways))
+
+// A staircase of one riser with some height, which core holds as a landing.
+const oneRiser = (el: JsonObject): boolean => {
+  const h = attrOf(el, 'height')
+  return treadsOf(el) === 1 && (h === undefined || (typeof h === 'number' && h > 0))
+}
+
+// Whether a staircase part's stored footprint and its rebuilt one have the same
+// corners within the chaining tolerance.
+function sameStairFootprint (e: EntryFacts): boolean {
+  const a = footprintOf(e.loaded)
+  const b = e.rebuilt === undefined ? undefined : footprintOf(e.rebuilt)
+  return a !== undefined && b !== undefined && sameFootprint(a, b)
+}
+
+// Whether a staircase part's stored height or base and its rebuilt one differ by
+// no more than STAIR_HEIGHT_DRIFT.
+function heightDrift (e: EntryFacts): boolean {
+  const a = loadedAt(e)
+  const b = rebuiltAt(e)
+  return typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) <= STAIR_HEIGHT_DRIFT
+}
 
 const DOORWAY_KINDS = ['opening', 'arch']
 const doorKind = (e: EntryFacts): string | undefined => str(attrOf(e.loaded, 'doorKind'))
@@ -459,6 +482,8 @@ export const DECLARATIONS: readonly Declaration[] = [
   row('item/unknown-type', when(e => isItem(e) && keyIs(e, 'itemType'), kind('unknown items')), 'unknown items'),
   row('item/colours-3d', when(e => isItem(e) && attr(e)[0] === 'colors3d', e => {
     const slot = attr(e)[1]
+    // A staircase's treads are its core tread finish.
+    if (isItem(e, 'staircase') && slot === 'treads') return undefined
     if (slot === 'worktop') return e.noWorktop === true ? kind('3D detail') : notListed(`${ELSEWHERE}: the worktop's finish`)
     if (slot === undefined) return defaultItemColours(e) || emptyColours(e) ? undefined : kind('3D detail')
     if (slot !== PRIMARY_SLOT[itemType(e) ?? '']) return kind('3D detail')
@@ -481,8 +506,13 @@ export const DECLARATIONS: readonly Declaration[] = [
   }), 'appliance marks'),
 
   // Staircases.
-  row('stair/treads', when(e => isItem(e, 'staircase') && keyIs(e, 'treads', 'height'), kind('staircases')), 'staircases'),
+  row('stair/treads', when(e => isItem(e, 'staircase') && (keyIs(e, 'treads') || (keyIs(e, 'height') && oneRiser(e.loaded))), kind('staircases')), 'staircases'),
   row('stair/base', when(e => isItem(e, 'staircase') && keyIs(e, 'base'), e => (sameValue(e, { base: 0 }) ? notListed(SAME_VALUE) : undefined))),
+  // A part of a run placed by the run's segments: drawn on the same footprint, within
+  // the chaining tolerance, or at the same height, within the drift of risers equal
+  // within their tolerance.
+  row('stair/footprint', when(e => isItem(e, 'staircase') && keyIs(e, 'x', 'y', 'angle', 'width', 'length') && e.path.length === 1 && sameStairFootprint(e), notListed(ROUNDING))),
+  row('stair/height-drift', when(e => isItem(e, 'staircase') && keyIs(e, 'height', 'base') && heightDrift(e), notListed(ROUNDING))),
 
   // Shapes.
   row('shape/no-outline', when(e => isShape(e) && keyIs(e, 'lineWidth'), e => (attrOf(e.loaded, 'lineWidth') === 0 ? kind('no outline') : undefined)), 'no outline'),
