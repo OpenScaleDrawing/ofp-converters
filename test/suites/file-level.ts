@@ -109,6 +109,26 @@ export default function suite (s: SuiteContext): Case[] {
         const back = importing(text.bytes, 'width "100", height "60"').simpledraw
         check(back.width === '100' && back.height === '60', `width "100", height "60" came back as ${show(back.width)}, ${show(back.height)}`)
         refusedWith(LoadRefusedError, header({ width: '5000.5' }), 'width "5000.5"')
+        // The comparison converts as JavaScript's Number does: whitespace is trimmed,
+        // exponents, hexadecimal, binary, a sign and a bare point are read, true is 1,
+        // and a list of one number or numeric string is that number. Each loads at that
+        // size and comes back as stored.
+        const accepted: [Json, number][] = [
+          [' 100 ', 100], ['1e3', 1000], ['0x10', 16], ['\n50\t', 50], ['0b11', 3], ['+20', 20], ['.5', 0.5], [true, 1], [[100], 100], [['100'], 100]
+        ]
+        for (const [v, n] of accepted) {
+          const what = `width ${show(v)}`
+          const r = exporting(header({ width: v, height: 10 }), what)
+          const b = (r.ofp.views as JsonObject[])[0].bounds as number[][]
+          check(b[0][0] === -n / 2 && b[1][0] === n / 2, `${what}: bounds ${show(b)}`)
+          check(show(importing(r.bytes, what).simpledraw.width) === show(v), `${what} did not come back as stored`)
+          c.count(1)
+        }
+        // Anything Number reads as not a number, as 0, or as more than 5000 is refused.
+        for (const v of ['100abc', [], 'Infinity', '5000.0001', '0', '-1', [1, 2], {}] as Json[]) {
+          refusedWith(LoadRefusedError, header({ width: v }), `width ${show(v)}`)
+          c.count(1)
+        }
       }
     },
     {

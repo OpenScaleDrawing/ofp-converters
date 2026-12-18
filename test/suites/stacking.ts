@@ -250,6 +250,13 @@ export default function suite (s: SuiteContext): Case[] {
         // Over the large second part only: B spans y 0.3 to 3.3, the sofa 3.0 to 4.2.
         const overLarge = roundTrip('a sofa over the large second part', drawing({ items: [...smallFirst, sofa(3.6)] }))
         sameStacking(overLarge, { 'i-PartsStA01': {}, 'i-PartsSofa1': {} })
+        // Over A, and grazing B by a strip 1e-7 m deep (1e-7 m², no more than the
+        // overlap threshold): only A's overlap counts, and the sofa, smaller than A,
+        // is in front of it, as OFP draws it, so nothing is written or listed, though
+        // B, smaller than the sofa, would be in front of it.
+        const graze = exporting(drawing({ items: [...bigFirst, item('i-PartsSofa1', 'sofa', 0, 1.00000005, 1.2, 1.0000001)] }), 'a sofa over A, grazing B')
+        sameStacking(graze.ofp, { 'i-PartsStA01': {}, 'i-PartsSofa1': {} })
+        check(lines(graze).length === 0, `a sofa over A, grazing B: ${show(lines(graze))}`)
         // Over both: A spans y -1.5 to 1.5, B 1.5 to 2.1, the sofa 1.0 to 2.2.
         const file = drawing({ items: [...bigFirst, sofa(1.6)] })
         const r = exporting(file, 'a sofa over both parts')
@@ -262,7 +269,7 @@ export default function suite (s: SuiteContext): Case[] {
         check(notesProblems(back.notes, { order: ['i-PartsStA01', 'i-PartsSofa1'] }).length === 0, 'the listed elements are not accepted')
         check(notesProblems(back.notes, { order: ['i-PartsStA01'] }).length > 0, 'an element not listed is accepted')
         check(notesProblems(back.notes, { order: ['i-PartsStA01', 'i-PartsSofa1', 'i-PartsNone1'] }).length > 0, 'a listed element the import does not report is accepted')
-        c.count(4)
+        c.count(5)
       }
     },
     {
@@ -377,6 +384,9 @@ export default function suite (s: SuiteContext): Case[] {
           { 'l-AInvld002': {}, 'l-ZWhite001': {} })
         const listed = exporting(crossing({ id: 'l-AInvld001', width: 0.1, extra: invalid }, { id: 'l-ZGrey0001', width: 0.1, extra: { color: '#808080' } }), 'an unknown colour, reported')
         check(listed.report.sections[1].lines.some(l => l.text.includes('other SimpleDraw-only detail') && (l.ids ?? []).includes('l-AInvld001')), `an unknown colour is not listed: ${listed.reportText}`)
+        // A stored null names no colour either: white, not the black of no colour.
+        const nul = roundTrip('a null colour', crossing({ id: 'l-ANull0001', width: 0.1, extra: { color: null } }, { id: 'l-ZGrey0001', width: 0.1, extra: { color: '#808080' } }))
+        check(show(elementsOf(nul).find(x => x.id === 'l-ANull0001')?.style) === show({ stroke: '#ffffff' }), `a null colour's stroke is ${show(elementsOf(nul).find(x => x.id === 'l-ANull0001')?.style)}`)
 
         // Front lines have no colour ordering: of one width, the later (blue) is in
         // front, though red ranks before blue among back lines; OFP's ids put red in
@@ -387,6 +397,14 @@ export default function suite (s: SuiteContext): Case[] {
         const fr = (stackingOf(front, 'l-ZRed00001') ?? {}) as JsonObject
         const fb = (stackingOf(front, 'l-ABlue0001') ?? {}) as JsonObject
         check(((fb.order ?? 0) as number) > ((fr.order ?? 0) as number) && fb.band === fr.band, `front lines: red ${show(fr)}, blue ${show(fb)}`)
+        // Front lines are ordered by width, as back lines are: the 0.1 m line is in
+        // front of the 0.3 m one stored after it, which OFP's ids would put on top.
+        const widths = roundTrip('front lines 0.1 and 0.3 m wide', crossing(
+          { id: 'l-AThinFr001', width: 0.1, extra: { displayLayer: 'front' } },
+          { id: 'l-ZWideFr001', width: 0.3, extra: { displayLayer: 'front' } }))
+        const ft = (stackingOf(widths, 'l-AThinFr001') ?? {}) as JsonObject
+        const fw = (stackingOf(widths, 'l-ZWideFr001') ?? {}) as JsonObject
+        check(((ft.order ?? 0) as number) > ((fw.order ?? 0) as number) && ft.band === fw.band, `front lines of two widths: thin ${show(ft)}, wide ${show(fw)}`)
 
         // A wall of no width is a hairline at its layer's place, the nearest line in
         // it: a back one behind every item, a front one in front of every item, and
@@ -400,6 +418,12 @@ export default function suite (s: SuiteContext): Case[] {
         sameStacking(roundTrip('a back hairline under a sofa', hairline({})), { 'l-HairWall01': {}, 'i-HairSofa01': {} })
         sameStacking(roundTrip('a hairline across a wider wall', crossing({ id: 'l-AHair0001', width: 0, extra: { color: '#ff0000' } }, { id: 'l-ZWide0001', width: 0.3 })),
           { 'l-AHair0001': { order: 1 }, 'l-ZWide0001': {} })
+        // Two hairlines never overlap, even lying along each other: red and grey, which
+        // would be ordered as crossing walls of width, are not.
+        sameStacking(roundTrip('two hairlines along each other', drawing({
+          points: [point('p-AlongA0001', 0, 0), point('p-AlongA0002', 4, 0), point('p-AlongB0001', 1, 0), point('p-AlongB0002', 3, 0)],
+          lines: [wallLine('l-E16ARed001', 'p-AlongA0001', 'p-AlongA0002', 0, { color: '#ff0000' }), wallLine('l-E16ZGry001', 'p-AlongB0001', 'p-AlongB0002', 0, { color: '#606060' })]
+        })), { 'l-E16ARed001': {}, 'l-E16ZGry001': {} })
 
         // A wall with a width is cut at its doors, so a front wall does not overlap a
         // door in it, and neither is ordered.

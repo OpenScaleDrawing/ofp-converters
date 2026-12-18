@@ -610,7 +610,9 @@ export default function suite (s: SuiteContext): Case[] {
           ['a unit storing base -5', cabinet('i-NwUnit0001', 0, 0, { base: -5 }), 0.87, undefined],
           ['a sink unit storing base 0.3', item('i-NwUnit0001', 'kitchenSink', 0, 0, 0.8, 0.6, { doors: 2, base: 0.3 }), 0.87, undefined],
           ['a unit -1 m tall', cabinet('i-NwUnit0001', 0, 0, { height: -1 }), 0.302, 0.332],
-          ['a unit 0.332 m tall', cabinet('i-NwUnit0001', 0, 0, { height: 0.332 }), 0.302, 0.332]
+          ['a unit 0.332 m tall', cabinet('i-NwUnit0001', 0, 0, { height: 0.332 }), 0.302, 0.332],
+          // The sink unit has the same least height.
+          ['a sink unit 0.2 m tall', item('i-NwUnit0001', 'kitchenSink', 0, 0, 0.8, 0.6, { doors: 2, height: 0.2 }), 0.302, 0.332]
         ] as const) {
           const r = roundTrips(drawing([it]), what)
           const o = coreOf(r, 'i-NwUnit0001')
