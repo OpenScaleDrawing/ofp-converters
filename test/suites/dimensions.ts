@@ -5,6 +5,7 @@
 // this step with it. Expected values are worked out by hand from the samples, the
 // worked examples and the mapping, never taken from the converter.
 
+import crypto from 'node:crypto'
 import { check, fail, type Case, type CaseContext, type SuiteContext } from '../lib/case.ts'
 import { exporting, importing, notesProblems, samplePaths } from '../lib/convert.ts'
 import { importOfp } from '../../src/simpledraw/import/index.ts'
@@ -512,8 +513,9 @@ export default function suite (s: SuiteContext): Case[] {
     {
       // Another tool's dimensions of walls: each sets the track its edge names, at
       // its offset; the reference line of a wall with one width is the primary
-      // track; a second dimension on a track, and one of a wall that does not
-      // exist, are not converted yet.
+      // track; a second dimension on a track is a plain line along the edge it
+      // measures, showing its length at its offset; one of a wall that does not
+      // exist is dropped by the repairs.
       id: 'dimensions/rebuild-rules',
       run (c) {
         const doc = ofpFile([
@@ -545,9 +547,18 @@ export default function suite (s: SuiteContext): Case[] {
           const got = Object.fromEntries(Object.entries(line).filter(([k]) => /Length|Measurement|Dimension|Intervals/.test(k)))
           sameJson(id, got, fields)
         }
-        // A second dimension on a track is not converted yet; one of a wall that does
-        // not exist, with no derived ends, is dropped by the repairs.
-        sameJson('not converted', back.notes.notConverted.map(n => n.id ?? null), ['d-5'])
+        // A second dimension on a track: d-5, on W02's right face, which with no right
+        // width is its reference line, from (0, 5) to (4, 5); the line runs as the
+        // wall does, so its primary track is on the right, 0.6 m out where the
+        // dimension's -0.6 is. One of a wall that does not exist, with no derived
+        // ends, is dropped by the repairs.
+        sameJson('not converted', back.notes.notConverted.map(n => n.id ?? null), [])
+        const hashed = (prefix: string, name: string): string => `${prefix}-${crypto.createHash('sha256').update(name, 'utf8').digest('base64url').slice(0, 10)}`
+        const [from, to] = [hashed('p', 'd-5:from'), hashed('p', 'd-5:to')]
+        sameJson('d-5 as a line', lineOf(back.simpledraw, hashed('l', 'd-5')), { id: hashed('l', 'd-5'), type: 'line', start: from, end: to, draft: false, lineType: 'line', displayLayer: 'front', showPrimaryLength: 'always', primaryLengthOffset: 0.6 })
+        const pointAt = (id: string): Json => { const p = list(back.simpledraw.data as JsonObject, 'points').find(x => x.id === id); return p === undefined ? null : [p.x as number, p.y as number] }
+        sameJson('its ends', [pointAt(from), pointAt(to)], [[0, 5], [4, 5]])
+        sameJson('its line in the report', back.notes.lines.filter(l => l.key === 'dimension-free').map(l => l.id ?? null), ['d-5'])
         sameJson('dropped', back.notes.droppedElements.map(d => [d.id, d.reason]), [['d-8', 'measures an element that does not exist, with no derived ends']])
         c.count(Object.keys(want).length)
       }
@@ -576,6 +587,44 @@ export default function suite (s: SuiteContext): Case[] {
         sameJson('replaced', listedUnder(full, 'length settings were replaced'), ['l-CoreWins01'])
         check(!full.reportText.includes('ignored, because SimpleDraw could not use'), `the report:\n${full.reportText}`)
         c.count(1)
+      }
+    },
+    {
+      // A second dimension on a track measures the face as OFP joins it: wall a's
+      // left face, which meets b's at the corner, runs from (0, 0.1) to (3.9, 0.1).
+      // Its 1 m to the left is the line's primary track at -1. A dimension of
+      // SimpleDraw's own, now second on its track behind one another tool put
+      // first, is a line too, and its residue (it carries the older field), which
+      // would set the track, is not applied: the first sets it.
+      id: 'dimensions/second-on-track',
+      run (c) {
+        const hashed = (prefix: string, name: string): string => `${prefix}-${crypto.createHash('sha256').update(name, 'utf8').digest('base64url').slice(0, 10)}`
+        const back = importing(ofpFile([
+          { id: 'a', start: [0, 0], end: [4, 0], leftWidth: 0.1, rightWidth: 0.1 },
+          { id: 'b', start: [4, 0], end: [4, 3], leftWidth: 0.1, rightWidth: 0.1, connections: [{ at: 'start', to: 'a', toEnd: 'end' }] }
+        ], [
+          { id: 'd-first', of: { element: 'a', edge: 'left' }, offset: 0.5 },
+          { id: 'd-second', of: { element: 'a', edge: 'left' }, offset: 1 }
+        ]), 'two dimensions on a joined face')
+        const line = lineOf(back.simpledraw, hashed('l', 'd-second'))
+        const pointAt = (id: Json | undefined): Json => { const p = list(back.simpledraw.data as JsonObject, 'points').find(x => x.id === id); return p === undefined ? null : [p.x as number, p.y as number] }
+        sameJson('its ends', [pointAt(line.start), pointAt(line.end)], [[0, 0.1], [3.9, 0.1]])
+        sameJson('its offset', line.primaryLengthOffset ?? null, -1)
+        const file = drawing({
+          points: [point('p-SecondOn01', 0, 0), point('p-SecondOn02', 4, 0)],
+          lines: [wallLine('l-SecondOn01', 'p-SecondOn01', 'p-SecondOn02', 0.1, 0.1, { showPrimaryLength: 'always', primaryLengthOffset: 0.3, showPrimaryMeasurement: 'length' })]
+        })
+        const doc = clone(roundTrip('a wall whose primary track shows', file).ofp)
+        const own = list(doc, 'dimensions')
+        check(own.length === 1 && isJsonObject(own[0].extensions), `the export's dimensions: ${show(own)}`)
+        doc.dimensions = [{ id: 'd-before', of: { element: 'l-SecondOn01', edge: 'right' }, offset: -0.7 }, ...own]
+        const full = importOfp(JSON.stringify(doc))
+        if (!full.ok) fail(`the import failed: ${full.reason}`)
+        const wall = lineOf(full.simpledraw, 'l-SecondOn01')
+        check(wall.showPrimaryLength === 'always' && wall.primaryLengthOffset === 0.7, `the wall's primary track: ${show(wall)}`)
+        sameJson('not restored', full.notes.failed.map(f => f.carrier), [own[0].id as string])
+        sameJson('written as lines', full.notes.lines.filter(l => l.key === 'dimension-free').map(l => l.id ?? null), [own[0].id as string])
+        c.count(2)
       }
     },
     ...(['inside', 'outside'] as const).map((side): Case => ({

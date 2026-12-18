@@ -24,7 +24,8 @@ import { openingContext, rebuildOpening, rebuiltOpeningListed, type RebuiltHost 
 import { itemContext, rebuildItem, sdTypeOf, type ItemContext } from '../sections/items.ts'
 import { absorbedColour, OFP_THICKNESS, ofpUnit, worktopOver, worktopRuns, type OfpUnit } from '../sections/worktops.ts'
 import { forwardStairs, landingHeight, MAX_TREADS, partOf, rebuildStairPart, risersOf, stairParts } from '../sections/stairs.ts'
-import { rebuildDimension, trackLengthKeys, trackOf, type Edge } from '../sections/dimensions.ts'
+import { freeDimensionLine, measured, rebuildDimension, trackLengthKeys, trackOf, type Edge } from '../sections/dimensions.ts'
+import { joinedWalls, type JoinedWall } from '../sections/faces.ts'
 import { ofpColour } from '../colour.ts'
 import { Ids, PREFIX_OF, hasForm } from './ids.ts'
 import {
@@ -285,6 +286,9 @@ function fingerprintOf (list: string, el: JsonObject, doc: JsonObject, ctx: Item
 // The `reads` key of a kitchen unit's worktop when no worktop lies over it. `#`
 // cannot occur in an OFP id.
 export const NO_WORKTOP_KEY = '#worktop'
+
+// The risers of a staircase's flights.
+const flightRisers = (stair: JsonObject): number => (stair.segments as Json[]).filter(isJsonObject).reduce((n, g) => n + (g.type === 'flight' ? (g.risers as number) : 0), 0)
 
 const stairsOf = (doc: JsonObject): JsonObject[] => (Array.isArray(doc.stairs) ? doc.stairs : []).filter(isJsonObject)
 
@@ -641,7 +645,7 @@ function connectionLines (sources: readonly Source[], elements: ById, lineOf: Re
 // elements are SimpleDraw's, with or without a residue.
 export interface RebuildOptions { stairPattern?: number, drawingOrder?: boolean, own?: boolean }
 
-export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Names, options: RebuildOptions = {}): Rebuilt & { changed: string[], rotationsTooLarge: RebuildNotes['rotationsTooLarge'], treadsClamped: RebuildNotes['treadsClamped'], madeFrom: Map<string, MadeFrom>, worktopsUnmatched: Source[], namesSetAside: IgnoredEntry[], lines: ElementLine[] } {
+export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Names, options: RebuildOptions = {}): Rebuilt & { changed: string[], rotationsTooLarge: RebuildNotes['rotationsTooLarge'], treadsClamped: RebuildNotes['treadsClamped'], madeFrom: Map<string, MadeFrom>, worktopsUnmatched: Source[], namesSetAside: IgnoredEntry[], lines: ElementLine[], unapplied: { carrier: string, reason: string }[] } {
   const ctx = openingContext(header)
   const ictx = itemContext(header)
   const { sources, setAside } = sourcesOf(read, names, ictx)
@@ -814,6 +818,9 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
       const start = startHeight(s.el, firstStairById, startHeights)
       // The plan draws at most MAX_TREADS treads; the part keeps the flight's count.
       if (parts.some(p => p.treads > MAX_TREADS)) treadsClamped.push({ list: s.list, index: s.index, id: s.id })
+      // A flight with no landing one going after it is a part of one riser fewer: its
+      // top riser, at the flight's top edge, SimpleDraw's 3D view does not draw.
+      if (foreign(s) && parts.reduce((n, p) => n + p.rises, 0) < flightRisers(s.el)) lines.push({ key: 'stair-top-riser', ...placeOf(s) })
       parts.forEach((p, k) => {
         const name = k === 0 ? undefined : s.names?.[k - 1]
         const partId = k === 0
@@ -925,23 +932,53 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
     made(liId, s, { position: 'position', width: 'width', offset: 'inset' })
   }
 
-  // Dimensions, once every wall is rebuilt: each sets the track its edge names on
-  // the line of the first wall with its id.
+  // Dimensions, once every wall is rebuilt: the first on each of a wall's tracks
+  // sets that track on the line of the first wall with its id. SimpleDraw shows one
+  // length per track, so each later one is written as a plain line along the edge
+  // it measures, as OFP joins that wall, showing its length: reported, and its
+  // residue, which would set the track, not applied.
+  const tracks = new Set<string>()
+  const offTrack = new Set<Source>()
+  let joined: Map<string, JoinedWall> | undefined
   for (const s of sources) {
     if (s.list !== 'dimensions') continue
-    const host = hosts.get((s.el.of as JsonObject).element as string)!
-    rebuildDimension(elements[host.line], s.el, host.wall)
-    own(host.line, s.id)
+    const of = s.el.of as JsonObject
+    const host = hosts.get(of.element as string)!
+    const edge = (isString(of.edge) ? of.edge : 'reference') as Edge
+    const track = `${of.element as string}\u0000${trackOf(edge, widthOf(host.wall.leftWidth), widthOf(host.wall.rightWidth))}`
+    if (!tracks.has(track)) {
+      tracks.add(track)
+      rebuildDimension(elements[host.line], s.el, host.wall)
+      own(host.line, s.id)
+      continue
+    }
+    offTrack.add(s)
+    joined ??= joinedWalls(Array.isArray(read.doc.walls) ? read.doc.walls : [])
+    const ends = measured(edge, host.wall, joined.get(of.element as string))
+    const lineId = ids.own(s.id, 'l', s.by, s.id)
+    const pointIds = (['from', 'to'] as const).map((k, i) => {
+      const p = ids.fresh('p', `${s.id}:${k}`)
+      elements[p] = rebuildPoint(p, ends[i])
+      own(p, s.id)
+      made(p, s, { x: 'of', y: 'of' })
+      return p
+    })
+    elements[lineId] = freeDimensionLine(lineId, pointIds[0], pointIds[1], s.el)
+    own(lineId, s.id)
+    made(lineId, s, {})
+    lines.push({ key: 'dimension-free', ...placeOf(s) })
   }
 
   // What each element loses beyond what its own rebuild reports. An element whose
   // residue applies is SimpleDraw's own, and loses nothing.
   for (const s of sources) if (!usable(s) || s.residue === undefined) for (const key of lossesOf(s.list, s.el, read.doc)) lines.push({ key, ...placeOf(s) })
 
-  const carriers: Carrier[] = sources.filter(s => s.residue !== undefined).map(s => ({ id: s.id, residue: s.residue!, matched: s.matched }))
+  const carriers: Carrier[] = sources.filter(s => s.residue !== undefined && !offTrack.has(s)).map(s => ({ id: s.id, residue: s.residue!, matched: s.matched }))
   const changed = sources.filter(s => s.residue !== undefined && !s.matched && !s.onlyFp).map(s => s.id)
+  const unapplied = sources.filter(s => offTrack.has(s) && usable(s) && s.residue !== undefined && !s.onlyFp)
+    .map(s => ({ carrier: s.id, reason: 'a dimension on a track an earlier dimension sets, written as a line' }))
   const rotationsTooLarge = sources.filter(s => s.list === 'labels' && rotationTooLarge(s.el.rotation)).map(s => ({ list: s.list, index: s.index, id: s.id }))
-  return { elements, owners, carriers, changed, rotationsTooLarge, treadsClamped, madeFrom, worktopsUnmatched, namesSetAside: setAside, lines }
+  return { elements, owners, carriers, changed, rotationsTooLarge, treadsClamped, madeFrom, worktopsUnmatched, namesSetAside: setAside, lines, unapplied }
 }
 
 // The file residue's `elements`: each goes in the array its `type` names, if the
@@ -1227,7 +1264,7 @@ export function rebuild (read: ReadOfp, options: RebuildOptions = {}): { file: J
   notes.ignored.push(...rebuilt.namesSetAside)
   const applied = applyCarriers(rebuilt.elements, rebuilt.carriers, placementValidator(rebuilt.owners))
   notes.conflicts = applied.conflicts
-  notes.failed = applied.failed
+  notes.failed = [...applied.failed, ...rebuilt.unapplied]
   const placed: ById = {}
   for (const [id, el] of Object.entries(applied.elements)) placed[id] = el
 

@@ -114,7 +114,7 @@ export interface ForwardDimension {
 }
 
 // The measured edge's ends: a face's as joined, or the reference line's.
-function measured (edge: Edge, wall: JsonObject, joined: JoinedWall | undefined): [Vec, Vec] {
+export function measured (edge: Edge, wall: JsonObject, joined: JoinedWall | undefined): [Vec, Vec] {
   if (edge === 'left' && joined !== undefined) return joined.left
   if (edge === 'right' && joined !== undefined) return joined.right
   return [wall.start as [number, number], wall.end as [number, number]]
@@ -160,4 +160,23 @@ export function rebuildDimension (line: JsonObject, dimension: JsonObject, wall:
   line[`show${T}Length`] = 'always'
   line[`${t}LengthOffset`] = trackOffsetFrom(t, number(dimension.offset) ?? 0, left, right)
   return t
+}
+
+// A dimension SimpleDraw cannot show on its wall's track, because an earlier one
+// already shows its length there: a plain line from `startId` to `endId`, the ends
+// of the edge it measures, showing its length at its offset, as SimpleDraw draws a
+// free dimension. The line runs in the wall's direction, so the offset keeps its
+// side; a line of no width has its primary track on the right.
+export function freeDimensionLine (id: string, startId: string, endId: string, dimension: JsonObject): JsonObject {
+  return {
+    id,
+    type: 'line',
+    start: startId,
+    end: endId,
+    draft: false,
+    lineType: 'line',
+    displayLayer: 'front',
+    showPrimaryLength: 'always',
+    primaryLengthOffset: trackOffsetFrom('primary', number(dimension.offset) ?? 0, 0, 0)
+  }
 }

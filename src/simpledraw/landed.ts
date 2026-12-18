@@ -9,8 +9,7 @@ import { isJsonObject, type Json, type JsonObject } from '../util/json.ts'
 import { ofpKinds, simpledrawKinds } from './kinds.ts'
 import { sdTypeOf } from './sections/items.ts'
 import { stairParts } from './sections/stairs.ts'
-import { trackOf, type Edge } from './sections/dimensions.ts'
-import { isZeroLength, widthOf } from './sections/walls.ts'
+import { isZeroLength } from './sections/walls.ts'
 
 export const LANDED_SIMPLEDRAW: ReadonlySet<string> = new Set(['point', 'wall', 'text', 'opening-on-zero-length-wall', 'door', 'window', 'item', 'text-attached', 'text-reference', 'staircase', 'wall-dimension'])
 export const LANDED_OFP: ReadonlySet<string> = new Set(['view', 'wall', 'opening', 'label', 'item', 'worktop', 'label-attached', 'stair', 'dimension-of', 'separator', 'room', 'floor-opening'])
@@ -46,23 +45,18 @@ function notYet (list: string, el: Json): boolean {
 // SimpleDraw type is drawn as a labelled outline.
 const simpledrawOwn = (el: JsonObject): boolean => el.vendor === 'simpledraw' && typeof el.catalogId === 'string' && el.catalogId !== ''
 
-// A staircase this build converts: one whose every segment gives back a part that
-// draws as the segment does (a flight with the landing one going after it, a
-// straight landing, a 90° turn), with a stated rise if it has risers, no levels,
-// no structure finish, a tread finish that is only a colour, and, if it starts on
-// another staircase's landing, a landing of one this build converts. Another
-// staircase loses something the report has no line for yet.
+// A staircase this build converts: one whose every segment gives back a part (a
+// flight, with or without the landing one going after it, a straight landing, a
+// 90° turn), with a stated rise if it has risers, no levels, no structure finish,
+// a tread finish that is only a colour, and, if it starts on another staircase's
+// landing, a landing of one this build converts. Another staircase loses something
+// the report has no line for yet.
 function stairConvertsNow (stair: JsonObject): boolean {
   if (stair.to !== undefined || typeof stair.from === 'string' || stair.finish !== undefined) return false
   if (stair.treadFinish !== undefined && !(isJsonObject(stair.treadFinish) && Object.keys(stair.treadFinish).every(k => k === 'color'))) return false
   const parts = stairParts(stair)
   if (parts === undefined) return false
-  const risers = parts.reduce((n, p) => n + p.rises, 0)
-  const segments = (stair.segments as Json[]).filter(isJsonObject)
-  // A flight with no landing one going after it gives a part that draws one riser
-  // fewer.
-  if (risers !== segments.reduce((n, s) => n + (s.type === 'flight' ? (s.risers as number) : 0), 0)) return false
-  if (risers > 0 && typeof stair.rise !== 'number') return false
+  if (parts.some(p => p.rises > 0) && typeof stair.rise !== 'number') return false
   return true
 }
 
@@ -127,24 +121,10 @@ export function unlandedOfpElements (doc: unknown): OfpElementRef[] {
     const wall = ((doc as Record<string, Json[]>).openings[o.index] as Record<string, Json>).wall
     if (typeof wall !== 'string' || walls.get(wall) !== true) out.push(o)
   }
-  // A dimension converts only on a wall that is, the first wall with its id, and
-  // only the first of a wall's dimensions on each of its tracks: SimpleDraw shows
-  // one length per track. The repairs for a dimension of a missing wall, and the
-  // report's line for a second one on a track, come later in the build.
-  const tracks = new Set<string>()
-  const firstWalls = new Map<string, JsonObject>()
-  for (const w of Array.isArray((doc as Record<string, Json>).walls) ? (doc as Record<string, Json[]>).walls : []) {
-    if (isJsonObject(w) && typeof w.id === 'string' && !firstWalls.has(w.id)) firstWalls.set(w.id, w)
-  }
+  // A dimension converts only on a wall that is, the first wall with its id.
   for (const d of dimensions) {
     const of = ((doc as Record<string, Json[]>).dimensions[d.index] as JsonObject).of as JsonObject
-    const id = of.element as string
-    const wall = firstWalls.get(id)
-    if (walls.get(id) !== true || wall === undefined) { out.push(d); continue }
-    const track = trackOf((of.edge ?? 'reference') as Edge, widthOf(wall.leftWidth), widthOf(wall.rightWidth))
-    const key = `${id}\u0000${track}`
-    if (tracks.has(key)) { out.push(d); continue }
-    tracks.add(key)
+    if (walls.get(of.element as string) !== true) out.push(d)
   }
   // A staircase that starts on another's landing converts only when the other is
   // the first staircase with its id, converts, and has a landing at that segment,

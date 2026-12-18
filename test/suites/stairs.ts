@@ -309,9 +309,9 @@ export default function suite (s: SuiteContext): Case[] {
     },
     {
       // 0.05 m longer, or just outside the 0.001 m tolerance at 0.0011 m: the flight
-      // is a part of 11 treads and the landing a flat part. Until the report has a
-      // line for the top riser such a part loses, the import lists the staircase as
-      // not converted yet.
+      // is a part of 11 treads and the landing a flat part. The staircase converts,
+      // and the report has its line for the top riser such a part loses. A flight
+      // with no landing at all is a part of 11 treads, reported the same way.
       id: 'tolerance/stair-pattern/outside',
       run (c) {
         for (const extra of [0.05, 0.0011]) {
@@ -319,9 +319,16 @@ export default function suite (s: SuiteContext): Case[] {
           check(parts !== undefined && parts.length === 2 && parts[0].treads === 11 && parts[0].l === 2.75 && parts[1].treads === 1 && Math.abs(parts[1].l - (0.25 + extra)) < 1e-12,
             `a landing ${extra} m past one going: ${show(parts)}`)
           const back = importing(ofpFile([patternStair(extra)]), `a landing ${extra} m past one going`)
-          check(back.notes.notConverted.some(n => n.list === 'stairs'), `a landing ${extra} m past one going is not listed as not converted`)
+          check(back.notes.notConverted.length === 0, `a landing ${extra} m past one going is listed as not converted: ${show(back.notes.notConverted)}`)
+          check(show(back.notes.lines.filter(l => l.key === 'stair-top-riser').map(l => l.id)) === show([patternStair(extra).id]), `a landing ${extra} m past one going: lines ${show(back.notes.lines)}`)
           c.count(1)
         }
+        const alone: JsonObject = { ...patternStair(0.05), segments: [{ type: 'flight', risers: 12, length: 2.75 }] }
+        const back = importing(ofpFile([alone]), 'a flight alone')
+        const items = ((back.simpledraw.data as JsonObject).items ?? []) as JsonObject[]
+        check(items.length === 1 && (items[0].itemAttributes as JsonObject).treads === 11 && items[0].length === 2.75, `a flight alone imports as ${show(items)}`)
+        check(show(back.notes.lines.filter(l => l.key === 'stair-top-riser').map(l => l.id)) === show([alone.id]), `a flight alone: lines ${show(back.notes.lines)}`)
+        c.count(1)
       }
     },
     {
@@ -677,10 +684,10 @@ export default function suite (s: SuiteContext): Case[] {
     },
     {
       // What a staircase loses that the report has no line for yet: listed as not
-      // converted. A winder; a turn of 45°; a flight of one riser; a flight with no
-      // landing one going after it; levels; a structure finish; a tread finish with
-      // a material; risers with no stated rise; a start on a missing staircase, on a
-      // flight, or in a loop.
+      // converted. A winder; a turn of 45°; a flight of one riser; levels; a
+      // structure finish; a tread finish with a material; risers with no stated
+      // rise; a start on a missing staircase, on a flight, or in a loop. A flight with
+      // no landing one going after it converts, its top riser reported.
       id: 'stairs/not-converted-yet',
       run (c) {
         const flight = (extra: JsonObject = {}, segments?: JsonObject[]): JsonObject => ({
@@ -691,7 +698,6 @@ export default function suite (s: SuiteContext): Case[] {
           ['a winder', [flight({}, [{ type: 'winder', turn: 'left', risers: 3 }])]],
           ['a 45° turn', [flight({}, [{ type: 'flight', risers: 12, length: 2.75 }, { type: 'landing', length: 0.25 }, { type: 'landing', turn: 'left', angle: 45 }])]],
           ['a flight of one riser', [flight({}, [{ type: 'flight', risers: 1, length: 0.3 }])]],
-          ['a flight alone', [flight({}, [{ type: 'flight', risers: 12, length: 2.75 }])]],
           ['levels', [flight({ to: 'first' })]],
           ['a structure finish', [flight({ finish: { color: '#ffffff' } })]],
           ['a tread material', [flight({ treadFinish: { color: '#ffffff', material: 'wood' } })]],

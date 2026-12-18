@@ -77,6 +77,9 @@
   "dimensions/rebuild-rules": {
     "from": 11
   },
+  "dimensions/second-on-track": {
+    "from": 12
+  },
   "dimensions/settings-and-faces": {
     "from": 11
   },
