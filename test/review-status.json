@@ -611,5 +611,13 @@
       "date": "2026-12-18",
       "note": "step 5 oracle review (code-review-step-05-oracles.md) checked its file set; step 5 review round 1 (code-review-step-05-correctness.md, at f6ddc64) checked its 32 hashes after b909468; unchanged since; step 5 converged at round 3"
     }
+  },
+  "test/expected/stacking.json": {
+    "reviewed": {
+      "sha256": "822e22a5b176cfc0f11f7cc2e7182c4ce707a2db4d44e66dc552eba9869127e9",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "combined review round (code-review-combined-11-answers-correctness.md, with code-review-combined-11-answers-edge.md), at 71fdbae: sample 17's group re-derived by hand from the sample; the other cases unchanged since the step 5 oracle review (code-review-step-05-oracles.md, hash a730eb14f999); unchanged by the combined round's fix pass"
+    }
   }
 }
