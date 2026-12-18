@@ -9,7 +9,7 @@ import { canonicalJson } from '../../src/util/jcs.ts'
 import { isJsonObject, type Json, type JsonObject } from '../../src/util/json.ts'
 import { getAt, parsePointer } from '../../src/util/pointer.ts'
 import {
-  ALSO_COVERS, CENTRE_FROM, CanonicalError, METADATA_KEY, canonicalElement, canonicalForm, fingerprint,
+  ALSO_COVERS, CENTRE_FROM, NOT_READ_BY_LABEL, CanonicalError, METADATA_KEY, canonicalElement, canonicalForm, fingerprint,
   type ElementKind, type FingerprintContext, type FingerprintKind, type ReadElement
 } from '../../src/simpledraw/fingerprint.ts'
 import { CONTEXT_EXPRS, OWN_BAND, holderFor, kindsOf, loadOracle } from './defaults.ts'
@@ -374,8 +374,9 @@ export default function suite (_s: SuiteContext): Case[] {
         const poly = (x: number): JsonObject => ({ id: 's-1', kind: 'polygon', outer: [[x, 0], [x + 1, 0], [x + 1, 1]] })
         differs('a polygon target moved', on('shape', 'shapes', poly(0)), on('shape', 'shapes', poly(2)))
         const bed = (position: Json, width = 1): JsonObject => ({ id: 's-1', type: 'bed', position, width, depth: 2 })
-        differs('an item target moved', on('item', 'items', bed([0, 0])), on('item', 'items', bed([0, 1])))
-        // An item's centre is its position: its size is not read.
+        // An item's centre is its position, which SimpleDraw's load places an attached
+        // text from whatever the text stores: neither its position nor its size is read.
+        same('an item target moved', on('item', 'items', bed([0, 0])), on('item', 'items', bed([0, 1])))
         same('an item target resized', on('item', 'items', bed([0, 0])), on('item', 'items', bed([0, 0], 1.5)))
         const image = (position: Json, width = 2): JsonObject => ({ id: 's-1', src: 'a.png', position, width, height: 1 })
         differs('an image target moved', on('image', 'images', image([0, 0])), on('image', 'images', image([1, 0])))
@@ -394,7 +395,6 @@ export default function suite (_s: SuiteContext): Case[] {
         // so a property added to CENTRE_FROM with no case here fails.
         const ring = (x: number): JsonObject => ({ outer: [[x, 0], [x + 1, 0], [x + 1, 1]] })
         const cases: { kind: ElementKind, list: string, element: JsonObject, other: JsonObject }[] = [
-          { kind: 'item', list: 'items', element: { id: 's-1', type: 'bed', width: 1, depth: 2, position: [1, 2] }, other: { position: [3, 4] } },
           { kind: 'item', list: 'items', element: { id: 's-1', type: 'basin', width: 1, depth: 2, host: { wall: 'w-1', position: 1, face: 'left' } }, other: { host: { wall: 'w-1', position: 2, face: 'left' } } },
           { kind: 'compass', list: 'compasses', element: { id: 's-1', position: [1, 2], size: 1 }, other: { position: [3, 4] } },
           { kind: 'scaleBar', list: 'scaleBars', element: { id: 's-1', position: [1, 2], length: 1 }, other: { position: [3, 4] } },
@@ -423,9 +423,15 @@ export default function suite (_s: SuiteContext): Case[] {
         for (const [kind, read] of Object.entries(CENTRE_FROM)) {
           if (read === 'core') continue
           for (const property of read) {
+            if (NOT_READ_BY_LABEL[kind as ElementKind]?.includes(property)) continue
             check(cases.some(c => c.kind === kind && Object.hasOwn(c.other, property)), `no case changes a ${kind}'s ${property}`)
           }
         }
+        // Left out, by name: changing an item target's position alone leaves the
+        // label's fingerprint as it was.
+        check(show(NOT_READ_BY_LABEL) === show({ item: ['position'] }), `a label leaves out ${show(NOT_READ_BY_LABEL)} of its target`)
+        const placed = ofp('items', { id: 's-1', type: 'bed', width: 1, depth: 2, position: [1, 2] })
+        same('an item target\'s position changed', on('item', 'items', placed), fpOf('label', label, [{ id: 's-1', kind: 'item', element: { ...placed, position: [3, 4] }, read: row.read }]))
         // A target that is not an element has no centre; one that is absent reads as null.
         for (const kind of ['level', 'metadata'] as const) {
           try {

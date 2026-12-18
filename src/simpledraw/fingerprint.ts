@@ -43,7 +43,8 @@ export interface ReadElement {
 }
 
 // The properties read; "core" for the whole core; "centre" for those its centre
-// is computed from, which depend on its kind (CENTRE_FROM).
+// is computed from, which depend on its kind (CENTRE_FROM), less what an attached
+// label does not read of it (NOT_READ_BY_LABEL).
 export type Read = readonly string[] | 'core' | 'centre'
 
 // The `reads` key of the file's metadata. `#` cannot occur in an OFP id.
@@ -109,6 +110,13 @@ export const CENTRE_FROM: Readonly<Record<ElementKind, readonly string[] | 'core
   label: 'core',
   worktop: 'core'
 }
+
+// What an attached label's fingerprint leaves out of its target's centre: an item's
+// `position`. SimpleDraw places a text attached to an item at the item's position
+// plus the text's offset whenever it loads the file, so nothing a label's residue
+// gives back depends on where the item is; a label whose item another tool moved
+// keeps its residue, and with it a template whose tokens read the item's sizes.
+export const NOT_READ_BY_LABEL: Readonly<Partial<Record<ElementKind, readonly string[]>>> = { item: ['position'] }
 
 // Orientation angles, reduced modulo 360 wherever they occur. `sweep` is not
 // one: a sweep of 0 and of 360 differ.
@@ -187,7 +195,9 @@ export function canonicalElement (kind: FingerprintKind, element: JsonObject, ct
 
 function centreFrom (kind: FingerprintKind): readonly string[] | 'core' {
   if (kind === 'level' || kind === 'metadata') throw new CanonicalError(`a ${kind} has no centre`)
-  return CENTRE_FROM[kind]
+  const read = CENTRE_FROM[kind]
+  const left = NOT_READ_BY_LABEL[kind]
+  return read === 'core' || left === undefined ? read : read.filter(p => !left.includes(p))
 }
 
 function readsOf (reads: readonly ReadElement[], ctx: FingerprintContext): JsonObject {

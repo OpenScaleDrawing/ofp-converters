@@ -83,7 +83,8 @@ const ofpOf = (r: ExportResult): JsonObject => JSON.parse(new TextDecoder().deco
 // The token drawing: a bed 1.23456 by 0.6 m, a door 0.9144 m wide with no height,
 // a door whose 2.6 m height is capped, an arch 0.05 m tall (its apex clamped to
 // 0.1 m), and a window 1.2 m wide, each named by a text's reference; and texts
-// with tokens that show as typed.
+// with tokens that show as typed. The first door's and the window's
+// `itemAttributes.width`, a copy the app does not read, differ from their width.
 function tokenDrawing (units: string): JsonObject {
   const p = (id: string, x: number): JsonObject => ({ id, type: 'point', x, y: 0, draft: false })
   const li = (id: string, itemType: string, position: number, width: number, attrs: JsonObject): JsonObject => ({
@@ -94,10 +95,10 @@ function tokenDrawing (units: string): JsonObject {
     points: [p('p-TkStart001', -6), p('p-TkEnd00001', 6)],
     lines: [{ id: 'l-TkWall0001', type: 'line', start: 'p-TkStart001', end: 'p-TkEnd00001', draft: false, lineType: 'externalWall', fixedDirection: true, outsideWidth: 0.3 }],
     lineItems: [
-      li('li-TkDoor0001', 'door', 2, 0.9144, door),
+      li('li-TkDoor0001', 'door', 2, 0.9144, { ...door, width: 0.5 }),
       li('li-TkDoorTal', 'door', 4, 0.8, { ...door, height: 2.6 }),
       li('li-TkArch0001', 'door', 6, 1, { doorKind: 'arch', height: 0.05 }),
-      li('li-TkWindow01', 'window', 9, 1.2, { offset: 0.15 })
+      li('li-TkWindow01', 'window', 9, 1.2, { offset: 0.15, width: 0.7 })
     ],
     items: [bed('i-TkBed00001', 0, 3, 1.23456, 0.6)],
     texts: [
@@ -126,6 +127,30 @@ const UNIT_VALUES: Record<string, { w: string, l: string, door: string, doorH: s
   ft: { w: '4\'-0.6"', l: '1\'-11.6"', door: '3\'-0"', doorH: '6\'-8"', tall: '7\'-10.5"', arch: '0\'-3.9"', win: '3\'-11.2"' }
 }
 
+// A bed of each width given, with a text showing its `{w}`. A width of 0 or less
+// gives an item kept whole, whose sizes still fill tokens.
+function widthsDrawing (units: string, widths: readonly number[]): JsonObject {
+  return drawing({
+    items: widths.map((w, i) => bed(`i-TkPin0000${i}`, 0, 2 * i, w, 1)),
+    texts: widths.map((_, i) => text(`t-TkPin0000${i}`, 3, 2 * i, '{w}', { reference: `i-TkPin0000${i}` }))
+  }, { units })
+}
+
+// Half-way values and the edges of each format, as a width and the text it shows,
+// worked out by hand from the decimal written: a value half-way between two shown
+// values shows the greater. 0.0045 m is 4.5 thousandths, so 0.005 m; -0.0005 m is
+// -0.5 thousandths, so 0 (no sign on 0); 1.0005 m and 1.2345 m likewise; 0.0015 m
+// is 0.15 cm, so 0.2 cm; 0.0045 m is 4.5 mm; 0.00381 m is 0.15 in; 0.02413 m is
+// 0.95 in, which shows as 1 in, so 0'-1"; 0.30353 m is 11.95 in, which shows as
+// 12 in, so 1'-0"; -0.3 m is -11.811 in, so -0'-11.8".
+const HALF_WAY: Record<string, readonly (readonly [number, string])[]> = {
+  m: [[0.0045, '0.005 m'], [1.0005, '1.001 m'], [1.2345, '1.235 m'], [-0.0005, '0 m']],
+  cm: [[0.0015, '0.2 cm'], [-0.0005, '0 cm']],
+  mm: [[0.0045, '5 mm'], [-0.0005, '0 mm']],
+  in: [[0.00381, '0.2"']],
+  ft: [[0.02413, '0\'-1"'], [0.30353, '1\'-0"'], [-0.3, '-0\'-11.8"']]
+}
+
 function tokenCase (units: string): Case {
   return {
     id: `tokens/units/${units}`,
@@ -151,7 +176,29 @@ function tokenCase (units: string): Case {
       const other = catchAll(r)
       check(other.length === 0, `${units}: other SimpleDraw-only detail lists ${show(other)}`)
 
+      const halfWay = HALF_WAY[units]
+      const hr = roundTrip(`the ${units} half-way drawing`, widthsDrawing(units, halfWay.map(([w]) => w)))
+      halfWay.forEach(([w, shown], i) => {
+        const got = labelOf(hr, `t-TkPin0000${i}`).text
+        check(got === shown, `${units}: a width of ${w} m shows as ${show(got)}, expected ${show(shown)}`)
+      })
+
       if (units !== 'm') return
+
+      // A `units` value outside the five shows metres.
+      const yards = roundTrip('the token drawing in yards', tokenDrawing('yd'))
+      const yd = labelOf(yards, 't-TkItem0001').text
+      check(yd === 'W 1.235 m L 0.6 m H 0.6 m A {a}', `in yards, t-TkItem0001's text is ${show(yd)}`)
+      // A door that is not an arch shows its own height however low (0.05 m); a
+      // reference of "" names nothing, so the text shows as typed, escapes and all.
+      const low = tokenDrawing('m')
+      const tal = ((low.data as JsonObject).lineItems as JsonObject[]).find(x => x.id === 'li-TkDoorTal')!
+      ;(tal.itemAttributes as JsonObject).height = 0.05
+      ;((low.data as JsonObject).texts as JsonObject[]).push(text('t-TkEmptyRf1', 0, 13, '{w} \\{w}', { reference: '' }))
+      const lr = roundTrip('the token drawing with a low door', low)
+      check(labelOf(lr, 't-TkDoorTal1').text === '0.05 m', `a door 0.05 m tall shows ${show(labelOf(lr, 't-TkDoorTal1').text)}`)
+      check(labelOf(lr, 't-TkEmptyRf1').text === '{w} \\{w}', `a text whose reference is "" shows ${show(labelOf(lr, 't-TkEmptyRf1').text)}`)
+
       // Another tool resizes the bed and leaves the label alone: the template and
       // its reference come back, and SimpleDraw fills in the new size.
       const resized = ofpOf(r)
@@ -168,6 +215,40 @@ function tokenCase (units: string): Case {
       const t2 = textOf(back2.simpledraw, 't-TkItem0001')
       check(t2.content === 'Bed' && t2.reference === undefined, `the edited label is ${show(t2)}, expected its new text and no reference`)
       check(back2.notes.changed.includes('t-TkItem0001'), `the edited label is not listed as changed: ${show(back2.notes.changed)}`)
+
+      // Another tool deletes the element a label's tokens read, gives it another id,
+      // or makes the door a window, and leaves the label alone: the template would
+      // show tokens as typed that the label shows filled in. The label's text comes
+      // back as typed instead, with no reference, and is listed as changed.
+      const items = (d: JsonObject): JsonObject[] => d.items as JsonObject[]
+      const openings = (d: JsonObject): JsonObject[] => d.openings as JsonObject[]
+      const itemText = `W ${v.w} L ${v.l} H ${v.l} A {a}`
+      const doorText = `D ${v.door} x ${v.doorH} {l}`
+      for (const [what, change, id, want] of [
+        ['its bed deleted', (d: JsonObject) => { d.items = items(d).filter(x => x.id !== 'i-TkBed00001') }, 't-TkItem0001', itemText],
+        ['its bed given another id', (d: JsonObject) => { items(d).find(x => x.id === 'i-TkBed00001')!.id = 'i-TkBedOther' }, 't-TkItem0001', itemText],
+        ['its door deleted', (d: JsonObject) => { d.openings = openings(d).filter(x => x.id !== 'li-TkDoor0001') }, 't-TkDoor0001', doorText],
+        ['its door made a window', (d: JsonObject) => {
+          const o = openings(d).find(x => x.id === 'li-TkDoor0001')!
+          for (const k of Object.keys(o)) if (!['id', 'wall', 'position', 'width', 'anchor'].includes(k)) delete o[k]
+          o.kind = 'window'
+        }, 't-TkDoor0001', doorText]
+      ] as const) {
+        const doc = ofpOf(r)
+        change(doc)
+        const b = importing(doc, `the token drawing with ${what}`)
+        const t = textOf(b.simpledraw, id)
+        check(t.content === want && t.reference === undefined, `with ${what}, ${id} is ${show({ content: t.content, reference: t.reference })}, expected ${show(want)} and no reference`)
+        check(b.notes.changed.includes(id), `with ${what}, ${id} is not listed as changed: ${show(b.notes.changed)}`)
+      }
+      // A template that fills no token shows the label's text with or without its
+      // element, so it comes back with its bed deleted.
+      const gone = ofpOf(r)
+      gone.items = items(gone).filter(x => x.id !== 'i-TkBed00001')
+      const bg = importing(gone, 'the token drawing with its bed deleted')
+      const tu = textOf(bg.simpledraw, 't-TkUnknown1')
+      check(tu.content === '{x}{sl}{wl}{W}' && tu.reference === 'i-TkBed00001' && !bg.notes.changed.includes('t-TkUnknown1'),
+        `with its bed deleted, t-TkUnknown1 is ${show(tu)}, listed as changed: ${String(bg.notes.changed.includes('t-TkUnknown1'))}`)
     }
   }
 }
@@ -226,6 +307,33 @@ function attachedDerivedPosition (): Case {
       sameJson('the text on a shape, in the partial export', partial.skipped, [{ id: 't-AtOnShape1', needs: 'i-AtOblong01' }])
       // Its reference comes back through the residue.
       check(residueOf(labelOf(r, 't-AtLabel001'))?.set?.['/t-AtLabel001/reference'] === 'i-AtBed00001', `t-AtLabel001's residue does not hold its reference: ${show(residueOf(labelOf(r, 't-AtLabel001')))}`)
+
+      // A text whose `deps` names an item the drawing lacks loses its attachment on
+      // loading and stays where it is stored, (5, 5), not at the bed plus `params`
+      // (1, 1): the label is written there, unattached, and the import gives back
+      // the text as loaded.
+      const stale = drawing({
+        items: [bed('i-AtBed00002', 0, 0)],
+        texts: [text('t-AtDeps0001', 5, 5, 'Deps', { attachment: { ...attach('i-AtBed00002', 1, 1), deps: ['i-AtBed00002', 'i-AtGone0001'] } })]
+      })
+      const loaded = clone(stale)
+      delete ((loaded.data as JsonObject).texts as JsonObject[])[0].attachment
+      const sr = roundTrip('a text whose dependency is missing', stale, loaded)
+      const sl = labelOf(sr, 't-AtDeps0001')
+      sameJson('the text whose dependency is missing', { position: sl.position, attachment: sl.attachment ?? null }, { position: [5, 5], attachment: null })
+
+      // An attachment of a kind other than `centerOffset`, or of no kind: what the
+      // app does with it is not known, so its kind is not declared and is listed
+      // with other SimpleDraw-only detail.
+      const kinds = drawing({
+        items: [bed('i-AtBed00003', 0, 0)],
+        texts: [
+          text('t-AtKind0001', 0, 1, 'Other', { attachment: { ...attach('i-AtBed00003', 0, 1), kind: 'other' } }),
+          text('t-AtKind0002', 0, 2, 'None', { attachment: (({ kind: _, ...a }) => a)(attach('i-AtBed00003', 0, 2)) })
+        ]
+      })
+      const kr = roundTrip('attachments of other kinds', kinds)
+      sameJson('other SimpleDraw-only detail, attachments of other kinds', [...catchAll(kr)].sort(), ['t-AtKind0001', 't-AtKind0002'])
     }
   }
 }
@@ -263,15 +371,38 @@ function attachedItemMoved (): Case {
       }
 
       // Another tool moves the bed to (2, 3): the label comes with it, to
-      // (2.5, 2), still attached; the label's fingerprint reads the bed's position,
-      // so its residue no longer applies and it is listed as changed.
+      // (2.5, 2), still attached. SimpleDraw places an attached text from its item
+      // whatever it stores, so the label's fingerprint does not read where the bed
+      // is: its residue still applies (it gives back the absent colour), and the
+      // label is not listed as changed.
       const doc = ofpOf(r)
       itemIn(doc).position = [2, 3]
       labelIn(doc).derived = { position: [2.5, 2] }
       const back = importing(doc, 'the moved-item drawing with its bed moved')
       const t = textOf(back.simpledraw, 't-MvLabel001')
-      sameJson('the label after its bed moved', { x: t.x, y: t.y, attachment: t.attachment }, { x: 2.5, y: 2, attachment: attach('i-MvBed00001', 0.5, -1) })
-      check(back.notes.changed.includes('t-MvLabel001'), `the label is not listed as changed: ${show(back.notes.changed)}`)
+      sameJson('the label after its bed moved', { x: t.x, y: t.y, attachment: t.attachment, color: t.color ?? null }, { x: 2.5, y: 2, attachment: attach('i-MvBed00001', 0.5, -1), color: null })
+      check(!back.notes.changed.includes('t-MvLabel001'), `the label is listed as changed: ${show(back.notes.changed)}`)
+
+      // The item panel's label, attached to its bed and naming it, with a token:
+      // when another tool moves the bed, or resizes it, the template and the
+      // reference come back, and SimpleDraw fills in the bed's width.
+      const panel = drawing({
+        items: [bed('i-PnBed00001', 0, 0)],
+        texts: [text('t-PnLabel001', 0.5, -1, 'Bed {w}', { attachment: attach('i-PnBed00001', 0.5, -1), reference: 'i-PnBed00001' })]
+      })
+      const pr = roundTrip('the item panel\'s label', panel)
+      check(labelOf(pr, 't-PnLabel001').text === 'Bed 1.4 m', `the item panel's label shows ${show(labelOf(pr, 't-PnLabel001').text)}`)
+      for (const [what, change, at] of [
+        ['moved', (it: JsonObject) => { it.position = [2, 3] }, [2.5, 2]],
+        ['resized', (it: JsonObject) => { it.width = 2 }, [0.5, -1]]
+      ] as const) {
+        const d = ofpOf(pr)
+        change((d.items as JsonObject[])[0])
+        const b = importing(d, `the item panel's label with its bed ${what}`)
+        const pt = textOf(b.simpledraw, 't-PnLabel001')
+        sameJson(`the item panel's label with its bed ${what}`, { content: pt.content, reference: pt.reference ?? null, x: pt.x, y: pt.y }, { content: 'Bed {w}', reference: 'i-PnBed00001', x: at[0], y: at[1] })
+        check(!b.notes.changed.includes('t-PnLabel001'), `with its bed ${what}, the item panel's label is listed as changed`)
+      }
 
       // Another tool's label attached to its item, with no residue: placed at the
       // item's position plus the offset, attached as the item panel attaches one.
@@ -297,6 +428,39 @@ function attachedItemMoved (): Case {
       ;((onWall.labels as JsonObject[])[0].attachment as JsonObject).element = 'w-1'
       const t2 = importOfp(onWall)
       check(t2.ok && t2.notes.notConverted.some(n => n.id === 't-OtLabel001'), `a label attached to a wall is not listed as not converted: ${show(t2.ok ? t2.notes.notConverted : t2.reason)}`)
+      // Not converted yet either: a label whose item another tool deleted. Today it
+      // is left out of the file and listed, so that step 12's placement shows here.
+      const dangling = clone(other)
+      dangling.items = []
+      const t3 = importOfp(dangling)
+      check(t3.ok && t3.notes.notConverted.some(n => n.id === 't-OtLabel001') && textsOf(t3.simpledraw).length === 0,
+        `a label whose item is gone: ${show(t3.ok ? { notConverted: t3.notes.notConverted, texts: textsOf(t3.simpledraw) } : t3.reason)}`)
+      // A label attached to an item that is not converted (one hosted on a wall,
+      // with no position) is not converted either, and the import does not stop.
+      const hosted = clone(other)
+      hosted.walls = [{ id: 'w-1', start: [-2, 0], end: [2, 0] }]
+      hosted.items = [{ id: 'i-OtBed00001', type: 'basin', width: 0.5, depth: 0.4, host: { wall: 'w-1', position: 1, face: 'left' } }]
+      const t4 = importOfp(hosted)
+      check(t4.ok && t4.notes.notConverted.some(n => n.id === 't-OtLabel001'), `a label on a hosted item: ${show(t4.ok ? t4.notes.notConverted : t4.reason)}`)
+      // `follows: "position"` written out is the default: the label converts.
+      const follows = clone(other)
+      ;((follows.labels as JsonObject[])[0].attachment as JsonObject).follows = 'position'
+      const t5 = importing(follows, 'another tool\'s label that follows its item\'s position')
+      const ft = textOf(t5.simpledraw, 't-OtLabel001')
+      sameJson('a label that follows its item\'s position', { x: ft.x, y: ft.y, attachment: ft.attachment }, { x: 4, y: 3.5, attachment: attach('i-OtBed00001', 1, -0.5) })
+      // A level with the item's id comes first in OFP's order of lists, so the label
+      // is attached to the level, which has no centre: not converted yet.
+      const level = clone(other)
+      level.levels = [{ id: 'i-OtBed00001', name: 'Ground' }]
+      const t6 = importOfp(level)
+      check(t6.ok && t6.notes.notConverted.some(n => n.id === 't-OtLabel001'), `a label whose id names a level and an item: ${show(t6.ok ? t6.notes.notConverted : t6.reason)}`)
+      // An offset that takes the text past the largest number is named as the
+      // label's attachment.
+      const huge = clone(other)
+      ;(huge.items as JsonObject[])[0].position = [1.7e308, 0]
+      ;((huge.labels as JsonObject[])[0].attachment as JsonObject).offset = [1.7e308, 0]
+      const t7 = importOfp(huge)
+      check(!t7.ok && t7.reason.includes('t-OtLabel001\'s attachment is too large'), `an offset past the largest number: ${show(t7.ok ? 'imported' : t7.reason)}`)
     }
   }
 }

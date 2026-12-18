@@ -4,7 +4,7 @@
 // converted yet, rather than drop them silently. The kind names are those of
 // kinds.ts. This file goes once every kind is converted.
 
-import { ELEMENT_DEFS, validateElement } from '../ofp/checks.ts'
+import { validateElement } from '../ofp/checks.ts'
 import { isJsonObject, type Json } from '../util/json.ts'
 import { ofpKinds, simpledrawKinds } from './kinds.ts'
 import { isZeroLength } from './sections/walls.ts'
@@ -38,12 +38,21 @@ function notYet (list: string, el: Json): boolean {
   return false
 }
 
-// The element an OFP reference names: the first element with the id, its lists
-// taken in OFP's order, as a reference resolves to the first of two elements with
-// one id.
+// The order OFP's reader takes lists in to find the first of two elements, levels
+// or views with one id, which keeps that id and which references resolve to.
+// OFP's order does not name `worktops`; they are taken after `items`, where the
+// schema lists them.
+export const FIRST_ID_ORDER: readonly string[] = [
+  'views', 'levels', 'walls', 'separators', 'openings', 'rooms', 'areas', 'stairs', 'floorOpenings',
+  'items', 'worktops', 'shapes', 'labels', 'dimensions', 'images', 'compasses', 'scaleBars'
+]
+
+// The element, level or view an OFP reference names: the first with the id, its
+// lists taken in OFP's order, as a reference resolves to the first of two with one
+// id.
 export function firstElement (doc: unknown, id: string): { list: string, index: number, el: Json } | undefined {
   if (typeof doc !== 'object' || doc === null || Array.isArray(doc)) return undefined
-  for (const list of Object.keys(ELEMENT_DEFS)) {
+  for (const list of FIRST_ID_ORDER) {
     const arr = (doc as Record<string, Json>)[list]
     if (!Array.isArray(arr)) continue
     const index = arr.findIndex(el => isJsonObject(el) && el.id === id)

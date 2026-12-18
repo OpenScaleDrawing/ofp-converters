@@ -18,6 +18,7 @@ import { ALSO_COVERS, CanonicalError, fingerprint, type ElementKind, type ReadEl
 import { POINT_SHARING } from '../constants.ts'
 import { rebuildPoint, rebuildWall } from '../sections/walls.ts'
 import { rebuildText, rotationTooLarge } from '../sections/text.ts'
+import { hasReference, shownContent, tokenContext, tokensShownAsTyped } from '../sections/tokens.ts'
 import { openingContext, rebuildOpening, type RebuiltHost } from '../sections/openings.ts'
 import { itemContext, rebuildItem, sdTypeOf, type ItemContext } from '../sections/items.ts'
 import { absorbedColour, ofpUnit, worktopOver, worktopRuns, type OfpUnit } from '../sections/worktops.ts'
@@ -243,17 +244,19 @@ export const NO_WORKTOP_KEY = '#worktop'
 // opening's wall's widths, the wall found by id in `doc`, absent if none; a
 // kitchen unit's worktop, the first in `doc` that rests on it, absent if none (the
 // unit's top in the drawing's context, `ctx`); an attached label's element, what
-// its centre is computed from, the element its attachment resolves to, absent if
-// none.
+// its centre is computed from less an item's position, the element its attachment
+// resolves to, absent if none.
 export function readsOf (list: string, el: JsonObject, doc: JsonObject, ctx: ItemContext): ReadElement[] {
   if (list === 'labels') {
     const a = el.attachment
     if (!isJsonObject(a) || !isString(a.element)) return []
     const row = ALSO_COVERS.find(r => r.kind === 'label' && r.relation === 'attachment-target')!
     const target = firstElement(doc, a.element)
+    // A level or a view has no centre, which reading it refuses.
+    const kind = target === undefined ? 'item' : Object.hasOwn(ELEMENT_DEFS, target.list) ? ELEMENT_DEFS[target.list] as ElementKind : 'level'
     return [{
       id: a.element,
-      kind: (target === undefined ? 'item' : ELEMENT_DEFS[target.list]) as ElementKind,
+      kind,
       element: target === undefined ? undefined : target.el as JsonObject,
       read: row.read
     }]
@@ -597,6 +600,31 @@ function checkAttachments (file: JsonObject, notes: RebuildNotes): void {
   }
 }
 
+// Takes a text's template and reference back out where its residue gave them back
+// and SimpleDraw would then show more tokens as typed than the label does: another
+// tool deleted the element the reference names, gave it another id, or put an
+// element of another kind under its id. The text keeps the label's text as typed,
+// with no reference, and is listed as changed, as when another tool edits the
+// label. A template whose element is still in the file, of a kind that fills every
+// token the label showed filled, stays, and shows that element's sizes now; so does
+// one that fills no token, whose text is the label's.
+function checkReferences (file: JsonObject, rebuilt: ById, madeFrom: ReadonlyMap<string, MadeFrom>, notes: RebuildNotes): void {
+  if (refusals(file).length > 0) return
+  const ctx = tokenContext(loadView(file).view)
+  for (const t of Array.isArray((file.data as JsonObject).texts) ? (file.data as JsonObject).texts as Json[] : []) {
+    if (!isJsonObject(t) || !hasReference(t)) continue
+    const from = madeFrom.get(t.id as string)
+    const core = Object.hasOwn(rebuilt, t.id as string) ? rebuilt[t.id as string] : undefined
+    if (from === undefined || from.list !== 'labels' || core === undefined) continue
+    const label = core.content as string
+    const shown = shownContent(t, ctx)
+    if (tokensShownAsTyped(shown) <= tokensShownAsTyped(label)) continue
+    t.content = label
+    delete t.reference
+    notes.changed.push(from.id)
+  }
+}
+
 // Puts each listed array in the order `order` gives: the ids it lists that the
 // array holds, in that order, then the rest as they were. A key for an array the
 // file does not have, and the ids it lists that the array does not hold or that it
@@ -694,6 +722,7 @@ export function rebuild (read: ReadOfp): { file: JsonObject, notes: RebuildNotes
   notes.dropped.sort((a, b) => a.index - b.index)
 
   checkAttachments(file, notes)
+  checkReferences(file, rebuilt.elements, rebuilt.madeFrom, notes)
   if (read.fileResidue?.order) applyOrder(data, read.fileResidue.order, notes)
   applyMove(data, canvas.move)
   return { file, notes, asWritten, madeFrom: rebuilt.madeFrom }

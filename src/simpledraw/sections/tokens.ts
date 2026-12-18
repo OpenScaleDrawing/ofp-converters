@@ -43,19 +43,26 @@ export function referenced (t: JsonObject, ctx: TokenContext): JsonObject | unde
 
 const INCH = 0.0254
 
+// The one rounding rule every token value is shown by, in every unit: `roundTo`,
+// which rounds the double nearest to x * 10^places half up (towards +infinity), so
+// that 0.0045 m shows as 0.005 m and -0.0005 m as 0 m. SimpleDraw's own rule at
+// half-way values is not known; this one is kept in one place so that it can be
+// changed in one place.
+export const tokenRound = (x: number, places: number): number => roundTo(x, places)
+
 // A length in metres as a token shows it in `units`: metres to three decimals,
 // centimetres to one, millimetres whole, inches to one decimal, and feet and inches
 // with the inches to one decimal. Trailing zeros are not shown.
 export function formatLength (metres: number, units: string): string {
-  const show = (x: number, places: number): string => String(roundTo(x, places))
+  const show = (x: number, places: number): string => String(tokenRound(x, places))
   switch (units) {
     case 'cm': return `${show(metres * 100, 1)} cm`
     case 'mm': return `${show(metres * 1000, 0)} mm`
     case 'in': return `${show(metres / INCH, 1)}"`
     case 'ft': {
-      const total = roundTo(Math.abs(metres) / INCH, 1)
+      const total = tokenRound(Math.abs(metres) / INCH, 1)
       const feet = Math.floor(total / 12)
-      const inches = roundTo(total - feet * 12, 1)
+      const inches = tokenRound(total - feet * 12, 1)
       return `${metres < 0 && total > 0 ? '-' : ''}${feet}'-${String(inches)}"`
     }
     default: return `${show(metres, 3)} m`
@@ -95,6 +102,10 @@ function tokenValue (token: string, el: JsonObject, ctx: TokenContext): number |
 }
 
 const TOKEN = /^\{(sl|sr|w|l|h|a|p|b|t|s)\}/
+const TOKENS = /\{(sl|sr|w|l|h|a|p|b|t|s)\}/g
+
+// How many tokens a shown text holds as typed.
+export const tokensShownAsTyped = (shown: string): number => shown.match(TOKENS)?.length ?? 0
 
 // A text's content as SimpleDraw shows it. Without a reference it is shown as
 // typed. With one, `\{` shows `{` and `\\` shows `\`, and each token with a value
