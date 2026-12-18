@@ -335,11 +335,15 @@ export function sharedArea (a: Vec[][], b: Vec[][]): number {
 }
 
 // The length of the segment p-q that lies inside one convex piece, at most (each
-// piece clipped in turn, Cyrus-Beck).
+// piece clipped in turn, Cyrus-Beck). A segment lying along an edge of a piece
+// with an area only touches it, as a wall with a width would; a piece with no
+// area (the hole of an opening in a hairline) is a line, which one lying along it
+// is on.
 function lengthInside (p: Vec, q: Vec, pieces: readonly Vec[][]): number {
   let best = 0
   for (const piece of pieces) {
     const c = anticlockwise(piece)
+    const flat = area(c) === 0
     let t0 = 0
     let t1 = 1
     for (let i = 0; i < c.length && t0 <= t1; i++) {
@@ -349,7 +353,7 @@ function lengthInside (p: Vec, q: Vec, pieces: readonly Vec[][]): number {
       const f0 = cross(e, sub(p, a))
       const df = cross(e, sub(q, p))
       if (df === 0) {
-        if (f0 < 0) t1 = -1
+        if (f0 < 0 || (f0 === 0 && !flat)) t1 = -1
       } else if (df > 0) t0 = Math.max(t0, -f0 / df)
       else t1 = Math.min(t1, -f0 / df)
     }

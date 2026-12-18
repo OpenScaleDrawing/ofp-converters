@@ -418,6 +418,16 @@ export default function suite (s: SuiteContext): Case[] {
         sameStacking(roundTrip('a back hairline under a sofa', hairline({})), { 'l-HairWall01': {}, 'i-HairSofa01': {} })
         sameStacking(roundTrip('a hairline across a wider wall', crossing({ id: 'l-AHair0001', width: 0, extra: { color: '#ff0000' } }, { id: 'l-ZWide0001', width: 0.3 })),
           { 'l-AHair0001': { order: 1 }, 'l-ZWide0001': {} })
+        // A hairline lying exactly along a staircase's edge only touches it, as a wall
+        // with a width would: neither is ordered. One just inside it overlaps it.
+        const stair = { id: 'i-EdgeStair1', type: 'item', itemType: 'staircase', x: 0, y: 0, angle: 0, draft: false, width: 1, length: 3, itemAttributes: { height: 2.4, treads: 12 } }
+        const along = (x: number): JsonObject => roundTrip(`a hairline at x = ${x}`, drawing({
+          points: [point('p-EdgeA00001', x, -2), point('p-EdgeB00001', x, 2)],
+          lines: [wallLine('l-EdgeHair01', 'p-EdgeA00001', 'p-EdgeB00001', 0)],
+          items: [stair]
+        }))
+        sameStacking(along(0.5), { 'l-EdgeHair01': {}, 'i-EdgeStair1': {} })
+        check(stackingOf(along(0.49), 'i-EdgeStair1') !== undefined, 'a hairline just inside a staircase does not overlap it')
         // Two hairlines never overlap, even lying along each other: red and grey, which
         // would be ordered as crossing walls of width, are not.
         sameStacking(roundTrip('two hairlines along each other', drawing({
