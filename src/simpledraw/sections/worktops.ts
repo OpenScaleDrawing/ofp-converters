@@ -49,10 +49,12 @@ export function footprintOf (position: readonly [number, number], width: number,
   return inFrame({ frame, at: [position[0], position[1]], hw, hd, x0: 0, x1: 0, y0: 0, y1: 0 }, frame)
 }
 
-// The footprint read in another frame.
+// The footprint read in another frame: its sides swap axes when the frames are
+// nearer an odd number of quarter turns apart than an even one.
 function inFrame (f: Footprint, frame: number): Footprint {
   const [cx, cy] = turn(f.at, frame)
-  return { ...f, frame, x0: cx - f.hw, x1: cx + f.hw, y0: cy - f.hd, y1: cy + f.hd }
+  const [hw, hd] = Math.round((frame - f.frame) / 90) % 2 === 0 ? [f.hw, f.hd] : [f.hd, f.hw]
+  return { ...f, frame, hw, hd, x0: cx - hw, x1: cx + hw, y0: cy - hd, y1: cy + hd }
 }
 
 // Whether two frames count as one: within WORKTOP_FRAME of each other, a quarter

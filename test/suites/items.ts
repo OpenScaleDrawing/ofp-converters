@@ -381,29 +381,45 @@ export default function suite (s: SuiteContext): Case[] {
           const colours = units.map(u => ((rebuilt(back.simpledraw, u.id as string).itemAttributes as JsonObject).colors3d as JsonObject | undefined)?.worktop)
           check(colours.every(x => x === '#123456') && back.notes.notConverted.length === 0, `${what}, another tool's worktop: colours ${show(colours)}, not converted ${show(back.notes.notConverted)}`)
         }
+        // A unit 0.004 m proud of its neighbours on two sides: A x 0 to 0.6, y 0 to
+        // 0.6; B beside it, x 0.6 to 1.204, y 0.004 to 0.604; and C in front of both,
+        // x 0 to 1.2, y -0.6 to 0. One run, one worktop, B's outer corner inside it:
+        // x 0 to 1.204, y -0.6 to 0.604.
+        const proud = roundTrips(drawing([
+          cabinet('i-DfUnitA001', 0.3, 0.3),
+          item('i-DfUnitB001', 'kitchenCabinet', 0.902, 0.304, 0.604, 0.6, { unitType: 'hinged door', doors: 1 }),
+          item('i-DfUnitC001', 'kitchenCabinet', 0.6, -0.3, 1.2, 0.6, { unitType: 'hinged door', doors: 1 })
+        ]), 'a unit proud on two sides')
+        sameWorktops('a unit proud on two sides', list(proud, 'worktops'), [{ id: 'i-DfUnitA001.worktop', outer: rectangle(0, -0.6, 1.204, 0.604), colour: '#708090' }])
+        c.count(3)
+      }
+    },
+    {
+      // A cabinet, and beside it a sink unit 0.8 m wide (x 0.3 to 1.1) turned
+      // 0.00057° (1e-5 radians) either way, which OFP holds as rotation 359.999 or
+      // 0.001, 0.001° from the cabinet's 0: one frame, one worktop over both, x -0.3
+      // to 1.1.
+      id: 'tolerance/worktop-frame/inside',
+      run (c) {
+        for (const [angle, rotation] of [[1e-5, 359.999], [-1e-5, 0.001]] as const) {
+          const r = roundTrips(drawing([cabinet('i-WfUnit0001', 0), item('i-WfSink0002', 'kitchenSink', 0.7, 0, 0.8, 0.6, { doors: 2 }, { angle })]), `units ${rotation}° apart`)
+          check(coreOf(r, 'i-WfSink0002').rotation === rotation, `the sink unit: ${show(coreOf(r, 'i-WfSink0002'))}`)
+          sameWorktops(`units at 0 and ${rotation}`, list(r, 'worktops'), [{ id: 'i-WfUnit0001.worktop', outer: rectangle(-0.3, -0.3, 1.1, 0.3), colour: '#708090' }])
+        }
         c.count(2)
       }
     },
     {
-      // Two units side by side, the second turned 0.00057° (1e-5 radians), which
-      // OFP holds as rotation 359.999, 0.001° from the first's 0: one frame, one
-      // worktop over both.
-      id: 'tolerance/worktop-frame/inside',
-      run (c) {
-        const r = roundTrips(drawing([cabinet('i-WfUnit0001', 0), item('i-WfUnit0002', 'kitchenCabinet', 0.6, 0, 0.6, 0.6, { unitType: 'hinged door', doors: 1 }, { angle: 1e-5 })]), 'units 0.001° apart')
-        check(coreOf(r, 'i-WfUnit0002').rotation === 359.999, `the second unit: ${show(coreOf(r, 'i-WfUnit0002'))}`)
-        check(show(list(r, 'worktops').map(w => w.id)) === show(['i-WfUnit0001.worktop']), `units 0.001° apart: worktops ${show(list(r, 'worktops').map(w => w.id))}`)
-        c.count(1)
-      }
-    },
-    {
-      // Turned 0.002° (3.5e-5 radians, rotation 359.998): two frames, two worktops.
+      // Turned 0.002° (3.5e-5 radians, rotation 359.998 or 0.002): two frames, two
+      // worktops.
       id: 'tolerance/worktop-frame/outside',
       run (c) {
-        const r = roundTrips(drawing([cabinet('i-WfUnit0001', 0), item('i-WfUnit0002', 'kitchenCabinet', 0.6, 0, 0.6, 0.6, { unitType: 'hinged door', doors: 1 }, { angle: 3.5e-5 })]), 'units 0.002° apart')
-        check(coreOf(r, 'i-WfUnit0002').rotation === 359.998, `the second unit: ${show(coreOf(r, 'i-WfUnit0002'))}`)
-        check(show(list(r, 'worktops').map(w => w.id)) === show(['i-WfUnit0001.worktop', 'i-WfUnit0002.worktop']), `units 0.002° apart: worktops ${show(list(r, 'worktops').map(w => w.id))}`)
-        c.count(1)
+        for (const [angle, rotation] of [[3.5e-5, 359.998], [-3.5e-5, 0.002]] as const) {
+          const r = roundTrips(drawing([cabinet('i-WfUnit0001', 0), item('i-WfSink0002', 'kitchenSink', 0.7, 0, 0.8, 0.6, { doors: 2 }, { angle })]), `units ${rotation}° apart`)
+          check(coreOf(r, 'i-WfSink0002').rotation === rotation, `the sink unit: ${show(coreOf(r, 'i-WfSink0002'))}`)
+          check(show(list(r, 'worktops').map(w => w.id)) === show(['i-WfUnit0001.worktop', 'i-WfSink0002.worktop']), `units at 0 and ${rotation}: worktops ${show(list(r, 'worktops').map(w => w.id))}`)
+        }
+        c.count(2)
       }
     },
     {
