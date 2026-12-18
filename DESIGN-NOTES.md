@@ -650,9 +650,11 @@ context: the units family (`ft` and `in` are imperial: 80 in doors, 32 in sills,
   level, or one the file lacks, is on OFP's first level, the lowest).
 - **Listed** as drawn differently: an opening that runs past either end of its wall,
   a door whose leaf the app clamps (set back further than the wall's thickness less
-  the leaf allows, or, but for a hinged door, in a wall thinner than the leaf), a
-  window whose head is above the wall's 2.4 m top, and an opening shorter than
-  0.1 m, which the app draws 0.1 m tall while core keeps the stored height.
+  the leaf allows, or, but for a hinged door, in a wall thinner than the leaf), an
+  opening whose head is above the wall's 2.4 m top (a window's sill plus height, a
+  door's or doorway's height), which the app draws lowered to it, and an opening
+  shorter than 0.1 m, which the app draws 0.1 m tall; core keeps the stored height
+  of both.
 - An opening whose head is above the wall's top always carries its fingerprint, the
   one sign a later import has that the head is SimpleDraw's own and not to be
   lowered. An opening's fingerprint also covers its wall's widths, which its rebuild

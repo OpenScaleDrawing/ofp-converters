@@ -5,9 +5,9 @@
 
 import { isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
 import { roundTo } from '../../util/round.ts'
-import { ARCH_MIN_TOP, WALL_TOP } from '../constants.ts'
+import { OPENING_MIN_HEIGHT, WALL_TOP } from '../constants.ts'
 import { ELEMENT_ARRAYS } from '../load.ts'
-import { doorHeight, doorKindOf, openingContext, type OpeningContext } from './openings.ts'
+import { doorHeight, openingContext, type OpeningContext } from './openings.ts'
 
 const isNumber = (v: Json | undefined): v is number => typeof v === 'number' && Number.isFinite(v)
 
@@ -78,13 +78,13 @@ const SHAPE_TOKENS = new Set(['a', 'p', 'b', 't', 'sl', 'sr', 's'])
 // which is converted with the shapes.
 export const isShape = (el: JsonObject): boolean => el.type === 'item' && typeof el.itemType === 'string' && SHAPE_TYPES.has(el.itemType)
 
-// What a door's `{h}` shows: its own height, else the drawing's default, at most
-// the wall's top; an arch's apex, its height clamped to the arch's range.
+// What a door's `{h}` shows, whatever its kind: its own height, else the
+// drawing's default, clamped to the height the app draws it (at least 0.1 m and at
+// most the wall's top).
 function doorTokenHeight (door: JsonObject, ctx: TokenContext): number {
   const attrs = isJsonObject(door.itemAttributes) ? door.itemAttributes : {}
   const h = isNumber(attrs.height) ? attrs.height : doorHeight(ctx.opening)
-  if (doorKindOf(door) === 'arch') return Math.min(WALL_TOP, Math.max(ARCH_MIN_TOP, h))
-  return Math.min(WALL_TOP, h)
+  return Math.min(WALL_TOP, Math.max(OPENING_MIN_HEIGHT, h))
 }
 
 // The length a token names on an element, or undefined when it has none there, so

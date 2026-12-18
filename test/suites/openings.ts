@@ -428,8 +428,9 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
-      // A window whose head (sill plus height) is above the wall's 2.4 m top is drawn
-      // differently, with the imperial defaults where it stores none.
+      // An opening whose head is above the wall's 2.4 m top is drawn lowered to it, so
+      // drawn differently: a window's head is its sill plus its height, with the
+      // imperial defaults where it stores none; a door's or doorway's is its height.
       id: 'tolerance/window-head',
       run (c) {
         const listed = (attrs: JsonObject, extra: JsonObject = {}): boolean => {
@@ -440,12 +441,22 @@ export default function suite (s: SuiteContext): Case[] {
         check(listed({ base: 1.2 + 2e-9, height: 1.2 }), 'head 2e-9 m above 2.4')
         check(!listed({ base: 1.2 + 5e-10, height: 1.2 }), 'head 5e-10 m above 2.4')
         check(listed({ base: 1.6 }), 'sill 1.6 m, height the default 1.2 m')
-        // A door's head above the wall's top is not listed: only a window's is.
-        const tallDoor = roundTrips(onWall([door('li-OpDoor0001', { height: 2.5 })]), 'a door 2.5 m tall')
-        check(!kept(tallDoor, 'drawn differently').includes('li-OpDoor0001'), 'a door 2.5 m tall')
         check(!listed({ base: 1.1808 }, { units: 'ft' }), 'imperial: sill 1.1808 m, height the default 1.2192 m, head 2.4 m')
         check(listed({ base: 1.181 }, { units: 'ft' }), 'imperial: sill 1.181 m, head above 2.4 m')
-        c.count(6)
+        const doorListed = (attrs: JsonObject): boolean => {
+          const r = roundTrips(onWall([door('li-OpDoor0001', attrs)]), `a door ${show(attrs)}`)
+          return kept(r, 'drawn differently').includes('li-OpDoor0001')
+        }
+        check(doorListed({ height: 2.5 }), 'a door 2.5 m tall')
+        check(doorListed({ height: 2.4 + 2e-9 }), 'a door 2e-9 m above 2.4 m')
+        check(!doorListed({ height: 2.4 }), 'a door 2.4 m tall')
+        // A door has no sill: a stored base does not raise its head.
+        check(!doorListed({ height: 2.0, base: 1 }), 'a door 2 m tall with base 1')
+        for (const kind of ['opening', 'arch', 'pocket', 'verticalSliding']) {
+          check(doorListed({ doorKind: kind, height: 2.6 }), `a ${kind} door 2.6 m tall`)
+          check(!doorListed({ doorKind: kind, height: 2.4 }), `a ${kind} door 2.4 m tall`)
+        }
+        c.count(16)
       }
     },
     {

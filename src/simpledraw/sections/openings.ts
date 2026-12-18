@@ -269,9 +269,12 @@ export function leafClamped (li: JsonObject, host: Host): boolean {
   return isNumber(offset) && offset > Math.max(0, thickness - t) + LENGTH_EPSILON
 }
 
-// Whether a window's head is above the wall's top, where the app lowers it.
+// Whether an opening's head is above the wall's top, where the app lowers it: a
+// window's sill plus its height, and a door's or doorway's height, as a door
+// stands on the floor.
 export function headAboveWall (li: JsonObject, ctx: OpeningContext): boolean {
-  return li.itemType === 'window' && resolvedBase(li, ctx) + resolvedHeight(li, ctx) > WALL_TOP + LENGTH_EPSILON
+  const sill = li.itemType === 'window' ? resolvedBase(li, ctx) : 0
+  return sill + resolvedHeight(li, ctx) > WALL_TOP + LENGTH_EPSILON
 }
 
 // Whether an opening is shorter than the app draws one: core holds the stored

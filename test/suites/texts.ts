@@ -192,14 +192,15 @@ function tokenCase (units: string): Case {
       const yards = roundTrip('the token drawing in yards', tokenDrawing('yd'))
       const yd = labelOf(yards, 't-TkItem0001').text
       check(yd === 'W 1.235 m L 0.6 m H 0.6 m A {a}', `in yards, t-TkItem0001's text is ${show(yd)}`)
-      // A door that is not an arch shows its own height however low (0.05 m); a
-      // reference of "" names nothing, so the text shows as typed, escapes and all.
+      // A door of any kind shows its height clamped to at least 0.1 m, so a hinged
+      // door 0.05 m tall shows 0.1 m; a reference of "" names nothing, so the text
+      // shows as typed, escapes and all.
       const low = tokenDrawing('m')
       const tal = ((low.data as JsonObject).lineItems as JsonObject[]).find(x => x.id === 'li-TkDoorTal')!
       ;(tal.itemAttributes as JsonObject).height = 0.05
       ;((low.data as JsonObject).texts as JsonObject[]).push(text('t-TkEmptyRf1', 0, 13, '{w} \\{w}', { reference: '' }))
       const lr = roundTrip('the token drawing with a low door', low)
-      check(labelOf(lr, 't-TkDoorTal1').text === '0.05 m', `a door 0.05 m tall shows ${show(labelOf(lr, 't-TkDoorTal1').text)}`)
+      check(labelOf(lr, 't-TkDoorTal1').text === '0.1 m', `a door 0.05 m tall shows ${show(labelOf(lr, 't-TkDoorTal1').text)}`)
       check(labelOf(lr, 't-TkEmptyRf1').text === '{w} \\{w}', `a text whose reference is "" shows ${show(labelOf(lr, 't-TkEmptyRf1').text)}`)
 
       // Another tool resizes the bed and leaves the label alone: the template and
