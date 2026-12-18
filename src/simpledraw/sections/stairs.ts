@@ -437,8 +437,8 @@ function patternLength (f: number, l: number, n: number): number {
 }
 
 // Whether a landing after a flight of `n` risers and length `f` is one more going.
-export const matchesPattern = (f: number, n: number, landing: number): boolean =>
-  n >= 2 && Math.abs(landing - f / (n - 1)) <= STAIR_PATTERN + LENGTH_EPSILON
+export const matchesPattern = (f: number, n: number, landing: number, tolerance = STAIR_PATTERN): boolean =>
+  n >= 2 && Math.abs(landing - f / (n - 1)) <= tolerance + LENGTH_EPSILON
 
 // The parts a staircase's segments give, bottom to top: a flight and the straight
 // landing one going after it as one part; any other flight as a part of one tread
@@ -446,7 +446,7 @@ export const matchesPattern = (f: number, n: number, landing: number): boolean =
 // outline, its angle the direction it is entered in. Undefined for a segment this
 // build does not rebuild (a winder, a turn of another angle, a flight of one
 // riser).
-export function stairParts (stair: JsonObject): RebuiltPart[] | undefined {
+export function stairParts (stair: JsonObject, tolerance = STAIR_PATTERN): RebuiltPart[] | undefined {
   const segments = (stair.segments as Json[]).filter(isJsonObject)
   const out: RebuiltPart[] = []
   // The bottom edge: as wide as the staircase, or, when the first segment is a turn,
@@ -463,7 +463,7 @@ export function stairParts (stair: JsonObject): RebuiltPart[] | undefined {
       const f = s.length as number
       if (n < 2) return undefined
       const after = segments[i + 1]
-      const pattern = after !== undefined && isStraightLanding(after) && segWidth(after, stair) === w && matchesPattern(f, n, after.length as number)
+      const pattern = after !== undefined && isStraightLanding(after) && segWidth(after, stair) === w && matchesPattern(f, n, after.length as number, tolerance)
       const l = pattern ? patternLength(f, after.length as number, n) : f
       out.push({ centre: add(e.m, scale(along(e.d), l / 2)), d: e.d, w, l, treads: pattern ? n : n - 1, rises: pattern ? n : n - 1, below })
       below += n

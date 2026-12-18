@@ -62,6 +62,15 @@
     "from": 2,
     "min": 21
   },
+  "dimensions/core-wins-over-wall-residue": {
+    "from": 11
+  },
+  "dimensions/forward-rules": {
+    "from": 11
+  },
+  "dimensions/rebuild-rules": {
+    "from": 11
+  },
   "export/free-points": {
     "from": 4
   },
@@ -4518,6 +4527,9 @@
   "sample/38/validation": {
     "from": 10
   },
+  "stacking/forward-rules": {
+    "from": 11
+  },
   "stacking/same-colour-different-width": {
     "from": 11
   },
@@ -4715,6 +4727,12 @@
   },
   "tolerance/leaf-clamp": {
     "from": 7
+  },
+  "tolerance/min-display-value/inside": {
+    "from": 11
+  },
+  "tolerance/min-display-value/outside": {
+    "from": 11
   },
   "tolerance/mitre-fallback/both-square": {
     "from": 6

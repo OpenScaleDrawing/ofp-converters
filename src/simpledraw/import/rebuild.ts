@@ -491,16 +491,19 @@ function sourcesOf (read: ReadOfp, names: Names | undefined, ctx: ItemContext): 
 }
 
 // The ids a residue that applies gives back: its element's own, the names in its
-// `ids`, and the element each of its entries names.
+// `ids`, and the element each of its entries names, except an entry that removes a
+// whole element: that gives nothing back, and the element it removes is one the
+// rebuild names afresh.
 function residueClaims (s: Source): string[] {
   const out = [s.id, ...(s.names ?? []).filter((n): n is string => n !== undefined)]
   // A dimension's entries are on its wall's line, which its wall names.
   if (s.list === 'dimensions') return out
   if (s.residue !== undefined && !isMalformed(s.residue)) {
-    for (const p of [...Object.keys(s.residue.set ?? {}), ...(s.residue.unset ?? [])]) {
+    const unset = new Set(s.residue.unset ?? [])
+    for (const p of [...Object.keys(s.residue.set ?? {}), ...unset]) {
       try {
         const t = parsePointer(p)
-        if (t.length > 0) out.push(t[0])
+        if (t.length > 1 || (t.length === 1 && !unset.has(p))) out.push(t[0])
       } catch (e) {
         if (!(e instanceof PointerError)) throw e
       }
@@ -522,7 +525,11 @@ interface WallEnd { s: Source, end: End, at: [number, number], name?: string, po
 // one point, which an end with no name takes from a named end it is joined to, or
 // which is given a new id. A residue that applies names its elements; every other
 // element is named by ids.ts.
-export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Names): Rebuilt & { changed: string[], rotationsTooLarge: RebuildNotes['rotationsTooLarge'], treadsClamped: RebuildNotes['treadsClamped'], madeFrom: Map<string, MadeFrom>, worktopsUnmatched: Source[], namesSetAside: IgnoredEntry[] } {
+// Test only: the stair-pattern tolerance the rebuild uses, so a test can show what
+// the residue absorbs when it is 0.
+export interface RebuildOptions { stairPattern?: number }
+
+export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Names, options: RebuildOptions = {}): Rebuilt & { changed: string[], rotationsTooLarge: RebuildNotes['rotationsTooLarge'], treadsClamped: RebuildNotes['treadsClamped'], madeFrom: Map<string, MadeFrom>, worktopsUnmatched: Source[], namesSetAside: IgnoredEntry[] } {
   const ctx = openingContext(header)
   const ictx = itemContext(header)
   const { sources, setAside } = sourcesOf(read, names, ictx)
@@ -627,7 +634,7 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
     } else if (s.list === 'stairs') {
       // Each part the staircase gives back, the first under the staircase's id, the
       // later ones under its residue's names or new ids.
-      const parts = stairParts(s.el)!
+      const parts = stairParts(s.el, options.stairPattern)!
       const all = risersOf(s.el)
       const rise = typeof s.el.rise === 'number' ? s.el.rise : 0
       const colour = isJsonObject(s.el.treadFinish) ? ofpColour(s.el.treadFinish.color) : undefined
@@ -907,7 +914,7 @@ function applyMove (data: JsonObject, [dx, dy]: [number, number]): void {
   }
 }
 
-export function rebuild (read: ReadOfp): { file: JsonObject, notes: RebuildNotes, asWritten: ReadonlySet<string>, madeFrom: ReadonlyMap<string, MadeFrom> } {
+export function rebuild (read: ReadOfp, options: RebuildOptions = {}): { file: JsonObject, notes: RebuildNotes, asWritten: ReadonlySet<string>, madeFrom: ReadonlyMap<string, MadeFrom> } {
   const { canvas, fromView } = canvasOf(read.doc)
   const notes: RebuildNotes = {
     ignored: [...read.ignoredGuards],
@@ -931,7 +938,7 @@ export function rebuild (read: ReadOfp): { file: JsonObject, notes: RebuildNotes
   const file = header(read, canvas, notes)
   const data = file.data as JsonObject
 
-  const rebuilt = rebuildElements(read, file)
+  const rebuilt = rebuildElements(read, file, undefined, options)
   // A worktop that is no run of kitchen units is lost; until the report has its
   // line, it is listed with the elements not converted yet.
   for (const s of rebuilt.worktopsUnmatched) notes.notConverted.push({ list: s.list, index: s.index, id: s.id, kind: 'worktop' })

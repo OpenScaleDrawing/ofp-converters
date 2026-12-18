@@ -76,6 +76,9 @@ export interface ExportOptions {
   declarations?: readonly Declaration[]
   // The input's and output's names, for the report's first line.
   names?: { input: string, output: string }
+  // Test only: the stair-pattern tolerance every rebuild uses, so a test can show
+  // what the residue absorbs when it is 0.
+  stairPattern?: number
 }
 
 export interface ExportResult {
@@ -125,9 +128,9 @@ function checkNotes (notes: RebuildNotes, what: string): void {
 
 // Reads `bytes` back through the import and compares the result with `target`.
 // Returns the SHA-256 of the bytes read.
-function writeTimeCheck (bytes: Uint8Array, target: JsonObject): string {
+function writeTimeCheck (bytes: Uint8Array, target: JsonObject, stairPattern?: number): string {
   const checked = sha256Hex(bytes)
-  const back = importOfp(bytes)
+  const back = importOfp(bytes, { stairPattern })
   if (!back.ok) throw new WriteCheckError(`the file written does not import: ${back.reason}`)
   checkNotes(back.notes, 'the import of the file written')
   if (canonical(back.simpledraw, 'the file read back') !== canonical(target, 'the original')) {
@@ -182,7 +185,7 @@ function tooLargeToWrite (c: Forward['converted'][number], pointer: string): str
 // the arithmetic cannot carry refuse the file, in the converter's words: a core
 // number that works out to Infinity or NaN, and one too large for the fingerprint
 // to round.
-export function residues (fw: Forward, header: JsonObject, target: JsonObject, view: JsonObject): { lists: Record<string, JsonObject[]>, entries: EntryFacts[], rebuilt: ById } {
+export function residues (fw: Forward, header: JsonObject, target: JsonObject, view: JsonObject, stairPattern?: number): { lists: Record<string, JsonObject[]>, entries: EntryFacts[], rebuilt: ById } {
   const originals = byId(target)
   const unworkable: string[] = []
   for (const c of fw.converted) {
@@ -200,7 +203,7 @@ export function residues (fw: Forward, header: JsonObject, target: JsonObject, v
   const names = new Map(fw.converted.filter(c => c.names !== undefined).map(c => [c.core.id as string, c.names!]))
   const ctx = openingContext(target)
   const ictx = itemContext(target)
-  const rebuilt = rebuildElements(readOfp(bare), target, names)
+  const rebuilt = rebuildElements(readOfp(bare), target, names, { stairPattern })
   const loaded = byId(view)
   const listOf = (el: JsonObject): string | undefined => (typeof el.type === 'string' ? ARRAY_OF_TYPE[el.type] : undefined)
   const drifts = heightDrifts(fw.converted.filter(c => c.list === 'stairs'))
@@ -268,7 +271,7 @@ export function toOfp (input: string | Json, options: ExportOptions = {}): Expor
   const { set, unset, guard } = headerEntries(lv.target, core, canvas)
   const fw = forward(lv)
   const elements: Json[] = fw.held.map(p => clone(p))
-  const withResidues = residues(fw, core, lv.target, lv.view)
+  const withResidues = residues(fw, core, lv.target, lv.view, options.stairPattern)
   Object.assign(core, withResidues.lists)
 
   // The import path, run on the core just written with the header's residue and
@@ -276,7 +279,7 @@ export function toOfp (input: string | Json, options: ExportOptions = {}): Expor
   const withoutOrder = clone(core)
   const partial = fileResidue({ set, unset, guard, elements })
   if (partial) withoutOrder.extensions = { simpledraw: partial }
-  const { file: rebuilt, notes } = rebuild(readOfp(withoutOrder))
+  const { file: rebuilt, notes } = rebuild(readOfp(withoutOrder), { stairPattern: options.stairPattern })
   checkNotes(notes, 'the export\'s own rebuild')
   const order = orderOf(rebuilt, lv.target)
 
@@ -286,7 +289,7 @@ export function toOfp (input: string | Json, options: ExportOptions = {}): Expor
   options.fault?.(doc)
   const ofp = inSchemaOrder(doc)
   const bytes = new TextEncoder().encode(JSON.stringify(ofp, null, 2) + '\n')
-  const checkedSha256 = writeTimeCheck(bytes, lv.target)
+  const checkedSha256 = writeTimeCheck(bytes, lv.target, options.stairPattern)
 
   const listed: Listed = new Map()
   for (const [k, ids] of fw.listed) listed.set(k, new Set(ids))

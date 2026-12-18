@@ -24,6 +24,8 @@ export interface ImportOptions {
   // the load check and the report, so a test can show that a file SimpleDraw would
   // not load, or a note the report has no line for, stops the import.
   fault?: (file: JsonObject, notes: RebuildNotes) => void
+  // Test only: the stair-pattern tolerance the rebuild uses.
+  stairPattern?: number
 }
 
 export function importOfp (input: string | Uint8Array | JsonObject, options: ImportOptions = {}): ImportResult {
@@ -38,7 +40,7 @@ export function importOfp (input: string | Uint8Array | JsonObject, options: Imp
     }
     throw e
   }
-  const { file, notes, asWritten, madeFrom } = rebuild(read)
+  const { file, notes, asWritten, madeFrom } = rebuild(read, { stairPattern: options.stairPattern })
   options.fault?.(file, notes)
   // A number the rebuild's arithmetic took past the largest (a label's size so
   // large that its fontSize is Infinity) cannot be written as JSON. It is named as
