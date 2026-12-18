@@ -784,12 +784,16 @@ the last going, then a straight landing one going long (`sections/stairs.ts`).
   edges, it is a left or a right turn; when it is the outline and none does, a
   straight landing as wide as the entry edge; otherwise, when its footprint is a
   rectangle centred on the last top edge, the run's way, a straight landing as long
-  as its extent along the run and as wide as its extent across. Runs start from a
-  part no other part could be followed by, in `items` order; where every part could
-  be (landings that abut, which could follow each other either way), from the part
-  with the smallest id that no other part's run would take next, so the order parts
-  are stored in does not decide it. Each run takes the first part, in `items`
-  order, that chains. The staircase takes the first part's id; its residue's `ids`
+  as its extent along the run and as wide as its extent across. Runs start from the
+  part with the smallest id that no other part could be followed by; where every
+  part could be (landings that abut, which could follow each other either way), from
+  the part with the smallest id that no other part's run would take next. So where
+  two runs could take one part (two flights arriving at one landing), ids decide
+  which does, not the order parts are stored in. Whether a part could follow another
+  is tested within twice the chaining tolerance: a run places a part after a flat
+  part on the edge the run gives it, not on the flat part's own, and each is within
+  the tolerance of that edge. Each run takes the first part, in `items` order, that
+  chains, and the staircases come out in the order their first parts are stored. The staircase takes the first part's id; its residue's `ids`
   name the others, in order, and its entries give back what the run's segments do
   not place exactly: a later part's position, angle or size within the chaining
   tolerance, and its height or base within what sharing the rise equally can move
