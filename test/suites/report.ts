@@ -23,7 +23,7 @@ import { CATCH_ALL, KEPT_KEYS, KEPT_KINDS, LOST_ATTACHMENTS, LOST_DROPPED } from
 import { IMPORT_KINDS } from '../../src/simpledraw/report/kinds-import.ts'
 import { firstDifference } from '../../src/util/diff.ts'
 import { canonicalJson } from '../../src/util/jcs.ts'
-import { isJsonObject, jsonEqual, type Json, type JsonObject } from '../../src/util/json.ts'
+import { clone, isJsonObject, jsonEqual, type Json, type JsonObject } from '../../src/util/json.ts'
 import { getAt } from '../../src/util/pointer.ts'
 
 const show = (v: unknown): string => JSON.stringify(v)
@@ -124,6 +124,27 @@ const excused = (e: EntryFacts, listed: Map<string, Set<string>> = new Map()): b
 const item = (itemType: string, attrs: JsonObject, extra: JsonObject = {}): JsonObject => ({ id: 'i-1', type: 'item', itemType, x: 0, y: 0, ...extra, itemAttributes: attrs })
 const door = (attrs: JsonObject): JsonObject => ({ id: 'li-1', type: 'lineItem', itemType: 'door', line: 'l-1', itemAttributes: attrs })
 
+// What a forward fixture's round trip must also show, beyond giving back the input
+// as loaded, worked out from the input by hand.
+const ROUND_TRIP_ALSO: Record<string, (input: JsonObject, ofp: JsonObject, back: JsonObject) => void> = {
+  // Its three texts are attached to a missing item, with a dependency that is
+  // missing, and to a wall: the load drops all three attachments. Each is written
+  // where it stands, unattached, and the round trip gives back the input with
+  // exactly those three attachments deleted.
+  'attachment-dropped-on-load': (input, ofp, back) => {
+    const want = clone(input)
+    const texts = (want.data as JsonObject).texts as JsonObject[]
+    check(texts.length === 3 && texts.every(t => isJsonObject(t.attachment)), 'the fixture no longer holds three attached texts')
+    for (const t of texts) delete t.attachment
+    if (canonicalJson(back) !== canonicalJson(want)) fail(`differs from the input less its three attachments at ${show(firstDifference(back, want))}`)
+    const labels = (Array.isArray(ofp.labels) ? ofp.labels : []) as JsonObject[]
+    for (const t of (input.data as JsonObject).texts as JsonObject[]) {
+      const l = labels.find(x => x.id === t.id)
+      check(l !== undefined && l.attachment === undefined && jsonEqual(l.position, [t.x, t.y]), `${t.id as string} is written as ${show(l)}, not at its own position unattached`)
+    }
+  }
+}
+
 export default function suite (s: SuiteContext): Case[] {
   const cases: Case[] = []
 
@@ -165,6 +186,7 @@ export default function suite (s: SuiteContext): Case[] {
           if (canonicalJson(back.simpledraw) !== canonicalJson(target)) fail(`${what}: differs from the input as loaded at ${show(firstDifference(back.simpledraw, target))}`)
           const problems = notesProblems(back.notes)
           if (problems.length > 0) fail(`${what}: the import noted ${problems.join('; ')}`)
+          ROUND_TRIP_ALSO[id]?.(c.parseJson(text, rel) as JsonObject, r.ofp, back.simpledraw)
         }
       },
       {
