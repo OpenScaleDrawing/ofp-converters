@@ -237,7 +237,7 @@ export function resolvedBase (it: JsonObject, ctx: ItemContext): number {
 export const PRIMARY_SLOT: Readonly<Record<string, string>> = {
   bath: 'body', shower: 'body', toilet: 'body', sink: 'body', oven: 'body', fridgeFreezer: 'body', dishwasher: 'body',
   washingMachine: 'body', tumbleDryer: 'body', extractorHood: 'body',
-  bed: 'carcass',
+  bed: 'frame',
   sideTable: 'carcass', wardrobe: 'carcass', shelves: 'carcass', cupboard: 'carcass', sideboard: 'carcass', drawers: 'carcass',
   sofa: 'upholstery', armchair: 'upholstery',
   table: 'surface', coffeeTable: 'surface', stovetop: 'surface',
