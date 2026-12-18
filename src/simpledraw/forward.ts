@@ -12,7 +12,7 @@ import { wallJoins } from './sections/joins.ts'
 import { freePoints } from './sections/points.ts'
 import { coreAttachment, forwardText } from './sections/text.ts'
 import { referenced, tokenContext } from './sections/tokens.ts'
-import { arrowsOff, belowLeastHeight, forwardOpening, hasCoreForm, headAboveWall, hostOf, leafClamped, openingContext, overhangs } from './sections/openings.ts'
+import { arrowsOff, atNegativePosition, belowLeastHeight, forwardOpening, hasCoreForm, headAboveWall, hostOf, leafClamped, openingContext, overhangs } from './sections/openings.ts'
 import { coordsOf, forwardWall, isWallLine, lineIsZeroLength, pointsById } from './sections/walls.ts'
 import { UNIT_TYPES, forwardItem, hasCoreForm as itemHasCoreForm, itemContext, itemListed } from './sections/items.ts'
 import { forwardWorktops } from './sections/worktops.ts'
@@ -20,6 +20,7 @@ import { forwardStairs, partOf, stairHasCoreForm, stairListed, type Part } from 
 import { forwardDimensions, measurementContext, trackLengthKeys } from './sections/dimensions.ts'
 import { joinedWalls } from './sections/faces.ts'
 import { corrections, disagreeing, drawnOf, overlappingPairs, placesOf, type DrawnSource } from './stacking.ts'
+import { LOST_UNDRAWN } from './report/kinds-export.ts'
 
 export interface Converted {
   list: 'walls' | 'labels' | 'openings' | 'items' | 'worktops' | 'stairs' | 'dimensions'
@@ -250,7 +251,7 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
         (list === 'items' && noItemForm.has(id))
       if (!keep) continue
       held.push(el)
-      if (list === 'lineItems') count('openings', id)
+      if (list === 'lineItems') count(atNegativePosition(el) ? LOST_UNDRAWN.key : 'openings', id)
     }
   }
   return { converted, held, listed, noWorktop, needs }

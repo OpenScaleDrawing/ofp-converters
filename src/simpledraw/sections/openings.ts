@@ -251,12 +251,17 @@ export function panesOf (li: JsonObject): number {
 
 // ---- Listed ---------------------------------------------------------------------
 
-// Whether an opening runs past either end of its wall, which the app does not draw.
+// Whether an opening runs past either end of its wall, which the app does not draw:
+// the app's own test, with no allowance, so an overhang of 1e-9 m counts.
 export function overhangs (li: JsonObject, host: Host): boolean {
   const p = li.position as number
   const half = (li.width as number) / 2
-  return p - half < -LENGTH_EPSILON || p + half > distance(host.start, host.end) + LENGTH_EPSILON
+  return p < half || p + half > distance(host.start, host.end)
 }
+
+// Whether an opening is at a negative position, where the app draws neither it nor
+// its gap in the wall.
+export const atNegativePosition = (li: JsonObject): boolean => isNumber(li.position) && li.position < 0
 
 // Whether the app clamps a door's leaf when it draws it: set back further than the
 // wall leaves room for, or in a wall thinner than the leaf (where every kind but a

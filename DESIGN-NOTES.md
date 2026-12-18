@@ -650,7 +650,8 @@ context: the units family (`ft` and `in` are imperial: 80 in doors, 32 in sills,
   sliding). A gate with no height takes OFP's default for one, the lower of 2.0 m
   and its wall's height (the wall's own, else its level's; a wall that names no
   level, or one the file lacks, is on OFP's first level, the lowest).
-- **Listed** as drawn differently: an opening that runs past either end of its wall,
+- **Listed** as drawn differently: an opening that runs past either end of its wall
+  by any amount (the app's test has no allowance),
   a door whose leaf the app clamps (set back further than the wall's thickness less
   the leaf allows, or, but for a hinged door, in a wall thinner than the leaf), an
   opening whose head is above the wall's 2.4 m top (a window's sill plus height, a
@@ -666,7 +667,9 @@ context: the units family (`ft` and `in` are imperial: 80 in doors, 32 in sills,
   wall with the same id is.
 - An opening OFP cannot hold (a width of 0 or less, a negative position, a height of
   0 or less, a negative sill) is kept whole in the file residue's `elements`, as one
-  on a wall of no length is, and listed as drawn differently.
+  on a wall of no length is. One at a negative position, which the app draws neither
+  in plan nor as a gap in its wall, is listed under Lost; any other is listed as drawn
+  differently.
 
 ## Items
 

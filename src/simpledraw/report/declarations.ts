@@ -21,7 +21,7 @@ import { lineTracks } from '../kinds.ts'
 import { colourKey } from '../colour.ts'
 import { roundAngle } from '../../util/round.ts'
 import { isElementArray } from '../load.ts'
-import { minLeaves, windowInset } from '../sections/openings.ts'
+import { atNegativePosition, minLeaves, windowInset } from '../sections/openings.ts'
 import { widthOf } from '../sections/walls.ts'
 import { HOOD_MAX_BASE, PRIMARY_SLOT, chairsOf, drawnAtFixedHeight, unitCoreHeight } from '../sections/items.ts'
 import { ITEM_DEFAULT_TOLERANCE, LENGTH_EPSILON } from '../constants.ts'
@@ -82,6 +82,7 @@ const SAME_ENCODING = 'same encoding: core draws the same thing in another form'
 const SAME_VALUE = 'same value: SimpleDraw draws it the same as the value the rebuild writes'
 const ROUNDING = 'rounding: within the rounding of the value core holds'
 const ELSEWHERE = 'in core elsewhere: another core element carries what it draws'
+const UNDRAWN = 'lost: the app does not draw it, and the report lists it as lost'
 
 const notListed = (reason: string): Verdict => ({ notListed: reason })
 const kind = (k: string): Verdict => ({ kind: k })
@@ -412,7 +413,8 @@ export const DECLARATIONS: readonly Declaration[] = [
   row('file/free-point', when(e => e.where === 'file-element' && e.list === 'points', notListed(EDITOR))),
   row('file/legacy-ellipse', when(e => e.where === 'file-element' && e.list === 'ellipses', notListed(NOT_READ))),
   row('file/image-placeholder', when(e => e.where === 'file-element' && isItem(e, 'image') && attrOf(e.original, 'imageId') === undefined, kind('image placeholders')), 'image placeholders'),
-  row('file/opening-not-on-a-wall', when(e => e.where === 'file-element' && e.list === 'lineItems', kind('openings')), 'openings'),
+  row('file/opening-not-on-a-wall', when(e => e.where === 'file-element' && e.list === 'lineItems', e =>
+    atNegativePosition(e.original) ? notListed(UNDRAWN) : kind('openings')), 'openings'),
   row('file/text-of-no-size', when(e => e.where === 'file-element' && e.list === 'texts' && typeof e.loaded.fontSize === 'number' && e.loaded.fontSize <= 0, kind('texts of no size')), 'texts of no size'),
 
   // Every element.

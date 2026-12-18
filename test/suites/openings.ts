@@ -395,8 +395,9 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
-      // An opening that runs past an end of its wall (4 m) is drawn differently;
-      // one that ends exactly at an end is not.
+      // An opening that runs past an end of its wall (4 m) is drawn differently, by
+      // any amount, as the app's test has no allowance; one that ends exactly at an
+      // end is not.
       id: 'tolerance/opening-overhang',
       run (c) {
         const listed = (position: number, width: number): boolean => {
@@ -405,15 +406,17 @@ export default function suite (s: SuiteContext): Case[] {
         }
         check(!listed(0.45, 0.9), 'flush with the start')
         check(listed(0.45 - 2e-9, 0.9), '2e-9 m past the start')
-        check(!listed(0.45 - 5e-10, 0.9), '5e-10 m past the start')
+        check(listed(0.45 - 1e-9, 0.9), '1e-9 m past the start')
+        check(listed(0.45 - 5e-10, 0.9), '5e-10 m past the start')
         check(!listed(3.55, 0.9), 'flush with the end')
         check(listed(3.55 + 2e-9, 0.9), '2e-9 m past the end')
-        check(!listed(3.55 + 5e-10, 0.9), '5e-10 m past the end')
+        check(listed(3.55 + 1e-9, 0.9), '1e-9 m past the end')
+        check(listed(3.55 + 5e-10, 0.9), '5e-10 m past the end')
         // A door centred on the wall's start overhangs it, and is still in core.
         const atStart = roundTrips(onWall([door('li-OpDoor0001', {}, { position: 0 })]), 'a door at position 0')
         check(openings(atStart).some(o => o.id === 'li-OpDoor0001' && o.position === 0) && kept(atStart, 'drawn differently').includes('li-OpDoor0001'),
           `a door at position 0: ${show(openings(atStart).map(o => o.id))}, ${show(atStart.report.sections[1].lines)}`)
-        c.count(7)
+        c.count(9)
       }
     },
     {
@@ -642,26 +645,36 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
-      // An opening OFP cannot hold (a width of 0, a negative position, a door of no
-      // height, a window with a negative sill) is kept whole and listed as drawn
-      // differently, with nothing under the catch-all.
+      // An opening OFP cannot hold is kept whole. One at a negative position, which
+      // the app draws neither in plan nor as a gap in its wall, is listed as lost; a
+      // width of 0, a door of no height or a window with a negative sill, which the
+      // app draws otherwise, as drawn differently. Nothing is under the catch-all.
       id: 'openings/no-core-form',
       run (c) {
-        const cases: [string, JsonObject][] = [
-          ['a door 0 m wide', door('li-OpHeld0001', { width: 0 }, { width: 0 })],
-          ['a door at -0.1 m', door('li-OpHeld0001', {}, { position: -0.1 })],
-          ['a door 0 m tall', door('li-OpHeld0001', { height: 0 })],
-          ['a window with a sill of -0.1 m', window_('li-OpHeld0001', { base: -0.1 })]
+        const cases: [string, JsonObject, boolean][] = [
+          ['a door 0 m wide', door('li-OpHeld0001', { width: 0 }, { width: 0 }), false],
+          ['a door at -0.1 m', door('li-OpHeld0001', {}, { position: -0.1 }), true],
+          ['a window at -0.1 m', window_('li-OpHeld0001', {}, { position: -0.1 }), true],
+          ['a door 0 m wide at -0.1 m', door('li-OpHeld0001', { width: 0 }, { width: 0, position: -0.1 }), true],
+          ['a door 0 m tall', door('li-OpHeld0001', { height: 0 }), false],
+          ['a door -1 m tall', door('li-OpHeld0001', { height: -1 }), false],
+          ['a window with a sill of -0.1 m', window_('li-OpHeld0001', { base: -0.1 }), false]
         ]
-        for (const [what, li] of cases) {
+        for (const [what, li, lost] of cases) {
           const r = roundTrips(onWall([li, door('li-OpDoor0001')]), what)
           check(openings(r).map(o => o.id).join() === 'li-OpDoor0001', `${what}: openings ${show(openings(r).map(o => o.id))}`)
           const held = isJsonObject(r.ofp.extensions) && isJsonObject(r.ofp.extensions.simpledraw) ? r.ofp.extensions.simpledraw.elements : undefined
           check(Array.isArray(held) && held.length === 1 && canonicalJson(held[0]) === canonicalJson(li), `${what}: held ${show(held)}`)
-          check(show(kept(r, 'drawn differently')) === show(['li-OpHeld0001']), `${what}: listed ${show(kept(r, 'drawn differently'))}`)
+          check(show(kept(r, 'drawn differently')) === show(lost ? [] : ['li-OpHeld0001']), `${what}: listed ${show(kept(r, 'drawn differently'))}`)
+          const lostLines = r.report.sections[0].lines
+          const want = lost ? [{ text: '1 door or window at a negative position, which SimpleDraw does not draw', ids: ['li-OpHeld0001'] }] : []
+          check(show(lostLines) === show(want), `${what}: Lost ${show(lostLines)}`)
           check(catchAll(r).length === 0, `${what}: catch-all ${show(catchAll(r))}`)
           c.count(1)
         }
+        // Two, and the plural.
+        const two = roundTrips(onWall([door('li-OpHeld0001', {}, { position: -0.1 }), window_('li-OpHeld0002', {}, { position: -2 })]), 'two openings at negative positions')
+        check(show(two.report.sections[0].lines) === show([{ text: '2 doors and windows at a negative position, which SimpleDraw does not draw', ids: ['li-OpHeld0001', 'li-OpHeld0002'] }]), `two: Lost ${show(two.report.sections[0].lines)}`)
       }
     },
     {
