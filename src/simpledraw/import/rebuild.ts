@@ -411,7 +411,8 @@ function setAsideNames (sources: Source[], others: ReadonlySet<string>, filePoin
 
 // Takes out of each wall residue that applies its entries on the length fields of a
 // track an OFP dimension of the wall now names: the dimension in core wins, as
-// another tool added it or moved it there. Each is reported as ignored. A residue
+// another tool added it or moved it there. Each is noted as ignored, and reported
+// on its own line, by wall. A residue
 // the export wrote holds no such entry: its dimensions carry their own.
 function yieldToDimensions (sources: Source[]): IgnoredEntry[] {
   const ignored: IgnoredEntry[] = []
@@ -440,11 +441,11 @@ function yieldToDimensions (sources: Source[]): IgnoredEntry[] {
     const reason = `a dimension of ${id} in core sets that track`
     if (r.set !== undefined) {
       kept.set = Object.fromEntries(Object.entries(r.set).filter(([p]) => !on(p)))
-      for (const p of Object.keys(r.set)) if (on(p)) ignored.push({ part: 'set', pointer: p, reason })
+      for (const p of Object.keys(r.set)) if (on(p)) ignored.push({ part: 'set', pointer: p, reason, replacedOn: id })
     }
     if (r.unset !== undefined) {
       kept.unset = r.unset.filter(p => !on(p))
-      for (const p of r.unset) if (on(p)) ignored.push({ part: 'unset', pointer: p, reason })
+      for (const p of r.unset) if (on(p)) ignored.push({ part: 'unset', pointer: p, reason, replacedOn: id })
     }
     w.residue = kept
   }

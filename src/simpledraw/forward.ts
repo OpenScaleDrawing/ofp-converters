@@ -97,11 +97,18 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
   const joined = joinedWalls(converted.filter(c => c.list === 'walls').map(c => c.core))
   const mctx = measurementContext(view)
   const linesById = new Map(arr(view, 'lines').map(l => [l.id as string, l]))
+  const stored = new Map(arr(lv.target, 'lines').map(l => [l.id as string, l]))
   const pointIdOf = (id: string, end: string): Json | undefined => linesById.get(id)?.[end]
   for (const c of [...converted]) {
     if (c.list !== 'walls') continue
     const id = c.core.id as string
     const line = wallsConverted.get(id)!
+    // The load reads `showDimension: true` as a shown primary length only where no
+    // older field is stored. Whether the app's own load overwrites a stored one
+    // that hides the length is not known, so such a wall is listed.
+    const raw = stored.get(id)
+    if (raw?.showDimension === true && raw.showPrimaryLength === undefined && raw.showPrimaryIntervals === undefined &&
+      raw.showPrimaryMeasurement !== undefined && raw.showPrimaryMeasurement !== 'length' && raw.showPrimaryMeasurement !== 'length + intervals') count('length settings', id)
     const unsure = (['start', 'end'] as const).some(e => {
       const own = joins.connections.get(id) ?? []
       if (own.some(x => x.at === e && x.toEnd === undefined) || joins.unlike.has(`${id}:${e}`)) return true

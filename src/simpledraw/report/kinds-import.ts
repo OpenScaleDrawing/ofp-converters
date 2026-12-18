@@ -158,6 +158,7 @@ export const IMPORT_KINDS: readonly ImportKind[] = [
   file('header-changed-several', L, 'The drawing\'s {detail} were changed by another tool; their original form was not restored'),
   element('residue-elements-dropped', L, 'SimpleDraw-only element dropped, because another tool removed what it was on', 'SimpleDraw-only elements dropped, because another tool removed what they were on'),
   element('attachments-dropped', L, 'text attachment to something that is not an item, dropped as SimpleDraw drops it on load', 'text attachments to something that is not an item, dropped as SimpleDraw drops them on load'),
+  element('settings-replaced', L, 'wall whose SimpleDraw-only length settings were replaced by a dimension another tool added', 'walls whose SimpleDraw-only length settings were replaced by dimensions another tool added'),
   element('entries-ignored', L, 'entry in the file\'s SimpleDraw extension ignored, because SimpleDraw could not use it', 'entries in the file\'s SimpleDraw extension ignored, because SimpleDraw could not use them'),
   element('still-invalid', L, '{noun} dropped: still invalid after repair ({detail})', '{noun} dropped: still invalid after repair ({detail})'),
   // While the converter is built kind by kind: OFP elements of a kind it does not

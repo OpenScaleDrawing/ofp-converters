@@ -90,11 +90,13 @@ export function ofpOffset (t: Track, stored: number, left: number, right: number
 }
 
 // The track's offset an OFP offset gives back: the inverse of ofpOffset, as the
-// shortest decimal that gives the same offset again.
+// shortest decimal that gives the same offset again. The tertiary track's is
+// worked from the offset rounded to OFP's precision, as ofpOffset gives it.
 export function trackOffsetFrom (t: Track, offset: number, left: number, right: number): number {
   if (t !== 'tertiary') return sideOf(t, left, right) === 'left' ? offset : 0 - offset
   const c = centreOf(left, right)
-  return shortestDecimal(offset - c, x => roundLength(c + x) === offset)
+  const o = roundLength(offset)
+  return shortestDecimal(o - c, x => roundLength(c + x) === o)
 }
 
 // ---- Forward --------------------------------------------------------------------

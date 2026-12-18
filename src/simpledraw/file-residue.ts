@@ -31,6 +31,8 @@ export interface IgnoredEntry {
   // The entry's pointer; for `order` its key, for `ids` the name.
   pointer: string
   reason: string
+  // An entry of a wall's residue that a dimension in core replaced: the wall.
+  replacedOn?: string
 }
 
 const PARTS: ReadonlySet<string> = new Set(['set', 'unset', 'guard', 'elements', 'order'])

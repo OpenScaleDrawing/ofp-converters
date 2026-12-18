@@ -885,7 +885,11 @@ becomes one OFP dimension `of` the wall, id `<line id>.primary`, `.secondary` or
   (inside) face when both widths are non-zero; the secondary is the other face; the
   tertiary is the centre line, written as the reference line with its offset moved
   by the distance between them. Which fields decide a track follows the format: the
-  current fields when either is present, then `showDimension`, then the older field.
+  current fields when either is present, else the older field. The load turns
+  `showDimension: true` into the older field only where none is stored, so a stored
+  older field decides. Whether the app's own load overwrites a stored one is not
+  known: a wall whose stored older field hides the length that `showDimension` shows
+  is listed.
 - **Where.** The offset is the track's, or the drawing's `measurementOffset`, positive
   on the left. `derived.from` and `derived.to` are the measured face's ends as OFP
   joins the walls (`sections/faces.ts`), so a reader that cannot join faces still
