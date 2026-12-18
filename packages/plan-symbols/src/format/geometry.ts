@@ -237,11 +237,17 @@ export function allFinite(primitives: Primitive[]): boolean {
 // geometry only, so it serves any paint. It never falls back silently: a shape
 // it cannot move exactly is `unsupported`, and one the move would turn inside
 // out (a radius or corner radius below 0, a rectangle crossing, an edge
-// reversing) is `wouldInvert`. The caller then draws centered, or does its own.
+// reversing, the moved outline crossing itself) is `wouldInvert`. The caller
+// then draws centered, or does its own. A radius that reaches exactly 0 is a
+// square corner, not a refusal.
 
 export type OffsetResult<P> = { shape: P } | { unsupported: string } | { wouldInvert: string }
 
 type AnyShape = ShapePrimitive<unknown, unknown>
+
+/** A radius this close to 0, after a move of `d`, is 0: floating-point noise
+ *  must not turn a corner that closes exactly into a refusal. */
+const zero = (radius: number, d: number): number => 1e-9 * (Math.abs(radius) + Math.abs(d))
 
 /**
  * The shape whose centered stroke of `width` covers what a stroke on `side` of
@@ -250,6 +256,10 @@ type AnyShape = ShapePrimitive<unknown, unknown>
  * closed polylines (edges moved, mitered corners), and closed paths of lines
  * and circular arcs (corners where two pieces meet at an angle are joined where
  * the two moved pieces meet). The inside of an arc is towards its center.
+ * Where moved pieces part on the outer side of a corner and their miter would
+ * reach more than 4 times the distance moved from it (SVG's default miter
+ * limit), or two moved circles do not meet, a path joins them with an arc
+ * about the corner and a polygon with a bevel.
  * Shapes with no inside (lines, open polylines and paths) come back unchanged,
  * as their side is ignored; a cubic, an unequal ellipse and a closed path with
  * a cubic piece are `unsupported`.
@@ -270,14 +280,14 @@ export function offsetShape<P extends AnyShape>(shape: P, side: StrokeSide, widt
     case 'arc': {
       if (!(s.radius >= 0)) return { unsupported: 'the radius is not a number of at least 0' }
       const radius = s.radius + d
-      return radius < 0 ? { wouldInvert: 'the radius would be below 0' } : out({ ...s, radius })
+      return radius < -zero(s.radius, d) ? { wouldInvert: 'the radius would be below 0' } : out({ ...s, radius: Math.max(0, radius) })
     }
     case 'ellipse':
     case 'ellipseArc': {
       if (s.rx !== s.ry) return { unsupported: 'an ellipse with unequal radii has no exact offset here' }
       if (!(s.rx >= 0)) return { unsupported: 'the radius is not a number of at least 0' }
       const r = s.rx + d
-      return r < 0 ? { wouldInvert: 'the radius would be below 0' } : out({ ...s, rx: r, ry: r })
+      return r < -zero(s.rx, d) ? { wouldInvert: 'the radius would be below 0' } : out({ ...s, rx: Math.max(0, r), ry: Math.max(0, r) })
     }
     case 'roundedRect': {
       const xlo = Math.min(s.x0, s.x1), xhi = Math.max(s.x0, s.x1)
@@ -286,22 +296,24 @@ export function offsetShape<P extends AnyShape>(shape: P, side: StrokeSide, widt
       const r = Math.max(0, Math.min(s.radius, (xhi - xlo) / 2, (yhi - ylo) / 2))
       // A square corner stays square: the stroke's miter join draws it.
       const radius = r > 0 ? r + d : 0
-      if (radius < 0) return { wouldInvert: 'the corner radius would be below 0' }
-      return out({ ...s, x0: xlo - d, y0: ylo - d, x1: xhi + d, y1: yhi + d, radius })
+      if (radius < -zero(r, d)) return { wouldInvert: 'the corner radius would be below 0' }
+      return out({ ...s, x0: xlo - d, y0: ylo - d, x1: xhi + d, y1: yhi + d, radius: Math.max(0, radius) })
     }
     case 'polygon':
     case 'polyline': {
       const ring = ringOfPoints(s.points)
-      const moved = offsetRing(ring, d)
+      const moved = offsetRing(ring, d, false)
       if (!('ring' in moved)) return moved
       return out({ ...s, points: moved.ring.map(g => g.from) })
     }
     case 'path': {
       const built = ringOfPath(s.start, s.segments)
       if (!('ring' in built)) return built
-      const moved = offsetRing(built.ring, d)
+      const moved = offsetRing(built.ring, d, true)
       if (!('ring' in moved)) return moved
-      const pieces = built.implicitClose ? moved.ring.slice(0, -1) : moved.ring
+      // The implicit closing edge stays implicit, unless a join follows it.
+      const last = moved.ring[moved.ring.length - 1]
+      const pieces = built.implicitClose && last.join !== true ? moved.ring.slice(0, -1) : moved.ring
       const segments: PathSegment[] = pieces.map(g =>
         g.kind === 'line' ? { kind: 'line', to: g.to } : { kind: 'arc', center: g.center, sweep: g.sweep })
       return out({ ...s, start: moved.ring[0].from, segments })
@@ -311,10 +323,11 @@ export function offsetShape<P extends AnyShape>(shape: P, side: StrokeSide, widt
   }
 }
 
-/** A piece of a closed ring: a line, or a circular arc about `center`. */
+/** A piece of a closed ring: a line, or a circular arc about `center`.
+ *  `join`: added by an offset to close the gap at a corner. */
 type Piece =
-  | { kind: 'line', from: Vec, to: Vec }
-  | { kind: 'arc', from: Vec, to: Vec, center: Vec, radius: number, sweep: number }
+  | { kind: 'line', from: Vec, to: Vec, join?: true }
+  | { kind: 'arc', from: Vec, to: Vec, center: Vec, radius: number, sweep: number, join?: true }
 
 const NEAR = 1e-12
 
@@ -424,64 +437,162 @@ function wrapAngle(a: number): number {
   return x
 }
 
-/** Each piece of a closed ring moved by `d`, outward positive, with its corners joined. */
-function offsetRing(ring: Piece[], d: number): { ring: Piece[] } | { unsupported: string } | { wouldInvert: string } {
+/** How far a mitered corner may reach from the original corner, as a multiple
+ *  of the distance moved: SVG's default `stroke-miterlimit`. */
+const MITER_LIMIT = 4
+
+/**
+ * Where piece i ends and piece i + 1 starts. They are one point where the two
+ * moved pieces meet; two where a join closes the gap between them, with the
+ * join's arc when it is round (a bevel otherwise).
+ */
+type Join = { end: Vec, start: Vec, gap: boolean, arc?: { center: Vec, radius: number, sweep: number } }
+
+/** Below this, in the shape's own units, two lengths are the same. */
+function toleranceOf(ring: Piece[], d: number): number {
+  let extent = Math.abs(d)
+  for (const g of ring) extent = Math.max(extent, Math.abs(g.from.x), Math.abs(g.from.y), Math.abs(g.to.x), Math.abs(g.to.y))
+  return 1e-9 * extent
+}
+
+/**
+ * Each piece of a closed ring moved by `d`, outward positive, with its corners
+ * joined. A corner on the inner side of its turn joins where the moved pieces
+ * meet. On the outer side the moved pieces part, and join where their
+ * extensions meet (a miter), unless that point lies more than `MITER_LIMIT`
+ * times the distance moved from the corner, or the moved circles do not meet
+ * at all: then the gap is closed by an arc of that distance about the corner
+ * (`roundJoins`, exact) or by a straight bevel. An arc moved onto its own
+ * centre collapses to that point, and its neighbours meet there.
+ */
+function offsetRing(ring: Piece[], d: number, roundJoins: boolean): { ring: Piece[] } | { unsupported: string } | { wouldInvert: string } {
   if (ring.length === 0) return { unsupported: 'the shape has no extent' }
   const area = ringArea(ring)
   if (!(Math.abs(area) > 1e-18)) return { unsupported: 'the shape encloses no area, so it has no inside' }
   const o = Math.sign(area)
-  // Each piece's carrier, and where its own ends move to.
-  const carriers: Carrier[] = []
-  const movedEnds: Array<{ from: Vec, to: Vec }> = []
+  const tol = toleranceOf(ring, d)
+  // Each piece's carrier, and where its own ends move to. `corner` is where the
+  // piece before it ended: the centre of an arc collapsed between them.
+  type Moved = { g: Piece, carrier: Carrier, from: Vec, to: Vec, corner: Vec }
+  const kept: Moved[] = []
+  let collapsedAt: Vec | undefined
   for (const g of ring) {
     if (g.kind === 'line') {
       const dir = unit(vsub(g.to, g.from))
       const shift = vmul(rightOf(dir), o * d)
-      carriers.push({ kind: 'line', at: vadd(g.from, shift), dir })
-      movedEnds.push({ from: vadd(g.from, shift), to: vadd(g.to, shift) })
+      kept.push({ g, carrier: { kind: 'line', at: vadd(g.from, shift), dir }, from: vadd(g.from, shift), to: vadd(g.to, shift), corner: collapsedAt ?? g.from })
     } else {
       // Travelling counterclockwise about its center, an arc's outward side is
       // away from the center when the ring runs counterclockwise.
       const radius = g.radius + d * o * Math.sign(g.sweep)
-      if (radius < 0) return { wouldInvert: 'an arc\'s radius would be below 0' }
-      carriers.push({ kind: 'circle', center: g.center, radius })
+      if (radius < -tol) return { wouldInvert: 'an arc\'s radius would be below 0' }
+      if (radius <= tol) { collapsedAt = g.center; continue }
       const k = radius / g.radius
-      movedEnds.push({ from: vadd(g.center, vmul(vsub(g.from, g.center), k)), to: vadd(g.center, vmul(vsub(g.to, g.center), k)) })
+      kept.push({
+        g, carrier: { kind: 'circle', center: g.center, radius },
+        from: vadd(g.center, vmul(vsub(g.from, g.center), k)), to: vadd(g.center, vmul(vsub(g.to, g.center), k)),
+        corner: collapsedAt ?? g.from
+      })
     }
+    collapsedAt = undefined
   }
+  if (kept.length === 0) return { wouldInvert: 'the shape would shrink to a point' }
+  if (collapsedAt !== undefined) kept[0].corner = collapsedAt
   // joins[i]: where piece i ends and piece i + 1 starts.
-  const n = ring.length
-  const joins: Vec[] = []
+  const n = kept.length
+  const joins: Join[] = []
   for (let i = 0; i < n; i++) {
-    const j = (i + 1) % n
-    const t1 = tangentAt(ring[i], true), t2 = tangentAt(ring[j], false)
+    const a = kept[i], b = kept[(i + 1) % n]
+    const t1 = tangentAt(a.g, true), t2 = tangentAt(b.g, false)
     const turn = vcross(t1, t2)
     if (Math.abs(turn) < 1e-9) {
       if (vdot(t1, t2) < 0) return { unsupported: 'the shape turns back on itself at a corner' }
-      joins.push(vmul(vadd(movedEnds[i].to, movedEnds[j].from), 0.5))
+      const mid = vmul(vadd(a.to, b.from), 0.5)
+      joins.push({ end: mid, start: mid, gap: false })
       continue
     }
-    const corner = ring[i].to
-    const found = intersections(carriers[i], carriers[j])
-    if (found.length === 0) return { wouldInvert: 'two moved pieces no longer meet' }
-    let best = found[0]
-    for (const p of found) if (vlen(vsub(p, corner)) < vlen(vsub(best, corner))) best = p
-    joins.push(best)
+    const corner = b.corner
+    let best: Vec | undefined
+    for (const p of intersections(a.carrier, b.carrier)) {
+      if (best === undefined || vlen(vsub(p, corner)) < vlen(vsub(best, corner))) best = p
+    }
+    const outer = Math.sign(turn) * o * Math.sign(d) > 0
+    if (outer && (best === undefined || vlen(vsub(best, corner)) > MITER_LIMIT * Math.abs(d))) {
+      if (!roundJoins) { joins.push({ end: a.to, start: b.from, gap: true }); continue }
+      const angle = (p: Vec) => Math.atan2(p.y - corner.y, p.x - corner.x)
+      const sweep = wrapAngle(angle(b.from) - angle(a.to))
+      joins.push({ end: a.to, start: b.from, gap: true, arc: { center: corner, radius: Math.abs(d), sweep } })
+      continue
+    }
+    if (best === undefined) return { wouldInvert: 'two moved pieces no longer meet' }
+    joins.push({ end: best, start: best, gap: false })
   }
   const out: Piece[] = []
   for (let i = 0; i < n; i++) {
-    const g = ring[i]
-    const from = joins[(i + n - 1) % n], to = joins[i]
+    const { g, carrier } = kept[i]
+    const from = joins[(i + n - 1) % n].start, to = joins[i].end
     if (g.kind === 'line') {
       if (!(vdot(vsub(to, from), vsub(g.to, g.from)) > 0)) return { wouldInvert: 'an edge would reverse its direction' }
       out.push({ kind: 'line', from, to })
     } else {
-      const c = carriers[i] as { kind: 'circle', center: Vec, radius: number }
+      const c = carrier as { kind: 'circle', center: Vec, radius: number }
       const angle = (p: Vec) => Math.atan2(p.y - g.center.y, p.x - g.center.x)
       const sweep = g.sweep + wrapAngle(angle(to) - angle(g.to)) - wrapAngle(angle(from) - angle(g.from))
       if (!(Math.sign(sweep) === Math.sign(g.sweep))) return { wouldInvert: 'an arc would reverse its direction' }
       out.push({ kind: 'arc', from, to, center: g.center, radius: c.radius, sweep })
     }
+    const j = joins[i]
+    if (j.gap) {
+      out.push(j.arc !== undefined
+        ? { kind: 'arc', from: j.end, to: j.start, ...j.arc, join: true }
+        : { kind: 'line', from: j.end, to: j.start, join: true })
+    }
   }
+  if (crossesItself(out, tol)) return { wouldInvert: 'the moved outline would cross itself' }
   return { ring: out }
+}
+
+/** Whether a point on a piece's carrier lies on the piece, ends included. */
+function onPiece(g: Piece, p: Vec, tol: number): boolean {
+  if (g.kind === 'line') {
+    const v = vsub(g.to, g.from)
+    const len = vlen(v)
+    const t = vdot(vsub(p, g.from), v) / len
+    return t >= -tol && t <= len + tol
+  }
+  const angle = (q: Vec) => Math.atan2(q.y - g.center.y, q.x - g.center.x)
+  let t = (angle(p) - angle(g.from)) * Math.sign(g.sweep)
+  t = ((t % TWO_PI) + TWO_PI) % TWO_PI
+  const slack = tol / g.radius
+  return t <= Math.abs(g.sweep) + slack || t >= TWO_PI - slack
+}
+
+function carrierOf(g: Piece): Carrier {
+  return g.kind === 'line' ? { kind: 'line', at: g.from, dir: unit(vsub(g.to, g.from)) } : { kind: 'circle', center: g.center, radius: g.radius }
+}
+
+/** Whether two pieces touch or cross. */
+function piecesMeet(a: Piece, b: Piece, tol: number): boolean {
+  if (a.kind === 'line' && b.kind === 'line') {
+    const dir = unit(vsub(a.to, a.from))
+    if (Math.abs(vcross(dir, unit(vsub(b.to, b.from)))) < 1e-12) {
+      // Parallel: they meet only on one line, where their spans overlap.
+      if (Math.abs(vcross(dir, vsub(b.from, a.from))) > tol) return false
+      const s0 = vdot(vsub(b.from, a.from), dir), s1 = vdot(vsub(b.to, a.from), dir)
+      return Math.max(s0, s1) >= -tol && Math.min(s0, s1) <= vlen(vsub(a.to, a.from)) + tol
+    }
+  }
+  return intersections(carrierOf(a), carrierOf(b)).some(p => onPiece(a, p, tol) && onPiece(b, p, tol))
+}
+
+/** Whether any two pieces of a ring that are not neighbours touch or cross. */
+function crossesItself(ring: Piece[], tol: number): boolean {
+  const n = ring.length
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 2; j < n; j++) {
+      if (i === 0 && j === n - 1) continue
+      if (piecesMeet(ring[i], ring[j], tol)) return true
+    }
+  }
+  return false
 }

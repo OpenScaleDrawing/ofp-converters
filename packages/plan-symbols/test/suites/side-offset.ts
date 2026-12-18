@@ -7,11 +7,12 @@ import { test } from 'node:test'
 import type { PathSegment as FormatSegment, ShapePrimitive, StrokeSide, Vec } from '../../src/format/format.ts'
 import { flattenPath, offsetShape, type OffsetResult } from '../../src/format/geometry.ts'
 import { roundedRectAsPath } from '../../src/format/transform.ts'
-import { offsetForSide, writeSvgFragment } from '../../src/index.ts'
+import { drawOfpItem, offsetForSide, writeSvgFragment } from '../../src/index.ts'
 import type { Primitive, StrokePaint, SymbolDrawing } from '../../src/index.ts'
 import { assertClose } from '../lib/check.ts'
 
 const WIDTHS = [0.004, 0.01, 0.03, 0.1]
+type FormatPath = Parameters<typeof flattenPath>[0]
 const SIDES: Array<[StrokeSide, number]> = [['inside', -1], ['outside', 1]]
 const stroke = { role: 'outline' as const }
 
@@ -240,6 +241,79 @@ test('arcs meeting at an angle join where the moved circles meet: two overlappin
   }
 })
 
+test('a rounded corner whose radius reaches exactly 0 becomes a square corner, as a path and as a rounded rectangle', () => {
+  // The radius is half the pen, so the inside offset closes each corner exactly.
+  for (const [r, w] of [[0.008, 0.016], [0.05, 0.1], [0.01, 0.02]]) {
+    const rr = { kind: 'roundedRect' as const, x0: 0, y0: 0, x1: 0.3, y1: 0.2, radius: r, stroke }
+    const direct = moved(offsetShape(rr, 'inside', w), `rect ${r}`)
+    assert.ok(direct.kind === 'roundedRect')
+    assert.equal(direct.radius, 0)
+    const viaPath = moved(offsetShape(roundedRectAsPath(rr), 'inside', w), `path ${r}`)
+    assert.ok(viaPath.kind === 'path')
+    const pts = [viaPath.start, ...viaPath.segments.map(g => { assert.ok(g.kind === 'line', `${r}: only lines remain`); return g.to })]
+    const want = [[w / 2, w / 2], [0.3 - w / 2, w / 2], [0.3 - w / 2, 0.2 - w / 2], [w / 2, 0.2 - w / 2]]
+    const corners = pts.filter((q, i) => i === 0 || Math.hypot(q.x - pts[i - 1].x, q.y - pts[i - 1].y) > 1e-12)
+    for (const [x, y] of want) {
+      assert.ok(corners.some(q => Math.hypot(q.x - x, q.y - y) < 1e-9), `${r}: a square corner at (${x}, ${y})`)
+    }
+  }
+})
+
+test('where two moved arcs no longer meet at a notch, an arc about the notch joins them, half a width from the outline all round', () => {
+  // Two discs whose outline notches are shallow: moved in, the lobes part.
+  const R = 1, a = 0.995
+  const h = Math.sqrt(R * R - a * a)
+  const far = 2 * Math.PI - 2 * Math.atan2(h, a)
+  const pair = {
+    kind: 'path' as const, start: { x: 0, y: h }, closed: true, stroke,
+    segments: [{ kind: 'arc' as const, center: { x: -a, y: 0 }, sweep: far }, { kind: 'arc' as const, center: { x: a, y: 0 }, sweep: far }]
+  }
+  const outline = flattenPath(pair, 1000)
+  for (const w of [0.03, 0.1]) {
+    assert.ok(R - w / 2 < a, 'the moved circles do not meet')
+    const p = moved(offsetShape(pair, 'inside', w), `pair ${w}`)
+    assert.ok(p.kind === 'path')
+    assert.equal(p.segments.length, 4, 'two lobes and two joins')
+    for (const q of flattenPath(p, 1000)) assertClose(distanceTo(outline, q), w / 2, `${w} at (${q.x.toFixed(3)}, ${q.y.toFixed(3)})`, 1e-5)
+  }
+})
+
+test('a shrub draws its inside outline moved, at least half a width in and no further than the miter limit, at every size and pen', () => {
+  for (const [w, d] of [[0.6, 0.6], [1, 1], [2, 0.9], [0.2, 0.2]]) {
+    for (const width of [0.01, 0.02, 0.03]) {
+      const label = `shrub ${w} × ${d} at ${width}`
+      const drawn = drawOfpItem({ type: 'shrub', width: w, depth: d }, { width })
+      const canopy = drawn.primitives.find(q => q.kind === 'path' && q.stroke?.side === 'inside')
+      assert.ok(canopy !== undefined && canopy.kind === 'path', label)
+      const m = offsetForSide(canopy, canopy.stroke?.width ?? 0)
+      assert.notEqual(m, canopy, `${label}: moved, not drawn centred`)
+      assert.ok(m.kind === 'path')
+      // Half a width in along the lobes; at a mitered cusp, further, up to the limit.
+      const outline = flattenPath(canopy as FormatPath, 200)
+      for (const q of flattenPath(m as FormatPath, 200)) {
+        const gap = distanceTo(outline, q)
+        assert.ok(gap > width / 2 - 1e-4 && gap < 4 * width / 2 + 1e-4, `${label}: ${gap}`)
+      }
+    }
+  }
+})
+
+test('a corner past the miter limit is closed by a bevel in a polygon and an arc in a path, not a far-off point', () => {
+  // A sliver triangle: its sharp corner, moved out, would miter about 100 widths away.
+  const pts = [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 0, y: 0.01 }]
+  const d = 0.01
+  const p = moved(offsetShape({ kind: 'polygon', points: pts, stroke }, 'outside', 2 * d), 'polygon')
+  assert.ok(p.kind === 'polygon')
+  assert.equal(p.points.length, 4, 'the sharp corner is bevelled')
+  for (const q of p.points) assert.ok(q.x < 1 + 4 * d + 1e-9, `(${q.x}, ${q.y}) within the limit`)
+  const segments: FormatSegment[] = [{ kind: 'line', to: pts[1] }, { kind: 'line', to: pts[2] }]
+  const path = moved(offsetShape({ kind: 'path', start: pts[0], closed: true, stroke, segments }, 'outside', 2 * d), 'path')
+  assert.ok(path.kind === 'path')
+  const round = path.segments.find(g => g.kind === 'arc')
+  assert.ok(round !== undefined && round.kind === 'arc', 'the sharp corner is rounded')
+  assertPoint(round.center, 1, 0, 'about the corner')
+})
+
 // Never inside out
 
 test('a move that would turn a shape inside out is refused as wouldInvert', () => {
@@ -258,6 +332,11 @@ test('a move that would turn a shape inside out is refused as wouldInvert', () =
   assert.ok(inv(lens, 'inside', 1), 'a lens whose moved circles no longer meet')
   assert.ok(inv({ kind: 'path', start: { x: 0, y: 0 }, closed: true, stroke, segments: [{ kind: 'line', to: { x: 1, y: 0 } }, { kind: 'arc', center: { x: 1, y: 0.01 }, sweep: Math.PI }, { kind: 'line', to: { x: 0, y: 0.02 } }] }, 'inside', 0.05), 'a path arc radius below 0')
   assert.ok('unsupported' in offsetShape({ kind: 'polygon', points: [{ x: 0, y: 0 }, { x: 1, y: 0 }], stroke }, 'inside', 0.01), 'a polygon with no area has no inside')
+  // Two unit squares joined by a neck 0.02 high: moved in by more, the neck's edges cross.
+  const dumbbell = [[0, 0], [1, 0], [1, 0.49], [2, 0.49], [2, 0], [3, 0], [3, 1], [2, 1], [2, 0.51], [1, 0.51], [1, 1], [0, 1]].map(([x, y]) => ({ x, y }))
+  assert.ok(inv({ kind: 'polygon', points: dumbbell, stroke }, 'inside', 0.06), 'a neck whose moved edges cross')
+  assert.ok(!inv({ kind: 'polygon', points: dumbbell, stroke }, 'inside', 0.01), 'a neck still open')
+  assert.ok(inv({ kind: 'path', start: dumbbell[0], closed: true, stroke, segments: dumbbell.slice(1).map(to => ({ kind: 'line' as const, to })) }, 'inside', 0.06), 'the same neck as a path')
 })
 
 // The package's helper and writer
@@ -269,13 +348,14 @@ const box = (side?: StrokePaint['side'], fill = false): Primitive => ({
 })
 const drawing = (...primitives: Primitive[]): SymbolDrawing => ({ primitives, notes: [], bounds: null })
 
-test('offsetForSide moves a package primitive by half the width given, keeping every other field', () => {
+test('offsetForSide moves a package primitive by half the width given, keeping every other field but the side it has used', () => {
   const p = offsetForSide(box('inside'), 0.02)
   assert.ok(p.kind === 'polyline')
   const want = [[0.01, 0.01], [0.99, 0.01], [0.99, 0.99], [0.01, 0.99]]
   assert.equal(p.points.length, 4)
   p.points.forEach((q, i) => assertPoint(q, want[i][0], want[i][1], `#${i}`, 1e-12))
-  assert.deepEqual({ ...p, points: [] }, { ...box('inside'), points: [] })
+  assert.deepEqual({ ...p, points: [] }, { ...box(), points: [] })
+  assert.equal(offsetForSide(p, 0.02), p, 'moved once only')
   const arc: Primitive = { kind: 'arc', mark: 3, part: 'detail', center: { x: 0, y: 0 }, radius: 1, start: 0, sweep: 1, stroke: paint('outside') }
   const a = offsetForSide(arc, 0.1)
   assert.ok(a.kind === 'arc')

@@ -212,17 +212,30 @@ it cannot move it exactly:
 - In a closed path of lines and arcs, pieces meeting tangentially stay
   tangent; pieces meeting at an angle (a scalloped edge) are joined where the
   moved pieces meet, the intersection nearest the original corner.
+- **The miter limit.** On the outer side of a corner the moved pieces part
+  and are joined where their extensions meet. Where that point lies more than
+  4 times the distance moved from the corner (SVG's default miter limit), or
+  two moved circles do not meet at all (a shallow notch between a shrub's
+  lobes, moved in), the gap is closed instead: by an arc of that distance
+  about the corner in a path, which is exact, and by a bevel in a polygon,
+  which has no arcs.
 - Shapes with no inside (lines, open polylines and paths) are returned
   unchanged, as the format ignores their side. A cubic, an ellipse with
   unequal radii and a closed path with a cubic piece are `unsupported`; the
   format checks refuse a definition that asks for a side on one.
 - **Never inside out:** a move that would take a radius or a corner radius
-  below 0, cross a rectangle, reverse an edge or an arc, or leave two moved
-  pieces not meeting is `wouldInvert`, and the shape is drawn centred. A
-  rounded corner whose radius would go below 0 is refused even though a
-  square corner would be the exact answer: one rule, applied the same way to
-  every kind, is easier to trust than a set of exceptions, and the case needs
-  a pen wider than twice the corner radius.
+  below 0, cross a rectangle, reverse an edge or an arc, leave two moved
+  pieces not meeting on the inner side of a corner, or make the moved outline
+  touch or cross itself (a narrow neck moved in) is `wouldInvert`, and the
+  shape is drawn centred. A radius that reaches exactly 0 (within a
+  tolerance scaled to the shape) is a square corner: in a path the arc
+  collapses to its centre and its neighbours meet there. A rounded corner
+  whose radius would go below 0 is refused even though a square corner would
+  be the exact answer: one rule, applied the same way to every kind, is
+  easier to trust than a set of exceptions, and the case needs a pen wider
+  than twice the corner radius.
+- `offsetForSide`'s result is for drawing: its stroke no longer carries a
+  side, so passing it through again (a writer does) does not move it twice.
 
 ## Compasses
 

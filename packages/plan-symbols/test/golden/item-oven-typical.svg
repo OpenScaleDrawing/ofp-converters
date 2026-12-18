@@ -12,7 +12,7 @@
 <circle cx="-0.024" cy="0.12" r="0.016" stroke="none" fill="#000000" fill-rule="evenodd"/>
 <circle cx="0.024" cy="0.12" r="0.016" stroke="none" fill="#000000" fill-rule="evenodd"/>
 <circle cx="0.12" cy="0.12" r="0.016" stroke="none" fill="#000000" fill-rule="evenodd"/>
-<path d="M 0.128 -0.112 L 0.128 0.08 A 0.008 0.008 0 0 1 0.12 0.088 L -0.12 0.088 A 0.008 0.008 0 0 1 -0.128 0.08 L -0.128 -0.112 A 0.008 0.008 0 0 1 -0.12 -0.12 L 0.12 -0.12 A 0.008 0.008 0 0 1 0.128 -0.112 Z" stroke="#000000" stroke-width="0.016" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M 0.12 -0.112 L 0.12 0.08 L -0.12 0.08 L -0.12 -0.112 L 0.12 -0.112 Z" stroke="#000000" stroke-width="0.016" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
 <path d="M -0.112 -0.072 L 0.112 -0.072" stroke="#000000" stroke-width="0.016" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
 <path d="M 0.088 -0.064 C 0.088 -0.0198 0.0486 0.016 0 0.016 C -0.0486 0.016 -0.088 -0.0198 -0.088 -0.064" stroke="#000000" stroke-width="0.016" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
 <path d="M -0.024 0 L -0.024 -0.024" stroke="#000000" stroke-width="0.016" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>

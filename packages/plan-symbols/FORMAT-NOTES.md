@@ -126,11 +126,14 @@ whose centered stroke covers what a stroke on `side` covers: `{ shape }`,
 geometry only, so it takes either paint. Exact for circles and arcs (and
 ellipses and elliptical arcs with equal radii), rounded rectangles, polygons
 and closed polylines (mitered corners), and closed paths of lines and
-circular arcs (angled corners joined where the moved pieces meet). Cubics,
-unequal ellipses and closed paths with a cubic piece are `unsupported`; a
-radius or corner radius below 0, a rectangle crossing, an edge or arc
-reversing, or two moved pieces no longer meeting are `wouldInvert`. Shapes
-with no inside come back unchanged.
+circular arcs (angled corners joined where the moved pieces meet). Past a
+miter limit of 4, or where two moved circles part, the gap is closed by an
+arc about the corner in a path and a bevel in a polygon. Cubics, unequal
+ellipses and closed paths with a cubic piece are `unsupported`; a radius or
+corner radius below 0, a rectangle crossing, an edge or arc reversing, two
+moved pieces no longer meeting on the inner side of a corner, or the moved
+outline touching or crossing itself are `wouldInvert`. A radius that reaches
+exactly 0 is a square corner. Shapes with no inside come back unchanged.
 
 It is for SimpleDraw's DXF export, which can copy it as it is.
 
