@@ -12,7 +12,7 @@ import { firstDifference } from '../util/diff.ts'
 import { sha256Hex } from '../util/hash.ts'
 import { CanonicalError, canonicalJson } from '../util/jcs.ts'
 import { clone, isJsonObject, type Json, type JsonObject } from '../util/json.ts'
-import { notFinite } from '../util/pointer.ts'
+import { notFinite, parsePointer } from '../util/pointer.ts'
 import { fileResidue } from './file-residue.ts'
 import { hasForm, PREFIX_OF } from './import/ids.ts'
 import { importOfp } from './import/index.ts'
@@ -26,7 +26,7 @@ import { ELEMENT_DEFS } from '../ofp/checks.ts'
 import { fingerprint, type ElementKind } from './fingerprint.ts'
 import { forward, type Forward } from './forward.ts'
 import { isEmpty, residueEntries, type ById } from './residue.ts'
-import { ApplyError } from '../util/diff.ts'
+import { ApplyError, type Entries } from '../util/diff.ts'
 import { unlandedSimpleDrawKinds } from './landed.ts'
 import { ARRAY_OF_TYPE, ELEMENT_ARRAYS, RefusedError, ValueRefusedError, loadSimpleDraw, parseSimpleDraw, type Removed, type Repair } from './load.ts'
 import { canvasFromView, forwardHeader, headerEntries, headerListed, rebuildHeader } from './sections/envelope.ts'
@@ -220,10 +220,12 @@ export function residues (fw: Forward, header: JsonObject, target: JsonObject, v
       if (err instanceof ApplyError) throw new WriteCheckError(`the residue of ${id} cannot be written: ${err.message}`)
       throw err
     }
+    if (c.carries !== undefined) e = carried(e, c.carries)
     const defaultOf = (el: JsonObject, path: readonly string[]): Json | undefined =>
       el.type === 'lineItem' ? openingDefault(el, path, ctx) : el.type === 'item' ? (el.itemType === 'staircase' ? stairDefault(path, ictx.imperial) : itemDefault(el, path, ictx)) : undefined
     entries.push(...elementEntries({ entries: e, original: originals, loaded, rebuilt: rebuilt.elements, file: target, loadedFile: view, listOf, defaultOf, noWorktop: fw.noWorktop, heightDrifts: drifts }))
-    const keep = (c.list === 'openings' && coreHeadAboveWall(c.core)) || !(Object.hasOwn(PREFIX_OF, c.list) && hasForm(id, PREFIX_OF[c.list]))
+    // A dimension's id is never a SimpleDraw id, so it needs no fingerprint to keep it.
+    const keep = c.list !== 'dimensions' && ((c.list === 'openings' && coreHeadAboveWall(c.core)) || !(Object.hasOwn(PREFIX_OF, c.list) && hasForm(id, PREFIX_OF[c.list])))
     if (isEmpty(e, c.names) && !keep) return
     let fp: string
     try {
@@ -241,6 +243,15 @@ export function residues (fw: Forward, header: JsonObject, target: JsonObject, v
     written[i].extensions = { simpledraw: r }
   })
   return { lists, entries, rebuilt: rebuilt.elements }
+}
+
+// The entries of a residue an element carries, where it shares a SimpleDraw element
+// with another.
+function carried (e: Entries, carries: (tokens: readonly string[]) => boolean): Entries {
+  return {
+    set: Object.fromEntries(Object.entries(e.set).filter(([p]) => carries(parsePointer(p)))),
+    unset: e.unset.filter(p => carries(parsePointer(p)))
+  }
 }
 
 export function toOfp (input: string | Json, options: ExportOptions = {}): ExportResult {

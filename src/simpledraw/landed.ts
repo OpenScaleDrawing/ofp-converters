@@ -7,12 +7,13 @@
 import { validateElement } from '../ofp/checks.ts'
 import { isJsonObject, type Json, type JsonObject } from '../util/json.ts'
 import { ofpKinds, simpledrawKinds } from './kinds.ts'
-import { isZeroLength } from './sections/walls.ts'
 import { sdTypeOf } from './sections/items.ts'
 import { stairParts } from './sections/stairs.ts'
+import { trackOf, type Edge } from './sections/dimensions.ts'
+import { isZeroLength, widthOf } from './sections/walls.ts'
 
-export const LANDED_SIMPLEDRAW: ReadonlySet<string> = new Set(['point', 'wall', 'text', 'opening-on-zero-length-wall', 'door', 'window', 'item', 'text-attached', 'text-reference', 'staircase'])
-export const LANDED_OFP: ReadonlySet<string> = new Set(['view', 'wall', 'opening', 'label', 'item', 'worktop', 'label-attached', 'stair'])
+export const LANDED_SIMPLEDRAW: ReadonlySet<string> = new Set(['point', 'wall', 'text', 'opening-on-zero-length-wall', 'door', 'window', 'item', 'text-attached', 'text-reference', 'staircase', 'wall-dimension'])
+export const LANDED_OFP: ReadonlySet<string> = new Set(['view', 'wall', 'opening', 'label', 'item', 'worktop', 'label-attached', 'stair', 'dimension-of'])
 
 // The SimpleDraw kinds in a file that this build does not convert, each once, in
 // the order first met.
@@ -96,6 +97,7 @@ export function unlandedOfpElements (doc: unknown): OfpElementRef[] {
   const openings: OfpElementRef[] = []
   const attached: OfpElementRef[] = []
   const stairs: OfpElementRef[] = []
+  const dimensions: OfpElementRef[] = []
   // The first wall with each id, and whether it converts; the items that convert,
   // by list index.
   const walls = new Map<string, boolean>()
@@ -110,6 +112,7 @@ export function unlandedOfpElements (doc: unknown): OfpElementRef[] {
       converts = true
       if (el.list === 'stairs') stairs.push({ list: el.list, index: el.index, id: el.id, kind: el.kinds[0] })
       if (el.list === 'openings') openings.push({ list: el.list, index: el.index, id: el.id, kind: el.kinds[0] })
+      if (el.list === 'dimensions') dimensions.push({ list: el.list, index: el.index, id: el.id, kind: el.kinds[0] })
       if (el.kinds[0] === 'label-attached') attached.push({ list: el.list, index: el.index, id: el.id, kind: el.kinds[0] })
       if (el.list === 'items') items.add(el.index)
     }
@@ -118,6 +121,25 @@ export function unlandedOfpElements (doc: unknown): OfpElementRef[] {
   for (const o of openings) {
     const wall = ((doc as Record<string, Json[]>).openings[o.index] as Record<string, Json>).wall
     if (typeof wall !== 'string' || walls.get(wall) !== true) out.push(o)
+  }
+  // A dimension converts only on a wall that is, the first wall with its id, and
+  // only the first of a wall's dimensions on each of its tracks: SimpleDraw shows
+  // one length per track. The repairs for a dimension of a missing wall, and the
+  // report's line for a second one on a track, come later in the build.
+  const tracks = new Set<string>()
+  const firstWalls = new Map<string, JsonObject>()
+  for (const w of Array.isArray((doc as Record<string, Json>).walls) ? (doc as Record<string, Json[]>).walls : []) {
+    if (isJsonObject(w) && typeof w.id === 'string' && !firstWalls.has(w.id)) firstWalls.set(w.id, w)
+  }
+  for (const d of dimensions) {
+    const of = ((doc as Record<string, Json[]>).dimensions[d.index] as JsonObject).of as JsonObject
+    const id = of.element as string
+    const wall = firstWalls.get(id)
+    if (walls.get(id) !== true || wall === undefined) { out.push(d); continue }
+    const track = trackOf((of.edge ?? 'reference') as Edge, widthOf(wall.leftWidth), widthOf(wall.rightWidth))
+    const key = `${id}\u0000${track}`
+    if (tracks.has(key)) { out.push(d); continue }
+    tracks.add(key)
   }
   // A staircase that starts on another's landing converts only when the other is
   // the first staircase with its id, converts, and has a landing at that segment,

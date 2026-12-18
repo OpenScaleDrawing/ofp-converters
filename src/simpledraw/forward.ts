@@ -5,7 +5,7 @@
 // the elements each Listed kind counts. Joins are worked out over the whole file,
 // every line counting, whichever lines are converted.
 
-import { isJsonObject, type JsonObject } from '../util/json.ts'
+import { isJsonObject, type Json, type JsonObject } from '../util/json.ts'
 import { ELEMENT_ARRAYS, type LoadView } from './load.ts'
 import { simpledrawKinds } from './kinds.ts'
 import { wallJoins } from './sections/joins.ts'
@@ -17,15 +17,22 @@ import { coordsOf, forwardWall, isWallLine, lineIsZeroLength, pointsById } from 
 import { UNIT_TYPES, forwardItem, hasCoreForm as itemHasCoreForm, itemContext, itemListed } from './sections/items.ts'
 import { forwardWorktops } from './sections/worktops.ts'
 import { forwardStairs, partOf, stairHasCoreForm, stairListed, type Part } from './sections/stairs.ts'
+import { forwardDimensions, measurementContext, trackLengthKeys } from './sections/dimensions.ts'
+import { joinedWalls } from './sections/faces.ts'
+import { corrections, drawnOf, placesOf, type DrawnSource } from './stacking.ts'
 
 export interface Converted {
-  list: 'walls' | 'labels' | 'openings' | 'items' | 'worktops' | 'stairs'
+  list: 'walls' | 'labels' | 'openings' | 'items' | 'worktops' | 'stairs' | 'dimensions'
   core: JsonObject
   // The SimpleDraw ids the element absorbs: the element's own, then the points
   // its rebuild makes, in the order of its residue's `ids`. None for a worktop,
   // which the units it rests on absorb.
   sdIds: string[]
   names?: string[]
+  // Which of the residue's entries, by their pointer's tokens, this element
+  // carries, where it shares a SimpleDraw element with another: a wall leaves its
+  // generated dimensions' track fields to them.
+  carries?: (tokens: readonly string[]) => boolean
 }
 
 export interface Forward {
@@ -85,6 +92,36 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
     converted.push({ list: 'walls', core, sdIds: [id, ...names], names })
     if (joins.corners.has(id)) count('wall corners', id)
   }
+  // The dimensions of the walls converted: one per track that shows its length.
+  // Each carries its track's length fields, which its wall then does not.
+  const joined = joinedWalls(converted.filter(c => c.list === 'walls').map(c => c.core))
+  const mctx = measurementContext(view)
+  const linesById = new Map(arr(view, 'lines').map(l => [l.id as string, l]))
+  const pointIdOf = (id: string, end: string): Json | undefined => linesById.get(id)?.[end]
+  for (const c of [...converted]) {
+    if (c.list !== 'walls') continue
+    const id = c.core.id as string
+    const line = wallsConverted.get(id)!
+    const unsure = (['start', 'end'] as const).some(e => {
+      const own = joins.connections.get(id) ?? []
+      if (own.some(x => x.at === e && x.toEnd === undefined)) return true
+      const corners = [
+        ...own.filter(x => x.at === e && x.toEnd !== undefined).map(x => pointIdOf(x.to, x.toEnd!)),
+        ...[...joins.connections].flatMap(([other, list]) => list.filter(x => x.to === id && x.toEnd === e).map(x => pointIdOf(other, x.at)))
+      ]
+      return corners.some(p => p !== line[e])
+    })
+    const dims = forwardDimensions(line, c.core, joined.get(id), mctx, unsure)
+    if (dims.length === 0) continue
+    const keys = new Set(dims.flatMap(d => trackLengthKeys(d.track)))
+    c.carries = tokens => !(tokens[0] === id && tokens.length > 1 && keys.has(tokens[1]))
+    for (const d of dims) {
+      const mine = new Set(trackLengthKeys(d.track))
+      converted.push({ list: 'dimensions', core: d.core, sdIds: [], carries: tokens => tokens[0] === id && tokens.length > 1 && mine.has(tokens[1]) })
+      if (d.listed) count('dimensions', id)
+    }
+  }
+
   // Doors and windows on the walls converted. One whose values OFP cannot hold (a
   // width of 0 or less, a negative position, a height of 0 or less, a negative
   // sill) has no core form: it is kept whole.
@@ -189,6 +226,8 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
   })
   for (const s of forwardStairs(parts)) converted.push({ list: 'stairs', core: s.core, sdIds: s.sdIds, ...(s.names !== undefined ? { names: s.names } : {}) })
 
+  stack(converted, view)
+
   // Held whole: points no line or curve uses, walls of no length, the points only
   // they use, the doors and windows on them, doors and windows with no core form,
   // texts of no size, and items with no core form; as the file holds them.
@@ -208,4 +247,21 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
     }
   }
   return { converted, held, listed, noWorktop, needs }
+}
+
+// Writes the drawing order SimpleDraw draws, as `stacking`, on every element of a
+// group of overlapping elements whose two orders disagree.
+function stack (converted: Converted[], view: JsonObject): void {
+  const places = placesOf(view)
+  const sources: DrawnSource[] = []
+  converted.forEach((c, index) => {
+    if (!['walls', 'openings', 'items', 'stairs', 'labels'].includes(c.list)) return
+    const sd = c.sdIds.filter(id => places.has(id)).map(id => places.get(id)!)
+    const own = places.get(c.core.id as string) ?? sd[0]
+    if (own === undefined) return
+    const els = c.list === 'stairs' ? sd.filter(p => p.el.type === 'item').map(p => p.el) : [own.el]
+    sources.push({ list: c.list, index, core: c.core, sd: els, place: own.place })
+  })
+  const drawn = drawnOf(sources, converted.filter(c => c.list === 'walls').map(c => c.core))
+  for (const [i, st] of corrections(drawn)) converted[drawn[i].index].core.stacking = st
 }

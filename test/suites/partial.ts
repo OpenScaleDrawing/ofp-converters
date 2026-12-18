@@ -127,7 +127,7 @@ export default function suite (s: SuiteContext): Case[] {
           check(show(mine.sort()) === show(want.sort()), `${w.id as string}'s core connections ${show(mine)}, not ${show(want)}`)
           n++
         }
-        check(n === 10, `the partial export converted ${n} of sample 29's walls, not 10 (its 11 less the one with a dimension)`)
+        check(n === 11, `the partial export converted ${n} of sample 29's walls, not all 11`)
         c.count(n)
       }
     },

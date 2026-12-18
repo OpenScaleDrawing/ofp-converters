@@ -16,13 +16,14 @@ import { applyCarriers, asResidue, isMalformed, PointIds, type ById, type Carrie
 import { ELEMENT_DEFS } from '../../ofp/checks.ts'
 import { ALSO_COVERS, CanonicalError, fingerprint, type ElementKind, type ReadElement } from '../fingerprint.ts'
 import { POINT_SHARING } from '../constants.ts'
-import { rebuildPoint, rebuildWall } from '../sections/walls.ts'
+import { rebuildPoint, rebuildWall, widthOf } from '../sections/walls.ts'
 import { rebuildText, rotationTooLarge } from '../sections/text.ts'
 import { hasReference, isShape, referenced, shownContent, tokenContext, tokensShownAsTyped } from '../sections/tokens.ts'
 import { openingContext, rebuildOpening, type RebuiltHost } from '../sections/openings.ts'
 import { itemContext, rebuildItem, sdTypeOf, type ItemContext } from '../sections/items.ts'
 import { absorbedColour, ofpUnit, worktopOver, worktopRuns, type OfpUnit } from '../sections/worktops.ts'
 import { landingHeight, MAX_TREADS, rebuildStairPart, risersOf, stairParts } from '../sections/stairs.ts'
+import { rebuildDimension, trackLengthKeys, trackOf, type Edge } from '../sections/dimensions.ts'
 import { ofpColour } from '../colour.ts'
 import { Ids, PREFIX_OF, hasForm } from './ids.ts'
 import {
@@ -32,7 +33,8 @@ import {
 import {
   DEFAULT_CANVAS, GUARDED_KEYS, canvasSource, entryKey, outsideHeaderDomain, rebuildHeader, type Canvas
 } from '../sections/envelope.ts'
-import { firstElement, landedOfpElements, unlandedOfpElements } from '../landed.ts'
+import { FIRST_ID_ORDER, firstElement, landedOfpElements, unlandedOfpElements } from '../landed.ts'
+import { disagreeing, drawnOf, placesOf, type DrawnSource } from '../stacking.ts'
 import type { IgnoredEntry } from '../file-residue.ts'
 import { notCarried, type NotCarried } from './not-carried.ts'
 import type { ReadOfp } from './read.ts'
@@ -79,6 +81,8 @@ export interface RebuildNotes {
   rotationsTooLarge: { list: string, index: number, id: string }[]
   // Staircases with a part of more treads than SimpleDraw's plan draws.
   treadsClamped: { list: string, index: number, id: string }[]
+  // Elements SimpleDraw draws in another order than OFP where they overlap another.
+  order: { list: string, index: number, id: string | undefined }[]
   // Other OFP content SimpleDraw has no place for.
   notCarried: NotCarried[]
   // The id of the view the canvas came from, if one did, and the move.
@@ -322,11 +326,21 @@ export function readsOf (list: string, el: JsonObject, doc: JsonObject, ctx: Ite
     const w = worktopOver(el, Array.isArray(doc.worktops) ? doc.worktops : [], ctx)
     return [{ id: w !== undefined && typeof w.id === 'string' ? w.id : NO_WORKTOP_KEY, kind: 'worktop', element: w, read: row.read }]
   }
+  if (list === 'dimensions') {
+    const of = el.of
+    if (!isJsonObject(of)) return []
+    const row = ALSO_COVERS.find(r => r.kind === 'dimension' && r.relation === 'measured-wall')!
+    return [{ id: isString(of.element) ? of.element : '', kind: 'wall', element: firstWall(doc, of.element), read: row.read }]
+  }
   if (list !== 'openings') return []
   const row = ALSO_COVERS.find(r => r.kind === 'opening' && r.relation === 'host-wall')!
+  return [{ id: typeof el.wall === 'string' ? el.wall : '', kind: 'wall', element: firstWall(doc, el.wall), read: row.read }]
+}
+
+// The first wall in `doc` with this id, if any.
+function firstWall (doc: JsonObject, id: Json | undefined): JsonObject | undefined {
   const walls = Array.isArray(doc.walls) ? doc.walls : []
-  const wall = typeof el.wall === 'string' ? walls.find((w): w is JsonObject => isJsonObject(w) && w.id === el.wall) : undefined
-  return [{ id: typeof el.wall === 'string' ? el.wall : '', kind: 'wall', element: wall, read: row.read }]
+  return isString(id) ? walls.find((w): w is JsonObject => isJsonObject(w) && w.id === id) : undefined
 }
 
 // A staircase's starting height: the height of the landing it starts on, else its
@@ -395,6 +409,48 @@ function setAsideNames (sources: Source[], others: ReadonlySet<string>, filePoin
   return ignored
 }
 
+// Takes out of each wall residue that applies its entries on the length fields of a
+// track an OFP dimension of the wall now names: the dimension in core wins, as
+// another tool added it or moved it there. Each is reported as ignored. A residue
+// the export wrote holds no such entry: its dimensions carry their own.
+function yieldToDimensions (sources: Source[]): IgnoredEntry[] {
+  const ignored: IgnoredEntry[] = []
+  const walls = new Map<string, Source>()
+  for (const s of sources) if (s.list === 'walls' && !walls.has(s.id)) walls.set(s.id, s)
+  const keys = new Map<string, Set<string>>()
+  for (const s of sources) {
+    if (s.list !== 'dimensions') continue
+    const w = walls.get((s.el.of as JsonObject).element as string)
+    if (w === undefined) continue
+    const edge = ((s.el.of as JsonObject).edge ?? 'reference') as Edge
+    const t = trackOf(edge, widthOf(w.el.leftWidth), widthOf(w.el.rightWidth))
+    keys.set(w.id, new Set([...(keys.get(w.id) ?? []), ...trackLengthKeys(t)]))
+  }
+  for (const [id, ks] of keys) {
+    const w = walls.get(id)!
+    if (w.residue === undefined || isMalformed(w.residue) || !w.matched) continue
+    const on = (p: string): boolean => {
+      try {
+        const t = parsePointer(p)
+        return t.length > 1 && t[0] === id && ks.has(t[1])
+      } catch (e) { if (e instanceof PointerError) return false; throw e }
+    }
+    const r = w.residue
+    const kept: Residue = { ...r }
+    const reason = `a dimension of ${id} in core sets that track`
+    if (r.set !== undefined) {
+      kept.set = Object.fromEntries(Object.entries(r.set).filter(([p]) => !on(p)))
+      for (const p of Object.keys(r.set)) if (on(p)) ignored.push({ part: 'set', pointer: p, reason })
+    }
+    if (r.unset !== undefined) {
+      kept.unset = r.unset.filter(p => !on(p))
+      for (const p of r.unset) if (on(p)) ignored.push({ part: 'unset', pointer: p, reason })
+    }
+    w.residue = kept
+  }
+  return ignored
+}
+
 function sourcesOf (read: ReadOfp, names: Names | undefined, ctx: ItemContext): { sources: Source[], setAside: IgnoredEntry[] } {
   const refs = landedOfpElements(read.doc)
   const seen = refs.map(ref => {
@@ -431,13 +487,15 @@ function sourcesOf (read: ReadOfp, names: Names | undefined, ctx: ItemContext): 
   })
   if (names !== undefined) return { sources, setAside: [] }
   const filePoints = (read.fileResidue?.elements ?? []).filter((e): e is JsonObject => isJsonObject(e) && isString(e.id) && e.type === 'point').map(e => e.id as string)
-  return { sources, setAside: setAsideNames(sources, others, filePoints) }
+  return { sources, setAside: [...setAsideNames(sources, others, filePoints), ...yieldToDimensions(sources)] }
 }
 
 // The ids a residue that applies gives back: its element's own, the names in its
 // `ids`, and the element each of its entries names.
 function residueClaims (s: Source): string[] {
   const out = [s.id, ...(s.names ?? []).filter((n): n is string => n !== undefined)]
+  // A dimension's entries are on its wall's line, which its wall names.
+  if (s.list === 'dimensions') return out
   if (s.residue !== undefined && !isMalformed(s.residue)) {
     for (const p of [...Object.keys(s.residue.set ?? {}), ...(s.residue.unset ?? [])]) {
       try {
@@ -547,6 +605,7 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
       const [start, end] = mine
       elements[lineId] = rebuildWall(s.el, lineId, start.point!, end.point!)
       own(lineId, s.id)
+      made(lineId, s, {})
       if (!hosts.has(s.id)) hosts.set(s.id, { line: lineId, start: start.point!, end: end.point!, wall: s.el, height: wallHeight(s.el, read.doc) })
       for (const e of mine) {
         if (!Object.hasOwn(elements, e.point!)) elements[e.point!] = rebuildPoint(e.point!, pointAt.get(e.point!)!)
@@ -628,6 +687,15 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
     elements[liId] = rebuildOpening(s.el, liId, host, ctx)
     own(liId, s.id)
     made(liId, s, { position: 'position', width: 'width', offset: 'inset' })
+  }
+
+  // Dimensions, once every wall is rebuilt: each sets the track its edge names on
+  // the line of the first wall with its id.
+  for (const s of sources) {
+    if (s.list !== 'dimensions') continue
+    const host = hosts.get((s.el.of as JsonObject).element as string)!
+    rebuildDimension(elements[host.line], s.el, host.wall)
+    own(host.line, s.id)
   }
 
   const carriers: Carrier[] = sources.filter(s => s.residue !== undefined).map(s => ({ id: s.id, residue: s.residue!, matched: s.matched }))
@@ -802,6 +870,30 @@ function applyOrder (data: JsonObject, order: Record<string, Json>, notes: Rebui
   }
 }
 
+// The OFP elements that, on the arrays as written, overlap another and are drawn
+// in another order by SimpleDraw than by OFP, each once, in OFP's list order. Taken
+// before the move, while the file is still in OFP's frame. A file the app would
+// refuse has no load to draw.
+function drawnInAnotherOrder (doc: JsonObject, file: JsonObject, madeFrom: ReadonlyMap<string, MadeFrom>): RebuildNotes['order'] {
+  if (refusals(file).length > 0) return []
+  const places = placesOf(loadView(file).view)
+  const byElement = new Map<string, DrawnSource>()
+  for (const [sdId, from] of madeFrom) {
+    const at = places.get(sdId)
+    if (at === undefined || !['walls', 'openings', 'items', 'stairs', 'labels'].includes(from.list)) continue
+    if (from.list === 'walls' && at.el.type !== 'line') continue
+    const key = `${from.list}\u0000${from.index}`
+    const s = byElement.get(key)
+    if (s !== undefined) { s.sd.push(at.el); continue }
+    byElement.set(key, { list: from.list, index: from.index, core: (doc[from.list] as JsonObject[])[from.index], sd: [at.el], place: at.place })
+  }
+  const drawn = drawnOf([...byElement.values()], Array.isArray(doc.walls) ? doc.walls : [])
+  const rank = (list: string): number => FIRST_ID_ORDER.indexOf(list)
+  return disagreeing(drawn).map(i => drawn[i])
+    .sort((a, b) => rank(a.list) - rank(b.list) || a.index - b.index)
+    .map(d => ({ list: d.list, index: d.index, id: typeof d.core.id === 'string' ? d.core.id : undefined }))
+}
+
 // The move, applied to the coordinates of points, items and texts, rounded to
 // OFP's length precision. Nothing else holds an absolute position.
 function applyMove (data: JsonObject, [dx, dy]: [number, number]): void {
@@ -831,6 +923,7 @@ export function rebuild (read: ReadOfp): { file: JsonObject, notes: RebuildNotes
     notConverted: unlandedOfpElements(read.doc),
     rotationsTooLarge: [],
     treadsClamped: [],
+    order: [],
     notCarried: notCarried(read.asRead),
     canvas: { fromView, notABox: canvas.notABox, clamped: canvas.clamped, move: canvas.move },
     ...(read.otherVersion !== undefined ? { otherVersion: read.otherVersion } : {})
@@ -872,6 +965,7 @@ export function rebuild (read: ReadOfp): { file: JsonObject, notes: RebuildNotes
   checkAttachments(file, notes)
   checkReferences(file, rebuilt.elements, rebuilt.madeFrom, notes)
   if (read.fileResidue?.order) applyOrder(data, read.fileResidue.order, notes)
+  notes.order = drawnInAnotherOrder(read.doc, file, rebuilt.madeFrom)
   applyMove(data, canvas.move)
   return { file, notes, asWritten, madeFrom: rebuilt.madeFrom }
 }

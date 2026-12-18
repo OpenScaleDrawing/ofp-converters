@@ -70,10 +70,20 @@ export const WORKTOP_FRAME = 0.001
 export const ITEM_DEFAULT_TOLERANCE = 0.0001
 // Two footprints overlap when they share more than this area (m²).
 export const OVERLAP_AREA = 1e-6
+// A door's swing is drawn, for overlaps, as this many straight pieces a quarter turn.
+export const SWING_ARC_STEPS = 8
 // Of two elements tied exactly in drawing order, the later is drawn in front.
 export const TIE_LATER_IN_FRONT = true
 // A text's drawn width is estimated as its longest line times this many ems.
 export const TEXT_WIDTH_EM = 0.55
+
+// ---- Measurement display -------------------------------------------------------
+
+// A track's offset from its line (m) when neither it nor the drawing states one.
+export const DEFAULT_MEASUREMENT_OFFSET = 0.2
+// A length shorter than this (m) is hidden when neither the track nor the drawing
+// states a minimum.
+export const DEFAULT_MIN_DISPLAY_VALUE = 0.05
 
 // ---- Reading other tools' files (provisional) ----------------------------------------
 

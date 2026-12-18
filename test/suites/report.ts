@@ -101,6 +101,7 @@ const quietNotes = (): RebuildNotes => ({
   notConverted: [],
   rotationsTooLarge: [],
   treadsClamped: [],
+  order: [],
   notCarried: [],
   canvas: { fromView: 'simpledraw.canvas', notABox: false, clamped: false, move: [0, 0] }
 })

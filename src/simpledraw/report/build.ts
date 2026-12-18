@@ -370,6 +370,7 @@ function found (notes: RebuildNotes, asRead: JsonObject): Found[] {
   for (const n of notes.notConverted) add({ key: 'not-converted', ids: [ofpRef(n.list, n.index, n.id)] })
   for (const n of notes.rotationsTooLarge) add({ key: 'rotation-too-large', ids: [ofpRef(n.list, n.index, n.id)] })
   for (const n of notes.treadsClamped) add({ key: 'stair-treads-clamped', ids: [ofpRef(n.list, n.index, n.id)] })
+  for (const n of notes.order) add({ key: 'order', ids: [ofpRef(n.list, n.index, n.id)] })
 
   // Carriers are OFP elements, named by id.
   if (notes.changed.length > 0) add({ key: 'changed-by-another-tool', ids: notes.changed.map(id => ({ id })) })
