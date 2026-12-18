@@ -1,0 +1,150 @@
+{
+  "openfloorplan": "0.0.1",
+  "metadata": {
+    "name": "Twist reads wall"
+  },
+  "displayUnits": "m",
+  "views": [
+    {
+      "id": "simpledraw.canvas",
+      "bounds": [
+        [
+          -10,
+          -10
+        ],
+        [
+          10,
+          -10
+        ],
+        [
+          10,
+          10
+        ],
+        [
+          -10,
+          10
+        ]
+      ]
+    }
+  ],
+  "defaultView": "simpledraw.canvas",
+  "dimensions": [
+    {
+      "id": "l-TrWallB001.primary",
+      "derived": {
+        "from": [
+          0,
+          -4
+        ],
+        "to": [
+          0,
+          0
+        ]
+      },
+      "extensions": {
+        "simpledraw": {
+          "fp": "9b903813ee932381",
+          "unset": [
+            "/l-TrWallB001/primaryLengthOffset"
+          ]
+        }
+      },
+      "offset": -0.2,
+      "of": {
+        "element": "l-TrWallB001",
+        "edge": "right"
+      }
+    }
+  ],
+  "walls": [
+    {
+      "id": "l-TrWallA001",
+      "extensions": {
+        "simpledraw": {
+          "fp": "21bd5b3fdf48e11a",
+          "ids": [
+            "p-TrStartA01",
+            "p-TrCorner01"
+          ]
+        }
+      },
+      "start": [
+        -4,
+        0
+      ],
+      "end": [
+        0,
+        0
+      ],
+      "leftWidth": 0.2,
+      "rightWidth": 0
+    },
+    {
+      "id": "l-TrWallB001",
+      "extensions": {
+        "simpledraw": {
+          "fp": "1cba3fac7e62b008",
+          "ids": [
+            "p-TrStartB01",
+            "p-TrCorner01"
+          ]
+        }
+      },
+      "start": [
+        0,
+        -4.2
+      ],
+      "end": [
+        0,
+        -0.2
+      ],
+      "leftWidth": 0.2,
+      "rightWidth": 0,
+      "connections": [
+        {
+          "at": "end",
+          "to": "l-TrWallA001",
+          "toEnd": "end"
+        }
+      ]
+    }
+  ],
+  "openings": [
+    {
+      "id": "li-TrDoor001",
+      "extensions": {
+        "simpledraw": {
+          "fp": "0822f8908451e5c9",
+          "unset": [
+            "/li-TrDoor001/itemAttributes/offset"
+          ]
+        }
+      },
+      "wall": "l-TrWallB001",
+      "kind": "door",
+      "position": 1,
+      "width": 0.8,
+      "inset": 0,
+      "insetFace": "right",
+      "hingeEnd": "start",
+      "swingSide": "right",
+      "openAngle": 90
+    }
+  ],
+  "extensions": {
+    "simpledraw": {
+      "unset": [
+        "/versionDescription",
+        "/precisionZoomDifference",
+        "/measurementSettings",
+        "/gridOpacity",
+        "/pointSize",
+        "/drawingVR",
+        "/drawingStyle3d",
+        "/drawingOrigin",
+        "/legacyText",
+        "/exportSettings"
+      ]
+    }
+  }
+}
