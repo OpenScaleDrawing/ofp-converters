@@ -478,8 +478,11 @@ export default function suite (s: SuiteContext): Case[] {
         check(doorListed({ height: 2.5 }), 'a door 2.5 m tall')
         check(doorListed({ height: 2.4 + 2e-9 }), 'a door 2e-9 m above 2.4 m')
         check(!doorListed({ height: 2.4 }), 'a door 2.4 m tall')
-        // A door has no sill: a stored base does not raise its head.
+        // A door has no sill: a stored base does not raise its head, and is not read,
+        // so it is not listed at all.
         check(!doorListed({ height: 2.0, base: 1 }), 'a door 2 m tall with base 1')
+        const based = roundTrips(onWall([door('li-OpDoor0001', { base: 1 })]), 'a door with base 1')
+        check(based.report.sections.every(sec => sec.lines.length === 0), `a door with base 1: ${based.reportText}`)
         for (const kind of ['opening', 'arch', 'pocket', 'verticalSliding']) {
           check(doorListed({ doorKind: kind, height: 2.6 }), `a ${kind} door 2.6 m tall`)
           check(!doorListed({ doorKind: kind, height: 2.4 }), `a ${kind} door 2.4 m tall`)

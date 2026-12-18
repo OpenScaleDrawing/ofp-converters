@@ -467,6 +467,8 @@ export const DECLARATIONS: readonly Declaration[] = [
     return line !== undefined && a !== line.start && a !== line.end ? notListed(NOT_READ) : undefined
   })),
   row('window/hinge-opening', when(e => isLineItem(e, 'window') && keyIs(e, 'hinge', 'opening'), notListed(NOT_READ))),
+  // A door stands on the floor: its `base` is no sill.
+  row('door/base', when(e => isLineItem(e, 'door') && keyIs(e, 'base'), notListed(`${NOT_READ}: a door has no sill`))),
   row('doorway/leaf-keys', when(e => isLineItem(e, 'door') && DOORWAY_KINDS.includes(doorKind(e) ?? '') &&
     keyIs(e, 'hinge', 'opening', 'offset', 'percentOpen', 'leaves', 'glazed', 'arrows'), notListed(`${NOT_READ}: a doorway draws no leaf`))),
   // A vertical sliding door shows one plain leaf, whatever it stores.
