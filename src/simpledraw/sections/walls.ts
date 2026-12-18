@@ -101,6 +101,11 @@ export function rebuildWall (wall: JsonObject, id: string, startId: string, endI
   return line
 }
 
+// A separator as SimpleDraw can hold one: a plain dashed hairline at the back.
+export function rebuildSeparator (id: string, startId: string, endId: string): JsonObject {
+  return { id, type: 'line', start: startId, end: endId, draft: false, lineType: 'line', strokeStyle: 'dashed', displayLayer: 'back' }
+}
+
 // A point as the tools write one.
 export function rebuildPoint (id: string, at: Vec): JsonObject {
   return { id, type: 'point', x: at[0], y: at[1], draft: false }

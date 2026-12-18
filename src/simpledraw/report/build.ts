@@ -313,6 +313,9 @@ function joinWords (words: readonly string[]): string {
   return `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`
 }
 
+// The element lines whose wording takes the element's noun.
+const NOUN_LINES: Readonly<Record<string, true>> = Object.fromEntries(IMPORT_KINDS.filter(k => (k.one ?? '').includes('{noun}')).map(k => [k.key, true]))
+
 // What the import noted at the file level, as report lines' raw material.
 function found (notes: RebuildNotes, asRead: JsonObject): Found[] {
   const out: Found[] = []
@@ -389,6 +392,7 @@ function found (notes: RebuildNotes, asRead: JsonObject): Found[] {
 
   for (const r of notes.repairs) add({ key: r.key, ids: r.refs.map(x => ofpRef(x.list, x.index, x.id)), ...(r.list !== undefined ? { list: r.list } : {}), ...(r.detail !== undefined ? { detail: r.detail } : {}) })
   for (const p of notes.problems) add({ key: 'converter-problem', ids: [], detail: p })
+  for (const l of notes.lines) add({ key: l.key, ids: [ofpRef(l.list, l.index, l.id)], ...(Object.hasOwn(NOUN_LINES, l.key) ? { list: l.list } : {}), ...(l.detail !== undefined ? { detail: l.detail } : {}) })
   for (const n of notes.notConverted) add({ key: 'not-converted', ids: [ofpRef(n.list, n.index, n.id)] })
   for (const n of notes.rotationsTooLarge) add({ key: 'rotation-too-large', ids: [ofpRef(n.list, n.index, n.id)] })
   for (const n of notes.treadsClamped) add({ key: 'stair-treads-clamped', ids: [ofpRef(n.list, n.index, n.id)] })

@@ -13,7 +13,7 @@ import { trackOf, type Edge } from './sections/dimensions.ts'
 import { isZeroLength, widthOf } from './sections/walls.ts'
 
 export const LANDED_SIMPLEDRAW: ReadonlySet<string> = new Set(['point', 'wall', 'text', 'opening-on-zero-length-wall', 'door', 'window', 'item', 'text-attached', 'text-reference', 'staircase', 'wall-dimension'])
-export const LANDED_OFP: ReadonlySet<string> = new Set(['view', 'wall', 'opening', 'label', 'item', 'worktop', 'label-attached', 'stair', 'dimension-of'])
+export const LANDED_OFP: ReadonlySet<string> = new Set(['view', 'wall', 'opening', 'label', 'item', 'worktop', 'label-attached', 'stair', 'dimension-of', 'separator', 'room', 'floor-opening'])
 
 // The SimpleDraw kinds in a file that this build does not convert, each once, in
 // the order first met.

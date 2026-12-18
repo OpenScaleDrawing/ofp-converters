@@ -16,7 +16,7 @@ import { applyCarriers, asResidue, isMalformed, PointIds, type ById, type Carrie
 import { ELEMENT_DEFS } from '../../ofp/checks.ts'
 import { ALSO_COVERS, CanonicalError, fingerprint, type ElementKind, type ReadElement } from '../fingerprint.ts'
 import { POINT_SHARING } from '../constants.ts'
-import { rebuildPoint, rebuildWall, widthOf } from '../sections/walls.ts'
+import { rebuildPoint, rebuildSeparator, rebuildWall, widthOf } from '../sections/walls.ts'
 import { rebuildText, rotationTooLarge } from '../sections/text.ts'
 import { hasReference, isShape, referenced, shownContent, tokenContext, tokensShownAsTyped } from '../sections/tokens.ts'
 import { openingContext, rebuildOpening, type RebuiltHost } from '../sections/openings.ts'
@@ -51,6 +51,9 @@ export interface DroppedEntry {
   // was on is not there. Otherwise it could not be placed at all.
   byLoad: boolean
 }
+
+// A report line's element: an OFP element, by its place in the file as read.
+export interface ElementLine { key: string, list: string, index: number, id?: string, detail?: string }
 
 export interface RebuildNotes {
   // Header entries, guards and `order` keys SimpleDraw could not use.
@@ -93,6 +96,8 @@ export interface RebuildNotes {
   // What the file got wrong and the repairs put right, or dropped; and what OFP's
   // checks still find after them, which is a converter bug.
   repairs: RepairFound[]
+  // What an element loses on the way, or holds in another form, by the report's key.
+  lines: ElementLine[]
   droppedElements: DroppedElement[]
   problems: string[]
 }
@@ -147,6 +152,9 @@ export function placementValidator (owners: Map<string, Set<string>>): Validate 
 }
 
 const isString = (v: Json | undefined): v is string => typeof v === 'string'
+
+// The size of a room's name: there is no OFP property to take it from.
+const ROOM_FONT_SIZE = 0.3
 
 // A file-residue `elements` entry kept so far: its place in `elements`, and its array.
 export interface Kept { index: number, list: ElementArray, el: JsonObject }
@@ -525,7 +533,7 @@ interface WallEnd { s: Source, end: End, at: [number, number], name?: string, po
 // for a rebuild whose arrays are not yet in the file's order.
 export interface RebuildOptions { stairPattern?: number, drawingOrder?: boolean }
 
-export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Names, options: RebuildOptions = {}): Rebuilt & { changed: string[], rotationsTooLarge: RebuildNotes['rotationsTooLarge'], treadsClamped: RebuildNotes['treadsClamped'], madeFrom: Map<string, MadeFrom>, worktopsUnmatched: Source[], namesSetAside: IgnoredEntry[] } {
+export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Names, options: RebuildOptions = {}): Rebuilt & { changed: string[], rotationsTooLarge: RebuildNotes['rotationsTooLarge'], treadsClamped: RebuildNotes['treadsClamped'], madeFrom: Map<string, MadeFrom>, worktopsUnmatched: Source[], namesSetAside: IgnoredEntry[], lines: ElementLine[] } {
   const ctx = openingContext(header)
   const ictx = itemContext(header)
   const { sources, setAside } = sourcesOf(read, names, ictx)
@@ -536,7 +544,8 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
   for (const e of read.fileResidue?.elements ?? []) if (isJsonObject(e) && isString(e.id)) ids.claim(e.id, 'elements')
 
   // Wall ends, joined into groups by the corners between them.
-  const walls = sources.filter(s => s.list === 'walls')
+  // Separators are lines with ends too; they share points only with each other.
+  const walls = sources.filter(s => s.list === 'walls' || s.list === 'separators')
   const ends: WallEnd[] = walls.flatMap(s => (['start', 'end'] as const).map((end, k) => {
     const at = s.el[end] as [number, number]
     const name = s.names?.[k]
@@ -546,11 +555,11 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
   const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i])))
   const endOf = new Map(ends.map((e, i) => [`${e.s.by}:${e.end}`, i]))
   const firstById = new Map<string, Source>()
-  for (const s of walls) if (!firstById.has(s.id)) firstById.set(s.id, s)
+  for (const s of walls) if (!firstById.has(`${s.list}:${s.id}`)) firstById.set(`${s.list}:${s.id}`, s)
   for (const s of walls) {
     for (const c of Array.isArray(s.el.connections) ? s.el.connections : []) {
       if (!isJsonObject(c) || (c.at !== 'start' && c.at !== 'end') || (c.toEnd !== 'start' && c.toEnd !== 'end') || !isString(c.to)) continue
-      const other = firstById.get(c.to)
+      const other = firstById.get(`${s.list}:${c.to}`)
       if (other === undefined || other === s) continue
       const a = endOf.get(`${s.by}:${c.at}`)!
       const b = endOf.get(`${other.by}:${c.toEnd}`)!
@@ -588,8 +597,15 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
   const attachedTo = new Map<string, number>()
   const itemIds = new Map<number, string>()
   const treadsClamped: RebuildNotes['treadsClamped'] = []
+  // Report lines for what an element loses, or holds in another form.
+  const lines: ElementLine[] = []
+  const placeOf = (s: Source): Omit<ElementLine, 'key'> => {
+    const index = read.origin?.get(s.list)?.[s.index] ?? s.index
+    const raw = (read.asRead[s.list] as Json[])[index]
+    return { list: s.list, index, ...(isJsonObject(raw) && isString(raw.id) && raw.id !== '' ? { id: raw.id } : {}) }
+  }
   for (const s of sources) {
-    if (s.list === 'walls') {
+    if (s.list === 'walls' || s.list === 'separators') {
       const lineId = usable(s) ? ids.take(s.id) : ids.own(s.id, PREFIX_OF.walls, s.by, s.id)
       const mine = ends.filter(e => e.s === s)
       for (const e of mine) {
@@ -606,15 +622,49 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
         e.point = id
       }
       const [start, end] = mine
-      elements[lineId] = rebuildWall(s.el, lineId, start.point!, end.point!)
+      elements[lineId] = s.list === 'walls' ? rebuildWall(s.el, lineId, start.point!, end.point!) : rebuildSeparator(lineId, start.point!, end.point!)
       own(lineId, s.id)
       made(lineId, s, {})
-      if (!hosts.has(s.id)) hosts.set(s.id, { line: lineId, start: start.point!, end: end.point!, wall: s.el, height: wallHeight(s.el, read.doc) })
+      if (s.list === 'separators') lines.push({ key: 'separator', ...placeOf(s) })
+      if (s.list === 'walls' && !hosts.has(s.id)) hosts.set(s.id, { line: lineId, start: start.point!, end: end.point!, wall: s.el, height: wallHeight(s.el, read.doc) })
       for (const e of mine) {
         if (!Object.hasOwn(elements, e.point!)) elements[e.point!] = rebuildPoint(e.point!, pointAt.get(e.point!)!)
         own(e.point!, s.id)
         made(e.point!, s, { x: e.end, y: e.end })
       }
+    } else if (s.list === 'rooms') {
+      // A room is a text with its name, else its use, at its point: how SimpleDraw
+      // users name rooms. A room with neither writes nothing.
+      const content = isString(s.el.name) ? s.el.name : isString(s.el.use) ? s.el.use : undefined
+      if (isString(s.el.use)) lines.push({ key: 'room-use', ...placeOf(s) })
+      if (isJsonObject(s.el.floorFinish)) lines.push({ key: 'room-finish', ...placeOf(s) })
+      if (content === undefined) { lines.push({ key: 'room-unnamed', ...placeOf(s) }); continue }
+      const textId = usable(s) ? ids.take(s.id) : ids.own(s.id, PREFIX_OF.rooms, s.by, s.id)
+      const [x, y] = s.el.point as [number, number]
+      elements[textId] = { id: textId, type: 'text', x, y, draft: false, content, fontSize: ROOM_FONT_SIZE, angle: 0, color: '#000000' }
+      own(textId, s.id)
+      made(textId, s, { x: 'point', y: 'point' })
+      lines.push({ key: 'room-text', ...placeOf(s) })
+    } else if (s.list === 'floorOpenings') {
+      // A floor opening's outline is a closed chain of plain lines: line k joins
+      // points k and k + 1 of its ring, the last back to the first.
+      const polygon = s.el.polygon as JsonObject
+      const ring = polygon.outer as [number, number][]
+      const lineIds = ring.map((_, k) => (k === 0 && usable(s) ? ids.take(s.id) : k === 0 ? ids.own(s.id, PREFIX_OF.floorOpenings, s.by, `${s.id}:1`) : ids.fresh('l', `${s.id}:${k + 1}`)))
+      const pointIds = ring.map((_, k) => ids.fresh('p', `${s.id}:p${k + 1}`))
+      ring.forEach((at, k) => {
+        elements[pointIds[k]] = rebuildPoint(pointIds[k], at)
+        own(pointIds[k], s.id)
+        made(pointIds[k], s, { x: 'polygon', y: 'polygon' })
+      })
+      ring.forEach((_, k) => {
+        elements[lineIds[k]] = { id: lineIds[k], type: 'line', start: pointIds[k], end: pointIds[(k + 1) % ring.length], draft: false, lineType: 'line', displayLayer: 'back' }
+        own(lineIds[k], s.id)
+        made(lineIds[k], s, {})
+      })
+      lines.push({ key: 'floor-opening-outline', ...placeOf(s) })
+      if (Array.isArray(polygon.holes) && polygon.holes.length > 0) lines.push({ key: 'shape-holes', ...placeOf(s), list: s.list })
+      if (isString(s.el.stair)) lines.push({ key: 'floor-opening-stair', ...placeOf(s) })
     } else if (s.list === 'labels') {
       const textId = usable(s) ? ids.take(s.id) : ids.own(s.id, PREFIX_OF.labels, s.by, s.id)
       // An attached label is placed at its item's centre, the item's position, plus
@@ -704,7 +754,7 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
   const carriers: Carrier[] = sources.filter(s => s.residue !== undefined).map(s => ({ id: s.id, residue: s.residue!, matched: s.matched }))
   const changed = sources.filter(s => s.residue !== undefined && !s.matched && !s.onlyFp).map(s => s.id)
   const rotationsTooLarge = sources.filter(s => s.list === 'labels' && rotationTooLarge(s.el.rotation)).map(s => ({ list: s.list, index: s.index, id: s.id }))
-  return { elements, owners, carriers, changed, rotationsTooLarge, treadsClamped, madeFrom, worktopsUnmatched, namesSetAside: setAside }
+  return { elements, owners, carriers, changed, rotationsTooLarge, treadsClamped, madeFrom, worktopsUnmatched, namesSetAside: setAside, lines }
 }
 
 // The file residue's `elements`: each goes in the array its `type` names, if the
@@ -956,6 +1006,7 @@ export function rebuild (read: ReadOfp, options: RebuildOptions = {}): { file: J
     ...(read.otherVersion !== undefined ? { otherVersion: read.otherVersion } : {}),
     repairs: repairs.found,
     droppedElements: repairs.dropped,
+    lines: [],
     problems: repairs.problems
   }
   const file = header(read, canvas, notes)
@@ -965,6 +1016,7 @@ export function rebuild (read: ReadOfp, options: RebuildOptions = {}): { file: J
   // A worktop that is no run of kitchen units is lost; until the report has its
   // line, it is listed with the elements not converted yet.
   for (const s of rebuilt.worktopsUnmatched) notes.notConverted.push({ list: s.list, index: s.index, id: s.id, kind: 'worktop' })
+  notes.lines = rebuilt.lines
   notes.changed = rebuilt.changed
   notes.rotationsTooLarge = rebuilt.rotationsTooLarge
   notes.treadsClamped = rebuilt.treadsClamped

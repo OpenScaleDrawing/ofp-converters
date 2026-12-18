@@ -89,6 +89,7 @@ function coreValues (c: CaseContext, what: string, ofp: JsonObject, rel: string)
 // What an import notes when nothing is wrong, for the import report's unit cases.
 const quietNotes = (): RebuildNotes => ({
   repairs: [],
+  lines: [],
   droppedElements: [],
   problems: [],
   ignored: [],

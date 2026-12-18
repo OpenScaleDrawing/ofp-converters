@@ -954,6 +954,15 @@
   "ids/text-without-form": {
     "from": 6
   },
+  "import-kinds/floor-openings": {
+    "from": 12
+  },
+  "import-kinds/rooms": {
+    "from": 12
+  },
+  "import-kinds/separators": {
+    "from": 12
+  },
   "import/canvas-view-no-bounds/compare": {
     "from": 13,
     "files": [
