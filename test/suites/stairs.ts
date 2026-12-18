@@ -259,6 +259,21 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
+      // A part whose base is the last one's top within 1e-9 m chains: 0.9e-9 m off,
+      // one staircase; 1.1e-9 m off, two, the second with its own base height.
+      id: 'tolerance/stair-base',
+      run (c) {
+        const pair = (d: number, what: string): ExportResult => roundTrips(drawing([
+          part('i-BsTolA0001', 0, 0, 0, 1, 1.8, { height: 1.2, treads: 6 }),
+          part('i-BsTolB0001', 0, 1.8, 0, 1, 1.8, { height: 1.2, treads: 6, base: 1.2 + d })
+        ]), what)
+        check(stairsOf(pair(0.9e-9, '0.9e-9 m off')).length === 1, 'a base 0.9e-9 m off did not chain')
+        const apart = pair(1.1e-9, '1.1e-9 m off')
+        check(stairsOf(apart).length === 2 && stairOf(apart, 'i-BsTolB0001').baseHeight === 1.2 + 1.1e-9, `a base 1.1e-9 m off: ${show(stairsOf(apart).map(core))}`)
+        c.count(2)
+      }
+    },
+    {
       // A landing 0.0005 m longer than one going after a flight is that flight's top
       // tread: one part. So is one 0.0009 m longer.
       id: 'tolerance/stair-pattern/inside',
@@ -397,7 +412,7 @@ export default function suite (s: SuiteContext): Case[] {
         check(kept(metric, 'staircase').length === 0, 'a staircase with no height is listed')
         // Treads rounded (12.4 → 12) and clamped (2000 → 1000; 0 → 1, a part of one
         // riser): risers as drawn, the stored count back through the residue, listed.
-        for (const [treads, risers] of [[12.4, 12], [2000, 1000]] as const) {
+        for (const [treads, risers] of [[12.4, 12], [12.6, 13], [2000, 1000]] as const) {
           const r = roundTrips(drawing([part('i-FrTreads01', 0, 0, 0, 1, 300, { height: 2.4, treads })]), `treads ${treads}`)
           check((stairOf(r, 'i-FrTreads01').segments as JsonObject[])[0].risers === risers, `treads ${treads}: ${show(stairOf(r, 'i-FrTreads01').segments)}`)
           check(show(kept(r, 'staircase')) === show(['i-FrTreads01']), `treads ${treads} is not listed`)
@@ -410,8 +425,18 @@ export default function suite (s: SuiteContext): Case[] {
           part('i-FrColA0001', 0, 0, 0, 1, 1.8, { height: 1.2, treads: 6, colors3d: { treads: '#F00' } }),
           part('i-FrColB0001', 0, 1.8, 0, 1, 1.8, { height: 1.2, treads: 6, base: 1.2, colors3d: { treads: b } })
         ]), `treads #F00 then ${b}`)
-        sameJson('the tread finish', stairOf(coloured('red'), 'i-FrColA0001').treadFinish, { color: '#ff0000' })
-        check(stairsOf(coloured('red')).length === 1, 'parts coloured #F00 and red do not chain')
+        const red = coloured('red')
+        sameJson('the tread finish', stairOf(red, 'i-FrColA0001').treadFinish, { color: '#ff0000' })
+        check(stairsOf(red).length === 1, 'parts coloured #F00 and red do not chain')
+        check(red.report.sections.every(x => x.lines.length === 0), `the same colour named two ways is reported: ${red.reportText}`)
+        // A colour slot other than the treads' is 3D detail.
+        const rail = roundTrips(drawing([part('i-FrRail0001', 0, 0, 0, 1, 3, { height: 2.4, treads: 12, colors3d: { treads: '#ff0000', rail: '#00ff00' } })]), 'a rail colour')
+        check(show(kept(rail, '3D detail')) === show(['i-FrRail0001']), `a rail colour: ${rail.reportText}`)
+        // A length the two rounded segments do not add up to comes back from them,
+        // with no residue: 1.077 m over 12 treads is 0.9873 and 0.0898 m, which add
+        // up to 1.0771 m.
+        const odd = roundTrips(drawing([part('i-FrOdd00001', 0, 0, 0, 1, 1.077, { height: 2.4, treads: 12 })]), 'a length of 1.077 m')
+        check(stairOf(odd, 'i-FrOdd00001').extensions === undefined, `a length of 1.077 m: ${show(stairOf(odd, 'i-FrOdd00001'))}`)
         check(stairsOf(coloured('#00ff00')).length === 2, 'parts coloured red and green chain')
         // A flat part straight on between two flights is a straight landing.
         const straight = roundTrips(drawing([
@@ -450,7 +475,7 @@ export default function suite (s: SuiteContext): Case[] {
           part('i-FrOneB0001', 0, 1.05, 0, 1, 1.8, { height: 1.2, treads: 6, base: 0.7 })
         ]), 'a part of one riser')
         check(stairsOf(one).length === 2 && stairOf(one, 'i-FrOneA0001').baseHeight === 0.5, `a part of one riser: ${show(stairsOf(one).map(core))}`)
-        c.count(9)
+        c.count(12)
       }
     },
     {
@@ -467,6 +492,14 @@ export default function suite (s: SuiteContext): Case[] {
         const b = stairOf(r, 'i-BpStairB01')
         sameJson('B\'s start', b.from, { stair: 'i-BpStairA01', segment: 1 })
         check(b.baseHeight === undefined && b.direction === 270, `B: ${show(core(b))}`)
+        // Two flat parts on one footprint, facing opposite ways, each with its bottom
+        // edge on the other: the first starts on the second's landing, and the second
+        // has a base height of its own, since starting on the first's would be a loop.
+        const loop = roundTrips(drawing([
+          part('i-BpLoopA001', 0, 0, 0, 1, 1, { height: 0, treads: 1, base: 1 }),
+          part('i-BpLoopB001', 0, 0, Math.PI, 1, 1, { height: 0, treads: 1, base: 1 })
+        ]), 'two landings on each other')
+        sameJson('two landings on each other', stairsOf(loop).map(x => [x.id, x.from ?? null, x.baseHeight ?? null]), [['i-BpLoopA001', { stair: 'i-BpLoopB001', segment: 0 }, null], ['i-BpLoopB001', null, 1]])
         const reads = readsOf('stairs', b, r.ofp, itemContext(drawing([])))
         check(reads.length === 1 && reads[0].id === 'i-BpStairA01' && reads[0].read === 'core' && reads[0].element === stairOf(r, 'i-BpStairA01'), `B's fingerprint reads ${show(reads.map(x => [x.id, x.read]))}, not the staircase it starts on`)
         c.count(1)

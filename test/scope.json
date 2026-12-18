@@ -4755,6 +4755,9 @@
   "tolerance/riser-equality/outside": {
     "from": 10
   },
+  "tolerance/stair-base": {
+    "from": 10
+  },
   "tolerance/stair-chaining/inside": {
     "from": 10
   },
