@@ -253,8 +253,8 @@ function next (run: Run, unused: readonly Part[]): Placed | undefined {
 // footprint (its bottom edge, for a part with risers) along one of `a`'s, the
 // shorter of the two lying on the longer, so that a wider or a narrower part could.
 // Within twice the chaining tolerance: after a flat part, `next` places a part on
-// the edge the run gives it, not on the flat part's own, and each is within the
-// tolerance of that edge, so any part `next` takes after `a` passes this test.
+// the edge the run gives it, not on the flat part's own, and each may be up to the
+// tolerance from that edge.
 function mayFollow (a: Part, b: Part): boolean {
   if (Math.abs(b.base - (a.base + a.height)) > LENGTH_EPSILON) return false
   const ca = cornersOf(a)
