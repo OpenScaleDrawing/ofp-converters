@@ -271,6 +271,8 @@ function tokenCase (units: string): Case {
       sameJson('a red label with its bed deleted', { content: rt.content, reference: rt.reference ?? null, color: rt.color ?? null }, { content: 'Bed 1.4 m', reference: null, color: 'red' })
       const fixedLine = '  1 label whose sizes are now fixed text, because the element it read was changed or removed\n      t-TkRed00001\n'
       check(rb.reportText.includes(fixedLine) && !rb.reportText.includes('changed by another tool'), `a red label with its bed deleted is reported as:\n${rb.reportText}`)
+      // An import of a file the export has just written must not note such a label.
+      check(notesProblems(rb.notes).some(p => p.startsWith('sizesFixed')), `a label whose sizes are now fixed is not a problem for the write-time check: ${show(notesProblems(rb.notes))}`)
       // A template that fills no token shows the label's text with or without its
       // element, so it comes back with its bed deleted.
       const gone = ofpOf(r)
