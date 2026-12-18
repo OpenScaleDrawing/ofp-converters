@@ -10,7 +10,8 @@ import { ELEMENT_ARRAYS, type LoadView } from './load.ts'
 import { simpledrawKinds } from './kinds.ts'
 import { wallJoins } from './sections/joins.ts'
 import { freePoints } from './sections/points.ts'
-import { forwardText } from './sections/text.ts'
+import { coreAttachment, forwardText } from './sections/text.ts'
+import { referenced, tokenContext } from './sections/tokens.ts'
 import { arrowsOff, belowLeastHeight, forwardOpening, hasCoreForm, headAboveWall, hostOf, leafClamped, openingContext, overhangs } from './sections/openings.ts'
 import { coordsOf, forwardWall, isWallLine, lineIsZeroLength, pointsById } from './sections/walls.ts'
 import { UNIT_TYPES, forwardItem, hasCoreForm as itemHasCoreForm, itemContext, itemListed } from './sections/items.ts'
@@ -35,6 +36,9 @@ export interface Forward {
   listed: Map<string, Set<string>>
   // The kitchen units converted with no worktop written over them.
   noWorktop: Set<string>
+  // Texts not converted because an element they need is not: the element an
+  // attachment moves with, or the one a reference fills tokens from, by text id.
+  needs: Map<string, string>
 }
 
 const isUnit = (it: JsonObject): boolean => typeof it.itemType === 'string' && UNIT_TYPES.has(it.itemType)
@@ -100,17 +104,41 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
   }
 
   // A text whose `fontSize` is 0 or less has no core form (OFP's label size is
-  // above 0): it is kept whole.
+  // above 0): it is kept whole. A text attached to an item converted with a core
+  // form is a label attached to it; one attached to anything else is placed where
+  // it is drawn, its attachment left to the residue. A text is not converted when
+  // an element it needs is not: the item it moves with, or the element whose sizes
+  // fill its tokens when that is an item (a shape's tokens are read from its
+  // outline).
   const noSize = new Set<string>()
+  const needs = new Map<string, string>()
+  const tctx = tokenContext(view)
+  const itemKinds = new Map(simpledrawKinds(view).filter(k => k.list === 'items').map(k => [k.index, k.kinds]))
+  const withCore = new Map<string, JsonObject>()
+  arr(view, 'items').forEach((it, i) => {
+    if ((itemKinds.get(i) ?? []).includes('item') && include('items', it) && itemHasCoreForm(it)) withCore.set(it.id as string, it)
+  })
   const kinds = new Map(simpledrawKinds(view).filter(k => k.list === 'texts').map(k => [k.index, k.kinds]))
+  const listOf = (el: JsonObject): string | undefined => ELEMENT_ARRAYS.find(list => arr(view, list).includes(el))
+  const notIncluded = (el: JsonObject | undefined): boolean => {
+    const list = el === undefined ? undefined : listOf(el)
+    return el !== undefined && list !== undefined && !include(list, el)
+  }
   arr(view, 'texts').forEach((t, i) => {
-    if (!(kinds.get(i) ?? []).includes('text') || !include('texts', t)) return
+    const k = kinds.get(i) ?? []
+    if (!['text', 'text-attached', 'text-reference'].some(x => k.includes(x)) || !include('texts', t)) return
+    const id = t.id as string
+    const target = isJsonObject(t.attachment) && typeof t.attachment.target === 'string' ? tctx.elements.get(t.attachment.target) : undefined
+    const ref = referenced(t, tctx)
+    if (notIncluded(target)) { needs.set(id, target!.id as string); return }
+    if (ref?.type === 'item' && notIncluded(ref)) { needs.set(id, ref.id as string); return }
     if ((t.fontSize as number) <= 0) {
-      noSize.add(t.id as string)
-      count('texts of no size', t.id as string)
+      noSize.add(id)
+      count('texts of no size', id)
       return
     }
-    converted.push({ list: 'labels', core: forwardText(t), sdIds: [t.id as string] })
+    const attach = coreAttachment(t, target !== undefined ? withCore.get(target.id as string) : undefined)
+    converted.push({ list: 'labels', core: forwardText(t, tctx, attach), sdIds: [id] })
   })
 
   // Furniture, and the worktops of its kitchen units. An item with no type to name
@@ -118,7 +146,6 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
   // kept whole. A kitchen unit no worktop is written over is counted under 3D
   // detail: SimpleDraw draws a worktop slab on it, and core has none.
   const ictx = itemContext(view)
-  const itemKinds = new Map(simpledrawKinds(view).filter(k => k.list === 'items').map(k => [k.index, k.kinds]))
   const noItemForm = new Set<string>()
   const itemCores = new Map<string, JsonObject>()
   const items: JsonObject[] = []
@@ -163,5 +190,5 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
       if (list === 'lineItems') count('openings', id)
     }
   }
-  return { converted, held, listed, noWorktop }
+  return { converted, held, listed, noWorktop, needs }
 }

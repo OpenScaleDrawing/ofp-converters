@@ -29,7 +29,7 @@ import {
 import {
   DEFAULT_CANVAS, GUARDED_KEYS, canvasSource, entryKey, outsideHeaderDomain, rebuildHeader, type Canvas
 } from '../sections/envelope.ts'
-import { landedOfpElements, unlandedOfpElements } from '../landed.ts'
+import { firstElement, landedOfpElements, unlandedOfpElements } from '../landed.ts'
 import type { IgnoredEntry } from '../file-residue.ts'
 import { notCarried, type NotCarried } from './not-carried.ts'
 import type { ReadOfp } from './read.ts'
@@ -242,8 +242,22 @@ export const NO_WORKTOP_KEY = '#worktop'
 // The other elements an element's rebuild reads, for its fingerprint: an
 // opening's wall's widths, the wall found by id in `doc`, absent if none; a
 // kitchen unit's worktop, the first in `doc` that rests on it, absent if none (the
-// unit's top in the drawing's context, `ctx`).
+// unit's top in the drawing's context, `ctx`); an attached label's element, what
+// its centre is computed from, the element its attachment resolves to, absent if
+// none.
 export function readsOf (list: string, el: JsonObject, doc: JsonObject, ctx: ItemContext): ReadElement[] {
+  if (list === 'labels') {
+    const a = el.attachment
+    if (!isJsonObject(a) || !isString(a.element)) return []
+    const row = ALSO_COVERS.find(r => r.kind === 'label' && r.relation === 'attachment-target')!
+    const target = firstElement(doc, a.element)
+    return [{
+      id: a.element,
+      kind: (target === undefined ? 'item' : ELEMENT_DEFS[target.list]) as ElementKind,
+      element: target === undefined ? undefined : target.el as JsonObject,
+      read: row.read
+    }]
+  }
   if (list === 'items') {
     const type = sdTypeOf(el)
     if (type === undefined || (type.itemType !== 'kitchenCabinet' && type.itemType !== 'kitchenSink')) return []
@@ -388,6 +402,10 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
   const units: OfpUnit[] = []
   // The first wall with each OFP id, as rebuilt: the wall an opening names.
   const hosts = new Map<string, RebuiltHost>()
+  // Each attached text, with the list index of the item it is attached to; each
+  // item's SimpleDraw id, by its list index.
+  const attachedTo = new Map<string, number>()
+  const itemIds = new Map<number, string>()
   for (const s of sources) {
     if (s.list === 'walls') {
       const lineId = usable(s) ? ids.take(s.id) : ids.own(s.id, PREFIX_OF.walls, s.by, s.id)
@@ -416,11 +434,19 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
       }
     } else if (s.list === 'labels') {
       const textId = usable(s) ? ids.take(s.id) : ids.own(s.id, PREFIX_OF.labels, s.by, s.id)
-      elements[textId] = rebuildText(s.el, textId)
+      // An attached label is placed at its item's centre, the item's position, plus
+      // its offset; the item's SimpleDraw id is known once the items are rebuilt.
+      const target = isJsonObject(s.el.attachment) ? firstElement(read.doc, s.el.attachment.element as string) : undefined
+      if (target !== undefined) {
+        const centre = (target.el as JsonObject).position as [number, number]
+        elements[textId] = rebuildText(s.el, textId, { id: '', centre })
+        attachedTo.set(textId, target.index)
+      } else elements[textId] = rebuildText(s.el, textId)
       own(textId, s.id)
-      made(textId, s, { x: 'position', y: 'position', fontSize: 'size' })
+      made(textId, s, target !== undefined ? { x: 'attachment', y: 'attachment', fontSize: 'size' } : { x: 'position', y: 'position', fontSize: 'size' })
     } else if (s.list === 'items') {
       const itemId = usable(s) ? ids.take(s.id) : ids.own(s.id, PREFIX_OF.items, s.by, s.id)
+      if (!itemIds.has(s.index)) itemIds.set(s.index, itemId)
       const type = sdTypeOf(s.el)!
       const it = rebuildItem(s.el, itemId, type, ictx)
       elements[itemId] = it
@@ -429,6 +455,14 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
       const u = ofpUnit(itemId, s.el, ictx)
       if (u !== undefined) units.push(u)
     }
+  }
+
+  // Attachments, once every item is rebuilt: each to the item's SimpleDraw id.
+  for (const [textId, index] of attachedTo) {
+    const a = elements[textId].attachment as JsonObject
+    const itemId = itemIds.get(index)!
+    a.target = itemId
+    a.deps = [itemId]
   }
 
   // Worktops, once every item is rebuilt: each that is a run of kitchen units gives

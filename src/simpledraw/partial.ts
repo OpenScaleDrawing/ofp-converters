@@ -46,7 +46,8 @@ export function partialExport (input: string | JsonObject, declarations: readonl
   const fw = forward(lv, include)
 
   // A door or window goes with its wall: one on a wall that is not converted, or
-  // not held, is skipped.
+  // not held, is skipped. A text goes with the item it moves with, and the item
+  // whose sizes fill its tokens.
   const lines = new Map((Array.isArray(data.lines) ? data.lines : []).filter(isJsonObject).map(l => [l.id, l]))
   const heldIds = new Set(fw.held.map(el => el.id as string))
   const skipped: PartialExport['skipped'] = []
@@ -56,6 +57,7 @@ export function partialExport (input: string | JsonObject, declarations: readonl
   for (const c of classified) {
     if (!landed(c.kinds) || c.id === undefined) continue
     if (heldIds.has(c.id)) { converted.push(c.id); continue }
+    if (c.list === 'texts' && fw.needs.has(c.id)) skipped.push({ id: c.id, needs: fw.needs.get(c.id)! })
     if (c.list === 'lineItems' && !done.has(c.id)) {
       const line = (data.lineItems as JsonObject[])[c.index].line as string
       if (lines.has(line) && !done.has(line)) skipped.push({ id: c.id, needs: line })

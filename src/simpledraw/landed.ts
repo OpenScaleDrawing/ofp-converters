@@ -4,14 +4,14 @@
 // converted yet, rather than drop them silently. The kind names are those of
 // kinds.ts. This file goes once every kind is converted.
 
-import { validateElement } from '../ofp/checks.ts'
+import { ELEMENT_DEFS, validateElement } from '../ofp/checks.ts'
 import { isJsonObject, type Json } from '../util/json.ts'
 import { ofpKinds, simpledrawKinds } from './kinds.ts'
 import { isZeroLength } from './sections/walls.ts'
 import { sdTypeOf } from './sections/items.ts'
 
-export const LANDED_SIMPLEDRAW: ReadonlySet<string> = new Set(['point', 'wall', 'text', 'opening-on-zero-length-wall', 'door', 'window', 'item'])
-export const LANDED_OFP: ReadonlySet<string> = new Set(['view', 'wall', 'opening', 'label', 'item', 'worktop'])
+export const LANDED_SIMPLEDRAW: ReadonlySet<string> = new Set(['point', 'wall', 'text', 'opening-on-zero-length-wall', 'door', 'window', 'item', 'text-attached', 'text-reference'])
+export const LANDED_OFP: ReadonlySet<string> = new Set(['view', 'wall', 'opening', 'label', 'item', 'worktop', 'label-attached'])
 
 // The SimpleDraw kinds in a file that this build does not convert, each once, in
 // the order first met.
@@ -38,16 +38,36 @@ function notYet (list: string, el: Json): boolean {
   return false
 }
 
+// The element an OFP reference names: the first element with the id, its lists
+// taken in OFP's order, as a reference resolves to the first of two elements with
+// one id.
+export function firstElement (doc: unknown, id: string): { list: string, index: number, el: Json } | undefined {
+  if (typeof doc !== 'object' || doc === null || Array.isArray(doc)) return undefined
+  for (const list of Object.keys(ELEMENT_DEFS)) {
+    const arr = (doc as Record<string, Json>)[list]
+    if (!Array.isArray(arr)) continue
+    const index = arr.findIndex(el => isJsonObject(el) && el.id === id)
+    if (index >= 0) return { list, index, el: arr[index] }
+  }
+  return undefined
+}
+
 // The OFP elements of a file that this build does not convert: list, index, id
 // and kind. A top-level array OFP does not define holds no OFP elements. An
 // opening is converted only on a wall that is, the first wall with its id (OFP:
 // a reference resolves to the first of two elements with one id): the repair that
-// drops one whose wall is missing comes later in the build.
+// drops one whose wall is missing comes later in the build. Likewise an attached
+// label is converted only when the element it is attached to is an item that is,
+// and it follows that item's position only: the repairs for a dangling attachment,
+// the rules for other elements and for following an item's rotation come later.
 export function unlandedOfpElements (doc: unknown): OfpElementRef[] {
   const out: OfpElementRef[] = []
   const openings: OfpElementRef[] = []
-  // The first wall with each id, and whether it converts.
+  const attached: OfpElementRef[] = []
+  // The first wall with each id, and whether it converts; the items that convert,
+  // by list index.
   const walls = new Map<string, boolean>()
+  const items = new Set<number>()
   for (const el of ofpKinds(doc)) {
     if (el.kinds.some(k => k.startsWith('unknown:list-'))) continue
     const kind = el.kinds.find(k => !LANDED_OFP.has(k))
@@ -57,12 +77,20 @@ export function unlandedOfpElements (doc: unknown): OfpElementRef[] {
     else {
       converts = true
       if (el.list === 'openings') openings.push({ list: el.list, index: el.index, id: el.id, kind: el.kinds[0] })
+      if (el.kinds[0] === 'label-attached') attached.push({ list: el.list, index: el.index, id: el.id, kind: el.kinds[0] })
+      if (el.list === 'items') items.add(el.index)
     }
     if (el.list === 'walls' && el.id !== undefined && !walls.has(el.id)) walls.set(el.id, converts)
   }
   for (const o of openings) {
     const wall = ((doc as Record<string, Json[]>).openings[o.index] as Record<string, Json>).wall
     if (typeof wall !== 'string' || walls.get(wall) !== true) out.push(o)
+  }
+  for (const l of attached) {
+    const a = ((doc as Record<string, Json[]>).labels[l.index] as Record<string, Json>).attachment as Record<string, Json>
+    const target = typeof a.element === 'string' ? firstElement(doc, a.element) : undefined
+    const follows = a.follows === undefined || a.follows === 'position'
+    if (target === undefined || target.list !== 'items' || !items.has(target.index) || !follows) out.push(l)
   }
   return out.sort((a, b) => listRank(doc, a.list) - listRank(doc, b.list) || a.index - b.index)
 }
