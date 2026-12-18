@@ -196,7 +196,12 @@ export default function suite (s: SuiteContext): Case[] {
           check((w.elevation ?? 0.9) === 0.9 && w.thickness === undefined, `${w.id as string}: elevation ${show(w.elevation)}, thickness ${show(w.thickness)}`)
           sameJson(`${w.id as string}'s finish`, w.finish, { color: '#708090' })
         }
-        // The lone unit: x 3.4 to 4.0, y -1.0255 to -0.6255.
+        // The L: along the south wall, x from 0.62121 (i-nrettIe8M5's west end) to
+        // 4.0, y -3.8 to -3.2; up the east wall, x 3.4 to 4.0, to y -2.6. The
+        // 1.5 mm and 1 mm overlaps and the 1.5 mm gap between the south units are
+        // closed. Rounded to 0.1 mm.
+        check(corners((ws[0].polygon as JsonObject).outer) === corners([[0.6212, -3.8], [4, -3.8], [4, -2.6], [3.4, -2.6], [3.4, -3.2], [0.6212, -3.2]]), `i-1UVTBatkkT.worktop: ${show(ws[0].polygon)}`)
+        // The lone unit, turned a quarter: x 3.4 to 4.0, y -1.0255 to -0.6255.
         check(corners((ws[1].polygon as JsonObject).outer) === corners(rectangle(3.4, -1.0255, 4, -0.6255)), `i-ChW7vHl6Nu.worktop: ${show(ws[1].polygon)}`)
         c.count(ws.length)
       }
@@ -269,7 +274,7 @@ export default function suite (s: SuiteContext): Case[] {
     },
     {
       // A worktop's elevation is its top surface and its underside is elevation
-      // less thickness (OFP 18.4). A 0.04 m worktop on 0.87 m units has its top at
+      // less thickness, in OFP. A 0.04 m worktop on 0.87 m units has its top at
       // 0.91 m: it rests on them. The same worktop with its top at 0.9 m would sink
       // 0.01 m into them: it does not. Units raised 0.1 m off the floor take a
       // worktop 0.1 m higher.

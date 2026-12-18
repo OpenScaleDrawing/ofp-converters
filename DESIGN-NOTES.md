@@ -657,6 +657,77 @@ context: the units family (`ft` and `in` are imperial: 80 in doors, 32 in sills,
   0 or less, a negative sill) is kept whole in the file residue's `elements`, as one
   on a wall of no length is, and listed as drawn differently.
 
+## Items
+
+A furniture item (`sections/items.ts`) becomes an OFP item at its centre, with its
+width and length as OFP's width and depth and its angle as a clockwise rotation.
+Its OFP type comes from the type table, and its SimpleDraw type is kept as the
+`catalogId`, with `vendor: "simpledraw"`, so the exact type comes back from core;
+an item of a type the converter does not know is `other`, named by its type. A
+bath sits along a wall, its back at local +x rather than +y, so its width and
+depth swap and its rotation is a quarter turn less.
+
+- **3D values** resolve as the app draws them: the item's own, else the drawing's
+  3D style (`counterHeight`, `wallCabinetBase`, `wallCabinetHeight`, the colour
+  keys), else the app's default for the units family. Types the app draws at a fixed
+  height take it whatever they store; a toilet, sofa or armchair has a fixed height
+  the format does not state, so core has none. An extractor hood's underside is
+  drawn no higher than 2.3 m.
+- **Colour.** `finish.color` is the primary slot's resolved colour (the part a
+  person would name: a bed's frame, a wardrobe's carcass, a kitchen unit's door).
+  Where the format states no default for that slot (table and hob surfaces,
+  appliance bodies), core has a finish only when the item sets one.
+- **Kitchen units.** A unit's SimpleDraw height is the top of its worktop slab; an
+  OFP unit's excludes the worktop, so core's height is 0.03 m less, and the rebuild
+  adds it back as the shortest decimal that gives core's height again.
+- `hinge: "right"` on a unit with doors is `mirror: true`, and back.
+- **Back.** The rebuild writes what the app's tool places (a wardrobe's two hinged
+  doors, an oven's "O"; a table with no chairs, since another tool's chairs are
+  items of their own), plus each 3D value that is not the drawing's: a height or a
+  height off the floor more than 0.0001 m from the default (1e-9 m more for
+  floating-point error), a primary colour other than the default. An OFP type
+  SimpleDraw lacks a counterpart for is drawn as the nearest it has (a desk as a
+  table, a fridge as a fridge-freezer with one door).
+- **Listed:** tables drawn with chairs, appliance marks, units with door or drawer
+  fronts, hobs with burners, items of an unknown type, and 3D detail (a part colour
+  other than the primary and the worktop, drawer and shelf counts).
+- An item OFP cannot hold (no centre, or a width or length of 0 or less) is kept
+  whole in the file residue's `elements`.
+- On import, an item hosted on a wall, and one of a type SimpleDraw has no
+  counterpart for, are not converted yet: they are listed, not dropped.
+
+## Worktops
+
+SimpleDraw has no worktop element: in 3D every kitchen cabinet and sink gets a
+0.03 m slab whose top is the unit's height. OFP keeps worktops apart, and a
+worktop's `elevation` is its **top** surface, its underside `elevation` less
+`thickness` (default 0.9 and 0.03), resting on units whose height excludes it
+(`sections/worktops.ts`).
+
+- **Forward.** Units whose footprints meet, at one top (height off the floor plus
+  height) and in one worktop colour, are a run, and each run is one worktop: the
+  outline of its footprints taken together, at their top, in their colour, with
+  OFP's default thickness, which is SimpleDraw's slab. Its id is the run's first
+  unit's in `items`, with `.worktop`. Footprints meet when they are no more than
+  0.005 m apart (or overlapping) and alongside each other for more than that, in one
+  frame (their rotations a whole number of quarter turns apart): footprints that
+  meet only at a corner make no outline OFP can hold. The outline closes gaps and
+  overlaps up to 0.005 m by moving nearly equal edges onto one another.
+- **Back.** A worktop is absorbed into the units it is: of the units under its
+  outline whose top its underside rests on (within 0.0001 m), the ones that meet one
+  another, when they make one run whose outline is the worktop's within 0.005 m.
+  Each then takes the worktop's colour as its worktop colour, unless that is the
+  drawing's default. A worktop that is no run of units is not converted yet.
+- Every worktop the forward rule writes must be one the backward rule absorbs into
+  exactly its own run, with every unit in the drawing in play: a run whose worktop
+  would not be (its units make no single outline, or lie under another run's) gets
+  one worktop per unit, and a unit whose own would not be gets none.
+- A unit's fingerprint covers the worktop it lies under (the first whose outline
+  holds its footprint): another tool recolouring or reshaping that worktop is an
+  edit to the unit, so the unit's residue does not restore the old colour over it.
+- A worktop makes no SimpleDraw element, so it carries no residue: what it does not
+  give back, its units carry.
+
 ## Texts
 
 A text with neither an `attachment` nor a `reference` becomes a label at its `x`,
