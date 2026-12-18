@@ -489,34 +489,28 @@
     "from": 10
   },
   "forward/stair-pattern-00005/report": {
-    "from": 12,
-    "deferred": "a SimpleDraw file cannot build a landing that follows a flight within the stair-pattern tolerance, so this export never reaches it; the import fixture stair-pattern-00005 tests that case in its place",
+    "from": 10,
     "files": [
       "test/expected/reports/forward/stair-pattern-00005.txt"
     ]
   },
   "forward/stair-pattern-00005/round-trip": {
-    "from": 12,
-    "deferred": "a SimpleDraw file cannot build a landing that follows a flight within the stair-pattern tolerance, so this export never reaches it; the import fixture stair-pattern-00005 tests that case in its place"
+    "from": 10
   },
   "forward/stair-pattern-00005/validation": {
-    "from": 12,
-    "deferred": "a SimpleDraw file cannot build a landing that follows a flight within the stair-pattern tolerance, so this export never reaches it; the import fixture stair-pattern-00005 tests that case in its place"
+    "from": 10
   },
   "forward/stair-pattern-005/report": {
-    "from": 12,
-    "deferred": "a SimpleDraw file cannot build a landing that follows a flight outside the stair-pattern tolerance, so this export never reaches it; the import fixture stair-pattern-005 tests that case in its place",
+    "from": 10,
     "files": [
       "test/expected/reports/forward/stair-pattern-005.txt"
     ]
   },
   "forward/stair-pattern-005/round-trip": {
-    "from": 12,
-    "deferred": "a SimpleDraw file cannot build a landing that follows a flight outside the stair-pattern tolerance, so this export never reaches it; the import fixture stair-pattern-005 tests that case in its place"
+    "from": 10
   },
   "forward/stair-pattern-005/validation": {
-    "from": 12,
-    "deferred": "a SimpleDraw file cannot build a landing that follows a flight outside the stair-pattern tolerance, so this export never reaches it; the import fixture stair-pattern-005 tests that case in its place"
+    "from": 10
   },
   "forward/text-on-stair/fingerprint-reads-stair": {
     "from": 10
