@@ -14,6 +14,7 @@ const EXPORTS = [
   'drawStair',
   'drawWindow',
   'drawingBounds',
+  'offsetForSide',
   'writeSvgDocument',
   'writeSvgFragment'
 ]

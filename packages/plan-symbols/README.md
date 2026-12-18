@@ -85,6 +85,15 @@ caller's; no position depends on the line width. Lines an opening draws over
 the wall fill beside its gap are stroked in `inWall` (default: `background`),
 so they show on a dark wall.
 
+A stroke may carry a `side` (`inside` or `outside`): its geometry is still
+the measured shape, and the ink sits on that side of it. A writer draws such
+a stroke with `offsetForSide(primitive, width)`, passing the width it
+actually draws, and draws the result centred; it returns the primitive
+unchanged when the stroke is centred or the shape cannot be moved exactly.
+`writeSvgFragment` does this itself. A stroke may also carry `role`,
+`weight` and `artwork`, and a fill or text its `role`, saying what the line
+is, for a renderer that restyles by meaning; all are optional.
+
 A branching stair is several staircases, each drawn alone and placed at its
 own start.
 

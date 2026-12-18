@@ -6,12 +6,13 @@
 // run time by the api suite.
 
 import type * as api from '../src/index.ts'
+import type * as format from '../src/format/format.ts'
 import type {
-  ArcPrimitive, Bounds, CirclePrimitive, DashName, DoorKind, DoorParams, FillPaint, LinePrimitive,
+  ArcPrimitive, Bounds, CirclePrimitive, DashName, DoorKind, DoorParams, FillPaint, FillRole, LinePrimitive,
   Note, NoteCode, OfpOpeningInput, OfpStairInput, OfpStairSegment, OpeningKind, PartName,
   PathPrimitive, PathSegment, Placement, PolylinePrimitive, Primitive, ShapePrimitive,
-  StairDrawing, StairParams, StairSegment, StrokePaint, SvgFragmentOptions, SymbolDrawing,
-  SymbolPaint, TextPrimitive, Vec, WindowOperation, WindowParams
+  StairDrawing, StairParams, StairSegment, StrokePaint, StrokeRole, StrokeSide, SvgFragmentOptions, SymbolDrawing,
+  SymbolPaint, TextPrimitive, Vec, Weight, WindowOperation, WindowParams
 } from '../src/index.ts'
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false
@@ -19,7 +20,7 @@ type Assert<T extends true> = T
 
 /** Every exported type, by name. */
 export type ExportedTypes = [
-  Vec, Placement, DashName, StrokePaint, FillPaint, PartName,
+  Vec, Placement, DashName, StrokePaint, FillPaint, PartName, StrokeSide, StrokeRole, FillRole, Weight,
   LinePrimitive, PolylinePrimitive, ArcPrimitive, CirclePrimitive, PathSegment, PathPrimitive,
   TextPrimitive, ShapePrimitive, Primitive, Bounds, SymbolDrawing, StairDrawing, NoteCode, Note,
   SymbolPaint, OpeningKind, OfpOpeningInput, OfpStairSegment, OfpStairInput,
@@ -34,6 +35,7 @@ export type Signatures = [
   Assert<Equal<typeof api.drawStair, (params: StairParams, paint?: SymbolPaint) => StairDrawing>>,
   Assert<Equal<typeof api.drawingBounds, (primitives: readonly Primitive[]) => Bounds | null>>,
   Assert<Equal<typeof api.writeSvgFragment, (d: SymbolDrawing, options?: SvgFragmentOptions) => string>>,
+  Assert<Equal<typeof api.offsetForSide, (primitive: Primitive, width: number) => Primitive>>,
   Assert<Equal<typeof api.writeSvgDocument, (d: SymbolDrawing, options?: { padding?: number, pixelsPerMetre?: number, decimals?: number, placement?: Placement }) => string>>,
   Assert<Equal<typeof api.NOTE_CODES, readonly NoteCode[]>>,
   Assert<Equal<typeof api.DASH_PATTERNS, Readonly<Record<DashName, readonly number[]>>>>
@@ -42,9 +44,22 @@ export type Signatures = [
 /** The shapes a renderer relies on, member by member. */
 export type RendererShapes = [
   Assert<Equal<Note, { code: NoteCode, message: string }>>,
-  Assert<Equal<SymbolPaint, { stroke?: string, fill?: string | null, background?: string | null, inWall?: string | null, width?: number, dash?: DashName }>>,
+  Assert<Equal<SymbolPaint, { stroke?: string, fill?: string | null, background?: string | null, inWall?: string | null, width?: number, dash?: DashName, side?: StrokeSide }>>,
+  Assert<Equal<StrokePaint, { color: string, width: number, dash: DashName, side?: StrokeSide, role?: StrokeRole, weight?: Weight, artwork?: true }>>,
+  Assert<Equal<FillPaint, { color: string, role?: FillRole }>>,
+  Assert<Equal<TextPrimitive['role'], 'label' | undefined>>,
   Assert<Equal<OfpOpeningInput['wall'], { leftWidth: number, rightWidth: number, height: number }>>,
   Assert<Equal<OfpOpeningInput['jambs'], { start?: boolean, end?: boolean } | undefined>>
+]
+
+/** The package's paint words are the shared format's, so a role or side
+ *  passes between them unchanged. */
+export type SameWords = [
+  Assert<Equal<StrokeSide, format.StrokeSide>>,
+  Assert<Equal<StrokeRole, format.StrokeRole>>,
+  Assert<Equal<FillRole, format.FillRole>>,
+  Assert<Equal<Weight, format.Weight>>,
+  Assert<Equal<DashName, import('../src/format/support.ts').StrokeStyle>>
 ]
 
 /** Every note code: the type checker refuses a missing key and an extra one. */

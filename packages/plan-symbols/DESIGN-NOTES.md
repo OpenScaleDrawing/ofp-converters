@@ -115,6 +115,115 @@ to reject; the library's own drawings never hold one. A
 document whose size would not be a finite number uses the default padding and
 scale, or failing that an empty frame, and says so in a comment.
 
+A stroke with a `side` is written centred on its shape moved by half the
+width written (`offsetForSide`); a filled shape with a moved stroke is
+written as two elements, its fill on the measured shape and then its stroke,
+so the fill never shrinks with the pen. Non-scaling strokes have no width in
+metres, so they are written centred: a one-pixel line shows no side.
+
+## The shared format
+
+Item symbols, the compass rose and the scale bar are written as definitions
+in SimpleDraw's vector item format, copied into `src/format/` and laid out as
+SimpleDraw lays it out, so a definition copies between the two with only its
+import specifiers changed. The rule that makes that true is tested
+(`format-imports`): every file under `src/format/` imports only from
+`src/format/`, never from the rest of the package. What SimpleDraw's files
+import from elsewhere in SimpleDraw is carried in `src/format/support.ts`.
+Every change from SimpleDraw's format is recorded in `FORMAT-NOTES.md`, which
+is the only bridge between the two copies: they will drift, and the notes say
+how to bring each change across.
+
+`src/format/definitions/` holds the definitions; test fixtures in the format
+live under `test/fixtures/format/`, never there.
+
+## Paint by role: the mapping
+
+Definitions here paint by role (`outline`, `detail`, `hidden`, `mark`; fills
+`ink` and `ground`; text `label`) and never by colour, so the caller's paint
+applies to every symbol alike. `src/ofp/mapping.ts` is the one place role
+paint becomes literal paint:
+
+- Colour is the paint's `stroke`, dash the paint's `dash`, except `hidden`,
+  which is always dashed: it is dashed by meaning.
+- Widths by weight: `nominal` is the paint's `width` (default 0.01 m), `fine`
+  `min(nominal, 0.004)` and `ultraFine` `min(0.75 · nominal, 0.004)`: the
+  interior and arrow widths openings use. A stroke whose definition gives its
+  own width is an artwork pen (a pictogram's) and keeps it, marked
+  `artwork: true`.
+- An item's `ink` fill is the stroke colour: an item's own `style.fill` fills
+  its rectangle under the symbol (the renderer draws that), so the symbol's
+  solid parts follow the line colour. The compass rose's and scale bar's
+  `ink` is the paint's `fill`; with none, the shape's outline is stroked
+  instead, nominal and centred, as a leaf is. `ground` is the paint's
+  `background`, and with none it is not drawn.
+- The definition's line-width inputs are set from the same widths, so
+  geometry placed by the pen and the pen itself never disagree.
+- **The caller's side** (`paint.side`) is for items only: it replaces the
+  definition's side on every `outline` stroke of a closed shape. Details,
+  hidden lines and marks keep theirs, and other symbols ignore it, silently.
+  An unknown value is ignored with `unknown-value`, as an unknown dash is.
+
+## Lowering
+
+`src/ofp/lower.ts` turns a definition's drawing into this package's
+primitives, so callers see the same kinds for every symbol: polygons become
+closed polylines, rounded rectangles closed paths of lines and arcs, cubics
+open paths of cubic segments, and ellipses paths of cubics (one per quarter
+turn of parameter, a radial error of about 3·10⁻⁴ of the radius). An ellipse
+or elliptical arc whose radii are equal lowers to a circle or an arc, so its
+side can still be placed exactly. Text keeps its point, takes its anchor from
+its alignment, and is not turned; `fitWidth` is ignored and `height` used, as
+a renderer that cannot measure text does. `upright` is not honoured: text
+turns with the caller's placement.
+
+A fill with holes cannot be written as one of this package's fills. The one
+shape that has them in scope, a pictogram's ring (a circle with one
+concentric circular hole), is written as a circle stroked along the ring's
+middle, as wide as the ring, solid and marked `artwork`. Any other hole is
+dropped, and the shape filled whole; the format checks refuse a definition
+that has one, so none arrives unnoticed.
+
+Each lowered primitive keeps what its paint was: a stroke's `role`, `weight`
+and `artwork`, a fill's `role` and a text's `role`, so a renderer can restyle
+by meaning without parsing parts. Its part is chosen by the symbol: an item's
+pictogram is `icon`, its outlines (open or closed) `body` and everything else
+`detail`; the compass rose and scale bar map their definitions' own part
+names. Each definition primitive is one `mark`, numbered in order, and a
+primitive that draws nothing (ground with no background) is left out without
+renumbering the rest.
+
+## A stroke's side
+
+A stroke may sit inside, centred on or outside its shape's measured outline.
+The geometry is never moved for it: bounds, and the check that keeps an item
+in its rectangle, read the measured shape, and the stroke carries its side.
+The writer moves the line by half the width it actually draws, which only it
+knows (a renderer may draw a hairline, or its own width).
+`offsetShape` (`src/format/geometry.ts`, so SimpleDraw can copy it) does the
+move on the format's kinds; `offsetForSide` wraps it for this package's
+primitives and returns the primitive unchanged, to be drawn centred, whenever
+it cannot move it exactly:
+
+- The inside of an arc is towards its centre, whichever way it sweeps.
+- Polygons and closed polylines move each edge and miter the corners, the
+  join the writer draws. A square corner of a rounded rectangle stays
+  square for the same reason.
+- In a closed path of lines and arcs, pieces meeting tangentially stay
+  tangent; pieces meeting at an angle (a scalloped edge) are joined where the
+  moved pieces meet, the intersection nearest the original corner.
+- Shapes with no inside (lines, open polylines and paths) are returned
+  unchanged, as the format ignores their side. A cubic, an ellipse with
+  unequal radii and a closed path with a cubic piece are `unsupported`; the
+  format checks refuse a definition that asks for a side on one.
+- **Never inside out:** a move that would take a radius or a corner radius
+  below 0, cross a rectangle, reverse an edge or an arc, or leave two moved
+  pieces not meeting is `wouldInvert`, and the shape is drawn centred. A
+  rounded corner whose radius would go below 0 is refused even though a
+  square corner would be the exact answer: one rule, applied the same way to
+  every kind, is easier to trust than a set of exceptions, and the case needs
+  a pen wider than twice the corner radius.
+
 ## Openings: reading OpenFloorPlan's properties
 
 The OpenFloorPlan layer maps an opening onto the generic door or window and

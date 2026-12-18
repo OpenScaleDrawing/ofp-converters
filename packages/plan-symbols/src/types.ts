@@ -21,8 +21,39 @@ export interface Placement { origin: Vec, rotation: number, mirror: boolean }
 export type DashName = 'solid' | 'dotted' | 'dashed' | 'longDash' | 'dashDot'
   | 'dashDotDot' | 'sparseDotted' | 'longDashShortDash'
 
-export interface StrokePaint { color: string, width: number, dash: DashName }
-export interface FillPaint { color: string }
+/** Which side of the drawn geometry a stroke's ink sits on, where the shape
+ *  has an inside (closed shapes and arcs; an arc's inside is towards its
+ *  centre). Absent: centred. */
+export type StrokeSide = 'inside' | 'centered' | 'outside'
+/** What a line is, in a symbol drawn by role: the object's outline, a detail
+ *  inside it, a hidden line (dashed by meaning), or a drafting mark. */
+export type StrokeRole = 'outline' | 'detail' | 'hidden' | 'mark'
+/** What a fill is, in a symbol drawn by role: solid ink, or the page's ground. */
+export type FillRole = 'ink' | 'ground'
+/** A line's weight, in a symbol drawn by role: `nominal` is the paint's width;
+ *  `fine` and `ultraFine` are thinner. */
+export type Weight = 'nominal' | 'fine' | 'ultraFine'
+
+export interface StrokePaint {
+  color: string
+  width: number
+  dash: DashName
+  /** Where the ink sits. The geometry is the measured shape; a writer moves
+   *  the line in or out by half the width it draws (`offsetForSide`). */
+  side?: StrokeSide
+  /** What the line is, for a renderer that restyles by meaning. */
+  role?: StrokeRole
+  /** Its weight, with `role`. */
+  weight?: Weight
+  /** The pen belongs to the artwork (a pictogram's): its width is drawn as
+   *  given, not from the paint's width. */
+  artwork?: true
+}
+export interface FillPaint {
+  color: string
+  /** What the fill is, for a renderer that restyles by meaning. */
+  role?: FillRole
+}
 
 /** What a primitive is, for callers that style or test parts separately.
  *  The list is final: later symbols use only names already here, so a caller's
@@ -90,6 +121,8 @@ export interface TextPrimitive {
   anchor: 'start' | 'middle' | 'end'
   rotation: number
   color: string
+  /** Set on text drawn by role. */
+  role?: 'label'
 }
 
 export type ShapePrimitive = LinePrimitive | PolylinePrimitive | ArcPrimitive
@@ -188,6 +221,10 @@ export interface SymbolPaint {
   /** Applies to the symbol's ordinary lines. Lines dashed by meaning stay
    *  dashed whatever this says. Default 'solid'. */
   dash?: DashName
+  /** Item symbols only: where every outline of a closed shape sits, in place
+   *  of the symbol's own choice. Other lines, and other symbols, keep theirs.
+   *  Default: the symbol's. */
+  side?: StrokeSide
 }
 
 // ---------------------------------------------------------------------------
