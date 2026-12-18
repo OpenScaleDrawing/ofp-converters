@@ -9,6 +9,7 @@ const EXPORTS = [
   'DASH_PATTERNS',
   'NOTE_CODES',
   'drawDoor',
+  'drawOfpCompass',
   'drawOfpOpening',
   'drawOfpStair',
   'drawStair',

@@ -1,17 +1,18 @@
-// Writes review/index.html: every opening and staircase the review needs,
-// each drawn at line widths 0.005, 0.01 and 0.02 m, once with 1 px lines that
-// do not scale, and (openings) once inside a dark wall band, with its
-// OpenFloorPlan input and notes beside it. For a person to look at; CI keeps
+// Writes review/index.html: every opening, staircase and compass the review
+// needs, each drawn at line widths 0.005, 0.01 and 0.02 m, once with 1 px
+// lines that do not scale, and once inside a dark wall band (openings) or with
+// no fill and no background (compasses), with its OpenFloorPlan input and
+// notes beside it. For a person to look at; CI keeps
 // it as an artefact.
 
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
-  drawingBounds, drawOfpOpening, drawOfpStair, writeSvgDocument, writeSvgFragment
+  drawingBounds, drawOfpCompass, drawOfpOpening, drawOfpStair, writeSvgDocument, writeSvgFragment
 } from '../src/index.ts'
 import type {
-  Bounds, OfpOpeningInput, OfpStairInput, OfpStairSegment, Placement, StairDrawing, SymbolDrawing, SymbolPaint
+  Bounds, OfpCompassInput, OfpOpeningInput, OfpStairInput, OfpStairSegment, Placement, StairDrawing, SymbolDrawing, SymbolPaint
 } from '../src/index.ts'
 import { placePoint } from '../src/svg.ts'
 
@@ -274,6 +275,51 @@ function stairPictures (r: StairRow): Picture[] {
 }
 
 // ---------------------------------------------------------------------------
+// Compasses and scale bars: symbols with no wall, drawn at each width, with
+// 1 px lines, and with no fill and no background
+
+interface SymbolRow { title: string, input: unknown, draw: (paint?: SymbolPaint) => SymbolDrawing }
+
+const SYMBOL_COLUMNS = [
+  '0.005 m lines', '0.01 m lines (the default)', '0.02 m lines',
+  '1 px lines that do not scale', 'fill null, background null, 0.01 m lines'
+]
+
+const compassRow = (title: string, input: OfpCompassInput): SymbolRow =>
+  ({ title, input, draw: paint => drawOfpCompass(input, paint) })
+
+const compasses: SymbolRow[] = [
+  ...[0, 30, 90, 225].map(a => compassRow(`rose, north ${a}°`, { size: 0.8, northAngle: a })),
+  compassRow('rose, north unknown', { size: 0.8, northAngle: null }),
+  compassRow('rose, 0.3 m across, north 60°', { size: 0.3, northAngle: 60 }),
+  ...[0, 30, 225].map(a => compassRow(`north arrow, north ${a}°`, { size: 0.8, symbol: 'arrow', northAngle: a })),
+  compassRow('north arrow, north unknown', { size: 0.8, symbol: 'arrow', northAngle: null }),
+  compassRow('unknown symbol: the rose', { size: 0.8, symbol: 'star', northAngle: 30 })
+]
+
+function symbolPictures (r: SymbolRow): Picture[] {
+  const out: Picture[] = []
+  for (const width of [0.005, 0.01, 0.02]) {
+    const d = r.draw({ width })
+    out.push({ svg: writeSvgDocument(d, { pixelsPerMetre: PPM * 2, padding: PAD }), notes: noteList(d) })
+  }
+  const d = r.draw()
+  out.push({ svg: document(writeSvgFragment(d, { nonScalingStroke: { pixels: 1 } }), d.bounds), notes: noteList(d) })
+  const bare = r.draw({ fill: null, background: null })
+  out.push({ svg: writeSvgDocument(bare, { pixelsPerMetre: PPM * 2, padding: PAD }), notes: noteList(bare) })
+  return out
+}
+
+const symbolSections: Array<{ id: string, title: string, note: string, rows: SymbolRow[] }> = [
+  {
+    id: 'compasses',
+    title: 'Compasses',
+    note: 'Each in a circle of diameter size, centred on the origin, north turned inside the symbol and its text upright. The rose\'s pen is its own (0.08 of its radius), so it does not follow the line width.',
+    rows: compasses
+  }
+]
+
+// ---------------------------------------------------------------------------
 // The page
 
 const COLUMNS = [
@@ -317,6 +363,17 @@ const stairRows = stairs.map(r => {
 toc.push(`<li><a href="#stairs">Staircases</a> (${stairs.length})</li>`)
 sections.push(`<section id="stairs"><h2>Staircases</h2><p>Each in its own frame (origin at the bottom edge's middle, up the first flight is +y) unless placed.</p><table>${head}${stairRows.join('')}</table></section>`)
 
+const symbolHead = `<tr><th>Symbol and its input</th>${SYMBOL_COLUMNS.map(c => `<th>${esc(c)}</th>`).join('')}</tr>`
+for (const sec of symbolSections) {
+  const rows = sec.rows.map(r => {
+    count++
+    const pictures = symbolPictures(r)
+    return `<tr><td class="caption"><b>${esc(r.title)}</b><pre>${esc(JSON.stringify(r.input))}</pre>${notesOf(pictures)}</td>${cells(pictures, SYMBOL_COLUMNS.length)}</tr>`
+  })
+  toc.push(`<li><a href="#${sec.id}">${esc(sec.title)}</a> (${sec.rows.length})</li>`)
+  sections.push(`<section id="${sec.id}"><h2>${esc(sec.title)}</h2><p>${esc(sec.note)}</p><table>${symbolHead}${rows.join('')}</table></section>`)
+}
+
 const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -339,7 +396,7 @@ td.caption pre { white-space: pre-wrap; word-break: break-all; font-size: 0.7rem
 </head>
 <body>
 <h1>plan-symbols review page</h1>
-<p>${count} elements, each drawn five ways. Generated by <code>npm run review-page</code>.</p>
+<p>${count} elements and symbols, each drawn five ways. Generated by <code>npm run review-page</code>.</p>
 <p><b>Closeness is a taste check.</b> The tests guarantee only that no two lines are drawn on the same line. How close neighbouring lines may sit is judged here, at each width: at 0.005 and 0.01 m and at 1 px they should read as separate lines; at 0.02 m, outside the guarantee, neighbouring lines may merge, as on any plan drawn with a coarse pen.</p>
 <p>Lines over the wall fill (a pocket leaf in its wall, its arrow, a sliding pane behind the wall) are drawn in the page colour, so they show on the dark wall in the last column.</p>
 <ol>${toc.join('')}</ol>

@@ -8,8 +8,8 @@
 import { createHash } from 'node:crypto'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { drawOfpOpening, drawOfpStair, writeSvgDocument } from '../../src/index.ts'
-import type { OfpOpeningInput, OfpStairSegment, Placement, SymbolPaint } from '../../src/index.ts'
+import { drawOfpCompass, drawOfpOpening, drawOfpStair, writeSvgDocument } from '../../src/index.ts'
+import type { OfpCompassInput, OfpOpeningInput, OfpStairSegment, Placement, SymbolPaint } from '../../src/index.ts'
 import { noSafetyNet } from './check.ts'
 
 export const GOLDEN_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'golden')
@@ -136,6 +136,16 @@ export const STAIRS: Array<[string, number, OfpStairSegment[], Placement?]> = [
   ['stair F L L R R R R F', 0.9, [F, L, L, R, R, R, R, F]]
 ]
 
+/** Compasses, each 0.8 across. */
+const COMPASSES: Array<[string, OfpCompassInput, SymbolPaint?]> = [
+  ['compass rose north 30', { size: 0.8, northAngle: 30 }],
+  ['compass rose north 90', { size: 0.8, northAngle: 90 }],
+  ['compass rose north unknown', { size: 0.8, northAngle: null }],
+  ['compass rose no fill no background', { size: 0.8, northAngle: 0 }, { fill: null, background: null }],
+  ['compass arrow north 30', { size: 0.8, symbol: 'arrow', northAngle: 30 }],
+  ['compass arrow north unknown', { size: 0.8, symbol: 'arrow', northAngle: null }]
+]
+
 export function goldenCases (): GoldenCase[] {
   const cases = [
     ...OPENINGS.map(([key, o, paint]) => ({
@@ -145,6 +155,10 @@ export function goldenCases (): GoldenCase[] {
     ...STAIRS.map(([key, width, segments, placement]) => ({
       key,
       render: () => writeSvgDocument(noSafetyNet(drawOfpStair({ width, segments }), key), { pixelsPerMetre: 200, ...(placement !== undefined ? { placement } : {}) })
+    })),
+    ...COMPASSES.map(([key, input, paint]) => ({
+      key,
+      render: () => writeSvgDocument(noSafetyNet(drawOfpCompass(input, paint), key), { pixelsPerMetre: 400 })
     }))
   ]
   const counts = new Map<string, number>()

@@ -1,13 +1,14 @@
 # @open-scale-drawing/plan-symbols
 
-Plan symbols for floor plans: doors, gates, windows, doorways and stairs,
-drawn as plain drawing primitives (lines, polylines, arcs, circles, paths and
+Plan symbols for floor plans: doors, gates, windows, doorways, stairs and
+compasses, drawn as plain drawing primitives (lines, polylines, arcs, circles, paths and
 text) that any renderer can paint. It has no runtime dependencies and reads
 no file format.
 
 ## Two layers
 
-- **The OpenFloorPlan layer** (`drawOfpOpening`, `drawOfpStair`) takes an
+- **The OpenFloorPlan layer** (`drawOfpOpening`, `drawOfpStair`,
+  `drawOfpCompass`) takes an
   element's OpenFloorPlan properties as the file has them, fills the
   specification's defaults, and reports what it changed or could not draw as
   notes (`{ code, message }`, OpenFloorPlan section 20.2).
@@ -23,7 +24,10 @@ Lengths are metres. Each drawing is in its element's own frame, y up:
   (its `GapFrame`), origin at the gap's centre on the wall's reference line,
   +x along the wall from its start to its end, +y to the wall's left;
 - a staircase: origin at the centre of the first segment's bottom edge, +y the
-  direction of travel up the first segment, +x to the walker's right.
+  direction of travel up the first segment, +x to the walker's right;
+- a compass: origin at its centre, +y the drawing's 12 o'clock. North is
+  already turned inside the symbol, with its text upright, so the caller only
+  translates it to the compass's `position`.
 
 **The caller places every drawing.** No input takes a position or a
 direction and no output carries one: the caller applies the gap frame's
@@ -61,13 +65,22 @@ const stair = drawOfpStair({
 // stair.outlines: each segment's outline; stair.travel: the direction-of-travel line.
 ```
 
+```ts
+import { drawOfpCompass } from '@open-scale-drawing/plan-symbols'
+
+// A compass rose 0.8 m across pointing to the file's metadata.northAngle;
+// northAngle null (north unknown) draws it pointing up with a "?".
+const compass = drawOfpCompass({ size: 0.8, northAngle: 30 })
+// symbol: 'arrow' draws a simple north arrow instead.
+```
+
 ESM, TypeScript declarations included. In a browser it needs a bundler.
 
 ## What a drawing holds
 
 - `primitives`: lines, polylines, arcs, circles, paths and text, in paint
   order, each with its `part` (`leaf`, `swing`, `glass`, `outline`, `tread`,
-  `travel`, …) so a caller can style parts apart, and its `mark` (the parts a
+  `travel`, `needle`, …) so a caller can style parts apart, and its `mark` (the parts a
   reader sees as one thing share a mark). A shape reaching beyond the
   element's closed outline (a swung leaf, its arc) carries `beyondOutline`.
   A stair line belonging to one segment carries that segment's index, and a

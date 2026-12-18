@@ -118,3 +118,46 @@ reversing, or two moved pieces no longer meeting are `wouldInvert`. Shapes
 with no inside come back unchanged.
 
 It is for SimpleDraw's DXF export, which can copy it as it is.
+
+## `upright` text
+
+Text marked `upright` is meant to stay horizontal when the item turns. This
+package's primitives have no such flag: lowered text turns with the caller's
+placement. The compass's own north turn keeps text upright by moving only each
+text's point (see `drawOfpCompass`). Nothing for SimpleDraw to do.
+
+## The compass rose, by role
+
+`definitions/compass-rose.ts` is SimpleDraw's rose rewritten by role, with its
+geometry unchanged:
+
+- the disc is `ground`; the two quarters and the arrowhead are `ink`; the
+  circle, stubs, diameters and shaft are `outline` strokes carrying the rose's
+  own pen as `width` (`penPerRadius` of the radius), the circle `inside`; the
+  north label is `label` text.
+- **Parts.** SimpleDraw's one `fills` part is split into `quarters` and
+  `needle` (the arrowhead), and the shaft leaves `outline` for its own part,
+  `needleShaft`, so a renderer can tell the needle from the rest. Parts, in
+  paint order: `background`, `quarters`, `needle`, `outline`, `needleShaft`,
+  `labels`. SimpleDraw's layer rows for them give exactly today's z order:
+  `needle` and `quarters` take `fills`'s row (`Z_FILL`, with
+  `FILL_POLYGON_OFFSET`), `needleShaft` takes `outline`'s (`Z_STROKE`).
+- The colour parameters (`strokeColor`, `fillColor`, `bgColor`) stay declared,
+  so a saved rose keeps them; nothing here reads them. A SimpleDraw mapping for
+  a role rose takes `outline` → `strokeColor`, `ink` → `fillColor`, `ground` →
+  `bgColor`, so saved compass colours still apply.
+
+Copying it back is SimpleDraw's switch of the rose to roles: it needs the
+role types (above), the three layer rows, and that mapping.
+
+## New definitions SimpleDraw may copy as they are
+
+Each in a file of its own. Parts, and the copy closure (the files each needs
+beyond `define.ts`, `format.ts` and their own imports):
+
+| Definition | File | Parts | Copy closure |
+|---|---|---|---|
+| `northArrow`: a shaft, a filled arrowhead and the north label, the rose's pen and label size | `definitions/north-arrow.ts` | `needle`, `needleShaft`, `labels` | `label-em.ts`; `compass-rose.ts` (`COMPASS_ROSE_PEN_PER_RADIUS`) |
+| `northUnknown`: a "?" in the lower-right quarter of a compass's box, drawn over a compass pointing to 12 o'clock | `definitions/north-unknown.ts` | `labels` | none |
+
+`compassRose`'s closure is `label-em.ts`. All three are `symbol: true`.

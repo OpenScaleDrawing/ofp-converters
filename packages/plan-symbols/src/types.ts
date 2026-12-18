@@ -291,6 +291,18 @@ export interface OfpStairInput {
   segments: readonly OfpStairSegment[]
 }
 
+/** A compass (OFP 11.1). `position` is not an input: the caller places the
+ *  drawing at it. */
+export interface OfpCompassInput {
+  /** The diameter of the circle the symbol fits in. */
+  size: number
+  /** 'rose' (default) | 'arrow'. Another value draws the rose, noted. */
+  symbol?: string
+  /** The file's `metadata.northAngle`, OFP degrees clockwise; null when the
+   *  file has none (north unknown). */
+  northAngle: number | null
+}
+
 // ---------------------------------------------------------------------------
 // The generic layer: SimpleDraw's settings, each new one defaulting to its look
 

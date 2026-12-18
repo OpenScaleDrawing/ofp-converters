@@ -40,7 +40,7 @@ function specifiers (source: string): string[] {
 const files = filesUnder(formatDir)
 const rel = (f: string): string => path.relative(root, f).split(path.sep).join('/')
 
-const COPIED = ['format.ts', 'define.ts', 'geometry.ts', 'cubic.ts', 'transform.ts', 'label-em.ts']
+const COPIED = ['format.ts', 'define.ts', 'geometry.ts', 'cubic.ts', 'transform.ts', 'label-em.ts', 'definitions/compass-rose.ts']
 
 test('the specifier reader finds every form of import it must judge', () => {
   const sample = [
@@ -78,6 +78,6 @@ test('every file under src/format imports only from src/format, with relative .t
 test('each file copied from SimpleDraw names its SimpleDraw file and the date taken', () => {
   for (const name of COPIED) {
     const head = fs.readFileSync(path.join(formatDir, name), 'utf8').split('\n')[0]
-    assert.match(head, new RegExp(`^// Copied from SimpleDraw src/data/vector-items/${name.replace('.', '\\.')}, taken \\d{4}-\\d{2}-\\d{2}\\.`), name)
+    assert.match(head, new RegExp(`^// Copied from SimpleDraw src/data/vector-items/${name.replace(/\./g, '\\.')}, taken \\d{4}-\\d{2}-\\d{2}\\.`), name)
   }
 })

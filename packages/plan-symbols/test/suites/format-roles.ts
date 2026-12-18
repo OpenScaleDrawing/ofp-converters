@@ -16,6 +16,7 @@ import { roleShapes } from '../fixtures/format/role-shapes.ts'
 import {
   definitionProblems, literalPaint, loweringProblems, marksNotDrawingOnly, outlinesWithoutSide, refusedSides
 } from '../lib/format-checks.ts'
+import { DEFINITION_USE, realDefinitions } from '../lib/definitions.ts'
 
 const drawn = (...primitives: Primitive[]): Drawn => ({ primitives })
 const square: Primitive = { kind: 'polygon', points: [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }], stroke: { role: 'outline', side: 'inside' } }
@@ -30,6 +31,18 @@ test('a definition painted by role only passes every check, as item, compass and
   assert.deepEqual(definitionProblems(roleShapes, 'item', itemPart), [])
   assert.deepEqual(definitionProblems(roleShapes, 'compass', partByName({ icon: 'needle' }, 'outline')), [])
   assert.deepEqual(definitionProblems(roleShapes, 'scaleBar', partByName({}, 'block')), [])
+})
+
+test('every definition here passes every check, draws something at its defaults, and is lowered by this package', async () => {
+  const found = await realDefinitions()
+  assert.ok(found.length > 0, 'no definitions found')
+  for (const { file, def } of found) {
+    const use = DEFINITION_USE[def.type]
+    assert.ok(use !== undefined, `${def.type} (${file}) is not in the table of how definitions are lowered`)
+    assert.deepEqual(definitionProblems(def, use.family, use.partFor), [], `${def.type} (${file})`)
+    assert.ok(def.draw(defaultParams(def), defaultEnv(def)).primitives.length > 0, `${def.type} draws nothing at its defaults`)
+  }
+  assert.deepEqual(Object.keys(DEFINITION_USE).sort(), found.map(f => f.def.type).sort(), 'every type in the table has a definition')
 })
 
 test('literal strokes, fills and text colours are found', () => {

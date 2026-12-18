@@ -224,6 +224,54 @@ it cannot move it exactly:
   every kind, is easier to trust than a set of exceptions, and the case needs
   a pen wider than twice the corner radius.
 
+## Compasses
+
+`drawOfpCompass` draws OFP 11.1's compass from the format's definitions:
+SimpleDraw's compass rose (`compass-rose.ts`, by role), or the north arrow
+(`north-arrow.ts`), and over either, when north is unknown, the "?" of
+`north-unknown.ts`.
+
+- **The box.** Each is drawn in a square of side `b = 0.975 · size`, about its
+  centre. An upright "N" then stays inside the circle of diameter `size` at
+  any north angle: its far corner reaches `0.5085 b` from the centre, at most
+  `0.496 size`. `compass` checks the fit at every 3°.
+- **SimpleDraw's geometry, unchanged.** For a square box its layout reduces
+  to constants: circle radius `r = b/6`; quarters from 90° and 270°; stubs to
+  `b/2`; arrowhead tip `0.374 b`, base `0.374 b − r`, half-width `b/12`; "N"
+  at `0.437 b`, em `charProxyEm('N', 0.09 b) = 0.1221 b`. The circle is at
+  `r`, stroked inside by the rose's own pen (`0.08 r`), so it is written at
+  `0.96 r`.
+- **The pen is the rose's**, not the paint's width: it scales with the rose,
+  as in SimpleDraw, and is marked `artwork`. The north arrow uses the same pen
+  (`0.08 · b/6`) and label size, so the two read as one family. The arrow's
+  geometry: shaft from `−0.40 b` to the arrowhead's base at `0.08 b`; tip
+  `0.30 b`, base half-width `0.10 b`; "N" at `0.41 b`.
+- **North is drawn inside the symbol.** The definition draws north up; every
+  shape is turned clockwise by `northAngle` (reduced modulo 360) about the
+  centre, and each text's point turned with it while the text stays at
+  rotation 0. So the caller only translates the drawing to `position`.
+- **North unknown** is `northAngle` null or absent (OFP 11.1: absent means
+  unknown), and also a value that is not a finite number, noted
+  `invalid-value`. The symbol points to 12 o'clock and the "?" is drawn at
+  `(0.22 b, −0.22 b)`, em `0.16 b`, in the lower-right quarter, clear of the
+  stubs, the quarters and the circle; part `unknownMark`. Its definition is
+  lowered on its own, so its part cannot be confused with the "N", and its
+  `mark` follows the symbol's.
+- **Parts.** `background` → `background`, `quarters` → `quarter`, `needle`
+  and `needleShaft` → `needle`, `outline` → `outline`, `labels` → `label`.
+- **Paint.** `ink` is the paint's `fill` (with none, the quarters and
+  arrowhead are stroked instead); `ground` is `background` (none: no disc);
+  lines and text are `stroke`. The caller's `side` is ignored, silently: it is
+  for items.
+- **Known answers.** The rose's worked examples (size 0.8, north 30°: tip
+  `(0.14586, 0.252637)`, "N" at `(0.17043, 0.295193)`, the first quarter's
+  edge to `(0.065, 0.112583)`), the arrow's (tip `0.234 · (sin 30°, cos 30°)`)
+  and the "?" at `(0.1716, −0.1716)` were worked before the rose was copied
+  from SimpleDraw and still hold: SimpleDraw's square layout gives the same
+  constants. The one geometric difference from that earlier design is the
+  circle, now at `r` stroked inside rather than at `0.96 r` centred, which
+  writes the same line at the default pen.
+
 ## Openings: reading OpenFloorPlan's properties
 
 The OpenFloorPlan layer maps an opening onto the generic door or window and
@@ -443,9 +491,11 @@ tread lines.
 `npm run review-page` writes `review/index.html`: every opening operation
 closed, half and fully open, both swing sides and hinge ends, one to four
 leaves, each leaf construction, the particular cases, openings in thick,
-thin and zero walls, windows in their walls, and the staircases, each drawn
-at line widths 0.005, 0.01 and 0.02 m, with 1 px lines that do not scale,
-and (openings) inside a dark wall band as the renderer draws walls. How close
+thin and zero walls, windows in their walls, the staircases, and the
+compasses (the rose and the north arrow at several north angles and with north
+unknown), each drawn at line widths 0.005, 0.01 and 0.02 m, with 1 px lines
+that do not scale, and (openings) inside a dark wall band as the renderer
+draws walls, or (compasses) with no fill and no background. How close
 neighbouring lines may sit is judged there: 0.02 m is outside what is
 guaranteed, and at coarse widths neighbouring lines may merge, as on any plan
 drawn with a coarse pen. CI writes and keeps the page even when a test
