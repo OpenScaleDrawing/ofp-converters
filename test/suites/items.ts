@@ -543,6 +543,10 @@ export default function suite (s: SuiteContext): Case[] {
         check(coreOf(low, 'i-NwUnit0001').height === undefined, `a unit 0.03 m tall: ${show(coreOf(low, 'i-NwUnit0001'))}`)
         check(list(low, 'worktops').length === 0, `a unit 0.03 m tall: worktops ${show(list(low, 'worktops'))}`)
         check(show(kept(low, 'with 3D detail')) === show(['i-NwUnit0001']), `a unit 0.03 m tall: ${show(low.report.sections[1].lines)}`)
+        // Likewise a unit 0.02 m tall in a drawing whose counter height is 0.05 m,
+        // although an OFP unit with no height would then have its top at 0.02 m.
+        const lower = exporting(drawing([cabinet('i-NwUnit0001', 0, 0, { height: 0.02 })], { drawingStyle3d: { counterHeight: 0.05 } }), 'a unit 0.02 m tall')
+        check(coreOf(lower, 'i-NwUnit0001').height === undefined && list(lower, 'worktops').length === 0, `a unit 0.02 m tall: ${show(coreOf(lower, 'i-NwUnit0001'))}, worktops ${show(list(lower, 'worktops'))}`)
         const two = roundTrips(drawing([
           cabinet('i-NwUnit0001', 0, 0, { colors3d: { worktop: '#ff0000' } }),
           cabinet('i-NwUnit0002', 0, 0, { colors3d: { worktop: '#0000ff' } })
@@ -563,7 +567,7 @@ export default function suite (s: SuiteContext): Case[] {
         check(crossCheck([entry(true)], new Map()).has('i-NwUnit0001'), 'with no worktop in core, the worktop colour was excused with no kind counted')
         check(crossCheck([entry(true)], new Map([['3D detail', new Set(['i-NwUnit0001'])]])).size === 0, 'with no worktop in core, the worktop colour was not excused by 3D detail')
         check(crossCheck([entry(false)], new Map()).size === 0, 'with a worktop in core, the worktop colour was not excused')
-        c.count(6)
+        c.count(7)
       }
     },
     {
