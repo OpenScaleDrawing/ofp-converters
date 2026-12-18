@@ -54,3 +54,15 @@ export function cosRad (rad: number): number {
   const k = quadrant(rad / (Math.PI / 2))
   return k === undefined ? Math.cos(rad) : COS[k]
 }
+
+// The shortest decimal `c`, taken from `first` to 1 to 17 significant digits, for
+// which `ok(c)` holds; `first` itself if none does. A value rebuilt by arithmetic
+// that is not exact in binary (0.92 + 0.03 is 0.9500000000000001) then comes back
+// as the decimal it was written from.
+export function shortestDecimal (first: number, ok: (c: number) => boolean): number {
+  for (let p = 1; p <= 17; p++) {
+    const c = Number(first.toPrecision(p))
+    if (ok(c)) return c
+  }
+  return first
+}

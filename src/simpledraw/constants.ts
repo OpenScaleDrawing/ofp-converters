@@ -53,8 +53,17 @@ export const RISER_EQUALITY = 1e-9
 
 // ---- Items and drawing order (provisional) ------------------------------------------
 
-// Units this close (m) belong to one worktop run.
+// Units this close (m) belong to one worktop run; a worktop whose outline is this
+// close to its run's is that run's.
 export const WORKTOP_RUN = 0.005
+// The thickness (m) of the worktop slab SimpleDraw puts on a kitchen unit in 3D: a
+// unit's height includes it, and an OFP unit's excludes it.
+export const WORKTOP_SLAB = 0.03
+// A worktop rests on its units when its underside is within this (m) of their top.
+export const WORKTOP_ELEVATION_TOLERANCE = 0.0001
+// An item's 3D height or height off the floor comes back as the drawing's default
+// (left out) when core's differs from that default by no more than this (m).
+export const ITEM_DEFAULT_TOLERANCE = 0.0001
 // Two footprints overlap when they share more than this area (m²).
 export const OVERLAP_AREA = 1e-6
 // Of two elements tied exactly in drawing order, the later is drawn in front.

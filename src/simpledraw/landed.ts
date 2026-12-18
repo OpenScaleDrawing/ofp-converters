@@ -8,9 +8,10 @@ import { validateElement } from '../ofp/checks.ts'
 import { isJsonObject, type Json } from '../util/json.ts'
 import { ofpKinds, simpledrawKinds } from './kinds.ts'
 import { isZeroLength } from './sections/walls.ts'
+import { sdTypeOf } from './sections/items.ts'
 
-export const LANDED_SIMPLEDRAW: ReadonlySet<string> = new Set(['point', 'wall', 'text', 'opening-on-zero-length-wall', 'door', 'window'])
-export const LANDED_OFP: ReadonlySet<string> = new Set(['view', 'wall', 'opening', 'label'])
+export const LANDED_SIMPLEDRAW: ReadonlySet<string> = new Set(['point', 'wall', 'text', 'opening-on-zero-length-wall', 'door', 'window', 'item'])
+export const LANDED_OFP: ReadonlySet<string> = new Set(['view', 'wall', 'opening', 'label', 'item', 'worktop'])
 
 // The SimpleDraw kinds in a file that this build does not convert, each once, in
 // the order first met.
@@ -26,11 +27,14 @@ const isPoint = (v: Json | undefined): v is [number, number] =>
   Array.isArray(v) && v.length === 2 && v.every(x => typeof x === 'number')
 
 // Why an element of a landed kind is not converted yet: the repairs that make an
-// invalid element valid, and the rule for a wall of no length, come later in the
-// build. Until then such an element is listed with those of kinds not converted.
+// invalid element valid, the rule for a wall of no length, the placing of an item
+// hosted on a wall, and the outline drawn for an item of a type SimpleDraw has
+// none for, come later in the build. Until then such an element is listed with
+// those of kinds not converted.
 function notYet (list: string, el: Json): boolean {
   if (validateElement(list, el).length > 0) return true
   if (list === 'walls' && isJsonObject(el) && isPoint(el.start) && isPoint(el.end)) return isZeroLength(el.start, el.end)
+  if (list === 'items' && isJsonObject(el)) return el.host !== undefined || !isPoint(el.position) || sdTypeOf(el) === undefined
   return false
 }
 

@@ -9,7 +9,7 @@
 
 import { isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
 import { distance, type Vec } from '../../util/geometry.ts'
-import { roundAngle, roundLength } from '../../util/round.ts'
+import { roundAngle, roundLength, shortestDecimal as shortest } from '../../util/round.ts'
 import { colourKey, ofpColour } from '../colour.ts'
 import { isLoadableColour } from '../load.ts'
 import { ARCH_MIN_TOP, LEAF_THICKNESS, LENGTH_EPSILON, OPENING_DEFAULT_TOLERANCE, OPENING_MIN_HEIGHT, WALL_TOP } from '../constants.ts'
@@ -299,15 +299,6 @@ export function coreHeadAboveWall (o: JsonObject): boolean {
 export interface RebuiltHost { line: string, start: string, end: string, wall: JsonObject, height: number }
 
 const str = (v: Json | undefined): string | undefined => (typeof v === 'string' ? v : undefined)
-
-// The shortest decimal `c` for which `back(c)` gives `want`, else `first`.
-function shortest (first: number, ok: (c: number) => boolean): number {
-  for (let p = 1; p <= 17; p++) {
-    const c = Number(first.toPrecision(p))
-    if (ok(c)) return c
-  }
-  return first
-}
 
 // A swinging door's percent open from its open angle, at most 100: the shortest
 // decimal whose angle, at OFP's precision, is the angle's.

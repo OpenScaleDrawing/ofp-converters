@@ -9,7 +9,7 @@ import {
   type Issue
 } from 'openfloorplan-spec/checks'
 
-export { ELEMENT_LISTS, type Issue }
+export { ELEMENT_LISTS, ringIssues, type Issue }
 
 // Each element list's schema definition under `$defs`. The package names the
 // lists (and their order); which definition each list holds is the converter's

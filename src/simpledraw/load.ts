@@ -300,6 +300,8 @@ const COUNT_RANGES: Readonly<Record<string, Readonly<Record<string, readonly [nu
   drawers: { drawers: [1, 8] }
 }
 const HEIGHT_KEYS = ['height', 'base']
+// Whether the load keeps a 3D height, an item's or the drawing style's.
+export const isLoadableHeight = (v: Json | undefined): v is number => isNumber(v) && v <= MAX_HEIGHT
 const STYLE_HEIGHTS = ['counterHeight', 'wallCabinetBase', 'wallCabinetHeight']
 const STYLE_COLOURS = ['carcassColor', 'cabinetDoorColor', 'handleColor', 'worktopColor', 'sanitarywareColor', 'floorColor', 'doorLeafColor', 'windowColor']
 

@@ -1,0 +1,395 @@
+// Furniture, fixtures and appliances: SimpleDraw items of the furniture types, and
+// OFP items. Forward, an item keeps its centre, size and turn, takes the OFP type
+// the type table gives it (with SimpleDraw's own type as its catalogue id, so the
+// exact type comes back), and carries its 3D height, its height off the floor and
+// its primary colour as the app resolves them: the item's own value, else the
+// drawing's 3D style, else the app's default for the drawing's units. Backward, an
+// item is rebuilt as the app's tool places one, with a 3D value written only where
+// core's differs from the one the drawing would give it. Kitchen units' worktops
+// are in worktops.ts. See DESIGN-NOTES.md, "Items".
+
+import { isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
+import { mod360, roundAngle, roundLength, shortestDecimal } from '../../util/round.ts'
+import { colourKey, ofpColour } from '../colour.ts'
+import { isLoadableColour, isLoadableHeight } from '../load.ts'
+import { ITEM_DEFAULT_TOLERANCE, LENGTH_EPSILON, WORKTOP_SLAB } from '../constants.ts'
+import { angleOf } from './text.ts'
+
+const isNumber = (v: Json | undefined): v is number => typeof v === 'number' && Number.isFinite(v)
+const str = (v: Json | undefined): string | undefined => (typeof v === 'string' ? v : undefined)
+export const attrsOf = (it: JsonObject): JsonObject => (isJsonObject(it.itemAttributes) ? it.itemAttributes : {})
+
+// ---- Types --------------------------------------------------------------------------
+
+// Each furniture type's OFP type.
+const OFP_TYPE: Readonly<Record<string, string>> = {
+  shower: 'shower',
+  bath: 'bath',
+  toilet: 'toilet',
+  sink: 'basin',
+  bed: 'bed',
+  sideTable: 'sideTable',
+  wardrobe: 'wardrobe',
+  drawers: 'chestOfDrawers',
+  sofa: 'sofa',
+  armchair: 'armchair',
+  shelves: 'shelves',
+  table: 'diningTable',
+  coffeeTable: 'coffeeTable',
+  sideboard: 'sideboard',
+  cupboard: 'cupboard',
+  kitchenCabinet: 'kitchenCabinet',
+  wallCabinet: 'wallCabinet',
+  kitchenSink: 'kitchenSink',
+  oven: 'oven',
+  stovetop: 'stovetop',
+  extractorHood: 'extractorHood',
+  fridgeFreezer: 'fridgeFreezer',
+  dishwasher: 'dishwasher',
+  washingMachine: 'washingMachine',
+  tumbleDryer: 'tumbleDryer'
+}
+
+// The SimpleDraw type each OFP type is drawn as, where SimpleDraw has one.
+const SD_TYPE: Readonly<Record<string, string>> = {
+  ...Object.fromEntries(Object.entries(OFP_TYPE).map(([sd, ofp]) => [ofp, sd])),
+  showerTray: 'shower',
+  singleBed: 'bed',
+  doubleBed: 'bed',
+  kingBed: 'bed',
+  cotBed: 'bed',
+  bedsideTable: 'sideTable',
+  filingCabinet: 'drawers',
+  twoSeatSofa: 'sofa',
+  bookcase: 'shelves',
+  wallShelf: 'shelves',
+  gardenTable: 'table',
+  desk: 'table',
+  tvUnit: 'sideboard',
+  kitchenIsland: 'kitchenCabinet',
+  rangeCooker: 'oven',
+  fridge: 'fridgeFreezer'
+}
+
+// Item types that are not furniture: other parts of the converter take them.
+const NOT_FURNITURE = new Set(['staircase', 'oblong', 'ellipse', 'grid', 'trapezoid', 'compassRose', 'scale', 'image'])
+const isNotFurniture = (t: string): boolean => NOT_FURNITURE.has(t) || t.startsWith('electrical')
+
+// Whether an item type is one this converter does not know: not furniture of the
+// type table, and not one of the other kinds of item.
+export const isUnknownType = (t: Json | undefined): boolean => typeof t === 'string' ? !Object.hasOwn(OFP_TYPE, t) && !isNotFurniture(t) : true
+
+// The types that sit along a wall, with the wall at local +x rather than +y.
+const ALONG_WALL = new Set(['bath'])
+
+// Kitchen units: the types SimpleDraw gives a worktop slab in 3D.
+export const UNIT_TYPES = new Set(['kitchenCabinet', 'kitchenSink'])
+
+// The types whose doors have a hinge side.
+const HINGED = new Set(['cupboard', 'kitchenCabinet', 'wallCabinet', 'kitchenSink'])
+
+// What the app's tool stores for a new item of each type, sizes apart. A table is
+// rebuilt with no chairs, since another tool's chairs are items of their own.
+const PLACED_WITH: Readonly<Record<string, JsonObject>> = {
+  wardrobe: { doors: 2, doorType: 'hinged' },
+  table: { chairsPerEnd: 0, chairsPerSide: 0 },
+  sideboard: { doors: 3, doorWidth: 0.35, doorType: 'hinged' },
+  cupboard: { doors: 1, doorWidth: 0.9, doorType: 'hinged' },
+  kitchenCabinet: { unitType: 'hinged door', doors: 1 },
+  wallCabinet: { doors: 1, doorType: 'hinged' },
+  kitchenSink: { doors: 2 },
+  oven: { applianceId: 'text', text: 'O' },
+  stovetop: { rings: 4 },
+  extractorHood: { rings: 4 },
+  fridgeFreezer: { doors: 2, doorWidth: 0.6, applianceId: 'none', text: 'F' },
+  dishwasher: { applianceId: 'text', text: 'DW' },
+  washingMachine: { applianceId: 'text', text: 'W' },
+  tumbleDryer: { applianceId: 'text', text: 'D' }
+}
+
+// The SimpleDraw type an OFP item is rebuilt as, with any key its OFP type sets
+// beyond the tool's own (a fridge has one door): SimpleDraw's own type when the
+// item says it is SimpleDraw's (its catalogue id), else the type table's;
+// undefined for a type SimpleDraw has none for.
+export function sdTypeOf (o: JsonObject): { itemType: string, extra: JsonObject } | undefined {
+  const catalogId = o.vendor === 'simpledraw' ? str(o.catalogId) : undefined
+  if (catalogId !== undefined && (Object.hasOwn(OFP_TYPE, catalogId) || (o.type === 'other' && catalogId !== '' && !isNotFurniture(catalogId)))) return { itemType: catalogId, extra: {} }
+  const t = str(o.type)
+  if (t === undefined || !Object.hasOwn(SD_TYPE, t)) return undefined
+  return { itemType: SD_TYPE[t], extra: t === 'fridge' ? { doors: 1 } : {} }
+}
+
+// ---- The drawing's defaults ----------------------------------------------------------
+
+// What an item's absent 3D values resolve to in a drawing: its units family, and
+// its 3D style as the app loads it (a height or colour the load would remove is
+// read as absent).
+export interface ItemContext {
+  imperial: boolean
+  heights: Readonly<Record<string, number>>
+  colours: Readonly<Record<string, string>>
+}
+
+const STYLE_HEIGHTS = ['counterHeight', 'wallCabinetBase', 'wallCabinetHeight']
+const STYLE_COLOURS = ['carcassColor', 'cabinetDoorColor', 'sanitarywareColor', 'worktopColor']
+
+export function itemContext (header: JsonObject): ItemContext {
+  const style = isJsonObject(header.drawingStyle3d) ? header.drawingStyle3d : {}
+  const heights: Record<string, number> = {}
+  for (const k of STYLE_HEIGHTS) if (isLoadableHeight(style[k])) heights[k] = style[k]
+  const colours: Record<string, string> = {}
+  for (const k of STYLE_COLOURS) if (isLoadableColour(style[k])) colours[k] = style[k] as string
+  return { imperial: header.units === 'ft' || header.units === 'in', heights, colours }
+}
+
+// The app's own defaults (m), metric and imperial (the format gives inches).
+const SYSTEM_HEIGHTS: Readonly<Record<string, readonly [number, number]>> = {
+  counterHeight: [0.9, 0.9144],
+  wallCabinetBase: [1.25, 1.3716],
+  wallCabinetHeight: [0.72, 0.762]
+}
+const styleHeight = (ctx: ItemContext, k: string): number => ctx.heights[k] ?? SYSTEM_HEIGHTS[k][ctx.imperial ? 1 : 0]
+
+// Each type's 3D height when it stores none, metric and imperial; a style key's
+// name where the drawing's 3D style sets it.
+const HEIGHTS: Readonly<Record<string, readonly [number, number] | string>> = {
+  bath: [0.5, 0.508],
+  shower: [2.0, 2.0066],
+  sink: [0.8, 0.7874],
+  bed: [0.6, 0.6096],
+  sideTable: [0.5, 0.508],
+  wardrobe: [1.8, 1.8288],
+  shelves: [2.1, 2.1336],
+  cupboard: [2.15, 2.1336],
+  coffeeTable: [0.4, 0.4064],
+  sideboard: [0.85, 0.8636],
+  drawers: [0.9, 0.889],
+  oven: [0.9, 0.9144],
+  fridgeFreezer: [1.8, 1.778],
+  kitchenCabinet: 'counterHeight',
+  kitchenSink: 'counterHeight',
+  wallCabinet: 'wallCabinetHeight'
+}
+// Types the app draws at a fixed height, whatever the item stores.
+const FIXED_HEIGHTS: Readonly<Record<string, number>> = { table: 0.8, dishwasher: 0.9, washingMachine: 0.9, tumbleDryer: 0.9 }
+// Types the app draws at a fixed height it does not state: no height in core.
+const UNSTATED_HEIGHTS = new Set(['toilet', 'sofa', 'armchair'])
+
+// The 3D height (m) an item of this type with no `height` of its own is drawn at,
+// in SimpleDraw's terms (a kitchen unit's includes its worktop slab); undefined
+// where the format gives none.
+export function defaultHeight (t: string, ctx: ItemContext): number | undefined {
+  if (Object.hasOwn(FIXED_HEIGHTS, t)) return FIXED_HEIGHTS[t]
+  const h = HEIGHTS[t]
+  if (h === undefined) return undefined
+  return typeof h === 'string' ? styleHeight(ctx, h) : h[ctx.imperial ? 1 : 0]
+}
+
+// The extractor hood's underside is drawn no higher than this (m).
+const HOOD_MAX_BASE = 2.3
+
+// The height off the floor (m) an item of this type with no `base` of its own is
+// drawn at.
+export function defaultBase (t: string, ctx: ItemContext): number {
+  if (t === 'wallCabinet') return styleHeight(ctx, 'wallCabinetBase')
+  if (t === 'stovetop') return styleHeight(ctx, 'counterHeight')
+  if (t === 'extractorHood') return ctx.imperial ? 1.8034 : 1.8
+  return 0
+}
+
+// The 3D height the app draws an item at, in SimpleDraw's terms; undefined for a
+// type with no stated height and none of its own.
+export function resolvedHeight (it: JsonObject, ctx: ItemContext): number | undefined {
+  const t = str(it.itemType) ?? ''
+  if (Object.hasOwn(FIXED_HEIGHTS, t)) return FIXED_HEIGHTS[t]
+  if (UNSTATED_HEIGHTS.has(t)) return undefined
+  const own = attrsOf(it).height
+  return isNumber(own) ? own : defaultHeight(t, ctx)
+}
+
+// The height off the floor the app draws an item at.
+export function resolvedBase (it: JsonObject, ctx: ItemContext): number {
+  const t = str(it.itemType) ?? ''
+  const own = attrsOf(it).base
+  const base = isNumber(own) ? own : defaultBase(t, ctx)
+  return t === 'extractorHood' ? Math.min(base, HOOD_MAX_BASE) : base
+}
+
+// ---- Colours ------------------------------------------------------------------------
+
+// The 3D colour slot each type's core finish comes from (the colour a person would
+// name); the other slots are 3D detail, but for a kitchen unit's worktop.
+export const PRIMARY_SLOT: Readonly<Record<string, string>> = {
+  bath: 'body', shower: 'body', toilet: 'body', sink: 'body', oven: 'body', fridgeFreezer: 'body', dishwasher: 'body',
+  washingMachine: 'body', tumbleDryer: 'body', extractorHood: 'body',
+  bed: 'frame',
+  sideTable: 'carcass', wardrobe: 'carcass', shelves: 'carcass', cupboard: 'carcass', sideboard: 'carcass', drawers: 'carcass',
+  sofa: 'upholstery', armchair: 'upholstery',
+  table: 'surface', coffeeTable: 'surface', stovetop: 'surface',
+  kitchenCabinet: 'door', wallCabinet: 'door', kitchenSink: 'door'
+}
+
+const SANITARYWARE = new Set(['bath', 'shower', 'toilet', 'sink'])
+const CARCASS = new Set(['sideTable', 'wardrobe', 'shelves', 'cupboard', 'sideboard', 'drawers'])
+
+// The colour a type's primary slot is drawn in when the item sets none: the 3D
+// style's colour for that slot, else the app's own. Undefined where the format
+// states no default (table and hob surfaces, appliance bodies): core then carries
+// a finish only when the item sets one.
+export function defaultPrimaryColour (t: string, ctx: ItemContext): string | undefined {
+  if (SANITARYWARE.has(t)) return ctx.colours.sanitarywareColor ?? 'white'
+  if (CARCASS.has(t)) return ctx.colours.carcassColor ?? 'lightgrey'
+  if (t === 'kitchenCabinet' || t === 'wallCabinet' || t === 'kitchenSink') return ctx.colours.cabinetDoorColor ?? 'grey'
+  if (t === 'bed') return '#D8B589'
+  if (t === 'sofa' || t === 'armchair') return 'SaddleBrown'
+  return undefined
+}
+
+// The worktop colour of a kitchen unit with none of its own.
+export const defaultWorktopColour = (ctx: ItemContext): string => ctx.colours.worktopColor ?? 'slategrey'
+
+const ownColour = (it: JsonObject, slot: string): string | undefined => {
+  const c = attrsOf(it).colors3d
+  return isJsonObject(c) && isLoadableColour(c[slot]) ? c[slot] as string : undefined
+}
+
+// The worktop colour a kitchen unit is drawn with.
+export const resolvedWorktopColour = (it: JsonObject, ctx: ItemContext): string => ownColour(it, 'worktop') ?? defaultWorktopColour(ctx)
+
+// The value an absent key of an item resolves to in the drawing, by its path in the
+// element; undefined where the format gives none.
+export function itemDefault (it: JsonObject, path: readonly string[], ctx: ItemContext): Json | undefined {
+  const p = path[0] === 'itemAttributes' ? path.slice(1) : path
+  const t = str(it.itemType) ?? ''
+  if (p.length === 1 && p[0] === 'height') return defaultHeight(t, ctx)
+  if (p.length === 1 && p[0] === 'base') return defaultBase(t, ctx)
+  if (p.length === 2 && p[0] === 'colors3d') {
+    if (p[1] === PRIMARY_SLOT[t]) return defaultPrimaryColour(t, ctx)
+    if (p[1] === 'worktop' && UNIT_TYPES.has(t)) return defaultWorktopColour(ctx)
+  }
+  return undefined
+}
+
+// ---- Forward -------------------------------------------------------------------------
+
+// Whether an item can be held in OFP core: a centre, and a width and length above 0.
+export function hasCoreForm (it: JsonObject): boolean {
+  return isNumber(it.x) && isNumber(it.y) && isNumber(it.width) && isNumber(it.length) && it.width > 0 && it.length > 0
+}
+
+// An item's core, from the item as the app loads it.
+export function forwardItem (it: JsonObject, ctx: ItemContext): JsonObject {
+  const t = str(it.itemType) ?? ''
+  const known = Object.hasOwn(OFP_TYPE, t)
+  const o: JsonObject = { id: it.id as string }
+  if (typeof it.name === 'string') o.name = it.name
+  else if (!known) o.name = t
+  o.type = known ? OFP_TYPE[t] : 'other'
+  o.vendor = 'simpledraw'
+  o.catalogId = t
+  o.position = [it.x as number, it.y as number]
+  const along = ALONG_WALL.has(t)
+  o.width = (along ? it.length : it.width) as number
+  o.depth = (along ? it.width : it.length) as number
+  if (!known) return withRotation(o, it, along)
+  const h = resolvedHeight(it, ctx)
+  if (h !== undefined) {
+    const height = UNIT_TYPES.has(t) ? roundLength(h - WORKTOP_SLAB) : h
+    if (height > 0) o.height = height
+  }
+  const base = resolvedBase(it, ctx)
+  if (base !== 0) o.elevation = base
+  withRotation(o, it, along)
+  if (HINGED.has(t) && attrsOf(it).hinge === 'right') o.mirror = true
+  const slot = PRIMARY_SLOT[t]
+  const colour = ofpColour(ownColour(it, slot) ?? defaultPrimaryColour(t, ctx))
+  if (colour !== undefined) o.finish = { color: colour }
+  return o
+}
+
+// The rotation, in OFP's terms: clockwise degrees, with the back at 12 o'clock; for
+// an item that sits along a wall, whose back is at local +x, a quarter turn less.
+function withRotation (o: JsonObject, it: JsonObject, along: boolean): JsonObject {
+  const angle = isNumber(it.angle) ? it.angle : 0
+  const rotation = mod360(roundAngle(mod360((along ? 90 : 0) - angle * 180 / Math.PI)))
+  if (rotation !== 0) o.rotation = rotation
+  return o
+}
+
+// ---- Listed --------------------------------------------------------------------------
+
+const FRONT_TYPES = new Set(['cupboard', 'sideboard', 'wardrobe', 'kitchenCabinet', 'wallCabinet', 'kitchenSink', 'fridgeFreezer'])
+const COUNT_TYPES = new Set(['sideTable', 'drawers', 'shelves'])
+const APPLIANCES = new Set(['oven', 'dishwasher', 'washingMachine', 'tumbleDryer', 'fridgeFreezer'])
+
+// The chairs a table draws: two per end and two per side, a negative count as 0.
+export function chairsOf (table: JsonObject): number {
+  const a = attrsOf(table)
+  const n = (k: string): number => (isNumber(a[k]) && a[k] > 0 ? a[k] : 0)
+  return 2 * n('chairsPerEnd') + 2 * n('chairsPerSide')
+}
+
+// The report's kinds an item, as loaded, is counted under.
+export function itemListed (it: JsonObject): string[] {
+  const t = str(it.itemType) ?? ''
+  const a = attrsOf(it)
+  const out: string[] = []
+  if (t === 'table' && chairsOf(it) > 0) out.push('chairs')
+  if (APPLIANCES.has(t) && (a.applianceId === 'icon' || (a.applianceId === 'text' && typeof a.text === 'string' && a.text !== ''))) out.push('appliance marks')
+  if (FRONT_TYPES.has(t) && (a.unitType === 'drawers' || (isNumber(a.doors) && a.doors >= 1))) out.push('unit fronts')
+  if (t === 'stovetop' && [2, 4, 5].includes(a.rings as number)) out.push('hob burners')
+  if (isUnknownType(t)) out.push('unknown items')
+  const colours = isJsonObject(a.colors3d) ? Object.keys(a.colors3d) : []
+  if (colours.some(s => s !== PRIMARY_SLOT[t] && s !== 'worktop') || (COUNT_TYPES.has(t) && (a.drawers !== undefined || a.boards !== undefined))) out.push('3D detail')
+  return out
+}
+
+// ---- Backward -----------------------------------------------------------------------
+
+// Whether a value differs from a default by more than the tolerance.
+const differs = (v: number, d: number): boolean => Math.abs(v - d) > ITEM_DEFAULT_TOLERANCE + LENGTH_EPSILON
+
+// A kitchen unit's SimpleDraw height from its core height: the worktop slab added
+// back, as the shortest decimal whose core height is core's.
+export const unitHeightBack = (height: number): number =>
+  shortestDecimal(height + WORKTOP_SLAB, c => roundLength(c - WORKTOP_SLAB) === roundLength(height))
+
+// The item an OFP item gives, as the app's tool places one, with the id given.
+// `type` is its SimpleDraw type (sdTypeOf).
+export function rebuildItem (o: JsonObject, id: string, type: { itemType: string, extra: JsonObject }, ctx: ItemContext): JsonObject {
+  const t = type.itemType
+  const along = ALONG_WALL.has(t)
+  const [x, y] = o.position as [number, number]
+  const rotation = isNumber(o.rotation) ? o.rotation : 0
+  const it: JsonObject = {
+    id,
+    type: 'item',
+    itemType: t,
+    x,
+    y,
+    angle: angleOf(along ? rotation - 90 : rotation),
+    draft: false,
+    width: (along ? o.depth : o.width) as number,
+    length: (along ? o.width : o.depth) as number
+  }
+  const unknown = o.type === 'other' && o.vendor === 'simpledraw' && o.catalogId === t && isUnknownType(t)
+  if (typeof o.name === 'string' && !(unknown && o.name === t)) it.name = o.name
+  const a: JsonObject = { ...(PLACED_WITH[t] ?? {}), ...type.extra }
+  it.itemAttributes = a
+  if (unknown) return it
+  if (HINGED.has(t) && o.mirror === true) a.hinge = 'right'
+  if (isNumber(o.height) && !Object.hasOwn(FIXED_HEIGHTS, t) && !UNSTATED_HEIGHTS.has(t)) {
+    const h = UNIT_TYPES.has(t) ? unitHeightBack(o.height) : o.height
+    const d = defaultHeight(t, ctx)
+    if (d === undefined || differs(h, d)) a.height = h
+  }
+  const elevation = isNumber(o.elevation) ? o.elevation : 0
+  if (differs(elevation, defaultBase(t, ctx))) a.base = elevation
+  const finish = isJsonObject(o.finish) ? ofpColour(o.finish.color) : undefined
+  const slot = PRIMARY_SLOT[t]
+  if (finish !== undefined && slot !== undefined) {
+    const d = defaultPrimaryColour(t, ctx)
+    if (d === undefined || colourKey(finish) !== colourKey(d)) a.colors3d = { [slot]: finish }
+  }
+  return it
+}

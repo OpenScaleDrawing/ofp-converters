@@ -20,6 +20,7 @@ import { notesProblems } from './import/notes.ts'
 import { readOfp } from './import/read.ts'
 import { readsOf, rebuild, rebuildElements, type RebuildNotes } from './import/rebuild.ts'
 import { coreHeadAboveWall, openingContext, openingDefault } from './sections/openings.ts'
+import { itemContext, itemDefault } from './sections/items.ts'
 import { ELEMENT_DEFS } from '../ofp/checks.ts'
 import { fingerprint, type ElementKind } from './fingerprint.ts'
 import { forward, type Forward } from './forward.ts'
@@ -197,11 +198,15 @@ export function residues (fw: Forward, header: JsonObject, target: JsonObject, v
   const bare: JsonObject = { openfloorplan: READ_AS_VERSION, ...clone(header), ...clone(lists) }
   const names = new Map(fw.converted.filter(c => c.names !== undefined).map(c => [c.core.id as string, c.names!]))
   const ctx = openingContext(target)
-  const rebuilt = rebuildElements(readOfp(bare), ctx, names)
+  const ictx = itemContext(target)
+  const rebuilt = rebuildElements(readOfp(bare), target, names)
   const loaded = byId(view)
   const listOf = (el: JsonObject): string | undefined => (typeof el.type === 'string' ? ARRAY_OF_TYPE[el.type] : undefined)
   const entries: EntryFacts[] = []
   fw.converted.forEach((c, i) => {
+    // A worktop makes no SimpleDraw element: the units it rests on carry what it
+    // does not give back.
+    if (c.list === 'worktops') return
     const id = c.core.id as string
     const mine = new Set(c.sdIds)
     for (const [sd, by] of rebuilt.owners) if (by.has(id)) mine.add(sd)
@@ -213,7 +218,8 @@ export function residues (fw: Forward, header: JsonObject, target: JsonObject, v
       if (err instanceof ApplyError) throw new WriteCheckError(`the residue of ${id} cannot be written: ${err.message}`)
       throw err
     }
-    const defaultOf = (el: JsonObject, path: readonly string[]): Json | undefined => (el.type === 'lineItem' ? openingDefault(el, path, ctx) : undefined)
+    const defaultOf = (el: JsonObject, path: readonly string[]): Json | undefined =>
+      el.type === 'lineItem' ? openingDefault(el, path, ctx) : el.type === 'item' ? itemDefault(el, path, ictx) : undefined
     entries.push(...elementEntries({ entries: e, original: originals, loaded, rebuilt: rebuilt.elements, file: target, loadedFile: view, listOf, defaultOf }))
     const keep = (c.list === 'openings' && coreHeadAboveWall(c.core)) || !(Object.hasOwn(PREFIX_OF, c.list) && hasForm(id, PREFIX_OF[c.list]))
     if (isEmpty(e, c.names) && !keep) return

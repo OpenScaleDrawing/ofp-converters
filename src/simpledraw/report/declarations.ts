@@ -22,8 +22,9 @@ import { colourKey } from '../colour.ts'
 import { roundAngle } from '../../util/round.ts'
 import { isElementArray } from '../load.ts'
 import { minLeaves } from '../sections/openings.ts'
+import { PRIMARY_SLOT, chairsOf } from '../sections/items.ts'
 
-export { colourKey }
+export { colourKey, chairsOf }
 
 // One residue entry, with what the rows read to decide it.
 export interface EntryFacts {
@@ -260,29 +261,11 @@ const percentWithinRounding = (e: EntryFacts): boolean => {
   return p !== undefined && rebuilt !== undefined && p !== rebuilt && Math.abs(1.8 * p - roundAngle(1.8 * rebuilt)) <= DEGREE_ROUNDING + 1e-12
 }
 
-// The chairs a table draws: two per end and two per side, a negative count as 0.
-export function chairsOf (table: JsonObject): number {
-  const n = (k: string): number => { const v = attrOf(table, k); return typeof v === 'number' && v > 0 ? v : 0 }
-  return 2 * n('chairsPerEnd') + 2 * n('chairsPerSide')
-}
-
 // The item types the item rows name (mapping 10.3).
 const HINGED_UNITS = ['cupboard', 'kitchenCabinet', 'wallCabinet', 'kitchenSink']
 const FRONT_TYPES = ['cupboard', 'sideboard', 'wardrobe', 'kitchenCabinet', 'wallCabinet', 'kitchenSink', 'fridgeFreezer']
 const COUNT_TYPES = ['sideTable', 'drawers', 'shelves']
 const APPLIANCES = ['oven', 'dishwasher', 'washingMachine', 'tumbleDryer', 'fridgeFreezer']
-
-// The 3D colour slot each type's `finish.color` comes from; the others, but for
-// the worktop's, are 3D detail.
-export const PRIMARY_SLOT: Readonly<Record<string, string>> = {
-  bath: 'body', shower: 'body', toilet: 'body', sink: 'body', oven: 'body', fridgeFreezer: 'body', dishwasher: 'body',
-  washingMachine: 'body', tumbleDryer: 'body', extractorHood: 'body',
-  bed: 'frame',
-  sideTable: 'carcass', wardrobe: 'carcass', shelves: 'carcass', cupboard: 'carcass', sideboard: 'carcass', drawers: 'carcass',
-  sofa: 'upholstery', armchair: 'upholstery',
-  table: 'surface', coffeeTable: 'surface', stovetop: 'surface',
-  kitchenCabinet: 'door', wallCabinet: 'door', kitchenSink: 'door'
-}
 
 const compassAngles = (file: JsonObject): number[] => {
   const data = isJsonObject(file.data) ? file.data : {}

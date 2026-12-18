@@ -13,12 +13,15 @@ import { freePoints } from './sections/points.ts'
 import { forwardText } from './sections/text.ts'
 import { arrowsOff, belowLeastHeight, forwardOpening, hasCoreForm, headAboveWall, hostOf, leafClamped, openingContext, overhangs } from './sections/openings.ts'
 import { coordsOf, forwardWall, isWallLine, lineIsZeroLength, pointsById } from './sections/walls.ts'
+import { forwardItem, hasCoreForm as itemHasCoreForm, itemContext, itemListed } from './sections/items.ts'
+import { forwardWorktops } from './sections/worktops.ts'
 
 export interface Converted {
-  list: 'walls' | 'labels' | 'openings'
+  list: 'walls' | 'labels' | 'openings' | 'items' | 'worktops'
   core: JsonObject
   // The SimpleDraw ids the element absorbs: the element's own, then the points
-  // its rebuild makes, in the order of its residue's `ids`.
+  // its rebuild makes, in the order of its residue's `ids`. None for a worktop,
+  // which the units it rests on absorb.
   sdIds: string[]
   names?: string[]
 }
@@ -106,9 +109,31 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
     converted.push({ list: 'labels', core: forwardText(t), sdIds: [t.id as string] })
   })
 
+  // Furniture, and the worktops of its kitchen units. An item with no centre, or
+  // with a width or length of 0 or less, has no core form: it is kept whole.
+  const ictx = itemContext(view)
+  const itemKinds = new Map(simpledrawKinds(view).filter(k => k.list === 'items').map(k => [k.index, k.kinds]))
+  const noItemForm = new Set<string>()
+  const itemCores = new Map<string, JsonObject>()
+  const items: JsonObject[] = []
+  arr(view, 'items').forEach((it, i) => {
+    if (!(itemKinds.get(i) ?? []).includes('item') || !include('items', it)) return
+    const id = it.id as string
+    if (!itemHasCoreForm(it)) {
+      noItemForm.add(id)
+      return
+    }
+    const core = forwardItem(it, ictx)
+    converted.push({ list: 'items', core, sdIds: [id] })
+    itemCores.set(id, core)
+    items.push(it)
+    for (const k of itemListed(it)) count(k, id)
+  })
+  for (const w of forwardWorktops(items, ictx, itemCores)) converted.push({ list: 'worktops', core: w, sdIds: [] })
+
   // Held whole: points no line or curve uses, walls of no length, the points only
   // they use, the doors and windows on them, doors and windows with no core form,
-  // and texts of no size; as the file holds them.
+  // texts of no size, and items with no core form; as the file holds them.
   const freeIds = new Set(freePoints(lv.target).map(p => p.id))
   const held: JsonObject[] = []
   for (const list of ELEMENT_ARRAYS) {
@@ -117,7 +142,8 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
       const keep = (list === 'points' && ((freeIds.has(id) && include('points', el)) || (!usedElsewhere.has(id) && arr(view, 'lines').some(l => zeroLength.has(l.id as string) && (l.start === id || l.end === id))))) ||
         (list === 'lines' && zeroLength.has(id)) ||
         (list === 'lineItems' && ((typeof el.line === 'string' && zeroLength.has(el.line)) || noForm.has(id))) ||
-        (list === 'texts' && noSize.has(id))
+        (list === 'texts' && noSize.has(id)) ||
+        (list === 'items' && noItemForm.has(id))
       if (!keep) continue
       held.push(el)
       if (list === 'lineItems') count('openings', id)

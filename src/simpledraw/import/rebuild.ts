@@ -18,7 +18,9 @@ import { ALSO_COVERS, CanonicalError, fingerprint, type ElementKind, type ReadEl
 import { POINT_SHARING } from '../constants.ts'
 import { rebuildPoint, rebuildWall } from '../sections/walls.ts'
 import { rebuildText, rotationTooLarge } from '../sections/text.ts'
-import { openingContext, rebuildOpening, type OpeningContext, type RebuiltHost } from '../sections/openings.ts'
+import { openingContext, rebuildOpening, type RebuiltHost } from '../sections/openings.ts'
+import { itemContext, rebuildItem, sdTypeOf } from '../sections/items.ts'
+import { absorbedColour, ofpUnit, worktopOver, worktopRuns, type OfpUnit } from '../sections/worktops.ts'
 import { Ids, PREFIX_OF, hasForm } from './ids.ts'
 import {
   ARRAY_OF_TYPE, ELEMENT_ARRAYS, ID_CHARACTERS, KNOT_REPAIR, UNDRAFT_REPAIR, elementRefusal, formatVersionProblem, headerRefusal, isElementArray, loadView,
@@ -227,9 +229,21 @@ function fingerprintOf (list: string, el: JsonObject, doc: JsonObject): string |
   }
 }
 
+// The `reads` key of a kitchen unit's worktop when no worktop lies over it. `#`
+// cannot occur in an OFP id.
+export const NO_WORKTOP_KEY = '#worktop'
+
 // The other elements an element's rebuild reads, for its fingerprint: an
-// opening's wall's widths, the wall found by id in `doc`, absent if none.
+// opening's wall's widths, the wall found by id in `doc`, absent if none; a
+// kitchen unit's worktop, the first in `doc` that lies over it, absent if none.
 export function readsOf (list: string, el: JsonObject, doc: JsonObject): ReadElement[] {
+  if (list === 'items') {
+    const type = sdTypeOf(el)
+    if (type === undefined || (type.itemType !== 'kitchenCabinet' && type.itemType !== 'kitchenSink')) return []
+    const row = ALSO_COVERS.find(r => r.kind === 'item' && r.relation === 'run-worktop')!
+    const w = worktopOver(el, Array.isArray(doc.worktops) ? doc.worktops : [])
+    return [{ id: w !== undefined && typeof w.id === 'string' ? w.id : NO_WORKTOP_KEY, kind: 'worktop', element: w, read: row.read }]
+  }
   if (list !== 'openings') return []
   const row = ALSO_COVERS.find(r => r.kind === 'opening' && r.relation === 'host-wall')!
   const walls = Array.isArray(doc.walls) ? doc.walls : []
@@ -250,7 +264,8 @@ function sourcesOf (read: ReadOfp, names: Names | undefined): Source[] {
   const seen = refs.map(ref => {
     const el = (read.doc[ref.list] as JsonObject[])[ref.index]
     const asRead = (read.asRead[ref.list] as JsonObject[])[ref.index]
-    const ext = isJsonObject(asRead.extensions) ? asRead.extensions.simpledraw : undefined
+    // A worktop makes no SimpleDraw element, so it carries no residue.
+    const ext = ref.list !== 'worktops' && isJsonObject(asRead.extensions) ? asRead.extensions.simpledraw : undefined
     const residue = names === undefined ? asResidue(ext) : undefined
     const matched = residue !== undefined && fingerprintOf(ref.list, asRead, read.asRead) === residue.fp
     return { ref, el, id: el.id as string, ext, residue, matched }
@@ -299,14 +314,18 @@ type End = 'start' | 'end'
 interface WallEnd { s: Source, end: End, at: [number, number], name?: string, point?: string, group: number }
 
 // The elements rebuilt from core, before any residue: each wall as a line and its
-// two points, each label with a position as a text, and each opening as a door or
-// window on its wall's line, in the drawing's context. A wall end takes the point
+// two points, each label with a position as a text, each opening as a door or
+// window on its wall's line, and each item as the app places one, in the drawing's
+// context (`header`); then each worktop that is a run of kitchen units absorbed into
+// them, its colour each unit's worktop colour. A wall end takes the point
 // its residue's `ids` names (the first end a name is claimed for, or another within
 // POINT_ID_DISTANCE of it); ends a corner connection joins within POINT_SHARING share
 // one point, which an end with no name takes from a named end it is joined to, or
 // which is given a new id. A residue that applies names its elements; every other
 // element is named by ids.ts.
-export function rebuildElements (read: ReadOfp, ctx: OpeningContext, names?: Names): Rebuilt & { changed: string[], rotationsTooLarge: RebuildNotes['rotationsTooLarge'], madeFrom: Map<string, MadeFrom> } {
+export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Names): Rebuilt & { changed: string[], rotationsTooLarge: RebuildNotes['rotationsTooLarge'], madeFrom: Map<string, MadeFrom>, worktopsUnmatched: Source[] } {
+  const ctx = openingContext(header)
+  const ictx = itemContext(header)
   const sources = sourcesOf(read, names)
   const usable = (s: Source): boolean => s.matched && (s.residue === undefined || !isMalformed(s.residue))
   const ids = new Ids()
@@ -359,6 +378,7 @@ export function rebuildElements (read: ReadOfp, ctx: OpeningContext, names?: Nam
     else owners.set(sdId, new Set([by]))
   }
   const groupPoint = new Map<number, string>()
+  const units: OfpUnit[] = []
   // The first wall with each OFP id, as rebuilt: the wall an opening names.
   const hosts = new Map<string, RebuiltHost>()
   for (const s of sources) {
@@ -392,8 +412,32 @@ export function rebuildElements (read: ReadOfp, ctx: OpeningContext, names?: Nam
       elements[textId] = rebuildText(s.el, textId)
       own(textId, s.id)
       made(textId, s, { x: 'position', y: 'position', fontSize: 'size' })
+    } else if (s.list === 'items') {
+      const itemId = usable(s) ? ids.take(s.id) : ids.own(s.id, PREFIX_OF.items, s.by, s.id)
+      const type = sdTypeOf(s.el)!
+      const it = rebuildItem(s.el, itemId, type, ictx)
+      elements[itemId] = it
+      own(itemId, s.id)
+      made(itemId, s, { x: 'position', y: 'position' })
+      const u = ofpUnit(itemId, s.el, ictx)
+      if (u !== undefined) units.push(u)
     }
   }
+
+  // Worktops, once every item is rebuilt: each that is a run of kitchen units gives
+  // them its colour; the others are not converted yet.
+  const worktops = sources.filter(s => s.list === 'worktops')
+  const runs = worktopRuns(worktops.map(s => s.el), units)
+  const worktopsUnmatched: Source[] = []
+  runs.forEach((run, i) => {
+    if (run === undefined) { worktopsUnmatched.push(worktops[i]); return }
+    const colour = absorbedColour(worktops[i].el, ictx)
+    if (colour === undefined) return
+    for (const u of run) {
+      const a = elements[u.key].itemAttributes as JsonObject
+      a.colors3d = { ...(isJsonObject(a.colors3d) ? a.colors3d : {}), worktop: colour }
+    }
+  })
 
   // Openings, once every wall is rebuilt: each on the first wall with its id.
   for (const s of sources) {
@@ -408,7 +452,7 @@ export function rebuildElements (read: ReadOfp, ctx: OpeningContext, names?: Nam
   const carriers: Carrier[] = sources.filter(s => s.residue !== undefined).map(s => ({ id: s.id, residue: s.residue!, matched: s.matched }))
   const changed = sources.filter(s => s.residue !== undefined && !s.matched && !s.onlyFp).map(s => s.id)
   const rotationsTooLarge = sources.filter(s => s.list === 'labels' && rotationTooLarge(s.el.rotation)).map(s => ({ list: s.list, index: s.index, id: s.id }))
-  return { elements, owners, carriers, changed, rotationsTooLarge, madeFrom }
+  return { elements, owners, carriers, changed, rotationsTooLarge, madeFrom, worktopsUnmatched }
 }
 
 // The file residue's `elements`: each goes in the array its `type` names, if the
@@ -579,7 +623,10 @@ export function rebuild (read: ReadOfp): { file: JsonObject, notes: RebuildNotes
   const file = header(read, canvas, notes)
   const data = file.data as JsonObject
 
-  const rebuilt = rebuildElements(read, openingContext(file))
+  const rebuilt = rebuildElements(read, file)
+  // A worktop that is no run of kitchen units is lost; until the report has its
+  // line, it is listed with the elements not converted yet.
+  for (const s of rebuilt.worktopsUnmatched) notes.notConverted.push({ list: s.list, index: s.index, id: s.id, kind: 'worktop' })
   notes.changed = rebuilt.changed
   notes.rotationsTooLarge = rebuilt.rotationsTooLarge
   const applied = applyCarriers(rebuilt.elements, rebuilt.carriers, placementValidator(rebuilt.owners))
