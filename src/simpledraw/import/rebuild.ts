@@ -1039,6 +1039,7 @@ function openingResidueApplies (read: ReadOfp, index: number): boolean {
 export function rebuild (read: ReadOfp, options: RebuildOptions = {}): { file: JsonObject, notes: RebuildNotes, asWritten: ReadonlySet<string>, madeFrom: ReadonlyMap<string, MadeFrom> } {
   const repairs = repairOfp(read.doc, read.asRead, i => openingResidueApplies(read, i))
   read.origin = repairs.origin
+  const droppedViews = repairs.dropped.filter(d => d.list === 'views').map(d => formatPointer(['views', String(d.index)]))
   const { canvas, fromView: repairedId } = canvasOf(read.doc)
   // The view the canvas came from, named as the file names it.
   const fromView = repairedId === undefined ? undefined : asReadId(read, 'views', repairedId)
@@ -1057,7 +1058,8 @@ export function rebuild (read: ReadOfp, options: RebuildOptions = {}): { file: J
     rotationsTooLarge: [],
     treadsClamped: [],
     order: [],
-    notCarried: notCarried(read.asRead),
+    // A view the repairs dropped is reported there, once, and nothing of it here.
+    notCarried: notCarried(read.asRead).filter(c => !droppedViews.some(v => c.pointer === v || c.pointer.startsWith(`${v}/`))),
     canvas: { fromView, notABox: canvas.notABox, clamped: canvas.clamped, move: canvas.move },
     ...(read.otherVersion !== undefined ? { otherVersion: read.otherVersion } : {}),
     repairs: repairs.found,

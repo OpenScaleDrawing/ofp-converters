@@ -832,8 +832,9 @@ export default function suite (s: SuiteContext): Case[] {
       ] as [string, Json[], string | undefined][]) {
         const r = imported(views, dv)
         check(size(r) === show([10, 10, [0, 0]]) && show(opening(r)) === show(from('simpledraw.canvas')), `${what}: ${size(r)}, opening ${show(opening(r))}`)
-        const dropped = what === 'no height' ? '\n  1 view dropped: still invalid after repair (its outline crosses itself)\n      v-plan' : ''
-        check(lost(r) === `  1 view: its rules and bounds\n      v-plan${dropped}`, `${what}: lost:\n${lost(r)}`)
+        // A view the repairs drop is listed once, as dropped, not again as a view.
+        const expected = what === 'no height' ? '  1 view dropped: still invalid after repair (its outline crosses itself)\n      v-plan' : '  1 view: its rules and bounds\n      v-plan'
+        check(lost(r) === expected, `${what}: lost:\n${lost(r)}`)
         const repaired = sectionOf(r.reportText, 'Repaired').join('\n')
         check(repaired === (dv === 'v-gone' ? '  The default view names a view that does not exist; read as absent' : '  Nothing.'), `${what}: repaired:\n${repaired}`)
         c.count(1)
@@ -850,6 +851,9 @@ export default function suite (s: SuiteContext): Case[] {
       check(ownOnly.notes.canvas.fromView === undefined && lost(ownOnly) === '  The simpledraw.canvas view\'s other properties (name)', `a canvas view with no bounds: lost:\n${lost(ownOnly)}`)
       const both = imported([unusable, plan()], 'v-plan')
       check(both.notes.canvas.fromView === undefined && lost(both) === '  1 view: its rules and bounds\n      v-plan\n  The simpledraw.canvas view\'s other properties (name)', `a canvas view with no bounds beside the default: lost:\n${lost(both)}`)
+      // A canvas view the repairs drop: its dropped line says all, its properties no more.
+      const crossed = imported([{ ...unusable, bounds: [[0, 0], [2, 0], [4, 0]] }], 'simpledraw.canvas')
+      check(lost(crossed) === '  1 view dropped: still invalid after repair (its outline crosses itself)\n      simpledraw.canvas', `a canvas view the repairs drop: lost:\n${lost(crossed)}`)
 
       // The view the canvas is taken from is the one whose id and other properties
       // are listed, and whose ring is named when it is not a box.

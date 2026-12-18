@@ -167,6 +167,7 @@
   "point-share-5e-7/input.ofp.json": "81dd22d707f6edf3436ae39e616c0a52a899689c1dcde02b902ef9a4fb40bf74",
   "point-share-5e-7/oracle.json": "5925350515b59c9c6661f248449483f0e274e4eeec74d22a79c88a1b970e2e81",
   "r25-sample-09-unstripped/input.ofp.json": "18875e98c6852245ba357fca11308a555c90dab2728fd5945aa8cea7e2f82494",
+  "r25-sample-09-unstripped/oracle.json": "1063551f541305c618ff6126675913611a5d16cb14e6391213caf8063de58538",
   "r25-sample-29-no-canvas-view/input.ofp.json": "755903eab21be7226a5352bcd324ffc258c6f0e4420e52caee19f0ca9d08b204",
   "r25-sample-29-no-canvas-view/oracle.json": "721f5f707f91c5c967b5b5e1cf42b685f847cf8e7676061e8426ad48022caa5f",
   "r25-sample-29-renamed/input.ofp.json": "35065e2c78a3e840f83913d18080b646d24f36fc63947bac50c08ecf9bc7a9e7",
