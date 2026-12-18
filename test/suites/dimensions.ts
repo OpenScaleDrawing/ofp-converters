@@ -359,8 +359,9 @@ export default function suite (s: SuiteContext): Case[] {
       // - A corner turning left: A's left face (y = 0.1) meets B's left face
       //   (x = 3.9), so its secondary track measures 3.9 m, under its own minimum of
       //   3.95 m though the reference line is 4 m: listed.
-      // - Widths 0.3 and 0.1: the centre line is (0.3 - 0.1) / 2 = 0.1 m left of the
-      //   reference line, so the tertiary offset is 0.1 + 0.2 = 0.3, rounded.
+      // - Widths 0.1 (left) and 0.3: the centre line is (0.1 - 0.3) / 2 = -0.1 m, to
+      //   the right of the reference line, so the tertiary offset is -0.1 + 0.2 = 0.1,
+      //   rounded (unrounded, 0.10000000000000002).
       id: 'dimensions/settings-and-faces',
       run (c) {
         const settings = roundTrip('a drawing with its own measurement settings', drawing({
@@ -378,11 +379,11 @@ export default function suite (s: SuiteContext): Case[] {
         }))
         sameJson('l-FaceWallA1.secondary', core(list(corner.ofp, 'dimensions')[0] ?? {}), { id: 'l-FaceWallA1.secondary', of: { element: 'l-FaceWallA1', edge: 'left' }, offset: 0.2, derived: { from: [0, 0.1], to: [3.9, 0.1] } })
         sameJson('listed under "dimensions"', listedDimensions(corner), ['l-FaceWallA1'])
-        const centre = roundTrip('a wall of widths 0.3 and 0.1', drawing({
+        const centre = roundTrip('a wall of widths 0.1 and 0.3', drawing({
           points: [point('p-CentreS001', 0, 0), point('p-CentreE001', 4, 0)],
-          lines: [wallLine('l-CentreW001', 'p-CentreS001', 'p-CentreE001', 0.3, 0.1, { showTertiaryLength: 'always' })]
+          lines: [wallLine('l-CentreW001', 'p-CentreS001', 'p-CentreE001', 0.1, 0.3, { showTertiaryLength: 'always' })]
         }))
-        sameJson('l-CentreW001.tertiary', core(list(centre.ofp, 'dimensions')[0] ?? {}), { id: 'l-CentreW001.tertiary', of: { element: 'l-CentreW001', edge: 'reference' }, offset: 0.3, derived: { from: [0, 0], to: [4, 0] } })
+        sameJson('l-CentreW001.tertiary', core(list(centre.ofp, 'dimensions')[0] ?? {}), { id: 'l-CentreW001.tertiary', of: { element: 'l-CentreW001', edge: 'reference' }, offset: 0.1, derived: { from: [0, 0], to: [4, 0] } })
         c.count(3)
       }
     },
