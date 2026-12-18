@@ -802,7 +802,9 @@ the last going, then a straight landing one going long (`sections/stairs.ts`).
 - **Starting on a landing.** A part that does not join a run, but whose base is
   another part's top and whose bottom edge lies on that part's top landing (within
   0.01 m), is a staircase of its own starting `from` that landing, unless that
-  would make the starts a loop. Its fingerprint reads the staircase it starts on.
+  would make the starts a loop; runs are taken in the order ids give them, so ids,
+  not storage order, decide which of a loop does not. Its fingerprint reads the
+  staircase it starts on.
 - **Back.** Each segment gives a part: a flight and a straight landing one going
   after it (within 0.001 m) one part, its length the decimal whose two segments the
   export writes are those exactly; a straight landing a flat part; a 90° turn a flat
