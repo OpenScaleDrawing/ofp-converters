@@ -150,7 +150,22 @@ function reach (p: Primitive): number {
     case 'line': return Math.max(r(p.from), r(p.to))
     case 'polyline': return Math.max(...p.points.map(r))
     case 'circle': case 'arc': return r(p.center) + p.radius
-    case 'path': return Math.max(r(p.start), ...p.segments.map(g => g.kind === 'arc' ? r(g.center) + Math.hypot(p.start.x - g.center.x, p.start.y - g.center.y) : r(g.to)))
+    case 'path': {
+      // Each arc's radius is from the point the path has reached, not its start.
+      let cur = p.start, most = r(cur)
+      for (const g of p.segments) {
+        if (g.kind === 'arc') {
+          const radius = Math.hypot(cur.x - g.center.x, cur.y - g.center.y)
+          const a = Math.atan2(cur.y - g.center.y, cur.x - g.center.x) + g.sweep
+          most = Math.max(most, r(g.center) + radius)
+          cur = { x: g.center.x + radius * Math.cos(a), y: g.center.y + radius * Math.sin(a) }
+        } else {
+          most = Math.max(most, r(g.to))
+          cur = g.to
+        }
+      }
+      return most
+    }
     case 'text': {
       const b = textBox(p)
       return Math.max(...[[b.minX, b.minY], [b.maxX, b.minY], [b.minX, b.maxY], [b.maxX, b.maxY]].map(([x, y]) => Math.hypot(x, y)))
@@ -164,6 +179,10 @@ test('everything, the upright "N" and "?" included, lies inside the circle of di
       for (let a = 0; a < 360; a += 3) {
         const d = draw({ size, symbol, northAngle: a })
         for (const p of d.primitives) assert.ok(reach(p) <= size / 2 * (1 + 1e-9), `${symbol} ${size} at ${a}°: ${p.part} ${p.kind} reaches ${reach(p)}`)
+        if (symbol === 'rose') {
+          const quarters = d.primitives.filter(p => p.part === 'quarter' && p.kind === 'path')
+          assert.ok(quarters.length > 0 && quarters.every(p => reach(p) > size / 8), `${size} at ${a}°: the quarters' arcs are measured`)
+        }
       }
       const unknown = draw({ size, symbol, northAngle: null })
       for (const p of unknown.primitives) assert.ok(reach(p) <= size / 2 * (1 + 1e-9), `${symbol} ${size} unknown: ${p.part} reaches ${reach(p)}`)

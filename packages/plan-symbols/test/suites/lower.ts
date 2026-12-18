@@ -135,7 +135,7 @@ test("the washing machine's rings, at side 0.4, lower to circles stroked along t
     assertClose(q.radius, len((outer + inner) / 2), `ring ${i} radius`, 1e-15)
     assert.deepEqual(q.center, door)
     assert.equal(q.fill, undefined)
-    assert.deepEqual(q.stroke, { color: '#123456', width: q.stroke?.width, dash: 'solid', artwork: true })
+    assert.deepEqual(q.stroke, { color: '#123456', width: q.stroke?.width, dash: 'solid', artwork: true, fillRole: 'ink' })
     assertClose(q.stroke?.width as number, 16 / 512 * size, `ring ${i} width`, 1e-15)
     assert.equal(q.part, 'icon')
   }
@@ -176,7 +176,7 @@ test("fills by role: an item's ink is the stroke colour, others' the fill colour
   assert.deepEqual(shape(one(disc('ink'), paint, 'scaleBar')).fill, { color: '#222222', role: 'ink' })
   const noFill = shape(one(disc('ink'), { ...paint, fill: null }, 'compass'))
   assert.equal(noFill.fill, undefined)
-  assert.deepEqual(noFill.stroke, { color: '#111111', width: 0.02, dash: 'solid' })
+  assert.deepEqual(noFill.stroke, { color: '#111111', width: 0.02, dash: 'solid', fillRole: 'ink' })
   assert.deepEqual(shape(one(disc('ground'), paint, 'compass')).fill, { color: '#333333', role: 'ground' })
   assert.equal(lower([disc('ground')], { ...paint, background: null }, 'compass').out.length, 0, 'ground with no background draws nothing')
   // A ground fill under a stroke keeps the stroke.

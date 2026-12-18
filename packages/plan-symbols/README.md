@@ -138,9 +138,12 @@ ESM, TypeScript declarations included. In a browser it needs a bundler.
   with the input segments) and `travel`.
 
 Paint (`stroke`, `fill`, `background`, `inWall`, `width`, `dash`) is the
-caller's; no position depends on the line width. Lines an opening draws over
-the wall fill beside its gap are stroked in `inWall` (default: `background`),
-so they show on a dark wall.
+caller's. No position in an opening, stair, compass or scale bar depends on
+the line width; an item's may (a toilet's pan is drawn half a line width in
+from its measured edge). Items ignore `fill` and draw their solid parts in `stroke`; `background`
+also fills ground parts (the compass's disc, the scale bar's background).
+Lines an opening draws over the wall fill beside its gap are stroked in
+`inWall` (default: `background`), so they show on a dark wall.
 
 A stroke may carry a `side` (`inside` or `outside`): its geometry is still
 the measured shape, and the ink sits on that side of it. A writer draws such

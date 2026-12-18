@@ -82,10 +82,30 @@ export function loweringProblems (drawn: Drawn, family: SymbolFamily, partFor: P
 }
 
 /** Every check, on a definition drawn at its defaults with the given inputs. */
-export function definitionProblems (def: ItemDefinition, family: SymbolFamily, partFor: PartChooser, env = defaultEnv(def)): string[] {
-  const drawn = def.draw(defaultParams(def), env)
+export function definitionProblems (def: ItemDefinition, family: SymbolFamily, partFor: PartChooser, env = defaultEnv(def), params = defaultParams(def)): string[] {
+  const drawn = def.draw(params, env)
   return [
     ...literalPaint(drawn), ...marksNotDrawingOnly(drawn), ...outlinesWithoutSide(drawn),
     ...refusedSides(drawn), ...loweringProblems(drawn, family, partFor)
   ]
+}
+
+/**
+ * Parameter sets beyond the defaults that change what a definition draws:
+ * each flag turned over, each choice, counts from 0 to 8, and each length
+ * scaled down and up, one parameter at a time.
+ */
+export function paramVariants (def: ItemDefinition): Array<Record<string, number | string | boolean>> {
+  const base = defaultParams(def)
+  const out: Array<Record<string, number | string | boolean>> = []
+  for (const d of def.params) {
+    const values: Array<number | string | boolean> =
+      d.unit === 'flag' ? [!d.default]
+        : d.unit === 'choice' ? [...(d.choices ?? [])]
+          : d.unit === 'count' ? [0, 1, 2, 3, 5, 8]
+            : d.unit === 'm' && typeof d.default === 'number' ? [0.2, 0.5, 2, 4].map(k => (d.default as number) * k)
+              : []
+    for (const v of values) if (v !== d.default) out.push({ ...base, [d.name]: v })
+  }
+  return out
 }

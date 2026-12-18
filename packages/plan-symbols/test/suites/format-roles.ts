@@ -14,7 +14,7 @@ import { roundedRectAsPath, transformPrimitive } from '../../src/format/transfor
 import { itemPart, partByName } from '../../src/ofp/lower.ts'
 import { roleShapes } from '../fixtures/format/role-shapes.ts'
 import {
-  definitionProblems, literalPaint, loweringProblems, marksNotDrawingOnly, outlinesWithoutSide, refusedSides
+  definitionProblems, literalPaint, loweringProblems, marksNotDrawingOnly, outlinesWithoutSide, paramVariants, refusedSides
 } from '../lib/format-checks.ts'
 import { DEFINITION_USE, realDefinitions } from '../lib/definitions.ts'
 
@@ -43,6 +43,18 @@ test('every definition here passes every check, draws something at its defaults,
     assert.ok(def.draw(defaultParams(def), defaultEnv(def)).primitives.length > 0, `${def.type} draws nothing at its defaults`)
   }
   assert.deepEqual(Object.keys(DEFINITION_USE).sort(), found.map(f => f.def.type).sort(), 'every type in the table has a definition')
+})
+
+test('every definition here passes every check with each flag, choice, count and length changed', async () => {
+  let checked = 0
+  for (const { file, def } of await realDefinitions()) {
+    const use = DEFINITION_USE[def.type]
+    for (const params of paramVariants(def)) {
+      checked++
+      assert.deepEqual(definitionProblems(def, use.family, use.partFor, undefined, params), [], `${def.type} (${file}) with ${JSON.stringify(params)}`)
+    }
+  }
+  assert.ok(checked > 100, `only ${checked} variants checked`)
 })
 
 test('literal strokes, fills and text colours are found', () => {

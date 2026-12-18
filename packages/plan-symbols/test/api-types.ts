@@ -49,7 +49,7 @@ export type Signatures = [
 export type RendererShapes = [
   Assert<Equal<Note, { code: NoteCode, message: string }>>,
   Assert<Equal<SymbolPaint, { stroke?: string, fill?: string | null, background?: string | null, inWall?: string | null, width?: number, dash?: DashName, side?: StrokeSide }>>,
-  Assert<Equal<StrokePaint, { color: string, width: number, dash: DashName, side?: StrokeSide, role?: StrokeRole, weight?: Weight, artwork?: true }>>,
+  Assert<Equal<StrokePaint, { color: string, width: number, dash: DashName, side?: StrokeSide, role?: StrokeRole, weight?: Weight, artwork?: true, fillRole?: FillRole }>>,
   Assert<Equal<FillPaint, { color: string, role?: FillRole }>>,
   Assert<Equal<TextPrimitive['role'], 'label' | undefined>>,
   Assert<Equal<OfpOpeningInput['wall'], { leftWidth: number, rightWidth: number, height: number }>>,

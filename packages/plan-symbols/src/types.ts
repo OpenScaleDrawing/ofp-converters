@@ -48,6 +48,10 @@ export interface StrokePaint {
   /** The pen belongs to the artwork (a pictogram's): its width is drawn as
    *  given, not from the paint's width. */
   artwork?: true
+  /** The line draws a fill of this role: a filled ring drawn as one line as
+   *  wide as the ring, or the outline that shows a fill when the paint has no
+   *  fill colour. */
+  fillRole?: FillRole
 }
 export interface FillPaint {
   color: string
@@ -202,21 +206,27 @@ export interface Note {
 export interface SymbolPaint {
   /** Default '#000000'. */
   stroke?: string
-  /** Filled parts (solid door leaves). null: none; each filled part is then
-   *  stroked instead, so it still shows. Default '#000000'. */
+  /** Filled parts of openings, stairs, the compass and the scale bar (solid
+   *  door leaves, the compass's quarters). null: none; each filled part is
+   *  then stroked instead, so it still shows. Item symbols ignore it: their
+   *  solid parts are drawn in `stroke`. Default '#000000'. */
   fill?: string | null
   /** The page colour. It never fills a leaf or a pane. It is the stroke of
-   *  lines drawn over a filled leaf, and the default stroke of an opening's
-   *  parts over the wall fill. Passed through unchanged (a CSS variable with
-   *  a fallback works). null: none; lines over a filled leaf are then
-   *  omitted, and parts over the wall fill take the stroke colour. Default
-   *  '#ffffff'. */
+   *  lines drawn over a filled leaf, the default stroke of an opening's parts
+   *  over the wall fill, and the fill of parts that show the ground (the
+   *  compass's disc, the scale bar's background). Passed through unchanged
+   *  (a CSS variable with a fallback works). null: none; lines over a filled
+   *  leaf are then omitted, ground parts are not filled, and parts over the wall
+   *  fill take the stroke colour. Default '#ffffff'. */
   background?: string | null
   /** Stroke colour of an opening's parts over the wall fill (`leafInWall`,
    *  `slideArrowInWall`, `paneInWall`). Default: `background`. A caller whose
    *  wall has another fill, or none, passes a colour that shows on it. */
   inWall?: string | null
-  /** Line width in metres. Default per symbol. No position depends on it. */
+  /** Line width in metres. Default per symbol. No position in an opening, a
+   *  stair, the compass or the scale bar depends on it. An item's may: a
+   *  toilet's pan is drawn half of it in from its measured edge, and a writer
+   *  draws an inside or outside line half of it in or out. */
   width?: number
   /** Applies to the symbol's ordinary lines. Lines dashed by meaning stay
    *  dashed whatever this says. Default 'solid'. */

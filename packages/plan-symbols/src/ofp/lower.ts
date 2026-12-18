@@ -51,8 +51,9 @@ export function partByName (table: Readonly<Record<string, PartName>>, fallback:
 const HALF_PI = Math.PI / 2
 const TWO_PI = 2 * Math.PI
 
-/** The stroke as written, its side kept only where the lowered shape has an inside. */
-function strokeOf (s: Stroke, shape: Geometry, info: Resolved['stroke']): StrokePaint {
+/** The stroke as written, its side kept only where the lowered shape has an inside.
+ *  `fill`: the fill this line draws in place of, when it does. */
+function strokeOf (s: Stroke, shape: Geometry, info: Resolved['stroke'], fill?: Resolved['fill']): StrokePaint {
   const side = effectiveSide({ ...shape, stroke: s })
   return {
     color: s.color,
@@ -60,7 +61,8 @@ function strokeOf (s: Stroke, shape: Geometry, info: Resolved['stroke']): Stroke
     dash: s.dash?.pattern ?? 'solid',
     ...(side !== 'centered' ? { side } : {}),
     ...(info !== undefined ? { role: info.role, weight: info.weight } : {}),
-    ...(info?.artwork === true ? { artwork: true as const } : {})
+    ...(info?.artwork === true ? { artwork: true as const } : {}),
+    ...(fill !== undefined ? { fillRole: fill.role } : {})
   }
 }
 
@@ -176,7 +178,10 @@ export function lowerDrawn (drawn: Drawn, mapping: OfpMapping, partFor: PartChoo
       // ring is the artwork's, so it is solid whatever the paint's dash says.
       out.push({
         kind: 'circle', mark, part, center: q.center, radius: (ring.outer + ring.inner) / 2,
-        stroke: { color: q.fill.color, width: ring.outer - ring.inner, dash: 'solid', artwork: true }
+        stroke: {
+          color: q.fill.color, width: ring.outer - ring.inner, dash: 'solid', artwork: true,
+          ...(resolved.fill !== undefined ? { fillRole: resolved.fill.role } : {})
+        }
       })
       if (q.stroke !== undefined) {
         const outline: Geometry = { kind: 'circle', center: q.center, radius: q.radius }
@@ -189,7 +194,10 @@ export function lowerDrawn (drawn: Drawn, mapping: OfpMapping, partFor: PartChoo
       ...geometry,
       mark,
       part,
-      ...(q.stroke !== undefined ? { stroke: strokeOf(q.stroke, geometry, resolved.stroke) } : {}),
+      // A stroke with no role of its own, on a shape whose fill was dropped, draws that fill.
+      ...(q.stroke !== undefined
+        ? { stroke: strokeOf(q.stroke, geometry, resolved.stroke, q.fill === undefined && resolved.stroke === undefined ? resolved.fill : undefined) }
+        : {}),
       ...(q.fill !== undefined ? { fill: fillOf(q.fill, resolved.fill) } : {})
     })
   })
