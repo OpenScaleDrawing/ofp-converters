@@ -207,7 +207,8 @@ export default function suite (s: SuiteContext): Case[] {
       // colour name ranks as black with no hue, so a `white` wall is darker than a
       // grey one; at equal width and darkness the lower hue is in front; a text
       // larger than the item under it goes behind it in the items band; a door's
-      // swing over an item puts the door above it in the items band.
+      // swing over an item puts the door above it in the items band; OFP's areas
+      // are compared rounded.
       id: 'stacking/forward-rules',
       run (c) {
         // A front wall across a sofa: SimpleDraw draws it over the sofa, OFP's walls
@@ -244,7 +245,14 @@ export default function suite (s: SuiteContext): Case[] {
           items: [item('i-DoorChair1', 'chair', 2, -0.5, 0.5, 0.5)]
         }))
         sameStacking(door, { 'li-DoorOver1': { band: 'items', order: 1 }, 'i-DoorChair1': {}, 'l-DoorWall01': {} })
-        c.count(6)
+        // OFP compares areas at 0.001 m²: a 0.6 × 0.6 table and a 0.6 × 0.6004 one tie
+        // there, so OFP's ids put the second on top, while SimpleDraw puts the first
+        // (the smaller width + length) in front. Unrounded, OFP would agree.
+        const areas = roundTrip('two tables 0.00024 m² apart', drawing({
+          items: [item('i-AaSmall001', 'coffeeTable', 0, 0, 0.6, 0.6), item('i-ZzLarge001', 'coffeeTable', 0.3, 0, 0.6, 0.6004)]
+        }))
+        sameStacking(areas, { 'i-AaSmall001': { order: 1 }, 'i-ZzLarge001': {} })
+        c.count(7)
       }
     }
   )
