@@ -187,6 +187,7 @@ export const IMPORT_KINDS: readonly ImportKind[] = [
   element('item-fixed-height', C, 'item drawn at the height SimpleDraw fixes for its type', 'items drawn at the height SimpleDraw fixes for their type'),
   element('units-no-worktop', C, 'kitchen unit with no matching worktop, given SimpleDraw\'s own in 3D', 'kitchen units with no matching worktop, given SimpleDraw\'s own in 3D'),
   element('stair-no-rise', C, 'staircase with no stated rise, given the level height ({detail})', 'staircases with no stated rise, given the level height ({detail})'),
+  element('stair-treads-clamped', C, 'staircase drawn differently: a flight of more than 1000 risers, whose plan SimpleDraw draws with 1000 treads', 'staircases drawn differently: flights of more than 1000 risers, whose plans SimpleDraw draws with 1000 treads'),
   element('stair-top-riser', C, 'staircase whose top riser SimpleDraw\'s 3D view does not draw', 'staircases whose top riser SimpleDraw\'s 3D view does not draw'),
   element('stair-landing-angle', C, 'staircase with a landing that turns by other than 90°, drawn as a flat part', 'staircases with a landing that turns by other than 90°, drawn as a flat part'),
   element('stair-winder', C, 'staircase with winders, written as straight parts', 'staircases with winders, written as straight parts'),

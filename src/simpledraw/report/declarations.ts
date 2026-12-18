@@ -24,7 +24,7 @@ import { isElementArray } from '../load.ts'
 import { minLeaves, windowInset } from '../sections/openings.ts'
 import { widthOf } from '../sections/walls.ts'
 import { HOOD_MAX_BASE, PRIMARY_SLOT, chairsOf, drawnAtFixedHeight, unitCoreHeight } from '../sections/items.ts'
-import { ITEM_DEFAULT_TOLERANCE, LENGTH_EPSILON, STAIR_HEIGHT_DRIFT } from '../constants.ts'
+import { ITEM_DEFAULT_TOLERANCE, LENGTH_EPSILON } from '../constants.ts'
 import { footprintOf, sameFootprint, treadsOf } from '../sections/stairs.ts'
 
 export { colourKey, chairsOf }
@@ -57,6 +57,9 @@ export interface EntryFacts {
   // A kitchen unit core has no worktop over, so that what SimpleDraw draws of its
   // worktop is in core nowhere.
   noWorktop?: boolean
+  // For a staircase part, how far its run's rebuild may put its height or base from
+  // the stored value by the arithmetic of sharing the rise alone.
+  heightDrift?: number
 }
 
 export type Verdict = { kind: string } | { notListed: string }
@@ -251,11 +254,11 @@ function sameStairFootprint (e: EntryFacts): boolean {
 }
 
 // Whether a staircase part's stored height or base and its rebuilt one differ by
-// no more than STAIR_HEIGHT_DRIFT.
+// no more than its run's arithmetic can (none, when that is not known).
 function heightDrift (e: EntryFacts): boolean {
   const a = loadedAt(e)
   const b = rebuiltAt(e)
-  return typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) <= STAIR_HEIGHT_DRIFT
+  return typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) <= (e.heightDrift ?? 0)
 }
 
 const DOORWAY_KINDS = ['opening', 'arch']

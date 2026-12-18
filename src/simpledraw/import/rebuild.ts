@@ -12,7 +12,7 @@ import { applyInPlace, ApplyError } from '../../util/diff.ts'
 import { clone, isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
 import { formatPointer, parsePointer, PointerError } from '../../util/pointer.ts'
 import { roundLength } from '../../util/round.ts'
-import { applyCarriers, asResidue, isMalformed, PointIds, type ById, type Carrier, type Conflict, type ReadResidue, type Validate } from '../residue.ts'
+import { applyCarriers, asResidue, isMalformed, PointIds, type ById, type Carrier, type Conflict, type ReadResidue, type Residue, type Validate } from '../residue.ts'
 import { ELEMENT_DEFS } from '../../ofp/checks.ts'
 import { ALSO_COVERS, CanonicalError, fingerprint, type ElementKind, type ReadElement } from '../fingerprint.ts'
 import { POINT_SHARING } from '../constants.ts'
@@ -22,7 +22,7 @@ import { hasReference, isShape, referenced, shownContent, tokenContext, tokensSh
 import { openingContext, rebuildOpening, type RebuiltHost } from '../sections/openings.ts'
 import { itemContext, rebuildItem, sdTypeOf, type ItemContext } from '../sections/items.ts'
 import { absorbedColour, ofpUnit, worktopOver, worktopRuns, type OfpUnit } from '../sections/worktops.ts'
-import { landingHeight, rebuildStairPart, risersOf, stairParts } from '../sections/stairs.ts'
+import { landingHeight, MAX_TREADS, rebuildStairPart, risersOf, stairParts } from '../sections/stairs.ts'
 import { ofpColour } from '../colour.ts'
 import { Ids, PREFIX_OF, hasForm } from './ids.ts'
 import {
@@ -77,6 +77,8 @@ export interface RebuildNotes {
   notConverted: { list: string, index: number, id: string | undefined, kind: string }[]
   // Labels whose rotation is too large to reduce to one turn, read as 0.
   rotationsTooLarge: { list: string, index: number, id: string }[]
+  // Staircases with a part of more treads than SimpleDraw's plan draws.
+  treadsClamped: { list: string, index: number, id: string }[]
   // Other OFP content SimpleDraw has no place for.
   notCarried: NotCarried[]
   // The id of the view the canvas came from, if one did, and the move.
@@ -211,8 +213,9 @@ interface Source {
   matched: boolean
   // Its extension holds an `fp` and nothing else.
   onlyFp: boolean
-  // The names its residue gives the elements its rebuild makes.
-  names?: readonly string[]
+  // The names its residue gives the elements its rebuild makes; none where a name
+  // was set aside.
+  names?: readonly (string | undefined)[]
 }
 
 // A wall's height as OFP reads it: its own; else its level's, the first level when
@@ -348,14 +351,51 @@ function pointNamesProblem (ids: readonly string[], others: ReadonlySet<string>)
 
 // Why a staircase residue's `ids` cannot name its later parts, or undefined: each
 // name must be an id SimpleDraw loads a staircase under, named once, and not the
-// staircase's own id or an id another element is rebuilt under (`others`).
-function partNamesProblem (ids: readonly string[], own: string, others: ReadonlySet<string>): string | undefined {
+// staircase's own id. A name another element holds is set aside, not this.
+function partNamesProblem (ids: readonly string[], own: string): string | undefined {
   const part = (n: string): JsonObject => ({ id: n, type: 'item', itemType: 'staircase', x: 0, y: 0, width: 1, length: 1 })
-  const bad = ids.find((n, i) => !ID_CHARACTERS.test(n) || elementRefusal('items', part(n)) !== undefined || n === own || others.has(n) || ids.indexOf(n) !== i)
+  const bad = ids.find((n, i) => !ID_CHARACTERS.test(n) || elementRefusal('items', part(n)) !== undefined || n === own || ids.indexOf(n) !== i)
   return bad === undefined ? undefined : `ids names ${JSON.stringify(bad)}, which cannot name a staircase part`
 }
 
-function sourcesOf (read: ReadOfp, names: Names | undefined, ctx: ItemContext): Source[] {
+// Sets aside each name a staircase residue that applies gives a later part when
+// another element holds that id: one another element is rebuilt under (`others`), a
+// point a wall residue that applies names or the file residue holds, or a part an
+// earlier staircase's residue names (in OFP order). The part takes a new id, the
+// residue's entries on the name are not applied, and each is reported as ignored; the
+// rest of the residue applies.
+function setAsideNames (sources: Source[], others: ReadonlySet<string>, filePoints: readonly string[]): IgnoredEntry[] {
+  const held = new Set<string>([...others, ...filePoints])
+  for (const s of sources) if (s.list === 'walls') for (const n of s.names ?? []) if (n !== undefined) held.add(n)
+  const ignored: IgnoredEntry[] = []
+  for (const s of sources) {
+    if (s.list !== 'stairs' || s.names === undefined) continue
+    const aside = new Set(s.names.filter((n): n is string => n !== undefined && held.has(n)))
+    for (const n of s.names) if (n !== undefined && !aside.has(n)) held.add(n)
+    if (aside.size === 0) continue
+    s.names.forEach((n, k) => {
+      if (n !== undefined && aside.has(n)) ignored.push({ part: 'ids', pointer: n, reason: `${s.id}'s residue names part ${k + 2} ${n}, which another element holds; the part takes a new id` })
+    })
+    s.names = s.names.map(n => (n !== undefined && aside.has(n) ? undefined : n))
+    const on = (p: string): boolean => {
+      try { return aside.has(parsePointer(p)[0]) } catch (e) { if (e instanceof PointerError) return false; throw e }
+    }
+    const r = s.residue as Residue
+    const kept: Residue = { ...r }
+    if (r.set !== undefined) {
+      kept.set = Object.fromEntries(Object.entries(r.set).filter(([p]) => !on(p)))
+      for (const p of Object.keys(r.set)) if (on(p)) ignored.push({ part: 'set', pointer: p, reason: `it is on a name of ${s.id}'s residue that was set aside` })
+    }
+    if (r.unset !== undefined) {
+      kept.unset = r.unset.filter(p => !on(p))
+      for (const p of r.unset) if (on(p)) ignored.push({ part: 'unset', pointer: p, reason: `it is on a name of ${s.id}'s residue that was set aside` })
+    }
+    s.residue = kept
+  }
+  return ignored
+}
+
+function sourcesOf (read: ReadOfp, names: Names | undefined, ctx: ItemContext): { sources: Source[], setAside: IgnoredEntry[] } {
   const refs = landedOfpElements(read.doc)
   const seen = refs.map(ref => {
     const el = (read.doc[ref.list] as JsonObject[])[ref.index]
@@ -376,25 +416,28 @@ function sourcesOf (read: ReadOfp, names: Names | undefined, ctx: ItemContext): 
     if (prefix === undefined || hasForm(r.id, prefix) || (r.matched && !isMalformed(r.residue!))) others.add(r.id)
   }
   for (const e of read.fileResidue?.elements ?? []) if (isJsonObject(e) && isString(e.id) && e.type !== 'point') others.add(e.id)
-  return seen.map(({ ref, el, id, ext, residue: found, matched }) => {
+  const sources: Source[] = seen.map(({ ref, el, id, ext, residue: found, matched }) => {
     const by = `${ref.list}[${ref.index}]`
     if (names !== undefined) return { list: ref.list, index: ref.index, id, by, el, matched: true, onlyFp: false, names: names.get(id) }
     let residue = found
     if (residue === undefined) return { list: ref.list, index: ref.index, id, by, el, matched: false, onlyFp: false }
     const problem = !isMalformed(residue) && residue.ids !== undefined
-      ? ref.list === 'walls' ? pointNamesProblem(residue.ids, others) : ref.list === 'stairs' ? partNamesProblem(residue.ids, id, others) : undefined
+      ? ref.list === 'walls' ? pointNamesProblem(residue.ids, others) : ref.list === 'stairs' ? partNamesProblem(residue.ids, id) : undefined
       : undefined
     if (problem !== undefined) residue = { fp: residue.fp, malformed: problem }
     const onlyFp = isJsonObject(ext) && Object.keys(ext).length === 1
     const usable = matched && !isMalformed(residue)
     return { list: ref.list, index: ref.index, id, by, el, residue, matched, onlyFp, ...(usable && !isMalformed(residue) && residue.ids !== undefined ? { names: residue.ids } : {}) }
   })
+  if (names !== undefined) return { sources, setAside: [] }
+  const filePoints = (read.fileResidue?.elements ?? []).filter((e): e is JsonObject => isJsonObject(e) && isString(e.id) && e.type === 'point').map(e => e.id as string)
+  return { sources, setAside: setAsideNames(sources, others, filePoints) }
 }
 
 // The ids a residue that applies gives back: its element's own, the names in its
 // `ids`, and the element each of its entries names.
 function residueClaims (s: Source): string[] {
-  const out = [s.id, ...(s.names ?? [])]
+  const out = [s.id, ...(s.names ?? []).filter((n): n is string => n !== undefined)]
   if (s.residue !== undefined && !isMalformed(s.residue)) {
     for (const p of [...Object.keys(s.residue.set ?? {}), ...(s.residue.unset ?? [])]) {
       try {
@@ -421,10 +464,10 @@ interface WallEnd { s: Source, end: End, at: [number, number], name?: string, po
 // one point, which an end with no name takes from a named end it is joined to, or
 // which is given a new id. A residue that applies names its elements; every other
 // element is named by ids.ts.
-export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Names): Rebuilt & { changed: string[], rotationsTooLarge: RebuildNotes['rotationsTooLarge'], madeFrom: Map<string, MadeFrom>, worktopsUnmatched: Source[] } {
+export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Names): Rebuilt & { changed: string[], rotationsTooLarge: RebuildNotes['rotationsTooLarge'], treadsClamped: RebuildNotes['treadsClamped'], madeFrom: Map<string, MadeFrom>, worktopsUnmatched: Source[], namesSetAside: IgnoredEntry[] } {
   const ctx = openingContext(header)
   const ictx = itemContext(header)
-  const sources = sourcesOf(read, names, ictx)
+  const { sources, setAside } = sourcesOf(read, names, ictx)
   const usable = (s: Source): boolean => s.matched && (s.residue === undefined || !isMalformed(s.residue))
   const ids = new Ids()
   for (const s of sources) if (usable(s)) for (const id of residueClaims(s)) ids.claim(id, s.by)
@@ -483,6 +526,7 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
   // item's SimpleDraw id, by its list index.
   const attachedTo = new Map<string, number>()
   const itemIds = new Map<number, string>()
+  const treadsClamped: RebuildNotes['treadsClamped'] = []
   for (const s of sources) {
     if (s.list === 'walls') {
       const lineId = usable(s) ? ids.take(s.id) : ids.own(s.id, PREFIX_OF.walls, s.by, s.id)
@@ -529,6 +573,8 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
       const rise = typeof s.el.rise === 'number' ? s.el.rise : 0
       const colour = isJsonObject(s.el.treadFinish) ? ofpColour(s.el.treadFinish.color) : undefined
       const start = startHeight(s.el, read.doc, new Set())
+      // The plan draws at most MAX_TREADS treads; the part keeps the flight's count.
+      if (parts.some(p => p.treads > MAX_TREADS)) treadsClamped.push({ list: s.list, index: s.index, id: s.id })
       parts.forEach((p, k) => {
         const name = k === 0 ? undefined : s.names?.[k - 1]
         const partId = k === 0
@@ -587,7 +633,7 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
   const carriers: Carrier[] = sources.filter(s => s.residue !== undefined).map(s => ({ id: s.id, residue: s.residue!, matched: s.matched }))
   const changed = sources.filter(s => s.residue !== undefined && !s.matched && !s.onlyFp).map(s => s.id)
   const rotationsTooLarge = sources.filter(s => s.list === 'labels' && rotationTooLarge(s.el.rotation)).map(s => ({ list: s.list, index: s.index, id: s.id }))
-  return { elements, owners, carriers, changed, rotationsTooLarge, madeFrom, worktopsUnmatched }
+  return { elements, owners, carriers, changed, rotationsTooLarge, treadsClamped, madeFrom, worktopsUnmatched, namesSetAside: setAside }
 }
 
 // The file residue's `elements`: each goes in the array its `type` names, if the
@@ -784,6 +830,7 @@ export function rebuild (read: ReadOfp): { file: JsonObject, notes: RebuildNotes
     sizesFixed: [],
     notConverted: unlandedOfpElements(read.doc),
     rotationsTooLarge: [],
+    treadsClamped: [],
     notCarried: notCarried(read.asRead),
     canvas: { fromView, notABox: canvas.notABox, clamped: canvas.clamped, move: canvas.move },
     ...(read.otherVersion !== undefined ? { otherVersion: read.otherVersion } : {})
@@ -797,6 +844,8 @@ export function rebuild (read: ReadOfp): { file: JsonObject, notes: RebuildNotes
   for (const s of rebuilt.worktopsUnmatched) notes.notConverted.push({ list: s.list, index: s.index, id: s.id, kind: 'worktop' })
   notes.changed = rebuilt.changed
   notes.rotationsTooLarge = rebuilt.rotationsTooLarge
+  notes.treadsClamped = rebuilt.treadsClamped
+  notes.ignored.push(...rebuilt.namesSetAside)
   const applied = applyCarriers(rebuilt.elements, rebuilt.carriers, placementValidator(rebuilt.owners))
   notes.conflicts = applied.conflicts
   notes.failed = applied.failed

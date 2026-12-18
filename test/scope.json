@@ -4527,7 +4527,13 @@
   "stairs/by-parts": {
     "from": 10
   },
+  "stairs/flat-parts-by-footprint": {
+    "from": 10
+  },
   "stairs/forward-rules": {
+    "from": 10
+  },
+  "stairs/import-many-risers": {
     "from": 10
   },
   "stairs/no-core-form": {
@@ -4537,6 +4543,21 @@
     "from": 10
   },
   "stairs/rebuild-rules": {
+    "from": 10
+  },
+  "stairs/report-rows": {
+    "from": 10
+  },
+  "stairs/residue-names": {
+    "from": 10
+  },
+  "stairs/starts-on-a-landing": {
+    "from": 10
+  },
+  "stairs/straight-on-footprint": {
+    "from": 10
+  },
+  "stairs/turn-needs-a-part-that-joins": {
     "from": 10
   },
   "sweep/01": {
@@ -4750,6 +4771,9 @@
     "from": 6
   },
   "tolerance/riser-equality/outside": {
+    "from": 10
+  },
+  "tolerance/riser-equality/pairwise": {
     "from": 10
   },
   "tolerance/stair-base": {

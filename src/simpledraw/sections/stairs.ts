@@ -32,7 +32,7 @@ export function stairDefault (path: readonly string[], imperial: boolean): numbe
 
 // The tread count the plan draws when a staircase stores none.
 const DEFAULT_TREADS = 12
-const MAX_TREADS = 1000
+export const MAX_TREADS = 1000
 
 // The tread count the plan draws: the stored one rounded and clamped to 1–1000, 12
 // when absent.
@@ -96,15 +96,16 @@ export interface Part {
 
 // Whether a staircase can be held in OFP core: a numeric centre, a width and
 // length above 0, an angle and tread count that are numbers when present, a height
-// of 0 or more, and a flight whose two lengths are not 0 at OFP's precision.
+// of 0 or more, and a flight whose two lengths are not 0 at OFP's precision. It
+// reads the staircase as loaded, and the load has already removed a height or base
+// that is not a number.
 export function stairHasCoreForm (it: JsonObject, imperial: boolean): boolean {
   const a = attrsOf(it)
   if (!isNumber(it.x) || !isNumber(it.y) || !isNumber(it.width) || !isNumber(it.length) || it.width <= 0 || it.length <= 0) return false
   if (it.angle !== undefined && !isNumber(it.angle)) return false
   if (a.treads !== undefined && !isNumber(a.treads)) return false
-  if (a.base !== undefined && !isNumber(a.base)) return false
-  const h = isNumber(a.height) ? a.height : a.height === undefined ? stairDefaultHeight(imperial) : NaN
-  if (!(h >= 0)) return false
+  const h = isNumber(a.height) ? a.height : stairDefaultHeight(imperial)
+  if (h < 0) return false
   const n = treadsOf(it)
   if (h > 0 && n >= 2) return roundLength(it.length * (n - 1) / n) > 0 && roundLength(it.length / n) > 0
   return true
@@ -152,21 +153,21 @@ export function stairListed (it: JsonObject, imperial: boolean): string[] {
   return out
 }
 
-// Whether a part starts on `e` running straight on: the centre of its bottom edge
-// within the chaining tolerance of the edge's centre, each end of it that close to
-// the edge's line, and travelling the same way.
+// Whether a part with risers runs straight on from `e`: each corner of its footprint,
+// as SimpleDraw draws it, within the chaining tolerance of the same corner of the
+// footprint the run gives it, which starts on the edge's centre and goes the run's
+// way, as wide and as long as the part. Corner for corner, so a part turned by any
+// amount the tolerance does not cover, a half turn included, does not run straight on.
 function startsOn (e: Edge, p: Part): boolean {
-  const b = bottomOf(p)
-  const u = along(e.d)
-  const s = scale(leftOf(along(p.d)), p.w / 2)
-  const off = (q: Vec): number => Math.abs(dot(sub(q, e.m), u))
-  return dist(b.m, e.m) <= STAIR_CHAINING + LENGTH_EPSILON && off(add(b.m, s)) <= STAIR_CHAINING + LENGTH_EPSILON &&
-    off(sub(b.m, s)) <= STAIR_CHAINING + LENGTH_EPSILON && dot(along(p.d), u) > 0
+  const stored = footprintOf(p.it)!
+  return rectangle(e.m, e.d, p.w, p.l).every((c, i) => dist(c, stored[i]) <= STAIR_CHAINING + LENGTH_EPSILON)
 }
 
-// A flat part's length along the direction `d`: its own length if it lies that
-// way, else its width.
+// A flat part's extent along the direction `d` and across it, read from its
+// footprint alone: its own length is the extent along `d` if it lies that way,
+// else its width.
 const extentAlong = (p: Part, d: number): number => (Math.abs(dot(along(p.d), along(d))) >= 0.5 ? p.l : p.w)
+const extentAcross = (p: Part, d: number): number => (Math.abs(dot(along(p.d), along(d))) >= 0.5 ? p.w : p.l)
 
 // Whether a flat part's footprint is the outline of a turn entered from `e`: the
 // entry edge drawn out along the direction of travel by the part's length that way.
@@ -185,14 +186,13 @@ export function turnExit (e: Edge, wx: number, turn: 'left' | 'right'): Edge {
 interface Placed { p: Part, segments: JsonObject[], exit: Edge }
 
 // Whether a part may join a run whose last part is `last`: its base at the run's
-// top, a tread colour the same as the run's, and, if it has risers, the run's
-// height of riser.
+// top, a tread colour the same as the run's, and, if it has risers, a height of
+// riser within RISER_EQUALITY of every part's in the run that has risers.
 function fits (run: readonly Placed[], last: Part, p: Part): boolean {
   if (isOneRiser(p) || Math.abs(p.base - (last.base + last.height)) > LENGTH_EPSILON) return false
   if ((p.colour === undefined ? '' : colourKey(p.colour)) !== (run[0].p.colour === undefined ? '' : colourKey(run[0].p.colour))) return false
   if (isFlat(p)) return true
-  const riser = run.find(x => !isFlat(x.p))
-  return riser === undefined || Math.abs(riserOf(riser.p) - riserOf(p)) <= RISER_EQUALITY
+  return run.every(x => isFlat(x.p) || Math.abs(riserOf(x.p) - riserOf(p)) <= RISER_EQUALITY)
 }
 
 // A flight part's two segments.
@@ -216,6 +216,11 @@ function head (p: Part): Placed {
 }
 
 // The next part of a run, of the parts not yet used, in `items` order, or undefined.
+// A flat part is read by its footprint alone, never by its stored angle: a turn when
+// it is the turn's outline and a part that may join the run starts on the turn's exit
+// edge; otherwise a straight landing, as long as its extent along the run's direction
+// and, when it is the outline, as wide as the edge it is entered by, else as wide as
+// its extent across.
 function next (run: Run, unused: readonly Part[]): Placed | undefined {
   const last = run.parts[run.parts.length - 1]
   const e = last.exit
@@ -225,34 +230,37 @@ function next (run: Run, unused: readonly Part[]): Placed | undefined {
       if (startsOn(e, p)) return { p, segments: flightSegments(p).map(s => withWidth(s, p.w, run.width)), exit: topOf(p) }
       continue
     }
-    const outline = isTurnOutline(e, p)
-    if (outline) {
-      const wx = extentAlong(p, e.d)
+    const wx = extentAlong(p, e.d)
+    const straight = (w: number): Placed =>
+      ({ p, segments: [withWidth({ type: 'landing', length: wx }, w, run.width)], exit: { m: add(e.m, scale(along(e.d), wx)), d: e.d, w } })
+    if (isTurnOutline(e, p)) {
       for (const turn of ['left', 'right'] as const) {
         const exit = turnExit(e, wx, turn)
-        const after = unused.find(q => q !== p && !isFlat(q) && Math.abs(q.base - p.base) <= LENGTH_EPSILON && startsOn(exit, q))
+        // The flat part adds nothing a later part must match but its base, so the
+        // part after it fits the run as it would fit after the flat part.
+        const after = unused.find(q => q !== p && !isFlat(q) && fits(run.parts, p, q) && startsOn(exit, q))
         if (after !== undefined) return { p, segments: [withWidth({ type: 'landing', turn }, wx, run.width)], exit }
       }
+      return straight(e.w)
     }
-    if (startsOn(e, p)) return { p, segments: [withWidth({ type: 'landing', length: p.l }, p.w, run.width)], exit: topOf(p) }
-    if (outline) {
-      const wx = extentAlong(p, e.d)
-      return { p, segments: [withWidth({ type: 'landing', length: wx }, e.w, run.width)], exit: { m: add(e.m, scale(along(e.d), wx)), d: e.d, w: e.w } }
-    }
+    const wa = extentAcross(p, e.d)
+    if (sameCorners(rectangle(e.m, e.d, wa, wx), cornersOf(p))) return straight(wa)
   }
   return undefined
 }
 
 // Whether `b` could follow `a` at all: its base at `a`'s top, and an edge of its
-// footprint (its bottom edge, for a part with risers) along one of `a`'s.
+// footprint (its bottom edge, for a part with risers) along one of `a`'s, the
+// shorter of the two lying on the longer, so that a wider or a narrower part could.
 function mayFollow (a: Part, b: Part): boolean {
   if (Math.abs(b.base - (a.base + a.height)) > LENGTH_EPSILON) return false
   const ca = cornersOf(a)
   const cb = cornersOf(b)
   const edges = (c: Vec[]): [Vec, Vec][] => c.map((p, i) => [p, c[(i + 1) % 4]])
   const near = (p: Vec, [x, y]: [Vec, Vec]): boolean => distToSegment(p, x, y) <= STAIR_CHAINING + LENGTH_EPSILON
+  const on = ([p, q]: [Vec, Vec], e: [Vec, Vec]): boolean => near(p, e) && near(q, e)
   const mine = isFlat(b) ? edges(cb) : [[cb[0], cb[1]] as [Vec, Vec]]
-  return mine.some(([p, q]) => edges(ca).some(e => near(p, e) && near(q, e)))
+  return mine.some(m => edges(ca).some(e => on(m, e) || on(e, m)))
 }
 
 function distToSegment (p: Vec, a: Vec, b: Vec): number {
@@ -262,14 +270,23 @@ function distToSegment (p: Vec, a: Vec, b: Vec): number {
   return dist(p, add(a, scale(ab, t)))
 }
 
+// Whether a run started at `a` would take `b` next.
+const chainsOnto = (a: Part, b: Part): boolean => !isOneRiser(a) && next({ parts: [head(a)], width: a.w }, [b]) !== undefined
+
+const byId = (a: Part, b: Part): number => (a.id < b.id ? -1 : a.id > b.id ? 1 : a.index - b.index)
+
 // The parts in runs: each run starts from the first unused part, in `items` order,
-// that no other unused part could be followed by, else the first unused part; and
-// takes the parts that chain onto it, in turn.
+// that no other unused part could be followed by. Where every unused part could be
+// (abutting flat parts, which could follow each other either way), it starts from the
+// part with the smallest id that no other unused part's run would take next, else the
+// part with the smallest id, so the order the parts are stored in does not decide it.
+// Each run takes the parts that chain onto it, in turn.
 export function runsOf (parts: readonly Part[]): Run[] {
   const runs: Run[] = []
   const unused = [...parts]
   while (unused.length > 0) {
-    const first = unused.find(b => !unused.some(a => a !== b && mayFollow(a, b))) ?? unused[0]
+    const first = unused.find(b => !unused.some(a => a !== b && mayFollow(a, b))) ??
+      [...unused].sort(byId).find(b => !unused.some(a => a !== b && chainsOnto(a, b))) ?? [...unused].sort(byId)[0]
     unused.splice(unused.indexOf(first), 1)
     const run: Run = { parts: [head(first)], width: first.w }
     if (!isOneRiser(first)) {
@@ -371,6 +388,29 @@ export function forwardStairs (parts: readonly Part[]): StairCore[] {
   })
 }
 
+// How far the rebuild of each staircase's parts may put a part's height or base from
+// the stored value, by SimpleDraw id, when all of the difference is the arithmetic of
+// sharing the rise equally: each riser within RISER_EQUALITY of every other in the run,
+// over all the run's risers; each part's base within LENGTH_EPSILON of the last one's
+// top, once a part, and once more for the arithmetic itself; and, for a run that starts
+// on another's landing, that staircase's own bound.
+export function heightDrifts (stairs: readonly { core: JsonObject, sdIds: readonly string[] }[]): Map<string, number> {
+  const byId = new Map(stairs.map(s => [s.core.id as string, s]))
+  const bound = (s: { core: JsonObject, sdIds: readonly string[] }, seen: Set<string>): number => {
+    const own = risersOf(s.core) * RISER_EQUALITY + (s.sdIds.length + 1) * LENGTH_EPSILON
+    const f = s.core.from
+    const on = isJsonObject(f) && typeof f.stair === 'string' && !seen.has(f.stair) ? f.stair : undefined
+    const other = on === undefined ? undefined : byId.get(on)
+    return other === undefined ? own : own + bound(other, new Set([...seen, on!]))
+  }
+  const out = new Map<string, number>()
+  for (const s of stairs) {
+    const b = bound(s, new Set([s.core.id as string]))
+    for (const id of s.sdIds) out.set(id, b)
+  }
+  return out
+}
+
 // ---- Backward ------------------------------------------------------------------------
 
 // A part an OFP staircase gives back, in OFP's terms, before ids and heights.
@@ -409,7 +449,11 @@ export const matchesPattern = (f: number, n: number, landing: number): boolean =
 export function stairParts (stair: JsonObject): RebuiltPart[] | undefined {
   const segments = (stair.segments as Json[]).filter(isJsonObject)
   const out: RebuiltPart[] = []
-  let e: Edge = { m: stair.start as Vec, d: mod360(stair.direction as number), w: stair.width as number }
+  // The bottom edge: as wide as the staircase, or, when the first segment is a turn,
+  // as wide as the turn, as OFP draws it.
+  const first = segments[0]
+  const w0 = first !== undefined && first.type === 'landing' && !isStraightLanding(first) ? segWidth(first, stair) : stair.width as number
+  let e: Edge = { m: stair.start as Vec, d: mod360(stair.direction as number), w: w0 }
   let below = 0
   for (let i = 0; i < segments.length; i++) {
     const s = segments[i]

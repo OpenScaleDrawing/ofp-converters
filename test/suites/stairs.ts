@@ -12,8 +12,9 @@ import { partialExport } from '../../src/simpledraw/partial.ts'
 import { fingerprint } from '../../src/simpledraw/fingerprint.ts'
 import { crossCheck } from '../../src/simpledraw/report/build.ts'
 import type { EntryFacts } from '../../src/simpledraw/report/declarations.ts'
-import { stairParts } from '../../src/simpledraw/sections/stairs.ts'
-import { readsOf, residueNamesOf } from '../../src/simpledraw/import/rebuild.ts'
+import { heightDrifts, stairParts } from '../../src/simpledraw/sections/stairs.ts'
+import { attachmentTargetOf, readsOf, residueNamesOf } from '../../src/simpledraw/import/rebuild.ts'
+import { importOfp } from '../../src/simpledraw/import/index.ts'
 import { itemContext } from '../../src/simpledraw/sections/items.ts'
 import type { ExportResult } from '../../src/simpledraw/export.ts'
 import { canonicalJson } from '../../src/util/jcs.ts'
@@ -282,6 +283,11 @@ export default function suite (s: SuiteContext): Case[] {
           const parts = stairParts(patternStair(extra))
           check(parts !== undefined && parts.length === 1 && parts[0].treads === 12, `a landing ${extra} m past one going: ${show(parts)}`)
           check(Math.abs(parts![0].l - (3 + extra)) < 1e-12, `a landing ${extra} m past one going gives a part ${parts![0].l} m long`)
+          // Through an import too: it converts, as one part of 12 treads.
+          const back = importing(ofpFile([patternStair(extra)]), `a landing ${extra} m past one going`)
+          const items = ((back.simpledraw.data as JsonObject).items ?? []) as JsonObject[]
+          check(back.notes.notConverted.length === 0, `a landing ${extra} m past one going is listed as not converted: ${show(back.notes.notConverted)}`)
+          check(items.length === 1 && (items[0].itemAttributes as JsonObject).treads === 12 && Math.abs((items[0].length as number) - (3 + extra)) < 1e-12, `a landing ${extra} m past one going imports as ${show(items)}`)
           c.count(1)
         }
       }
@@ -304,21 +310,42 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
-      // Each side of the drift a run's rebuild may give a part's height or base,
-      // 1e-6 m: within it, not listed (rounding); beyond it, the catch-all.
+      // The drift a run's rebuild may give a part's height or base is the run's own:
+      // 1e-9 m for each of its risers, which may each differ by that much, and 1e-9 m
+      // for each part and once more, each base being the last top within 1e-9 m; plus
+      // the bound of the staircase whose landing it starts on. A run of two parts of 6
+      // risers: 12e-9 + 3e-9 = 1.5e-8 m. A staircase of one 6-riser part starting on
+      // its landing: 6e-9 + 2e-9 + 1.5e-8 = 2.3e-8 m. Each side of 1.5e-8 m: within
+      // it, not listed (rounding); beyond it, the catch-all.
       id: 'tolerance/stair-drift',
       run (c) {
+        const flight: JsonObject[] = [{ type: 'flight', risers: 6, length: 1.5 }, { type: 'landing', length: 0.3 }]
+        const drifts = heightDrifts([
+          { core: { id: 'i-DrStairB01', from: { stair: 'i-DrStairA01', segment: 3 }, segments: flight }, sdIds: ['i-DrStairB01'] },
+          { core: { id: 'i-DrStairA01', segments: [...flight, ...flight] }, sdIds: ['i-DrStairA01', 'i-DrStairA02'] }
+        ])
+        const near = (x: number | undefined, want: number): boolean => x !== undefined && Math.abs(x - want) < 1e-20
+        check(near(drifts.get('i-DrStairA01'), 1.5e-8) && near(drifts.get('i-DrStairA02'), 1.5e-8), `the run's bound: ${show([...drifts])}`)
+        check(near(drifts.get('i-DrStairB01'), 2.3e-8), `the bound of a staircase starting on the run's landing: ${show([...drifts])}`)
         const entry = (key: string, stored: number, rebuilt: number): EntryFacts => {
           const el = part('i-DrStair001', 0, 0, 0, 1, 1.8, { height: 1.2, treads: 6, base: 1.2, [key]: stored })
           const re = part('i-DrStair001', 0, 0, 0, 1, 1.8, { height: 1.2, treads: 6, base: 1.2, [key]: rebuilt })
           const file = drawing([el])
-          return { where: 'element', id: 'i-DrStair001', list: 'items', path: ['itemAttributes', key], original: el, loaded: el, rebuilt: re, file, loadedFile: file }
+          return { where: 'element', id: 'i-DrStair001', list: 'items', path: ['itemAttributes', key], original: el, loaded: el, rebuilt: re, file, loadedFile: file, heightDrift: 1.5e-8 }
         }
         for (const key of ['height', 'base']) {
-          check(crossCheck([entry(key, 1.2, 1.2 + 0.9e-6)], new Map()).size === 0, `a ${key} 0.9e-6 m off reaches the catch-all`)
-          check(crossCheck([entry(key, 1.2, 1.2 + 1.1e-6)], new Map()).size === 1, `a ${key} 1.1e-6 m off is not in the catch-all`)
+          check(crossCheck([entry(key, 1.2, 1.2 + 1.4e-8)], new Map()).size === 0, `a ${key} 1.4e-8 m off reaches the catch-all`)
+          check(crossCheck([entry(key, 1.2, 1.2 + 1.6e-8)], new Map()).size === 1, `a ${key} 1.6e-8 m off is not in the catch-all`)
           c.count(1)
         }
+        // Through an export: a second part whose risers are 0.9e-9 m higher chains,
+        // and the 2.7e-9 m its rebuilt height lies from the stored one is not reported.
+        const r = roundTrips(drawing([
+          part('i-DrRunA0001', 0, 0, 0, 1, 1.8, { height: 1.2, treads: 6 }),
+          part('i-DrRunB0001', 0, 1.8, 0, 1, 1.8, { height: 1.2 + 6 * 0.9e-9, treads: 6, base: 1.2 })
+        ]), 'risers 0.9e-9 m apart')
+        check(stairsOf(r).length === 1 && r.report.sections.every(x => x.lines.length === 0), `risers 0.9e-9 m apart: ${r.reportText}`)
+        c.count(2)
       }
     },
     {
@@ -409,7 +436,7 @@ export default function suite (s: SuiteContext): Case[] {
         check(stairOf(metric, 'i-FrNoHgt001').rise === 2.4, `no height: rise ${show(stairOf(metric, 'i-FrNoHgt001').rise)}`)
         const imperial = roundTrips(drawing([part('i-FrNoHgt001', 0, 0, 0, 1, 3, { treads: 12 })], { units: 'ft' }), 'no height, imperial')
         check(stairOf(imperial, 'i-FrNoHgt001').rise === 2.4384, `no height, imperial: rise ${show(stairOf(imperial, 'i-FrNoHgt001').rise)}`)
-        check(kept(metric, 'staircase').length === 0, 'a staircase with no height is listed')
+        check(metric.report.sections.every(x => x.lines.length === 0), `a staircase with no height is reported: ${metric.reportText}`)
         // No treads: the plan's 12.
         const noTreads = roundTrips(drawing([part('i-FrNoTrd001', 0, 0, 0, 1, 3, { height: 2.4 })]), 'no treads')
         check((stairOf(noTreads, 'i-FrNoTrd001').segments as JsonObject[])[0].risers === 12, `no treads: ${show(stairOf(noTreads, 'i-FrNoTrd001').segments)}`)
@@ -585,7 +612,18 @@ export default function suite (s: SuiteContext): Case[] {
         ;((wide.segments as JsonObject[])[2]).width = 1.2
         const parts = ((importing(ofpFile([wide]), 'a wide turn').simpledraw.data as JsonObject).items ?? []) as JsonObject[]
         sameJson('the wide turn', { x: parts[1].x, y: parts[1].y, width: parts[1].width, length: parts[1].length }, { x: 0, y: 2.4, width: 1, length: 1.2 })
-        c.count(2)
+        // A first segment that is a turn starts from an edge as wide as the turn, not
+        // the staircase: a 1.5 m square on x -0.75 to 0.75, y 0 to 1.5, leaving east
+        // from x 0.75; the flight, 1.8 m long with its landing, centred at x 1.65.
+        const first: JsonObject = {
+          id: 'stair-1', start: [0, 0], direction: 0, width: 1, rise: 1.2,
+          segments: [{ type: 'landing', turn: 'right', width: 1.5 }, { type: 'flight', risers: 6, length: 1.5, width: 1.5 }, { type: 'landing', length: 0.3, width: 1.5 }]
+        }
+        const firstBack = importing(ofpFile([first]), 'a turn first')
+        const fp = ((firstBack.simpledraw.data as JsonObject).items ?? []) as JsonObject[]
+        check(fp.length === 2 && firstBack.notes.notConverted.length === 0, `a turn first: ${show(fp)}, ${show(firstBack.notes.notConverted)}`)
+        sameJson('a turn first', fp.map(i => [i.x, i.y, i.width, i.length] as Json), [[0, 0.75, 1.5, 1.5], [1.65, 0.75, 1.5, 1.8]])
+        c.count(3)
       }
     },
     {
@@ -607,7 +645,8 @@ export default function suite (s: SuiteContext): Case[] {
           ['a flight alone', [flight({}, [{ type: 'flight', risers: 12, length: 2.75 }])]],
           ['levels', [flight({ to: 'first' })]],
           ['a structure finish', [flight({ finish: { color: '#ffffff' } })]],
-          ['a tread material', [flight({ treadFinish: { color: '#ffffff', material: 'oak' } })]],
+          ['a tread material', [flight({ treadFinish: { color: '#ffffff', material: 'wood' } })]],
+          ['a level to start from', [flight({ from: 'ground' })]],
           ['no rise', [(() => { const f = flight(); delete f.rise; return f })()]],
           ['a missing staircase', [flight({ from: { stair: 'stair-0', segment: 1 } })]],
           ['a flight to start on', [flight({ id: 'stair-0' }), flight({ from: { stair: 'stair-0', segment: 0 } })]],
@@ -615,6 +654,7 @@ export default function suite (s: SuiteContext): Case[] {
         ]
         for (const [what, stairs] of cases) {
           const doc = ofpFile(stairs.map(st => JSON.parse(JSON.stringify(st)) as JsonObject))
+          doc.levels = [{ id: 'ground' }]
           const back = importing(doc, what)
           const listed = back.notes.notConverted.filter(n => n.list === 'stairs').map(n => n.id)
           const want = what === 'a flight to start on' ? ['stair-1'] : stairs.map(st => st.id as string)
@@ -624,6 +664,273 @@ export default function suite (s: SuiteContext): Case[] {
         // One that starts on a landing of a staircase that converts, converts.
         const ok = importing(ofpFile([flight({ id: 'stair-0' }), flight({ from: { stair: 'stair-0', segment: 1 } })]), 'a landing to start on')
         check(ok.notes.notConverted.length === 0, `a landing to start on: ${show(ok.notes.notConverted)}`)
+        // A start resolves to the first staircase with the id: the second, which has a
+        // landing at segment 2, is not the one named.
+        const twice = importing(ofpFile([
+          flight({ id: 'stair-0' }),
+          flight({ id: 'stair-0' }, [{ type: 'flight', risers: 12, length: 2.75 }, { type: 'landing', length: 0.25 }, { type: 'landing', length: 1 }]),
+          flight({ from: { stair: 'stair-0', segment: 2 } })
+        ]), 'two staircases with one id')
+        check(twice.notes.notConverted.some(n => n.list === 'stairs' && n.index === 2), `a start on the second staircase with an id converts: ${show(twice.notes.notConverted)}`)
+        c.count(1)
+      }
+    },
+    {
+      // Straight on is by footprint: each corner of the part as SimpleDraw draws it
+      // within 0.01 m of the same corner of the footprint the run gives it. A is 1 m
+      // wide and 1.8 m long, from y -0.9 to 0.9. Each B below has its bottom edge
+      // centred on A's top edge and its base at A's top, but is turned: it does not
+      // join A's run, and is a staircase of its own direction. Where both ends of its
+      // bottom edge are on A's top landing, within 0.01 m, it starts from that landing
+      // (segment 1); turned 45°, the ends are 0.35 m off it, and it does not.
+      id: 'stairs/straight-on-footprint',
+      run (c) {
+        const a = part('i-SoStairA01', 0, 0, 0, 1, 1.8, { height: 1.2, treads: 6 })
+        // B's bottom edge centred at (0, 0.9), turned by `th` (anticlockwise), `l` long.
+        const turned = (th: number, w: number, l = 1.8): JsonObject => part('i-SoStairB01', -Math.sin(th) * l / 2, 0.9 + Math.cos(th) * l / 2, th, w, l, { height: 1.2, treads: 6, base: 1.2 })
+        const onLanding = { stair: 'i-SoStairA01', segment: 1 }
+        for (const [what, b, direction, from] of [
+          ['0.1 m wide, turned 10°', turned(10 * Math.PI / 180, 0.1), 350, onLanding],
+          ['0.01 m wide, turned 60°', turned(60 * Math.PI / 180, 0.01), 300, onLanding],
+          ['1 m wide, turned 1°', turned(Math.PI / 180, 1), 359, onLanding],
+          ['1 m wide, turned 45°', turned(Math.PI / 4, 1), 315, undefined]
+        ] as const) {
+          const r = roundTrips(drawing([a, b]), what)
+          const sb = stairsOf(r).find(x => x.id === 'i-SoStairB01')
+          check(stairsOf(r).length === 2 && sb !== undefined && sb.direction === direction, `${what}: ${show(stairsOf(r).map(core))}`)
+          if (from === undefined) check(sb!.from === undefined && sb!.baseHeight === 1.2, `${what}: ${show(core(sb!))}`)
+          else sameJson(`${what}: B's start`, sb!.from, from)
+          c.count(1)
+        }
+        // A half turn on the very footprint straight on would take: the same corners,
+        // but not the same corner for corner. Its bottom edge is at y 2.7, on nothing.
+        const half = roundTrips(drawing([a, part('i-SoStairB01', 0, 1.8, Math.PI, 1, 1.8, { height: 1.2, treads: 6, base: 1.2 })]), 'a half turn')
+        check(stairsOf(half).length === 2 && stairOf(half, 'i-SoStairB01').from === undefined, `a half turn: ${show(stairsOf(half).map(core))}`)
+        // The footprint is the one SimpleDraw draws from the stored angle, not the
+        // direction OFP holds: a part 2000 m long turned 0.0004°, which OFP's 0.001°
+        // holds as 0°, has its far corners 2000 × 6.98e-6 = 0.014 m off.
+        const long = exporting(drawing([a, turned(0.0004 * Math.PI / 180, 1, 2000)], { width: 5000, height: 5000 }), 'a part 2000 m long turned 0.0004°')
+        check(stairsOf(long).length === 2, `a part 2000 m long turned 0.0004°: ${show(stairsOf(long).map(core))}`)
+        c.count(2)
+      }
+    },
+    {
+      // A flat part is read by its footprint alone. Between A (y -0.9 to 0.9) and C
+      // (y 1.9 to 3.7), a landing 1.2 m across and 1 m along, from y 0.9 to 1.9, is a
+      // straight landing of the run, 1 m long and 1.2 m wide, whichever of the three
+      // ways it is stored: at angle 0, at π, or a quarter turn round with its width
+      // and length swapped; and whatever order the parts are stored in.
+      id: 'stairs/flat-parts-by-footprint',
+      run (c) {
+        const a = part('i-FfStairA01', 0, 0, 0, 1, 1.8, { height: 1.2, treads: 6 })
+        const cc = part('i-FfStairC01', 0, 2.8, 0, 1, 1.8, { height: 1.2, treads: 6, base: 1.2 })
+        const want: Json = [
+          { type: 'flight', risers: 6, length: 1.5 }, { type: 'landing', length: 0.3 }, { type: 'landing', length: 1, width: 1.2 },
+          { type: 'flight', risers: 6, length: 1.5 }, { type: 'landing', length: 0.3 }
+        ]
+        for (const [what, angle, w, l] of [['at angle 0', 0, 1.2, 1], ['at π', Math.PI, 1.2, 1], ['a quarter turn round', Math.PI / 2, 1, 1.2]] as const) {
+          const landing = part('i-FfStairL01', 0, 1.4, angle, w, l, { height: 0, treads: 1, base: 1.2 })
+          for (const order of [[a, landing, cc], [landing, cc, a]]) {
+            const r = roundTrips(drawing(order), `a landing ${what}`)
+            check(stairsOf(r).length === 1, `a landing ${what}, stored ${show(order.map(x => x.id))}: ${show(stairsOf(r).map(core))}`)
+            sameJson(`a landing ${what}`, stairOf(r, 'i-FfStairA01').segments, want)
+            c.count(1)
+          }
+        }
+        // A landing that is the outline of a turn from A's top edge (1.008 m across,
+        // within the tolerance of A's 1 m) with no part leaving it to either side is a
+        // straight landing as wide as A, so with no width of its own.
+        const outline = roundTrips(drawing([a, part('i-FfStairL01', 0, 1.4, 0, 1.008, 1, { height: 0, treads: 1, base: 1.2 }), cc]), 'an outline straight on')
+        sameJson('an outline straight on', (stairOf(outline, 'i-FfStairA01').segments as JsonObject[])[2], { type: 'landing', length: 1 })
+        // Three abutting 1 m landings in a line, each stored at angle 0, are one
+        // staircase from the bottom one, in every order they can be stored in; the
+        // middle one has the smallest id.
+        const lands = [
+          part('i-FlLineC001', 0, 0, 0, 1, 1, { height: 0, treads: 1, base: 1 }),
+          part('i-FlLineA001', 0, 1, 0, 1, 1, { height: 0, treads: 1, base: 1 }),
+          part('i-FlLineB001', 0, 2, 0, 1, 1, { height: 0, treads: 1, base: 1 })
+        ]
+        for (const o of [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]) {
+          const r = roundTrips(drawing(o.map(i => lands[i])), `three landings stored ${show(o)}`)
+          check(show(stairsOf(r).map(x => x.id)) === show(['i-FlLineC001']) && (stairOf(r, 'i-FlLineC001').segments as JsonObject[]).length === 3, `three landings stored ${show(o)}: ${show(stairsOf(r).map(core))}`)
+          c.count(1)
+        }
+      }
+    },
+    {
+      // A flat part is a turn only when a part that may join the run leaves its exit
+      // edge. A runs north to y 0.9; the landing covers x -0.5 to 0.5, y 0.9 to 1.9.
+      id: 'stairs/turn-needs-a-part-that-joins',
+      run (c) {
+        const a = part('i-TjStairA01', 0, 0, 0, 1, 1.8, { height: 1.2, treads: 6 })
+        const at = (dx: number): JsonObject => part('i-TjStairL01', dx, 1.4, 0, 1, 1, { height: 0, treads: 1, base: 1.2 })
+        const east = (attrs: JsonObject): JsonObject => part('i-TjStairB01', 1.4, 1.4, -Math.PI / 2, 1, 1.8, { height: 1.2, treads: 6, base: 1.2, ...attrs })
+        const north = part('i-TjStairD01', 0, 2.8, 0, 1, 1.8, { height: 1.2, treads: 6, base: 1.2 })
+        const segs = (r: ExportResult): JsonObject[] => stairOf(r, 'i-TjStairA01').segments as JsonObject[]
+        // B, leaving east, has another tread colour: no turn, and the flight going
+        // north from the landing joins the run instead; B starts on the landing.
+        const colour = roundTrips(drawing([a, at(0), east({ colors3d: { treads: '#ff0000' } }), north]), 'a part of another colour at the exit')
+        sameJson('a part of another colour at the exit', segs(colour), [
+          { type: 'flight', risers: 6, length: 1.5 }, { type: 'landing', length: 0.3 }, { type: 'landing', length: 1 },
+          { type: 'flight', risers: 6, length: 1.5 }, { type: 'landing', length: 0.3 }
+        ])
+        sameJson('B\'s start', stairOf(colour, 'i-TjStairB01').from, { stair: 'i-TjStairA01', segment: 2 })
+        // A flat part leaving east does not make the landing a turn.
+        const flat = roundTrips(drawing([a, at(0), east({ height: 0, treads: 1 })]), 'a flat part at the exit')
+        check(segs(flat).length === 3 && segs(flat)[2].turn === undefined, `a flat part at the exit: ${show(segs(flat))}`)
+        // The outline's tolerance, 0.01 m at every corner: the landing 0.0099 m off
+        // is a right turn, 0.0101 m off it is not in A's run at all.
+        const inside = roundTrips(drawing([a, at(0.0099), east({})]), 'an outline 0.0099 m off')
+        check(segs(inside).length === 5 && segs(inside)[2].turn === 'right', `an outline 0.0099 m off: ${show(segs(inside))}`)
+        const outside = roundTrips(drawing([a, at(0.0101), east({})]), 'an outline 0.0101 m off')
+        check(segs(outside).length === 2, `an outline 0.0101 m off: ${show(segs(outside))}`)
+        c.count(4)
+      }
+    },
+    {
+      // A part starts on a landing of another run when both ends of its bottom edge lie
+      // on that landing, within 0.01 m. A's top landing is its last going: x -0.5 to
+      // 0.5, y 0.6 to 0.9. Each B runs west.
+      id: 'stairs/starts-on-a-landing',
+      run (c) {
+        const a = part('i-SlStairA01', 0, 0, 0, 1, 1.8, { height: 1.2, treads: 6 })
+        // B's bottom edge at x `x`, centred at y `y`, `w` wide.
+        const west = (x: number, y: number, w: number): JsonObject => part('i-SlStairB01', x - 0.9, y, Math.PI / 2, w, 1.8, { height: 1.2, treads: 6, base: 1.2 })
+        const startOf = (r: ExportResult): Json | undefined => stairOf(r, 'i-SlStairB01').from
+        // Its bottom edge well inside the landing.
+        sameJson('well inside', startOf(roundTrips(drawing([a, west(0, 0.75, 0.2)]), 'well inside')), { stair: 'i-SlStairA01', segment: 1 })
+        // One end 0.0099 m beyond the landing's edge, then 0.0101 m.
+        sameJson('0.0099 m beyond', startOf(roundTrips(drawing([a, west(-0.5, 0.75 + 0.0099, 0.3)]), '0.0099 m beyond')), { stair: 'i-SlStairA01', segment: 1 })
+        const beyond = roundTrips(drawing([a, west(-0.5, 0.75 + 0.0101, 0.3)]), '0.0101 m beyond')
+        check(startOf(beyond) === undefined && stairOf(beyond, 'i-SlStairB01').baseHeight === 1.2, `0.0101 m beyond: ${show(core(stairOf(beyond, 'i-SlStairB01')))}`)
+        // On A's flight below its top landing: not a landing.
+        const low = roundTrips(drawing([a, west(-0.5, -0.3, 0.2)]), 'on the flight')
+        check(startOf(low) === undefined, `on the flight: ${show(core(stairOf(low, 'i-SlStairB01')))}`)
+        // On two landings at once, the first part in `items` order holding one.
+        const twin = part('i-SlStairA02', 0, 0, 0, 1, 1.8, { height: 1.2, treads: 6 })
+        sameJson('on two landings', startOf(roundTrips(drawing([twin, a, west(0, 0.75, 0.2)]), 'on two landings')), { stair: 'i-SlStairA02', segment: 1 })
+        c.count(5)
+      }
+    },
+    {
+      // Risers are equal between every pair of parts in a run, within 1e-9 m. B's are
+      // 0.9e-9 m higher than A's and chain; C's 0.9e-9 m lower than A's, 1.8e-9 m lower
+      // than B's: C does not join the run, and starts on its top landing.
+      id: 'tolerance/riser-equality/pairwise',
+      run (c) {
+        const d = 0.9e-9
+        const r = roundTrips(drawing([
+          part('i-RpStairA01', 0, 0, 0, 1, 1.8, { height: 1.2, treads: 6 }),
+          part('i-RpStairB01', 0, 1.8, 0, 1, 1.8, { height: 1.2 + 6 * d, treads: 6, base: 1.2 }),
+          part('i-RpStairC01', 0, 3.6, 0, 1, 1.8, { height: 1.2 - 6 * d, treads: 6, base: 2.4 + 6 * d })
+        ]), 'risers apart by pairs')
+        check(stairsOf(r).length === 2 && show(residueOf(stairOf(r, 'i-RpStairA01'))?.ids) === show(['i-RpStairB01']), `risers apart by pairs: ${show(stairsOf(r).map(x => [x.id, residueOf(x)?.ids]))}`)
+        sameJson('C\'s start', stairOf(r, 'i-RpStairC01').from, { stair: 'i-RpStairA01', segment: 3 })
+        c.count(1)
+      }
+    },
+    {
+      // A staircase residue's names for its later parts. One that repeats, or names
+      // the staircase's own id, makes the residue malformed: not applied, and
+      // reported. One that another element holds (a part another staircase's residue
+      // names first, or a wall's point) is set aside: the part takes a new id, the
+      // entries on that name are ignored, both are reported, and the rest applies.
+      id: 'stairs/residue-names',
+      run (c) {
+        const flight = (id: string, x: number, y: number, base: number): JsonObject => part(id, x, y, 0, 1, 1.8, { height: 1.2, treads: 6, ...(base !== 0 ? { base } : {}) })
+        const residueAt = (doc: JsonObject, id: string): JsonObject => ((stairOf(doc, id).extensions as JsonObject).simpledraw as JsonObject)
+        // A run of three: its residue's names repeated, or its own id.
+        const three = exporting(drawing([flight('i-RnStairA01', 0, 0, 0), flight('i-RnStairB01', 0, 1.8, 1.2), flight('i-RnStairC01', 0, 3.6, 2.4)]), 'a run of three')
+        for (const [what, ids] of [['a name repeated', ['i-RnStairB01', 'i-RnStairB01']], ['its own id', ['i-RnStairA01', 'i-RnStairC01']]] as const) {
+          const doc = clone(three.ofp)
+          residueAt(doc, 'i-RnStairA01').ids = [...ids]
+          const back = importing(doc, what)
+          check(back.notes.failed.some(f => f.carrier === 'i-RnStairA01'), `${what}: ${show(back.notes.failed)}`)
+          c.count(1)
+        }
+        // Two runs, A to B and C to D, D 0.005 m east of straight on, so the residue
+        // gives back its x. C's residue then names B for its later part, its entry
+        // moved onto B with it.
+        const two = exporting(drawing([flight('i-RnStairA01', 0, 0, 0), flight('i-RnStairB01', 0, 1.8, 1.2), flight('i-RnStairC01', 5, 0, 0), flight('i-RnStairD01', 5.005, 1.8, 1.2)]), 'two runs')
+        const doc = clone(two.ofp)
+        const rc = residueAt(doc, 'i-RnStairC01')
+        check(isJsonObject(rc.set) && rc.set['/i-RnStairD01/x'] === 5.005, `C's residue: ${show(rc)}`)
+        rc.ids = ['i-RnStairB01']
+        rc.set = { '/i-RnStairB01/x': 5.005 }
+        const back = importing(doc, 'two residues naming one part')
+        const items = ((back.simpledraw.data as JsonObject).items ?? []) as JsonObject[]
+        const b = items.find(i => i.id === 'i-RnStairB01')
+        check(items.length === 4 && b !== undefined && b.x === 0 && b.y === 1.8, `two residues naming one part: ${show(items.map(i => [i.id, i.x, i.y]))}`)
+        check(items.some(i => !['i-RnStairA01', 'i-RnStairB01', 'i-RnStairC01', 'i-RnStairD01'].includes(i.id as string) && i.x === 5 && i.y === 1.8), `C's later part: ${show(items.map(i => [i.id, i.x, i.y]))}`)
+        sameJson('what was ignored', back.notes.ignored.map(e => [e.part, e.pointer]), [['ids', 'i-RnStairB01'], ['set', '/i-RnStairB01/x']])
+        check(back.notes.conflicts.length === 0 && back.notes.failed.length === 0, `two residues naming one part: ${show(back.notes)}`)
+        // A wall's point: sample 01's wall, and a run of two whose residue names the
+        // wall's first point.
+        const sd = sample(c, s.root, '01')
+        ;(sd.data as JsonObject).items = [flight('i-RnStairA01', 0, 1.5, 0), flight('i-RnStairB01', 0, 3.3, 1.2)]
+        const withWall = clone(exporting(sd, 'a wall and a run').ofp)
+        residueAt(withWall, 'i-RnStairA01').ids = ['p-vVyMlONy32']
+        const r = importOfp(withWall)
+        check(r.ok, `a part named as a wall's point: ${r.ok ? '' : r.reason}`)
+        if (r.ok) {
+          const data = r.simpledraw.data as JsonObject
+          check(((data.points ?? []) as JsonObject[]).some(p => p.id === 'p-vVyMlONy32' && p.x === -3) && ((data.items ?? []) as JsonObject[]).length === 2, `a part named as a wall's point: ${show(data)}`)
+          sameJson('what was ignored', r.notes.ignored.map(e => [e.part, e.pointer]), [['ids', 'p-vVyMlONy32']])
+          check(r.reportText.includes('1 entry in the file\'s SimpleDraw extension ignored'), `a part named as a wall's point: ${r.reportText}`)
+        }
+        c.count(3)
+      }
+    },
+    {
+      // An OFP flight of more than 1000 risers keeps its count, which SimpleDraw's plan
+      // draws as 1000 treads: a line of its own. 1000 risers: none.
+      id: 'stairs/import-many-risers',
+      run (c) {
+        const many = (n: number): JsonObject => ({ id: 'stair-1', start: [0, 0], direction: 0, width: 1, rise: 2.4, segments: [{ type: 'flight', risers: n, length: (n - 1) * 0.0003 }, { type: 'landing', length: 0.0003 }] })
+        const r = importOfp(ofpFile([many(1001)]))
+        check(r.ok && show(r.notes.treadsClamped) === show([{ list: 'stairs', index: 0, id: 'stair-1' }]), `1001 risers: ${r.ok ? show(r.notes.treadsClamped) : r.reason}`)
+        check(r.reportText.includes('1 staircase drawn differently: a flight of more than 1000 risers, whose plan SimpleDraw draws with 1000 treads'), `1001 risers: ${r.reportText}`)
+        const at = importing(ofpFile([many(1000)]), '1000 risers')
+        check(at.notes.treadsClamped.length === 0, `1000 risers: ${show(at.notes.treadsClamped)}`)
+        c.count(2)
+      }
+    },
+    {
+      // What the staircase rows of the report hold, one at a time.
+      id: 'stairs/report-rows',
+      run (c) {
+        // A flat part of 2 treads is listed with the staircases; so is a part of one
+        // riser with no height, and neither reaches the catch-all.
+        for (const [what, attrs] of [['a flat part of 2 treads', { height: 0, treads: 2 }], ['one riser, no height', { treads: 1 }]] as const) {
+          const r = roundTrips(drawing([part('i-RrStair001', 0, 0, 0, 1, 0.3, { ...attrs })]), what)
+          check(show(kept(r, 'staircase')) === show(['i-RrStair001']) && kept(r, 'other SimpleDraw-only detail').length === 0, `${what}: ${r.reportText}`)
+          c.count(1)
+        }
+        // A flight whose rounded going is 0 (0.0001 m over 12 treads) has no core form.
+        const tiny = roundTrips(drawing([part('i-RrStair001', 0, 0, 0, 1, 0.0001, { height: 2.4, treads: 12 })]), 'a going of 0')
+        check(stairsOf(tiny).length === 0 && show(kept(tiny, 'other SimpleDraw-only detail')) === show(['i-RrStair001']), `a going of 0: ${tiny.reportText}`)
+        // The footprint row covers only the keys that place the part: another key at
+        // the top level reaches the catch-all, even with the footprint the same.
+        const at = part('i-RrStair001', 0, 0.5, 0, 0.01, 1, { height: 0, treads: 1 })
+        const entry = (path: string[], stored: JsonObject, rebuilt: JsonObject): EntryFacts => {
+          const file = drawing([stored])
+          return { where: 'element', id: 'i-RrStair001', list: 'items', path, original: stored, loaded: stored, rebuilt, file, loadedFile: file }
+        }
+        check(crossCheck([entry(['zz'], { ...at, zz: 1 }, at)], new Map()).size === 1, 'another top-level key is excused')
+        // The same corners both ways: a part 0.01 m wide and 1 m long has every corner
+        // within 0.01 m of a corner of a square on its diagonal, but the square's other
+        // two corners are 0.5 m from any of its own.
+        const diamond = part('i-RrStair001', 0, 0.5, Math.PI / 4, Math.SQRT1_2, Math.SQRT1_2, { height: 0, treads: 1 })
+        check(crossCheck([entry(['angle'], at, diamond)], new Map()).size === 1, 'a footprint the same one way only is excused')
+        // A label's residue that sets its attachment's target alone names that target.
+        check(attachmentTargetOf({ fp: '', set: { '/t-RrLabel001/attachment/target': 'i-RrStair001' } }, 't-RrLabel001') === 'i-RrStair001', 'a target set alone is not read')
+        // Two parts whose heights add up to 0.30000000000000004: a rise of 0.3.
+        const sum = roundTrips(drawing([
+          part('i-RrSumA0001', 0, 0, 0, 1, 0.6, { height: 0.1, treads: 2 }),
+          part('i-RrSumB0001', 0, 0.9, 0, 1, 1.2, { height: 0.2, treads: 4, base: 0.1 })
+        ]), 'a rise of 0.1 and 0.2')
+        check(stairsOf(sum).length === 1 && stairOf(sum, 'i-RrSumA0001').rise === 0.3, `a rise of 0.1 and 0.2: ${show(stairsOf(sum).map(core))}`)
+        c.count(5)
       }
     }
   ]

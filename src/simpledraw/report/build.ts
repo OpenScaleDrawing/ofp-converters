@@ -218,6 +218,8 @@ export function elementEntries (facts: {
   defaultOf?: (el: JsonObject, path: readonly string[]) => Json | undefined
   // The kitchen units core has no worktop over.
   noWorktop?: ReadonlySet<string>
+  // Each staircase part's height drift bound.
+  heightDrifts?: ReadonlyMap<string, number>
 }): EntryFacts[] {
   const out: EntryFacts[] = []
   for (const pointer of [...Object.keys(facts.entries.set), ...facts.entries.unset]) {
@@ -235,7 +237,8 @@ export function elementEntries (facts: {
       rebuilt: facts.rebuilt[id],
       file: facts.file,
       loadedFile: facts.loadedFile,
-      ...(facts.noWorktop?.has(id) === true ? { noWorktop: true } : {})
+      ...(facts.noWorktop?.has(id) === true ? { noWorktop: true } : {}),
+      ...(facts.heightDrifts?.has(id) === true ? { heightDrift: facts.heightDrifts.get(id)! } : {})
     })
   }
   return out
@@ -366,6 +369,7 @@ function found (notes: RebuildNotes, asRead: JsonObject): Found[] {
 
   for (const n of notes.notConverted) add({ key: 'not-converted', ids: [ofpRef(n.list, n.index, n.id)] })
   for (const n of notes.rotationsTooLarge) add({ key: 'rotation-too-large', ids: [ofpRef(n.list, n.index, n.id)] })
+  for (const n of notes.treadsClamped) add({ key: 'stair-treads-clamped', ids: [ofpRef(n.list, n.index, n.id)] })
 
   // Carriers are OFP elements, named by id.
   if (notes.changed.length > 0) add({ key: 'changed-by-another-tool', ids: notes.changed.map(id => ({ id })) })

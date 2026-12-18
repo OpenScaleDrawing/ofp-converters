@@ -14,7 +14,7 @@ export function notesProblems (n: RebuildNotes, allow: { staleGuarded?: string[]
   const out: string[] = []
   const lists: [string, unknown[]][] = [
     ['ignored', n.ignored], ['ignoredParts', n.ignoredParts], ['dropped', n.dropped], ['repaired', n.repaired],
-    ['changed', n.changed], ['conflicts', n.conflicts], ['failed', n.failed], ['attachmentsRemoved', n.attachmentsRemoved], ['sizesFixed', n.sizesFixed], ['notConverted', n.notConverted], ['rotationsTooLarge', n.rotationsTooLarge],
+    ['changed', n.changed], ['conflicts', n.conflicts], ['failed', n.failed], ['attachmentsRemoved', n.attachmentsRemoved], ['sizesFixed', n.sizesFixed], ['notConverted', n.notConverted], ['rotationsTooLarge', n.rotationsTooLarge], ['treadsClamped', n.treadsClamped],
     ['notCarried', n.notCarried.filter(c => !(allow.notCarried ?? []).includes(c.pointer))]
   ]
   for (const [k, v] of lists) if (v.length > 0) out.push(`${k}: ${JSON.stringify(v)}`)

@@ -21,7 +21,7 @@ import { readOfp } from './import/read.ts'
 import { attachmentTargetOf, readsOf, rebuild, rebuildElements, type RebuildNotes } from './import/rebuild.ts'
 import { coreHeadAboveWall, openingContext, openingDefault } from './sections/openings.ts'
 import { itemContext, itemDefault } from './sections/items.ts'
-import { stairDefault } from './sections/stairs.ts'
+import { heightDrifts, stairDefault } from './sections/stairs.ts'
 import { ELEMENT_DEFS } from '../ofp/checks.ts'
 import { fingerprint, type ElementKind } from './fingerprint.ts'
 import { forward, type Forward } from './forward.ts'
@@ -203,6 +203,7 @@ export function residues (fw: Forward, header: JsonObject, target: JsonObject, v
   const rebuilt = rebuildElements(readOfp(bare), target, names)
   const loaded = byId(view)
   const listOf = (el: JsonObject): string | undefined => (typeof el.type === 'string' ? ARRAY_OF_TYPE[el.type] : undefined)
+  const drifts = heightDrifts(fw.converted.filter(c => c.list === 'stairs'))
   const entries: EntryFacts[] = []
   fw.converted.forEach((c, i) => {
     // A worktop makes no SimpleDraw element: the units it rests on carry what it
@@ -221,7 +222,7 @@ export function residues (fw: Forward, header: JsonObject, target: JsonObject, v
     }
     const defaultOf = (el: JsonObject, path: readonly string[]): Json | undefined =>
       el.type === 'lineItem' ? openingDefault(el, path, ctx) : el.type === 'item' ? (el.itemType === 'staircase' ? stairDefault(path, ictx.imperial) : itemDefault(el, path, ictx)) : undefined
-    entries.push(...elementEntries({ entries: e, original: originals, loaded, rebuilt: rebuilt.elements, file: target, loadedFile: view, listOf, defaultOf, noWorktop: fw.noWorktop }))
+    entries.push(...elementEntries({ entries: e, original: originals, loaded, rebuilt: rebuilt.elements, file: target, loadedFile: view, listOf, defaultOf, noWorktop: fw.noWorktop, heightDrifts: drifts }))
     const keep = (c.list === 'openings' && coreHeadAboveWall(c.core)) || !(Object.hasOwn(PREFIX_OF, c.list) && hasForm(id, PREFIX_OF[c.list]))
     if (isEmpty(e, c.names) && !keep) return
     let fp: string

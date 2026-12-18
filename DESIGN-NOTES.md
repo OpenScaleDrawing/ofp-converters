@@ -772,18 +772,29 @@ the last going, then a straight landing one going long (`sections/stairs.ts`).
   residue, and a count that differs is listed.
 - **Runs.** Parts chain into one staircase when the next one's base is the last
   one's top (within 1e-9 m), its tread colour is the same, its risers, if it has
-  any, are the run's height (within 1e-9 m), and it starts where the last one ends:
-  straight on, its bottom edge centred on the last top edge and along it, within
-  0.01 m; or, after a landing part whose footprint is a 90° turn's outline from the
-  edge it is entered by (every corner within 0.01 m), on one of that outline's two
-  exit edges, which makes the landing a left or a right turn. A landing part with
-  no turning part after it is a straight landing. Runs start from a part no other
-  part could be followed by, in `items` order, and each takes the first part, in
-  that order, that chains. The staircase takes the first part's id; its residue's
-  `ids` name the others, in order, and its entries give back what the run's segments
-  do not place exactly (a later part's position, angle or size within the chaining
-  tolerance; its height or base within 1e-6 m, the drift of sharing the rise
-  equally over risers equal within their tolerance).
+  any, are within 1e-9 m of every other part's in the run, and it starts where the
+  last one ends. A part with risers runs straight on when every corner of its
+  footprint, as SimpleDraw draws it from the stored angle, is within 0.01 m of the
+  same corner of the footprint the run gives it: starting on the last top edge's
+  centre, the run's way, as wide and long as the part. So a turned part, however
+  narrow, is a staircase of its own direction, not one the run would draw straight
+  on. A landing part is read by its footprint alone, never its stored angle: when
+  it is a 90° turn's outline from the edge it is entered by (every corner within
+  0.01 m) and a part that may join the run starts on one of the outline's two exit
+  edges, it is a left or a right turn; when it is the outline and none does, a
+  straight landing as wide as the entry edge; otherwise, when its footprint is a
+  rectangle centred on the last top edge, the run's way, a straight landing as long
+  as its extent along the run and as wide as its extent across. Runs start from a
+  part no other part could be followed by, in `items` order; where every part could
+  be (landings that abut, which could follow each other either way), from the part
+  with the smallest id that no other part's run would take next, so the order parts
+  are stored in does not decide it. Each run takes the first part, in `items`
+  order, that chains. The staircase takes the first part's id; its residue's `ids`
+  name the others, in order, and its entries give back what the run's segments do
+  not place exactly: a later part's position, angle or size within the chaining
+  tolerance, and its height or base within what sharing the rise equally can move
+  it, which is the run's own: 1e-9 m for each of its risers, 1e-9 m for each part
+  and once more, and the same again for the staircase whose landing it starts on.
 - **Starting on a landing.** A part that does not join a run, but whose base is
   another part's top and whose bottom edge lies on that part's top landing (within
   0.01 m), is a staircase of its own starting `from` that landing, unless that
@@ -792,10 +803,15 @@ the last going, then a straight landing one going long (`sections/stairs.ts`).
   after it (within 0.001 m) one part, its length the decimal whose two segments the
   export writes are those exactly; a straight landing a flat part; a 90° turn a flat
   part on the turn's outline, facing the way it is entered, its width the entry
-  edge's and its length the turn's width. The rise is shared equally over the
+  edge's and its length the turn's width; a turn that is the first segment is entered
+  from an edge as wide as the turn. The rise is shared equally over the
   risers, and each part's height and base are cleaned of the arithmetic's last
   digits. The first part takes the staircase's id, the later ones the residue's
-  names, or new ids hashed from `<id>#2`, `<id>#3`, … A staircase another tool
+  names, or new ids hashed from `<id>#2`, `<id>#3`, …; a name another element
+  holds (a part an earlier staircase's residue names, a point, any other element's
+  id) is set aside, with the residue's entries on it, and reported, and the part
+  takes a new id. A flight of more than 1000 risers keeps its count, which the plan
+  draws as 1000, and is reported. A staircase another tool
   writes that this rebuild would change (a winder, a turn of another angle, a
   flight of one riser, or one with no landing one going after it, levels, a
   structure finish, a tread finish with more than a colour, risers with no stated

@@ -22,12 +22,13 @@ export interface IgnoredPart {
   reason: string
 }
 
-// One entry of a part that the import cannot use: a header entry, a guard, or an
-// `order` key. It is ignored, and reported.
+// One entry of a part that the import cannot use: a header entry, a guard, an
+// `order` key, or a staircase residue's name for a later part that another element
+// holds, with the entries on it. It is ignored, and reported.
 export interface IgnoredEntry {
-  // `set`, `unset`, `guard` or `order`.
+  // `set`, `unset`, `guard`, `order` or `ids`.
   part: string
-  // The entry's pointer, or for `order` its key.
+  // The entry's pointer; for `order` its key, for `ids` the name.
   pointer: string
   reason: string
 }
