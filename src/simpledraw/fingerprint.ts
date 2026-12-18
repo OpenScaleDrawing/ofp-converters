@@ -43,9 +43,9 @@ export interface ReadElement {
 }
 
 // The properties read; "core" for the whole core; "centre" for those its centre
-// is computed from, which depend on its kind (CENTRE_FROM), less what an attached
-// label does not read of it (NOT_READ_BY_LABEL).
-export type Read = readonly string[] | 'core' | 'centre'
+// is computed from, which depend on its kind (CENTRE_FROM); "label-centre" for
+// those less what an attached label does not read of it (NOT_READ_BY_LABEL).
+export type Read = readonly string[] | 'core' | 'centre' | 'label-centre'
 
 // The `reads` key of the file's metadata. `#` cannot occur in an OFP id.
 export const METADATA_KEY = '#metadata'
@@ -73,7 +73,7 @@ export interface AlsoCovers {
 export const ALSO_COVERS: readonly AlsoCovers[] = [
   { kind: 'opening', relation: 'host-wall', read: ['leftWidth', 'rightWidth'] },
   { kind: 'dimension', relation: 'measured-wall', read: ['leftWidth', 'rightWidth'] },
-  { kind: 'label', relation: 'attachment-target', read: 'centre' },
+  { kind: 'label', relation: 'attachment-target', read: 'label-centre' },
   { kind: 'label', relation: 'attached-stair', read: 'core' },
   { kind: 'stair', relation: 'from-stair', read: 'core' },
   { kind: 'compass', relation: 'file-metadata', read: ['northAngle'] },
@@ -92,7 +92,7 @@ export const ALSO_COVERS: readonly AlsoCovers[] = [
 // differs from an item's, so a target replaced by one of another kind under the
 // same id changes the label's fingerprint even where the values agree. A target
 // that is not an element (a level, the metadata) has no centre: a caller passes
-// it as absent, and `centreFrom` refuses it with a CanonicalError.
+// it as absent, and reading its centre is refused with a CanonicalError.
 export const CENTRE_FROM: Readonly<Record<ElementKind, readonly string[] | 'core'>> = {
   item: ['position', 'host'],
   compass: ['position'],
@@ -195,8 +195,12 @@ export function canonicalElement (kind: FingerprintKind, element: JsonObject, ct
 
 function centreFrom (kind: FingerprintKind): readonly string[] | 'core' {
   if (kind === 'level' || kind === 'metadata') throw new CanonicalError(`a ${kind} has no centre`)
-  const read = CENTRE_FROM[kind]
-  const left = NOT_READ_BY_LABEL[kind]
+  return CENTRE_FROM[kind]
+}
+
+function labelCentreFrom (kind: FingerprintKind): readonly string[] | 'core' {
+  const read = centreFrom(kind)
+  const left = NOT_READ_BY_LABEL[kind as ElementKind]
   return read === 'core' || left === undefined ? read : read.filter(p => !left.includes(p))
 }
 
@@ -206,7 +210,7 @@ function readsOf (reads: readonly ReadElement[], ctx: FingerprintContext): JsonO
     if (Object.hasOwn(out, r.id)) throw new Error(`reads names ${r.id} twice`)
     if (r.element === undefined) { out[r.id] = null; continue }
     const c = canonicalElement(r.kind, r.element, ctx)
-    const read = r.read === 'centre' ? centreFrom(r.kind) : r.read
+    const read = r.read === 'centre' ? centreFrom(r.kind) : r.read === 'label-centre' ? labelCentreFrom(r.kind) : r.read
     if (read === 'core') { out[r.id] = c; continue }
     // A property that is absent, or equal to its default, reads as null.
     const picked: JsonObject = {}

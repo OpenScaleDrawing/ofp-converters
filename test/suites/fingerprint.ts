@@ -432,6 +432,10 @@ export default function suite (_s: SuiteContext): Case[] {
         check(show(NOT_READ_BY_LABEL) === show({ item: ['position'] }), `a label leaves out ${show(NOT_READ_BY_LABEL)} of its target`)
         const placed = ofp('items', { id: 's-1', type: 'bed', width: 1, depth: 2, position: [1, 2] })
         same('an item target\'s position changed', on('item', 'items', placed), fpOf('label', label, [{ id: 's-1', kind: 'item', element: { ...placed, position: [3, 4] }, read: row.read }]))
+        // The exception is the label's: an element that reads another's centre reads
+        // an item's position.
+        const centre = (element: JsonObject): string => fpOf('label', label, [{ id: 's-1', kind: 'item', element, read: 'centre' }])
+        differs('an item\'s centre read whole, its position changed', centre(placed), centre({ ...placed, position: [3, 4] }))
         // A target that is not an element has no centre; one that is absent reads as null.
         for (const kind of ['level', 'metadata'] as const) {
           try {
