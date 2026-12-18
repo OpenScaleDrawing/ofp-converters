@@ -8,9 +8,10 @@
   },
   "test/expected/fingerprints.json": {
     "reviewed": {
-      "sha256": "2834c16053f74ca97e938776d7d4d685d6dcbfa75498e51a2dbd4ef9a149abbc",
+      "sha256": "b84055087c201ebc83c39fecc924f57f75d07d66bcb67dad277de9ff07eac6aa",
       "by": "review-pass",
-      "date": "2026-12-16"
+      "date": "2026-12-18",
+      "note": "i-ZCs9aQKZiu takes the corrected worked-example value: the first one was hashed without the canonical form's core wrapper, as the worked example's erratum records"
     }
   },
   "test/fixtures/ofp/manifest.json": {

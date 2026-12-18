@@ -10,8 +10,9 @@
     "source": "worked example 1: sample 09's doors"
   },
   "i-ZCs9aQKZiu": {
-    "fp": "85fdd49fea8914b6",
+    "fp": "f0bd70f2c4b6bab6",
     "status": "unverified",
-    "source": "worked example 2: sample 12's stairs"
+    "source": "worked example 2: sample 12's stairs",
+    "correction": "2026-12-18: the value first published, 85fdd49fea8914b6, hashes the core without its { \"core\": ... } wrapper; with the wrapper the canonical form requires, the same core gives f0bd70f2c4b6bab6"
   }
 }
