@@ -2618,19 +2618,31 @@
       "test/fixtures/import/zero-length-wall/oracle.json"
     ]
   },
+  "items/default-heights": {
+    "from": 8
+  },
   "items/forward-rules": {
     "from": 8
   },
   "items/imperial-defaults": {
     "from": 8
   },
+  "items/listed-kinds": {
+    "from": 8
+  },
   "items/no-core-form": {
+    "from": 8
+  },
+  "items/no-type": {
     "from": 8
   },
   "items/not-converted-yet": {
     "from": 8
   },
   "items/rebuild-rules": {
+    "from": 8
+  },
+  "items/same-value": {
     "from": 8
   },
   "joins/connections-sorted": {
@@ -4758,6 +4770,12 @@
   "tolerance/worktop-elevation/outside": {
     "from": 8
   },
+  "tolerance/worktop-frame/inside": {
+    "from": 8
+  },
+  "tolerance/worktop-frame/outside": {
+    "from": 8
+  },
   "tolerance/worktop-run/boundary": {
     "from": 8
   },
@@ -4765,6 +4783,12 @@
     "from": 8
   },
   "tolerance/worktop-run/outside": {
+    "from": 8
+  },
+  "tolerance/worktop-top/inside": {
+    "from": 8
+  },
+  "tolerance/worktop-top/outside": {
     "from": 8
   },
   "tolerance/zero-length": {
@@ -4826,13 +4850,28 @@
       "test/expected/fingerprints.json"
     ]
   },
+  "worktops/drift": {
+    "from": 8
+  },
+  "worktops/fingerprint-rests-on": {
+    "from": 8
+  },
+  "worktops/large-unit": {
+    "from": 8
+  },
   "worktops/only-what-comes-back": {
+    "from": 8
+  },
+  "worktops/outline-shapes": {
     "from": 8
   },
   "worktops/recolour": {
     "from": 8
   },
   "worktops/rests-on-units": {
+    "from": 8
+  },
+  "worktops/units-with-none": {
     "from": 8
   }
 }

@@ -13,7 +13,7 @@ import { freePoints } from './sections/points.ts'
 import { forwardText } from './sections/text.ts'
 import { arrowsOff, belowLeastHeight, forwardOpening, hasCoreForm, headAboveWall, hostOf, leafClamped, openingContext, overhangs } from './sections/openings.ts'
 import { coordsOf, forwardWall, isWallLine, lineIsZeroLength, pointsById } from './sections/walls.ts'
-import { forwardItem, hasCoreForm as itemHasCoreForm, itemContext, itemListed } from './sections/items.ts'
+import { UNIT_TYPES, forwardItem, hasCoreForm as itemHasCoreForm, itemContext, itemListed } from './sections/items.ts'
 import { forwardWorktops } from './sections/worktops.ts'
 
 export interface Converted {
@@ -33,7 +33,11 @@ export interface Forward {
   held: JsonObject[]
   // Kind → the SimpleDraw ids it counts.
   listed: Map<string, Set<string>>
+  // The kitchen units converted with no worktop written over them.
+  noWorktop: Set<string>
 }
+
+const isUnit = (it: JsonObject): boolean => typeof it.itemType === 'string' && UNIT_TYPES.has(it.itemType)
 
 const arr = (file: JsonObject, list: string): JsonObject[] => {
   const data = isJsonObject(file.data) ? file.data : {}
@@ -109,8 +113,10 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
     converted.push({ list: 'labels', core: forwardText(t), sdIds: [t.id as string] })
   })
 
-  // Furniture, and the worktops of its kitchen units. An item with no centre, or
-  // with a width or length of 0 or less, has no core form: it is kept whole.
+  // Furniture, and the worktops of its kitchen units. An item with no type to name
+  // it by, no centre, or a width or length of 0 or less, has no core form: it is
+  // kept whole. A kitchen unit no worktop is written over is counted under 3D
+  // detail: SimpleDraw draws a worktop slab on it, and core has none.
   const ictx = itemContext(view)
   const itemKinds = new Map(simpledrawKinds(view).filter(k => k.list === 'items').map(k => [k.index, k.kinds]))
   const noItemForm = new Set<string>()
@@ -129,7 +135,15 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
     items.push(it)
     for (const k of itemListed(it)) count(k, id)
   })
-  for (const w of forwardWorktops(items, ictx, itemCores)) converted.push({ list: 'worktops', core: w, sdIds: [] })
+  const { worktops, covered } = forwardWorktops(items, ictx, itemCores)
+  for (const w of worktops) converted.push({ list: 'worktops', core: w, sdIds: [] })
+  const noWorktop = new Set<string>()
+  for (const it of items) {
+    const id = it.id as string
+    if (!isUnit(it) || covered.has(id)) continue
+    noWorktop.add(id)
+    count('3D detail', id)
+  }
 
   // Held whole: points no line or curve uses, walls of no length, the points only
   // they use, the doors and windows on them, doors and windows with no core form,
@@ -149,5 +163,5 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
       if (list === 'lineItems') count('openings', id)
     }
   }
-  return { converted, held, listed }
+  return { converted, held, listed, noWorktop }
 }

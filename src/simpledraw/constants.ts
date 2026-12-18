@@ -59,8 +59,12 @@ export const WORKTOP_RUN = 0.005
 // The thickness (m) of the worktop slab SimpleDraw puts on a kitchen unit in 3D: a
 // unit's height includes it, and an OFP unit's excludes it.
 export const WORKTOP_SLAB = 0.03
-// A worktop rests on its units when its underside is within this (m) of their top.
+// A worktop rests on its units when its underside is within this (m) of their top;
+// units whose tops are this close share one top.
 export const WORKTOP_ELEVATION_TOLERANCE = 0.0001
+// Units whose rotations are this close (degrees, OFP's angle precision) lie in one
+// frame for a worktop run.
+export const WORKTOP_FRAME = 0.001
 // An item's 3D height or height off the floor comes back as the drawing's default
 // (left out) when core's differs from that default by no more than this (m).
 export const ITEM_DEFAULT_TOLERANCE = 0.0001

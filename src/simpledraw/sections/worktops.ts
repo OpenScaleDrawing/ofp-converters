@@ -12,7 +12,7 @@ import { ringIssues } from '../../ofp/checks.ts'
 import { isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
 import { cosDeg, mod360, roundAngle, roundLength, sinDeg } from '../../util/round.ts'
 import { colourKey, ofpColour } from '../colour.ts'
-import { LENGTH_EPSILON, WORKTOP_ELEVATION_TOLERANCE, WORKTOP_RUN, WORKTOP_SLAB } from '../constants.ts'
+import { LENGTH_EPSILON, WORKTOP_ELEVATION_TOLERANCE, WORKTOP_FRAME, WORKTOP_RUN, WORKTOP_SLAB } from '../constants.ts'
 import { UNIT_TYPES, defaultHeight, defaultWorktopColour, resolvedBase, resolvedHeight, resolvedWorktopColour, sdTypeOf, type ItemContext } from './items.ts'
 
 type Pt = [number, number]
@@ -26,9 +26,10 @@ const OFP_THICKNESS = 0.03
 // ---- Footprints -----------------------------------------------------------------------
 
 // A footprint in its frame: the item's rotation reduced to a quarter turn, under
-// which its sides run along the axes. Two footprints can be joined only in one
-// frame.
-export interface Footprint { frame: number, x0: number, x1: number, y0: number, y1: number }
+// which its sides run along the axes, with its centre and half sizes in that frame.
+// Two footprints can be joined only in one frame: frames within WORKTOP_FRAME of
+// each other count as one, and a footprint is then read in the other's.
+export interface Footprint { frame: number, at: Pt, hw: number, hd: number, x0: number, x1: number, y0: number, y1: number }
 
 // A point turned anticlockwise by `deg` degrees about the origin.
 const turn = ([x, y]: readonly [number, number], deg: number): Pt => {
@@ -44,9 +45,21 @@ export function footprintOf (position: readonly [number, number], width: number,
   let frame = roundAngle(r % 90)
   if (frame === 90) frame = 0
   const quarter = ((Math.round((r - frame) / 90) % 4) + 4) % 4
-  const [cx, cy] = turn(position, frame)
   const [hw, hd] = quarter % 2 === 1 ? [depth / 2, width / 2] : [width / 2, depth / 2]
-  return { frame, x0: cx - hw, x1: cx + hw, y0: cy - hd, y1: cy + hd }
+  return inFrame({ frame, at: [position[0], position[1]], hw, hd, x0: 0, x1: 0, y0: 0, y1: 0 }, frame)
+}
+
+// The footprint read in another frame.
+function inFrame (f: Footprint, frame: number): Footprint {
+  const [cx, cy] = turn(f.at, frame)
+  return { ...f, frame, x0: cx - f.hw, x1: cx + f.hw, y0: cy - f.hd, y1: cy + f.hd }
+}
+
+// Whether two frames count as one: within WORKTOP_FRAME of each other, a quarter
+// turn being no turn.
+const sameFrame = (a: number, b: number): boolean => {
+  const d = Math.abs(a - b) % 90
+  return Math.min(d, 90 - d) <= WORKTOP_FRAME + 1e-9
 }
 
 // The footprint's corners, in the drawing's axes.
@@ -55,8 +68,9 @@ const cornersOf = (f: Footprint): Pt[] => [[f.x0, f.y0], [f.x1, f.y0], [f.x1, f.
 // Whether two footprints meet: in one frame, no further apart than WORKTOP_RUN
 // either way, and alongside each other for more than that, so that footprints
 // meeting only at a corner do not.
-export function meet (a: Footprint, b: Footprint): boolean {
-  if (a.frame !== b.frame) return false
+export function meet (a: Footprint, other: Footprint): boolean {
+  if (!sameFrame(a.frame, other.frame)) return false
+  const b = inFrame(other, a.frame)
   const tol = WORKTOP_RUN + LENGTH_EPSILON
   const ox = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)
   const oy = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0)
@@ -83,16 +97,17 @@ function groups<T> (items: readonly T[], joins: (a: T, b: T) => boolean): T[][] 
 
 export interface Outline { outer: Pt[], holes: Pt[][] }
 
-// Each value replaced by the least of the values within WORKTOP_RUN of it, chained,
-// so that edges that nearly meet meet.
-function snapped (values: number[]): Map<number, number> {
+// The values in clusters, in order, none wider than `tol`: a cluster takes each
+// next value no more than `tol` above its first. Each value's cluster by its value.
+function clusters (values: readonly number[], tol: number): Map<number, number[]> {
   const sorted = [...new Set(values)].sort((a, b) => a - b)
-  const out = new Map<number, number>()
-  let first = sorted[0]
-  sorted.forEach((v, i) => {
-    if (i > 0 && v - sorted[i - 1] > WORKTOP_RUN + LENGTH_EPSILON) first = v
-    out.set(v, first)
-  })
+  const out = new Map<number, number[]>()
+  let cluster: number[] = []
+  for (const v of sorted) {
+    if (cluster.length === 0 || v - cluster[0] > tol) cluster = []
+    cluster.push(v)
+    out.set(v, cluster)
+  }
   return out
 }
 
@@ -106,10 +121,17 @@ const signedArea = (ring: readonly Pt[]): number =>
 export function outlineOf (fps: readonly Footprint[]): Outline | undefined {
   if (fps.length === 0) return undefined
   const frame = fps[0].frame
-  if (fps.some(f => f.frame !== frame)) return undefined
-  const sx = snapped(fps.flatMap(f => [f.x0, f.x1]))
-  const sy = snapped(fps.flatMap(f => [f.y0, f.y1]))
-  const rects = fps.map(f => ({ x0: sx.get(f.x0)!, x1: sx.get(f.x1)!, y0: sy.get(f.y0)!, y1: sy.get(f.y1)! }))
+  if (fps.some(f => !sameFrame(f.frame, frame))) return undefined
+  const inOne = fps.map(f => inFrame(f, frame))
+  // Edges that nearly meet are moved apart onto their cluster's ends, lower edges to
+  // its least value and upper edges to its greatest, so that gaps close and every
+  // footprint stays inside the outline; no edge moves by more than WORKTOP_RUN.
+  const tol = WORKTOP_RUN + LENGTH_EPSILON
+  const cx = clusters(inOne.flatMap(f => [f.x0, f.x1]), tol)
+  const cy = clusters(inOne.flatMap(f => [f.y0, f.y1]), tol)
+  const lo = (c: Map<number, number[]>, v: number): number => c.get(v)![0]
+  const hi = (c: Map<number, number[]>, v: number): number => c.get(v)!.at(-1)!
+  const rects = inOne.map(f => ({ x0: lo(cx, f.x0), x1: hi(cx, f.x1), y0: lo(cy, f.y0), y1: hi(cy, f.y1) }))
   const xs = [...new Set(rects.flatMap(r => [r.x0, r.x1]))].sort((a, b) => a - b)
   const ys = [...new Set(rects.flatMap(r => [r.y0, r.y1]))].sort((a, b) => a - b)
   const covered = (i: number, j: number): boolean =>
@@ -185,8 +207,9 @@ function worktopOf (run: readonly SdUnit[], outline: Outline): JsonObject {
 // must be one the backward rule, run on all the units, absorbs into exactly its
 // own run: a run whose worktop is not (its units make no outline OFP can hold, or
 // lie under another run's outline) gets one worktop per unit instead, and a unit
-// whose own worktop is not gets none.
-export function forwardWorktops (items: readonly JsonObject[], ctx: ItemContext, core: ReadonlyMap<string, JsonObject>): JsonObject[] {
+// whose own worktop is not gets none. With them, the ids of the units a worktop is
+// written over.
+export function forwardWorktops (items: readonly JsonObject[], ctx: ItemContext, core: ReadonlyMap<string, JsonObject>): { worktops: JsonObject[], covered: Set<string> } {
   const units: SdUnit[] = []
   const ofp: OfpUnit[] = []
   for (const it of items) {
@@ -200,7 +223,10 @@ export function forwardWorktops (items: readonly JsonObject[], ctx: ItemContext,
     ofp.push(u)
   }
   const order = new Map(units.map((u, i) => [u.id, i]))
-  let plan = groups(units, (a, b) => a.top === b.top && colourKey(a.colour) === colourKey(b.colour) && meet(a.fp, b.fp))
+  // Tops within WORKTOP_ELEVATION_TOLERANCE are one top: the import's own test.
+  const tops = clusters(units.map(u => u.top), WORKTOP_ELEVATION_TOLERANCE + LENGTH_EPSILON)
+  const topOf = (u: SdUnit): number => tops.get(u.top)![0]
+  let plan = groups(units, (a, b) => topOf(a) === topOf(b) && colourKey(a.colour) === colourKey(b.colour) && meet(a.fp, b.fp))
   for (;;) {
     const made = plan.map(run => {
       const outline = outlineOf(run.map(u => u.fp))
@@ -219,7 +245,7 @@ export function forwardWorktops (items: readonly JsonObject[], ctx: ItemContext,
         if (run.length > 1) next.push(...run.map(u => [u]))
       }
     })
-    if (settled) return written
+    if (settled) return { worktops: written, covered: new Set(plan.filter((_, i) => made[i] !== undefined).flatMap(run => run.map(u => u.id))) }
     plan = next.sort((a, b) => order.get(a[0].id)! - order.get(b[0].id)!)
   }
 }
@@ -284,21 +310,71 @@ function within (p: Pt, rings: readonly Pt[][], edges: readonly [Pt, Pt][]): boo
   return inside || toBoundary(p, edges) <= WORKTOP_RUN + LENGTH_EPSILON
 }
 
+// The values t = lo to hi (an interval, or none) where v0 + t·dv lies from `min`
+// to `max`.
+function between (v0: number, dv: number, min: number, max: number): [number, number] | undefined {
+  if (dv === 0) return v0 >= min && v0 <= max ? [-Infinity, Infinity] : undefined
+  const a = (min - v0) / dv
+  const b = (max - v0) / dv
+  return a < b ? [a, b] : [b, a]
+}
+
+// The part of the edge p–q, as t from 0 (p) to 1 (q), that lies within r of the
+// segment a–b: one interval or none, since the points within r of a segment make a
+// convex shape. It is the points within r of either end, and those beside the
+// segment within r of it.
+function nearSegment (p: Pt, q: Pt, a: Pt, b: Pt, r: number): [number, number] | undefined {
+  const dx = q[0] - p[0]
+  const dy = q[1] - p[1]
+  const parts: [number, number][] = []
+  for (const c of [a, b]) {
+    const fx = p[0] - c[0]
+    const fy = p[1] - c[1]
+    const qa = dx * dx + dy * dy
+    const qb = 2 * (fx * dx + fy * dy)
+    const qc = fx * fx + fy * fy - r * r
+    if (qa === 0) {
+      if (qc <= 0) parts.push([-Infinity, Infinity])
+      continue
+    }
+    const disc = qb * qb - 4 * qa * qc
+    if (disc < 0) continue
+    const root = Math.sqrt(disc)
+    parts.push([(-qb - root) / (2 * qa), (-qb + root) / (2 * qa)])
+  }
+  const ex = b[0] - a[0]
+  const ey = b[1] - a[1]
+  const length = Math.hypot(ex, ey)
+  if (length > 0) {
+    const ux = ex / length
+    const uy = ey / length
+    const along = between((p[0] - a[0]) * ux + (p[1] - a[1]) * uy, dx * ux + dy * uy, 0, length)
+    const across = between((p[0] - a[0]) * uy - (p[1] - a[1]) * ux, dx * uy - dy * ux, -r, r)
+    if (along !== undefined && across !== undefined && Math.max(along[0], across[0]) <= Math.min(along[1], across[1])) {
+      parts.push([Math.max(along[0], across[0]), Math.min(along[1], across[1])])
+    }
+  }
+  const lo = Math.max(0, Math.min(...parts.map(x => x[0])))
+  const hi = Math.min(1, Math.max(...parts.map(x => x[1])))
+  return parts.length > 0 && lo <= hi ? [lo, hi] : undefined
+}
+
 // Whether two outlines lie within WORKTOP_RUN of each other: every point of each
-// one's edges is within that of the other's edges, sampled finely enough along
-// each edge that the test is good to a small fraction of the tolerance.
+// one's edges is within that of the other's edges. Worked out exactly, edge by edge:
+// the parts of an edge near each of the other outline's edges must cover it.
 function sameOutline (a: readonly Pt[][], b: readonly Pt[][]): boolean {
-  const step = WORKTOP_RUN / 20
+  const r = WORKTOP_RUN + LENGTH_EPSILON
   const close = (from: readonly Pt[][], to: readonly Pt[][]): boolean => {
     const edges = edgesOf(to)
-    for (const [p, q] of edgesOf(from)) {
-      const n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / step))
-      for (let k = 0; k <= n; k++) {
-        const pt: Pt = [p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n]
-        if (toBoundary(pt, edges) > WORKTOP_RUN + LENGTH_EPSILON) return false
+    return edgesOf(from).every(([p, q]) => {
+      const parts = edges.map(([a, b]) => nearSegment(p, q, a, b, r)).filter((x): x is [number, number] => x !== undefined).sort((x, y) => x[0] - y[0])
+      let covered = 0
+      for (const [lo, hi] of parts) {
+        if (lo > covered + 1e-12) return false
+        covered = Math.max(covered, hi)
       }
-    }
-    return true
+      return covered >= 1 - 1e-12
+    })
   }
   return close(a, b) && close(b, a)
 }
@@ -306,6 +382,9 @@ function sameOutline (a: readonly Pt[][], b: readonly Pt[][]): boolean {
 // The underside of a worktop as OFP places it: its top less its thickness.
 export const undersideOf = (w: JsonObject): number =>
   (isNumber(w.elevation) ? w.elevation : OFP_ELEVATION) - (isNumber(w.thickness) ? w.thickness : OFP_THICKNESS)
+
+// Whether a worktop's underside rests on a unit's top.
+const restsOn = (w: JsonObject, u: OfpUnit): boolean => Math.abs(u.top - undersideOf(w)) <= WORKTOP_ELEVATION_TOLERANCE + LENGTH_EPSILON
 
 // Whether a unit's footprint lies on a worktop's outline: each of its corners
 // within it.
@@ -319,8 +398,7 @@ export function matchWorktop (w: JsonObject, units: readonly OfpUnit[]): OfpUnit
   const rings = ringsOf(w)
   if (rings === undefined) return undefined
   const edges = edgesOf(rings)
-  const under = undersideOf(w)
-  const on = units.filter(u => Math.abs(u.top - under) <= WORKTOP_ELEVATION_TOLERANCE + LENGTH_EPSILON && onOutline(u.fp, rings, edges))
+  const on = units.filter(u => restsOn(w, u) && onOutline(u.fp, rings, edges))
   const runs = groups(on, (a, b) => meet(a.fp, b.fp))
   if (runs.length !== 1) return undefined
   const outline = outlineOf(runs[0].map(u => u.fp))
@@ -328,16 +406,18 @@ export function matchWorktop (w: JsonObject, units: readonly OfpUnit[]): OfpUnit
   return runs[0]
 }
 
-// The first worktop in `worktops` a unit lies on, by outline alone: the worktop
-// whose properties a unit's rebuild reads, so its fingerprint covers them.
-export function worktopOver (o: JsonObject, worktops: readonly Json[]): JsonObject | undefined {
-  const fp = unitFootprint(o)
-  if (fp === undefined) return undefined
+// The first worktop in `worktops` that rests on a unit, as a worktop rests on its
+// run: its underside on the unit's top, in the drawing's context, and the unit
+// within its outline. That is the worktop whose properties the unit's rebuild
+// reads, so its fingerprint covers them.
+export function worktopOver (o: JsonObject, worktops: readonly Json[], ctx: ItemContext): JsonObject | undefined {
+  const u = ofpUnit('', o, ctx)
+  if (u === undefined) return undefined
   return worktops.find((w): w is JsonObject => {
     if (!isJsonObject(w)) return false
     const rings = ringsOf(w)
-    if (rings === undefined) return false
-    return onOutline(fp, rings, edgesOf(rings))
+    if (rings === undefined || !restsOn(w, u)) return false
+    return onOutline(u.fp, rings, edgesOf(rings))
   })
 }
 

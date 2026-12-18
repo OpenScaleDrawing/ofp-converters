@@ -19,7 +19,7 @@ import { POINT_SHARING } from '../constants.ts'
 import { rebuildPoint, rebuildWall } from '../sections/walls.ts'
 import { rebuildText, rotationTooLarge } from '../sections/text.ts'
 import { openingContext, rebuildOpening, type RebuiltHost } from '../sections/openings.ts'
-import { itemContext, rebuildItem, sdTypeOf } from '../sections/items.ts'
+import { itemContext, rebuildItem, sdTypeOf, type ItemContext } from '../sections/items.ts'
 import { absorbedColour, ofpUnit, worktopOver, worktopRuns, type OfpUnit } from '../sections/worktops.ts'
 import { Ids, PREFIX_OF, hasForm } from './ids.ts'
 import {
@@ -224,10 +224,11 @@ function wallHeight (wall: JsonObject, doc: JsonObject): number {
 }
 
 // The fingerprint of an element as read, over what its rebuild also reads: for an
-// opening, its wall's widths (the first wall with its id, as read).
-function fingerprintOf (list: string, el: JsonObject, doc: JsonObject): string | undefined {
+// opening, its wall's widths (the first wall with its id, as read); for a kitchen
+// unit, its worktop, in the drawing's context (`ctx`).
+function fingerprintOf (list: string, el: JsonObject, doc: JsonObject, ctx: ItemContext): string | undefined {
   try {
-    return fingerprint(ELEMENT_DEFS[list] as ElementKind, el, readsOf(list, el, doc))
+    return fingerprint(ELEMENT_DEFS[list] as ElementKind, el, readsOf(list, el, doc, ctx))
   } catch (e) {
     if (e instanceof CanonicalError) return undefined
     throw e
@@ -240,13 +241,14 @@ export const NO_WORKTOP_KEY = '#worktop'
 
 // The other elements an element's rebuild reads, for its fingerprint: an
 // opening's wall's widths, the wall found by id in `doc`, absent if none; a
-// kitchen unit's worktop, the first in `doc` that lies over it, absent if none.
-export function readsOf (list: string, el: JsonObject, doc: JsonObject): ReadElement[] {
+// kitchen unit's worktop, the first in `doc` that rests on it, absent if none (the
+// unit's top in the drawing's context, `ctx`).
+export function readsOf (list: string, el: JsonObject, doc: JsonObject, ctx: ItemContext): ReadElement[] {
   if (list === 'items') {
     const type = sdTypeOf(el)
     if (type === undefined || (type.itemType !== 'kitchenCabinet' && type.itemType !== 'kitchenSink')) return []
     const row = ALSO_COVERS.find(r => r.kind === 'item' && r.relation === 'run-worktop')!
-    const w = worktopOver(el, Array.isArray(doc.worktops) ? doc.worktops : [])
+    const w = worktopOver(el, Array.isArray(doc.worktops) ? doc.worktops : [], ctx)
     return [{ id: w !== undefined && typeof w.id === 'string' ? w.id : NO_WORKTOP_KEY, kind: 'worktop', element: w, read: row.read }]
   }
   if (list !== 'openings') return []
@@ -264,7 +266,7 @@ function pointNamesProblem (ids: readonly string[], others: ReadonlySet<string>)
   return bad === undefined ? undefined : `ids names ${JSON.stringify(bad)}, which is not a point id`
 }
 
-function sourcesOf (read: ReadOfp, names: Names | undefined): Source[] {
+function sourcesOf (read: ReadOfp, names: Names | undefined, ctx: ItemContext): Source[] {
   const refs = landedOfpElements(read.doc)
   const seen = refs.map(ref => {
     const el = (read.doc[ref.list] as JsonObject[])[ref.index]
@@ -272,7 +274,7 @@ function sourcesOf (read: ReadOfp, names: Names | undefined): Source[] {
     // A worktop makes no SimpleDraw element, so it carries no residue.
     const ext = ref.list !== 'worktops' && isJsonObject(asRead.extensions) ? asRead.extensions.simpledraw : undefined
     const residue = names === undefined ? asResidue(ext) : undefined
-    const matched = residue !== undefined && fingerprintOf(ref.list, asRead, read.asRead) === residue.fp
+    const matched = residue !== undefined && fingerprintOf(ref.list, asRead, read.asRead, ctx) === residue.fp
     return { ref, el, id: el.id as string, ext, residue, matched }
   })
   // The ids other elements are rebuilt under: an OFP id with SimpleDraw's form for
@@ -331,7 +333,7 @@ interface WallEnd { s: Source, end: End, at: [number, number], name?: string, po
 export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Names): Rebuilt & { changed: string[], rotationsTooLarge: RebuildNotes['rotationsTooLarge'], madeFrom: Map<string, MadeFrom>, worktopsUnmatched: Source[] } {
   const ctx = openingContext(header)
   const ictx = itemContext(header)
-  const sources = sourcesOf(read, names)
+  const sources = sourcesOf(read, names, ictx)
   const usable = (s: Source): boolean => s.matched && (s.residue === undefined || !isMalformed(s.residue))
   const ids = new Ids()
   for (const s of sources) if (usable(s)) for (const id of residueClaims(s)) ids.claim(id, s.by)

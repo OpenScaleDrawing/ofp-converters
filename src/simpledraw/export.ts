@@ -220,12 +220,12 @@ export function residues (fw: Forward, header: JsonObject, target: JsonObject, v
     }
     const defaultOf = (el: JsonObject, path: readonly string[]): Json | undefined =>
       el.type === 'lineItem' ? openingDefault(el, path, ctx) : el.type === 'item' ? itemDefault(el, path, ictx) : undefined
-    entries.push(...elementEntries({ entries: e, original: originals, loaded, rebuilt: rebuilt.elements, file: target, loadedFile: view, listOf, defaultOf }))
+    entries.push(...elementEntries({ entries: e, original: originals, loaded, rebuilt: rebuilt.elements, file: target, loadedFile: view, listOf, defaultOf, noWorktop: fw.noWorktop }))
     const keep = (c.list === 'openings' && coreHeadAboveWall(c.core)) || !(Object.hasOwn(PREFIX_OF, c.list) && hasForm(id, PREFIX_OF[c.list]))
     if (isEmpty(e, c.names) && !keep) return
     let fp: string
     try {
-      fp = fingerprint(ELEMENT_DEFS[c.list] as ElementKind, c.core, readsOf(c.list, c.core, bare))
+      fp = fingerprint(ELEMENT_DEFS[c.list] as ElementKind, c.core, readsOf(c.list, c.core, bare, ictx))
     } catch (err) {
       if (err instanceof CanonicalError) throw new ValueRefusedError([`${id} holds a number too large to round to OFP's precision`])
       throw err

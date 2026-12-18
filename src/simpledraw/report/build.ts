@@ -216,6 +216,8 @@ export function elementEntries (facts: {
   listOf: (el: JsonObject) => string | undefined
   // What an absent key of an element resolves to, as the rebuild resolves it.
   defaultOf?: (el: JsonObject, path: readonly string[]) => Json | undefined
+  // The kitchen units core has no worktop over.
+  noWorktop?: ReadonlySet<string>
 }): EntryFacts[] {
   const out: EntryFacts[] = []
   for (const pointer of [...Object.keys(facts.entries.set), ...facts.entries.unset]) {
@@ -232,7 +234,8 @@ export function elementEntries (facts: {
       loaded: facts.loaded[id] ?? original,
       rebuilt: facts.rebuilt[id],
       file: facts.file,
-      loadedFile: facts.loadedFile
+      loadedFile: facts.loadedFile,
+      ...(facts.noWorktop?.has(id) === true ? { noWorktop: true } : {})
     })
   }
   return out

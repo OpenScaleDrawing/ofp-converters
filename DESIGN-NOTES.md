@@ -691,9 +691,14 @@ depth swap and its rotation is a quarter turn less.
   table, a fridge as a fridge-freezer with one door).
 - **Listed:** tables drawn with chairs, appliance marks, units with door or drawer
   fronts, hobs with burners, items of an unknown type, and 3D detail (a part colour
-  other than the primary and the worktop, drawer and shelf counts).
-- An item OFP cannot hold (no centre, or a width or length of 0 or less) is kept
-  whole in the file residue's `elements`.
+  other than the primary and the worktop, drawer and shelf counts, and a kitchen unit
+  with no worktop written over it).
+- **Not listed,** since core holds what the app draws: a stored height on a type the
+  app draws at a fixed height (not read), a hood's base above 2.3 m (drawn at 2.3),
+  a unit's height with more than four decimals (core's is rounded), and an item's
+  own primary or worktop colour that names the drawing's default.
+- An item OFP cannot hold (no type to name it by, no centre, or a width or length
+  of 0 or less) is kept whole in the file residue's `elements`.
 - On import, an item hosted on a wall, and one of a type SimpleDraw has no
   counterpart for, are not converted yet: they are listed, not dropped.
 
@@ -709,23 +714,33 @@ worktop's `elevation` is its **top** surface, its underside `elevation` less
   height) and in one worktop colour, are a run, and each run is one worktop: the
   outline of its footprints taken together, at their top, in their colour, with
   OFP's default thickness, which is SimpleDraw's slab. Its id is the run's first
-  unit's in `items`, with `.worktop`. Footprints meet when they are no more than
-  0.005 m apart (or overlapping) and alongside each other for more than that, in one
-  frame (their rotations a whole number of quarter turns apart): footprints that
-  meet only at a corner make no outline OFP can hold. The outline closes gaps and
-  overlaps up to 0.005 m by moving nearly equal edges onto one another.
+  unit's in `items`, with `.worktop`. Tops within 0.0001 m are one top. Footprints
+  meet when they are no more than 0.005 m apart (or overlapping) and alongside each
+  other for more than that, in one frame (their rotations a whole number of quarter
+  turns apart, within 0.001°): footprints that meet only at a corner make no outline
+  OFP can hold. The outline closes gaps and overlaps by moving nearly equal edges
+  apart onto the ends of their cluster, a lower edge to the least and an upper edge
+  to the greatest. A cluster is never wider than 0.005 m, so units that drift a
+  little from one to the next (hand placed, a millimetre at a time) keep one worktop
+  and each stays inside it, and no edge moves further than the tolerance.
 - **Back.** A worktop is absorbed into the units it is: of the units under its
   outline whose top its underside rests on (within 0.0001 m), the ones that meet one
-  another, when they make one run whose outline is the worktop's within 0.005 m.
+  another, when they make one run whose outline is the worktop's within 0.005 m:
+  every point of each outline's edges within 0.005 m of the other's, worked out
+  exactly edge by edge, so its cost does not grow with the worktop's size.
   Each then takes the worktop's colour as its worktop colour, unless that is the
   drawing's default. A worktop that is no run of units is not converted yet.
 - Every worktop the forward rule writes must be one the backward rule absorbs into
   exactly its own run, with every unit in the drawing in play: a run whose worktop
   would not be (its units make no single outline, or lie under another run's) gets
   one worktop per unit, and a unit whose own would not be gets none.
-- A unit's fingerprint covers the worktop it lies under (the first whose outline
-  holds its footprint): another tool recolouring or reshaping that worktop is an
-  edit to the unit, so the unit's residue does not restore the old colour over it.
+- A unit's fingerprint covers the worktop that rests on it (the first whose
+  underside is on the unit's top and whose outline holds its footprint), so not the
+  worktop of a lower unit it stands inside: another tool recolouring or reshaping its
+  own worktop is an edit to the unit, so the unit's residue does not restore the old
+  colour over it.
+- A unit no worktop is written over still gets SimpleDraw's slab in 3D, which core
+  does not hold, so it is listed under 3D detail.
 - A worktop makes no SimpleDraw element, so it carries no residue: what it does not
   give back, its units carry.
 

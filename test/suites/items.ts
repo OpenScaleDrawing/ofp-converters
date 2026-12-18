@@ -4,13 +4,16 @@
 // `thickness`), never taken from the converter: the control on sample 13 (an item
 // another tool moved wins), the 3D values no residue may unset, sample 15's three
 // worktop runs and sample 29's two, each tolerance with a case just inside and one
-// just outside it, each forward rule and its rebuild, the reading of a worktop's
-// top, and what this build does not convert yet.
+// just outside it, each forward rule and its rebuild, each type's default heights,
+// the reading of a worktop's top, the outlines runs make, and what this build does
+// not convert yet.
 
 import { check, fail, type Case, type CaseContext, type SuiteContext } from '../lib/case.ts'
 import { exporting, importing, notesProblems, samplePaths } from '../lib/convert.ts'
 import { residue as residueOf } from '../lib/residues.ts'
 import { importOfp } from '../../src/simpledraw/import/index.ts'
+import { crossCheck } from '../../src/simpledraw/report/build.ts'
+import type { EntryFacts } from '../../src/simpledraw/report/declarations.ts'
 import { partialExport } from '../../src/simpledraw/partial.ts'
 import type { ExportResult } from '../../src/simpledraw/export.ts'
 import { canonicalJson } from '../../src/util/jcs.ts'
@@ -145,8 +148,9 @@ export default function suite (s: SuiteContext): Case[] {
     },
     ...['15', '17'].map(n => ({
       // A 3D height or colour the rebuild writes that the original does not hold
-      // would be one the forward rule resolved from the wrong default: no residue
-      // may unset one.
+      // would be one where the forward rule and the rebuild disagree on a default:
+      // no residue may unset one. Both read the same defaults, so this cannot catch
+      // a default that is wrong on both sides; items/default-heights does.
       id: `sample/${n}/no-3d-unset`,
       run (c: CaseContext) {
         const r = exporting(sample(c, s.root, n), `sample ${n}`)
@@ -251,13 +255,13 @@ export default function suite (s: SuiteContext): Case[] {
         // A third unit beside the first, x 0.3 to 0.9, makes a run of two with it; a
         // unit at the first's corner, or beside it at another height, stays apart,
         // and the run of two still has one worktop over both.
-        for (const [what, other] of [['at a corner', cabinet('i-WbUnit0002', -0.6, 0.6)], ['at another height', cabinet('i-WbUnit0002', -0.6, 0, { height: 0.95 })]] as const) {
+        for (const [what, other] of [['at a corner', cabinet('i-WbUnit0002', -0.6, 0.6)], ['at a corner, alongside for 0.003 m', cabinet('i-WbUnit0002', -0.597, 0.6)], ['at another height', cabinet('i-WbUnit0002', -0.6, 0, { height: 0.95 })]] as const) {
           const r = roundTrips(drawing([cabinet('i-WbUnit0001', 0), other, cabinet('i-WbUnit0003', 0.6)]), `a unit ${what}`)
           const ws = list(r, 'worktops')
           check(show(ws.map(w => w.id)) === show(['i-WbUnit0001.worktop', 'i-WbUnit0002.worktop']), `a unit ${what}: worktops ${show(ws.map(w => w.id))}`)
           check(corners((ws[0].polygon as JsonObject).outer) === corners(rectangle(-0.3, -0.3, 0.9, 0.3)), `a unit ${what}: the run of two ${show(ws[0].polygon)}`)
         }
-        c.count(11)
+        c.count(12)
       }
     },
     {
@@ -353,6 +357,313 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
+      // Units placed by hand drift: four cabinets in a row, each 0.002 m further
+      // forward than the last, and five, each 0.0015 m (sample 29's scale). Each
+      // pair meets, so each row is one run and gets one worktop, and comes back
+      // exactly. Another tool's worktop drawn as the exact union of the units, its
+      // steps included, is that run's: each unit takes its colour.
+      id: 'worktops/drift',
+      run (c) {
+        for (const [step, n] of [[0.002, 4], [0.0015, 5]] as const) {
+          const what = `${n} units drifting ${step} m`
+          const units = Array.from({ length: n }, (_, k) => cabinet(`i-DfUnit000${k + 1}`, k * 0.6, k * step))
+          const ws = list(roundTrips(drawing(units), what), 'worktops')
+          check(show(ws.map(w => w.id)) === show(['i-DfUnit0001.worktop']), `${what}: worktops ${show(ws.map(w => w.id))}`)
+          // The union: along the front, each unit's front edge in turn; back along
+          // the rear, each unit's rear edge.
+          const outer: number[][] = []
+          for (let k = 0; k < n; k++) outer.push([k * 0.6 - 0.3, k * step - 0.3], [k * 0.6 + 0.3, k * step - 0.3])
+          for (let k = n - 1; k >= 0; k--) outer.push([k * 0.6 + 0.3, k * step + 0.3], [k * 0.6 - 0.3, k * step + 0.3])
+          const back = importing(ofpFile({
+            items: units.map(u => ({ id: u.id, type: 'kitchenCabinet', position: [u.x, u.y], width: 0.6, depth: 0.6, height: 0.87 })),
+            worktops: [{ id: 'worktop-1', polygon: { outer }, finish: { color: '#123456' } }]
+          }), `${what}, another tool's worktop`)
+          const colours = units.map(u => ((rebuilt(back.simpledraw, u.id as string).itemAttributes as JsonObject).colors3d as JsonObject | undefined)?.worktop)
+          check(colours.every(x => x === '#123456') && back.notes.notConverted.length === 0, `${what}, another tool's worktop: colours ${show(colours)}, not converted ${show(back.notes.notConverted)}`)
+        }
+        c.count(2)
+      }
+    },
+    {
+      // Two units side by side, the second turned 0.00057° (1e-5 radians), which
+      // OFP holds as rotation 359.999, 0.001° from the first's 0: one frame, one
+      // worktop over both.
+      id: 'tolerance/worktop-frame/inside',
+      run (c) {
+        const r = roundTrips(drawing([cabinet('i-WfUnit0001', 0), item('i-WfUnit0002', 'kitchenCabinet', 0.6, 0, 0.6, 0.6, { unitType: 'hinged door', doors: 1 }, { angle: 1e-5 })]), 'units 0.001° apart')
+        check(coreOf(r, 'i-WfUnit0002').rotation === 359.999, `the second unit: ${show(coreOf(r, 'i-WfUnit0002'))}`)
+        check(show(list(r, 'worktops').map(w => w.id)) === show(['i-WfUnit0001.worktop']), `units 0.001° apart: worktops ${show(list(r, 'worktops').map(w => w.id))}`)
+        c.count(1)
+      }
+    },
+    {
+      // Turned 0.002° (3.5e-5 radians, rotation 359.998): two frames, two worktops.
+      id: 'tolerance/worktop-frame/outside',
+      run (c) {
+        const r = roundTrips(drawing([cabinet('i-WfUnit0001', 0), item('i-WfUnit0002', 'kitchenCabinet', 0.6, 0, 0.6, 0.6, { unitType: 'hinged door', doors: 1 }, { angle: 3.5e-5 })]), 'units 0.002° apart')
+        check(coreOf(r, 'i-WfUnit0002').rotation === 359.998, `the second unit: ${show(coreOf(r, 'i-WfUnit0002'))}`)
+        check(show(list(r, 'worktops').map(w => w.id)) === show(['i-WfUnit0001.worktop', 'i-WfUnit0002.worktop']), `units 0.002° apart: worktops ${show(list(r, 'worktops').map(w => w.id))}`)
+        c.count(1)
+      }
+    },
+    {
+      // Tops within 0.0001 m are one top, as the import reads a worktop resting on
+      // its units: a unit 0.90009 m tall beside one 0.9 m tall is one run, and a
+      // unit 0.2 m off the floor and 0.7 m tall (0.2 + 0.7 is 0.8999999999999999)
+      // likewise. The worktop takes the first unit's top, OFP's default.
+      id: 'tolerance/worktop-top/inside',
+      run (c) {
+        for (const [what, attrs] of [['0.90009 m tall', { height: 0.90009 }], ['raised 0.2 m, 0.7 m tall', { base: 0.2, height: 0.7 }]] as const) {
+          const ws = list(roundTrips(drawing([cabinet('i-WtUnit0001', 0), cabinet('i-WtUnit0002', 0.6, 0, attrs)]), `a unit ${what}`), 'worktops')
+          check(show(ws.map(w => [w.id, w.elevation])) === show([['i-WtUnit0001.worktop', undefined]]), `a unit ${what}: worktops ${show(ws)}`)
+        }
+        c.count(2)
+      }
+    },
+    {
+      // 0.00011 m apart, they are two runs.
+      id: 'tolerance/worktop-top/outside',
+      run (c) {
+        const ws = list(roundTrips(drawing([cabinet('i-WtUnit0001', 0), cabinet('i-WtUnit0002', 0.6, 0, { height: 0.90011 })]), 'a unit 0.90011 m tall'), 'worktops')
+        check(show(ws.map(w => [w.id, w.elevation])) === show([['i-WtUnit0001.worktop', undefined], ['i-WtUnit0002.worktop', 0.90011]]), `a unit 0.90011 m tall: worktops ${show(ws)}`)
+        c.count(1)
+      }
+    },
+    {
+      // A kitchen unit 1000 m wide, and one 1e7 m wide: the load accepts any width
+      // above 0. Each converts both ways in under a second, with one worktop over
+      // it, and so does another tool's worktop over such a unit.
+      id: 'worktops/large-unit',
+      run (c) {
+        for (const w of [1000, 1e7]) {
+          let t = performance.now()
+          const r = roundTrips(drawing([item('i-LgUnit0001', 'kitchenCabinet', 0, 0, w, 0.6, { unitType: 'hinged door', doors: 1 })]), `a unit ${w} m wide`)
+          let ms = performance.now() - t
+          if (ms > 1000) fail(`a unit ${w} m wide took ${Math.round(ms)} ms to convert both ways`)
+          sameWorktops(`a unit ${w} m wide`, list(r, 'worktops'), [{ id: 'i-LgUnit0001.worktop', outer: rectangle(-w / 2, -0.3, w / 2, 0.3), colour: '#708090' }])
+          t = performance.now()
+          const back = importing(ofpFile({
+            items: [{ id: 'i-OfUnit0001', type: 'kitchenCabinet', position: [0, 0], width: w, depth: 0.6, height: 0.87 }],
+            worktops: [{ id: 'worktop-1', polygon: { outer: rectangle(-w / 2, -0.3, w / 2, 0.3) }, finish: { color: '#123456' } }]
+          }), `another tool's unit ${w} m wide`)
+          ms = performance.now() - t
+          if (ms > 1000) fail(`another tool's unit ${w} m wide took ${Math.round(ms)} ms to import`)
+          const colour = ((rebuilt(back.simpledraw, 'i-OfUnit0001').itemAttributes as JsonObject).colors3d as JsonObject | undefined)?.worktop
+          check(colour === '#123456' && back.notes.notConverted.length === 0, `another tool's unit ${w} m wide: colour ${show(colour)}, not converted ${show(back.notes.notConverted)}`)
+        }
+        c.count(2)
+      }
+    },
+    {
+      // A unit's fingerprint reads the worktop that rests on it. Cabinet B stands
+      // inside cabinet A's footprint, taller, so each has a worktop and A's outline
+      // also lies over B. Another tool recolouring B's worktop: B takes the new
+      // colour, its residue (a red worktop, gold handles) is not applied, and it is
+      // listed as changed; A comes back exactly.
+      id: 'worktops/fingerprint-rests-on',
+      run (c) {
+        const sd = drawing([
+          item('i-FpUnitA001', 'kitchenCabinet', 0, 0, 1.2, 0.6, { unitType: 'hinged door', doors: 1 }),
+          cabinet('i-FpUnitB001', 0, 0, { height: 0.95, colors3d: { worktop: 'red', handles: 'gold' } })
+        ])
+        const doc = clone(exporting(sd, 'a unit inside another').ofp)
+        const w = ((doc.worktops ?? []) as JsonObject[]).find(x => x.id === 'i-FpUnitB001.worktop')
+        if (w === undefined) fail(`a unit inside another: no worktop i-FpUnitB001.worktop in ${show(doc.worktops)}`)
+        w.finish = { color: '#0000ff' }
+        const back = importing(doc, 'a unit inside another, recoloured')
+        sameJson('unit A', rebuilt(back.simpledraw, 'i-FpUnitA001'), itemsOf(sd)[0])
+        sameJson('unit B', rebuilt(back.simpledraw, 'i-FpUnitB001').itemAttributes, { unitType: 'hinged door', doors: 1, height: 0.95, colors3d: { worktop: '#0000ff' } })
+        check(show(back.notes.changed) === show(['i-FpUnitB001']), `changed: ${show(back.notes.changed)}`)
+        // A second worktop another tool lays over a unit, after its own: the unit's
+        // own is the one absorbed, so its residue (gold handles) still applies, and
+        // the second is not converted.
+        const doc2 = clone(exporting(drawing([cabinet('i-FpUnitC001', 0, 0, { colors3d: { handles: 'gold' } })]), 'a unit with gold handles').ofp)
+        ;(doc2.worktops as JsonObject[]).push({ id: 'worktop-2', polygon: { outer: rectangle(-0.3, -0.3, 0.3, 0.3) }, finish: { color: '#654321' } })
+        const back2 = importing(doc2, 'a second worktop over a unit')
+        sameJson('the unit under two worktops', rebuilt(back2.simpledraw, 'i-FpUnitC001').itemAttributes, { unitType: 'hinged door', doors: 1, colors3d: { handles: 'gold' } })
+        check(back2.notes.changed.length === 0, `a second worktop over a unit: changed ${show(back2.notes.changed)}`)
+        check(show(back2.notes.notConverted.map(n => n.id)) === show(['worktop-2']), `a second worktop over a unit: not converted ${show(back2.notes.notConverted)}`)
+        c.count(2)
+      }
+    },
+    {
+      // A ring of eight units round a 0.6 m square: one worktop, its hole kept.
+      // Another tool's worktop over the ring is that run's only with the hole: a
+      // solid one is not converted. One with a hole cut over a single unit is not
+      // that unit's. Two worktops over one run: the first is absorbed, the second
+      // not converted. And a run that touches itself at a corner (units round three
+      // sides of a square and one more, whose corner meets the first's) makes no
+      // outline OFP can hold: each unit gets a worktop of its own.
+      id: 'worktops/outline-shapes',
+      run (c) {
+        const cells = [[0, 0], [1, 0], [2, 0], [2, 1], [2, 2], [1, 2], [0, 2], [0, 1]]
+        const ring = cells.map(([i, j], k) => cabinet(`i-RgUnit000${k + 1}`, i * 0.6, j * 0.6))
+        const ws = list(roundTrips(drawing(ring), 'a ring of units'), 'worktops')
+        check(show(ws.map(w => w.id)) === show(['i-RgUnit0001.worktop']), `a ring of units: worktops ${show(ws.map(w => w.id))}`)
+        const p = ws[0].polygon as JsonObject
+        check(corners(p.outer) === corners(rectangle(-0.3, -0.3, 1.5, 1.5)), `a ring of units: outline ${show(p.outer)}`)
+        check(Array.isArray(p.holes) && p.holes.length === 1 && corners(p.holes[0]) === corners(rectangle(0.3, 0.3, 0.9, 0.9)), `a ring of units: holes ${show(p.holes)}`)
+        const units = (cs: number[][]): JsonObject[] => cs.map(([i, j], k) => ({ id: `i-RgUnit000${k + 1}`, type: 'kitchenCabinet', position: [i * 0.6, j * 0.6], width: 0.6, depth: 0.6, height: 0.87 }))
+        const notConverted = (doc: JsonObject, what: string): string[] => importing(doc, what).notes.notConverted.map(n => n.id ?? '')
+        check(show(notConverted(ofpFile({ items: units(cells), worktops: [{ id: 'worktop-1', polygon: { outer: rectangle(-0.3, -0.3, 1.5, 1.5), holes: [rectangle(0.3, 0.3, 0.9, 0.9).reverse()] } }] }), 'a ring worktop')) === show([]), 'a ring worktop over the ring was not converted')
+        check(show(notConverted(ofpFile({ items: units(cells), worktops: [{ id: 'worktop-1', polygon: { outer: rectangle(-0.3, -0.3, 1.5, 1.5) } }] }), 'a solid worktop')) === show(['worktop-1']), 'a solid worktop over the ring was converted')
+        check(show(notConverted(ofpFile({ items: units([[0, 0]]), worktops: [{ id: 'worktop-1', polygon: { outer: rectangle(-0.3, -0.3, 0.3, 0.3), holes: [rectangle(-0.1, -0.1, 0.1, 0.1).reverse()] } }] }), 'a holed worktop')) === show(['worktop-1']), 'a worktop with a hole over one unit was converted')
+        check(show(notConverted(ofpFile({ items: twoUnits(), worktops: [overTwo(), overTwo({ id: 'worktop-2', finish: { color: '#654321' } })] }), 'two worktops')) === show(['worktop-2']), 'of two worktops over one run, the second was converted')
+        const touching = [[0, 0], [0, -1], [1, -1], [2, -1], [2, 0], [2, 1], [1, 1]].map(([i, j], k) => cabinet(`i-TcUnit000${k + 1}`, i * 0.6, j * 0.6))
+        const tw = list(roundTrips(drawing(touching), 'a run touching itself'), 'worktops')
+        check(show(tw.map(w => w.id)) === show(touching.map(u => `${u.id as string}.worktop`)), `a run touching itself: worktops ${show(tw.map(w => w.id))}`)
+        c.count(6)
+      }
+    },
+    {
+      // A kitchen unit no worktop is written over is listed under 3D detail:
+      // SimpleDraw draws a worktop slab on it, and core has none. A unit 0.03 m tall
+      // (the slab alone) has no height in core and no worktop; two units on one
+      // footprint in different colours get none (worktops/only-what-comes-back). A
+      // unit with a worktop, whose colour is spelt as a CSS name, is not listed.
+      id: 'worktops/units-with-none',
+      run (c) {
+        const low = exporting(drawing([cabinet('i-NwUnit0001', 0, 0, { height: 0.03 })]), 'a unit 0.03 m tall')
+        check(coreOf(low, 'i-NwUnit0001').height === undefined, `a unit 0.03 m tall: ${show(coreOf(low, 'i-NwUnit0001'))}`)
+        check(list(low, 'worktops').length === 0, `a unit 0.03 m tall: worktops ${show(list(low, 'worktops'))}`)
+        check(show(kept(low, 'with 3D detail')) === show(['i-NwUnit0001']), `a unit 0.03 m tall: ${show(low.report.sections[1].lines)}`)
+        const two = roundTrips(drawing([
+          cabinet('i-NwUnit0001', 0, 0, { colors3d: { worktop: '#ff0000' } }),
+          cabinet('i-NwUnit0002', 0, 0, { colors3d: { worktop: '#0000ff' } })
+        ]), 'two units on one footprint')
+        check(show(kept(two, 'with 3D detail')) === show(['i-NwUnit0001', 'i-NwUnit0002']), `two units on one footprint: ${show(two.report.sections[1].lines)}`)
+        check(kept(two, 'other SimpleDraw-only detail').length === 0, `two units on one footprint: ${show(two.report.sections[1].lines)}`)
+        const red = roundTrips(drawing([cabinet('i-NwUnit0001', 0, 0, { colors3d: { worktop: 'red' } })]), 'a unit with a red worktop')
+        check(list(red, 'worktops').length === 1, `a unit with a red worktop: worktops ${show(list(red, 'worktops'))}`)
+        check(kept(red, 'with 3D detail').length === 0 && kept(red, 'other SimpleDraw-only detail').length === 0, `a unit with a red worktop: ${show(red.report.sections[1].lines)}`)
+        // The declaration itself: a worktop colour left in a unit's residue names
+        // 3D detail when core has no worktop over the unit, and is not listed (in
+        // core elsewhere) when it has one.
+        const unit = cabinet('i-NwUnit0001', 0, 0, { colors3d: { worktop: 'red' } })
+        const entry = (noWorktop: boolean): EntryFacts => ({
+          where: 'element', id: 'i-NwUnit0001', list: 'items', path: ['itemAttributes', 'colors3d', 'worktop'], original: unit, loaded: unit,
+          rebuilt: cabinet('i-NwUnit0001', 0), file: drawing([unit]), ...(noWorktop ? { noWorktop } : {})
+        })
+        check(crossCheck([entry(true)], new Map()).has('i-NwUnit0001'), 'with no worktop in core, the worktop colour was excused with no kind counted')
+        check(crossCheck([entry(true)], new Map([['3D detail', new Set(['i-NwUnit0001'])]])).size === 0, 'with no worktop in core, the worktop colour was not excused by 3D detail')
+        check(crossCheck([entry(false)], new Map()).size === 0, 'with a worktop in core, the worktop colour was not excused')
+        c.count(6)
+      }
+    },
+    {
+      // Each type's 3D height and height off the floor when it stores none, metric
+      // and imperial, from the format's table: a fixed height the same in both; a
+      // kitchen unit's core height its counter height less the 0.03 m slab, to
+      // 0.0001 m; the hood and the hob off the floor, the wall cabinet up at its
+      // base; none for the types whose height the app does not state.
+      id: 'items/default-heights',
+      run (c) {
+        // Type → [metric m, imperial in].
+        const heights: Record<string, readonly [number, number] | undefined> = {
+          bath: [0.5, 20], shower: [2.0, 79], sink: [0.8, 31], bed: [0.6, 24], sideTable: [0.5, 20], wardrobe: [1.8, 72],
+          shelves: [2.1, 84], cupboard: [2.15, 84], coffeeTable: [0.4, 16], sideboard: [0.85, 34], drawers: [0.9, 35],
+          oven: [0.9, 36], fridgeFreezer: [1.8, 70], wallCabinet: [0.72, 30], kitchenCabinet: [0.9, 36], kitchenSink: [0.9, 36],
+          toilet: undefined, sofa: undefined, armchair: undefined, stovetop: undefined, extractorHood: undefined
+        }
+        // Fixed heights (m), the same in both.
+        const fixed: Record<string, number> = { table: 0.8, dishwasher: 0.9, washingMachine: 0.9, tumbleDryer: 0.9 }
+        const bases: Record<string, readonly [number, number]> = { wallCabinet: [1.25, 54], stovetop: [0.9, 36], extractorHood: [1.8, 71] }
+        const types = [...Object.keys(heights), ...Object.keys(fixed)]
+        const idOf = (k: number): string => `i-DhItem${String(k).padStart(4, '0')}`
+        const near = (a: Json | undefined, b: number | undefined): boolean => (a === undefined || b === undefined ? a === b : typeof a === 'number' && Math.abs(a - b) <= 1e-9)
+        const to4 = (x: number): number => Math.round(x * 1e4) / 1e4
+        let n = 0
+        for (const imperial of [false, true]) {
+          const what = imperial ? 'imperial' : 'metric'
+          const r = exporting(drawing(types.map((t, k) => item(idOf(k), t, (k % 5) * 2 - 4, Math.floor(k / 5) * 2 - 4, 0.6, 0.6)), imperial ? { units: 'ft' } : {}), `${what} defaults`)
+          types.forEach((t, k) => {
+            const o = coreOf(r, idOf(k))
+            const h = heights[t]
+            let want = Object.hasOwn(fixed, t) ? fixed[t] : h === undefined ? undefined : imperial ? h[1] * 0.0254 : h[0]
+            if (want !== undefined && (t === 'kitchenCabinet' || t === 'kitchenSink')) want = to4(want - 0.03)
+            check(near(o.height, want), `${what} ${t}: height ${show(o.height)}, expected ${show(want)}`)
+            const b = bases[t]
+            const base = b === undefined ? undefined : imperial ? b[1] * 0.0254 : b[0]
+            check(near(o.elevation, base), `${what} ${t}: elevation ${show(o.elevation)}, expected ${show(base)}`)
+            n++
+          })
+        }
+        c.count(n)
+      }
+    },
+    {
+      // The Listed kinds an item is counted under: a hob's burners with 2, 4 or 5
+      // rings and not with 3; an appliance's mark only when it shows something; a
+      // part colour other than the type's primary, a hob's body among them, but not
+      // a unit's own worktop colour; and a hob's surface colour is its finish.
+      id: 'items/listed-kinds',
+      run (c) {
+        const r = roundTrips(drawing([
+          item('i-LkHob00002', 'stovetop', 0, 0, 0.6, 0.6, { rings: 2 }),
+          item('i-LkHob00003', 'stovetop', 1, 0, 0.6, 0.6, { rings: 3 }),
+          item('i-LkHob00004', 'stovetop', 2, 0, 0.6, 0.6, { rings: 4 }),
+          item('i-LkHob00005', 'stovetop', 3, 0, 0.6, 0.6, { rings: 5, colors3d: { surface: '#123456' } }),
+          item('i-LkHob00006', 'stovetop', 4, 0, 0.6, 0.6, { rings: 0, colors3d: { body: '#654321' } }),
+          item('i-LkOven0001', 'oven', 0, 2, 0.6, 0.6, { applianceId: 'text', text: '' }),
+          item('i-LkOven0002', 'oven', 1, 2, 0.6, 0.6, { applianceId: 'text', text: 'O' }),
+          cabinet('i-LkUnit0001', 3, 2, { colors3d: { worktop: '#ff0000' } })
+        ]), 'listed kinds')
+        check(show(kept(r, 'with burners')) === show(['i-LkHob00002', 'i-LkHob00004', 'i-LkHob00005']), `hob burners: ${show(r.report.sections[1].lines)}`)
+        check(show(kept(r, 'appliance mark')) === show(['i-LkOven0002']), `appliance marks: ${show(r.report.sections[1].lines)}`)
+        check(show(kept(r, 'with 3D detail')) === show(['i-LkHob00006']), `3D detail: ${show(r.report.sections[1].lines)}`)
+        sameJson('the hob in its own surface colour', coreOf(r, 'i-LkHob00005').finish, { color: '#123456' })
+        check(coreOf(r, 'i-LkHob00006').finish === undefined, `the hob with a body colour: ${show(coreOf(r, 'i-LkHob00006'))}`)
+        c.count(5)
+      }
+    },
+    {
+      // Values core holds as SimpleDraw draws them, so not listed: an item's own
+      // colour that is its default, held as a whole colors3d (a bath in white, by
+      // three names; a bed in its wood; a sofa in SaddleBrown; a wardrobe in
+      // lightgrey; a unit's door in grey and worktop in slategrey; a bath in the
+      // style's sanitaryware colour); a hood's base above the 2.3 m it is drawn at;
+      // and a unit's height with more than four decimals, which core rounds. Each
+      // round-trips exactly, with nothing under the catch-all.
+      id: 'items/same-value',
+      run (c) {
+        const sd = drawing([
+          item('i-SvBath0001', 'bath', 0, 0, 0.8, 1.7, { colors3d: { body: 'white' } }),
+          item('i-SvBath0002', 'bath', 2, 0, 0.8, 1.7, { colors3d: { body: '#ffffff' } }),
+          item('i-SvBath0003', 'bath', 4, 0, 0.8, 1.7, { colors3d: { body: 'White' } }),
+          item('i-SvBed00001', 'bed', 6, 0, 1.4, 2, { colors3d: { frame: '#D8B589' } }),
+          item('i-SvSofa0001', 'sofa', 0, 3, 2, 0.9, { colors3d: { upholstery: 'SaddleBrown' } }),
+          item('i-SvWard0001', 'wardrobe', 3, 3, 1.5, 0.65, { doors: 2, doorType: 'hinged', colors3d: { carcass: 'lightgrey' } }),
+          cabinet('i-SvUnit0001', 0, 6, { colors3d: { door: 'grey' } }),
+          cabinet('i-SvUnit0002', 2, 6, { colors3d: { worktop: 'slategrey' } }),
+          item('i-SvHood0001', 'extractorHood', 4, 6, 0.6, 0.6, { rings: 4, base: 2.5 }),
+          cabinet('i-SvUnit0003', 6, 6, { height: 0.91234 })
+        ])
+        const r = roundTrips(sd, 'values drawn the same')
+        check(kept(r, 'other SimpleDraw-only detail').length === 0, `values drawn the same: ${show(r.report.sections[1].lines)}`)
+        check(coreOf(r, 'i-SvHood0001').elevation === 2.3 && coreOf(r, 'i-SvUnit0003').height === 0.8823, `the hood and the unit: ${show([coreOf(r, 'i-SvHood0001'), coreOf(r, 'i-SvUnit0003')])}`)
+        const beige = roundTrips(drawing([item('i-SvBath0001', 'bath', 0, 0, 0.8, 1.7, { colors3d: { body: '#f5f5dc' } })], { drawingStyle3d: { sanitarywareColor: '#f5f5dc' } }), 'a bath in the style\'s colour')
+        check(kept(beige, 'other SimpleDraw-only detail').length === 0, `a bath in the style's colour: ${show(beige.report.sections[1].lines)}`)
+        c.count(11)
+      }
+    },
+    {
+      // An item with no type, a numeric one or an empty one has no type OFP can
+      // name it by: it is kept whole in the file, like an item OFP cannot hold, and
+      // goes to the catch-all. The drawing comes back exactly.
+      id: 'items/no-type',
+      run (c) {
+        const none = item('i-NtItem0001', 'sofa', 0, 0, 2, 0.9)
+        delete none.itemType
+        const sd = drawing([none, item('i-NtItem0002', 'sofa', 3, 0, 2, 0.9, {}, { itemType: 7 }), item('i-NtItem0003', '', 6, 0, 2, 0.9), item('i-NtSofa0001', 'sofa', 9, 0, 2, 0.9)])
+        const r = roundTrips(sd, 'items with no type')
+        check(show(list(r, 'items').map(x => x.id)) === show(['i-NtSofa0001']), `items in core: ${show(list(r, 'items').map(x => x.id))}`)
+        const held = ((r.ofp.extensions as JsonObject).simpledraw as JsonObject).elements as JsonObject[]
+        check(show(held.map(x => x.id)) === show(['i-NtItem0001', 'i-NtItem0002', 'i-NtItem0003']), `held whole: ${show(held)}`)
+        check(show(kept(r, 'other SimpleDraw-only detail')) === show(['i-NtItem0001', 'i-NtItem0002', 'i-NtItem0003']), `the catch-all: ${show(r.report.sections[1].lines)}`)
+        c.count(3)
+      }
+    },
+    {
       // Each forward rule, on one drawing: a bath along a wall, a hinged cupboard,
       // an item of a type the converter does not know, a hood above its highest
       // place, a hob on the style's counter, a table at its fixed height, a toilet
@@ -396,15 +707,15 @@ export default function suite (s: SuiteContext): Case[] {
         sameWorktops('the sink unit', list(r, 'worktops'), [{ id: 'i-FrSink0001.worktop', outer: rectangle(2.6, 7.7, 3.4, 8.3), top: 0.95, colour: '#ff0000' }])
         check(show(kept(r, 'items of a type this converter does not know').concat(kept(r, 'item of a type this converter does not know'))) === show(['i-FrUnkn0001']), `unknown items: ${show(r.report.sections[1].lines)}`)
         // A table stores a height the app ignores (it draws every table 0.8 m tall),
-        // and a toilet one the app ignores too: core holds what is drawn. No row
-        // declares the stored value, so both reach the catch-all.
+        // and a toilet one the app ignores too: core holds what is drawn, and the
+        // stored value is not read, so neither is listed.
         const fixed = roundTrips(drawing([
           item('i-FxTabl0001', 'table', 0, 0, 0.9, 1.8, { chairsPerEnd: 0, chairsPerSide: 0, height: 1.2 }),
           item('i-FxToil0001', 'toilet', 3, 0, 0.4, 0.6, { height: 0.5 })
         ]), 'fixed heights stored')
         check(coreOf(fixed, 'i-FxTabl0001').height === 0.8, `the table: ${show(coreOf(fixed, 'i-FxTabl0001'))}`)
         check(coreOf(fixed, 'i-FxToil0001').height === undefined, `the toilet: ${show(coreOf(fixed, 'i-FxToil0001'))}`)
-        check(show(kept(fixed, 'other SimpleDraw-only detail')) === show(['i-FxTabl0001', 'i-FxToil0001']), `the catch-all: ${show(fixed.report.sections[1].lines)}`)
+        check(kept(fixed, 'other SimpleDraw-only detail').length === 0, `the catch-all: ${show(fixed.report.sections[1].lines)}`)
         c.count(16)
       }
     },
@@ -437,7 +748,10 @@ export default function suite (s: SuiteContext): Case[] {
             o('i-RbBed00001', 'doubleBed', { finish: { color: '#D8B589' } }),
             o('i-RbBed00002', 'bed', { finish: { color: '#112233' }, rotation: 90 }),
             o('i-RbWall0001', 'wallCabinet', { elevation: 1.25 }),
-            o('i-RbWall0002', 'wallCabinet', { elevation: 1.5, height: 0.6 })
+            o('i-RbWall0002', 'wallCabinet', { elevation: 1.5, height: 0.6 }),
+            o('i-RbSide0001', 'sideboard'),
+            o('i-RbBed00003', 'bed', { mirror: true }),
+            o('i-RbUnkn0001', 'other', { vendor: 'simpledraw', catalogId: 'beanBag', name: 'beanBag' })
           ]
         }), 'another tool\'s items')
         const sd = (id: string, itemType: string, attrs: JsonObject, extra: JsonObject = {}): JsonObject =>
@@ -451,7 +765,13 @@ export default function suite (s: SuiteContext): Case[] {
         sameJson('a bed in another colour, turned', rebuilt(back.simpledraw, 'i-RbBed00002'), sd('i-RbBed00002', 'bed', { colors3d: { frame: '#112233' } }, { angle: -Math.PI / 2 }))
         sameJson('a wall cabinet at the default height', rebuilt(back.simpledraw, 'i-RbWall0001'), sd('i-RbWall0001', 'wallCabinet', { doors: 1, doorType: 'hinged' }))
         sameJson('a wall cabinet higher, shorter', rebuilt(back.simpledraw, 'i-RbWall0002'), sd('i-RbWall0002', 'wallCabinet', { doors: 1, doorType: 'hinged', height: 0.6, base: 1.5 }))
-        c.count(9)
+        // The sideboard tool's three doors 0.35 m wide; a bed has no hinge, so its
+        // mirror gives none; an unknown SimpleDraw item named just by its type gets
+        // no name, as the tool places one.
+        sameJson('a sideboard', rebuilt(back.simpledraw, 'i-RbSide0001'), sd('i-RbSide0001', 'sideboard', { doors: 3, doorWidth: 0.35, doorType: 'hinged' }))
+        sameJson('a mirrored bed', rebuilt(back.simpledraw, 'i-RbBed00003'), sd('i-RbBed00003', 'bed', {}))
+        sameJson('a bean bag', rebuilt(back.simpledraw, 'i-RbUnkn0001'), sd('i-RbUnkn0001', 'beanBag', {}))
+        c.count(12)
       }
     },
     {
@@ -496,13 +816,17 @@ export default function suite (s: SuiteContext): Case[] {
           items: [
             { id: 'i-NyRadi0001', type: 'kitchenCabinet', width: 0.6, depth: 0.6, host: { wall: 'l-NyWall0001', position: 1, face: 'left' } },
             { id: 'i-NyTv000001', type: 'tv', position: [0, 3], width: 1, depth: 0.1 },
-            { id: 'i-NyBed00001', type: 'bed', position: [0, 6], width: 1.4, depth: 2 }
+            { id: 'i-NyBed00001', type: 'bed', position: [0, 6], width: 1.4, depth: 2 },
+            // SimpleDraw's own, but no furniture type: an empty catalogue id, and an
+            // electrical symbol, which another part of the converter takes.
+            { id: 'i-NyEmpt0001', type: 'other', vendor: 'simpledraw', catalogId: '', position: [3, 0], width: 1, depth: 1 },
+            { id: 'i-NyElec0001', type: 'other', vendor: 'simpledraw', catalogId: 'electricalSocket', position: [3, 3], width: 0.1, depth: 0.1 }
           ],
           worktops: [{ id: 'worktop-1', polygon: { outer: rectangle(-0.7, 5, 0.7, 7) } }]
         }), 'what is not converted yet')
-        check(show(back.notes.notConverted.map(n => [n.list, n.id]).sort()) === show([['items', 'i-NyRadi0001'], ['items', 'i-NyTv000001'], ['worktops', 'worktop-1']]), `not converted: ${show(back.notes.notConverted)}`)
+        check(show(back.notes.notConverted.map(n => [n.list, n.id]).sort()) === show([['items', 'i-NyElec0001'], ['items', 'i-NyEmpt0001'], ['items', 'i-NyRadi0001'], ['items', 'i-NyTv000001'], ['worktops', 'worktop-1']]), `not converted: ${show(back.notes.notConverted)}`)
         check(show(itemsOf(back.simpledraw).map(x => x.id)) === show(['i-NyBed00001']), `items written: ${show(itemsOf(back.simpledraw))}`)
-        c.count(3)
+        c.count(5)
       }
     }
   ]

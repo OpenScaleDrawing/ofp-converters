@@ -175,6 +175,9 @@ const FIXED_HEIGHTS: Readonly<Record<string, number>> = { table: 0.8, dishwasher
 // Types the app draws at a fixed height it does not state: no height in core.
 const UNSTATED_HEIGHTS = new Set(['toilet', 'sofa', 'armchair'])
 
+// Whether the app draws a type at a fixed height, whatever the item stores.
+export const drawnAtFixedHeight = (t: string): boolean => Object.hasOwn(FIXED_HEIGHTS, t) || UNSTATED_HEIGHTS.has(t)
+
 // The 3D height (m) an item of this type with no `height` of its own is drawn at,
 // in SimpleDraw's terms (a kitchen unit's includes its worktop slab); undefined
 // where the format gives none.
@@ -186,7 +189,7 @@ export function defaultHeight (t: string, ctx: ItemContext): number | undefined 
 }
 
 // The extractor hood's underside is drawn no higher than this (m).
-const HOOD_MAX_BASE = 2.3
+export const HOOD_MAX_BASE = 2.3
 
 // The height off the floor (m) an item of this type with no `base` of its own is
 // drawn at.
@@ -272,9 +275,11 @@ export function itemDefault (it: JsonObject, path: readonly string[], ctx: ItemC
 
 // ---- Forward -------------------------------------------------------------------------
 
-// Whether an item can be held in OFP core: a centre, and a width and length above 0.
+// Whether an item can be held in OFP core: a type to name it by, a centre, and a
+// width and length above 0.
 export function hasCoreForm (it: JsonObject): boolean {
-  return isNumber(it.x) && isNumber(it.y) && isNumber(it.width) && isNumber(it.length) && it.width > 0 && it.length > 0
+  return typeof it.itemType === 'string' && it.itemType !== '' &&
+    isNumber(it.x) && isNumber(it.y) && isNumber(it.width) && isNumber(it.length) && it.width > 0 && it.length > 0
 }
 
 // An item's core, from the item as the app loads it.
@@ -294,7 +299,7 @@ export function forwardItem (it: JsonObject, ctx: ItemContext): JsonObject {
   if (!known) return withRotation(o, it, along)
   const h = resolvedHeight(it, ctx)
   if (h !== undefined) {
-    const height = UNIT_TYPES.has(t) ? roundLength(h - WORKTOP_SLAB) : h
+    const height = UNIT_TYPES.has(t) ? unitCoreHeight(h) : h
     if (height > 0) o.height = height
   }
   const base = resolvedBase(it, ctx)
@@ -349,10 +354,14 @@ export function itemListed (it: JsonObject): string[] {
 // Whether a value differs from a default by more than the tolerance.
 const differs = (v: number, d: number): boolean => Math.abs(v - d) > ITEM_DEFAULT_TOLERANCE + LENGTH_EPSILON
 
+// A kitchen unit's core height from its SimpleDraw height, which includes the
+// worktop slab: the slab taken off, at OFP's precision.
+export const unitCoreHeight = (height: number): number => roundLength(height - WORKTOP_SLAB)
+
 // A kitchen unit's SimpleDraw height from its core height: the worktop slab added
 // back, as the shortest decimal whose core height is core's.
 export const unitHeightBack = (height: number): number =>
-  shortestDecimal(height + WORKTOP_SLAB, c => roundLength(c - WORKTOP_SLAB) === roundLength(height))
+  shortestDecimal(height + WORKTOP_SLAB, c => unitCoreHeight(c) === roundLength(height))
 
 // The item an OFP item gives, as the app's tool places one, with the id given.
 // `type` is its SimpleDraw type (sdTypeOf).
