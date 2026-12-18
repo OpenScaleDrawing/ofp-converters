@@ -9,13 +9,14 @@ import { CANVAS_VIEW_ID } from '../sections/envelope.ts'
 // stated form; empty if there is none. `allow.staleGuarded` lists header entries
 // whose guard is expected to be stale (a test that edits core),
 // `allow.notCarried` the pointers of content expected not to be carried (a test
-// that adds some), and `allow.order` the ids of elements expected to be drawn in
+// that adds some), `allow.lines` the report keys of element lines expected (a
+// test that adds another tool's extensions), and `allow.order` the ids of elements expected to be drawn in
 // another order (those the export reported it could not hold); each must be.
-export function notesProblems (n: RebuildNotes, allow: { staleGuarded?: string[], notCarried?: string[], order?: string[] } = {}): string[] {
+export function notesProblems (n: RebuildNotes, allow: { staleGuarded?: string[], notCarried?: string[], order?: string[], lines?: string[] } = {}): string[] {
   const out: string[] = []
   const lists: [string, unknown[]][] = [
     ['ignored', n.ignored], ['ignoredParts', n.ignoredParts], ['dropped', n.dropped], ['repaired', n.repaired],
-    ['changed', n.changed], ['conflicts', n.conflicts], ['failed', n.failed], ['attachmentsRemoved', n.attachmentsRemoved], ['sizesFixed', n.sizesFixed], ['notConverted', n.notConverted], ['rotationsTooLarge', n.rotationsTooLarge], ['treadsClamped', n.treadsClamped], ['repairs', n.repairs], ['lines', n.lines], ['droppedElements', n.droppedElements], ['problems', n.problems], ['order', n.order.filter(o => o.id === undefined || !(allow.order ?? []).includes(o.id))],
+    ['changed', n.changed], ['conflicts', n.conflicts], ['failed', n.failed], ['attachmentsRemoved', n.attachmentsRemoved], ['sizesFixed', n.sizesFixed], ['notConverted', n.notConverted], ['rotationsTooLarge', n.rotationsTooLarge], ['treadsClamped', n.treadsClamped], ['repairs', n.repairs], ['lines', n.lines.filter(l => !(allow.lines ?? []).includes(l.key))], ['droppedElements', n.droppedElements], ['problems', n.problems], ['order', n.order.filter(o => o.id === undefined || !(allow.order ?? []).includes(o.id))],
     ['notCarried', n.notCarried.filter(c => !(allow.notCarried ?? []).includes(c.pointer))]
   ]
   for (const [k, v] of lists) if (v.length > 0) out.push(`${k}: ${JSON.stringify(v)}`)

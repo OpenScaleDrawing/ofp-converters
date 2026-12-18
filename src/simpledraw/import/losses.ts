@@ -1,0 +1,57 @@
+// What another tool's element loses on import, or holds in another form, that its
+// rebuild leaves out without a word: each is a report line, so nothing is lost
+// silently. One function per OFP list, each reading the repaired element; a key
+// is a line of the report's table.
+
+import { isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
+import { heightNotDrawn, mirrors, sdTypeOf } from '../sections/items.ts'
+import { wallHeight } from './repair.ts'
+
+const isNumber = (v: Json | undefined): v is number => typeof v === 'number' && Number.isFinite(v)
+
+// SimpleDraw's walls are this tall.
+const SIMPLEDRAW_WALL_HEIGHT = 2.4
+
+// The report keys for what every element may carry and SimpleDraw keeps nowhere. A
+// value written out at OFP's default says nothing a reader would lose.
+function common (el: JsonObject): string[] {
+  const out: string[] = []
+  if (Array.isArray(el.tags) && el.tags.length > 0) out.push('tags')
+  if (isNumber(el.confidence) && el.confidence !== 0) out.push('confidence')
+  if (el.inheritTags === false) out.push('inherit-tags')
+  if (isJsonObject(el.extensions) && Object.keys(el.extensions).some(ns => ns !== 'simpledraw')) out.push('other-extensions')
+  return out
+}
+
+function wall (el: JsonObject, doc: JsonObject): string[] {
+  const out: string[] = []
+  if (Math.abs(wallHeight(el, doc) - SIMPLEDRAW_WALL_HEIGHT) > 0.00005) out.push('wall-height')
+  if (['material', 'leftFinish', 'rightFinish'].some(p => Object.hasOwn(el, p))) out.push('wall-material')
+  if (el.construction === 'open') out.push('wall-open')
+  return out
+}
+
+function opening (el: JsonObject): string[] {
+  const out: string[] = []
+  const door = el.kind === 'door' || el.kind === 'gate'
+  if (door && isNumber(el.sillHeight) && el.sillHeight > 0) out.push('door-sill')
+  if ((isJsonObject(el.finish) && Object.hasOwn(el.finish, 'material')) || Object.hasOwn(el, 'revealFinish') || el.leafConstruction === 'open') out.push('opening-material')
+  if (el.kind === 'window' && typeof el.operation === 'string' && el.operation !== 'fixed') out.push('window-operation')
+  return out
+}
+
+function item (el: JsonObject): string[] {
+  const out: string[] = []
+  const t = sdTypeOf(el)?.itemType
+  if (el.mirror === true && (t === undefined || !mirrors(t))) out.push('item-mirror')
+  if (t !== undefined && isNumber(el.height) && heightNotDrawn(t, el.height)) out.push('item-fixed-height')
+  if (isJsonObject(el.finish) && Object.hasOwn(el.finish, 'material')) out.push('opening-material')
+  return out
+}
+
+// The keys of the lines an element of a list converted by the rebuild is
+// reported on, for what it loses beyond what its rebuild names itself.
+export function lossesOf (list: string, el: JsonObject, doc: JsonObject): string[] {
+  const own = list === 'walls' ? wall(el, doc) : list === 'openings' ? opening(el) : list === 'items' ? item(el) : []
+  return [...own, ...common(el)]
+}

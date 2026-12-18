@@ -183,6 +183,18 @@ const UNSTATED_HEIGHTS = new Set(['toilet', 'sofa', 'armchair', 'stovetop', 'ext
 // Whether the app draws a type at a fixed height, whatever the item stores.
 export const drawnAtFixedHeight = (t: string): boolean => Object.hasOwn(FIXED_HEIGHTS, t) || UNSTATED_HEIGHTS.has(t)
 
+// Whether an OFP height on an item of this SimpleDraw type is not what the app
+// draws: any height on a type drawn at a height it does not state, or one other
+// than the fixed height (beyond OFP's precision) on a type drawn at a fixed one.
+export function heightNotDrawn (t: string, height: number): boolean {
+  if (UNSTATED_HEIGHTS.has(t)) return true
+  return Object.hasOwn(FIXED_HEIGHTS, t) && Math.abs(height - FIXED_HEIGHTS[t]) > 0.00005
+}
+
+// Whether the app mirrors an item of this SimpleDraw type: only hinged units, by
+// their hinge.
+export const mirrors = (t: string): boolean => HINGED.has(t)
+
 // The 3D height (m) an item of this type with no `height` of its own is drawn at,
 // in SimpleDraw's terms (a kitchen unit's includes its worktop slab); undefined
 // where the format gives none.

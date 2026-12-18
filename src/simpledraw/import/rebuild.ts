@@ -39,6 +39,7 @@ import type { IgnoredEntry } from '../file-residue.ts'
 import { notCarried, type NotCarried } from './not-carried.ts'
 import type { ReadOfp } from './read.ts'
 import { repairOfp, wallHeight, type DroppedElement, type RepairFound } from './repair.ts'
+import { lossesOf } from './losses.ts'
 
 export type { IgnoredEntry }
 
@@ -793,6 +794,10 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
     rebuildDimension(elements[host.line], s.el, host.wall)
     own(host.line, s.id)
   }
+
+  // What each element loses beyond what its own rebuild reports. An element whose
+  // residue applies is SimpleDraw's own, and loses nothing.
+  for (const s of sources) if (!usable(s) || s.residue === undefined) for (const key of lossesOf(s.list, s.el, read.doc)) lines.push({ key, ...placeOf(s) })
 
   const carriers: Carrier[] = sources.filter(s => s.residue !== undefined).map(s => ({ id: s.id, residue: s.residue!, matched: s.matched }))
   const changed = sources.filter(s => s.residue !== undefined && !s.matched && !s.onlyFp).map(s => s.id)

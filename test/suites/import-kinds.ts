@@ -121,6 +121,49 @@ export default function suite (): Case[] {
         same('items drawn as outlines', r.lines.get('item-no-type'), ['rug-1', 'tree-1', 'bag-1'])
         c.count(3)
       }
+    },
+    {
+      // What another tool's element loses that its rebuild does not show: each a
+      // line of the report. A value written at OFP's default loses nothing; heights
+      // are compared at OFP's precision, 0.0001 m.
+      id: 'import-kinds/losses',
+      run (c) {
+        const wall = (id: string, y: number, extra: JsonObject = {}): JsonObject => ({ id, start: [0, y], end: [4, y], leftWidth: 0.1, rightWidth: 0.1, ...extra })
+        const r = imported(ofpFile({
+          walls: [
+            wall('w-tall', 0, { height: 3 }), wall('w-near', 1, { height: 2.40004 }), wall('w-off', 2, { height: 2.40006 }),
+            wall('w-mat', 3, { material: { material: 'brick' } }), wall('w-open', 4, { construction: 'open' }),
+            wall('w-solid', 5, { construction: 'solid', confidence: 0, inheritTags: true }),
+            wall('w-misc', 6, { tags: ['ext'], confidence: 0.5, extensions: { othertool: { a: 1 } } })
+          ],
+          openings: [
+            { id: 'o-sill', wall: 'w-tall', kind: 'door', position: 1, width: 0.8, sillHeight: 0.1 },
+            { id: 'o-mat', wall: 'w-near', kind: 'door', position: 1, width: 0.8, finish: { material: 'wood' }, inheritTags: false },
+            { id: 'o-open', wall: 'w-off', kind: 'window', position: 1, width: 0.8, operation: 'sideHung' },
+            { id: 'o-fixed', wall: 'w-mat', kind: 'window', position: 1, width: 0.8, operation: 'fixed' }
+          ],
+          items: [
+            { id: 'bed-m', type: 'bed', position: [1, -3], width: 1.4, depth: 2, mirror: true },
+            { id: 'cab-m', type: 'kitchenCabinet', position: [3, -3], width: 0.6, depth: 0.6, mirror: true },
+            { id: 'tab-a', type: 'diningTable', position: [5, -3], width: 1, depth: 1, height: 0.80004 },
+            { id: 'tab-b', type: 'diningTable', position: [7, -3], width: 1, depth: 1, height: 0.80006 },
+            { id: 'sofa-h', type: 'sofa', position: [9, -3], width: 2, depth: 1, height: 0.8 }
+          ]
+        }), 'elements that lose something')
+        same('wall heights', r.lines.get('wall-height'), ['w-tall', 'w-off'])
+        same('wall materials', r.lines.get('wall-material'), ['w-mat'])
+        same('open walls', r.lines.get('wall-open'), ['w-open'])
+        same('door sills', r.lines.get('door-sill'), ['o-sill'])
+        same('opening materials', r.lines.get('opening-material'), ['o-mat'])
+        same('windows that open', r.lines.get('window-operation'), ['o-open'])
+        same('mirrored items', r.lines.get('item-mirror'), ['bed-m'])
+        same('fixed heights', r.lines.get('item-fixed-height'), ['tab-b', 'sofa-h'])
+        same('tags', r.lines.get('tags'), ['w-misc'])
+        same('confidence', r.lines.get('confidence'), ['w-misc'])
+        same('inheritTags', r.lines.get('inherit-tags'), ['o-mat'])
+        same('other extensions', r.lines.get('other-extensions'), ['w-misc'])
+        c.count(12)
+      }
     }
   ]
 }

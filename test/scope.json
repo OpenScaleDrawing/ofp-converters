@@ -960,6 +960,9 @@
   "import-kinds/labelled-outlines": {
     "from": 12
   },
+  "import-kinds/losses": {
+    "from": 12
+  },
   "import-kinds/rooms": {
     "from": 12
   },
