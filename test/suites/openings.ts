@@ -202,6 +202,10 @@ export default function suite (s: SuiteContext): Case[] {
         check(isJsonObject(ext) && isJsonObject(ext.simpledraw) && Object.keys(ext.simpledraw).join() === 'fp', `a door 2.5 m tall: ${show(ext)}`)
         const full = exporting(onWall([door('li-OpDoor0001', { height: 2.4 })]), 'a door 2.4 m tall')
         check(opening(full, 'li-OpDoor0001').extensions === undefined, `a door 2.4 m tall: ${show(opening(full, 'li-OpDoor0001').extensions)}`)
+        // A window whose core head is 5e-10 m above 2.4 m (sill 1.4, height 1.0000000005)
+        // is at the wall's top within 1e-9 m: with an exact rebuild it carries none.
+        const near = exporting(onWall([window_('li-OpWin00001', { base: 1.4, height: 1.0000000005 })]), 'a window whose head is 5e-10 m above 2.4 m')
+        check(opening(near, 'li-OpWin00001').extensions === undefined, `a head 5e-10 m above 2.4 m: ${show(opening(near, 'li-OpWin00001').extensions)}`)
         c.count(1)
       }
     },
@@ -386,7 +390,11 @@ export default function suite (s: SuiteContext): Case[] {
         check(!listed(3.55, 0.9), 'flush with the end')
         check(listed(3.55 + 2e-9, 0.9), '2e-9 m past the end')
         check(!listed(3.55 + 5e-10, 0.9), '5e-10 m past the end')
-        c.count(6)
+        // A door centred on the wall's start overhangs it, and is still in core.
+        const atStart = roundTrips(onWall([door('li-OpDoor0001', {}, { position: 0 })]), 'a door at position 0')
+        check(openings(atStart).some(o => o.id === 'li-OpDoor0001' && o.position === 0) && kept(atStart, 'drawn differently').includes('li-OpDoor0001'),
+          `a door at position 0: ${show(openings(atStart).map(o => o.id))}, ${show(atStart.report.sections[1].lines)}`)
+        c.count(7)
       }
     },
     {
@@ -426,6 +434,9 @@ export default function suite (s: SuiteContext): Case[] {
         check(listed({ base: 1.2 + 2e-9, height: 1.2 }), 'head 2e-9 m above 2.4')
         check(!listed({ base: 1.2 + 5e-10, height: 1.2 }), 'head 5e-10 m above 2.4')
         check(listed({ base: 1.6 }), 'sill 1.6 m, height the default 1.2 m')
+        // A door's head above the wall's top is not listed: only a window's is.
+        const tallDoor = roundTrips(onWall([door('li-OpDoor0001', { height: 2.5 })]), 'a door 2.5 m tall')
+        check(!kept(tallDoor, 'drawn differently').includes('li-OpDoor0001'), 'a door 2.5 m tall')
         check(!listed({ base: 1.1808 }, { units: 'ft' }), 'imperial: sill 1.1808 m, height the default 1.2192 m, head 2.4 m')
         check(listed({ base: 1.181 }, { units: 'ft' }), 'imperial: sill 1.181 m, head above 2.4 m')
         c.count(6)
@@ -486,6 +497,10 @@ export default function suite (s: SuiteContext): Case[] {
           ['a pocket door, no fraction', ofpDoor({ operation: 'pocket', swingSide: 'left' }), item('door', { hinge: 'right', opening: 'outward', offset: 0, doorKind: 'pocket', percentOpen: 100 })],
           ['a barn door at 0.07 (7.000000000000001 if multiplied)', ofpDoor({ operation: 'slidingFace', openFraction: 0.07, swingSide: 'left' }), item('door', { hinge: 'right', opening: 'outward', offset: 0, doorKind: 'slidingFront', percentOpen: 7 })],
           ['a barn door at 0.3', ofpDoor({ operation: 'slidingFace', openFraction: 0.3, swingSide: 'left' }), item('door', { hinge: 'right', opening: 'outward', offset: 0, doorKind: 'slidingFront', percentOpen: 30 })],
+          // The shortest decimal that gives the fraction back exactly, not one near it.
+          ['a barn door at 0.333333', ofpDoor({ operation: 'slidingFace', openFraction: 0.333333, swingSide: 'left' }), item('door', { hinge: 'right', opening: 'outward', offset: 0, doorKind: 'slidingFront', percentOpen: 33.3333 })],
+          // An angle past 180° is open all the way: percentOpen at most 100.
+          ['a swing door at 270°', ofpDoor({ openAngle: 270, swingSide: 'left' }), item('door', { hinge: 'right', opening: 'outward', offset: 0, percentOpen: 100 })],
           ['sliding panels, one leaf', ofpDoor({ operation: 'sliding', openFraction: 0.5, swingSide: 'right', insetFace: 'right' }), item('door', { hinge: 'left', opening: 'inward', offset: 0, doorKind: 'slidingInOpening', leaves: 2 })],
           ['a bifold of 9 leaves', ofpDoor({ operation: 'folding', leaves: 9, openFraction: 0.5, swingSide: 'left' }), item('door', { hinge: 'right', opening: 'outward', offset: 0, doorKind: 'bifold', leaves: 8 })],
           ['a roller door', ofpDoor({ operation: 'rollUp', openFraction: 0.5, swingSide: 'left' }), item('door', { hinge: 'right', opening: 'outward', offset: 0, doorKind: 'verticalSliding' })],
@@ -541,6 +556,11 @@ export default function suite (s: SuiteContext): Case[] {
           { ...item('door', { hinge: 'right', opening: 'outward', offset: 0 }), id: hash('li', 'd1') })
         // An opening whose wall is missing, or is a wall this build does not convert
         // yet (one of no length), is listed as not converted, and nothing is written.
+        // What is not converted is listed in the file's order: the opening (in
+        // `openings`) before the item (in `items`, after it).
+        const order = importing(ofpWith([{ ...ofpDoor({}), wall: 'l-Missing001' }], { items: [{ id: 'i-OpItem0001', type: 'chair', position: [0, 0] }] }), 'an opening on a missing wall, and an item')
+        check(show(order.notes.notConverted.map(n => n.id)) === show(['li-OpOther001', 'i-OpItem0001']), `not converted: ${show(order.notes.notConverted)}`)
+        c.count(1)
         for (const [what, doc] of [
           ['an opening on a missing wall', ofpWith([{ ...ofpDoor({}), wall: 'l-Missing001' }])],
           ['an opening on a wall of no length', ofpWith([ofpDoor({})], {}, { start: [0, 0], end: [0, 0] })]
