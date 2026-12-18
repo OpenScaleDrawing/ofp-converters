@@ -4527,6 +4527,21 @@
   "stacking/same-colour-different-width": {
     "from": 11
   },
+  "stairs/by-parts": {
+    "from": 10
+  },
+  "stairs/forward-rules": {
+    "from": 10
+  },
+  "stairs/no-core-form": {
+    "from": 10
+  },
+  "stairs/not-converted-yet": {
+    "from": 10
+  },
+  "stairs/rebuild-rules": {
+    "from": 10
+  },
   "sweep/01": {
     "from": 6
   },
@@ -4744,6 +4759,12 @@
     "from": 10
   },
   "tolerance/stair-chaining/outside": {
+    "from": 10
+  },
+  "tolerance/stair-drift": {
+    "from": 10
+  },
+  "tolerance/stair-footprint": {
     "from": 10
   },
   "tolerance/stair-pattern/inside": {

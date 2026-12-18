@@ -14,6 +14,7 @@ import { sha256Hex } from '../../src/util/hash.ts'
 import { canonicalJson } from '../../src/util/jcs.ts'
 import { clone, isJsonObject, type Json, type JsonObject } from '../../src/util/json.ts'
 import { ELEMENT_ARRAYS } from '../../src/simpledraw/load.ts'
+import { ROUNDING_SAMPLES } from '../../tools/scope-from-kinds.ts'
 
 // Lengths and coordinates rounded to 0.0001 m come back within this of the
 // original (m).
@@ -38,6 +39,14 @@ function nearlySameFile (what: string, got: Json | undefined, want: Json | undef
     return
   }
   if (JSON.stringify(got) !== JSON.stringify(want)) fail(`${what}: differs from the original at ${at || '/'}`)
+}
+
+// How many numbers differ between two files of the same shape.
+function numbersChanged (got: Json | undefined, want: Json | undefined): number {
+  if (typeof got === 'number' && typeof want === 'number') return got === want ? 0 : 1
+  if (Array.isArray(got) && Array.isArray(want)) return got.reduce((n: number, v, i) => n + numbersChanged(v, want[i]), 0)
+  if (isJsonObject(got) && isJsonObject(want)) return Object.keys(want).reduce((n, k) => n + numbersChanged(got[k], want[k]), 0)
+  return 0
 }
 
 const isEmptyDrawing = (sd: JsonObject): boolean => {
@@ -96,6 +105,25 @@ export default function suite (s: SuiteContext): Case[] {
         }
       }))
     )
+  }
+
+  // Rounding to OFP's writer precision changes at least one value of each sample
+  // known to hold values finer than it, so its rounded rewrite tests something.
+  for (const n of ROUNDING_SAMPLES) {
+    const rel = samplePaths(s.root).get(n)
+    if (rel === undefined) continue
+    cases.push({
+      id: `sample/${n}/rounding-changed`,
+      run (c) {
+        const text = c.readText(rel)
+        const original = c.parseJson(text, rel) as Json
+        const r = exporting(text, `sample ${n}`)
+        const back = importing(JSON.stringify(reserialise(r.ofp, loadOracle(c), true)), `sample ${n} rewritten and rounded`)
+        const changed = numbersChanged(back.simpledraw, original)
+        check(changed > 0, `sample ${n}: rounding changed no value`)
+        c.count(changed)
+      }
+    })
   }
 
   // A header value another tool edits wins, and the rest of the file residue still

@@ -1209,5 +1209,1447 @@
     "element": "i-1y2aUBJtfE",
     "field": "finish",
     "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the body: sanitarywareColor, white by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-OOO09Nza1N",
+    "field": "start",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-OOO09Nza1N",
+    "field": "end",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-OOO09Nza1N",
+    "field": "level",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-OOO09Nza1N",
+    "field": "derived",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-OOO09Nza1N",
+    "field": "connections",
+    "reason": "mapping 5.3 (two walls sharing a point id meet in a corner, stated once, on the later wall in lines); stage 2 stated the same corners on the earlier wall of each pair, which joins the same ends"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-WBwskpOcHn",
+    "field": "start",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-WBwskpOcHn",
+    "field": "end",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-WBwskpOcHn",
+    "field": "connections",
+    "reason": "mapping 5.3 (two walls sharing a point id meet in a corner, stated once, on the later wall in lines); stage 2 stated the same corners on the earlier wall of each pair, which joins the same ends"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-WBwskpOcHn",
+    "field": "level",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-WBwskpOcHn",
+    "field": "derived",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-70DOcWqptX",
+    "field": "start",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-70DOcWqptX",
+    "field": "end",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-70DOcWqptX",
+    "field": "connections",
+    "reason": "mapping 5.3 (two walls sharing a point id meet in a corner, stated once, on the later wall in lines); stage 2 stated the same corners on the earlier wall of each pair, which joins the same ends"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-70DOcWqptX",
+    "field": "level",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-70DOcWqptX",
+    "field": "derived",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-YsYImJ4YGU",
+    "field": "start",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-YsYImJ4YGU",
+    "field": "end",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-YsYImJ4YGU",
+    "field": "connections",
+    "reason": "mapping 5.3 (two walls sharing a point id meet in a corner, stated once, on the later wall in lines); stage 2 stated the same corners on the earlier wall of each pair, which joins the same ends"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-YsYImJ4YGU",
+    "field": "level",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-YsYImJ4YGU",
+    "field": "derived",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-PxspjmP9kM",
+    "field": "start",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-PxspjmP9kM",
+    "field": "end",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-PxspjmP9kM",
+    "field": "level",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-PxspjmP9kM",
+    "field": "derived",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-Z9opD9iEVl",
+    "field": "start",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-Z9opD9iEVl",
+    "field": "end",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-Z9opD9iEVl",
+    "field": "connections",
+    "reason": "mapping 5.3 (two walls sharing a point id meet in a corner, stated once, on the later wall in lines); stage 2 stated the same corners on the earlier wall of each pair, which joins the same ends"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-Z9opD9iEVl",
+    "field": "level",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-Z9opD9iEVl",
+    "field": "derived",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-KTtt-JncNH",
+    "field": "start",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-KTtt-JncNH",
+    "field": "end",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-KTtt-JncNH",
+    "field": "connections",
+    "reason": "mapping 5.3 (two walls sharing a point id meet in a corner, stated once, on the later wall in lines); stage 2 stated the same corners on the earlier wall of each pair, which joins the same ends"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-KTtt-JncNH",
+    "field": "level",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-KTtt-JncNH",
+    "field": "derived",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-Sz-TKL5zzP",
+    "field": "start",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-Sz-TKL5zzP",
+    "field": "end",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-Sz-TKL5zzP",
+    "field": "level",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-Sz-TKL5zzP",
+    "field": "derived",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-Sz-TKL5zzP",
+    "field": "connections",
+    "reason": "mapping 5.3 (two walls sharing a point id meet in a corner, stated once, on the later wall in lines); stage 2 stated the same corners on the earlier wall of each pair, which joins the same ends"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-32W949Whq1",
+    "field": "start",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-32W949Whq1",
+    "field": "end",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-32W949Whq1",
+    "field": "connections",
+    "reason": "mapping 5.3 (two walls sharing a point id meet in a corner, stated once, on the later wall in lines); stage 2 stated the same corners on the earlier wall of each pair, which joins the same ends"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-32W949Whq1",
+    "field": "level",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-32W949Whq1",
+    "field": "derived",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-qTn0N0NHXU",
+    "field": "start",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-qTn0N0NHXU",
+    "field": "end",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-qTn0N0NHXU",
+    "field": "connections",
+    "reason": "mapping 5.3 (two walls sharing a point id meet in a corner, stated once, on the later wall in lines); stage 2 stated the same corners on the earlier wall of each pair, which joins the same ends"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-qTn0N0NHXU",
+    "field": "level",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-qTn0N0NHXU",
+    "field": "derived",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-nEnTdSuJwp",
+    "field": "start",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-nEnTdSuJwp",
+    "field": "end",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-nEnTdSuJwp",
+    "field": "connections",
+    "reason": "mapping 5.3 (two walls sharing a point id meet in a corner, stated once, on the later wall in lines); stage 2 stated the same corners on the earlier wall of each pair, which joins the same ends"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-nEnTdSuJwp",
+    "field": "level",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-nEnTdSuJwp",
+    "field": "derived",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-e36M5UjLtU",
+    "field": "start",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-e36M5UjLtU",
+    "field": "end",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-e36M5UjLtU",
+    "field": "level",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-e36M5UjLtU",
+    "field": "derived",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l--0zUVqpabZ",
+    "field": "start",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l--0zUVqpabZ",
+    "field": "end",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l--0zUVqpabZ",
+    "field": "connections",
+    "reason": "mapping 5.3 (three or more lines share a point: no connection, as SimpleDraw cuts every end square); stage 2 wrote corners at sample 32's three-wall point (9, 2), scorecard row 17 (Wrong)"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l--0zUVqpabZ",
+    "field": "level",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l--0zUVqpabZ",
+    "field": "derived",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-OHEIgC8yme",
+    "field": "start",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-OHEIgC8yme",
+    "field": "end",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-OHEIgC8yme",
+    "field": "connections",
+    "reason": "mapping 5.3 (three or more lines share a point: no connection, as SimpleDraw cuts every end square); stage 2 wrote corners at sample 32's three-wall point (9, 2), scorecard row 17 (Wrong)"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-OHEIgC8yme",
+    "field": "level",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-OHEIgC8yme",
+    "field": "derived",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-ClXKMCwASw",
+    "field": "start",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-ClXKMCwASw",
+    "field": "end",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-ClXKMCwASw",
+    "field": "level",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-ClXKMCwASw",
+    "field": "derived",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-3e6DYdvAX2",
+    "field": "start",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-3e6DYdvAX2",
+    "field": "end",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-3e6DYdvAX2",
+    "field": "level",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "l-3e6DYdvAX2",
+    "field": "derived",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "li-hbAnapcyjJ",
+    "field": "sillHeight",
+    "reason": "mapping 7.3 (base gives sillHeight, the resolved value always written: 0.8 m with no base, since OFP's default is 0.9); stage 2 left it out, which reads as 0.9, scorecard row 54 (Correct, but A did not know the 0.8 m default)"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "li-hbAnapcyjJ",
+    "field": "inset",
+    "reason": "mapping 7.3 (a window whose offset is no further out than outsideWidth is measured from the left face: inset = outsideWidth - offset = 0.3 - 0.15); stage 2 kept the offset in its extension and wrote no inset, which reads as 0 from the left (outside) face, scorecard section 2 (window offset to OFP inset)"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "li-LfwMQvqfO0",
+    "field": "sillHeight",
+    "reason": "mapping 7.3 (base gives sillHeight, the resolved value always written: 0.8 m with no base, since OFP's default is 0.9); stage 2 left it out, which reads as 0.9, scorecard row 54 (Correct, but A did not know the 0.8 m default)"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "li-LfwMQvqfO0",
+    "field": "inset",
+    "reason": "mapping 7.3 (a window whose offset is no further out than outsideWidth is measured from the left face: inset = outsideWidth - offset = 0.3 - 0.15); stage 2 kept the offset in its extension and wrote no inset, which reads as 0 from the left (outside) face, scorecard section 2 (window offset to OFP inset)"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "li-bdiShY0qyC",
+    "field": "sillHeight",
+    "reason": "mapping 7.3 (base gives sillHeight, the resolved value always written: 0.8 m with no base, since OFP's default is 0.9); stage 2 left it out, which reads as 0.9, scorecard row 54 (Correct, but A did not know the 0.8 m default)"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "li-bdiShY0qyC",
+    "field": "inset",
+    "reason": "mapping 7.3 (a window whose offset is no further out than outsideWidth is measured from the left face: inset = outsideWidth - offset = 0.3 - 0.15); stage 2 kept the offset in its extension and wrote no inset, which reads as 0 from the left (outside) face, scorecard section 2 (window offset to OFP inset)"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "li-hU-cLJr18j",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "li-lTaxorCbkM",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "li-Pk6h7D42mZ",
+    "field": "sillHeight",
+    "reason": "mapping 7.3 (base gives sillHeight, the resolved value always written: 0.8 m with no base, since OFP's default is 0.9); stage 2 left it out, which reads as 0.9, scorecard row 54 (Correct, but A did not know the 0.8 m default)"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "li-Pk6h7D42mZ",
+    "field": "inset",
+    "reason": "mapping 7.3 (a window whose offset is no further out than outsideWidth is measured from the left face: inset = outsideWidth - offset = 0.3 - 0.15); stage 2 kept the offset in its extension and wrote no inset, which reads as 0 from the left (outside) face, scorecard section 2 (window offset to OFP inset)"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "li-SM2z_X_xZC",
+    "field": "sillHeight",
+    "reason": "mapping 7.3 (base gives sillHeight, the resolved value always written: 0.8 m with no base, since OFP's default is 0.9); stage 2 left it out, which reads as 0.9, scorecard row 54 (Correct, but A did not know the 0.8 m default)"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "li-SM2z_X_xZC",
+    "field": "inset",
+    "reason": "mapping 7.3 (a window whose offset is no further out than outsideWidth is measured from the left face: inset = outsideWidth - offset = 0.3 - 0.15); stage 2 kept the offset in its extension and wrote no inset, which reads as 0 from the left (outside) face, scorecard section 2 (window offset to OFP inset)"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "li-TMjYDr6rzu",
+    "field": "sillHeight",
+    "reason": "mapping 7.3 (base gives sillHeight, the resolved value always written: 0.8 m with no base, since OFP's default is 0.9); stage 2 left it out, which reads as 0.9, scorecard row 54 (Correct, but A did not know the 0.8 m default)"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "li-TMjYDr6rzu",
+    "field": "inset",
+    "reason": "mapping 7.3 (a window whose offset is no further out than outsideWidth is measured from the left face: inset = outsideWidth - offset = 0.3 - 0.15); stage 2 kept the offset in its extension and wrote no inset, which reads as 0 from the left (outside) face, scorecard section 2 (window offset to OFP inset)"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "li--tmaZNfUEw",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "room-t-uVcTO3hplK",
+    "field": "(only in stage 2's)",
+    "reason": "mapping P1 (room names drawn as text stay labels: SimpleDraw has no rooms); stage 2 inferred a room from the text, scorecard section 2 (room names drawn as text)"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "room-t-wGzyRdWwR1",
+    "field": "(only in stage 2's)",
+    "reason": "mapping P1 (room names drawn as text stay labels: SimpleDraw has no rooms); stage 2 inferred a room from the text, scorecard section 2 (room names drawn as text)"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "room-t-NsdpbWJIPX",
+    "field": "(only in stage 2's)",
+    "reason": "mapping P1 (room names drawn as text stay labels: SimpleDraw has no rooms); stage 2 inferred a room from the text, scorecard section 2 (room names drawn as text)"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "room-t-xWX2mz3sC1",
+    "field": "(only in stage 2's)",
+    "reason": "mapping P1 (room names drawn as text stay labels: SimpleDraw has no rooms); stage 2 inferred a room from the text, scorecard section 2 (room names drawn as text)"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "room-t-ocFVfsp8V4",
+    "field": "(only in stage 2's)",
+    "reason": "mapping P1 (room names drawn as text stay labels: SimpleDraw has no rooms); stage 2 inferred a room from the text, scorecard section 2 (room names drawn as text)"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-_eYVMU_lBA",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 11 and P2 (no levels are inferred, so the second staircase stays a staircase where it is drawn); stage 2 read it as the first staircase seen from the upper floor and wrote a floor opening instead, scorecard row 79 (Not covered: the author's intent)"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-CBD4Kkcw9O",
+    "field": "rise",
+    "reason": "mapping 11 (rise is the part's height, 2.4 m, stated because no levels give it); stage 2 left the rise to its levels"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-CBD4Kkcw9O",
+    "field": "start",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-CBD4Kkcw9O",
+    "field": "segments",
+    "reason": "mapping 11 and P5 (a flight of treads risers over (treads - 1)/treads of the length, then a straight landing one going long: 12 risers over 2.75 m and a 0.25 m landing); stage 2 wrote one flight of treads + 1 = 13 risers over the whole 3 m, scorecard section 2 (stair risers)"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-CBD4Kkcw9O",
+    "field": "from",
+    "reason": "mapping 11 and P2 (no from or to: SimpleDraw has no levels; the stair's own rise gives its height); stage 2 ran the stair from its inferred level ground to level first"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-CBD4Kkcw9O",
+    "field": "to",
+    "reason": "mapping 11 and P2 (no from or to: SimpleDraw has no levels; the stair's own rise gives its height); stage 2 ran the stair from its inferred level ground to level first"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "fo-i-_eYVMU_lBA",
+    "field": "(only in stage 2's)",
+    "reason": "mapping P2 (no levels are inferred, so there is no upper floor to cut an opening in: the second staircase stays a staircase); stage 2 wrote a floor opening for it, scorecard row 79 (Not covered: the author's intent)"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-7ORlIvNh6l",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-7ORlIvNh6l",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-7ORlIvNh6l",
+    "field": "position",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-7ORlIvNh6l",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the upholstery: the upholstery default SaddleBrown, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-7ORlIvNh6l",
+    "field": "level",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-PGrrPQRsBd",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-PGrrPQRsBd",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-PGrrPQRsBd",
+    "field": "position",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-PGrrPQRsBd",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the upholstery: the upholstery default SaddleBrown, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-PGrrPQRsBd",
+    "field": "level",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-8xOvqVSb2f",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-8xOvqVSb2f",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-8xOvqVSb2f",
+    "field": "position",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-8xOvqVSb2f",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height: the item's own, else the drawing's 3D style, else FR 11.9's default, here 0.4 m for a coffeeTable); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-8xOvqVSb2f",
+    "field": "level",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-voi-A0vhBZ",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-voi-A0vhBZ",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-voi-A0vhBZ",
+    "field": "position",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-voi-A0vhBZ",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height: the item's own, else the drawing's 3D style, else FR 11.9's default, here 0.8 (fixed) m for a table); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-voi-A0vhBZ",
+    "field": "level",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-D3xUFvZjyy",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-D3xUFvZjyy",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-D3xUFvZjyy",
+    "field": "position",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-D3xUFvZjyy",
+    "field": "height",
+    "reason": "mapping 10.3 (a kitchen unit's height is its resolved SimpleDraw height, the default counterHeight 0.9 m, less the 0.03 m worktop slab, since OFP's units exclude the worktop; P16); stage 2 wrote no height"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-D3xUFvZjyy",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the door: cabinetDoorColor, grey by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-D3xUFvZjyy",
+    "field": "level",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-ptaBvGMqex",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-ptaBvGMqex",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-ptaBvGMqex",
+    "field": "position",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-ptaBvGMqex",
+    "field": "height",
+    "reason": "mapping 10.3 (a kitchen unit's height is its resolved SimpleDraw height, the default counterHeight 0.9 m, less the 0.03 m worktop slab, since OFP's units exclude the worktop; P16); stage 2 wrote no height"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-ptaBvGMqex",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the door: cabinetDoorColor, grey by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-ptaBvGMqex",
+    "field": "level",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-kfL_1-V_ec",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-kfL_1-V_ec",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-kfL_1-V_ec",
+    "field": "position",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-kfL_1-V_ec",
+    "field": "height",
+    "reason": "mapping 10.3 (a kitchen unit's height is its resolved SimpleDraw height, the default counterHeight 0.9 m, less the 0.03 m worktop slab, since OFP's units exclude the worktop; P16); stage 2 wrote no height"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-kfL_1-V_ec",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the door: cabinetDoorColor, grey by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-kfL_1-V_ec",
+    "field": "level",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-LrvZ09P8th",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-LrvZ09P8th",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-LrvZ09P8th",
+    "field": "position",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-LrvZ09P8th",
+    "field": "height",
+    "reason": "mapping 10.3 (a kitchen unit's height is its resolved SimpleDraw height, the default counterHeight 0.9 m, less the 0.03 m worktop slab, since OFP's units exclude the worktop; P16); stage 2 wrote no height"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-LrvZ09P8th",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the door: cabinetDoorColor, grey by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-LrvZ09P8th",
+    "field": "level",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-doBiaf53_5",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-doBiaf53_5",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-doBiaf53_5",
+    "field": "position",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-doBiaf53_5",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height: the item's own, else the drawing's 3D style, else FR 11.9's default, here 0.6 m for a bed); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-doBiaf53_5",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the frame: the bed frame's default #D8B589, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-doBiaf53_5",
+    "field": "level",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i--mGGnhLeJM",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i--mGGnhLeJM",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i--mGGnhLeJM",
+    "field": "position",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i--mGGnhLeJM",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height: the item's own, else the drawing's 3D style, else FR 11.9's default, here 1.8 m for a wardrobe); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i--mGGnhLeJM",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: carcassColor, lightgrey by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i--mGGnhLeJM",
+    "field": "level",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-HnD4_lHqAb",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-HnD4_lHqAb",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-HnD4_lHqAb",
+    "field": "position",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-HnD4_lHqAb",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height: the item's own, else the drawing's 3D style, else FR 11.9's default, here 0.6 m for a bed); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-HnD4_lHqAb",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the frame: the bed frame's default #D8B589, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-HnD4_lHqAb",
+    "field": "level",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-oDguwwo7lz",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-oDguwwo7lz",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-oDguwwo7lz",
+    "field": "position",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-oDguwwo7lz",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height: the item's own, else the drawing's 3D style, else FR 11.9's default, here 0.9 m for a drawers); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-oDguwwo7lz",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: carcassColor, lightgrey by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-oDguwwo7lz",
+    "field": "level",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-Gku0d4YLc0",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-Gku0d4YLc0",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-Gku0d4YLc0",
+    "field": "position",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-Gku0d4YLc0",
+    "field": "width",
+    "reason": "mapping 10.2 (a bath sits along a wall, with the wall at local +x: OFP width = SD length, depth = SD width, rotation = 90 - angle in degrees, so its back faces 12 o'clock); stage 2 used the furniture frame, which puts the bath's back on the wrong side"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-Gku0d4YLc0",
+    "field": "depth",
+    "reason": "mapping 10.2 (a bath sits along a wall, with the wall at local +x: OFP width = SD length, depth = SD width, rotation = 90 - angle in degrees, so its back faces 12 o'clock); stage 2 used the furniture frame, which puts the bath's back on the wrong side"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-Gku0d4YLc0",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height: the item's own, else the drawing's 3D style, else FR 11.9's default, here 0.5 m for a bath); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-Gku0d4YLc0",
+    "field": "rotation",
+    "reason": "mapping 10.2 (a bath sits along a wall, with the wall at local +x: OFP width = SD length, depth = SD width, rotation = 90 - angle in degrees, so its back faces 12 o'clock); stage 2 used the furniture frame, which puts the bath's back on the wrong side"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-Gku0d4YLc0",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the body: sanitarywareColor, white by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-Gku0d4YLc0",
+    "field": "level",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-a5CbgKL-B5",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-a5CbgKL-B5",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-a5CbgKL-B5",
+    "field": "position",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-a5CbgKL-B5",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the body: sanitarywareColor, white by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-a5CbgKL-B5",
+    "field": "level",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-gkwWKDDeT_",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-gkwWKDDeT_",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-gkwWKDDeT_",
+    "field": "position",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-gkwWKDDeT_",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height: the item's own, else the drawing's 3D style, else FR 11.9's default, here 0.8 m for a sink); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-gkwWKDDeT_",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the body: sanitarywareColor, white by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-gkwWKDDeT_",
+    "field": "level",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-D3xUFvZjyy.worktop",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 10.3 and P16 (one worktop per run of kitchen cabinets and sinks, at the units' top, in their resolved worktop colour, with SimpleDraw's 0.03 m slab as OFP's default thickness); stage 2 wrote no worktops"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "i-LrvZ09P8th.worktop",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 10.3 and P16 (one worktop per run of kitchen cabinets and sinks, at the units' top, in their resolved worktop colour, with SimpleDraw's 0.03 m slab as OFP's default thickness); stage 2 wrote no worktops"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "t-uVcTO3hplK",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 9 and P1 (a text is a label, never an inferred room); stage 2 wrote this text as a room, room-<id>, scorecard section 2 (room names drawn as text)"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "t-wGzyRdWwR1",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 9 and P1 (a text is a label, never an inferred room); stage 2 wrote this text as a room, room-<id>, scorecard section 2 (room names drawn as text)"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "t-NsdpbWJIPX",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 9 and P1 (a text is a label, never an inferred room); stage 2 wrote this text as a room, room-<id>, scorecard section 2 (room names drawn as text)"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "t-xWX2mz3sC1",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 9 and P1 (a text is a label, never an inferred room); stage 2 wrote this text as a room, room-<id>, scorecard section 2 (room names drawn as text)"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "t-ocFVfsp8V4",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 9 and P1 (a text is a label, never an inferred room); stage 2 wrote this text as a room, room-<id>, scorecard section 2 (room names drawn as text)"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "t-gkp5tdod7a",
+    "field": "style",
+    "reason": "mapping 9 (the text's colour is the label's fill: #000000); stage 2 wrote no style, which leaves the colour to the reader"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "t-gkp5tdod7a",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "t-gkp5tdod7a",
+    "field": "position",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "t-gkp5tdod7a",
+    "field": "level",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "t-09RD3-nydv",
+    "field": "style",
+    "reason": "mapping 9 (the text's colour is the label's fill: #000000); stage 2 wrote no style, which leaves the colour to the reader"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "t-09RD3-nydv",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "t-09RD3-nydv",
+    "field": "position",
+    "reason": "mapping P2 and 1 (SimpleDraw has no levels, so the converter makes none and copies coordinates unchanged: sample 32's two floors stay side by side on one plan); stage 2 inferred two levels from the description and the left/right split, and wrote each floor in its level's frame, offset by -6 m (ground) or +6 m (first) in x"
+  },
+  {
+    "sample": "32",
+    "direction": "export",
+    "element": "t-09RD3-nydv",
+    "field": "level",
+    "reason": "mapping P2 (SimpleDraw has no levels, so no element names one and none has a derived level hint); stage 2 put the element on its inferred level"
   }
 ]
