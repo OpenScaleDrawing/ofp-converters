@@ -54,6 +54,9 @@ export interface Repairs {
   problems: string[]
   // Each list's elements' places in the file as read, in the working document's order.
   origin: Map<string, number[]>
+  // The later elements, levels and views with an id already used, as the working
+  // document holds them.
+  later: ReadonlySet<JsonObject>
 }
 
 // The lists whose entries are repaired: views and levels, then the element lists,
@@ -484,8 +487,17 @@ class Repairer {
           changed = true
         }
         if ((list === 'walls' || list === 'separators') && Array.isArray(el.connections)) {
-          const kept = el.connections.filter(c => !isJsonObject(c) || resolves(c.to, ['walls', 'separators'], list, i) === 'ok')
-          if (kept.length < el.connections.length) {
+          // A connection to the element itself joins nothing: it is ignored. Only the
+          // first with an id is itself; a later one's names the first.
+          const self = (c: Json): boolean => isJsonObject(c) && c.to === el.id && !this.later.has(el)
+          const notSelf = el.connections.filter(c => !self(c))
+          if (notSelf.length < el.connections.length) {
+            el.connections = notSelf
+            this.note('connection-to-itself', [this.ref(list, i)], { list })
+            changed = true
+          }
+          const kept = notSelf.filter(c => !isJsonObject(c) || resolves(c.to, ['walls', 'separators'], list, i) === 'ok')
+          if (kept.length < notSelf.length) {
             el.connections = kept
             this.note('reference-missing', [this.ref(list, i)])
             changed = true
@@ -813,5 +825,5 @@ export function repairOfp (doc: JsonObject, asRead: JsonObject, residueApplies: 
     pass = r.heads(residueApplies) || pass
   }
   r.sortLevels()
-  return { found: r.found, dropped: r.dropped, problems: r.problems(), origin: r.origin }
+  return { found: r.found, dropped: r.dropped, problems: r.problems(), origin: r.origin, later: r.later }
 }

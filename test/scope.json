@@ -954,7 +954,13 @@
   "ids/text-without-form": {
     "from": 6
   },
+  "import-kinds/connection-lines": {
+    "from": 12
+  },
   "import-kinds/drawn-otherwise": {
+    "from": 12
+  },
+  "import-kinds/duplicate-walls": {
     "from": 12
   },
   "import-kinds/first-id-order": {

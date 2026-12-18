@@ -444,6 +444,86 @@ export default function suite (): Case[] {
         same('one staircase names the part', imported(withLabel([st('stair-b', 0)]), 'one staircase').lines.get('label-stair-ambiguous'), undefined)
         c.count(2)
       }
+    },
+    {
+      // Each connection the rebuild does not draw as OFP joins it is a line: a corner
+      // whose ends are 0.3 m apart, a T whose end is 0.8 m short of its wall (beyond
+      // SimpleDraw's 0.01 m plus the wall's 0.1 m on that side), three walls at a
+      // corner (each wall once), and walls meeting end to end (a twist SimpleDraw
+      // draws with a notch). A corner whose ends meet, a T whose end lies 0.1 m from
+      // the wall's line, and a corner both walls state, are drawn as OFP joins them
+      // or counted once. A connection to the wall itself is ignored, under Repaired.
+      id: 'import-kinds/connection-lines',
+      run (c) {
+        const w = (id: string, start: number[], end: number[], connections?: JsonObject[]): JsonObject => ({ id, start, end, leftWidth: 0.1, rightWidth: 0.1, ...(connections ? { connections } : {}) })
+        const lines = (walls: JsonObject[], what: string): JsonObject => Object.fromEntries(imported(ofpFile({ walls }), what).lines)
+        same('a corner whose ends meet', lines([w('a', [0, 0], [4, 0]), w('b', [4, 0], [4, 3], [{ at: 'start', to: 'a', toEnd: 'end' }])], 'a corner'), {})
+        same('a corner 0.3 m apart', lines([w('a', [0, 0], [4, 0]), w('b', [4, 0.3], [4, 3], [{ at: 'start', to: 'a', toEnd: 'end' }])], 'a corner apart'), { 'corner-too-far': ['b'] })
+        same('a corner both walls state', lines([w('a', [0, 0], [4, 0], [{ at: 'end', to: 'b', toEnd: 'start' }]), w('b', [4, 0.3], [4, 3], [{ at: 'start', to: 'a', toEnd: 'end' }])], 'a corner stated twice'), { 'corner-too-far': ['a'] })
+        same('a T 0.1 m from the wall\'s line', lines([w('a', [0, 0], [4, 0]), w('b', [2, 0.1], [2, 3], [{ at: 'start', to: 'a' }])], 'a T'), {})
+        same('a T 0.8 m short', lines([w('a', [0, 0], [4, 0]), w('b', [2, 0.8], [2, 3], [{ at: 'start', to: 'a' }])], 'a short T'), { 't-unjoined': ['b'] })
+        same('three walls at a corner', lines([w('a', [0, 0], [4, 0]), w('b', [4, 0], [4, 3], [{ at: 'start', to: 'a', toEnd: 'end' }]), w('c', [4, 0], [8, 2], [{ at: 'start', to: 'a', toEnd: 'end' }])], 'three walls'), { 'three-walls': ['a', 'b', 'c'] })
+        same('walls meeting end to end', lines([w('a', [0, 0], [4, 0]), w('b', [4, 3], [4, 0], [{ at: 'end', to: 'a', toEnd: 'end' }])], 'a twist'), { 'twist-kept': ['b'] })
+        same('walls meeting start to start', lines([w('a', [4, 0], [0, 0]), w('b', [4, 0], [4, 3], [{ at: 'start', to: 'a', toEnd: 'start' }])], 'a twist at the starts'), { 'twist-kept': ['b'] })
+        same('a connection to the wall itself', sections(ofpFile({ walls: [w('a', [0, 0], [4, 0], [{ at: 'end', to: 'a', toEnd: 'start' }])] }), 'a wall connected to itself'),
+          ['Repaired', '1 wall connected to itself, the connection ignored a', 'Lost', 'Changed to fit SimpleDraw'])
+        // SimpleDraw's own twist, read back with its residue, is its own drawing; with
+        // the residue stripped it is another tool's, and reported.
+        const point = (id: string, x: number, y: number): JsonObject => ({ id, type: 'point', x, y, draft: false })
+        const line = (id: string, start: string, end: string): JsonObject => ({ id, type: 'line', start, end, draft: false, lineType: 'externalWall', outsideWidth: 0.1, insideWidth: 0.1 })
+        const sd = {
+          name: 'Twist', description: '', width: 20, height: 20, units: 'm', mode: 'floorplan', formatVersion: 4,
+          data: { points: [point('p-TwA0000001', 0, 0), point('p-TwCorner01', 4, 0), point('p-TwB0000001', 4, 3)], lines: [line('l-TwWallA001', 'p-TwA0000001', 'p-TwCorner01'), line('l-TwWallB001', 'p-TwB0000001', 'p-TwCorner01')] }
+        }
+        const out = exporting(sd, 'SimpleDraw\'s twist')
+        same('SimpleDraw\'s own twist read back', Object.fromEntries(imported(out.ofp as JsonObject, 'its own twist').lines), {})
+        same('the twist with no residue', [...imported(stripped(out.ofp as Json) as JsonObject, 'its twist stripped').lines.keys()], ['twist-kept'])
+        c.count(11)
+      }
+    },
+    {
+      // A later wall with an id already used is given a new id (OFP's repair), and its
+      // residue, written for the first wall with that id, is not applied: reported
+      // against it, not as the first wall changed. An exact copy of a residue-carrying
+      // wall is drawn twice, the copy under a new id; a copy of a wall with corners at
+      // both ends makes each a corner of three walls.
+      id: 'import-kinds/duplicate-walls',
+      run (c) {
+        const point = (id: string, x: number, y: number): JsonObject => ({ id, type: 'point', x, y, draft: false })
+        const line = (id: string, start: string, end: string): JsonObject => ({ id, type: 'line', start, end, draft: false, lineType: 'externalWall', outsideWidth: 0.1, insideWidth: 0.1 })
+        const sd = {
+          name: 'Room', description: '', width: 20, height: 20, units: 'm', mode: 'floorplan', formatVersion: 4,
+          data: {
+            points: [point('p-DuA0000001', 0, 0), point('p-DuB0000001', 4, 0), point('p-DuC0000001', 4, 3)],
+            lines: [line('l-DuWallA001', 'p-DuA0000001', 'p-DuB0000001'), line('l-DuWallB001', 'p-DuB0000001', 'p-DuC0000001')]
+          }
+        }
+        const ofp = exporting(sd, 'two walls').ofp as JsonObject
+        const walls = ofp.walls as JsonObject[]
+        const a = walls.find(x => x.id === 'l-DuWallA001')!
+        const b = walls.find(x => x.id === 'l-DuWallB001')!
+        check(isJsonObject(a.extensions) && isJsonObject(b.extensions) && Array.isArray(b.connections ?? a.connections), `the export: ${show(walls)}`)
+        const lineIds = (r: ReturnType<typeof imported>): string[] => [...r.byId.values()].filter(el => el.type === 'line').map(el => el.id as string).sort()
+        // An exact copy of the wall that states no connection.
+        const free = a.connections === undefined ? a : b
+        const copied = imported({ ...ofp, walls: [...walls, structuredClone(free)] }, 'an exact copy')
+        same('an exact copy: the walls', lineIds(copied), ['l-DuWallA001', 'l-DuWallB001', hash('l', free.id as string)].sort())
+        same('an exact copy: its lines', Object.fromEntries(copied.lines), { 'duplicate-residue': [free.id] })
+        same('an exact copy: the report', sections({ ...ofp, walls: [...walls, structuredClone(free)] }, 'an exact copy'),
+          ['Repaired', `1 element whose id was already used, given a new id ${free.id as string}`, 'Lost',
+            `1 element whose id was already used: its SimpleDraw-only detail, written for the first element with that id, was not restored ${free.id as string}`, 'Changed to fit SimpleDraw'])
+        // An exact copy of the wall that states the corner: both ends of the corner
+        // are now ends of three walls (the copy's end too).
+        const stating = a.connections === undefined ? b : a
+        same('a copy of the wall stating the corner', imported({ ...ofp, walls: [...walls, structuredClone(stating)] }, 'a copy of the corner').lines.get('three-walls'), ['l-DuWallA001', 'l-DuWallB001', stating.id])
+        // Another wall given the first wall's id, with a residue copied from it.
+        const reused = { ...structuredClone(free), start: [10, 10], end: [12, 10] }
+        const r = importOfp({ ...ofp, walls: [...walls, reused] })
+        if (!r.ok) fail(`a reused id: ${r.reason}`)
+        same('a reused id: nothing changed by another tool', r.notes.changed, [])
+        same('a reused id: its line', r.notes.lines.filter(l => l.key === 'duplicate-residue').map(l => [l.list, l.index]), [['walls', 2]])
+        c.count(6)
+      }
     }
   ]
 }

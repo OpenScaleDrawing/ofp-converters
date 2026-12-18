@@ -17,6 +17,7 @@ import { ELEMENT_DEFS } from '../../ofp/checks.ts'
 import { ALSO_COVERS, CanonicalError, fingerprint, type ElementKind, type ReadElement } from '../fingerprint.ts'
 import { POINT_SHARING } from '../constants.ts'
 import { rebuildPoint, rebuildSeparator, rebuildWall, widthOf } from '../sections/walls.ts'
+import { wallJoins } from '../sections/joins.ts'
 import { angleOf, rebuildText, rotationTooLarge } from '../sections/text.ts'
 import { hasReference, isShape, referenced, shownContent, tokenContext, tokensShownAsTyped } from '../sections/tokens.ts'
 import { openingContext, rebuildOpening, rebuiltOpeningListed, type RebuiltHost } from '../sections/openings.ts'
@@ -256,6 +257,9 @@ interface Source {
   // The names its residue gives the elements its rebuild makes; none where a name
   // was set aside.
   names?: readonly (string | undefined)[]
+  // A later element with an id already used, whose extension holds more than an
+  // `fp`: that residue was written for the first with the id, and is not applied.
+  laterResidue?: boolean
 }
 
 // The fingerprint of an element as read, over what its rebuild also reads: for an
@@ -515,6 +519,12 @@ function sourcesOf (read: ReadOfp, names: Names | undefined, ctx: ItemContext): 
     if (names !== undefined) return { list: ref.list, index: ref.index, id, by, el, matched: true, onlyFp: false, names: names.get(id) }
     let residue = found
     if (residue === undefined) return { list: ref.list, index: ref.index, id, by, el, matched: false, onlyFp: false }
+    // A later element with an id already used is given a new id; its residue names
+    // the first's, so it is another tool's element.
+    if (read.later?.has(el) === true) {
+      const onlyFp = isJsonObject(ext) && Object.keys(ext).length === 1
+      return { list: ref.list, index: ref.index, id, by, el, matched: false, onlyFp: false, ...(onlyFp ? {} : { laterResidue: true }) }
+    }
     const problem = !isMalformed(residue) && residue.ids !== undefined
       ? ref.list === 'walls' ? pointNamesProblem(residue.ids, others) : ref.list === 'stairs' ? partNamesProblem(residue.ids, id) : undefined
       : undefined
@@ -552,6 +562,59 @@ function residueClaims (s: Source): string[] {
 
 type End = 'start' | 'end'
 interface WallEnd { s: Source, end: End, at: [number, number], name?: string, point?: string, group: number }
+
+// The report lines for each wall connection SimpleDraw does not draw as OFP joins it:
+// SimpleDraw's own joins of the walls as rebuilt, found as its export finds them,
+// against the file's. A corner whose ends the rebuild did not bring to one point is
+// too far apart to join; one where three or more walls meet is cut square, each
+// wall listed once; one whose walls run head to head or tail to tail is drawn with
+// a notch, unless both walls are SimpleDraw's own (it drew that notch); a T whose
+// end SimpleDraw does not join to the wall it names is drawn unjoined. A corner is
+// counted once however many of its walls state it, against the wall that states it
+// first.
+function connectionLines (sources: readonly Source[], elements: ById, lineOf: ReadonlyMap<Source, string>, ends: readonly WallEnd[], foreign: (s: Source) => boolean): [string, Source][] {
+  const walls = sources.filter(s => s.list === 'walls')
+  if (walls.length === 0) return []
+  const all = Object.values(elements)
+  const joins = wallJoins({ data: { points: all.filter(e => e.type === 'point'), lines: all.filter(e => e.type === 'line') } })
+  const corner = (a: string, ae: End, b: string, be: End): string => [`${a}:${ae}`, `${b}:${be}`].sort().join('|')
+  const drawn = new Set<string>()
+  for (const [w, cs] of joins.connections) for (const c of cs) drawn.add(c.toEnd !== undefined ? corner(w, c.at, c.to, c.toEnd) : `${w}:${c.at}>${c.to}`)
+  const firstById = new Map<string, Source>()
+  for (const s of walls) if (!firstById.has(s.id)) firstById.set(s.id, s)
+  const byEnd = new Map(ends.map(e => [`${e.s.by}:${e.end}`, e]))
+  const endOf = (s: Source, end: End): WallEnd => byEnd.get(`${s.by}:${end}`)!
+  const out: [string, Source][] = []
+  const seen = new Set<string>()
+  const cutSquare = new Set<Source>()
+  for (const s of walls) {
+    for (const c of Array.isArray(s.el.connections) ? s.el.connections : []) {
+      if (!isJsonObject(c) || (c.at !== 'start' && c.at !== 'end') || !isString(c.to)) continue
+      const other = firstById.get(c.to)
+      if (other === undefined || other === s) continue
+      const [a, b] = [lineOf.get(s)!, lineOf.get(other)!]
+      if (c.toEnd !== 'start' && c.toEnd !== 'end') {
+        const key = `${a}:${c.at}>${b}`
+        if (seen.has(key)) continue
+        seen.add(key)
+        if (!drawn.has(key)) out.push(['t-unjoined', s])
+        continue
+      }
+      const key = corner(a, c.at, b, c.toEnd)
+      if (seen.has(key)) continue
+      seen.add(key)
+      if (drawn.has(key)) {
+        if (c.at === c.toEnd && (foreign(s) || foreign(other))) out.push(['twist-kept', s])
+        continue
+      }
+      const group = endOf(s, c.at).group
+      if (group !== endOf(other, c.toEnd).group) { out.push(['corner-too-far', s]); continue }
+      const meeting = new Set(ends.filter(e => e.group === group && e.s.list === 'walls').map(e => e.s))
+      if (meeting.size >= 3) for (const w of meeting) if (!cutSquare.has(w)) { cutSquare.add(w); out.push(['three-walls', w]) }
+    }
+  }
+  return out
+}
 
 // The elements rebuilt from core, before any residue: each wall as a line and its
 // two points, each label with a position as a text, each opening as a door or
@@ -632,6 +695,8 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
     else owners.set(sdId, new Set([by]))
   }
   const groupPoint = new Map<number, string>()
+  // Each wall's and separator's line, as rebuilt.
+  const lineOf = new Map<Source, string>()
   const units: OfpUnit[] = []
   const unitSource = new Map<string, Source>()
   // The first wall with each OFP id, as rebuilt: the wall an opening names.
@@ -672,6 +737,7 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
         e.point = id
       }
       const [start, end] = mine
+      lineOf.set(s, lineId)
       elements[lineId] = s.list === 'walls' ? rebuildWall(s.el, lineId, start.point!, end.point!) : rebuildSeparator(lineId, start.point!, end.point!)
       own(lineId, s.id)
       made(lineId, s, {})
@@ -784,6 +850,9 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
       if (u !== undefined) { units.push(u); unitSource.set(u.key, s) }
     }
   }
+
+  lines.push(...connectionLines(sources, elements, lineOf, ends, foreign).map(([key, s]) => ({ key, ...placeOf(s) })))
+  for (const s of sources) if (s.laterResidue === true) lines.push({ key: 'duplicate-residue', ...placeOf(s) })
 
   // SimpleDraw has no link between staircases: its export finds one again from where
   // the parts lie. A staircase's start on another's landing is lost, then, where the
@@ -1102,6 +1171,7 @@ function openingResidueApplies (read: ReadOfp, index: number): boolean {
 export function rebuild (read: ReadOfp, options: RebuildOptions = {}): { file: JsonObject, notes: RebuildNotes, asWritten: ReadonlySet<string>, madeFrom: ReadonlyMap<string, MadeFrom> } {
   const repairs = repairOfp(read.doc, read.asRead, i => openingResidueApplies(read, i))
   read.origin = repairs.origin
+  read.later = repairs.later
   const droppedViews = repairs.dropped.filter(d => d.list === 'views').map(d => formatPointer(['views', String(d.index)]))
   const { canvas, fromView: repairedId } = canvasOf(read.doc)
   // The view the canvas came from, named as the file names it.

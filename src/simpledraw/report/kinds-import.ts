@@ -90,6 +90,7 @@ export const IMPORT_KINDS: readonly ImportKind[] = [
   element('dimension-target-derived', R, 'dimension of an element that does not exist, drawn between its derived ends', 'dimensions of an element that does not exist, drawn between their derived ends'),
   element('dimension-target-dropped', R, 'dimension of an element that does not exist, dropped', 'dimensions of an element that does not exist, dropped'),
   element('reference-missing', R, 'reference to an element that does not exist, read as absent', 'references to an element that does not exist, read as absent'),
+  element('connection-to-itself', R, '{noun} connected to itself, the connection ignored', '{noun} connected to themselves, those connections ignored'),
   element('head-lowered', R, 'opening whose head is above its wall\'s top, lowered to it', 'openings whose head is above their wall\'s top, lowered to it'),
   element('head-dropped', R, 'opening whose sill is at or above its wall\'s top, dropped', 'openings whose sill is at or above their wall\'s top, dropped'),
   element('unknown-item-type', R, 'item of a type OFP 0.0.1 does not define, read as other', 'items of a type OFP 0.0.1 does not define, read as other'),
@@ -156,6 +157,7 @@ export const IMPORT_KINDS: readonly ImportKind[] = [
   // ---- Lost: what SimpleDraw's own extension could not give back ---------------------------
   element('changed-by-another-tool', L, 'element changed by another tool: its SimpleDraw-only detail was not restored', 'elements changed by another tool: their SimpleDraw-only detail was not restored'),
   element('not-restored', L, 'element whose SimpleDraw-only detail could not be restored', 'elements whose SimpleDraw-only detail could not be restored'),
+  element('duplicate-residue', L, 'element whose id was already used: its SimpleDraw-only detail, written for the first element with that id, was not restored', 'elements whose ids were already used: their SimpleDraw-only detail, written for the first elements with those ids, was not restored'),
   element('sizes-fixed', L, 'label whose sizes are now fixed text, because the element it read was changed or removed', 'labels whose sizes are now fixed text, because the elements they read were changed or removed'),
   file('header-changed', L, 'The drawing\'s {detail} was changed by another tool; its original form was not restored'),
   file('header-changed-several', L, 'The drawing\'s {detail} were changed by another tool; their original form was not restored'),

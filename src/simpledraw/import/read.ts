@@ -60,6 +60,9 @@ export interface ReadOfp {
   // Once repaired: each list's elements' places in the file as read, in the
   // working copy's order.
   origin?: Map<string, number[]>
+  // Once repaired: the later elements with an id already used, as the working copy
+  // holds them. OFP gives each a new id.
+  later?: ReadonlySet<JsonObject>
 }
 
 // The file as read. Refused, as OFP's reader rules require, only when it is not a
