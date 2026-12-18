@@ -36,10 +36,15 @@ const isPoint = (v: Json | undefined): v is [number, number] =>
 function notYet (list: string, el: Json): boolean {
   if (validateElement(list, el).length > 0) return true
   if (list === 'walls' && isJsonObject(el) && isPoint(el.start) && isPoint(el.end)) return isZeroLength(el.start, el.end)
-  if (list === 'items' && isJsonObject(el)) return el.host !== undefined || !isPoint(el.position) || sdTypeOf(el) === undefined
+  if (list === 'items' && isJsonObject(el)) return el.host !== undefined || !isPoint(el.position) || (sdTypeOf(el) === undefined && simpledrawOwn(el))
   if (list === 'stairs' && isJsonObject(el)) return !stairConvertsNow(el)
   return false
 }
+
+// An item SimpleDraw itself wrote with no furniture type (an electrical symbol, a
+// shape, a compass): those kinds convert later in the build. Another item with no
+// SimpleDraw type is drawn as a labelled outline.
+const simpledrawOwn = (el: JsonObject): boolean => el.vendor === 'simpledraw' && typeof el.catalogId === 'string' && el.catalogId !== ''
 
 // A staircase this build converts: one whose every segment gives back a part that
 // draws as the segment does (a flight with the landing one going after it, a

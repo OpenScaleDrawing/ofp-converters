@@ -957,6 +957,9 @@
   "import-kinds/floor-openings": {
     "from": 12
   },
+  "import-kinds/labelled-outlines": {
+    "from": 12
+  },
   "import-kinds/rooms": {
     "from": 12
   },

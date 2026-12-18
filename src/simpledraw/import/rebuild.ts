@@ -17,7 +17,7 @@ import { ELEMENT_DEFS } from '../../ofp/checks.ts'
 import { ALSO_COVERS, CanonicalError, fingerprint, type ElementKind, type ReadElement } from '../fingerprint.ts'
 import { POINT_SHARING } from '../constants.ts'
 import { rebuildPoint, rebuildSeparator, rebuildWall, widthOf } from '../sections/walls.ts'
-import { rebuildText, rotationTooLarge } from '../sections/text.ts'
+import { angleOf, rebuildText, rotationTooLarge } from '../sections/text.ts'
 import { hasReference, isShape, referenced, shownContent, tokenContext, tokensShownAsTyped } from '../sections/tokens.ts'
 import { openingContext, rebuildOpening, type RebuiltHost } from '../sections/openings.ts'
 import { itemContext, rebuildItem, sdTypeOf, type ItemContext } from '../sections/items.ts'
@@ -155,6 +155,29 @@ const isString = (v: Json | undefined): v is string => typeof v === 'string'
 
 // The size of a room's name: there is no OFP property to take it from.
 const ROOM_FONT_SIZE = 0.3
+// The size of the text naming an item drawn as an outline.
+const OUTLINE_LABEL_SIZE = 0.1
+// Outlines drawn as an ellipse rather than a rectangle.
+const ROUND_TYPES: ReadonlySet<string> = new Set(['tree', 'shrub', 'plant'])
+
+// The outline an item of a type SimpleDraw has none for is drawn as: a rectangle,
+// or for a plant an ellipse, of its footprint, outlined as the shape tools draw
+// one, unfilled.
+function labelledOutline (o: JsonObject, id: string): JsonObject {
+  const [x, y] = o.position as [number, number]
+  return {
+    id,
+    type: 'item',
+    itemType: ROUND_TYPES.has(o.type as string) ? 'ellipse' : 'oblong',
+    x,
+    y,
+    angle: angleOf(typeof o.rotation === 'number' ? o.rotation : 0),
+    draft: false,
+    width: o.width as number,
+    length: o.depth as number,
+    itemAttributes: { lineWidth: 0.01, strokeColor: '#000000', fillOpacity: 0 }
+  }
+}
 
 // A file-residue `elements` entry kept so far: its place in `elements`, and its array.
 export interface Kept { index: number, list: ElementArray, el: JsonObject }
@@ -699,7 +722,27 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
     } else if (s.list === 'items') {
       const itemId = usable(s) ? ids.take(s.id) : ids.own(s.id, PREFIX_OF.items, s.by, s.id)
       if (!itemIds.has(s.index)) itemIds.set(s.index, itemId)
-      const type = sdTypeOf(s.el)!
+      const type = sdTypeOf(s.el)
+      if (type === undefined) {
+        // A type SimpleDraw has none for: an outline of the footprint, with a text
+        // naming it, centred on it and attached.
+        const place = placeOf(s)
+        const raw = (read.asRead.items as Json[])[place.index]
+        const named = isString(s.el.name) ? s.el.name : isJsonObject(raw) && isString(raw.type) ? raw.type : String(s.el.type)
+        elements[itemId] = labelledOutline(s.el, itemId)
+        own(itemId, s.id)
+        made(itemId, s, { x: 'position', y: 'position' })
+        const textId = ids.fresh('t', `${s.id}.label`)
+        const [x, y] = s.el.position as [number, number]
+        elements[textId] = {
+          id: textId, type: 'text', x, y, draft: false, content: named, fontSize: OUTLINE_LABEL_SIZE, angle: 0, color: '#000000',
+          attachment: { target: itemId, kind: 'centerOffset', params: { x: 0, y: 0 }, deps: [itemId] }
+        }
+        own(textId, s.id)
+        made(textId, s, { x: 'position', y: 'position' })
+        lines.push({ key: 'item-no-type', ...place })
+        continue
+      }
       const it = rebuildItem(s.el, itemId, type, ictx)
       elements[itemId] = it
       own(itemId, s.id)

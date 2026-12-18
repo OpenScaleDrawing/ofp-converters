@@ -93,6 +93,34 @@ export default function suite (): Case[] {
         check(own.byId.get('l-FloorOpen1')?.type === 'line' && own.byId.has(hash('l', 'l-FloorOpen1:2')), `line 1 of l-FloorOpen1: ${show([...own.byId.keys()])}`)
         c.count(2)
       }
+    },
+    {
+      // An item of a type SimpleDraw has none for: an unfilled rectangle (an ellipse
+      // for a plant) of its footprint, with a text 0.1 m tall naming it, attached at
+      // its centre, turned as OFP's clockwise degrees turn into SimpleDraw's
+      // anticlockwise radians. The name is the item's own, else its type as the file wrote it,
+      // before any repair.
+      id: 'import-kinds/labelled-outlines',
+      run (c) {
+        const r = imported(ofpFile({
+          items: [
+            { id: 'rug-1', type: 'rug', position: [1, 2], width: 2, depth: 1.5, rotation: 90 },
+            { id: 'tree-1', type: 'tree', position: [-3, 4], width: 1, depth: 1, name: 'Oak' },
+            { id: 'bag-1', type: 'beanBag', position: [5, 5], width: 0.8, depth: 0.8 }
+          ]
+        }), 'three items with no SimpleDraw type')
+        const outline = (id: string, itemType: string, x: number, y: number, angle: number, width: number, length: number): JsonObject =>
+          ({ id, type: 'item', itemType, x, y, angle, draft: false, width, length, itemAttributes: { lineWidth: 0.01, strokeColor: '#000000', fillOpacity: 0 } })
+        const label = (id: string, target: string, content: string, x: number, y: number): JsonObject =>
+          ({ id, type: 'text', x, y, draft: false, content, fontSize: 0.1, angle: 0, color: '#000000', attachment: { target, kind: 'centerOffset', params: { x: 0, y: 0 }, deps: [target] } })
+        same('the rug', r.byId.get(hash('i', 'rug-1')), outline(hash('i', 'rug-1'), 'oblong', 1, 2, -Math.PI / 2, 2, 1.5))
+        same('its label', r.byId.get(hash('t', 'rug-1.label')), label(hash('t', 'rug-1.label'), hash('i', 'rug-1'), 'rug', 1, 2))
+        same('the tree', r.byId.get(hash('i', 'tree-1'))?.itemType, 'ellipse')
+        same('its label', r.byId.get(hash('t', 'tree-1.label'))?.content, 'Oak')
+        same('an unknown type\'s label', r.byId.get(hash('t', 'bag-1.label'))?.content, 'beanBag')
+        same('items drawn as outlines', r.lines.get('item-no-type'), ['rug-1', 'tree-1', 'bag-1'])
+        c.count(3)
+      }
     }
   ]
 }

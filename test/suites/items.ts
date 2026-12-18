@@ -1004,8 +1004,10 @@ export default function suite (s: SuiteContext): Case[] {
           ],
           worktops: [{ id: 'worktop-1', polygon: { outer: rectangle(-0.7, 5, 0.7, 7) } }]
         }), 'what is not converted yet')
-        check(show(back.notes.notConverted.map(n => [n.list, n.id]).sort()) === show([['items', 'i-NyElec0001'], ['items', 'i-NyEmpt0001'], ['items', 'i-NyRadi0001'], ['items', 'i-NyTv000001'], ['worktops', 'worktop-1']]), `not converted: ${show(back.notes.notConverted)}`)
-        check(show(itemsOf(back.simpledraw).map(x => x.id)) === show(['i-NyBed00001']), `items written: ${show(itemsOf(back.simpledraw))}`)
+        // A type SimpleDraw has none for (a tv, or `other` with no catalogue id) is
+        // drawn as a labelled outline; SimpleDraw's own electrical symbol is not yet.
+        check(show(back.notes.notConverted.map(n => [n.list, n.id]).sort()) === show([['items', 'i-NyElec0001'], ['items', 'i-NyRadi0001'], ['worktops', 'worktop-1']]), `not converted: ${show(back.notes.notConverted)}`)
+        check(show(itemsOf(back.simpledraw).map(x => [x.id, x.itemType])) === show([['i-NyTv000001', 'oblong'], ['i-NyBed00001', 'bed'], ['i-NyEmpt0001', 'oblong']]), `items written: ${show(itemsOf(back.simpledraw))}`)
         c.count(5)
       }
     }
