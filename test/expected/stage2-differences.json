@@ -641,7 +641,7 @@
     "direction": "export",
     "element": "i-MOxdT5H8gW",
     "field": "finish",
-    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, SimpleDraw's answer 30); stage 2 wrote a finish only where the item stored a colour"
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
   },
   {
     "sample": "13",
@@ -655,7 +655,7 @@
     "direction": "export",
     "element": "i-66h-re90fS",
     "field": "finish",
-    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, SimpleDraw's answer 30); stage 2 wrote a finish only where the item stored a colour"
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
   },
   {
     "sample": "13",
@@ -669,7 +669,7 @@
     "direction": "export",
     "element": "i-jlJHS6nrFh",
     "field": "finish",
-    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, SimpleDraw's answer 30); stage 2 wrote a finish only where the item stored a colour"
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
   },
   {
     "sample": "13",
@@ -697,7 +697,7 @@
     "direction": "export",
     "element": "i-ck5IZSMxNR",
     "field": "finish",
-    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, SimpleDraw's answer 30); stage 2 wrote a finish only where the item stored a colour"
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
   },
   {
     "sample": "13",
@@ -725,7 +725,7 @@
     "direction": "export",
     "element": "i-R2cGIuARIP",
     "field": "finish",
-    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, SimpleDraw's answer 30); stage 2 wrote a finish only where the item stored a colour"
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
   },
   {
     "sample": "13",
@@ -739,7 +739,7 @@
     "direction": "export",
     "element": "i--l3z1o9ht_",
     "field": "finish",
-    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, SimpleDraw's answer 30); stage 2 wrote a finish only where the item stored a colour"
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
   },
   {
     "sample": "13",
@@ -921,14 +921,14 @@
     "direction": "export",
     "element": "i-1PnJLVxe7H",
     "field": "finish",
-    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the surface: #D8B589 by default, which no 3D style key feeds, SimpleDraw's answer 30); stage 2 wrote a finish only where the item stored a colour"
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the surface: #D8B589 by default, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
   },
   {
     "sample": "13",
     "direction": "export",
     "element": "i-kGs_G_lljD",
     "field": "finish",
-    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the surface: #D8B589 by default, which no 3D style key feeds, SimpleDraw's answer 30); stage 2 wrote a finish only where the item stored a colour"
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the surface: #D8B589 by default, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
   },
   {
     "sample": "15",
@@ -1194,7 +1194,7 @@
     "direction": "export",
     "element": "i-ZtMp3HimXH",
     "field": "finish",
-    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, SimpleDraw's answer 30); stage 2 wrote a finish only where the item stored a colour"
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
   },
   {
     "sample": "17",
@@ -2328,7 +2328,7 @@
     "direction": "export",
     "element": "i--mGGnhLeJM",
     "field": "finish",
-    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, SimpleDraw's answer 30); stage 2 wrote a finish only where the item stored a colour"
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
   },
   {
     "sample": "32",
@@ -2412,7 +2412,7 @@
     "direction": "export",
     "element": "i-oDguwwo7lz",
     "field": "finish",
-    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, SimpleDraw's answer 30); stage 2 wrote a finish only where the item stored a colour"
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
   },
   {
     "sample": "32",
@@ -2685,49 +2685,49 @@
     "direction": "export",
     "element": "i-D3frsOvNM8",
     "field": "finish",
-    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the body: white by default, which no 3D style key feeds, SimpleDraw's answer 30); stage 2 wrote a finish only where the item stored a colour"
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the body: white by default, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
   },
   {
     "sample": "15",
     "direction": "export",
     "element": "i-I0YQHMIZEa",
     "field": "finish",
-    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the surface: black by default, which no 3D style key feeds, SimpleDraw's answer 30); stage 2 wrote a finish only where the item stored a colour"
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the surface: black by default, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
   },
   {
     "sample": "15",
     "direction": "export",
     "element": "i-Dxda5GVMki",
     "field": "finish",
-    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the body: black by default, which no 3D style key feeds, SimpleDraw's answer 30); stage 2 wrote a finish only where the item stored a colour"
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the body: black by default, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
   },
   {
     "sample": "15",
     "direction": "export",
     "element": "i-m6JOOf46tg",
     "field": "finish",
-    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the body: white by default, which no 3D style key feeds, SimpleDraw's answer 30); stage 2 wrote a finish only where the item stored a colour"
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the body: white by default, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
   },
   {
     "sample": "15",
     "direction": "export",
     "element": "i-qRLPKeTAQ-",
     "field": "finish",
-    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the body: slategrey by default, which no 3D style key feeds, SimpleDraw's answer 30); stage 2 wrote a finish only where the item stored a colour"
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the body: slategrey by default, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
   },
   {
     "sample": "15",
     "direction": "export",
     "element": "i-sNJTmW_ivy",
     "field": "finish",
-    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the body: white by default, which no 3D style key feeds, SimpleDraw's answer 30); stage 2 wrote a finish only where the item stored a colour"
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the body: white by default, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
   },
   {
     "sample": "15",
     "direction": "export",
     "element": "i-UwBCbD7Q2B",
     "field": "finish",
-    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the body: white by default, which no 3D style key feeds, SimpleDraw's answer 30); stage 2 wrote a finish only where the item stored a colour"
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the body: white by default, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
   },
   {
     "sample": "17",
@@ -3392,7 +3392,7 @@
     "direction": "export",
     "element": "i-0VmBOsgrlx",
     "field": "finish",
-    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, SimpleDraw's answer 30); stage 2 wrote a finish only where the item stored a colour"
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
   },
   {
     "sample": "29",
@@ -3427,7 +3427,7 @@
     "direction": "export",
     "element": "i-cb5uJFTyCQ",
     "field": "finish",
-    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, SimpleDraw's answer 30); stage 2 wrote a finish only where the item stored a colour"
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
   },
   {
     "sample": "29",
@@ -3483,7 +3483,7 @@
     "direction": "export",
     "element": "i-Sy3IXpCPIP",
     "field": "finish",
-    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, SimpleDraw's answer 30); stage 2 wrote a finish only where the item stored a colour"
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
   },
   {
     "sample": "29",
@@ -3511,7 +3511,7 @@
     "direction": "export",
     "element": "i-T_VP3FTd4J",
     "field": "finish",
-    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, SimpleDraw's answer 30); stage 2 wrote a finish only where the item stored a colour"
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
   },
   {
     "sample": "29",
@@ -3539,7 +3539,7 @@
     "direction": "export",
     "element": "i-jNKmVQB8KD",
     "field": "finish",
-    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, SimpleDraw's answer 30); stage 2 wrote a finish only where the item stored a colour"
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
   },
   {
     "sample": "29",
@@ -3567,7 +3567,7 @@
     "direction": "export",
     "element": "i-D6c0JQuxAw",
     "field": "finish",
-    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, SimpleDraw's answer 30); stage 2 wrote a finish only where the item stored a colour"
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
   },
   {
     "sample": "29",
@@ -3602,42 +3602,42 @@
     "direction": "export",
     "element": "i-ZwS-EkS7nx",
     "field": "finish",
-    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the surface: #D8B589 by default, which no 3D style key feeds, SimpleDraw's answer 30); stage 2 wrote a finish only where the item stored a colour"
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the surface: #D8B589 by default, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
   },
   {
     "sample": "29",
     "direction": "export",
     "element": "i-JkZEZ00x1y",
     "field": "finish",
-    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the surface: #D8B589 by default, which no 3D style key feeds, SimpleDraw's answer 30); stage 2 wrote a finish only where the item stored a colour"
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the surface: #D8B589 by default, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
   },
   {
     "sample": "29",
     "direction": "export",
     "element": "i-6ViTLSnevX",
     "field": "finish",
-    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the surface: black by default, which no 3D style key feeds, SimpleDraw's answer 30); stage 2 wrote a finish only where the item stored a colour"
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the surface: black by default, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
   },
   {
     "sample": "29",
     "direction": "export",
     "element": "i-tgC7U8oYp1",
     "field": "finish",
-    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the body: white by default, which no 3D style key feeds, SimpleDraw's answer 30); stage 2 wrote a finish only where the item stored a colour"
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the body: white by default, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
   },
   {
     "sample": "29",
     "direction": "export",
     "element": "i-o87UaSez6t",
     "field": "finish",
-    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the body: black by default, which no 3D style key feeds, SimpleDraw's answer 30); stage 2 wrote a finish only where the item stored a colour"
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the body: black by default, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
   },
   {
     "sample": "29",
     "direction": "export",
     "element": "i-VEMalGYo51",
     "field": "finish",
-    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the body: white by default, which no 3D style key feeds, SimpleDraw's answer 30); stage 2 wrote a finish only where the item stored a colour"
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the body: white by default, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
   },
   {
     "sample": "32",
@@ -3651,14 +3651,14 @@
     "direction": "export",
     "element": "i-8xOvqVSb2f",
     "field": "finish",
-    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the surface: #D8B589 by default, which no 3D style key feeds, SimpleDraw's answer 30); stage 2 wrote a finish only where the item stored a colour"
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the surface: #D8B589 by default, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
   },
   {
     "sample": "32",
     "direction": "export",
     "element": "i-voi-A0vhBZ",
     "field": "finish",
-    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the surface: #D8B589 by default, which no 3D style key feeds, SimpleDraw's answer 30); stage 2 wrote a finish only where the item stored a colour"
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the surface: #D8B589 by default, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
   },
   {
     "sample": "36",
@@ -4316,7 +4316,7 @@
     "direction": "export",
     "element": "i-0VmBOsgrlx",
     "field": "finish",
-    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, SimpleDraw's answer 30); stage 2 wrote a finish only where the item stored a colour"
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
   },
   {
     "sample": "36",
@@ -4351,7 +4351,7 @@
     "direction": "export",
     "element": "i-cb5uJFTyCQ",
     "field": "finish",
-    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, SimpleDraw's answer 30); stage 2 wrote a finish only where the item stored a colour"
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
   },
   {
     "sample": "36",
@@ -4407,7 +4407,7 @@
     "direction": "export",
     "element": "i-Sy3IXpCPIP",
     "field": "finish",
-    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, SimpleDraw's answer 30); stage 2 wrote a finish only where the item stored a colour"
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
   },
   {
     "sample": "36",
@@ -4435,7 +4435,7 @@
     "direction": "export",
     "element": "i-T_VP3FTd4J",
     "field": "finish",
-    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, SimpleDraw's answer 30); stage 2 wrote a finish only where the item stored a colour"
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
   },
   {
     "sample": "36",
@@ -4463,7 +4463,7 @@
     "direction": "export",
     "element": "i-jNKmVQB8KD",
     "field": "finish",
-    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, SimpleDraw's answer 30); stage 2 wrote a finish only where the item stored a colour"
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
   },
   {
     "sample": "36",
@@ -4491,7 +4491,7 @@
     "direction": "export",
     "element": "i-D6c0JQuxAw",
     "field": "finish",
-    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, SimpleDraw's answer 30); stage 2 wrote a finish only where the item stored a colour"
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
   },
   {
     "sample": "36",
@@ -4526,41 +4526,41 @@
     "direction": "export",
     "element": "i-ZwS-EkS7nx",
     "field": "finish",
-    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the surface: #D8B589 by default, which no 3D style key feeds, SimpleDraw's answer 30); stage 2 wrote a finish only where the item stored a colour"
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the surface: #D8B589 by default, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
   },
   {
     "sample": "36",
     "direction": "export",
     "element": "i-JkZEZ00x1y",
     "field": "finish",
-    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the surface: #D8B589 by default, which no 3D style key feeds, SimpleDraw's answer 30); stage 2 wrote a finish only where the item stored a colour"
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the surface: #D8B589 by default, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
   },
   {
     "sample": "36",
     "direction": "export",
     "element": "i-6ViTLSnevX",
     "field": "finish",
-    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the surface: black by default, which no 3D style key feeds, SimpleDraw's answer 30); stage 2 wrote a finish only where the item stored a colour"
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the surface: black by default, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
   },
   {
     "sample": "36",
     "direction": "export",
     "element": "i-tgC7U8oYp1",
     "field": "finish",
-    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the body: white by default, which no 3D style key feeds, SimpleDraw's answer 30); stage 2 wrote a finish only where the item stored a colour"
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the body: white by default, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
   },
   {
     "sample": "36",
     "direction": "export",
     "element": "i-o87UaSez6t",
     "field": "finish",
-    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the body: black by default, which no 3D style key feeds, SimpleDraw's answer 30); stage 2 wrote a finish only where the item stored a colour"
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the body: black by default, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
   },
   {
     "sample": "36",
     "direction": "export",
     "element": "i-VEMalGYo51",
     "field": "finish",
-    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the body: white by default, which no 3D style key feeds, SimpleDraw's answer 30); stage 2 wrote a finish only where the item stored a colour"
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the body: white by default, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
   }
 ]
