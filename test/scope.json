@@ -242,6 +242,10 @@
   "fingerprint/sensitivity/one-mm": {
     "from": 3
   },
+  "fixtures/import/oracle-values": {
+    "from": 11,
+    "min": 1
+  },
   "fixtures/samples/present": {
     "from": 1,
     "min": 38
