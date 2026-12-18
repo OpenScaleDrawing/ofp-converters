@@ -8,7 +8,7 @@ import { check, fail, type Case, type CaseContext, type SuiteContext } from '../
 import { exporting, importing, notesProblems, samplePaths } from '../lib/convert.ts'
 import { loadSimpleDraw } from '../../src/simpledraw/load.ts'
 import { importOfp } from '../../src/simpledraw/import/index.ts'
-import { disagree, drawnOf, groupsOf, overlappingPairs, overlaps, placesOf, sharedArea, type Drawn, type DrawnSource } from '../../src/simpledraw/stacking.ts'
+import { disagree, drawnOf, groupsOf, overlappingPairs, overlaps, placesOf, sdInFront, sharedArea, type Drawn, type DrawnSource } from '../../src/simpledraw/stacking.ts'
 import { joinedWalls } from '../../src/simpledraw/sections/faces.ts'
 import { STACKING_SAMPLES } from '../../tools/scope-from-kinds.ts'
 import { canonicalJson } from '../../src/util/jcs.ts'
@@ -361,6 +361,51 @@ export default function suite (s: SuiteContext): Case[] {
           sameStacking(r, { [a.id as string]: { order: 1 }, [b.id as string]: {} })
         }
         c.count(pairs.length)
+
+        // A wall colour that names nothing draws white but ranks as black: in front of
+        // grey; tied with black, so the later is in front, and the two differ; one
+        // body with white, so not ordered. Its core stroke is white, and the stored
+        // value is listed.
+        const invalid = { color: 'notacolour' }
+        const grey = roundTrip('an unknown colour over grey', crossing({ id: 'l-AInvld001', width: 0.1, extra: invalid }, { id: 'l-ZGrey0001', width: 0.1, extra: { color: '#808080' } }))
+        sameStacking(grey, { 'l-AInvld001': { order: 1 }, 'l-ZGrey0001': {} })
+        const stroke = elementsOf(grey).find(x => x.id === 'l-AInvld001')?.style
+        check(show(stroke) === show({ stroke: '#ffffff' }), `the unknown colour's stroke is ${show(stroke)}`)
+        sameStacking(roundTrip('an unknown colour tied with black', crossing({ id: 'l-ZInvld001', width: 0.1, extra: invalid }, { id: 'l-ABlack001', width: 0.1, extra: { color: '#000000' } })),
+          { 'l-ABlack001': { order: 1 }, 'l-ZInvld001': {} })
+        sameStacking(roundTrip('an unknown colour over white', crossing({ id: 'l-AInvld002', width: 0.1, extra: invalid }, { id: 'l-ZWhite001', width: 0.1, extra: { color: '#ffffff' } })),
+          { 'l-AInvld002': {}, 'l-ZWhite001': {} })
+        const listed = exporting(crossing({ id: 'l-AInvld001', width: 0.1, extra: invalid }, { id: 'l-ZGrey0001', width: 0.1, extra: { color: '#808080' } }), 'an unknown colour, reported')
+        check(listed.report.sections[1].lines.some(l => l.text.includes('other SimpleDraw-only detail') && (l.ids ?? []).includes('l-AInvld001')), `an unknown colour is not listed: ${listed.reportText}`)
+
+        // Front lines have no colour ordering: of one width, the later (blue) is in
+        // front, though red ranks before blue among back lines; OFP's ids put red in
+        // front, so blue is ordered over it.
+        const front = roundTrip('front lines red and blue', crossing(
+          { id: 'l-ZRed00001', width: 0.1, extra: { color: '#ff0000', displayLayer: 'front' } },
+          { id: 'l-ABlue0001', width: 0.1, extra: { color: '#0000ff', displayLayer: 'front' } }))
+        const fr = (stackingOf(front, 'l-ZRed00001') ?? {}) as JsonObject
+        const fb = (stackingOf(front, 'l-ABlue0001') ?? {}) as JsonObject
+        check(((fb.order ?? 0) as number) > ((fr.order ?? 0) as number) && fb.band === fr.band, `front lines: red ${show(fr)}, blue ${show(fb)}`)
+
+        // A wall of no width is a hairline at its layer's place, the nearest line in
+        // it: a back one behind every item, a front one in front of every item, and
+        // in front of a wider back wall it runs across.
+        const hairline = (layer: JsonObject): JsonObject => drawing({
+          points: [point('p-HairS00001', 0, 0), point('p-HairE00001', 4, 0)],
+          lines: [wallLine('l-HairWall01', 'p-HairS00001', 'p-HairE00001', 0, layer)],
+          items: [item('i-HairSofa01', 'sofa', 2, 0, 2, 0.9)]
+        })
+        check((stackingOf(roundTrip('a front hairline over a sofa', hairline({ displayLayer: 'front' })), 'l-HairWall01') as JsonObject | undefined)?.band === 'front', 'a front hairline over a sofa is not in the front band')
+        sameStacking(roundTrip('a back hairline under a sofa', hairline({})), { 'l-HairWall01': {}, 'i-HairSofa01': {} })
+        sameStacking(roundTrip('a hairline across a wider wall', crossing({ id: 'l-AHair0001', width: 0, extra: { color: '#ff0000' } }, { id: 'l-ZWide0001', width: 0.3 })),
+          { 'l-AHair0001': { order: 1 }, 'l-ZWide0001': {} })
+
+        // An exact tie between a text and an item: the text is in front of the item's
+        // fill, whichever is stored later. (Layer 4 is items, stairs and texts.)
+        const tied = (list: string, place: number): Drawn => ({ list, index: 0, core: { id: list }, pieces: [], layer: 4, size: 2, dark: 0, hue: -1, colour: '#000000', place })
+        check(sdInFront(tied('labels', 1), tied('items', 9)) && !sdInFront(tied('items', 9), tied('labels', 1)), 'a text tied with a later item is not in front of it')
+        check(sdInFront(tied('labels', 9), tied('items', 1)) && !sdInFront(tied('items', 1), tied('labels', 9)), 'a text tied with an earlier item is not in front of it')
       }
     },
     {

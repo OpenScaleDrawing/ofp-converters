@@ -14,11 +14,10 @@
 import { isJsonObject, type Json, type JsonObject } from '../util/json.ts'
 import { add, cross, leftOf, scale, sub, unit, type Vec } from '../util/geometry.ts'
 import { cosDeg, cosRad, roundTo, sinDeg, sinRad } from '../util/round.ts'
-import { ofpColour } from './colour.ts'
-import { OVERLAP_AREA, SWING_ARC_STEPS, TEXT_WIDTH_EM } from './constants.ts'
+import { LENGTH_EPSILON, OVERLAP_AREA, SWING_ARC_STEPS, TEXT_WIDTH_EM } from './constants.ts'
 import { joinedWalls, type JoinedWall } from './sections/faces.ts'
 import { longestLine } from './sections/text.ts'
-import { widthOf } from './sections/walls.ts'
+import { wallColour, widthOf } from './sections/walls.ts'
 import { ELEMENT_ARRAYS } from './load.ts'
 
 // OFP's bands, back to front.
@@ -54,8 +53,9 @@ export interface Drawn {
   // Layer 4: width + length (a text's drawn width + height). Layers 3 and 6: the
   // line's width.
   size: number
-  // Layer 3: darkness and hue as SimpleDraw ranks them (a colour name ranks as
-  // black with no hue), and the colour it draws in, resolved.
+  // Layer 3: darkness and hue as SimpleDraw ranks them (a colour name, or a value
+  // that names no colour, ranks as black with no hue), and the colour it draws in,
+  // resolved (white for a value that names no colour).
   dark: number
   hue: number
   colour: string
@@ -63,6 +63,8 @@ export interface Drawn {
   place: number
   // A staircase of several parts: each part, the first part first.
   parts?: DrawnPart[]
+  // A wall of no width: the line SimpleDraw draws it as, a hairline.
+  line?: [Vec, Vec]
 }
 
 // The input for one OFP element: its list, index and core, and the SimpleDraw
@@ -221,7 +223,9 @@ export function drawnOf (sources: readonly DrawnSource[], walls: readonly Json[]
       const j: JoinedWall | undefined = joined.get(s.core.id as string)
       if (j === undefined || firstWall.get(s.core.id as string) !== s.core) continue
       const { dark, hue } = rank(sd.color)
-      out.push({ ...base, pieces: triangles(j.body), layer: sd.displayLayer === 'front' ? FRONT : BACK, size: widthOf(sd.outsideWidth) + widthOf(sd.insideWidth), dark, hue, colour: ofpColour(sd.color) ?? '#000000' })
+      const size = widthOf(sd.outsideWidth) + widthOf(sd.insideWidth)
+      const hairline = size === 0 && isPoint(s.core.start) && isPoint(s.core.end) ? { line: [s.core.start, s.core.end] as [Vec, Vec] } : {}
+      out.push({ ...base, pieces: triangles(j.body), layer: sd.displayLayer === 'front' ? FRONT : BACK, size, dark, hue, colour: wallColour(sd) ?? '#000000', ...hairline })
     } else if (s.list === 'openings') {
       const pieces = openingPieces(s.core, typeof s.core.wall === 'string' ? firstWall.get(s.core.wall) : undefined)
       out.push({ ...base, pieces, layer: OPENINGS, size: 0 })
@@ -330,19 +334,54 @@ export function sharedArea (a: Vec[][], b: Vec[][]): number {
   return s
 }
 
-export const overlaps = (a: Drawn, b: Drawn): boolean => sharedArea(a.pieces, b.pieces) > OVERLAP_AREA
+// The length of the segment p-q that lies inside one convex piece, at most (each
+// piece clipped in turn, Cyrus-Beck).
+function lengthInside (p: Vec, q: Vec, pieces: readonly Vec[][]): number {
+  let best = 0
+  for (const piece of pieces) {
+    const c = anticlockwise(piece)
+    let t0 = 0
+    let t1 = 1
+    for (let i = 0; i < c.length && t0 <= t1; i++) {
+      const a = c[i]
+      const e = sub(c[(i + 1) % c.length], a)
+      // Inside is to the left of each edge: cross(e, x - a) >= 0 along x = p + t (q - p).
+      const f0 = cross(e, sub(p, a))
+      const df = cross(e, sub(q, p))
+      if (df === 0) {
+        if (f0 < 0) t1 = -1
+      } else if (df > 0) t0 = Math.max(t0, -f0 / df)
+      else t1 = Math.min(t1, -f0 / df)
+    }
+    if (t1 > t0) best = Math.max(best, (t1 - t0) * Math.hypot(q[0] - p[0], q[1] - p[1]))
+  }
+  return best
+}
+
+// Whether two outlines overlap: they share more than OVERLAP_AREA, or, where one is
+// a hairline (a wall of no width), it runs inside the other. Two hairlines only
+// cross.
+export function overlaps (a: Drawn, b: Drawn): boolean {
+  if (a.line !== undefined && b.line !== undefined) return false
+  if (a.line !== undefined) return lengthInside(a.line[0], a.line[1], b.pieces) > LENGTH_EPSILON
+  if (b.line !== undefined) return lengthInside(b.line[0], b.line[1], a.pieces) > LENGTH_EPSILON
+  return sharedArea(a.pieces, b.pieces) > OVERLAP_AREA
+}
 
 // ---- The two orders ---------------------------------------------------------------------
 
 const partsOf = (d: Drawn): DrawnPart[] => d.parts ?? [{ pieces: d.pieces, size: d.size, place: d.place }]
 
-// Whether SimpleDraw draws part `pa` of `a` in front of part `pb` of `b`. An exact
-// tie goes to the later element (TIE_LATER_IN_FRONT).
+// Whether SimpleDraw draws part `pa` of `a` in front of part `pb` of `b`. A text
+// tied with an item is in front of the item's fill, which sits just behind it;
+// any other exact tie goes to the later element (TIE_LATER_IN_FRONT). Front lines
+// have no colour ordering.
 function partInFront (a: Drawn, pa: DrawnPart, b: Drawn, pb: DrawnPart): boolean {
   if (a.layer !== b.layer) return a.layer > b.layer
   if (a.layer === BACK || a.layer === FRONT || a.layer === ITEMS) {
     if (pa.size !== pb.size) return pa.size < pb.size
   }
+  if (a.layer === ITEMS && (a.list === 'labels') !== (b.list === 'labels')) return a.list === 'labels'
   if (a.layer === BACK) {
     if (a.dark !== b.dark) return a.dark < b.dark
     if (a.hue !== b.hue) return a.hue < b.hue

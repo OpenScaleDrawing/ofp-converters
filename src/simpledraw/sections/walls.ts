@@ -48,12 +48,20 @@ export function lineIsZeroLength (line: JsonObject, points: ReadonlyMap<string, 
 
 // ---- Forward --------------------------------------------------------------------
 
+// The colour a wall is drawn in: its own, or white for a stored value that names
+// no colour (the app's flat shader starts from white and ignores what it cannot
+// read); undefined, the default, when it stores none.
+export function wallColour (line: JsonObject): string | undefined {
+  if (line.color === undefined) return undefined
+  return ofpColour(line.color) ?? '#ffffff'
+}
+
 // A wall's core, without its connections (joins.ts): the reference line from start
 // to end, the widths (outside is left of start to end), its colour and its name.
 export function forwardWall (line: JsonObject, start: Vec, end: Vec): JsonObject {
   const wall: JsonObject = { id: line.id as string }
   if (typeof line.name === 'string') wall.name = line.name
-  const stroke = ofpColour(line.color)
+  const stroke = wallColour(line)
   if (stroke !== undefined) wall.style = { stroke }
   wall.start = [start[0], start[1]]
   wall.end = [end[0], end[1]]

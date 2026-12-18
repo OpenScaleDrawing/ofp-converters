@@ -940,10 +940,12 @@ becomes one OFP dimension `of` the wall, id `<line id>.primary`, `.secondary` or
 
 SimpleDraw draws by layer: back lines (narrower, then darker, then by hue, in
 front), then items, stairs and texts as one layer (smaller `width + length` in
-front), then doors and windows, then front lines. OFP draws by band, `order`,
-larger area first, then id. `stacking.ts` works out both for every two elements
-whose drawn outlines share more than `OVERLAP_AREA`: walls as joined, footprints,
-an opening's hole and its leaves' swings, a text's drawn box.
+front), then doors and windows, then front lines (narrower in front, with no colour
+ordering). OFP draws by band, `order`, larger area first, then id. `stacking.ts`
+works out both for every two elements whose drawn outlines share more than
+`OVERLAP_AREA`: walls as joined, footprints, an opening's hole and its leaves'
+swings, a text's drawn box. A wall of no width is a hairline, the nearest line in
+its layer, and overlaps an outline it runs inside.
 
 - **Groups.** Overlapping elements chain into groups. A group in which any pair
   disagrees has every element corrected, never just the pair, since lifting one
@@ -953,8 +955,10 @@ an opening's hole and its leaves' swings, a text's drawn box.
   groups and the import's report use the same function, so a file the converter
   wrote reports nothing.
 - **Colours.** SimpleDraw ranks colours from their hex only: a colour name ranks as
-  black with no hue, though it draws in its colour.
-- **Exact ties** go to the later element, as the rebuild already assumes.
+  black with no hue, though it draws in its colour. A wall colour that names nothing
+  ranks as black too, but draws white, so its core stroke is white.
+- **Exact ties** go to the later element, as the rebuild already assumes, except
+  that a text tied with an item is in front of the item's fill.
 - **Staircases.** SimpleDraw ranks each part of a staircase as an item of its own;
   OFP has one `order` for the staircase. A staircase is compared with another
   element by the parts that overlap it, and ranked in its group so that each
