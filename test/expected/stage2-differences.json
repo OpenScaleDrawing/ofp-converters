@@ -614,5 +614,600 @@
     "element": "t-hrhwFrLprg",
     "field": "size",
     "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "13",
+    "direction": "export",
+    "element": "i--LEVmcRgb0",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height: the item's own, else the drawing's 3D style, else FR 11.9's default, here 0.6 m for a bed); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "13",
+    "direction": "export",
+    "element": "i--LEVmcRgb0",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the frame: the bed frame's default #D8B589, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "13",
+    "direction": "export",
+    "element": "i-MOxdT5H8gW",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height: the item's own, else the drawing's 3D style, else FR 11.9's default, here 0.5 m for a sideTable); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "13",
+    "direction": "export",
+    "element": "i-MOxdT5H8gW",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: carcassColor, lightgrey by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "13",
+    "direction": "export",
+    "element": "i-66h-re90fS",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height: the item's own, else the drawing's 3D style, else FR 11.9's default, here 1.8 m for a wardrobe); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "13",
+    "direction": "export",
+    "element": "i-66h-re90fS",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: carcassColor, lightgrey by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "13",
+    "direction": "export",
+    "element": "i-jlJHS6nrFh",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height: the item's own, else the drawing's 3D style, else FR 11.9's default, here 0.9 m for a drawers); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "13",
+    "direction": "export",
+    "element": "i-jlJHS6nrFh",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: carcassColor, lightgrey by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "13",
+    "direction": "export",
+    "element": "i-9T73QJwPLu",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the upholstery: the upholstery default SaddleBrown, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "13",
+    "direction": "export",
+    "element": "i-zsR6GCFe69",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the upholstery: the upholstery default SaddleBrown, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "13",
+    "direction": "export",
+    "element": "i-ck5IZSMxNR",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height: the item's own, else the drawing's 3D style, else FR 11.9's default, here 2.1 m for a shelves); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "13",
+    "direction": "export",
+    "element": "i-ck5IZSMxNR",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: carcassColor, lightgrey by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "13",
+    "direction": "export",
+    "element": "i-1PnJLVxe7H",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height: the item's own, else the drawing's 3D style, else FR 11.9's default, here 0.8 (fixed) m for a table); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "13",
+    "direction": "export",
+    "element": "i-kGs_G_lljD",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height: the item's own, else the drawing's 3D style, else FR 11.9's default, here 0.4 m for a coffeeTable); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "13",
+    "direction": "export",
+    "element": "i-R2cGIuARIP",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height: the item's own, else the drawing's 3D style, else FR 11.9's default, here 0.85 m for a sideboard); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "13",
+    "direction": "export",
+    "element": "i-R2cGIuARIP",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: carcassColor, lightgrey by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "13",
+    "direction": "export",
+    "element": "i--l3z1o9ht_",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height: the item's own, else the drawing's 3D style, else FR 11.9's default, here 2.15 m for a cupboard); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "13",
+    "direction": "export",
+    "element": "i--l3z1o9ht_",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: carcassColor, lightgrey by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "13",
+    "direction": "export",
+    "element": "i-joYYR1FgSw",
+    "field": "width",
+    "reason": "mapping 10.2 (a bath sits along a wall, with the wall at local +x: OFP width = SD length, depth = SD width, rotation = 90 - angle in degrees, so its back faces 12 o'clock); stage 2 used the furniture frame, which puts the bath's back on the wrong side"
+  },
+  {
+    "sample": "13",
+    "direction": "export",
+    "element": "i-joYYR1FgSw",
+    "field": "depth",
+    "reason": "mapping 10.2 (a bath sits along a wall, with the wall at local +x: OFP width = SD length, depth = SD width, rotation = 90 - angle in degrees, so its back faces 12 o'clock); stage 2 used the furniture frame, which puts the bath's back on the wrong side"
+  },
+  {
+    "sample": "13",
+    "direction": "export",
+    "element": "i-joYYR1FgSw",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height: the item's own, else the drawing's 3D style, else FR 11.9's default, here 0.5 m for a bath); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "13",
+    "direction": "export",
+    "element": "i-joYYR1FgSw",
+    "field": "rotation",
+    "reason": "mapping 10.2 (a bath sits along a wall, with the wall at local +x: OFP width = SD length, depth = SD width, rotation = 90 - angle in degrees, so its back faces 12 o'clock); stage 2 used the furniture frame, which puts the bath's back on the wrong side"
+  },
+  {
+    "sample": "13",
+    "direction": "export",
+    "element": "i-joYYR1FgSw",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the body: sanitarywareColor, white by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "13",
+    "direction": "export",
+    "element": "i-P6O-4uqoEL",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height: the item's own, else the drawing's 3D style, else FR 11.9's default, here 2 m for a shower); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "13",
+    "direction": "export",
+    "element": "i-P6O-4uqoEL",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the body: sanitarywareColor, white by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "13",
+    "direction": "export",
+    "element": "i-7m_ph90Vgv",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the body: sanitarywareColor, white by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "13",
+    "direction": "export",
+    "element": "i-9K5HQ35csc",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height: the item's own, else the drawing's 3D style, else FR 11.9's default, here 0.8 m for a sink); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "13",
+    "direction": "export",
+    "element": "i-9K5HQ35csc",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the body: sanitarywareColor, white by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "13",
+    "direction": "export",
+    "element": "t-P430tFXBp7",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "13",
+    "direction": "export",
+    "element": "t-V2MaVCbaEl",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "13",
+    "direction": "export",
+    "element": "t-Arr3DVhrye",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "13",
+    "direction": "export",
+    "element": "t-UF1TW2V3vn",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "13",
+    "direction": "export",
+    "element": "t-rDeSvWrTkB",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "13",
+    "direction": "export",
+    "element": "t-T0ouFcIIe9",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "13",
+    "direction": "export",
+    "element": "t-aMk_9piqwz",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "13",
+    "direction": "export",
+    "element": "t-bNttlLk_7s",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "13",
+    "direction": "export",
+    "element": "t-JX-0UEz-fj",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "13",
+    "direction": "export",
+    "element": "t-NuBS3hSb-D",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "13",
+    "direction": "export",
+    "element": "t-0zKmmcRAgK",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "13",
+    "direction": "export",
+    "element": "t-h-37nLZODl",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "13",
+    "direction": "export",
+    "element": "t-DtIDqPrXPS",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "13",
+    "direction": "export",
+    "element": "t-UKH7VqeGZi",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "13",
+    "direction": "export",
+    "element": "t-4D0vSUrDDD",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "15",
+    "direction": "export",
+    "element": "l-7CiMW7X8ML",
+    "field": "connections",
+    "reason": "mapping 5.3 (two walls sharing a point id meet in a corner, stated once, on the later wall in lines); stage 2 stated the same four corners on the earlier wall of each pair, which joins the same ends"
+  },
+  {
+    "sample": "15",
+    "direction": "export",
+    "element": "l-E2Mi5wZLkK",
+    "field": "connections",
+    "reason": "mapping 5.3 (two walls sharing a point id meet in a corner, stated once, on the later wall in lines); stage 2 stated the same four corners on the earlier wall of each pair, which joins the same ends"
+  },
+  {
+    "sample": "15",
+    "direction": "export",
+    "element": "l-VY1XVPXn7p",
+    "field": "connections",
+    "reason": "mapping 5.3 (two walls sharing a point id meet in a corner, stated once, on the later wall in lines); stage 2 stated the same four corners on the earlier wall of each pair, which joins the same ends"
+  },
+  {
+    "sample": "15",
+    "direction": "export",
+    "element": "l-FoKhS4JUWp",
+    "field": "connections",
+    "reason": "mapping 5.3 (two walls sharing a point id meet in a corner, stated once, on the later wall in lines); stage 2 stated the same four corners on the earlier wall of each pair, which joins the same ends"
+  },
+  {
+    "sample": "15",
+    "direction": "export",
+    "element": "i-D2vlpLvrzk",
+    "field": "height",
+    "reason": "mapping 10.3 (a kitchen unit's height is its resolved SimpleDraw height, this drawing's counterHeight 0.92 m, less the 0.03 m worktop slab, since OFP's units exclude the worktop; P16); stage 2 wrote no height"
+  },
+  {
+    "sample": "15",
+    "direction": "export",
+    "element": "i-D2vlpLvrzk",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the door: cabinetDoorColor, this drawing's #556b2f, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "15",
+    "direction": "export",
+    "element": "i-mGziGgYzxs",
+    "field": "height",
+    "reason": "mapping 10.3 (a kitchen unit's height is its resolved SimpleDraw height, this drawing's counterHeight 0.92 m, less the 0.03 m worktop slab, since OFP's units exclude the worktop; P16); stage 2 wrote no height"
+  },
+  {
+    "sample": "15",
+    "direction": "export",
+    "element": "i-mGziGgYzxs",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the door: cabinetDoorColor, this drawing's #556b2f, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "15",
+    "direction": "export",
+    "element": "i-YhOaObBXP2",
+    "field": "height",
+    "reason": "mapping 10.3 (a kitchen unit's height is its resolved SimpleDraw height, this drawing's counterHeight 0.92 m, less the 0.03 m worktop slab, since OFP's units exclude the worktop; P16); stage 2 wrote no height"
+  },
+  {
+    "sample": "15",
+    "direction": "export",
+    "element": "i-YhOaObBXP2",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the door: cabinetDoorColor, this drawing's #556b2f, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "15",
+    "direction": "export",
+    "element": "i-D3frsOvNM8",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height: the item's own, else the drawing's 3D style, else FR 11.9's default, here 0.9 (fixed) m for a dishwasher); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "15",
+    "direction": "export",
+    "element": "i-I0YQHMIZEa",
+    "field": "elevation",
+    "reason": "mapping 10.3 (base gives elevation, the resolved value: a stovetop sits at counterHeight, this drawing's 0.92 m, FR 11.9); stage 2 wrote no elevation, which reads as the floor"
+  },
+  {
+    "sample": "15",
+    "direction": "export",
+    "element": "i-Dxda5GVMki",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height: the item's own, else the drawing's 3D style, else FR 11.9's default, here 0.9 m for a oven); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "15",
+    "direction": "export",
+    "element": "i-fGgH_IZzkq",
+    "field": "height",
+    "reason": "mapping 10.3 (a kitchen unit's height is its resolved SimpleDraw height, this drawing's counterHeight 0.92 m, less the 0.03 m worktop slab, since OFP's units exclude the worktop; P16); stage 2 wrote no height"
+  },
+  {
+    "sample": "15",
+    "direction": "export",
+    "element": "i-fGgH_IZzkq",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the door: cabinetDoorColor, this drawing's #556b2f, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "15",
+    "direction": "export",
+    "element": "i-m6JOOf46tg",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height: the item's own, else the drawing's 3D style, else FR 11.9's default, here 1.8 m for a fridgeFreezer); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "15",
+    "direction": "export",
+    "element": "i-ooGNEIlNEt",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height: the item's own, else the drawing's 3D style, else FR 11.9's default, here 0.72 (wallCabinetHeight) m for a wallCabinet); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "15",
+    "direction": "export",
+    "element": "i-ooGNEIlNEt",
+    "field": "elevation",
+    "reason": "mapping 10.3 (base gives elevation, the resolved value: a wall cabinet sits at wallCabinetBase, 1.25 m by default, FR 11.9); stage 2 wrote no elevation, which reads as the floor"
+  },
+  {
+    "sample": "15",
+    "direction": "export",
+    "element": "i-ooGNEIlNEt",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the door: cabinetDoorColor, this drawing's #556b2f, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "15",
+    "direction": "export",
+    "element": "i-qRLPKeTAQ-",
+    "field": "elevation",
+    "reason": "mapping 10.3 (base gives elevation, the resolved value: an extractor hood sits at 1.8 m by default, FR 11.9); stage 2 wrote no elevation, which reads as the floor"
+  },
+  {
+    "sample": "15",
+    "direction": "export",
+    "element": "i-GAKVqZA4Nz",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height: the item's own, else the drawing's 3D style, else FR 11.9's default, here 0.72 (wallCabinetHeight) m for a wallCabinet); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "15",
+    "direction": "export",
+    "element": "i-GAKVqZA4Nz",
+    "field": "elevation",
+    "reason": "mapping 10.3 (base gives elevation, the resolved value: a wall cabinet sits at wallCabinetBase, 1.25 m by default, FR 11.9); stage 2 wrote no elevation, which reads as the floor"
+  },
+  {
+    "sample": "15",
+    "direction": "export",
+    "element": "i-cs6Sm-7z-M",
+    "field": "height",
+    "reason": "mapping 10.3 (a kitchen unit's height is its resolved SimpleDraw height, its own 0.95 m, less the 0.03 m worktop slab, since OFP's units exclude the worktop; P16); stage 2 copied SimpleDraw's height, which includes the slab"
+  },
+  {
+    "sample": "15",
+    "direction": "export",
+    "element": "i-cs6Sm-7z-M",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the door: cabinetDoorColor, this drawing's #556b2f, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "15",
+    "direction": "export",
+    "element": "i-sNJTmW_ivy",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height: the item's own, else the drawing's 3D style, else FR 11.9's default, here 0.9 (fixed) m for a washingMachine); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "15",
+    "direction": "export",
+    "element": "i-UwBCbD7Q2B",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height: the item's own, else the drawing's 3D style, else FR 11.9's default, here 0.9 (fixed) m for a tumbleDryer); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "15",
+    "direction": "export",
+    "element": "i-D2vlpLvrzk.worktop",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 10.3 and P16 (one worktop per run of kitchen cabinets and sinks, at the units' top, in their resolved worktop colour, with SimpleDraw's 0.03 m slab as OFP's default thickness); stage 2 wrote no worktops"
+  },
+  {
+    "sample": "15",
+    "direction": "export",
+    "element": "i-fGgH_IZzkq.worktop",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 10.3 and P16 (one worktop per run of kitchen cabinets and sinks, at the units' top, in their resolved worktop colour, with SimpleDraw's 0.03 m slab as OFP's default thickness); stage 2 wrote no worktops"
+  },
+  {
+    "sample": "15",
+    "direction": "export",
+    "element": "i-cs6Sm-7z-M.worktop",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 10.3 and P16 (one worktop per run of kitchen cabinets and sinks, at the units' top, in their resolved worktop colour, with SimpleDraw's 0.03 m slab as OFP's default thickness); stage 2 wrote no worktops"
+  },
+  {
+    "sample": "17",
+    "direction": "export",
+    "element": "l-Wv403uyI1L",
+    "field": "connections",
+    "reason": "mapping 5.3 (two walls sharing a point id meet in a corner, stated once, on the later wall in lines); stage 2 stated the same four corners on the earlier wall of each pair, which joins the same ends"
+  },
+  {
+    "sample": "17",
+    "direction": "export",
+    "element": "l-sS3l3EbC_K",
+    "field": "connections",
+    "reason": "mapping 5.3 (two walls sharing a point id meet in a corner, stated once, on the later wall in lines); stage 2 stated the same four corners on the earlier wall of each pair, which joins the same ends"
+  },
+  {
+    "sample": "17",
+    "direction": "export",
+    "element": "l-viLFXhC69-",
+    "field": "connections",
+    "reason": "mapping 5.3 (two walls sharing a point id meet in a corner, stated once, on the later wall in lines); stage 2 stated the same four corners on the earlier wall of each pair, which joins the same ends"
+  },
+  {
+    "sample": "17",
+    "direction": "export",
+    "element": "l-ZXJ4qAt0-h",
+    "field": "connections",
+    "reason": "mapping 5.3 (two walls sharing a point id meet in a corner, stated once, on the later wall in lines); stage 2 stated the same four corners on the earlier wall of each pair, which joins the same ends"
+  },
+  {
+    "sample": "17",
+    "direction": "export",
+    "element": "li-c0HhFka8wP",
+    "field": "sillHeight",
+    "reason": "mapping 7.3 (base gives sillHeight, the resolved value always written: 0.8 m with no base, since OFP's default is 0.9); stage 2 left it out, which reads as 0.9, scorecard row 54 (Correct, but A did not know the 0.8 m default)"
+  },
+  {
+    "sample": "17",
+    "direction": "export",
+    "element": "li-c0HhFka8wP",
+    "field": "insetFace",
+    "reason": "mapping 7.3 (a window whose offset is no further out than outsideWidth is measured from the left face: inset = outsideWidth - offset); stage 2 measured from the right face, which is the reference line in this wall (no insideWidth), so both put the frame in the same place, scorecard rows 52 and 53 (the two readings coincide where the wall has no insideWidth)"
+  },
+  {
+    "sample": "17",
+    "direction": "export",
+    "element": "li-c0HhFka8wP",
+    "field": "finish",
+    "reason": "mapping 7.3 and revision 20 item 1 (the frame colour is written whenever the window or the drawing's 3D style sets one: this drawing's windowColor #333333); stage 2 wrote no finish, which other readers draw in their own frame colour"
+  },
+  {
+    "sample": "17",
+    "direction": "export",
+    "element": "li-Z0lTRutfta",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "17",
+    "direction": "export",
+    "element": "i-ZtMp3HimXH",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: carcassColor, lightgrey by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "17",
+    "direction": "export",
+    "element": "i-1y2aUBJtfE",
+    "field": "width",
+    "reason": "mapping 10.2 (a bath sits along a wall, with the wall at local +x: OFP width = SD length, depth = SD width, rotation = 90 - angle in degrees, so its back faces 12 o'clock); stage 2 used the furniture frame, which puts the bath's back on the wrong side"
+  },
+  {
+    "sample": "17",
+    "direction": "export",
+    "element": "i-1y2aUBJtfE",
+    "field": "depth",
+    "reason": "mapping 10.2 (a bath sits along a wall, with the wall at local +x: OFP width = SD length, depth = SD width, rotation = 90 - angle in degrees, so its back faces 12 o'clock); stage 2 used the furniture frame, which puts the bath's back on the wrong side"
+  },
+  {
+    "sample": "17",
+    "direction": "export",
+    "element": "i-1y2aUBJtfE",
+    "field": "rotation",
+    "reason": "mapping 10.2 (a bath sits along a wall, with the wall at local +x: OFP width = SD length, depth = SD width, rotation = 90 - angle in degrees, so its back faces 12 o'clock); stage 2 used the furniture frame, which puts the bath's back on the wrong side"
+  },
+  {
+    "sample": "17",
+    "direction": "export",
+    "element": "i-1y2aUBJtfE",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the body: sanitarywareColor, white by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
   }
 ]
