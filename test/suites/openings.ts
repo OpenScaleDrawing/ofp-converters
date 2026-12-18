@@ -550,7 +550,7 @@ export default function suite (s: SuiteContext): Case[] {
         sameItem('grey finish, no style', imported(ofpWith([ofpDoor({ swingSide: 'left', finish: { color: '#808080' } })]), 'a grey door'), item('door', { hinge: 'right', opening: 'outward', offset: 0 }))
         // A gate with no height is OFP's default for a gate, the lower of 2.0 m and its
         // wall's height: the wall's own, else its level's (the first level when it
-        // names none). The wall's height and the levels themselves are not carried, so
+        // names none or one the file lacks). The wall's height and the levels themselves are not carried, so
         // only the gate's line item is compared here.
         const gate = (wall: JsonObject, extra: JsonObject = {}): Json => {
           const doc = ofpWith([{ ...ofpDoor({ swingSide: 'left' }), kind: 'gate' }], extra, { leftWidth: 0.3, rightWidth: 0, ...wall })
@@ -562,7 +562,13 @@ export default function suite (s: SuiteContext): Case[] {
         sameItem('a gate in a 2.6 m wall', gate({ height: 2.6 }), gateOf())
         sameItem('a gate on a first level 1.5 m high', gate({}, { levels: [{ id: 'lv1', height: 1.5 }, { id: 'lv2', height: 1.8 }] }), gateOf(1.5))
         sameItem('a gate on a level 1.8 m high', gate({ level: 'lv2' }, { levels: [{ id: 'lv1', height: 1.5 }, { id: 'lv2', height: 1.8 }] }), gateOf(1.8))
-        c.count(4)
+        // OFP's first level is the lowest (levels out of order are sorted by
+        // elevation, the list's order kept between equal ones), and a level the file
+        // lacks is read as none named.
+        sameItem('a gate whose wall names no level, levels out of order', gate({}, { levels: [{ id: 'up', elevation: 3, height: 3 }, { id: 'gr', elevation: 0, height: 1.5 }] }), gateOf(1.5))
+        sameItem('a gate whose wall names no level, two at one elevation', gate({}, { levels: [{ id: 'up', elevation: 3, height: 3 }, { id: 'a', height: 1.5 }, { id: 'b', height: 1.8 }] }), gateOf(1.5))
+        sameItem('a gate whose wall names a level the file lacks', gate({ level: 'nope' }, { levels: [{ id: 'up', elevation: 3, height: 3 }, { id: 'gr', elevation: 0, height: 1.5 }] }), gateOf(1.5))
+        c.count(7)
         // An id without SimpleDraw's form is hashed from the OFP id.
         sameItem('a door named d1', imported(ofpWith([{ ...ofpDoor({ swingSide: 'left' }), id: 'd1' }]), 'a door named d1'),
           { ...item('door', { hinge: 'right', opening: 'outward', offset: 0 }), id: hash('li', 'd1') })
