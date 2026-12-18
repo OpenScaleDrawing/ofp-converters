@@ -249,6 +249,19 @@ function tokenCase (units: string): Case {
       const tu = textOf(bg.simpledraw, 't-TkUnknown1')
       check(tu.content === '{x}{sl}{wl}{W}' && tu.reference === 'i-TkBed00001' && !bg.notes.changed.includes('t-TkUnknown1'),
         `with its bed deleted, t-TkUnknown1 is ${show(tu)}, listed as changed: ${String(bg.notes.changed.includes('t-TkUnknown1'))}`)
+      // A template naming a shape kept whole in the file residue (here a bed of no
+      // width, kept whole, which the file is then edited to make an oblong) is left
+      // as its residue gives it: a shape's tokens come with the shapes.
+      const held = roundTrip('a text naming an item kept whole', widthsDrawing('m', [-1]))
+      const hd = ofpOf(held)
+      const entry = ((hd.extensions as JsonObject).simpledraw as JsonObject).elements as JsonObject[]
+      entry[0].itemType = 'oblong'
+      entry[0].width = 1
+      const hl = (hd.labels as JsonObject[])[0]
+      ;(residueOf(hl)!.set as JsonObject)['/t-TkPin00000/content'] = 'A {a}'
+      const hb = importOfp(hd)
+      const ht = hb.ok ? textOf(hb.simpledraw, 't-TkPin00000') : undefined
+      check(ht !== undefined && ht.content === 'A {a}' && ht.reference === 'i-TkPin00000', `a template naming a shape kept whole: ${show(hb.ok ? ht : hb.reason)}`)
     }
   }
 }

@@ -72,6 +72,10 @@ export function formatLength (metres: number, units: string): string {
 const SHAPE_TYPES = new Set(['oblong', 'ellipse', 'grid', 'trapezoid'])
 const SHAPE_TOKENS = new Set(['a', 'p', 'b', 't', 'sl', 'sr', 's'])
 
+// Whether an element is a shape, some of whose tokens are read from its outline,
+// which is converted with the shapes.
+export const isShape = (el: JsonObject): boolean => el.type === 'item' && typeof el.itemType === 'string' && SHAPE_TYPES.has(el.itemType)
+
 // What a door's `{h}` shows: its own height, else the drawing's default, at most
 // the wall's top; an arch's apex, its height clamped to the arch's range.
 function doorTokenHeight (door: JsonObject, ctx: TokenContext): number {
@@ -88,7 +92,7 @@ function tokenValue (token: string, el: JsonObject, ctx: TokenContext): number |
     if (SHAPE_TOKENS.has(token)) {
       // Areas, perimeters and a trapezoid's sides are computed from the shape's
       // outline, which is converted with the shapes.
-      if (typeof el.itemType === 'string' && SHAPE_TYPES.has(el.itemType)) throw new Error(`the {${token}} token of a shape is not converted yet`)
+      if (isShape(el)) throw new Error(`the {${token}} token of a shape is not converted yet`)
       return undefined
     }
     const v = token === 'w' ? el.width : token === 'l' || token === 'h' ? el.length : undefined

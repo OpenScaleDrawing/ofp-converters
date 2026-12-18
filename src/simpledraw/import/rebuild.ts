@@ -18,7 +18,7 @@ import { ALSO_COVERS, CanonicalError, fingerprint, type ElementKind, type ReadEl
 import { POINT_SHARING } from '../constants.ts'
 import { rebuildPoint, rebuildWall } from '../sections/walls.ts'
 import { rebuildText, rotationTooLarge } from '../sections/text.ts'
-import { hasReference, shownContent, tokenContext, tokensShownAsTyped } from '../sections/tokens.ts'
+import { hasReference, isShape, referenced, shownContent, tokenContext, tokensShownAsTyped } from '../sections/tokens.ts'
 import { openingContext, rebuildOpening, type RebuiltHost } from '../sections/openings.ts'
 import { itemContext, rebuildItem, sdTypeOf, type ItemContext } from '../sections/items.ts'
 import { absorbedColour, ofpUnit, worktopOver, worktopRuns, type OfpUnit } from '../sections/worktops.ts'
@@ -607,7 +607,9 @@ function checkAttachments (file: JsonObject, notes: RebuildNotes): void {
 // with no reference, and is listed as changed, as when another tool edits the
 // label. A template whose element is still in the file, of a kind that fills every
 // token the label showed filled, stays, and shows that element's sizes now; so does
-// one that fills no token, whose text is the label's.
+// one that fills no token, whose text is the label's. A template naming a shape kept
+// in the file residue is left as its residue gives it: what a shape's tokens show
+// comes with the shapes.
 function checkReferences (file: JsonObject, rebuilt: ById, madeFrom: ReadonlyMap<string, MadeFrom>, notes: RebuildNotes): void {
   if (refusals(file).length > 0) return
   const ctx = tokenContext(loadView(file).view)
@@ -616,6 +618,8 @@ function checkReferences (file: JsonObject, rebuilt: ById, madeFrom: ReadonlyMap
     const from = madeFrom.get(t.id as string)
     const core = Object.hasOwn(rebuilt, t.id as string) ? rebuilt[t.id as string] : undefined
     if (from === undefined || from.list !== 'labels' || core === undefined) continue
+    const el = referenced(t, ctx)
+    if (el !== undefined && isShape(el)) continue
     const label = core.content as string
     const shown = shownContent(t, ctx)
     if (tokensShownAsTyped(shown) <= tokensShownAsTyped(label)) continue
