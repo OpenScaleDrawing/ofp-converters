@@ -453,7 +453,12 @@ function attachedItemMoved (): Case {
       const hosted = clone(other)
       hosted.walls = [{ id: 'w-1', start: [-2, 0], end: [2, 0] }]
       hosted.items = [{ id: 'i-OtBed00001', type: 'basin', width: 0.5, depth: 0.4, host: { wall: 'w-1', position: 1, face: 'left' } }]
-      const t4 = importOfp(hosted)
+      let t4: ReturnType<typeof importOfp>
+      try {
+        t4 = importOfp(hosted)
+      } catch (e) {
+        fail(`a label on a hosted item stopped the import: ${String(e)}`)
+      }
       check(t4.ok && t4.notes.notConverted.some(n => n.id === 't-OtLabel001'), `a label on a hosted item: ${show(t4.ok ? t4.notes.notConverted : t4.reason)}`)
       // `follows: "position"` written out is the default: the label converts.
       const follows = clone(other)
