@@ -622,9 +622,10 @@ context: the units family (`ft` and `in` are imperial: 80 in doors, 32 in sills,
   the inside (right) face, so the inset is never negative. Its sill is always
   written (OFP's default is 0.9 m, SimpleDraw's 0.8 m). One with no panes is a
   doorway with its sill and height.
-- **Colours.** A leaf's or frame's resolved colour is written as its finish, except
-  SimpleDraw's own grey leaf or white frame, which is left out: an opening with no
-  finish is rebuilt with that colour.
+- **Colours.** A leaf's or frame's resolved colour is written as its finish whenever
+  the element or the drawing's 3D style sets one, SimpleDraw's own grey or white
+  included. It is left out only when nothing sets it, and an opening with no finish
+  is rebuilt with the drawing's default, so it follows the drawing's style.
 - **Back.** The rebuild writes what the door and window tools write (`width`,
   `hinge`, `opening`, `offset` for a door; `offset` and `segments` for a window),
   plus each value that is not the drawing's default. Heights within 0.0001 m of the

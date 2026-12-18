@@ -300,9 +300,10 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
-      // A door's leaf colour and a window's frame colour are written when they are
-      // not SimpleDraw's own (grey, white): from the element, or from the drawing's
-      // 3D style. Each comes back exactly.
+      // A door's leaf colour and a window's frame colour are written whenever the
+      // element or the drawing's 3D style sets one, even to SimpleDraw's own grey or
+      // white; only a leaf or frame whose colour nothing sets carries none. Each
+      // comes back exactly.
       id: 'openings/colours',
       run (c) {
         const leaf = (attrs: JsonObject, extra: JsonObject = {}): JsonObject | undefined =>
@@ -310,13 +311,16 @@ export default function suite (s: SuiteContext): Case[] {
         const frame = (attrs: JsonObject, extra: JsonObject = {}): JsonObject | undefined =>
           opening(roundTrips(onWall([window_('li-OpWin00001', attrs)], { outsideWidth: 0.3 }, extra), `a window ${show(attrs)} ${show(extra)}`), 'li-OpWin00001').finish as JsonObject | undefined
         check(leaf({}) === undefined, `a default door: ${show(leaf({}))}`)
-        check(leaf({ colors3d: { leaf: 'grey' } }) === undefined, 'a door whose leaf is grey, named')
+        check(show(leaf({ colors3d: { leaf: 'grey' } })) === show({ color: '#808080' }), 'a door whose leaf is grey, named')
         check(show(leaf({ colors3d: { leaf: 'Red' } })) === show({ color: '#ff0000' }), 'a red door')
         check(show(leaf({}, { drawingStyle3d: { doorLeafColor: '#00ff00' } })) === show({ color: '#00ff00' }), 'a door in a green style')
-        check(leaf({ colors3d: { leaf: '#808080' } }, { drawingStyle3d: { doorLeafColor: '#00ff00' } }) === undefined, 'a grey door in a green style')
+        check(show(leaf({ colors3d: { leaf: '#808080' } }, { drawingStyle3d: { doorLeafColor: '#00ff00' } })) === show({ color: '#808080' }), 'a grey door in a green style')
+        check(show(leaf({}, { drawingStyle3d: { doorLeafColor: 'grey' } })) === show({ color: '#808080' }), 'a door in a grey style')
         check(frame({}) === undefined, 'a default window')
+        check(show(frame({ colors3d: { frame: 'white' } })) === show({ color: '#ffffff' }), 'a window whose frame is white, named')
         check(show(frame({}, { drawingStyle3d: { windowColor: 'black' } })) === show({ color: '#000000' }), 'a window in a black style')
-        c.count(7)
+        check(show(frame({}, { drawingStyle3d: { windowColor: '#FFFFFF' } })) === show({ color: '#ffffff' }), 'a window in a white style')
+        c.count(10)
       }
     },
     {
@@ -459,14 +463,18 @@ export default function suite (s: SuiteContext): Case[] {
           sameItem(what, imported(ofpWith([o], {}, widths), what), want)
           c.count(1)
         }
-        // In a drawing whose 3D style colours leaves green, a door with no finish is
-        // SimpleDraw's own grey, written out; one finished green is left to the style.
+        // In a drawing whose 3D style colours leaves green, a door with no finish
+        // follows the style; one finished green is left to the style too; one finished
+        // grey is written out.
         const styled = (finish: JsonObject | undefined): JsonObject => {
           const doc = ofpWith([ofpDoor({ swingSide: 'left', ...(finish ? { finish } : {}) })], { extensions: { simpledraw: { set: { '/drawingStyle3d': { doorLeafColor: '#00ff00' } } } } })
           return imported(doc, 'a door in a green style')
         }
-        sameItem('no finish, green style', styled(undefined), item('door', { hinge: 'right', opening: 'outward', offset: 0, colors3d: { leaf: '#808080' } }))
+        sameItem('no finish, green style', styled(undefined), item('door', { hinge: 'right', opening: 'outward', offset: 0 }))
         sameItem('green finish, green style', styled({ color: '#00FF00' }), item('door', { hinge: 'right', opening: 'outward', offset: 0 }))
+        sameItem('grey finish, green style', styled({ color: '#808080' }), item('door', { hinge: 'right', opening: 'outward', offset: 0, colors3d: { leaf: '#808080' } }))
+        // With no style, grey is the drawing's default: left to it.
+        sameItem('grey finish, no style', imported(ofpWith([ofpDoor({ swingSide: 'left', finish: { color: '#808080' } })]), 'a grey door'), item('door', { hinge: 'right', opening: 'outward', offset: 0 }))
         // An id without SimpleDraw's form is hashed from the OFP id.
         sameItem('a door named d1', imported(ofpWith([{ ...ofpDoor({ swingSide: 'left' }), id: 'd1' }]), 'a door named d1'),
           { ...item('door', { hinge: 'right', opening: 'outward', offset: 0 }), id: hash('li', 'd1') })

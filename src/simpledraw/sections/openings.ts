@@ -21,11 +21,14 @@ const attrsOf = (li: JsonObject): JsonObject => (isJsonObject(li.itemAttributes)
 // ---- The drawing's defaults --------------------------------------------------------
 
 // What a door's or window's absent 3D values resolve to in a drawing: by its units
-// family, and its 3D style's leaf and frame colours, as the app loads them.
+// family, and its 3D style's leaf and frame colours, as the app loads them, and
+// whether the style sets each.
 export interface OpeningContext {
   imperial: boolean
   leafColour: string
   frameColour: string
+  leafStyled: boolean
+  frameStyled: boolean
 }
 
 const SYSTEM_LEAF = 'grey'
@@ -35,11 +38,13 @@ const SYSTEM_FRAME = 'white'
 // the load would remove is read as absent.
 export function openingContext (header: JsonObject): OpeningContext {
   const style = isJsonObject(header.drawingStyle3d) ? header.drawingStyle3d : {}
-  const colour = (k: string, d: string): string => (isLoadableColour(style[k]) ? style[k] as string : d)
+  const styled = (k: string): boolean => isLoadableColour(style[k])
   return {
     imperial: header.units === 'ft' || header.units === 'in',
-    leafColour: colour('doorLeafColor', SYSTEM_LEAF),
-    frameColour: colour('windowColor', SYSTEM_FRAME)
+    leafColour: styled('doorLeafColor') ? style.doorLeafColor as string : SYSTEM_LEAF,
+    frameColour: styled('windowColor') ? style.windowColor as string : SYSTEM_FRAME,
+    leafStyled: styled('doorLeafColor'),
+    frameStyled: styled('windowColor')
   }
 }
 
@@ -129,15 +134,15 @@ const resolvedBase = (li: JsonObject, ctx: OpeningContext): number => {
 }
 
 // The colour core holds for a door's leaf or a window's frame: the resolved one,
-// left out when it is SimpleDraw's own (grey for a leaf, white for a frame), so a
+// left out only when neither the element nor the drawing's 3D style sets it, so a
 // leaf or frame whose colour nobody chose carries none.
 function finishOf (li: JsonObject, ctx: OpeningContext): JsonObject | undefined {
   const window = li.itemType === 'window'
   const slot = window ? 'frame' : 'leaf'
   const colours = attrsOf(li).colors3d
   const own = isJsonObject(colours) ? colours[slot] : undefined
+  if (own === undefined && !(window ? ctx.frameStyled : ctx.leafStyled)) return undefined
   const resolved = own ?? (window ? ctx.frameColour : ctx.leafColour)
-  if (colourKey(resolved) === colourKey(window ? SYSTEM_FRAME : SYSTEM_LEAF)) return undefined
   const color = ofpColour(resolved)
   return color === undefined ? undefined : { color }
 }
@@ -341,11 +346,10 @@ const lengthBack = (raw: number, forward: (c: number) => number, want: number): 
   shortest(raw, c => roundLength(forward(c)) === roundLength(want))
 
 // A colour slot, written when core's colour differs from the drawing's default; an
-// absent finish is SimpleDraw's own colour.
-function colourSlot (o: JsonObject, slot: string, system: string, drawing: string): JsonObject | undefined {
+// absent finish is the drawing's default.
+function colourSlot (o: JsonObject, slot: string, drawing: string): JsonObject | undefined {
   const finish = isJsonObject(o.finish) ? ofpColour(o.finish.color) : undefined
-  const want = finish ?? ofpColour(system)!
-  return colourKey(want) === colourKey(drawing) ? undefined : { [slot]: want }
+  return finish === undefined || colourKey(finish) === colourKey(drawing) ? undefined : { [slot]: finish }
 }
 
 // The line item an OFP opening gives, as the tools write one, with the id given,
@@ -368,7 +372,7 @@ export function rebuildOpening (o: JsonObject, id: string, host: RebuiltHost, ct
     const height = isNumber(o.height) ? o.height : o.kind === 'window' ? 1.2 : 2.0
     if (differs(sill, windowBase(ctx))) a.base = sill
     if (differs(height, windowHeight(ctx))) a.height = height
-    const c = colourSlot(o, 'frame', SYSTEM_FRAME, ctx.frameColour)
+    const c = colourSlot(o, 'frame', ctx.frameColour)
     if (c !== undefined) a.colors3d = c
     return li
   }
@@ -400,7 +404,7 @@ export function rebuildOpening (o: JsonObject, id: string, host: RebuiltHost, ct
   if (p !== 50) a.percentOpen = p
   if (o.glazed === true) a.glazed = true
   if (differs(height, doorHeight(ctx))) a.height = height
-  const c = colourSlot(o, 'leaf', SYSTEM_LEAF, ctx.leafColour)
+  const c = colourSlot(o, 'leaf', ctx.leafColour)
   if (c !== undefined) a.colors3d = c
   return li
 }
