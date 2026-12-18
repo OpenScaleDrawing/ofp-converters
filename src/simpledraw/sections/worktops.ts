@@ -64,6 +64,25 @@ const sameFrame = (a: number, b: number): boolean => {
   return Math.min(d, 90 - d) <= WORKTOP_FRAME + 1e-9
 }
 
+// A frame as a signed turn from another, a quarter turn being no turn: from -45 up to
+// 45 degrees.
+const frameFrom = (frame: number, from: number): number => ((((frame - from) % 90) + 135) % 90) - 45
+
+// Frames that may share an outline: each within WORKTOP_FRAME of their middle.
+const FRAME_SPREAD = 2 * (WORKTOP_FRAME + 1e-9)
+
+// The frame footprints share, if they can: the middle of their frames, when every
+// one is within WORKTOP_FRAME of it. Measured from the least frame, so that it does
+// not depend on their order.
+function frameOf (fps: readonly Footprint[]): number | undefined {
+  const from = Math.min(...fps.map(f => f.frame))
+  const turns = fps.map(f => frameFrom(f.frame, from))
+  const lo = Math.min(...turns)
+  const hi = Math.max(...turns)
+  if (hi - lo > FRAME_SPREAD) return undefined
+  return ((((from + (lo + hi) / 2) % 90) + 90) % 90)
+}
+
 // The footprint's corners, in the drawing's axes.
 const cornersOf = (f: Footprint): Pt[] => [[f.x0, f.y0], [f.x1, f.y0], [f.x1, f.y1], [f.x0, f.y1]].map(p => turn(p as Pt, -f.frame))
 
@@ -99,16 +118,30 @@ function groups<T> (items: readonly T[], joins: (a: T, b: T) => boolean): T[][] 
 
 export interface Outline { outer: Pt[], holes: Pt[][] }
 
-// The values in clusters, in order, none wider than `tol`: a cluster takes each
-// next value no more than `tol` above its first. Each value's cluster by its value.
+// The values in clusters, in order, none wider than `tol`: the values in order are
+// split at their widest gap, and each part again, until no part is wider than
+// `tol`. So where a cut falls depends on the gaps, not on where a cluster starts:
+// two values close together stay together unless the values round them spread
+// further than `tol` with no wider gap between. Of gaps equally wide, the cut is at
+// the one nearest the middle of the part. Each value's cluster by its value.
 function clusters (values: readonly number[], tol: number): Map<number, number[]> {
-  const sorted = [...new Set(values)].sort((a, b) => a - b)
   const out = new Map<number, number[]>()
-  let cluster: number[] = []
-  for (const v of sorted) {
-    if (cluster.length === 0 || v - cluster[0] > tol) cluster = []
-    cluster.push(v)
-    out.set(v, cluster)
+  const parts = [[...new Set(values)].sort((a, b) => a - b)]
+  for (let part = parts.pop(); part !== undefined; part = parts.pop()) {
+    if (part.length === 0) continue
+    if (part.at(-1)! - part[0] <= tol) {
+      for (const v of part) out.set(v, part)
+      continue
+    }
+    const middle = (part[0] + part.at(-1)!) / 2
+    let cut = 0
+    for (let i = 1; i < part.length - 1; i++) {
+      const gap = part[i + 1] - part[i]
+      const best = part[cut + 1] - part[cut]
+      const nearer = Math.abs((part[i] + part[i + 1]) / 2 - middle) < Math.abs((part[cut] + part[cut + 1]) / 2 - middle)
+      if (gap > best + 1e-12 || (gap >= best - 1e-12 && nearer)) cut = i
+    }
+    parts.push(part.slice(0, cut + 1), part.slice(cut + 1))
   }
   return out
 }
@@ -122,8 +155,8 @@ const signedArea = (ring: readonly Pt[]): number =>
 // only at a point).
 export function outlineOf (fps: readonly Footprint[]): Outline | undefined {
   if (fps.length === 0) return undefined
-  const frame = fps[0].frame
-  if (fps.some(f => !sameFrame(f.frame, frame))) return undefined
+  const frame = frameOf(fps)
+  if (frame === undefined) return undefined
   const inOne = fps.map(f => inFrame(f, frame))
   // Edges that nearly meet are moved apart onto their cluster's ends, lower edges to
   // its least value and upper edges to its greatest, so that gaps close and every
@@ -225,10 +258,17 @@ export function forwardWorktops (items: readonly JsonObject[], ctx: ItemContext,
     ofp.push(u)
   }
   const order = new Map(units.map((u, i) => [u.id, i]))
-  // Tops within WORKTOP_ELEVATION_TOLERANCE are one top: the import's own test.
-  const tops = clusters(units.map(u => u.top), WORKTOP_ELEVATION_TOLERANCE + LENGTH_EPSILON)
-  const topOf = (u: SdUnit): number => tops.get(u.top)![0]
-  let plan = groups(units, (a, b) => topOf(a) === topOf(b) && colourKey(a.colour) === colourKey(b.colour) && meet(a.fp, b.fp))
+  // Units that meet in one worktop colour are split by top and by frame, each among
+  // themselves alone: tops within WORKTOP_ELEVATION_TOLERANCE are one top (the
+  // import's own test), and frames are one frame when each is within WORKTOP_FRAME
+  // of their middle. Those of one top and one frame that meet are a run.
+  let plan = groups(units, (a, b) => colourKey(a.colour) === colourKey(b.colour) && meet(a.fp, b.fp)).flatMap(touching => {
+    const tops = clusters(touching.map(u => u.top), WORKTOP_ELEVATION_TOLERANCE + LENGTH_EPSILON)
+    const from = Math.min(...touching.map(u => u.fp.frame))
+    const frames = clusters(touching.map(u => frameFrom(u.fp.frame, from)), FRAME_SPREAD)
+    const partOf = (u: SdUnit): string => `${tops.get(u.top)![0]} ${frames.get(frameFrom(u.fp.frame, from))![0]}`
+    return groups(touching, (a, b) => partOf(a) === partOf(b) && meet(a.fp, b.fp))
+  }).sort((a, b) => order.get(a[0].id)! - order.get(b[0].id)!)
   for (;;) {
     const made = plan.map(run => {
       const outline = outlineOf(run.map(u => u.fp))

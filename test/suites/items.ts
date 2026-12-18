@@ -391,7 +391,18 @@ export default function suite (s: SuiteContext): Case[] {
           item('i-DfUnitC001', 'kitchenCabinet', 0.6, -0.3, 1.2, 0.6, { unitType: 'hinged door', doors: 1 })
         ]), 'a unit proud on two sides')
         sameWorktops('a unit proud on two sides', list(proud, 'worktops'), [{ id: 'i-DfUnitA001.worktop', outer: rectangle(0, -0.6, 1.204, 0.604), colour: '#708090' }])
-        c.count(3)
+        // A 0.0015 m gap at a joint with another edge 0.0036 m short of it: A x 0 to
+        // 0.6, y 0 to 0.6; B x 0.6015 to 1.2015 beside it; C behind A, x 0 to 0.5964,
+        // y 0.6 to 1.2. The joint's two edges stay together and close; C's edge is
+        // left as a 0.0036 m step. One worktop, an L: x 0 to 1.2015 along the front,
+        // C's 0.5964 at the back.
+        const step = roundTrips(drawing([
+          cabinet('i-DfUnitA002', 0.3, 0.3),
+          cabinet('i-DfUnitB002', 0.9015, 0.3),
+          item('i-DfUnitC002', 'kitchenCabinet', 0.2982, 0.9, 0.5964, 0.6, { unitType: 'hinged door', doors: 1 })
+        ]), 'a joint beside a step')
+        sameWorktops('a joint beside a step', list(step, 'worktops'), [{ id: 'i-DfUnitA002.worktop', outer: [[0, 0], [1.2015, 0], [1.2015, 0.6], [0.5964, 0.6], [0.5964, 1.2], [0, 1.2]], colour: '#708090' }])
+        c.count(4)
       }
     },
     {
@@ -406,7 +417,21 @@ export default function suite (s: SuiteContext): Case[] {
           check(coreOf(r, 'i-WfSink0002').rotation === rotation, `the sink unit: ${show(coreOf(r, 'i-WfSink0002'))}`)
           sameWorktops(`units at 0 and ${rotation}`, list(r, 'worktops'), [{ id: 'i-WfUnit0001.worktop', outer: rectangle(1.7, 0.7, 3.1, 1.3), colour: '#708090' }])
         }
-        c.count(2)
+        // Three units at rotations 0.001, 0 and 359.999: the outer two are 0.002°
+        // apart, but each is within 0.001° of the middle one, so they are one run
+        // whichever comes first, and get one worktop, x 1.3 to 3.1, y 0.7 to 1.3.
+        const three = [
+          item('i-WfUnit0003', 'kitchenCabinet', 1.5, 1, 0.4, 0.6, { unitType: 'hinged door', doors: 1 }, { angle: -1e-5 }),
+          cabinet('i-WfUnit0001', 2, 1),
+          item('i-WfSink0002', 'kitchenSink', 2.7, 1, 0.8, 0.6, { doors: 2 }, { angle: 1e-5 })
+        ]
+        for (const order of [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]) {
+          const units = order.map(k => three[k])
+          const what = `units at 0.001, 0 and 359.999 in the order ${show(units.map(u => u.id))}`
+          const r = roundTrips(drawing(units), what)
+          sameWorktops(what, list(r, 'worktops'), [{ id: `${units[0].id as string}.worktop`, outer: rectangle(1.3, 0.7, 3.1, 1.3), colour: '#708090' }])
+        }
+        c.count(8)
       }
     },
     {
@@ -433,7 +458,12 @@ export default function suite (s: SuiteContext): Case[] {
           const ws = list(roundTrips(drawing([cabinet('i-WtUnit0001', 0), cabinet('i-WtUnit0002', 0.6, 0, attrs)]), `a unit ${what}`), 'worktops')
           check(show(ws.map(w => [w.id, w.elevation])) === show([['i-WtUnit0001.worktop', undefined]]), `a unit ${what}: worktops ${show(ws)}`)
         }
-        c.count(2)
+        // A unit elsewhere in the drawing does not decide it: with a third unit 0.89995
+        // m tall at (8, 8), touching neither, the two still share one worktop, and the
+        // third has its own.
+        const far = list(roundTrips(drawing([cabinet('i-WtUnit0001', 0), cabinet('i-WtUnit0002', 0.6, 0, { height: 0.90008 }), cabinet('i-WtUnit0003', 8, 8, { height: 0.89995 })]), 'a unit elsewhere'), 'worktops')
+        check(show(far.map(w => [w.id, w.elevation])) === show([['i-WtUnit0001.worktop', undefined], ['i-WtUnit0003.worktop', 0.89995]]), `a unit elsewhere: worktops ${show(far)}`)
+        c.count(3)
       }
     },
     {
@@ -442,7 +472,12 @@ export default function suite (s: SuiteContext): Case[] {
       run (c) {
         const ws = list(roundTrips(drawing([cabinet('i-WtUnit0001', 0), cabinet('i-WtUnit0002', 0.6, 0, { height: 0.90011 })]), 'a unit 0.90011 m tall'), 'worktops')
         check(show(ws.map(w => [w.id, w.elevation])) === show([['i-WtUnit0001.worktop', undefined], ['i-WtUnit0002.worktop', 0.90011]]), `a unit 0.90011 m tall: worktops ${show(ws)}`)
-        c.count(1)
+        // Three in a row at 0.9, 0.90006 and 0.90016: each within 0.0001 m of the next,
+        // but 0.00016 m from end to end, so not one top. They part at the wider step:
+        // the first two share a worktop at 0.9, the third has one at 0.90016.
+        const chain = list(roundTrips(drawing([cabinet('i-WtUnit0001', 0), cabinet('i-WtUnit0002', 0.6, 0, { height: 0.90006 }), cabinet('i-WtUnit0003', 1.2, 0, { height: 0.90016 })]), 'tops 0.9, 0.90006 and 0.90016'), 'worktops')
+        check(show(chain.map(w => [w.id, w.elevation])) === show([['i-WtUnit0001.worktop', undefined], ['i-WtUnit0003.worktop', 0.90016]]), `tops 0.9, 0.90006 and 0.90016: worktops ${show(chain)}`)
+        c.count(2)
       }
     },
     {
