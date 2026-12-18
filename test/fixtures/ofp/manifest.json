@@ -13,7 +13,7 @@
   "conformance/repair-unknown-enum.json": "3b9421c03df3db9f111c8b1906ee63d751bbbe447a0dafded61f64c1b1c69fc4",
   "examples/01-single-room.json": "123462e089080a763f1d07f545f285691648b45a2dcefaada171df5d1fff9553",
   "examples/02-open-plan-flat.json": "8435ca2f7bbcfa16b40351ecfc138fa6ed1fe4a5950a4b69422b95ddb8688b50",
-  "examples/03-two-level-house.json": "ffba16aa9c2cc1f78c9106ce1d2f2cff73cf6dfa1b6026e3a99a689d6990d4fe",
+  "examples/03-two-level-house.json": "57850398384c6449a9307ee187cb34c1d23557a12d012881cf11a7ace52d3aea",
   "examples/04-basic-shed-base.json": "668ee5dbbdf275200d87efbb3ce6081abbad29092152d691a089ec8154975145",
   "package.json": "dfecb9ec594f2e23e6407d5c3bc2bb24cce5d51f4938171cfe4456f4903543f9",
   "schema/openfloorplan-0.0.1.schema.json": "21ce409336909c65821feef2dc6aff56253a263ee2565986d45129ed43d3d682",
