@@ -36,23 +36,29 @@ function notYet (list: string, el: Json): boolean {
 
 // The OFP elements of a file that this build does not convert: list, index, id
 // and kind. A top-level array OFP does not define holds no OFP elements. An
-// opening is converted only on a wall that is: the repair that drops one whose
-// wall is missing comes later in the build.
+// opening is converted only on a wall that is, the first wall with its id (OFP:
+// a reference resolves to the first of two elements with one id): the repair that
+// drops one whose wall is missing comes later in the build.
 export function unlandedOfpElements (doc: unknown): OfpElementRef[] {
   const out: OfpElementRef[] = []
   const openings: OfpElementRef[] = []
-  const walls = new Set<string>()
+  // The first wall with each id, and whether it converts.
+  const walls = new Map<string, boolean>()
   for (const el of ofpKinds(doc)) {
     if (el.kinds.some(k => k.startsWith('unknown:list-'))) continue
     const kind = el.kinds.find(k => !LANDED_OFP.has(k))
+    let converts = false
     if (kind !== undefined) out.push({ list: el.list, index: el.index, id: el.id, kind })
     else if (el.list !== 'views' && notYet(el.list, (doc as Record<string, Json[]>)[el.list][el.index])) out.push({ list: el.list, index: el.index, id: el.id, kind: el.kinds[0] })
-    else if (el.list === 'walls' && el.id !== undefined) walls.add(el.id)
-    else if (el.list === 'openings') openings.push({ list: el.list, index: el.index, id: el.id, kind: el.kinds[0] })
+    else {
+      converts = true
+      if (el.list === 'openings') openings.push({ list: el.list, index: el.index, id: el.id, kind: el.kinds[0] })
+    }
+    if (el.list === 'walls' && el.id !== undefined && !walls.has(el.id)) walls.set(el.id, converts)
   }
   for (const o of openings) {
     const wall = ((doc as Record<string, Json[]>).openings[o.index] as Record<string, Json>).wall
-    if (typeof wall !== 'string' || !walls.has(wall)) out.push(o)
+    if (typeof wall !== 'string' || walls.get(wall) !== true) out.push(o)
   }
   return out.sort((a, b) => listRank(doc, a.list) - listRank(doc, b.list) || a.index - b.index)
 }

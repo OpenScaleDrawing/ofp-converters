@@ -555,6 +555,28 @@ export default function suite (s: SuiteContext): Case[] {
           check(back.notes.notConverted.some(n => n.list === 'openings' && n.id === 'li-OpOther001'), `${what}: not converted ${show(back.notes.notConverted)}`)
         }
         c.count(5)
+        // Two walls with one id: the opening's wall is the first of them, as OFP
+        // resolves a reference. Both converted, the door is on the first.
+        const second = { ...ofpWall(), start: [-2, 5], end: [2, 5] }
+        const both = importing({ ...ofpWith([ofpDoor({ swingSide: 'left' })]), walls: [ofpWall(), second] }, 'two walls with one id')
+        const onFirst = ((both.simpledraw.data as JsonObject).lineItems ?? []) as JsonObject[]
+        check(onFirst.length === 1 && onFirst[0].line === 'l-OpWall0001', `two walls with one id: ${show(onFirst)}`)
+        // The first not converted (a negative width), the door is listed with it, not
+        // moved onto the second.
+        const firstBad = importing({ ...ofpWith([ofpDoor({ swingSide: 'left' })]), walls: [{ ...ofpWall(), leftWidth: -1 }, second] }, 'the first of two walls not converted')
+        check((firstBad.simpledraw.data as JsonObject).lineItems === undefined, `the first of two walls not converted: ${show((firstBad.simpledraw.data as JsonObject).lineItems)}`)
+        check(firstBad.notes.notConverted.some(n => n.list === 'openings' && n.id === 'li-OpOther001'), `the first of two walls not converted: ${show(firstBad.notes.notConverted)}`)
+        // A door's fingerprint reads the first wall's widths too: a second wall with
+        // the id and other widths leaves the door's residue (its explicit 50) applied.
+        const own = exporting(onWall([door('li-OpDoor0001', { percentOpen: 50 })]), 'a door with a residue')
+        const withSecond = clone(own.ofp)
+        ;(withSecond.walls as JsonObject[]).push({ id: 'l-OpWall0001', start: [-2, 5], end: [2, 5], leftWidth: 0.1, rightWidth: 0.1 })
+        const read = importOfp(JSON.stringify(withSecond))
+        if (!read.ok) fail(`a second wall with the door's wall's id: the import failed: ${read.reason}`)
+        const restored = (((read.simpledraw.data as JsonObject).lineItems ?? []) as JsonObject[]).find(x => x.id === 'li-OpDoor0001')
+        check(restored !== undefined && (restored.itemAttributes as JsonObject).percentOpen === 50 && !read.notes.changed.includes('li-OpDoor0001'),
+          `a second wall with the door's wall's id: ${show(restored)}, changed ${show(read.notes.changed)}`)
+        c.count(3)
       }
     },
     {

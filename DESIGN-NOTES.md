@@ -650,6 +650,9 @@ context: the units family (`ft` and `in` are imperial: 80 in doors, 32 in sills,
   one sign a later import has that the head is SimpleDraw's own and not to be
   lowered. An opening's fingerprint also covers its wall's widths, which its rebuild
   reads.
+- On import an opening's wall is the first wall with its id, as OFP resolves a
+  reference; when that wall is not converted, neither is the opening, even if a later
+  wall with the same id is.
 - An opening OFP cannot hold (a width of 0 or less, a negative position, a height of
   0 or less, a negative sill) is kept whole in the file residue's `elements`, as one
   on a wall of no length is, and listed as drawn differently.
