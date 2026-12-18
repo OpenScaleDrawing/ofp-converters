@@ -311,7 +311,7 @@ export default function suite (s: SuiteContext): Case[] {
         const file = drawing({
           points: [
             point('p-HhAstart01', 0, 0), point('p-HhCorner01', 4, 0), point('p-HhBstart01', 4, 3),
-            point('p-SqWstart01', 0, 10), point('p-SqCorner01', 4, 10), point('p-SqXend0001', 3.8, 10.1),
+            point('p-SqWstart01', 0, 10), point('p-SqCorner01', 4, 10), point('p-SqXend0001', 3.5, 10.15),
             point('p-OcCstart01', 10, 20), point('p-OcCend0001', 14, 20), point('p-OcDstart01', 14, 20), point('p-OcDend0001', 14, 24)
           ],
           lines: [
@@ -322,13 +322,14 @@ export default function suite (s: SuiteContext): Case[] {
             // right, at (4, 0.3). B's right face meets A's left, at (4, 0.3).
             wallLine('l-HhWallA001', 'p-HhAstart01', 'p-HhCorner01', 0.3, 0, { showPrimaryLength: 'always', showSecondaryLength: 'always' }),
             wallLine('l-HhWallB001', 'p-HhBstart01', 'p-HhCorner01', 0.3, 0, { showPrimaryLength: 'always' }),
-            // W runs east to (4, 10); X turns sharply back from there to (3.8, 10.1),
-            // 0.2236 m. Each 0.1 m a side. On X's left face the mitre trims
-            // 0.1 × (1 + cos θ) / sin θ = 0.4236 m (θ the turn, cos θ = 0.8944,
-            // sin θ = 0.4472), which with the face's 0.1 m across is 0.4353 m, longer
-            // than X: SimpleDraw cuts X's end square. W's trims and extensions are
-            // the same 0.4236 m, under 7.5 × 0.1 m, and W is 4 m long: W's end is
-            // mitred.
+            // W runs east to (4, 10); X turns sharply back from there to (3.5, 10.15),
+            // 0.522 m, its end 0.15 m from W's reference line, beyond a T's reach
+            // (0.01 m past W's 0.1 m face). Each 0.1 m a side. The mitre moves each
+            // face 0.1 × (1 + cos φ) / sin φ = 0.6814 m along the wall (φ the angle
+            // between X and the way back along W: cos φ = 0.9578, sin φ = 0.2873),
+            // which with the face's 0.1 m across is 0.6887 m: longer than X, which is
+            // trimmed, so SimpleDraw cuts X's end square; under 7.5 × 0.1 m, and W is
+            // 4 m long, so W's end is mitred.
             wallLine('l-SqWallW001', 'p-SqWstart01', 'p-SqCorner01', 0.1, 0.1, { showPrimaryLength: 'always' }),
             wallLine('l-SqWallX001', 'p-SqCorner01', 'p-SqXend0001', 0.1, 0.1, { showPrimaryLength: 'always' }),
             // forward-rules' C and D, D first in the file, so C states the corner.
