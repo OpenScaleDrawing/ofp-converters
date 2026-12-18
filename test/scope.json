@@ -62,6 +62,9 @@
     "from": 2,
     "min": 21
   },
+  "dimensions/core-wins-only-where-residue-applies": {
+    "from": 11
+  },
   "dimensions/core-wins-over-wall-residue": {
     "from": 11
   },
@@ -72,6 +75,18 @@
     "from": 11
   },
   "dimensions/rebuild-rules": {
+    "from": 11
+  },
+  "dimensions/settings-and-faces": {
+    "from": 11
+  },
+  "dimensions/show-dimension-and-older-field": {
+    "from": 11
+  },
+  "dimensions/tertiary-offset-precision": {
+    "from": 11
+  },
+  "dimensions/track-fields-travel": {
     "from": 11
   },
   "export/free-points": {
@@ -4530,13 +4545,28 @@
   "sample/38/validation": {
     "from": 10
   },
+  "stacking/back-line-colours": {
+    "from": 11
+  },
+  "stacking/door-swings": {
+    "from": 11
+  },
   "stacking/forward-rules": {
+    "from": 11
+  },
+  "stacking/joined-bodies": {
     "from": 11
   },
   "stacking/same-colour-different-width": {
     "from": 11
   },
   "stacking/stair-and-item-tie": {
+    "from": 11
+  },
+  "stacking/staircase-parts": {
+    "from": 11
+  },
+  "stacking/text-lines": {
     "from": 11
   },
   "stairs/attached-stair-tie": {

@@ -9,6 +9,7 @@ import { exporting, importing, notesProblems, samplePaths } from '../lib/convert
 import { loadSimpleDraw } from '../../src/simpledraw/load.ts'
 import { importOfp } from '../../src/simpledraw/import/index.ts'
 import { disagree, drawnOf, groupsOf, overlappingPairs, overlaps, placesOf, sharedArea, type Drawn, type DrawnSource } from '../../src/simpledraw/stacking.ts'
+import { joinedWalls } from '../../src/simpledraw/sections/faces.ts'
 import { STACKING_SAMPLES } from '../../tools/scope-from-kinds.ts'
 import { canonicalJson } from '../../src/util/jcs.ts'
 import { firstDifference } from '../../src/util/diff.ts'
@@ -217,6 +218,189 @@ export default function suite (s: SuiteContext): Case[] {
         const apart = roundTrip('a sofa stored before a stair apart from it', drawing({ items: [sofa, stair(5)] }))
         sameStacking(apart, { 'i-TieStair01': {}, 'i-TieSofa001': {} })
         c.count(3)
+      }
+    },
+    {
+      // A staircase of two parts, A 1 × 3 (width + length 4) and B 1 × 0.6 (1.6),
+      // chained straight on, and a sofa 1.2 × 1.2 (2.4). SimpleDraw ranks each part
+      // as an item of its own. Over B only, the sofa is behind B: the staircase goes
+      // above it in the items band. Over A only (the sizes swapped), the sofa is in
+      // front, as OFP's bands have it: nothing written. Over both, A is behind the
+      // sofa and B in front, which one order cannot hold: the staircase and the sofa
+      // are listed, ranked by the first part, A, so the sofa takes `order: 1`, and
+      // the import reports both. Each part has its own place for exact ties. Each
+      // round-trips exactly.
+      id: 'stacking/staircase-parts',
+      run (c) {
+        const part = (id: string, y: number, length: number, attrs: JsonObject): JsonObject =>
+          ({ id, type: 'item', itemType: 'staircase', x: 0, y, angle: 0, draft: false, width: 1, length, itemAttributes: attrs })
+        const sofa = (y: number): JsonObject => item('i-PartsSofa1', 'sofa', 0, y, 1.2, 1.2)
+        const bigFirst = [part('i-PartsStA01', 0, 3, { height: 1.2, treads: 6 }), part('i-PartsStB01', 1.8, 0.6, { height: 0.4, treads: 2, base: 1.2 })]
+        const smallFirst = [part('i-PartsStA01', 0, 0.6, { height: 0.4, treads: 2 }), part('i-PartsStB01', 1.8, 3, { height: 1.2, treads: 6, base: 0.4 })]
+        const lines = (r: ReturnType<typeof exporting>): string[] => r.report.sections.flatMap(s => s.lines).filter(l => l.text.includes('each part of a staircase')).flatMap(l => [l.text, ...(l.ids ?? [])])
+        // Over B only: B spans y 1.5 to 2.1, the sofa 1.8 to 3.0.
+        const overB = roundTrip('a sofa over the small second part', drawing({ items: [...bigFirst, sofa(2.4)] }))
+        const stairs = (Array.isArray(overB.stairs) ? overB.stairs : []) as JsonObject[]
+        check(stairs.length === 1, `not one staircase: ${show(stairs.map(x => x.id))}`)
+        sameStacking(overB, { 'i-PartsStA01': { band: 'items', order: 1 }, 'i-PartsSofa1': {} })
+        // A stool 0.8 × 0.8 (1.6, B's size) over B only, stored between A and B: an
+        // exact tie, which the later stored, B, wins, so the staircase goes above it.
+        const tie = roundTrip('a stool tied with the second part', drawing({ items: [bigFirst[0], item('i-PartsStool', 'coffeeTable', 0, 2, 0.8, 0.8), bigFirst[1]] }))
+        sameStacking(tie, { 'i-PartsStA01': { band: 'items', order: 1 }, 'i-PartsStool': {} })
+        // Over the large second part only: B spans y 0.3 to 3.3, the sofa 3.0 to 4.2.
+        const overLarge = roundTrip('a sofa over the large second part', drawing({ items: [...smallFirst, sofa(3.6)] }))
+        sameStacking(overLarge, { 'i-PartsStA01': {}, 'i-PartsSofa1': {} })
+        // Over both: A spans y -1.5 to 1.5, B 1.5 to 2.1, the sofa 1.0 to 2.2.
+        const file = drawing({ items: [...bigFirst, sofa(1.6)] })
+        const r = exporting(file, 'a sofa over both parts')
+        sameStacking(r.ofp, { 'i-PartsStA01': { band: 'items' }, 'i-PartsSofa1': { order: 1 } })
+        check(show(lines(r)) === show(['2 elements drawn in a different order where they overlap, because SimpleDraw draws each part of a staircase in its own place in the order', 'i-PartsStA01', 'i-PartsSofa1']), `the report: ${show(lines(r))}`)
+        const back = importing(r.bytes, 'a sofa over both parts')
+        sameFile('a sofa over both parts', back.simpledraw, file)
+        check(show(back.notes.order.map(o => o.id)) === show(['i-PartsStA01', 'i-PartsSofa1']), `the import's order notes: ${show(back.notes.order)}`)
+        // The write-time check holds the import to exactly the elements the export listed.
+        check(notesProblems(back.notes, { order: ['i-PartsStA01', 'i-PartsSofa1'] }).length === 0, 'the listed elements are not accepted')
+        check(notesProblems(back.notes, { order: ['i-PartsStA01'] }).length > 0, 'an element not listed is accepted')
+        check(notesProblems(back.notes, { order: ['i-PartsStA01', 'i-PartsSofa1', 'i-PartsNone1'] }).length > 0, 'a listed element the import does not report is accepted')
+        c.count(4)
+      }
+    },
+    {
+      // A door 0.9 m wide at 3 m along a 6 m wall, 0.1 m each side, its leaf 0.9 m
+      // swinging to the left from the start jamb at x = 2.55 on the left face
+      // (y = 0.1), in another tool's file. SimpleDraw draws doors over items, OFP
+      // below them, so a chair the swing covers is reported with the door; one it
+      // misses is not. The swing is the leaf's quarter circle about its hinge:
+      // hinged at the end jamb (3.45, 0.1), it misses a 0.2 m chair whose nearest
+      // corner (2.75, 0.8) is 0.99 m away; open 30°, it misses a chair at 74.7° or
+      // more from the wall; inset 0.15 m, the hinge is at y = -0.05 and the leaf
+      // reaches y = 0.85, short of a 0.1 m chair from y = 0.93.
+      id: 'stacking/door-swings',
+      run (c) {
+        const file = (door: JsonObject, at: [number, number], size: number): JsonObject => ({
+          ...ofpWalls([{ id: 'l-SwingWall1', start: [0, 0], end: [6, 0], leftWidth: 0.1, rightWidth: 0.1 }]),
+          openings: [{ id: 'li-SwingDoor', wall: 'l-SwingWall1', kind: 'door', position: 3, width: 0.9, ...door }],
+          items: [{ id: 'i-SwingChair', type: 'sofa', position: at, width: size, depth: size }]
+        })
+        const cases: [string, JsonObject, [number, number], number, boolean][] = [
+          ['hinged at the start', { hingeEnd: 'start' }, [2.65, 0.9], 0.2, true],
+          ['hinged at the end', { hingeEnd: 'end' }, [2.65, 0.9], 0.2, false],
+          ['open 90°', { hingeEnd: 'start', openAngle: 90 }, [2.6, 0.75], 0.2, true],
+          ['open 30°', { hingeEnd: 'start', openAngle: 30 }, [2.6, 0.75], 0.2, false],
+          ['inset 0', { hingeEnd: 'start', inset: 0 }, [2.65, 0.98], 0.1, true],
+          ['inset 0.15 m', { hingeEnd: 'start', inset: 0.15, insetFace: 'left' }, [2.65, 0.98], 0.1, false]
+        ]
+        for (const [what, door, at, size, covered] of cases) {
+          const r = importOfp(file(door, at, size))
+          if (!r.ok) fail(`${what}: the import failed: ${r.reason}`)
+          const want = covered ? ['li-SwingDoor', 'i-SwingChair'] : []
+          check(show(r.notes.order.map(o => o.id)) === show(want), `${what}: ${show(r.notes.order)}, not ${show(want)}`)
+        }
+        c.count(cases.length)
+      }
+    },
+    {
+      // A text of two lines, "Kitchen" and "X", at fontSize 0.25: its drawn size is
+      // 0.25 × (42 / 23.583984375) × 11.2 / 11.7 = 0.4262 m, so its box is
+      // 7 × 0.55 × 0.4262 = 1.641 m wide and two lines, 0.852 m, tall, from y = -0.426
+      // to 0.426. A 0.1 m stool at y 0.28 to 0.38 lies in the second line only.
+      // SimpleDraw puts the stool (0.2) in front of the text (2.49); OFP's labels
+      // band is above items.
+      id: 'stacking/text-lines',
+      run (c) {
+        const r = roundTrip('a stool under a text\'s second line', drawing({
+          items: [item('i-LinesStool', 'coffeeTable', 0, 0.33, 0.1, 0.1)],
+          texts: [{ id: 't-LinesText1', type: 'text', x: 0, y: 0, angle: 0, draft: false, content: 'Kitchen\nX', fontSize: 0.25, color: '#000000' }]
+        }))
+        sameStacking(r, { 't-LinesText1': { band: 'items' }, 'i-LinesStool': { order: 1 } })
+        c.count(1)
+      }
+    },
+    {
+      // Back walls of one width and different colours, ranked by SimpleDraw's rules
+      // (FR answer 5: the narrower, then the darker, then by hue; darkness the mean
+      // of red, green and blue): in each pair OFP's ids put the second on top and
+      // SimpleDraw the first, so the first takes `order: 1`.
+      // - #ff0000 (mean 85) is darker than #606060 (96).
+      // - #00ff80 and #ff0080 are equally dark (127.67); hues 150.1° and 329.9°
+      //   (-30.1° wrapped into 0–360), so the green is in front.
+      // - #f00 is #ff0000: mean 85, hue 0°; #fe0100 also has mean 85, hue 0.236°.
+      // - #404040 (mean 64) is darker than #ff000080, whose alpha does not count
+      //   (mean 85).
+      // - 0.2 m on the outside only is narrower than 0.3 m on the inside only.
+      id: 'stacking/back-line-colours',
+      run (c) {
+        const pairs: [string, JsonObject, JsonObject][] = [
+          ['mean darkness', { id: 'l-E16ARed001', color: '#ff0000' }, { id: 'l-E16ZGry001', color: '#606060' }],
+          ['hue wrapped', { id: 'l-E17AGrn001', color: '#00ff80' }, { id: 'l-E17ZPnk001', color: '#ff0080' }],
+          ['#rgb', { id: 'l-E18AShort1', color: '#f00' }, { id: 'l-E18ZLong01', color: '#fe0100' }],
+          ['alpha', { id: 'l-E19AGry001', color: '#404040' }, { id: 'l-E19ZRed001', color: '#ff000080' }],
+          ['both widths', { id: 'l-E29AThin01', outsideWidth: 0.2, insideWidth: 0 }, { id: 'l-E29ZWide01', outsideWidth: 0, insideWidth: 0.3, color: '#ff0000' }]
+        ]
+        for (const [what, a, b] of pairs) {
+          const wall = (w: JsonObject, start: string, end: string): JsonObject => {
+            const { id, ...rest } = w
+            const l = wallLine(id as string, start, end, 0.1, rest)
+            if (rest.outsideWidth !== undefined || rest.insideWidth !== undefined) {
+              const o = (rest.outsideWidth ?? 0) as number
+              const i = (rest.insideWidth ?? 0) as number
+              delete l.outsideWidth
+              delete l.insideWidth
+              if (o > 0) l.outsideWidth = o
+              if (i > 0) l.insideWidth = i
+              l.lineType = o + i > 0.15 ? 'externalWall' : 'internalWall'
+              if (o + i > 0.15) l.fixedDirection = true
+              else delete l.fixedDirection
+            }
+            return l
+          }
+          const r = roundTrip(what, drawing({
+            points: [point('p-CrossA0001', 0, 0), point('p-CrossA0002', 4, 0), point('p-CrossB0001', 2, -1), point('p-CrossB0002', 2, 1)],
+            lines: [wall(a, 'p-CrossA0001', 'p-CrossA0002'), wall(b, 'p-CrossB0001', 'p-CrossB0002')]
+          }))
+          sameStacking(r, { [a.id as string]: { order: 1 }, [b.id as string]: {} })
+        }
+        c.count(pairs.length)
+      }
+    },
+    {
+      // Wall bodies as OFP joins them. W runs (0, 0) to (4, 0), 0.1 m a side.
+      // - Two corners at one end (X and Y, both leaving it): the end stays square,
+      //   (4, ±0.1), though X alone would mitre W's right face to (4.1, -0.1).
+      // - A T and a corner at one end: square too, though the T alone would take W
+      //   to its host's near face at x = 4.2.
+      // - A corner of nearly collinear walls of different widths, W 0.1 + 0.3 and V
+      //   0.1 + 0.1 turning 2.5e-5 rad: the right faces cross about 8 km back, so
+      //   the face's end is there. The face keeps that mitre; the body cuts it
+      //   square, as 7.5 × 0.3 m is far shorter, so a wall 500 m away is not
+      //   reported as overlapping it.
+      id: 'stacking/joined-bodies',
+      run (c) {
+        const W = { id: 'l-BodyW00001', start: [0, 0], end: [4, 0], leftWidth: 0.1, rightWidth: 0.1 }
+        const two = joinedWalls([
+          { ...W, connections: [{ at: 'end', to: 'l-BodyX00001', toEnd: 'start' }, { at: 'end', to: 'l-BodyY00001', toEnd: 'start' }] },
+          { id: 'l-BodyX00001', start: [4, 0], end: [4, 4], leftWidth: 0.1, rightWidth: 0.1 },
+          { id: 'l-BodyY00001', start: [4, 0], end: [4, -4], leftWidth: 0.1, rightWidth: 0.1 }
+        ]).get('l-BodyW00001')
+        check(two !== undefined && show(two.left[1]) === show([4, 0.1]) && show(two.right[1]) === show([4, -0.1]), `two corners at one end: ${show(two)}`)
+        const tee = joinedWalls([
+          { ...W, connections: [{ at: 'end', to: 'l-BodyH00001' }, { at: 'end', to: 'l-BodyX00001', toEnd: 'start' }] },
+          { id: 'l-BodyX00001', start: [4, 0], end: [4, 4], leftWidth: 0.1, rightWidth: 0.1 },
+          { id: 'l-BodyH00001', start: [4.3, -2], end: [4.3, 2], leftWidth: 0.1, rightWidth: 0.1 }
+        ]).get('l-BodyW00001')
+        check(tee !== undefined && show(tee.left[1]) === show([4, 0.1]) && show(tee.right[1]) === show([4, -0.1]), `a T and a corner at one end: ${show(tee)}`)
+        const spikeWalls: JsonObject[] = [
+          { id: 'l-BodyW00002', start: [0, 0], end: [4, 0], leftWidth: 0.1, rightWidth: 0.3, connections: [{ at: 'end', to: 'l-BodyV00002', toEnd: 'start' }] },
+          { id: 'l-BodyV00002', start: [4, 0], end: [8, 0.0001], leftWidth: 0.1, rightWidth: 0.1 }
+        ]
+        const spike = joinedWalls(spikeWalls).get('l-BodyW00002')
+        // W's right face, y = -0.3, meets V's, y = -0.1 + 2.5e-5 (x - 4), at x = -7996.
+        check(spike !== undefined && Math.abs(spike.right[1][0] + 7996) < 0.01, `the mitred face: ${show(spike?.right)}`)
+        check(spike !== undefined && show(spike.body.map(p => p[0])) === show([0, 4, 4, 0]), `the body: ${show(spike?.body)}`)
+        const far = importOfp(ofpWalls([...spikeWalls, { id: 'l-BodyFar001', start: [-500, -5], end: [-500, 5], leftWidth: 0.05, rightWidth: 0.05, style: { stroke: '#ff0000' } }]))
+        if (!far.ok) fail(`the import failed: ${far.reason}`)
+        check(far.notes.order.length === 0, `a wall 500 m away reported: ${show(far.notes.order)}`)
+        c.count(4)
       }
     },
     {

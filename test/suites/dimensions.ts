@@ -352,6 +352,117 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
+      // Settings and faces, worked out by hand:
+      // - The drawing's measurementSettings, offset -1 and minimum 5: a 4 m wall's
+      //   primary (right) face takes OFP offset 1, and is listed, being shorter
+      //   than 5 m.
+      // - A corner turning left: A's left face (y = 0.1) meets B's left face
+      //   (x = 3.9), so its secondary track measures 3.9 m, under its own minimum of
+      //   3.95 m though the reference line is 4 m: listed.
+      // - Widths 0.3 and 0.1: the centre line is (0.3 - 0.1) / 2 = 0.1 m left of the
+      //   reference line, so the tertiary offset is 0.1 + 0.2 = 0.3, rounded.
+      id: 'dimensions/settings-and-faces',
+      run (c) {
+        const settings = roundTrip('a drawing with its own measurement settings', drawing({
+          points: [point('p-SetStart01', 0, 0), point('p-SetEnd0001', 4, 0)],
+          lines: [wallLine('l-SetWall001', 'p-SetStart01', 'p-SetEnd0001', 0.1, 0.1, { showPrimaryLength: 'always' })]
+        }, { measurementSettings: { measurementOffset: -1, minDisplayValue: 5 } }))
+        sameJson('l-SetWall001.primary', core(list(settings.ofp, 'dimensions')[0] ?? {}), { id: 'l-SetWall001.primary', of: { element: 'l-SetWall001', edge: 'right' }, offset: 1, derived: { from: [0, -0.1], to: [4, -0.1] } })
+        sameJson('listed under "dimensions"', listedDimensions(settings), ['l-SetWall001'])
+        const corner = roundTrip('a corner turning left', drawing({
+          points: [point('p-FaceA00001', 0, 0), point('p-FaceCorner1', 4, 0), point('p-FaceB00001', 4, 4)],
+          lines: [
+            wallLine('l-FaceWallA1', 'p-FaceA00001', 'p-FaceCorner1', 0.1, 0.1, { showSecondaryLength: 'always', secondaryMeasurementMinDisplayValue: 3.95 }),
+            wallLine('l-FaceWallB1', 'p-FaceCorner1', 'p-FaceB00001', 0.1, 0.1)
+          ]
+        }))
+        sameJson('l-FaceWallA1.secondary', core(list(corner.ofp, 'dimensions')[0] ?? {}), { id: 'l-FaceWallA1.secondary', of: { element: 'l-FaceWallA1', edge: 'left' }, offset: 0.2, derived: { from: [0, 0.1], to: [3.9, 0.1] } })
+        sameJson('listed under "dimensions"', listedDimensions(corner), ['l-FaceWallA1'])
+        const centre = roundTrip('a wall of widths 0.3 and 0.1', drawing({
+          points: [point('p-CentreS001', 0, 0), point('p-CentreE001', 4, 0)],
+          lines: [wallLine('l-CentreW001', 'p-CentreS001', 'p-CentreE001', 0.3, 0.1, { showTertiaryLength: 'always' })]
+        }))
+        sameJson('l-CentreW001.tertiary', core(list(centre.ofp, 'dimensions')[0] ?? {}), { id: 'l-CentreW001.tertiary', of: { element: 'l-CentreW001', edge: 'reference' }, offset: 0.3, derived: { from: [0, 0], to: [4, 0] } })
+        c.count(3)
+      }
+    },
+    {
+      // A track's fields travel with its dimension: another tool deletes it, and the
+      // wall comes back without `showPrimaryLength` or `showPrimaryLengthAt`.
+      id: 'dimensions/track-fields-travel',
+      run (c) {
+        const file = drawing({
+          points: [point('p-TravelS001', 0, 0), point('p-TravelE001', 4, 0)],
+          lines: [wallLine('l-TravelW001', 'p-TravelS001', 'p-TravelE001', 0.1, 0.1, { showPrimaryLength: 'always', showPrimaryLengthAt: 'edges' })]
+        })
+        const doc = clone(roundTrip('a shown length at the edges', file).ofp)
+        check(list(doc, 'dimensions').length === 1, 'the wall has no dimension to delete')
+        delete doc.dimensions
+        const back = importing(JSON.stringify(doc), 'the dimension deleted')
+        const want = clone(file)
+        const line = lineOf(want, 'l-TravelW001')
+        delete line.showPrimaryLength
+        delete line.showPrimaryLengthAt
+        sameFile('the dimension deleted', back.simpledraw, want)
+        c.count(1)
+      }
+    },
+    {
+      // `showDimension: true` beside a stored `showPrimaryMeasurement: "never"`: the
+      // load keeps the stored field, so no dimension is written, and the wall is
+      // listed, as SimpleDraw's own load may read `showDimension` instead.
+      id: 'dimensions/show-dimension-and-older-field',
+      run (c) {
+        const file = drawing({
+          points: [point('p-OlderS0001', 0, 0), point('p-OlderE0001', 4, 0), point('p-OlderS0002', 0, 5), point('p-OlderE0002', 4, 5)],
+          lines: [
+            wallLine('l-OlderWall1', 'p-OlderS0001', 'p-OlderE0001', 0.1, 0.1, { showDimension: true, showPrimaryMeasurement: 'never' }),
+            // Shown either way: not listed.
+            wallLine('l-OlderWall2', 'p-OlderS0002', 'p-OlderE0002', 0.1, 0.1, { showDimension: true, showPrimaryMeasurement: 'length' })
+          ]
+        })
+        const r = roundTrip('showDimension beside an older field', file)
+        sameJson('the dimensions written', list(r.ofp, 'dimensions').map(d => d.id), ['l-OlderWall2.primary'])
+        sameJson('listed', listedUnder(r, 'length SimpleDraw may show'), ['l-OlderWall1'])
+        c.count(1)
+      }
+    },
+    {
+      // A dimension another tool adds to a wall it also moved: the wall's residue no
+      // longer applies, so nothing of it is ignored, and the wall is reported as
+      // changed; its track shows the added length.
+      id: 'dimensions/core-wins-only-where-residue-applies',
+      run (c) {
+        const file = drawing({
+          points: [point('p-CoreMoved1', 0, 0), point('p-CoreMoved2', 4, 0)],
+          lines: [wallLine('l-CoreMoved1', 'p-CoreMoved1', 'p-CoreMoved2', 0.1, 0.1, { showPrimaryLength: 'never', showPrimaryMeasurement: 'never' })]
+        })
+        const doc = clone(roundTrip('a wall whose primary track never shows', file).ofp)
+        const wall = list(doc, 'walls')[0]
+        wall.end = [5, 0]
+        doc.dimensions = [{ id: 'd-added', of: { element: 'l-CoreMoved1', edge: 'right' }, offset: -0.4 }]
+        const back = importing(JSON.stringify(doc), 'a moved wall with a dimension added')
+        const line = lineOf(back.simpledraw, 'l-CoreMoved1')
+        check(line.showPrimaryLength === 'always' && line.primaryLengthOffset === 0.4, `the wall's primary track: ${show(line)}`)
+        check(back.notes.ignored.length === 0, `ignored: ${show(back.notes.ignored)}`)
+        sameJson('changed', back.notes.changed, ['l-CoreMoved1'])
+        c.count(1)
+      }
+    },
+    {
+      // Another tool's tertiary offset of 1e-9 on widths 0.1 and 0.3: at OFP's
+      // precision that is 0, the centre line, which lies 0.1 m to the right of the
+      // reference line, so the track's own offset is 0.1.
+      id: 'dimensions/tertiary-offset-precision',
+      run (c) {
+        const back = importing(ofpFile([{ id: 'l-PrecisionW', start: [0, 0], end: [4, 0], leftWidth: 0.1, rightWidth: 0.3 }],
+          [{ id: 'd-precise', of: { element: 'l-PrecisionW', edge: 'reference' }, offset: 1e-9 }]), 'a tertiary offset finer than OFP\'s precision')
+        const line = lineOf(back.simpledraw, 'l-PrecisionW')
+        check(line.tertiaryLengthOffset === 0.1, `tertiaryLengthOffset is ${show(line.tertiaryLengthOffset)}`)
+        c.count(1)
+      }
+    },
+    {
       // Another tool's dimensions of walls: each sets the track its edge names, at
       // its offset; the reference line of a wall with one width is the primary
       // track; a second dimension on a track, and one of a wall that does not
@@ -409,6 +520,11 @@ export default function suite (s: SuiteContext): Case[] {
         check(line.showPrimaryLength === 'always' && line.primaryLengthOffset === 0.4, `the wall's primary track: ${show(line)}`)
         const ignored = back.notes.ignored.map(i => i.pointer).sort()
         sameJson('ignored', ignored, ['/l-CoreWins01/showPrimaryLength', '/l-CoreWins01/showPrimaryMeasurement'])
+        // Reported by wall, on their own line, and not as entries SimpleDraw could not use.
+        const full = importOfp(JSON.stringify(doc))
+        if (!full.ok) fail(`the import failed: ${full.reason}`)
+        sameJson('replaced', listedUnder(full, 'length settings were replaced'), ['l-CoreWins01'])
+        check(!full.reportText.includes('ignored, because SimpleDraw could not use'), `the report:\n${full.reportText}`)
         c.count(1)
       }
     },
