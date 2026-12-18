@@ -8,10 +8,10 @@
   },
   "test/expected/fingerprints.json": {
     "reviewed": {
-      "sha256": "b84055087c201ebc83c39fecc924f57f75d07d66bcb67dad277de9ff07eac6aa",
+      "sha256": "9270539307751113f90cd36549c752d401675aad456ad7223432742e1ce9e0e1",
       "by": "review-pass",
       "date": "2026-12-18",
-      "note": "i-ZCs9aQKZiu takes the corrected worked-example value: the first one was hashed without the canonical form's core wrapper, as the worked example's erratum records"
+      "note": "i-ZCs9aQKZiu's status moves from unverified to verified: Diarmid confirmed the corrected value f0bd70f2c4b6bab6 on 2026-12-18; nothing else changed since the record at hash b84055087c20"
     }
   },
   "test/fixtures/ofp/manifest.json": {
@@ -278,10 +278,10 @@
   },
   "test/expected/reports/29-gallery-small-ground-floor-plan.txt": {
     "reviewed": {
-      "sha256": "e5fab13b583ad30cd889f3fc999ce5484c7faacddf31c428e7ea4ec82d7b262a",
+      "sha256": "fea4a54198fbcd023814b7780e2e12e8d9b80d29d8b9f0f730934dff52affe2b",
       "by": "review-pass",
       "date": "2026-12-18",
-      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+      "note": "re-derived for Diarmid's 2026-12-18 ruling on R5 (a report line's count counts what its noun names): the dimensions line now lists the one dimension, l-zGSw2PT_qV.primary, in place of its wall; otherwise unchanged since the step 5 oracle review (code-review-step-05-oracles.md, hash e5fab13b583a)"
     }
   },
   "test/expected/reports/32-two-storey-house.txt": {
@@ -310,10 +310,10 @@
   },
   "test/expected/reports/36-old-format-v0-small-ground-floor-plan.txt": {
     "reviewed": {
-      "sha256": "e5fab13b583ad30cd889f3fc999ce5484c7faacddf31c428e7ea4ec82d7b262a",
+      "sha256": "fea4a54198fbcd023814b7780e2e12e8d9b80d29d8b9f0f730934dff52affe2b",
       "by": "review-pass",
       "date": "2026-12-18",
-      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+      "note": "re-derived for Diarmid's 2026-12-18 ruling on R5 (a report line's count counts what its noun names): the dimensions line now lists the one dimension, l-zGSw2PT_qV.primary, in place of its wall; otherwise unchanged since the step 5 oracle review (code-review-step-05-oracles.md, hash e5fab13b583a)"
     }
   },
   "test/expected/reports/38-l-stair-parts.txt": {

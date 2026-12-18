@@ -9,5 +9,5 @@ Kept in the file, but other tools won't show
       l-BVA8MuL_pP
   3 lines and items with measurement figures other tools won't show (intervals, item sizes, gaps)
       l-qZFNRVyNiV i-2QCTKbsSI1 i-5B2fBNS4nP
-  1 dimension that may show a different length or be drawn differently
-      l-F8CLn8x_lK
+  3 dimensions that may show a different length or be drawn differently
+      l-F8CLn8x_lK.primary l-F8CLn8x_lK.secondary l-F8CLn8x_lK.tertiary

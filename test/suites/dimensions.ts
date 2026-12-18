@@ -115,7 +115,7 @@ export default function suite (s: SuiteContext): Case[] {
         const w = list(r.ofp, 'walls').find(x => x.id === 'l-zGSw2PT_qV')!
         const wres = isJsonObject(w.extensions) && isJsonObject(w.extensions.simpledraw) ? w.extensions.simpledraw : {}
         check(!show(wres).includes('Measurement') && !show(wres).includes('Length'), `the wall's own residue holds a track field: ${show(wres)}`)
-        sameJson('listed under "dimensions"', listedDimensions(r), ['l-zGSw2PT_qV'])
+        sameJson('listed under "dimensions"', listedDimensions(r), ['l-zGSw2PT_qV.primary'])
         c.count(1)
       }
     },
@@ -295,7 +295,7 @@ export default function suite (s: SuiteContext): Case[] {
         ]
         check(dims.size === want.length, `the dimensions written: ${show([...dims.keys()])}`)
         for (const w of want) sameJson(w.id as string, dims.get(w.id as string), w)
-        sameJson('listed under "dimensions"', listedDimensions(r), ['l-W2Wall0001', 'l-CWall00001', 'l-EWall00001'])
+        sameJson('listed under "dimensions"', listedDimensions(r), ['l-W2Wall0001.tertiary', 'l-CWall00001.primary', 'l-EWall00001.primary'])
         c.count(want.length)
       }
     },
@@ -348,7 +348,7 @@ export default function suite (s: SuiteContext): Case[] {
         for (const w of want) sameJson(w.id as string, dims.get(w.id as string), w)
         check(dims.has('l-SqWallW001.primary') && dims.has('l-SqWallX001.primary'), `the dimensions written: ${show([...dims.keys()])}`)
         check(dims.size === want.length + 2, `the dimensions written: ${show([...dims.keys()])}`)
-        sameJson('listed under "dimensions"', listedDimensions(r), ['l-HhWallA001', 'l-HhWallB001', 'l-SqWallX001', 'l-OcWallC001'])
+        sameJson('listed under "dimensions"', listedDimensions(r), ['l-HhWallA001.primary', 'l-HhWallA001.secondary', 'l-HhWallB001.primary', 'l-SqWallX001.primary', 'l-OcWallC001.primary'])
         c.count(want.length + 2)
       }
     },
@@ -370,7 +370,7 @@ export default function suite (s: SuiteContext): Case[] {
           lines: [wallLine('l-SetWall001', 'p-SetStart01', 'p-SetEnd0001', 0.1, 0.1, { showPrimaryLength: 'always' })]
         }, { measurementSettings: { measurementOffset: -1, minDisplayValue: 5 } }))
         sameJson('l-SetWall001.primary', core(list(settings.ofp, 'dimensions')[0] ?? {}), { id: 'l-SetWall001.primary', of: { element: 'l-SetWall001', edge: 'right' }, offset: 1, derived: { from: [0, -0.1], to: [4, -0.1] } })
-        sameJson('listed under "dimensions"', listedDimensions(settings), ['l-SetWall001'])
+        sameJson('listed under "dimensions"', listedDimensions(settings), ['l-SetWall001.primary'])
         const corner = roundTrip('a corner turning left', drawing({
           points: [point('p-FaceA00001', 0, 0), point('p-FaceCorner1', 4, 0), point('p-FaceB00001', 4, 4)],
           lines: [
@@ -379,7 +379,7 @@ export default function suite (s: SuiteContext): Case[] {
           ]
         }))
         sameJson('l-FaceWallA1.secondary', core(list(corner.ofp, 'dimensions')[0] ?? {}), { id: 'l-FaceWallA1.secondary', of: { element: 'l-FaceWallA1', edge: 'left' }, offset: 0.2, derived: { from: [0, 0.1], to: [3.9, 0.1] } })
-        sameJson('listed under "dimensions"', listedDimensions(corner), ['l-FaceWallA1'])
+        sameJson('listed under "dimensions"', listedDimensions(corner), ['l-FaceWallA1.secondary'])
         const centre = roundTrip('a wall of widths 0.1 and 0.3', drawing({
           points: [point('p-CentreS001', 0, 0), point('p-CentreE001', 4, 0)],
           lines: [wallLine('l-CentreW001', 'p-CentreS001', 'p-CentreE001', 0.1, 0.3, { showTertiaryLength: 'always' })]
@@ -399,7 +399,7 @@ export default function suite (s: SuiteContext): Case[] {
             points: [point('p-MinS000001', 0, 0), point('p-MinE000001', length, 0)],
             lines: [wallLine('l-MinWall001', 'p-MinS000001', 'p-MinE000001', 0.1, 0.1, { showPrimaryLength: 'always', ...track })]
           }, { measurementSettings: settings }))
-          sameJson(`${what}: listed under "dimensions"`, listedDimensions(r), listed ? ['l-MinWall001'] : [])
+          sameJson(`${what}: listed under "dimensions"`, listedDimensions(r), listed ? ['l-MinWall001.primary'] : [])
         }
         // Sides, start to end, left the outside: on a wall of no width the primary
         // length sits to the right, 0.2 m out by default; a positive offset keeps it
@@ -429,7 +429,7 @@ export default function suite (s: SuiteContext): Case[] {
             wallLine('l-HeadWallB1', 'p-HeadB00001', 'p-HeadP00001', 0.1, 0.1)
           ]
         }))
-        sameJson('a head-to-head corner: listed under "dimensions"', listedDimensions(heads), ['l-HeadWallA1'])
+        sameJson('a head-to-head corner: listed under "dimensions"', listedDimensions(heads), ['l-HeadWallA1.primary'])
         c.count(13)
       }
     },
@@ -591,7 +591,7 @@ export default function suite (s: SuiteContext): Case[] {
         })
         const r = roundTrip(`a 0.5 m wall with a minimum of ${min} m`, file)
         check(list(r.ofp, 'dimensions').length === 1, `the wall has ${list(r.ofp, 'dimensions').length} dimensions`)
-        sameJson('listed under "dimensions"', listedDimensions(r), side === 'inside' ? [] : ['l-MinShown01'])
+        sameJson('listed under "dimensions"', listedDimensions(r), side === 'inside' ? [] : ['l-MinShown01.primary'])
         c.count(1)
       }
     }))

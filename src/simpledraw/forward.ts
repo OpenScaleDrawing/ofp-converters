@@ -119,7 +119,7 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
     for (const d of dims) {
       const mine = new Set(trackLengthKeys(d.track))
       converted.push({ list: 'dimensions', core: d.core, sdIds: [], carries: tokens => tokens[0] === id && tokens.length > 1 && mine.has(tokens[1]) })
-      if (d.listed) count('dimensions', id)
+      if (d.listed) count('dimensions', d.core.id as string)
     }
   }
 
