@@ -5,7 +5,7 @@
 // DESIGN-NOTES.md, "Reading a SimpleDraw file".
 
 import { hasLoneSurrogate } from '../util/jcs.ts'
-import { clone, isJsonObject, type Json, type JsonObject } from '../util/json.ts'
+import { clone, isJsonObject, isTruthy, type Json, type JsonObject } from '../util/json.ts'
 import { formatPointer } from '../util/pointer.ts'
 import { CSS_COLOURS } from './css-colours.ts'
 
@@ -508,7 +508,7 @@ function migrate (view: JsonObject, repairs: Repair[]): string[] {
       } else if (to === 4) {
         for (const l of lines) {
           if (l.lineType === 'externalWall' || l.lineType === 'internalWall') continue
-          if (l.measureToLine !== undefined || !everyTrackHidden(l)) continue
+          if (typeof l.measureToLine === 'boolean' || !everyTrackHidden(l)) continue
           l.measureToLine = false
           repairs.push({ id: l.id as string, what: 'measureToLine false, as format version 4 sets on hidden plain lines' })
         }
@@ -538,14 +538,19 @@ function migrate (view: JsonObject, repairs: Repair[]): string[] {
   return ran
 }
 
-// Whether a value is truthy as JavaScript tests it.
-const isTruthy = (v: Json | undefined): boolean => v !== undefined && v !== null && v !== false && v !== 0 && v !== ''
+// A width as the format's version 4 step reads it: a missing one is 0.
+const widthOrZero = (v: Json | undefined): number => (typeof v === 'number' ? v : 0)
 
-// Whether a line shows neither a length nor intervals on any track: each track's
-// display, read from the current fields where present, else the older ones, is
-// "never" for both.
+// Whether a line shows neither a length nor intervals on any track it has: each
+// track's display, read from the current fields where present, else the older ones,
+// is "never" for both. The primary track always counts; the secondary only when the
+// two widths sum to more than 0, and the tertiary only when both are more than 0.
 function everyTrackHidden (l: JsonObject): boolean {
+  const inside = widthOrZero(l.insideWidth)
+  const outside = widthOrZero(l.outsideWidth)
+  const has = { Primary: true, Secondary: inside + outside > 0, Tertiary: inside > 0 && outside > 0 }
   for (const t of TRACKS) {
+    if (!has[t]) continue
     const length = l[`show${t}Length`]
     const intervals = l[`show${t}Intervals`]
     if (length !== undefined || intervals !== undefined) {
@@ -553,7 +558,7 @@ function everyTrackHidden (l: JsonObject): boolean {
       if (t !== 'Tertiary' && intervals !== 'never') return false
       continue
     }
-    if (t === 'Primary' && l.showDimension === true) return false
+    if (t === 'Primary' && isTruthy(l.showDimension)) return false
     if (l[`show${t}Measurement`] !== 'never') return false
   }
   return true

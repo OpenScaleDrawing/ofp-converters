@@ -8,6 +8,7 @@
 // returned as `unknown:<detail>`, which no step lists, so anything reading the step
 // table fails on it rather than guessing.
 
+import { isTruthy } from '../util/json.ts'
 import { POINT_SHARING } from './constants.ts'
 
 export type Json = null | boolean | number | string | Json[] | { [k: string]: Json }
@@ -35,7 +36,7 @@ function str (v: Json | undefined): string | undefined {
 
 // Whether a line's measurement tracks show a length or intervals in an export,
 // by the format's rule for which fields decide a track: the current fields when
-// either is present, else `showDimension` (primary only), else the older field.
+// either is present, else a truthy `showDimension` (primary only), else the older field.
 export function lineTracks (line: Obj): { length: boolean, intervals: boolean } {
   let length = false
   let intervals = false
@@ -47,7 +48,7 @@ export function lineTracks (line: Obj): { length: boolean, intervals: boolean } 
       if (line[intervalsKey] === 'always') intervals = true
       continue
     }
-    if (t === 'Primary' && line.showDimension === true) {
+    if (t === 'Primary' && isTruthy(line.showDimension)) {
       length = true
       continue
     }

@@ -5,7 +5,7 @@
 // length fields, so that they go with it when another tool deletes it. Backward, a
 // dimension sets its track to show its length always, at its offset.
 
-import { isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
+import { isJsonObject, isTruthy, type Json, type JsonObject } from '../../util/json.ts'
 import { distance, type Vec } from '../../util/geometry.ts'
 import { roundLength, shortestDecimal } from '../../util/round.ts'
 import { DEFAULT_MEASUREMENT_OFFSET, DEFAULT_MIN_DISPLAY_VALUE } from '../constants.ts'
@@ -28,11 +28,11 @@ export function trackLengthKeys (t: Track): string[] {
 
 // Whether a track shows its length in an export, by the format's rule for which
 // fields decide: the current fields when either is present; else, for the primary
-// track, `showDimension: true`; else the older field.
+// track, a truthy `showDimension`; else the older field.
 export function showsLength (line: JsonObject, t: Track): boolean {
   const T = title(t)
   if (line[`show${T}Length`] !== undefined || line[`show${T}Intervals`] !== undefined) return line[`show${T}Length`] === 'always'
-  if (t === 'primary' && line.showDimension === true) return true
+  if (t === 'primary' && isTruthy(line.showDimension)) return true
   const older = line[`show${T}Measurement`]
   return older === 'length' || older === 'length + intervals'
 }

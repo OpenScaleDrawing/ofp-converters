@@ -7,6 +7,8 @@
 import { check, fail, type Case, type SuiteContext } from '../lib/case.ts'
 import { exporting, samplePaths } from '../lib/convert.ts'
 import { LANDED_OFP, LANDED_SIMPLEDRAW } from '../../src/simpledraw/landed.ts'
+import { lineTracks } from '../../src/simpledraw/kinds.ts'
+import { showsLength } from '../../src/simpledraw/sections/dimensions.ts'
 import { LoadRefusedError, loadSimpleDraw, loadView, type LoadView } from '../../src/simpledraw/load.ts'
 import { clone, isJsonObject, jsonEqual, type Json, type JsonObject } from '../../src/util/json.ts'
 import { firstDifference } from '../../src/util/diff.ts'
@@ -109,6 +111,37 @@ export default function suite (s: SuiteContext): Case[] {
         check(show(v4.migrations) === show(['always']), `version 4: ${show(v4.migrations)}`)
         same('a line\'s older placement at version 4', byId(v4, 'lines', 'l-m')!, measured)
         same('the hidden plain line at version 4', byId(v4, 'lines', 'l-h')!, hidden)
+
+        // Version 4's step counts only the tracks a line has: the primary always, the
+        // secondary when the widths sum to more than 0, the tertiary when both are.
+        // It skips a line storing a boolean measureToLine, and nothing else.
+        const line = (id: string, extra: JsonObject): JsonObject => ({ id, type: 'line', start: 'p-1', end: 'p-2', ...extra })
+        const tracks: [string, JsonObject, Json | undefined][] = [
+          ['the primary hidden, no widths', { showPrimaryMeasurement: 'never' }, false],
+          ['the primary and secondary hidden, an outside width of 0.1', { showPrimaryMeasurement: 'never', showSecondaryMeasurement: 'never', outsideWidth: 0.1 }, false],
+          ['the primary hidden, an outside width of 0.1', { showPrimaryMeasurement: 'never', outsideWidth: 0.1 }, undefined],
+          ['the primary and secondary hidden, both widths 0.1', { showPrimaryMeasurement: 'never', showSecondaryMeasurement: 'never', outsideWidth: 0.1, insideWidth: 0.1 }, undefined],
+          ['every track hidden, both widths 0.1', { showPrimaryMeasurement: 'never', showSecondaryMeasurement: 'never', showTertiaryMeasurement: 'never', outsideWidth: 0.1, insideWidth: 0.1 }, false],
+          ['the primary and secondary hidden, widths 0.1 and -0.1', { showPrimaryMeasurement: 'never', showSecondaryMeasurement: 'never', outsideWidth: 0.1, insideWidth: -0.1 }, false],
+          ['the primary hidden, a stored measureToLine of "yes"', { showPrimaryMeasurement: 'never', measureToLine: 'yes' }, false],
+          ['the primary hidden, a stored measureToLine of true', { showPrimaryMeasurement: 'never', measureToLine: true }, true],
+          ['the primary hidden, showDimension ""', { showPrimaryMeasurement: 'never', showDimension: '' }, false],
+          ['the primary hidden, showDimension "x"', { showPrimaryMeasurement: 'never', showDimension: 'x' }, undefined]
+        ]
+        const v3 = loadSimpleDraw(file({ points, lines: tracks.map(([, extra], i) => line(`l-${i}`, extra)) }, { formatVersion: 3 }))
+        tracks.forEach(([what, , want], i) => {
+          const got = byId(v3, 'lines', `l-${i}`)?.measureToLine
+          if (!jsonEqual(got ?? null, want ?? null) || (got === undefined) !== (want === undefined)) fail(`${what}: measureToLine ${show(got)}, not ${show(want)}`)
+        })
+        // An empty showDimension is not truthy, so the load leaves it and the primary
+        // fields as stored.
+        same('showDimension ""', byId(v3, 'lines', 'l-8')!, line('l-8', { showPrimaryMeasurement: 'never', showDimension: '', measureToLine: false }))
+        // The rules that read a file before the load's rewrite read showDimension as
+        // the load does: any truthy value shows the primary length.
+        for (const [v, shows] of [[1, true], ['x', true], [true, true], ['', false], [0, false], [null, false]] as [Json, boolean][]) {
+          const l = line('l-r', { showDimension: v, showPrimaryMeasurement: 'never' })
+          check(lineTracks(l).length === shows && showsLength(l, 'primary') === shows, `showDimension ${show(v)} on the raw file: ${show(lineTracks(l))}, ${String(showsLength(l, 'primary'))}`)
+        }
         // The reader refuses a version below 0, but the load view, which the import's
         // load check also runs, never takes more steps than the format has.
         const started = Date.now()
