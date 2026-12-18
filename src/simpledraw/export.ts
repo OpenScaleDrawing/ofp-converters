@@ -276,10 +276,12 @@ export function toOfp (input: string | Json, options: ExportOptions = {}): Expor
 
   // The import path, run on the core just written with the header's residue and
   // the elements with no core form, gives the order every array is rebuilt in.
+  // Until `order` is written, its arrays are not in the order the file will give
+  // them, so the drawing order is checked on the bytes written only.
   const withoutOrder = clone(core)
   const partial = fileResidue({ set, unset, guard, elements })
   if (partial) withoutOrder.extensions = { simpledraw: partial }
-  const { file: rebuilt, notes } = rebuild(readOfp(withoutOrder), { stairPattern: options.stairPattern })
+  const { file: rebuilt, notes } = rebuild(readOfp(withoutOrder), { stairPattern: options.stairPattern, drawingOrder: false })
   checkNotes(notes, 'the export\'s own rebuild')
   const order = orderOf(rebuilt, lv.target)
 

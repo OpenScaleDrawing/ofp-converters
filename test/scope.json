@@ -4536,6 +4536,9 @@
   "stacking/same-colour-different-width": {
     "from": 11
   },
+  "stacking/stair-and-item-tie": {
+    "from": 11
+  },
   "stairs/attached-stair-tie": {
     "from": 10
   },

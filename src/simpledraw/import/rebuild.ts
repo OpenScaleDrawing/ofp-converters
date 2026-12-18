@@ -452,7 +452,10 @@ function yieldToDimensions (sources: Source[]): IgnoredEntry[] {
 }
 
 function sourcesOf (read: ReadOfp, names: Names | undefined, ctx: ItemContext): { sources: Source[], setAside: IgnoredEntry[] } {
-  const refs = landedOfpElements(read.doc)
+  // In OFP's list order, never the order of the file's keys, which JSON gives no
+  // meaning: the arrays are rebuilt in this order.
+  const rank = (list: string): number => FIRST_ID_ORDER.indexOf(list)
+  const refs = landedOfpElements(read.doc).sort((a, b) => rank(a.list) - rank(b.list) || a.index - b.index)
   const seen = refs.map(ref => {
     const el = (read.doc[ref.list] as JsonObject[])[ref.index]
     const asRead = (read.asRead[ref.list] as JsonObject[])[ref.index]
@@ -527,7 +530,9 @@ interface WallEnd { s: Source, end: End, at: [number, number], name?: string, po
 // element is named by ids.ts.
 // Test only: the stair-pattern tolerance the rebuild uses, so a test can show what
 // the residue absorbs when it is 0.
-export interface RebuildOptions { stairPattern?: number }
+// `drawingOrder: false` leaves out the report of elements drawn in another order,
+// for a rebuild whose arrays are not yet in the file's order.
+export interface RebuildOptions { stairPattern?: number, drawingOrder?: boolean }
 
 export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Names, options: RebuildOptions = {}): Rebuilt & { changed: string[], rotationsTooLarge: RebuildNotes['rotationsTooLarge'], treadsClamped: RebuildNotes['treadsClamped'], madeFrom: Map<string, MadeFrom>, worktopsUnmatched: Source[], namesSetAside: IgnoredEntry[] } {
   const ctx = openingContext(header)
@@ -972,7 +977,7 @@ export function rebuild (read: ReadOfp, options: RebuildOptions = {}): { file: J
   checkAttachments(file, notes)
   checkReferences(file, rebuilt.elements, rebuilt.madeFrom, notes)
   if (read.fileResidue?.order) applyOrder(data, read.fileResidue.order, notes)
-  notes.order = drawnInAnotherOrder(read.doc, file, rebuilt.madeFrom)
+  if (options.drawingOrder !== false) notes.order = drawnInAnotherOrder(read.doc, file, rebuilt.madeFrom)
   applyMove(data, canvas.move)
   return { file, notes, asWritten, madeFrom: rebuilt.madeFrom }
 }

@@ -201,6 +201,25 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
+      // A staircase and a sofa of one size (1.2 + 1.2 m): SimpleDraw draws the later
+      // stored in front. Stair first, the sofa is in front, as OFP's bands have it:
+      // nothing written. Sofa first, the stair is in front: it takes the items band
+      // above the sofa. Apart, the sofa stored first still reads back in its place.
+      // Each round-trips exactly with nothing noted.
+      id: 'stacking/stair-and-item-tie',
+      run (c) {
+        const stair = (x: number): JsonObject => ({ ...item('i-TieStair01', 'staircase', x, 0, 1.2, 1.2), itemAttributes: { stairType: 'flight', treads: 6, height: 1 } })
+        const sofa = item('i-TieSofa001', 'sofa', 0.5, 0, 1.2, 1.2)
+        const stairFirst = roundTrip('a stair stored before a sofa it overlaps', drawing({ items: [stair(0), sofa] }))
+        sameStacking(stairFirst, { 'i-TieStair01': {}, 'i-TieSofa001': {} })
+        const sofaFirst = roundTrip('a sofa stored before a stair it overlaps', drawing({ items: [sofa, stair(0)] }))
+        sameStacking(sofaFirst, { 'i-TieStair01': { band: 'items', order: 1 }, 'i-TieSofa001': {} })
+        const apart = roundTrip('a sofa stored before a stair apart from it', drawing({ items: [sofa, stair(5)] }))
+        sameStacking(apart, { 'i-TieStair01': {}, 'i-TieSofa001': {} })
+        c.count(3)
+      }
+    },
+    {
       // The corrections, layer by layer, each round-tripping exactly and imported
       // back with no order line: a front wall over an item takes the front band; two
       // back walls of different colours, the narrower in front, are ranked; a

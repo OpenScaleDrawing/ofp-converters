@@ -945,7 +945,9 @@ RFC 8785 key order), and nothing is returned, so nothing can be written. The fil
 must also pass OFP's own checks, and the import must note nothing: anything it
 ignored, dropped, repaired, did not convert, did not carry or moved is content the file holds that
 SimpleDraw would not get back, even when what it rebuilt still equals the original.
-The export's own rebuild, which finds the residue, is held to the same. The export
+The export's own rebuild, which finds the residue, is held to the same, except
+for drawing order: its arrays are not yet in the order `order` will give them, and
+exact ties in drawing order go by that order. The export
 returns the SHA-256 of the bytes the
 check read, so a test can show the check ran on exactly the bytes written. Tests
 make it fail on purpose through an internal option that changes the finished
@@ -953,7 +955,10 @@ document before it is serialised.
 
 The residue is found the same way: the export runs the import's rebuild on the core
 it has written, and stores what that rebuild does not give back. So the residue is
-taken against exactly what an import of an unchanged file makes.
+taken against exactly what an import of an unchanged file makes. The rebuild takes
+OFP's lists in OFP's own order for finding the first of two ids, never the order of
+the file's keys, so an unchanged file rebuilds its arrays in one order however
+another tool has ordered its keys.
 
 OFP output is written with two-space indentation, a final newline, and every
 object's keys in the order the pinned schema lists them (`src/ofp/key-order.ts`).
