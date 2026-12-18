@@ -44,6 +44,7 @@ export const KEPT_KINDS: readonly ExportKind[] = [
     many: 'electrical and lighting symbols, drawn as labelled boxes without their identifiers'
   },
   { key: 'unknown items', one: 'item of a type this converter does not know', many: 'items of a type this converter does not know' },
+  { key: 'items', one: 'item drawn differently', many: 'items drawn differently' },
   // A stored drawing-wide floor colour adds "and the floor colour".
   { key: '3D detail', one: 'item with 3D detail (part colours, drawer and shelf counts)', many: 'items with 3D detail (part colours, drawer and shelf counts)' },
   { key: 'line ends', one: 'line with arrowheads or other line ends', many: 'lines with arrowheads or other line ends' },

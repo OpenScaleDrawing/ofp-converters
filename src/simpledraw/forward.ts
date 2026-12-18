@@ -14,7 +14,7 @@ import { coreAttachment, forwardText } from './sections/text.ts'
 import { referenced, tokenContext } from './sections/tokens.ts'
 import { arrowsOff, atNegativePosition, belowLeastHeight, forwardOpening, hasCoreForm, headAboveWall, hostOf, leafClamped, openingContext, overhangs } from './sections/openings.ts'
 import { coordsOf, forwardWall, isWallLine, lineIsZeroLength, pointsById } from './sections/walls.ts'
-import { UNIT_TYPES, forwardItem, hasCoreForm as itemHasCoreForm, itemContext, itemListed } from './sections/items.ts'
+import { UNIT_TYPES, drawnDifferently, forwardItem, hasCoreForm as itemHasCoreForm, itemContext, itemListed } from './sections/items.ts'
 import { forwardWorktops } from './sections/worktops.ts'
 import { forwardStairs, partOf, stairHasCoreForm, stairListed, type Part } from './sections/stairs.ts'
 import { forwardDimensions, measurementContext, trackLengthKeys } from './sections/dimensions.ts'
@@ -200,6 +200,7 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
     const id = it.id as string
     if (!itemHasCoreForm(it)) {
       noItemForm.add(id)
+      if (drawnDifferently(it)) count('items', id)
       return
     }
     const core = forwardItem(it, ictx)

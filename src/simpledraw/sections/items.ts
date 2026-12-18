@@ -176,8 +176,9 @@ const HEIGHTS: Readonly<Record<string, readonly [number, number] | string>> = {
 }
 // Types the app draws at a fixed height, whatever the item stores.
 const FIXED_HEIGHTS: Readonly<Record<string, number>> = { table: 0.8, dishwasher: 0.9, washingMachine: 0.9, tumbleDryer: 0.9 }
-// Types the app draws at a fixed height it does not state: no height in core.
-const UNSTATED_HEIGHTS = new Set(['toilet', 'sofa', 'armchair'])
+// Types the app draws at a fixed height it does not state, or that read no
+// `height`: no height in core.
+const UNSTATED_HEIGHTS = new Set(['toilet', 'sofa', 'armchair', 'stovetop', 'extractorHood'])
 
 // Whether the app draws a type at a fixed height, whatever the item stores.
 export const drawnAtFixedHeight = (t: string): boolean => Object.hasOwn(FIXED_HEIGHTS, t) || UNSTATED_HEIGHTS.has(t)
@@ -366,6 +367,13 @@ export function chairsOf (table: JsonObject): number {
   return 2 * n('chairsPerEnd') + 2 * n('chairsPerSide')
 }
 
+// Whether the app draws an item other than as its type: a type it does not know,
+// an empty one or none (a magenta cross), or a width or length of 0 or less.
+export function drawnDifferently (it: JsonObject): boolean {
+  return isUnknownType(it.itemType) || it.itemType === '' ||
+    (isNumber(it.width) && it.width <= 0) || (isNumber(it.length) && it.length <= 0)
+}
+
 // The report's kinds an item, as loaded, is counted under.
 export function itemListed (it: JsonObject): string[] {
   const t = str(it.itemType) ?? ''
@@ -376,6 +384,7 @@ export function itemListed (it: JsonObject): string[] {
   if (FRONT_TYPES.has(t) && (a.unitType === 'drawers' || (isNumber(a.doors) && a.doors >= 1))) out.push('unit fronts')
   if (t === 'stovetop' && [2, 4, 5].includes(a.rings as number)) out.push('hob burners')
   if (isUnknownType(t)) out.push('unknown items')
+  if (drawnDifferently(it)) out.push('items')
   const colours = isJsonObject(a.colors3d) ? Object.keys(a.colors3d) : []
   if (colours.some(s => s !== PRIMARY_SLOT[t] && s !== 'worktop') || (Object.hasOwn(COUNT_TYPES, t) && a[COUNT_TYPES[t]] !== undefined)) out.push('3D detail')
   return out

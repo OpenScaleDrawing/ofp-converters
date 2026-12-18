@@ -23,7 +23,7 @@ import { roundAngle } from '../../util/round.ts'
 import { isElementArray } from '../load.ts'
 import { atNegativePosition, minLeaves, windowInset } from '../sections/openings.ts'
 import { widthOf } from '../sections/walls.ts'
-import { HOOD_MAX_BASE, PRIMARY_SLOT, UNIT_MIN_HEIGHT, chairsOf, drawnAtFixedHeight, unitCoreHeight } from '../sections/items.ts'
+import { HOOD_MAX_BASE, PRIMARY_SLOT, UNIT_MIN_HEIGHT, chairsOf, drawnAtFixedHeight, drawnDifferently, unitCoreHeight } from '../sections/items.ts'
 import { ITEM_DEFAULT_TOLERANCE, LENGTH_EPSILON } from '../constants.ts'
 import { footprintOf, sameFootprint, treadsOf } from '../sections/stairs.ts'
 
@@ -423,6 +423,7 @@ export const DECLARATIONS: readonly Declaration[] = [
   row('file/image-placeholder', when(e => e.where === 'file-element' && isItem(e, 'image') && attrOf(e.original, 'imageId') === undefined, kind('image placeholders')), 'image placeholders'),
   row('file/opening-not-on-a-wall', when(e => e.where === 'file-element' && e.list === 'lineItems', e =>
     atNegativePosition(e.original) ? notListed(UNDRAWN) : kind('openings')), 'openings'),
+  row('file/item-drawn-differently', when(e => e.where === 'file-element' && e.list === 'items' && drawnDifferently(e.original), kind('items')), 'items'),
   row('file/text-of-no-size', when(e => e.where === 'file-element' && e.list === 'texts' && typeof e.loaded.fontSize === 'number' && e.loaded.fontSize <= 0, kind('texts of no size')), 'texts of no size'),
 
   // Every element.

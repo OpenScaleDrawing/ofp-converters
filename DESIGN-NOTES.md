@@ -685,8 +685,9 @@ depth swap and its rotation is a quarter turn less.
   3D style (`counterHeight`, `wallCabinetBase`, `wallCabinetHeight`, the colour
   keys), else the app's default for the units family. Types the app draws at a fixed
   height take it whatever they store; a toilet, sofa or armchair has a fixed height
-  the format does not state, so core has none. An extractor hood's underside is
-  drawn no higher than 2.3 m.
+  the format does not state, and a hob or hood reads no height at all, only its
+  base, so core has none for them. An extractor hood's underside is drawn no higher
+  than 2.3 m.
 - **Colour.** `finish.color` is the primary slot's resolved colour (the part a
   person would name: a bed's frame, a wardrobe's carcass, a kitchen unit's door):
   the item's own, else the 3D style's key for that slot where one feeds it
@@ -709,7 +710,9 @@ depth swap and its rotation is a quarter turn less.
   SimpleDraw lacks a counterpart for is drawn as the nearest it has (a desk as a
   table, a fridge as a fridge-freezer with one door).
 - **Listed:** tables drawn with chairs, appliance marks, units with door or drawer
-  fronts, hobs with burners, items of an unknown type, and 3D detail (a part colour
+  fronts, hobs with burners, items of an unknown type, items drawn differently (a
+  type the app does not know, an empty one or none, which it draws as a magenta
+  cross; a width or length of 0 or less), and 3D detail (a part colour
   other than the primary and the worktop, drawer and shelf counts, and a kitchen unit
   with no worktop written over it).
 - **Not listed,** since core holds what the app draws: a stored height on a type the

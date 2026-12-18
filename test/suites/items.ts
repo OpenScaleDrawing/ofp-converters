@@ -761,8 +761,8 @@ export default function suite (s: SuiteContext): Case[] {
     },
     {
       // An item with no type, a numeric one or an empty one has no type OFP can
-      // name it by: it is kept whole in the file, like an item OFP cannot hold, and
-      // goes to the catch-all. The drawing comes back exactly.
+      // name it by: it is kept whole in the file, like an item OFP cannot hold. The
+      // drawing comes back exactly.
       id: 'items/no-type',
       run (c) {
         const none = item('i-NtItem0001', 'sofa', 0, 0, 2, 0.9)
@@ -772,7 +772,10 @@ export default function suite (s: SuiteContext): Case[] {
         check(show(list(r, 'items').map(x => x.id)) === show(['i-NtSofa0001']), `items in core: ${show(list(r, 'items').map(x => x.id))}`)
         const held = ((r.ofp.extensions as JsonObject).simpledraw as JsonObject).elements as JsonObject[]
         check(show(held.map(x => x.id)) === show(['i-NtItem0001', 'i-NtItem0002', 'i-NtItem0003']), `held whole: ${show(held)}`)
-        check(show(kept(r, 'other SimpleDraw-only detail')) === show(['i-NtItem0001', 'i-NtItem0002', 'i-NtItem0003']), `the catch-all: ${show(r.report.sections[1].lines)}`)
+        // The app draws an item whose type it does not know, or an empty one, as a
+        // magenta cross: drawn differently, not the catch-all.
+        check(show(kept(r, 'drawn differently')) === show(['i-NtItem0001', 'i-NtItem0002', 'i-NtItem0003']), `drawn differently: ${show(r.report.sections[1].lines)}`)
+        check(kept(r, 'other SimpleDraw-only detail').length === 0, `the catch-all: ${show(r.report.sections[1].lines)}`)
         c.count(3)
       }
     },
@@ -819,15 +822,23 @@ export default function suite (s: SuiteContext): Case[] {
         sameJson('the washing machine', coreOf(r, 'i-FrWash0001'), { ...base('i-FrWash0001', 'washingMachine', 'washingMachine', 5, 8, 0.6, 0.6), height: 0.9, rotation: 90, finish: { color: '#ffffff' } })
         sameWorktops('the sink unit', list(r, 'worktops'), [{ id: 'i-FrSink0001.worktop', outer: rectangle(2.6, 7.7, 3.4, 8.3), top: 0.95, colour: '#ff0000' }])
         check(show(kept(r, 'items of a type this converter does not know').concat(kept(r, 'item of a type this converter does not know'))) === show(['i-FrUnkn0001']), `unknown items: ${show(r.report.sections[1].lines)}`)
+        // The app draws an item of a type it does not know as a magenta cross.
+        check(show(kept(r, 'item drawn differently')) === show(['i-FrUnkn0001']), `drawn differently: ${show(r.report.sections[1].lines)}`)
         // A table stores a height the app ignores (it draws every table 0.8 m tall),
         // and a toilet one the app ignores too: core holds what is drawn, and the
         // stored value is not read, so neither is listed.
+        // A hob and a hood read no height at all, only their base.
         const fixed = roundTrips(drawing([
           item('i-FxTabl0001', 'table', 0, 0, 0.9, 1.8, { chairsPerEnd: 0, chairsPerSide: 0, height: 1.2 }),
-          item('i-FxToil0001', 'toilet', 3, 0, 0.4, 0.6, { height: 0.5 })
+          item('i-FxToil0001', 'toilet', 3, 0, 0.4, 0.6, { height: 0.5 }),
+          item('i-FxHob00001', 'stovetop', 6, 0, 0.6, 0.6, { rings: 0, height: 0.1 }),
+          item('i-FxHood0001', 'extractorHood', 9, 0, 0.6, 0.6, { rings: 0, height: 0.8 }),
+          item('i-FxSofa0001', 'sofa', 12, 0, 2, 0.9, { height: 1.5 }),
+          item('i-FxDish0001', 'dishwasher', 15, 0, 0.6, 0.6, { applianceId: 'none', height: 0.5 })
         ]), 'fixed heights stored')
         check(coreOf(fixed, 'i-FxTabl0001').height === 0.8, `the table: ${show(coreOf(fixed, 'i-FxTabl0001'))}`)
-        check(coreOf(fixed, 'i-FxToil0001').height === undefined, `the toilet: ${show(coreOf(fixed, 'i-FxToil0001'))}`)
+        check(coreOf(fixed, 'i-FxDish0001').height === 0.9, `the dishwasher: ${show(coreOf(fixed, 'i-FxDish0001'))}`)
+        for (const id of ['i-FxToil0001', 'i-FxHob00001', 'i-FxHood0001', 'i-FxSofa0001']) check(coreOf(fixed, id).height === undefined, `${id}: ${show(coreOf(fixed, id))}`)
         check(kept(fixed, 'other SimpleDraw-only detail').length === 0, `the catch-all: ${show(fixed.report.sections[1].lines)}`)
         // Each primary slot's own colour, from SimpleDraw's table: furniture wood
         // #D8B589, which the drawing's carcassColor does not reach (it feeds only
@@ -934,15 +945,22 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
-      // An item OFP cannot hold (a width of 0) is kept whole in the file, and goes
-      // to the catch-all; an item with no centre likewise.
+      // An item OFP cannot hold is kept whole in the file. One whose width or
+      // length is 0 or less, which the app draws flat or mirrored, is listed as
+      // drawn differently; one with no centre goes to the catch-all.
       id: 'items/no-core-form',
       run (c) {
-        const r = roundTrips(drawing([item('i-NcFlat0001', 'sofa', 0, 0, 0, 0.9), item('i-NcSofa0001', 'sofa', 3, 0, 2, 0.9)]), 'a sofa of no width')
+        const r = roundTrips(drawing([
+          item('i-NcFlat0001', 'sofa', 0, 0, 0, 0.9),
+          item('i-NcSofa0001', 'sofa', 3, 0, 2, 0.9),
+          item('i-NcFlat0002', 'bed', 6, 0, 1.4, -2),
+          item('i-NcNoCt0001', 'bed', 9, 0, 1.4, 2, {}, { x: null })
+        ]), 'items of no width, a negative length, no centre')
         check(show(list(r, 'items').map(x => x.id)) === show(['i-NcSofa0001']), `items in core: ${show(list(r, 'items').map(x => x.id))}`)
         const held = ((r.ofp.extensions as JsonObject).simpledraw as JsonObject).elements as JsonObject[]
-        check(show(held.map(x => x.id)) === show(['i-NcFlat0001']), `held whole: ${show(held)}`)
-        check(show(kept(r, 'other SimpleDraw-only detail')) === show(['i-NcFlat0001']), `the catch-all: ${show(r.report.sections[1].lines)}`)
+        check(show(held.map(x => x.id)) === show(['i-NcFlat0001', 'i-NcFlat0002', 'i-NcNoCt0001']), `held whole: ${show(held)}`)
+        check(show(kept(r, 'drawn differently')) === show(['i-NcFlat0001', 'i-NcFlat0002']), `drawn differently: ${show(r.report.sections[1].lines)}`)
+        check(show(kept(r, 'other SimpleDraw-only detail')) === show(['i-NcNoCt0001']), `the catch-all: ${show(r.report.sections[1].lines)}`)
         c.count(1)
       }
     },

@@ -342,8 +342,10 @@ function attachedDerivedPosition (): Case {
         sameJson(`${id}'s position`, l.position, [...at])
         check(residueOf(l)?.set?.[`/${id}/attachment`] !== undefined, `${id}'s residue does not hold its attachment: ${show(residueOf(l))}`)
       }
+      // The sofa of no width is an item drawn differently.
       const other = catchAll(r)
-      sameJson('other SimpleDraw-only detail', [...other].sort(), ['i-AtFlat0001', 't-AtFlat0001', 't-AtParams01'])
+      sameJson('other SimpleDraw-only detail', [...other].sort(), ['t-AtFlat0001', 't-AtParams01'])
+      sameJson('items drawn differently', r.report.sections[1].lines.filter(l => l.text === '1 item drawn differently').flatMap(l => l.ids ?? []), ['i-AtFlat0001'])
       // The stale copy is not read by the app, so it is not listed.
       check(!other.includes('t-AtStale001'), 'the stale position is listed')
       // While shapes are not converted, the partial export skips a text attached to
