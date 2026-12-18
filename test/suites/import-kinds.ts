@@ -149,6 +149,37 @@ export default function suite (): Case[] {
       }
     },
     {
+      // Repairs that keep the element: an optional property of the wrong type read as
+      // absent; an invalid connection dropped on its own; a hosted item whose wall is
+      // missing placed at its derived position, turned by its derived rotation. And a
+      // separator joined to a wall's end keeps its own point.
+      id: 'import-kinds/repairs-keep-the-element',
+      run (c) {
+        const doc = ofpFile({
+          walls: [
+            { id: 'w-1', start: [0, 0], end: [4, 0], leftWidth: 0.1, rightWidth: 0.1, name: 5 },
+            { id: 'w-2', start: [0, 2], end: [4, 2], leftWidth: 0.1, rightWidth: 0.1, connections: [{ at: 'middle', to: 'w-1' }] }
+          ],
+          separators: [{ id: 's-1', start: [4, 0], end: [4, 2], connections: [{ at: 'start', to: 'w-1', toEnd: 'end' }] }],
+          items: [{ id: 'rad-1', type: 'bed', width: 1, depth: 2, host: { wall: 'w-gone', position: 1, face: 'left' }, derived: { position: [2, 5], rotation: 90 } }]
+        })
+        const r = importOfp(doc)
+        if (!r.ok) fail(`the import failed: ${r.reason}`)
+        const keys = r.notes.repairs.map(x => `${x.key} ${x.refs.map(y => y.id).join(',')}${x.detail !== undefined ? ` (${x.detail})` : ''}`)
+        check(keys.includes('property-wrong-type w-1') && keys.includes('invalid-part w-2 (connection)') && keys.includes('hosted-item-placed rad-1'), `the repairs: ${show(keys)}`)
+        same('nothing dropped', r.notes.droppedElements, [])
+        const lines = ((r.simpledraw.data as JsonObject).lines ?? []) as JsonObject[]
+        check(lines.some(l => l.id === hash('l', 'w-1')) && lines.some(l => l.id === hash('l', 'w-2')), `the walls: ${show(lines)}`)
+        const sep = lines.find(l => l.id === hash('l', 's-1'))
+        const w1 = lines.find(l => l.id === hash('l', 'w-1'))
+        check(sep !== undefined && w1 !== undefined && sep.start === hash('p', 's-1:start') && w1.end === hash('p', 'w-1:end'), `the separator's start and the wall's end: ${show([sep, w1])}`)
+        const items = ((r.simpledraw.data as JsonObject).items ?? []) as JsonObject[]
+        const bed = items.find(x => x.id === hash('i', 'rad-1'))
+        same('the hosted bed', bed && [bed.x, bed.y, bed.angle], [2, 5, -Math.PI / 2])
+        c.count(4)
+      }
+    },
+    {
       // The repairs' two tolerances, each just inside and just outside: a wall whose
       // ends are within 1e-6 m is of no length and dropped; an opening's head more
       // than 1e-9 m above the wall's top is lowered to it.

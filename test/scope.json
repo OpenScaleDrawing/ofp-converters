@@ -966,6 +966,9 @@
   "import-kinds/repair-tolerances": {
     "from": 12
   },
+  "import-kinds/repairs-keep-the-element": {
+    "from": 12
+  },
   "import-kinds/rooms": {
     "from": 12
   },
