@@ -208,6 +208,15 @@ export function residues (fw: Forward, header: JsonObject, target: JsonObject, v
   const loaded = byId(view)
   const listOf = (el: JsonObject): string | undefined => (typeof el.type === 'string' ? ARRAY_OF_TYPE[el.type] : undefined)
   const drifts = heightDrifts(fw.converted.filter(c => c.list === 'stairs'))
+  // The SimpleDraw ids each core element owns, in the order the rebuild met them.
+  const ownedBy = new Map<string, string[]>()
+  for (const [sd, by] of rebuilt.owners) {
+    for (const core of by) {
+      const ids = ownedBy.get(core)
+      if (ids === undefined) ownedBy.set(core, [sd])
+      else ids.push(sd)
+    }
+  }
   const entries: EntryFacts[] = []
   fw.converted.forEach((c, i) => {
     // A worktop makes no SimpleDraw element: the units it rests on carry what it
@@ -215,7 +224,7 @@ export function residues (fw: Forward, header: JsonObject, target: JsonObject, v
     if (c.list === 'worktops') return
     const id = c.core.id as string
     const mine = new Set(c.sdIds)
-    for (const [sd, by] of rebuilt.owners) if (by.has(id)) mine.add(sd)
+    for (const sd of ownedBy.get(id) ?? []) mine.add(sd)
     const pick = (from: ById): ById => Object.fromEntries([...mine].filter(k => Object.hasOwn(from, k)).map(k => [k, from[k]]))
     let e
     try {
