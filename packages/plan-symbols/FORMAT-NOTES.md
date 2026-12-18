@@ -194,7 +194,7 @@ beyond `define.ts`, `format.ts` and their own imports):
 | `ottoman`: rounded box `outline` inside; inner rounded seam `detail` inside | `definitions/ottoman.ts` | `fill`, `stroke`, `text`, `icon` | as `diningChair` |
 | `uprightPiano`: box `outline` inside; the keyboard strip and its keys `detail` lines | `definitions/uprightPiano.ts` | `fill`, `stroke`, `text`, `icon` | as `diningChair` |
 | `radiator`: box `outline` inside; fins `detail` lines across the depth | `definitions/radiator.ts` | `fill`, `stroke`, `text`, `icon` | as `diningChair` |
-| `rangeCooker`: box `outline` **centred**; door line `detail`; hob rings `ink`; parameter `rings` (count, default 0, as `stovetop`) | `definitions/rangeCooker.ts` | `fill`, `stroke`, `text`, `icon` | `furniture.ts` (`stovetopRings`, `RING_RADIUS`), and as `diningChair` |
+| `rangeCooker`: box `outline` **centred**; door line `detail`; hob rings `ink`; parameter `rings` (count, default 0, as `stovetop`) | `definitions/rangeCooker.ts` | `fill`, `stroke`, `text`, `icon` | `hob-rings.ts`, and as `diningChair` |
 | `plant`: inscribed circle `outline` inside; scalloped leaves `detail` (centred) | `definitions/plant.ts` | `fill`, `stroke`, `text`, `icon` | `scallop.ts`, and as `diningChair` |
 | `rug`: body `outline` inside; fringe ticks `detail` at both short ends | `definitions/rug.ts` | `fill`, `stroke`, `text`, `icon` | as `diningChair` |
 | `shrub`: scalloped circle `outline` inside | `definitions/shrub.ts` | `fill`, `stroke`, `text`, `icon` | `scallop.ts`, and as `diningChair` |
@@ -309,7 +309,7 @@ except where listed. Parts are unchanged: `fill`, `stroke`, `text`, `icon`.
 | `table` | top and chairs `outline` inside |
 | `wallCabinet` | every line `hidden`: carcass centred, leaves inside, swings fine |
 | `kitchenCabinet` | carcass `outline` **centred**; doors and drawers `detail` inside |
-| `kitchenSink` | carcass `outline` **centred**; bowl `detail` inside; grooves `detail`; doors as above |
+| `kitchenSink` | carcass `outline` **centred**, running to the front when it has no doors (SimpleDraw stops it at the door strip either way); bowl `detail` inside; grooves `detail`; doors as above |
 | `stovetop` | body `outline` **centred**; rings `ink` |
 | `extractorHood` | every line `hidden`, boxes inside |
 | `fridgeFreezer` | carcass `outline` **centred**; doors `detail` inside; snowflake icon |
@@ -339,10 +339,19 @@ except where listed. Parts are unchanged: `fill`, `stroke`, `text`, `icon`.
   of the file gives it all three.
 - **`kitchenSinkGrooves(l)`** is exported, the groove count before the
   1000 cap, so a host can note the cap; the body caps it as before.
-- **`RING_RADIUS`** is exported, for a host that checks ring layouts.
+- **The hob's ring layout** (`stovetopRings` and `RING_RADIUS`) is moved to
+  `definitions/hob-rings.ts`, which `furniture.ts` and `rangeCooker.ts` both
+  import, so a copy of `rangeCooker` does not pull in the family file.
+  `stovetopRings` is unchanged and `furniture.ts` still exports it, as
+  SimpleDraw's does; `RING_RADIUS`, private in SimpleDraw, is exported from
+  `hob-rings.ts` for a host that checks ring layouts.
+
+- **`ARM_WIDTH`** is exported from `sofa.ts`, so a host that counts seats
+  reads the arms' width rather than restating it.
 
 Copy closure (beyond `define.ts`, `format.ts` and their own imports), for
-both: `role-pieces.ts`, `role-icons.ts`, `transform.ts` and `label-em.ts`.
+both: `role-pieces.ts`, `role-icons.ts`, `transform.ts` and `label-em.ts`;
+for `furniture.ts`, also `hob-rings.ts`.
 
 ## New parameters on the shared definitions
 

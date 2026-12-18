@@ -6,7 +6,7 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { RING_RADIUS } from '../../src/format/definitions/furniture.ts'
+import { RING_RADIUS } from '../../src/format/definitions/hob-rings.ts'
 import { ITEM_SYMBOLS, ITEM_TYPES, RING_GAP } from '../../src/ofp/items.ts'
 import type { Primitive, SymbolDrawing } from '../../src/index.ts'
 import { TYPICAL, assertRectangle, codes, drawItem } from '../lib/items.ts'

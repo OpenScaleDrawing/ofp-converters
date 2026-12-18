@@ -155,20 +155,19 @@ const SCALE_BARS: Array<[string, OfpScaleBarInput, SymbolPaint?]> = [
   ['scale bar own labels', { length: 1, divisions: 2, labels: ['0', 'half', 'one metre'] }]
 ]
 
-/** Items: each type at its typical size, and the worked examples. */
+/** Items: each type at its typical size, and the worked examples. A worked
+ *  example at a type's typical size is its typical case, not repeated here
+ *  (doubleBed 1.4 × 2.0, sofa 2.4 × 0.9, fridgeFreezer 0.6 × 0.65). */
 const ITEMS: Array<[string, string, number, number, Placement?]> = [
   ...Object.entries(TYPICAL).map(([type, [w, d]]): [string, string, number, number] => [`item ${type} typical`, type, w, d]),
-  ['item doubleBed 1.4 x 2.0', 'doubleBed', 1.4, 2],
   ['item singleBed 0.9 x 2.0', 'singleBed', 0.9, 2],
   ['item doubleBed 1.4 x 0.5', 'doubleBed', 1.4, 0.5],
-  ['item sofa 2.4 x 0.9', 'sofa', 2.4, 0.9],
   ['item sofa 3.2 x 0.9', 'sofa', 3.2, 0.9],
   ['item armchair 0.25 x 0.8', 'armchair', 0.25, 0.8],
   ['item stovetop 0.6 x 0.6', 'stovetop', 0.6, 0.6],
   ['item stovetop 0.3 x 0.5', 'stovetop', 0.3, 0.5],
   ['item stovetop 0.2 x 0.2', 'stovetop', 0.2, 0.2],
   ['item stovetop 0.9 x 0.6', 'stovetop', 0.9, 0.6],
-  ['item fridgeFreezer 0.6 x 0.65', 'fridgeFreezer', 0.6, 0.65],
   ['item kitchenSink 0.8 x 0.6 mirrored', 'kitchenSink', 0.8, 0.6, { origin: { x: 0, y: 0 }, rotation: 0, mirror: true }],
   ['item wallCabinet 0.6 x 0.3', 'wallCabinet', 0.6, 0.3],
   ['item other 1.0 x 0.5', 'other', 1, 0.5],

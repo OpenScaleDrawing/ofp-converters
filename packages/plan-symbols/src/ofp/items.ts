@@ -31,11 +31,12 @@ import { pianoKeys, uprightPiano } from '../format/definitions/uprightPiano.ts'
 import { wallShelf } from '../format/definitions/wallShelf.ts'
 import {
   bath, bed, cotBed, cupboard, dishwasher, drawers, extractorHood, filingCabinet, fridgeFreezer, kitchenCabinet,
-  kitchenIsland, kitchenSink, kitchenSinkGrooves, oven, RING_RADIUS, shower, sideboard, sideTable, sink, stovetop,
-  stovetopRings, table, toilet, tumbleDryer, wallCabinet, wardrobe, washingMachine
+  kitchenIsland, kitchenSink, kitchenSinkGrooves, oven, shower, sideboard, sideTable, sink, stovetop,
+  table, toilet, tumbleDryer, wallCabinet, wardrobe, washingMachine
 } from '../format/definitions/furniture.ts'
+import { RING_RADIUS, stovetopRings } from '../format/definitions/hob-rings.ts'
 import { HIDDEN_CENTERED, HIDDEN_INSIDE, OUTLINE_CENTERED, OUTLINE_INSIDE, roleBox } from '../format/definitions/role-pieces.ts'
-import { armchair, sofa } from '../format/definitions/sofa.ts'
+import { ARM_WIDTH, armchair, sofa } from '../format/definitions/sofa.ts'
 import { drawingBounds } from '../bounds.ts'
 import { runSymbol } from '../drawing.ts'
 import { MAX_COUNT, type Report, requireNumber, requireRecord } from '../guard.ts'
@@ -58,8 +59,10 @@ export interface ItemSymbol {
   settings?: (w: number, d: number, r: Report) => ItemSettings | null
 }
 
+/** A length for a note: no floating-point tail. */
+const metres = (v: number): string => String(Number(v.toPrecision(6)))
 /** An item's size, for a note. */
-const size = (w: number, d: number): string => `${w} × ${d} m`
+const size = (w: number, d: number): string => `${metres(w)} × ${metres(d)} m`
 
 // --- Counts that follow size ------------------------------------------------
 
@@ -69,7 +72,7 @@ export const HINGED_DOOR_WIDTH = 0.6
 export const SLIDING_DOOR_WIDTH = 0.9
 /** Width of one sofa seat, at most, and of both arms. */
 export const SOFA_SEAT_WIDTH = 0.8
-export const SOFA_ARMS_WIDTH = 0.3
+export const SOFA_ARMS_WIDTH = 2 * ARM_WIDTH
 
 /** A count that follows size, capped at MAX_COUNT with `count-capped`. */
 function capped (r: Report, n: number, what: string): number {
@@ -243,7 +246,7 @@ export const ITEM_SYMBOLS: Readonly<Record<string, ItemSymbol>> = {
   },
   cotBed: plain(cotBed),
   filingCabinet: { def: filingCabinet, box: OUTLINE_INSIDE, settings: () => ({ drawerOpening: 0 }) },
-  kitchenIsland: { def: kitchenIsland, box: OUTLINE_CENTERED, settings: (w, _d, r) => ({ doors: hingedDoors(w, r) }) },
+  kitchenIsland: { def: kitchenIsland, box: OUTLINE_CENTERED, settings: (w, d, r) => ({ doors: hingedDoors(Math.max(w, d), r) }) },
   diningTable: { def: table, box: OUTLINE_INSIDE, settings: () => ({ chairsPerEnd: 0, chairsPerSide: 0 }) },
   diningChair: plain(diningChair),
   deskChair: plain(deskChair),
@@ -319,6 +322,7 @@ function rectangle (stroke: RoleStroke, w: number, d: number, mapping: OfpMappin
 function drawSymbol (type: string, symbol: ItemSymbol, w: number, d: number, mapping: OfpMapping, r: Report): Primitive[] {
   const settings = symbol.settings !== undefined ? symbol.settings(w, d, r) : {}
   if (settings === null) {
+    r.dropCaps()
     r.note('drawn-as-box', `The ${type} at ${size(w, d)} is too small for its symbol, so it is drawn as its box.`)
     return rectangle(symbol.box, w, d, mapping)
   }
@@ -326,6 +330,8 @@ function drawSymbol (type: string, symbol: ItemSymbol, w: number, d: number, map
   const drawn = def.draw({ ...defaultParams(def), ...settings, width: w, length: d }, { ...defaultEnv(def), ...mapping.env })
   const lowered = lowerDrawn(drawn, mapping, itemPart)
   if (!withinRectangle(drawingBounds(lowered), w, d)) {
+    // A cap describes nothing drawn once the box is drawn instead.
+    r.dropCaps()
     // Once is enough: an appliance too small for its pictogram has said so.
     if (!r.notes.some(n => n.code === 'drawn-as-box')) r.note('drawn-as-box', `The ${type}'s symbol does not fit in ${size(w, d)}, so it is drawn as its box.`)
     return rectangle(symbol.box, w, d, mapping)
@@ -352,8 +358,10 @@ export function drawOfpItem (input: OfpItemInput, paint?: SymbolPaint): SymbolDr
       return drawSymbol(type, ITEM_SYMBOLS[type], width, depth, mapping, report)
     }
     if (typeof type !== 'string' || !RECTANGLE_TYPES.includes(type)) {
+      // Cut by code points, so a character outside the BMP is never split.
+      const points = typeof type === 'string' ? [...type] : []
       const shown = typeof type === 'string'
-        ? JSON.stringify(type.length > 40 ? type.slice(0, 40) + '…' : type)
+        ? JSON.stringify(points.length > 40 ? points.slice(0, 40).join('') + '…' : type)
         : type === undefined ? 'missing' : type === null ? 'null' : `a ${Array.isArray(type) ? 'list' : typeof type}`
       report.note('unknown-type', `The item type ${shown} is not known, so the item is drawn as its rectangle.`)
     }

@@ -1,6 +1,7 @@
 // Copied from SimpleDraw src/data/vector-items/definitions/furniture.ts, taken 2026-12-18. Changes:
 // paint by role over role-pieces.ts, new parameters, run units centred, cotBed, filingCabinet and
-// kitchenIsland added, shelves and coffeeTable left out; see FORMAT-NOTES.md.
+// kitchenIsland added, shelves and coffeeTable left out, the hob's ring layout moved to
+// hob-rings.ts; see FORMAT-NOTES.md.
 
 // The furniture and fixture types not built in `sofa.ts`: each a short body
 // over the shared pieces (`role-pieces.ts`). The numbers are each type's fixed
@@ -10,6 +11,10 @@ import type { ItemDefinition, ParamDecl } from '../define.ts'
 import { bool, choice, num } from '../define.ts'
 import type { PathSegment, Primitive, RoleStroke, Vec } from '../format.ts'
 import { transformPrimitive } from '../transform.ts'
+import { RING_RADIUS, stovetopRings } from './hob-rings.ts'
+
+// Exported here as SimpleDraw's file exports it.
+export { stovetopRings }
 import {
   DETAIL, DETAIL_INSIDE, HIDDEN, HIDDEN_CENTERED, HIDDEN_INSIDE, HINGES, MARK, MAX_COUNT, OUTLINE_CENTERED, OUTLINE_INSIDE,
   count, roleBox, roleCabinetDoors, roleDrawerFront, roleFurnitureDefinition, roleLine, roleRoundedBox,
@@ -331,17 +336,25 @@ export const kitchenCabinet = define('kitchenCabinet', 0.6, 0.6, [
   return [...roleBox(OUTLINE_CENTERED, x1, y1, x2, y2 + UNIT_THICKNESS), ...front]
 }, OUTLINE_CENTERED)
 
-/** A kitchen island: a kitchen unit with doors on both long sides, closed. Its outline is centred, as a run unit's. */
-export const kitchenIsland = define('kitchenIsland', 1.2, 0.9, [DOORS], ({ w, x1, x2, y1, y2 }, p) => {
+/**
+ * A kitchen island: a kitchen unit with doors on both long sides, closed, and
+ * `doors` along each. Its outline is centred, as a run unit's. Deeper than it
+ * is wide, it is drawn as wide and turned a quarter, so the doors stay on the
+ * long sides.
+ */
+export const kitchenIsland = define('kitchenIsland', 1.2, 0.9, [DOORS], ({ w, l }, p) => {
   const doors = count(p.doors)
+  const long = Math.max(w, l), short = Math.min(w, l)
+  const x1 = -long / 2, x2 = long / 2, y1 = short / 2, y2 = -short / 2
   const side = (y: number) => roleCabinetDoors(DETAIL_INSIDE, {
-    x1, x2, y, doors, doorWidth: w / doors, thickness: UNIT_THICKNESS, hinged: false, hinge: 'left',
+    x1, x2, y, doors, doorWidth: long / doors, thickness: UNIT_THICKNESS, hinged: false, hinge: 'left',
   })
-  return [
+  const out = [
     ...roleBox(OUTLINE_CENTERED, x1, y1 - UNIT_THICKNESS, x2, y2 + UNIT_THICKNESS),
     ...side(y2),
     ...side(y1 - UNIT_THICKNESS),
   ]
+  return l > w ? out.map(q => transformPrimitive(q, { rotation: Math.PI / 2 })) : out
 }, OUTLINE_CENTERED)
 
 const BOWL_EDGE = 0.05
@@ -357,8 +370,10 @@ export const kitchenSink = define('kitchenSink', 0.8, 0.6, [DOORS, HINGE, DOORS_
   const doors = count(p.doors)
   // The bowl fills the left half; the drainer's grooves run across the right.
   const middle = (x1 + x2) / 2
+  // With no doors in front, the carcass runs to the front, where its neighbours' fronts are.
+  const front = doors > 0 ? y2 + UNIT_THICKNESS : y2
   const out = [
-    ...roleBox(OUTLINE_CENTERED, x1, y1, x2, y2 + UNIT_THICKNESS),
+    ...roleBox(OUTLINE_CENTERED, x1, y1, x2, front),
     ...roleRoundedBox(DETAIL_INSIDE, x1 + BOWL_EDGE, y1 - BOWL_EDGE, middle, y2 + UNIT_THICKNESS + BOWL_EDGE, BOWL_RADIUS),
     ...roleCabinetDoors(DETAIL_INSIDE, {
       x1, x2, y: y2, doors, doorWidth: w / doors, thickness: UNIT_THICKNESS, hinged: doorsOpen(p), hinge: hingeOf(p),
@@ -373,25 +388,6 @@ export const kitchenSink = define('kitchenSink', 0.8, 0.6, [DOORS, HINGE, DOORS_
 }, OUTLINE_CENTERED)
 
 const STOVE_RADIUS = 0.05
-/** A hob ring's radius. */
-export const RING_RADIUS = 0.07
-
-/** Where the rings sit, by count and aspect; any other count has none. */
-export function stovetopRings(w: number, l: number, rings: number): Vec[] {
-  const x1 = -w / 2, x2 = w / 2, y1 = l / 2, y2 = -l / 2
-  if (rings === 2 && w >= l) return [{ x: x1 + w / 4, y: 0 }, { x: x2 - w / 4, y: 0 }]
-  if (rings === 2) return [{ x: 0, y: y1 - l / 4 }, { x: 0, y: y2 + l / 4 }]
-  if (rings === 4) {
-    const top = y1 - l / 4, bottom = y2 + l / 4, left = x1 + w / 4, right = x2 - w / 4
-    return [{ x: left, y: top }, { x: left, y: bottom }, { x: right, y: top }, { x: right, y: bottom }]
-  }
-  if (rings === 5) {
-    // The five-ring layout steps in by a sixth of the width on both axes.
-    const top = y1 - w / 6, bottom = y2 + w / 6, left = x1 + w / 6, right = x2 - w / 6
-    return [{ x: left, y: top }, { x: left, y: bottom }, { x: right, y: top }, { x: right, y: bottom }, { x: 0, y: 0 }]
-  }
-  return []
-}
 
 export const stovetop = define('stovetop', 0.6, 0.6, [{ name: 'rings', unit: 'count', default: 0 }],
   ({ w, l, x1, x2, y1, y2 }, p) => [

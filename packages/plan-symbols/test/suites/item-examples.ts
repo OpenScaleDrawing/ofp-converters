@@ -207,6 +207,16 @@ test('kitchenSink 0.8 × 0.6: the bowl on the left half and the drainer grooves 
   assert.ok(grooves.every(g => placePoint(mirrored, g.from).x < 0 && placePoint(mirrored, g.to).x < 0), 'and the grooves on the left')
 })
 
+test('kitchenSink with no doors: its carcass runs to the item\'s front, where a kitchen cabinet\'s front is, so a run lines up', () => {
+  const sink = drawItem('kitchenSink', 0.6, 0.6)
+  const carcass = sink.primitives.find(p => p.part === 'body')
+  assert.ok(carcass !== undefined)
+  assert.ok(sameBox(bounds(carcass), [-0.3, -0.3, 0.3, 0.3]), 'the carcass is the item\'s rectangle')
+  const cabinet = drawingBounds(drawItem('kitchenCabinet', 0.6, 0.6).primitives)
+  assert.ok(cabinet !== null)
+  assertClose(bounds(carcass).minY, cabinet.minY, 'the same front line')
+})
+
 test('wallCabinet 0.6 × 0.3: dashed outline and door line, so the worktop below shows through', () => {
   for (const paint of [undefined, { dash: 'solid' as const }, { dash: 'dotted' as const }]) {
     const d = drawItem('wallCabinet', 0.6, 0.3, paint)
@@ -336,6 +346,16 @@ test('kitchenIsland: doors closed on both long sides, the carcass centred', () =
   assert.ok(carcass.kind === 'polyline' && carcass.stroke?.side === undefined && carcass.part === 'body')
   assert.ok(sameBox(boxOf(carcass), [-0.6, -0.43, 0.6, 0.43]))
   assertBoxes(d.primitives.slice(1), [[-0.6, -0.45, 0, -0.43], [0, -0.45, 0.6, -0.43], [-0.6, 0.43, 0, 0.45], [0, 0.43, 0.6, 0.45]], 'four doors')
+})
+
+test('kitchenIsland deeper than it is wide: its doors are on the long sides, left and right', () => {
+  const d = drawItem('kitchenIsland', 0.9, 1.8)
+  assert.deepEqual(codes(d), [])
+  assert.ok(sameBox(boxOf(d.primitives[0]), [-0.43, -0.9, 0.43, 0.9]))
+  assertBoxes(d.primitives.slice(1), [
+    [-0.45, -0.9, -0.43, -0.3], [-0.45, -0.3, -0.43, 0.3], [-0.45, 0.3, -0.43, 0.9],
+    [0.43, -0.9, 0.45, -0.3], [0.43, -0.3, 0.45, 0.3], [0.43, 0.3, 0.45, 0.9]
+  ], 'three doors a side')
 })
 
 test('diningChair: the seat fills its rectangle, rounded, with the back rail across the back', () => {

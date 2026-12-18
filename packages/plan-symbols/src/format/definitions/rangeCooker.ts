@@ -4,7 +4,7 @@
 
 import type { Primitive } from '../format.ts'
 import { num } from '../define.ts'
-import { RING_RADIUS, stovetopRings } from './furniture.ts'
+import { RING_RADIUS, stovetopRings } from './hob-rings.ts'
 import { DETAIL, OUTLINE_CENTERED, roleBox, roleFurnitureDefinition, roleLine } from './role-pieces.ts'
 
 /** The strip in front of the hob, to the oven door's line, at most a quarter of the depth. */

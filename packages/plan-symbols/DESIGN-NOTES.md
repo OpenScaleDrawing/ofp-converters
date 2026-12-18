@@ -353,8 +353,9 @@ text.
   arms): no definition carries minimum sizes. Overlap *inside* the rectangle
   is not caught by it; it is handled where it happens (hob rings, and counts
   that follow size).
-- **The box** takes the type's own outline role and side: dashed for the wall
-  cabinet and the extractor hood, centred for run units, inside otherwise.
+- **The box** takes the type's own outline role and side: dashed for the
+  wall-mounted types (the wall cabinet, the extractor hood, `wallShelf`,
+  `tv`, `mirror` and `picture`), centred for run units, inside otherwise.
 - **What is meant to sit outside is turned off**: drawers closed
   (`drawerOpening` 0, so the front panel only), hinged doors closed
   (`doorsOpen` false), no table chairs. The check then catches only true
@@ -364,8 +365,11 @@ text.
   two (`max(2, floor(w / 0.9 + 1e-9))`). The cupboard and sideboard are also
   given `doorWidth = w / doors`, which SimpleDraw's definitions do not derive
   (they default to 0 and draw no doors). Wardrobe, sideboard: sliding;
-  cupboard, wall cabinet, kitchen cabinet: hinged, closed. The kitchen sink
-  draws no doors; the fridge-freezer two, `w / 2` each.
+  cupboard, wall cabinet, kitchen cabinet, `tvUnit`: hinged, closed;
+  `kitchenIsland`: hinged, closed, by its longer side, on each long side.
+  The kitchen sink draws no doors, its carcass running to the front so its
+  front lines up with its neighbours'; the fridge-freezer two, `w / 2`
+  each.
 - **Sofa seats** are `max(1, floor((w − 0.3) / 0.8 + 1e-9))`: 2.0 m (a common
   sofa, and SimpleDraw's default) and 2.4 m give two, 3.2 m three; one seat
   below 1.9 m. A seat of 0.8 m is the widest that keeps 2.0 m at two and the
@@ -377,13 +381,16 @@ text.
   four, 0.3 × 0.5 two stacked, 0.9 × 0.6 five, 0.2 × 0.2 the box.
 - **Counts that follow size are capped at 1000** before anything is drawn,
   with `count-capped`: doors, sofa seats, and the kitchen sink's grooves
-  (which its definition caps itself; the cap is noted here). Each count
+  (which its definition caps itself; the cap is noted here). An item then
+  drawn as its box has no `count-capped` note: the cap describes nothing
+  drawn. Each count
   formula adds 1e-9 before rounding down, so a width of exactly 1.8 m gives
   three hinged doors.
-- **Outline sides.** Run units (kitchen cabinets, wall cabinets, the kitchen
-  sink, the hob, the fridge-freezer and the fridge, and the oven, dishwasher,
-  washing machine, tumble dryer and range cooker) stroke their outline
-  centred, so a run of units shares single lines. Everything else keeps
+- **Outline sides.** Run units (kitchen cabinets, the kitchen sink, the hob,
+  the fridge-freezer and the fridge, and the oven, dishwasher, washing
+  machine, tumble dryer and range cooker) stroke their outline centred, so a
+  run of units shares single lines; the wall cabinet's carcass, `hidden`
+  rather than `outline`, is centred too. Everything else keeps
   SimpleDraw's inside stroke. The caller's `paint.side` replaces the side of
   every `outline` stroke of a closed shape (the box included); `detail`,
   `hidden` and `mark` lines keep theirs, and the toilet's open pan has none.
@@ -399,7 +406,7 @@ text.
   bars along both long sides, 0.05 m in; `filingCabinet` one closed drawer
   with a handle a third of its width across the middle of the front panel;
   `kitchenIsland` a kitchen unit with closed hinged doors on both long sides,
-  one per 0.6 m on each. The chairs are new: `diningChair` a rounded seat
+  one per 0.6 m of the longer side on each, whichever way round it is. The chairs are new: `diningChair` a rounded seat
   filling the rectangle with a back-rail line 0.08 m in from the back (at
   most a quarter of the depth); `deskChair` a round seat inscribed in the
   rectangle with the back as an arc of a third of a turn at 0.85 of its

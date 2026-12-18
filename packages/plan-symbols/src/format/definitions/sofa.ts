@@ -8,7 +8,7 @@ import { MAX_COUNT, OUTLINE_INSIDE, roleFurnitureDefinition, type FurnitureParam
 export type SofaParams = FurnitureParams & { seats: number }
 
 // Fixed by the type: no drawing can set them.
-const ARM_WIDTH = 0.15
+export const ARM_WIDTH = 0.15
 const BACK_DEPTH = 0.25
 const CORNER_RADIUS = 0.05
 
