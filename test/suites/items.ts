@@ -248,7 +248,16 @@ export default function suite (s: SuiteContext): Case[] {
         check(show(runs(cabinet('i-WbUnit0002', 0.6, 0, { colors3d: { worktop: '#ffffff' } }), 'another colour')) === show(two), 'units of different worktop colours are one run')
         // The same colour named another way is one run.
         check(show(runs(cabinet('i-WbUnit0002', 0.6, 0, { colors3d: { worktop: 'SlateGray' } }), 'slategrey by another name')) === show(one), 'SlateGray and the default slategrey are two runs')
-        c.count(9)
+        // A third unit beside the first, x 0.3 to 0.9, makes a run of two with it; a
+        // unit at the first's corner, or beside it at another height, stays apart,
+        // and the run of two still has one worktop over both.
+        for (const [what, other] of [['at a corner', cabinet('i-WbUnit0002', -0.6, 0.6)], ['at another height', cabinet('i-WbUnit0002', -0.6, 0, { height: 0.95 })]] as const) {
+          const r = roundTrips(drawing([cabinet('i-WbUnit0001', 0), other, cabinet('i-WbUnit0003', 0.6)]), `a unit ${what}`)
+          const ws = list(r, 'worktops')
+          check(show(ws.map(w => w.id)) === show(['i-WbUnit0001.worktop', 'i-WbUnit0002.worktop']), `a unit ${what}: worktops ${show(ws.map(w => w.id))}`)
+          check(corners((ws[0].polygon as JsonObject).outer) === corners(rectangle(-0.3, -0.3, 0.9, 0.3)), `a unit ${what}: the run of two ${show(ws[0].polygon)}`)
+        }
+        c.count(11)
       }
     },
     {
@@ -386,7 +395,17 @@ export default function suite (s: SuiteContext): Case[] {
         sameJson('the washing machine', coreOf(r, 'i-FrWash0001'), { ...base('i-FrWash0001', 'washingMachine', 'washingMachine', 5, 8, 0.6, 0.6), height: 0.9, rotation: 90 })
         sameWorktops('the sink unit', list(r, 'worktops'), [{ id: 'i-FrSink0001.worktop', outer: rectangle(2.6, 7.7, 3.4, 8.3), top: 0.95, colour: '#ff0000' }])
         check(show(kept(r, 'items of a type this converter does not know').concat(kept(r, 'item of a type this converter does not know'))) === show(['i-FrUnkn0001']), `unknown items: ${show(r.report.sections[1].lines)}`)
-        c.count(14)
+        // A table stores a height the app ignores (it draws every table 0.8 m tall),
+        // and a toilet one the app ignores too: core holds what is drawn. No row
+        // declares the stored value, so both reach the catch-all.
+        const fixed = roundTrips(drawing([
+          item('i-FxTabl0001', 'table', 0, 0, 0.9, 1.8, { chairsPerEnd: 0, chairsPerSide: 0, height: 1.2 }),
+          item('i-FxToil0001', 'toilet', 3, 0, 0.4, 0.6, { height: 0.5 })
+        ]), 'fixed heights stored')
+        check(coreOf(fixed, 'i-FxTabl0001').height === 0.8, `the table: ${show(coreOf(fixed, 'i-FxTabl0001'))}`)
+        check(coreOf(fixed, 'i-FxToil0001').height === undefined, `the toilet: ${show(coreOf(fixed, 'i-FxToil0001'))}`)
+        check(show(kept(fixed, 'other SimpleDraw-only detail')) === show(['i-FxTabl0001', 'i-FxToil0001']), `the catch-all: ${show(fixed.report.sections[1].lines)}`)
+        c.count(16)
       }
     },
     {
