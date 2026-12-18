@@ -874,8 +874,13 @@ They come back only where SimpleDraw would then show exactly the tokens as typed
 that the label does, no more and no fewer. Otherwise the text keeps the label's
 text, with no reference, so SimpleDraw shows what the label showed, and the report
 lists it as a label whose sizes are now fixed text. Every token value is
-rounded by one function, `tokenRound`; SimpleDraw's own rule at half-way values is
-not known. Areas, perimeters and a trapezoid's sides are read from a shape's
+rounded by one function, `tokenRound`, SimpleDraw's `Math.round` to a fixed step
+(half-way values towards +infinity, never -0), and printed with no trailing zeros:
+metres to the millimetre, centimetres to 0.1, millimetres whole, inches to 0.01,
+and feet and inches with the inches to 0.001. A reference to a wall, a point or
+nothing shows the tokens as typed, with escapes still processed; the load removes
+a reference to a text, or one that is not a string, so that text shows exactly as
+typed. Areas, perimeters and a trapezoid's sides are read from a shape's
 outline and come with the shapes.
 
 **Attachments.** A text attached to an item with a core form is a label attached

@@ -438,6 +438,16 @@ export function loadView (file: JsonObject): LoadView {
     }
   }
 
+  // A text's `reference` that is not a string, or names a text, is removed: the text
+  // then shows as typed.
+  const textIds = new Set(live('texts').map(t => t.id as string))
+  for (const t of live('texts')) {
+    if (!Object.hasOwn(t, 'reference')) continue
+    if (isString(t.reference) && !textIds.has(t.reference)) continue
+    delete t.reference
+    repairs.push({ id: t.id as string, what: 'reference to a text or not a string, removed' })
+  }
+
   for (const d of live('lineItems')) if (d.itemType === 'door') repairDoor(d, repairs)
   for (const el of [...live('lineItems'), ...live('items')]) repair3d(el, repairs)
   if (isJsonObject(view.drawingStyle3d)) repairStyle(view.drawingStyle3d, repairs)

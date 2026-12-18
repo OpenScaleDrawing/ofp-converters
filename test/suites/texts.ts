@@ -117,14 +117,15 @@ function tokenDrawing (units: string): JsonObject {
 // Each unit's values, worked out by hand: the bed's width 1.23456 m and length
 // 0.6 m; the door's width 0.9144 m (36 in) and default height (2 m, or 80 in in an
 // imperial drawing); the tall door's 2.4 m; the arch's 0.1 m; the window's 1.2 m.
-// Inches are metres / 0.0254 (1.23456 m is 48.605 in, 0.6 m 23.622 in, 2.4 m
-// 94.488 in, 0.1 m 3.937 in, 1.2 m 47.244 in).
+// Inches are metres / 0.0254 (1.23456 m is 48.6047 in, 0.6 m 23.6220 in, 2.4 m
+// 94.4882 in, 0.1 m 3.9370 in, 1.2 m 47.2441 in), shown to 0.01 in, and to 0.001
+// in feet and inches.
 const UNIT_VALUES: Record<string, { w: string, l: string, door: string, doorH: string, tall: string, arch: string, win: string }> = {
   m: { w: '1.235 m', l: '0.6 m', door: '0.914 m', doorH: '2 m', tall: '2.4 m', arch: '0.1 m', win: '1.2 m' },
   cm: { w: '123.5 cm', l: '60 cm', door: '91.4 cm', doorH: '200 cm', tall: '240 cm', arch: '10 cm', win: '120 cm' },
   mm: { w: '1235 mm', l: '600 mm', door: '914 mm', doorH: '2000 mm', tall: '2400 mm', arch: '100 mm', win: '1200 mm' },
-  in: { w: '48.6"', l: '23.6"', door: '36"', doorH: '80"', tall: '94.5"', arch: '3.9"', win: '47.2"' },
-  ft: { w: '4\'-0.6"', l: '1\'-11.6"', door: '3\'-0"', doorH: '6\'-8"', tall: '7\'-10.5"', arch: '0\'-3.9"', win: '3\'-11.2"' }
+  in: { w: '48.6"', l: '23.62"', door: '36"', doorH: '80"', tall: '94.49"', arch: '3.94"', win: '47.24"' },
+  ft: { w: '4\'-0.605"', l: '1\'-11.622"', door: '3\'-0"', doorH: '6\'-8"', tall: '7\'-10.488"', arch: '0\'-3.937"', win: '3\'-11.244"' }
 }
 
 // A bed of each width given, with a text showing its `{w}`. A width of 0 or less
@@ -140,18 +141,19 @@ function widthsDrawing (units: string, widths: readonly number[]): JsonObject {
 // worked out by hand from the decimal written: a value half-way between two shown
 // values shows the greater, whatever its sign. 0.0045 m is 4.5 thousandths, so
 // 0.005 m; -0.0005 m is -0.5 thousandths, so 0 (no sign on 0); 1.0005 m and
-// 1.2345 m likewise; 0.0015 m is 0.15 cm, so 0.2 cm; 0.0045 m is 4.5 mm; 0.00381 m
-// is 0.15 in, so 0.2 in, and -0.00381 m -0.15 in, so -0.1 in; 0.02413 m is 0.95 in,
-// which shows as 1 in, so 0'-1"; 0.91313 m is 35.95 in, which shows as 36 in, so
-// 3'-0"; -0.30861 m is -12.15 in, which shows as -12.1 in, so -1'-0.1"; -0.3 m is
-// -11.811 in, so -0'-11.8". Every half-way value here is half-way in binary too:
-// the value in the unit times 10 to the places is a double ending in .5.
+// 1.2345 m likewise; 0.0015 m is 0.15 cm, so 0.2 cm; 0.0045 m is 4.5 mm; 0.000635 m
+// is 0.025 in, so 0.03 in, and -0.000635 m -0.025 in, so -0.02 in; 0.0003175 m is
+// 0.0125 in, so 0'-0.013", and -0.0003175 m -0'-0.012"; 0.3047873 m is 11.9995 in,
+// which shows as 12 in, so 1'-0"; 0.1651 m is 6.5 in, 0'-6.5"; -0.4572 m is -18 in,
+// -1'-6"; -0.3 m is -11.811 in, so -0'-11.811". Every half-way value here is
+// half-way in binary too: the value in the unit times 10 to the places is a double
+// ending in .5.
 const HALF_WAY: Record<string, readonly (readonly [number, string])[]> = {
   m: [[0.0045, '0.005 m'], [1.0005, '1.001 m'], [1.2345, '1.235 m'], [-0.0005, '0 m']],
   cm: [[0.0015, '0.2 cm'], [-0.0005, '0 cm']],
   mm: [[0.0045, '5 mm'], [-0.0005, '0 mm']],
-  in: [[0.00381, '0.2"'], [-0.00381, '-0.1"']],
-  ft: [[0.02413, '0\'-1"'], [0.91313, '3\'-0"'], [-0.00381, '-0\'-0.1"'], [-0.30861, '-1\'-0.1"'], [-0.3, '-0\'-11.8"']]
+  in: [[0.000635, '0.03"'], [-0.000635, '-0.02"'], [0.1651, '6.5"'], [0.9144, '36"']],
+  ft: [[0.0003175, '0\'-0.013"'], [-0.0003175, '-0\'-0.012"'], [0.3047873, '1\'-0"'], [0.1651, '0\'-6.5"'], [-0.4572, '-1\'-6"'], [-0.3, '-0\'-11.811"']]
 }
 
 function tokenCase (units: string): Case {
@@ -202,6 +204,24 @@ function tokenCase (units: string): Case {
       const lr = roundTrip('the token drawing with a low door', low)
       check(labelOf(lr, 't-TkDoorTal1').text === '0.1 m', `a door 0.05 m tall shows ${show(labelOf(lr, 't-TkDoorTal1').text)}`)
       check(labelOf(lr, 't-TkEmptyRf1').text === '{w} \\{w}', `a text whose reference is "" shows ${show(labelOf(lr, 't-TkEmptyRf1').text)}`)
+
+      // A reference to a wall or a point resolves as missing: tokens show as typed,
+      // `\{` shows `{` and `\\` shows `\`, and a backslash before anything else, or
+      // at the end, stays. A reference to a text, or one that is not a string, is
+      // removed on load, so that text shows exactly as typed.
+      const typed = '{w} \\{w} \\\\ a\\b \\'
+      const refs = tokenDrawing('m')
+      ;((refs.data as JsonObject).texts as JsonObject[]).push(
+        text('t-TkRefWall1', 0, 14, typed, { reference: 'l-TkWall0001' }),
+        text('t-TkRefPnt01', 0, 15, typed, { reference: 'p-TkStart001' }),
+        text('t-TkRefText1', 0, 16, typed, { reference: 't-TkItem0001' }),
+        text('t-TkRefNum01', 0, 17, typed, { reference: 5 })
+      )
+      const rr = roundTrip('the token drawing with references to other elements', refs)
+      for (const [id, shown] of [['t-TkRefWall1', '{w} {w} \\ a\\b \\'], ['t-TkRefPnt01', '{w} {w} \\ a\\b \\'], ['t-TkRefText1', typed], ['t-TkRefNum01', typed]] as const) {
+        check(labelOf(rr, id).text === shown, `${id} shows ${show(labelOf(rr, id).text)}, expected ${show(shown)}`)
+      }
+      check(catchAll(rr).length === 0, `references to other elements: catch-all ${show(catchAll(rr))}`)
 
       // Another tool resizes the bed and leaves the label alone: the template and
       // its reference come back, and SimpleDraw fills in the new size.
