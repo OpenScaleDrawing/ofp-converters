@@ -705,6 +705,7 @@ export default function suite (s: SuiteContext): Case[] {
           item('i-LkOven0003', 'oven', 2, 2, 0.6, 0.6, { colors3d: { drum: '#654321' } }),
           item('i-LkOven0004', 'oven', 4, 2, 0.6, 0.6, { colors3d: { trim: '#654321', drum: '#123456' } }),
           item('i-LkBed00001', 'bed', 6, 2, 1.4, 2, { colors3d: { frame: '#654321' } }),
+          item('i-LkOven0005', 'oven', 0, 6, 0.6, 0.6, { colors3d: { body: '#ff0000', drum: '#123456' } }),
           cabinet('i-LkUnit0001', 3, 2, { colors3d: { worktop: '#ff0000' } }),
           item('i-LkShlv0001', 'shelves', 0, 4, 0.8, 0.3, { boards: 3 }),
           item('i-LkShlv0002', 'shelves', 1, 4, 0.8, 0.3, { drawers: 3 }),

@@ -410,6 +410,10 @@ export default function suite (s: SuiteContext): Case[] {
       const floor: EntryFacts = { where: 'header', id: '(header)', path: ['drawingStyle3d', 'floorColor'], original: style, loaded: style, rebuilt: header({ drawingStyle3d: {} }), file: style }
       check(crossCheck([floor], new Map()).has('(header)'), 'an uncounted floor colour was excused')
       check(crossCheck([floor], new Map([['3D detail', new Set(['(header)'])]])).size === 0, 'a counted floor colour went to the catch-all')
+      // So is a stored handle colour.
+      const handles = header({ drawingStyle3d: { handleColor: 'black' } })
+      const handle: EntryFacts = { where: 'header', id: '(header)', path: ['drawingStyle3d', 'handleColor'], original: handles, loaded: handles, rebuilt: header({ drawingStyle3d: {} }), file: handles }
+      check(crossCheck([handle], new Map()).has('(header)'), 'an uncounted handle colour was excused')
       // Every header entry is cross-checked, those the rebuild adds as well as those
       // it sets.
       const unset = fileLevelEntries({ target: header(), loaded: header(), rebuiltHeader: header(), header: { set: {}, unset: ['/sparkle'] }, elements: [], listOf: () => undefined })
