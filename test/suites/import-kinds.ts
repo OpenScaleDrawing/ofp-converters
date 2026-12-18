@@ -123,6 +123,27 @@ export default function suite (): Case[] {
       }
     },
     {
+      // The repairs' two tolerances, each just inside and just outside: a wall whose
+      // ends are within 1e-6 m is of no length and dropped; an opening's head more
+      // than 1e-9 m above the wall's top is lowered to it.
+      id: 'import-kinds/repair-tolerances',
+      run (c) {
+        const repairsOf = (doc: JsonObject): string[] => {
+          const r = importOfp(doc)
+          if (!r.ok) fail(`the import failed: ${r.reason}`)
+          return r.notes.repairs.map(x => `${x.key} ${x.refs.map(y => y.id).join(',')}`)
+        }
+        const wall = (id: string, len: number): JsonObject => ({ id, start: [0, 0], end: [len, 0], leftWidth: 0.1, rightWidth: 0.1 })
+        same('ends 1e-6 m apart', repairsOf(ofpFile({ walls: [wall('w-a', 1e-6)] })), ['zero-length w-a'])
+        same('ends 1.1e-6 m apart', repairsOf(ofpFile({ walls: [wall('w-a', 1.1e-6)] })), [])
+        const win = (height: number): JsonObject => ofpFile({ walls: [wall('w-1', 4)], openings: [{ id: 'o-1', wall: 'w-1', kind: 'window', position: 1, width: 1, sillHeight: 1, height }] })
+        same('a head 5e-10 m above the top', repairsOf(win(1.4 + 5e-10)), [])
+        same('a head 2e-9 m above the top', repairsOf(win(1.4 + 2e-9)), ['head-lowered o-1'])
+        same('a sill at the top', repairsOf(ofpFile({ walls: [wall('w-1', 4)], openings: [{ id: 'o-1', wall: 'w-1', kind: 'window', position: 1, width: 1, sillHeight: 2.4, height: 0.5 }] })), ['head-dropped o-1'])
+        c.count(5)
+      }
+    },
+    {
       // What another tool's element loses that its rebuild does not show: each a
       // line of the report. A value written at OFP's default loses nothing; heights
       // are compared at OFP's precision, 0.0001 m.

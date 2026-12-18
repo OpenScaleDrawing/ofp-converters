@@ -963,6 +963,9 @@
   "import-kinds/losses": {
     "from": 12
   },
+  "import-kinds/repair-tolerances": {
+    "from": 12
+  },
   "import-kinds/rooms": {
     "from": 12
   },
