@@ -5,8 +5,10 @@
 
 import crypto from 'node:crypto'
 import { check, fail, type Case } from '../lib/case.ts'
+import { exporting } from '../lib/convert.ts'
+import { stripped } from './import-repairs.ts'
 import { importOfp } from '../../src/simpledraw/import/index.ts'
-import { isJsonObject, jsonEqual, type JsonObject } from '../../src/util/json.ts'
+import { isJsonObject, jsonEqual, type Json, type JsonObject } from '../../src/util/json.ts'
 
 const show = (v: unknown): string => JSON.stringify(v)
 const hash = (prefix: string, name: string): string => `${prefix}-${crypto.createHash('sha256').update(name, 'utf8').digest('base64url').slice(0, 10)}`
@@ -24,6 +26,13 @@ function imported (doc: JsonObject, what: string): { file: JsonObject, byId: Map
   const lines = new Map<string, string[]>()
   for (const l of r.notes.lines) lines.set(l.key, [...(lines.get(l.key) ?? []), l.id ?? `${l.list}[${l.index}]`])
   return { file: r.simpledraw, byId, lines }
+}
+
+// The report's three sections, each line as written.
+function sections (doc: JsonObject | Uint8Array, what: string): string[] {
+  const r = importOfp(doc)
+  if (!r.ok) fail(`${what}: the import failed: ${r.reason}`)
+  return r.report.sections.flatMap(x => [x.title, ...x.lines.map(l => `${l.text}${(l.ids ?? []).map(id => ` ${id}`).join('')}`)])
 }
 
 function same (what: string, got: unknown, want: unknown): void {
@@ -241,6 +250,46 @@ export default function suite (): Case[] {
         same('inheritTags', r.lines.get('inherit-tags'), ['o-mat'])
         same('other extensions', r.lines.get('other-extensions'), ['w-misc'])
         c.count(12)
+      }
+    },
+    {
+      // A staircase that starts on another's landing: SimpleDraw has no such link;
+      // its export finds one where the parts lie so. The link is lost where the
+      // parts as rebuilt would not give it again. SimpleDraw's own export, read
+      // back, loses nothing, with its residue or without.
+      id: 'import-kinds/stair-from-landing',
+      run (c) {
+        const flight = (id: string, extra: JsonObject = {}): JsonObject => ({
+          id, start: [0, 0], direction: 0, width: 1, rise: 2.4, segments: [{ type: 'flight', risers: 12, length: 2.75 }, { type: 'landing', length: 0.25 }], ...extra
+        })
+        // B starts 5 m away from the landing it names.
+        const r = imported(ofpFile({ stairs: [flight('st-a'), flight('st-b', { start: [5, 5], from: { stair: 'st-a', segment: 1 } })] }), 'one staircase on another\'s landing')
+        same('the link lost', r.lines.get('stair-from-landing'), ['st-b'])
+        // A start the repairs read as absent is a repair, not a lost link.
+        const bad = imported(ofpFile({ stairs: [flight('st-b', { from: { stair: 'st-gone', segment: 1 } })] }), 'a start on no staircase')
+        same('no link to lose', bad.lines.get('stair-from-landing'), undefined)
+
+        // SimpleDraw's L of two parts: A north, B west from A's top landing.
+        const part = (id: string, x: number, y: number, angle: number, width: number, attrs: JsonObject): JsonObject => ({
+          id, type: 'item', itemType: 'staircase', x, y, angle, draft: false, width, length: 1.8, itemAttributes: attrs
+        })
+        const sd = {
+          name: 'Stairs', description: '', width: 20, height: 20, units: 'm', mode: 'floorplan', formatVersion: 4,
+          data: { items: [part('i-FlStairA01', 0, 0, 0, 1, { height: 1.2, treads: 6 }), part('i-FlStairB01', -0.9, 0.75, Math.PI / 2, 0.2, { height: 1.2, treads: 6, base: 1.2 })] }
+        }
+        const out = exporting(sd, 'an L of two parts')
+        const b = ((out.ofp.stairs ?? []) as JsonObject[]).find(x => x.id === 'i-FlStairB01')
+        check(isJsonObject(b?.from), `the export wrote no start for B: ${show(b)}`)
+        same('SimpleDraw\'s own file read back', sections(out.bytes, 'read back'), ['Repaired', 'Lost', 'Changed to fit SimpleDraw'])
+        const other = imported(stripped(out.ofp as Json) as JsonObject, 'its residue stripped')
+        same('the link found again with no residue', other.lines.get('stair-from-landing'), undefined)
+        // The same file with B moved 0.2 m north by another tool: its bottom edge
+        // now overhangs the landing's far side by 0.15 m, and the link is lost.
+        const moved = stripped(out.ofp as Json) as JsonObject
+        const mb = (moved.stairs as JsonObject[]).find(x => x.id === 'i-FlStairB01')!
+        mb.start = [(mb.start as number[])[0], (mb.start as number[])[1] + 0.2]
+        same('the link lost once B moves', imported(moved, 'B moved').lines.get('stair-from-landing'), ['i-FlStairB01'])
+        c.count(5)
       }
     }
   ]

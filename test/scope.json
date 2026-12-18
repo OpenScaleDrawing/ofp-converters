@@ -975,6 +975,9 @@
   "import-kinds/separators": {
     "from": 12
   },
+  "import-kinds/stair-from-landing": {
+    "from": 12
+  },
   "import-kinds/unknown-values": {
     "from": 12
   },

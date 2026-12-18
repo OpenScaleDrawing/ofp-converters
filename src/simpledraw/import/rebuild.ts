@@ -22,7 +22,7 @@ import { hasReference, isShape, referenced, shownContent, tokenContext, tokensSh
 import { openingContext, rebuildOpening, type RebuiltHost } from '../sections/openings.ts'
 import { itemContext, rebuildItem, sdTypeOf, type ItemContext } from '../sections/items.ts'
 import { absorbedColour, ofpUnit, worktopOver, worktopRuns, type OfpUnit } from '../sections/worktops.ts'
-import { landingHeight, MAX_TREADS, rebuildStairPart, risersOf, stairParts } from '../sections/stairs.ts'
+import { forwardStairs, landingHeight, MAX_TREADS, partOf, rebuildStairPart, risersOf, stairParts } from '../sections/stairs.ts'
 import { rebuildDimension, trackLengthKeys, trackOf, type Edge } from '../sections/dimensions.ts'
 import { ofpColour } from '../colour.ts'
 import { Ids, PREFIX_OF, hasForm } from './ids.ts'
@@ -621,6 +621,9 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
   const attachedTo = new Map<string, number>()
   const itemIds = new Map<number, string>()
   const treadsClamped: RebuildNotes['treadsClamped'] = []
+  // Each staircase's parts as rebuilt, and the id of each one's first part.
+  const stairPartsBuilt: JsonObject[] = []
+  const firstPartOf = new Map<Source, string>()
   // Report lines for what an element loses, or holds in another form.
   const lines: ElementLine[] = []
   const placeOf = (s: Source): Omit<ElementLine, 'key'> => {
@@ -717,6 +720,8 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
           ? (usable(s) ? ids.take(s.id) : ids.own(s.id, PREFIX_OF.stairs, s.by, s.id))
           : usable(s) && isString(name) ? ids.take(name) : ids.fresh(PREFIX_OF.stairs, `${s.id}#${k + 1}`)
         elements[partId] = rebuildStairPart(p, partId, start, rise, all, colour)
+        stairPartsBuilt.push(elements[partId])
+        if (k === 0) firstPartOf.set(s, partId)
         own(partId, s.id)
         made(partId, s, { x: 'start', y: 'start' })
       })
@@ -751,6 +756,22 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
       const u = ofpUnit(itemId, s.el, ictx)
       if (u !== undefined) units.push(u)
     }
+  }
+
+  // SimpleDraw has no link between staircases: its export finds one again from where
+  // the parts lie. A staircase's start on another's landing is lost, then, where the
+  // export of its parts as rebuilt would not start it on that same landing, unless
+  // its residue applies, giving back its parts as they were, or this is the
+  // export's own check of what it wrote.
+  const linked = sources.filter(s => s.list === 'stairs' && isJsonObject(s.el.from) && names === undefined && !(usable(s) && s.residue !== undefined))
+  const refound = new Map(linked.length === 0 ? [] : forwardStairs(stairPartsBuilt.map((it, i) => partOf(it, i, ictx.imperial))).map(st => [st.core.id as string, st.core.from]))
+  const firstStair = new Map<string, Source>()
+  for (const s of sources) if (s.list === 'stairs' && !firstStair.has(s.id)) firstStair.set(s.id, s)
+  for (const s of linked) {
+    const f = s.el.from as JsonObject
+    const host = firstStair.get(f.stair as string)
+    const want: Json = host === undefined || !firstPartOf.has(host) ? null : { stair: firstPartOf.get(host)!, segment: f.segment as Json }
+    if (!jsonEqual(refound.get(firstPartOf.get(s)!) ?? null, want)) lines.push({ key: 'stair-from-landing', ...placeOf(s) })
   }
 
   // Attachments, once every item is rebuilt: each to the item's SimpleDraw id.
