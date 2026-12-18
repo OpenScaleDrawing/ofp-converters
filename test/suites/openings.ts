@@ -230,6 +230,9 @@ export default function suite (s: SuiteContext): Case[] {
           [{ doorKind: 'pocket', offset: 0.135, percentOpen: 57 }, { kind: 'door', operation: 'pocket', inset: 0.135, insetFace: 'right', hingeEnd: 'start', swingSide: 'right', openFraction: 0.57 }],
           [{ doorKind: 'bifold', leaves: 4, percentOpen: 30 }, { kind: 'door', operation: 'folding', inset: 0, insetFace: 'right', leaves: 4, hingeEnd: 'start', swingSide: 'right', openFraction: 0.3 }],
           [{ doorKind: 'verticalSliding', percentOpen: 100 }, { kind: 'door', operation: 'verticalSliding', inset: 0, insetFace: 'right', hingeEnd: 'start', swingSide: 'right', openFraction: 1 }],
+          // A vertical sliding door shows one plain leaf: its stored leaves and glazing
+          // are not core's.
+          [{ doorKind: 'verticalSliding', leaves: 3, glazed: true }, { kind: 'door', operation: 'verticalSliding', inset: 0, insetFace: 'right', hingeEnd: 'start', swingSide: 'right', openFraction: 0.5 }],
           // A doorway carries no leaf at all; an arch no wider than its 2.0 m head is
           // a semicircle (OFP's default rise).
           [{ doorKind: 'opening', percentOpen: 50 }, { kind: 'doorway' }],
@@ -562,6 +565,8 @@ export default function suite (s: SuiteContext): Case[] {
           ['an arch at 2.4 m', [door('li-OpDoor0001', { doorKind: 'arch', height: 2.4 })]],
           ['a doorway\'s leaf keys', [door('li-OpDoor0001', { doorKind: 'opening', percentOpen: 30, hinge: 'right', glazed: true, leaves: 2, arrows: false })]],
           ['arrows on a hinged door', [door('li-OpDoor0001', { arrows: false })]],
+          ['a vertical sliding door\'s leaves and glazing', [door('li-OpDoor0001', { doorKind: 'verticalSliding', leaves: 3, glazed: true })]],
+          ['a vertical sliding door of 2.5 leaves', [door('li-OpDoor0001', { doorKind: 'verticalSliding', leaves: 2.5 })]],
           ['a stale width', [door('li-OpDoor0001', { width: 1 })]],
           ['an anchor naming neither end', [door('li-OpDoor0001', {}, { anchorPoint: 'p-Nowhere001' })]],
           ['a leaf colour named grey', [door('li-OpDoor0001', { colors3d: { leaf: 'Grey' } })]],

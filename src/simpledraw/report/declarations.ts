@@ -354,6 +354,9 @@ export const DECLARATIONS: readonly Declaration[] = [
   row('window/hinge-opening', when(e => isLineItem(e, 'window') && keyIs(e, 'hinge', 'opening'), notListed(NOT_READ))),
   row('doorway/leaf-keys', when(e => isLineItem(e, 'door') && DOORWAY_KINDS.includes(doorKind(e) ?? '') &&
     keyIs(e, 'hinge', 'opening', 'offset', 'percentOpen', 'leaves', 'glazed', 'arrows'), notListed(`${NOT_READ}: a doorway draws no leaf`))),
+  // A vertical sliding door shows one plain leaf, whatever it stores.
+  row('door/vertical-sliding', when(e => isLineItem(e, 'door') && doorKind(e) === 'verticalSliding' && keyIs(e, 'leaves', 'glazed'),
+    notListed(`${NOT_READ}: a vertical sliding door shows one plain leaf`))),
   // An absent `leaves` is the kind's fewest.
   row('door/same-value', when(e => isLineItem(e, 'door') && keyIs(e, 'percentOpen', 'offset', 'leaves'), e =>
     sameValue(e, { percentOpen: 50, offset: 0, leaves: minLeaves(doorKind(e) ?? 'hinged') }) || slidingFrontOffset(e) || cappedPercentOpen(e) ? notListed(SAME_VALUE) : undefined)),

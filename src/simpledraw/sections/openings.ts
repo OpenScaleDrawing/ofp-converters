@@ -71,17 +71,18 @@ export function openingDefault (li: JsonObject, path: readonly string[], ctx: Op
 // ---- Door kinds ---------------------------------------------------------------------
 
 // Each door kind: its OFP operation (none for a doorway), its leaf count's range
-// (none where the app does not show leaves), and whether it reads `offset`.
-interface DoorKind { operation?: string, leaves?: readonly [number, number], offset: boolean }
+// (none where the app does not show leaves), whether it shows `glazed`, and whether
+// it reads `offset`.
+interface DoorKind { operation?: string, leaves?: readonly [number, number], glazed: boolean, offset: boolean }
 const DOOR_KINDS: Readonly<Record<string, DoorKind>> = {
-  hinged: { operation: 'swing', leaves: [1, 2], offset: true },
-  pocket: { operation: 'pocket', leaves: [1, 2], offset: true },
-  slidingFront: { operation: 'slidingFace', leaves: [1, 2], offset: false },
-  slidingInOpening: { operation: 'sliding', leaves: [2, 3], offset: true },
-  bifold: { operation: 'folding', leaves: [2, 8], offset: true },
-  verticalSliding: { operation: 'verticalSliding', offset: true },
-  opening: { offset: false },
-  arch: { offset: false }
+  hinged: { operation: 'swing', leaves: [1, 2], glazed: true, offset: true },
+  pocket: { operation: 'pocket', leaves: [1, 2], glazed: true, offset: true },
+  slidingFront: { operation: 'slidingFace', leaves: [1, 2], glazed: true, offset: false },
+  slidingInOpening: { operation: 'sliding', leaves: [2, 3], glazed: true, offset: true },
+  bifold: { operation: 'folding', leaves: [2, 8], glazed: true, offset: true },
+  verticalSliding: { operation: 'verticalSliding', glazed: false, offset: true },
+  opening: { glazed: false, offset: false },
+  arch: { glazed: false, offset: false }
 }
 
 // A door's kind as the app reads it: an absent or unknown `doorKind` is hinged.
@@ -96,12 +97,13 @@ export const isDoorway = (kind: string): boolean => kind === 'opening' || kind =
 export const minLeaves = (kind: string): number => DOOR_KINDS[kind]?.leaves?.[0] ?? 1
 
 // A door's leaf count as the app draws it: rounded, then clamped to its kind's
-// range; absent, the kind's fewest.
+// range; absent, the kind's fewest. A kind that shows no leaves draws one.
 export function leavesOf (li: JsonObject, kind: string): number {
   const range = DOOR_KINDS[kind].leaves
+  if (range === undefined) return 1
   const v = attrsOf(li).leaves
   const n = isNumber(v) ? Math.round(v) : minLeaves(kind)
-  return range === undefined ? Math.max(1, n) : Math.min(range[1], Math.max(range[0], n))
+  return Math.min(range[1], Math.max(range[0], n))
 }
 
 // The thickness one leaf, or the stack of sliding panels, takes up in the wall.
@@ -196,7 +198,7 @@ export function forwardOpening (li: JsonObject, line: JsonObject, host: Host, ct
   if (k.operation !== 'swing') o.operation = k.operation!
   const leaves = leavesOf(li, kind)
   if (leaves !== 1) o.leaves = leaves
-  if (a.glazed === true) o.glazed = true
+  if (a.glazed === true && k.glazed) o.glazed = true
   o.hingeEnd = (left && inward) || (!left && !inward) ? 'start' : 'end'
   o.swingSide = swingSide
   const p = isNumber(a.percentOpen) ? a.percentOpen : 50
