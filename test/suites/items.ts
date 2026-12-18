@@ -395,16 +395,16 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
-      // A cabinet, and beside it a sink unit 0.8 m wide (x 0.3 to 1.1) turned
-      // 0.00057° (1e-5 radians) either way, which OFP holds as rotation 359.999 or
-      // 0.001, 0.001° from the cabinet's 0: one frame, one worktop over both, x -0.3
-      // to 1.1.
+      // A cabinet at (2, 1), and beside it a sink unit 0.8 m wide (x 2.3 to 3.1)
+      // turned 0.00057° (1e-5 radians) either way, which OFP holds as rotation
+      // 359.999 or 0.001, 0.001° from the cabinet's 0: one frame, one worktop over
+      // both, x 1.7 to 3.1, y 0.7 to 1.3.
       id: 'tolerance/worktop-frame/inside',
       run (c) {
         for (const [angle, rotation] of [[1e-5, 359.999], [-1e-5, 0.001]] as const) {
-          const r = roundTrips(drawing([cabinet('i-WfUnit0001', 0), item('i-WfSink0002', 'kitchenSink', 0.7, 0, 0.8, 0.6, { doors: 2 }, { angle })]), `units ${rotation}° apart`)
+          const r = roundTrips(drawing([cabinet('i-WfUnit0001', 2, 1), item('i-WfSink0002', 'kitchenSink', 2.7, 1, 0.8, 0.6, { doors: 2 }, { angle })]), `units ${rotation}° apart`)
           check(coreOf(r, 'i-WfSink0002').rotation === rotation, `the sink unit: ${show(coreOf(r, 'i-WfSink0002'))}`)
-          sameWorktops(`units at 0 and ${rotation}`, list(r, 'worktops'), [{ id: 'i-WfUnit0001.worktop', outer: rectangle(-0.3, -0.3, 1.1, 0.3), colour: '#708090' }])
+          sameWorktops(`units at 0 and ${rotation}`, list(r, 'worktops'), [{ id: 'i-WfUnit0001.worktop', outer: rectangle(1.7, 0.7, 3.1, 1.3), colour: '#708090' }])
         }
         c.count(2)
       }
@@ -415,7 +415,7 @@ export default function suite (s: SuiteContext): Case[] {
       id: 'tolerance/worktop-frame/outside',
       run (c) {
         for (const [angle, rotation] of [[3.5e-5, 359.998], [-3.5e-5, 0.002]] as const) {
-          const r = roundTrips(drawing([cabinet('i-WfUnit0001', 0), item('i-WfSink0002', 'kitchenSink', 0.7, 0, 0.8, 0.6, { doors: 2 }, { angle })]), `units ${rotation}° apart`)
+          const r = roundTrips(drawing([cabinet('i-WfUnit0001', 2, 1), item('i-WfSink0002', 'kitchenSink', 2.7, 1, 0.8, 0.6, { doors: 2 }, { angle })]), `units ${rotation}° apart`)
           check(coreOf(r, 'i-WfSink0002').rotation === rotation, `the sink unit: ${show(coreOf(r, 'i-WfSink0002'))}`)
           check(show(list(r, 'worktops').map(w => w.id)) === show(['i-WfUnit0001.worktop', 'i-WfSink0002.worktop']), `units at 0 and ${rotation}: worktops ${show(list(r, 'worktops').map(w => w.id))}`)
         }
@@ -543,10 +543,12 @@ export default function suite (s: SuiteContext): Case[] {
         check(coreOf(low, 'i-NwUnit0001').height === undefined, `a unit 0.03 m tall: ${show(coreOf(low, 'i-NwUnit0001'))}`)
         check(list(low, 'worktops').length === 0, `a unit 0.03 m tall: worktops ${show(list(low, 'worktops'))}`)
         check(show(kept(low, 'with 3D detail')) === show(['i-NwUnit0001']), `a unit 0.03 m tall: ${show(low.report.sections[1].lines)}`)
-        // Likewise a unit 0.02 m tall in a drawing whose counter height is 0.05 m,
-        // although an OFP unit with no height would then have its top at 0.02 m.
-        const lower = exporting(drawing([cabinet('i-NwUnit0001', 0, 0, { height: 0.02 })], { drawingStyle3d: { counterHeight: 0.05 } }), 'a unit 0.02 m tall')
-        check(coreOf(lower, 'i-NwUnit0001').height === undefined && list(lower, 'worktops').length === 0, `a unit 0.02 m tall: ${show(coreOf(lower, 'i-NwUnit0001'))}, worktops ${show(list(lower, 'worktops'))}`)
+        // Likewise a unit with no height of its own in a drawing whose counter height
+        // is 0.02 m, although a worktop at 0.02 m would rest on an OFP unit with no
+        // height there (its top the counter height less 0.03, the worktop's
+        // underside).
+        const lower = exporting(drawing([cabinet('i-NwUnit0001', 0)], { drawingStyle3d: { counterHeight: 0.02 } }), 'a unit under a 0.02 m counter')
+        check(coreOf(lower, 'i-NwUnit0001').height === undefined && list(lower, 'worktops').length === 0, `a unit under a 0.02 m counter: ${show(coreOf(lower, 'i-NwUnit0001'))}, worktops ${show(list(lower, 'worktops'))}`)
         const two = roundTrips(drawing([
           cabinet('i-NwUnit0001', 0, 0, { colors3d: { worktop: '#ff0000' } }),
           cabinet('i-NwUnit0002', 0, 0, { colors3d: { worktop: '#0000ff' } })
