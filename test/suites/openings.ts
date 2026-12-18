@@ -521,6 +521,21 @@ export default function suite (s: SuiteContext): Case[] {
         sameItem('grey finish, green style', styled({ color: '#808080' }), item('door', { hinge: 'right', opening: 'outward', offset: 0, colors3d: { leaf: '#808080' } }))
         // With no style, grey is the drawing's default: left to it.
         sameItem('grey finish, no style', imported(ofpWith([ofpDoor({ swingSide: 'left', finish: { color: '#808080' } })]), 'a grey door'), item('door', { hinge: 'right', opening: 'outward', offset: 0 }))
+        // A gate with no height is OFP's default for a gate, the lower of 2.0 m and its
+        // wall's height: the wall's own, else its level's (the first level when it
+        // names none). The wall's height and the levels themselves are not carried, so
+        // only the gate's line item is compared here.
+        const gate = (wall: JsonObject, extra: JsonObject = {}): Json => {
+          const doc = ofpWith([{ ...ofpDoor({ swingSide: 'left' }), kind: 'gate' }], extra, { leftWidth: 0.3, rightWidth: 0, ...wall })
+          const items = ((importing(doc, 'a gate').simpledraw.data as JsonObject).lineItems ?? []) as JsonObject[]
+          return items.length === 1 ? items[0] : items
+        }
+        const gateOf = (h?: number): JsonObject => item('door', { hinge: 'right', opening: 'outward', offset: 0, ...(h !== undefined ? { height: h } : {}) })
+        sameItem('a gate in a 1.2 m wall', gate({ height: 1.2 }), gateOf(1.2))
+        sameItem('a gate in a 2.6 m wall', gate({ height: 2.6 }), gateOf())
+        sameItem('a gate on a first level 1.5 m high', gate({}, { levels: [{ id: 'lv1', height: 1.5 }, { id: 'lv2', height: 1.8 }] }), gateOf(1.5))
+        sameItem('a gate on a level 1.8 m high', gate({ level: 'lv2' }, { levels: [{ id: 'lv1', height: 1.5 }, { id: 'lv2', height: 1.8 }] }), gateOf(1.8))
+        c.count(4)
         // An id without SimpleDraw's form is hashed from the OFP id.
         sameItem('a door named d1', imported(ofpWith([{ ...ofpDoor({ swingSide: 'left' }), id: 'd1' }]), 'a door named d1'),
           { ...item('door', { hinge: 'right', opening: 'outward', offset: 0 }), id: hash('li', 'd1') })

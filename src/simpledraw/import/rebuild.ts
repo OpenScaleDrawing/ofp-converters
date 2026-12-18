@@ -207,6 +207,15 @@ interface Source {
   names?: readonly string[]
 }
 
+// A wall's height as OFP reads it: its own; else its level's, the file's first level
+// when it names none; else OFP's default level height, 2.4 m.
+function wallHeight (wall: JsonObject, doc: JsonObject): number {
+  if (typeof wall.height === 'number') return wall.height
+  const levels = (Array.isArray(doc.levels) ? doc.levels : []).filter(isJsonObject)
+  const level = typeof wall.level === 'string' ? levels.find(l => l.id === wall.level) : levels[0]
+  return level !== undefined && typeof level.height === 'number' ? level.height : 2.4
+}
+
 // The fingerprint of an element as read, over what its rebuild also reads: for an
 // opening, its wall's widths (the first wall with its id, as read).
 function fingerprintOf (list: string, el: JsonObject, doc: JsonObject): string | undefined {
@@ -372,7 +381,7 @@ export function rebuildElements (read: ReadOfp, ctx: OpeningContext, names?: Nam
       const [start, end] = mine
       elements[lineId] = rebuildWall(s.el, lineId, start.point!, end.point!)
       own(lineId, s.id)
-      if (!hosts.has(s.id)) hosts.set(s.id, { line: lineId, start: start.point!, end: end.point!, wall: s.el })
+      if (!hosts.has(s.id)) hosts.set(s.id, { line: lineId, start: start.point!, end: end.point!, wall: s.el, height: wallHeight(s.el, read.doc) })
       for (const e of mine) {
         if (!Object.hasOwn(elements, e.point!)) elements[e.point!] = rebuildPoint(e.point!, pointAt.get(e.point!)!)
         own(e.point!, s.id)

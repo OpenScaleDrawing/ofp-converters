@@ -639,7 +639,8 @@ context: the units family (`ft` and `in` are imperial: 80 in doors, 32 in sills,
   never reaches the file or the report. A doorway with a sill
   is a window with no panes. A door kind SimpleDraw lacks is drawn as the nearest it
   has (a double-acting or revolving door as hinged, a roller door as vertical
-  sliding).
+  sliding). A gate with no height takes OFP's default for one, the lower of 2.0 m
+  and its wall's height (the wall's own, else its level's).
 - **Listed** as drawn differently: an opening that runs past either end of its wall,
   a door whose leaf the app clamps (set back further than the wall's thickness less
   the leaf allows, or, but for a hinged door, in a wall thinner than the leaf), a

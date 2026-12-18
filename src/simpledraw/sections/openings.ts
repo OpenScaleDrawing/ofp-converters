@@ -294,8 +294,9 @@ export function coreHeadAboveWall (o: JsonObject): boolean {
 
 // ---- Backward ---------------------------------------------------------------------
 
-// The wall an opening is rebuilt on: its line's id and point ids, and its core.
-export interface RebuiltHost { line: string, start: string, end: string, wall: JsonObject }
+// The wall an opening is rebuilt on: its line's id and point ids, its core, and its
+// height as OFP reads it.
+export interface RebuiltHost { line: string, start: string, end: string, wall: JsonObject, height: number }
 
 const str = (v: Json | undefined): string | undefined => (typeof v === 'string' ? v : undefined)
 
@@ -384,7 +385,8 @@ export function rebuildOpening (o: JsonObject, id: string, host: RebuiltHost, ct
     if (c !== undefined) a.colors3d = c
     return li
   }
-  const height = isNumber(o.height) ? o.height : 2.0
+  // A gate's height defaults to the lower of 2.0 m and its wall's.
+  const height = isNumber(o.height) ? o.height : o.kind === 'gate' ? Math.min(2.0, host.height) : 2.0
   if (o.kind === 'doorway') {
     a.hinge = 'left'
     a.opening = 'inward'
