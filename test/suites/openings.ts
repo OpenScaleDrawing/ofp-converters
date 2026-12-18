@@ -513,9 +513,11 @@ export default function suite (s: SuiteContext): Case[] {
           ['a window', { id: 'li-OpOther001', wall: 'l-OpWall0001', kind: 'window', position: 2, width: 0.9 }, item('window', { offset: 0.3, segments: 1, base: 0.9 })],
           ['a window of 2 panes on the right face', { id: 'li-OpOther001', wall: 'l-OpWall0001', kind: 'window', position: 2, width: 0.9, leaves: 2, sillHeight: 0.8, inset: 0.2, insetFace: 'right' }, item('window', { offset: 0.1, segments: 2 }), { leftWidth: 0.2, rightWidth: 0.1 }],
           // Offsets worked out by subtraction come back as the shortest decimal for
-          // the same place: 0.3 - 0.1 is 0.2, and 0.3 - 0.1 - 0.03 is 0.17.
+          // the same place: 0.3 - 0.1 is 0.2; 0.3 - 0.1 - 0.03 is 0.17, and
+          // 0.3 - 0.05 - 0.03 is 0.22 (0.22000000000000003 in floating point).
           ['a window inset 0.1 m in a 0.3 m wall', { id: 'li-OpOther001', wall: 'l-OpWall0001', kind: 'window', position: 2, width: 0.9, inset: 0.1 }, item('window', { offset: 0.2, segments: 1, base: 0.9 })],
           ['a door inset 0.1 m from the face it does not swing into', ofpDoor({ swingSide: 'right', inset: 0.1, insetFace: 'left' }), item('door', { hinge: 'left', opening: 'inward', offset: 0.17 })],
+          ['a door inset 0.05 m from the face it does not swing into', ofpDoor({ swingSide: 'right', inset: 0.05, insetFace: 'left' }), item('door', { hinge: 'left', opening: 'inward', offset: 0.22 })],
           // An inset deeper than the wall leaves room for: the leaf at the other face.
           ['a door inset 0.29 m from the face it does not swing into', ofpDoor({ swingSide: 'right', inset: 0.29, insetFace: 'left' }), item('door', { hinge: 'left', opening: 'inward', offset: 0 })],
           ['a window anchored at the end, framed white', { id: 'li-OpOther001', wall: 'l-OpWall0001', kind: 'window', anchor: 'end', position: 1, width: 0.9, sillHeight: 0.8, inset: 0.15, finish: { color: '#ffffff' } }, item('window', { offset: 0.15, segments: 1 }, { position: 1, anchorPoint: END })]
