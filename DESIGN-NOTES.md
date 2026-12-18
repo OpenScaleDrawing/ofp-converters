@@ -921,6 +921,16 @@ an opening's hole and its leaves' swings, a text's drawn box.
 - **Colours.** SimpleDraw ranks colours from their hex only: a colour name ranks as
   black with no hue, though it draws in its colour.
 - **Exact ties** go to the later element, as the rebuild already assumes.
+- **Staircases.** SimpleDraw ranks each part of a staircase as an item of its own;
+  OFP has one `order` for the staircase. A staircase is compared with another
+  element by the parts that overlap it, and ranked in its group so that each
+  overlapping pair is drawn as SimpleDraw draws it. Where its parts fall on both
+  sides of an element, no `order` holds both: the export lists the staircase and the
+  element, and its write-time check expects the import to report exactly those.
+- **Cost.** Each outline's box is worked out once, and only pairs whose boxes meet,
+  found by sweeping the boxes from left to right, are clipped. A rectangle is
+  clipped as one convex piece. The export's own rebuild does not compare orders;
+  its forward rules and its write-time check do.
 
 ## Ids for what an import rebuilds
 

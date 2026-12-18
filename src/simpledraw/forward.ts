@@ -19,7 +19,7 @@ import { forwardWorktops } from './sections/worktops.ts'
 import { forwardStairs, partOf, stairHasCoreForm, stairListed, type Part } from './sections/stairs.ts'
 import { forwardDimensions, measurementContext, trackLengthKeys } from './sections/dimensions.ts'
 import { joinedWalls } from './sections/faces.ts'
-import { corrections, drawnOf, placesOf, type DrawnSource } from './stacking.ts'
+import { corrections, disagreeing, drawnOf, overlappingPairs, placesOf, type DrawnSource } from './stacking.ts'
 
 export interface Converted {
   list: 'walls' | 'labels' | 'openings' | 'items' | 'worktops' | 'stairs' | 'dimensions'
@@ -226,7 +226,7 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
   })
   for (const s of forwardStairs(parts)) converted.push({ list: 'stairs', core: s.core, sdIds: s.sdIds, ...(s.names !== undefined ? { names: s.names } : {}) })
 
-  stack(converted, view)
+  for (const id of stack(converted, view)) count('drawing order', id)
 
   // Held whole: points no line or curve uses, walls of no length, the points only
   // they use, the doors and windows on them, doors and windows with no core form,
@@ -250,8 +250,10 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
 }
 
 // Writes the drawing order SimpleDraw draws, as `stacking`, on every element of a
-// group of overlapping elements whose two orders disagree.
-function stack (converted: Converted[], view: JsonObject): void {
+// group of overlapping elements whose two orders disagree. Returns the ids of the
+// elements OFP still draws in another order with that written: a staircase whose
+// parts SimpleDraw draws on both sides of an element, and that element.
+function stack (converted: Converted[], view: JsonObject): string[] {
   const places = placesOf(view)
   const sources: DrawnSource[] = []
   converted.forEach((c, index) => {
@@ -259,9 +261,11 @@ function stack (converted: Converted[], view: JsonObject): void {
     const sd = c.sdIds.filter(id => places.has(id)).map(id => places.get(id)!)
     const own = places.get(c.core.id as string) ?? sd[0]
     if (own === undefined) return
-    const els = c.list === 'stairs' ? sd.filter(p => p.el.type === 'item').map(p => p.el) : [own.el]
-    sources.push({ list: c.list, index, core: c.core, sd: els, place: own.place })
+    const parts = c.list === 'stairs' ? sd.filter(p => p.el.type === 'item') : [own]
+    sources.push({ list: c.list, index, core: c.core, sd: parts.map(p => p.el), place: own.place, places: parts.map(p => p.place) })
   })
   const drawn = drawnOf(sources, converted.filter(c => c.list === 'walls').map(c => c.core))
-  for (const [i, st] of corrections(drawn)) converted[drawn[i].index].core.stacking = st
+  const pairs = overlappingPairs(drawn)
+  for (const [i, st] of corrections(drawn, pairs)) converted[drawn[i].index].core.stacking = st
+  return disagreeing(drawn, pairs).map(i => drawn[i].core.id as string)
 }

@@ -7,17 +7,20 @@ import { CANVAS_VIEW_ID } from '../sections/envelope.ts'
 
 // Each thing `notes` records that an import of an unchanged file must not, in a
 // stated form; empty if there is none. `allow.staleGuarded` lists header entries
-// whose guard is expected to be stale (a test that edits core), and
+// whose guard is expected to be stale (a test that edits core),
 // `allow.notCarried` the pointers of content expected not to be carried (a test
-// that adds some); each must be.
-export function notesProblems (n: RebuildNotes, allow: { staleGuarded?: string[], notCarried?: string[] } = {}): string[] {
+// that adds some), and `allow.order` the ids of elements expected to be drawn in
+// another order (those the export reported it could not hold); each must be.
+export function notesProblems (n: RebuildNotes, allow: { staleGuarded?: string[], notCarried?: string[], order?: string[] } = {}): string[] {
   const out: string[] = []
   const lists: [string, unknown[]][] = [
     ['ignored', n.ignored], ['ignoredParts', n.ignoredParts], ['dropped', n.dropped], ['repaired', n.repaired],
-    ['changed', n.changed], ['conflicts', n.conflicts], ['failed', n.failed], ['attachmentsRemoved', n.attachmentsRemoved], ['sizesFixed', n.sizesFixed], ['notConverted', n.notConverted], ['rotationsTooLarge', n.rotationsTooLarge], ['treadsClamped', n.treadsClamped], ['order', n.order],
+    ['changed', n.changed], ['conflicts', n.conflicts], ['failed', n.failed], ['attachmentsRemoved', n.attachmentsRemoved], ['sizesFixed', n.sizesFixed], ['notConverted', n.notConverted], ['rotationsTooLarge', n.rotationsTooLarge], ['treadsClamped', n.treadsClamped], ['order', n.order.filter(o => o.id === undefined || !(allow.order ?? []).includes(o.id))],
     ['notCarried', n.notCarried.filter(c => !(allow.notCarried ?? []).includes(c.pointer))]
   ]
   for (const [k, v] of lists) if (v.length > 0) out.push(`${k}: ${JSON.stringify(v)}`)
+  const unordered = (allow.order ?? []).filter(id => !n.order.some(o => o.id === id))
+  if (unordered.length > 0) out.push(`expected ${JSON.stringify(unordered)} to be drawn in another order`)
   const uncarried = (allow.notCarried ?? []).filter(p => !n.notCarried.some(c => c.pointer === p))
   if (uncarried.length > 0) out.push(`expected ${JSON.stringify(uncarried)} not to be carried`)
   const stale = n.staleGuarded.filter(p => !(allow.staleGuarded ?? []).includes(p))

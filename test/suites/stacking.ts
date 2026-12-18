@@ -37,7 +37,7 @@ function drawnElements (sd: JsonObject, ofp: JsonObject): Drawn[] {
       if (own === undefined) return
       const ext = isJsonObject(el.extensions) && isJsonObject(el.extensions.simpledraw) ? el.extensions.simpledraw : {}
       const later = list === 'stairs' && Array.isArray(ext.ids) ? (ext.ids as string[]).map(id => places.get(id)!).filter(p => p !== undefined) : []
-      sources.push({ list, index, core: el, sd: [own.el, ...later.map(p => p.el)], place: own.place })
+      sources.push({ list, index, core: el, sd: [own.el, ...later.map(p => p.el)], place: own.place, places: [own.place, ...later.map(p => p.place)] })
     })
   }
   return drawnOf(sources, (Array.isArray(ofp.walls) ? ofp.walls : []) as JsonObject[])

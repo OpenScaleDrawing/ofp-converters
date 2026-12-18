@@ -896,8 +896,8 @@ function drawnInAnotherOrder (doc: JsonObject, file: JsonObject, madeFrom: Reado
     if (from.list === 'walls' && at.el.type !== 'line') continue
     const key = `${from.list}\u0000${from.index}`
     const s = byElement.get(key)
-    if (s !== undefined) { s.sd.push(at.el); continue }
-    byElement.set(key, { list: from.list, index: from.index, core: (doc[from.list] as JsonObject[])[from.index], sd: [at.el], place: at.place })
+    if (s !== undefined) { s.sd.push(at.el); s.places!.push(at.place); continue }
+    byElement.set(key, { list: from.list, index: from.index, core: (doc[from.list] as JsonObject[])[from.index], sd: [at.el], place: at.place, places: [at.place] })
   }
   const drawn = drawnOf([...byElement.values()], Array.isArray(doc.walls) ? doc.walls : [])
   const rank = (list: string): number => FIRST_ID_ORDER.indexOf(list)

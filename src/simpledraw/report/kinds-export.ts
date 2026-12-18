@@ -58,6 +58,11 @@ export const KEPT_KINDS: readonly ExportKind[] = [
   { key: 'dimensions', one: 'dimension that may show a different length or be drawn differently', many: 'dimensions that may show a different length or be drawn differently' },
   { key: 'openings', one: 'door or window drawn differently', many: 'doors and windows drawn differently' },
   { key: 'staircases', one: 'staircase drawn differently', many: 'staircases drawn differently' },
+  {
+    key: 'drawing order',
+    one: 'element drawn in a different order where it overlaps, because SimpleDraw draws each part of a staircase in its own place in the order',
+    many: 'elements drawn in a different order where they overlap, because SimpleDraw draws each part of a staircase in its own place in the order'
+  },
   { key: 'cropped images', one: 'cropped image, shown uncropped', many: 'cropped images, shown uncropped' },
   {
     key: 'linked images',

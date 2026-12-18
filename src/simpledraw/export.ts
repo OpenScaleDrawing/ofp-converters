@@ -121,18 +121,19 @@ function canonical (v: Json, what: string): string {
 // An import of a file the export wrote must note nothing: whatever it ignored,
 // dropped or repaired is something the file holds and SimpleDraw would not get
 // back, even when the rebuild still equals the original.
-function checkNotes (notes: RebuildNotes, what: string): void {
-  const problems = notesProblems(notes)
+function checkNotes (notes: RebuildNotes, what: string, order: string[] = []): void {
+  const problems = notesProblems(notes, { order })
   if (problems.length > 0) throw new WriteCheckError(`${what} noted what it could not use: ${problems.join('; ')}`)
 }
 
 // Reads `bytes` back through the import and compares the result with `target`.
 // Returns the SHA-256 of the bytes read.
-function writeTimeCheck (bytes: Uint8Array, target: JsonObject, stairPattern?: number): string {
+// `order` lists the elements the export reported as drawn in another order.
+function writeTimeCheck (bytes: Uint8Array, target: JsonObject, stairPattern: number | undefined, order: string[]): string {
   const checked = sha256Hex(bytes)
   const back = importOfp(bytes, { stairPattern })
   if (!back.ok) throw new WriteCheckError(`the file written does not import: ${back.reason}`)
-  checkNotes(back.notes, 'the import of the file written')
+  checkNotes(back.notes, 'the import of the file written', order)
   if (canonical(back.simpledraw, 'the file read back') !== canonical(target, 'the original')) {
     const at = firstDifference(back.simpledraw, target)
     throw new WriteCheckError(`the file written does not read back as the original: they differ at ${JSON.stringify(at)}`, at)
@@ -291,7 +292,7 @@ export function toOfp (input: string | Json, options: ExportOptions = {}): Expor
   options.fault?.(doc)
   const ofp = inSchemaOrder(doc)
   const bytes = new TextEncoder().encode(JSON.stringify(ofp, null, 2) + '\n')
-  const checkedSha256 = writeTimeCheck(bytes, lv.target, options.stairPattern)
+  const checkedSha256 = writeTimeCheck(bytes, lv.target, options.stairPattern, [...(fw.listed.get('drawing order') ?? [])])
 
   const listed: Listed = new Map()
   for (const [k, ids] of fw.listed) listed.set(k, new Set(ids))
