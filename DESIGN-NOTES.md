@@ -620,7 +620,8 @@ context: the units family (`ft` and `in` are imperial: 80 in doors, 32 in sills,
   open angle of 1.8 per cent for a swinging door, at most 90 when the leaf is set
   back, else an open fraction. `offset` is the inset from the face the door opens
   toward, which is exact (a barn door ignores it, so core has none). The leaf count
-  is the kind's, rounded and clamped; absent, the kind's fewest. A vertical sliding
+  is rounded (halves up), then clamped to the kind's range (1-2; sliding panels 2-3;
+  bifold 2-8); absent, the kind's fewest. A vertical sliding
   door shows one plain leaf, so core has neither its stored `leaves` nor its
   `glazed`, which come back through the residue.
 - **Arches.** The head is the height clamped to 0.1-2.4 m: a semicircle while the
@@ -628,8 +629,9 @@ context: the units family (`ft` and `in` are imperial: 80 in doors, 32 in sills,
 - **Windows.** A window is a frame at its `offset` from the reference line, measured
   from the outside (left) face when it is no further out than that face, else from
   the inside (right) face, so the inset is never negative. Its sill is always
-  written (OFP's default is 0.9 m, SimpleDraw's 0.8 m). One with no panes is a
-  doorway with its sill and height.
+  written (OFP's default is 0.9 m, SimpleDraw's 0.8 m). Its panes are those the plan
+  draws: `segments` rounded up, at most 1000. One with no panes (0 or fewer, or not
+  a number, which the plan draws nothing for) is a doorway with its sill and height.
 - **Colours.** A leaf's or frame's resolved colour is written as its finish whenever
   the element or the drawing's 3D style sets one, SimpleDraw's own grey or white
   included. It is left out only when nothing sets it, and an opening with no finish

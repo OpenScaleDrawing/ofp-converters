@@ -247,8 +247,14 @@ export default function suite (s: SuiteContext): Case[] {
           // The open angle is capped at 90 when the leaf is set back.
           [{ percentOpen: 80, offset: 0.1 }, { kind: 'door', inset: 0.1, insetFace: 'right', hingeEnd: 'start', swingSide: 'right', openAngle: 90 }],
           [{ percentOpen: 80 }, { kind: 'door', inset: 0, insetFace: 'right', hingeEnd: 'start', swingSide: 'right', openAngle: 144 }],
-          // A leaf count is drawn rounded: 1.6 leaves are 2.
+          // A leaf count is drawn rounded (halves up), then clamped to the kind's range:
+          // 1-2, sliding panels 2-3, bifold 2-8.
           [{ leaves: 1.6 }, { kind: 'door', inset: 0, insetFace: 'right', leaves: 2, hingeEnd: 'start', swingSide: 'right', openAngle: 90 }],
+          [{ leaves: 1.5 }, { kind: 'door', inset: 0, insetFace: 'right', leaves: 2, hingeEnd: 'start', swingSide: 'right', openAngle: 90 }],
+          [{ leaves: 1.4 }, { kind: 'door', inset: 0, insetFace: 'right', hingeEnd: 'start', swingSide: 'right', openAngle: 90 }],
+          [{ doorKind: 'slidingInOpening', leaves: 2.5 }, { kind: 'door', operation: 'sliding', inset: 0, insetFace: 'right', leaves: 3, hingeEnd: 'start', swingSide: 'right', openFraction: 0.5 }],
+          [{ doorKind: 'bifold', leaves: 7.5 }, { kind: 'door', operation: 'folding', inset: 0, insetFace: 'right', leaves: 8, hingeEnd: 'start', swingSide: 'right', openFraction: 0.5 }],
+          [{ doorKind: 'bifold', leaves: 2.4 }, { kind: 'door', operation: 'folding', inset: 0, insetFace: 'right', leaves: 2, hingeEnd: 'start', swingSide: 'right', openFraction: 0.5 }],
           // glazed: false is a door that is not glazed.
           [{ glazed: false }, { kind: 'door', inset: 0, insetFace: 'right', hingeEnd: 'start', swingSide: 'right', openAngle: 90 }],
           // A glazed door, and one 2.1 m tall.
@@ -312,10 +318,17 @@ export default function suite (s: SuiteContext): Case[] {
           [{ outsideWidth: 0.3 }, { base: 1, height: 1 }, { kind: 'window', height: 1, inset: 0.15, insetFace: 'left', sillHeight: 1 }],
           [{ outsideWidth: 0.3 }, { colors3d: { frame: '#2f4f4f' } }, { kind: 'window', inset: 0.15, insetFace: 'left', sillHeight: 0.8, finish: { color: '#2f4f4f' } }],
           [{ outsideWidth: 0.3 }, { segments: 0 }, { kind: 'doorway', height: 1.2, inset: 0.15, insetFace: 'left', sillHeight: 0.8 }],
-          // Panes are read to the nearest whole number; fewer than one is none.
+          // The plan draws `segments` rounded up, at most 1000; 0, a negative count or
+          // one that is not a number draws none.
           [{ outsideWidth: 0.3 }, { segments: 2.6 }, { kind: 'window', inset: 0.15, insetFace: 'left', sillHeight: 0.8, leaves: 3 }],
+          [{ outsideWidth: 0.3 }, { segments: 2.5 }, { kind: 'window', inset: 0.15, insetFace: 'left', sillHeight: 0.8, leaves: 3 }],
+          [{ outsideWidth: 0.3 }, { segments: 2.2 }, { kind: 'window', inset: 0.15, insetFace: 'left', sillHeight: 0.8, leaves: 3 }],
           [{ outsideWidth: 0.3 }, { segments: 0.6 }, { kind: 'window', inset: 0.15, insetFace: 'left', sillHeight: 0.8 }],
-          [{ outsideWidth: 0.3 }, { segments: 0.4 }, { kind: 'doorway', height: 1.2, inset: 0.15, insetFace: 'left', sillHeight: 0.8 }],
+          [{ outsideWidth: 0.3 }, { segments: 0.4 }, { kind: 'window', inset: 0.15, insetFace: 'left', sillHeight: 0.8 }],
+          [{ outsideWidth: 0.3 }, { segments: 1000 }, { kind: 'window', inset: 0.15, insetFace: 'left', sillHeight: 0.8, leaves: 1000 }],
+          [{ outsideWidth: 0.3 }, { segments: 1500.5 }, { kind: 'window', inset: 0.15, insetFace: 'left', sillHeight: 0.8, leaves: 1000 }],
+          [{ outsideWidth: 0.3 }, { segments: -2 }, { kind: 'doorway', height: 1.2, inset: 0.15, insetFace: 'left', sillHeight: 0.8 }],
+          [{ outsideWidth: 0.3 }, { segments: '3' }, { kind: 'doorway', height: 1.2, inset: 0.15, insetFace: 'left', sillHeight: 0.8 }],
           // A window at the floor.
           [{ outsideWidth: 0.3 }, { base: 0 }, { kind: 'window', inset: 0.15, insetFace: 'left', sillHeight: 0 }]
         ]

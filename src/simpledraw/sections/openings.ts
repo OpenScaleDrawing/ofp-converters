@@ -239,11 +239,14 @@ function forwardWindow (o: JsonObject, li: JsonObject, host: Host, ctx: OpeningC
   return o
 }
 
-// A window's panes as the converter reads them: `segments` to the nearest whole
-// number; absent, or anything that is not a number, none.
+// The most panes the app draws in a window.
+const MAX_PANES = 1000
+
+// A window's panes as the app draws them in plan: `segments` rounded up, at most
+// MAX_PANES; 0 or less, absent, or anything that is not a number draws none.
 export function panesOf (li: JsonObject): number {
   const s = attrsOf(li).segments
-  return isNumber(s) ? Math.max(0, Math.round(s)) : 0
+  return isNumber(s) && s > 0 ? Math.min(MAX_PANES, Math.ceil(s)) : 0
 }
 
 // ---- Listed ---------------------------------------------------------------------
