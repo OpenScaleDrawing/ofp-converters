@@ -123,6 +123,32 @@ export default function suite (): Case[] {
       }
     },
     {
+      // Unknown values, read as OFP's table says: a door with an operation OFP does
+      // not define is drawn with its leaf closed (a hinged door, percentOpen 0, M§20.1);
+      // an opening of an unknown kind is a doorway, its leaf properties ignored, so it
+      // is kept, not dropped for having them.
+      id: 'import-kinds/unknown-values',
+      run (c) {
+        const doc = ofpFile({
+          walls: [{ id: 'w-1', start: [0, 0], end: [6, 0], leftWidth: 0.1, rightWidth: 0.1 }],
+          openings: [
+            { id: 'o-op', wall: 'w-1', kind: 'door', position: 1, width: 0.8, operation: 'telescopic', openAngle: 45 },
+            { id: 'o-kind', wall: 'w-1', kind: 'hatch', position: 3, width: 0.8, operation: 'swing', leaves: 2, hingeEnd: 'end' }
+          ]
+        })
+        const r = importOfp(doc)
+        if (!r.ok) fail(`the import failed: ${r.reason}`)
+        const items = ((r.simpledraw.data as JsonObject).lineItems ?? []) as JsonObject[]
+        const byId = (id: string): JsonObject | undefined => items.find(x => x.id === hash('li', id))
+        const op = byId('o-op')
+        same('the door with an unknown operation', op && { doorKind: (op.itemAttributes as JsonObject).doorKind ?? 'hinged', percentOpen: (op.itemAttributes as JsonObject).percentOpen }, { doorKind: 'hinged', percentOpen: 0 })
+        const kind = byId('o-kind')
+        same('the opening of an unknown kind', kind && { doorKind: (kind.itemAttributes as JsonObject).doorKind, leaves: (kind.itemAttributes as JsonObject).leaves ?? null }, { doorKind: 'opening', leaves: null })
+        same('nothing dropped', r.notes.droppedElements, [])
+        c.count(2)
+      }
+    },
+    {
       // The repairs' two tolerances, each just inside and just outside: a wall whose
       // ends are within 1e-6 m is of no length and dropped; an opening's head more
       // than 1e-9 m above the wall's top is lowered to it.
