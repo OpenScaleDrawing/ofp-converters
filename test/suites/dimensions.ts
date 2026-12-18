@@ -470,7 +470,7 @@ export default function suite (s: SuiteContext): Case[] {
         })
         const r = roundTrip('showDimension beside an older field', file)
         sameJson('the dimensions written', list(r.ofp, 'dimensions').map(d => d.id), ['l-OlderWall1.primary', 'l-OlderWall2.primary'])
-        sameJson('listed', r.report.sections[1].lines, [])
+        check(r.report.sections[1].lines.length === 0, `listed: ${r.reportText}`)
         c.count(1)
       }
     },
