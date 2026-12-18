@@ -50,7 +50,7 @@ const externalWall = (id: string, start: string, end: string, extra: JsonObject 
   ({ id, type: 'line', start, end, draft: false, lineType: 'externalWall', fixedDirection: true, outsideWidth: 0.2, ...extra })
 
 const build: Record<string, () => JsonObject> = {
-  // WE7 with sample 29's file residue and sample 01's canvas view pasted in.
+  // The `we7` fixture with sample 29's file residue and sample 01's canvas view pasted in.
   'r25-we7-copied-header-and-view': () => {
     const we7 = JSON.parse(fs.readFileSync(path.join(IMPORT, 'we7/input.ofp.json'), 'utf8')) as JsonObject
     const doc: JsonObject = {}

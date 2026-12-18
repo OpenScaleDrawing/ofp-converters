@@ -868,6 +868,50 @@ where it is drawn, with its attachment in the residue, and goes to the catch-all
 On import, only labels attached to an item that converts, following its position,
 are converted so far; the others are listed as not converted yet.
 
+## Dimensions
+
+SimpleDraw stores no dimensions, only display settings: three tracks to a line,
+each of which may show its length. A track that shows its length in an export
+becomes one OFP dimension `of` the wall, id `<line id>.primary`, `.secondary` or
+`.tertiary` (`sections/dimensions.ts`).
+
+- **Which face.** The primary track is on the zero-width side, or the right
+  (inside) face when both widths are non-zero; the secondary is the other face; the
+  tertiary is the centre line, written as the reference line with its offset moved
+  by the distance between them. Which fields decide a track follows the format: the
+  current fields when either is present, then `showDimension`, then the older field.
+- **Where.** The offset is the track's, or the drawing's `measurementOffset`, positive
+  on the left. `derived.from` and `derived.to` are the measured face's ends as OFP
+  joins the walls (`sections/faces.ts`), so a reader that cannot join faces still
+  places it.
+- **Residue.** The dimension's residue carries its track's length fields, and the
+  wall's does not: when another tool deletes the dimension, the fields go with it and
+  the track falls back to contextual. A dimension another tool adds on a track whose
+  fields the wall's residue holds wins, and those entries are reported as ignored.
+- **Listed** under "dimensions": an off-centre tertiary track, a length shorter than
+  the track's minimum display value, and a wall whose end is a T or a corner of ends
+  that share no point, where SimpleDraw may measure to another place.
+
+## Drawing order
+
+SimpleDraw draws by layer: back lines (narrower, then darker, then by hue, in
+front), then items, stairs and texts as one layer (smaller `width + length` in
+front), then doors and windows, then front lines. OFP draws by band, `order`,
+larger area first, then id. `stacking.ts` works out both for every two elements
+whose drawn outlines share more than `OVERLAP_AREA`: walls as joined, footprints,
+an opening's hole and its leaves' swings, a text's drawn box.
+
+- **Groups.** Overlapping elements chain into groups. A group in which any pair
+  disagrees has every element corrected, never just the pair, since lifting one
+  element can put it over a third that SimpleDraw draws above it.
+- **One predicate.** A pair disagrees when its two orders differ, except two back
+  lines of one resolved colour, which draw the same pixels either way. The export's
+  groups and the import's report use the same function, so a file the converter
+  wrote reports nothing.
+- **Colours.** SimpleDraw ranks colours from their hex only: a colour name ranks as
+  black with no hue, though it draws in its colour.
+- **Exact ties** go to the later element, as the rebuild already assumes.
+
 ## Ids for what an import rebuilds
 
 An element whose residue applies keeps its own id and the names its residue gives.

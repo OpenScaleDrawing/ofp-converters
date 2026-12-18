@@ -84,7 +84,7 @@ function roundTrip (what: string, file: JsonObject): ReturnType<typeof toOfp> {
   return r
 }
 
-// Sample 29's generated dimension, as worked example 5 gives it.
+// Sample 29's generated dimension, as the whole-plan worked example gives it.
 const SAMPLE_29_DIMENSION: JsonObject = {
   id: 'l-zGSw2PT_qV.primary',
   of: { element: 'l-zGSw2PT_qV', edge: 'right' },
@@ -92,7 +92,7 @@ const SAMPLE_29_DIMENSION: JsonObject = {
   derived: { from: [-0.65, -0.05], to: [4, -0.05] }
 }
 
-// The units of sample 29's first worktop run, as worked example 5 lists them.
+// The units of sample 29's first worktop run, as the whole-plan worked example lists them.
 const RUN = ['i-1UVTBatkkT', 'i-obzs4OtmEf', 'i-nrettIe8M5', 'i-rJMPmYBWLV', 'i-OcMNQyxZ2A', 'i-RGoD5WHonB']
 
 export default function suite (s: SuiteContext): Case[] {
