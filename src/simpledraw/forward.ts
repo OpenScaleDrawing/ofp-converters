@@ -138,7 +138,9 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
     }
     const host = hostOf(line, coordsOf(points.get(line.start as string))!, coordsOf(points.get(line.end as string))!)
     converted.push({ list: 'openings', core: forwardOpening(li, line, host, ctx), sdIds: [id] })
-    if (overhangs(li, host) || leafClamped(li, host) || headAboveWall(li, ctx) || belowLeastHeight(li, ctx)) count('openings', id)
+    // One that runs past an end of its wall the app does not draw at all.
+    if (overhangs(li, host)) count(LOST_UNDRAWN.key, id)
+    else if (leafClamped(li, host) || headAboveWall(li, ctx) || belowLeastHeight(li, ctx)) count('openings', id)
     if (arrowsOff(li)) count('slide arrows', id)
   }
 

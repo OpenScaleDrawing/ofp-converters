@@ -25,11 +25,13 @@ export const LOST_ATTACHMENTS: ExportKind = {
   many: 'text attachments to something that is not an item, dropped as SimpleDraw drops them on load'
 }
 
-// A door or window the app keeps but never draws, nor cuts its wall for.
+// A door or window the app keeps but never draws, nor cuts its wall for: one at a
+// negative position, which OFP cannot hold, or one running past an end of its wall,
+// which OFP holds and other tools draw.
 export const LOST_UNDRAWN: ExportKind = {
   key: 'undrawn openings',
-  one: 'door or window at a negative position, which SimpleDraw does not draw',
-  many: 'doors and windows at a negative position, which SimpleDraw does not draw'
+  one: 'door or window at a negative position or past an end of its wall, which SimpleDraw does not draw',
+  many: 'doors and windows at a negative position or past an end of their wall, which SimpleDraw does not draw'
 }
 
 export const KEPT_KINDS: readonly ExportKind[] = [
