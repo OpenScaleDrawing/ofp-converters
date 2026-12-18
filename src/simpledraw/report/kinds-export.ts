@@ -47,7 +47,8 @@ export const KEPT_KINDS: readonly ExportKind[] = [
   },
   { key: 'unknown items', one: 'item of a type this converter does not know', many: 'items of a type this converter does not know' },
   { key: 'items', one: 'item drawn differently', many: 'items drawn differently' },
-  // A stored drawing-wide floor colour adds "and the floor colour".
+  // Stored drawing-wide floor, unit carcass or unit handle colours add "and the
+  // floor colour", "and the floor and unit handle colours" and so on.
   { key: '3D detail', one: 'item with 3D detail (part colours, drawer and shelf counts)', many: 'items with 3D detail (part colours, drawer and shelf counts)' },
   { key: 'line ends', one: 'line with arrowheads or other line ends', many: 'lines with arrowheads or other line ends' },
   { key: 'dash lengths', one: 'dashed line with a different dash length', many: 'dashed lines with a different dash length' },

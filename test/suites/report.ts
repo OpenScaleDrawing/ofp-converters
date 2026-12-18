@@ -382,10 +382,19 @@ export default function suite (s: SuiteContext): Case[] {
       // A guarded property stored as null is not absent: the rebuild's "" is not the
       // same value.
       sameText('a description of null', kept(header({ description: null })), catchAll('(header)'))
-      // A stored floor colour is 3D detail, and other drawing styles are not.
-      sameText('a floor colour', kept(header({ drawingStyle3d: { floorColor: '#808080', handleColor: 'black' } })),
-        'Kept in the file, but other tools won\'t show\n  The drawing\'s floor colour (3D detail)\n')
-      sameText('no floor colour', kept(header({ drawingStyle3d: { handleColor: 'black' } })), nothing)
+      // A stored floor colour is 3D detail, and so are the kitchen units' carcass and
+      // handle colours, which no core value carries; other drawing styles are not.
+      const styleLine = (words: string): string => `Kept in the file, but other tools won't show\n  The drawing's ${words} (3D detail)\n`
+      sameText('a floor colour', kept(header({ drawingStyle3d: { floorColor: '#808080', worktopColor: 'black' } })), styleLine('floor colour'))
+      sameText('a handle colour', kept(header({ drawingStyle3d: { handleColor: 'black' } })), styleLine('unit handle colour'))
+      sameText('a carcass colour', kept(header({ drawingStyle3d: { carcassColor: 'red', cabinetDoorColor: 'grey' } })), styleLine('unit carcass colour'))
+      sameText('a floor and a handle colour', kept(header({ drawingStyle3d: { floorColor: '#808080', handleColor: 'black' } })), styleLine('floor and unit handle colours'))
+      sameText('all three', kept(header({ drawingStyle3d: { handleColor: 'black', carcassColor: 'red', floorColor: '#808080' } })), styleLine('floor, unit carcass and unit handle colours'))
+      // Without that row, the colour is still counted, and its entry goes to the
+      // catch-all.
+      sameText('a carcass colour, its row withdrawn', kept(header({ drawingStyle3d: { carcassColor: 'red' } }), 'header/drawing-style-3d'),
+        'Kept in the file, but other tools won\'t show\n  The drawing\'s unit carcass colour (3D detail)\n  1 element with other SimpleDraw-only detail\n      (header)\n')
+      sameText('no such colour', kept(header({ drawingStyle3d: { worktopColor: 'black', cabinetDoorColor: 'grey', sanitarywareColor: 'white', doorLeafColor: 'grey', windowColor: 'white' } })), nothing)
       // A floor colour the load drops is drawn as none: the same value.
       sameText('a floor colour the load drops', kept(header({ drawingStyle3d: { floorColor: 'not a colour' } })), nothing)
       // A row naming a kind excuses only an element that kind counted.

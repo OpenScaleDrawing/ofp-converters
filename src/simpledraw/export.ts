@@ -29,7 +29,7 @@ import { isEmpty, residueEntries, type ById } from './residue.ts'
 import { ApplyError, type Entries } from '../util/diff.ts'
 import { unlandedSimpleDrawKinds } from './landed.ts'
 import { ARRAY_OF_TYPE, ELEMENT_ARRAYS, RefusedError, ValueRefusedError, loadSimpleDraw, parseSimpleDraw, type Removed, type Repair } from './load.ts'
-import { canvasFromView, forwardHeader, headerEntries, headerListed, rebuildHeader } from './sections/envelope.ts'
+import { canvasFromView, forwardHeader, headerColours, headerEntries, headerListed, rebuildHeader } from './sections/envelope.ts'
 import { ReportError, elementEntries, exportReport, fileLevelEntries, refusedExportReport, type Listed } from './report/build.ts'
 import { HEADER_ID } from './report/kinds-export.ts'
 import type { Declaration, EntryFacts } from './report/declarations.ts'
@@ -318,7 +318,7 @@ export function toOfp (input: string | Json, options: ExportOptions = {}): Expor
     ...withResidues.entries
   ]
   const report = exportReport(
-    { original: original as JsonObject, removed: lv.removed, attachmentsRemoved: lv.attachmentsRemoved, listed, entries },
+    { original: original as JsonObject, removed: lv.removed, attachmentsRemoved: lv.attachmentsRemoved, listed, entries, headerColours: headerColours(lv.view) },
     options.names ?? { input: 'input', output: 'input.ofp.json' },
     options.declarations
   )

@@ -26,6 +26,7 @@ import { widthOf } from '../sections/walls.ts'
 import { HOOD_MAX_BASE, PRIMARY_SLOT, UNIT_MIN_HEIGHT, chairsOf, drawnAtFixedHeight, drawnDifferently, mayBeSlot, unitCoreHeight } from '../sections/items.ts'
 import { ITEM_DEFAULT_TOLERANCE, LENGTH_EPSILON } from '../constants.ts'
 import { footprintOf, sameFootprint, treadsOf } from '../sections/stairs.ts'
+import { HEADER_DETAIL_COLOURS } from '../sections/envelope.ts'
 
 export { colourKey, chairsOf }
 
@@ -413,10 +414,12 @@ export const DECLARATIONS: readonly Declaration[] = [
   row('header/editor', when(e => headerKey(e, ...HEADER_EDITOR), notListed(EDITOR))),
   row('header/not-read', when(e => headerKey(e, ...HEADER_NOT_READ) || (headerKey(e, 'data') && DATA_NOT_READ.includes(e.path[1])), notListed(NOT_READ))),
   row('header/measurement-settings', when(e => headerKey(e, 'measurementSettings'), notListed(EDITOR))),
+  // The floor's colour, and the kitchen units' carcass and handle colours, which no
+  // core element carries; the other style keys feed core values.
   row('header/drawing-style-3d', when(e => headerKey(e, 'drawingStyle3d'), e =>
     e.path.length === 1
-      ? (isJsonObject(stored(e)) && Object.hasOwn(stored(e) as JsonObject, 'floorColor') ? kind('3D detail') : notListed(SAME_VALUE))
-      : e.path[1] === 'floorColor' && loadedAt(e) !== undefined ? kind('3D detail') : notListed(SAME_VALUE)), '3D detail'),
+      ? (isJsonObject(stored(e)) && HEADER_DETAIL_COLOURS.some(k => Object.hasOwn(stored(e) as JsonObject, k)) ? kind('3D detail') : notListed(SAME_VALUE))
+      : HEADER_DETAIL_COLOURS.includes(e.path[1]) && loadedAt(e) !== undefined ? kind('3D detail') : notListed(SAME_VALUE)), '3D detail'),
   // An element array with nothing in it, as loaded, which the rebuild leaves out:
   // an empty list draws what an absent one does, whether the file held it empty or
   // the load emptied it.

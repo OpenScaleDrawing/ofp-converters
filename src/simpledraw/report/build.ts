@@ -86,6 +86,20 @@ export interface ExportFacts {
   attachmentsRemoved: readonly string[]
   listed: Listed
   entries: readonly EntryFacts[]
+  // The drawing's 3D style colours counted under 3D detail (HEADER_DETAIL_COLOURS),
+  // when the header is; the floor colour alone if not given.
+  headerColours?: readonly string[]
+}
+
+// What the report calls each of the drawing's 3D style colours it lists.
+const HEADER_COLOUR_WORDS: Readonly<Record<string, string>> = { floorColor: 'floor', carcassColor: 'unit carcass', handleColor: 'unit handle' }
+
+// "floor colour", "floor and unit handle colours", "floor, unit carcass and unit
+// handle colours".
+function headerColourPhrase (keys: readonly string[]): string {
+  const words = keys.map(k => HEADER_COLOUR_WORDS[k] ?? k)
+  if (words.length <= 1) return `${words[0] ?? 'floor'} colour`
+  return `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]} colours`
 }
 
 // The ids the cross-check puts under the catch-all. A row that holds for an entry
@@ -139,11 +153,12 @@ export function exportReport (facts: ExportFacts, names: { input: string, output
     let suffix = ''
     if (k.key === '3D detail' && ids.includes(HEADER_ID)) {
       ids = ids.filter(id => id !== HEADER_ID)
+      const phrase = headerColourPhrase(facts.headerColours ?? ['floorColor'])
       if (ids.length === 0) {
-        kept.push({ text: 'The drawing\'s floor colour (3D detail)' })
+        kept.push({ text: `The drawing's ${phrase} (3D detail)` })
         continue
       }
-      suffix = ' and the floor colour'
+      suffix = ` and the ${phrase}`
     }
     if (ids.length === 0) continue
     if (k.key === 'chairs') {

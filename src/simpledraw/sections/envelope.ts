@@ -89,11 +89,20 @@ export function forwardHeader (view: JsonObject): JsonObject {
   return out
 }
 
-// The report kinds the header counts, from the file as the app loads it: a stored
-// floor colour has no home in OFP, so it is 3D detail other tools won't show.
-export function headerListed (view: JsonObject): string[] {
+// The drawing's 3D style colours no core element carries: the floor's, and the
+// kitchen units' carcasses and handles, neither of which is a unit's finish.
+export const HEADER_DETAIL_COLOURS: readonly string[] = ['floorColor', 'carcassColor', 'handleColor']
+
+// Those of them the drawing's 3D style stores, from the file as the app loads it.
+export function headerColours (view: JsonObject): string[] {
   const style = view.drawingStyle3d
-  return isJsonObject(style) && Object.hasOwn(style, 'floorColor') ? ['3D detail'] : []
+  return isJsonObject(style) ? HEADER_DETAIL_COLOURS.filter(k => Object.hasOwn(style, k)) : []
+}
+
+// The report kinds the header counts: a stored colour of those has no home in OFP,
+// so it is 3D detail other tools won't show.
+export function headerListed (view: JsonObject): string[] {
+  return headerColours(view).length > 0 ? ['3D detail'] : []
 }
 
 // ---- The canvas -------------------------------------------------------------------
