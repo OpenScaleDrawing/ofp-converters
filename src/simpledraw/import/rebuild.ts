@@ -21,7 +21,7 @@ import { angleOf, rebuildText, rotationTooLarge } from '../sections/text.ts'
 import { hasReference, isShape, referenced, shownContent, tokenContext, tokensShownAsTyped } from '../sections/tokens.ts'
 import { openingContext, rebuildOpening, rebuiltOpeningListed, type RebuiltHost } from '../sections/openings.ts'
 import { itemContext, rebuildItem, sdTypeOf, type ItemContext } from '../sections/items.ts'
-import { absorbedColour, ofpUnit, worktopOver, worktopRuns, type OfpUnit } from '../sections/worktops.ts'
+import { absorbedColour, OFP_THICKNESS, ofpUnit, worktopOver, worktopRuns, type OfpUnit } from '../sections/worktops.ts'
 import { forwardStairs, landingHeight, MAX_TREADS, partOf, rebuildStairPart, risersOf, stairParts } from '../sections/stairs.ts'
 import { rebuildDimension, trackLengthKeys, trackOf, type Edge } from '../sections/dimensions.ts'
 import { ofpColour } from '../colour.ts'
@@ -621,6 +621,7 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
   }
   const groupPoint = new Map<number, string>()
   const units: OfpUnit[] = []
+  const unitSource = new Map<string, Source>()
   // The first wall with each OFP id, as rebuilt: the wall an opening names.
   const hosts = new Map<string, RebuiltHost>()
   // Each attached text, with the list index of the item it is attached to; each
@@ -761,7 +762,7 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
       own(itemId, s.id)
       made(itemId, s, { x: 'position', y: 'position' })
       const u = ofpUnit(itemId, s.el, ictx)
-      if (u !== undefined) units.push(u)
+      if (u !== undefined) { units.push(u); unitSource.set(u.key, s) }
     }
   }
 
@@ -794,8 +795,14 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
   const worktops = sources.filter(s => s.list === 'worktops')
   const runs = worktopRuns(worktops.map(s => s.el), units)
   const worktopsUnmatched: Source[] = []
+  const absorbed = new Set<string>()
   runs.forEach((run, i) => {
-    if (run === undefined) { worktopsUnmatched.push(worktops[i]); return }
+    if (run === undefined) { worktopsUnmatched.push(worktops[i]); lines.push({ key: 'worktop-unmatched', ...placeOf(worktops[i]) }); return }
+    for (const u of run) absorbed.add(u.key)
+    // SimpleDraw draws its own 0.03 m slab in the units' colour: nothing else of the
+    // worktop is kept.
+    const w = worktops[i].el
+    if ((isJsonObject(w.finish) && Object.hasOwn(w.finish, 'material')) || (typeof w.thickness === 'number' && Math.abs(w.thickness - OFP_THICKNESS) > 0.00005)) lines.push({ key: 'worktop-absorbed', ...placeOf(worktops[i]) })
     const colour = absorbedColour(worktops[i].el, ictx)
     if (colour === undefined) return
     for (const u of run) {
@@ -803,6 +810,12 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
       a.colors3d = { ...(isJsonObject(a.colors3d) ? a.colors3d : {}), worktop: colour }
     }
   })
+
+  // A unit no worktop is absorbed into is drawn with SimpleDraw's own slab.
+  for (const u of units) {
+    const s = unitSource.get(u.key)!
+    if (!absorbed.has(u.key) && foreign(s)) lines.push({ key: worktops.length === 0 ? 'units-no-worktop-in-file' : 'units-no-worktop', ...placeOf(s) })
+  }
 
   // Openings, once every wall is rebuilt: each on the first wall with its id.
   for (const s of sources) {
@@ -1100,9 +1113,6 @@ export function rebuild (read: ReadOfp, options: RebuildOptions = {}): { file: J
   const data = file.data as JsonObject
 
   const rebuilt = rebuildElements(read, file, undefined, options)
-  // A worktop that is no run of kitchen units is lost; until the report has its
-  // line, it is listed with the elements not converted yet.
-  for (const s of rebuilt.worktopsUnmatched) notes.notConverted.push({ list: s.list, index: s.index, id: s.id, kind: 'worktop' })
   notes.lines = rebuilt.lines
   notes.changed = rebuilt.changed
   notes.rotationsTooLarge = rebuilt.rotationsTooLarge

@@ -108,15 +108,17 @@ const rebuilt = (sd: JsonObject, id: string): JsonObject => {
   if (it === undefined) fail(`no item ${id} in ${show(itemsOf(sd).map(x => x.id))}`)
   return it
 }
+// The worktops the import reports as matching no run of kitchen units.
+const unmatched = (back: { notes: { lines: { key: string, id?: string }[] } }): string[] => back.notes.lines.filter(l => l.key === 'worktop-unmatched').map(l => l.id ?? '')
 // Whether the import absorbed the worktop: each unit takes its colour, and it is
-// not listed as not converted.
+// not reported as matching no run.
 function absorbed (doc: JsonObject, what: string): boolean {
   const back = importing(doc, what)
   const colours = ['i-OfUnit0001', 'i-OfUnit0002'].map(id => ((rebuilt(back.simpledraw, id).itemAttributes as JsonObject).colors3d as JsonObject | undefined)?.worktop)
-  const listed = back.notes.notConverted.some(n => n.list === 'worktops')
+  const listed = unmatched(back).length > 0
   if (colours.every(x => x === '#123456') && !listed) return true
   if (colours.every(x => x === undefined) && listed) return false
-  return fail(`${what}: the units' worktop colours ${show(colours)}, not converted ${show(back.notes.notConverted)}`)
+  return fail(`${what}: the units' worktop colours ${show(colours)}, unmatched ${show(unmatched(back))}`)
 }
 
 export default function suite (s: SuiteContext): Case[] {
@@ -322,10 +324,10 @@ export default function suite (s: SuiteContext): Case[] {
         // its colour; the other none.
         const one = importing(ofpFile({ items: twoUnits(), worktops: [overTwo({ polygon: { outer: rectangle(-0.6, -0.3, 0, 0.3) } })] }), 'a worktop over one of two touching units')
         const colourOf = (id: string): Json | undefined => ((rebuilt(one.simpledraw, id).itemAttributes as JsonObject).colors3d as JsonObject | undefined)?.worktop
-        check(colourOf('i-OfUnit0001') === '#123456' && colourOf('i-OfUnit0002') === undefined && one.notes.notConverted.length === 0, `a worktop over one of two touching units: ${show(itemsOf(one.simpledraw))}, ${show(one.notes.notConverted)}`)
+        check(colourOf('i-OfUnit0001') === '#123456' && colourOf('i-OfUnit0002') === undefined && one.notes.notConverted.length === 0 && unmatched(one).length === 0, `a worktop over one of two touching units: ${show(itemsOf(one.simpledraw))}, ${show(one.notes.notConverted)}`)
         // In the drawing's default worktop colour, the units take none.
         const back = importing(ofpFile({ items: twoUnits(), worktops: [overTwo({ finish: { color: '#708090' } })] }), 'a slategrey worktop')
-        check(back.notes.notConverted.length === 0, `a slategrey worktop: not converted ${show(back.notes.notConverted)}`)
+        check(back.notes.notConverted.length === 0 && unmatched(back).length === 0, `a slategrey worktop: not converted ${show(back.notes.notConverted)}`)
         check(((rebuilt(back.simpledraw, 'i-OfUnit0001').itemAttributes as JsonObject).colors3d === undefined), `a slategrey worktop: ${show(rebuilt(back.simpledraw, 'i-OfUnit0001'))}`)
         // In a drawing in feet, a unit with no height in core stands at the imperial
         // counter height, 36 in (0.9144 m), less the 0.03 m slab: 0.8844 m. A worktop
@@ -336,7 +338,7 @@ export default function suite (s: SuiteContext): Case[] {
         const ws = (feet.worktops ?? []) as JsonObject[]
         if (ws.length !== 1) fail(`two units in feet: worktops ${show(ws)}`)
         ws[0].elevation = 0.9144
-        const notConvertedIn = (doc: JsonObject, what: string): string[] => importing(doc, what).notes.notConverted.filter(n => n.list === 'worktops').map(n => n.id ?? '')
+        const notConvertedIn = (doc: JsonObject, what: string): string[] => unmatched(importing(doc, what))
         check(notConvertedIn(feet, 'units in feet with no height, a worktop at 0.9144 m').length === 0, 'units in feet with no height: a worktop at 0.9144 m was not absorbed')
         delete ws[0].elevation
         check(show(notConvertedIn(feet, 'units in feet with no height, a worktop at the default top')) === show([ws[0].id]), 'units in feet with no height: a worktop at the default top was absorbed')
@@ -392,7 +394,7 @@ export default function suite (s: SuiteContext): Case[] {
             worktops: [{ id: 'worktop-1', polygon: { outer }, finish: { color: '#123456' } }]
           }), `${what}, another tool's worktop`)
           const colours = units.map(u => ((rebuilt(back.simpledraw, u.id as string).itemAttributes as JsonObject).colors3d as JsonObject | undefined)?.worktop)
-          check(colours.every(x => x === '#123456') && back.notes.notConverted.length === 0, `${what}, another tool's worktop: colours ${show(colours)}, not converted ${show(back.notes.notConverted)}`)
+          check(colours.every(x => x === '#123456') && back.notes.notConverted.length === 0 && unmatched(back).length === 0, `${what}, another tool's worktop: colours ${show(colours)}, not converted ${show(back.notes.notConverted)}`)
         }
         // A unit 0.004 m proud of its neighbours on two sides: A x 0 to 0.6, y 0 to
         // 0.6; B beside it, x 0.6 to 1.204, y 0.004 to 0.604; and C in front of both,
@@ -513,7 +515,7 @@ export default function suite (s: SuiteContext): Case[] {
           ms = performance.now() - t
           if (ms > 1000) fail(`another tool's unit ${w} m wide took ${Math.round(ms)} ms to import`)
           const colour = ((rebuilt(back.simpledraw, 'i-OfUnit0001').itemAttributes as JsonObject).colors3d as JsonObject | undefined)?.worktop
-          check(colour === '#123456' && back.notes.notConverted.length === 0, `another tool's unit ${w} m wide: colour ${show(colour)}, not converted ${show(back.notes.notConverted)}`)
+          check(colour === '#123456' && back.notes.notConverted.length === 0 && unmatched(back).length === 0, `another tool's unit ${w} m wide: colour ${show(colour)}, not converted ${show(back.notes.notConverted)}`)
         }
         c.count(2)
       }
@@ -540,13 +542,13 @@ export default function suite (s: SuiteContext): Case[] {
         check(show(back.notes.changed) === show(['i-FpUnitB001']), `changed: ${show(back.notes.changed)}`)
         // A second worktop another tool lays over a unit, after its own: the unit's
         // own is the one absorbed, so its residue (gold handles) still applies, and
-        // the second is not converted.
+        // the second matches no run.
         const doc2 = clone(exporting(drawing([cabinet('i-FpUnitC001', 0, 0, { colors3d: { handles: 'gold' } })]), 'a unit with gold handles').ofp)
         ;(doc2.worktops as JsonObject[]).push({ id: 'worktop-2', polygon: { outer: rectangle(-0.3, -0.3, 0.3, 0.3) }, finish: { color: '#654321' } })
         const back2 = importing(doc2, 'a second worktop over a unit')
         sameJson('the unit under two worktops', rebuilt(back2.simpledraw, 'i-FpUnitC001').itemAttributes, { unitType: 'hinged door', doors: 1, colors3d: { handles: 'gold' } })
         check(back2.notes.changed.length === 0, `a second worktop over a unit: changed ${show(back2.notes.changed)}`)
-        check(show(back2.notes.notConverted.map(n => n.id)) === show(['worktop-2']), `a second worktop over a unit: not converted ${show(back2.notes.notConverted)}`)
+        check(back2.notes.notConverted.length === 0 && show(unmatched(back2)) === show(['worktop-2']), `a second worktop over a unit: not converted ${show(back2.notes.notConverted)}, unmatched ${show(unmatched(back2))}`)
         c.count(2)
       }
     },
@@ -568,7 +570,7 @@ export default function suite (s: SuiteContext): Case[] {
         check(corners(p.outer) === corners(rectangle(-0.3, -0.3, 1.5, 1.5)), `a ring of units: outline ${show(p.outer)}`)
         check(Array.isArray(p.holes) && p.holes.length === 1 && corners(p.holes[0]) === corners(rectangle(0.3, 0.3, 0.9, 0.9)), `a ring of units: holes ${show(p.holes)}`)
         const units = (cs: number[][]): JsonObject[] => cs.map(([i, j], k) => ({ id: `i-RgUnit000${k + 1}`, type: 'kitchenCabinet', position: [i * 0.6, j * 0.6], width: 0.6, depth: 0.6, height: 0.87 }))
-        const notConverted = (doc: JsonObject, what: string): string[] => importing(doc, what).notes.notConverted.map(n => n.id ?? '')
+        const notConverted = (doc: JsonObject, what: string): string[] => unmatched(importing(doc, what))
         check(show(notConverted(ofpFile({ items: units(cells), worktops: [{ id: 'worktop-1', polygon: { outer: rectangle(-0.3, -0.3, 1.5, 1.5), holes: [rectangle(0.3, 0.3, 0.9, 0.9).reverse()] } }] }), 'a ring worktop')) === show([]), 'a ring worktop over the ring was not converted')
         check(show(notConverted(ofpFile({ items: units(cells), worktops: [{ id: 'worktop-1', polygon: { outer: rectangle(-0.3, -0.3, 1.5, 1.5) } }] }), 'a solid worktop')) === show(['worktop-1']), 'a solid worktop over the ring was converted')
         check(show(notConverted(ofpFile({ items: units([[0, 0]]), worktops: [{ id: 'worktop-1', polygon: { outer: rectangle(-0.3, -0.3, 0.3, 0.3), holes: [rectangle(-0.1, -0.1, 0.1, 0.1).reverse()] } }] }), 'a holed worktop')) === show(['worktop-1']), 'a worktop with a hole over one unit was converted')
@@ -1006,7 +1008,9 @@ export default function suite (s: SuiteContext): Case[] {
         }), 'what is not converted yet')
         // A type SimpleDraw has none for (a tv, or `other` with no catalogue id) is
         // drawn as a labelled outline; SimpleDraw's own electrical symbol is not yet.
-        check(show(back.notes.notConverted.map(n => [n.list, n.id]).sort()) === show([['items', 'i-NyElec0001'], ['items', 'i-NyRadi0001'], ['worktops', 'worktop-1']]), `not converted: ${show(back.notes.notConverted)}`)
+        check(show(back.notes.notConverted.map(n => [n.list, n.id]).sort()) === show([['items', 'i-NyElec0001'], ['items', 'i-NyRadi0001']]), `not converted: ${show(back.notes.notConverted)}`)
+        // A worktop over no units is no longer "not converted yet": it is lost, with its line.
+        check(show(unmatched(back)) === show(['worktop-1']), `unmatched worktops: ${show(unmatched(back))}`)
         check(show(itemsOf(back.simpledraw).map(x => [x.id, x.itemType])) === show([['i-NyTv000001', 'oblong'], ['i-NyBed00001', 'bed'], ['i-NyEmpt0001', 'oblong']]), `items written: ${show(itemsOf(back.simpledraw))}`)
         c.count(5)
       }

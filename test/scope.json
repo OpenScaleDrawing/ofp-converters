@@ -984,6 +984,9 @@
   "import-kinds/unknown-values": {
     "from": 12
   },
+  "import-kinds/worktops": {
+    "from": 12
+  },
   "import/canvas-view-no-bounds/compare": {
     "from": 13,
     "files": [

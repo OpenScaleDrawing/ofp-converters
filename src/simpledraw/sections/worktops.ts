@@ -21,7 +21,7 @@ const isPoint = (v: Json | undefined): v is Pt => Array.isArray(v) && v.length =
 
 // OFP's default worktop top and thickness (m).
 const OFP_ELEVATION = 0.9
-const OFP_THICKNESS = 0.03
+export const OFP_THICKNESS = 0.03
 
 // ---- Footprints -----------------------------------------------------------------------
 

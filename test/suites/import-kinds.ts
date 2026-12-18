@@ -340,6 +340,25 @@ export default function suite (): Case[] {
         check(unit !== undefined && !Object.hasOwn(unit.itemAttributes as JsonObject, 'base'), `a unit's base: ${show(unit)}`)
         c.count(11)
       }
+    },
+    {
+      // Worktops: one that is a run of kitchen units is absorbed, losing its
+      // material and its own thickness; one that is not is lost; a unit under none
+      // is given SimpleDraw's own, worded by whether the file has any worktop.
+      id: 'import-kinds/worktops',
+      run (c) {
+        const units = [0, 0.6].map((x, i) => ({ id: `u${i + 1}`, type: 'kitchenCabinet', position: [x, 0], width: 0.6, depth: 0.6, height: 0.87 }))
+        const over = (extra: JsonObject): JsonObject => ({ polygon: { outer: [[-0.3, -0.3], [0.9, -0.3], [0.9, 0.3], [-0.3, 0.3]] }, ...extra })
+        const lines = (worktops: JsonObject[] | undefined, what: string): Record<string, string[]> =>
+          Object.fromEntries(imported(ofpFile({ items: units, ...(worktops === undefined ? {} : { worktops }) }), what).lines)
+        same('a stone worktop', lines([over({ id: 'w-mat', finish: { color: '#123456', material: 'stone' } })], 'a stone worktop'), { 'worktop-absorbed': ['w-mat'] })
+        same('a 0.04 m worktop', lines([over({ id: 'w-thick', thickness: 0.04, elevation: 0.91 })], 'a 0.04 m worktop'), { 'worktop-absorbed': ['w-thick'] })
+        same('a 0.0301 m worktop', lines([over({ id: 'w-near', thickness: 0.0301, elevation: 0.9001 })], 'a 0.0301 m worktop'), { 'worktop-absorbed': ['w-near'] })
+        same('a plain worktop', lines([over({ id: 'w-plain', thickness: 0.03 })], 'a plain worktop'), {})
+        same('no worktop in the file', lines(undefined, 'no worktop'), { 'units-no-worktop-in-file': ['u1', 'u2'] })
+        same('a worktop elsewhere', lines([{ id: 'w-far', polygon: { outer: [[5, 5], [6, 5], [6, 6], [5, 6]] } }], 'a worktop elsewhere'), { 'worktop-unmatched': ['w-far'], 'units-no-worktop': ['u1', 'u2'] })
+        c.count(6)
+      }
     }
   ]
 }
