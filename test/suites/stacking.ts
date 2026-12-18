@@ -401,6 +401,23 @@ export default function suite (s: SuiteContext): Case[] {
         sameStacking(roundTrip('a hairline across a wider wall', crossing({ id: 'l-AHair0001', width: 0, extra: { color: '#ff0000' } }, { id: 'l-ZWide0001', width: 0.3 })),
           { 'l-AHair0001': { order: 1 }, 'l-ZWide0001': {} })
 
+        // A wall with a width is cut at its doors, so a front wall does not overlap a
+        // door in it, and neither is ordered.
+        const cut = roundTrip('a door in a front wall', drawing({
+          points: [point('p-CutS000001', 0, 0), point('p-CutE000001', 4, 0)],
+          lines: [wallLine('l-CutWall001', 'p-CutS000001', 'p-CutE000001', 0.3, { displayLayer: 'front' })],
+          lineItems: [{ id: 'li-CutDoor01', type: 'lineItem', itemType: 'door', line: 'l-CutWall001', position: 2, anchorPoint: 'p-CutS000001', width: 0.9, draft: false, itemAttributes: { width: 0.9, hinge: 'left', opening: 'inward', offset: 0 } }]
+        }))
+        sameStacking(cut, { 'l-CutWall001': {}, 'li-CutDoor01': {} })
+        // A wall of no width is not cut: a front hairline is drawn over a door in it,
+        // so it is put in the front band.
+        const uncut = roundTrip('a door in a front hairline', drawing({
+          points: [point('p-CutS000001', 0, 0), point('p-CutE000001', 4, 0)],
+          lines: [wallLine('l-CutWall001', 'p-CutS000001', 'p-CutE000001', 0, { displayLayer: 'front' })],
+          lineItems: [{ id: 'li-CutDoor01', type: 'lineItem', itemType: 'door', line: 'l-CutWall001', position: 2, anchorPoint: 'p-CutS000001', width: 0.9, draft: false, itemAttributes: { width: 0.9, hinge: 'left', opening: 'inward', offset: 0 } }]
+        }))
+        check((stackingOf(uncut, 'l-CutWall001') as JsonObject | undefined)?.band === 'front', `a door in a front hairline: ${show(stackingOf(uncut, 'l-CutWall001'))}`)
+
         // An exact tie between a text and an item: the text is in front of the item's
         // fill, whichever is stored later. (Layer 4 is items, stairs and texts.)
         const tied = (list: string, place: number): Drawn => ({ list, index: 0, core: { id: list }, pieces: [], layer: 4, size: 2, dark: 0, hue: -1, colour: '#000000', place })
