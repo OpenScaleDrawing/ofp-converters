@@ -211,10 +211,17 @@ export function forwardOpening (li: JsonObject, line: JsonObject, host: Host, ct
   return o
 }
 
+// Where a window at `offset` from the reference line sits in core: measured from
+// the outside (left) face when the offset is no further out than it, else from the
+// inside (right) face, so that the inset is never negative; at OFP's precision.
+export function windowInset (offset: number, widths: { outside: number, inside: number }): { face: 'left' | 'right', inset: number } {
+  return offset <= widths.outside
+    ? { face: 'left', inset: roundLength(widths.outside - offset) }
+    : { face: 'right', inset: roundLength(widths.inside + offset) }
+}
+
 // A window with panes is a window; one with none is a doorway with a sill. Either
-// is a frame at the window's offset from the reference line, measured from the
-// face it is nearer: the outside (left) face when the offset is no further out
-// than it, else the inside (right) face, so that the inset is never negative.
+// is a frame at the window's offset from the reference line (windowInset).
 function forwardWindow (o: JsonObject, li: JsonObject, host: Host, ctx: OpeningContext, place: () => void): JsonObject {
   const a = attrsOf(li)
   const panes = panesOf(li)
@@ -223,14 +230,9 @@ function forwardWindow (o: JsonObject, li: JsonObject, host: Host, ctx: OpeningC
   const height = resolvedHeight(li, ctx)
   if (panes < 1 || height !== 1.2) o.height = height
   o.sillHeight = resolvedBase(li, ctx)
-  const offset = isNumber(a.offset) ? a.offset : 0
-  if (offset <= host.outside) {
-    o.inset = roundLength(host.outside - offset)
-    o.insetFace = 'left'
-  } else {
-    o.inset = roundLength(host.inside + offset)
-    o.insetFace = 'right'
-  }
+  const at = windowInset(isNumber(a.offset) ? a.offset : 0, host)
+  o.inset = at.inset
+  o.insetFace = at.face
   if (panes > 1) o.leaves = panes
   const finish = finishOf(li, ctx)
   if (finish !== undefined) o.finish = finish

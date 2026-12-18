@@ -6,7 +6,7 @@ import { check, fail, type Case, type SuiteContext } from '../lib/case.ts'
 import { canonicalJson } from '../../src/util/jcs.ts'
 import type { Json } from '../../src/util/json.ts'
 import { PointerError, formatPointer, getAt, parsePointer } from '../../src/util/pointer.ts'
-import { cosDeg, cosRad, mod360, sinDeg, sinRad } from '../../src/util/round.ts'
+import { cosDeg, cosRad, mod360, roundLength, shortestDecimal, sinDeg, sinRad } from '../../src/util/round.ts'
 
 // RFC 8785 section 3.2.2's example, input and output as the RFC prints them.
 const RFC8785_INPUT = String.raw`{
@@ -149,6 +149,30 @@ export default function suite (_s: SuiteContext): Case[] {
         for (const [x, want] of cases) {
           const got = mod360(x)
           if (!Object.is(got, want)) problems.push(`mod360(${Object.is(x, -0) ? '-0' : x}) gave ${Object.is(got, -0) ? '-0' : got}`)
+        }
+        if (problems.length) fail(problems.join(' | '))
+      }
+    },
+    {
+      // The shortest decimal is the one with the fewest decimal places, so a
+      // subtraction that should give 0 gives 0, not its noise (0.15000000000000002 -
+      // 0.15 is 2.8e-17, and 2.8e-17 to one significant digit is still 3e-17). A
+      // value too small for 17 places keeps its significant digits.
+      id: 'util/round/shortest-decimal',
+      run () {
+        const near = (want: number) => (c: number): boolean => roundLength(c) === roundLength(want)
+        const cases: [string, number, (c: number) => boolean, number][] = [
+          ['noise where the value is 0', 0.15000000000000002 - 0.15, near(0), 0],
+          ['negative noise where the value is 0', 0.15 - 0.15000000000000002, near(0), 0],
+          ['0.92 + 0.03', 0.92 + 0.03, near(0.95), 0.95],
+          ['0.3 - 0.2', 0.3 - 0.2, near(0.1), 0.1],
+          ['a whole number', 2.0000000000000004, near(2), 2],
+          ['3.2e-20, exactly', 3.2e-20, c => c === 3.2e-20, 3.2e-20]
+        ]
+        const problems: string[] = []
+        for (const [what, first, ok, want] of cases) {
+          const got = shortestDecimal(first, ok)
+          if (!Object.is(got, want)) problems.push(`${what}: ${Object.is(got, -0) ? '-0' : got}, expected ${want}`)
         }
         if (problems.length) fail(problems.join(' | '))
       }

@@ -21,7 +21,8 @@ import { lineTracks } from '../kinds.ts'
 import { colourKey } from '../colour.ts'
 import { roundAngle } from '../../util/round.ts'
 import { isElementArray } from '../load.ts'
-import { minLeaves } from '../sections/openings.ts'
+import { minLeaves, windowInset } from '../sections/openings.ts'
+import { widthOf } from '../sections/walls.ts'
 import { PRIMARY_SLOT, chairsOf } from '../sections/items.ts'
 
 export { colourKey, chairsOf }
@@ -213,11 +214,13 @@ const hasTokens = (e: EntryFacts): boolean => {
   return ref !== undefined && ref !== null && ref !== '' && typeof content === 'string' && /[{\\]/.test(content)
 }
 
-const lineOf = (e: EntryFacts): JsonObject | undefined => {
-  const data = isJsonObject(e.file.data) ? e.file.data : {}
-  const id = e.original.line
+const lineIn = (file: JsonObject, id: Json | undefined): JsonObject | undefined => {
+  const data = isJsonObject(file.data) ? file.data : {}
   return (Array.isArray(data.lines) ? data.lines : []).find((l): l is JsonObject => isJsonObject(l) && l.id === id)
 }
+const lineOf = (e: EntryFacts): JsonObject | undefined => lineIn(e.file, e.original.line)
+// The line as SimpleDraw loads it, whose widths the forward rule reads.
+const loadedLineOf = (e: EntryFacts): JsonObject | undefined => lineIn(e.loadedFile ?? e.file, e.loaded.line)
 
 // Whether an item's measurement settings show any of its own dimensions or gaps
 // in an export: a setting of `always` anywhere in them.
@@ -259,6 +262,22 @@ const percentWithinRounding = (e: EntryFacts): boolean => {
   const p = num(loadedAt(e))
   const rebuilt = num(rebuiltAt(e) ?? 50)
   return p !== undefined && rebuilt !== undefined && p !== rebuilt && Math.abs(1.8 * p - roundAngle(1.8 * rebuilt)) <= DEGREE_ROUNDING + 1e-12
+}
+
+// A window's stored `offset` other than the one the rebuild writes back (the
+// shortest decimal for core's inset), which sits within the rounding of where that
+// one puts it in core. In a wall off the 0.0001 m grid, or at an offset with more
+// decimals than core keeps, more than one offset gives core's inset.
+const offsetWithinRounding = (e: EntryFacts): boolean => {
+  if (!isLineItem(e, 'window') || !keyIs(e, 'offset')) return false
+  const p = num(loadedAt(e))
+  const rebuilt = num(rebuiltAt(e))
+  const line = loadedLineOf(e)
+  if (p === undefined || rebuilt === undefined || p === rebuilt || line === undefined) return false
+  const widths = { outside: widthOf(line.outsideWidth), inside: widthOf(line.insideWidth) }
+  const core = windowInset(rebuilt, widths)
+  const at = core.face === 'left' ? widths.outside - core.inset : core.inset - widths.inside
+  return Math.abs(p - at) <= LENGTH_ROUNDING + 1e-12
 }
 
 // The item types the item rows name (mapping 10.3).
@@ -367,6 +386,7 @@ export const DECLARATIONS: readonly Declaration[] = [
   // A window with no `offset` is on the reference line.
   row('window/same-value', when(e => isLineItem(e, 'window') && keyIs(e, 'offset'), e => (sameValue(e, { offset: 0 }) ? notListed(SAME_VALUE) : undefined))),
   row('door/percent-rounding', when(e => isLineItem(e, 'door') && percentWithinRounding(e), notListed(ROUNDING))),
+  row('window/offset-rounding', when(offsetWithinRounding, notListed(ROUNDING))),
   row('door/arch-at-full-height', when(e => isLineItem(e, 'door') && keyIs(e, 'doorKind'), e => {
     const h = attrOf(e.loaded, 'height')
     return stored(e) === 'arch' && rebuiltAt(e) === 'opening' && typeof h === 'number' && h >= 2.4 ? notListed(SAME_VALUE) : undefined

@@ -55,11 +55,17 @@ export function cosRad (rad: number): number {
   return k === undefined ? Math.cos(rad) : COS[k]
 }
 
-// The shortest decimal `c`, taken from `first` to 1 to 17 significant digits, for
-// which `ok(c)` holds; `first` itself if none does. A value rebuilt by arithmetic
+// The shortest decimal `c` for which `ok(c)` holds: `first` to the fewest decimal
+// places (0 to 17), else, for a value too small for 17 places, to the fewest
+// significant digits; `first` itself if none does. A value rebuilt by arithmetic
 // that is not exact in binary (0.92 + 0.03 is 0.9500000000000001) then comes back
-// as the decimal it was written from.
+// as the decimal it was written from, and noise where the value is 0 (2.8e-17)
+// comes back as 0. Never -0.
 export function shortestDecimal (first: number, ok: (c: number) => boolean): number {
+  for (let d = 0; d <= 17; d++) {
+    const c = Number(first.toFixed(d))
+    if (ok(c)) return c === 0 ? 0 : c
+  }
   for (let p = 1; p <= 17; p++) {
     const c = Number(first.toPrecision(p))
     if (ok(c)) return c

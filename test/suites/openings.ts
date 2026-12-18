@@ -230,6 +230,9 @@ export default function suite (s: SuiteContext): Case[] {
           [{ doorKind: 'pocket', offset: 0.135 }, { kind: 'door', operation: 'pocket', inset: 0.135, insetFace: 'right', hingeEnd: 'start', swingSide: 'right', openFraction: 0.5 }],
           [{ doorKind: 'slidingFront', percentOpen: 60 }, { kind: 'door', operation: 'slidingFace', hingeEnd: 'start', swingSide: 'right', openFraction: 0.6 }],
           [{ doorKind: 'slidingInOpening' }, { kind: 'door', operation: 'sliding', inset: 0, insetFace: 'right', leaves: 2, hingeEnd: 'start', swingSide: 'right', openFraction: 0.5 }],
+          // Glazing on a barn door and on sliding panels.
+          [{ doorKind: 'slidingFront', glazed: true }, { kind: 'door', operation: 'slidingFace', glazed: true, hingeEnd: 'start', swingSide: 'right', openFraction: 0.5 }],
+          [{ doorKind: 'slidingInOpening', glazed: true }, { kind: 'door', operation: 'sliding', inset: 0, insetFace: 'right', leaves: 2, glazed: true, hingeEnd: 'start', swingSide: 'right', openFraction: 0.5 }],
           // 0.57 × 100 is 56.99999999999999 in floating point: the percent comes back as 57.
           [{ doorKind: 'pocket', offset: 0.135, percentOpen: 57 }, { kind: 'door', operation: 'pocket', inset: 0.135, insetFace: 'right', hingeEnd: 'start', swingSide: 'right', openFraction: 0.57 }],
           [{ doorKind: 'bifold', leaves: 4, percentOpen: 30 }, { kind: 'door', operation: 'folding', inset: 0, insetFace: 'right', leaves: 4, hingeEnd: 'start', swingSide: 'right', openFraction: 0.3 }],
@@ -350,7 +353,10 @@ export default function suite (s: SuiteContext): Case[] {
         check(show(frame({ colors3d: { frame: 'white' } })) === show({ color: '#ffffff' }), 'a window whose frame is white, named')
         check(show(frame({}, { drawingStyle3d: { windowColor: 'black' } })) === show({ color: '#000000' }), 'a window in a black style')
         check(show(frame({}, { drawingStyle3d: { windowColor: '#FFFFFF' } })) === show({ color: '#ffffff' }), 'a window in a white style')
-        c.count(10)
+        // A style that colours one slot sets nothing on the other.
+        check(frame({}, { drawingStyle3d: { doorLeafColor: '#00ff00' } }) === undefined, 'a window in a style that colours only door leaves')
+        check(leaf({}, { drawingStyle3d: { windowColor: 'black' } }) === undefined, 'a door in a style that colours only window frames')
+        c.count(12)
       }
     },
     {
@@ -518,6 +524,10 @@ export default function suite (s: SuiteContext): Case[] {
           ['a window inset 0.1 m in a 0.3 m wall', { id: 'li-OpOther001', wall: 'l-OpWall0001', kind: 'window', position: 2, width: 0.9, inset: 0.1 }, item('window', { offset: 0.2, segments: 1, base: 0.9 })],
           ['a door inset 0.1 m from the face it does not swing into', ofpDoor({ swingSide: 'right', inset: 0.1, insetFace: 'left' }), item('door', { hinge: 'left', opening: 'inward', offset: 0.17 })],
           ['a door inset 0.05 m from the face it does not swing into', ofpDoor({ swingSide: 'right', inset: 0.05, insetFace: 'left' }), item('door', { hinge: 'left', opening: 'inward', offset: 0.22 })],
+          // A window at a face whose width is not on the 0.0001 m grid is at offset 0,
+          // not at the subtraction's noise (6e-17, 3e-17).
+          ['a window at the face of a 0.1 + 0.2 m wall', { id: 'li-OpOther001', wall: 'l-OpWall0001', kind: 'window', position: 2, width: 0.9, inset: 0.3 }, item('window', { offset: 0, segments: 1, base: 0.9 }), { leftWidth: 0.1 + 0.2, rightWidth: 0 }],
+          ['a window at the face of a 0.15000000000000002 m side', { id: 'li-OpOther001', wall: 'l-OpWall0001', kind: 'window', position: 2, width: 0.9, inset: 0.15 }, item('window', { offset: 0, segments: 1, base: 0.9 }), { leftWidth: 0.15000000000000002, rightWidth: 0.1 }],
           // An inset deeper than the wall leaves room for: the leaf at the other face.
           ['a door inset 0.29 m from the face it does not swing into', ofpDoor({ swingSide: 'right', inset: 0.29, insetFace: 'left' }), item('door', { hinge: 'left', opening: 'inward', offset: 0 })],
           ['a window anchored at the end, framed white', { id: 'li-OpOther001', wall: 'l-OpWall0001', kind: 'window', anchor: 'end', position: 1, width: 0.9, sillHeight: 0.8, inset: 0.15, finish: { color: '#ffffff' } }, item('window', { offset: 0.15, segments: 1 }, { position: 1, anchorPoint: END })]
@@ -691,7 +701,14 @@ export default function suite (s: SuiteContext): Case[] {
           ['doorKind hinged written out', [door('li-OpDoor0001', { doorKind: 'hinged' })]],
           ['an empty colors3d on a door', [door('li-OpDoor0001', { colors3d: {} })]],
           ['an empty colors3d on a window', [window_('li-OpWin00001', { colors3d: {} })]],
-          ['a window with no offset', [without(window_('li-OpWin00001'), 'offset')]]
+          ['a window with no offset', [without(window_('li-OpWin00001'), 'offset')]],
+          // In a wall whose width is off the 0.0001 m grid (2¼ in is 0.05715 m):
+          // no offset is still 0, and an offset of 1 in (inset 0.03175 m, held as
+          // 0.0318 m) is one of several four-decimal offsets at core's inset.
+          ['a window with no offset in a 2¼ in wall', [without(window_('li-OpWin00001'), 'offset')], { outsideWidth: 0.05715 }, { units: 'in' }],
+          ['a window 1 in out in a 2¼ in wall', [window_('li-OpWin00001', { offset: 0.0254 })], { outsideWidth: 0.05715 }, { units: 'in' }],
+          // An offset with more decimals than core keeps: inset 0.149996 m, held as 0.15.
+          ['a window offset 0.150004 m', [window_('li-OpWin00001', { offset: 0.150004 })]]
         ]
         for (const [what, items, widths, extra] of notListed) {
           const r = roundTrips(onWall(items, widths ?? { outsideWidth: 0.3 }, extra ?? {}), what)
@@ -720,7 +737,10 @@ export default function suite (s: SuiteContext): Case[] {
           [{ outsideWidth: 0.3 }, 0.1], [{ outsideWidth: 0.3 }, 0.2], [{ outsideWidth: 0.2 }, 0.05],
           [{ outsideWidth: 0.3048 }, 0.0762], [{ outsideWidth: 0.3048 }, 0.1016],
           // On the right face: inset 0.05 + 0.15 m, and back 0.2 - 0.05.
-          [{ outsideWidth: 0.05, insideWidth: 0.05 }, 0.15]
+          [{ outsideWidth: 0.05, insideWidth: 0.05 }, 0.15],
+          // Off the 0.0001 m grid, at offset 0: core's inset is 0.0572, and 0.05715 -
+          // 0.0572 is not 0.
+          [{ outsideWidth: 0.05715 }, 0], [{ outsideWidth: 0.12345 }, 0]
         ]
         for (const [widths, offset] of exact) {
           const r = roundTrips(onWall([window_('li-OpWin00001', { offset })], widths), `a window at offset ${offset} in ${show(widths)}`)

@@ -4789,6 +4789,9 @@
   "util/round/mod360": {
     "from": 3
   },
+  "util/round/shortest-decimal": {
+    "from": 7
+  },
   "walls/front-band": {
     "from": 6
   },
