@@ -878,7 +878,25 @@ export default function suite (s: SuiteContext): Case[] {
           sameJson('what was ignored', r.notes.ignored.map(e => [e.part, e.pointer]), [['ids', 'p-vVyMlONy32']])
           check(r.reportText.includes('1 entry in the file\'s SimpleDraw extension ignored'), `a part named as a wall's point: ${r.reportText}`)
         }
-        c.count(3)
+        // Another staircase's own id: A's, named by C's residue.
+        const own = clone(two.ofp)
+        const ro = residueAt(own, 'i-RnStairC01')
+        ro.ids = ['i-RnStairA01']
+        delete ro.set
+        const ownBack = importing(own, 'a residue naming another staircase')
+        const ownItems = ((ownBack.simpledraw.data as JsonObject).items ?? []) as JsonObject[]
+        check(ownItems.length === 4 && ownItems.some(i => i.id === 'i-RnStairA01' && i.x === 0 && i.y === 0), `a residue naming another staircase: ${show(ownItems.map(i => [i.id, i.x, i.y]))}`)
+        sameJson('what was ignored', ownBack.notes.ignored.map(e => [e.part, e.pointer]), [['ids', 'i-RnStairA01']])
+        // A point the file residue holds: a point no line uses, kept whole.
+        const free = drawing([flight('i-RnStairA01', 0, 0, 0), flight('i-RnStairB01', 0, 1.8, 1.2)])
+        ;(free.data as JsonObject).points = [{ id: 'p-RnFreePt01', type: 'point', x: 4, y: 4, draft: false }]
+        const freeDoc = clone(exporting(free, 'a free point and a run').ofp)
+        residueAt(freeDoc, 'i-RnStairA01').ids = ['p-RnFreePt01']
+        const freeBack = importing(freeDoc, 'a part named as a free point')
+        const freeData = freeBack.simpledraw.data as JsonObject
+        check(((freeData.points ?? []) as JsonObject[]).some(q => q.id === 'p-RnFreePt01' && q.x === 4) && ((freeData.items ?? []) as JsonObject[]).length === 2 && freeBack.notes.dropped.length === 0, `a part named as a free point: ${show(freeData)}, dropped ${show(freeBack.notes.dropped)}`)
+        sameJson('what was ignored', freeBack.notes.ignored.map(e => [e.part, e.pointer]), [['ids', 'p-RnFreePt01']])
+        c.count(5)
       }
     },
     {
