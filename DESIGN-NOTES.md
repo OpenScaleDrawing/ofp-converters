@@ -399,7 +399,9 @@ rules must see what the app sees.
   so, and some editors write one); a mark anywhere else, or a second one, is not
   JSON and the file is refused.
 - **Refusals** are the format's list of load failures: no `data`, a width or
-  height at or below 0 or above 5000, and the per-element ones (a point with no id,
+  height at or below 0 or above 5000 (compared as JavaScript converts it to a
+  number, since the load tests no type: `"100"` loads, and is kept as the string;
+  `null`, `""` and `"abc"` do not), and the per-element ones (a point with no id,
   `x` or `y`, or an id not starting `p-` or `point-`; a line with no id; a door or
   window with no id or `line`; a text with no id, `x`, `y` or `fontSize`, or an id
   not starting `t-`; a legacy ellipse with no id, `x`, `y`, or a radius at or below
@@ -412,7 +414,6 @@ rules must see what the app sees.
   anywhere in the file (one id space). The app loads such files; refusing names the
   ids instead of writing an ambiguous residue.
 - **Other refusals of files the app loads**, each naming what it refuses:
-  - a `formatVersion` other than 0 to 4, the versions the format names;
   - a value the converter cannot carry: a `__proto__` key (no entry can write it
     as a property), a number JSON cannot hold (JSON.parse reads `1e400` as
     Infinity), a key or string that is not well-formed Unicode (the comparison's
@@ -434,8 +435,11 @@ rules must see what the app sees.
   the per-kind fields where absent; a plain line hidden on every track gets
   `measureToLine: false`), then the two that run on every load (`showDimension`
   read as a primary length at `adjacent`; the old editor flags `selected` and
-  `highlighted` removed). The view's `formatVersion` is then the current one, so
-  loading it again runs nothing. "Hidden on
+  `highlighted` removed). A `formatVersion` that is not a non-negative integer
+  (absent, `null`, `"3"`, `2.5`, `-1`) is read as 0, and one of 5 or more runs no
+  step; every value loads, and the stored one comes back through a header entry.
+  After migrating, the view's `formatVersion` is the current one, so loading it
+  again runs nothing. "Hidden on
   every track" is read as every track's length and intervals being `never`, by the
   same field precedence the measurement display uses; the format does not spell
   this out. Version 3 copies the tertiary track's placement to its length only (the
@@ -471,8 +475,7 @@ core. Everything else comes back through the **file residue**, the top-level
 
 - **Header entries** (`set`, `unset`): the difference between the rebuilt header
   and the original's, where a header is the file less the element arrays that hold
-  elements. An entry that would give the file a `formatVersion` the format does not
-  name is ignored. They may only touch the **header domain**: any pointer whose first token
+  elements. They may only touch the **header domain**: any pointer whose first token
   is not `data`; `/data/<k>` for a `k` that is not an element array; and setting an
   element array to `[]`. Never the whole file, `data` itself, or inside an element
   array: elements come back only through residues and `elements`. Each entry must

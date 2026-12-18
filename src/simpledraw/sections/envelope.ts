@@ -11,7 +11,7 @@ import { diff, type Entries } from '../../util/diff.ts'
 import { clone, isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
 import { parsePointer, PointerError } from '../../util/pointer.ts'
 import { FINGERPRINT_HEX_DIGITS } from '../constants.ts'
-import { ELEMENT_ARRAYS, MAX_CANVAS, isElementArray } from '../load.ts'
+import { ELEMENT_ARRAYS, MAX_CANVAS, canvasNumber, isElementArray } from '../load.ts'
 
 // The view whose bounds are SimpleDraw's canvas.
 export const CANVAS_VIEW_ID = 'simpledraw.canvas'
@@ -80,8 +80,10 @@ export function forwardHeader (view: JsonObject): JsonObject {
   if (Object.keys(metadata).length > 0) out.metadata = metadata
   const units = typeof view.units === 'string' && Object.hasOwn(UNITS_TO_OFP, view.units) ? UNITS_TO_OFP[view.units] : undefined
   if (units !== undefined) out.displayUnits = units
-  const w = typeof view.width === 'number' ? view.width : DEFAULT_CANVAS
-  const h = typeof view.height === 'number' ? view.height : DEFAULT_CANVAS
+  // A width or height the load accepts as a string, such as "100", is the number it
+  // reads as; the string itself comes back through a header entry.
+  const w = view.width === undefined ? DEFAULT_CANVAS : canvasNumber(view.width)
+  const h = view.height === undefined ? DEFAULT_CANVAS : canvasNumber(view.height)
   out.views = [{ id: CANVAS_VIEW_ID, bounds: [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]] }]
   out.defaultView = CANVAS_VIEW_ID
   return out

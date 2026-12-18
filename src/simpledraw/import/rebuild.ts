@@ -27,7 +27,7 @@ import { rebuildDimension, trackLengthKeys, trackOf, type Edge } from '../sectio
 import { ofpColour } from '../colour.ts'
 import { Ids, PREFIX_OF, hasForm } from './ids.ts'
 import {
-  ARRAY_OF_TYPE, ELEMENT_ARRAYS, ID_CHARACTERS, KNOT_REPAIR, UNDRAFT_REPAIR, elementRefusal, formatVersionProblem, headerRefusal, isElementArray, loadView,
+  ARRAY_OF_TYPE, ELEMENT_ARRAYS, ID_CHARACTERS, KNOT_REPAIR, UNDRAFT_REPAIR, elementRefusal, headerRefusal, isElementArray, loadView,
   refusals, type ElementArray
 } from '../load.ts'
 import {
@@ -191,8 +191,6 @@ function header (read: ReadOfp, canvas: Canvas, notes: RebuildNotes): JsonObject
     }
     const refused = headerRefusal(next)
     if (refused !== undefined) { ignore(`SimpleDraw would not load the result: ${refused}`); continue }
-    const version = formatVersionProblem(next)
-    if (version !== undefined) { ignore(version); continue }
     for (const k of Object.keys(h)) delete h[k]
     Object.assign(h, next)
   }

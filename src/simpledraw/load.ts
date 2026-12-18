@@ -27,9 +27,19 @@ export const ARRAY_OF_TYPE: Readonly<Record<string, ElementArray>> = {
 }
 const TYPE_OF_ARRAY = Object.fromEntries(Object.entries(ARRAY_OF_TYPE).map(([t, a]) => [a, t])) as Readonly<Record<ElementArray, string>>
 
-// The format version this reader is written for. The format names the versions
-// 0 (absent) to this one; a file declaring any other is refused.
+// The format version this reader is written for. The load reads a `formatVersion`
+// that is not a non-negative integer as 0, and runs no migration for one above this.
 export const CURRENT_FORMAT_VERSION = 4
+
+// The version the load migrates from: the declared one when it is a non-negative
+// integer, else 0 (absent, null, a string, a fraction or a negative number).
+export const loadedFormatVersion = (v: Json | undefined): number =>
+  typeof v === 'number' && Number.isInteger(v) && v >= 0 ? v : 0
+
+// A canvas width or height as the load compares it: JavaScript's conversion to a
+// number, since the load tests neither's type. The string "100" passes as 100;
+// null, "" and "abc" fail.
+export const canvasNumber = (v: Json): number => Number(v)
 
 // The canvas size limits: a width or height at or below 0, or above this, makes
 // the load fail.
@@ -55,11 +65,6 @@ export class LoadRefusedError extends RefusedError {
 // The file's ids cannot key a residue.
 export class IdRefusedError extends RefusedError {
   constructor (reasons: string[]) { super('the file\'s ids cannot be converted', reasons) }
-}
-
-// The file declares a format version the format does not name.
-export class VersionRefusedError extends RefusedError {
-  constructor (reasons: string[]) { super('the file\'s format version cannot be converted', reasons) }
 }
 
 // An element's `type` is not the one its array holds, so the file and the
@@ -132,8 +137,8 @@ export function headerRefusal (file: Json): string | undefined {
   for (const k of ['width', 'height']) {
     if (!Object.hasOwn(file, k)) continue
     const v = file[k]
-    if (!isNumber(v)) return `${k} is not a number`
-    if (v <= 0 || v > MAX_CANVAS) return `${k} ${v} is not in (0, ${MAX_CANVAS}]`
+    const n = canvasNumber(v)
+    if (!(n > 0 && n <= MAX_CANVAS)) return `${k} ${JSON.stringify(v)} is not in (0, ${MAX_CANVAS}]`
   }
   return undefined
 }
@@ -178,15 +183,6 @@ export function idProblems (file: JsonObject): string[] {
     })
   }
   return out
-}
-
-// Why the file's `formatVersion` cannot be converted, or undefined: absent, or one
-// of the whole numbers the format names, is accepted.
-export function formatVersionProblem (file: JsonObject): string | undefined {
-  if (!Object.hasOwn(file, 'formatVersion')) return undefined
-  const v = file.formatVersion
-  if (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= CURRENT_FORMAT_VERSION) return undefined
-  return `formatVersion ${JSON.stringify(v) ?? String(v)} is not one of the versions the format names (0 to ${CURRENT_FORMAT_VERSION})`
 }
 
 // Values the converter cannot carry, each named by its JSON pointer: a key
@@ -313,8 +309,8 @@ export const isLoadableColour = (v: Json | undefined): boolean =>
 const TRACKS = ['Primary', 'Secondary', 'Tertiary'] as const
 
 // Reads the file as the app loads it. Throws RefusedError for a file the app
-// refuses, and for one the converter cannot carry: a format version the format
-// does not name, a value with no JSON or canonical form, ids that cannot key a
+// refuses, and for one the converter cannot carry: a value with no JSON or
+// canonical form, ids that cannot key a
 // residue, or an element whose type is not its array's. Types are checked on
 // the target, so an element the load removes is never refused for its type.
 export function loadSimpleDraw (input: string | Json): LoadView {
@@ -322,8 +318,6 @@ export function loadSimpleDraw (input: string | Json): LoadView {
   const refused = refusals(original)
   if (refused.length > 0) throw new LoadRefusedError(refused)
   const file = original as JsonObject
-  const version = formatVersionProblem(file)
-  if (version !== undefined) throw new VersionRefusedError([version])
   const values = valueProblems(file)
   if (values.length > 0) throw new ValueRefusedError(values)
   const ids = idProblems(file)
@@ -464,17 +458,15 @@ export function loadView (file: JsonObject): LoadView {
   return { view, target, removed, attachmentsRemoved, repairs, migrations }
 }
 
-// The format's migrations: each step after the file's version, in order, then the
-// two that run on every load. Returns the steps that ran.
+// The format's migrations: each step after the version the load reads, in order,
+// then the two that run on every load. Returns the steps that ran.
 function migrate (view: JsonObject, repairs: Repair[]): string[] {
   const data = view.data as JsonObject
   const ran: string[] = []
-  const declared = view.formatVersion
-  const version = declared === undefined ? 0 : declared
+  const version = loadedFormatVersion(view.formatVersion)
   const lines = Array.isArray(data.lines) ? (data.lines as Json[]).filter(isJsonObject) : []
-  if (typeof version === 'number' && version < CURRENT_FORMAT_VERSION) {
-    // Never more steps than the format has, whatever the version.
-    for (let to = Math.max(Math.floor(version) + 1, 1); to <= CURRENT_FORMAT_VERSION; to++) {
+  if (version < CURRENT_FORMAT_VERSION) {
+    for (let to = version + 1; to <= CURRENT_FORMAT_VERSION; to++) {
       ran.push(String(to))
       if (to === 2) {
         const items = Array.isArray(data.items) ? (data.items as Json[]).filter(isJsonObject) : []

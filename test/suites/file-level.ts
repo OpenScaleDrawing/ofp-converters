@@ -17,7 +17,7 @@ import { loadCheckProblems } from '../../src/simpledraw/import/loadcheck.ts'
 import { readOfp } from '../../src/simpledraw/import/read.ts'
 import { placementValidator, rebuild, removedAsWritten } from '../../src/simpledraw/import/rebuild.ts'
 import {
-  ARRAY_OF_TYPE, IdRefusedError, LoadRefusedError, loadSimpleDraw, loadView, RefusedError, TypeRefusedError, ValueRefusedError, VersionRefusedError
+  ARRAY_OF_TYPE, IdRefusedError, LoadRefusedError, loadSimpleDraw, loadView, RefusedError, TypeRefusedError, ValueRefusedError
 } from '../../src/simpledraw/load.ts'
 import { applyCarriers, type Carrier } from '../../src/simpledraw/residue.ts'
 import {
@@ -78,7 +78,9 @@ export default function suite (s: SuiteContext): Case[] {
           ['data not an object', { data: [] }],
           ['width 0', header({ width: 0 })],
           ['height above 5000', header({ height: 5000.5 })],
-          ['width not a number', header({ width: '10' })],
+          ['width null', header({ width: null })],
+          ['width an empty string', header({ width: '' })],
+          ['height "abc"', header({ height: 'abc' })],
           ['a point with no id', header({ data: { points: [{ type: 'point', x: 0, y: 0 }] } })],
           ['a point id not p-', header({ data: { points: [point('x-1', 0, 0)] } })],
           ['a point with no y', header({ data: { points: [{ id: 'p-1', type: 'point', x: 0 }] } })],
@@ -99,6 +101,14 @@ export default function suite (s: SuiteContext): Case[] {
         const noWidth = header()
         delete noWidth.width
         exporting(noWidth, 'no width')
+        // The load compares a width or height without testing its type, so a numeric
+        // string passes and is kept as the string.
+        const text = exporting(header({ width: '100', height: '60' }), 'width "100", height "60"')
+        const bounds = (text.ofp.views as JsonObject[])[0].bounds
+        check(show(bounds) === show([[-50, -30], [50, -30], [50, 30], [-50, 30]]), `width "100", height "60": bounds ${show(bounds)}`)
+        const back = importing(text.bytes, 'width "100", height "60"').simpledraw
+        check(back.width === '100' && back.height === '60', `width "100", height "60" came back as ${show(back.width)}, ${show(back.height)}`)
+        refusedWith(LoadRefusedError, header({ width: '5000.5' }), 'width "5000.5"')
       }
     },
     {
@@ -141,13 +151,21 @@ export default function suite (s: SuiteContext): Case[] {
     {
       id: 'export/refuses/format-version',
       run (c) {
-        // The format names versions 0 (absent) to 4; anything else is refused, and
-        // refused at once, whatever its size.
-        for (const v of [5, 9, -1, 3.5, '4', null, -1e15, 1e300]) {
+        // Every version loads. One that is not a non-negative integer reads as 0, so
+        // every migration runs; an integer of 5 or more runs none. Either way the
+        // stored value comes back, at once whatever its size.
+        const all = ['1', '2', '3', '4', 'always']
+        const cases: [Json, string[]][] = [
+          [5, ['always']], [9, ['always']], [1e300, ['always']],
+          [-1, all], [3.5, all], ['4', all], ['3', all], [null, all], [-1e15, all]
+        ]
+        for (const [v, steps] of cases) {
           const started = Date.now()
-          const e = refusedWith(VersionRefusedError, header({ formatVersion: v }), `formatVersion ${show(v)}`)
-          check(e.message.includes(`formatVersion ${show(v)}`), `the refusal does not name ${show(v)}: ${e.message}`)
-          check(Date.now() - started < 1000, `formatVersion ${show(v)} took ${Date.now() - started} ms to refuse`)
+          const r = exporting(header({ formatVersion: v }), `formatVersion ${show(v)}`)
+          check(show(loadSimpleDraw(header({ formatVersion: v })).migrations) === show(steps), `formatVersion ${show(v)}: not the migrations ${show(steps)}`)
+          const back = importing(r.bytes, `formatVersion ${show(v)}`).simpledraw
+          check(jsonEqual(back.formatVersion, v), `formatVersion ${show(v)} came back as ${show(back.formatVersion)}`)
+          check(Date.now() - started < 1000, `formatVersion ${show(v)} took ${Date.now() - started} ms`)
           c.count(1)
         }
         const absent = header()
@@ -636,15 +654,15 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
-      // A header entry may not give the file a format version the format does
-      // not name: the load check, and SimpleDraw, could not know what it means.
+      // A header entry may give the file any format version: SimpleDraw loads every
+      // one, reading one that is not a non-negative integer as 0.
       id: 'file-level/import/format-version',
       run (c) {
         for (const v of [5, -1, -1e15, 3.5, 'abc', null]) {
           const started = Date.now()
           const { simpledraw: got, notes } = imported(ofpWith({ set: { '/formatVersion': v } }), `set /formatVersion ${show(v)}`)
-          check(got.formatVersion === 4, `set /formatVersion ${show(v)} gave ${show(got.formatVersion)}`)
-          check(show(notes.ignored.map(i => i.pointer)) === show(['/formatVersion']), `set /formatVersion ${show(v)}: ignored ${show(notes.ignored)}`)
+          check(jsonEqual(got.formatVersion, v), `set /formatVersion ${show(v)} gave ${show(got.formatVersion)}`)
+          check(notes.ignored.length === 0, `set /formatVersion ${show(v)}: ignored ${show(notes.ignored)}`)
           check(Date.now() - started < 1000, `set /formatVersion ${show(v)} took ${Date.now() - started} ms`)
           c.count(1)
         }
