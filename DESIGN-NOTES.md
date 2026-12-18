@@ -688,9 +688,12 @@ depth swap and its rotation is a quarter turn less.
   the format does not state, so core has none. An extractor hood's underside is
   drawn no higher than 2.3 m.
 - **Colour.** `finish.color` is the primary slot's resolved colour (the part a
-  person would name: a bed's frame, a wardrobe's carcass, a kitchen unit's door).
-  Where the format states no default for that slot (table and hob surfaces,
-  appliance bodies), core has a finish only when the item sets one.
+  person would name: a bed's frame, a wardrobe's carcass, a kitchen unit's door):
+  the item's own, else the 3D style's key for that slot where one feeds it
+  (`sanitarywareColor`, `cabinetDoorColor`), else the app's default. Furniture wood
+  is #D8B589 whatever the style says (`carcassColor` feeds only the kitchen types'
+  carcasses), a hob's surface black, an oven's body black, the other appliances'
+  white and a hood's slategrey.
 - **Kitchen units.** A unit's SimpleDraw height is the top of its worktop slab; an
   OFP unit's excludes the worktop, so core's height is 0.03 m less, and the rebuild
   adds it back as the shortest decimal that gives core's height again. A unit
@@ -699,7 +702,8 @@ depth swap and its rotation is a quarter turn less.
 - `hinge: "right"` on a unit with doors is `mirror: true`, and back.
 - **Back.** The rebuild writes what the app's tool places (a wardrobe's two hinged
   doors, an oven's "O"; a table with no chairs, since another tool's chairs are
-  items of their own), plus each 3D value that is not the drawing's: a height or a
+  items of their own; in an imperial drawing, the imperial door width of a
+  cupboard, sideboard or fridge-freezer), plus each 3D value that is not the drawing's: a height or a
   height off the floor more than 0.0001 m from the default (1e-9 m more for
   floating-point error), a primary colour other than the default. An OFP type
   SimpleDraw lacks a counterpart for is drawn as the nearest it has (a desk as a

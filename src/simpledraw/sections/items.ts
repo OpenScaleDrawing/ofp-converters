@@ -107,6 +107,10 @@ const PLACED_WITH: Readonly<Record<string, JsonObject>> = {
   tumbleDryer: { applianceId: 'text', text: 'D' }
 }
 
+// The `doorWidth` the tool stores in an imperial drawing: its default in inches
+// (cupboard 32, sideboard 14, fridge-freezer 18), in metres.
+const IMPERIAL_DOOR_WIDTH: Readonly<Record<string, number>> = { cupboard: 0.8128, sideboard: 0.3556, fridgeFreezer: 0.4572 }
+
 // The SimpleDraw type an OFP item is rebuilt as, with any key its OFP type sets
 // beyond the tool's own (a fridge has one door): SimpleDraw's own type when the
 // item says it is SimpleDraw's (its catalogue id), else the type table's;
@@ -131,7 +135,7 @@ export interface ItemContext {
 }
 
 const STYLE_HEIGHTS = ['counterHeight', 'wallCabinetBase', 'wallCabinetHeight']
-const STYLE_COLOURS = ['carcassColor', 'cabinetDoorColor', 'sanitarywareColor', 'worktopColor']
+const STYLE_COLOURS = ['cabinetDoorColor', 'sanitarywareColor', 'worktopColor']
 
 export function itemContext (header: JsonObject): ItemContext {
   const style = isJsonObject(header.drawingStyle3d) ? header.drawingStyle3d : {}
@@ -240,19 +244,39 @@ export const PRIMARY_SLOT: Readonly<Record<string, string>> = {
 }
 
 const SANITARYWARE = new Set(['bath', 'shower', 'toilet', 'sink'])
-const CARCASS = new Set(['sideTable', 'wardrobe', 'shelves', 'cupboard', 'sideboard', 'drawers'])
+const KITCHEN_UNITS = new Set(['kitchenCabinet', 'wallCabinet', 'kitchenSink'])
+
+// The app's own colour for each type's primary slot, where no 3D style key feeds
+// it. Furniture's wood is #D8B589: the drawing's `carcassColor` reaches only the
+// kitchen types' carcasses, which are not their primary slot.
+const PRIMARY_DEFAULTS: Readonly<Record<string, string>> = {
+  bed: '#D8B589',
+  sideTable: '#D8B589',
+  wardrobe: '#D8B589',
+  shelves: '#D8B589',
+  cupboard: '#D8B589',
+  sideboard: '#D8B589',
+  drawers: '#D8B589',
+  coffeeTable: '#D8B589',
+  table: '#D8B589',
+  stovetop: 'black',
+  sofa: 'SaddleBrown',
+  armchair: 'SaddleBrown',
+  oven: 'black',
+  fridgeFreezer: 'white',
+  dishwasher: 'white',
+  washingMachine: 'white',
+  tumbleDryer: 'white',
+  extractorHood: 'slategrey'
+}
 
 // The colour a type's primary slot is drawn in when the item sets none: the 3D
-// style's colour for that slot, else the app's own. Undefined where the format
-// states no default (table and hob surfaces, appliance bodies): core then carries
-// a finish only when the item sets one.
+// style's colour for that slot where one feeds it, else the app's own. Undefined
+// for a type with none.
 export function defaultPrimaryColour (t: string, ctx: ItemContext): string | undefined {
   if (SANITARYWARE.has(t)) return ctx.colours.sanitarywareColor ?? 'white'
-  if (CARCASS.has(t)) return ctx.colours.carcassColor ?? 'lightgrey'
-  if (t === 'kitchenCabinet' || t === 'wallCabinet' || t === 'kitchenSink') return ctx.colours.cabinetDoorColor ?? 'grey'
-  if (t === 'bed') return '#D8B589'
-  if (t === 'sofa' || t === 'armchair') return 'SaddleBrown'
-  return undefined
+  if (KITCHEN_UNITS.has(t)) return ctx.colours.cabinetDoorColor ?? 'grey'
+  return Object.hasOwn(PRIMARY_DEFAULTS, t) ? PRIMARY_DEFAULTS[t] : undefined
 }
 
 // The worktop colour of a kitchen unit with none of its own.
@@ -392,6 +416,7 @@ export function rebuildItem (o: JsonObject, id: string, type: { itemType: string
   const unknown = o.type === 'other' && o.vendor === 'simpledraw' && o.catalogId === t && isUnknownType(t)
   if (typeof o.name === 'string' && !(unknown && o.name === t)) it.name = o.name
   const a: JsonObject = { ...(PLACED_WITH[t] ?? {}), ...type.extra }
+  if (ctx.imperial && Object.hasOwn(IMPERIAL_DOOR_WIDTH, t)) a.doorWidth = IMPERIAL_DOOR_WIDTH[t]
   it.itemAttributes = a
   if (unknown) return it
   if (HINGED.has(t) && o.mirror === true) a.hinge = 'right'

@@ -711,15 +711,16 @@ export default function suite (s: SuiteContext): Case[] {
         check(show(kept(r, 'with 3D detail')) === show(['i-LkHob00006', 'i-LkShlv0001', 'i-LkSide0001', 'i-LkDraw0001']), `3D detail: ${show(r.report.sections[1].lines)}`)
         check(kept(r, 'other SimpleDraw-only detail').length === 0, `the catch-all: ${show(r.report.sections[1].lines)}`)
         sameJson('the hob in its own surface colour', coreOf(r, 'i-LkHob00005').finish, { color: '#123456' })
-        check(coreOf(r, 'i-LkHob00006').finish === undefined, `the hob with a body colour: ${show(coreOf(r, 'i-LkHob00006'))}`)
+        // A hob draws no body: its surface keeps its default, black.
+        sameJson('the hob with a body colour', coreOf(r, 'i-LkHob00006').finish, { color: '#000000' })
         c.count(6)
       }
     },
     {
       // Values core holds as SimpleDraw draws them, so not listed: an item's own
       // colour that is its default, held as a whole colors3d (a bath in white, by
-      // three names; a bed in its wood; a sofa in SaddleBrown; a wardrobe in
-      // lightgrey; a unit's door in grey and worktop in slategrey; a bath in the
+      // three names; a bed in its wood; a sofa in SaddleBrown; a wardrobe in its
+      // wood, #D8B589; a unit's door in grey and worktop in slategrey; a bath in the
       // style's sanitaryware colour); a hood's base above the 2.3 m it is drawn at;
       // a unit's height with more than four decimals, which core rounds; a height or
       // base within 0.0001 m of the default, which the import leaves out (units at
@@ -734,7 +735,7 @@ export default function suite (s: SuiteContext): Case[] {
           item('i-SvBath0003', 'bath', 4, 0, 0.8, 1.7, { colors3d: { body: 'White' } }),
           item('i-SvBed00001', 'bed', 6, 0, 1.4, 2, { colors3d: { frame: '#D8B589' } }),
           item('i-SvSofa0001', 'sofa', 0, 3, 2, 0.9, { colors3d: { upholstery: 'SaddleBrown' } }),
-          item('i-SvWard0001', 'wardrobe', 3, 3, 1.5, 0.65, { doors: 2, doorType: 'hinged', colors3d: { carcass: 'lightgrey' } }),
+          item('i-SvWard0001', 'wardrobe', 3, 3, 1.5, 0.65, { doors: 2, doorType: 'hinged', colors3d: { carcass: '#D8B589' } }),
           cabinet('i-SvUnit0001', 0, 6, { colors3d: { door: 'grey' } }),
           cabinet('i-SvUnit0002', 2, 6, { colors3d: { worktop: 'slategrey' } }),
           item('i-SvHood0001', 'extractorHood', 4, 6, 0.6, 0.6, { rings: 4, base: 2.5 }),
@@ -804,18 +805,18 @@ export default function suite (s: SuiteContext): Case[] {
           ({ id, type, vendor: 'simpledraw', catalogId, position: [x, y], width, depth })
         // A bath's back is at local +x: at 90° anticlockwise its back faces 12 o'clock.
         sameJson('the bath', coreOf(r, 'i-FrBath0001'), { ...base('i-FrBath0001', 'bath', 'bath', 1, 2, 1.7, 0.8), height: 0.5, finish: { color: '#f5f5dc' } })
-        sameJson('the cupboard', coreOf(r, 'i-FrCupb0001'), { ...base('i-FrCupb0001', 'cupboard', 'cupboard', 3, 2, 1, 0.4), height: 2.15, mirror: true, finish: { color: '#d3d3d3' } })
+        sameJson('the cupboard', coreOf(r, 'i-FrCupb0001'), { ...base('i-FrCupb0001', 'cupboard', 'cupboard', 3, 2, 1, 0.4), height: 2.15, mirror: true, finish: { color: '#d8b589' } })
         sameJson('the bean bag', coreOf(r, 'i-FrUnkn0001'), { ...base('i-FrUnkn0001', 'other', 'beanBag', 5, 2, 0.8, 0.8), name: 'beanBag' })
-        sameJson('the hood', coreOf(r, 'i-FrHood0001'), { ...base('i-FrHood0001', 'extractorHood', 'extractorHood', 7, 2, 0.6, 0.6), elevation: 2.3 })
-        sameJson('the hob', coreOf(r, 'i-FrHob00001'), { ...base('i-FrHob00001', 'stovetop', 'stovetop', 9, 2, 0.6, 0.6), elevation: 0.95 })
-        sameJson('the table', coreOf(r, 'i-FrTabl0001'), { ...base('i-FrTabl0001', 'diningTable', 'table', 1, 5, 0.9, 1.8), height: 0.8 })
+        sameJson('the hood', coreOf(r, 'i-FrHood0001'), { ...base('i-FrHood0001', 'extractorHood', 'extractorHood', 7, 2, 0.6, 0.6), elevation: 2.3, finish: { color: '#708090' } })
+        sameJson('the hob', coreOf(r, 'i-FrHob00001'), { ...base('i-FrHob00001', 'stovetop', 'stovetop', 9, 2, 0.6, 0.6), elevation: 0.95, finish: { color: '#000000' } })
+        sameJson('the table', coreOf(r, 'i-FrTabl0001'), { ...base('i-FrTabl0001', 'diningTable', 'table', 1, 5, 0.9, 1.8), height: 0.8, finish: { color: '#d8b589' } })
         sameJson('the toilet', coreOf(r, 'i-FrToil0001'), { ...base('i-FrToil0001', 'toilet', 'toilet', 3, 5, 0.4, 0.6), finish: { color: '#f5f5dc' } })
         sameJson('the sofa', coreOf(r, 'i-FrSofa0001'), { ...base('i-FrSofa0001', 'sofa', 'sofa', 5, 5, 2, 0.9), finish: { color: '#ff0000' } })
-        sameJson('the plain coffee table', coreOf(r, 'i-FrCoff0001'), { ...base('i-FrCoff0001', 'coffeeTable', 'coffeeTable', 7, 5, 1.2, 0.6), height: 0.4 })
+        sameJson('the plain coffee table', coreOf(r, 'i-FrCoff0001'), { ...base('i-FrCoff0001', 'coffeeTable', 'coffeeTable', 7, 5, 1.2, 0.6), height: 0.4, finish: { color: '#d8b589' } })
         sameJson('the coloured coffee table', coreOf(r, 'i-FrCoff0002'), { ...base('i-FrCoff0002', 'coffeeTable', 'coffeeTable', 9, 5, 1.2, 0.6), height: 0.4, finish: { color: '#123456' } })
         sameJson('the shower', coreOf(r, 'i-FrShow0001'), { ...base('i-FrShow0001', 'shower', 'shower', 1, 8, 0.9, 0.9), height: 2, finish: { color: '#f5f5dc' } })
         sameJson('the sink unit', coreOf(r, 'i-FrSink0001'), { ...base('i-FrSink0001', 'kitchenSink', 'kitchenSink', 3, 8, 0.8, 0.6), height: 0.92, finish: { color: '#808080' } })
-        sameJson('the washing machine', coreOf(r, 'i-FrWash0001'), { ...base('i-FrWash0001', 'washingMachine', 'washingMachine', 5, 8, 0.6, 0.6), height: 0.9, rotation: 90 })
+        sameJson('the washing machine', coreOf(r, 'i-FrWash0001'), { ...base('i-FrWash0001', 'washingMachine', 'washingMachine', 5, 8, 0.6, 0.6), height: 0.9, rotation: 90, finish: { color: '#ffffff' } })
         sameWorktops('the sink unit', list(r, 'worktops'), [{ id: 'i-FrSink0001.worktop', outer: rectangle(2.6, 7.7, 3.4, 8.3), top: 0.95, colour: '#ff0000' }])
         check(show(kept(r, 'items of a type this converter does not know').concat(kept(r, 'item of a type this converter does not know'))) === show(['i-FrUnkn0001']), `unknown items: ${show(r.report.sections[1].lines)}`)
         // A table stores a height the app ignores (it draws every table 0.8 m tall),
@@ -828,7 +829,24 @@ export default function suite (s: SuiteContext): Case[] {
         check(coreOf(fixed, 'i-FxTabl0001').height === 0.8, `the table: ${show(coreOf(fixed, 'i-FxTabl0001'))}`)
         check(coreOf(fixed, 'i-FxToil0001').height === undefined, `the toilet: ${show(coreOf(fixed, 'i-FxToil0001'))}`)
         check(kept(fixed, 'other SimpleDraw-only detail').length === 0, `the catch-all: ${show(fixed.report.sections[1].lines)}`)
-        c.count(16)
+        // Each primary slot's own colour, from SimpleDraw's table: furniture wood
+        // #D8B589, which the drawing's carcassColor does not reach (it feeds only
+        // the kitchen types' carcasses); appliance bodies (oven black; fridge-freezer,
+        // dishwasher, dryer white); a kitchen unit's door the style's cabinetDoorColor.
+        const styled = roundTrips(drawing([
+          item('i-ClWard0001', 'wardrobe', 0, 0, 1.5, 0.65, { doors: 2, doorType: 'hinged' }),
+          item('i-ClSide0001', 'sideTable', 2, 0, 0.5, 0.5),
+          item('i-ClOven0001', 'oven', 4, 0, 0.6, 0.6, { applianceId: 'none' }),
+          item('i-ClFrid0001', 'fridgeFreezer', 6, 0, 0.6, 0.6, { applianceId: 'none' }),
+          item('i-ClDish0001', 'dishwasher', 8, 0, 0.6, 0.6, { applianceId: 'none' }),
+          item('i-ClDryr0001', 'tumbleDryer', 10, 0, 0.6, 0.6, { applianceId: 'none' }),
+          cabinet('i-ClUnit0001', 12, 0)
+        ], { drawingStyle3d: { carcassColor: '#ff0000', cabinetDoorColor: '#00ff00' } }), 'colours with a carcass colour in the style')
+        for (const [id, colour] of [['i-ClWard0001', '#d8b589'], ['i-ClSide0001', '#d8b589'], ['i-ClOven0001', '#000000'], ['i-ClFrid0001', '#ffffff'],
+          ['i-ClDish0001', '#ffffff'], ['i-ClDryr0001', '#ffffff'], ['i-ClUnit0001', '#00ff00']] as const) {
+          sameJson(`${id}'s finish`, coreOf(styled, id).finish, { color: colour })
+        }
+        c.count(23)
       }
     },
     {
@@ -883,7 +901,17 @@ export default function suite (s: SuiteContext): Case[] {
         sameJson('a sideboard', rebuilt(back.simpledraw, 'i-RbSide0001'), sd('i-RbSide0001', 'sideboard', { doors: 3, doorWidth: 0.35, doorType: 'hinged' }))
         sameJson('a mirrored bed', rebuilt(back.simpledraw, 'i-RbBed00003'), sd('i-RbBed00003', 'bed', {}))
         sameJson('a bean bag', rebuilt(back.simpledraw, 'i-RbUnkn0001'), sd('i-RbUnkn0001', 'beanBag', {}))
-        c.count(12)
+        // In an imperial drawing the tool stores its imperial door width, in metres:
+        // a cupboard 32 in, a sideboard 14 in, a fridge-freezer 18 in.
+        const imperial = importing(ofpFile({
+          displayUnits: 'ftIn',
+          items: [o('i-RbCupb0001', 'cupboard'), o('i-RbSide0001', 'sideboard'), o('i-RbFrid0001', 'fridge'), o('i-RbFrFr0001', 'fridgeFreezer')]
+        }), 'another tool\'s items in an imperial drawing')
+        sameJson('an imperial cupboard', rebuilt(imperial.simpledraw, 'i-RbCupb0001'), sd('i-RbCupb0001', 'cupboard', { doors: 1, doorWidth: 0.8128, doorType: 'hinged' }))
+        sameJson('an imperial sideboard', rebuilt(imperial.simpledraw, 'i-RbSide0001'), sd('i-RbSide0001', 'sideboard', { doors: 3, doorWidth: 0.3556, doorType: 'hinged' }))
+        sameJson('an imperial fridge', rebuilt(imperial.simpledraw, 'i-RbFrid0001'), sd('i-RbFrid0001', 'fridgeFreezer', { doors: 1, doorWidth: 0.4572, applianceId: 'none', text: 'F' }))
+        sameJson('an imperial fridge-freezer', rebuilt(imperial.simpledraw, 'i-RbFrFr0001'), sd('i-RbFrFr0001', 'fridgeFreezer', { doors: 2, doorWidth: 0.4572, applianceId: 'none', text: 'F' }))
+        c.count(16)
       }
     },
     {
