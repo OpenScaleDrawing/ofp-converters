@@ -23,7 +23,7 @@ import { roundAngle } from '../../util/round.ts'
 import { isElementArray } from '../load.ts'
 import { atNegativePosition, minLeaves, windowInset } from '../sections/openings.ts'
 import { widthOf } from '../sections/walls.ts'
-import { HOOD_MAX_BASE, PRIMARY_SLOT, chairsOf, drawnAtFixedHeight, unitCoreHeight } from '../sections/items.ts'
+import { HOOD_MAX_BASE, PRIMARY_SLOT, UNIT_MIN_HEIGHT, chairsOf, drawnAtFixedHeight, unitCoreHeight } from '../sections/items.ts'
 import { ITEM_DEFAULT_TOLERANCE, LENGTH_EPSILON } from '../constants.ts'
 import { footprintOf, sameFootprint, treadsOf } from '../sections/stairs.ts'
 
@@ -305,6 +305,14 @@ const unitHeightWithinRounding = (e: EntryFacts): boolean => {
   return typeof a === 'number' && typeof b === 'number' && unitCoreHeight(a) === unitCoreHeight(b)
 }
 
+// A kitchen unit's `height` below the least it is drawn at, where the rebuild
+// resolves to that least.
+const unitHeightRaised = (e: EntryFacts): boolean => {
+  const a = loadedAt(e)
+  const b = rebuiltOrDefault(e)
+  return typeof a === 'number' && a < UNIT_MIN_HEIGHT && typeof b === 'number' && unitCoreHeight(b) === unitCoreHeight(UNIT_MIN_HEIGHT)
+}
+
 // An item's `height` or `base` that the rebuild leaves out as the default, being
 // within ITEM_DEFAULT_TOLERANCE of it.
 const nearDefault = (e: EntryFacts): boolean => {
@@ -474,6 +482,8 @@ export const DECLARATIONS: readonly Declaration[] = [
   row('item/fixed-height', when(e => isItem(e) && drawnAtFixedHeight(itemType(e) ?? '') && keyIs(e, 'height'), notListed(NOT_READ))),
   row('hood/base-clamped', when(e => isItem(e, 'extractorHood') && keyIs(e, 'base') && hoodBaseClamped(e), notListed(SAME_VALUE))),
   row('unit/height-rounding', when(e => isItem(e, 'kitchenCabinet', 'kitchenSink') && keyIs(e, 'height') && unitHeightWithinRounding(e), notListed(ROUNDING))),
+  row('unit/height-raised', when(e => isItem(e, 'kitchenCabinet', 'kitchenSink') && keyIs(e, 'height') && unitHeightRaised(e), notListed(SAME_VALUE))),
+  row('unit/base', when(e => isItem(e, 'kitchenCabinet', 'kitchenSink') && keyIs(e, 'base'), notListed(NOT_READ))),
   row('item/near-default', when(e => isItem(e) && keyIs(e, 'height', 'base') && nearDefault(e), notListed(ROUNDING))),
 
   // Items.

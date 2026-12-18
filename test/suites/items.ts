@@ -463,11 +463,11 @@ export default function suite (s: SuiteContext): Case[] {
     {
       // Tops within 0.0001 m are one top, as the import reads a worktop resting on
       // its units: a unit 0.90009 m tall beside one 0.9 m tall is one run, and a
-      // unit 0.2 m off the floor and 0.7 m tall (0.2 + 0.7 is 0.8999999999999999)
-      // likewise. The worktop takes the first unit's top, OFP's default.
+      // unit storing a base of 0.2 m, which a kitchen unit does not read, likewise.
+      // The worktop takes the first unit's top, OFP's default.
       id: 'tolerance/worktop-top/inside',
       run (c) {
-        for (const [what, attrs] of [['0.90009 m tall', { height: 0.90009 }], ['raised 0.2 m, 0.7 m tall', { base: 0.2, height: 0.7 }]] as const) {
+        for (const [what, attrs] of [['0.90009 m tall', { height: 0.90009 }], ['storing base 0.2 m', { base: 0.2 }]] as const) {
           const ws = list(roundTrips(drawing([cabinet('i-WtUnit0001', 0), cabinet('i-WtUnit0002', 0.6, 0, attrs)]), `a unit ${what}`), 'worktops')
           check(show(ws.map(w => [w.id, w.elevation])) === show([['i-WtUnit0001.worktop', undefined]]), `a unit ${what}: worktops ${show(ws)}`)
         }
@@ -581,27 +581,44 @@ export default function suite (s: SuiteContext): Case[] {
     },
     {
       // A kitchen unit no worktop is written over is listed under 3D detail:
-      // SimpleDraw draws a worktop slab on it, and core has none. A unit 0.03 m tall
-      // (the slab alone) has no height in core and no worktop; two units on one
-      // footprint in different colours get none (worktops/only-what-comes-back). A
-      // unit with a worktop, whose colour is spelt as a CSS name, is not listed.
+      // SimpleDraw draws a worktop slab on it, and core has none. A unit is drawn at
+      // least 0.332 m tall, so one storing 0.03 m (the slab alone), or under a
+      // 0.02 m counter height, is drawn 0.332 m tall with its worktop, and is not
+      // listed; two units on one footprint in different colours get none
+      // (worktops/only-what-comes-back). A unit with a worktop, whose colour is
+      // spelt as a CSS name, is not listed.
       id: 'worktops/units-with-none',
       run (c) {
-        const low = exporting(drawing([cabinet('i-NwUnit0001', 0, 0, { height: 0.03 })]), 'a unit 0.03 m tall')
-        check(coreOf(low, 'i-NwUnit0001').height === undefined, `a unit 0.03 m tall: ${show(coreOf(low, 'i-NwUnit0001'))}`)
-        check(list(low, 'worktops').length === 0, `a unit 0.03 m tall: worktops ${show(list(low, 'worktops'))}`)
-        check(show(kept(low, 'with 3D detail')) === show(['i-NwUnit0001']), `a unit 0.03 m tall: ${show(low.report.sections[1].lines)}`)
-        // The same unit at the end of a run of two: the run has its worktop, and the
-        // low unit alone is listed.
-        const beside = exporting(drawing([cabinet('i-NwUnit0002', 0), cabinet('i-NwUnit0003', 0.6), cabinet('i-NwUnit0001', 1.2, 0, { height: 0.03 })]), 'a unit 0.03 m tall beside a run')
-        check(show(list(beside, 'worktops').map(w => w.id)) === show(['i-NwUnit0002.worktop']), `a unit 0.03 m tall beside a run: worktops ${show(list(beside, 'worktops'))}`)
-        check(show(kept(beside, 'with 3D detail')) === show(['i-NwUnit0001']), `a unit 0.03 m tall beside a run: ${show(beside.report.sections[1].lines)}`)
-        // Likewise a unit with no height of its own in a drawing whose counter height
-        // is 0.02 m, although a worktop at 0.02 m would rest on an OFP unit with no
-        // height there (its top the counter height less 0.03, the worktop's
-        // underside).
-        const lower = exporting(drawing([cabinet('i-NwUnit0001', 0)], { drawingStyle3d: { counterHeight: 0.02 } }), 'a unit under a 0.02 m counter')
-        check(coreOf(lower, 'i-NwUnit0001').height === undefined && list(lower, 'worktops').length === 0, `a unit under a 0.02 m counter: ${show(coreOf(lower, 'i-NwUnit0001'))}, worktops ${show(list(lower, 'worktops'))}`)
+        const low = roundTrips(drawing([cabinet('i-NwUnit0001', 0, 0, { height: 0.03 })]), 'a unit 0.03 m tall')
+        check(coreOf(low, 'i-NwUnit0001').height === 0.302, `a unit 0.03 m tall: ${show(coreOf(low, 'i-NwUnit0001'))}`)
+        check(show(list(low, 'worktops').map(w => [w.id, w.elevation])) === show([['i-NwUnit0001.worktop', 0.332]]), `a unit 0.03 m tall: worktops ${show(list(low, 'worktops'))}`)
+        check(kept(low, 'with 3D detail').length === 0 && kept(low, 'other SimpleDraw-only detail').length === 0, `a unit 0.03 m tall: ${show(low.report.sections[1].lines)}`)
+        // The same unit at the end of a run of two: its top is not theirs, so it has
+        // a worktop of its own.
+        const beside = roundTrips(drawing([cabinet('i-NwUnit0002', 0), cabinet('i-NwUnit0003', 0.6), cabinet('i-NwUnit0001', 1.2, 0, { height: 0.03 })]), 'a unit 0.03 m tall beside a run')
+        check(show(list(beside, 'worktops').map(w => w.id)) === show(['i-NwUnit0002.worktop', 'i-NwUnit0001.worktop']), `a unit 0.03 m tall beside a run: worktops ${show(list(beside, 'worktops'))}`)
+        check(kept(beside, 'with 3D detail').length === 0, `a unit 0.03 m tall beside a run: ${show(beside.report.sections[1].lines)}`)
+        // A unit with no height of its own in a drawing whose counter height is
+        // 0.02 m is drawn 0.332 m tall too.
+        const lower = roundTrips(drawing([cabinet('i-NwUnit0001', 0)], { drawingStyle3d: { counterHeight: 0.02 } }), 'a unit under a 0.02 m counter')
+        check(coreOf(lower, 'i-NwUnit0001').height === 0.302 && show(list(lower, 'worktops').map(w => w.elevation)) === show([0.332]), `a unit under a 0.02 m counter: ${show(coreOf(lower, 'i-NwUnit0001'))}, worktops ${show(list(lower, 'worktops'))}`)
+        // A kitchen unit never reads a stored `base`: it stands on the floor with its
+        // worktop at its height (here the 0.9 m counter height, OFP's default top),
+        // and the base is not listed. A negative height is drawn at the least.
+        for (const [what, it, height, top] of [
+          ['a unit storing base 0.5', cabinet('i-NwUnit0001', 0, 0, { base: 0.5 }), 0.87, undefined],
+          ['a unit storing base -5', cabinet('i-NwUnit0001', 0, 0, { base: -5 }), 0.87, undefined],
+          ['a sink unit storing base 0.3', item('i-NwUnit0001', 'kitchenSink', 0, 0, 0.8, 0.6, { doors: 2, base: 0.3 }), 0.87, undefined],
+          ['a unit -1 m tall', cabinet('i-NwUnit0001', 0, 0, { height: -1 }), 0.302, 0.332],
+          ['a unit 0.332 m tall', cabinet('i-NwUnit0001', 0, 0, { height: 0.332 }), 0.302, 0.332]
+        ] as const) {
+          const r = roundTrips(drawing([it]), what)
+          const o = coreOf(r, 'i-NwUnit0001')
+          check(o.height === height && o.elevation === undefined, `${what}: ${show(o)}`)
+          check(show(list(r, 'worktops').map(w => [w.id, w.elevation])) === show([['i-NwUnit0001.worktop', top]]), `${what}: worktops ${show(list(r, 'worktops'))}`)
+          const others = r.report.sections[1].lines.filter(l => !l.text.includes('with door or drawer fronts'))
+          check(others.length === 0, `${what}: ${show(r.report.sections[1].lines)}`)
+        }
         const two = roundTrips(drawing([
           cabinet('i-NwUnit0001', 0, 0, { colors3d: { worktop: '#ff0000' } }),
           cabinet('i-NwUnit0002', 0, 0, { colors3d: { worktop: '#0000ff' } })

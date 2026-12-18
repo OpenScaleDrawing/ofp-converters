@@ -693,7 +693,9 @@ depth swap and its rotation is a quarter turn less.
   appliance bodies), core has a finish only when the item sets one.
 - **Kitchen units.** A unit's SimpleDraw height is the top of its worktop slab; an
   OFP unit's excludes the worktop, so core's height is 0.03 m less, and the rebuild
-  adds it back as the shortest decimal that gives core's height again.
+  adds it back as the shortest decimal that gives core's height again. A unit
+  always stands on the floor, whatever `base` it stores (the app does not read it),
+  and is drawn at least 0.332 m tall.
 - `hinge: "right"` on a unit with doors is `mirror: true`, and back.
 - **Back.** The rebuild writes what the app's tool places (a wardrobe's two hinged
   doors, an oven's "O"; a table with no chairs, since another tool's chairs are
@@ -708,6 +710,7 @@ depth swap and its rotation is a quarter turn less.
   with no worktop written over it).
 - **Not listed,** since core holds what the app draws: a stored height on a type the
   app draws at a fixed height (not read), a hood's base above 2.3 m (drawn at 2.3),
+  a kitchen unit's base (not read), a unit's height under 0.332 m (drawn at 0.332),
   a unit's height with more than four decimals (core's is rounded), and an item's
   own primary or worktop colour that names the drawing's default.
 - An item OFP cannot hold (no type to name it by, no centre, or a width or length
@@ -723,8 +726,8 @@ worktop's `elevation` is its **top** surface, its underside `elevation` less
 `thickness` (default 0.9 and 0.03), resting on units whose height excludes it
 (`sections/worktops.ts`).
 
-- **Forward.** Units whose footprints meet, at one top (height off the floor plus
-  height) and in one worktop colour, are a run, and each run is one worktop: the
+- **Forward.** Units whose footprints meet, at one top (the unit's height, as it
+  stands on the floor) and in one worktop colour, are a run, and each run is one worktop: the
   outline of its footprints taken together, at their top, in their colour, with
   OFP's default thickness, which is SimpleDraw's slab. Its id is the run's first
   unit's in `items`, with `.worktop`. Footprints meet when they are no more than

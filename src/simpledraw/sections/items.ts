@@ -185,14 +185,18 @@ export function defaultHeight (t: string, ctx: ItemContext): number | undefined 
   if (Object.hasOwn(FIXED_HEIGHTS, t)) return FIXED_HEIGHTS[t]
   const h = HEIGHTS[t]
   if (h === undefined) return undefined
-  return typeof h === 'string' ? styleHeight(ctx, h) : h[ctx.imperial ? 1 : 0]
+  const d = typeof h === 'string' ? styleHeight(ctx, h) : h[ctx.imperial ? 1 : 0]
+  return UNIT_TYPES.has(t) ? Math.max(UNIT_MIN_HEIGHT, d) : d
 }
 
 // The extractor hood's underside is drawn no higher than this (m).
 export const HOOD_MAX_BASE = 2.3
 
+// A kitchen unit is drawn at least this tall (m), its worktop's top included.
+export const UNIT_MIN_HEIGHT = 0.332
+
 // The height off the floor (m) an item of this type with no `base` of its own is
-// drawn at.
+// drawn at. A kitchen unit always stands on the floor.
 export function defaultBase (t: string, ctx: ItemContext): number {
   if (t === 'wallCabinet') return styleHeight(ctx, 'wallCabinetBase')
   if (t === 'stovetop') return styleHeight(ctx, 'counterHeight')
@@ -207,12 +211,15 @@ export function resolvedHeight (it: JsonObject, ctx: ItemContext): number | unde
   if (Object.hasOwn(FIXED_HEIGHTS, t)) return FIXED_HEIGHTS[t]
   if (UNSTATED_HEIGHTS.has(t)) return undefined
   const own = attrsOf(it).height
-  return isNumber(own) ? own : defaultHeight(t, ctx)
+  if (!isNumber(own)) return defaultHeight(t, ctx)
+  return UNIT_TYPES.has(t) ? Math.max(UNIT_MIN_HEIGHT, own) : own
 }
 
-// The height off the floor the app draws an item at.
+// The height off the floor the app draws an item at. A kitchen unit does not read
+// its `base`.
 export function resolvedBase (it: JsonObject, ctx: ItemContext): number {
   const t = str(it.itemType) ?? ''
+  if (UNIT_TYPES.has(t)) return 0
   const own = attrsOf(it).base
   const base = isNumber(own) ? own : defaultBase(t, ctx)
   return t === 'extractorHood' ? Math.min(base, HOOD_MAX_BASE) : base
