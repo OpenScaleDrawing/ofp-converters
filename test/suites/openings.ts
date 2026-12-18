@@ -601,6 +601,10 @@ export default function suite (s: SuiteContext): Case[] {
           ['an imperial sill and height written out', [window_('li-OpWin00001', { base: 0.8128, height: 1.2192, offset: 0.1524 })], { outsideWidth: 0.3048 }, { units: 'ft' }],
           ['a frame colour named white', [window_('li-OpWin00001', { colors3d: { frame: 'White' } })]],
           ['hinge and opening on a window', [window_('li-OpWin00001', { hinge: 'left', opening: 'inward' })]],
+          // A percent whose angle (1.8 per cent) is off OFP's 0.001° grid: 22.22222202°
+          // is held as 22.222°, and 0.00018° as 0°.
+          ['a percentOpen of 12.3456789', [door('li-OpDoor0001', { percentOpen: 12.3456789 })]],
+          ['a percentOpen of 0.0001', [door('li-OpDoor0001', { percentOpen: 0.0001 })]],
           // SimpleDraw's own defaults, written out or left out.
           ['no hinge', [without(door('li-OpDoor0001'), 'hinge')]],
           ['no opening', [without(door('li-OpDoor0001'), 'opening')]],

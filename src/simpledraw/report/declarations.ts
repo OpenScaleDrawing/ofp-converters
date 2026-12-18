@@ -19,6 +19,7 @@ import { valueAt } from '../../util/diff.ts'
 import { isJsonObject, jsonEqual, type Json, type JsonObject } from '../../util/json.ts'
 import { lineTracks } from '../kinds.ts'
 import { colourKey } from '../colour.ts'
+import { roundAngle } from '../../util/round.ts'
 import { isElementArray } from '../load.ts'
 import { minLeaves } from '../sections/openings.ts'
 
@@ -248,6 +249,17 @@ const emptyOpeningColours = (e: EntryFacts): boolean => {
   return isLineItem(e) && attr(e).length === 1 && attr(e)[0] === 'colors3d' && isJsonObject(v) && Object.keys(v).length === 0 && rebuiltAt(e) === undefined
 }
 
+// A swinging door's `percentOpen` other than the one the rebuild writes back (the
+// shortest percent for core's angle), whose open angle is within the rounding of
+// core's.
+const percentWithinRounding = (e: EntryFacts): boolean => {
+  const kind = doorKind(e)
+  if (!keyIs(e, 'percentOpen') || (kind !== undefined && kind !== 'hinged')) return false
+  const p = num(loadedAt(e))
+  const rebuilt = num(rebuiltAt(e) ?? 50)
+  return p !== undefined && rebuilt !== undefined && p !== rebuilt && Math.abs(1.8 * p - roundAngle(1.8 * rebuilt)) <= DEGREE_ROUNDING + 1e-12
+}
+
 // The chairs a table draws: two per end and two per side, a negative count as 0.
 export function chairsOf (table: JsonObject): number {
   const n = (k: string): number => { const v = attrOf(table, k); return typeof v === 'number' && v > 0 ? v : 0 }
@@ -371,6 +383,7 @@ export const DECLARATIONS: readonly Declaration[] = [
       slidingFrontOffset(e) || cappedPercentOpen(e) ? notListed(SAME_VALUE) : undefined)),
   // A window with no `offset` is on the reference line.
   row('window/same-value', when(e => isLineItem(e, 'window') && keyIs(e, 'offset'), e => (sameValue(e, { offset: 0 }) ? notListed(SAME_VALUE) : undefined))),
+  row('door/percent-rounding', when(e => isLineItem(e, 'door') && percentWithinRounding(e), notListed(ROUNDING))),
   row('door/arch-at-full-height', when(e => isLineItem(e, 'door') && keyIs(e, 'doorKind'), e => {
     const h = attrOf(e.loaded, 'height')
     return stored(e) === 'arch' && rebuiltAt(e) === 'opening' && typeof h === 'number' && h >= 2.4 ? notListed(SAME_VALUE) : undefined
