@@ -241,6 +241,13 @@ const cappedPercentOpen = (e: EntryFacts): boolean => {
   return p !== undefined && p > 50 && offset !== undefined && offset > 0 && rebuilt === 50
 }
 
+// A door's or window's `colors3d` with no slots in it, which the rebuild leaves out:
+// it sets no colour, as an absent one does.
+const emptyOpeningColours = (e: EntryFacts): boolean => {
+  const v = loadedAt(e)
+  return isLineItem(e) && attr(e).length === 1 && attr(e)[0] === 'colors3d' && isJsonObject(v) && Object.keys(v).length === 0 && rebuiltAt(e) === undefined
+}
+
 // The chairs a table draws: two per end and two per side, a negative count as 0.
 export function chairsOf (table: JsonObject): number {
   const n = (k: string): number => { const v = attrOf(table, k); return typeof v === 'number' && v > 0 ? v : 0 }
@@ -357,9 +364,13 @@ export const DECLARATIONS: readonly Declaration[] = [
   // A vertical sliding door shows one plain leaf, whatever it stores.
   row('door/vertical-sliding', when(e => isLineItem(e, 'door') && doorKind(e) === 'verticalSliding' && keyIs(e, 'leaves', 'glazed'),
     notListed(`${NOT_READ}: a vertical sliding door shows one plain leaf`))),
-  // An absent `leaves` is the kind's fewest.
-  row('door/same-value', when(e => isLineItem(e, 'door') && keyIs(e, 'percentOpen', 'offset', 'leaves'), e =>
-    sameValue(e, { percentOpen: 50, offset: 0, leaves: minLeaves(doorKind(e) ?? 'hinged') }) || slidingFrontOffset(e) || cappedPercentOpen(e) ? notListed(SAME_VALUE) : undefined)),
+  // A door with no keys is hinged on the left, opening inward, unglazed; an absent
+  // `leaves` is the kind's fewest.
+  row('door/same-value', when(e => isLineItem(e, 'door') && keyIs(e, 'percentOpen', 'offset', 'leaves', 'hinge', 'opening', 'glazed', 'doorKind'), e =>
+    sameValue(e, { percentOpen: 50, offset: 0, leaves: minLeaves(doorKind(e) ?? 'hinged'), hinge: 'left', opening: 'inward', glazed: false, doorKind: 'hinged' }) ||
+      slidingFrontOffset(e) || cappedPercentOpen(e) ? notListed(SAME_VALUE) : undefined)),
+  // A window with no `offset` is on the reference line.
+  row('window/same-value', when(e => isLineItem(e, 'window') && keyIs(e, 'offset'), e => (sameValue(e, { offset: 0 }) ? notListed(SAME_VALUE) : undefined))),
   row('door/arch-at-full-height', when(e => isLineItem(e, 'door') && keyIs(e, 'doorKind'), e => {
     const h = attrOf(e.loaded, 'height')
     return stored(e) === 'arch' && rebuiltAt(e) === 'opening' && typeof h === 'number' && h >= 2.4 ? notListed(SAME_VALUE) : undefined
@@ -367,7 +378,7 @@ export const DECLARATIONS: readonly Declaration[] = [
   row('door/arrows', when(e => isLineItem(e, 'door') && keyIs(e, 'arrows'), e =>
     stored(e) === false && SLIDING_KINDS.includes(doorKind(e) ?? '') ? kind('slide arrows') : notListed(NOT_READ)), 'slide arrows'),
   row('3d/same-value', when(e => (isLineItem(e) || isItem(e)) && (keyIs(e, 'colors3d', 'height', 'base') || (isLineItem(e, 'window') && keyIs(e, 'segments'))), e =>
-    sameValue(e, { segments: 0 }) ? notListed(SAME_VALUE) : undefined)),
+    sameValue(e, { segments: 0 }) || emptyOpeningColours(e) ? notListed(SAME_VALUE) : undefined)),
 
   // Items.
   row('item/measurements', when(e => isItem(e) && keyIs(e, 'measurements'), e =>

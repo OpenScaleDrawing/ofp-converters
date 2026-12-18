@@ -242,6 +242,8 @@ export default function suite (s: SuiteContext): Case[] {
           [{ percentOpen: 80 }, { kind: 'door', inset: 0, insetFace: 'right', hingeEnd: 'start', swingSide: 'right', openAngle: 144 }],
           // A leaf count is drawn rounded: 1.6 leaves are 2.
           [{ leaves: 1.6 }, { kind: 'door', inset: 0, insetFace: 'right', leaves: 2, hingeEnd: 'start', swingSide: 'right', openAngle: 90 }],
+          // glazed: false is a door that is not glazed.
+          [{ glazed: false }, { kind: 'door', inset: 0, insetFace: 'right', hingeEnd: 'start', swingSide: 'right', openAngle: 90 }],
           // A glazed door, and one 2.1 m tall.
           [{ glazed: true, height: 2.1 }, { kind: 'door', height: 2.1, inset: 0, insetFace: 'right', glazed: true, hingeEnd: 'start', swingSide: 'right', openAngle: 90 }]
         ]
@@ -263,7 +265,8 @@ export default function suite (s: SuiteContext): Case[] {
           ['left', 'outward', 'end', 'left'], ['right', 'outward', 'start', 'left']
         ]
         for (const [hinge, opening_, hingeEnd, swingSide] of table) {
-          for (const anchor of ['p-OpStart001', 'p-OpEnd00001']) {
+          // Anything but the start counts as the end, an anchor naming neither too.
+          for (const anchor of ['p-OpStart001', 'p-OpEnd00001', 'p-Nowhere001']) {
             const id = 'li-OpDoor0001'
             const r = roundTrips(onWall([door(id, { hinge, opening: opening_ }, { anchorPoint: anchor })]), `a door hinged ${hinge}, opening ${opening_}`)
             const o = opening(r, id)
@@ -271,6 +274,19 @@ export default function suite (s: SuiteContext): Case[] {
             check(anchor === 'p-OpStart001' ? o.anchor === undefined : o.anchor === 'end', `anchored at ${anchor}: ${show(o.anchor)}`)
             c.count(1)
           }
+        }
+        // A door with no keys is hinged on the left and opens inward: with no
+        // `opening`, a left hinge is the start jamb, swinging right; with no `hinge`,
+        // an outward door is hinged at the end, swinging left.
+        const keyless: [JsonObject, string, string][] = [
+          [without(door('li-OpDoor0001', { hinge: 'left' }), 'opening'), 'start', 'right'],
+          [without(door('li-OpDoor0001', { opening: 'outward' }), 'hinge'), 'end', 'left'],
+          [without(without(door('li-OpDoor0001'), 'hinge'), 'opening'), 'start', 'right']
+        ]
+        for (const [li, hingeEnd, swingSide] of keyless) {
+          const o = opening(roundTrips(onWall([li]), `a door ${show(li.itemAttributes)}`), 'li-OpDoor0001')
+          check(o.hingeEnd === hingeEnd && o.swingSide === swingSide && o.insetFace === swingSide, `a door ${show(li.itemAttributes)}: ${show(core(o))}`)
+          c.count(1)
         }
       }
     },
@@ -292,7 +308,9 @@ export default function suite (s: SuiteContext): Case[] {
           // Panes are read to the nearest whole number; fewer than one is none.
           [{ outsideWidth: 0.3 }, { segments: 2.6 }, { kind: 'window', inset: 0.15, insetFace: 'left', sillHeight: 0.8, leaves: 3 }],
           [{ outsideWidth: 0.3 }, { segments: 0.6 }, { kind: 'window', inset: 0.15, insetFace: 'left', sillHeight: 0.8 }],
-          [{ outsideWidth: 0.3 }, { segments: 0.4 }, { kind: 'doorway', height: 1.2, inset: 0.15, insetFace: 'left', sillHeight: 0.8 }]
+          [{ outsideWidth: 0.3 }, { segments: 0.4 }, { kind: 'doorway', height: 1.2, inset: 0.15, insetFace: 'left', sillHeight: 0.8 }],
+          // A window at the floor.
+          [{ outsideWidth: 0.3 }, { base: 0 }, { kind: 'window', inset: 0.15, insetFace: 'left', sillHeight: 0 }]
         ]
         for (const [widths, attrs, want] of cases) {
           const id = 'li-OpWin00001'
@@ -300,6 +318,11 @@ export default function suite (s: SuiteContext): Case[] {
           sameItem(`a window ${show(attrs)}`, core(opening(r, id)), { id, wall: 'l-OpWall0001', position: 2, width: 1.2, ...want })
           c.count(1)
         }
+        // The imperial fixture's window stores no sill or height: 32 in and 48 in.
+        const im = exporting(c.readText(`${FORWARD}/imperial-door-window-no-height.json`), 'imperial-door-window-no-height')
+        sameItem('the imperial window', core(opening(im, 'li-ImWin00001')),
+          { id: 'li-ImWin00001', wall: 'l-ImWall0001', kind: 'window', position: 4, width: 1.2192, height: 1.2192, sillHeight: 0.8128, inset: 0.1524, insetFace: 'left' })
+        c.count(1)
       }
     },
     {
@@ -577,7 +600,15 @@ export default function suite (s: SuiteContext): Case[] {
           ['a sill and height written out', [window_('li-OpWin00001', { base: 0.8, height: 1.2 })]],
           ['an imperial sill and height written out', [window_('li-OpWin00001', { base: 0.8128, height: 1.2192, offset: 0.1524 })], { outsideWidth: 0.3048 }, { units: 'ft' }],
           ['a frame colour named white', [window_('li-OpWin00001', { colors3d: { frame: 'White' } })]],
-          ['hinge and opening on a window', [window_('li-OpWin00001', { hinge: 'left', opening: 'inward' })]]
+          ['hinge and opening on a window', [window_('li-OpWin00001', { hinge: 'left', opening: 'inward' })]],
+          // SimpleDraw's own defaults, written out or left out.
+          ['no hinge', [without(door('li-OpDoor0001'), 'hinge')]],
+          ['no opening', [without(door('li-OpDoor0001'), 'opening')]],
+          ['glazed: false written out', [door('li-OpDoor0001', { glazed: false })]],
+          ['doorKind hinged written out', [door('li-OpDoor0001', { doorKind: 'hinged' })]],
+          ['an empty colors3d on a door', [door('li-OpDoor0001', { colors3d: {} })]],
+          ['an empty colors3d on a window', [window_('li-OpWin00001', { colors3d: {} })]],
+          ['a window with no offset', [without(window_('li-OpWin00001'), 'offset')]]
         ]
         for (const [what, items, widths, extra] of notListed) {
           const r = roundTrips(onWall(items, widths ?? { outsideWidth: 0.3 }, extra ?? {}), what)
@@ -591,8 +622,6 @@ export default function suite (s: SuiteContext): Case[] {
         check(show(kept(slide, 'without arrows')) === show(['li-OpDoor0001']) && catchAll(slide).length === 0, `a pocket door without arrows: ${show(slide.report.sections[1].lines)}`)
         // Values no row names: the catch-all, and nothing else.
         const caught: [string, JsonObject, JsonObject?][] = [
-          ['glazed: false written out', door('li-OpDoor0001', { glazed: false })],
-          ['doorKind hinged written out', door('li-OpDoor0001', { doorKind: 'hinged' })],
           ['a door 2.00005 m tall', door('li-OpDoor0001', { height: 2.00005 })],
           ['a grey leaf beside a colour slot the app does not know', door('li-OpDoor0001', { colors3d: { leaf: 'grey', trim: 'red' } })]
         ]
