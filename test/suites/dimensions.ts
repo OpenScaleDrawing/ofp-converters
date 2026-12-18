@@ -621,7 +621,7 @@ export default function suite (s: SuiteContext): Case[] {
         const full = importOfp(JSON.stringify(doc))
         if (!full.ok) fail(`the import failed: ${full.reason}`)
         const wall = lineOf(full.simpledraw, 'l-SecondOn01')
-        check(wall.showPrimaryLength === 'always' && wall.primaryLengthOffset === 0.7, `the wall's primary track: ${show(wall)}`)
+        check(wall.showPrimaryLength === 'always' && wall.primaryLengthOffset === 0.7 && wall.showPrimaryMeasurement === undefined, `the wall's primary track: ${show(wall)}`)
         sameJson('not restored', full.notes.failed.map(f => f.carrier), [own[0].id as string])
         sameJson('written as lines', full.notes.lines.filter(l => l.key === 'dimension-free').map(l => l.id ?? null), [own[0].id as string])
         c.count(2)

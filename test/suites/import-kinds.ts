@@ -522,7 +522,15 @@ export default function suite (): Case[] {
         if (!r.ok) fail(`a reused id: ${r.reason}`)
         same('a reused id: nothing changed by another tool', r.notes.changed, [])
         same('a reused id: its line', r.notes.lines.filter(l => l.key === 'duplicate-residue').map(l => [l.list, l.index]), [['walls', 2]])
-        c.count(6)
+        // A copy whose extension holds only an `fp` has no detail to lose.
+        const fpOnly = { ...structuredClone(free), extensions: { simpledraw: { fp: '0' } } }
+        same('a copy with only an fp', imported({ ...ofp, walls: [...walls, fpOnly] }, 'a copy with only an fp').lines.get('duplicate-residue'), undefined)
+        // A later wall's connection naming its own id names the first wall with it,
+        // and joins there: it is not a connection to itself.
+        const w = (start: number[], end: number[], connections?: JsonObject[]): JsonObject => ({ id: 'a', start, end, leftWidth: 0.1, rightWidth: 0.1, ...(connections ? { connections } : {}) })
+        same('a later wall joined to the first with its id', sections(ofpFile({ walls: [w([0, 0], [4, 0]), w([4, 0], [4, 3], [{ at: 'start', to: 'a', toEnd: 'end' }])] }), 'two walls a'),
+          ['Repaired', '1 element whose id was already used, given a new id a', 'Lost', 'Changed to fit SimpleDraw'])
+        c.count(8)
       }
     },
     {
@@ -563,6 +571,35 @@ export default function suite (): Case[] {
         if (!kept.ok) fail(`stored at (2.5, 3.5): ${kept.reason}`)
         same('stored where drawn: no label moved', kept.notes.textsMoved, [])
         check(kept.notes.failed.some(f => f.carrier === 't-MvLabel001'), `stored where drawn: not counted as not restored: ${show(kept.notes.failed)}`)
+        // Each side of half OFP's 0.0001 m precision: 0.00004 m off is where the label
+        // is drawn; 0.00006 m off is moved.
+        for (const [dx, want] of [[0.00004, []], [0.00006, ['t-MvLabel001']]] as const) {
+          const r = importOfp(sofaDeleted(2.5 + dx, 3.5))
+          if (!r.ok) fail(`stored ${dx} m off: ${r.reason}`)
+          same(`stored ${dx} m off`, r.notes.textsMoved, want)
+        }
+        c.count(4)
+      }
+    },
+    {
+      // A staircase part whose flight's landing is not one going, with the pattern's
+      // tolerance at 0: 2.5 m of 12 treads gives a flight of 2.2917 m (11 goings of
+      // 0.208336 m) and a landing of 0.2083 m, so the flight loses its top riser.
+      // Read back with its residue, it is SimpleDraw's own, and nothing is reported;
+      // with the residue stripped, it is another tool's, and the top riser is.
+      id: 'import-kinds/stair-top-riser',
+      run (c) {
+        const sd = {
+          name: 'Stair', description: '', width: 20, height: 20, units: 'm', mode: 'floorplan', formatVersion: 4,
+          data: { items: [{ id: 'i-RiserSt001', type: 'item', itemType: 'staircase', x: 0, y: 0, angle: 0, draft: false, width: 1, length: 2.5, itemAttributes: { height: 2.4, treads: 12 } }] }
+        }
+        const zero = exporting(sd, 'a staircase at zero tolerance', { stairPattern: 0 })
+        const own = importOfp(zero.bytes, { stairPattern: 0 })
+        if (!own.ok) fail(`read back: ${own.reason}`)
+        same('its own, read back', own.notes.lines.filter(l => l.key === 'stair-top-riser'), [])
+        const other = importOfp(stripped(zero.ofp as Json) as JsonObject, { stairPattern: 0 })
+        if (!other.ok) fail(`stripped: ${other.reason}`)
+        same('another tool\'s', other.notes.lines.filter(l => l.key === 'stair-top-riser').map(l => l.id), ['i-RiserSt001'])
         c.count(2)
       }
     }
