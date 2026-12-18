@@ -785,14 +785,18 @@ the last going, then a straight landing one going long (`sections/stairs.ts`).
 - **Forward.** A part's direction is its angle in OFP's terms at 0.001°, and its
   start the centre of its bottom edge, worked out from that direction, so a stair
   turned by 180° starts where it should, exactly. Its rise is its height (2.4 m, or
-  96 in, when it stores none); a part with no height is a landing, written with no
-  rise. A part with one riser and some height would need a flight of length 0,
+  96 in, when it stores none; a negative height is drawn flat, as 0); a part with
+  no height is a landing, written with no rise. A part with one riser and some height would need a flight of length 0,
   which OFP refuses, so it is a landing too, a staircase of its own, never merged,
-  and listed as drawn differently. The tread count is rounded and clamped as the
-  plan draws it (1 to 1000, 12 when absent); the stored count comes back through the
-  residue, and a count that differs is listed.
+  and listed as drawn differently. The tread count is rounded (halves up) and
+  clamped as the plan draws it (1 to 1000; 12 when absent; 1, the box with no tread
+  lines, when it is not a number); the stored count comes back through the residue,
+  and a count that differs is listed. A staircase's only colour is its treads'
+  (#D8B589 when it sets none, which the rebuild then leaves out); the app draws no
+  other slot, so another is not read.
 - **Runs.** Parts chain into one staircase when the next one's base is the last
-  one's top (within 1e-9 m), its tread colour is the same, its risers, if it has
+  one's top (within 1e-9 m), its tread colour is the same (no colour being
+  #D8B589), its risers, if it has
   any, are within 1e-9 m of every other part's in the run, and it starts where the
   last one ends. A part with risers runs straight on when every corner of its
   footprint, as SimpleDraw draws it from the stored angle, is within 0.01 m of the

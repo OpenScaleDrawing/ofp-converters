@@ -463,7 +463,15 @@ export default function suite (s: SuiteContext): Case[] {
         check(show(stairsOf(reversed).map(x => x.id)) === show(['i-FrRevA0001']), `parts stored top first: ${show(stairsOf(reversed).map(core))}`)
         // Treads rounded (12.4 → 12) and clamped (2000 → 1000; 0 → 1, a part of one
         // riser): risers as drawn, the stored count back through the residue, listed.
-        for (const [treads, risers] of [[12.4, 12], [12.6, 13], [2000, 1000]] as const) {
+        // A flat part draws its tread lines across its own direction, so a quarter
+        // turn shows; OFP's landing has none, so a flat part with tread lines is
+        // listed, turned or not. One tread draws none, and is not.
+        for (const [treads, angle, listed] of [[6, Math.PI / 2, true], [6, 0, true], [1, Math.PI / 2, false]] as const) {
+          const flat = roundTrips(drawing([part('i-FrFlat0001', 0, 0, angle, 1, 2, { height: 0, treads })]), `a flat part of ${treads} treads at ${angle}`)
+          check(show(kept(flat, 'staircase drawn differently')) === show(listed ? ['i-FrFlat0001'] : []), `a flat part of ${treads} treads at ${angle}: ${flat.reportText}`)
+        }
+        // The plan rounds a half up: 12.5 draws 13.
+        for (const [treads, risers] of [[12.4, 12], [12.6, 13], [12.5, 13], [2000, 1000]] as const) {
           const r = roundTrips(drawing([part('i-FrTreads01', 0, 0, 0, 1, 300, { height: 2.4, treads })]), `treads ${treads}`)
           check((stairOf(r, 'i-FrTreads01').segments as JsonObject[])[0].risers === risers, `treads ${treads}: ${show(stairOf(r, 'i-FrTreads01').segments)}`)
           check(show(kept(r, 'staircase')) === show(['i-FrTreads01']), `treads ${treads} is not listed`)
@@ -476,13 +484,26 @@ export default function suite (s: SuiteContext): Case[] {
           part('i-FrColA0001', 0, 0, 0, 1, 1.8, { height: 1.2, treads: 6, colors3d: { treads: '#F00' } }),
           part('i-FrColB0001', 0, 1.8, 0, 1, 1.8, { height: 1.2, treads: 6, base: 1.2, colors3d: { treads: b } })
         ]), `treads #F00 then ${b}`)
+        // A part with no tread colour is drawn as one in #D8B589, so the two chain,
+        // whichever is first.
+        for (const [a, b] of [[undefined, '#D8B589'], ['#D8B589', undefined], [undefined, '#d8b589']] as const) {
+          const plain = roundTrips(drawing([
+            part('i-FrColA0001', 0, 0, 0, 1, 1.8, { height: 1.2, treads: 6, ...(a === undefined ? {} : { colors3d: { treads: a } }) }),
+            part('i-FrColB0001', 0, 1.8, 0, 1, 1.8, { height: 1.2, treads: 6, base: 1.2, ...(b === undefined ? {} : { colors3d: { treads: b } }) })
+          ]), `treads ${a ?? 'unset'} then ${b ?? 'unset'}`)
+          check(stairsOf(plain).length === 1, `treads ${a ?? 'unset'} then ${b ?? 'unset'} do not chain: ${show(stairsOf(plain).map(core))}`)
+          check(plain.report.sections.every(x => x.lines.length === 0), `treads ${a ?? 'unset'} then ${b ?? 'unset'}: ${plain.reportText}`)
+        }
         const red = coloured('red')
         sameJson('the tread finish', stairOf(red, 'i-FrColA0001').treadFinish, { color: '#ff0000' })
         check(stairsOf(red).length === 1, 'parts coloured #F00 and red do not chain')
         check(red.report.sections.every(x => x.lines.length === 0), `the same colour named two ways is reported: ${red.reportText}`)
-        // A colour slot other than the treads' is 3D detail.
+        // A staircase has one colour slot, its treads'; the app draws no other, so
+        // another is not read and not listed, on its own or beside the treads'.
         const rail = roundTrips(drawing([part('i-FrRail0001', 0, 0, 0, 1, 3, { height: 2.4, treads: 12, colors3d: { treads: '#ff0000', rail: '#00ff00' } })]), 'a rail colour')
-        check(show(kept(rail, '3D detail')) === show(['i-FrRail0001']), `a rail colour: ${rail.reportText}`)
+        check(rail.report.sections.every(x => x.lines.length === 0), `a rail colour: ${rail.reportText}`)
+        const railOnly = roundTrips(drawing([part('i-FrRail0001', 0, 0, 0, 1, 3, { height: 2.4, treads: 12, colors3d: { rail: '#00ff00' } })]), 'a rail colour alone')
+        check(railOnly.report.sections.every(x => x.lines.length === 0), `a rail colour alone: ${railOnly.reportText}`)
         // A length the two rounded segments do not add up to comes back from them,
         // with no residue: 1.077 m over 12 treads is 0.9873 and 0.0898 m, which add
         // up to 1.0771 m.
@@ -582,15 +603,28 @@ export default function suite (s: SuiteContext): Case[] {
       run (c) {
         const bad: [string, JsonObject][] = [
           ['no width', part('i-NcStair001', 0, 0, 0, 0, 3, { height: 2.4, treads: 12 })],
-          ['a negative height', part('i-NcStair001', 0, 0, 0, 1, 3, { height: -1, treads: 12 })],
-          ['treads not a number', part('i-NcStair001', 0, 0, 0, 1, 3, { height: 2.4, treads: 'twelve' })],
           ['an angle not a number', part('i-NcStair001', 0, 0, 0, 1, 3, { height: 2.4, treads: 12 })]
         ]
-        ;(bad[3][1] as JsonObject).angle = 'north'
+        ;(bad[1][1] as JsonObject).angle = 'north'
         for (const [what, el] of bad) {
           const r = roundTrips(drawing([el]), what)
           check(stairsOf(r).length === 0, `${what}: written as a staircase`)
           check(show(kept(r, 'other SimpleDraw-only detail')) === show(['i-NcStair001']), `${what}: not in the catch-all`)
+          c.count(1)
+        }
+        // A negative height is drawn flat, so the part is a landing; the plan reads
+        // a tread count that is not a number as 1 (the box with no tread lines).
+        // Each converts, listed as a staircase drawn differently.
+        const drawn: [string, JsonObject, JsonObject][] = [
+          ['a negative height', part('i-NcStair001', 0, 0, 0, 1, 3, { height: -1, treads: 12 }), { type: 'landing', length: 3 }],
+          ['treads not a number', part('i-NcStair001', 0, 0, 0, 1, 3, { height: 2.4, treads: 'twelve' }), { type: 'landing', length: 3 }]
+        ]
+        for (const [what, el, segment] of drawn) {
+          const r = roundTrips(drawing([el]), what)
+          const s = stairsOf(r)
+          check(s.length === 1 && show(s[0].segments) === show([segment]), `${what}: ${show(s)}`)
+          check(show(kept(r, 'staircase drawn differently')) === show(['i-NcStair001']), `${what}: ${r.reportText}`)
+          check(kept(r, 'other SimpleDraw-only detail').length === 0, `${what}: ${r.reportText}`)
           c.count(1)
         }
       }

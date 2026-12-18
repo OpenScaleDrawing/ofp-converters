@@ -499,8 +499,13 @@ export const DECLARATIONS: readonly Declaration[] = [
   row('item/unknown-type', when(e => isItem(e) && keyIs(e, 'itemType'), kind('unknown items')), 'unknown items'),
   row('item/colours-3d', when(e => isItem(e) && attr(e)[0] === 'colors3d', e => {
     const slot = attr(e)[1]
-    // A staircase's treads are its core tread finish.
-    if (isItem(e, 'staircase') && slot === 'treads') return undefined
+    // A staircase's treads are its core tread finish, and it draws no other slot.
+    if (isItem(e, 'staircase')) {
+      if (slot === 'treads') return undefined
+      if (slot !== undefined) return notListed(NOT_READ)
+      const v = loadedAt(e)
+      return isJsonObject(v) && !Object.hasOwn(v, 'treads') ? notListed(NOT_READ) : undefined
+    }
     if (slot === 'worktop') return e.noWorktop === true ? kind('3D detail') : notListed(`${ELSEWHERE}: the worktop's finish`)
     if (slot === undefined) return defaultItemColours(e) || emptyColours(e) ? undefined : kind('3D detail')
     if (slot !== PRIMARY_SLOT[itemType(e) ?? '']) return kind('3D detail')
@@ -524,6 +529,8 @@ export const DECLARATIONS: readonly Declaration[] = [
 
   // Staircases.
   row('stair/treads', when(e => isItem(e, 'staircase') && (keyIs(e, 'treads') || (keyIs(e, 'height') && oneRiser(e.loaded))), kind('staircases')), 'staircases'),
+  row('stair/negative-height', when(e => isItem(e, 'staircase') && keyIs(e, 'height'), e =>
+    typeof stored(e) === 'number' && (stored(e) as number) < 0 && rebuiltOrDefault(e) === 0 ? notListed(SAME_VALUE) : undefined)),
   row('stair/base', when(e => isItem(e, 'staircase') && keyIs(e, 'base'), e => (sameValue(e, { base: 0 }) ? notListed(SAME_VALUE) : undefined))),
   // A part of a run placed by the run's segments: drawn on the same footprint, within
   // the chaining tolerance, or at the same height, within the drift of risers equal

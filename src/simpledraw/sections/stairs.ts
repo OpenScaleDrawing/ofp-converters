@@ -22,10 +22,15 @@ const attrsOf = (it: JsonObject): JsonObject => (isJsonObject(it.itemAttributes)
 
 // SimpleDraw's height for a staircase that stores none (m): 2.4 m, or 96 in.
 export const stairDefaultHeight = (imperial: boolean): number => (imperial ? 2.4384 : 2.4)
+// The colour SimpleDraw draws treads in when a staircase sets none; no style key
+// feeds it.
+export const DEFAULT_TREAD_COLOUR = '#D8B589'
+
 // The value an absent key of a staircase resolves to, by its path in the element:
-// its height and its base.
-export function stairDefault (path: readonly string[], imperial: boolean): number | undefined {
+// its height, its base and its tread colour.
+export function stairDefault (path: readonly string[], imperial: boolean): Json | undefined {
   const p = path[0] === 'itemAttributes' ? path.slice(1) : path
+  if (p.length === 2 && p[0] === 'colors3d' && p[1] === 'treads') return DEFAULT_TREAD_COLOUR
   if (p.length !== 1) return undefined
   return p[0] === 'height' ? stairDefaultHeight(imperial) : p[0] === 'base' ? 0 : undefined
 }
@@ -34,13 +39,19 @@ export function stairDefault (path: readonly string[], imperial: boolean): numbe
 const DEFAULT_TREADS = 12
 export const MAX_TREADS = 1000
 
-// The tread count the plan draws: the stored one rounded and clamped to 1–1000, 12
-// when absent.
+// The tread count the plan draws: the stored one rounded (halves up) and clamped to
+// 1–1000; 1 for one that is not a number, which draws no tread lines; 12 when
+// absent.
 export function treadsOf (it: JsonObject): number {
-  const t = attrsOf(it).treads
-  if (!isNumber(t)) return DEFAULT_TREADS
+  const a = attrsOf(it)
+  if (!Object.hasOwn(a, 'treads')) return DEFAULT_TREADS
+  const t = a.treads
+  if (!isNumber(t)) return 1
   return Math.min(MAX_TREADS, Math.max(1, Math.round(t)))
 }
+
+// A staircase's height as the app draws it: a negative one is a flat flight.
+const drawnHeight = (h: number): number => Math.max(0, h)
 
 // ---- Geometry ------------------------------------------------------------------------
 
@@ -95,17 +106,14 @@ export interface Part {
 }
 
 // Whether a staircase can be held in OFP core: a numeric centre, a width and
-// length above 0, an angle and tread count that are numbers when present, a height
-// of 0 or more, and a flight whose two lengths are not 0 at OFP's precision. It
-// reads the staircase as loaded, and the load has already removed a height or base
-// that is not a number.
+// length above 0, an angle that is a number when present, and a flight whose two
+// lengths are not 0 at OFP's precision. It reads the staircase as loaded, and the
+// load has already removed a height or base that is not a number.
 export function stairHasCoreForm (it: JsonObject, imperial: boolean): boolean {
   const a = attrsOf(it)
   if (!isNumber(it.x) || !isNumber(it.y) || !isNumber(it.width) || !isNumber(it.length) || it.width <= 0 || it.length <= 0) return false
   if (it.angle !== undefined && !isNumber(it.angle)) return false
-  if (a.treads !== undefined && !isNumber(a.treads)) return false
-  const h = isNumber(a.height) ? a.height : stairDefaultHeight(imperial)
-  if (h < 0) return false
+  const h = drawnHeight(isNumber(a.height) ? a.height : stairDefaultHeight(imperial))
   const n = treadsOf(it)
   if (h > 0 && n >= 2) return roundLength(it.length * (n - 1) / n) > 0 && roundLength(it.length / n) > 0
   return true
@@ -123,7 +131,7 @@ export function partOf (it: JsonObject, index: number, imperial: boolean): Part 
     w: it.width as number,
     l: it.length as number,
     treads: treadsOf(it),
-    height: isNumber(a.height) ? a.height : stairDefaultHeight(imperial),
+    height: drawnHeight(isNumber(a.height) ? a.height : stairDefaultHeight(imperial)),
     base: isNumber(a.base) ? a.base : 0
   }
   const c = isJsonObject(a.colors3d) && isLoadableColour(a.colors3d.treads) ? ofpColour(a.colors3d.treads) : undefined
@@ -141,15 +149,14 @@ const topOf = (p: Part): Edge => ({ m: add(p.centre, scale(along(p.d), p.l / 2))
 const cornersOf = (p: Part): Vec[] => rectangle(bottomOf(p).m, p.d, p.w, p.l)
 
 // The kinds of the report a staircase is counted under: "staircases" when its
-// tread count is absent, rounded or clamped, when it is a landing with more than
-// one tread, or when it has one riser; "3D detail" for a colour slot other than
-// its treads'.
+// tread count is absent, not a number, rounded or clamped, when it is a landing with
+// more than one tread, or when it has one riser. Its only colour slot is its
+// treads'; the app draws no other.
 export function stairListed (it: JsonObject, imperial: boolean): string[] {
   const p = partOf(it, 0, imperial)
   const a = attrsOf(it)
   const out: string[] = []
   if (a.treads !== p.treads || (isFlat(p) && p.treads !== 1) || isOneRiser(p)) out.push('staircases')
-  if (isJsonObject(a.colors3d) && Object.keys(a.colors3d).some(k => k !== 'treads')) out.push('3D detail')
   return out
 }
 
@@ -190,7 +197,7 @@ interface Placed { p: Part, segments: JsonObject[], exit: Edge }
 // riser within RISER_EQUALITY of every part's in the run that has risers.
 function fits (run: readonly Placed[], last: Part, p: Part): boolean {
   if (isOneRiser(p) || Math.abs(p.base - (last.base + last.height)) > LENGTH_EPSILON) return false
-  if ((p.colour === undefined ? '' : colourKey(p.colour)) !== (run[0].p.colour === undefined ? '' : colourKey(run[0].p.colour))) return false
+  if (colourKey(p.colour ?? DEFAULT_TREAD_COLOUR) !== colourKey(run[0].p.colour ?? DEFAULT_TREAD_COLOUR)) return false
   if (isFlat(p)) return true
   return run.every(x => isFlat(x.p) || Math.abs(riserOf(x.p) - riserOf(p)) <= RISER_EQUALITY)
 }
@@ -493,7 +500,8 @@ export function rebuildStairPart (p: RebuiltPart, id: string, start: number, ris
   const base = p.below === 0 ? start : clean(start + rise * p.below / all)
   const a: JsonObject = { height, treads: p.treads }
   if (base !== 0) a.base = base
-  if (colour !== undefined) a.colors3d = { treads: colour }
+  // A tread colour that is SimpleDraw's own is left out, as the tool leaves it.
+  if (colour !== undefined && colourKey(colour) !== colourKey(DEFAULT_TREAD_COLOUR)) a.colors3d = { treads: colour }
   return {
     id,
     type: 'item',
