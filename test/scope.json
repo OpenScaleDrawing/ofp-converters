@@ -2618,6 +2618,21 @@
       "test/fixtures/import/zero-length-wall/oracle.json"
     ]
   },
+  "items/forward-rules": {
+    "from": 8
+  },
+  "items/imperial-defaults": {
+    "from": 8
+  },
+  "items/no-core-form": {
+    "from": 8
+  },
+  "items/not-converted-yet": {
+    "from": 8
+  },
+  "items/rebuild-rules": {
+    "from": 8
+  },
   "joins/connections-sorted": {
     "from": 6
   },
@@ -4647,6 +4662,12 @@
   "tolerance/ends-meet": {
     "from": 6
   },
+  "tolerance/item-height-default/inside": {
+    "from": 8
+  },
+  "tolerance/item-height-default/outside": {
+    "from": 8
+  },
   "tolerance/leaf-clamp": {
     "from": 7
   },
@@ -4731,6 +4752,15 @@
   "tolerance/window-head": {
     "from": 7
   },
+  "tolerance/worktop-elevation/inside": {
+    "from": 8
+  },
+  "tolerance/worktop-elevation/outside": {
+    "from": 8
+  },
+  "tolerance/worktop-run/boundary": {
+    "from": 8
+  },
   "tolerance/worktop-run/inside": {
     "from": 8
   },
@@ -4792,5 +4822,11 @@
     "files": [
       "test/expected/fingerprints.json"
     ]
+  },
+  "worktops/recolour": {
+    "from": 8
+  },
+  "worktops/rests-on-units": {
+    "from": 8
   }
 }
