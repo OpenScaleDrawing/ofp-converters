@@ -11,6 +11,7 @@ import type { PartChooser } from '../../src/ofp/lower.ts'
 import type { SymbolFamily } from '../../src/ofp/mapping.ts'
 import { compassPart, unknownMarkPart } from '../../src/ofp/compass.ts'
 import { scaleBarPart } from '../../src/ofp/scale-bar.ts'
+import { itemPart } from '../../src/ofp/lower.ts'
 
 const DEFINITIONS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'src', 'format', 'definitions')
 
@@ -19,7 +20,12 @@ export const DEFINITION_USE: Readonly<Record<string, { family: SymbolFamily, par
   compassRose: { family: 'compass', partFor: compassPart },
   northArrow: { family: 'compass', partFor: compassPart },
   northUnknown: { family: 'compass', partFor: unknownMarkPart },
-  ofpScaleBar: { family: 'scaleBar', partFor: scaleBarPart }
+  ofpScaleBar: { family: 'scaleBar', partFor: scaleBarPart },
+  ...Object.fromEntries([
+    'armchair', 'bath', 'bed', 'cupboard', 'dishwasher', 'drawers', 'extractorHood', 'fridgeFreezer', 'kitchenCabinet',
+    'kitchenSink', 'oven', 'shower', 'sideTable', 'sideboard', 'sink', 'sofa', 'stovetop', 'table', 'toilet',
+    'tumbleDryer', 'wallCabinet', 'wardrobe', 'washingMachine'
+  ].map(type => [type, { family: 'item' as const, partFor: itemPart }]))
 }
 
 function isDefinition (x: unknown): x is ItemDefinition<unknown> {

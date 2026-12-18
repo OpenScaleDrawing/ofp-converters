@@ -10,6 +10,7 @@ const EXPORTS = [
   'NOTE_CODES',
   'drawDoor',
   'drawOfpCompass',
+  'drawOfpItem',
   'drawOfpOpening',
   'drawOfpScaleBar',
   'drawOfpStair',

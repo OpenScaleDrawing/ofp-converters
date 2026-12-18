@@ -319,6 +319,80 @@ bucketing) and adds the labels itself.
   lengths to 1/16 in where this rule uses 1/8 in, and caps divisions at 100
   where this caps at 1000.
 
+## Items
+
+`drawOfpItem` draws OFP 18's items from the format's definitions
+(`furniture.ts`, `sofa.ts` and, for new designs, a file each), their
+settings filled from the item's `width` and `depth` by a type table
+(`src/ofp/items.ts`). The frame is SimpleDraw's furniture frame: x across,
+the back at +y; OFP's `depth` is the definition's `length`. The caller places
+the drawing (position, rotation, mirror) and adds the label: items draw no
+text.
+
+- **One rule keeps a symbol inside its rectangle.** The drawing is lowered
+  and its exact bounds taken (`drawingBounds`, exact for arcs and cubics). If
+  anything lies outside `width × depth` (to `1e-9 × max(1, width, depth)`),
+  the plain rectangle is drawn instead, noted `drawn-as-box`. The bounds are
+  of the measured geometry, which a stroke's side never moves, so neither the
+  line width nor the caller's side can box an item. This one check covers
+  every fixed-size part that does not shrink with the item (pillows, hob
+  rings, the hood's chimney, the drain, the cistern, the cover band, sofa
+  arms): no definition carries minimum sizes. Overlap *inside* the rectangle
+  is not caught by it; it is handled where it happens (hob rings, and counts
+  that follow size).
+- **The box** takes the type's own outline role and side: dashed for the wall
+  cabinet and the extractor hood, centred for run units, inside otherwise.
+- **What is meant to sit outside is turned off**: drawers closed
+  (`drawerOpening` 0, so the front panel only), hinged doors closed
+  (`doorsOpen` false), no table chairs. The check then catches only true
+  misfits.
+- **Door counts** (taste): hinged doors one per 0.6 m of width, at least one
+  (`max(1, floor(w / 0.6 + 1e-9))`); sliding doors one per 0.9 m, at least
+  two (`max(2, floor(w / 0.9 + 1e-9))`). The cupboard and sideboard are also
+  given `doorWidth = w / doors`, which SimpleDraw's definitions do not derive
+  (they default to 0 and draw no doors). Wardrobe, sideboard: sliding;
+  cupboard, wall cabinet, kitchen cabinet: hinged, closed. The kitchen sink
+  draws no doors; the fridge-freezer two, `w / 2` each.
+- **Sofa seats** are `max(1, floor((w − 0.3) / 0.9 + 1e-9))`: 2.4 m gives two,
+  3.2 m three. A sofa under 2.1 m has one long seat; `twoSeatSofa` always two.
+- **Hob rings** use SimpleDraw's layouts. The candidates are 5, then 4, then 2
+  from 0.75 m wide, and 4 then 2 below (taste: a standard 0.6 m hob has
+  four). The first whose rings (radius 0.07 m) all lie inside the hob with at
+  least 0.02 m between any two is drawn; if none fits, the box. 0.6 × 0.6 has
+  four, 0.3 × 0.5 two stacked, 0.9 × 0.6 five, 0.2 × 0.2 the box.
+- **Counts that follow size are capped at 1000** before anything is drawn,
+  with `count-capped`: doors, sofa seats, and the kitchen sink's grooves
+  (which its definition caps itself; the cap is noted here). Each count
+  formula adds 1e-9 before rounding down, so a width of exactly 1.8 m gives
+  three hinged doors.
+- **Outline sides.** Run units (kitchen cabinets, wall cabinets, the kitchen
+  sink, the hob, the fridge-freezer and the fridge, and the oven, dishwasher,
+  washing machine, tumble dryer and range cooker) stroke their outline
+  centred, so a run of units shares single lines. Everything else keeps
+  SimpleDraw's inside stroke. The caller's `paint.side` replaces the side of
+  every `outline` stroke of a closed shape (the box included); `detail`,
+  `hidden` and `mark` lines keep theirs, and the toilet's open pan has none.
+- **Parts.** An `outline` stroke is `body`; `detail`, `hidden`, `mark` and
+  `ink` are `detail`; a pictogram is `icon`. So a wall cabinet and an
+  extractor hood, hidden throughout, have no `body`.
+- **Pictograms** are two-thirds of the shorter side, centred, so they never
+  leave the rectangle. Below a shorter side of 0.2 m (taste) none is drawn.
+  The fridge-freezer keeps its doors then, so no note.
+- **Shower screens.** OFP cannot say whether a shower has a screen, so
+  `shower` and `showerTray` both draw the tray with no screen, as SimpleDraw
+  does. The definition's `screens` choice (front, front and one side, or
+  enclosed: front and both sides, the back being the wall) draws each screen
+  as a detail line 0.03 m inside the edge (at most a quarter of the tray), a
+  side screen running to the back.
+- **Types without a symbol yet**, and `other`, draw the rectangle as `body`,
+  stroked inside, with no note; a type OFP does not list (or a `type` that is
+  not a string) does the same noted `unknown-type`. The renderer reports a
+  read-as-other repair itself.
+- **A width or depth** that is missing, not a finite number or not above 0
+  draws nothing, noted `invalid-value`; above 1e6 m it is clamped to it.
+- **Typical sizes** (`test/lib/items.ts`) are the sizes the goldens draw
+  each type at and the size at which no type may be boxed.
+
 ## Openings: reading OpenFloorPlan's properties
 
 The OpenFloorPlan layer maps an opening onto the generic door or window and

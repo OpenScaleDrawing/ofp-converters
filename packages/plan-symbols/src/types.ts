@@ -303,6 +303,18 @@ export interface OfpCompassInput {
   northAngle: number | null
 }
 
+/** An item (OFP 18). `position`, `rotation`, `mirror` and `name` are not
+ *  inputs: the caller places the drawing and labels it. */
+export interface OfpItemInput {
+  /** A type from OFP 18.1. Any other draws the item's rectangle, noted
+   *  `unknown-type`; `other` draws the rectangle with no note. */
+  type: string
+  /** Size across, in metres. */
+  width: number
+  /** Size front to back, in metres. */
+  depth: number
+}
+
 /** OpenFloorPlan's display units (OFP 3.2). */
 export type LengthUnit = 'm' | 'cm' | 'mm' | 'ft' | 'in' | 'ftIn'
 

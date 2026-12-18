@@ -6,10 +6,12 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { drawDoor, drawOfpCompass, drawOfpOpening, drawOfpScaleBar, drawOfpStair, drawStair, drawWindow, formatScaleBarLabels, NOTE_CODES, writeSvgDocument, writeSvgFragment } from '../../src/index.ts'
+import { drawDoor, drawOfpCompass, drawOfpItem, drawOfpOpening, drawOfpScaleBar, drawOfpStair, drawStair, drawWindow, formatScaleBarLabels, NOTE_CODES, writeSvgDocument, writeSvgFragment } from '../../src/index.ts'
 import type { DashName, OfpStairSegment, PartName, Primitive, StairDrawing, SymbolDrawing } from '../../src/index.ts'
 import { noSafetyNet, rng } from '../lib/check.ts'
 import { coincidences, describeCoincidence } from '../lib/coincidence.ts'
+import { ITEM_TYPES } from '../../src/ofp/items.ts'
+import { MAX_LENGTH } from '../../src/guard.ts'
 
 const CALLS = 2000
 
@@ -91,6 +93,35 @@ test('drawOfpCompass: 2,000 seeded random calls', () => {
       ? { fill: pick([null, '#123456', 4]), background: pick([null, '#eeeeee', undefined]), width: pick([0.005, 0.02, -1, Number.NaN, 1e9]), side: pick(['inside', 'outside', 'middle', undefined]), dash: pick(['dashed', 'wavy', undefined]) }
       : undefined
     checkDrawing(drawOfpCompass(input as never, paint as never), `call ${i}: ${JSON.stringify(input)}`)
+  }
+})
+
+test('drawOfpItem: 2,000 seeded random calls, inside the rectangle whenever a symbol is drawn', () => {
+  const { pick, chance } = picker(23)
+  const SIZES = [1e-12, 1e-5, 0.02, 0.05, 0.2, 0.3, 0.45, 0.6, 0.9, 1.4, 2, 3, 12]
+  for (let i = 0; i < CALLS; i++) {
+    const wild = (sane: () => unknown, p = 0.08): unknown => chance(p) ? pick(WILD) : sane()
+    const size = (): unknown => chance(0.02) ? pick([MAX_LENGTH, 2 * MAX_LENGTH, 1e12, 1e-300]) : wild(() => pick(SIZES))
+    let input: unknown = {
+      type: chance(0.9) ? pick(ITEM_TYPES) : pick(['hotTub', '', 3, null, undefined]),
+      width: size(),
+      depth: size()
+    }
+    if (chance(0.01)) input = pick([undefined, null, 3, 'bed', []])
+    const paint = chance(0.4)
+      ? { width: pick([0.005, 0.01, 0.02, 0.03, -1, Number.NaN, 1e9, undefined]), side: pick(['inside', 'centered', 'outside', 'middle', 3, undefined]), dash: pick(['dashed', 'wavy', undefined]), fill: pick([null, '#123456', undefined]) }
+      : undefined
+    const label = `call ${i}: ${JSON.stringify(input)} ${JSON.stringify(paint)}`
+    const d = drawOfpItem(input as never, paint as never)
+    checkDrawing(d, label)
+    const x = input as { width?: unknown, depth?: unknown } | null
+    if (d.bounds !== null && typeof x?.width === 'number' && typeof x.depth === 'number') {
+      const w = Math.min(x.width, MAX_LENGTH)
+      const depth = Math.min(x.depth, MAX_LENGTH)
+      const tol = 1e-9 * Math.max(1, w, depth)
+      const b = d.bounds
+      assert.ok(b.minX >= -w / 2 - tol && b.maxX <= w / 2 + tol && b.minY >= -depth / 2 - tol && b.maxY <= depth / 2 + tol, `${label}: outside its rectangle`)
+    }
   }
 })
 

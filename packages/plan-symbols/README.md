@@ -1,14 +1,14 @@
 # @open-scale-drawing/plan-symbols
 
 Plan symbols for floor plans: doors, gates, windows, doorways, stairs,
-compasses and scale bars, drawn as plain drawing primitives (lines, polylines, arcs, circles, paths and
+items (furniture, fixtures and appliances), compasses and scale bars, drawn as plain drawing primitives (lines, polylines, arcs, circles, paths and
 text) that any renderer can paint. It has no runtime dependencies and reads
 no file format.
 
 ## Two layers
 
 - **The OpenFloorPlan layer** (`drawOfpOpening`, `drawOfpStair`,
-  `drawOfpCompass`, `drawOfpScaleBar`) takes an
+  `drawOfpItem`, `drawOfpCompass`, `drawOfpScaleBar`) takes an
   element's OpenFloorPlan properties as the file has them, fills the
   specification's defaults, and reports what it changed or could not draw as
   notes (`{ code, message }`, OpenFloorPlan section 20.2).
@@ -25,6 +25,9 @@ Lengths are metres. Each drawing is in its element's own frame, y up:
   +x along the wall from its start to its end, +y to the wall's left;
 - a staircase: origin at the centre of the first segment's bottom edge, +y the
   direction of travel up the first segment, +x to the walker's right;
+- an item: origin at its centre, `width` along +x, its back (12 o'clock at
+  rotation 0) at +y. The caller applies its `position`, `rotation` and
+  `mirror`, and adds its label;
 - a compass: origin at its centre, +y the drawing's 12 o'clock. North is
   already turned inside the symbol, with its text upright, so the caller only
   translates it to the compass's `position`;
@@ -149,6 +152,10 @@ drawings are the way they are is in `DESIGN-NOTES.md`.
 ## Credit
 
 Built from the plan symbols of SimpleDraw, contributed by Lexi Creative Ltd.
+
+The appliance pictograms (washing machine, tumble dryer, oven, fridge and
+dishwasher) are SimpleDraw's redrawings of public-domain icons: the washing
+machine from Icooon Mono, the other four from IonutNeagu, all via SVG Repo.
 
 ## Licence
 

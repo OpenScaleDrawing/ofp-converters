@@ -8,9 +8,10 @@
 import { createHash } from 'node:crypto'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { drawOfpCompass, drawOfpOpening, drawOfpScaleBar, drawOfpStair, writeSvgDocument } from '../../src/index.ts'
+import { drawOfpCompass, drawOfpItem, drawOfpOpening, drawOfpScaleBar, drawOfpStair, writeSvgDocument } from '../../src/index.ts'
 import type { OfpCompassInput, OfpScaleBarInput, OfpOpeningInput, OfpStairSegment, Placement, SymbolPaint } from '../../src/index.ts'
 import { noSafetyNet } from './check.ts'
+import { TYPICAL } from './items.ts'
 
 export const GOLDEN_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'golden')
 
@@ -154,6 +155,27 @@ const SCALE_BARS: Array<[string, OfpScaleBarInput, SymbolPaint?]> = [
   ['scale bar own labels', { length: 1, divisions: 2, labels: ['0', 'half', 'one metre'] }]
 ]
 
+/** Items: each type at its typical size, and the worked examples. */
+const ITEMS: Array<[string, string, number, number, Placement?]> = [
+  ...Object.entries(TYPICAL).map(([type, [w, d]]): [string, string, number, number] => [`item ${type} typical`, type, w, d]),
+  ['item doubleBed 1.4 x 2.0', 'doubleBed', 1.4, 2],
+  ['item singleBed 0.9 x 2.0', 'singleBed', 0.9, 2],
+  ['item doubleBed 1.4 x 0.5', 'doubleBed', 1.4, 0.5],
+  ['item sofa 2.4 x 0.9', 'sofa', 2.4, 0.9],
+  ['item sofa 3.2 x 0.9', 'sofa', 3.2, 0.9],
+  ['item armchair 0.25 x 0.8', 'armchair', 0.25, 0.8],
+  ['item stovetop 0.6 x 0.6', 'stovetop', 0.6, 0.6],
+  ['item stovetop 0.3 x 0.5', 'stovetop', 0.3, 0.5],
+  ['item stovetop 0.2 x 0.2', 'stovetop', 0.2, 0.2],
+  ['item stovetop 0.9 x 0.6', 'stovetop', 0.9, 0.6],
+  ['item fridgeFreezer 0.6 x 0.65', 'fridgeFreezer', 0.6, 0.65],
+  ['item kitchenSink 0.8 x 0.6 mirrored', 'kitchenSink', 0.8, 0.6, { origin: { x: 0, y: 0 }, rotation: 0, mirror: true }],
+  ['item wallCabinet 0.6 x 0.3', 'wallCabinet', 0.6, 0.3],
+  ['item other 1.0 x 0.5', 'other', 1, 0.5],
+  ['item cupboard 1.2 x 0.4', 'cupboard', 1.2, 0.4],
+  ['item sideboard 2.7 x 0.5', 'sideboard', 2.7, 0.5]
+]
+
 export function goldenCases (): GoldenCase[] {
   const cases = [
     ...OPENINGS.map(([key, o, paint]) => ({
@@ -171,6 +193,10 @@ export function goldenCases (): GoldenCase[] {
     ...SCALE_BARS.map(([key, input, paint]) => ({
       key,
       render: () => writeSvgDocument(noSafetyNet(drawOfpScaleBar(input, paint), key), { pixelsPerMetre: 200 })
+    })),
+    ...ITEMS.map(([key, type, width, depth, placement]) => ({
+      key,
+      render: () => writeSvgDocument(noSafetyNet(drawOfpItem({ type, width, depth }), key), { pixelsPerMetre: 200, ...(placement !== undefined ? { placement } : {}) })
     }))
   ]
   const counts = new Map<string, number>()

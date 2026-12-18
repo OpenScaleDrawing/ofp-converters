@@ -40,7 +40,7 @@ function specifiers (source: string): string[] {
 const files = filesUnder(formatDir)
 const rel = (f: string): string => path.relative(root, f).split(path.sep).join('/')
 
-const COPIED = ['format.ts', 'define.ts', 'geometry.ts', 'cubic.ts', 'transform.ts', 'label-em.ts', 'definitions/compass-rose.ts']
+const COPIED = ['format.ts', 'define.ts', 'geometry.ts', 'cubic.ts', 'transform.ts', 'label-em.ts', 'definitions/compass-rose.ts', 'definitions/furniture.ts', 'definitions/sofa.ts']
 
 test('the specifier reader finds every form of import it must judge', () => {
   const sample = [

@@ -180,3 +180,110 @@ and no labels: each host adds its labels below the bar.
   it into SimpleDraw can never overwrite SimpleDraw's `scale-bar.ts` or its
   type `'scale'`. SimpleDraw adds it as a new type, with layer rows for its
   three parts, if it wants OpenFloorPlan's bar.
+
+## The furniture pieces by role: `role-pieces.ts` and `role-icons.ts`
+
+SimpleDraw's `definitions/furniture-pieces.ts` paints literally throughout
+(`box`, `roundedBox`, `line` and `cabinetDoors` take a pen width, the
+fallback box and the icons a colour, and `furnitureDefinition` declares
+`lineWidth`). This package does not carry it. Its role version is a new file,
+`definitions/role-pieces.ts`, and the icons' is `definitions/role-icons.ts`.
+**A copy into SimpleDraw adds both files and replaces neither of
+SimpleDraw's**: SimpleDraw's own families keep importing
+`furniture-pieces.ts` until each is switched to roles on purpose.
+
+`role-pieces.ts`:
+
+- **Role forms** of everything that took a width or a colour, each taking a
+  `RoleStroke` where SimpleDraw's took a pen: `roleBox`, `roleRoundedBox`,
+  `roleLine`, `roleCabinetDoors(leaf, doors, swing = SWING)`,
+  `roleDrawerFront(stroke, lw, …)`, `roleApplianceDisplay` and
+  `roleFurnitureDefinition`. The wrapper declares no `lineWidth`: it reads
+  its pen from `env.nominalLineWidth` and declares `LINE_WIDTH_INPUTS`. Its
+  fallback box (a body that draws nothing) is stroked by an optional fifth
+  argument, default `outline` inside.
+- **The swing** is `mark`, weight `fine`, inside, `drawingOnly`: SimpleDraw's
+  fixed 0.01 m swing pen is the fine pen. SimpleDraw's pen was also capped at
+  the swing's radius; a role stroke has no width to cap, so a mapping draws a
+  door narrower than its pen with the pen.
+- **`roleDrawerFront` with an opening of 0 or less** draws the front panel
+  only: the drawer box behind it would be a sliver two pens deep across the
+  carcass front. At any opening above 0 it draws as `drawerFront`.
+- **The appliance display** paints a letter as `label` text, and an icon's
+  lines `mark` (each with its icon's own pen as `width`) and its solid parts
+  `ink`, all `drawingOnly`, part `icon`.
+- **Stroke constants** the definitions share: `OUTLINE_INSIDE`,
+  `OUTLINE_CENTERED`, `DETAIL_INSIDE`, `DETAIL`, `HIDDEN_INSIDE`,
+  `HIDDEN_CENTERED`, `HIDDEN`, `MARK`, `SWING`.
+- **Identical copies** of SimpleDraw's paint-free helpers: `count`,
+  `MAX_COUNT`, `HINGES` (and `Hinge`) and `cabinetSwings`. When SimpleDraw
+  switches its last family to roles it can delete its own and import these.
+
+`role-icons.ts` is `appliance-icons.ts` with each icon a
+`(roles: { stroke, fill }) => Primitive[]` in place of `(color) =>
+Primitive[]`, every stroke carrying its own pen as `width`, and the table
+named `ROLE_APPLIANCE_ICONS`. One drawing change: **the oven's dish** (an
+elliptical arc) is stroked centred, not inside, because an elliptical arc has
+no exact side offset (see "The side offset"). At the oven's pen the
+difference is half a pen, 1/50 of the icon.
+
+## The furniture and sofa families, by role
+
+`definitions/furniture.ts` and `definitions/sofa.ts` are SimpleDraw's family
+files rewritten over `role-pieces.ts`. Copying either back is SimpleDraw's
+switch of that whole family to roles, not a one-symbol copy: it needs the role
+types, the two role files above, a mapping, and SimpleDraw's saved
+`itemAttributes.lineWidth` fed to `nominalLineWidth`. Geometry is unchanged
+except where listed. Parts are unchanged: `fill`, `stroke`, `text`, `icon`.
+
+| Definition | Roles |
+|---|---|
+| `bath` | outer box `outline` inside; inner rounded box `detail` inside |
+| `shower` | tray `outline` inside; the falls `mark` (already `drawingOnly`); drain `detail` inside; screens `detail` lines |
+| `toilet` | cistern `outline` inside; pan `outline` (open, so centred) |
+| `sink` | outer `outline` inside; bowl `detail` inside |
+| `bed` | mattress `outline` inside; cover band and pillows `detail` inside |
+| `sideTable`, `drawers` | carcass `outline` inside; drawer front and drawer `detail` inside |
+| `wardrobe`, `sideboard`, `cupboard` | carcass `outline` inside; leaves `detail` inside; swings `mark` fine |
+| `table` | top and chairs `outline` inside |
+| `wallCabinet` | every line `hidden`: carcass centred, leaves inside, swings fine |
+| `kitchenCabinet` | carcass `outline` **centred**; doors and drawers `detail` inside |
+| `kitchenSink` | carcass `outline` **centred**; bowl `detail` inside; grooves `detail`; doors as above |
+| `stovetop` | body `outline` **centred**; rings `ink` |
+| `extractorHood` | every line `hidden`, boxes inside |
+| `fridgeFreezer` | carcass `outline` **centred**; doors `detail` inside; snowflake icon |
+| `oven`, `dishwasher`, `washingMachine`, `tumbleDryer` | box `outline` **centred**; icon |
+| `sofa`, `armchair` | arms, backs and seats `outline` inside |
+
+- **Hidden lines.** The wall cabinet and the extractor hood are above the
+  plan's cut, so every line is `hidden`, which a mapping dashes. SimpleDraw
+  draws them solid today: copying them back is a visible change there.
+- **Run units are centred.** Units that stand in runs (kitchen cabinets, wall
+  cabinets, the kitchen sink, the hob and the appliances that sit in a run)
+  stroke their outline centred, so neighbours' edges coincide. SimpleDraw
+  draws them all inside today. Details inset by the pen assume an inside
+  outline, so with a centred one those gaps grow by half a pen.
+- **Fallback boxes** take each definition's own outline stroke (hidden and
+  centred for the wall cabinet, and so on).
+- **`shelves` and `coffeeTable` are left out** of this package's
+  `furniture.ts`. SimpleDraw has them as plain boxes; here they are redesigned
+  in files of their own, and a copy of those into SimpleDraw replaces
+  SimpleDraw's plain boxes, since its registry is keyed by type.
+- **`kitchenSinkGrooves(l)`** is exported, the groove count before the
+  1000 cap, so a host can note the cap; the body caps it as before.
+- **`RING_RADIUS`** is exported, for a host that checks ring layouts.
+
+Copy closure (beyond `define.ts`, `format.ts` and their own imports), for
+both: `role-pieces.ts`, `role-icons.ts`, `transform.ts` and `label-em.ts`.
+
+## New parameters on the shared definitions
+
+Each is declared with SimpleDraw's look as its default, so a copy back draws
+as before, and each definition clamps its own:
+
+| Parameter | On | Default | Clamp |
+|---|---|---|---|
+| `seats` (count) | `sofa`, `armchair` | 2, 1: the counts SimpleDraw hard-wires | a whole number, 1 to 1000; a missing or non-finite value is the type's default |
+| `drawerOpening` (m) | `sideTable` 0.05, `drawers` 0.1, `kitchenCabinet` 0.1: each type's constant | | at least 0; at 0 the drawer is closed, its front panel only |
+| `doorsOpen` (flag) | every definition with cabinet doors: `wardrobe`, `sideboard`, `cupboard`, `wallCabinet`, `kitchenCabinet`, `kitchenSink`, `fridgeFreezer` | true | false lays hinged doors closed across the front, with no swing: `hinged && doorsOpen` goes into `roleCabinetDoors`, which draws closed leaves when not hinged |
+| `screens` (choice) | `shower` | `none` | `none`, `front`, `frontAndLeft`, `frontAndRight`, `enclosed` (front and both sides; the back is the wall). Each screen a `detail` line just inside the edge (0.03 m, at most a quarter of the tray), a side screen running to the back |
