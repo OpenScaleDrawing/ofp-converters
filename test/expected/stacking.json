@@ -4,8 +4,8 @@
       "expect": { "i-D2vlpLvrzk": { "order": 1 }, "i-mGziGgYzxs": { "order": 2 }, "i-ooGNEIlNEt": {} } }
   ],
   "17-3d-heights-and-colours": [
-    { "ids": ["l-viLFXhC69-", "li-Z0lTRutfta", "i-LOiUMASVAf"],
-      "expect": { "l-viLFXhC69-": {}, "li-Z0lTRutfta": { "band": "items", "order": 1 }, "i-LOiUMASVAf": {} } }
+    { "ids": ["li-Z0lTRutfta", "i-LOiUMASVAf"],
+      "expect": { "li-Z0lTRutfta": { "band": "items", "order": 1 }, "i-LOiUMASVAf": {} } }
   ],
   "29-gallery-small-ground-floor-plan": [
     { "ids": ["l-fvSo_UOGi2", "i-97M1AKtuvd"],

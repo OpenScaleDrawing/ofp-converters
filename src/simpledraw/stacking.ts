@@ -358,10 +358,15 @@ function lengthInside (p: Vec, q: Vec, pieces: readonly Vec[][]): number {
   return best
 }
 
+// Whether `o` is an opening in the wall `w`, which is cut where `o` is: a wall with
+// a width has a gap there, so its body and the opening never share area.
+const cutFor = (o: Drawn, w: Drawn): boolean => o.list === 'openings' && w.list === 'walls' && w.line === undefined && o.core.wall === w.core.id
+
 // Whether two outlines overlap: they share more than OVERLAP_AREA, or, where one is
 // a hairline (a wall of no width), it runs inside the other. Two hairlines only
-// cross.
+// cross, and an opening never overlaps the wall it cuts.
 export function overlaps (a: Drawn, b: Drawn): boolean {
+  if (cutFor(a, b) || cutFor(b, a)) return false
   if (a.line !== undefined && b.line !== undefined) return false
   if (a.line !== undefined) return lengthInside(a.line[0], a.line[1], b.pieces) > LENGTH_EPSILON
   if (b.line !== undefined) return lengthInside(b.line[0], b.line[1], a.pieces) > LENGTH_EPSILON

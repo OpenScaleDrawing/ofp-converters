@@ -945,8 +945,9 @@ front), then doors and windows, then front lines (narrower in front, with no col
 ordering). OFP draws by band, `order`, larger area first, then id. `stacking.ts`
 works out both for every two elements whose drawn outlines share more than
 `OVERLAP_AREA`: walls as joined, footprints, an opening's hole and its leaves'
-swings, a text's drawn box. A wall of no width is a hairline, the nearest line in
-its layer, and overlaps an outline it runs inside.
+swings, a text's drawn box. A wall with a width is cut at its doors and windows,
+so an opening never overlaps its own wall. A wall of no width is a hairline, the
+nearest line in its layer, and overlaps an outline it runs inside.
 
 - **Groups.** Overlapping elements chain into groups. A group in which any pair
   disagrees has every element corrected, never just the pair, since lifting one
