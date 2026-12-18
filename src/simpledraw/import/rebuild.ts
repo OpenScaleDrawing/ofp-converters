@@ -70,6 +70,9 @@ export interface RebuildNotes {
   failed: { carrier: string, reason: string }[]
   // Texts whose attachment was removed, as the load would remove it.
   attachmentsRemoved: string[]
+  // Labels whose template did not come back, because SimpleDraw would then show
+  // other tokens as typed than the label does: their sizes are now fixed text.
+  sizesFixed: string[]
   // OFP elements of kinds this build does not convert yet.
   notConverted: { list: string, index: number, id: string | undefined, kind: string }[]
   // Labels whose rotation is too large to reduce to one turn, read as 0.
@@ -688,16 +691,19 @@ function checkAttachments (file: JsonObject, notes: RebuildNotes): void {
   }
 }
 
+const sameTokens = (a: readonly string[], b: readonly string[]): boolean => a.length === b.length && a.every((x, i) => x === b[i])
+
 // Takes a text's template and reference back out where its residue gave them back
-// and SimpleDraw would then show more tokens as typed than the label does: another
-// tool deleted the element the reference names, gave it another id, or put an
-// element of another kind under its id. The text keeps the label's text as typed,
-// with no reference, and is listed as changed, as when another tool edits the
-// label. A template whose element is still in the file, of a kind that fills every
-// token the label showed filled, stays, and shows that element's sizes now; so does
-// one that fills no token, whose text is the label's. A template naming a shape kept
-// in the file residue is left as its residue gives it: what a shape's tokens show
-// comes with the shapes.
+// and SimpleDraw would then show other tokens as typed than the label does, more or
+// fewer: the element the reference names, or what now has its id, no longer fills
+// the tokens the label showed filled, or fills one the label showed as typed. The
+// text keeps the label's text as typed, with no reference, so SimpleDraw shows what
+// the label showed, and is listed as a label whose sizes are now fixed text. A
+// template that shows the label's tokens as typed, no more and no fewer, stays: its
+// element resized, it shows the new sizes; one that fills no token shows the label's
+// text with or without its element. A template naming a shape kept in the file
+// residue is left as its residue gives it: what a shape's tokens show comes with the
+// shapes.
 function checkReferences (file: JsonObject, rebuilt: ById, madeFrom: ReadonlyMap<string, MadeFrom>, notes: RebuildNotes): void {
   if (refusals(file).length > 0) return
   const ctx = tokenContext(loadView(file).view)
@@ -710,10 +716,10 @@ function checkReferences (file: JsonObject, rebuilt: ById, madeFrom: ReadonlyMap
     if (el !== undefined && isShape(el)) continue
     const label = core.content as string
     const shown = shownContent(t, ctx)
-    if (tokensShownAsTyped(shown) <= tokensShownAsTyped(label)) continue
+    if (sameTokens(tokensShownAsTyped(shown), tokensShownAsTyped(label))) continue
     t.content = label
     delete t.reference
-    notes.changed.push(from.id)
+    notes.sizesFixed.push(from.id)
   }
 }
 
@@ -775,6 +781,7 @@ export function rebuild (read: ReadOfp): { file: JsonObject, notes: RebuildNotes
     conflicts: [],
     failed: [],
     attachmentsRemoved: [],
+    sizesFixed: [],
     notConverted: unlandedOfpElements(read.doc),
     rotationsTooLarge: [],
     notCarried: notCarried(read.asRead),

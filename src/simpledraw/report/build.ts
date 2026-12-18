@@ -371,6 +371,7 @@ function found (notes: RebuildNotes, asRead: JsonObject): Found[] {
   if (notes.changed.length > 0) add({ key: 'changed-by-another-tool', ids: notes.changed.map(id => ({ id })) })
   const restored = [...notes.conflicts.map(c => c.other), ...notes.failed.map(f => f.carrier)]
   if (restored.length > 0) add({ key: 'not-restored', ids: restored.map(id => ({ id })) })
+  if (notes.sizesFixed.length > 0) add({ key: 'sizes-fixed', ids: notes.sizesFixed.map(id => ({ id })) })
 
   const stale = new Set(notes.staleGuarded.map(p => {
     const key = parsePointer(p)[0]

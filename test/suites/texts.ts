@@ -216,39 +216,66 @@ function tokenCase (units: string): Case {
       check(t2.content === 'Bed' && t2.reference === undefined, `the edited label is ${show(t2)}, expected its new text and no reference`)
       check(back2.notes.changed.includes('t-TkItem0001'), `the edited label is not listed as changed: ${show(back2.notes.changed)}`)
 
-      // Another tool deletes the element a label's tokens read, gives it another id,
-      // or makes the door a window, and leaves the label alone: the template would
-      // show tokens as typed that the label shows filled in. The label's text comes
-      // back as typed instead, with no reference, and is listed as changed.
+      // Another tool changes the element a label's tokens read, or what has its id,
+      // and leaves the label alone, so that the template would show other tokens as
+      // typed than the label does: fewer, where the element now fills a token the
+      // label showed as typed, or more, where it no longer fills one the label showed
+      // filled in. The label's text comes back as typed instead, with no reference,
+      // and is listed as a label whose sizes are now fixed text, not as changed.
       const items = (d: JsonObject): JsonObject[] => d.items as JsonObject[]
       const openings = (d: JsonObject): JsonObject[] => d.openings as JsonObject[]
+      const remade = (d: JsonObject, id: string, kind: string): void => {
+        const o = openings(d).find(x => x.id === id)!
+        for (const k of Object.keys(o)) if (!['id', 'wall', 'position', 'width', 'anchor'].includes(k)) delete o[k]
+        o.kind = kind
+      }
       const itemText = `W ${v.w} L ${v.l} H ${v.l} A {a}`
       const doorText = `D ${v.door} x ${v.doorH} {l}`
+      const windowText = `${v.win} {h} {w} \\ {w`
       for (const [what, change, id, want] of [
         ['its bed deleted', (d: JsonObject) => { d.items = items(d).filter(x => x.id !== 'i-TkBed00001') }, 't-TkItem0001', itemText],
         ['its bed given another id', (d: JsonObject) => { items(d).find(x => x.id === 'i-TkBed00001')!.id = 'i-TkBedOther' }, 't-TkItem0001', itemText],
         ['its door deleted', (d: JsonObject) => { d.openings = openings(d).filter(x => x.id !== 'li-TkDoor0001') }, 't-TkDoor0001', doorText],
-        ['its door made a window', (d: JsonObject) => {
-          const o = openings(d).find(x => x.id === 'li-TkDoor0001')!
-          for (const k of Object.keys(o)) if (!['id', 'wall', 'position', 'width', 'anchor'].includes(k)) delete o[k]
-          o.kind = 'window'
-        }, 't-TkDoor0001', doorText]
+        ['its door made a window', (d: JsonObject) => { remade(d, 'li-TkDoor0001', 'window') }, 't-TkDoor0001', doorText],
+        // A door fills the `{h}` the window's label shows as typed.
+        ['its window made a door', (d: JsonObject) => { remade(d, 'li-TkWindow01', 'door') }, 't-TkWindow01', windowText],
+        // The reference named nothing, so the label shows `{w}` as typed; a bed now
+        // has that id and would fill it.
+        ['a bed given the id its reference names', (d: JsonObject) => {
+          const { extensions: _, ...b } = items(d).find(x => x.id === 'i-TkBed00001')!
+          items(d).push({ ...b, id: 'i-TkNothere1' })
+        }, 't-TkMissing1', '{w} {']
       ] as const) {
         const doc = ofpOf(r)
         change(doc)
         const b = importing(doc, `the token drawing with ${what}`)
         const t = textOf(b.simpledraw, id)
         check(t.content === want && t.reference === undefined, `with ${what}, ${id} is ${show({ content: t.content, reference: t.reference })}, expected ${show(want)} and no reference`)
-        check(b.notes.changed.includes(id), `with ${what}, ${id} is not listed as changed: ${show(b.notes.changed)}`)
+        check(b.notes.sizesFixed.includes(id), `with ${what}, ${id} is not listed with sizes now fixed: ${show(b.notes.sizesFixed)}`)
+        check(!b.notes.changed.includes(id), `with ${what}, ${id} is listed as changed: ${show(b.notes.changed)}`)
       }
+      // Such a label keeps its other residue entries (here a colour OFP cannot
+      // hold), and the report says what happened to it.
+      const red = roundTrip('a red label naming a bed', drawing({
+        items: [bed('i-TkRed00001', 0, 0)],
+        texts: [text('t-TkRed00001', 0, 2, 'Bed {w}', { reference: 'i-TkRed00001', color: 'red' })]
+      }))
+      const rd = ofpOf(red)
+      rd.items = []
+      const rb = importOfp(rd)
+      if (!rb.ok) fail(`a red label with its bed deleted: the import failed: ${rb.reason}`)
+      const rt = textOf(rb.simpledraw, 't-TkRed00001')
+      sameJson('a red label with its bed deleted', { content: rt.content, reference: rt.reference ?? null, color: rt.color ?? null }, { content: 'Bed 1.4 m', reference: null, color: 'red' })
+      const fixedLine = '  1 label whose sizes are now fixed text, because the element it read was changed or removed\n      t-TkRed00001\n'
+      check(rb.reportText.includes(fixedLine) && !rb.reportText.includes('changed by another tool'), `a red label with its bed deleted is reported as:\n${rb.reportText}`)
       // A template that fills no token shows the label's text with or without its
       // element, so it comes back with its bed deleted.
       const gone = ofpOf(r)
       gone.items = items(gone).filter(x => x.id !== 'i-TkBed00001')
       const bg = importing(gone, 'the token drawing with its bed deleted')
       const tu = textOf(bg.simpledraw, 't-TkUnknown1')
-      check(tu.content === '{x}{sl}{wl}{W}' && tu.reference === 'i-TkBed00001' && !bg.notes.changed.includes('t-TkUnknown1'),
-        `with its bed deleted, t-TkUnknown1 is ${show(tu)}, listed as changed: ${String(bg.notes.changed.includes('t-TkUnknown1'))}`)
+      check(tu.content === '{x}{sl}{wl}{W}' && tu.reference === 'i-TkBed00001' && !bg.notes.changed.includes('t-TkUnknown1') && !bg.notes.sizesFixed.includes('t-TkUnknown1'),
+        `with its bed deleted, t-TkUnknown1 is ${show(tu)}, listed: ${show([bg.notes.changed, bg.notes.sizesFixed])}`)
       // A template naming a shape kept whole in the file residue (here a bed of no
       // width, kept whole, which the file is then edited to make an oblong) is left
       // as its residue gives it: a shape's tokens come with the shapes.
@@ -395,6 +422,22 @@ function attachedItemMoved (): Case {
       const t = textOf(back.simpledraw, 't-MvLabel001')
       sameJson('the label after its bed moved', { x: t.x, y: t.y, attachment: t.attachment, color: t.color ?? null }, { x: 2.5, y: 2, attachment: attach('i-MvBed00001', 0.5, -1), color: null })
       check(!back.notes.changed.includes('t-MvLabel001'), `the label is listed as changed: ${show(back.notes.changed)}`)
+
+      // Another tool adds a view, or a worktop, with the bed's id. An attachment
+      // names the first element with its id, views taken before items and items
+      // before worktops: under a view the label is not converted yet; under a
+      // worktop it stays attached to the bed.
+      const viewed = ofpOf(r)
+      viewed.views = [...(viewed.views as JsonObject[]), { id: 'i-MvBed00001' }]
+      const vb = importing(viewed, 'the moved-item drawing with a view of the bed\'s id')
+      check(vb.notes.notConverted.some(n => n.id === 't-MvLabel001'), `with a view of the bed's id, the label is not listed as not converted: ${show(vb.notes.notConverted)}`)
+      check(!textsOf(vb.simpledraw).some(x => x.id === 't-MvLabel001'), 'with a view of the bed\'s id, the label was converted')
+      const topped = ofpOf(r)
+      topped.worktops = [{ id: 'i-MvBed00001', polygon: { outer: [[3, 3], [4, 3], [4, 4], [3, 4]] }, elevation: 0.9 }]
+      const tb = importing(topped, 'the moved-item drawing with a worktop of the bed\'s id')
+      const tt = textOf(tb.simpledraw, 't-MvLabel001')
+      sameJson('the label with a worktop of the bed\'s id', { x: tt.x, y: tt.y, attachment: tt.attachment }, { x: 0.5, y: -1, attachment: attach('i-MvBed00001', 0.5, -1) })
+      check(!tb.notes.notConverted.some(n => n.id === 't-MvLabel001'), `with a worktop of the bed's id, the label is listed as not converted: ${show(tb.notes.notConverted)}`)
 
       // The item panel's label, attached to its bed and naming it, with a token:
       // when another tool moves the bed, or resizes it, the template and the

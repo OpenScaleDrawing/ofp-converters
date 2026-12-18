@@ -153,6 +153,7 @@ export const IMPORT_KINDS: readonly ImportKind[] = [
   // ---- Lost: what SimpleDraw's own extension could not give back ---------------------------
   element('changed-by-another-tool', L, 'element changed by another tool: its SimpleDraw-only detail was not restored', 'elements changed by another tool: their SimpleDraw-only detail was not restored'),
   element('not-restored', L, 'element whose SimpleDraw-only detail could not be restored', 'elements whose SimpleDraw-only detail could not be restored'),
+  element('sizes-fixed', L, 'label whose sizes are now fixed text, because the element it read was changed or removed', 'labels whose sizes are now fixed text, because the elements they read were changed or removed'),
   file('header-changed', L, 'The drawing\'s {detail} was changed by another tool; its original form was not restored'),
   file('header-changed-several', L, 'The drawing\'s {detail} were changed by another tool; their original form was not restored'),
   element('residue-elements-dropped', L, 'SimpleDraw-only element dropped, because another tool removed what it was on', 'SimpleDraw-only elements dropped, because another tool removed what they were on'),

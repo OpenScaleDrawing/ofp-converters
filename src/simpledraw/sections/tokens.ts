@@ -108,8 +108,8 @@ function tokenValue (token: string, el: JsonObject, ctx: TokenContext): number |
 const TOKEN = /^\{(sl|sr|w|l|h|a|p|b|t|s)\}/
 const TOKENS = /\{(sl|sr|w|l|h|a|p|b|t|s)\}/g
 
-// How many tokens a shown text holds as typed.
-export const tokensShownAsTyped = (shown: string): number => shown.match(TOKENS)?.length ?? 0
+// The tokens a shown text holds as typed, in order.
+export const tokensShownAsTyped = (shown: string): string[] => shown.match(TOKENS) ?? []
 
 // A text's content as SimpleDraw shows it. Without a reference it is shown as
 // typed. With one, `\{` shows `{` and `\\` shows `\`, and each token with a value

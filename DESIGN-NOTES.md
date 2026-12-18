@@ -828,10 +828,10 @@ SimpleDraw shows it now, in the drawing's units, and `L` is counted on that. The
 template and the reference come back through the residue, which applies while the
 label is unchanged: another tool that resizes the item gets the tokens refilled by
 SimpleDraw, and one that retypes the label keeps its own text, with no tokens.
-They do not come back where SimpleDraw would then show more tokens as typed than
-the label does, which is what happens when another tool deletes the element, gives
-it another id, or puts an element of another kind under its id: the text keeps the
-label's text, with no reference, and is listed as changed. Every token value is
+They come back only where SimpleDraw would then show exactly the tokens as typed
+that the label does, no more and no fewer. Otherwise the text keeps the label's
+text, with no reference, so SimpleDraw shows what the label showed, and the report
+lists it as a label whose sizes are now fixed text. Every token value is
 rounded by one function, `tokenRound`; SimpleDraw's own rule at half-way values is
 not known. Areas, perimeters and a trapezoid's sides are read from a shape's
 outline and come with the shapes.
