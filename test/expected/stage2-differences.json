@@ -1192,6 +1192,13 @@
   {
     "sample": "17",
     "direction": "export",
+    "element": "i-QMGoyCBgNh",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, a bed's carcass: #D8B589, which no 3D style key feeds, SimpleDraw's slot defaults; the bed stores frame and mattress colours, and no carcass colour); stage 2 wrote the stored frame colour #654321"
+  },
+  {
+    "sample": "17",
+    "direction": "export",
     "element": "i-ZtMp3HimXH",
     "field": "finish",
     "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"

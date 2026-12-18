@@ -686,8 +686,10 @@ export default function suite (s: SuiteContext): Case[] {
     {
       // The Listed kinds an item is counted under: a hob's burners with 2, 4 or 5
       // rings and not with 3; an appliance's mark only when it shows something; a
-      // part colour other than the type's primary, a hob's body among them, but not
-      // a unit's own worktop colour; and a hob's surface colour is its finish.
+      // part colour other than the type's primary, but not a unit's own worktop
+      // colour, nor a key that is none of the type's slots (a hob's body, an
+      // oven's drum), which nothing draws; and a hob's surface colour is its
+      // finish.
       id: 'items/listed-kinds',
       run (c) {
         const r = roundTrips(drawing([
@@ -698,6 +700,9 @@ export default function suite (s: SuiteContext): Case[] {
           item('i-LkHob00006', 'stovetop', 4, 0, 0.6, 0.6, { rings: 0, colors3d: { body: '#654321' } }),
           item('i-LkOven0001', 'oven', 0, 2, 0.6, 0.6, { applianceId: 'text', text: '' }),
           item('i-LkOven0002', 'oven', 1, 2, 0.6, 0.6, { applianceId: 'text', text: 'O' }),
+          item('i-LkOven0003', 'oven', 2, 2, 0.6, 0.6, { colors3d: { drum: '#654321' } }),
+          item('i-LkOven0004', 'oven', 4, 2, 0.6, 0.6, { colors3d: { trim: '#654321', drum: '#123456' } }),
+          item('i-LkBed00001', 'bed', 6, 2, 1.4, 2, { colors3d: { frame: '#654321' } }),
           cabinet('i-LkUnit0001', 3, 2, { colors3d: { worktop: '#ff0000' } }),
           item('i-LkShlv0001', 'shelves', 0, 4, 0.8, 0.3, { boards: 3 }),
           item('i-LkShlv0002', 'shelves', 1, 4, 0.8, 0.3, { drawers: 3 }),
@@ -708,12 +713,14 @@ export default function suite (s: SuiteContext): Case[] {
         ]), 'listed kinds')
         check(show(kept(r, 'with burners')) === show(['i-LkHob00002', 'i-LkHob00004', 'i-LkHob00005']), `hob burners: ${show(r.report.sections[1].lines)}`)
         check(show(kept(r, 'appliance mark')) === show(['i-LkOven0002']), `appliance marks: ${show(r.report.sections[1].lines)}`)
-        check(show(kept(r, 'with 3D detail')) === show(['i-LkHob00006', 'i-LkShlv0001', 'i-LkSide0001', 'i-LkDraw0001']), `3D detail: ${show(r.report.sections[1].lines)}`)
+        check(show(kept(r, 'with 3D detail')) === show(['i-LkOven0004', 'i-LkBed00001', 'i-LkShlv0001', 'i-LkSide0001', 'i-LkDraw0001']), `3D detail: ${show(r.report.sections[1].lines)}`)
         check(kept(r, 'other SimpleDraw-only detail').length === 0, `the catch-all: ${show(r.report.sections[1].lines)}`)
         sameJson('the hob in its own surface colour', coreOf(r, 'i-LkHob00005').finish, { color: '#123456' })
-        // A hob draws no body: its surface keeps its default, black.
+        // A hob draws no body: its surface keeps its default, black. A bed's finish is
+        // its carcass, so a frame colour leaves it at the default wood.
         sameJson('the hob with a body colour', coreOf(r, 'i-LkHob00006').finish, { color: '#000000' })
-        c.count(6)
+        sameJson('the bed with a frame colour', coreOf(r, 'i-LkBed00001').finish, { color: '#d8b589' })
+        c.count(7)
       }
     },
     {
@@ -733,7 +740,7 @@ export default function suite (s: SuiteContext): Case[] {
           item('i-SvBath0001', 'bath', 0, 0, 0.8, 1.7, { colors3d: { body: 'white' } }),
           item('i-SvBath0002', 'bath', 2, 0, 0.8, 1.7, { colors3d: { body: '#ffffff' } }),
           item('i-SvBath0003', 'bath', 4, 0, 0.8, 1.7, { colors3d: { body: 'White' } }),
-          item('i-SvBed00001', 'bed', 6, 0, 1.4, 2, { colors3d: { frame: '#D8B589' } }),
+          item('i-SvBed00001', 'bed', 6, 0, 1.4, 2, { colors3d: { carcass: '#D8B589' } }),
           item('i-SvSofa0001', 'sofa', 0, 3, 2, 0.9, { colors3d: { upholstery: 'SaddleBrown' } }),
           item('i-SvWard0001', 'wardrobe', 3, 3, 1.5, 0.65, { doors: 2, doorType: 'hinged', colors3d: { carcass: '#D8B589' } }),
           cabinet('i-SvUnit0001', 0, 6, { colors3d: { door: 'grey' } }),
@@ -914,7 +921,7 @@ export default function suite (s: SuiteContext): Case[] {
         sameJson('a mirrored cupboard', rebuilt(back.simpledraw, 'i-RbCupb0001'), sd('i-RbCupb0001', 'cupboard', { doors: 1, doorWidth: 0.9, doorType: 'hinged', hinge: 'right' }))
         sameJson('a bath', rebuilt(back.simpledraw, 'i-RbBath0001'), sd('i-RbBath0001', 'bath', {}, { width: 0.8, length: 1.7, angle: Math.PI / 2 }))
         sameJson('a bed in the default wood', rebuilt(back.simpledraw, 'i-RbBed00001'), sd('i-RbBed00001', 'bed', {}))
-        sameJson('a bed in another colour, turned', rebuilt(back.simpledraw, 'i-RbBed00002'), sd('i-RbBed00002', 'bed', { colors3d: { frame: '#112233' } }, { angle: -Math.PI / 2 }))
+        sameJson('a bed in another colour, turned', rebuilt(back.simpledraw, 'i-RbBed00002'), sd('i-RbBed00002', 'bed', { colors3d: { carcass: '#112233' } }, { angle: -Math.PI / 2 }))
         sameJson('a wall cabinet at the default height', rebuilt(back.simpledraw, 'i-RbWall0001'), sd('i-RbWall0001', 'wallCabinet', { doors: 1, doorType: 'hinged' }))
         sameJson('a wall cabinet higher, shorter', rebuilt(back.simpledraw, 'i-RbWall0002'), sd('i-RbWall0002', 'wallCabinet', { doors: 1, doorType: 'hinged', height: 0.6, base: 1.5 }))
         // The sideboard tool's three doors 0.35 m wide; a bed has no hinge, so its

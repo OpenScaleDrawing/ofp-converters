@@ -237,12 +237,30 @@ export function resolvedBase (it: JsonObject, ctx: ItemContext): number {
 export const PRIMARY_SLOT: Readonly<Record<string, string>> = {
   bath: 'body', shower: 'body', toilet: 'body', sink: 'body', oven: 'body', fridgeFreezer: 'body', dishwasher: 'body',
   washingMachine: 'body', tumbleDryer: 'body', extractorHood: 'body',
-  bed: 'frame',
+  bed: 'carcass',
   sideTable: 'carcass', wardrobe: 'carcass', shelves: 'carcass', cupboard: 'carcass', sideboard: 'carcass', drawers: 'carcass',
   sofa: 'upholstery', armchair: 'upholstery',
   table: 'surface', coffeeTable: 'surface', stovetop: 'surface',
   kitchenCabinet: 'door', wallCabinet: 'door', kitchenSink: 'door'
 }
+
+// Every colour slot a type has, for the types whose slots the format lists in
+// full; a key that is none of them is drawn by nothing. Types not here may have
+// slots beyond their primary one.
+const SLOTS: Readonly<Record<string, readonly string[]>> = {
+  bath: ['body'], shower: ['body'], toilet: ['body'], sink: ['body'],
+  table: ['surface'], stovetop: ['surface'],
+  oven: ['body', 'trim', 'window'],
+  fridgeFreezer: ['body'],
+  dishwasher: ['body', 'controls'],
+  washingMachine: ['body', 'controls', 'drum', 'rim'],
+  tumbleDryer: ['body', 'trim'],
+  extractorHood: ['body', 'grill']
+}
+
+// Whether a `colors3d` key may be one of a type's colour slots: it is one of the
+// type's listed slots, or the type's slots are not listed in full.
+export const mayBeSlot = (t: string, key: string): boolean => !Object.hasOwn(SLOTS, t) || SLOTS[t].includes(key)
 
 const SANITARYWARE = new Set(['bath', 'shower', 'toilet', 'sink'])
 const KITCHEN_UNITS = new Set(['kitchenCabinet', 'wallCabinet', 'kitchenSink'])
@@ -386,7 +404,7 @@ export function itemListed (it: JsonObject): string[] {
   if (isUnknownType(t)) out.push('unknown items')
   if (drawnDifferently(it)) out.push('items')
   const colours = isJsonObject(a.colors3d) ? Object.keys(a.colors3d) : []
-  if (colours.some(s => s !== PRIMARY_SLOT[t] && s !== 'worktop') || (Object.hasOwn(COUNT_TYPES, t) && a[COUNT_TYPES[t]] !== undefined)) out.push('3D detail')
+  if (colours.some(s => s !== PRIMARY_SLOT[t] && s !== 'worktop' && mayBeSlot(t, s)) || (Object.hasOwn(COUNT_TYPES, t) && a[COUNT_TYPES[t]] !== undefined)) out.push('3D detail')
   return out
 }
 

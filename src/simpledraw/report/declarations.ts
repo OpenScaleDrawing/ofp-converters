@@ -23,7 +23,7 @@ import { roundAngle } from '../../util/round.ts'
 import { isElementArray } from '../load.ts'
 import { atNegativePosition, minLeaves, windowInset } from '../sections/openings.ts'
 import { widthOf } from '../sections/walls.ts'
-import { HOOD_MAX_BASE, PRIMARY_SLOT, UNIT_MIN_HEIGHT, chairsOf, drawnAtFixedHeight, drawnDifferently, unitCoreHeight } from '../sections/items.ts'
+import { HOOD_MAX_BASE, PRIMARY_SLOT, UNIT_MIN_HEIGHT, chairsOf, drawnAtFixedHeight, drawnDifferently, mayBeSlot, unitCoreHeight } from '../sections/items.ts'
 import { ITEM_DEFAULT_TOLERANCE, LENGTH_EPSILON } from '../constants.ts'
 import { footprintOf, sameFootprint, treadsOf } from '../sections/stairs.ts'
 
@@ -515,8 +515,15 @@ export const DECLARATIONS: readonly Declaration[] = [
       return isJsonObject(v) && !Object.hasOwn(v, 'treads') ? notListed(NOT_READ) : undefined
     }
     if (slot === 'worktop') return e.noWorktop === true ? kind('3D detail') : notListed(`${ELSEWHERE}: the worktop's finish`)
-    if (slot === undefined) return defaultItemColours(e) || emptyColours(e) ? undefined : kind('3D detail')
-    if (slot !== PRIMARY_SLOT[itemType(e) ?? '']) return kind('3D detail')
+    // A key that is none of the type's slots is drawn by nothing.
+    const t = itemType(e) ?? ''
+    if (slot === undefined) {
+      if (defaultItemColours(e) || emptyColours(e)) return undefined
+      const v = loadedAt(e)
+      const keys = isJsonObject(v) ? Object.keys(v) : []
+      return keys.length > 0 && keys.every(k => !mayBeSlot(t, k)) ? notListed(NOT_READ) : kind('3D detail')
+    }
+    if (slot !== PRIMARY_SLOT[t]) return mayBeSlot(t, slot) ? kind('3D detail') : notListed(NOT_READ)
     return undefined
   }), '3D detail'),
   row('item/counts-3d', when(e => isItem(e, ...Object.keys(COUNT_TYPES)) && keyIs(e, 'drawers', 'boards'), e =>
