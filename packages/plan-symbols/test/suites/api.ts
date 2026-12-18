@@ -11,10 +11,12 @@ const EXPORTS = [
   'drawDoor',
   'drawOfpCompass',
   'drawOfpOpening',
+  'drawOfpScaleBar',
   'drawOfpStair',
   'drawStair',
   'drawWindow',
   'drawingBounds',
+  'formatScaleBarLabels',
   'offsetForSide',
   'writeSvgDocument',
   'writeSvgFragment'

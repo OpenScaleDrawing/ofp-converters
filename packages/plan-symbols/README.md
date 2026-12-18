@@ -1,14 +1,14 @@
 # @open-scale-drawing/plan-symbols
 
-Plan symbols for floor plans: doors, gates, windows, doorways, stairs and
-compasses, drawn as plain drawing primitives (lines, polylines, arcs, circles, paths and
+Plan symbols for floor plans: doors, gates, windows, doorways, stairs,
+compasses and scale bars, drawn as plain drawing primitives (lines, polylines, arcs, circles, paths and
 text) that any renderer can paint. It has no runtime dependencies and reads
 no file format.
 
 ## Two layers
 
 - **The OpenFloorPlan layer** (`drawOfpOpening`, `drawOfpStair`,
-  `drawOfpCompass`) takes an
+  `drawOfpCompass`, `drawOfpScaleBar`) takes an
   element's OpenFloorPlan properties as the file has them, fills the
   specification's defaults, and reports what it changed or could not draw as
   notes (`{ code, message }`, OpenFloorPlan section 20.2).
@@ -27,7 +27,9 @@ Lengths are metres. Each drawing is in its element's own frame, y up:
   direction of travel up the first segment, +x to the walker's right;
 - a compass: origin at its centre, +y the drawing's 12 o'clock. North is
   already turned inside the symbol, with its text upright, so the caller only
-  translates it to the compass's `position`.
+  translates it to the compass's `position`;
+- a scale bar: origin at the bar's centre, the bar along +x, its labels below
+  it.
 
 **The caller places every drawing.** No input takes a position or a
 direction and no output carries one: the caller applies the gap frame's
@@ -74,13 +76,22 @@ const compass = drawOfpCompass({ size: 0.8, northAngle: 30 })
 // symbol: 'arrow' draws a simple north arrow instead.
 ```
 
+```ts
+import { drawOfpScaleBar, formatScaleBarLabels } from '@open-scale-drawing/plan-symbols'
+
+// 2 m in 4 parts, labelled 0, 0.5, 1, 1.5, 2 m below the bar.
+const bar = drawOfpScaleBar({ length: 2, divisions: 4, units: 'm' })
+// The labels alone, in feet and inches: 0, 1'-7 5/8", 3'-3 3/8", 4'-11", 6'-6 3/4"
+const { labels } = formatScaleBarLabels(2, 4, 'ftIn')
+```
+
 ESM, TypeScript declarations included. In a browser it needs a bundler.
 
 ## What a drawing holds
 
 - `primitives`: lines, polylines, arcs, circles, paths and text, in paint
   order, each with its `part` (`leaf`, `swing`, `glass`, `outline`, `tread`,
-  `travel`, `needle`, …) so a caller can style parts apart, and its `mark` (the parts a
+  `travel`, `needle`, `block`, …) so a caller can style parts apart, and its `mark` (the parts a
   reader sees as one thing share a mark). A shape reaching beyond the
   element's closed outline (a swung leaf, its arc) carries `beyondOutline`.
   A stair line belonging to one segment carries that segment's index, and a

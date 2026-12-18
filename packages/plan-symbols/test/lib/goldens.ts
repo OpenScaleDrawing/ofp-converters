@@ -8,8 +8,8 @@
 import { createHash } from 'node:crypto'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { drawOfpCompass, drawOfpOpening, drawOfpStair, writeSvgDocument } from '../../src/index.ts'
-import type { OfpCompassInput, OfpOpeningInput, OfpStairSegment, Placement, SymbolPaint } from '../../src/index.ts'
+import { drawOfpCompass, drawOfpOpening, drawOfpScaleBar, drawOfpStair, writeSvgDocument } from '../../src/index.ts'
+import type { OfpCompassInput, OfpScaleBarInput, OfpOpeningInput, OfpStairSegment, Placement, SymbolPaint } from '../../src/index.ts'
 import { noSafetyNet } from './check.ts'
 
 export const GOLDEN_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'golden')
@@ -146,6 +146,14 @@ const COMPASSES: Array<[string, OfpCompassInput, SymbolPaint?]> = [
   ['compass arrow north unknown', { size: 0.8, symbol: 'arrow', northAngle: null }]
 ]
 
+const SCALE_BARS: Array<[string, OfpScaleBarInput, SymbolPaint?]> = [
+  ['scale bar 2 m in 4', { length: 2, divisions: 4, units: 'm' }],
+  ['scale bar 2 m in 21 thinned', { length: 2, divisions: 21 }],
+  ['scale bar 10 ft in 2 feet and inches', { length: 3.048, divisions: 2, units: 'ftIn' }],
+  ['scale bar 3 m in 3 no fill no background', { length: 3, divisions: 3 }, { fill: null, background: null }],
+  ['scale bar own labels', { length: 1, divisions: 2, labels: ['0', 'half', 'one metre'] }]
+]
+
 export function goldenCases (): GoldenCase[] {
   const cases = [
     ...OPENINGS.map(([key, o, paint]) => ({
@@ -159,6 +167,10 @@ export function goldenCases (): GoldenCase[] {
     ...COMPASSES.map(([key, input, paint]) => ({
       key,
       render: () => writeSvgDocument(noSafetyNet(drawOfpCompass(input, paint), key), { pixelsPerMetre: 400 })
+    })),
+    ...SCALE_BARS.map(([key, input, paint]) => ({
+      key,
+      render: () => writeSvgDocument(noSafetyNet(drawOfpScaleBar(input, paint), key), { pixelsPerMetre: 200 })
     }))
   ]
   const counts = new Map<string, number>()

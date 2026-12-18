@@ -6,7 +6,7 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { drawDoor, drawOfpCompass, drawOfpOpening, drawOfpStair, drawStair, drawWindow, NOTE_CODES, writeSvgDocument, writeSvgFragment } from '../../src/index.ts'
+import { drawDoor, drawOfpCompass, drawOfpOpening, drawOfpScaleBar, drawOfpStair, drawStair, drawWindow, formatScaleBarLabels, NOTE_CODES, writeSvgDocument, writeSvgFragment } from '../../src/index.ts'
 import type { DashName, OfpStairSegment, PartName, Primitive, StairDrawing, SymbolDrawing } from '../../src/index.ts'
 import { noSafetyNet, rng } from '../lib/check.ts'
 import { coincidences, describeCoincidence } from '../lib/coincidence.ts'
@@ -91,6 +91,49 @@ test('drawOfpCompass: 2,000 seeded random calls', () => {
       ? { fill: pick([null, '#123456', 4]), background: pick([null, '#eeeeee', undefined]), width: pick([0.005, 0.02, -1, Number.NaN, 1e9]), side: pick(['inside', 'outside', 'middle', undefined]), dash: pick(['dashed', 'wavy', undefined]) }
       : undefined
     checkDrawing(drawOfpCompass(input as never, paint as never), `call ${i}: ${JSON.stringify(input)}`)
+  }
+})
+
+const UNIT_VALUES: readonly unknown[] = ['m', 'cm', 'mm', 'ft', 'in', 'ftIn', 'yd', '', 3, null]
+
+test('drawOfpScaleBar: 2,000 seeded random calls', () => {
+  const { pick, chance, random } = picker(18)
+  for (let i = 0; i < CALLS; i++) {
+    const wild = (sane: () => unknown, p = 0.1): unknown => chance(p) ? pick(WILD) : sane()
+    const divisions = chance(0.02) ? pick([1e9, 1000, 5000]) : chance(0.8) ? wild(() => pick([1, 2, 3, 4, 5, 10, 21, 100, 2.5, 0.3])) : undefined
+    let input: unknown = {
+      length: chance(0.02) ? pick([1e6, 1e12, 1e-300, 5e-7]) : wild(() => pick([0.01, 0.3, 1, 2, 3.048, 10, 100])),
+      divisions,
+      units: chance(0.6) ? pick(UNIT_VALUES) : undefined,
+      displayUnits: chance(0.4) ? pick(UNIT_VALUES) : undefined,
+      labels: chance(0.2)
+        ? pick([undefined, 'x', [1, 2], Array.from({ length: Math.floor(random() * 6) }, (_, k) => `L${k}`), Array.from({ length: chance(0.1) ? 100_000 : 5 }, () => 'x')])
+        : undefined
+    }
+    if (chance(0.01)) input = pick([undefined, null, 3, 'bar', []])
+    const paint = chance(0.3)
+      ? { fill: pick([null, '#123456', 4]), background: pick([null, '#eeeeee', undefined]), width: pick([0.005, 0.02, -1, Number.NaN, 1e9]), side: pick(['inside', 'middle', undefined]), dash: pick(['dashed', 'wavy', undefined]) }
+      : undefined
+    const label = `call ${i}: ${String(JSON.stringify(input)).slice(0, 400)}`
+    const d = drawOfpScaleBar(input as never, paint as never)
+    checkDrawing(d, label)
+    assert.ok(d.primitives.filter(p => p.kind === 'text').length <= 1001, `${label}: labels`)
+  }
+})
+
+test('formatScaleBarLabels: 2,000 seeded random calls', () => {
+  const { pick, chance } = picker(19)
+  for (let i = 0; i < CALLS; i++) {
+    const wild = (sane: () => unknown, p = 0.15): unknown => chance(p) ? pick(WILD) : sane()
+    const args = [
+      wild(() => pick([1e-9, 0.01, 0.3, 2, 3.048, 1e5, 1e6, 1e12])),
+      wild(() => pick([1, 2, 3, 4, 20, 21, 1000, 1e9, 2.5])),
+      pick(UNIT_VALUES)
+    ]
+    const label = `call ${i}: ${JSON.stringify(args)}`
+    const out = formatScaleBarLabels(...(args as [number, number, string]))
+    assert.ok(Array.isArray(out.labels) && out.labels.length <= 1001 && out.labels.every(s => typeof s === 'string' && !/NaN|Infinity|undefined/.test(s)), label)
+    assert.ok(out.notes.every(n => NOTE_CODES.includes(n.code) && n.code !== 'internal-error'), `${label}: ${JSON.stringify(out.notes)}`)
   }
 })
 

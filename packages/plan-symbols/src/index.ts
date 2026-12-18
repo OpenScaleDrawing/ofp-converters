@@ -6,6 +6,7 @@ export type {
   Bounds, SymbolDrawing, StairDrawing, NoteCode, Note,
   SymbolPaint,
   OpeningKind, OfpOpeningInput, OfpStairSegment, OfpStairInput, OfpCompassInput,
+  LengthUnit, OfpScaleBarInput,
   DoorKind, DoorParams, WindowOperation, WindowParams, StairParams, StairSegment,
   SvgFragmentOptions
 } from './types.ts'
@@ -17,6 +18,7 @@ export { drawWindow } from './opening/window.ts'
 export { drawOfpStair } from './stair/ofp.ts'
 export { drawStair } from './stair/stair.ts'
 export { drawOfpCompass } from './ofp/compass.ts'
+export { drawOfpScaleBar, formatScaleBarLabels } from './ofp/scale-bar.ts'
 export { drawingBounds } from './bounds.ts'
 export { writeSvgFragment, writeSvgDocument } from './svg.ts'
 export { offsetForSide } from './side.ts'

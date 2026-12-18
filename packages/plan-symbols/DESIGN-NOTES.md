@@ -272,6 +272,53 @@ SimpleDraw's compass rose (`compass-rose.ts`, by role), or the north arrow
   circle, now at `r` stroked inside rather than at `0.96 r` centred, which
   writes the same line at the default pen.
 
+## Scale bars
+
+`drawOfpScaleBar` draws OFP 11.2's bar with the format's own scale-bar
+definition (`ofp-scale-bar.ts`, not SimpleDraw's, whose blocks follow its own
+bucketing) and adds the labels itself.
+
+- **Size.** The bar is `length` along x about its centre (OFP's `length` is
+  the definition's `width`), and `length / 40` deep (`δ`): OFP stores no
+  depth, and a fortieth reads as a bar at any length. `divisions` equal
+  blocks, the first and every other one filled; no separator. The outline is
+  inside, by the bar's own pen, `0.05 δ`, marked `artwork`, so it scales with
+  the bar as SimpleDraw's does.
+- **Inputs.** `length` must be a positive finite number (clamped to 1e6 m),
+  or nothing is drawn. `divisions` is optional: absent 4; not finite or below
+  0.5, 4 with `invalid-value`; otherwise rounded (`invalid-value` if that
+  changed it) and capped at 1000 (`count-capped`). Units are
+  `units ?? displayUnits ?? 'm'`, an unknown value of either skipped to the
+  next with `unknown-value`.
+- **Labels** sit at the boundaries, their middles `0.9` em below the bar, em
+  `1.2 δ`, anchored at their middle, in the stroke colour. That em is a taste
+  choice, not a port: SimpleDraw's `1.2 δ` is a glyph height, from which it
+  derives a larger em, so these labels are about two-thirds of SimpleDraw's
+  size. Labels are part of the drawing's bounds. The caller's own `labels`
+  are used when there is one string per boundary; otherwise they are ignored
+  with `labels-ignored` (and a list over 1001 entries is not read, with
+  `count-capped`) and the labels formatted.
+- **The label rule** (`formatScaleBarLabels`, public) works in whole
+  nanometres, because binary floating point defeats decimal ties
+  (`1.005 * 100` is `100.49999999999999`): each boundary is rounded to the
+  unit's step (0.01 m, 0.1 cm, 1 mm, 0.01 ft, 0.1 in, 1/8 in), a half
+  rounding up; while two labels are equal the step is made ten times finer
+  (feet and inches: halved, down to 1/64 in), at most three times. Decimal
+  units drop trailing zeros and write the unit once, after the last label
+  (`2 m`); `ft` is decimal feet. Feet and inches carry exactly and reduce
+  their fractions: `0`, `5'`, `7 5/8"`, `5/8"`, `1'-7 5/8"`, `4'-11"`,
+  `1'-0 1/8"`.
+- **Thinning** generalises SimpleDraw's fit rule. A label's width is
+  estimated as for bounds; two labels touch when their middles are closer
+  than half their widths' sum plus 0.8 em. Every k-th boundary is kept, for
+  the smallest k at which no two kept labels touch, the last always kept and
+  the one before it dropped if those two touch; failing every k, only the two
+  ends. No note: it is a drawing choice. SimpleDraw goes straight to the two
+  ends; stepping k keeps more labels.
+- **Differences from svg-renderer**, for its maintainers: it rounds imperial
+  lengths to 1/16 in where this rule uses 1/8 in, and caps divisions at 100
+  where this caps at 1000.
+
 ## Openings: reading OpenFloorPlan's properties
 
 The OpenFloorPlan layer maps an opening onto the generic door or window and
@@ -491,11 +538,12 @@ tread lines.
 `npm run review-page` writes `review/index.html`: every opening operation
 closed, half and fully open, both swing sides and hinge ends, one to four
 leaves, each leaf construction, the particular cases, openings in thick,
-thin and zero walls, windows in their walls, the staircases, and the
-compasses (the rose and the north arrow at several north angles and with north
-unknown), each drawn at line widths 0.005, 0.01 and 0.02 m, with 1 px lines
+thin and zero walls, windows in their walls, the staircases, the compasses
+(the rose and the north arrow at several north angles and with north
+unknown), and scale bars in every unit, thinned and with the caller's
+labels, each drawn at line widths 0.005, 0.01 and 0.02 m, with 1 px lines
 that do not scale, and (openings) inside a dark wall band as the renderer
-draws walls, or (compasses) with no fill and no background. How close
+draws walls, or (compasses and scale bars) with no fill and no background. How close
 neighbouring lines may sit is judged there: 0.02 m is outside what is
 guaranteed, and at coarse widths neighbouring lines may merge, as on any plan
 drawn with a coarse pen. CI writes and keeps the page even when a test

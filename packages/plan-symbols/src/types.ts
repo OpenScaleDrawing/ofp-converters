@@ -303,6 +303,26 @@ export interface OfpCompassInput {
   northAngle: number | null
 }
 
+/** OpenFloorPlan's display units (OFP 3.2). */
+export type LengthUnit = 'm' | 'cm' | 'mm' | 'ft' | 'in' | 'ftIn'
+
+/** A scale bar (OFP 11.2). `position` is not an input: the caller places the
+ *  drawing at it. */
+export interface OfpScaleBarInput {
+  /** The bar's length along x. */
+  length: number
+  /** Default 4. */
+  divisions?: number
+  /** Labels are in `units ?? displayUnits ?? 'm'`; an unknown value of
+   *  either is skipped to the next, noted. */
+  units?: string
+  /** The file's top-level `displayUnits`. */
+  displayUnits?: string
+  /** The caller's own labels, one per division boundary (`divisions + 1`,
+   *  at most 1001); otherwise they are formatted. */
+  labels?: readonly string[]
+}
+
 // ---------------------------------------------------------------------------
 // The generic layer: SimpleDraw's settings, each new one defaulting to its look
 

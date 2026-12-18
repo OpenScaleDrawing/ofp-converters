@@ -10,6 +10,7 @@ import type { ItemDefinition } from '../../src/format/define.ts'
 import type { PartChooser } from '../../src/ofp/lower.ts'
 import type { SymbolFamily } from '../../src/ofp/mapping.ts'
 import { compassPart, unknownMarkPart } from '../../src/ofp/compass.ts'
+import { scaleBarPart } from '../../src/ofp/scale-bar.ts'
 
 const DEFINITIONS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'src', 'format', 'definitions')
 
@@ -17,7 +18,8 @@ const DEFINITIONS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)
 export const DEFINITION_USE: Readonly<Record<string, { family: SymbolFamily, partFor: PartChooser }>> = {
   compassRose: { family: 'compass', partFor: compassPart },
   northArrow: { family: 'compass', partFor: compassPart },
-  northUnknown: { family: 'compass', partFor: unknownMarkPart }
+  northUnknown: { family: 'compass', partFor: unknownMarkPart },
+  ofpScaleBar: { family: 'scaleBar', partFor: scaleBarPart }
 }
 
 function isDefinition (x: unknown): x is ItemDefinition<unknown> {

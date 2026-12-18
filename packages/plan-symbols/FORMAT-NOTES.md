@@ -159,5 +159,24 @@ beyond `define.ts`, `format.ts` and their own imports):
 |---|---|---|---|
 | `northArrow`: a shaft, a filled arrowhead and the north label, the rose's pen and label size | `definitions/north-arrow.ts` | `needle`, `needleShaft`, `labels` | `label-em.ts`; `compass-rose.ts` (`COMPASS_ROSE_PEN_PER_RADIUS`) |
 | `northUnknown`: a "?" in the lower-right quarter of a compass's box, drawn over a compass pointing to 12 o'clock | `definitions/north-unknown.ts` | `labels` | none |
+| `ofpScaleBar`: OpenFloorPlan's scale bar (below) | `definitions/ofp-scale-bar.ts` | `background`, `blocks`, `outline` | none |
 
-`compassRose`'s closure is `label-em.ts`. All three are `symbol: true`.
+`compassRose`'s closure is `label-em.ts`. All four are `symbol: true`.
+
+## OpenFloorPlan's scale bar, apart from SimpleDraw's
+
+`definitions/ofp-scale-bar.ts` is a new definition, not a copy of SimpleDraw's
+`scale-bar.ts`. SimpleDraw's chooses its blocks by its own bucketing (a
+subdivided first block, a separator) and draws its own labels; all of that
+stays in SimpleDraw. This one draws a background (`ground`), `divisions` equal
+blocks filled alternately from the first (`ink`), and an outline (`outline`,
+inside, its own pen: `penPerDepth`, default 0.05, of the depth). No separator
+and no labels: each host adds its labels below the bar.
+
+- Parameters follow the format's convention: `width` is the bar's length along
+  x, `length` its depth, and `divisions` a `count` (clamped to 1–1000;
+  lists cannot be parameters, so a host's labels stay outside the definition).
+- **Named apart**: file `ofp-scale-bar.ts`, type `'ofpScaleBar'`, so copying
+  it into SimpleDraw can never overwrite SimpleDraw's `scale-bar.ts` or its
+  type `'scale'`. SimpleDraw adds it as a new type, with layer rows for its
+  three parts, if it wants OpenFloorPlan's bar.

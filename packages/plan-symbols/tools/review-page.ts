@@ -1,18 +1,18 @@
-// Writes review/index.html: every opening, staircase and compass the review
-// needs, each drawn at line widths 0.005, 0.01 and 0.02 m, once with 1 px
-// lines that do not scale, and once inside a dark wall band (openings) or with
-// no fill and no background (compasses), with its OpenFloorPlan input and
-// notes beside it. For a person to look at; CI keeps
-// it as an artefact.
+// Writes review/index.html: every opening, staircase, compass and scale bar
+// the review needs, each drawn at line widths 0.005, 0.01 and 0.02 m, once
+// with 1 px lines that do not scale, and once inside a dark wall band
+// (openings) or with no fill and no background (compasses and scale bars),
+// with its OpenFloorPlan input and notes beside it. For a person to look at;
+// CI keeps it as an artefact.
 
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
-  drawingBounds, drawOfpCompass, drawOfpOpening, drawOfpStair, writeSvgDocument, writeSvgFragment
+  drawingBounds, drawOfpCompass, drawOfpOpening, drawOfpScaleBar, drawOfpStair, writeSvgDocument, writeSvgFragment
 } from '../src/index.ts'
 import type {
-  Bounds, OfpCompassInput, OfpOpeningInput, OfpStairInput, OfpStairSegment, Placement, StairDrawing, SymbolDrawing, SymbolPaint
+  Bounds, OfpCompassInput, OfpOpeningInput, OfpScaleBarInput, OfpStairInput, OfpStairSegment, Placement, StairDrawing, SymbolDrawing, SymbolPaint
 } from '../src/index.ts'
 import { placePoint } from '../src/svg.ts'
 
@@ -297,6 +297,26 @@ const compasses: SymbolRow[] = [
   compassRow('unknown symbol: the rose', { size: 0.8, symbol: 'star', northAngle: 30 })
 ]
 
+const scaleBarRow = (title: string, input: OfpScaleBarInput): SymbolRow =>
+  ({ title, input, draw: paint => drawOfpScaleBar(input, paint) })
+
+const scaleBars: SymbolRow[] = [
+  scaleBarRow('1 m in 4, metres', { length: 1, divisions: 4, units: 'm' }),
+  scaleBarRow('2 m in 4, metres (the specification\'s example)', { length: 2, divisions: 4 }),
+  scaleBarRow('2 m in 3: thirds rounded to 0.01 m', { length: 2, divisions: 3 }),
+  scaleBarRow('10 m in 5, metres', { length: 10, divisions: 5 }),
+  scaleBarRow('2 m in 20: every second label kept', { length: 2, divisions: 20 }),
+  scaleBarRow('2 m in 21: every second, the one before the last dropped', { length: 2, divisions: 21 }),
+  scaleBarRow('0.5 m in 5, centimetres', { length: 0.5, divisions: 5, units: 'cm' }),
+  scaleBarRow('0.3 m in 3, millimetres', { length: 0.3, divisions: 3, units: 'mm' }),
+  scaleBarRow('10 ft in 2, feet and inches', { length: 3.048, divisions: 2, units: 'ftIn' }),
+  scaleBarRow('2 m in 4, feet and inches (from displayUnits)', { length: 2, divisions: 4, displayUnits: 'ftIn' }),
+  scaleBarRow('10 ft in 4, decimal feet', { length: 3.048, divisions: 4, units: 'ft' }),
+  scaleBarRow('1 ft in 4, inches', { length: 0.3048, divisions: 4, units: 'in' }),
+  scaleBarRow('1 m in 2, the caller\'s labels', { length: 1, divisions: 2, labels: ['0', 'half', 'one metre'] }),
+  scaleBarRow('2 m in 100: thinned', { length: 2, divisions: 100 })
+]
+
 function symbolPictures (r: SymbolRow): Picture[] {
   const out: Picture[] = []
   for (const width of [0.005, 0.01, 0.02]) {
@@ -316,6 +336,12 @@ const symbolSections: Array<{ id: string, title: string, note: string, rows: Sym
     title: 'Compasses',
     note: 'Each in a circle of diameter size, centred on the origin, north turned inside the symbol and its text upright. The rose\'s pen is its own (0.08 of its radius), so it does not follow the line width.',
     rows: compasses
+  },
+  {
+    id: 'scale-bars',
+    title: 'Scale bars',
+    note: 'Each along x about its centre, length / 40 deep, labels 1.2 depths high below it. The labels are about two-thirds the size SimpleDraw draws (its 1.2 depths is a glyph height, not an em). The bar\'s pen is its own (0.05 of its depth).',
+    rows: scaleBars
   }
 ]
 

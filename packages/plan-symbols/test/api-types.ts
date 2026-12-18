@@ -9,7 +9,7 @@ import type * as api from '../src/index.ts'
 import type * as format from '../src/format/format.ts'
 import type {
   ArcPrimitive, Bounds, CirclePrimitive, DashName, DoorKind, DoorParams, FillPaint, FillRole, LinePrimitive,
-  Note, NoteCode, OfpCompassInput, OfpOpeningInput, OfpStairInput, OfpStairSegment, OpeningKind, PartName,
+  LengthUnit, Note, NoteCode, OfpCompassInput, OfpOpeningInput, OfpScaleBarInput, OfpStairInput, OfpStairSegment, OpeningKind, PartName,
   PathPrimitive, PathSegment, Placement, PolylinePrimitive, Primitive, ShapePrimitive,
   StairDrawing, StairParams, StairSegment, StrokePaint, StrokeRole, StrokeSide, SvgFragmentOptions, SymbolDrawing,
   SymbolPaint, TextPrimitive, Vec, Weight, WindowOperation, WindowParams
@@ -23,7 +23,7 @@ export type ExportedTypes = [
   Vec, Placement, DashName, StrokePaint, FillPaint, PartName, StrokeSide, StrokeRole, FillRole, Weight,
   LinePrimitive, PolylinePrimitive, ArcPrimitive, CirclePrimitive, PathSegment, PathPrimitive,
   TextPrimitive, ShapePrimitive, Primitive, Bounds, SymbolDrawing, StairDrawing, NoteCode, Note,
-  SymbolPaint, OpeningKind, OfpOpeningInput, OfpStairSegment, OfpStairInput, OfpCompassInput,
+  SymbolPaint, OpeningKind, OfpOpeningInput, OfpStairSegment, OfpStairInput, OfpCompassInput, LengthUnit, OfpScaleBarInput,
   DoorKind, DoorParams, WindowOperation, WindowParams, StairParams, StairSegment, SvgFragmentOptions
 ]
 
@@ -31,6 +31,8 @@ export type Signatures = [
   Assert<Equal<typeof api.drawOfpOpening, (input: OfpOpeningInput, paint?: SymbolPaint) => SymbolDrawing>>,
   Assert<Equal<typeof api.drawOfpStair, (input: OfpStairInput, paint?: SymbolPaint) => StairDrawing>>,
   Assert<Equal<typeof api.drawOfpCompass, (input: OfpCompassInput, paint?: SymbolPaint) => SymbolDrawing>>,
+  Assert<Equal<typeof api.drawOfpScaleBar, (input: OfpScaleBarInput, paint?: SymbolPaint) => SymbolDrawing>>,
+  Assert<Equal<typeof api.formatScaleBarLabels, (length: number, divisions: number, units: string) => { labels: string[], notes: Note[] }>>,
   Assert<Equal<typeof api.drawDoor, (params: DoorParams, paint?: SymbolPaint) => SymbolDrawing>>,
   Assert<Equal<typeof api.drawWindow, (params: WindowParams, paint?: SymbolPaint) => SymbolDrawing>>,
   Assert<Equal<typeof api.drawStair, (params: StairParams, paint?: SymbolPaint) => StairDrawing>>,
@@ -51,6 +53,8 @@ export type RendererShapes = [
   Assert<Equal<TextPrimitive['role'], 'label' | undefined>>,
   Assert<Equal<OfpOpeningInput['wall'], { leftWidth: number, rightWidth: number, height: number }>>,
   Assert<Equal<OfpCompassInput, { size: number, symbol?: string, northAngle: number | null }>>,
+  Assert<Equal<OfpScaleBarInput, { length: number, divisions?: number, units?: string, displayUnits?: string, labels?: readonly string[] }>>,
+  Assert<Equal<LengthUnit, 'm' | 'cm' | 'mm' | 'ft' | 'in' | 'ftIn'>>,
   Assert<Equal<OfpOpeningInput['jambs'], { start?: boolean, end?: boolean } | undefined>>
 ]
 
