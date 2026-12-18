@@ -433,11 +433,11 @@ export function rebuiltOpeningListed (o: JsonObject, li: JsonObject, wall: JsonO
   const host: Host = { start: wall.start as unknown as Vec, end: wall.end as unknown as Vec, outside: widthOf(wall.leftWidth), inside: widthOf(wall.rightWidth) }
   if (headAboveWall(li, ctx) || belowLeastHeight(li, ctx)) out.push('opening-height-clamped')
   if (overhangs(li, host)) out.push('opening-overhang')
-  const sill = isNumber(o.sillHeight) ? o.sillHeight : 0
   if (o.shape === 'arched') {
-    // An arch is drawn only on a doorway standing on the floor, whose head is below
-    // the wall's top; its rise is then the semicircle's, or half its head.
-    const asArch = o.kind === 'doorway' && !(sill > 0) && attrsOf(li).doorKind === 'arch'
+    // An arch is drawn only on a doorway rebuilt as one (standing on the floor: with a
+    // sill it is rebuilt as a window), whose head is below the wall's top; its rise is
+    // then the semicircle's, or half its head.
+    const asArch = o.kind === 'doorway' && attrsOf(li).doorKind === 'arch'
     const top = archTop(isNumber(o.height) ? o.height : 2.0)
     if (!asArch || isFullHeight(top)) out.push('arch-dropped')
     else if (isNumber(o.archRise) && Math.abs(o.archRise - ((o.width as number) <= top ? (o.width as number) / 2 : top / 2)) > OPENING_DEFAULT_TOLERANCE / 2) out.push('arch-rise')
