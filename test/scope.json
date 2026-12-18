@@ -68,6 +68,9 @@
   "dimensions/forward-rules": {
     "from": 11
   },
+  "dimensions/joined-ends": {
+    "from": 11
+  },
   "dimensions/rebuild-rules": {
     "from": 11
   },

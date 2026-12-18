@@ -1,14 +1,18 @@
 // Walls as OFP draws them from core: each face of a wall, from its stated
 // connections, and the outline of its joined body. At a corner each face is
-// extended or trimmed to meet the other wall's face of the same name (OFP 14.5:
-// the faces are mitred); at a T, each face meets the near face of the wall it
-// joins, which is left as it is; an end with no connection, or with more than one
-// corner at it, keeps its square end. A dimension of a face measures these ends,
-// and the drawing order compares these bodies.
+// extended or trimmed to meet the other wall's face on the same side of the
+// corner (OFP 14.5: the faces are mitred), which is its face of the same name when
+// one wall runs into the other and of the other name when they run head to head or
+// tail to tail; at a T, each face meets the near face of the wall it joins, which
+// is left as it is; an end with no connection, or with more than one corner at it,
+// keeps its square end. A dimension of a face measures these ends. The drawing
+// order compares the bodies, in which a mitre that runs further out than
+// MITRE_FALLBACK_RATIO allows is cut square, as SimpleDraw cuts one, so that a
+// corner of nearly parallel walls cannot reach far beyond them.
 
 import { isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
 import { add, cross, leftOf, scale, sub, unit, type Vec } from '../../util/geometry.ts'
-import { ANGLE_EPSILON } from '../constants.ts'
+import { ANGLE_EPSILON, LENGTH_EPSILON, MITRE_FALLBACK_RATIO } from '../constants.ts'
 import { widthOf } from './walls.ts'
 
 type End = 'start' | 'end'
@@ -18,7 +22,8 @@ export interface JoinedWall {
   // Each face's two ends, start then end, in the wall's direction.
   left: [Vec, Vec]
   right: [Vec, Vec]
-  // The joined body: the left face start to end, then the right face end to start.
+  // The joined body: the left face start to end, then the right face end to start,
+  // with an over-long mitre cut square.
   body: Vec[]
 }
 
@@ -98,6 +103,8 @@ export function joinedWalls (walls: readonly Json[]): Map<string, JoinedWall> {
   const out = new Map<string, JoinedWall>()
   for (const w of list) {
     const t: Record<Side, Record<End, number>> = { left: { start: 0, end: w.length }, right: { start: 0, end: w.length } }
+    // The ends whose mitre the body cuts square.
+    const square = new Set<End>()
     for (const e of ['start', 'end'] as const) {
       const host = ts.get(key(w, e))
       const cs = corners.get(key(w, e)) ?? []
@@ -111,20 +118,35 @@ export function joinedWalls (walls: readonly Json[]): Map<string, JoinedWall> {
           if (v !== undefined) t[s][e] = v
         }
       } else if (host === undefined && cs.length === 1) {
-        const { other } = cs[0]
+        const { other, otherEnd } = cs[0]
+        // Walls that both start, or both end, here run opposite ways, so the face on
+        // a given side of the corner has the other name on the other wall.
+        const paired = (s: Side): Side => (otherEnd !== e ? s : s === 'left' ? 'right' : 'left')
+        let long = false
         for (const s of ['left', 'right'] as const) {
-          const v = crossing(faceLine(w, s), faceLine(other, s))
-          if (v !== undefined) t[s][e] = v
+          const v = crossing(faceLine(w, s), faceLine(other, paired(s)))
+          if (v === undefined) continue
+          t[s][e] = v
+          // The corner offset: along the wall from the square end, and the face's
+          // width across it. A trim is limited by the wall's length too.
+          const width = w[s]
+          if (width <= 0) continue
+          const adjust = e === 'start' ? -v : v - w.length
+          const ratio = MITRE_FALLBACK_RATIO * Math.max(width, other[paired(s)])
+          const limit = adjust < 0 ? Math.min(ratio, w.length) : ratio
+          if (Math.hypot(adjust, width) > limit + LENGTH_EPSILON) long = true
         }
+        if (long) square.add(e)
       }
     }
-    const along = (s: Side, e: End): Vec => {
+    const along = (s: Side, e: End, cut = false): Vec => {
       const f = faceLine(w, s)
-      return add(f.at, scale(w.dir, t[s][e]))
+      return add(f.at, scale(w.dir, cut ? (e === 'start' ? 0 : w.length) : t[s][e]))
     }
     const left: [Vec, Vec] = [along('left', 'start'), along('left', 'end')]
     const right: [Vec, Vec] = [along('right', 'start'), along('right', 'end')]
-    out.set(w.id, { left, right, body: [left[0], left[1], right[1], right[0]] })
+    const b = (s: Side, e: End): Vec => along(s, e, square.has(e))
+    out.set(w.id, { left, right, body: [b('left', 'start'), b('left', 'end'), b('right', 'end'), b('right', 'start')] })
   }
   return out
 }

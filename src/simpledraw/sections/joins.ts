@@ -57,6 +57,10 @@ export interface Joins {
   connections: Map<string, Connection[]>
   // The walls SimpleDraw draws differently from these connections.
   corners: Set<string>
+  // Of those, the ends of a corner (`<wall id>:<end>`) where SimpleDraw's faces end
+  // elsewhere than OFP's mitre: an end it cuts square, and both ends of walls that
+  // run head to head or tail to tail, where it draws a notch.
+  unlike: Set<string>
 }
 
 const ENDS: readonly End[] = ['start', 'end']
@@ -138,6 +142,7 @@ export function wallJoins (file: JsonObject): Joins {
   }
   const connections = new Map<string, Connection[]>()
   const corners = new Set<string>()
+  const unlike = new Set<string>()
   const state = (wall: Line, c: Connection): void => {
     const list = connections.get(wall.id) ?? []
     list.push(c)
@@ -177,6 +182,8 @@ export function wallJoins (file: JsonObject): Joins {
       if (sw && sn) continue
       corner(w, e, n, other.end)
       if (e === other.end || sw !== sn) { corners.add(w.id); corners.add(n.id) }
+      if (e === other.end || sw) unlike.add(`${w.id}:${e}`)
+      if (e === other.end || sn) unlike.add(`${n.id}:${other.end}`)
     }
   }
 
@@ -234,5 +241,5 @@ export function wallJoins (file: JsonObject): Joins {
   for (const list of connections.values()) {
     list.sort((a, b) => (a.at === b.at ? (a.to < b.to ? -1 : a.to > b.to ? 1 : 0) : a.at === 'start' ? -1 : 1))
   }
-  return { connections, corners }
+  return { connections, corners, unlike }
 }

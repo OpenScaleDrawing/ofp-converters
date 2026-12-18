@@ -300,6 +300,58 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
+      // How a corner ends a face. Walls that both end at a corner run opposite ways,
+      // so each face meets the other wall's face on the same side of the corner,
+      // the one of the other name: OFP's mitre, where SimpleDraw pairs faces by name
+      // and draws a notch, so both are listed. A corner whose short wall SimpleDraw
+      // cuts square lists that wall only. And a corner of ends on two points, stated
+      // on the wall that has the dimension, is listed as when the other states it.
+      id: 'dimensions/joined-ends',
+      run (c) {
+        const file = drawing({
+          points: [
+            point('p-HhAstart01', 0, 0), point('p-HhCorner01', 4, 0), point('p-HhBstart01', 4, 3),
+            point('p-SqWstart01', 0, 10), point('p-SqCorner01', 4, 10), point('p-SqXend0001', 3.8, 10.1),
+            point('p-OcCstart01', 10, 20), point('p-OcCend0001', 14, 20), point('p-OcDstart01', 14, 20), point('p-OcDend0001', 14, 24)
+          ],
+          lines: [
+            // A runs east and B south, both ending at (4, 0), each 0.3 m on its left
+            // only: A's left face is y = 0.3 and B's is x = 4.3; the right faces are
+            // the reference lines, y = 0 and x = 4. A's right face (the corner's
+            // outside) meets B's left, at (4.3, 0); A's left (inside) meets B's
+            // right, at (4, 0.3). B's right face meets A's left, at (4, 0.3).
+            wallLine('l-HhWallA001', 'p-HhAstart01', 'p-HhCorner01', 0.3, 0, { showPrimaryLength: 'always', showSecondaryLength: 'always' }),
+            wallLine('l-HhWallB001', 'p-HhBstart01', 'p-HhCorner01', 0.3, 0, { showPrimaryLength: 'always' }),
+            // W runs east to (4, 10); X turns sharply back from there to (3.8, 10.1),
+            // 0.2236 m. Each 0.1 m a side. On X's left face the mitre trims
+            // 0.1 × (1 + cos θ) / sin θ = 0.4236 m (θ the turn, cos θ = 0.8944,
+            // sin θ = 0.4472), which with the face's 0.1 m across is 0.4353 m, longer
+            // than X: SimpleDraw cuts X's end square. W's trims and extensions are
+            // the same 0.4236 m, under 7.5 × 0.1 m, and W is 4 m long: W's end is
+            // mitred.
+            wallLine('l-SqWallW001', 'p-SqWstart01', 'p-SqCorner01', 0.1, 0.1, { showPrimaryLength: 'always' }),
+            wallLine('l-SqWallX001', 'p-SqCorner01', 'p-SqXend0001', 0.1, 0.1, { showPrimaryLength: 'always' }),
+            // forward-rules' C and D, D first in the file, so C states the corner.
+            wallLine('l-OcWallD001', 'p-OcDstart01', 'p-OcDend0001', 0.1, 0.1),
+            wallLine('l-OcWallC001', 'p-OcCstart01', 'p-OcCend0001', 0.1, 0.1, { showPrimaryLength: 'always' })
+          ]
+        })
+        const r = roundTrip('the joined ends drawing', file)
+        const dims = new Map(list(r.ofp, 'dimensions').map(d => [d.id as string, core(d)]))
+        const want: JsonObject[] = [
+          { id: 'l-HhWallA001.primary', of: { element: 'l-HhWallA001', edge: 'right' }, offset: -0.2, derived: { from: [0, 0], to: [4.3, 0] } },
+          { id: 'l-HhWallA001.secondary', of: { element: 'l-HhWallA001', edge: 'left' }, offset: 0.2, derived: { from: [0, 0.3], to: [4, 0.3] } },
+          { id: 'l-HhWallB001.primary', of: { element: 'l-HhWallB001', edge: 'right' }, offset: -0.2, derived: { from: [4, 3], to: [4, 0.3] } },
+          { id: 'l-OcWallC001.primary', of: { element: 'l-OcWallC001', edge: 'right' }, offset: -0.2, derived: { from: [10, 19.9], to: [14.1, 19.9] } }
+        ]
+        for (const w of want) sameJson(w.id as string, dims.get(w.id as string), w)
+        check(dims.has('l-SqWallW001.primary') && dims.has('l-SqWallX001.primary'), `the dimensions written: ${show([...dims.keys()])}`)
+        check(dims.size === want.length + 2, `the dimensions written: ${show([...dims.keys()])}`)
+        sameJson('listed under "dimensions"', listedDimensions(r), ['l-HhWallA001', 'l-HhWallB001', 'l-SqWallX001', 'l-OcWallC001'])
+        c.count(want.length + 2)
+      }
+    },
+    {
       // Another tool's dimensions of walls: each sets the track its edge names, at
       // its offset; the reference line of a wall with one width is the primary
       // track; a second dimension on a track, and one of a wall that does not

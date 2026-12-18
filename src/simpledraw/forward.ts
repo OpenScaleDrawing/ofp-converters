@@ -104,7 +104,7 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
     const line = wallsConverted.get(id)!
     const unsure = (['start', 'end'] as const).some(e => {
       const own = joins.connections.get(id) ?? []
-      if (own.some(x => x.at === e && x.toEnd === undefined)) return true
+      if (own.some(x => x.at === e && x.toEnd === undefined) || joins.unlike.has(`${id}:${e}`)) return true
       const corners = [
         ...own.filter(x => x.at === e && x.toEnd !== undefined).map(x => pointIdOf(x.to, x.toEnd!)),
         ...[...joins.connections].flatMap(([other, list]) => list.filter(x => x.to === id && x.toEnd === e).map(x => pointIdOf(other, x.at)))

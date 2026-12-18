@@ -889,14 +889,18 @@ becomes one OFP dimension `of` the wall, id `<line id>.primary`, `.secondary` or
 - **Where.** The offset is the track's, or the drawing's `measurementOffset`, positive
   on the left. `derived.from` and `derived.to` are the measured face's ends as OFP
   joins the walls (`sections/faces.ts`), so a reader that cannot join faces still
-  places it.
+  places it. At a corner a face meets the other wall's face on the same side of
+  the corner: the face of the same name when one wall runs into the other, of the
+  other name when they run head to head or tail to tail. SimpleDraw pairs faces by
+  name there and draws a notch, so its length can differ.
 - **Residue.** The dimension's residue carries its track's length fields, and the
   wall's does not: when another tool deletes the dimension, the fields go with it and
   the track falls back to contextual. A dimension another tool adds on a track whose
   fields the wall's residue holds wins, and those entries are reported as ignored.
 - **Listed** under "dimensions": an off-centre tertiary track, a length shorter than
-  the track's minimum display value, and a wall whose end is a T or a corner of ends
-  that share no point, where SimpleDraw may measure to another place.
+  the track's minimum display value, and a wall whose end is a T, a corner of ends
+  that share no point, a corner SimpleDraw cuts square at that end, or a head to
+  head or tail to tail corner, where SimpleDraw may measure to another place.
 
 ## Drawing order
 

@@ -118,8 +118,9 @@ const rounded = (p: Vec): [number, number] => [roundLength(p[0]), roundLength(p[
 
 // The dimensions of a wall's tracks that show their length, as the app loads the
 // line, for the wall's core and its body as joined. `unsureEnd` says whether either
-// of the wall's ends is one whose measured end the app may place elsewhere (a T, or
-// a corner of ends that share no point).
+// of the wall's ends is one whose measured end the app may place elsewhere (a T, a
+// corner of ends that share no point, or a corner the app cuts square or notches
+// at that end).
 export function forwardDimensions (line: JsonObject, wall: JsonObject, joined: JoinedWall | undefined, ctx: MeasurementContext, unsureEnd: boolean): ForwardDimension[] {
   const left = widthOf(wall.leftWidth)
   const right = widthOf(wall.rightWidth)
