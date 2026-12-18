@@ -11,7 +11,7 @@ import { simpledrawKinds } from './kinds.ts'
 import { wallJoins } from './sections/joins.ts'
 import { freePoints } from './sections/points.ts'
 import { forwardText } from './sections/text.ts'
-import { arrowsOff, forwardOpening, hasCoreForm, headAboveWall, hostOf, leafClamped, openingContext, overhangs } from './sections/openings.ts'
+import { arrowsOff, belowLeastHeight, forwardOpening, hasCoreForm, headAboveWall, hostOf, leafClamped, openingContext, overhangs } from './sections/openings.ts'
 import { coordsOf, forwardWall, isWallLine, lineIsZeroLength, pointsById } from './sections/walls.ts'
 
 export interface Converted {
@@ -88,7 +88,7 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
     }
     const host = hostOf(line, coordsOf(points.get(line.start as string))!, coordsOf(points.get(line.end as string))!)
     converted.push({ list: 'openings', core: forwardOpening(li, line, host, ctx), sdIds: [id] })
-    if (overhangs(li, host) || leafClamped(li, host) || headAboveWall(li, ctx)) count('openings', id)
+    if (overhangs(li, host) || leafClamped(li, host) || headAboveWall(li, ctx) || belowLeastHeight(li, ctx)) count('openings', id)
     if (arrowsOff(li)) count('slide arrows', id)
   }
 

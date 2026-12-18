@@ -32,6 +32,9 @@ export const JOIN_LIMIT = 0.5
 export const WALL_TOP = 2.4
 // An arch's head is clamped to at least this (m) when drawn.
 export const ARCH_MIN_TOP = 0.1
+// A window is drawn at least this tall (m). Whether a door is too is not known, so
+// one shorter is listed as drawn differently as well.
+export const OPENING_MIN_HEIGHT = 0.1
 // The thickness (m) of one door leaf, for working out where the app clamps a
 // leaf set back into the wall.
 export const LEAF_THICKNESS = 0.03

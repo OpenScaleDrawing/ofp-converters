@@ -432,6 +432,26 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
+      // An opening shorter than 0.1 m, which the app draws 0.1 m tall, is drawn
+      // differently: core holds its stored height. An arch's head is clamped the same
+      // way, so its rise (half the 0.1 m head) can exceed the height core holds.
+      id: 'tolerance/opening-least-height',
+      run (c) {
+        const listed = (li: JsonObject): boolean => {
+          const r = roundTrips(onWall([li]), `${show(li.itemType)} ${show(li.itemAttributes)}`)
+          return kept(r, 'drawn differently').includes(li.id as string)
+        }
+        check(listed(window_('li-OpWin00001', { height: 0.05 })), 'a window 0.05 m tall')
+        check(!listed(window_('li-OpWin00001', { height: 0.1 })), 'a window 0.1 m tall')
+        check(listed(window_('li-OpWin00001', { height: 0.1 - 2e-9 })), 'a window 2e-9 m under 0.1 m tall')
+        check(!listed(window_('li-OpWin00001', { height: 0.1 - 5e-10 })), 'a window 5e-10 m under 0.1 m tall')
+        check(listed(door('li-OpDoor0001', { height: 0.05 })), 'a door 0.05 m tall')
+        check(listed(door('li-OpArch0001', { doorKind: 'arch', height: 0.03 })), 'an arch 0.9 m wide and 0.03 m tall')
+        check(!listed(door('li-OpArch0001', { doorKind: 'arch', height: 0.1 })), 'an arch 0.1 m tall')
+        c.count(7)
+      }
+    },
+    {
       // Core's height and sill come back as the drawing's default (left out) within
       // 0.0001 m of it, and written out beyond it.
       id: 'tolerance/opening-default',

@@ -12,7 +12,7 @@ import { distance, type Vec } from '../../util/geometry.ts'
 import { roundAngle, roundLength } from '../../util/round.ts'
 import { colourKey, ofpColour } from '../colour.ts'
 import { isLoadableColour } from '../load.ts'
-import { ARCH_MIN_TOP, LEAF_THICKNESS, LENGTH_EPSILON, OPENING_DEFAULT_TOLERANCE, WALL_TOP } from '../constants.ts'
+import { ARCH_MIN_TOP, LEAF_THICKNESS, LENGTH_EPSILON, OPENING_DEFAULT_TOLERANCE, OPENING_MIN_HEIGHT, WALL_TOP } from '../constants.ts'
 import { widthOf } from './walls.ts'
 
 const isNumber = (v: Json | undefined): v is number => typeof v === 'number' && Number.isFinite(v)
@@ -270,6 +270,12 @@ export function leafClamped (li: JsonObject, host: Host): boolean {
 // Whether a window's head is above the wall's top, where the app lowers it.
 export function headAboveWall (li: JsonObject, ctx: OpeningContext): boolean {
   return li.itemType === 'window' && resolvedBase(li, ctx) + resolvedHeight(li, ctx) > WALL_TOP + LENGTH_EPSILON
+}
+
+// Whether an opening is shorter than the app draws one: core holds the stored
+// height (and an arch's rise, worked from the clamped head, can exceed it).
+export function belowLeastHeight (li: JsonObject, ctx: OpeningContext): boolean {
+  return resolvedHeight(li, ctx) < OPENING_MIN_HEIGHT - LENGTH_EPSILON
 }
 
 // Whether a sliding door's direction arrows are turned off.

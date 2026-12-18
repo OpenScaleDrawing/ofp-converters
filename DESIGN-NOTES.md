@@ -642,8 +642,9 @@ context: the units family (`ft` and `in` are imperial: 80 in doors, 32 in sills,
   sliding).
 - **Listed** as drawn differently: an opening that runs past either end of its wall,
   a door whose leaf the app clamps (set back further than the wall's thickness less
-  the leaf allows, or, but for a hinged door, in a wall thinner than the leaf), and a
-  window whose head is above the wall's 2.4 m top.
+  the leaf allows, or, but for a hinged door, in a wall thinner than the leaf), a
+  window whose head is above the wall's 2.4 m top, and an opening shorter than
+  0.1 m, which the app draws 0.1 m tall while core keeps the stored height.
 - An opening whose head is above the wall's top always carries its fingerprint, the
   one sign a later import has that the head is SimpleDraw's own and not to be
   lowered. An opening's fingerprint also covers its wall's widths, which its rebuild
