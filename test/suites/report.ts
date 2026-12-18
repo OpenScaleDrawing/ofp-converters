@@ -88,6 +88,9 @@ function coreValues (c: CaseContext, what: string, ofp: JsonObject, rel: string)
 
 // What an import notes when nothing is wrong, for the import report's unit cases.
 const quietNotes = (): RebuildNotes => ({
+  repairs: [],
+  droppedElements: [],
+  problems: [],
   ignored: [],
   ignoredParts: [],
   staleGuarded: [],
@@ -326,8 +329,10 @@ export default function suite (s: SuiteContext): Case[] {
         const r = importOfp(JSON.stringify(doc))
         check(r.ok, 'the file did not import')
         sameText('elements with no id', bodyOf(r.reportText),
-          'Canvas taken from the file\'s simpledraw.canvas view\n\nRepaired\n  Nothing.\n\nLost\n  1 view: its rules and bounds\n      views[1]\n' +
-          '  2 elements of a kind this version of the converter does not convert yet\n      walls[0]\n      w-2\n\nChanged to fit SimpleDraw\n  Nothing.\n')
+          'Canvas taken from the file\'s simpledraw.canvas view\n\nRepaired\n' +
+          '  1 view missing a required property, or with one of the wrong type, dropped\n      views[1]\n' +
+          '  2 walls missing a required property, or with one of the wrong type, dropped\n      walls[0]\n      w-2\n\n' +
+          'Lost\n  1 view: its rules and bounds\n      views[1]\n\nChanged to fit SimpleDraw\n  Nothing.\n')
       }
     }
   )
@@ -819,13 +824,15 @@ export default function suite (s: SuiteContext): Case[] {
       // height, names no view, or there is none.
       for (const [what, views, dv] of [
         ['no bounds', [canvas, plan()], 'v-plan'],
-        ['no height', [canvas, plan([[0, 0], [4, 0], [4, 0], [0, 0]])], 'v-plan'],
+        // A ring of no height crosses itself, so the repairs drop the view.
+        ['no height', [canvas, plan([[0, 0], [2, 0], [4, 0]])], 'v-plan'],
         ['names no view', [canvas, plan(rect)], 'v-gone'],
         ['no default view', [canvas, plan(rect)], undefined]
       ] as [string, Json[], string | undefined][]) {
         const r = imported(views, dv)
         check(size(r) === show([10, 10, [0, 0]]) && show(opening(r)) === show(from('simpledraw.canvas')), `${what}: ${size(r)}, opening ${show(opening(r))}`)
-        check(lost(r) === '  1 view: its rules and bounds\n      v-plan', `${what}: lost:\n${lost(r)}`)
+        const dropped = what === 'no height' ? '\n  1 view dropped: still invalid after repair (its outline crosses itself)\n      v-plan' : ''
+        check(lost(r) === `  1 view: its rules and bounds\n      v-plan${dropped}`, `${what}: lost:\n${lost(r)}`)
         const repaired = sectionOf(r.reportText, 'Repaired').join('\n')
         check(repaired === (dv === 'v-gone' ? '  The default view names a view that does not exist; read as absent' : '  Nothing.'), `${what}: repaired:\n${repaired}`)
         c.count(1)

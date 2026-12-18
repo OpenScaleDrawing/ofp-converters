@@ -697,17 +697,29 @@ export default function suite (s: SuiteContext): Case[] {
           ['a tread material', [flight({ treadFinish: { color: '#ffffff', material: 'wood' } })]],
           ['a level to start from', [flight({ from: 'ground' })]],
           ['no rise', [(() => { const f = flight(); delete f.rise; return f })()]],
-          ['a missing staircase', [flight({ from: { stair: 'stair-0', segment: 1 } })]],
-          ['a flight to start on', [flight({ id: 'stair-0' }), flight({ from: { stair: 'stair-0', segment: 0 } })]],
-          ['a loop', [flight({ id: 'stair-0', from: { stair: 'stair-1', segment: 1 } }), flight({ from: { stair: 'stair-0', segment: 1 } })]]
         ]
         for (const [what, stairs] of cases) {
           const doc = ofpFile(stairs.map(st => JSON.parse(JSON.stringify(st)) as JsonObject))
-          doc.levels = [{ id: 'ground' }]
+          doc.levels = [{ id: 'ground' }, { id: 'first', elevation: 2.7 }]
           const back = importing(doc, what)
           const listed = back.notes.notConverted.filter(n => n.list === 'stairs').map(n => n.id)
-          const want = what === 'a flight to start on' ? ['stair-1'] : stairs.map(st => st.id as string)
+          const want = stairs.map(st => st.id as string)
           check(show(listed) === show(want), `${what}: listed ${show(listed)}, expected ${show(want)}`)
+          c.count(1)
+        }
+        // A start the repairs read as absent: on a staircase that does not exist, on
+        // a segment that is not a landing, or round a loop. The staircase then
+        // converts, starting on the first level, and the repair is reported.
+        const repaired: [string, JsonObject[], string, string[]][] = [
+          ['a missing staircase', [flight({ from: { stair: 'stair-0', segment: 1 } })], 'stair-from-not-landing', ['stair-1']],
+          ['a flight to start on', [flight({ id: 'stair-0' }), flight({ from: { stair: 'stair-0', segment: 0 } })], 'stair-from-not-landing', ['stair-1']],
+          ['a loop', [flight({ id: 'stair-0', from: { stair: 'stair-1', segment: 1 } }), flight({ from: { stair: 'stair-0', segment: 1 } })], 'stair-from-loop', ['stair-0', 'stair-1']]
+        ]
+        for (const [what, stairs, key, ids] of repaired) {
+          const back = importing(ofpFile(stairs.map(st => JSON.parse(JSON.stringify(st)) as JsonObject)), what)
+          check(back.notes.notConverted.length === 0, `${what}: ${show(back.notes.notConverted)}`)
+          const noted = back.notes.repairs.filter(r => r.key === key).flatMap(r => r.refs.map(x => x.id)).sort()
+          check(show(noted) === show(ids), `${what}: ${key} noted for ${show(noted)}, expected ${show(ids)}`)
           c.count(1)
         }
         // One that starts on a landing of a staircase that converts, converts.
@@ -720,7 +732,7 @@ export default function suite (s: SuiteContext): Case[] {
           flight({ id: 'stair-0' }, [{ type: 'flight', risers: 12, length: 2.75 }, { type: 'landing', length: 0.25 }, { type: 'landing', length: 1 }]),
           flight({ from: { stair: 'stair-0', segment: 2 } })
         ]), 'two staircases with one id')
-        check(twice.notes.notConverted.some(n => n.list === 'stairs' && n.index === 2), `a start on the second staircase with an id converts: ${show(twice.notes.notConverted)}`)
+        check(twice.notes.repairs.some(r => r.key === 'stair-from-not-landing' && r.refs.some(x => x.index === 2)), `a start on the second staircase with an id was read: ${show(twice.notes.repairs)}`)
         c.count(1)
       }
     },

@@ -545,7 +545,10 @@ export default function suite (s: SuiteContext): Case[] {
           const got = Object.fromEntries(Object.entries(line).filter(([k]) => /Length|Measurement|Dimension|Intervals/.test(k)))
           sameJson(id, got, fields)
         }
-        sameJson('not converted', back.notes.notConverted.map(n => n.id ?? null), ['d-5', 'd-8'])
+        // A second dimension on a track is not converted yet; one of a wall that does
+        // not exist, with no derived ends, is dropped by the repairs.
+        sameJson('not converted', back.notes.notConverted.map(n => n.id ?? null), ['d-5'])
+        sameJson('dropped', back.notes.droppedElements.map(d => [d.id, d.reason]), [['d-8', 'measures an element that does not exist, with no derived ends']])
         c.count(Object.keys(want).length)
       }
     },

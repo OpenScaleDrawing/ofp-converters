@@ -387,6 +387,8 @@ function found (notes: RebuildNotes, asRead: JsonObject): Found[] {
   if (unknownProperties.length > 0) add({ key: 'unknown-properties', ids: [], detail: sorted(unknownProperties).join(', ') })
   if (extensions.length > 0) add({ key: 'file-extensions', ids: [], detail: sorted(extensions).join(', ') })
 
+  for (const r of notes.repairs) add({ key: r.key, ids: r.refs.map(x => ofpRef(x.list, x.index, x.id)), ...(r.list !== undefined ? { list: r.list } : {}), ...(r.detail !== undefined ? { detail: r.detail } : {}) })
+  for (const p of notes.problems) add({ key: 'converter-problem', ids: [], detail: p })
   for (const n of notes.notConverted) add({ key: 'not-converted', ids: [ofpRef(n.list, n.index, n.id)] })
   for (const n of notes.rotationsTooLarge) add({ key: 'rotation-too-large', ids: [ofpRef(n.list, n.index, n.id)] })
   for (const n of notes.treadsClamped) add({ key: 'stair-treads-clamped', ids: [ofpRef(n.list, n.index, n.id)] })

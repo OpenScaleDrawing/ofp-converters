@@ -20,6 +20,8 @@ export class OfpRefusedError extends Error {
   }
 }
 
+const BOM = '\uFEFF'
+
 // What a JSON value that is not an object is, in words.
 const whatJson = (v: Json): string =>
   v === null ? 'JSON null' : Array.isArray(v) ? 'a JSON array' : `a JSON ${typeof v}`
@@ -28,9 +30,10 @@ const whatJson = (v: Json): string =>
 export function parseOfp (input: string | Uint8Array): JsonObject {
   let doc: Json
   try {
-    // A byte order mark is kept, so bytes and text are read alike.
+    // One leading byte order mark is skipped, as JSON's own rules let a parser
+    // skip one; bytes and text are read alike, so the decoder keeps it for this.
     const text = typeof input === 'string' ? input : new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(input)
-    doc = JSON.parse(text) as Json
+    doc = JSON.parse(text.startsWith(BOM) ? text.slice(1) : text) as Json
   } catch (e) {
     throw new OfpRefusedError(`the data is not JSON (${(e as Error).message})`, { kind: 'not-json' })
   }
@@ -54,6 +57,9 @@ export interface ReadOfp {
   // For each header entry on a guarded key that carries a guard: whether the guard
   // matched the file as read.
   guards: Map<string, boolean>
+  // Once repaired: each list's elements' places in the file as read, in the
+  // working copy's order.
+  origin?: Map<string, number[]>
 }
 
 // The file as read. Refused, as OFP's reader rules require, only when it is not a

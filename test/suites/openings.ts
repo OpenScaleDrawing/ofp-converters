@@ -12,6 +12,7 @@ import { residue as residueOf } from '../lib/residues.ts'
 import { ConversionRefused, simpledraw } from '../../src/index.ts'
 import { checkOfp, isClean } from '../../src/ofp/checks.ts'
 import { importOfp } from '../../src/simpledraw/import/index.ts'
+import type { RebuildNotes } from '../../src/simpledraw/import/rebuild.ts'
 import { DECLARATIONS } from '../../src/simpledraw/report/declarations.ts'
 import type { ExportResult } from '../../src/simpledraw/export.ts'
 import { canonicalJson } from '../../src/util/jcs.ts'
@@ -557,7 +558,9 @@ export default function suite (s: SuiteContext): Case[] {
           ['a glazed door 2.1 m tall in a red finish', ofpDoor({ glazed: true, height: 2.1, swingSide: 'left', finish: { color: '#FF0000' } }), item('door', { hinge: 'right', opening: 'outward', offset: 0, glazed: true, height: 2.1, colors3d: { leaf: '#ff0000' } })],
           ['a doorway', { id: 'li-OpOther001', wall: 'l-OpWall0001', kind: 'doorway', position: 2, width: 0.9 }, item('door', { hinge: 'left', opening: 'inward', offset: 0, doorKind: 'opening' })],
           ['an arched doorway', { id: 'li-OpOther001', wall: 'l-OpWall0001', kind: 'doorway', shape: 'arched', position: 2, width: 0.9, height: 2.2 }, item('door', { hinge: 'left', opening: 'inward', offset: 0, doorKind: 'arch', height: 2.2 })],
-          ['a doorway with a sill', { id: 'li-OpOther001', wall: 'l-OpWall0001', kind: 'doorway', position: 2, width: 0.9, sillHeight: 1 }, item('window', { offset: 0.3, segments: 0, base: 1, height: 2 })],
+          // Its head at the wall's top: a doorway's default 2.0 m on a 1 m sill would be
+          // above it, and lowered.
+          ['a doorway with a sill', { id: 'li-OpOther001', wall: 'l-OpWall0001', kind: 'doorway', position: 2, width: 0.9, sillHeight: 1, height: 1.4 }, item('window', { offset: 0.3, segments: 0, base: 1, height: 1.4 })],
           ['a window', { id: 'li-OpOther001', wall: 'l-OpWall0001', kind: 'window', position: 2, width: 0.9 }, item('window', { offset: 0.3, segments: 1, base: 0.9 })],
           ['a window of 2 panes on the right face', { id: 'li-OpOther001', wall: 'l-OpWall0001', kind: 'window', position: 2, width: 0.9, leaves: 2, sillHeight: 0.8, inset: 0.2, insetFace: 'right' }, item('window', { offset: 0.1, segments: 2 }), { leftWidth: 0.2, rightWidth: 0.1 }],
           // Offsets worked out by subtraction come back as the shortest decimal for
@@ -614,13 +617,10 @@ export default function suite (s: SuiteContext): Case[] {
         // An id without SimpleDraw's form is hashed from the OFP id.
         sameItem('a door named d1', imported(ofpWith([{ ...ofpDoor({ swingSide: 'left' }), id: 'd1' }]), 'a door named d1'),
           { ...item('door', { hinge: 'right', opening: 'outward', offset: 0 }), id: hash('li', 'd1') })
-        // An opening whose wall is missing, or is a wall this build does not convert
-        // yet (one of no length), is listed as not converted, and nothing is written.
-        // What is not converted is listed in the file's order: the opening (in
-        // `openings`) before the item (in `items`, after it).
-        const order = importing(ofpWith([{ ...ofpDoor({}), wall: 'l-Missing001' }], { items: [{ id: 'i-OpItem0001', type: 'chair', position: [0, 0] }] }), 'an opening on a missing wall, and an item')
-        check(show(order.notes.notConverted.map(n => n.id)) === show(['li-OpOther001', 'i-OpItem0001']), `not converted: ${show(order.notes.notConverted)}`)
-        c.count(1)
+        // An opening whose wall is missing, or is a wall of no length (which the
+        // repairs drop), is dropped, with its reason, and nothing is written.
+        const wallOf = (d: { notes: RebuildNotes }): string => show(d.notes.droppedElements.filter(x => x.list === 'openings').map(x => [x.id, x.reason]))
+        const dropped = show([['li-OpOther001', 'its wall does not exist']])
         for (const [what, doc] of [
           ['an opening on a missing wall', ofpWith([{ ...ofpDoor({}), wall: 'l-Missing001' }])],
           ['an opening on a wall of no length', ofpWith([ofpDoor({})], {}, { start: [0, 0], end: [0, 0] })]
@@ -632,20 +632,21 @@ export default function suite (s: SuiteContext): Case[] {
             fail(`${what}: the import threw ${(e as Error)?.message}`)
           }
           check((back.simpledraw.data as JsonObject).lineItems === undefined, `${what}: ${show((back.simpledraw.data as JsonObject).lineItems)}`)
-          check(back.notes.notConverted.some(n => n.list === 'openings' && n.id === 'li-OpOther001'), `${what}: not converted ${show(back.notes.notConverted)}`)
+          check(wallOf(back) === dropped, `${what}: dropped ${wallOf(back)}`)
         }
-        c.count(5)
+        c.count(4)
         // Two walls with one id: the opening's wall is the first of them, as OFP
         // resolves a reference. Both converted, the door is on the first.
         const second = { ...ofpWall(), start: [-2, 5], end: [2, 5] }
         const both = importing({ ...ofpWith([ofpDoor({ swingSide: 'left' })]), walls: [ofpWall(), second] }, 'two walls with one id')
         const onFirst = ((both.simpledraw.data as JsonObject).lineItems ?? []) as JsonObject[]
         check(onFirst.length === 1 && onFirst[0].line === 'l-OpWall0001', `two walls with one id: ${show(onFirst)}`)
-        // The first not converted (a negative width), the door is listed with it, not
-        // moved onto the second.
-        const firstBad = importing({ ...ofpWith([ofpDoor({ swingSide: 'left' })]), walls: [{ ...ofpWall(), leftWidth: -1 }, second] }, 'the first of two walls not converted')
-        check((firstBad.simpledraw.data as JsonObject).lineItems === undefined, `the first of two walls not converted: ${show((firstBad.simpledraw.data as JsonObject).lineItems)}`)
-        check(firstBad.notes.notConverted.some(n => n.list === 'openings' && n.id === 'li-OpOther001'), `the first of two walls not converted: ${show(firstBad.notes.notConverted)}`)
+        // The first dropped (a negative width): the door resolved to it, as ids are
+        // settled before any element is dropped, so it is dropped too, not moved onto
+        // the second.
+        const firstBad = importing({ ...ofpWith([ofpDoor({ swingSide: 'left' })]), walls: [{ ...ofpWall(), leftWidth: -1 }, second] }, 'the first of two walls dropped')
+        check((firstBad.simpledraw.data as JsonObject).lineItems === undefined, `the first of two walls dropped: ${show((firstBad.simpledraw.data as JsonObject).lineItems)}`)
+        check(wallOf(firstBad) === dropped, `the first of two walls dropped: ${wallOf(firstBad)}`)
         // A door's fingerprint reads the first wall's widths too: a second wall with
         // the id and other widths leaves the door's residue (its explicit 50) applied.
         const own = exporting(onWall([door('li-OpDoor0001', { percentOpen: 50 })]), 'a door with a residue')

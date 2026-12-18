@@ -161,6 +161,9 @@ export const IMPORT_KINDS: readonly ImportKind[] = [
   element('attachments-dropped', L, 'text attachment to something that is not an item, dropped as SimpleDraw drops it on load', 'text attachments to something that is not an item, dropped as SimpleDraw drops them on load'),
   element('settings-replaced', L, 'wall whose SimpleDraw-only length settings were replaced by a dimension another tool added', 'walls whose SimpleDraw-only length settings were replaced by dimensions another tool added'),
   element('entries-ignored', L, 'entry in the file\'s SimpleDraw extension ignored, because SimpleDraw could not use it', 'entries in the file\'s SimpleDraw extension ignored, because SimpleDraw could not use them'),
+  // Anything OFP's checks still find once every repair is made: the converter's
+  // own fault, never the file's. No test fixture may produce it.
+  file('converter-problem', L, 'The converter found a problem it should have repaired: {detail}'),
   element('still-invalid', L, '{noun} dropped: still invalid after repair ({detail})', '{noun} dropped: still invalid after repair ({detail})'),
   // While the converter is built kind by kind: OFP elements of a kind it does not
   // convert yet, listed rather than dropped silently.

@@ -38,6 +38,7 @@ import { disagreeing, drawnOf, placesOf, type DrawnSource } from '../stacking.ts
 import type { IgnoredEntry } from '../file-residue.ts'
 import { notCarried, type NotCarried } from './not-carried.ts'
 import type { ReadOfp } from './read.ts'
+import { repairOfp, wallHeight, type DroppedElement, type RepairFound } from './repair.ts'
 
 export type { IgnoredEntry }
 
@@ -89,6 +90,11 @@ export interface RebuildNotes {
   canvas: { fromView: string | undefined, notABox: boolean, clamped: boolean, move: [number, number] }
   // The version the file declared, when it was read as another.
   otherVersion?: string
+  // What the file got wrong and the repairs put right, or dropped; and what OFP's
+  // checks still find after them, which is a converter bug.
+  repairs: RepairFound[]
+  droppedElements: DroppedElement[]
+  problems: string[]
 }
 
 // The SimpleDraw elements rebuilt from core, before any residue: each with the
@@ -218,20 +224,6 @@ interface Source {
   // The names its residue gives the elements its rebuild makes; none where a name
   // was set aside.
   names?: readonly (string | undefined)[]
-}
-
-// A wall's height as OFP reads it: its own; else its level's, the first level when
-// it names none or names one the file lacks; else OFP's default level height, 2.4 m.
-// OFP's first level is the lowest, the first listed among equal elevations, so a
-// file whose levels are out of order reads as OFP sorts them.
-function wallHeight (wall: JsonObject, doc: JsonObject): number {
-  if (typeof wall.height === 'number') return wall.height
-  const levels = (Array.isArray(doc.levels) ? doc.levels : []).filter(isJsonObject)
-  const elevation = (l: JsonObject): number => (typeof l.elevation === 'number' ? l.elevation : 0)
-  const first = levels.reduce<JsonObject | undefined>((low, l) => (low === undefined || elevation(l) < elevation(low) ? l : low), undefined)
-  const named = typeof wall.level === 'string' ? levels.find(l => l.id === wall.level) : undefined
-  const level = named ?? first
-  return level !== undefined && typeof level.height === 'number' ? level.height : 2.4
 }
 
 // The fingerprint of an element as read, over what its rebuild also reads: for an
@@ -457,7 +449,7 @@ function sourcesOf (read: ReadOfp, names: Names | undefined, ctx: ItemContext): 
   const refs = landedOfpElements(read.doc).sort((a, b) => rank(a.list) - rank(b.list) || a.index - b.index)
   const seen = refs.map(ref => {
     const el = (read.doc[ref.list] as JsonObject[])[ref.index]
-    const asRead = (read.asRead[ref.list] as JsonObject[])[ref.index]
+    const asRead = (read.asRead[ref.list] as JsonObject[])[read.origin?.get(ref.list)?.[ref.index] ?? ref.index]
     // A worktop makes no SimpleDraw element, so it carries no residue.
     const ext = ref.list !== 'worktops' && isJsonObject(asRead.extensions) ? asRead.extensions.simpledraw : undefined
     const residue = names === undefined ? asResidue(ext) : undefined
@@ -918,8 +910,32 @@ function applyMove (data: JsonObject, [dx, dy]: [number, number]): void {
   }
 }
 
+// The id, as the file as read holds it, of the first element of a list with this
+// id in the repaired document.
+function asReadId (read: ReadOfp, list: string, id: string): string {
+  const els = Array.isArray(read.doc[list]) ? read.doc[list] : []
+  const i = els.findIndex(el => isJsonObject(el) && el.id === id)
+  const at = i < 0 ? undefined : read.origin?.get(list)?.[i]
+  const raw = at === undefined ? undefined : (read.asRead[list] as Json[])[at]
+  return isJsonObject(raw) && isString(raw.id) ? raw.id : id
+}
+
+// Whether the residue of the opening at this place in the file as read applies:
+// its fingerprint matches. An opening's fingerprint reads its wall, and no drawing
+// context.
+function openingResidueApplies (read: ReadOfp, index: number): boolean {
+  const el = (read.asRead.openings as Json[])[index]
+  if (!isJsonObject(el)) return false
+  const residue = asResidue(isJsonObject(el.extensions) ? el.extensions.simpledraw : undefined)
+  return residue !== undefined && fingerprintOf('openings', el, read.asRead, itemContext({}), residue) === residue.fp
+}
+
 export function rebuild (read: ReadOfp, options: RebuildOptions = {}): { file: JsonObject, notes: RebuildNotes, asWritten: ReadonlySet<string>, madeFrom: ReadonlyMap<string, MadeFrom> } {
-  const { canvas, fromView } = canvasOf(read.doc)
+  const repairs = repairOfp(read.doc, read.asRead, i => openingResidueApplies(read, i))
+  read.origin = repairs.origin
+  const { canvas, fromView: repairedId } = canvasOf(read.doc)
+  // The view the canvas came from, named as the file names it.
+  const fromView = repairedId === undefined ? undefined : asReadId(read, 'views', repairedId)
   const notes: RebuildNotes = {
     ignored: [...read.ignoredGuards],
     ignoredParts: read.ignoredParts,
@@ -937,7 +953,10 @@ export function rebuild (read: ReadOfp, options: RebuildOptions = {}): { file: J
     order: [],
     notCarried: notCarried(read.asRead),
     canvas: { fromView, notABox: canvas.notABox, clamped: canvas.clamped, move: canvas.move },
-    ...(read.otherVersion !== undefined ? { otherVersion: read.otherVersion } : {})
+    ...(read.otherVersion !== undefined ? { otherVersion: read.otherVersion } : {}),
+    repairs: repairs.found,
+    droppedElements: repairs.dropped,
+    problems: repairs.problems
   }
   const file = header(read, canvas, notes)
   const data = file.data as JsonObject

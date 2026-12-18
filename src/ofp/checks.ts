@@ -9,6 +9,8 @@ import {
   type Issue
 } from 'openfloorplan-spec/checks'
 
+import type { JsonObject } from '../util/json.ts'
+
 export { ELEMENT_LISTS, ringIssues, type Issue }
 
 // Each element list's schema definition under `$defs`. The package names the
@@ -74,6 +76,12 @@ export function checkOfp (doc: unknown): OfpCheckResult {
 
 export function isClean (r: OfpCheckResult): boolean {
   return r.schemaErrors.length === 0 && r.referenceIssues.length === 0 && r.ringIssues.length === 0
+}
+
+// The schema itself, as the pinned package compiled it: the import reads which
+// properties each kind requires, and where each property's own schema is, from it.
+export function ofpSchema (): JsonObject {
+  return compileSchema().validate.schema as unknown as JsonObject
 }
 
 // One element on its own, against its list's definition. Throws for a list

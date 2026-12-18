@@ -992,6 +992,7 @@ export default function suite (s: SuiteContext): Case[] {
       id: 'items/not-converted-yet',
       run (c) {
         const back = importing(ofpFile({
+          walls: [{ id: 'l-NyWall0001', start: [-8, -8], end: [-4, -8], leftWidth: 0.1, rightWidth: 0.1 }],
           items: [
             { id: 'i-NyRadi0001', type: 'kitchenCabinet', width: 0.6, depth: 0.6, host: { wall: 'l-NyWall0001', position: 1, face: 'left' } },
             { id: 'i-NyTv000001', type: 'tv', position: [0, 3], width: 1, depth: 0.1 },

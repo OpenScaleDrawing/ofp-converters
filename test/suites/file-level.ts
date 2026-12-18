@@ -382,9 +382,15 @@ export default function suite (s: SuiteContext): Case[] {
     {
       id: 'import/refuses',
       run (c) {
-        for (const input of ['[]', '"plan"', '{}', '{"openfloorplan": 1}', '{"openfloorplan": ', new Uint8Array([0x7b, 0xff, 0x7d]), '﻿{"openfloorplan": "0.0.1"}']) {
+        for (const input of ['[]', '"plan"', '{}', '{"openfloorplan": 1}', '{"openfloorplan": ', new Uint8Array([0x7b, 0xff, 0x7d]), '\uFEFF\uFEFF{"openfloorplan": "0.0.1"}', new Uint8Array([0xef, 0xbb, 0xbf, 0xef, 0xbb, 0xbf, 0x7b, 0x7d])]) {
           const r = importOfp(input)
           check(!r.ok, `${show(input)} was imported`)
+          c.count(1)
+        }
+        // One leading byte order mark is skipped, in text or in bytes; a second is not.
+        for (const input of ['\uFEFF{"openfloorplan": "0.0.1"}', new Uint8Array([0xef, 0xbb, 0xbf, ...new TextEncoder().encode('{"openfloorplan": "0.0.1"}')])]) {
+          const r = importOfp(input)
+          if (!r.ok) fail(`${show(input)} was refused: ${r.reason}`)
           c.count(1)
         }
         const other = importOfp('{"openfloorplan": "0.1"}')

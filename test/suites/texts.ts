@@ -458,13 +458,16 @@ function attachedItemMoved (): Case {
 
       // Another tool adds a view, or a worktop, with the bed's id. An attachment
       // names the first element with its id, views taken before items and items
-      // before worktops: under a view the label is not converted yet; under a
-      // worktop it stays attached to the bed.
+      // before worktops: under a view the attachment names something that is not an
+      // element, which the repairs treat as missing, so the label is placed at its
+      // derived position, unattached; under a worktop it stays attached to the bed.
       const viewed = ofpOf(r)
       viewed.views = [...(viewed.views as JsonObject[]), { id: 'i-MvBed00001' }]
       const vb = importing(viewed, 'the moved-item drawing with a view of the bed\'s id')
-      check(vb.notes.notConverted.some(n => n.id === 't-MvLabel001'), `with a view of the bed's id, the label is not listed as not converted: ${show(vb.notes.notConverted)}`)
-      check(!textsOf(vb.simpledraw).some(x => x.id === 't-MvLabel001'), 'with a view of the bed\'s id, the label was converted')
+      const keys = vb.notes.repairs.filter(x => x.refs.some(y => y.id === 't-MvLabel001')).map(x => x.key)
+      sameJson('with a view of the bed\'s id, the repairs', keys, ['reference-wrong-type', 'label-target-placed'])
+      const vt = textOf(vb.simpledraw, 't-MvLabel001')
+      sameJson('with a view of the bed\'s id, the label', { x: vt.x, y: vt.y, attachment: vt.attachment ?? null }, { x: 0.5, y: -1, attachment: null })
       const topped = ofpOf(r)
       topped.worktops = [{ id: 'i-MvBed00001', polygon: { outer: [[3, 3], [4, 3], [4, 4], [3, 4]] }, elevation: 0.9 }]
       const tb = importing(topped, 'the moved-item drawing with a worktop of the bed\'s id')
@@ -513,21 +516,28 @@ function attachedItemMoved (): Case {
       const t1 = importOfp(turning)
       check(t1.ok && t1.notes.notConverted.some(n => n.id === 't-OtLabel001'), `a label that turns with its item is not listed as not converted: ${show(t1.ok ? t1.notes.notConverted : t1.reason)}`)
       const onWall = clone(other)
-      onWall.walls = [{ id: 'w-1', start: [-2, 0], end: [2, 0] }]
+      onWall.walls = [{ id: 'w-1', start: [-2, 0], end: [2, 0], leftWidth: 0.1, rightWidth: 0.1 }]
       ;((onWall.labels as JsonObject[])[0].attachment as JsonObject).element = 'w-1'
       const t2 = importOfp(onWall)
       check(t2.ok && t2.notes.notConverted.some(n => n.id === 't-OtLabel001'), `a label attached to a wall is not listed as not converted: ${show(t2.ok ? t2.notes.notConverted : t2.reason)}`)
-      // Not converted yet either: a label whose item another tool deleted. Today it
-      // is left out of the file and listed, so that step 12's placement shows here.
+      // A label whose item another tool deleted: with no derived position it is
+      // dropped, with its reason; with one, it is placed there, unattached.
       const dangling = clone(other)
       dangling.items = []
       const t3 = importOfp(dangling)
-      check(t3.ok && t3.notes.notConverted.some(n => n.id === 't-OtLabel001') && textsOf(t3.simpledraw).length === 0,
-        `a label whose item is gone: ${show(t3.ok ? { notConverted: t3.notes.notConverted, texts: textsOf(t3.simpledraw) } : t3.reason)}`)
+      check(t3.ok && t3.notes.notConverted.length === 0 && textsOf(t3.simpledraw).length === 0 &&
+        show(t3.notes.droppedElements.map(d => [d.id, d.reason])) === show([['t-OtLabel001', 'attached to an element that does not exist, with no derived position']]),
+        `a label whose item is gone: ${show(t3.ok ? { notConverted: t3.notes.notConverted, dropped: t3.notes.droppedElements, texts: textsOf(t3.simpledraw) } : t3.reason)}`)
+      ;(dangling.labels as JsonObject[])[0].derived = { position: [1, 2] }
+      const t3b = importOfp(dangling)
+      const placed = t3b.ok ? textsOf(t3b.simpledraw) : []
+      check(t3b.ok && placed.length === 1 && placed[0].x === 1 && placed[0].y === 2 && placed[0].attachment === undefined &&
+        t3b.notes.repairs.some(x => x.key === 'label-target-placed' && x.refs.some(y => y.id === 't-OtLabel001')),
+        `a label whose item is gone, with a derived position: ${show(t3b.ok ? { repairs: t3b.notes.repairs, texts: placed } : t3b.reason)}`)
       // A label attached to an item that is not converted (one hosted on a wall,
       // with no position) is not converted either, and the import does not stop.
       const hosted = clone(other)
-      hosted.walls = [{ id: 'w-1', start: [-2, 0], end: [2, 0] }]
+      hosted.walls = [{ id: 'w-1', start: [-2, 0], end: [2, 0], leftWidth: 0.1, rightWidth: 0.1 }]
       hosted.items = [{ id: 'i-OtBed00001', type: 'basin', width: 0.5, depth: 0.4, host: { wall: 'w-1', position: 1, face: 'left' } }]
       let t4: ReturnType<typeof importOfp>
       try {
@@ -542,12 +552,15 @@ function attachedItemMoved (): Case {
       const t5 = importing(follows, 'another tool\'s label that follows its item\'s position')
       const ft = textOf(t5.simpledraw, 't-OtLabel001')
       sameJson('a label that follows its item\'s position', { x: ft.x, y: ft.y, attachment: ft.attachment }, { x: 4, y: 3.5, attachment: attach('i-OtBed00001', 1, -0.5) })
-      // A level with the item's id comes first in OFP's order of lists, so the label
-      // is attached to the level, which has no centre: not converted yet.
+      // A level with the item's id comes first in OFP's order of lists, so the
+      // attachment names a level, which is not an element: the repairs treat it as
+      // missing, and the label, with no derived position, is dropped.
       const level = clone(other)
       level.levels = [{ id: 'i-OtBed00001', name: 'Ground' }]
       const t6 = importOfp(level)
-      check(t6.ok && t6.notes.notConverted.some(n => n.id === 't-OtLabel001'), `a label whose id names a level and an item: ${show(t6.ok ? t6.notes.notConverted : t6.reason)}`)
+      const t6keys = t6.ok ? t6.notes.repairs.filter(x => x.refs.some(y => y.id === 't-OtLabel001')).map(x => x.key) : []
+      check(t6.ok && !t6.notes.notConverted.some(n => n.id === 't-OtLabel001') && show(t6keys) === show(['reference-wrong-type', 'label-target-dropped']),
+        `a label whose id names a level and an item: ${show(t6.ok ? { notConverted: t6.notes.notConverted, repairs: t6keys } : t6.reason)}`)
       // An offset that takes the text past the largest number is named as the
       // label's attachment.
       const huge = clone(other)
