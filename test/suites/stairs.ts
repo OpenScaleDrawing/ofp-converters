@@ -858,6 +858,19 @@ export default function suite (s: SuiteContext): Case[] {
           check(show(got) === show([['i-SlImpF1001', ['i-SlImpL0001', 'i-SlImpF3001'], null], ['i-SlImpF2001', [], null]]), `${what}: ${show(got)}`)
           c.count(1)
         }
+        // Two abutting 1 m landings at one base facing away from each other, A west and
+        // B east: neither run takes the other, and each one's bottom edge lies on the
+        // other. Both cannot start on each other; the one with the smaller id, A, starts
+        // on B, whichever is stored first.
+        const lw = part('i-SlLoopA001', 0, 0, Math.PI / 2, 1, 1, { height: 0, treads: 1, base: 1 })
+        const le = part('i-SlLoopB001', 1, 0, -Math.PI / 2, 1, 1, { height: 0, treads: 1, base: 1 })
+        for (const o of [[lw, le], [le, lw]]) {
+          const what = `two landings each on the other, stored ${show(o.map(x => x.id))}`
+          const r = roundTrips(drawing(o), what)
+          sameJson(`${what}: A's start`, stairOf(r, 'i-SlLoopA001').from ?? null, { stair: 'i-SlLoopB001', segment: 0 })
+          check(stairOf(r, 'i-SlLoopB001').from === undefined, `${what}: ${show(core(stairOf(r, 'i-SlLoopB001')))}`)
+          c.count(1)
+        }
         c.count(5)
       }
     },

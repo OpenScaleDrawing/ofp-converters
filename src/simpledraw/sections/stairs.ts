@@ -284,7 +284,6 @@ const byId = (a: Part, b: Part): number => (a.id < b.id ? -1 : a.id > b.id ? 1 :
 // the smallest id that no other unused part's run would take next, else the part with
 // the smallest id: ids, not the order the parts are stored in, decide which run takes
 // a part two runs could take. Each run takes the parts that chain onto it, in turn.
-// The runs come out in the order their first parts are stored.
 export function runsOf (parts: readonly Part[]): Run[] {
   const runs: Run[] = []
   const unused = [...parts]
@@ -303,7 +302,7 @@ export function runsOf (parts: readonly Part[]): Run[] {
     }
     runs.push(run)
   }
-  return runs.sort((x, y) => x.parts[0].p.index - y.parts[0].p.index)
+  return runs
 }
 
 // Where a run's first part starts, if it starts on a landing of another run: the
@@ -361,8 +360,10 @@ export interface StairCore {
   names?: string[]
 }
 
-// Each run's core. A run that starts on another's landing starts `from` it, unless
-// that would make a loop of runs starting on each other.
+// Each run's core, in the order the runs' first parts are stored. A run that starts
+// on another's landing starts `from` it, unless that would make a loop of runs
+// starting on each other: the runs are taken in the order `runsOf` makes them, which
+// ids decide, and the one that would close a loop does not.
 export function forwardStairs (parts: readonly Part[]): StairCore[] {
   const runs = runsOf(parts)
   const under = new Map<Run, { run: Run, segment: number }>()
@@ -373,7 +374,7 @@ export function forwardStairs (parts: readonly Part[]): StairCore[] {
     while (at !== undefined && at !== r) at = under.get(at)?.run
     if (at !== r) under.set(r, u)
   }
-  return runs.map(r => {
+  return [...runs].sort((x, y) => x.parts[0].p.index - y.parts[0].p.index).map(r => {
     const first = r.parts[0].p
     const b = bottomOf(first)
     const core: JsonObject = { id: first.id }
