@@ -167,7 +167,8 @@ export default function suite (_s: SuiteContext): Case[] {
           ['0.92 + 0.03', 0.92 + 0.03, near(0.95), 0.95],
           ['0.3 - 0.2', 0.3 - 0.2, near(0.1), 0.1],
           ['a whole number', 2.0000000000000004, near(2), 2],
-          ['3.2e-20, exactly', 3.2e-20, c => c === 3.2e-20, 3.2e-20]
+          // 17 places give 0 here, so its significant digits find it.
+          ['3.2000000000000003e-20 for 3.2e-20', 3.2000000000000003e-20, c => c === 3.2e-20, 3.2e-20]
         ]
         const problems: string[] = []
         for (const [what, first, ok, want] of cases) {
