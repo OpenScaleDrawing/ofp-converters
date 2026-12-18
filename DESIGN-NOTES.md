@@ -303,7 +303,10 @@ An attached label reads its target's centre, which OFP section 8.1 defines by th
 target's kind: an item's position, a room's point, a shape's or image's bounding
 box. So what is read depends on the kind (`CENTRE_FROM`): the properties the centre
 is computed from, such as an ellipse's centre, radii, rotation and arc angles. Only
-the target's own properties are read. An opening's centre and a hosted item's also
+the target's own properties are read, less an item's `position`
+(`NOT_READ_BY_LABEL`): SimpleDraw places a text attached to an item from the item's
+position whenever it loads, so a move by another tool leaves the label's residue
+applying. An opening's centre and a hosted item's also
 depend on their wall, which is not read: the converter never writes a label attached
 to either (SimpleDraw attaches text only to items, and never writes a hosted item),
 so a target that has become one changes what the label reads, which breaks its
@@ -771,8 +774,13 @@ SimpleDraw shows it now, in the drawing's units, and `L` is counted on that. The
 template and the reference come back through the residue, which applies while the
 label is unchanged: another tool that resizes the item gets the tokens refilled by
 SimpleDraw, and one that retypes the label keeps its own text, with no tokens.
-Areas, perimeters and a trapezoid's sides are read from a shape's outline and come
-with the shapes.
+They do not come back where SimpleDraw would then show more tokens as typed than
+the label does, which is what happens when another tool deletes the element, gives
+it another id, or puts an element of another kind under its id: the text keeps the
+label's text, with no reference, and is listed as changed. Every token value is
+rounded by one function, `tokenRound`; SimpleDraw's own rule at half-way values is
+not known. Areas, perimeters and a trapezoid's sides are read from a shape's
+outline and come with the shapes.
 
 **Attachments.** A text attached to an item with a core form is a label attached
 to that item, its `params` as the offset: an OFP item's centre is its position, as
@@ -781,8 +789,10 @@ drawn goes in `derived.position`. The text's own `x`, `y` are a copy the load
 rewrites, so a stale copy is given back by the residue and not listed. Back, an
 attached label is placed at its item's position plus the offset, never at
 `derived.position`, which the fingerprint does not cover and another tool may have
-recomputed; the label's fingerprint does cover the item's position, so moving the
-item makes the label another tool's. A text attached to anything without a core
+recomputed. The label's fingerprint does not cover the item's position: SimpleDraw
+places the text from the item whatever it stores, so nothing in the label's residue
+depends on where the item is, and a label whose item another tool moved keeps its
+residue and its template. A text attached to anything without a core
 attachment (an item with no core form, `params` that are not numbers) is placed
 where it is drawn, with its attachment in the residue, and goes to the catch-all.
 On import, only labels attached to an item that converts, following its position,
