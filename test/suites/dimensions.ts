@@ -385,7 +385,52 @@ export default function suite (s: SuiteContext): Case[] {
           lines: [wallLine('l-CentreW001', 'p-CentreS001', 'p-CentreE001', 0.1, 0.3, { showTertiaryLength: 'always' })]
         }))
         sameJson('l-CentreW001.tertiary', core(list(centre.ofp, 'dimensions')[0] ?? {}), { id: 'l-CentreW001.tertiary', of: { element: 'l-CentreW001', edge: 'reference' }, offset: 0.1, derived: { from: [0, 0], to: [4, 0] } })
-        c.count(3)
+        // The minimum a track's span is compared with: the track's own unless it is
+        // "default" or 0, then the drawing's unless it is 0, then 0.1 m.
+        const minima: [string, JsonObject, JsonObject, number, boolean][] = [
+          ['a track minimum of 0 under a drawing minimum of 5', { primaryMeasurementMinDisplayValue: 0 }, { minDisplayValue: 5 }, 3, true],
+          ['a "default" track minimum under a drawing minimum of 5', { primaryMeasurementMinDisplayValue: 'default' }, { minDisplayValue: 5 }, 3, true],
+          ['a 0.1 m wall under a drawing minimum of 0', {}, { minDisplayValue: 0 }, 0.1, true],
+          ['a 0.1001 m wall under a drawing minimum of 0', {}, { minDisplayValue: 0 }, 0.1001, false],
+          ['a 0.1 m wall in a drawing with no minimum', {}, {}, 0.1, true]
+        ]
+        for (const [what, track, settings, length, listed] of minima) {
+          const r = roundTrip(what, drawing({
+            points: [point('p-MinS000001', 0, 0), point('p-MinE000001', length, 0)],
+            lines: [wallLine('l-MinWall001', 'p-MinS000001', 'p-MinE000001', 0.1, 0.1, { showPrimaryLength: 'always', ...track })]
+          }, { measurementSettings: settings }))
+          sameJson(`${what}: listed under "dimensions"`, listedDimensions(r), listed ? ['l-MinWall001'] : [])
+        }
+        // Sides, start to end, left the outside: on a wall of no width the primary
+        // length sits to the right, 0.2 m out by default; a positive offset keeps it
+        // right, a negative one puts it left. With only an inside width the primary
+        // track measures the external face, the reference line, on the left.
+        const sides: [string, number, number, JsonObject, JsonObject][] = [
+          ['no width, the default offset', 0, 0, {}, { edge: 'right', offset: -0.2 }],
+          ['no width, offset 0.5', 0, 0, { primaryLengthOffset: 0.5 }, { edge: 'right', offset: -0.5 }],
+          ['no width, offset -0.5', 0, 0, { primaryLengthOffset: -0.5 }, { edge: 'right', offset: 0.5 }],
+          ['only an inside width', 0, 0.1, {}, { edge: 'left', offset: 0.2 }]
+        ]
+        for (const [what, outside, inside, extra, want] of sides) {
+          const r = roundTrip(what, drawing({
+            points: [point('p-SideS00001', 0, 0), point('p-SideE00001', 4, 0)],
+            lines: [wallLine('l-SideWall01', 'p-SideS00001', 'p-SideE00001', outside, inside, { showPrimaryLength: 'always', ...extra })]
+          }))
+          const d = list(r.ofp, 'dimensions')[0] ?? {}
+          sameJson(what, { edge: (d.of as JsonObject | undefined)?.edge ?? null, offset: d.offset ?? 0 }, want)
+        }
+        // A track ends at its line's own face corner, the notch included, so at a
+        // head-to-head corner (A east into P, B south into P, 0.1 m each side) the
+        // dimension is listed.
+        const heads = roundTrip('a head-to-head corner', drawing({
+          points: [point('p-HeadA00001', -4, 0), point('p-HeadP00001', 0, 0), point('p-HeadB00001', 0, -4)],
+          lines: [
+            wallLine('l-HeadWallA1', 'p-HeadA00001', 'p-HeadP00001', 0.1, 0.1, { showPrimaryLength: 'always' }),
+            wallLine('l-HeadWallB1', 'p-HeadB00001', 'p-HeadP00001', 0.1, 0.1)
+          ]
+        }))
+        sameJson('a head-to-head corner: listed under "dimensions"', listedDimensions(heads), ['l-HeadWallA1'])
+        c.count(13)
       }
     },
     {
@@ -411,8 +456,8 @@ export default function suite (s: SuiteContext): Case[] {
     },
     {
       // `showDimension: true` beside a stored `showPrimaryMeasurement: "never"`: the
-      // load keeps the stored field, so no dimension is written, and the wall is
-      // listed, as SimpleDraw's own load may read `showDimension` instead.
+      // load overwrites the stored field with a length shown adjacent, so both walls
+      // have a dimension, and neither is listed.
       id: 'dimensions/show-dimension-and-older-field',
       run (c) {
         const file = drawing({
@@ -424,8 +469,8 @@ export default function suite (s: SuiteContext): Case[] {
           ]
         })
         const r = roundTrip('showDimension beside an older field', file)
-        sameJson('the dimensions written', list(r.ofp, 'dimensions').map(d => d.id), ['l-OlderWall2.primary'])
-        sameJson('listed', listedUnder(r, 'length SimpleDraw may show'), ['l-OlderWall1'])
+        sameJson('the dimensions written', list(r.ofp, 'dimensions').map(d => d.id), ['l-OlderWall1.primary', 'l-OlderWall2.primary'])
+        sameJson('listed', r.report.sections[1].lines, [])
         c.count(1)
       }
     },
@@ -531,12 +576,12 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     ...(['inside', 'outside'] as const).map((side): Case => ({
-      // A dimension is listed when its length is shorter than its track's minimum
-      // display value: a 0.5 m face at a minimum of 0.5 m is shown; at 0.5001 m
-      // it is hidden by SimpleDraw and listed.
+      // A dimension is listed when its span is no longer than its track's minimum
+      // display value: a 0.5 m face at a minimum of 0.4999 m is shown; at 0.5 m it
+      // is hidden by SimpleDraw and listed.
       id: `tolerance/min-display-value/${side}`,
       run (c) {
-        const min = side === 'inside' ? 0.5 : 0.5001
+        const min = side === 'inside' ? 0.4999 : 0.5
         const file = drawing({
           points: [point('p-MinShown01', 0, 0), point('p-MinShown02', 0.5, 0)],
           lines: [wallLine('l-MinShown01', 'p-MinShown01', 'p-MinShown02', 0.1, 0.1, { showPrimaryLength: 'always', primaryMeasurementMinDisplayValue: min })]

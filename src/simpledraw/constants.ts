@@ -81,9 +81,9 @@ export const TEXT_WIDTH_EM = 0.55
 
 // A track's offset from its line (m) when neither it nor the drawing states one.
 export const DEFAULT_MEASUREMENT_OFFSET = 0.2
-// A length shorter than this (m) is hidden when neither the track nor the drawing
-// states a minimum.
-export const DEFAULT_MIN_DISPLAY_VALUE = 0.05
+// A length no longer than this (m) is hidden when neither the track nor the drawing
+// states a minimum other than 0.
+export const DEFAULT_MIN_DISPLAY_VALUE = 0.1
 
 // ---- Reading other tools' files (provisional) ----------------------------------------
 

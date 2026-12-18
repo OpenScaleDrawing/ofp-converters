@@ -517,13 +517,13 @@ function migrate (view: JsonObject, repairs: Repair[]): string[] {
     view.formatVersion = CURRENT_FORMAT_VERSION
   }
   ran.push('always')
-  // A line that also has the newer fields keeps them: like the other migrations,
-  // this writes only where absent.
+  // A truthy `showDimension` becomes the older primary fields, overwriting what they
+  // stored; the current fields, where present, still decide the track.
   for (const l of lines) {
-    if (l.showDimension !== true) continue
-    delete l.showDimension
-    if (l.showPrimaryMeasurement === undefined) l.showPrimaryMeasurement = 'length'
-    if (l.showPrimaryMeasurementAt === undefined) l.showPrimaryMeasurementAt = 'adjacent'
+    if (!isTruthy(l.showDimension)) continue
+    l.showPrimaryMeasurement = 'length'
+    l.showPrimaryMeasurementAt = 'adjacent'
+    l.showDimension = false
     repairs.push({ id: l.id as string, what: 'showDimension read as a primary length, adjacent' })
   }
   for (const list of ELEMENT_ARRAYS) {
@@ -537,6 +537,9 @@ function migrate (view: JsonObject, repairs: Repair[]): string[] {
   }
   return ran
 }
+
+// Whether a value is truthy as JavaScript tests it.
+const isTruthy = (v: Json | undefined): boolean => v !== undefined && v !== null && v !== false && v !== 0 && v !== ''
 
 // Whether a line shows neither a length nor intervals on any track: each track's
 // display, read from the current fields where present, else the older ones, is

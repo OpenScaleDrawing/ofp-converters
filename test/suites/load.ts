@@ -91,8 +91,13 @@ export default function suite (s: SuiteContext): Case[] {
         same('a plain line hidden on every track', byId(v0, 'lines', 'l-h')!, { ...hidden, measureToLine: false })
         same('a wall hidden on every track', byId(v0, 'lines', 'l-w')!, hiddenWall)
         same('a plain line with no display fields', byId(v0, 'lines', 'l-c')!, contextual)
-        same('showDimension, and the old editor flags', byId(v0, 'lines', 'l-o')!, { id: 'l-o', type: 'line', start: 'p-1', end: 'p-2', showPrimaryMeasurement: 'length', showPrimaryMeasurementAt: 'adjacent' })
-        same('showDimension beside the field it became', byId(v0, 'lines', 'l-b')!, { id: 'l-b', type: 'line', start: 'p-1', end: 'p-2', showPrimaryMeasurement: 'intervals', showPrimaryMeasurementAt: 'edges', showPrimaryLengthAt: 'edges', showPrimaryIntervalsAt: 'edges' })
+        // A truthy showDimension is set false, and overwrites the older primary
+        // fields with a length shown adjacent, whatever they stored.
+        same('showDimension, and the old editor flags', byId(v0, 'lines', 'l-o')!, { id: 'l-o', type: 'line', start: 'p-1', end: 'p-2', showDimension: false, showPrimaryMeasurement: 'length', showPrimaryMeasurementAt: 'adjacent' })
+        same('showDimension beside the field it became', byId(v0, 'lines', 'l-b')!, { id: 'l-b', type: 'line', start: 'p-1', end: 'p-2', showDimension: false, showPrimaryMeasurement: 'length', showPrimaryMeasurementAt: 'adjacent', showPrimaryLengthAt: 'edges', showPrimaryIntervalsAt: 'edges' })
+        const truthy = loadSimpleDraw(file({ points, lines: [{ id: 'l-t', type: 'line', start: 'p-1', end: 'p-2', showDimension: 1, showPrimaryMeasurement: 'never' }, { id: 'l-f', type: 'line', start: 'p-1', end: 'p-2', showDimension: 0, showPrimaryMeasurement: 'never' }] }))
+        same('showDimension 1', byId(truthy, 'lines', 'l-t')!, { id: 'l-t', type: 'line', start: 'p-1', end: 'p-2', showDimension: false, showPrimaryMeasurement: 'length', showPrimaryMeasurementAt: 'adjacent' })
+        same('showDimension 0', byId(truthy, 'lines', 'l-f')!, { id: 'l-f', type: 'line', start: 'p-1', end: 'p-2', showDimension: 0, showPrimaryMeasurement: 'never' })
         same('a point\'s old editor flags', byId(v0, 'points', 'p-1')!, { id: 'p-1', type: 'point', x: 0, y: 0 })
         // The original is kept as written, for the residue.
         same('the original', (v0.target.data as JsonObject).lines, data.lines)

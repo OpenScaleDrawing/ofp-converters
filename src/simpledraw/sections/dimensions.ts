@@ -67,13 +67,16 @@ function sideOf (t: Track, left: number, right: number): 'left' | 'right' {
 }
 
 const number = (v: Json | undefined): number | undefined => (typeof v === 'number' && Number.isFinite(v) ? v : undefined)
+// A minimum display value the app uses: a number other than 0, which falls through
+// to the next, as `"default"` does.
+const minimum = (v: Json | undefined): number | undefined => (number(v) === 0 ? undefined : number(v))
 
 // The drawing's measurement settings, as the app reads them.
 export interface MeasurementContext { offset: number, minDisplay: number }
 
 export function measurementContext (header: JsonObject): MeasurementContext {
   const ms = isJsonObject(header.measurementSettings) ? header.measurementSettings : {}
-  return { offset: number(ms.measurementOffset) ?? DEFAULT_MEASUREMENT_OFFSET, minDisplay: number(ms.minDisplayValue) ?? DEFAULT_MIN_DISPLAY_VALUE }
+  return { offset: number(ms.measurementOffset) ?? DEFAULT_MEASUREMENT_OFFSET, minDisplay: minimum(ms.minDisplayValue) ?? DEFAULT_MIN_DISPLAY_VALUE }
 }
 
 // A track's offset from its line, as stored (`"default"`, or anything else that is
@@ -105,7 +108,8 @@ export interface ForwardDimension {
   track: Track
   core: JsonObject
   // Listed under "dimensions": a centre line that is not the reference line, a
-  // length the app hides, or an end the app may measure differently.
+  // length the app hides (its span no longer than the track's minimum), or an end
+  // the app may measure differently.
   listed: boolean
 }
 
@@ -135,9 +139,9 @@ export function forwardDimensions (line: JsonObject, wall: JsonObject, joined: J
     const core: JsonObject = { id: `${wall.id as string}.${t}`, of: { element: wall.id as string, edge } }
     if (offset !== 0) core.offset = offset
     core.derived = { from: rounded(from), to: rounded(to) }
-    const min = number(line[`${t}MeasurementMinDisplayValue`]) ?? ctx.minDisplay
+    const min = minimum(line[`${t}MeasurementMinDisplayValue`]) ?? ctx.minDisplay
     const offCentre = t === 'tertiary' && left !== right
-    out.push({ track: t, core, listed: offCentre || distance(from, to) < min || unsureEnd })
+    out.push({ track: t, core, listed: offCentre || distance(from, to) <= min || unsureEnd })
   }
   return out
 }

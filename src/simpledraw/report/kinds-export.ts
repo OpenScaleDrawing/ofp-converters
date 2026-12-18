@@ -64,11 +64,6 @@ export const KEPT_KINDS: readonly ExportKind[] = [
   { key: 'thick lines in 3D', one: 'plain line with width, which SimpleDraw raises in 3D', many: 'plain lines with width, which SimpleDraw raises in 3D' },
   { key: 'centred curves', one: 'curve with uneven sides, drawn centred', many: 'curves with uneven sides, drawn centred' },
   { key: 'dimensions', one: 'dimension that may show a different length or be drawn differently', many: 'dimensions that may show a different length or be drawn differently' },
-  {
-    key: 'length settings',
-    one: 'wall whose length SimpleDraw may show: it holds an older setting that shows it and one that does not',
-    many: 'walls whose length SimpleDraw may show: they hold an older setting that shows it and one that does not'
-  },
   { key: 'openings', one: 'door or window drawn differently', many: 'doors and windows drawn differently' },
   { key: 'staircases', one: 'staircase drawn differently', many: 'staircases drawn differently' },
   {

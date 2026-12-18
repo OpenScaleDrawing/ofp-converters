@@ -433,9 +433,9 @@ rules must see what the app sees.
 - **Migrations.** Each step after the file's `formatVersion` runs in order (a circle
   with no `outlinePosition` drawn centred; a line's single older placement copied to
   the per-kind fields where absent; a plain line hidden on every track gets
-  `measureToLine: false`), then the two that run on every load (`showDimension`
-  read as a primary length at `adjacent`; the old editor flags `selected` and
-  `highlighted` removed). A `formatVersion` that is not a non-negative integer
+  `measureToLine: false`), then the two that run on every load (a truthy
+  `showDimension` set false, overwriting the older primary fields with a length at
+  `adjacent`; the old editor flags `selected` and `highlighted` removed). A `formatVersion` that is not a non-negative integer
   (absent, `null`, `"3"`, `2.5`, `-1`) is read as 0, and one of 5 or more runs no
   step; every value loads, and the stored one comes back through a header entry.
   After migrating, the view's `formatVersion` is the current one, so loading it
@@ -443,8 +443,7 @@ rules must see what the app sees.
   every track" is read as every track's length and intervals being `never`, by the
   same field precedence the measurement display uses; the format does not spell
   this out. Version 3 copies the tertiary track's placement to its length only (the
-  tertiary track has no intervals), and `showDimension` writes a primary
-  measurement and placement only where the line has none.
+  tertiary track has no intervals).
 - **Silent repairs.** Drafts and `delete: true` elements are removed (a draft point
   a committed line uses is kept and no longer a draft); lines whose points are
   missing go, with the doors and windows on them, and a point only they used; curves
@@ -915,12 +914,10 @@ becomes one OFP dimension `of` the wall, id `<line id>.primary`, `.secondary` or
 - **Which face.** The primary track is on the zero-width side, or the right
   (inside) face when both widths are non-zero; the secondary is the other face; the
   tertiary is the centre line, written as the reference line with its offset moved
-  by the distance between them. Which fields decide a track follows the format: the
-  current fields when either is present, else the older field. The load turns
-  `showDimension: true` into the older field only where none is stored, so a stored
-  older field decides. Whether the app's own load overwrites a stored one is not
-  known: a wall whose stored older field hides the length that `showDimension` shows
-  is listed.
+  by the distance between them. With only an inside width, the zero-width side is
+  the outside, the external face. Which fields decide a track follows the format:
+  the current fields when either is present, else the older field, which the load
+  overwrites with a length shown adjacent wherever `showDimension` is truthy.
 - **Where.** The offset is the track's, or the drawing's `measurementOffset`, positive
   on the left. `derived.from` and `derived.to` are the measured face's ends as OFP
   joins the walls (`sections/faces.ts`), so a reader that cannot join faces still
@@ -932,8 +929,10 @@ becomes one OFP dimension `of` the wall, id `<line id>.primary`, `.secondary` or
   wall's does not: when another tool deletes the dimension, the fields go with it and
   the track falls back to contextual. A dimension another tool adds on a track whose
   fields the wall's residue holds wins, and those entries are reported as ignored.
-- **Listed** under "dimensions": an off-centre tertiary track, a length shorter than
-  the track's minimum display value, and a wall whose end is a T, a corner of ends
+- **Listed** under "dimensions": an off-centre tertiary track, a span (the
+  measured face's or the line's, end to end) no longer than the track's minimum
+  display value (its own unless `"default"` or 0, else the drawing's unless 0, else
+  0.1 m), and a wall whose end is a T, a corner of ends
   that share no point, a corner SimpleDraw cuts square at that end, or a head to
   head or tail to tail corner, where SimpleDraw may measure to another place.
 
