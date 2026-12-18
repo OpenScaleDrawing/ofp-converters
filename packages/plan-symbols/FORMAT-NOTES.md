@@ -103,6 +103,21 @@ it from here, so its geometry and the mapping's strokes never disagree.
 definition reads its pen from `env.nominalLineWidth`. SimpleDraw feeds each
 item's saved `itemAttributes.lineWidth` into that input.
 
+## `side` on role strokes, and run units
+
+A `RoleStroke` may carry `side` (`inside`, `centered`, `outside`): where its ink
+sits relative to the shape, as on a literal stroke. A mapping resolves a role to
+a literal stroke and passes `side` through. This package's item mapping also lets
+its caller replace the side of every `outline` stroke of a closed shape (never
+`detail`, `hidden` or `mark`, and never an open shape, which has no inside).
+SimpleDraw's mapping may ignore a caller's side; the definitions then draw as
+they say.
+
+Run units (kitchen cabinets and sink, hob, fridge-freezer, oven and the other
+appliances, range cooker, and the wall cabinet's carcass) state their outline
+`centered`, so units side by side share one line where they touch. Everything
+else keeps SimpleDraw's `inside`.
+
 ## The side offset
 
 `geometry.ts` gains `offsetShape(shape, side, width)`, which gives the shape

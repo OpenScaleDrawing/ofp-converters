@@ -696,7 +696,11 @@ tread lines.
 `npm run review-page` writes `review/index.html`: every opening operation
 closed, half and fully open, both swing sides and hinge ends, one to four
 leaves, each leaf construction, the particular cases, openings in thick,
-thin and zero walls, windows in their walls, the staircases, the compasses
+thin and zero walls, windows in their walls, the staircases, every item type
+(typical, half and 1.6 times that size, extra sizes where the shape follows
+size, mirrored and rotated 30° by the writer's placement, the side override,
+wall-mounted items under a filled worktop in the order svg-renderer draws them,
+and runs of kitchen units), the compasses
 (the rose and the north arrow at several north angles and with north
 unknown), and scale bars in every unit, thinned and with the caller's
 labels, each drawn at line widths 0.005, 0.01 and 0.02 m, with 1 px lines

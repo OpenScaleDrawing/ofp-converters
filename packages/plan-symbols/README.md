@@ -1,9 +1,10 @@
 # @open-scale-drawing/plan-symbols
 
-Plan symbols for floor plans: doors, gates, windows, doorways, stairs,
-items (furniture, fixtures and appliances), compasses and scale bars, drawn as plain drawing primitives (lines, polylines, arcs, circles, paths and
-text) that any renderer can paint. It has no runtime dependencies and reads
-no file format.
+Plan symbols for floor plans: doors, gates, windows, doorways, stairs, items
+(furniture, fixtures and appliances), compass roses and north arrows, and scale
+bars, drawn as plain drawing primitives (lines, polylines, arcs, circles,
+paths and text) that any renderer can paint. It has no runtime dependencies
+and reads no file format.
 
 ## Two layers
 
@@ -11,10 +12,18 @@ no file format.
   `drawOfpItem`, `drawOfpCompass`, `drawOfpScaleBar`) takes an
   element's OpenFloorPlan properties as the file has them, fills the
   specification's defaults, and reports what it changed or could not draw as
-  notes (`{ code, message }`, OpenFloorPlan section 20.2).
+  notes (`{ code, message }`, OpenFloorPlan section 20.2). Items are drawn from
+  the item's `type`, `width` and `depth`; the compass rose and the scale bar from
+  their own properties.
 - **The generic layer** (`drawDoor`, `drawWindow`, `drawStair`) takes
   SimpleDraw's settings. With no new setting given it draws SimpleDraw's look;
   each new setting is an option.
+
+Item, compass and scale-bar symbols are built from a vector item format shared
+with SimpleDraw (`src/format/`): each symbol is a definition that says what each
+line is by role (outline, detail, hidden, mark) rather than how it looks, and a
+mapping turns roles into strokes and fills. The format, and how a definition
+copies between the two projects, is in `FORMAT-NOTES.md`.
 
 ## Frames
 
@@ -88,6 +97,27 @@ const bar = drawOfpScaleBar({ length: 2, divisions: 4, units: 'm' })
 const { labels } = formatScaleBarLabels(2, 4, 'ftIn')
 ```
 
+```ts
+import { drawOfpItem } from '@open-scale-drawing/plan-symbols'
+
+// A 1.2 m by 0.6 m desk, drawn in its own rectangle: x across, the back at +y.
+// The caller applies the item's position, rotation and mirror, and adds its label.
+const desk = drawOfpItem({ type: 'desk', width: 1.2, depth: 0.6 })
+// paint.side ('inside', 'centered' or 'outside') replaces the side of every outline of a closed
+// shape. A symbol that does not fit its rectangle is drawn as the plain rectangle, with a
+// `drawn-as-box` note; an unknown type is the rectangle too, noted `unknown-type`.
+const bed = drawOfpItem({ type: 'bed', width: 1.4, depth: 2 }, { side: 'centered', width: 0.02 })
+```
+
+```ts
+import { drawOfpOpening, offsetForSide } from '@open-scale-drawing/plan-symbols'
+
+// A stroke with a `side` is measured on its geometry, with the ink on one side of it. A writer
+// that draws centred strokes moves the geometry first, with the width it actually draws:
+const door = drawOfpOpening({ kind: 'door', width: 0.9, wall: { leftWidth: 0.05, rightWidth: 0.05, height: 2.4 }, sillHeight: 0, cutHeight: 1.2 })
+const centred = door.primitives.map(p => offsetForSide(p, 0.01))
+```
+
 ESM, TypeScript declarations included. In a browser it needs a bundler.
 
 ## What a drawing holds
@@ -121,6 +151,12 @@ unchanged when the stroke is centred or the shape cannot be moved exactly.
 `weight` and `artwork`, and a fill or text its `role`, saying what the line
 is, for a renderer that restyles by meaning; all are optional.
 
+**`upright` text.** The shared format can mark a text `upright`, meant to stay
+horizontal when its item turns. These primitives have no such flag: a symbol's
+text turns with the caller's placement. Only the compass keeps its text upright
+(it turns north inside the symbol, moving each text's point and not its angle).
+Items draw no text.
+
 A branching stair is several staircases, each drawn alone and placed at its
 own start.
 
@@ -145,8 +181,9 @@ npm test
 
 Golden SVGs in `test/golden/` are written only by `npm run update-golden`;
 look at what changed before committing them. `npm run review-page` writes
-`review/index.html`, every opening and staircase at each line width and
-inside a dark wall, for judging by eye; CI keeps it as an artefact. Why the
+`review/index.html`: every opening, staircase, item type (typical, small and
+large, mirrored and rotated), compass and scale bar at each line width, for
+judging by eye; CI keeps it as an artefact. Why the
 drawings are the way they are is in `DESIGN-NOTES.md`.
 
 ## Credit
