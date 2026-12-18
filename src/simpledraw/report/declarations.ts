@@ -438,10 +438,6 @@ export const DECLARATIONS: readonly Declaration[] = [
     showsAlways(attrOf(e.loaded, 'measurements')) ? kind('measurement figures') : notListed(EDITOR)), 'measurement figures'),
   row('rounding', when(e => (isItem(e) || isText(e)) && keyIs(e, 'x', 'y', 'angle', 'width', 'length', 'angleStart', 'angleEnd'), e =>
     withinRounding(e) ? notListed(ROUNDING) : undefined)),
-  // The load places an attached text by its item and `params`, so the `x`, `y` it
-  // stores are a copy the app does not read.
-  row('text/attached-position', when(e => isText(e) && keyIs(e, 'x', 'y') && isJsonObject(e.loaded.attachment) &&
-    loadedAt(e) !== stored(e) && rebuiltAt(e) === loadedAt(e), notListed(NOT_READ))),
   row('text/same-encoding', when(e => isText(e) && (keyIs(e, 'fontSize', 'reference') || (keyIs(e, 'content') && hasTokens(e)) ||
     (e.path[0] === 'attachment' && ['kind', 'deps', 'follows'].includes(e.path[1]))), notListed(SAME_ENCODING))),
   row('text/colour', when(e => isText(e) && keyIs(e, 'color'), e => (sameValue(e, { color: 'black' }) ? notListed(SAME_VALUE) : undefined))),

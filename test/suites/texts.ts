@@ -13,6 +13,7 @@ import { residue as residueOf } from '../lib/residues.ts'
 import { checkOfp, isClean } from '../../src/ofp/checks.ts'
 import type { ExportResult } from '../../src/simpledraw/export.ts'
 import { importOfp } from '../../src/simpledraw/import/index.ts'
+import { partialExport } from '../../src/simpledraw/partial.ts'
 import { DECLARATIONS, type Declaration, type EntryFacts, type Verdict } from '../../src/simpledraw/report/declarations.ts'
 import { firstDifference } from '../../src/util/diff.ts'
 import { canonicalJson } from '../../src/util/jcs.ts'
@@ -218,6 +219,11 @@ function attachedDerivedPosition (): Case {
       sameJson('other SimpleDraw-only detail', [...other].sort(), ['i-AtFlat0001', 't-AtFlat0001', 't-AtParams01'])
       // The stale copy is not read by the app, so it is not listed.
       check(!other.includes('t-AtStale001'), 'the stale position is listed')
+      // While shapes are not converted, the partial export skips a text attached to
+      // one, needing it, as it skips a door whose wall it skips.
+      const oblong = { ...bed('i-AtOblong01', 5, 5), itemType: 'oblong' }
+      const partial = partialExport(drawing({ items: [oblong], texts: [text('t-AtOnShape1', 5, 6, 'Shape', { attachment: attach('i-AtOblong01', 0, 1) })] }))
+      sameJson('the text on a shape, in the partial export', partial.skipped, [{ id: 't-AtOnShape1', needs: 'i-AtOblong01' }])
       // Its reference comes back through the residue.
       check(residueOf(labelOf(r, 't-AtLabel001'))?.set?.['/t-AtLabel001/reference'] === 'i-AtBed00001', `t-AtLabel001's residue does not hold its reference: ${show(residueOf(labelOf(r, 't-AtLabel001')))}`)
     }
