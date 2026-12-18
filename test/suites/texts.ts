@@ -138,17 +138,20 @@ function widthsDrawing (units: string, widths: readonly number[]): JsonObject {
 
 // Half-way values and the edges of each format, as a width and the text it shows,
 // worked out by hand from the decimal written: a value half-way between two shown
-// values shows the greater. 0.0045 m is 4.5 thousandths, so 0.005 m; -0.0005 m is
-// -0.5 thousandths, so 0 (no sign on 0); 1.0005 m and 1.2345 m likewise; 0.0015 m
-// is 0.15 cm, so 0.2 cm; 0.0045 m is 4.5 mm; 0.00381 m is 0.15 in; 0.02413 m is
-// 0.95 in, which shows as 1 in, so 0'-1"; 0.30353 m is 11.95 in, which shows as
-// 12 in, so 1'-0"; -0.3 m is -11.811 in, so -0'-11.8".
+// values shows the greater, whatever its sign. 0.0045 m is 4.5 thousandths, so
+// 0.005 m; -0.0005 m is -0.5 thousandths, so 0 (no sign on 0); 1.0005 m and
+// 1.2345 m likewise; 0.0015 m is 0.15 cm, so 0.2 cm; 0.0045 m is 4.5 mm; 0.00381 m
+// is 0.15 in, so 0.2 in, and -0.00381 m -0.15 in, so -0.1 in; 0.02413 m is 0.95 in,
+// which shows as 1 in, so 0'-1"; 0.91313 m is 35.95 in, which shows as 36 in, so
+// 3'-0"; -0.30861 m is -12.15 in, which shows as -12.1 in, so -1'-0.1"; -0.3 m is
+// -11.811 in, so -0'-11.8". Every half-way value here is half-way in binary too:
+// the value in the unit times 10 to the places is a double ending in .5.
 const HALF_WAY: Record<string, readonly (readonly [number, string])[]> = {
   m: [[0.0045, '0.005 m'], [1.0005, '1.001 m'], [1.2345, '1.235 m'], [-0.0005, '0 m']],
   cm: [[0.0015, '0.2 cm'], [-0.0005, '0 cm']],
   mm: [[0.0045, '5 mm'], [-0.0005, '0 mm']],
-  in: [[0.00381, '0.2"']],
-  ft: [[0.02413, '0\'-1"'], [0.30353, '1\'-0"'], [-0.3, '-0\'-11.8"']]
+  in: [[0.00381, '0.2"'], [-0.00381, '-0.1"']],
+  ft: [[0.02413, '0\'-1"'], [0.91313, '3\'-0"'], [-0.00381, '-0\'-0.1"'], [-0.30861, '-1\'-0.1"'], [-0.3, '-0\'-11.8"']]
 }
 
 function tokenCase (units: string): Case {

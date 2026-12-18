@@ -43,16 +43,18 @@ export function referenced (t: JsonObject, ctx: TokenContext): JsonObject | unde
 
 const INCH = 0.0254
 
-// The one rounding rule every token value is shown by, in every unit: `roundTo`,
-// which rounds the double nearest to x * 10^places half up (towards +infinity), so
-// that 0.0045 m shows as 0.005 m and -0.0005 m as 0 m. SimpleDraw's own rule at
+// The one rounding rule every token value is shown by, in every unit and of either
+// sign: `roundTo`, which rounds the double nearest to x * 10^places half up (towards
+// +infinity), so that 0.0045 m shows as 0.005 m, -0.0005 m as 0 m and -0.15 in as
+// -0.1 in. SimpleDraw's own rule at
 // half-way values is not known; this one is kept in one place so that it can be
 // changed in one place.
 export const tokenRound = (x: number, places: number): number => roundTo(x, places)
 
 // A length in metres as a token shows it in `units`: metres to three decimals,
 // centimetres to one, millimetres whole, inches to one decimal, and feet and inches
-// with the inches to one decimal. Trailing zeros are not shown.
+// with the inches to one decimal. Trailing zeros are not shown. Feet and inches
+// round the signed inches, then split what is left into feet and inches.
 export function formatLength (metres: number, units: string): string {
   const show = (x: number, places: number): string => String(tokenRound(x, places))
   switch (units) {
@@ -60,10 +62,10 @@ export function formatLength (metres: number, units: string): string {
     case 'mm': return `${show(metres * 1000, 0)} mm`
     case 'in': return `${show(metres / INCH, 1)}"`
     case 'ft': {
-      const total = tokenRound(Math.abs(metres) / INCH, 1)
-      const feet = Math.floor(total / 12)
-      const inches = tokenRound(total - feet * 12, 1)
-      return `${metres < 0 && total > 0 ? '-' : ''}${feet}'-${String(inches)}"`
+      const total = tokenRound(metres / INCH, 1)
+      const feet = Math.floor(Math.abs(total) / 12)
+      const inches = tokenRound(Math.abs(total) - feet * 12, 1)
+      return `${total < 0 ? '-' : ''}${feet}'-${String(inches)}"`
     }
     default: return `${show(metres, 3)} m`
   }
