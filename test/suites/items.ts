@@ -756,7 +756,18 @@ export default function suite (s: SuiteContext): Case[] {
           coreOf(r, 'i-SvWall0001').elevation === 1.25009 && coreOf(r, 'i-SvWard0002').height === 1.79991, `near-default heights: ${show(['i-SvUnit0004', 'i-SvUnit0005', 'i-SvBed00002', 'i-SvWall0001', 'i-SvWard0002'].map(id => coreOf(r, id)))}`)
         const beige = roundTrips(drawing([item('i-SvBath0001', 'bath', 0, 0, 0.8, 1.7, { colors3d: { body: '#f5f5dc' } })], { drawingStyle3d: { sanitarywareColor: '#f5f5dc' } }), 'a bath in the style\'s colour')
         check(kept(beige, 'other SimpleDraw-only detail').length === 0, `a bath in the style's colour: ${show(beige.report.sections[1].lines)}`)
-        c.count(17)
+        // A negative base is drawn at 0, a hob's and a hood's as well as any other
+        // item's: core has no elevation, and nothing is listed.
+        const below = roundTrips(drawing([
+          item('i-SvSofa0002', 'sofa', 0, 0, 2, 0.9, { base: -5 }),
+          item('i-SvHob00001', 'stovetop', 3, 0, 0.6, 0.6, { base: -1 }),
+          item('i-SvHood0002', 'extractorHood', 5, 0, 0.6, 0.6, { base: -1 }),
+          item('i-SvBed00004', 'bed', 7, 0, 1.4, 2, { base: -0.00001 })
+        ]), 'negative bases')
+        const elevations = ['i-SvSofa0002', 'i-SvHob00001', 'i-SvHood0002', 'i-SvBed00004'].map(id => coreOf(below, id).elevation ?? null)
+        check(show(elevations) === show([null, null, null, null]) && below.report.sections.every(sec => sec.lines.length === 0),
+          `negative bases: elevations ${show(elevations)}, ${below.reportText}`)
+        c.count(18)
       }
     },
     {

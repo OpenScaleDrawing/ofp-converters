@@ -220,13 +220,13 @@ export function resolvedHeight (it: JsonObject, ctx: ItemContext): number | unde
   return UNIT_TYPES.has(t) ? Math.max(UNIT_MIN_HEIGHT, own) : own
 }
 
-// The height off the floor the app draws an item at. A kitchen unit does not read
-// its `base`.
+// The height off the floor the app draws an item at: never below the floor, and a
+// hood no higher than HOOD_MAX_BASE. A kitchen unit does not read its `base`.
 export function resolvedBase (it: JsonObject, ctx: ItemContext): number {
   const t = str(it.itemType) ?? ''
   if (UNIT_TYPES.has(t)) return 0
   const own = attrsOf(it).base
-  const base = isNumber(own) ? own : defaultBase(t, ctx)
+  const base = Math.max(0, isNumber(own) ? own : defaultBase(t, ctx))
   return t === 'extractorHood' ? Math.min(base, HOOD_MAX_BASE) : base
 }
 

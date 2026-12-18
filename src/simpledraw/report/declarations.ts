@@ -328,6 +328,12 @@ const hoodBaseClamped = (e: EntryFacts): boolean => {
   return typeof a === 'number' && a > HOOD_MAX_BASE && rebuiltOrDefault(e) === HOOD_MAX_BASE
 }
 
+// An item's negative `base`, which the rebuild resolves to 0.
+const negativeBase = (e: EntryFacts): boolean => {
+  const a = loadedAt(e)
+  return typeof a === 'number' && a < 0 && rebuiltOrDefault(e) === 0
+}
+
 // A door's, window's or item's `colors3d` with no slots in it, which the rebuild
 // leaves out: it sets no colour, as an absent one does.
 const emptyColours = (e: EntryFacts): boolean => {
@@ -482,6 +488,8 @@ export const DECLARATIONS: readonly Declaration[] = [
     sameValue(e, { segments: 0 }) || emptyColours(e) || defaultItemColours(e) ? notListed(SAME_VALUE) : undefined)),
   row('item/fixed-height', when(e => isItem(e) && drawnAtFixedHeight(itemType(e) ?? '') && keyIs(e, 'height'), notListed(NOT_READ))),
   row('hood/base-clamped', when(e => isItem(e, 'extractorHood') && keyIs(e, 'base') && hoodBaseClamped(e), notListed(SAME_VALUE))),
+  // A negative `base` is drawn at 0, which is core's elevation.
+  row('item/negative-base', when(e => isItem(e) && !isItem(e, 'staircase', 'kitchenCabinet', 'kitchenSink') && keyIs(e, 'base') && negativeBase(e), notListed(SAME_VALUE))),
   row('unit/height-rounding', when(e => isItem(e, 'kitchenCabinet', 'kitchenSink') && keyIs(e, 'height') && unitHeightWithinRounding(e), notListed(ROUNDING))),
   row('unit/height-raised', when(e => isItem(e, 'kitchenCabinet', 'kitchenSink') && keyIs(e, 'height') && unitHeightRaised(e), notListed(SAME_VALUE))),
   row('unit/base', when(e => isItem(e, 'kitchenCabinet', 'kitchenSink') && keyIs(e, 'base'), notListed(NOT_READ))),
