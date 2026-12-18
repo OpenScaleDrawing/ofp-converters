@@ -8,6 +8,9 @@ import { check, fail, type Case } from '../lib/case.ts'
 import { exporting } from '../lib/convert.ts'
 import { stripped } from './import-repairs.ts'
 import { importOfp } from '../../src/simpledraw/import/index.ts'
+import { readsOf, residueNamesOf } from '../../src/simpledraw/import/rebuild.ts'
+import { fingerprint } from '../../src/simpledraw/fingerprint.ts'
+import { itemContext } from '../../src/simpledraw/sections/items.ts'
 import { isJsonObject, jsonEqual, type Json, type JsonObject } from '../../src/util/json.ts'
 
 const show = (v: unknown): string => JSON.stringify(v)
@@ -33,6 +36,13 @@ function sections (doc: JsonObject | Uint8Array, what: string): string[] {
   const r = importOfp(doc)
   if (!r.ok) fail(`${what}: the import failed: ${r.reason}`)
   return r.report.sections.flatMap(x => [x.title, ...x.lines.map(l => `${l.text}${(l.ids ?? []).map(id => ` ${id}`).join('')}`)])
+}
+
+// An element's core: the element without its extensions.
+function core (el: JsonObject): JsonObject {
+  const c = { ...el }
+  delete c.extensions
+  return c
 }
 
 function same (what: string, got: unknown, want: unknown): void {
@@ -391,7 +401,7 @@ export default function suite (): Case[] {
       id: 'import-kinds/long-stair-chain',
       run (c) {
         const chain = (n: number): JsonObject => ofpFile({
-          stairs: Array.from({ length: n }, (_, i) => ({
+          stairs: Array.from({ length: n }, (_, i): JsonObject => ({
             id: `s${i}`, start: [0, 3 * i], direction: 0, width: 1, rise: 2.4,
             segments: [{ type: 'flight', risers: 12, length: 2.75 }, { type: 'landing', length: 0.25 }],
             ...(i > 0 ? { from: { stair: `s${i - 1}`, segment: 1 } } : {})
@@ -411,6 +421,28 @@ export default function suite (): Case[] {
         const base = (last?.itemAttributes as JsonObject | undefined)?.base
         check(typeof base === 'number' && Math.abs(base - 2999 * 2.4) < 1e-6, `the last staircase starts at ${show(base)}, expected ${2999 * 2.4}`)
         c.count(1)
+      }
+    },
+    {
+      // A text a label's residue attaches to a staircase part that two staircases'
+      // residues name: it goes on the one with the smallest id, reported. Named by
+      // one staircase, nothing is reported. The fingerprints do not match (another
+      // tool copied the staircase), so only the label's residue applies.
+      id: 'import-kinds/label-stair-ambiguous',
+      run (c) {
+        const st = (id: string, x: number): JsonObject => ({ id, start: [x, 0], direction: 0, width: 1, rise: 2.4, segments: [{ type: 'flight', risers: 12, length: 2.75 }, { type: 'landing', length: 0.25 }], extensions: { simpledraw: { fp: '0', ids: ['i-TieStair02'] } } })
+        const label = (fp: string): JsonObject => ({ id: 't-TieLabel01', text: 'Up', size: 0.2, position: [0, 1], extensions: { simpledraw: { fp, set: { '/t-TieLabel01/attachment': { target: 'i-TieStair02', kind: 'centerOffset', params: { x: 0, y: 0 }, deps: ['i-TieStair02'] } } } } })
+        // The label's fingerprint reads the staircase it is attached to, so it is
+        // worked out for each file before the label is added.
+        const withLabel = (stairs: JsonObject[]): JsonObject => {
+          const doc = ofpFile({ stairs, labels: [label('0')] })
+          const reads = readsOf('labels', (doc.labels as JsonObject[])[0], doc, itemContext({}), { target: 'i-TieStair02', namesOf: residueNamesOf })
+          ;((doc.labels as JsonObject[])[0].extensions as JsonObject).simpledraw = { ...(((doc.labels as JsonObject[])[0].extensions as JsonObject).simpledraw as JsonObject), fp: fingerprint('label', core((doc.labels as JsonObject[])[0]), reads) }
+          return doc
+        }
+        same('two staircases name the part', imported(withLabel([st('stair-b', 0), st('stair-a', 3)]), 'two staircases').lines.get('label-stair-ambiguous'), ['t-TieLabel01'])
+        same('one staircase names the part', imported(withLabel([st('stair-b', 0)]), 'one staircase').lines.get('label-stair-ambiguous'), undefined)
+        c.count(2)
       }
     }
   ]

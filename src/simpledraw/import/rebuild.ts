@@ -717,6 +717,10 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
       if (isString(s.el.stair)) lines.push({ key: 'floor-opening-stair', ...placeOf(s) })
     } else if (s.list === 'labels') {
       const textId = usable(s) ? ids.take(s.id) : ids.own(s.id, PREFIX_OF.labels, s.by, s.id)
+      // A text its residue attaches to a staircase part that several staircases name
+      // goes on the one with the smallest id; the others' claim is not kept.
+      const stairTarget = usable(s) && s.residue !== undefined && !isJsonObject(s.el.attachment) ? attachmentTargetOf(s.residue, s.id) : undefined
+      if (stairTarget !== undefined && stairsOf(read.asRead).filter(st => st.id === stairTarget || residueNamesOf(st).includes(stairTarget)).length > 1) lines.push({ key: 'label-stair-ambiguous', ...placeOf(s) })
       // An attached label is placed at its item's centre, the item's position, plus
       // its offset; the item's SimpleDraw id is known once the items are rebuilt.
       const target = isJsonObject(s.el.attachment) ? firstElement(read.doc, s.el.attachment.element as string) : undefined

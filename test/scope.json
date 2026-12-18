@@ -963,6 +963,9 @@
   "import-kinds/floor-openings": {
     "from": 12
   },
+  "import-kinds/label-stair-ambiguous": {
+    "from": 12
+  },
   "import-kinds/labelled-outlines": {
     "from": 12
   },
