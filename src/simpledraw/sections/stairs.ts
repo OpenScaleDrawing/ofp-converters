@@ -252,12 +252,15 @@ function next (run: Run, unused: readonly Part[]): Placed | undefined {
 // Whether `b` could follow `a` at all: its base at `a`'s top, and an edge of its
 // footprint (its bottom edge, for a part with risers) along one of `a`'s, the
 // shorter of the two lying on the longer, so that a wider or a narrower part could.
+// Within twice the chaining tolerance: after a flat part, `next` places a part on
+// the edge the run gives it, not on the flat part's own, and each is within the
+// tolerance of that edge, so any part `next` takes after `a` passes this test.
 function mayFollow (a: Part, b: Part): boolean {
   if (Math.abs(b.base - (a.base + a.height)) > LENGTH_EPSILON) return false
   const ca = cornersOf(a)
   const cb = cornersOf(b)
   const edges = (c: Vec[]): [Vec, Vec][] => c.map((p, i) => [p, c[(i + 1) % 4]])
-  const near = (p: Vec, [x, y]: [Vec, Vec]): boolean => distToSegment(p, x, y) <= STAIR_CHAINING + LENGTH_EPSILON
+  const near = (p: Vec, [x, y]: [Vec, Vec]): boolean => distToSegment(p, x, y) <= 2 * (STAIR_CHAINING + LENGTH_EPSILON)
   const on = ([p, q]: [Vec, Vec], e: [Vec, Vec]): boolean => near(p, e) && near(q, e)
   const mine = isFlat(b) ? edges(cb) : [[cb[0], cb[1]] as [Vec, Vec]]
   return mine.some(m => edges(ca).some(e => on(m, e) || on(e, m)))
@@ -275,17 +278,18 @@ const chainsOnto = (a: Part, b: Part): boolean => !isOneRiser(a) && next({ parts
 
 const byId = (a: Part, b: Part): number => (a.id < b.id ? -1 : a.id > b.id ? 1 : a.index - b.index)
 
-// The parts in runs: each run starts from the first unused part, in `items` order,
-// that no other unused part could be followed by. Where every unused part could be
-// (abutting flat parts, which could follow each other either way), it starts from the
-// part with the smallest id that no other unused part's run would take next, else the
-// part with the smallest id, so the order the parts are stored in does not decide it.
-// Each run takes the parts that chain onto it, in turn.
+// The parts in runs: each run starts from the unused part with the smallest id that no
+// other unused part could be followed by. Where every unused part could be (abutting
+// flat parts, which could follow each other either way), it starts from the part with
+// the smallest id that no other unused part's run would take next, else the part with
+// the smallest id: ids, not the order the parts are stored in, decide which run takes
+// a part two runs could take. Each run takes the parts that chain onto it, in turn.
+// The runs come out in the order their first parts are stored.
 export function runsOf (parts: readonly Part[]): Run[] {
   const runs: Run[] = []
   const unused = [...parts]
   while (unused.length > 0) {
-    const first = unused.find(b => !unused.some(a => a !== b && mayFollow(a, b))) ??
+    const first = [...unused].sort(byId).find(b => !unused.some(a => a !== b && mayFollow(a, b))) ??
       [...unused].sort(byId).find(b => !unused.some(a => a !== b && chainsOnto(a, b))) ?? [...unused].sort(byId)[0]
     unused.splice(unused.indexOf(first), 1)
     const run: Run = { parts: [head(first)], width: first.w }
@@ -299,7 +303,7 @@ export function runsOf (parts: readonly Part[]): Run[] {
     }
     runs.push(run)
   }
-  return runs
+  return runs.sort((x, y) => x.parts[0].p.index - y.parts[0].p.index)
 }
 
 // Where a run's first part starts, if it starts on a landing of another run: the

@@ -220,6 +220,20 @@ export default function suite (s: SuiteContext): Case[] {
           part('i-ChNearB001', 0, 1.8099, 0, 1, 1.8, { height: 1.2, treads: 6, base: 1.2 })
         ]), 'a gap of 0.0099 m')
         check(stairsOf(near).length === 1, `a gap of 0.0099 m gives ${stairsOf(near).length} staircases`)
+        // Each part within the tolerance of where the run puts it, though the two
+        // offsets add up past it: A runs north from y 0 to 2, a 1 m landing lies
+        // 0.0099 m beyond A's top, and B's bottom edge is 0.005 m short of where the
+        // run puts it, 0.0149 m short of the landing's own top. One staircase, in every
+        // order the three are stored in.
+        const sumA = part('i-ChSumA0001', 0, 1, 0, 1, 2, { height: 1.6, treads: 8 })
+        const sumL = part('i-ChSumL0001', 0, 2.5099, 0, 1, 1, { height: 0, treads: 1, base: 1.6 })
+        const sumB = part('i-ChSumB0001', 0, 3.995, 0, 1, 2, { height: 1.6, treads: 8, base: 1.6 })
+        for (const o of [[sumA, sumL, sumB], [sumA, sumB, sumL], [sumL, sumA, sumB], [sumL, sumB, sumA], [sumB, sumA, sumL], [sumB, sumL, sumA]]) {
+          const what = `offsets adding past the tolerance, stored ${show(o.map(x => x.id))}`
+          const r = roundTrips(drawing(o), what)
+          check(show(stairsOf(r).map(x => [x.id, residueOf(x)?.ids])) === show([['i-ChSumA0001', ['i-ChSumL0001', 'i-ChSumB0001']]]), `${what}: ${show(stairsOf(r).map(x => [x.id, residueOf(x)?.ids]))}`)
+          c.count(1)
+        }
         c.count(2)
       }
     },
@@ -755,6 +769,26 @@ export default function suite (s: SuiteContext): Case[] {
           check(show(stairsOf(r).map(x => x.id)) === show(['i-FlLineC001']) && (stairOf(r, 'i-FlLineC001').segments as JsonObject[]).length === 3, `three landings stored ${show(o)}: ${show(stairsOf(r).map(core))}`)
           c.count(1)
         }
+        // Abutting 1 m landings at base 1, whose runs each take the other: ids decide
+        // the staircase, never the order they are stored in. Two side by side, the
+        // west one facing east and the east one facing west: each one's run would take
+        // the other, so the one with the smaller id starts it.
+        const flat = (id: string, x: number, angle: number): JsonObject => part(id, x, 0, angle, 1, 1, { height: 0, treads: 1, base: 1 })
+        const pair = [flat('i-FoPairA001', 0, -Math.PI / 2), flat('i-FoPairB001', 1, Math.PI / 2)]
+        // Three in a line, the west one facing east, the other two north: only the west
+        // one's run takes another, and it takes both, straight on east.
+        const line = [flat('i-FoLineA001', 0, -Math.PI / 2), flat('i-FoLineB001', 1, 0), flat('i-FoLineC001', 2, 0)]
+        const orders = (xs: JsonObject[]): JsonObject[][] => xs.length <= 1 ? [xs] : xs.flatMap((x, i) => orders([...xs.slice(0, i), ...xs.slice(i + 1)]).map(o => [x, ...o]))
+        for (const [what, parts, want] of [
+          ['two landings, each taken by the other\'s run', pair, [['i-FoPairA001', ['i-FoPairB001']]]],
+          ['three landings, one run taking both others', line, [['i-FoLineA001', ['i-FoLineB001', 'i-FoLineC001']]]]
+        ] as const) {
+          for (const o of orders([...parts])) {
+            const r = roundTrips(drawing(o), `${what}, stored ${show(o.map(x => x.id))}`)
+            check(show(stairsOf(r).map(x => [x.id, residueOf(x)?.ids])) === show(want), `${what}, stored ${show(o.map(x => x.id))}: ${show(stairsOf(r).map(x => [x.id, residueOf(x)?.ids]))}`)
+            c.count(1)
+          }
+        }
       }
     },
     {
@@ -809,6 +843,21 @@ export default function suite (s: SuiteContext): Case[] {
         // On two landings at once, the first part in `items` order holding one.
         const twin = part('i-SlStairA02', 0, 0, 0, 1, 1.8, { height: 1.2, treads: 6 })
         sameJson('on two landings', startOf(roundTrips(drawing([twin, a, west(0, 0.75, 0.2)]), 'on two landings')), { stair: 'i-SlStairA02', segment: 1 })
+        // Two flights arriving at one landing, F1 from the south and F2 from the east,
+        // and F3 leaving it north: the one with the smaller id, F1, takes the landing
+        // and F3 straight on, whichever is stored first. F2 ends on the landing, so it
+        // is a staircase of its own, not one starting on it.
+        const f1 = part('i-SlImpF1001', 0, 1, 0, 1, 2, { height: 1.6, treads: 8 })
+        const f2 = part('i-SlImpF2001', 1.5, 2.5, Math.PI / 2, 1, 2, { height: 1.6, treads: 8 })
+        const mid = part('i-SlImpL0001', 0, 2.5, 0, 1, 1, { height: 0, treads: 1, base: 1.6 })
+        const f3 = part('i-SlImpF3001', 0, 4, 0, 1, 2, { height: 1.6, treads: 8, base: 1.6 })
+        for (const o of [[f1, f2, mid, f3], [f2, f1, mid, f3], [mid, f3, f2, f1]]) {
+          const what = `two flights arriving at one landing, stored ${show(o.map(x => x.id))}`
+          const r = roundTrips(drawing(o), what)
+          const got = stairsOf(r).map(x => [x.id, residueOf(x)?.ids ?? [], x.from ?? null]).sort((x, y) => (x[0] as string).localeCompare(y[0] as string))
+          check(show(got) === show([['i-SlImpF1001', ['i-SlImpL0001', 'i-SlImpF3001'], null], ['i-SlImpF2001', [], null]]), `${what}: ${show(got)}`)
+          c.count(1)
+        }
         c.count(5)
       }
     },
@@ -826,7 +875,16 @@ export default function suite (s: SuiteContext): Case[] {
         ]), 'risers apart by pairs')
         check(stairsOf(r).length === 2 && show(residueOf(stairOf(r, 'i-RpStairA01'))?.ids) === show(['i-RpStairB01']), `risers apart by pairs: ${show(stairsOf(r).map(x => [x.id, residueOf(x)?.ids]))}`)
         sameJson('C\'s start', stairOf(r, 'i-RpStairC01').from, { stair: 'i-RpStairA01', segment: 3 })
-        c.count(1)
+        // C2's risers 0.9e-9 m higher than B's, so 1.8e-9 m higher than A's: within the
+        // tolerance of the last part's, not of every part's. C2 does not join the run.
+        const up = roundTrips(drawing([
+          part('i-RpStairA01', 0, 0, 0, 1, 1.8, { height: 1.2, treads: 6 }),
+          part('i-RpStairB01', 0, 1.8, 0, 1, 1.8, { height: 1.2 + 6 * d, treads: 6, base: 1.2 }),
+          part('i-RpStairC02', 0, 3.6, 0, 1, 1.8, { height: 1.2 + 12 * d, treads: 6, base: 2.4 + 6 * d })
+        ]), 'risers drifting up a part at a time')
+        check(stairsOf(up).length === 2 && show(residueOf(stairOf(up, 'i-RpStairA01'))?.ids) === show(['i-RpStairB01']), `risers drifting up a part at a time: ${show(stairsOf(up).map(x => [x.id, residueOf(x)?.ids]))}`)
+        sameJson('C2\'s start', stairOf(up, 'i-RpStairC02').from, { stair: 'i-RpStairA01', segment: 3 })
+        c.count(2)
       }
     },
     {
@@ -849,20 +907,21 @@ export default function suite (s: SuiteContext): Case[] {
           c.count(1)
         }
         // Two runs, A to B and C to D, D 0.005 m east of straight on, so the residue
-        // gives back its x. C's residue then names B for its later part, its entry
-        // moved onto B with it.
+        // gives back its x. C's residue then names B for its later part, its entries
+        // moved onto B with it: a `set` and an `unset`, neither of which reaches B.
         const two = exporting(drawing([flight('i-RnStairA01', 0, 0, 0), flight('i-RnStairB01', 0, 1.8, 1.2), flight('i-RnStairC01', 5, 0, 0), flight('i-RnStairD01', 5.005, 1.8, 1.2)]), 'two runs')
         const doc = clone(two.ofp)
         const rc = residueAt(doc, 'i-RnStairC01')
         check(isJsonObject(rc.set) && rc.set['/i-RnStairD01/x'] === 5.005, `C's residue: ${show(rc)}`)
         rc.ids = ['i-RnStairB01']
         rc.set = { '/i-RnStairB01/x': 5.005 }
+        rc.unset = ['/i-RnStairB01/itemAttributes/base']
         const back = importing(doc, 'two residues naming one part')
         const items = ((back.simpledraw.data as JsonObject).items ?? []) as JsonObject[]
         const b = items.find(i => i.id === 'i-RnStairB01')
-        check(items.length === 4 && b !== undefined && b.x === 0 && b.y === 1.8, `two residues naming one part: ${show(items.map(i => [i.id, i.x, i.y]))}`)
+        check(items.length === 4 && b !== undefined && b.x === 0 && b.y === 1.8 && (b.itemAttributes as JsonObject).base === 1.2, `two residues naming one part: ${show(items.map(i => [i.id, i.x, i.y, (i.itemAttributes as JsonObject).base]))}`)
         check(items.some(i => !['i-RnStairA01', 'i-RnStairB01', 'i-RnStairC01', 'i-RnStairD01'].includes(i.id as string) && i.x === 5 && i.y === 1.8), `C's later part: ${show(items.map(i => [i.id, i.x, i.y]))}`)
-        sameJson('what was ignored', back.notes.ignored.map(e => [e.part, e.pointer]), [['ids', 'i-RnStairB01'], ['set', '/i-RnStairB01/x']])
+        sameJson('what was ignored', back.notes.ignored.map(e => [e.part, e.pointer]), [['ids', 'i-RnStairB01'], ['set', '/i-RnStairB01/x'], ['unset', '/i-RnStairB01/itemAttributes/base']])
         check(back.notes.conflicts.length === 0 && back.notes.failed.length === 0, `two residues naming one part: ${show(back.notes)}`)
         // A wall's point: sample 01's wall, and a run of two whose residue names the
         // wall's first point.
