@@ -252,6 +252,23 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
+      // Two units on one footprint with different worktop colours are two runs, but
+      // either run's outline lies over both units, so the import would absorb the
+      // first worktop into both and leave the second over none. Neither is written:
+      // each unit keeps its colour through its residue, and the drawing comes back
+      // exactly. A third unit beside them, in a run of its own, keeps its worktop.
+      id: 'worktops/only-what-comes-back',
+      run (c) {
+        const r = roundTrips(drawing([
+          cabinet('i-OwUnit0001', 0, 0, { colors3d: { worktop: '#ff0000' } }),
+          cabinet('i-OwUnit0002', 0, 0, { colors3d: { worktop: '#0000ff' } }),
+          cabinet('i-OwUnit0003', 2, 0)
+        ]), 'two units on one footprint')
+        sameWorktops('two units on one footprint', list(r, 'worktops'), [{ id: 'i-OwUnit0003.worktop', outer: rectangle(1.7, -0.3, 2.3, 0.3), colour: '#708090' }])
+        c.count(1)
+      }
+    },
+    {
       // Another tool's worktop over two units 0.87 m tall: OFP's top 0.9 m and
       // thickness 0.03 m put its underside on them. 0.00009 m higher it still rests
       // on them, within the 0.0001 m tolerance, and is absorbed.

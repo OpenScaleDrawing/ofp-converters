@@ -4823,6 +4823,9 @@
       "test/expected/fingerprints.json"
     ]
   },
+  "worktops/only-what-comes-back": {
+    "from": 8
+  },
   "worktops/recolour": {
     "from": 8
   },
