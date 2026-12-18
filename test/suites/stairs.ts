@@ -221,17 +221,18 @@ export default function suite (s: SuiteContext): Case[] {
         ]), 'a gap of 0.0099 m')
         check(stairsOf(near).length === 1, `a gap of 0.0099 m gives ${stairsOf(near).length} staircases`)
         // Each part within the tolerance of where the run puts it, though the two
-        // offsets add up past it: A runs north from y 0 to 2, a 1 m landing lies
-        // 0.0099 m beyond A's top, and B's bottom edge is 0.005 m short of where the
-        // run puts it, 0.0149 m short of the landing's own top. One staircase, in every
-        // order the three are stored in.
-        const sumA = part('i-ChSumA0001', 0, 1, 0, 1, 2, { height: 1.6, treads: 8 })
-        const sumL = part('i-ChSumL0001', 0, 2.5099, 0, 1, 1, { height: 0, treads: 1, base: 1.6 })
-        const sumB = part('i-ChSumB0001', 0, 3.995, 0, 1, 2, { height: 1.6, treads: 8, base: 1.6 })
-        for (const o of [[sumA, sumL, sumB], [sumA, sumB, sumL], [sumL, sumA, sumB], [sumL, sumB, sumA], [sumB, sumA, sumL], [sumB, sumL, sumA]]) {
+        // offsets add up past it: the lower flight runs north from y 0 to 2, a 1 m
+        // landing lies 0.0099 m beyond its top, and the upper flight's bottom edge is
+        // 0.005 m short of where the run puts it, 0.0149 m short of the landing's own
+        // top. One staircase, in every order the three are stored in, though the upper
+        // flight has the smallest id.
+        const sumLo = part('i-ChSumLo001', 0, 1, 0, 1, 2, { height: 1.6, treads: 8 })
+        const sumMd = part('i-ChSumMd001', 0, 2.5099, 0, 1, 1, { height: 0, treads: 1, base: 1.6 })
+        const sumHi = part('i-ChSumHi001', 0, 3.995, 0, 1, 2, { height: 1.6, treads: 8, base: 1.6 })
+        for (const o of [[sumLo, sumMd, sumHi], [sumLo, sumHi, sumMd], [sumMd, sumLo, sumHi], [sumMd, sumHi, sumLo], [sumHi, sumLo, sumMd], [sumHi, sumMd, sumLo]]) {
           const what = `offsets adding past the tolerance, stored ${show(o.map(x => x.id))}`
           const r = roundTrips(drawing(o), what)
-          check(show(stairsOf(r).map(x => [x.id, residueOf(x)?.ids])) === show([['i-ChSumA0001', ['i-ChSumL0001', 'i-ChSumB0001']]]), `${what}: ${show(stairsOf(r).map(x => [x.id, residueOf(x)?.ids]))}`)
+          check(show(stairsOf(r).map(x => [x.id, residueOf(x)?.ids])) === show([['i-ChSumLo001', ['i-ChSumMd001', 'i-ChSumHi001']]]), `${what}: ${show(stairsOf(r).map(x => [x.id, residueOf(x)?.ids]))}`)
           c.count(1)
         }
         c.count(2)
