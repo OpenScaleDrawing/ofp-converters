@@ -31,5 +31,5 @@
     10,
     10
   ],
-  "report": "Canvas taken from the file's simpledraw.canvas view\n\nRepaired\n  Nothing.\n\nLost\n  1 SimpleDraw-only element dropped, because another tool removed what it was on\n      p-vVyMlONy32\n\nChanged to fit SimpleDraw\n  Nothing.\n"
+  "report": "Canvas taken from the file's simpledraw.canvas view\n\nRepaired\n  Nothing.\n\nLost\n  1 SimpleDraw-only element dropped, because SimpleDraw could not use it\n      p-vVyMlONy32\n\nChanged to fit SimpleDraw\n  Nothing.\n"
 }

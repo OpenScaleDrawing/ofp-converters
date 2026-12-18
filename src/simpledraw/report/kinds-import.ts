@@ -157,6 +157,7 @@ export const IMPORT_KINDS: readonly ImportKind[] = [
   file('header-changed', L, 'The drawing\'s {detail} was changed by another tool; its original form was not restored'),
   file('header-changed-several', L, 'The drawing\'s {detail} were changed by another tool; their original form was not restored'),
   element('residue-elements-dropped', L, 'SimpleDraw-only element dropped, because another tool removed what it was on', 'SimpleDraw-only elements dropped, because another tool removed what they were on'),
+  element('residue-elements-unusable', L, 'SimpleDraw-only element dropped, because SimpleDraw could not use it', 'SimpleDraw-only elements dropped, because SimpleDraw could not use them'),
   element('attachments-dropped', L, 'text attachment to something that is not an item, dropped as SimpleDraw drops it on load', 'text attachments to something that is not an item, dropped as SimpleDraw drops them on load'),
   element('settings-replaced', L, 'wall whose SimpleDraw-only length settings were replaced by a dimension another tool added', 'walls whose SimpleDraw-only length settings were replaced by dimensions another tool added'),
   element('entries-ignored', L, 'entry in the file\'s SimpleDraw extension ignored, because SimpleDraw could not use it', 'entries in the file\'s SimpleDraw extension ignored, because SimpleDraw could not use them'),

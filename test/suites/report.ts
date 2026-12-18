@@ -489,9 +489,11 @@ export default function suite (s: SuiteContext): Case[] {
           '  The drawing\'s name and canvas were changed by another tool; their original form was not restored',
           '  1 SimpleDraw-only element dropped, because another tool removed what it was on',
           '      l-on',
+          '  1 SimpleDraw-only element dropped, because SimpleDraw could not use it',
+          '      elements[1]',
           '  1 text attachment to something that is not an item, dropped as SimpleDraw drops it on load',
           '      t-1',
-          '  4 entries in the file\'s SimpleDraw extension ignored, because SimpleDraw could not use them',
+          '  3 entries in the file\'s SimpleDraw extension ignored, because SimpleDraw could not use them',
           '  1 element of a kind this version of the converter does not convert yet',
           '      w-1',
           '',
@@ -947,7 +949,11 @@ export default function suite (s: SuiteContext): Case[] {
       const lost = sectionOf(r.reportText, 'Lost')
       const at = lost.indexOf('  2 SimpleDraw-only elements dropped, because another tool removed what they were on')
       check(at >= 0 && lost[at + 1] === '      p-a' && lost[at + 2] === '      l-1', `the load's drops:\n${r.reportText}`)
-      check(lost.includes('  2 entries in the file\'s SimpleDraw extension ignored, because SimpleDraw could not use them'), `the unusable entries:\n${r.reportText}`)
+      // Entries SimpleDraw could not use (one not an object, one of no known type)
+      // are dropped on a line of their own, with their ids; nothing is ignored.
+      const un = lost.indexOf('  2 SimpleDraw-only elements dropped, because SimpleDraw could not use them')
+      check(un >= 0 && lost[un + 1] === '      elements[2]' && lost[un + 2] === '      q-1', `the unusable entries:\n${r.reportText}`)
+      check(!lost.some(l => l.includes('ignored, because SimpleDraw could not use')), `an entry is counted as ignored:\n${r.reportText}`)
     }
   })
 

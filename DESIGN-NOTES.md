@@ -493,7 +493,8 @@ core. Everything else comes back through the **file residue**, the top-level
   uses (markers in the editor), walls of no length with the points only they use
   and the doors and windows on them, and texts whose `fontSize` is 0 or less
   (OFP's label size must be above 0). Each goes in the array its `type` names if
-  the app would load it and its id is not already placed. References (a door's
+  the app would load it and its id is not already placed; one that fails either
+  is dropped, and reported as an element SimpleDraw could not use. References (a door's
   `line`, a line's ends, a curve's knots) are not resolved on the way in: the app's
   own load runs on the file, and the entries are written as it leaves them. An
   entry it drops (a line whose point is deleted or not there, a door on a draft

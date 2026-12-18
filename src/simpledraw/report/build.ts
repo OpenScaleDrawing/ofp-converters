@@ -393,16 +393,17 @@ function found (notes: RebuildNotes, asRead: JsonObject): Found[] {
   if (changed.length > 0) add({ key: changed.length === 1 ? 'header-changed' : 'header-changed-several', ids: [], detail: joinWords(changed) })
 
   // An entry of `elements` the load drops lost what it was on; any other dropped
-  // entry is extension data SimpleDraw could not use. Their ids are SimpleDraw's.
+  // entry is one SimpleDraw could not use. Their ids are SimpleDraw's.
   const onLoad = notes.dropped.filter(d => d.byLoad)
+  const unusableElements = notes.dropped.filter(d => !d.byLoad)
   if (onLoad.length > 0) add({ key: 'residue-elements-dropped', ids: onLoad.map(d => met(d.id ?? `elements[${d.index}]`)) })
+  if (unusableElements.length > 0) add({ key: 'residue-elements-unusable', ids: unusableElements.map(d => met(d.id ?? `elements[${d.index}]`)) })
   if (notes.attachmentsRemoved.length > 0) add({ key: 'attachments-dropped', ids: notes.attachmentsRemoved.map(met) })
   // A wall's length settings that a dimension another tool added replaced, by wall.
   const replaced = [...new Set(notes.ignored.flatMap(i => (i.replacedOn !== undefined ? [i.replacedOn] : [])))]
   if (replaced.length > 0) add({ key: 'settings-replaced', ids: replaced.map(id => ({ id })) })
   const ignored: (IgnoredEntry | { part: string, reason: string })[] = [...notes.ignored.filter(i => i.replacedOn === undefined), ...notes.ignoredParts]
-  const unusable = ignored.length + notes.dropped.length - onLoad.length
-  if (unusable > 0) add({ key: 'entries-ignored', ids: [], count: unusable })
+  if (ignored.length > 0) add({ key: 'entries-ignored', ids: [], count: ignored.length })
   return out
 }
 
