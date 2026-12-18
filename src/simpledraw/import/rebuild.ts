@@ -9,7 +9,7 @@
 // "The file level".
 
 import { applyInPlace, ApplyError } from '../../util/diff.ts'
-import { clone, isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
+import { clone, isJsonObject, jsonEqual, type Json, type JsonObject } from '../../util/json.ts'
 import { formatPointer, parsePointer, PointerError } from '../../util/pointer.ts'
 import { roundLength } from '../../util/round.ts'
 import { applyCarriers, asResidue, isMalformed, PointIds, type ById, type Carrier, type Conflict, type ReadResidue, type Residue, type Validate } from '../residue.ts'
@@ -848,13 +848,21 @@ function settleEntries (file: JsonObject, kept: Kept[], hadList: ReadonlySet<str
 // draft or deleted item loses its attachment, and a check made against every item in
 // the file would keep it. The text keeps its `x` and `y`. A file the app would refuse
 // has no load to take them from.
-function checkAttachments (file: JsonObject, notes: RebuildNotes): void {
+// An attachment a label's residue restored, rather than core, that the load would
+// drop names something no longer placed: that part of the residue could not be
+// restored, and the label is counted so; the text stays at its `x`, `y`.
+function checkAttachments (file: JsonObject, notes: RebuildNotes, rebuilt: ById, madeFrom: ReadonlyMap<string, MadeFrom>): void {
   if (refusals(file).length > 0) return
   const dropped = new Set(loadView(file).attachmentsRemoved)
   for (const t of Array.isArray((file.data as JsonObject).texts) ? (file.data as JsonObject).texts as Json[] : []) {
     if (!isJsonObject(t) || !dropped.has(t.id as string)) continue
+    const from = madeFrom.get(t.id as string)
+    const core = Object.hasOwn(rebuilt, t.id as string) ? rebuilt[t.id as string] : undefined
+    const restored = from !== undefined && from.list === 'labels' && core !== undefined && !jsonEqual(core.attachment, t.attachment)
+    const target = isJsonObject(t.attachment) ? t.attachment.target : undefined
     delete t.attachment
-    notes.attachmentsRemoved.push(String(t.id))
+    if (restored) notes.failed.push({ carrier: from.id, reason: `the attachment it restores names ${JSON.stringify(target)}, which is not placed` })
+    else notes.attachmentsRemoved.push(String(t.id))
   }
 }
 
@@ -1044,7 +1052,7 @@ export function rebuild (read: ReadOfp, options: RebuildOptions = {}): { file: J
   settleEntries(file, kept, hadList, notes)
   notes.dropped.sort((a, b) => a.index - b.index)
 
-  checkAttachments(file, notes)
+  checkAttachments(file, notes, rebuilt.elements, rebuilt.madeFrom)
   checkReferences(file, rebuilt.elements, rebuilt.madeFrom, notes)
   if (read.fileResidue?.order) applyOrder(data, read.fileResidue.order, notes)
   if (options.drawingOrder !== false) notes.order = drawnInAnotherOrder(read.doc, file, rebuilt.madeFrom)

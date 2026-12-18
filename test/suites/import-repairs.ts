@@ -72,9 +72,34 @@ interface Oracle {
 
 const keyOf = (d: { id: string, reason: string }): string => `${d.id}\u0000${d.reason}`
 
+// Each LLM-written file the registry names: present (or awaited), an OFP file by
+// its version string, from the corpus image the registry records, and imported.
+function llmFiles (s: SuiteContext): Case {
+  return {
+    id: 'llm/files',
+    run (c) {
+      const inputs = c.readJson('test/required-inputs.json') as Record<string, { path: string, source: string, imageSha256: string }>
+      const corpus = c.readJson('test/fixtures/llm/corpus.json') as { files: { slug: string, sha256: string }[] }
+      const ids = IMPORT_FIXTURES['LLM-written']
+      const missing = ids.filter(id => inputs[id] === undefined || !fs.existsSync(path.join(s.root, inputs[id].path)))
+      if (missing.length > 0) throw new Awaiting(`LLM-written files not committed: ${missing.join(', ')}`, missing)
+      for (const id of ids) {
+        const { path: rel, source, imageSha256 } = inputs[id]
+        const image = corpus.files.find(f => f.slug === source)
+        check(image !== undefined && image.sha256 === imageSha256, `${id}: its image ${source} is not the corpus's ${show(image?.sha256)}`)
+        const doc = c.readJson(rel)
+        check(isJsonObject(doc) && typeof doc.openfloorplan === 'string', `${id} is not an OFP file`)
+        const r = importOfp(new Uint8Array(c.readFixture(rel)))
+        if (!r.ok) fail(`${id}: the import failed: ${r.reason}`)
+        c.count(1)
+      }
+    }
+  }
+}
+
 export default function suite (s: SuiteContext): Case[] {
   const ids = Object.values(IMPORT_FIXTURES).flat()
-  return ids.map(id => ({
+  return [llmFiles(s), ...ids.map((id): Case => ({
     id: `import/${id}/repairs`,
     run (c) {
       const oracle = c.readJson(`${DIR}/${id}/oracle.json`) as Oracle
@@ -98,5 +123,5 @@ export default function suite (s: SuiteContext): Case[] {
       check(load.length === 0, `${id}: SimpleDraw would not load the result as written: ${load.join('; ')}`)
       c.count(1)
     }
-  }))
+  }))]
 }
