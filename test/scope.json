@@ -957,10 +957,16 @@
   "import-kinds/drawn-otherwise": {
     "from": 12
   },
+  "import-kinds/first-id-order": {
+    "from": 12
+  },
   "import-kinds/floor-openings": {
     "from": 12
   },
   "import-kinds/labelled-outlines": {
+    "from": 12
+  },
+  "import-kinds/long-stair-chain": {
     "from": 12
   },
   "import-kinds/losses": {

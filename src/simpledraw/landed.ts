@@ -162,13 +162,26 @@ export function unlandedOfpElements (doc: unknown): OfpElementRef[] {
     const seg = other !== undefined && Array.isArray(other.segments) && typeof f.segment === 'number' ? other.segments[f.segment] : undefined
     return isJsonObject(seg) && seg.type === 'landing' ? at : -1
   }
+  // Whether each staircase's chain of starts ends on one that starts on nothing,
+  // worked out once per staircase in a pass, so a long chain costs its length.
   for (let changed = true; changed;) {
     changed = false
+    const endsWell = new Map<number, boolean>()
     for (const i of [...converting.keys()]) {
+      const path: number[] = []
+      const onPath = new Set<number>()
       let at: number | undefined = i
-      const seen = new Set<number>()
-      while (at !== undefined && at >= 0 && !seen.has(at)) { seen.add(at); at = fromOf(at) }
-      if (at === undefined) continue
+      let ok: boolean
+      for (;;) {
+        if (at === undefined) { ok = true; break }
+        if (at < 0 || onPath.has(at)) { ok = false; break }
+        if (endsWell.has(at)) { ok = endsWell.get(at)!; break }
+        onPath.add(at)
+        path.push(at)
+        at = fromOf(at)
+      }
+      for (const p of path) endsWell.set(p, ok)
+      if (ok) continue
       converting.delete(i)
       changed = true
     }

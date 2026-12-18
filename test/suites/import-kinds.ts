@@ -359,6 +359,59 @@ export default function suite (): Case[] {
         same('a worktop elsewhere', lines([{ id: 'w-far', polygon: { outer: [[5, 5], [6, 5], [6, 6], [5, 6]] } }], 'a worktop elsewhere'), { 'worktop-unmatched': ['w-far'], 'units-no-worktop': ['u1', 'u2'] })
         c.count(6)
       }
+    },
+    {
+      // A reference resolves to the first element with the id, its lists taken in
+      // OFP's order: a view comes before every element, and a worktop after items.
+      // A label attached to an id a bed and a view share names the view, which has
+      // no centre, so the label is dropped; one a bed and a worktop share names the
+      // bed, and is attached to it.
+      id: 'import-kinds/first-id-order',
+      run (c) {
+        const doc = (extra: JsonObject): JsonObject => ofpFile({
+          items: [{ id: 'dup', type: 'bed', position: [1, 1], width: 1, depth: 2 }],
+          labels: [{ id: 'lab', text: 'Bed', size: 0.2, attachment: { element: 'dup' } }],
+          ...extra
+        })
+        const canvas = { id: 'simpledraw.canvas', bounds: [[-10, -10], [10, -10], [10, 10], [-10, 10]] }
+        const view = imported(doc({ views: [canvas, { id: 'dup' }] }), 'a view with the bed\'s id')
+        same('the label on a view', view.lines.size === 0 && [...view.byId.values()].filter(el => el.type === 'text'), [])
+        const worktop = imported(doc({ worktops: [{ id: 'dup', polygon: { outer: [[5, 5], [6, 5], [6, 6], [5, 6]] } }] }), 'a worktop with the bed\'s id')
+        const bed = hash('i', 'dup')
+        const texts = [...worktop.byId.values()].filter(el => el.type === 'text')
+        same('the label on the bed', texts.map(t => [t.x, t.y, (t.attachment as JsonObject | undefined)?.target]), [[1, 1, bed]])
+        c.count(2)
+      }
+    },
+    {
+      // A long chain of staircases, each starting on the last one's landing, imports
+      // in time that grows with its length, not its square: four times as many take
+      // well under sixteen times as long (a quadratic walk would take sixteen). Each
+      // starts at its host's landing's height, 2.4 m per staircase.
+      id: 'import-kinds/long-stair-chain',
+      run (c) {
+        const chain = (n: number): JsonObject => ofpFile({
+          stairs: Array.from({ length: n }, (_, i) => ({
+            id: `s${i}`, start: [0, 3 * i], direction: 0, width: 1, rise: 2.4,
+            segments: [{ type: 'flight', risers: 12, length: 2.75 }, { type: 'landing', length: 0.25 }],
+            ...(i > 0 ? { from: { stair: `s${i - 1}`, segment: 1 } } : {})
+          }))
+        })
+        const timed = (n: number): { ms: number, r: ReturnType<typeof importOfp> } => {
+          const t = performance.now()
+          const r = importOfp(chain(n))
+          return { ms: performance.now() - t, r }
+        }
+        timed(200)
+        const small = timed(750)
+        const large = timed(3000)
+        if (!large.r.ok) fail(`the long chain did not import: ${large.r.reason}`)
+        check(large.ms < 8 * Math.max(small.ms, 50), `750 staircases took ${small.ms.toFixed(0)} ms, 3000 took ${large.ms.toFixed(0)} ms`)
+        const last = ((large.r.simpledraw.data as JsonObject).items as JsonObject[]).find(it => it.id === hash('i', 's2999'))
+        const base = (last?.itemAttributes as JsonObject | undefined)?.base
+        check(typeof base === 'number' && Math.abs(base - 2999 * 2.4) < 1e-6, `the last staircase starts at ${show(base)}, expected ${2999 * 2.4}`)
+        c.count(1)
+      }
     }
   ]
 }

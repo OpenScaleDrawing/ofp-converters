@@ -366,15 +366,27 @@ function firstWall (doc: JsonObject, id: Json | undefined): JsonObject | undefin
 }
 
 // A staircase's starting height: the height of the landing it starts on, else its
-// `baseHeight`. The staircases this build converts start on no loop.
-function startHeight (stair: JsonObject, doc: JsonObject, seen: Set<JsonObject>): number {
-  const f = stair.from
-  if (isJsonObject(f) && !seen.has(stair)) {
-    seen.add(stair)
-    const other = stairsOf(doc).find(st => st.id === f.stair)
-    if (other !== undefined && typeof f.segment === 'number') return landingHeight(other, startHeight(other, doc, seen), f.segment)
+// `baseHeight`. The staircases this build converts start on no loop. Each height is
+// worked out once (`known`), down the chain of starts and back up it without
+// recursion, so a long chain costs no more than its length. `firstById` holds the
+// first staircase with each id, the one a start names.
+function startHeight (stair: JsonObject, firstById: ReadonlyMap<string, JsonObject>, known: Map<JsonObject, number>): number {
+  const startsOn = (s: JsonObject): { other: JsonObject, segment: number } | undefined => {
+    const f = s.from
+    const other = isJsonObject(f) && isString(f.stair) ? firstById.get(f.stair) : undefined
+    return other !== undefined && isJsonObject(f) && typeof f.segment === 'number' ? { other, segment: f.segment } : undefined
   }
-  return typeof stair.baseHeight === 'number' ? stair.baseHeight : 0
+  const chain: JsonObject[] = []
+  const seen = new Set<JsonObject>()
+  for (let at: JsonObject | undefined = stair; at !== undefined && !known.has(at) && !seen.has(at); at = startsOn(at)?.other) {
+    seen.add(at)
+    chain.push(at)
+  }
+  for (const s of chain.reverse()) {
+    const on = startsOn(s)
+    known.set(s, on !== undefined && known.has(on.other) ? landingHeight(on.other, known.get(on.other)!, on.segment) : typeof s.baseHeight === 'number' ? s.baseHeight : 0)
+  }
+  return known.get(stair)!
 }
 
 // Why a wall residue's `ids` cannot name its points, or undefined: each name must
@@ -630,7 +642,10 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
   const itemIds = new Map<number, string>()
   const treadsClamped: RebuildNotes['treadsClamped'] = []
   // Each staircase's parts as rebuilt, and the id of each one's first part.
-  const stairPartsBuilt: JsonObject[] = []
+  const partsBuilt = new Map<Source, JsonObject[]>()
+  const firstStairById = new Map<string, JsonObject>()
+  for (const st of stairsOf(read.doc)) if (isString(st.id) && !firstStairById.has(st.id)) firstStairById.set(st.id, st)
+  const startHeights = new Map<JsonObject, number>()
   const firstPartOf = new Map<Source, string>()
   // Report lines for what an element loses, or holds in another form.
   const lines: ElementLine[] = []
@@ -719,7 +734,7 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
       const all = risersOf(s.el)
       const rise = typeof s.el.rise === 'number' ? s.el.rise : 0
       const colour = isJsonObject(s.el.treadFinish) ? ofpColour(s.el.treadFinish.color) : undefined
-      const start = startHeight(s.el, read.doc, new Set())
+      const start = startHeight(s.el, firstStairById, startHeights)
       // The plan draws at most MAX_TREADS treads; the part keeps the flight's count.
       if (parts.some(p => p.treads > MAX_TREADS)) treadsClamped.push({ list: s.list, index: s.index, id: s.id })
       parts.forEach((p, k) => {
@@ -728,7 +743,7 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
           ? (usable(s) ? ids.take(s.id) : ids.own(s.id, PREFIX_OF.stairs, s.by, s.id))
           : usable(s) && isString(name) ? ids.take(name) : ids.fresh(PREFIX_OF.stairs, `${s.id}#${k + 1}`)
         elements[partId] = rebuildStairPart(p, partId, start, rise, all, colour)
-        stairPartsBuilt.push(elements[partId])
+        partsBuilt.set(s, [...(partsBuilt.get(s) ?? []), elements[partId]])
         if (k === 0) firstPartOf.set(s, partId)
         own(partId, s.id)
         made(partId, s, { x: 'start', y: 'start' })
@@ -768,18 +783,20 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
 
   // SimpleDraw has no link between staircases: its export finds one again from where
   // the parts lie. A staircase's start on another's landing is lost, then, where the
-  // export of its parts as rebuilt would not start it on that same landing, unless
+  // export of its parts and its host's as rebuilt would not start it on that same
+  // landing (the two alone, so that a long chain costs its length), unless
   // its residue applies, giving back its parts as they were, or this is the
   // export's own check of what it wrote.
   const linked = sources.filter(s => s.list === 'stairs' && isJsonObject(s.el.from) && foreign(s))
-  const refound = new Map(linked.length === 0 ? [] : forwardStairs(stairPartsBuilt.map((it, i) => partOf(it, i, ictx.imperial))).map(st => [st.core.id as string, st.core.from]))
   const firstStair = new Map<string, Source>()
   for (const s of sources) if (s.list === 'stairs' && !firstStair.has(s.id)) firstStair.set(s.id, s)
   for (const s of linked) {
     const f = s.el.from as JsonObject
     const host = firstStair.get(f.stair as string)
     const want: Json = host === undefined || !firstPartOf.has(host) ? null : { stair: firstPartOf.get(host)!, segment: f.segment as Json }
-    if (!jsonEqual(refound.get(firstPartOf.get(s)!) ?? null, want)) lines.push({ key: 'stair-from-landing', ...placeOf(s) })
+    const pair = [...(host === undefined ? [] : partsBuilt.get(host) ?? []), ...partsBuilt.get(s)!]
+    const refound = forwardStairs(pair.map((it, i) => partOf(it, i, ictx.imperial))).find(st => st.core.id === firstPartOf.get(s))?.core.from
+    if (!jsonEqual(refound ?? null, want)) lines.push({ key: 'stair-from-landing', ...placeOf(s) })
   }
 
   // Attachments, once every item is rebuilt: each to the item's SimpleDraw id.
