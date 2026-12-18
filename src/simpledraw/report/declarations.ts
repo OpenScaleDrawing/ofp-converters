@@ -24,6 +24,7 @@ import { isElementArray } from '../load.ts'
 import { minLeaves, windowInset } from '../sections/openings.ts'
 import { widthOf } from '../sections/walls.ts'
 import { HOOD_MAX_BASE, PRIMARY_SLOT, chairsOf, drawnAtFixedHeight, unitCoreHeight } from '../sections/items.ts'
+import { ITEM_DEFAULT_TOLERANCE, LENGTH_EPSILON } from '../constants.ts'
 
 export { colourKey, chairsOf }
 
@@ -249,8 +250,6 @@ const cappedPercentOpen = (e: EntryFacts): boolean => {
   return p !== undefined && p > 50 && offset !== undefined && offset > 0 && rebuilt === 50
 }
 
-// A door's or window's `colors3d` with no slots in it, which the rebuild leaves out:
-// it sets no colour, as an absent one does.
 // An item's whole `colors3d`, which the rebuild leaves out, each of whose slots is
 // one the drawing gives a default and names that default's colour.
 const defaultItemColours = (e: EntryFacts): boolean => {
@@ -275,6 +274,14 @@ const unitHeightWithinRounding = (e: EntryFacts): boolean => {
   return typeof a === 'number' && typeof b === 'number' && unitCoreHeight(a) === unitCoreHeight(b)
 }
 
+// An item's `height` or `base` that the rebuild leaves out as the default, being
+// within ITEM_DEFAULT_TOLERANCE of it.
+const nearDefault = (e: EntryFacts): boolean => {
+  const a = loadedAt(e)
+  const d = e.defaultOf?.(e.path)
+  return attr(e).length === 1 && typeof a === 'number' && typeof d === 'number' && rebuiltAt(e) === undefined && Math.abs(a - d) <= ITEM_DEFAULT_TOLERANCE + LENGTH_EPSILON
+}
+
 // An extractor hood's `base` above the highest the app draws it at, where the
 // rebuild resolves to that highest.
 const hoodBaseClamped = (e: EntryFacts): boolean => {
@@ -282,9 +289,11 @@ const hoodBaseClamped = (e: EntryFacts): boolean => {
   return typeof a === 'number' && a > HOOD_MAX_BASE && rebuiltOrDefault(e) === HOOD_MAX_BASE
 }
 
-const emptyOpeningColours = (e: EntryFacts): boolean => {
+// A door's, window's or item's `colors3d` with no slots in it, which the rebuild
+// leaves out: it sets no colour, as an absent one does.
+const emptyColours = (e: EntryFacts): boolean => {
   const v = loadedAt(e)
-  return isLineItem(e) && attr(e).length === 1 && attr(e)[0] === 'colors3d' && isJsonObject(v) && Object.keys(v).length === 0 && rebuiltAt(e) === undefined
+  return (isLineItem(e) || isItem(e)) && attr(e).length === 1 && attr(e)[0] === 'colors3d' && isJsonObject(v) && Object.keys(v).length === 0 && rebuiltAt(e) === undefined
 }
 
 // A swinging door's `percentOpen` other than the one the rebuild writes back (the
@@ -317,7 +326,8 @@ const offsetWithinRounding = (e: EntryFacts): boolean => {
 // The item types the item rows name (mapping 10.3).
 const HINGED_UNITS = ['cupboard', 'kitchenCabinet', 'wallCabinet', 'kitchenSink']
 const FRONT_TYPES = ['cupboard', 'sideboard', 'wardrobe', 'kitchenCabinet', 'wallCabinet', 'kitchenSink', 'fridgeFreezer']
-const COUNT_TYPES = ['sideTable', 'drawers', 'shelves']
+// The count each type draws: boards on shelves, drawers on the other two.
+const COUNT_TYPES: Readonly<Record<string, string>> = { sideTable: 'drawers', drawers: 'drawers', shelves: 'boards' }
 const APPLIANCES = ['oven', 'dishwasher', 'washingMachine', 'tumbleDryer', 'fridgeFreezer']
 
 const compassAngles = (file: JsonObject): number[] => {
@@ -428,10 +438,11 @@ export const DECLARATIONS: readonly Declaration[] = [
   row('door/arrows', when(e => isLineItem(e, 'door') && keyIs(e, 'arrows'), e =>
     stored(e) === false && SLIDING_KINDS.includes(doorKind(e) ?? '') ? kind('slide arrows') : notListed(NOT_READ)), 'slide arrows'),
   row('3d/same-value', when(e => (isLineItem(e) || isItem(e)) && (keyIs(e, 'colors3d', 'height', 'base') || (isLineItem(e, 'window') && keyIs(e, 'segments'))), e =>
-    sameValue(e, { segments: 0 }) || emptyOpeningColours(e) || defaultItemColours(e) ? notListed(SAME_VALUE) : undefined)),
+    sameValue(e, { segments: 0 }) || emptyColours(e) || defaultItemColours(e) ? notListed(SAME_VALUE) : undefined)),
   row('item/fixed-height', when(e => isItem(e) && drawnAtFixedHeight(itemType(e) ?? '') && keyIs(e, 'height'), notListed(NOT_READ))),
   row('hood/base-clamped', when(e => isItem(e, 'extractorHood') && keyIs(e, 'base') && hoodBaseClamped(e), notListed(SAME_VALUE))),
   row('unit/height-rounding', when(e => isItem(e, 'kitchenCabinet', 'kitchenSink') && keyIs(e, 'height') && unitHeightWithinRounding(e), notListed(ROUNDING))),
+  row('item/near-default', when(e => isItem(e) && keyIs(e, 'height', 'base') && nearDefault(e), notListed(ROUNDING))),
 
   // Items.
   row('item/measurements', when(e => isItem(e) && keyIs(e, 'measurements'), e =>
@@ -445,11 +456,12 @@ export const DECLARATIONS: readonly Declaration[] = [
   row('item/colours-3d', when(e => isItem(e) && attr(e)[0] === 'colors3d', e => {
     const slot = attr(e)[1]
     if (slot === 'worktop') return e.noWorktop === true ? kind('3D detail') : notListed(`${ELSEWHERE}: the worktop's finish`)
-    if (slot === undefined) return defaultItemColours(e) ? undefined : kind('3D detail')
+    if (slot === undefined) return defaultItemColours(e) || emptyColours(e) ? undefined : kind('3D detail')
     if (slot !== PRIMARY_SLOT[itemType(e) ?? '']) return kind('3D detail')
     return undefined
   }), '3D detail'),
-  row('item/counts-3d', when(e => isItem(e, ...COUNT_TYPES) && keyIs(e, 'drawers', 'boards'), kind('3D detail')), '3D detail'),
+  row('item/counts-3d', when(e => isItem(e, ...Object.keys(COUNT_TYPES)) && keyIs(e, 'drawers', 'boards'), e =>
+    keyIs(e, COUNT_TYPES[itemType(e) ?? '']) ? kind('3D detail') : notListed(NOT_READ)), '3D detail'),
   row('unit/hinge-left', when(e => isItem(e, ...HINGED_UNITS) && keyIs(e, 'hinge'), e => (stored(e) === 'left' && rebuiltAt(e) === undefined ? notListed(SAME_VALUE) : undefined))),
   row('unit/fronts', when(e => isItem(e, ...FRONT_TYPES) && keyIs(e, 'doors', 'doorWidth', 'doorType', 'unitType'), e =>
     attrOf(e.loaded, 'doors') === undefined && attrOf(e.loaded, 'unitType') === undefined ? undefined

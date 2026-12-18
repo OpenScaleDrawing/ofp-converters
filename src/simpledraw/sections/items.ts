@@ -324,7 +324,8 @@ function withRotation (o: JsonObject, it: JsonObject, along: boolean): JsonObjec
 // ---- Listed --------------------------------------------------------------------------
 
 const FRONT_TYPES = new Set(['cupboard', 'sideboard', 'wardrobe', 'kitchenCabinet', 'wallCabinet', 'kitchenSink', 'fridgeFreezer'])
-const COUNT_TYPES = new Set(['sideTable', 'drawers', 'shelves'])
+// The count each type draws: boards on shelves, drawers on the other two.
+const COUNT_TYPES: Readonly<Record<string, string>> = { sideTable: 'drawers', drawers: 'drawers', shelves: 'boards' }
 const APPLIANCES = new Set(['oven', 'dishwasher', 'washingMachine', 'tumbleDryer', 'fridgeFreezer'])
 
 // The chairs a table draws: two per end and two per side, a negative count as 0.
@@ -345,7 +346,7 @@ export function itemListed (it: JsonObject): string[] {
   if (t === 'stovetop' && [2, 4, 5].includes(a.rings as number)) out.push('hob burners')
   if (isUnknownType(t)) out.push('unknown items')
   const colours = isJsonObject(a.colors3d) ? Object.keys(a.colors3d) : []
-  if (colours.some(s => s !== PRIMARY_SLOT[t] && s !== 'worktop') || (COUNT_TYPES.has(t) && (a.drawers !== undefined || a.boards !== undefined))) out.push('3D detail')
+  if (colours.some(s => s !== PRIMARY_SLOT[t] && s !== 'worktop') || (Object.hasOwn(COUNT_TYPES, t) && a[COUNT_TYPES[t]] !== undefined)) out.push('3D detail')
   return out
 }
 

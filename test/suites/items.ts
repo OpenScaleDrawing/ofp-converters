@@ -327,7 +327,20 @@ export default function suite (s: SuiteContext): Case[] {
         const back = importing(ofpFile({ items: twoUnits(), worktops: [overTwo({ finish: { color: '#708090' } })] }), 'a slategrey worktop')
         check(back.notes.notConverted.length === 0, `a slategrey worktop: not converted ${show(back.notes.notConverted)}`)
         check(((rebuilt(back.simpledraw, 'i-OfUnit0001').itemAttributes as JsonObject).colors3d === undefined), `a slategrey worktop: ${show(rebuilt(back.simpledraw, 'i-OfUnit0001'))}`)
-        c.count(8)
+        // In a drawing in feet, a unit with no height in core stands at the imperial
+        // counter height, 36 in (0.9144 m), less the 0.03 m slab: 0.8844 m. A worktop
+        // with its top at 0.9144 m rests on two such units; one at OFP's default 0.9
+        // m (its underside at 0.87 m) does not.
+        const feet = clone(exporting(drawing([cabinet('i-ImUnit0001', 0), cabinet('i-ImUnit0002', 0.6)], { units: 'ft' }), 'two units in feet').ofp)
+        for (const o of feet.items as JsonObject[]) delete o.height
+        const ws = (feet.worktops ?? []) as JsonObject[]
+        if (ws.length !== 1) fail(`two units in feet: worktops ${show(ws)}`)
+        ws[0].elevation = 0.9144
+        const notConvertedIn = (doc: JsonObject, what: string): string[] => importing(doc, what).notes.notConverted.filter(n => n.list === 'worktops').map(n => n.id ?? '')
+        check(notConvertedIn(feet, 'units in feet with no height, a worktop at 0.9144 m').length === 0, 'units in feet with no height: a worktop at 0.9144 m was not absorbed')
+        delete ws[0].elevation
+        check(show(notConvertedIn(feet, 'units in feet with no height, a worktop at the default top')) === show([ws[0].id]), 'units in feet with no height: a worktop at the default top was absorbed')
+        c.count(10)
       }
     },
     {
@@ -578,6 +591,11 @@ export default function suite (s: SuiteContext): Case[] {
         check(coreOf(low, 'i-NwUnit0001').height === undefined, `a unit 0.03 m tall: ${show(coreOf(low, 'i-NwUnit0001'))}`)
         check(list(low, 'worktops').length === 0, `a unit 0.03 m tall: worktops ${show(list(low, 'worktops'))}`)
         check(show(kept(low, 'with 3D detail')) === show(['i-NwUnit0001']), `a unit 0.03 m tall: ${show(low.report.sections[1].lines)}`)
+        // The same unit at the end of a run of two: the run has its worktop, and the
+        // low unit alone is listed.
+        const beside = exporting(drawing([cabinet('i-NwUnit0002', 0), cabinet('i-NwUnit0003', 0.6), cabinet('i-NwUnit0001', 1.2, 0, { height: 0.03 })]), 'a unit 0.03 m tall beside a run')
+        check(show(list(beside, 'worktops').map(w => w.id)) === show(['i-NwUnit0002.worktop']), `a unit 0.03 m tall beside a run: worktops ${show(list(beside, 'worktops'))}`)
+        check(show(kept(beside, 'with 3D detail')) === show(['i-NwUnit0001']), `a unit 0.03 m tall beside a run: ${show(beside.report.sections[1].lines)}`)
         // Likewise a unit with no height of its own in a drawing whose counter height
         // is 0.02 m, although a worktop at 0.02 m would rest on an OFP unit with no
         // height there (its top the counter height less 0.03, the worktop's
@@ -604,7 +622,7 @@ export default function suite (s: SuiteContext): Case[] {
         check(crossCheck([entry(true)], new Map()).has('i-NwUnit0001'), 'with no worktop in core, the worktop colour was excused with no kind counted')
         check(crossCheck([entry(true)], new Map([['3D detail', new Set(['i-NwUnit0001'])]])).size === 0, 'with no worktop in core, the worktop colour was not excused by 3D detail')
         check(crossCheck([entry(false)], new Map()).size === 0, 'with a worktop in core, the worktop colour was not excused')
-        c.count(7)
+        c.count(9)
       }
     },
     {
@@ -663,14 +681,21 @@ export default function suite (s: SuiteContext): Case[] {
           item('i-LkHob00006', 'stovetop', 4, 0, 0.6, 0.6, { rings: 0, colors3d: { body: '#654321' } }),
           item('i-LkOven0001', 'oven', 0, 2, 0.6, 0.6, { applianceId: 'text', text: '' }),
           item('i-LkOven0002', 'oven', 1, 2, 0.6, 0.6, { applianceId: 'text', text: 'O' }),
-          cabinet('i-LkUnit0001', 3, 2, { colors3d: { worktop: '#ff0000' } })
+          cabinet('i-LkUnit0001', 3, 2, { colors3d: { worktop: '#ff0000' } }),
+          item('i-LkShlv0001', 'shelves', 0, 4, 0.8, 0.3, { boards: 3 }),
+          item('i-LkShlv0002', 'shelves', 1, 4, 0.8, 0.3, { drawers: 3 }),
+          item('i-LkSide0001', 'sideTable', 2, 4, 0.5, 0.5, { drawers: 2 }),
+          item('i-LkSide0002', 'sideTable', 3, 4, 0.5, 0.5, { boards: 2 }),
+          item('i-LkDraw0001', 'drawers', 4, 4, 0.8, 0.5, { drawers: 4 }),
+          item('i-LkDraw0002', 'drawers', 5, 4, 0.8, 0.5, { boards: 4 })
         ]), 'listed kinds')
         check(show(kept(r, 'with burners')) === show(['i-LkHob00002', 'i-LkHob00004', 'i-LkHob00005']), `hob burners: ${show(r.report.sections[1].lines)}`)
         check(show(kept(r, 'appliance mark')) === show(['i-LkOven0002']), `appliance marks: ${show(r.report.sections[1].lines)}`)
-        check(show(kept(r, 'with 3D detail')) === show(['i-LkHob00006']), `3D detail: ${show(r.report.sections[1].lines)}`)
+        check(show(kept(r, 'with 3D detail')) === show(['i-LkHob00006', 'i-LkShlv0001', 'i-LkSide0001', 'i-LkDraw0001']), `3D detail: ${show(r.report.sections[1].lines)}`)
+        check(kept(r, 'other SimpleDraw-only detail').length === 0, `the catch-all: ${show(r.report.sections[1].lines)}`)
         sameJson('the hob in its own surface colour', coreOf(r, 'i-LkHob00005').finish, { color: '#123456' })
         check(coreOf(r, 'i-LkHob00006').finish === undefined, `the hob with a body colour: ${show(coreOf(r, 'i-LkHob00006'))}`)
-        c.count(5)
+        c.count(6)
       }
     },
     {
@@ -679,7 +704,10 @@ export default function suite (s: SuiteContext): Case[] {
       // three names; a bed in its wood; a sofa in SaddleBrown; a wardrobe in
       // lightgrey; a unit's door in grey and worktop in slategrey; a bath in the
       // style's sanitaryware colour); a hood's base above the 2.3 m it is drawn at;
-      // and a unit's height with more than four decimals, which core rounds. Each
+      // a unit's height with more than four decimals, which core rounds; a height or
+      // base within 0.0001 m of the default, which the import leaves out (units at
+      // 0.90009 and 0.89991, a bed 0.00009 m off the floor, a wall cabinet at
+      // 1.25009, a wardrobe 1.79991 m tall); and a bed's empty colors3d. Each
       // round-trips exactly, with nothing under the catch-all.
       id: 'items/same-value',
       run (c) {
@@ -693,14 +721,24 @@ export default function suite (s: SuiteContext): Case[] {
           cabinet('i-SvUnit0001', 0, 6, { colors3d: { door: 'grey' } }),
           cabinet('i-SvUnit0002', 2, 6, { colors3d: { worktop: 'slategrey' } }),
           item('i-SvHood0001', 'extractorHood', 4, 6, 0.6, 0.6, { rings: 4, base: 2.5 }),
-          cabinet('i-SvUnit0003', 6, 6, { height: 0.91234 })
+          cabinet('i-SvUnit0003', 6, 6, { height: 0.91234 }),
+          cabinet('i-SvUnit0004', 0, 9, { height: 0.90009 }),
+          cabinet('i-SvUnit0005', 2, 9, { height: 0.89991 }),
+          item('i-SvBed00002', 'bed', 4, 9, 1.4, 2, { base: 0.00009 }),
+          item('i-SvWall0001', 'wallCabinet', 6, 9, 0.6, 0.3, { unitType: 'hinged door', doors: 1, doorType: 'hinged', base: 1.25009 }),
+          item('i-SvWard0002', 'wardrobe', 8, 9, 1.5, 0.65, { doors: 2, doorType: 'hinged', height: 1.79991 }),
+          item('i-SvBed00003', 'bed', 8, 3, 1.4, 2, { colors3d: {} })
         ])
         const r = roundTrips(sd, 'values drawn the same')
         check(kept(r, 'other SimpleDraw-only detail').length === 0, `values drawn the same: ${show(r.report.sections[1].lines)}`)
         check(coreOf(r, 'i-SvHood0001').elevation === 2.3 && coreOf(r, 'i-SvUnit0003').height === 0.8823, `the hood and the unit: ${show([coreOf(r, 'i-SvHood0001'), coreOf(r, 'i-SvUnit0003')])}`)
+        // Core holds each near-default height or base as stored; the import leaves it
+        // out as the default, and the residue gives it back.
+        check(coreOf(r, 'i-SvUnit0004').height === 0.8701 && coreOf(r, 'i-SvUnit0005').height === 0.8699 && coreOf(r, 'i-SvBed00002').elevation === 0.00009 &&
+          coreOf(r, 'i-SvWall0001').elevation === 1.25009 && coreOf(r, 'i-SvWard0002').height === 1.79991, `near-default heights: ${show(['i-SvUnit0004', 'i-SvUnit0005', 'i-SvBed00002', 'i-SvWall0001', 'i-SvWard0002'].map(id => coreOf(r, id)))}`)
         const beige = roundTrips(drawing([item('i-SvBath0001', 'bath', 0, 0, 0.8, 1.7, { colors3d: { body: '#f5f5dc' } })], { drawingStyle3d: { sanitarywareColor: '#f5f5dc' } }), 'a bath in the style\'s colour')
         check(kept(beige, 'other SimpleDraw-only detail').length === 0, `a bath in the style's colour: ${show(beige.report.sections[1].lines)}`)
-        c.count(11)
+        c.count(17)
       }
     },
     {

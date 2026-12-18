@@ -714,15 +714,22 @@ worktop's `elevation` is its **top** surface, its underside `elevation` less
   height) and in one worktop colour, are a run, and each run is one worktop: the
   outline of its footprints taken together, at their top, in their colour, with
   OFP's default thickness, which is SimpleDraw's slab. Its id is the run's first
-  unit's in `items`, with `.worktop`. Tops within 0.0001 m are one top. Footprints
-  meet when they are no more than 0.005 m apart (or overlapping) and alongside each
-  other for more than that, in one frame (their rotations a whole number of quarter
-  turns apart, within 0.001°): footprints that meet only at a corner make no outline
-  OFP can hold. The outline closes gaps and overlaps by moving nearly equal edges
-  apart onto the ends of their cluster, a lower edge to the least and an upper edge
-  to the greatest. A cluster is never wider than 0.005 m, so units that drift a
-  little from one to the next (hand placed, a millimetre at a time) keep one worktop
-  and each stays inside it, and no edge moves further than the tolerance.
+  unit's in `items`, with `.worktop`. Footprints meet when they are no more than
+  0.005 m apart (or overlapping) and alongside each other for more than that, in one
+  frame (their rotations a whole number of quarter turns apart, within 0.001°):
+  footprints that meet only at a corner make no outline OFP can hold. Units that
+  meet are then split by top and by frame, among themselves alone, so a unit
+  elsewhere in the drawing never decides it: tops spread no wider than 0.0001 m are
+  one top, and frames are one frame when each is within 0.001° of their middle,
+  whatever order the units come in. The outline closes gaps and overlaps by moving
+  nearly equal edges apart onto the ends of their cluster, a lower edge to the least
+  and an upper edge to the greatest. A cluster is never wider than 0.005 m, so units
+  that drift a little from one to the next (hand placed, a millimetre at a time) keep
+  one worktop and each stays inside it, and no edge moves further than the
+  tolerance. Values (edges, tops, frames) are clustered by splitting them, in order,
+  at their widest gap until no part is wider than the tolerance, so two values close
+  together stay together unless the values round them spread wider with no wider
+  gap between.
 - **Back.** A worktop is absorbed into the units it is: of the units under its
   outline whose top its underside rests on (within 0.0001 m), the ones that meet one
   another, when they make one run whose outline is the worktop's within 0.005 m:
