@@ -420,6 +420,7 @@ function found (notes: RebuildNotes, asRead: JsonObject): Found[] {
   if (onLoad.length > 0) add({ key: 'residue-elements-dropped', ids: onLoad.map(d => met(d.id ?? `elements[${d.index}]`)) })
   if (unusableElements.length > 0) add({ key: 'residue-elements-unusable', ids: unusableElements.map(d => met(d.id ?? `elements[${d.index}]`)) })
   if (notes.attachmentsRemoved.length > 0) add({ key: 'attachments-dropped', ids: notes.attachmentsRemoved.map(met) })
+  if (notes.textsMoved.length > 0) add({ key: 'attachment-dropped-moved', ids: notes.textsMoved.map(id => ({ id })) })
   // A wall's length settings that a dimension another tool added replaced, by wall.
   const replaced = [...new Set(notes.ignored.flatMap(i => (i.replacedOn !== undefined ? [i.replacedOn] : [])))]
   if (replaced.length > 0) add({ key: 'settings-replaced', ids: replaced.map(id => ({ id })) })

@@ -524,6 +524,47 @@ export default function suite (): Case[] {
         same('a reused id: its line', r.notes.lines.filter(l => l.key === 'duplicate-residue').map(l => [l.list, l.index]), [['walls', 2]])
         c.count(6)
       }
+    },
+    {
+      // A text attached to a bed with the sofa as a second dependency, stored at a
+      // stale (9, 9). Another tool deletes the sofa: SimpleDraw's load drops the
+      // attachment, and the text stays where it was stored, not at the bed plus its
+      // offset (2.5, 3.5) where the file draws the label. The report says so, on the
+      // label's own line. Stored where the label is drawn, the text does not move,
+      // and the label is one whose detail could not be restored, as before.
+      id: 'import-kinds/attachment-dropped-moved',
+      run (c) {
+        const file = (x: number, y: number): JsonObject => ({
+          name: 'Bed', description: '', width: 20, height: 20, units: 'm', mode: 'floorplan', formatVersion: 4,
+          data: {
+            items: [
+              { id: 'i-MvBed00001', type: 'item', itemType: 'bed', x: 1, y: 1, angle: 0, draft: false, width: 1.4, length: 2 },
+              { id: 'i-MvSofa0001', type: 'item', itemType: 'sofa', x: 5, y: 1, angle: 0, draft: false, width: 2, length: 0.9 }
+            ],
+            texts: [{
+              id: 't-MvLabel001', type: 'text', x, y, draft: false, content: 'Bed', fontSize: 0.2, angle: 0, color: '#000000',
+              attachment: { target: 'i-MvBed00001', kind: 'centerOffset', params: { x: 1.5, y: 2.5 }, deps: ['i-MvBed00001', 'i-MvSofa0001'] }
+            }]
+          }
+        })
+        const sofaDeleted = (x: number, y: number): JsonObject => {
+          const ofp = structuredClone(exporting(file(x, y), 'a bed, a sofa and a text').ofp as JsonObject)
+          ofp.items = (ofp.items as JsonObject[]).filter(it => it.id !== 'i-MvSofa0001')
+          return ofp
+        }
+        const stale = importOfp(sofaDeleted(9, 9))
+        if (!stale.ok) fail(`stored at (9, 9): ${stale.reason}`)
+        const t = ((stale.simpledraw.data as JsonObject).texts as JsonObject[]).find(x => x.id === 't-MvLabel001')
+        same('the text', t && [t.x, t.y, t.attachment], [9, 9, undefined])
+        same('the labels moved', stale.notes.textsMoved, ['t-MvLabel001'])
+        check(!stale.notes.failed.some(f => f.carrier === 't-MvLabel001'), `also counted as not restored: ${show(stale.notes.failed)}`)
+        check(stale.reportText.includes('  1 label whose text attachment SimpleDraw drops on load, its text drawn where SimpleDraw last stored it, not where the file places the label\n      t-MvLabel001'), `the report:\n${stale.reportText}`)
+        const kept = importOfp(sofaDeleted(2.5, 3.5))
+        if (!kept.ok) fail(`stored at (2.5, 3.5): ${kept.reason}`)
+        same('stored where drawn: no label moved', kept.notes.textsMoved, [])
+        check(kept.notes.failed.some(f => f.carrier === 't-MvLabel001'), `stored where drawn: not counted as not restored: ${show(kept.notes.failed)}`)
+        c.count(2)
+      }
     }
   ]
 }

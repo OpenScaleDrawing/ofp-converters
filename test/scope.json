@@ -954,6 +954,9 @@
   "ids/text-without-form": {
     "from": 6
   },
+  "import-kinds/attachment-dropped-moved": {
+    "from": 12
+  },
   "import-kinds/connection-lines": {
     "from": 12
   },

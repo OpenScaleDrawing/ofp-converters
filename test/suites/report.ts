@@ -101,6 +101,7 @@ const quietNotes = (): RebuildNotes => ({
   conflicts: [],
   failed: [],
   attachmentsRemoved: [],
+  textsMoved: [],
   sizesFixed: [],
   notConverted: [],
   rotationsTooLarge: [],

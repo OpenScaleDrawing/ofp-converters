@@ -78,6 +78,9 @@ export interface RebuildNotes {
   failed: { carrier: string, reason: string }[]
   // Texts whose attachment was removed, as the load would remove it.
   attachmentsRemoved: string[]
+  // Labels whose text attachment the load removes, leaving the text where SimpleDraw
+  // last stored it rather than where the label is drawn, by OFP id.
+  textsMoved: string[]
   // Labels whose template did not come back, because SimpleDraw would then show
   // other tokens as typed than the label does: their sizes are now fixed text.
   sizesFixed: string[]
@@ -183,6 +186,10 @@ function labelledOutline (o: JsonObject, id: string): JsonObject {
 
 // A file-residue `elements` entry kept so far: its place in `elements`, and its array.
 export interface Kept { index: number, list: ElementArray, el: JsonObject }
+
+// How far a text may lie from where its label is drawn before it counts as moved:
+// half of OFP's 0.0001 m precision.
+const MOVED_TEXT = 0.00005
 
 // The arrays whose elements hold absolute positions, which the centring move changes.
 const MOVED: ReadonlySet<string> = new Set(['points', 'items', 'texts'])
@@ -1031,6 +1038,11 @@ function settleEntries (file: JsonObject, kept: Kept[], hadList: ReadonlySet<str
 // An attachment a label's residue restored, rather than core, that the load would
 // drop names something no longer placed: that part of the residue could not be
 // restored, and the label is counted so; the text stays at its `x`, `y`.
+// Whether a text's place differs from its rebuilt place by more than OFP's
+// precision rounds away.
+const moved = (core: JsonObject, t: JsonObject): boolean =>
+  typeof core.x === 'number' && typeof core.y === 'number' && typeof t.x === 'number' && typeof t.y === 'number' && Math.hypot(t.x - core.x, t.y - core.y) > MOVED_TEXT
+
 function checkAttachments (file: JsonObject, notes: RebuildNotes, rebuilt: ById, madeFrom: ReadonlyMap<string, MadeFrom>): void {
   if (refusals(file).length > 0) return
   const dropped = new Set(loadView(file).attachmentsRemoved)
@@ -1041,7 +1053,10 @@ function checkAttachments (file: JsonObject, notes: RebuildNotes, rebuilt: ById,
     const restored = from !== undefined && from.list === 'labels' && core !== undefined && !jsonEqual(core.attachment, t.attachment)
     const target = isJsonObject(t.attachment) ? t.attachment.target : undefined
     delete t.attachment
-    if (restored) notes.failed.push({ carrier: from.id, reason: `the attachment it restores names ${JSON.stringify(target)}, which is not placed` })
+    // SimpleDraw then draws the text where it last stored it (its residue's `x`, `y`),
+    // which is not where the file draws the label: said once, on its own line.
+    if (from !== undefined && from.list === 'labels' && core !== undefined && moved(core, t)) notes.textsMoved.push(from.id)
+    else if (restored) notes.failed.push({ carrier: from.id, reason: `the attachment it restores names ${JSON.stringify(target)}, which is not placed` })
     else notes.attachmentsRemoved.push(String(t.id))
   }
 }
@@ -1186,6 +1201,7 @@ export function rebuild (read: ReadOfp, options: RebuildOptions = {}): { file: J
     conflicts: [],
     failed: [],
     attachmentsRemoved: [],
+    textsMoved: [],
     sizesFixed: [],
     notConverted: unlandedOfpElements(read.doc),
     rotationsTooLarge: [],

@@ -164,6 +164,7 @@ export const IMPORT_KINDS: readonly ImportKind[] = [
   element('residue-elements-dropped', L, 'SimpleDraw-only element dropped, because another tool removed what it was on', 'SimpleDraw-only elements dropped, because another tool removed what they were on'),
   element('residue-elements-unusable', L, 'SimpleDraw-only element dropped, because SimpleDraw could not use it', 'SimpleDraw-only elements dropped, because SimpleDraw could not use them'),
   element('attachments-dropped', L, 'text attachment to something that is not an item, dropped as SimpleDraw drops it on load', 'text attachments to something that is not an item, dropped as SimpleDraw drops them on load'),
+  element('attachment-dropped-moved', L, 'label whose text attachment SimpleDraw drops on load, its text drawn where SimpleDraw last stored it, not where the file places the label', 'labels whose text attachments SimpleDraw drops on load, their texts drawn where SimpleDraw last stored them, not where the file places the labels'),
   element('settings-replaced', L, 'wall whose SimpleDraw-only length settings were replaced by a dimension another tool added', 'walls whose SimpleDraw-only length settings were replaced by dimensions another tool added'),
   element('entries-ignored', L, 'entry in the file\'s SimpleDraw extension ignored, because SimpleDraw could not use it', 'entries in the file\'s SimpleDraw extension ignored, because SimpleDraw could not use them'),
   // Anything OFP's checks still find once every repair is made: the converter's
