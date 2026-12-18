@@ -76,11 +76,11 @@ const undrawn = (r: ExportResult): string[] =>
 
 // The export of `sd` reads back as `sd` exactly, with nothing noted, and its OFP
 // is valid.
-function roundTrips (sd: JsonObject, what: string): ExportResult {
+function roundTrips (sd: JsonObject, what: string, lines: string[] = []): ExportResult {
   const r = exporting(sd, what)
   const back = importing(r.bytes, what)
   if (canonicalJson(back.simpledraw) !== canonicalJson(sd)) fail(`${what}: comes back different at ${show(firstDifference(back.simpledraw, sd))}`)
-  const problems = notesProblems(back.notes)
+  const problems = notesProblems(back.notes, { lines })
   check(problems.length === 0, `${what}: the import noted ${problems.join('; ')}`)
   const issues = checkOfp(JSON.parse(new TextDecoder().decode(r.bytes)))
   check(isClean(issues), `${what}: not valid OFP: ${show(issues)}`)
@@ -102,12 +102,16 @@ function ofpWith (ops: JsonObject[], extra: JsonObject = {}, widths?: JsonObject
   return { openfloorplan: '0.0.1', views: [{ id: 'simpledraw.canvas', bounds: [[-10, -10], [10, -10], [10, 10], [-10, 10]] }], defaultView: 'simpledraw.canvas', walls: [ofpWall(widths)], openings: ops, ...extra }
 }
 // The line item the import makes of the one opening in `doc`.
-function imported (doc: JsonObject, what: string): JsonObject {
+// The one line item another tool's file gives, which must note nothing but the
+// report lines `lines` names, each of them.
+function imported (doc: JsonObject, what: string, lines: string[] = []): JsonObject {
   const back = importing(doc, what)
   const items = ((back.simpledraw.data as JsonObject).lineItems ?? []) as JsonObject[]
   check(items.length === 1, `${what}: ${items.length} line items`)
-  const problems = notesProblems(back.notes)
+  const problems = notesProblems(back.notes, { lines })
   check(problems.length === 0, `${what}: the import noted ${problems.join('; ')}`)
+  const got = back.notes.lines.map(l => l.key).sort()
+  check(show(got) === show([...lines].sort()), `${what}: report lines ${show(got)}, expected ${show(lines)}`)
   return items[0]
 }
 const START = hash('p', 'l-OpWall0001:start')
@@ -577,8 +581,17 @@ export default function suite (s: SuiteContext): Case[] {
           ['a door inset 0.29 m from the face it does not swing into', ofpDoor({ swingSide: 'right', inset: 0.29, insetFace: 'left' }), item('door', { hinge: 'left', opening: 'inward', offset: 0 })],
           ['a window anchored at the end, framed white', { id: 'li-OpOther001', wall: 'l-OpWall0001', kind: 'window', anchor: 'end', position: 1, width: 0.9, sillHeight: 0.8, inset: 0.15, finish: { color: '#ffffff' } }, item('window', { offset: 0.15, segments: 1 }, { position: 1, anchorPoint: END })]
         ]
+        // What SimpleDraw draws otherwise than the file says is reported.
+        const reported: Record<string, string[]> = {
+          'a double-acting door': ['door-kind'],
+          'a swing door at 270°': ['open-angle-capped'],
+          'a bifold of 9 leaves': ['leaves-clamped'],
+          'a roller door': ['door-kind'],
+          'a revolving door of 4 wings': ['door-kind'],
+          'a gate': ['door-kind']
+        }
         for (const [what, o, want, widths] of cases) {
-          sameItem(what, imported(ofpWith([o], {}, widths), what), want)
+          sameItem(what, imported(ofpWith([o], {}, widths), what, reported[what] ?? []), want)
           c.count(1)
         }
         // In a drawing whose 3D style colours leaves green, a door with no finish
@@ -713,8 +726,8 @@ export default function suite (s: SuiteContext): Case[] {
           c.count(1)
         }
         // With nothing to restore, a door at 1e308 m has no fingerprint to round,
-        // and converts.
-        roundTrips(onWall([door('li-OpDoor0001', {}, { position: 1e308 })]), 'a door at 1e308 m')
+        // and converts. With none, read back it is another tool's door, overhanging.
+        roundTrips(onWall([door('li-OpDoor0001', {}, { position: 1e308 })]), 'a door at 1e308 m', ['opening-overhang'])
         c.count(1)
       }
     },

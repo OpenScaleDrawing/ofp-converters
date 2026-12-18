@@ -19,7 +19,7 @@ import { importOfp } from './import/index.ts'
 import { notesProblems } from './import/notes.ts'
 import { readOfp } from './import/read.ts'
 import { attachmentTargetOf, readsOf, rebuild, rebuildElements, type RebuildNotes } from './import/rebuild.ts'
-import { coreHeadAboveWall, openingContext, openingDefault } from './sections/openings.ts'
+import { coreHeadAboveWall, openingContext, openingDefault, rebuiltOpeningListed } from './sections/openings.ts'
 import { itemContext, itemDefault } from './sections/items.ts'
 import { heightDrifts, stairDefault } from './sections/stairs.ts'
 import { ELEMENT_DEFS } from '../ofp/checks.ts'
@@ -129,11 +129,12 @@ function checkNotes (notes: RebuildNotes, what: string, order: string[] = []): v
 // Reads `bytes` back through the import and compares the result with `target`.
 // Returns the SHA-256 of the bytes read.
 // `order` lists the elements the export reported as drawn in another order.
-function writeTimeCheck (bytes: Uint8Array, target: JsonObject, stairPattern: number | undefined, order: string[]): string {
+// `unmarked` lists the openings read back as another tool's, whose lines are expected.
+function writeTimeCheck (bytes: Uint8Array, target: JsonObject, stairPattern: number | undefined, order: string[], unmarked: readonly string[]): string {
   const checked = sha256Hex(bytes)
   const back = importOfp(bytes, { stairPattern })
   if (!back.ok) throw new WriteCheckError(`the file written does not import: ${back.reason}`)
-  checkNotes(back.notes, 'the import of the file written', order)
+  checkNotes({ ...back.notes, lines: back.notes.lines.filter(l => l.id === undefined || !unmarked.includes(l.id)) }, 'the import of the file written', order)
   if (canonical(back.simpledraw, 'the file read back') !== canonical(target, 'the original')) {
     const at = firstDifference(back.simpledraw, target)
     throw new WriteCheckError(`the file written does not read back as the original: they differ at ${JSON.stringify(at)}`, at)
@@ -186,7 +187,7 @@ function tooLargeToWrite (c: Forward['converted'][number], pointer: string): str
 // the arithmetic cannot carry refuse the file, in the converter's words: a core
 // number that works out to Infinity or NaN, and one too large for the fingerprint
 // to round.
-export function residues (fw: Forward, header: JsonObject, target: JsonObject, view: JsonObject, stairPattern?: number): { lists: Record<string, JsonObject[]>, entries: EntryFacts[], rebuilt: ById } {
+export function residues (fw: Forward, header: JsonObject, target: JsonObject, view: JsonObject, stairPattern?: number): { lists: Record<string, JsonObject[]>, entries: EntryFacts[], rebuilt: ById, unmarked: string[] } {
   const originals = byId(target)
   const unworkable: string[] = []
   for (const c of fw.converted) {
@@ -217,7 +218,17 @@ export function residues (fw: Forward, header: JsonObject, target: JsonObject, v
       else ids.push(sd)
     }
   }
+  const walls = new Map<string, JsonObject>()
+  for (const w of lists.walls ?? []) if (!walls.has(w.id as string)) walls.set(w.id as string, w)
+  const drawnOtherwise = (o: JsonObject): boolean => {
+    const wall = walls.get(o.wall as string)
+    const li = Object.hasOwn(rebuilt.elements, o.id as string) ? rebuilt.elements[o.id as string] : undefined
+    return wall !== undefined && li !== undefined && rebuiltOpeningListed(o, li, wall, ctx).length > 0
+  }
   const entries: EntryFacts[] = []
+  // Openings SimpleDraw draws otherwise whose evidence residue could not be written:
+  // read back, they are another tool's, and reported as such.
+  const unmarked: string[] = []
   fw.converted.forEach((c, i) => {
     // A worktop makes no SimpleDraw element: the units it rests on carry what it
     // does not give back.
@@ -238,14 +249,20 @@ export function residues (fw: Forward, header: JsonObject, target: JsonObject, v
       el.type === 'lineItem' ? openingDefault(el, path, ctx) : el.type === 'item' ? (el.itemType === 'staircase' ? stairDefault(path, ictx.imperial) : itemDefault(el, path, ictx)) : undefined
     entries.push(...elementEntries({ entries: e, original: originals, loaded, rebuilt: rebuilt.elements, file: target, loadedFile: view, listOf, defaultOf, noWorktop: fw.noWorktop, heightDrifts: drifts }))
     // A dimension's id is never a SimpleDraw id, so it needs no fingerprint to keep it.
+    // An opening SimpleDraw draws otherwise than its core says keeps one too: it is
+    // the only evidence, read back, that what it draws is SimpleDraw's own.
     const keep = c.list !== 'dimensions' && ((c.list === 'openings' && coreHeadAboveWall(c.core)) || !(Object.hasOwn(PREFIX_OF, c.list) && hasForm(id, PREFIX_OF[c.list])))
-    if (isEmpty(e, c.names) && !keep) return
+    const otherwise = !keep && isEmpty(e, c.names) && c.list === 'openings' && drawnOtherwise(c.core)
+    if (isEmpty(e, c.names) && !keep && !otherwise) return
     let fp: string
     try {
       const target = c.list === 'labels' && c.core.attachment === undefined ? attachmentTargetOf({ fp: '', set: e.set }, id) : undefined
       const stair = target === undefined ? undefined : { target, namesOf: (st: JsonObject) => names.get(st.id as string) ?? [] }
       fp = fingerprint(ELEMENT_DEFS[c.list] as ElementKind, c.core, readsOf(c.list, c.core, bare, ictx, stair))
     } catch (err) {
+      // Kept only as evidence of what SimpleDraw draws: an element too large to
+      // fingerprint goes without, read back as another tool's.
+      if (err instanceof CanonicalError && otherwise) { unmarked.push(id); return }
       if (err instanceof CanonicalError) throw new ValueRefusedError([`${id} holds a number too large to round to OFP's precision`])
       throw err
     }
@@ -255,7 +272,7 @@ export function residues (fw: Forward, header: JsonObject, target: JsonObject, v
     if (e.unset.length > 0) r.unset = e.unset
     written[i].extensions = { simpledraw: r }
   })
-  return { lists, entries, rebuilt: rebuilt.elements }
+  return { lists, entries, rebuilt: rebuilt.elements, unmarked }
 }
 
 // The entries of a residue an element carries, where it shares a SimpleDraw element
@@ -291,7 +308,7 @@ export function toOfp (input: string | Json, options: ExportOptions = {}): Expor
   const withoutOrder = clone(core)
   const partial = fileResidue({ set, unset, guard, elements })
   if (partial) withoutOrder.extensions = { simpledraw: partial }
-  const { file: rebuilt, notes } = rebuild(readOfp(withoutOrder), { stairPattern: options.stairPattern, drawingOrder: false })
+  const { file: rebuilt, notes } = rebuild(readOfp(withoutOrder), { stairPattern: options.stairPattern, drawingOrder: false, own: true })
   checkNotes(notes, 'the export\'s own rebuild')
   const order = orderOf(rebuilt, lv.target)
 
@@ -301,7 +318,7 @@ export function toOfp (input: string | Json, options: ExportOptions = {}): Expor
   options.fault?.(doc)
   const ofp = inSchemaOrder(doc)
   const bytes = new TextEncoder().encode(JSON.stringify(ofp, null, 2) + '\n')
-  const checkedSha256 = writeTimeCheck(bytes, lv.target, options.stairPattern, [...(fw.listed.get('drawing order') ?? [])])
+  const checkedSha256 = writeTimeCheck(bytes, lv.target, options.stairPattern, [...(fw.listed.get('drawing order') ?? [])], withResidues.unmarked)
 
   const listed: Listed = new Map()
   for (const [k, ids] of fw.listed) listed.set(k, new Set(ids))

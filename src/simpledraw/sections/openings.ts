@@ -422,3 +422,31 @@ export function rebuildOpening (o: JsonObject, id: string, host: RebuiltHost, ct
   if (c !== undefined) a.colors3d = c
   return li
 }
+
+// The operations SimpleDraw has no door kind for, drawn as the nearest it has.
+const NEAREST_KIND: ReadonlySet<string> = new Set(['doubleActing', 'revolving', 'rollUp'])
+
+// The import report's keys for what SimpleDraw draws otherwise than another tool's
+// opening says: the rebuilt line item `li`, on its wall's core `wall`.
+export function rebuiltOpeningListed (o: JsonObject, li: JsonObject, wall: JsonObject, ctx: OpeningContext): string[] {
+  const out: string[] = []
+  const host: Host = { start: wall.start as unknown as Vec, end: wall.end as unknown as Vec, outside: widthOf(wall.leftWidth), inside: widthOf(wall.rightWidth) }
+  if (headAboveWall(li, ctx) || belowLeastHeight(li, ctx)) out.push('opening-height-clamped')
+  if (overhangs(li, host)) out.push('opening-overhang')
+  const sill = isNumber(o.sillHeight) ? o.sillHeight : 0
+  if (o.shape === 'arched') {
+    // An arch is drawn only on a doorway standing on the floor, whose head is below
+    // the wall's top; its rise is then the semicircle's, or half its head.
+    const asArch = o.kind === 'doorway' && !(sill > 0) && attrsOf(li).doorKind === 'arch'
+    const top = archTop(isNumber(o.height) ? o.height : 2.0)
+    if (!asArch || isFullHeight(top)) out.push('arch-dropped')
+    else if (isNumber(o.archRise) && Math.abs(o.archRise - ((o.width as number) <= top ? (o.width as number) / 2 : top / 2)) > OPENING_DEFAULT_TOLERANCE / 2) out.push('arch-rise')
+  }
+  if (o.kind !== 'door' && o.kind !== 'gate') return out
+  const operation = str(o.operation) ?? 'swing'
+  if (o.kind === 'gate' || NEAREST_KIND.has(operation)) out.push('door-kind')
+  const range = DOOR_KINDS[doorKindOf(li)].leaves
+  if (operation !== 'revolving' && range !== undefined && isNumber(o.leaves) && (o.leaves < range[0] || o.leaves > range[1])) out.push('leaves-clamped')
+  if ((operation === 'swing' || operation === 'doubleActing') && isNumber(o.openAngle) && o.openAngle > 180) out.push('open-angle-capped')
+  return out
+}

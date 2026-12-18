@@ -464,8 +464,9 @@ export function rebuildItem (o: JsonObject, id: string, type: { itemType: string
     const d = defaultHeight(t, ctx)
     if (d === undefined || differs(h, d)) a.height = h
   }
+  // A kitchen unit reads no `base`: it stands on the floor.
   const elevation = isNumber(o.elevation) ? o.elevation : 0
-  if (differs(elevation, defaultBase(t, ctx))) a.base = elevation
+  if (!UNIT_TYPES.has(t) && differs(elevation, defaultBase(t, ctx))) a.base = elevation
   const finish = isJsonObject(o.finish) ? ofpColour(o.finish.color) : undefined
   const slot = PRIMARY_SLOT[t]
   if (finish !== undefined && slot !== undefined) {

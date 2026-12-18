@@ -19,7 +19,7 @@ import { POINT_SHARING } from '../constants.ts'
 import { rebuildPoint, rebuildSeparator, rebuildWall, widthOf } from '../sections/walls.ts'
 import { angleOf, rebuildText, rotationTooLarge } from '../sections/text.ts'
 import { hasReference, isShape, referenced, shownContent, tokenContext, tokensShownAsTyped } from '../sections/tokens.ts'
-import { openingContext, rebuildOpening, type RebuiltHost } from '../sections/openings.ts'
+import { openingContext, rebuildOpening, rebuiltOpeningListed, type RebuiltHost } from '../sections/openings.ts'
 import { itemContext, rebuildItem, sdTypeOf, type ItemContext } from '../sections/items.ts'
 import { absorbedColour, ofpUnit, worktopOver, worktopRuns, type OfpUnit } from '../sections/worktops.ts'
 import { forwardStairs, landingHeight, MAX_TREADS, partOf, rebuildStairPart, risersOf, stairParts } from '../sections/stairs.ts'
@@ -555,13 +555,20 @@ interface WallEnd { s: Source, end: End, at: [number, number], name?: string, po
 // the residue absorbs when it is 0.
 // `drawingOrder: false` leaves out the report of elements drawn in another order,
 // for a rebuild whose arrays are not yet in the file's order.
-export interface RebuildOptions { stairPattern?: number, drawingOrder?: boolean }
+// `own: true` marks the export's check of the file it has just written: its
+// elements are SimpleDraw's, with or without a residue.
+export interface RebuildOptions { stairPattern?: number, drawingOrder?: boolean, own?: boolean }
 
 export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Names, options: RebuildOptions = {}): Rebuilt & { changed: string[], rotationsTooLarge: RebuildNotes['rotationsTooLarge'], treadsClamped: RebuildNotes['treadsClamped'], madeFrom: Map<string, MadeFrom>, worktopsUnmatched: Source[], namesSetAside: IgnoredEntry[], lines: ElementLine[] } {
   const ctx = openingContext(header)
   const ictx = itemContext(header)
   const { sources, setAside } = sourcesOf(read, names, ictx)
   const usable = (s: Source): boolean => s.matched && (s.residue === undefined || !isMalformed(s.residue))
+  // Another tool's element, as far as the import can tell: not the export's own
+  // check of what it wrote, and no residue of its own that applies. What SimpleDraw
+  // draws otherwise than such an element says is reported; its own file, read
+  // back, draws as it did.
+  const foreign = (s: Source): boolean => names === undefined && options.own !== true && !(usable(s) && s.residue !== undefined)
   const ids = new Ids()
   for (const s of sources) if (usable(s)) for (const id of residueClaims(s)) ids.claim(id, s.by)
   for (const s of sources) ids.claim(s.id, s.by)
@@ -763,7 +770,7 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
   // export of its parts as rebuilt would not start it on that same landing, unless
   // its residue applies, giving back its parts as they were, or this is the
   // export's own check of what it wrote.
-  const linked = sources.filter(s => s.list === 'stairs' && isJsonObject(s.el.from) && names === undefined && !(usable(s) && s.residue !== undefined))
+  const linked = sources.filter(s => s.list === 'stairs' && isJsonObject(s.el.from) && foreign(s))
   const refound = new Map(linked.length === 0 ? [] : forwardStairs(stairPartsBuilt.map((it, i) => partOf(it, i, ictx.imperial))).map(st => [st.core.id as string, st.core.from]))
   const firstStair = new Map<string, Source>()
   for (const s of sources) if (s.list === 'stairs' && !firstStair.has(s.id)) firstStair.set(s.id, s)
@@ -803,6 +810,7 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
     const host = hosts.get(s.el.wall as string)!
     const liId = usable(s) ? ids.take(s.id) : ids.own(s.id, PREFIX_OF.openings, s.by, s.id)
     elements[liId] = rebuildOpening(s.el, liId, host, ctx)
+    if (foreign(s)) for (const key of rebuiltOpeningListed(s.el, elements[liId], host.wall, ctx)) lines.push({ key, ...placeOf(s) })
     own(liId, s.id)
     made(liId, s, { position: 'position', width: 'width', offset: 'inset' })
   }

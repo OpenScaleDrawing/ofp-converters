@@ -291,6 +291,55 @@ export default function suite (): Case[] {
         same('the link lost once B moves', imported(moved, 'B moved').lines.get('stair-from-landing'), ['i-FlStairB01'])
         c.count(5)
       }
+    },
+    {
+      // What SimpleDraw draws otherwise than another tool's opening or item says:
+      // each is a line of the report. Every case beside one on its threshold.
+      id: 'import-kinds/drawn-otherwise',
+      run (c) {
+        const wall = (id: string, y: number, height = 3): JsonObject => ({ id, start: [0, y], end: [4, y], leftWidth: 0.1, rightWidth: 0.1, height })
+        const walls = Array.from({ length: 20 }, (_, i) => wall(`w${i}`, i))
+        const at = (id: string, w: number, extra: JsonObject): JsonObject => ({ id, wall: `w${w}`, kind: 'door', position: 2, width: 0.9, ...extra })
+        const r = imported(ofpFile({
+          walls,
+          openings: [
+            at('o-tall', 0, { height: 2.6 }), at('o-top', 1, { height: 2.4 }), at('o-low', 2, { height: 0.05 }), at('o-least', 3, { height: 0.1 }),
+            at('o-win-low', 4, { kind: 'window', height: 0.05 }),
+            at('o-over', 5, { position: 0.2 }), at('o-flush', 6, { position: 0.45 }),
+            at('o-arch-door', 7, { shape: 'arched' }), at('o-arch-win', 8, { kind: 'window', shape: 'arched' }),
+            at('o-arch-sill', 9, { kind: 'doorway', shape: 'arched', sillHeight: 0.3, height: 1.5 }),
+            at('o-arch-full', 10, { kind: 'doorway', shape: 'arched', height: 2.4 }),
+            at('o-arch-semi', 11, { kind: 'doorway', shape: 'arched', height: 2.2, archRise: 0.45 }),
+            at('o-arch-rise', 12, { kind: 'doorway', shape: 'arched', height: 2.2, archRise: 0.5 }),
+            at('o-arch-wide', 13, { kind: 'doorway', shape: 'arched', height: 1, width: 3, archRise: 0.5 }),
+            at('o-180', 14, { openAngle: 180 }), at('o-181', 15, { openAngle: 181 }),
+            at('o-bifold-1', 16, { operation: 'folding', leaves: 1 }), at('o-bifold-8', 17, { operation: 'folding', leaves: 8 }),
+            at('o-gate', 18, { kind: 'gate' }), at('o-double', 19, { operation: 'doubleActing' })
+          ],
+          items: [
+            { id: 'u-up', type: 'kitchenCabinet', position: [1, -3], width: 0.6, depth: 0.6, elevation: 0.5 },
+            { id: 'u-low', type: 'kitchenCabinet', position: [2, -3], width: 0.6, depth: 0.6, height: 0.2 },
+            { id: 'u-least', type: 'kitchenCabinet', position: [3, -3], width: 0.6, depth: 0.6, height: 0.302 },
+            { id: 'hob', type: 'stovetop', position: [5, -3], width: 0.6, depth: 0.5, height: 0.3 },
+            { id: 'hood', type: 'extractorHood', position: [7, -3], width: 0.6, depth: 0.5, height: 0.5 }
+          ]
+        }), 'what SimpleDraw draws otherwise')
+        same('heights clamped', r.lines.get('opening-height-clamped'), ['o-tall', 'o-low', 'o-win-low'])
+        same('overhanging', r.lines.get('opening-overhang'), ['o-over'])
+        same('arches not drawn', r.lines.get('arch-dropped'), ['o-arch-door', 'o-arch-win', 'o-arch-sill', 'o-arch-full'])
+        same('arch rises', r.lines.get('arch-rise'), ['o-arch-rise'])
+        same('open angles', r.lines.get('open-angle-capped'), ['o-181'])
+        same('leaves', r.lines.get('leaves-clamped'), ['o-bifold-1'])
+        same('door kinds', r.lines.get('door-kind'), ['o-gate', 'o-double'])
+        same('units on the floor', r.lines.get('unit-on-floor'), ['u-up'])
+        same('units raised', r.lines.get('unit-raised'), ['u-low'])
+        same('heights dropped', r.lines.get('item-height-dropped'), ['hob', 'hood'])
+        same('no fixed height for a hob or hood', r.lines.get('item-fixed-height'), undefined)
+        // A kitchen unit's elevation is not written as a base SimpleDraw would ignore.
+        const unit = [...r.byId.values()].find(el => el.itemType === 'kitchenCabinet' && el.x === 1)
+        check(unit !== undefined && !Object.hasOwn(unit.itemAttributes as JsonObject, 'base'), `a unit's base: ${show(unit)}`)
+        c.count(11)
+      }
     }
   ]
 }

@@ -333,7 +333,8 @@ export default function suite (s: SuiteContext): Case[] {
           'Canvas taken from the file\'s simpledraw.canvas view\n\nRepaired\n' +
           '  1 view missing a required property, or with one of the wrong type, dropped\n      views[1]\n' +
           '  2 walls missing a required property, or with one of the wrong type, dropped\n      walls[0]\n      w-2\n\n' +
-          'Lost\n  1 view: its rules and bounds\n      views[1]\n\nChanged to fit SimpleDraw\n  Nothing.\n')
+          // The view the repairs dropped is listed there only, not again as lost.
+          'Lost\n  Nothing.\n\nChanged to fit SimpleDraw\n  Nothing.\n')
       }
     }
   )

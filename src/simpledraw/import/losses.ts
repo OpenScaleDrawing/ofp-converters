@@ -4,13 +4,16 @@
 // is a line of the report's table.
 
 import { isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
-import { heightNotDrawn, mirrors, sdTypeOf } from '../sections/items.ts'
+import { heightNotDrawn, mirrors, sdTypeOf, UNIT_MIN_HEIGHT, UNIT_TYPES, unitHeightBack } from '../sections/items.ts'
 import { wallHeight } from './repair.ts'
 
 const isNumber = (v: Json | undefined): v is number => typeof v === 'number' && Number.isFinite(v)
 
 // SimpleDraw's walls are this tall.
 const SIMPLEDRAW_WALL_HEIGHT = 2.4
+
+// Types that read no height at all: the hob and the hood stand at their `base`.
+const NO_HEIGHT: ReadonlySet<string> = new Set(['stovetop', 'extractorHood'])
 
 // The report keys for what every element may carry and SimpleDraw keeps nowhere. A
 // value written out at OFP's default says nothing a reader would lose.
@@ -44,7 +47,14 @@ function item (el: JsonObject): string[] {
   const out: string[] = []
   const t = sdTypeOf(el)?.itemType
   if (el.mirror === true && (t === undefined || !mirrors(t))) out.push('item-mirror')
-  if (t !== undefined && isNumber(el.height) && heightNotDrawn(t, el.height)) out.push('item-fixed-height')
+  if (t !== undefined && isNumber(el.height) && NO_HEIGHT.has(t)) out.push('item-height-dropped')
+  else if (t !== undefined && isNumber(el.height) && heightNotDrawn(t, el.height)) out.push('item-fixed-height')
+  if (t !== undefined && UNIT_TYPES.has(t)) {
+    // A kitchen unit stands on the floor whatever its elevation, and is drawn at
+    // least UNIT_MIN_HEIGHT tall, its worktop included.
+    if (isNumber(el.elevation) && el.elevation !== 0) out.push('unit-on-floor')
+    if (isNumber(el.height) && unitHeightBack(el.height) < UNIT_MIN_HEIGHT - 0.00005) out.push('unit-raised')
+  }
   if (isJsonObject(el.finish) && Object.hasOwn(el.finish, 'material')) out.push('opening-material')
   return out
 }
