@@ -96,6 +96,13 @@ test('sofa 3.2 × 0.9: three seats', () => {
   ], 'three seats')
 })
 
+test('sofa seat counts follow width: one below 1.9 m, two at 2.0 and 2.4 m, three at 3.2 m', () => {
+  // A sofa is two arms plus, per seat, a back and a seat: 2 + 2 × seats boxes.
+  for (const [w, seats] of [[1.8, 1], [2.0, 2], [2.4, 2], [3.2, 3]] as const) {
+    assert.equal(drawItem('sofa', w, 0.9).primitives.length, 2 + 2 * seats, `${w} wide`)
+  }
+})
+
 test('twoSeatSofa: two seats whatever its width', () => {
   for (const w of [1.2, 1.6, 3.2]) assert.equal(drawItem('twoSeatSofa', w, 0.9).primitives.length, 6, `${w} wide`)
 })

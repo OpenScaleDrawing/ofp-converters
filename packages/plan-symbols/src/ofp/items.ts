@@ -47,7 +47,7 @@ export const HINGED_DOOR_WIDTH = 0.6
 /** Width of one sliding door, at most. */
 export const SLIDING_DOOR_WIDTH = 0.9
 /** Width of one sofa seat, at most, and of both arms. */
-export const SOFA_SEAT_WIDTH = 0.9
+export const SOFA_SEAT_WIDTH = 0.8
 export const SOFA_ARMS_WIDTH = 0.3
 
 /** A count that follows size, capped at MAX_COUNT with `count-capped`. */
@@ -67,7 +67,7 @@ export function slidingDoors (w: number, r: Report): number {
   return capped(r, Math.max(2, Math.floor(w / SLIDING_DOOR_WIDTH + 1e-9)), 'doors')
 }
 
-/** A sofa's seats: one per 0.9 m between its arms, at least one. */
+/** A sofa's seats: one per 0.8 m between its arms, at least one. */
 export function sofaSeats (w: number, r: Report): number {
   return capped(r, Math.max(1, Math.floor((w - SOFA_ARMS_WIDTH) / SOFA_SEAT_WIDTH + 1e-9)), 'seats')
 }

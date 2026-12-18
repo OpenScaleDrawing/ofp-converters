@@ -353,8 +353,10 @@ text.
   (they default to 0 and draw no doors). Wardrobe, sideboard: sliding;
   cupboard, wall cabinet, kitchen cabinet: hinged, closed. The kitchen sink
   draws no doors; the fridge-freezer two, `w / 2` each.
-- **Sofa seats** are `max(1, floor((w − 0.3) / 0.9 + 1e-9))`: 2.4 m gives two,
-  3.2 m three. A sofa under 2.1 m has one long seat; `twoSeatSofa` always two.
+- **Sofa seats** are `max(1, floor((w − 0.3) / 0.8 + 1e-9))`: 2.0 m (a common
+  sofa, and SimpleDraw's default) and 2.4 m give two, 3.2 m three; one seat
+  below 1.9 m. A seat of 0.8 m is the widest that keeps 2.0 m at two and the
+  narrowest that keeps 2.4 m at two. `twoSeatSofa` always two.
 - **Hob rings** use SimpleDraw's layouts. The candidates are 5, then 4, then 2
   from 0.75 m wide, and 4 then 2 below (taste: a standard 0.6 m hob has
   four). The first whose rings (radius 0.07 m) all lie inside the hob with at
