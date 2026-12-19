@@ -407,10 +407,12 @@ text.
   with a handle a third of its width across the middle of the front panel;
   `kitchenIsland` a kitchen unit with closed hinged doors on both long sides,
   one per 0.6 m of the longer side on each, whichever way round it is. The chairs are new. `diningChair`
-  is drawn as SimpleDraw draws the chairs at its tables: the top of the back
-  as a bar 0.05 m deep (at most a fifth of the depth) across the whole
-  width, and in front of it the seat, four-fifths of the back's width, its
-  front corners rounded (0.04 m) and its back corners square. `deskChair`
+  is drawn as one outline, after the chairs at SimpleDraw's tables: the top of the back as a bar 0.05 m deep (at most a fifth of the
+  depth) across the whole width, and in front of it the seat, 0.85 of the
+  width where it meets the back and flaring to the whole width at the
+  front, its front corners slightly rounded (0.02 m) and its back corners
+  square. A single line divides seat from back, where SimpleDraw's
+  two touching boxes draw two. `deskChair`
   is drawn in the square of its shorter side: a seat with well-rounded
   corners, an arm either side, and the back as a curved band behind the
   seat, reaching the back of the square; on a 0.6 m chair, the seat is

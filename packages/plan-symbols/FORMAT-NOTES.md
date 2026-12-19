@@ -178,7 +178,7 @@ beyond `define.ts`, `format.ts` and their own imports):
 | `northArrow`: a shaft, a filled arrowhead and the north label, the rose's pen and label size | `definitions/north-arrow.ts` | `needle`, `needleShaft`, `labels` | `label-em.ts`; `compass-rose.ts` (`COMPASS_ROSE_PEN_PER_RADIUS`) |
 | `northUnknown`: a "?" in the lower-right quarter of a compass's box, drawn over a compass pointing to 12 o'clock | `definitions/north-unknown.ts` | `labels` | none |
 | `ofpScaleBar`: OpenFloorPlan's scale bar (below) | `definitions/ofp-scale-bar.ts` | `background`, `blocks`, `outline` | none |
-| `diningChair`: the back as a box `outline` inside across the back; the seat, narrower, rounded at the front only, `outline` inside | `definitions/diningChair.ts` | `fill`, `stroke`, `text`, `icon` | `role-pieces.ts` (and its closure: `role-icons.ts`, `transform.ts`, `label-em.ts`) |
+| `diningChair`: one `outline` inside, the back across the whole width and the seat, flaring from narrower at the back to the whole width at the front, rounded at the front only; a `detail` line where they meet | `definitions/diningChair.ts` | `fill`, `stroke`, `text`, `icon` | `role-pieces.ts` (and its closure: `role-icons.ts`, `transform.ts`, `label-em.ts`) |
 | `deskChair`: in the square of the shorter side, a rounded seat, two arms and a curved band for the back, all `outline` inside | `definitions/deskChair.ts` | `fill`, `stroke`, `text`, `icon` | as `diningChair` |
 | `shelves`: box `outline` inside | `definitions/shelves.ts` | `fill`, `stroke`, `text`, `icon` | as `diningChair` |
 | `bookcase`: box `outline` inside, with a back-panel `detail` line 0.02 m in front of the back | `definitions/bookcase.ts` | `fill`, `stroke`, `text`, `icon` | as `diningChair` |
@@ -213,7 +213,7 @@ which SimpleDraw's canvas already layers.
   concave inside route there, or is drawn centred until it has one. Its side
   offset here joins neighbouring lobes where the offset circles meet. `plant`'s
   scallop is centred, so it has no such need.
-  `deskChair`'s back is a concave band stroked inside, so it has the same need.
+  `deskChair`'s back and `diningChair`'s outline are concave and stroked inside, so they have the same need.
 - **Counts that follow size** (`tvUnit`'s doors, ottoman buttons, piano keys,
   radiator fins, fringe ticks) are capped at `MAX_COUNT` by each definition.
   `ottomanButtons`, `pianoKeys`, `radiatorFins` and `rugTicks` are exported, the

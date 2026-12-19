@@ -358,18 +358,21 @@ test('kitchenIsland deeper than it is wide: its doors are on the long sides, lef
   ], 'three doors a side')
 })
 
-test('diningChair: the back across the whole width, and in front of it a narrower seat, rounded at the front only', () => {
+test('diningChair: one outline for the back across the whole width and a seat flaring from narrower to the whole width, rounded at the front only, and a single line between them', () => {
   const d = drawItem('diningChair', 0.45, 0.5)
   assert.deepEqual(codes(d), [])
-  assert.deepEqual(d.primitives.map(p => p.part), ['body', 'body'])
-  assert.ok(sameBox(boxOf(d.primitives[0]), [-0.225, 0.2, 0.225, 0.25]), 'the back')
-  const seat = d.primitives[1]
-  assert.ok(sameBox(bounds(seat), [-0.18, -0.25, 0.18, 0.2]), 'the seat: four-fifths of the back\'s width, up to the back')
-  assert.ok(seat.kind === 'path' && seat.closed, 'the seat is closed')
+  assert.deepEqual(d.primitives.map(p => [p.kind, p.part]), [['path', 'body'], ['line', 'detail']])
+  const chair = d.primitives[0]
+  assert.ok(chair.kind === 'path' && chair.closed && chair.stroke?.side === 'inside', 'one closed outline')
+  assert.ok(sameBox(bounds(chair), [-0.225, -0.25, 0.225, 0.25]), 'the whole rectangle')
+  // Where it meets the back the seat is 0.85 of the width: its sides run from the back's front edge.
+  assert.ok(chair.segments.some(g => g.kind === 'line' && samePoint(g.to, { x: -0.19125, y: 0.2 })), 'the seat\'s left side meets the back')
+  assert.ok(chair.segments.some(g => g.kind === 'line' && samePoint(g.to, { x: 0.19125, y: 0.2 })), 'the seat\'s right side meets the back')
   // Two rounded corners, both at the front.
-  const arcs = seat.segments.filter(g => g.kind === 'arc')
+  const arcs = chair.segments.filter(g => g.kind === 'arc')
   assert.equal(arcs.length, 2)
   assert.ok(arcs.every(g => g.kind === 'arc' && g.center.y < -0.2), 'rounded at the front')
+  assertBoxes([d.primitives[1]], [[-0.19125, 0.2, 0.19125, 0.2]], 'one line where the seat meets the back')
 })
 
 test('deskChair: a rounded seat, an arm either side and a curved back, in the square of its shorter side', () => {
