@@ -368,8 +368,11 @@ text.
   cupboard, wall cabinet, kitchen cabinet, `tvUnit`: hinged, closed;
   `kitchenIsland`: hinged, closed, by its longer side, on each long side.
   The kitchen sink draws no doors, its carcass running to the front so its
-  front lines up with its neighbours'; the fridge-freezer two, `w / 2`
-  each.
+  front lines up with its neighbours'. A fridge or fridge-freezer up to
+  0.6 m wide has one door across its front (a freezer under a fridge shows
+  one door in plan); wider, two side by side, `w / 2` each. Whether it has a
+  freezer says nothing about its doors; OpenFloorPlan 0.0.1 carries no door
+  count.
 - **Sofa seats** are `max(1, floor((w − 0.3) / 0.8 + 1e-9))`: 2.0 m (a common
   sofa, and SimpleDraw's default) and 2.4 m give two, 3.2 m three; one seat
   below 1.9 m. A seat of 0.8 m is the widest that keeps 2.0 m at two and the
@@ -390,8 +393,17 @@ text.
   the fridge-freezer and the fridge, and the oven, dishwasher, washing
   machine, tumble dryer and range cooker) stroke their outline centred, so a
   run of units shares single lines; the wall cabinet's carcass, `hidden`
-  rather than `outline`, is centred too. Everything else keeps
-  SimpleDraw's inside stroke. The caller's `paint.side` replaces the side of
+  rather than `outline`, is centred too. Their doors and drawer fronts are
+  centred as well, so carcass and front share one line where they meet.
+  Everything else keeps SimpleDraw's inside stroke. There, a closed front
+  (the doors of a wardrobe, sideboard or cupboard; the drawer front of a
+  side table, chest of drawers or filing cabinet) would be a box stroked
+  inside against the carcass's box stroked inside, two strokes side by
+  side; so a closed front is drawn as the whole rectangle for the carcass,
+  one line across where front meets carcass, and a line at each edge in
+  the front strip, between doors or where a drawer front meets the
+  carcass's sides. Open doors and a pulled-out drawer stand clear of the
+  carcass and keep SimpleDraw's boxes. The caller's `paint.side` replaces the side of
   every `outline` stroke of a closed shape (the box included); `detail`,
   `hidden` and `mark` lines keep theirs, and the toilet's open pan has none.
 - **Parts.** An `outline` stroke is `body`; `detail`, `hidden`, `mark` and
@@ -401,8 +413,8 @@ text.
   leave the rectangle. Below a shorter side of 0.2 m (taste) none is drawn.
   The fridge-freezer keeps its doors then, so no note.
 - **Adapted types** (taste, for the gallery): `diningTable` is SimpleDraw's
-  table with no chairs; `fridge` the fridge-freezer's definition with one
-  door, so it keeps the snowflake; `cotBed` the bed with no pillow and its
+  table with no chairs; `fridge` the fridge-freezer's definition, so it
+  keeps the snowflake; `cotBed` the bed with no pillow and its
   bars along both long sides, 0.05 m in; `filingCabinet` one closed drawer
   with a handle a third of its width across the middle of the front panel;
   `kitchenIsland` a kitchen unit with closed hinged doors on both long sides,
@@ -441,9 +453,8 @@ text.
     top, such as a table's lower shelf or a desk's pedestal, is hidden
     (dashed); a part that shows only in elevation, such as the shelves of a
     bookcase, is not drawn.
-  - `shelves`: the box. `bookcase` adds its back panel's top edge as a line
-    0.02 m in front of the back (at most a quarter of the depth).
-    `wallShelf` is the box, hidden.
+  - `shelves` and `bookcase`: the box (a bookcase's back panel is too close
+    to its back to show apart from it). `wallShelf` is the box, hidden.
   - `coffeeTable`: a rounded top (radius 0.05 m) and, hidden, the shelf
     below as a rounded outline 0.06 m in (at most a quarter of the shorter
     side). `ottoman`: the same shape, rounder (0.08 m), solid, with the

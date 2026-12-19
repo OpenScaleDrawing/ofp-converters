@@ -148,6 +148,24 @@ function pictogram (w: number, d: number): 'icon' | 'none' {
   return Math.min(w, d) >= PICTOGRAM_MIN_SIDE ? 'icon' : 'none'
 }
 
+/**
+ * A fridge or fridge-freezer: up to 0.6 m wide, one door across its front (a
+ * freezer under a fridge shows one door in plan); wider, two side by side.
+ * Whether it has a freezer says nothing about its doors.
+ */
+function fridgeDoors (): ItemSymbol {
+  return {
+    def: fridgeFreezer,
+    box: OUTLINE_CENTERED,
+    settings: (w, d) => (w <= SINGLE_DOOR_FRIDGE + 1e-9
+      ? { doors: 1, doorsOpen: false, applianceId: pictogram(w, d) }
+      : { doors: 2, doorWidth: w / 2, doorsOpen: false, applianceId: pictogram(w, d) })
+  }
+}
+
+/** The widest fridge drawn with one door. */
+const SINGLE_DOOR_FRIDGE = 0.6
+
 /** An appliance drawn as its box and pictogram: too small for the pictogram, it is its box, noted. */
 function pictogramAppliance (def: ItemDefinition<unknown>): ItemSymbol {
   return {
@@ -220,18 +238,10 @@ export const ITEM_SYMBOLS: Readonly<Record<string, ItemSymbol>> = {
     settings: (w, d) => withRings(hobRings(w, d))
   },
   extractorHood: plain(extractorHood, HIDDEN_INSIDE),
-  fridgeFreezer: {
-    def: fridgeFreezer,
-    box: OUTLINE_CENTERED,
-    settings: (w, d) => ({ doors: 2, doorWidth: w / 2, doorsOpen: false, applianceId: pictogram(w, d) })
-  },
-  // The fridge is the fridge-freezer's definition with one door, so it shows
-  // the snowflake, which SimpleDraw's pictograms key by fridgeFreezer.
-  fridge: {
-    def: fridgeFreezer,
-    box: OUTLINE_CENTERED,
-    settings: (w, d) => ({ doors: 1, doorsOpen: false, applianceId: pictogram(w, d) })
-  },
+  fridgeFreezer: fridgeDoors(),
+  // The fridge is the fridge-freezer's definition, so it shows the snowflake,
+  // which SimpleDraw's pictograms key by fridgeFreezer.
+  fridge: fridgeDoors(),
   cotBed: plain(cotBed),
   filingCabinet: { def: filingCabinet, box: OUTLINE_INSIDE, settings: () => ({ drawerOpening: 0 }) },
   kitchenIsland: { def: kitchenIsland, box: OUTLINE_CENTERED, settings: (w, d, r) => ({ doors: hingedDoors(Math.max(w, d), r) }) },

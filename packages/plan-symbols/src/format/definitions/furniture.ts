@@ -1,5 +1,6 @@
 // Copied from SimpleDraw src/data/vector-items/definitions/furniture.ts, taken 2026-12-18. Changes:
-// paint by role over role-pieces.ts, new parameters, run units centred, cotBed, filingCabinet and
+// paint by role over role-pieces.ts, new parameters, run units centred (their fronts too), closed fronts
+// of the other cabinets as single lines, cotBed, filingCabinet and
 // kitchenIsland added, shelves and coffeeTable left out, the hob's ring layout moved to
 // hob-rings.ts; see FORMAT-NOTES.md.
 
@@ -216,12 +217,59 @@ export const cotBed = define('cotBed', 0.7, 1.4, [], ({ w, l, x1, x2, y1, y2 }) 
 
 const CABINET_THICKNESS = 0.03
 
+/**
+ * A carcass stroked inside, with doors or a drawer front across its front
+ * `t` deep, closed: the whole rectangle as the outline, a line across where the
+ * front meets the carcass, and a line at each edge in the front strip
+ * (`edges`, where neighbouring doors meet or a front meets the carcass's
+ * sides). Drawn as boxes, front and carcass would each stroke the shared edge
+ * inside, side by side.
+ */
+function closedFront(x1: number, x2: number, y1: number, y2: number, t: number, edges: number[]): Primitive[] {
+  const out = [...roleBox(OUTLINE_INSIDE, x1, y1, x2, y2), roleLine(DETAIL, { x: x1, y: y2 + t }, { x: x2, y: y2 + t })]
+  const seen: number[] = []
+  for (const x of edges) {
+    if (x <= x1 + 1e-9 || x >= x2 - 1e-9 || seen.some(e => Math.abs(e - x) < 1e-9)) continue
+    seen.push(x)
+    out.push(roleLine(DETAIL, { x, y: y2 }, { x, y: y2 + t }))
+  }
+  return out
+}
+
+/** The edges of `doors` closed doors `doorWidth` wide, evenly spaced from x1 to x2. */
+function doorEdges(x1: number, x2: number, doors: number, doorWidth: number): number[] {
+  const spacing = (x2 - x1) / doors
+  const out: number[] = []
+  for (let i = 0; i < doors; i++) {
+    const center = x1 + spacing * (i + 0.5)
+    out.push(center - doorWidth / 2, center + doorWidth / 2)
+  }
+  return out
+}
+
+/** A carcass and its doors: closed, as `closedFront`; open, the carcass and the leaves at their hinges. */
+function doorUnit(x1: number, x2: number, y1: number, y2: number, d: { doors: number, doorWidth: number, hinged: boolean, hinge: Hinge }): Primitive[] {
+  if (!(d.doors > 0)) return roleBox(OUTLINE_INSIDE, x1, y1, x2, y2)
+  if (!d.hinged) return closedFront(x1, x2, y1, y2, CABINET_THICKNESS, doorEdges(x1, x2, d.doors, d.doorWidth))
+  return [
+    ...roleBox(OUTLINE_INSIDE, x1, y1, x2, y2 + CABINET_THICKNESS),
+    ...roleCabinetDoors(DETAIL_INSIDE, { x1, x2, y: y2, thickness: CABINET_THICKNESS, ...d }),
+  ]
+}
+
+/** A carcass and one drawer front, `CABINET_THICKNESS` in from each side: closed, as `closedFront`; pulled out `opening`, the carcass, front and drawer. */
+function drawerUnitFront(w: number, lw: number, x1: number, x2: number, y1: number, y2: number, opening: number): Primitive[] {
+  if (!(opening > 0)) return closedFront(x1, x2, y1, y2, CABINET_THICKNESS, [x1 + CABINET_THICKNESS, x2 - CABINET_THICKNESS])
+  return [
+    ...roleBox(OUTLINE_INSIDE, x1, y1, x2, y2 + CABINET_THICKNESS),
+    ...roleDrawerFront(DETAIL_INSIDE, lw, x1, x2, y2, w - 2 * CABINET_THICKNESS, CABINET_THICKNESS, opening, w - 4 * CABINET_THICKNESS),
+  ]
+}
+
 /** A side table or chest of drawers: the carcass and one drawer front. */
 const drawerUnit = (type: string, width: number, length: number, opening: number) =>
-  define(type, width, length, [drawerOpening(opening)], ({ w, lw, x1, x2, y1, y2 }, p) => [
-    ...roleBox(OUTLINE_INSIDE, x1, y1, x2, y2 + CABINET_THICKNESS),
-    ...roleDrawerFront(DETAIL_INSIDE, lw, x1, x2, y2, w - 2 * CABINET_THICKNESS, CABINET_THICKNESS, openingOf(p, opening), w - 4 * CABINET_THICKNESS),
-  ])
+  define(type, width, length, [drawerOpening(opening)], ({ w, lw, x1, x2, y1, y2 }, p) =>
+    drawerUnitFront(w, lw, x1, x2, y1, y2, openingOf(p, opening)))
 
 export const sideTable = drawerUnit('sideTable', 0.4, 0.4, 0.05)
 export const drawers = drawerUnit('drawers', 1.2, 0.6, 0.1)
@@ -234,38 +282,21 @@ export const filingCabinet = define('filingCabinet', 0.47, 0.62, [drawerOpening(
   const opening = openingOf(p, 0)
   const handleY = y2 - opening + CABINET_THICKNESS / 2
   return [
-    ...roleBox(OUTLINE_INSIDE, x1, y1, x2, y2 + CABINET_THICKNESS),
-    ...roleDrawerFront(DETAIL_INSIDE, lw, x1, x2, y2, w - 2 * CABINET_THICKNESS, CABINET_THICKNESS, opening, w - 4 * CABINET_THICKNESS),
+    ...drawerUnitFront(w, lw, x1, x2, y1, y2, opening),
     roleLine(DETAIL, { x: -w * FILING_HANDLE / 2, y: handleY }, { x: w * FILING_HANDLE / 2, y: handleY }),
   ]
 })
 
 export const wardrobe = define('wardrobe', 1.5, 0.65, [DOORS, DOOR_TYPE, DOORS_OPEN], ({ w, x1, x2, y1, y2 }, p) => {
   const doors = count(p.doors)
-  return [
-    ...roleBox(OUTLINE_INSIDE, x1, y1, x2, y2 + CABINET_THICKNESS),
-    ...roleCabinetDoors(DETAIL_INSIDE, {
-      x1, x2, y: y2, doors, doorWidth: w / doors, thickness: CABINET_THICKNESS,
-      hinged: hingedDoorType(p) && doorsOpen(p), hinge: 'left',
-    }),
-  ]
+  return doorUnit(x1, x2, y1, y2, { doors, doorWidth: w / doors, hinged: hingedDoorType(p) && doorsOpen(p), hinge: 'left' })
 })
 
-export const sideboard = define('sideboard', 1.2, 0.5, [DOORS, DOOR_TYPE, DOOR_WIDTH, DOORS_OPEN], ({ x1, x2, y1, y2 }, p) => [
-  ...roleBox(OUTLINE_INSIDE, x1, y1, x2, y2 + CABINET_THICKNESS),
-  ...roleCabinetDoors(DETAIL_INSIDE, {
-    x1, x2, y: y2, doors: count(p.doors), doorWidth: num(p.doorWidth, 0), thickness: CABINET_THICKNESS,
-    hinged: hingedDoorType(p) && doorsOpen(p), hinge: 'left',
-  }),
-])
+export const sideboard = define('sideboard', 1.2, 0.5, [DOORS, DOOR_TYPE, DOOR_WIDTH, DOORS_OPEN], ({ x1, x2, y1, y2 }, p) =>
+  doorUnit(x1, x2, y1, y2, { doors: count(p.doors), doorWidth: num(p.doorWidth, 0), hinged: hingedDoorType(p) && doorsOpen(p), hinge: 'left' }))
 
-export const cupboard = define('cupboard', 1, 0.4, [DOORS, DOOR_TYPE, DOOR_WIDTH, HINGE, DOORS_OPEN], ({ x1, x2, y1, y2 }, p) => [
-  ...roleBox(OUTLINE_INSIDE, x1, y1, x2, y2 + CABINET_THICKNESS),
-  ...roleCabinetDoors(DETAIL_INSIDE, {
-    x1, x2, y: y2, doors: count(p.doors), doorWidth: num(p.doorWidth, 0), thickness: CABINET_THICKNESS,
-    hinged: hingedDoorType(p) && doorsOpen(p), hinge: hingeOf(p),
-  }),
-])
+export const cupboard = define('cupboard', 1, 0.4, [DOORS, DOOR_TYPE, DOOR_WIDTH, HINGE, DOORS_OPEN], ({ x1, x2, y1, y2 }, p) =>
+  doorUnit(x1, x2, y1, y2, { doors: count(p.doors), doorWidth: num(p.doorWidth, 0), hinged: hingedDoorType(p) && doorsOpen(p), hinge: hingeOf(p) }))
 
 const CHAIR_WIDTH = 0.5
 const SEAT_WIDTH = 0.4
@@ -314,7 +345,7 @@ export const wallCabinet = define('wallCabinet', 0.6, 0.3, [DOORS, HINGE, DOORS_
   const doors = count(p.doors)
   return [
     ...roleBox(HIDDEN_CENTERED, x1, y1, x2, y2 + UNIT_THICKNESS),
-    ...roleCabinetDoors(HIDDEN_INSIDE, {
+    ...roleCabinetDoors(HIDDEN, {
       x1, x2, y: y2, doors, doorWidth: w / doors, thickness: UNIT_THICKNESS, hinged: doorsOpen(p), hinge: hingeOf(p),
     }, HIDDEN_SWING),
   ]
@@ -329,10 +360,10 @@ export const kitchenCabinet = define('kitchenCabinet', 0.6, 0.6, [
 ], ({ w, lw, x1, x2, y1, y2 }, p) => {
   const doors = count(p.doors)
   const front = choice(p.unitType, UNIT_TYPES, 'drawers') === 'hinged door'
-    ? roleCabinetDoors(DETAIL_INSIDE, {
+    ? roleCabinetDoors(DETAIL, {
       x1, x2, y: y2, doors, doorWidth: w / doors, thickness: UNIT_THICKNESS, hinged: doorsOpen(p), hinge: hingeOf(p),
     })
-    : roleDrawerFront(DETAIL_INSIDE, lw, x1, x2, y2, w, UNIT_THICKNESS, openingOf(p, KITCHEN_DRAWER_OPENING), w - KITCHEN_DRAWER_INSET)
+    : roleDrawerFront(DETAIL, lw, x1, x2, y2, w, UNIT_THICKNESS, openingOf(p, KITCHEN_DRAWER_OPENING), w - KITCHEN_DRAWER_INSET)
   return [...roleBox(OUTLINE_CENTERED, x1, y1, x2, y2 + UNIT_THICKNESS), ...front]
 }, OUTLINE_CENTERED)
 
@@ -346,7 +377,7 @@ export const kitchenIsland = define('kitchenIsland', 1.2, 0.9, [DOORS], ({ w, l 
   const doors = count(p.doors)
   const long = Math.max(w, l), short = Math.min(w, l)
   const x1 = -long / 2, x2 = long / 2, y1 = short / 2, y2 = -short / 2
-  const side = (y: number) => roleCabinetDoors(DETAIL_INSIDE, {
+  const side = (y: number) => roleCabinetDoors(DETAIL, {
     x1, x2, y, doors, doorWidth: long / doors, thickness: UNIT_THICKNESS, hinged: false, hinge: 'left',
   })
   const out = [
@@ -375,7 +406,7 @@ export const kitchenSink = define('kitchenSink', 0.8, 0.6, [DOORS, HINGE, DOORS_
   const out = [
     ...roleBox(OUTLINE_CENTERED, x1, y1, x2, front),
     ...roleRoundedBox(DETAIL_INSIDE, x1 + BOWL_EDGE, y1 - BOWL_EDGE, middle, y2 + UNIT_THICKNESS + BOWL_EDGE, BOWL_RADIUS),
-    ...roleCabinetDoors(DETAIL_INSIDE, {
+    ...roleCabinetDoors(DETAIL, {
       x1, x2, y: y2, doors, doorWidth: w / doors, thickness: UNIT_THICKNESS, hinged: doorsOpen(p), hinge: hingeOf(p),
     }),
   ]
@@ -411,7 +442,7 @@ export const fridgeFreezer = define('fridgeFreezer', 1, 0.6, [DOORS, DOOR_WIDTH,
   const out = [...roleBox(OUTLINE_CENTERED, x1, y1, x2, y2 + FRIDGE_DOOR)]
   // One door over the full width; any other count is the split pair, the left
   // door `doorWidth` wide when hinged left.
-  const door = (dx1: number, dx2: number, doorWidth: number, hinge: Hinge) => roleCabinetDoors(DETAIL_INSIDE, {
+  const door = (dx1: number, dx2: number, doorWidth: number, hinge: Hinge) => roleCabinetDoors(DETAIL, {
     x1: dx1, x2: dx2, y: y2, doors: 1, doorWidth, thickness: FRIDGE_DOOR, hinged: doorsOpen(p), hinge,
   })
   if (num(p.doors, 0) === 1) {

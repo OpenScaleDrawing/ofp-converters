@@ -181,7 +181,7 @@ beyond `define.ts`, `format.ts` and their own imports):
 | `diningChair`: the back, a box `outline` inside across the whole width; the seat's sides and front, an open `outline` path, centred, flaring from narrower at the back to the whole width at the front, rounded at the front only | `definitions/diningChair.ts` | `fill`, `stroke`, `text`, `icon` | `role-pieces.ts` (and its closure: `role-icons.ts`, `transform.ts`, `label-em.ts`) |
 | `deskChair`: in the square of the shorter side, a rounded seat, two arms and a curved band for the back, all `outline` inside | `definitions/deskChair.ts` | `fill`, `stroke`, `text`, `icon` | as `diningChair` |
 | `shelves`: box `outline` inside | `definitions/shelves.ts` | `fill`, `stroke`, `text`, `icon` | as `diningChair` |
-| `bookcase`: box `outline` inside, with a back-panel `detail` line 0.02 m in front of the back | `definitions/bookcase.ts` | `fill`, `stroke`, `text`, `icon` | as `diningChair` |
+| `bookcase`: box `outline` inside, as `shelves` | `definitions/bookcase.ts` | `fill`, `stroke`, `text`, `icon` | as `diningChair` |
 | `wallShelf`: box `hidden` inside; fallback box hidden | `definitions/wallShelf.ts` | `fill`, `stroke`, `text`, `icon` | as `diningChair` |
 | `coffeeTable`: rounded top `outline` inside; inner rounded `hidden` inside | `definitions/coffeeTable.ts` | `fill`, `stroke`, `text`, `icon` | as `diningChair` |
 | `desk`: box `outline` inside; over 1 m wide, a drawer pedestal `hidden` box at the right-hand end | `definitions/desk.ts` | `fill`, `stroke`, `text`, `icon` | as `diningChair` |

@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="580" height="140" viewBox="-1.45 -0.35 2.9 0.7">
 <g transform="scale(1,-1)">
 <g>
-<path d="M -1.345 -0.215 L 1.345 -0.215 L 1.345 0.245 L -1.345 0.245 Z" stroke="#000000" stroke-width="0.01" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
-<path d="M -1.345 -0.245 L -0.455 -0.245 L -0.455 -0.225 L -1.345 -0.225 Z" stroke="#000000" stroke-width="0.01" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
-<path d="M -0.445 -0.245 L 0.445 -0.245 L 0.445 -0.225 L -0.445 -0.225 Z" stroke="#000000" stroke-width="0.01" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
-<path d="M 0.455 -0.245 L 1.345 -0.245 L 1.345 -0.225 L 0.455 -0.225 Z" stroke="#000000" stroke-width="0.01" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M -1.345 -0.245 L 1.345 -0.245 L 1.345 0.245 L -1.345 0.245 Z" stroke="#000000" stroke-width="0.01" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M -1.35 -0.22 L 1.35 -0.22" stroke="#000000" stroke-width="0.01" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M -0.45 -0.25 L -0.45 -0.22" stroke="#000000" stroke-width="0.01" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M 0.45 -0.25 L 0.45 -0.22" stroke="#000000" stroke-width="0.01" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
 </g>
 </g>
 </svg>

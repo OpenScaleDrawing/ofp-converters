@@ -25,6 +25,7 @@ function draw (def: ItemDefinition<unknown>, over: Record<string, unknown> = {},
 
 /** A primitive's box in the item frame, from the format's own corners. */
 function boxOf (p: Primitive): Box {
+  if (p.kind === 'line') return [Math.min(p.from.x, p.to.x), Math.min(p.from.y, p.to.y), Math.max(p.from.x, p.to.x), Math.max(p.from.y, p.to.y)]
   if (p.kind === 'polygon') {
     const xs = p.points.map(q => q.x)
     const ys = p.points.map(q => q.y)
@@ -79,7 +80,8 @@ test('drawerOpening: at each type\'s default the drawer is out, with its box, as
 
 test('drawerOpening 0 closes the drawer: the front panel in the front strip, and no drawer box; below 0 is 0', () => {
   for (const opening of [0, -1]) {
-    assertBoxes(draw(sideTable, { drawerOpening: opening }).primitives, [[-0.2, -0.17, 0.2, 0.2], [-0.17, -0.2, 0.17, -0.17]], `sideTable ${opening}`)
+    // Closed, the carcass is the whole rectangle, with single lines for the front: across it, and at its sides.
+    assertBoxes(draw(sideTable, { drawerOpening: opening }).primitives, [[-0.2, -0.2, 0.2, 0.2], [-0.2, -0.17, 0.2, -0.17], [-0.17, -0.2, -0.17, -0.17], [0.17, -0.2, 0.17, -0.17]], `sideTable ${opening}`)
     assertBoxes(draw(kitchenCabinet, { drawerOpening: opening }).primitives, [[-0.3, -0.28, 0.3, 0.3], [-0.3, -0.3, 0.3, -0.28]], `kitchenCabinet ${opening}`)
   }
 })
@@ -100,7 +102,8 @@ test('doorsOpen: true by default, so hinged doors stand open with their swings, 
 
 test('doorsOpen false lays hinged doors closed across the front, with no swing', () => {
   const d = draw(cupboard, { doorType: 'hinged', doors: 2, doorWidth: 0.5, doorsOpen: false }).primitives
-  assertBoxes(d, [[-0.5, -0.17, 0.5, 0.2], [-0.5, -0.2, 0, -0.17], [0, -0.2, 0.5, -0.17]], 'closed')
+  // The carcass is the whole rectangle, with single lines for the doors: across them, and between them.
+  assertBoxes(d, [[-0.5, -0.2, 0.5, 0.2], [-0.5, -0.17, 0.5, -0.17], [0, -0.2, 0, -0.17]], 'closed')
 })
 
 test('screens: none by default, so the shower is SimpleDraw\'s tray, falls and drain, and so without the key', () => {

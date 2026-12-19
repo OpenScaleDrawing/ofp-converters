@@ -33,6 +33,20 @@ function assertBoxes (ps: readonly Primitive[], expected: readonly Box[], label:
   assert.ok(missing.length === 0 && left.length === 0, `${label}: missing ${missing.join(' ') || 'none'}; unexpected ${left.map(b => JSON.stringify(b)).join(' ') || 'none'}`)
 }
 
+/**
+ * A unit stroked inside with its front closed, `t` deep: the whole rectangle,
+ * one line across where the front meets the carcass, and one in the front strip
+ * at each of `edges`: no two strokes side by side.
+ */
+function assertClosedFront (d: SymbolDrawing, w: number, depth: number, t: number, edges: readonly number[], label: string): void {
+  const [carcass, ...rest] = d.primitives
+  assert.ok(sameBox(boxOf(carcass), [-w / 2, -depth / 2, w / 2, depth / 2]), `${label}: the carcass is the whole rectangle`)
+  assert.ok(carcass.kind !== 'text' && carcass.stroke?.side === 'inside', `${label}: stroked inside`)
+  const front = -depth / 2
+  assertBoxes(rest, [[-w / 2, front + t, w / 2, front + t], ...edges.map((x): Box => [x, front, x, front + t])], label)
+  assert.ok(rest.every(p => p.kind === 'line'), `${label}: single lines`)
+}
+
 const circles = (d: SymbolDrawing): Array<Extract<Primitive, { kind: 'circle' }>> =>
   d.primitives.filter((p): p is Extract<Primitive, { kind: 'circle' }> => p.kind === 'circle')
 
@@ -166,7 +180,7 @@ test('hob rings: below 0.75 m wide no more than four; every layout inside the ho
   }
 })
 
-test('fridgeFreezer 0.6 × 0.65: a box with its doors closed across the front, nothing past the front edge, and its snowflake', () => {
+test('fridgeFreezer 0.6 × 0.65: a box with its one door closed across the front, nothing past the front edge, and its snowflake', () => {
   const d = drawItem('fridgeFreezer', 0.6, 0.65)
   assert.deepEqual(codes(d), [])
   assert.ok(d.bounds !== null && sameBox(d.bounds, [-0.3, -0.325, 0.3, 0.325]))
@@ -175,7 +189,8 @@ test('fridgeFreezer 0.6 × 0.65: a box with its doors closed across the front, n
   assert.ok(sameBox(boxOf(carcass), [-0.3, -0.225, 0.3, 0.325]))
   assert.ok(carcass.kind === 'polyline' && carcass.stroke?.side === undefined, 'the carcass is centred, as a run unit')
   const doors = rest.filter(p => p.part === 'detail')
-  assertBoxes(doors, [[-0.3, -0.325, 0, -0.225], [0, -0.325, 0.3, -0.225]], 'two closed doors')
+  assertBoxes(doors, [[-0.3, -0.325, 0.3, -0.225]], 'one closed door, up to 0.6 m wide')
+  assert.ok(doors.every(p => p.kind !== 'text' && p.stroke?.side === undefined), 'the door centred, as the carcass, so they share one line')
   assert.equal(rest.filter(p => p.kind === 'arc').length, 0, 'no swing')
   const icon = rest.filter(p => p.part === 'icon')
   assert.equal(icon.length, 18, 'six spokes, each with a V')
@@ -247,32 +262,31 @@ test('an unknown type, or a type that is not a string, draws the rectangle, note
 })
 
 test('cupboard: hinged doors, one per 0.6 m and at least one, closed across the front', () => {
-  const cases: Array<[number, Box[]]> = [
-    [0.5, [[-0.25, -0.2, 0.25, -0.17]]],
-    [1.2, [[-0.6, -0.2, 0, -0.17], [0, -0.2, 0.6, -0.17]]],
-    [1.79, [[-0.895, -0.2, 0, -0.17], [0, -0.2, 0.895, -0.17]]],
-    [1.8, [[-0.9, -0.2, -0.3, -0.17], [-0.3, -0.2, 0.3, -0.17], [0.3, -0.2, 0.9, -0.17]]]
+  const cases: Array<[number, number[]]> = [
+    [0.5, []],
+    [1.2, [0]],
+    [1.79, [0]],
+    [1.8, [-0.3, 0.3]]
   ]
-  for (const [w, doors] of cases) {
+  for (const [w, edges] of cases) {
     const d = drawItem('cupboard', w, 0.4)
     assert.deepEqual(codes(d), [], `${w}`)
-    assert.ok(sameBox(boxOf(d.primitives[0]), [-w / 2, -0.17, w / 2, 0.2]), `${w}: the carcass`)
-    assertBoxes(d.primitives.slice(1), doors, `${w} wide`)
+    assertClosedFront(d, w, 0.4, 0.03, edges, `cupboard ${w}`)
   }
 })
 
 test('sideboard and wardrobe: sliding doors, one per 0.9 m and at least two, closed across the front', () => {
-  const cases: Array<[string, number, number, Box[]]> = [
-    ['sideboard', 1.2, 0.5, [[-0.6, -0.25, 0, -0.22], [0, -0.25, 0.6, -0.22]]],
-    ['sideboard', 1.7, 0.5, [[-0.85, -0.25, 0, -0.22], [0, -0.25, 0.85, -0.22]]],
-    ['sideboard', 2.7, 0.5, [[-1.35, -0.25, -0.45, -0.22], [-0.45, -0.25, 0.45, -0.22], [0.45, -0.25, 1.35, -0.22]]],
-    ['wardrobe', 1.5, 0.6, [[-0.75, -0.3, 0, -0.27], [0, -0.3, 0.75, -0.27]]],
-    ['wardrobe', 2.7, 0.6, [[-1.35, -0.3, -0.45, -0.27], [-0.45, -0.3, 0.45, -0.27], [0.45, -0.3, 1.35, -0.27]]]
+  const cases: Array<[string, number, number, number[]]> = [
+    ['sideboard', 1.2, 0.5, [0]],
+    ['sideboard', 1.7, 0.5, [0]],
+    ['sideboard', 2.7, 0.5, [-0.45, 0.45]],
+    ['wardrobe', 1.5, 0.6, [0]],
+    ['wardrobe', 2.7, 0.6, [-0.45, 0.45]]
   ]
-  for (const [type, w, depth, doors] of cases) {
+  for (const [type, w, depth, edges] of cases) {
     const d = drawItem(type, w, depth)
     assert.deepEqual(codes(d), [], `${type} ${w}`)
-    assertBoxes(d.primitives.slice(1), doors, `${type} ${w} wide`)
+    assertClosedFront(d, w, depth, 0.03, edges, `${type} ${w}`)
   }
 })
 
@@ -282,14 +296,14 @@ test('kitchenCabinet: hinged doors closed across the front, the carcass centred'
   const carcass = d.primitives[0]
   assert.ok(carcass.kind === 'polyline' && carcass.stroke?.side === undefined && carcass.part === 'body')
   assertBoxes(d.primitives.slice(1), [[-0.6, -0.3, 0, -0.28], [0, -0.3, 0.6, -0.28]], 'two doors')
+  assert.ok(d.primitives.slice(1).every(p => p.kind !== 'text' && p.stroke?.side === undefined), 'the doors centred, as the carcass, so they share one line')
 })
 
 test('side tables and chests of drawers: the drawer closed, its front panel only', () => {
   for (const type of ['sideTable', 'bedsideTable', 'chestOfDrawers']) {
     const d = drawItem(type, 0.5, 0.5)
     assert.deepEqual(codes(d), [], type)
-    assert.equal(d.primitives.length, 2, type)
-    assertBoxes(d.primitives, [[-0.25, -0.22, 0.25, 0.25], [-0.22, -0.25, 0.22, -0.22]], type)
+    assertClosedFront(d, 0.5, 0.5, 0.03, [-0.22, 0.22], type)
   }
 })
 
@@ -315,6 +329,15 @@ test('diningTable 1.8 × 0.9: a plain table, no chairs; any chairs are their own
   assert.equal(p.part, 'body')
 })
 
+test('fridge and fridgeFreezer: one door up to 0.6 m wide, two side by side wider, whether or not there is a freezer', () => {
+  for (const type of ['fridge', 'fridgeFreezer']) {
+    const doors = (w: number) => drawItem(type, w, 0.65).primitives.filter(p => p.part === 'detail')
+    assertBoxes(doors(0.6), [[-0.3, -0.325, 0.3, -0.225]], `${type} 0.6: one door`)
+    assertBoxes(doors(0.5), [[-0.25, -0.325, 0.25, -0.225]], `${type} 0.5: one door`)
+    assertBoxes(doors(0.9), [[-0.45, -0.325, 0, -0.225], [0, -0.325, 0.45, -0.225]], `${type} 0.9: two doors`)
+  }
+})
+
 test('fridge: one door, closed across the front, and the snowflake', () => {
   const d = drawItem('fridge', 0.6, 0.65)
   assert.deepEqual(codes(d), [])
@@ -336,7 +359,8 @@ test('cotBed: the bed with no pillow, and its bars along both long sides, 0.05 m
 test('filingCabinet: one drawer, closed, with a handle across the middle of its front panel', () => {
   const d = drawItem('filingCabinet', 0.47, 0.62)
   assert.deepEqual(codes(d), [])
-  assertBoxes(d.primitives, [[-0.235, -0.28, 0.235, 0.31], [-0.205, -0.31, 0.205, -0.28], [-0.47 / 6, -0.295, 0.47 / 6, -0.295]], 'carcass, front and handle')
+  assertClosedFront({ ...d, primitives: d.primitives.slice(0, -1) }, 0.47, 0.62, 0.03, [-0.205, 0.205], 'filingCabinet')
+  assertBoxes(d.primitives.slice(-1), [[-0.47 / 6, -0.295, 0.47 / 6, -0.295]], 'the handle')
 })
 
 test('kitchenIsland: doors closed on both long sides, the carcass centred', () => {
@@ -501,15 +525,14 @@ test('a width or depth that cannot be used draws nothing, noted invalid-value', 
   }
 })
 
-test('shelves, bookcase and wall shelf: no shelf lines, which plan cannot see; the bookcase adds its back panel, the wall shelf is hidden', () => {
+test('shelves, bookcase and wall shelf: their box, with no shelf lines, which plan cannot see; the wall shelf hidden', () => {
   for (const depth of [0.2, 0.3, 0.9]) {
     const d = drawItem('shelves', 0.8, depth)
     assert.deepEqual(codes(d), [], `${depth}`)
     assert.equal(d.primitives.length, 1, `${depth}: the box alone`)
     assert.ok(sameBox(boxOf(d.primitives[0]), [-0.4, -depth / 2, 0.4, depth / 2]), `${depth}: the box`)
   }
-  const book = drawItem('bookcase', 0.8, 0.3)
-  assertBoxes(book.primitives.slice(1), [[-0.4, 0.13, 0.4, 0.13]], 'the back panel alone')
+  assertRectangle(drawItem('bookcase', 0.8, 0.3), 0.8, 0.3, 'the bookcase: its box alone')
   const wall = drawItem('wallShelf', 0.8, 0.25)
   assert.equal(wall.primitives.length, 1, 'the wall shelf: its box alone')
   assert.ok(wall.primitives.every(p => p.kind !== 'text' && p.stroke?.role === 'hidden' && p.stroke.dash === 'dashed' && p.part === 'detail'))
