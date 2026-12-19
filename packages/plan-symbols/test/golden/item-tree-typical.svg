@@ -12,7 +12,7 @@
 <path d="M 1.1856 -0.632 A 0.3716 0.3716 0 0 1 1.3184 0.0199" stroke="#000000" stroke-width="0.01" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
 <path d="M 1.2038 -0.0809 A 0.5267 0.5267 0 0 1 0.8206 0.8714" stroke="#000000" stroke-width="0.01" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
 <path d="M 0.9731 0.8781 A 0.3938 0.3938 0 0 1 0.3859 1.2748" stroke="#000000" stroke-width="0.01" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
-<circle cx="0" cy="0" r="0.12" stroke="#000000" stroke-width="0.01" stroke-dasharray="0.04 0.03" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<circle cx="0" cy="0" r="0.145" stroke="#000000" stroke-width="0.01" stroke-dasharray="0.04 0.03" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
 </g>
 </g>
 </svg>

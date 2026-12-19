@@ -476,8 +476,8 @@ text.
     by a seventh of its span (the joint 7/8 of the way along): a T. Which
     one runs on alternates in a fixed pattern, so the overlaps go both ways
     round. The trunk is a
-    hidden circle at the centre, under the canopy, its diameter 1/12 of the
-    canopy's (0.25 m for a 3 m tree). OFP gives a tree's and a shrub's size as their
+    hidden circle at the centre, under the canopy, its diameter a tenth of the
+    canopy's (0.3 m for a 3 m tree). OFP gives a tree's and a shrub's size as their
     canopy's.
   - `rug`: the body, and a fringe 0.05 m long (at most an eighth of the
     longer side) of ticks 0.03 m apart at both short ends, outside the body

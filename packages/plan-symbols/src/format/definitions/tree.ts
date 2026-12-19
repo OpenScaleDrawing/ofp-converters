@@ -12,7 +12,7 @@ import type { Primitive, Vec } from '../format.ts'
 import { HIDDEN_INSIDE, OUTLINE_INSIDE, roleFurnitureDefinition } from './role-pieces.ts'
 
 /** The trunk's diameter, as a share of the canopy's. */
-const TRUNK = 1 / 12
+const TRUNK = 1 / 10
 
 /** The lobes' relative sizes, anticlockwise from the back: one lobe each. */
 export const LOBE_SIZES: readonly number[] = [1, 0.8, 1.15, 0.9, 1.05, 0.75, 1.1, 0.95, 0.85, 1.2, 0.9]

@@ -639,7 +639,7 @@ test('tree: a ring of lobes inside the canopy circle, meeting at right-angled Ts
     assert.ok(b.minX >= -r - 1e-9 && b.maxX <= r + 1e-9 && b.minY >= -r - 1e-9 && b.maxY <= r + 1e-9, 'inside the canopy\'s box')
     const trunk = d.primitives[d.primitives.length - 1]
     assert.ok(trunk.kind === 'circle' && trunk.stroke?.role === 'hidden' && trunk.stroke.dash === 'dashed', 'the trunk is under the canopy: hidden')
-    assertClose(trunk.radius, r / 12, 'the trunk scales with the canopy')
+    assertClose(trunk.radius, r / 10, 'the trunk scales with the canopy')
   }
 })
 
