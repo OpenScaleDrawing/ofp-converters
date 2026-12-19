@@ -377,6 +377,15 @@ function joins (): Case[] {
         check(show(linesNamed(r, 'corner-too-short')) === show(['l-ShortB0001']) && near(endsOf(r, 'l-ShortB0001')[0], [3.2, -0.4]) && door !== undefined && door.position === 0.05 && r.ok && r.notes.notConverted.length === 0,
           `from b's side: lines ${show(r.ok ? r.notes.lines : r.reason)}, door ${show(door)}`)
         c.count(1)
+        // Each end alone would stay beyond the other, but a's start would move to
+        // x 0.4 and its end to x 0.2 together: reversed, so neither corner is made.
+        const both = importOfp(box({ walls: [
+          wall('l-ShortA0001', [0, 0], [0.6, 0], { connections: [{ at: 'start', to: 'l-LeftL00001', toEnd: 'end' }, { at: 'end', to: 'l-RightR0001', toEnd: 'start' }] }),
+          wall('l-LeftL00001', [0.4, 2], [0.4, 0.2]), wall('l-RightR0001', [0.2, 0.2], [0.2, 2])
+        ] }))
+        check(show(linesNamed(both, 'corner-too-short')) === show(['l-ShortA0001']) && linesNamed(both, 'corner-joined').length === 0 && linesNamed(both, 'corner-too-far').length === 0 &&
+          near(endsOf(both, 'l-ShortA0001')[0], [0, 0]) && near(endsOf(both, 'l-ShortA0001')[1], [0.6, 0]), `both ends: lines ${show(both.ok ? both.notes.lines : both.reason)}`)
+        c.count(1)
       }
     },
     {
