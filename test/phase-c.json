@@ -9,5 +9,6 @@
   "package/*",
   "control-a/sample-24",
   "import/r25-sample-09-unstripped/assets-name",
-  "import/file-residue-opening-plain-line/*"
+  "import/file-residue-opening-plain-line/*",
+  "import/stage2-16/compare"
 ]

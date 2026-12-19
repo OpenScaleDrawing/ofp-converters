@@ -1798,7 +1798,7 @@
       ]
     },
     "import/stage2-16/compare": {
-      "from": 13,
+      "from": 19,
       "files": [
         "test/fixtures/import/stage2-16/oracle.json"
       ]
@@ -4380,6 +4380,7 @@
     "package/*",
     "control-a/sample-24",
     "import/r25-sample-09-unstripped/assets-name",
-    "import/file-residue-opening-plain-line/*"
+    "import/file-residue-opening-plain-line/*",
+    "import/stage2-16/compare"
   ]
 }
