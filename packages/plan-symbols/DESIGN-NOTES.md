@@ -472,10 +472,12 @@ text.
     a ring of eleven lobes, each an arc of its own circle reaching the
     inscribed circle, their sizes varied by a fixed pattern so it looks drawn
     by hand and draws the same every time. Neighbouring circles cross at right
-    angles, and each lobe starts on the one before it 7/8 of the way along
-    that one, which runs on a little past the joint: a T. The trunk is a
-    hidden circle of 0.15 m (at most a quarter of the canopy) at the centre,
-    under the canopy. OFP gives a tree's and a shrub's size as their
+    angles. At each joint one lobe stops on the other, which runs on past it
+    by a seventh of its span (the joint 7/8 of the way along): a T. Which
+    one runs on alternates in a fixed pattern, so the overlaps go both ways
+    round. The trunk is a
+    hidden circle at the centre, under the canopy, its diameter 1/12 of the
+    canopy's (0.25 m for a 3 m tree). OFP gives a tree's and a shrub's size as their
     canopy's.
   - `rug`: the body, and a fringe 0.05 m long (at most an eighth of the
     longer side) of ticks 0.03 m apart at both short ends, outside the body

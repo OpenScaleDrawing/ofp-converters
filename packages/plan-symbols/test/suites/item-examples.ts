@@ -588,7 +588,7 @@ test('round symbols are inscribed in their rectangle: bar stool, floor lamp, pla
   assert.equal(shrub.stroke?.side, 'inside')
 })
 
-test('tree: a ring of lobes inside the canopy circle, each starting at right angles 7/8 of the way along the one before, and a hidden trunk', () => {
+test('tree: a ring of lobes inside the canopy circle, meeting at right-angled Ts that run on both ways round, and a hidden trunk that scales with it', () => {
   for (const [w, depth] of [[3, 3], [4, 2], [0.3, 0.3]] as const) {
     const d = drawItem('tree', w, depth)
     assert.deepEqual(codes(d), [], `${w} × ${depth}`)
@@ -598,23 +598,48 @@ test('tree: a ring of lobes inside the canopy circle, each starting at right ang
     assert.ok(arcs.length >= 8, 'a ring of lobes')
     const radii = new Set(arcs.map(a => a.kind === 'arc' ? a.radius.toFixed(9) : ''))
     assert.ok(radii.size > 3, 'lobes of varied sizes')
+    const runsOn = new Set<string>()
     for (const [i, a] of arcs.entries()) {
       assert.ok(a.kind === 'arc' && a.part === 'body' && a.stroke?.side === 'inside', `lobe ${i}`)
       if (a.kind !== 'arc') continue
       assertClose(Math.hypot(a.center.x, a.center.y) + a.radius, r, `lobe ${i} reaches the canopy circle`)
       const b = arcs[(i + 1) % arcs.length]
       if (b.kind !== 'arc') continue
-      const at = (t: number) => ({ x: a.center.x + a.radius * Math.cos(t), y: a.center.y + a.radius * Math.sin(t) })
-      const joint = at(a.start + a.sweep * 7 / 8)
-      assert.ok(samePoint(joint, { x: b.center.x + b.radius * Math.cos(b.start), y: b.center.y + b.radius * Math.sin(b.start) }), `lobe ${i + 1} starts 7/8 along lobe ${i}`)
+      const point = (c: typeof a, t: number) => ({ x: c.center.x + c.radius * Math.cos(t), y: c.center.y + c.radius * Math.sin(t) })
+      const onCircle = (c: typeof a, q: { x: number, y: number }) => Math.abs(Math.hypot(q.x - c.center.x, q.y - c.center.y) - c.radius) < 1e-9
+      // Where along an arc a point on its circle is, as a share of its sweep.
+      const along = (c: typeof a, q: { x: number, y: number }) => {
+        let t = Math.atan2(q.y - c.center.y, q.x - c.center.x) - c.start
+        while (t < -1e-9) t += 2 * Math.PI
+        return t / c.sweep
+      }
+      // At each joint one lobe stops on the other, which runs on past it.
+      const aEnd = point(a, a.start + a.sweep)
+      const bStart = point(b, b.start)
+      let joint
+      if (onCircle(b, aEnd)) {
+        runsOn.add('later')
+        joint = aEnd
+        // A seventh of its span: 1/8 of its sweep, or 1/9 when it also runs on at its other end.
+        const f = along(b, joint)
+        assert.ok(f > 1 / 9 - 1e-9 && f < 1 / 8 + 1e-9, `lobe ${i} stops on lobe ${i + 1}, which runs on back past it`)
+      } else {
+        runsOn.add('earlier')
+        joint = bStart
+        assert.ok(onCircle(a, bStart), `lobe ${i + 1} starts on lobe ${i}`)
+        const f = along(a, joint)
+        assert.ok(f > 0.5 && f < 0.95, `lobe ${i} runs on past the start of lobe ${i + 1}`)
+      }
       // Crossing circles meet at right angles when the radii to the joint are perpendicular.
       const dot = (joint.x - a.center.x) * (joint.x - b.center.x) + (joint.y - a.center.y) * (joint.y - b.center.y)
-      assertClose(dot / (a.radius * b.radius), 0, `lobe ${i + 1} meets lobe ${i} as a T`)
+      assertClose(dot / (a.radius * b.radius), 0, `lobes ${i} and ${i + 1} meet as a T`)
     }
+    assert.deepEqual([...runsOn].sort(), ['earlier', 'later'], 'overlaps both ways round')
     const b = bounds(d.primitives[0])
     assert.ok(b.minX >= -r - 1e-9 && b.maxX <= r + 1e-9 && b.minY >= -r - 1e-9 && b.maxY <= r + 1e-9, 'inside the canopy\'s box')
     const trunk = d.primitives[d.primitives.length - 1]
     assert.ok(trunk.kind === 'circle' && trunk.stroke?.role === 'hidden' && trunk.stroke.dash === 'dashed', 'the trunk is under the canopy: hidden')
+    assertClose(trunk.radius, r / 12, 'the trunk scales with the canopy')
   }
 })
 

@@ -3,22 +3,28 @@
 // trunk, under the canopy, as a hidden circle at the centre.
 //
 // Each lobe is an arc of its own circle. Neighbouring circles cross at right
-// angles, and each lobe starts on the one before it, where that one is 7/8 of
-// the way along: a T, the earlier lobe running on a little past the joint.
-// The lobes' sizes vary by a fixed pattern, so the canopy looks drawn by hand
-// and still draws the same every time.
+// angles, and at each joint one lobe stops on the other, which runs on a
+// little past it: a T. Which of the two runs on alternates in a fixed pattern,
+// as do the lobes' sizes, so the canopy looks drawn by hand and still draws
+// the same every time.
 
 import type { Primitive, Vec } from '../format.ts'
 import { HIDDEN_INSIDE, OUTLINE_INSIDE, roleFurnitureDefinition } from './role-pieces.ts'
 
-/** The trunk's radius, at most a quarter of the canopy's. */
-const TRUNK = 0.15
+/** The trunk's diameter, as a share of the canopy's. */
+const TRUNK = 1 / 12
 
 /** The lobes' relative sizes, anticlockwise from the back: one lobe each. */
 export const LOBE_SIZES: readonly number[] = [1, 0.8, 1.15, 0.9, 1.05, 0.75, 1.1, 0.95, 0.85, 1.2, 0.9]
 
-/** How far along a lobe the next one starts. */
-export const LOBE_JOINT = 7 / 8
+/**
+ * At each joint, anticlockwise from the back, which lobe runs on past it: the
+ * earlier one (`true`), or the later one, back into the earlier (`false`).
+ */
+export const RUNS_ON: readonly boolean[] = [true, true, false, true, false, false, true, true, false, true, false]
+
+/** How far a lobe runs on past a joint, as a share of its span between its joints: the joint is 7/8 of the way along. */
+export const RUN_ON = 1 / 7
 
 interface Lobe { center: Vec, radius: number }
 
@@ -78,7 +84,7 @@ function outerCrossing(a: Lobe, b: Lobe): Vec {
   return Math.hypot(p.x, p.y) >= Math.hypot(q.x, q.y) ? p : q
 }
 
-/** The canopy's lobes as arcs, anticlockwise, each from the joint on the one before. */
+/** The canopy's lobes as arcs, anticlockwise, each running on past the joints `RUNS_ON` gives it. */
 export function canopyArcs(canopy: number): Array<{ center: Vec, radius: number, start: number, sweep: number }> {
   const lobes = canopyLobes(canopy)
   const n = lobes.length
@@ -89,7 +95,9 @@ export function canopyArcs(canopy: number): Array<{ center: Vec, radius: number,
     const start = Math.atan2(from.y - l.center.y, from.x - l.center.x)
     let span = Math.atan2(to.y - l.center.y, to.x - l.center.x) - start
     while (span <= 0) span += 2 * Math.PI
-    return { center: l.center, radius: l.radius, start, sweep: span / LOBE_JOINT }
+    const before = RUNS_ON[(i + n - 1) % n] ? 0 : span * RUN_ON
+    const after = RUNS_ON[i] ? span * RUN_ON : 0
+    return { center: l.center, radius: l.radius, start: start - before, sweep: span + before + after }
   })
 }
 
@@ -97,6 +105,6 @@ export const tree = roleFurnitureDefinition('tree', { width: 3, length: 3 }, [],
   const r = Math.min(w, l) / 2
   return [
     ...canopyArcs(r).map((a): Primitive => ({ kind: 'arc', ...a, stroke: OUTLINE_INSIDE })),
-    { kind: 'circle', center: { x: 0, y: 0 }, radius: Math.min(TRUNK, r / 4), stroke: HIDDEN_INSIDE },
+    { kind: 'circle', center: { x: 0, y: 0 }, radius: r * TRUNK, stroke: HIDDEN_INSIDE },
   ]
 })

@@ -198,7 +198,7 @@ beyond `define.ts`, `format.ts` and their own imports):
 | `plant`: inscribed circle `outline` inside; scalloped leaves `detail` (centred) | `definitions/plant.ts` | `fill`, `stroke`, `text`, `icon` | `scallop.ts`, and as `diningChair` |
 | `rug`: body `outline` inside; fringe ticks `detail` at both short ends | `definitions/rug.ts` | `fill`, `stroke`, `text`, `icon` | as `diningChair` |
 | `shrub`: scalloped circle `outline` inside | `definitions/shrub.ts` | `fill`, `stroke`, `text`, `icon` | `scallop.ts`, and as `diningChair` |
-| `tree`: canopy as a ring of lobe `outline` arcs inside, each starting on the one before; trunk circle `hidden` inside | `definitions/tree.ts` | `fill`, `stroke`, `text`, `icon` | as `diningChair` |
+| `tree`: canopy as a ring of lobe `outline` arcs inside, meeting at Ts; trunk circle `hidden` inside | `definitions/tree.ts` | `fill`, `stroke`, `text`, `icon` | as `diningChair` |
 
 `scallop.ts` is a helper with no definition: `scallopedCircle`, a closed path
 of half-circle lobes. The item definitions take no new part
