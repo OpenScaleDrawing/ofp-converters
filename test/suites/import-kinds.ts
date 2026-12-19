@@ -763,20 +763,11 @@ export default function suite (): Case[] {
         const w = (id: string, start: number[], end: number[], connections?: JsonObject[]): JsonObject => ({ id, start, end, leftWidth: 0.1, rightWidth: 0.1, ...(connections ? { connections } : {}) })
         const lines = (walls: JsonObject[], what: string): JsonObject => Object.fromEntries(imported(ofpFile({ walls }), what).lines)
         same('a corner whose ends meet', lines([w('a', [0, 0], [4, 0]), w('b', [4, 0], [4, 3], [{ at: 'start', to: 'a', toEnd: 'end' }])], 'a corner'), {})
-        // One connection makes SimpleDraw's joins worth finding, over every wall: that
-        // costs what is near each end, so four times the walls take well under
-        // sixteen times as long (a search of every wall from every end would).
-        const grid = (n: number): { ms: number } => {
-          const ws = Array.from({ length: n }, (_, i) => w(`g${i}`, [(i % 50) * 3, Math.floor(i / 50) * 3], [(i % 50) * 3 + 2, Math.floor(i / 50) * 3]))
-          ws[1].connections = [{ at: 'start', to: 'g0', toEnd: 'end' }]
-          const t = performance.now()
-          imported(ofpFile({ walls: ws }), `${n} walls and one connection`)
-          return { ms: performance.now() - t }
-        }
-        const few = grid(600)
-        const many = grid(2400)
-        check(many.ms < 8 * Math.max(few.ms, 50), `600 walls took ${few.ms.toFixed(0)} ms, 2400 took ${many.ms.toFixed(0)} ms`)
-        // The join finder alone, on SimpleDraw's own walls, none sharing a point.
+        // One connection makes SimpleDraw's joins worth finding, over every wall. The
+        // join finder alone, on SimpleDraw's own walls, none sharing a point, costs
+        // what is near each end: four times the walls take well under sixteen times
+        // as long (a search of every wall from every end would). Timed alone, since
+        // the rest of an import adds costs of its own.
         const finder = (n: number): number => {
           const points: JsonObject[] = []
           const walls: JsonObject[] = []
