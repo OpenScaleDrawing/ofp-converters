@@ -4562,5 +4562,670 @@
     "element": "i-VEMalGYo51",
     "field": "finish",
     "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the body: white by default, which no 3D style key feeds, SimpleDraw's slot defaults); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "03",
+    "direction": "import",
+    "element": "t-GIHHxtsWNe",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "03",
+    "direction": "import",
+    "element": "t-TymojF6vBp",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "03",
+    "direction": "import",
+    "element": "t-qf6dCqHJ-Z",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "04",
+    "direction": "import",
+    "element": "l-J1KAwT5N9Y",
+    "field": "lineType",
+    "reason": "mapping 5.1 and P20 (with no extension, a wall over 0.15 m thick in total is an externalWall: this one is 0.2 m); the sample stores internalWall, which only the residue stage 2 does not write gives back"
+  },
+  {
+    "sample": "06",
+    "direction": "import",
+    "element": "t-7STKCxHwq6",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "06",
+    "direction": "import",
+    "element": "t-nFkR8Jknt8",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "06",
+    "direction": "import",
+    "element": "t-Dprca6obqD",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "06",
+    "direction": "import",
+    "element": "t-lxQSGX5gOA",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "06",
+    "direction": "import",
+    "element": "t-qFi2SyrEeO",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "06",
+    "direction": "import",
+    "element": "t-eZ9yabLcK3",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "06",
+    "direction": "import",
+    "element": "t-6zoAPa8swS",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "06",
+    "direction": "import",
+    "element": "t-gtTxnwfNdC",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "07",
+    "direction": "import",
+    "element": "t-LC73rhacbk",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "07",
+    "direction": "import",
+    "element": "t-_vsUT8HiKd",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "07",
+    "direction": "import",
+    "element": "t-bM-Kzs3XfA",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "07",
+    "direction": "import",
+    "element": "t--kvBp0X3ES",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "07",
+    "direction": "import",
+    "element": "t-kZS3Y5yytV",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "07",
+    "direction": "import",
+    "element": "t-O0bHKIY3Nc",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "07",
+    "direction": "import",
+    "element": "t-lQjY5dlAd3",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "07",
+    "direction": "import",
+    "element": "t-QH19v8WcUB",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "08",
+    "direction": "import",
+    "element": "t-uVGA61hAbW",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "08",
+    "direction": "import",
+    "element": "t-8iS8WCrykJ",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "08",
+    "direction": "import",
+    "element": "t-f4PpSu1djj",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "08",
+    "direction": "import",
+    "element": "t-hRk860Nqq2",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "08",
+    "direction": "import",
+    "element": "t-BgV3FxVg_w",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "08",
+    "direction": "import",
+    "element": "t-lLc-4pSQNa",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "08",
+    "direction": "import",
+    "element": "t-19AIbtn44q",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "08",
+    "direction": "import",
+    "element": "t-Gi0gHHPQ3F",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "09",
+    "direction": "import",
+    "element": "t-otckRQHqZy",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "09",
+    "direction": "import",
+    "element": "t-UsDi8Nfqo8",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "09",
+    "direction": "import",
+    "element": "t-UP0J26WHPH",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "09",
+    "direction": "import",
+    "element": "t-4c8UN9JpOi",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "09",
+    "direction": "import",
+    "element": "t-EAtKOFRqxC",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "09",
+    "direction": "import",
+    "element": "t-nC7ljiEzby",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "09",
+    "direction": "import",
+    "element": "t-hyjFFjfP0x",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "09",
+    "direction": "import",
+    "element": "t-6VPfg_Q0EZ",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "09",
+    "direction": "import",
+    "element": "t-ls7R_ZzHFv",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "09",
+    "direction": "import",
+    "element": "t-G206pbkjcK",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "10",
+    "direction": "import",
+    "element": "li-46_AOqm4Bo",
+    "field": "itemType",
+    "reason": "mapping 7.3 (a window with segments 0 is a doorway with its sill and height written out, P3); stage 2 wrote a doorway from the floor, scorecard row 51, which the import reads as a door of kind opening"
+  },
+  {
+    "sample": "10",
+    "direction": "import",
+    "element": "t-jx_wC60fXM",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "10",
+    "direction": "import",
+    "element": "t-qYZXoB96Xp",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "10",
+    "direction": "import",
+    "element": "t-qKXvkLYWZl",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "10",
+    "direction": "import",
+    "element": "t-9z83CQiIrI",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "10",
+    "direction": "import",
+    "element": "t-Q9k9OwrhFd",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "10",
+    "direction": "import",
+    "element": "t-VinmafMcKl",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "10",
+    "direction": "import",
+    "element": "t-FvEuRalAgi",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "10",
+    "direction": "import",
+    "element": "t-hrhwFrLprg",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "13",
+    "direction": "import",
+    "element": "i-joYYR1FgSw",
+    "field": "width",
+    "reason": "mapping 10.2 (a bath sits along a wall: OFP width = SD length, depth = SD width, rotation = 90 - angle in degrees); stage 2 used the furniture frame, so its width, depth and rotation read back swapped and turned"
+  },
+  {
+    "sample": "13",
+    "direction": "import",
+    "element": "i-joYYR1FgSw",
+    "field": "length",
+    "reason": "mapping 10.2 (a bath sits along a wall: OFP width = SD length, depth = SD width, rotation = 90 - angle in degrees); stage 2 used the furniture frame, so its width, depth and rotation read back swapped and turned"
+  },
+  {
+    "sample": "13",
+    "direction": "import",
+    "element": "i-joYYR1FgSw",
+    "field": "angle",
+    "reason": "mapping 10.2 (a bath sits along a wall: OFP width = SD length, depth = SD width, rotation = 90 - angle in degrees); stage 2 used the furniture frame, so its width, depth and rotation read back swapped and turned"
+  },
+  {
+    "sample": "13",
+    "direction": "import",
+    "element": "t-P430tFXBp7",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "13",
+    "direction": "import",
+    "element": "t-V2MaVCbaEl",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "13",
+    "direction": "import",
+    "element": "t-Arr3DVhrye",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "13",
+    "direction": "import",
+    "element": "t-UF1TW2V3vn",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "13",
+    "direction": "import",
+    "element": "t-rDeSvWrTkB",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "13",
+    "direction": "import",
+    "element": "t-T0ouFcIIe9",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "13",
+    "direction": "import",
+    "element": "t-aMk_9piqwz",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "13",
+    "direction": "import",
+    "element": "t-bNttlLk_7s",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "13",
+    "direction": "import",
+    "element": "t-JX-0UEz-fj",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "13",
+    "direction": "import",
+    "element": "t-NuBS3hSb-D",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "13",
+    "direction": "import",
+    "element": "t-0zKmmcRAgK",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "13",
+    "direction": "import",
+    "element": "t-h-37nLZODl",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "13",
+    "direction": "import",
+    "element": "t-DtIDqPrXPS",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "13",
+    "direction": "import",
+    "element": "t-UKH7VqeGZi",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "13",
+    "direction": "import",
+    "element": "t-4D0vSUrDDD",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "17",
+    "direction": "import",
+    "element": "i-1y2aUBJtfE",
+    "field": "width",
+    "reason": "mapping 10.2 (a bath sits along a wall: OFP width = SD length, depth = SD width, rotation = 90 - angle in degrees); stage 2 used the furniture frame, so its width, depth and rotation read back swapped and turned"
+  },
+  {
+    "sample": "17",
+    "direction": "import",
+    "element": "i-1y2aUBJtfE",
+    "field": "length",
+    "reason": "mapping 10.2 (a bath sits along a wall: OFP width = SD length, depth = SD width, rotation = 90 - angle in degrees); stage 2 used the furniture frame, so its width, depth and rotation read back swapped and turned"
+  },
+  {
+    "sample": "17",
+    "direction": "import",
+    "element": "i-1y2aUBJtfE",
+    "field": "angle",
+    "reason": "mapping 10.2 (a bath sits along a wall: OFP width = SD length, depth = SD width, rotation = 90 - angle in degrees); stage 2 used the furniture frame, so its width, depth and rotation read back swapped and turned"
+  },
+  {
+    "sample": "29",
+    "direction": "import",
+    "element": "p-25RvmCziRO",
+    "field": "(only in stage 2's)",
+    "reason": "mapping 5.3 OFP to SD (ends a corner joins within 1e-6 m share one point; only residue ids give back separate points at one place); the sample keeps its own point id here beside another at the same place, and stage 2 wrote a corner joining the two ends with no residue, so the import shares one point"
+  },
+  {
+    "sample": "29",
+    "direction": "import",
+    "element": "p-d3Bb7HQirP",
+    "field": "(only in stage 2's)",
+    "reason": "mapping 5.3 OFP to SD (ends a corner joins within 1e-6 m share one point; only residue ids give back separate points at one place); the sample keeps its own point id here beside another at the same place, and stage 2 wrote a corner joining the two ends with no residue, so the import shares one point"
+  },
+  {
+    "sample": "29",
+    "direction": "import",
+    "element": "p-1PbjFXG43n",
+    "field": "(only in stage 2's)",
+    "reason": "mapping 5.3 OFP to SD (ends a corner joins within 1e-6 m share one point; only residue ids give back separate points at one place); the sample keeps its own point id here beside another at the same place, and stage 2 wrote a corner joining the two ends with no residue, so the import shares one point"
+  },
+  {
+    "sample": "32",
+    "direction": "import",
+    "element": "p-4SnbyKwH3S",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 20 (a floor opening is drawn as an outline of lines); stage 2 wrote sample 32 second staircase as a floor opening, scorecard row 79 (Not covered: the author intent), so the import draws its outline"
+  },
+  {
+    "sample": "32",
+    "direction": "import",
+    "element": "p-mE0djjdLEm",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 20 (a floor opening is drawn as an outline of lines); stage 2 wrote sample 32 second staircase as a floor opening, scorecard row 79 (Not covered: the author intent), so the import draws its outline"
+  },
+  {
+    "sample": "32",
+    "direction": "import",
+    "element": "p-e4XeBzeBXf",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 20 (a floor opening is drawn as an outline of lines); stage 2 wrote sample 32 second staircase as a floor opening, scorecard row 79 (Not covered: the author intent), so the import draws its outline"
+  },
+  {
+    "sample": "32",
+    "direction": "import",
+    "element": "p-Wpxfu8Vbm4",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 20 (a floor opening is drawn as an outline of lines); stage 2 wrote sample 32 second staircase as a floor opening, scorecard row 79 (Not covered: the author intent), so the import draws its outline"
+  },
+  {
+    "sample": "32",
+    "direction": "import",
+    "element": "l-aWbb3TVtzi",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 20 (a floor opening is drawn as an outline of lines); stage 2 wrote sample 32 second staircase as a floor opening, scorecard row 79 (Not covered: the author intent), so the import draws its outline"
+  },
+  {
+    "sample": "32",
+    "direction": "import",
+    "element": "l-vBqIr4NV2E",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 20 (a floor opening is drawn as an outline of lines); stage 2 wrote sample 32 second staircase as a floor opening, scorecard row 79 (Not covered: the author intent), so the import draws its outline"
+  },
+  {
+    "sample": "32",
+    "direction": "import",
+    "element": "l-SvSmc5bEwK",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 20 (a floor opening is drawn as an outline of lines); stage 2 wrote sample 32 second staircase as a floor opening, scorecard row 79 (Not covered: the author intent), so the import draws its outline"
+  },
+  {
+    "sample": "32",
+    "direction": "import",
+    "element": "l-Wn6Mz0iV8w",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 20 (a floor opening is drawn as an outline of lines); stage 2 wrote sample 32 second staircase as a floor opening, scorecard row 79 (Not covered: the author intent), so the import draws its outline"
+  },
+  {
+    "sample": "32",
+    "direction": "import",
+    "element": "t-27O1DlnHMm",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 20.1 (levels placed by their own offsets, each named by a text 0.5 m above it); stage 2 inferred two levels in sample 32, which have no counterpart in the sample (SimpleDraw has no levels, P2)"
+  },
+  {
+    "sample": "32",
+    "direction": "import",
+    "element": "t-p5N7ZLjKpY",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 20.1 (levels placed by their own offsets, each named by a text 0.5 m above it); stage 2 inferred two levels in sample 32, which have no counterpart in the sample (SimpleDraw has no levels, P2)"
+  },
+  {
+    "sample": "32",
+    "direction": "import",
+    "element": "i-_eYVMU_lBA",
+    "field": "(only in stage 2's)",
+    "reason": "mapping 11 and 20 (only a staircase gives a staircase part); stage 2 wrote this staircase as a floor opening, scorecard row 79 (Not covered: the author intent), so the import has no staircase for it"
+  },
+  {
+    "sample": "32",
+    "direction": "import",
+    "element": "i-Gku0d4YLc0",
+    "field": "width",
+    "reason": "mapping 10.2 (a bath sits along a wall: OFP width = SD length, depth = SD width, rotation = 90 - angle in degrees); stage 2 used the furniture frame, so its width, depth and rotation read back swapped and turned"
+  },
+  {
+    "sample": "32",
+    "direction": "import",
+    "element": "i-Gku0d4YLc0",
+    "field": "length",
+    "reason": "mapping 10.2 (a bath sits along a wall: OFP width = SD length, depth = SD width, rotation = 90 - angle in degrees); stage 2 used the furniture frame, so its width, depth and rotation read back swapped and turned"
+  },
+  {
+    "sample": "32",
+    "direction": "import",
+    "element": "i-Gku0d4YLc0",
+    "field": "angle",
+    "reason": "mapping 10.2 (a bath sits along a wall: OFP width = SD length, depth = SD width, rotation = 90 - angle in degrees); stage 2 used the furniture frame, so its width, depth and rotation read back swapped and turned"
+  },
+  {
+    "sample": "32",
+    "direction": "import",
+    "element": "t-gkp5tdod7a",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "32",
+    "direction": "import",
+    "element": "t-09RD3-nydv",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "32",
+    "direction": "import",
+    "element": "t-u2_R2-LMB0",
+    "field": "fontSize",
+    "reason": "mapping 20.1 (a room is written as a text with its name, fontSize 0.3, provisional); stage 2 wrote this room-name text as a room, so it reads back at the room text size"
+  },
+  {
+    "sample": "32",
+    "direction": "import",
+    "element": "t-G73la94XI8",
+    "field": "fontSize",
+    "reason": "mapping 20.1 (a room is written as a text with its name, fontSize 0.3, provisional); stage 2 wrote this room-name text as a room, so it reads back at the room text size"
+  },
+  {
+    "sample": "32",
+    "direction": "import",
+    "element": "t-UZ99U_fL65",
+    "field": "fontSize",
+    "reason": "mapping 20.1 (a room is written as a text with its name, fontSize 0.3, provisional); stage 2 wrote this room-name text as a room, so it reads back at the room text size"
+  },
+  {
+    "sample": "32",
+    "direction": "import",
+    "element": "t-NxqT5TxuVy",
+    "field": "fontSize",
+    "reason": "mapping 20.1 (a room is written as a text with its name, fontSize 0.3, provisional); stage 2 wrote this room-name text as a room, so it reads back at the room text size"
+  },
+  {
+    "sample": "32",
+    "direction": "import",
+    "element": "t-xFTgrtBmUV",
+    "field": "fontSize",
+    "reason": "mapping 20.1 (a room is written as a text with its name, fontSize 0.3, provisional); stage 2 wrote this room-name text as a room, so it reads back at the room text size"
+  },
+  {
+    "sample": "36",
+    "direction": "import",
+    "element": "p-25RvmCziRO",
+    "field": "(only in stage 2's)",
+    "reason": "mapping 5.3 OFP to SD (ends a corner joins within 1e-6 m share one point; only residue ids give back separate points at one place); the sample keeps its own point id here beside another at the same place, and stage 2 wrote a corner joining the two ends with no residue, so the import shares one point"
+  },
+  {
+    "sample": "36",
+    "direction": "import",
+    "element": "p-d3Bb7HQirP",
+    "field": "(only in stage 2's)",
+    "reason": "mapping 5.3 OFP to SD (ends a corner joins within 1e-6 m share one point; only residue ids give back separate points at one place); the sample keeps its own point id here beside another at the same place, and stage 2 wrote a corner joining the two ends with no residue, so the import shares one point"
+  },
+  {
+    "sample": "36",
+    "direction": "import",
+    "element": "p-1PbjFXG43n",
+    "field": "(only in stage 2's)",
+    "reason": "mapping 5.3 OFP to SD (ends a corner joins within 1e-6 m share one point; only residue ids give back separate points at one place); the sample keeps its own point id here beside another at the same place, and stage 2 wrote a corner joining the two ends with no residue, so the import shares one point"
   }
 ]

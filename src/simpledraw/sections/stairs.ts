@@ -357,7 +357,7 @@ function inBox (p: Vec, box: readonly Vec[]): boolean {
 
 // A sum with the floating-point noise of the adding taken off: the shortest decimal
 // within a few units of the last place.
-const clean = (x: number): number => shortestDecimal(x, c => Math.abs(c - x) <= 8 * Number.EPSILON * Math.max(1, Math.abs(x)))
+export const clean = (x: number): number => shortestDecimal(x, c => Math.abs(c - x) <= 8 * Number.EPSILON * Math.max(1, Math.abs(x)))
 
 export interface StairCore {
   core: JsonObject

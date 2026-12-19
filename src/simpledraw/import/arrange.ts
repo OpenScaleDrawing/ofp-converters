@@ -12,7 +12,7 @@ import { roundLength, roundTo } from '../../util/round.ts'
 import { ANGLE_EPSILON, JOIN_LIMIT, LENGTH_EPSILON, LEVEL_GAP, LEVEL_LABEL_SIZE, POINT_SHARING, T_TOLERANCE } from '../constants.ts'
 import { MAX_CANVAS } from '../load.ts'
 import { landedOfpElements } from '../landed.ts'
-import { stairParts } from '../sections/stairs.ts'
+import { clean, stairParts } from '../sections/stairs.ts'
 import { widthOf } from '../sections/walls.ts'
 
 type End = 'start' | 'end'
@@ -77,11 +77,11 @@ function flip (doc: JsonObject, w: JsonObject): void {
   const mine = (id: Json | undefined): boolean => id === w.id
   for (const o of listOf(doc, 'openings')) {
     if (!mine(o.wall)) continue
-    if (o.anchor !== undefined) o.anchor = otherEnd(o.anchor)!
-    else o.anchor = 'end'
-    if (o.hingeEnd !== undefined) o.hingeEnd = otherEnd(o.hingeEnd)!
-    if (o.swingSide !== undefined) o.swingSide = otherSide(o.swingSide)!
-    if (o.insetFace !== undefined) o.insetFace = otherSide(o.insetFace)!
+    // Each written out where absent, from OFP's defaults (start, start, left, left).
+    o.anchor = otherEnd(o.anchor ?? 'start')!
+    o.hingeEnd = otherEnd(o.hingeEnd ?? 'start')!
+    o.swingSide = otherSide(o.swingSide ?? 'left')!
+    o.insetFace = otherSide(o.insetFace ?? 'left')!
   }
   for (const d of listOf(doc, 'dimensions')) {
     if (!isJsonObject(d.of) || !mine(d.of.element)) continue
@@ -490,7 +490,7 @@ const DRAWING_LAYER = ['shapes', 'labels', 'dimensions', 'images', 'compasses', 
 
 // Every absolute position an element holds, moved by `o`.
 function translate (el: JsonObject, o: Vec): void {
-  const at = (v: Json | undefined): Json | undefined => (isPoint(v) ? [v[0] + o[0], v[1] + o[1]] : v)
+  const at = (v: Json | undefined): Json | undefined => (isPoint(v) ? [clean(v[0] + o[0]), clean(v[1] + o[1])] : v)
   const ring = (r: Json | undefined): Json | undefined => (Array.isArray(r) ? r.map(at) as Json : r)
   for (const k of ['start', 'end', 'point', 'position', 'from', 'to', 'center']) if (isPoint(el[k])) el[k] = at(el[k])!
   if (Array.isArray(el.points)) el.points = ring(el.points)!

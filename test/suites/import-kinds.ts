@@ -778,7 +778,7 @@ export default function suite (): Case[] {
         same('a connection to the wall itself', sections(ofpFile({ walls: [w('a', [0, 0], [4, 0], [{ at: 'end', to: 'a', toEnd: 'start' }])] }), 'a wall connected to itself'),
           ['Repaired', '1 wall connected to itself, the connection ignored a', 'Lost', 'Changed to fit SimpleDraw'])
         // SimpleDraw's own twist, read back with its residue, is its own drawing; with
-        // the residue stripped it is another tool's, and reported.
+        // the residue stripped it is another tool's, whose wall is flipped: no line.
         const point = (id: string, x: number, y: number): JsonObject => ({ id, type: 'point', x, y, draft: false })
         const line = (id: string, start: string, end: string): JsonObject => ({ id, type: 'line', start, end, draft: false, lineType: 'externalWall', outsideWidth: 0.1, insideWidth: 0.1 })
         const sd = {
@@ -787,7 +787,7 @@ export default function suite (): Case[] {
         }
         const out = exporting(sd, 'SimpleDraw\'s twist')
         same('SimpleDraw\'s own twist read back', Object.fromEntries(imported(out.ofp as JsonObject, 'its own twist').lines), {})
-        same('the twist with no residue', [...imported(stripped(out.ofp as Json) as JsonObject, 'its twist stripped').lines.keys()], ['twist-kept'])
+        same('the twist with no residue', [...imported(stripped(out.ofp as Json) as JsonObject, 'its twist stripped').lines.keys()], [])
         c.count(11)
       }
     },

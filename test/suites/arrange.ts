@@ -1,0 +1,367 @@
+// The import's arrangement, whole: each import fixture's SimpleDraw file and report
+// compared with its oracle (and, where frozen, its expected file and report); the
+// placing of what SimpleDraw cannot attach; moving a wall corner as an editor does
+// and as a slip; the centring move leaving relative values alone; a migration on
+// load changing nothing the import wrote; and SimpleDraw's own head-to-head corner
+// read back. Expected values are the oracles' or worked here from the mapping,
+// never taken from the converter.
+
+import fs from 'node:fs'
+import path from 'node:path'
+import { check, fail, type Case, type CaseContext, type SuiteContext } from '../lib/case.ts'
+import { exporting, importing } from '../lib/convert.ts'
+import { IMPORT_FIXTURES } from '../lib/fixture-ids.ts'
+import { holds, readOracleValue } from '../lib/oracle-values.ts'
+import { fixtureInput } from './import-repairs.ts'
+import { importOfp, type ImportResult } from '../../src/simpledraw/import/index.ts'
+import { loadCheckProblems } from '../../src/simpledraw/import/loadcheck.ts'
+import { loadView } from '../../src/simpledraw/load.ts'
+import { canonicalJson } from '../../src/util/jcs.ts'
+import { clone, isJsonObject, jsonEqual, type Json, type JsonObject } from '../../src/util/json.ts'
+
+const DIR = 'test/fixtures/import'
+const FORWARD = 'test/fixtures/simpledraw/forward'
+const show = (v: unknown): string => JSON.stringify(v)
+
+interface Oracle {
+  refused?: string
+  values?: Record<string, Record<string, Json>>
+  move?: [number, number]
+  canvas?: [number, number]
+  report?: string
+}
+
+// The report as the oracle holds it: from the line after "Mapping revision".
+export function reportBody (text: string): string {
+  const lines = text.split('\n')
+  const at = lines.findIndex(l => l.startsWith('Mapping revision '))
+  return lines.slice(at + 1).join('\n')
+}
+
+// A SimpleDraw file with each `data` array keyed by id: array order carries no
+// drawing meaning (mapping §3), and object keys none either.
+export function keyed (file: JsonObject): string {
+  const c = JSON.parse(canonicalJson(file)) as JsonObject
+  const data = isJsonObject(c.data) ? c.data : {}
+  for (const [k, v] of Object.entries(data)) {
+    if (Array.isArray(v)) data[k] = [...v].sort((a, b) => (String((a as JsonObject).id) < String((b as JsonObject).id) ? -1 : String((a as JsonObject).id) > String((b as JsonObject).id) ? 1 : 0))
+  }
+  return canonicalJson(c)
+}
+
+const elementsOf = (file: JsonObject): Map<string, JsonObject> => {
+  const out = new Map<string, JsonObject>()
+  const data = isJsonObject(file.data) ? file.data : {}
+  for (const list of Object.values(data)) if (Array.isArray(list)) for (const e of list) if (isJsonObject(e) && typeof e.id === 'string' && !out.has(e.id)) out.set(e.id, e)
+  return out
+}
+
+const at = (el: JsonObject, pointer: string): Json | undefined => {
+  let v: Json | undefined = el
+  for (const k of pointer.split('/').slice(1).map(t => t.replace(/~1/g, '/').replace(/~0/g, '~'))) v = isJsonObject(v) ? v[k] : Array.isArray(v) ? v[Number(k)] : undefined
+  return v
+}
+
+function imported (c: CaseContext, s: SuiteContext, id: string): ImportResult {
+  return importOfp(fixtureInput(c, s.root, id), { names: { input: `${id}.ofp.json`, output: `${id}.json` } })
+}
+
+// The fixture's whole result against its oracle: refused with its report; or every
+// value it states, the move, the canvas and the report; and, once frozen, the
+// expected file and report, which must agree with the oracle's.
+function compare (c: CaseContext, s: SuiteContext, id: string): void {
+  const oracle = c.readJson(`${DIR}/${id}/oracle.json`) as Oracle
+  const r = imported(c, s, id)
+  const problems: string[] = []
+  if (oracle.report !== undefined && reportBody(r.reportText) !== oracle.report) problems.push(`report ${show(reportBody(r.reportText))}, expected ${show(oracle.report)}`)
+  if (oracle.refused !== undefined) {
+    if (r.ok) problems.push('imported, not refused')
+  } else if (!r.ok) problems.push(`the import failed: ${r.reason}`)
+  else {
+    const els = elementsOf(r.simpledraw)
+    for (const [sdId, values] of Object.entries(oracle.values ?? {})) {
+      const el = els.get(sdId)
+      if (el === undefined) { problems.push(`${sdId} is not in the file`); continue }
+      for (const [pointer, v] of Object.entries(values)) {
+        const got = at(el, pointer)
+        if (!holds(readOracleValue(pointer, v), got)) problems.push(`${sdId}${pointer} ${show(got)}, expected ${show(v)}`)
+      }
+    }
+    const move = r.notes.canvas.move
+    if (oracle.move !== undefined && (move[0] !== oracle.move[0] || move[1] !== oracle.move[1])) problems.push(`move ${show(move)}, expected ${show(oracle.move)}`)
+    const canvas = [r.simpledraw.width, r.simpledraw.height]
+    if (oracle.canvas !== undefined && show(canvas) !== show(oracle.canvas)) problems.push(`canvas ${show(canvas)}, expected ${show(oracle.canvas)}`)
+    const expected = `${DIR}/${id}/expected.json`
+    if (fs.existsSync(path.join(s.root, expected)) && keyed(c.readJson(expected) as JsonObject) !== keyed(r.simpledraw)) problems.push('the file differs from expected.json')
+    if (r.notes.problems.length > 0 || r.reportText.includes('The converter found a problem')) problems.push(`OFP's checks still find ${show(r.notes.problems)}`)
+    const load = loadCheckProblems(r.simpledraw)
+    if (load.length > 0) problems.push(`SimpleDraw would not load it: ${load.join('; ')}`)
+  }
+  const frozen = `${DIR}/${id}/expected.loss-report.txt`
+  if (fs.existsSync(path.join(s.root, frozen))) {
+    const text = c.readText(frozen)
+    if (oracle.report !== undefined && text !== oracle.report) problems.push('expected.loss-report.txt does not agree with the oracle\'s report')
+    if (reportBody(r.reportText) !== text) problems.push('the report differs from expected.loss-report.txt')
+  }
+  // A pair in two file orders gives one drawing.
+  const pair = /^(.*)-([ab])$/.exec(id)
+  if (pair !== null && r.ok) {
+    const other = imported(c, s, `${pair[1]}-${pair[2] === 'a' ? 'b' : 'a'}`)
+    if (!other.ok || keyed(other.simpledraw) !== keyed(r.simpledraw)) problems.push('its pair in the other file order gives another file')
+    else if (reportBody(other.reportText) !== reportBody(r.reportText)) problems.push('its pair in the other file order gives another report')
+  }
+  if (problems.length > 0) fail(`${id}: ${problems.join('; ')}`)
+  c.count(1)
+}
+
+// ---- Built inputs --------------------------------------------------------------------
+
+const box = (doc: JsonObject): JsonObject => ({ openfloorplan: '0.0.1', ...doc })
+const wall = (id: string, start: number[], end: number[], extra: JsonObject = {}): JsonObject => ({ id, start, end, leftWidth: 0.1, rightWidth: 0.1, ...extra })
+
+// The text, item or point with this id, as written.
+function element (r: ImportResult, id: string): JsonObject {
+  if (!r.ok) fail(`the import failed: ${r.reason}`)
+  const el = elementsOf(r.simpledraw).get(id)
+  if (el === undefined) fail(`${id} is not in the file`)
+  return el
+}
+
+// A position read back in the input's frame: the import's move taken off.
+function inInput (r: ImportResult, el: JsonObject): [number, number] {
+  if (!r.ok) fail(`the import failed: ${r.reason}`)
+  return [(el.x as number) - r.notes.canvas.move[0], (el.y as number) - r.notes.canvas.move[1]]
+}
+
+const near = (a: readonly number[], b: readonly number[], tol = 0.00005): boolean => Math.abs(a[0] - b[0]) <= tol && Math.abs(a[1] - b[1]) <= tol
+
+const linesNamed = (r: ImportResult, key: string): string[] => (r.ok ? r.notes.lines.filter(l => l.key === key).map(l => l.id ?? '') : [])
+
+// A small SimpleDraw plan, all its own: four walls in a loop, a door on one, a bed
+// with a text attached by an offset, and a drawing origin set off from the corner.
+function plan (): JsonObject {
+  const p = (id: string, x: number, y: number): JsonObject => ({ id, type: 'point', x, y, draft: false })
+  const w = (id: string, start: string, end: string): JsonObject => ({ id, type: 'line', start, end, draft: false, lineType: 'externalWall', fixedDirection: true, outsideWidth: 0.3 })
+  return {
+    name: 'Arrange', description: '', width: 20, height: 20, units: 'm', mode: 'floorplan', formatVersion: 4,
+    drawingOrigin: { anchor: 'top-left', offsetX: 1.5, offsetY: -0.5, yDirection: 'down' },
+    data: {
+      points: [p('p-ArCorner01', 0, 0), p('p-ArCorner02', 4, 0), p('p-ArCorner03', 4, 3), p('p-ArCorner04', 0, 3)],
+      lines: [w('l-ArWallA001', 'p-ArCorner01', 'p-ArCorner02'), w('l-ArWallB001', 'p-ArCorner02', 'p-ArCorner03'), w('l-ArWallC001', 'p-ArCorner03', 'p-ArCorner04'), w('l-ArWallD001', 'p-ArCorner04', 'p-ArCorner01')],
+      lineItems: [{ id: 'li-ArDoor0001', type: 'lineItem', itemType: 'door', line: 'l-ArWallA001', position: 1.3, width: 0.8, draft: false, itemAttributes: {} }],
+      items: [{ id: 'i-ArBed00001', type: 'item', itemType: 'bed', x: 2.03333, y: 1.51117, angle: 0, draft: false, width: 1.4, length: 2, itemAttributes: {} }],
+      texts: [{ id: 't-ArLabel001', type: 'text', x: 2.18333, y: 1.71117, draft: false, content: 'Bed', fontSize: 0.2, angle: 0, color: '#000000', attachment: { target: 'i-ArBed00001', kind: 'centerOffset', params: { x: 0.15, y: 0.2 }, deps: ['i-ArBed00001'] } }]
+    }
+  }
+}
+
+// ---- Cases ---------------------------------------------------------------------------------
+
+function placement (): Case[] {
+  return [
+    {
+      // A label another tool attached to a room, with no derived position: at the
+      // room's point plus its offset (OFP §8.1: a room's centre is its point), the
+      // attachment lost and listed.
+      id: 'placement/label-on-room-no-derived',
+      run (c) {
+        const r = importOfp(box({
+          walls: [wall('w1', [0, 0], [4, 0])],
+          rooms: [{ id: 'room-1', point: [2, 1.5], name: 'Kitchen' }],
+          labels: [{ id: 'label-1', text: 'North wall', size: 0.2, attachment: { element: 'room-1', offset: [0.5, -0.25] } }]
+        }))
+        if (!r.ok) fail(`the import failed: ${r.reason}`)
+        const text = [...elementsOf(r.simpledraw).values()].find(e => e.type === 'text' && e.content === 'North wall')
+        check(text !== undefined, 'no text for the label')
+        check(near(inInput(r, text), [2.5, 1.25]) && text.attachment === undefined, `the label's text: ${show(text)}, move ${show(r.notes.canvas.move)}`)
+        check(show(linesNamed(r, 'label-attachment')) === show(['label-1']) && r.notes.notConverted.length === 0, `lines ${show(r.notes.lines)}, not converted ${show(r.notes.notConverted)}`)
+        c.count(1)
+      }
+    },
+    {
+      // Items hosted on a wall with no derived position, each at its place on its
+      // wall (OFP §18.3): wall w1 runs (0, 0) to (4, 0), 0.1 m each side. One 1 m from
+      // the end on the right face, 0.05 m off it: (3, -(0.1 + 0.05 + 0.2)), its back
+      // to the wall at 12 o'clock, rotation 0. One 1 m from the start on the left
+      // face: (1, 0.1 + 0.2), turned to face away, rotation 180 (π radians).
+      id: 'placement/hosted-item-no-derived',
+      run (c) {
+        const r = importOfp(box({
+          walls: [wall('w1', [0, 0], [4, 0])],
+          items: [
+            { id: 'i-HoRight001', type: 'basin', width: 0.5, depth: 0.4, host: { wall: 'w1', anchor: 'end', position: 1, face: 'right', distance: 0.05 } },
+            { id: 'i-HoLeft0001', type: 'basin', width: 0.5, depth: 0.4, host: { wall: 'w1', position: 1, face: 'left' } }
+          ]
+        }))
+        const right = element(r, 'i-HoRight001')
+        const left = element(r, 'i-HoLeft0001')
+        const turn = (a: number): number => ((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)
+        check(near(inInput(r, right), [3, -0.35]) && right.width === 0.5 && right.length === 0.4 && Math.abs(turn(right.angle as number)) <= 1e-9, `on the right face: ${show(right)}`)
+        check(near(inInput(r, left), [1, 0.3]) && Math.abs(turn(left.angle as number) - Math.PI) <= 1e-5, `on the left face: ${show(left)}`)
+        if (!r.ok) fail('unreachable')
+        check(r.notes.notConverted.length === 0 && show(linesNamed(r, 'item-host').sort()) === show(['i-HoLeft0001', 'i-HoRight001']), `lines ${show(r.notes.lines)}, not converted ${show(r.notes.notConverted)}`)
+        c.count(1)
+      }
+    },
+    {
+      // A label another tool attached to a staircase: at its derived position, in the
+      // input's frame, attached to the staircase's first part with params the text
+      // less the part, both read from the output. Without a derived position it is
+      // not written, and listed.
+      id: 'placement/label-on-stair',
+      run (c) {
+        const stair: JsonObject = { id: 's1', start: [1, 0], direction: 0, width: 1, rise: 2.4, segments: [{ type: 'flight', risers: 12, length: 2.75 }, { type: 'landing', length: 0.25 }] }
+        const r = importOfp(box({
+          walls: [wall('w1', [0, -0.5], [4, -0.5])],
+          stairs: [stair],
+          labels: [{ id: 't-OnStair001', text: 'Up', size: 0.2, attachment: { element: 's1' }, derived: { position: [1.2, 1.5] } }]
+        }))
+        const text = element(r, 't-OnStair001')
+        const part = [...elementsOf(r.ok ? r.simpledraw : {}).values()].find(e => e.itemType === 'staircase')
+        check(part !== undefined, 'no staircase part')
+        const a = text.attachment as JsonObject
+        check(near(inInput(r, text), [1.2, 1.5]) && isJsonObject(a) && a.target === part.id && show(a.deps) === show([part.id]) &&
+          isJsonObject(a.params) && Math.abs((a.params.x as number) - ((text.x as number) - (part.x as number))) <= 0.00005 && Math.abs((a.params.y as number) - ((text.y as number) - (part.y as number))) <= 0.00005,
+        `with a derived position: ${show(text)}, part ${show(part)}`)
+        c.count(1)
+        const bare = importOfp(box({ walls: [wall('w1', [0, -0.5], [4, -0.5])], stairs: [stair], labels: [{ id: 't-OnStair001', text: 'Up', size: 0.2, attachment: { element: 's1' } }] }))
+        if (!bare.ok) fail(`without a derived position, the import failed: ${bare.reason}`)
+        check(!elementsOf(bare.simpledraw).has('t-OnStair001') && show(linesNamed(bare, 'label-no-place')) === show(['t-OnStair001']) && bare.notes.notConverted.length === 0,
+          `without a derived position: texts ${show((bare.simpledraw.data as JsonObject).texts)}, lines ${show(bare.notes.lines)}`)
+        c.count(1)
+      }
+    }
+  ]
+}
+
+function moves (): Case[] {
+  // The plan exported, its corner (4, 0) where walls A and B meet.
+  const exported = (): JsonObject => clone(exporting(plan(), 'the plan').ofp)
+  const wallOf = (doc: JsonObject, id: string): JsonObject => (doc.walls as JsonObject[]).find(w => w.id === id)!
+  const pointsOf = (file: JsonObject): Map<string, [number, number]> => new Map(((file.data as JsonObject).points as JsonObject[]).map(p => [p.id as string, [p.x as number, p.y as number]]))
+  const lineOf = (file: JsonObject, id: string): JsonObject => ((file.data as JsonObject).lines as JsonObject[]).find(l => l.id === id)!
+  return [
+    {
+      // As an editor moves a corner: both walls' ends to one new point. Both walls
+      // take it and share it, and are listed as changed; nothing else moves.
+      id: 'arrange/move-corner/editor',
+      run (c) {
+        const doc = exported()
+        wallOf(doc, 'l-ArWallA001').end = [4.2, -0.3]
+        wallOf(doc, 'l-ArWallB001').start = [4.2, -0.3]
+        const r = importing(doc, 'the corner moved')
+        const a = lineOf(r.simpledraw, 'l-ArWallA001')
+        const b = lineOf(r.simpledraw, 'l-ArWallB001')
+        const pts = pointsOf(r.simpledraw)
+        check(a.end === b.start && near(pts.get(a.end as string)!, [4.2, -0.3]), `the corner: ${show(a)}, ${show(b)}, ${show(pts.get(a.end as string))}`)
+        check(show([...r.notes.changed].sort()) === show(['l-ArWallA001', 'l-ArWallB001']), `changed ${show(r.notes.changed)}`)
+        const before = pointsOf(plan())
+        for (const [id, p] of before) if (id !== 'p-ArCorner02') check(near(pts.get(id) ?? [NaN, NaN], p, 0), `${id} moved to ${show(pts.get(id))}`)
+        const others = (file: JsonObject): JsonObject => { const d = clone(file.data as JsonObject); d.points = (d.points as JsonObject[]).filter(p => p.id !== a.end && p.id !== 'p-ArCorner02'); d.lines = (d.lines as JsonObject[]).filter(l => l.id !== 'l-ArWallA001' && l.id !== 'l-ArWallB001'); return d }
+        check(jsonEqual(others(r.simpledraw), others(plan())), 'another element changed')
+        c.count(1)
+      }
+    },
+    {
+      // As a slip: only wall A's end moved 0.1 m across it, to (4, 0.1). A's line now
+      // runs from (0, 0) through (4, 0.1); B's is x = 4. They cross at (4, 0.1), where
+      // the corner must be, the same file whichever wall comes first.
+      id: 'arrange/move-corner/slip',
+      run (c) {
+        const doc = exported()
+        wallOf(doc, 'l-ArWallA001').end = [4, 0.1]
+        const r = importing(doc, 'one end slipped')
+        const a = lineOf(r.simpledraw, 'l-ArWallA001')
+        const b = lineOf(r.simpledraw, 'l-ArWallB001')
+        check(a.end === b.start && near(pointsOf(r.simpledraw).get(a.end as string)!, [4, 0.1]), `the corner: ${show(a)}, ${show(b)}, at ${show(pointsOf(r.simpledraw).get(a.end as string))}`)
+        const swapped = clone(doc)
+        ;(swapped.walls as JsonObject[]).reverse()
+        const r2 = importing(swapped, 'one end slipped, walls reversed')
+        check(keyed(r2.simpledraw) === keyed(r.simpledraw), 'the walls in the other order give another file')
+        c.count(1)
+      }
+    },
+    {
+      // With the canvas view gone, the plan is centred: its walls' bodies span x −0.3
+      // to 4.3 and y −0.3 to 3.3 (outside widths 0.3 m), centre (2, 1.5), so the move
+      // is (−2, −1.5). It moves absolute positions only: the door's position along
+      // its wall, the text's offset from the bed and the drawing origin's offsets come
+      // back as they were. With the view, the move is zero and the file comes back
+      // bit for bit.
+      id: 'arrange/move-keeps-relative-values',
+      run (c) {
+        const original = plan()
+        const doc = exported()
+        const still = importing(clone(doc), 'the plan as exported')
+        check(jsonEqual(still.simpledraw, original) && show(still.notes.canvas.move) === show([0, 0]), 'with its canvas view, the plan did not come back bit for bit')
+        doc.views = []
+        delete doc.defaultView
+        const r = importing(doc, 'the plan without its canvas view')
+        check(show(r.notes.canvas.move) === show([-2, -1.5]), `move ${show(r.notes.canvas.move)}`)
+        const data = r.simpledraw.data as JsonObject
+        const door = (data.lineItems as JsonObject[])[0]
+        const label = (data.texts as JsonObject[]).find(t => t.id === 't-ArLabel001')!
+        const bed = (data.items as JsonObject[]).find(t => t.id === 'i-ArBed00001')!
+        check(door.position === 1.3 && door.width === 0.8, `the door: ${show(door)}`)
+        check(jsonEqual((label.attachment as JsonObject).params, { x: 0.15, y: 0.2 }), `the text's params: ${show(label.attachment)}`)
+        check(jsonEqual(r.simpledraw.drawingOrigin, original.drawingOrigin), `the drawing origin: ${show(r.simpledraw.drawingOrigin)}`)
+        // The text sits where SimpleDraw's load puts it, at the moved bed plus the
+        // offset: the move never rounds the two apart.
+        check(label.x === (bed.x as number) + 0.15 && label.y === (bed.y as number) + 0.2, `text ${show([label.x, label.y])}, bed ${show([bed.x, bed.y])}`)
+        check(bed.x === 0.0333 && bed.y === 0.0112, `the bed moved to ${show([bed.x, bed.y])}`)
+        c.count(1)
+      }
+    }
+  ]
+}
+
+function others (): Case[] {
+  return [
+    {
+      // SimpleDraw's own head-to-head corner, exported and read back: its twist is
+      // its own drawing, so nothing is flipped, and nothing is reported.
+      id: 'forward/head-to-head-corner/reimport',
+      run (c) {
+        const input = c.readText(`${FORWARD}/head-to-head-corner.json`)
+        const r = exporting(input, 'head-to-head-corner')
+        const back = importOfp(r.bytes)
+        if (!back.ok) fail(`the import failed: ${back.reason}`)
+        check(back.report.sections.every(x => x.lines.length === 0), `the re-import reports ${show(back.report.sections)}`)
+        check(jsonEqual(back.simpledraw, JSON.parse(input) as Json), 'the re-import is not the original')
+        c.count(1)
+      }
+    },
+    {
+      // WE7 with a header entry that lowers its format version (unset, read as 0, and
+      // each of 1 to 3): SimpleDraw's migrations, run on the file written, change
+      // nothing the import wrote.
+      id: 'file-level/migration-proof',
+      run (c) {
+        const we7 = c.readJson(`${DIR}/we7/input.ofp.json`) as JsonObject
+        const entries: [string, JsonObject][] = [
+          ['unset', { unset: ['/formatVersion'] }],
+          ...[0, 1, 2, 3].map((v): [string, JsonObject] => [`set ${v}`, { set: { '/formatVersion': v } }])
+        ]
+        for (const [what, residue] of entries) {
+          const doc = clone(we7)
+          doc.extensions = { ...(isJsonObject(doc.extensions) ? doc.extensions : {}), simpledraw: residue }
+          const r = importOfp(doc)
+          if (!r.ok) fail(`${what}: the import failed: ${r.reason}`)
+          const lv = loadView(r.simpledraw)
+          check(jsonEqual(lv.view.data, r.simpledraw.data), `${what}: the load's migrations (${show(lv.migrations)}) changed the elements`)
+          c.count(1)
+        }
+      }
+    }
+  ]
+}
+
+export default function suite (s: SuiteContext): Case[] {
+  const ids = Object.values(IMPORT_FIXTURES).flat()
+  return [
+    ...ids.map((id): Case => ({ id: `import/${id}/compare`, run (c) { compare(c, s, id) } })),
+    ...placement(),
+    ...moves(),
+    ...others()
+  ]
+}
