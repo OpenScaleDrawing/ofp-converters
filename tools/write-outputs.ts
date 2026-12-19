@@ -6,21 +6,23 @@
 //   node tools/write-outputs.ts [--out <dir>]      (npm run write-outputs)
 //
 // Writes `<dir>/samples/<sample>.ofp.json` and `<dir>/forward/<fixture>.ofp.json`;
-// `<dir>` is `out/` (gitignored) unless given. Those two folders are emptied first,
-// so nothing left from an earlier run is validated as if this run wrote it. Prints
-// how many files it wrote, and how many the registry's in-scope round trips call for.
+// `<dir>` is `out/` (gitignored) unless given. The `.ofp.json` files already in those
+// two folders are removed first, so nothing left from an earlier run is validated as
+// if this run wrote it; a folder holding anything else is refused, and nothing is
+// removed. Prints how many files it wrote, and how many the registry's in-scope
+// round trips call for.
 //
 // Exit codes: 0 every file written, and as many as the registry's in-scope
 // `sample/*/round-trip` and `forward/*/round-trip` entries; 1 a conversion refused,
 // or a count that differs; 2 did not run (the registry unreadable, nothing in
-// scope, a folder that could not be written).
+// scope, a folder that holds other files or could not be written).
 
 import fs from 'node:fs'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
 import { fileURLToPath } from 'node:url'
 import { ConversionRefused, simpledraw } from '../src/index.ts'
-import { printable } from '../src/simpledraw/report/format.ts'
+import { printable, printablePath } from '../src/simpledraw/report/format.ts'
 import { loadBuildStep, loadRegistry } from '../test/lib/registry.ts'
 
 export const SAMPLES_DIR = 'test/fixtures/simpledraw/samples'
@@ -82,13 +84,9 @@ export function writeOutputs (root: string, outDir: string, log: (line: string) 
     log('DID NOT RUN  no sample or forward round trip is in scope, so there is nothing to write')
     return 2
   }
-  try {
-    for (const sub of ['samples', 'forward']) {
-      fs.rmSync(path.join(outDir, sub), { recursive: true, force: true })
-      fs.mkdirSync(path.join(outDir, sub), { recursive: true })
-    }
-  } catch {
-    log(`DID NOT RUN  cannot prepare ${printable(outDir)}`)
+  const prepared = prepare(outDir)
+  if (prepared !== undefined) {
+    log(`DID NOT RUN  ${prepared}`)
     return 2
   }
   const failures: string[] = []
@@ -97,7 +95,7 @@ export function writeOutputs (root: string, outDir: string, log: (line: string) 
     try {
       text = fs.readFileSync(p.input, 'utf8')
     } catch {
-      failures.push(`${p.id}: cannot read ${printable(path.relative(root, p.input))}`)
+      failures.push(`${p.id}: cannot read ${printablePath(path.relative(root, p.input))}`)
       continue
     }
     let bytes: Uint8Array
@@ -110,14 +108,45 @@ export function writeOutputs (root: string, outDir: string, log: (line: string) 
     try {
       fs.writeFileSync(p.output, bytes, { flag: 'wx' })
     } catch {
-      failures.push(`${p.id}: cannot write ${printable(p.output)}`)
+      failures.push(`${p.id}: cannot write ${printablePath(p.output)}`)
     }
   }
   // Counted on disk, not as the loop went: what the validator will be given.
   const written = ['samples', 'forward'].reduce((n, sub) => n + fs.readdirSync(path.join(outDir, sub)).filter(f => f.endsWith('.ofp.json')).length, 0)
   for (const f of failures) log(`FAIL  ${f}`)
-  log(`wrote ${written} OFP files to ${printable(outDir)}; the registry's in-scope sample and forward round trips call for ${planned.length}`)
+  log(`wrote ${written} OFP files to ${printablePath(outDir)}; the registry's in-scope sample and forward round trips call for ${planned.length}`)
   return failures.length === 0 && written === planned.length ? 0 : 1
+}
+
+// Readies `samples/` and `forward/` under `outDir`: removes the `.ofp.json` files an
+// earlier run wrote, and nothing else. If either folder holds anything else, nothing
+// is removed and the reason is returned.
+function prepare (outDir: string): string | undefined {
+  const found: [string, fs.Dirent[]][] = []
+  for (const sub of ['samples', 'forward']) {
+    const dir = path.join(outDir, sub)
+    let entries: fs.Dirent[]
+    try {
+      entries = fs.readdirSync(dir, { withFileTypes: true })
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== 'ENOENT') return `cannot read ${printablePath(dir)}`
+      entries = []
+    }
+    const other = entries.filter(d => !(d.isFile() && d.name.endsWith('.ofp.json'))).map(d => d.name).sort()
+    if (other.length > 0) {
+      return `${printablePath(dir)} holds ${other.length === 1 ? 'a file' : 'files'} this tool did not write (${other.slice(0, 3).map(n => `"${printablePath(n)}"`).join(', ')}${other.length > 3 ? ', …' : ''}); nothing was removed. Give --out a folder of its own`
+    }
+    found.push([dir, entries])
+  }
+  try {
+    for (const [dir, entries] of found) {
+      for (const d of entries) fs.unlinkSync(path.join(dir, d.name))
+      fs.mkdirSync(dir, { recursive: true })
+    }
+  } catch {
+    return `cannot prepare ${printablePath(outDir)}`
+  }
+  return undefined
 }
 
 const isMain = process.argv[1] !== undefined && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)

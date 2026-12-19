@@ -176,7 +176,7 @@ export function idProblems (file: JsonObject): string[] {
     arr.forEach((el, i) => {
       const id = isJsonObject(el) ? el.id : undefined
       if (!isString(id)) { out.push(`${list}[${i}] has no id`); return }
-      if (!ID_CHARACTERS.test(id)) out.push(`${JSON.stringify(id)} has a character outside A-Z a-z 0-9 _ -`)
+      if (!ID_CHARACTERS.test(id)) out.push(`"${id}" has a character outside A-Z a-z 0-9 _ -`)
       const first = seen.get(id)
       if (first !== undefined) out.push(`${id} is used twice (${first} and ${list}[${i}])`)
       else seen.set(id, `${list}[${i}]`)

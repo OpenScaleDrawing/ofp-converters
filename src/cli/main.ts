@@ -7,14 +7,15 @@
 // report says what); 1 refused or failed; 2 a usage error. Each conversion, refused
 // or not, writes its loss report beside the output. On stdout, one line per output:
 // the input, the output, the report, and how many lines each report section holds.
-// Refusals and errors go to stderr. Every value printed is escaped.
+// Refusals and errors go to stderr. Every value printed is escaped; a path keeps its
+// backslashes.
 
 import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { ConversionRefused, exportOutputName, importOutputName, simpledraw } from '../index.ts'
-import { printable, type Report } from '../simpledraw/report/format.ts'
+import { REFUSED_SECTION, baseName, formatReport, printable, printablePath, type Report } from '../simpledraw/report/format.ts'
 import { InputRefused, USAGE, UsageError, decode, isZip, parseCommandLine, readInput, recognise, type Args, type Format } from './inputs.ts'
-import { WriteRefused, checkTargets, outputPath, reportPath, writeOutputAndReport, writeFile } from './outputs.ts'
+import { WriteRefused, checkTargets, exists, outputPath, reportPath, writeFiles } from './outputs.ts'
 
 export interface Io {
   stdout (line: string): void
@@ -22,7 +23,7 @@ export interface Io {
 }
 
 const PROGRAM = 'ofp-convert'
-const quoted = (s: string): string => `"${printable(s)}"`
+const quoted = (s: string): string => `"${printablePath(s)}"`
 
 // The report's sections and how many lines each holds.
 export function sectionCounts (report: Report): string {
@@ -80,28 +81,47 @@ function convert (args: Args, io: Io): 0 | 1 {
       r = simpledraw.toOfp(text, names)
     } catch (e) {
       if (!(e instanceof ConversionRefused)) throw e
-      return refused(args.input, e.message, report, e.reportText, args.force, io)
+      return refused(args.input, e.message, output, report, e.report, e.reportText, args.force, io)
     }
-    writeOutputAndReport(output, r.bytes, report, r.reportText, args.force)
+    write([{ file: output, data: r.bytes }, { file: report, data: r.reportText }], args.force, io)
     io.stdout(converted(args.input, output, report, r.report))
     return 0
   }
   const r = simpledraw.fromOfp(bytes, names)
-  if (!r.ok) return refused(args.input, r.reason, report, r.reportText, args.force, io)
-  writeOutputAndReport(output, r.text, report, r.reportText, args.force)
+  if (!r.ok) return refused(args.input, r.reason, output, report, r.report, r.reportText, args.force, io)
+  write([{ file: output, data: r.text }, { file: report, data: r.reportText }], args.force, io)
   io.stdout(converted(args.input, output, report, r.report))
   return 0
 }
 
-function converted (input: string, output: string, report: string, r: Report): string {
-  return `${printable(input)} -> ${printable(output)}, report ${printable(report)}: ${sectionCounts(r)}`
+function write (files: { file: string, data: Uint8Array | string }[], force: boolean, io: Io): void {
+  for (const left of writeFiles(files, force)) io.stderr(`${PROGRAM}: could not remove ${quoted(left)}, which holds the file that was replaced`)
 }
 
-// A refused conversion writes its report and no output. `reason` comes escaped.
-function refused (input: string, reason: string, report: string, reportText: string, force: boolean, io: Io): 1 {
-  writeFile(report, reportText, force)
-  io.stderr(`${PROGRAM}: ${quoted(input)} was not converted: ${reason}. Report: ${printable(report)}`)
+function converted (input: string, output: string, report: string, r: Report): string {
+  return `${printablePath(input)} -> ${printablePath(output)}, report ${printablePath(report)}: ${sectionCounts(r)}`
+}
+
+// A refused conversion writes its report and no output, and never removes one that
+// was there before: its report says so. `reason` comes escaped. If the report
+// cannot be written, the reason is still printed.
+function refused (input: string, reason: string, output: string, report: string, r: Report, reportText: string, force: boolean, io: Io): 1 {
+  const text = exists(output) ? formatReport(withLine(r, `The file already at ${baseName(output)} was left unchanged; it is not this conversion's output`)) : reportText
+  const why = `${PROGRAM}: ${quoted(input)} was not converted: ${reason}.`
+  try {
+    write([{ file: report, data: text }], force, io)
+  } catch (e) {
+    if (!(e instanceof WriteRefused)) throw e
+    io.stderr(`${why} No report was written: ${e.message}`)
+    return 1
+  }
+  io.stderr(`${why} Report: ${printablePath(report)}`)
   return 1
+}
+
+// The report with one more line in its "Refused" section.
+function withLine (r: Report, text: string): Report {
+  return { ...r, sections: r.sections.map(s => (s.title === REFUSED_SECTION ? { ...s, lines: [...s.lines, { text }] } : s)) }
 }
 
 const isMain = (): boolean => {

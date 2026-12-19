@@ -57,7 +57,13 @@
     "from": 13,
     "suite": "slow"
   },
+  "cli/both-keys-read-as-ofp": {
+    "from": 14
+  },
   "cli/exit-codes": {
+    "from": 14
+  },
+  "cli/force-keeps-files": {
     "from": 14
   },
   "cli/images-refused": {
@@ -69,7 +75,13 @@
   "cli/no-overwrite": {
     "from": 14
   },
+  "cli/output-aliases-input": {
+    "from": 14
+  },
   "cli/refused-input-report-only": {
+    "from": 14
+  },
+  "cli/refused-keeps-output": {
     "from": 14
   },
   "cli/reports-beside-outputs": {
@@ -79,6 +91,9 @@
     "from": 14
   },
   "cli/round-trip/we7": {
+    "from": 14
+  },
+  "cli/write-failure-keeps-files": {
     "from": 14
   },
   "cli/zip-refused": {
@@ -5136,6 +5151,9 @@
     "from": 8
   },
   "write-outputs/count": {
+    "from": 14
+  },
+  "write-outputs/keeps-other-files": {
     "from": 14
   }
 }

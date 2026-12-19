@@ -60,6 +60,16 @@ export function printable (text: string): string {
   return text.replace(UNPRINTABLE, c => SHORT[c] ?? [...Array(c.length).keys()].map(i => `\\u${c.charCodeAt(i).toString(16).padStart(4, '0')}`).join(''))
 }
 
+// A path as the user typed it, with only the characters that could break a line or
+// hide or reorder the text around it escaped, as `printable` escapes them. Its
+// backslashes are left alone, so a Windows path prints as written; a path holding
+// the text `\u202e` then prints as one holding U+202E would, which cannot break a
+// line.
+const UNPRINTABLE_IN_PATH = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]|\p{Cs}/gu
+export function printablePath (p: string): string {
+  return p.replace(UNPRINTABLE_IN_PATH, c => printable(c))
+}
+
 export function formatReport (r: Report): string {
   const out: string[] = [`Loss report: ${printable(r.input)} -> ${printable(r.output)}`, `Mapping revision ${MAPPING_REVISION}`, ...r.opening.map(printable)]
   const perLine = IDS_PER_LINE[r.direction]

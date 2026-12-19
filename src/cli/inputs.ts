@@ -5,7 +5,7 @@
 
 import fs from 'node:fs'
 import { parseArgs } from 'node:util'
-import { printable } from '../simpledraw/report/format.ts'
+import { printable, printablePath } from '../simpledraw/report/format.ts'
 
 export const USAGE = 'usage: ofp-convert <input> [--out <path>] [--images <dir>] [--from simpledraw|ofp] [--force]'
 
@@ -97,7 +97,7 @@ export function readInput (file: string): Uint8Array {
     if (fs.statSync(file).isDirectory()) throw Object.assign(new Error(), { code: 'EISDIR' })
     return fs.readFileSync(file)
   } catch (e) {
-    throw new InputRefused(`the input ${quoted(file)} ${fileProblem(e)}`)
+    throw new InputRefused(`the input "${printablePath(file)}" ${fileProblem(e)}`)
   }
 }
 

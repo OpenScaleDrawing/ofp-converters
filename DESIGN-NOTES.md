@@ -1116,18 +1116,27 @@ present: OFP; an object with `data`: SimpleDraw), never by name, except that a
 `.zip` name or a zip archive's first bytes is refused as a format this version does
 not read. An input neither format is refused with no report, since there is no
 conversion to report on; with `--from` it is converted as that format, and gets a report.
-`outputs.ts` names the output and its report, checks before converting that neither
-is the input and that neither exists (unless `--force`), and writes with the
-exclusive flag, so a file that appears meanwhile is still not replaced. A refused
-conversion writes its report and never writes or removes an output. The API's
-`outputName` makes the report's header name the file the command wrote. Every
-message is the converter's own wording, with every value from the command line or
-the file system escaped as the report escapes text; a path's backslashes are
-therefore printed doubled.
+`outputs.ts` names the output and its report, and checks before converting that
+neither is the input, by the file's identity (device and file number) where it
+exists, so a link to the input or another name for it is caught, and that neither
+exists (unless `--force`, which still refuses a folder or a file it cannot write).
+It writes each file under a temporary name beside it and then puts it in place:
+without `--force` by a link, which fails if a file has appeared meanwhile; with it,
+each file there before is moved aside and removed only once both new files are in
+place. If any step fails, every file there before is put back, and nothing the run
+wrote is left: the converter never destroys a file it found. A refused conversion
+writes its report and never writes or removes an output; if one was there before,
+its report says it was left unchanged, and if the report itself cannot be written,
+the reason for the refusal is still printed. The API's `outputName` makes the
+report's header name the file the command wrote. Every message is the converter's
+own wording, with every value from the command line or the file system escaped as
+the report escapes text, except that a path keeps its backslashes, so it prints as
+it was typed.
 
 `tools/write-outputs.ts` writes every in-scope sample's and forward fixture's OFP
 output for OFP's own validator, and counts the files on disk against the
-registry's in-scope round trips.
+registry's in-scope round trips. It removes only the `.ofp.json` files an earlier
+run left in its two folders, and refuses a folder holding anything else.
 
 ## Building kind by kind
 

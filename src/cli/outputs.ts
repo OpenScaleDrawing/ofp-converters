@@ -1,15 +1,15 @@
 // Where the command line writes, and how: the output's path, its loss report's path
 // beside it, the refusal to replace an existing file without `--force`, and the
-// writes themselves.
+// writes themselves, which never destroy a file that was there before.
 
 import fs from 'node:fs'
 import path from 'node:path'
-import { printable } from '../simpledraw/report/format.ts'
+import { printablePath } from '../simpledraw/report/format.ts'
 
 // A problem writing: exit 1.
 export class WriteRefused extends Error {}
 
-const quoted = (s: string): string => `"${printable(s)}"`
+const quoted = (s: string): string => `"${printablePath(s)}"`
 
 // The output's path: beside the input under its default name, or `--out`. An `--out`
 // that is an existing folder, or ends with a path separator, names the folder the
@@ -35,26 +35,60 @@ export function reportPath (output: string): string {
   return output.replace(/\.(json|zip)$/i, '') + '.loss-report.txt'
 }
 
-const samePath = (a: string, b: string): boolean => {
+// Two paths compared as text, as the platform compares names: without regard to
+// case on Windows and macOS.
+export function samePath (a: string, b: string, platform: NodeJS.Platform = process.platform): boolean {
   const ra = path.resolve(a)
   const rb = path.resolve(b)
-  return process.platform === 'win32' || process.platform === 'darwin' ? ra.toLowerCase() === rb.toLowerCase() : ra === rb
+  return platform === 'win32' || platform === 'darwin' ? ra.toLowerCase() === rb.toLowerCase() : ra === rb
+}
+
+function identity (p: string): fs.BigIntStats | undefined {
+  try {
+    return fs.statSync(p, { bigint: true })
+  } catch {
+    return undefined
+  }
+}
+
+// Whether two paths name one file. Where both exist, by the file's identity (its
+// device and file number), so that a link to a file, or another name for it (a
+// short 8.3 name, another case), is the file; otherwise, or where the file system
+// gives no file number, by the paths themselves.
+export function sameFile (a: string, b: string): boolean {
+  const ia = identity(a)
+  const ib = identity(b)
+  if (ia !== undefined && ib !== undefined && ia.ino !== 0n && ib.ino !== 0n) return ia.dev === ib.dev && ia.ino === ib.ino
+  return samePath(a, b)
 }
 
 // Before anything is converted: the output and its report must not be the input,
-// nor exist already unless `--force` says they may be replaced.
+// nor exist already unless `--force` says they may be replaced; and what `--force`
+// would replace must be a file that can be written.
 export function checkTargets (input: string, targets: string[], force: boolean): void {
   for (const t of targets) {
-    if (samePath(t, input)) throw new WriteRefused(`${quoted(t)} is the input; give --out another path`)
+    if (sameFile(t, input)) throw new WriteRefused(`${quoted(t)} is the input; give --out another path`)
   }
-  if (samePath(targets[0], targets[1])) throw new WriteRefused(`the output and its loss report would both be ${quoted(targets[0])}`)
-  if (force) return
+  if (sameFile(targets[0], targets[1])) throw new WriteRefused(`the output and its loss report would both be ${quoted(targets[0])}`)
   for (const t of targets) {
-    if (exists(t)) throw new WriteRefused(`${quoted(t)} already exists; nothing was written. Use --force to replace it`)
+    let st: fs.Stats
+    try {
+      st = fs.lstatSync(t)
+    } catch {
+      continue
+    }
+    if (!force) throw new WriteRefused(`${quoted(t)} already exists; nothing was written. Use --force to replace it`)
+    if (st.isDirectory()) throw new WriteRefused(`cannot write ${quoted(t)}: it is a folder`)
+    if (st.isSymbolicLink()) continue
+    try {
+      fs.accessSync(t, fs.constants.W_OK)
+    } catch {
+      throw new WriteRefused(`cannot write ${quoted(t)}: permission denied`)
+    }
   }
 }
 
-function exists (p: string): boolean {
+export function exists (p: string): boolean {
   try {
     fs.lstatSync(p)
     return true
@@ -63,28 +97,110 @@ function exists (p: string): boolean {
   }
 }
 
-// Writes the file; without `--force`, only if nothing is there yet.
-export function writeFile (file: string, data: Uint8Array | string, force: boolean): void {
-  try {
-    fs.writeFileSync(file, data, { flag: force ? 'w' : 'wx' })
-  } catch (e) {
-    const code = (e as NodeJS.ErrnoException).code
-    if (code === 'EEXIST') throw new WriteRefused(`${quoted(file)} already exists; nothing was written. Use --force to replace it`)
-    if (code === 'ENOENT') throw new WriteRefused(`cannot write ${quoted(file)}: its folder does not exist`)
-    if (code === 'EISDIR') throw new WriteRefused(`cannot write ${quoted(file)}: it is a folder`)
-    if (code === 'EACCES' || code === 'EPERM') throw new WriteRefused(`cannot write ${quoted(file)}: permission denied`)
-    throw new WriteRefused(`cannot write ${quoted(file)}`)
-  }
+const problem = (e: unknown, file: string): WriteRefused => {
+  const code = (e as NodeJS.ErrnoException).code
+  if (code === 'EEXIST') return new WriteRefused(`${quoted(file)} already exists; nothing was written. Use --force to replace it`)
+  if (code === 'ENOENT') return new WriteRefused(`cannot write ${quoted(file)}: its folder does not exist`)
+  if (code === 'EISDIR') return new WriteRefused(`cannot write ${quoted(file)}: it is a folder`)
+  if (code === 'EACCES' || code === 'EPERM') return new WriteRefused(`cannot write ${quoted(file)}: permission denied`)
+  if (code === 'EBUSY') return new WriteRefused(`cannot write ${quoted(file)}: it is in use`)
+  return new WriteRefused(`cannot write ${quoted(file)}`)
 }
 
-// Writes the output and then its report. If the report cannot be written, the
-// output just written is removed, so no output is ever left without its report.
-export function writeOutputAndReport (output: string, data: Uint8Array | string, report: string, reportText: string, force: boolean): void {
-  writeFile(output, data, force)
+let made = 0
+// A name, beside `file`, that nothing has yet.
+const besideName = (file: string): string => path.join(path.dirname(file), `.ofp-convert-${process.pid}-${++made}.tmp`)
+
+export interface Planned {
+  file: string
+  data: Uint8Array | string
+}
+
+// Test only: called before each step of `writeFiles`; a throw stands for that
+// step failing.
+export type Fault = (step: 'temporary' | 'aside' | 'place', file: string) => void
+
+// Writes each file under a temporary name beside it, then puts it in place: with
+// `--force`, a file already there is first moved aside, and removed only once every
+// file is in place; without, a file that appears meanwhile is not replaced. If any
+// step fails, every file is left as it was before, and nothing this run wrote is
+// left behind. Returns the names of files moved aside that could not be removed
+// after all: each holds what was there before.
+export function writeFiles (files: Planned[], force: boolean, fault?: Fault): string[] {
+  const temporary: string[] = []
+  const aside: [string, string][] = []
+  const placed: string[] = []
   try {
-    writeFile(report, reportText, force)
+    for (const f of files) {
+      const t = besideName(f.file)
+      try {
+        fault?.('temporary', f.file)
+        fs.writeFileSync(t, f.data, { flag: 'wx' })
+      } catch (e) {
+        try { fs.unlinkSync(t) } catch {}
+        throw problem(e, f.file)
+      }
+      temporary.push(t)
+    }
+    if (force) {
+      for (const f of files) {
+        if (!exists(f.file)) continue
+        const b = besideName(f.file)
+        try {
+          fault?.('aside', f.file)
+          fs.renameSync(f.file, b)
+        } catch (e) {
+          throw problem(e, f.file)
+        }
+        aside.push([f.file, b])
+      }
+    }
+    files.forEach((f, i) => {
+      try {
+        fault?.('place', f.file)
+        put(temporary[i], f.file, force)
+      } catch (e) {
+        throw problem(e, f.file)
+      }
+      placed.push(f.file)
+    })
   } catch (e) {
-    try { fs.unlinkSync(output) } catch {}
+    for (const p of placed) try { fs.unlinkSync(p) } catch {}
+    const kept: string[] = []
+    for (const [f, b] of aside) {
+      try {
+        fs.renameSync(b, f)
+      } catch {
+        kept.push(`the earlier ${quoted(f)} is kept as ${quoted(b)}`)
+      }
+    }
+    for (const t of temporary) try { fs.unlinkSync(t) } catch {}
+    if (kept.length > 0 && e instanceof Error) e.message += `; ${kept.join('; ')}`
     throw e
   }
+  const left: string[] = []
+  for (const [, b] of aside) {
+    try {
+      fs.unlinkSync(b)
+    } catch {
+      left.push(b)
+    }
+  }
+  return left
+}
+
+// Gives the temporary file its name. Without `--force`, by a link, which fails if
+// the name is taken; where the file system has no links, by an exclusive copy.
+function put (temporary: string, file: string, force: boolean): void {
+  if (force) {
+    fs.renameSync(temporary, file)
+    return
+  }
+  try {
+    fs.linkSync(temporary, file)
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === 'EEXIST') throw e
+    fs.copyFileSync(temporary, file, fs.constants.COPYFILE_EXCL)
+  }
+  fs.unlinkSync(temporary)
 }
