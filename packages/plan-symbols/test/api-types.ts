@@ -1,0 +1,99 @@
+// The public API at the type level, checked by npm run typecheck. Removing or
+// renaming an exported type, or changing a function's signature, fails to
+// compile; so does changing a member of the shapes a renderer relies on (the
+// note, the paint, an opening's wall and jambs). Other types are checked by
+// name here and by their use in the suites. The two records are also read at
+// run time by the api suite.
+
+import type * as api from '../src/index.ts'
+import type {
+  ArcPrimitive, Bounds, CirclePrimitive, DashName, DoorKind, DoorParams, FillPaint, LinePrimitive,
+  Note, NoteCode, OfpOpeningInput, OfpStairInput, OfpStairSegment, OpeningKind, PartName,
+  PathPrimitive, PathSegment, Placement, PolylinePrimitive, Primitive, ShapePrimitive,
+  StairDrawing, StairParams, StairSegment, StrokePaint, SvgFragmentOptions, SymbolDrawing,
+  SymbolPaint, TextPrimitive, Vec, WindowOperation, WindowParams
+} from '../src/index.ts'
+
+type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false
+type Assert<T extends true> = T
+
+/** Every exported type, by name. */
+export type ExportedTypes = [
+  Vec, Placement, DashName, StrokePaint, FillPaint, PartName,
+  LinePrimitive, PolylinePrimitive, ArcPrimitive, CirclePrimitive, PathSegment, PathPrimitive,
+  TextPrimitive, ShapePrimitive, Primitive, Bounds, SymbolDrawing, StairDrawing, NoteCode, Note,
+  SymbolPaint, OpeningKind, OfpOpeningInput, OfpStairSegment, OfpStairInput,
+  DoorKind, DoorParams, WindowOperation, WindowParams, StairParams, StairSegment, SvgFragmentOptions
+]
+
+export type Signatures = [
+  Assert<Equal<typeof api.drawOfpOpening, (input: OfpOpeningInput, paint?: SymbolPaint) => SymbolDrawing>>,
+  Assert<Equal<typeof api.drawOfpStair, (input: OfpStairInput, paint?: SymbolPaint) => StairDrawing>>,
+  Assert<Equal<typeof api.drawDoor, (params: DoorParams, paint?: SymbolPaint) => SymbolDrawing>>,
+  Assert<Equal<typeof api.drawWindow, (params: WindowParams, paint?: SymbolPaint) => SymbolDrawing>>,
+  Assert<Equal<typeof api.drawStair, (params: StairParams, paint?: SymbolPaint) => StairDrawing>>,
+  Assert<Equal<typeof api.drawingBounds, (primitives: readonly Primitive[]) => Bounds | null>>,
+  Assert<Equal<typeof api.writeSvgFragment, (d: SymbolDrawing, options?: SvgFragmentOptions) => string>>,
+  Assert<Equal<typeof api.writeSvgDocument, (d: SymbolDrawing, options?: { padding?: number, pixelsPerMetre?: number, decimals?: number, placement?: Placement }) => string>>,
+  Assert<Equal<typeof api.NOTE_CODES, readonly NoteCode[]>>,
+  Assert<Equal<typeof api.DASH_PATTERNS, Readonly<Record<DashName, readonly number[]>>>>
+]
+
+/** The shapes a renderer relies on, member by member. */
+export type RendererShapes = [
+  Assert<Equal<Note, { code: NoteCode, message: string }>>,
+  Assert<Equal<SymbolPaint, { stroke?: string, fill?: string | null, background?: string | null, inWall?: string | null, width?: number, dash?: DashName }>>,
+  Assert<Equal<OfpOpeningInput['wall'], { leftWidth: number, rightWidth: number, height: number }>>,
+  Assert<Equal<OfpOpeningInput['jambs'], { start?: boolean, end?: boolean } | undefined>>
+]
+
+/** Every note code: the type checker refuses a missing key and an extra one. */
+export const all: Record<NoteCode, true> = {
+  'swing-clamped': true,
+  'unknown-operation': true,
+  'unknown-kind': true,
+  'unknown-value': true,
+  'invalid-value': true,
+  'exit-width-clamped': true,
+  'segment-dropped': true,
+  'count-capped': true,
+  'labels-ignored': true,
+  'not-drawn': true,
+  'internal-error': true,
+  'non-finite-output': true,
+  'drawn-as-box': true,
+  'unknown-type': true
+}
+
+/** Every part name, likewise. */
+export const allParts: Record<PartName, true> = {
+  leaf: true,
+  seam: true,
+  swing: true,
+  swingOther: true,
+  slideArrow: true,
+  frame: true,
+  glass: true,
+  pane: true,
+  sill: true,
+  head: true,
+  doorAbove: true,
+  track: true,
+  drum: true,
+  wing: true,
+  leafInWall: true,
+  slideArrowInWall: true,
+  paneInWall: true,
+  outline: true,
+  tread: true,
+  travel: true,
+  background: true,
+  quarter: true,
+  needle: true,
+  block: true,
+  label: true,
+  unknownMark: true,
+  body: true,
+  detail: true,
+  icon: true
+}

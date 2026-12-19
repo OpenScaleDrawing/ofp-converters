@@ -1,0 +1,13 @@
+{ "description": "Two staircases each start on the other's landing: both have from read as absent, so both start on the first level. A third starting on one of them keeps its from.",
+  "file": { "openfloorplan": "0.0.1",
+    "levels": [ { "id": "ground" }, { "id": "first", "elevation": 2.7 } ],
+    "stairs": [
+      { "id": "s1", "from": { "stair": "s2", "segment": 1 }, "start": [0, 0], "direction": 0, "width": 1,
+        "segments": [ { "type": "flight", "risers": 6, "length": 1.5 }, { "type": "landing", "length": 1 } ] },
+      { "id": "s2", "from": { "stair": "s1", "segment": 1 }, "start": [3, 0], "direction": 0, "width": 1,
+        "segments": [ { "type": "flight", "risers": 6, "length": 1.5 }, { "type": "landing", "length": 1 } ] },
+      { "id": "s3", "from": { "stair": "s1", "segment": 1 }, "to": "first", "start": [0, 3], "direction": 90, "width": 1,
+        "segments": [ { "type": "flight", "risers": 6, "length": 1.5 } ] } ] },
+  "expect": { "dropped": [], "repaired": [["stair-from", "s1"], ["stair-from", "s2"]],
+    "values": { "stairs/s1.from": "$absent", "stairs/s2.from": "$absent", "stairs/s3.from": { "stair": "s1", "segment": 1 } },
+    "stairLevels": { "s1": "ground", "s2": "ground", "s3": "ground" } } }

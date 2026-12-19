@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="116" viewBox="-0.7 -0.15 1.4 0.29">
+<g transform="scale(1,-1)">
+<g>
+<path d="M 0.2 0.05 L 0.6 0.05 L 0.6 0.02 L 0.2 0.02 Z" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<path d="M 0.15 0.035 L -0.55 0.035" stroke="#000000" stroke-width="0.004" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M -0.55 0.035 L -0.52 0.05" stroke="#000000" stroke-width="0.004" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M -0.55 0.035 L -0.52 0.02" stroke="#000000" stroke-width="0.004" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M -0.2 0.02 L 0.2 0.02 L 0.2 -0.01 L -0.2 -0.01 Z" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<path d="M -0.25 0.005 L -0.55 0.005" stroke="#000000" stroke-width="0.004" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M -0.55 0.005 L -0.52 0.02" stroke="#000000" stroke-width="0.004" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M -0.55 0.005 L -0.52 -0.01" stroke="#000000" stroke-width="0.004" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M -0.6 -0.01 L -0.2 -0.01 L -0.2 -0.04 L -0.6 -0.04 Z" stroke="none" fill="#000000" fill-rule="evenodd"/>
+</g>
+</g>
+</svg>

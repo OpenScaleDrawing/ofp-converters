@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="245.463" viewBox="-0.7 -0.3168 1.4 0.6137">
+<g transform="scale(1,-1)">
+<g>
+<path d="M -0.6 0.05 L 0.6 0.05" stroke="#000000" stroke-width="0.01" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M -0.6 -0.05 L 0.6 -0.05" stroke="#000000" stroke-width="0.01" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M -0.555 -0.05 L -0.555 0.05" stroke="#000000" stroke-width="0.01" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M -0.02 -0.05 L -0.02 0.05" stroke="#000000" stroke-width="0.01" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M 0.02 -0.05 L 0.02 0.05" stroke="#000000" stroke-width="0.01" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M 0.555 -0.05 L 0.555 0.05" stroke="#000000" stroke-width="0.01" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M -0.459 -0.1968 L -0.0807 0.1815 L -0.116 0.2168 L -0.4943 -0.1615 Z" stroke="#000000" stroke-width="0.01" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M -0.02 0.01 A 0.2675 0.2675 0 0 1 -0.0983 0.1992" stroke="#000000" stroke-width="0.01" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M -0.555 0.01 A 0.2675 0.2675 0 0 1 -0.4767 -0.1792" stroke="#000000" stroke-width="0.01" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M 0.116 -0.1968 L 0.4943 0.1815 L 0.459 0.2168 L 0.0807 -0.1615 Z" stroke="#000000" stroke-width="0.01" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M 0.555 0.01 A 0.2675 0.2675 0 0 1 0.4767 0.1992" stroke="#000000" stroke-width="0.01" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M 0.02 0.01 A 0.2675 0.2675 0 0 1 0.0983 -0.1792" stroke="#000000" stroke-width="0.01" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+</g>
+</g>
+</svg>

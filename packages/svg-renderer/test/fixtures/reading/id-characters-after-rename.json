@@ -1,0 +1,4 @@
+{ "description": "The id-characters line names the element it is about, by its final id: a wall whose id becomes '_' after cleaning, clashing with an earlier '_', is renamed __2, and the line names __2.",
+  "file": { "openfloorplan": "0.0.1",
+    "walls": [ { "id": "_", "start": [0, 0], "end": [4, 0], "leftWidth": 0.1, "rightWidth": 0.1 }, { "id": " ", "start": [4, 0], "end": [4, 3], "leftWidth": 0.1, "rightWidth": 0.1 } ] },
+  "expect": { "repaired": [["duplicate-id", "__2"], ["id-characters", "__2"]], "dropped": [], "kept": { "walls": ["_", "__2"] } } }

@@ -1,0 +1,12 @@
+{ "description": "A window whose head is above its wall's top is lowered to it; a door whose sill is at the top is dropped, and a label attached to that door, with no derived position, follows it.",
+  "file": { "openfloorplan": "0.0.1",
+    "levels": [ { "id": "ground", "height": 2.4 } ],
+    "walls": [ { "id": "w1", "start": [0, 0], "end": [6, 0], "leftWidth": 0.1, "rightWidth": 0.1, "height": 2.0 } ],
+    "openings": [ { "id": "win-1", "wall": "w1", "kind": "window", "position": 1, "width": 1, "sillHeight": 1.0, "height": 1.5 },
+                  { "id": "door-1", "wall": "w1", "kind": "door", "position": 4, "width": 0.8, "sillHeight": 2.0 } ],
+    "labels": [ { "id": "l1", "text": "Hatch", "size": 0.1, "attachment": { "element": "door-1" } },
+                { "id": "l2", "text": "Hatch note", "size": 0.1, "attachment": { "element": "l1" } } ] },
+  "expect": { "repaired": [["opening-head", "win-1"]],
+    "dropped": [["opening-head", "door-1"], ["dangling-reference", "l1"], ["dangling-reference", "l2"]],
+    "kept": { "openings": ["win-1"], "labels": [] },
+    "values": { "openings/win-1.height": 1.0, "openings/win-1.sillHeight": 1.0 } } }

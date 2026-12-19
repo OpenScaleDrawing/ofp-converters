@@ -1,0 +1,11 @@
+{ "description": "References to an element of the wrong kind are dangling: a dimension of a room, labels attached to a level and to a view. With no derived placement, each is dropped.",
+  "file": { "openfloorplan": "0.0.1",
+    "views": [ { "id": "v" } ],
+    "levels": [ { "id": "ground" } ],
+    "rooms": [ { "id": "r1", "point": [1, 1] } ],
+    "dimensions": [ { "id": "d1", "of": { "element": "r1" } } ],
+    "labels": [ { "id": "l1", "text": "A", "size": 0.1, "attachment": { "element": "ground" } },
+                { "id": "l2", "text": "B", "size": 0.1, "attachment": { "element": "v" } },
+                { "id": "l3", "text": "C", "size": 0.1, "attachment": { "element": "r1" } } ] },
+  "expect": { "repaired": [], "dropped": [["dangling-reference", "d1"], ["dangling-reference", "l1"], ["dangling-reference", "l2"]],
+    "kept": { "dimensions": [], "labels": ["l3"] } } }

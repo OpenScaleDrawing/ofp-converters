@@ -1,0 +1,42 @@
+{
+  "name": "@open-scale-drawing/plan-symbols",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Plan symbols for floor plans: doors, gates, windows, doorways and stairs as drawing primitives, from OpenFloorPlan properties or their own settings.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OpenScaleDrawing/ofp-converters.git",
+    "directory": "packages/plan-symbols"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "tools/build.mjs"
+  ],
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "typecheck": "node tools/build.mjs && tsc -p tsconfig.json && tsc -p tsconfig.src.json && tsc -p tsconfig.build.json --noEmit",
+    "pretest": "node tools/build.mjs",
+    "test": "node test/run.ts",
+    "bundle-check": "node tools/bundle-check.ts",
+    "update-golden": "node tools/update-golden.ts --write",
+    "review-page": "node tools/review-page.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "esbuild": "0.28.2",
+    "typescript": "^5.9"
+  }
+}

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="92" viewBox="-1.25 -0.15 1.75 0.23">
+<g transform="scale(1,-1)">
+<g>
+<path d="M -0.4 0.02 L 0.4 0.02 L 0.4 0.05 L -0.4 0.05 Z" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<path d="M -0.45 0.035 L -1.15 0.035" stroke="#ffffff" stroke-width="0.004" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M -1.15 0.035 L -1.12 0.05" stroke="#ffffff" stroke-width="0.004" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M -1.15 0.035 L -1.12 0.02" stroke="#ffffff" stroke-width="0.004" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+</g>
+</g>
+</svg>

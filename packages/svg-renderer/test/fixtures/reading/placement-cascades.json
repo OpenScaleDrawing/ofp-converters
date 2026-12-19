@@ -1,0 +1,15 @@
+{ "description": "Cascades: a label attached to a missing element is placed at its derived position, or dropped without one; a dimension of a missing wall uses its derived ends; an item on a missing wall is placed at its derived position and rotation; an item with an invalid host and no derived position is dropped.",
+  "file": { "openfloorplan": "0.0.1",
+    "walls": [ { "id": "w1", "start": [0, 0], "end": [4, 0], "leftWidth": 0.1, "rightWidth": 0.1 } ],
+    "labels": [ { "id": "l1", "text": "A", "size": 0.2, "attachment": { "element": "gone" }, "derived": { "position": [1, 2] } },
+                { "id": "l2", "text": "B", "size": 0.2, "attachment": { "element": "gone" } } ],
+    "dimensions": [ { "id": "d1", "of": { "element": "gone" }, "derived": { "from": [0, 0], "to": [3, 0] } } ],
+    "items": [ { "id": "i1", "type": "radiator", "width": 1, "depth": 0.1, "host": { "wall": "gone", "position": 1, "face": "left" },
+                 "derived": { "position": [1, 0.2], "rotation": 180 } },
+               { "id": "i2", "type": "radiator", "width": 1, "depth": 0.1, "host": { "wall": "w1", "position": 1, "face": "up" } } ] },
+  "expect": {
+    "repaired": [["dangling-reference", "l1"], ["dangling-reference", "l1"], ["dangling-reference", "d1"], ["dangling-reference", "d1"],
+                 ["host-wall-missing", "i1"], ["host-wall-missing", "i1"]],
+    "dropped": [["dangling-reference", "l2"], ["missing-required", "i2"]],
+    "values": { "labels/l1.position": [1, 2], "labels/l1.attachment": "$absent", "dimensions/d1.from": [0, 0], "dimensions/d1.to": [3, 0],
+                "items/i1.position": [1, 0.2], "items/i1.rotation": 180, "items/i1.host": "$absent" } } }

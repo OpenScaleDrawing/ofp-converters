@@ -1,0 +1,6 @@
+{ "description": "Properties OFP does not define on levels and views (tags, level, connections) are unknown properties: ignored, not repaired or reported.",
+  "file": { "openfloorplan": "0.0.1",
+    "levels": [ { "id": "L", "tags": ["status:bogus"] } ],
+    "views": [ { "id": "v", "level": "gone", "connections": [ { "to": "x y" } ], "wall": "a b" } ] },
+  "expect": { "repaired": [], "dropped": [],
+    "values": { "levels/L.tags": ["status:bogus"], "views/v.level": "gone", "views/v.connections": [ { "to": "x y" } ], "views/v.wall": "a b" } } }

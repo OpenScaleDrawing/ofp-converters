@@ -1,0 +1,5 @@
+{ "description": "An ellipse with sweep 0 loses its sweep and, with it, its startAngle (the schema requires each with the other): it is read as a whole ellipse.",
+  "file": { "openfloorplan": "0.0.1",
+    "shapes": [ { "id": "e1", "kind": "ellipse", "center": [1, 1], "radiusX": 1, "radiusY": 0.5, "startAngle": 30, "sweep": 0 } ] },
+  "expect": { "dropped": [], "repaired": [["optional-invalid", "e1"]], "kept": { "shapes": ["e1"] },
+    "values": { "shapes/e1.sweep": "$absent", "shapes/e1.startAngle": "$absent", "shapes/e1.radiusY": 0.5 } } }

@@ -1,0 +1,37 @@
+{ "description": "Each combination of properties the schema forbids drops the element; one element per combination, each beside a valid element of its kind.",
+  "file": { "openfloorplan": "0.0.1",
+    "levels": [ { "id": "ground" } ],
+    "walls": [ { "id": "w1", "start": [0, 0], "end": [6, 0], "leftWidth": 0.1, "rightWidth": 0.1 } ],
+    "openings": [
+      { "id": "door-ok", "wall": "w1", "kind": "door", "position": 0.5, "width": 0.8 },
+      { "id": "door-level", "wall": "w1", "kind": "door", "position": 2, "width": 0.8, "level": "ground" },
+      { "id": "doorway-leaves", "wall": "w1", "kind": "doorway", "position": 3, "width": 0.8, "leaves": 2 },
+      { "id": "doorway-operation", "wall": "w1", "kind": "doorway", "position": 4, "width": 0.8, "operation": "swing" },
+      { "id": "window-leaf", "wall": "w1", "kind": "window", "position": 5, "width": 0.8, "leafConstruction": "open" } ],
+    "stairs": [
+      { "id": "stair-level", "level": "ground", "start": [0, 1], "direction": 0, "width": 1,
+        "segments": [ { "type": "flight", "risers": 12, "length": 3 } ] } ],
+    "items": [
+      { "id": "item-ok", "type": "sofa", "position": [1, 2], "width": 2, "depth": 0.9 },
+      { "id": "item-position-host", "type": "radiator", "position": [1, 2], "width": 1, "depth": 0.1,
+        "host": { "wall": "w1", "position": 1, "face": "left" } },
+      { "id": "item-host-level", "type": "radiator", "level": "ground", "width": 1, "depth": 0.1,
+        "host": { "wall": "w1", "position": 1, "face": "left" } } ],
+    "labels": [
+      { "id": "label-ok", "text": "Hall", "size": 0.2, "position": [1, 1] },
+      { "id": "label-position-attachment", "text": "A", "size": 0.2, "position": [1, 1], "attachment": { "element": "w1" } },
+      { "id": "label-attachment-level", "text": "B", "size": 0.2, "level": "ground", "attachment": { "element": "w1" } } ],
+    "dimensions": [
+      { "id": "dim-ok", "from": [0, 0], "to": [6, 0] },
+      { "id": "dim-of-from", "from": [0, 0], "to": [6, 0], "of": { "element": "w1" } },
+      { "id": "dim-of-level", "level": "ground", "of": { "element": "w1" } } ] },
+  "expect": {
+    "repaired": [],
+    "dropped": [
+      ["forbidden-combination", "door-level"], ["forbidden-combination", "doorway-leaves"],
+      ["forbidden-combination", "doorway-operation"], ["forbidden-combination", "window-leaf"],
+      ["forbidden-combination", "stair-level"], ["forbidden-combination", "item-position-host"],
+      ["forbidden-combination", "item-host-level"], ["forbidden-combination", "label-position-attachment"],
+      ["forbidden-combination", "label-attachment-level"], ["forbidden-combination", "dim-of-from"],
+      ["forbidden-combination", "dim-of-level"] ],
+    "kept": { "openings": ["door-ok"], "stairs": [], "items": ["item-ok"], "labels": ["label-ok"], "dimensions": ["dim-ok"] } } }

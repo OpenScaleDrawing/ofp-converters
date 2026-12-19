@@ -1,0 +1,7 @@
+{ "description": "A level and a room share an id: the level, earlier in the order of lists, keeps it, and the room is renamed. The room's own reference to the level still resolves.",
+  "file": { "openfloorplan": "0.0.1",
+    "levels": [ { "id": "kitchen" } ],
+    "rooms": [ { "id": "kitchen", "level": "kitchen", "point": [1, 1] } ] },
+  "expect": { "dropped": [], "repaired": [["duplicate-id", "kitchen_2"]],
+    "kept": { "levels": ["kitchen"], "rooms": ["kitchen_2"] },
+    "values": { "rooms/kitchen_2.level": "kitchen" } } }
