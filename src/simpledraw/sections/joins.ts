@@ -28,7 +28,7 @@
 // the wall that ends there.
 
 import { isJsonObject, type JsonObject } from '../../util/json.ts'
-import { cross, distance, dot, leftOf, scale, sub, unit, type Vec } from '../../util/geometry.ts'
+import { add, cross, distance, dot, leftOf, scale, sub, unit, type Vec } from '../../util/geometry.ts'
 import { ANGLE_EPSILON, LENGTH_EPSILON, MITRE_FALLBACK_RATIO, POINT_SHARING, T_TOLERANCE } from '../constants.ts'
 import { coordsOf, isWallLine, isZeroLength, pointsById, widthOf } from './walls.ts'
 
@@ -61,7 +61,14 @@ export interface Joins {
   // elsewhere than OFP's mitre: an end it cuts square, and both ends of walls that
   // run head to head or tail to tail, where it draws a notch.
   unlike: Set<string>
+  // A wall as SimpleDraw draws it, by id: its reference ends and widths, and its
+  // body's four corners (start left, end left, end right, start right), each end
+  // cut square or mitred to the one other line sharing its point. Undefined for a
+  // line that is no wall or has no length.
+  body: (id: string) => WallBody | undefined
 }
+
+export interface WallBody { start: Vec, end: Vec, left: number, right: number, corners: Vec[] }
 
 const ENDS: readonly End[] = ['start', 'end']
 const at = (l: Line, e: End): Vec => (e === 'start' ? l.start : l.end)
@@ -107,8 +114,9 @@ const parallel = (a: Vec, b: Vec): boolean => Math.abs(cross(a, b)) <= ANGLE_EPS
 // the wider of the two widths, or the wall's own length if that is shorter and the
 // face is trimmed. An extension is not limited by the wall's length. Each wall's
 // end is judged on its own wall.
-function cut (w: Line, we: End, n: Line, ne: End): { square: boolean, adjustments: number[] } {
-  if (n.ending[ne]) return { square: true, adjustments: [] }
+function cut (w: Line, we: End, n: Line, ne: End): { square: boolean, adjustments: number[], along: Record<'left' | 'right', number> } {
+  const along = { left: 0, right: 0 }
+  if (n.ending[ne]) return { square: true, adjustments: [], along }
   const dw = w.dir!
   const dn = n.dir!
   const adjustments: number[] = []
@@ -122,6 +130,7 @@ function cut (w: Line, we: End, n: Line, ne: End): { square: boolean, adjustment
     const r = sub(scale(leftOf(dn), sign * wn), scale(leftOf(dw), sign * ww))
     const t = cross(dn, r) / cross(dn, dw)
     adjustments.push(t)
+    along[side] = t
     // `t` runs along the wall's direction, so a trim moves the face's corner back
     // towards the wall's other end.
     const trim = we === 'end' ? t < 0 : t > 0
@@ -129,7 +138,7 @@ function cut (w: Line, we: End, n: Line, ne: End): { square: boolean, adjustment
     const limit = trim ? Math.min(ratio, w.length) : ratio
     if (Math.hypot(t, ww) > limit + LENGTH_EPSILON) square = true
   }
-  return { square, adjustments }
+  return { square, adjustments, along: square ? { left: 0, right: 0 } : along }
 }
 
 // A grid of square cells over the plan, so that finding the walls near a point, or
@@ -285,5 +294,19 @@ export function wallJoins (file: JsonObject): Joins {
   for (const list of connections.values()) {
     list.sort((a, b) => (a.at === b.at ? (a.to < b.to ? -1 : a.to > b.to ? 1 : 0) : a.at === 'start' ? -1 : 1))
   }
-  return { connections, corners, unlike }
+  const byId = new Map<string, Line>()
+  for (const w of walls) if (!byId.has(w.id)) byId.set(w.id, w)
+  const body = (id: string): WallBody | undefined => {
+    const w = byId.get(id)
+    if (w === undefined) return undefined
+    const corner = (e: End, side: 'left' | 'right'): Vec => {
+      const here = byPoint.get(w.pointId[e])!
+      const other = linesAt(w.pointId[e]) === 2 ? here.find(x => x.line !== w) : undefined
+      const t = other !== undefined && !other.line.zero ? cut(w, e, other.line, other.end).along[side] : 0
+      const across = side === 'left' ? w.left : -w.right
+      return add(add(at(w, e), scale(leftOf(w.dir!), across)), scale(w.dir!, t))
+    }
+    return { start: w.start, end: w.end, left: w.left, right: w.right, corners: [corner('start', 'left'), corner('end', 'left'), corner('end', 'right'), corner('start', 'right')] }
+  }
+  return { connections, corners, unlike, body }
 }

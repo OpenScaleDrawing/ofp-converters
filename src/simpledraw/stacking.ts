@@ -441,6 +441,23 @@ const orderOf = (d: Drawn): number => {
 const ofpArea = (d: Drawn): number =>
   d.list === 'items' && isNumber(d.core.width) && isNumber(d.core.depth) ? roundTo(d.core.width * d.core.depth, 3) : 0
 
+// OFP's drawing order of two core elements of any lists (OFP §6.3): negative when
+// `a` is drawn first. An element's band is its `stacking.band`, else its own list's.
+export function ofpDrawnFirst (a: { list: string, core: JsonObject }, b: { list: string, core: JsonObject }): number {
+  const band = (x: { list: string, core: JsonObject }): number => {
+    const st = x.core.stacking
+    return BANDS.indexOf(isJsonObject(st) && typeof st.band === 'string' && BANDS.includes(st.band) ? st.band : BANDS.includes(x.list) ? x.list : OWN_BAND[x.list])
+  }
+  const order = (x: { core: JsonObject }): number => {
+    const st = x.core.stacking
+    return isJsonObject(st) && isNumber(st.order) ? st.order : 0
+  }
+  const area = (x: { list: string, core: JsonObject }): number =>
+    x.list === 'items' && isNumber(x.core.width) && isNumber(x.core.depth) ? roundTo(x.core.width * x.core.depth, 3) : 0
+  const [x, y] = [String(a.core.id), String(b.core.id)]
+  return band(a) - band(b) || order(a) - order(b) || area(b) - area(a) || (x < y ? -1 : x > y ? 1 : 0)
+}
+
 // Whether OFP draws `a` in front of `b`.
 export function ofpInFront (a: Drawn, b: Drawn): boolean {
   if (bandOf(a) !== bandOf(b)) return bandOf(a) > bandOf(b)

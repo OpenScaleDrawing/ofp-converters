@@ -2107,10 +2107,11 @@
     ]
   },
   "import/stage2-16/compare": {
-    "from": 13,
+    "from": 19,
     "files": [
       "test/fixtures/import/stage2-16/oracle.json"
-    ]
+    ],
+    "deferred": "Its twenty electrical symbols are a SimpleDraw kind the converter does not convert before step 19, so the whole file cannot match its oracle until then. Its repairs are still compared from step 12."
   },
   "import/stage2-16/repairs": {
     "from": 12,

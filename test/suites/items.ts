@@ -1012,7 +1012,9 @@ export default function suite (s: SuiteContext): Case[] {
         check(show(back.notes.notConverted.map(n => [n.list, n.id]).sort()) === show([['items', 'i-NyElec0001']]), `not converted: ${show(back.notes.notConverted)}`)
         // A worktop over no units is no longer "not converted yet": it is lost, with its line.
         check(show(unmatched(back)) === show(['worktop-1']), `unmatched worktops: ${show(unmatched(back))}`)
-        check(show(itemsOf(back.simpledraw).map(x => [x.id, x.itemType])) === show([['i-NyRadi0001', 'kitchenCabinet'], ['i-NyTv000001', 'oblong'], ['i-NyBed00001', 'bed'], ['i-NyEmpt0001', 'oblong']]), `items written: ${show(itemsOf(back.simpledraw))}`)
+        // Written in OFP's drawing order (mapping §3): larger area first, the bed
+        // (2.8 m²), the outline (1), the cabinet (0.36), the tv (0.1).
+        check(show(itemsOf(back.simpledraw).map(x => [x.id, x.itemType])) === show([['i-NyBed00001', 'bed'], ['i-NyEmpt0001', 'oblong'], ['i-NyRadi0001', 'kitchenCabinet'], ['i-NyTv000001', 'oblong']]), `items written: ${show(itemsOf(back.simpledraw))}`)
         c.count(5)
       }
     }

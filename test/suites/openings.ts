@@ -586,6 +586,8 @@ export default function suite (s: SuiteContext): Case[] {
           'a double-acting door': ['door-kind'],
           'a swing door at 270°': ['open-angle-capped'],
           'a bifold of 9 leaves': ['leaves-clamped'],
+          // No count is OFP's one leaf, which sliding panels (two or three) clamp.
+          'sliding panels, one leaf': ['leaves-clamped'],
           'a roller door': ['door-kind'],
           'a revolving door of 4 wings': ['door-kind'],
           'a gate': ['door-kind']

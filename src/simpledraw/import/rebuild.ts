@@ -15,9 +15,10 @@ import { roundLength } from '../../util/round.ts'
 import { applyCarriers, asResidue, isMalformed, PointIds, type ById, type Carrier, type Conflict, type ReadResidue, type Residue, type Validate } from '../residue.ts'
 import { ELEMENT_DEFS } from '../../ofp/checks.ts'
 import { ALSO_COVERS, CanonicalError, fingerprint, type ElementKind, type ReadElement } from '../fingerprint.ts'
-import { POINT_SHARING } from '../constants.ts'
+import { ANGLE_EPSILON, POINT_SHARING } from '../constants.ts'
+import { add, cross, distance, dot, scale, sub, unit, type Vec } from '../../util/geometry.ts'
 import { rebuildPoint, rebuildSeparator, rebuildWall, widthOf } from '../sections/walls.ts'
-import { wallJoins } from '../sections/joins.ts'
+import { wallJoins, type WallBody } from '../sections/joins.ts'
 import { angleOf, rebuildText, rotationTooLarge } from '../sections/text.ts'
 import { hasReference, isShape, referenced, shownContent, tokenContext, tokensShownAsTyped } from '../sections/tokens.ts'
 import { openingContext, rebuildOpening, rebuiltOpeningListed, type RebuiltHost } from '../sections/openings.ts'
@@ -36,7 +37,7 @@ import {
   DEFAULT_CANVAS, GUARDED_KEYS, canvasSource, entryKey, outsideHeaderDomain, rebuildHeader, type Canvas
 } from '../sections/envelope.ts'
 import { FIRST_ID_ORDER, firstElement, landedOfpElements, unlandedOfpElements } from '../landed.ts'
-import { disagreeing, drawnOf, placesOf, type DrawnSource } from '../stacking.ts'
+import { disagreeing, drawnOf, ofpDrawnFirst, placesOf, type DrawnSource } from '../stacking.ts'
 import type { IgnoredEntry } from '../file-residue.ts'
 import { notCarried, type NotCarried } from './not-carried.ts'
 import type { ReadOfp } from './read.ts'
@@ -617,7 +618,7 @@ function connectionLines (sources: readonly Source[], elements: ById, lineOf: Re
         const key = `${a}:${c.at}>${b}`
         if (seen.has(key)) continue
         seen.add(key)
-        if (!drawn.has(key)) out.push(['t-unjoined', s])
+        if (!drawn.has(key) && !outlineKept(joins.body(a), joins.body(b), c.at)) out.push(['t-unjoined', s])
         continue
       }
       const key = corner(a, c.at, b, c.toEnd)
@@ -632,6 +633,48 @@ function connectionLines (sources: readonly Source[], elements: ById, lineOf: Re
       const met = meeting.get(group) ?? new Set<Source>()
       if (met.size >= 3) for (const w of met) if (!cutSquare.has(w)) { cutSquare.add(w); out.push(['three-walls', w]) }
     }
+  }
+  return out
+}
+
+// Whether a T SimpleDraw does not join still fills the outline OFP draws: the
+// joining wall's body as SimpleDraw draws it (its end square, or mitred where it
+// shares a corner), from the host's near face to that end, lies within the host's
+// body, so the two bodies overlap exactly where OFP trims one to the other. The
+// near face is the host's face on the side of the joining wall's other end; for a
+// host parallel to the joining wall, the host's end nearer that other end.
+function outlineKept (joining: WallBody | undefined, host: WallBody | undefined, at: End): boolean {
+  if (joining === undefined || host === undefined) return false
+  const dir = unit(sub(host.end, host.start))
+  const own = unit(sub(joining.end, joining.start))
+  if (dir === undefined || own === undefined) return false
+  const length = distance(host.start, host.end)
+  const u = (p: Vec): number => dot(sub(p, host.start), dir)
+  const d = (p: Vec): number => cross(dir, sub(p, host.start))
+  const far = at === 'end' ? joining.start : joining.end
+  let outside: (p: Vec) => number
+  if (Math.abs(cross(dir, own)) > ANGLE_EPSILON) {
+    const side = d(far) >= 0 ? 1 : -1
+    const near = side > 0 ? host.left : host.right
+    outside = p => side * d(p) - near
+  } else {
+    const uf = u(far)
+    outside = uf < 0 ? p => -u(p) : uf > length ? p => u(p) - length : () => -1
+  }
+  const kept = clipped(joining.corners, outside)
+  const e = POINT_SHARING
+  return kept.length > 0 && kept.every(p => u(p) >= -e && u(p) <= length + e && d(p) <= host.left + e && d(p) >= -host.right - e)
+}
+
+// The part of a convex polygon where `outside` is at most 0.
+function clipped (poly: readonly Vec[], outside: (p: Vec) => number): Vec[] {
+  const out: Vec[] = []
+  for (let i = 0; i < poly.length; i++) {
+    const p = poly[i]
+    const q = poly[(i + 1) % poly.length]
+    const [fp, fq] = [outside(p), outside(q)]
+    if (fp <= 0) out.push(p)
+    if ((fp < 0 && fq > 0) || (fp > 0 && fq < 0)) out.push(add(p, scale(sub(q, p), fp / (fp - fq))))
   }
   return out
 }
@@ -1202,6 +1245,25 @@ function applyOrder (data: JsonObject, order: Record<string, Json>, notes: Rebui
   }
 }
 
+// The rebuilt elements in OFP's drawing order (M§3), so that where SimpleDraw ties
+// two elements and draws the later in front, it draws them as OFP does. Elements
+// made from one OFP element keep their order among themselves; points, which draw
+// nothing, and elements no OFP element made keep their places.
+function inOfpDrawingOrder (els: JsonObject[], madeFrom: ReadonlyMap<string, MadeFrom>, doc: JsonObject): JsonObject[] {
+  const sourceOf = (el: JsonObject): { list: string, core: JsonObject, at: number } | undefined => {
+    if (el.type === 'point' || typeof el.id !== 'string') return undefined
+    const from = madeFrom.get(el.id)
+    const core = from !== undefined && Array.isArray(doc[from.list]) ? (doc[from.list] as Json[])[from.index] : undefined
+    return from !== undefined && isJsonObject(core) ? { list: from.list, core, at: FIRST_ID_ORDER.indexOf(from.list) * 1e9 + from.index } : undefined
+  }
+  const sources = els.map(sourceOf)
+  const movable = els.map((_, i) => i).filter(i => sources[i] !== undefined)
+  const sorted = [...movable].sort((i, j) => ofpDrawnFirst(sources[i]!, sources[j]!) || sources[i]!.at - sources[j]!.at || i - j)
+  const out = [...els]
+  movable.forEach((slot, k) => { out[slot] = els[sorted[k]] })
+  return out
+}
+
 // The OFP elements that, on the arrays as written, overlap another and are drawn
 // in another order by SimpleDraw than by OFP, each once, in OFP's list order. Taken
 // before the move, while the file is still in OFP's frame. A file the app would
@@ -1373,7 +1435,7 @@ export function rebuild (read: ReadOfp, options: RebuildOptions = {}): { file: J
   const kept = placeEntries(read.fileResidue?.elements ?? [], placed, canvas.move, notes)
   const hadList = new Set<string>(ELEMENT_ARRAYS.filter(list => Array.isArray(data[list])))
   const byList = new Map<ElementArray, Json[]>()
-  for (const el of Object.values(placed)) {
+  for (const el of inOfpDrawingOrder(Object.values(placed), rebuilt.madeFrom, read.doc)) {
     const list = ARRAY_OF_TYPE[el.type as string]
     byList.set(list, [...(byList.get(list) ?? []), el])
   }

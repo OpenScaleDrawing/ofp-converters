@@ -446,7 +446,9 @@ export function rebuiltOpeningListed (o: JsonObject, li: JsonObject, wall: JsonO
   const operation = str(o.operation) ?? 'swing'
   if (o.kind === 'gate' || NEAREST_KIND.has(operation)) out.push('door-kind')
   const range = DOOR_KINDS[doorKindOf(li)].leaves
-  if (operation !== 'revolving' && range !== undefined && isNumber(o.leaves) && (o.leaves < range[0] || o.leaves > range[1])) out.push('leaves-clamped')
+  // An absent count is OFP's default of one leaf, which a kind of two or more clamps.
+  const leaves = isNumber(o.leaves) ? o.leaves : 1
+  if (operation !== 'revolving' && range !== undefined && (leaves < range[0] || leaves > range[1])) out.push('leaves-clamped')
   if ((operation === 'swing' || operation === 'doubleActing') && isNumber(o.openAngle) && o.openAngle > 180) out.push('open-angle-capped')
   return out
 }

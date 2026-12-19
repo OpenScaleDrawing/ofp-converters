@@ -157,7 +157,9 @@ export default function suite (s: SuiteContext): Case[] {
         const data = back.simpledraw.data as JsonObject
         const corner = hash('p', 'l-KeepsItsId:end')
         const lines = (data.lines as JsonObject[]).map(l => [l.id, l.start, l.end])
-        check(show(lines) === show([[hash('l', 'w-b'), corner, hash('p', 'w-b:end')], ['l-KeepsItsId', hash('p', 'l-KeepsItsId:start'), corner]]), `lines ${show(lines)}`)
+        // The lines are written in OFP's drawing order (mapping §3): one band, no
+        // order and no area, so by OFP id, `l-KeepsItsId` before `w-b`.
+        check(show(lines) === show([['l-KeepsItsId', hash('p', 'l-KeepsItsId:start'), corner], [hash('l', 'w-b'), corner, hash('p', 'w-b:end')]]), `lines ${show(lines)}`)
         // With no canvas view the drawing is centred: the walls' bodies span x −0.1 to
         // 4.1 and y −0.1 to 4, whose centre, rounded to 0.1 m, is (2, 2).
         const points = (data.points as JsonObject[]).map(p => [p.id, p.x, p.y])

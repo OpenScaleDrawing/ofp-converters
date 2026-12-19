@@ -211,7 +211,7 @@
   "stair-pattern-00005/expected.loss-report.txt": "de32f2eceab4492f2f3db299198326ca66b6d9dbe9d73888a404cfdadf3dbce7",
   "stair-pattern-00005/input.ofp.json": "f648993dfc06ace65a56df428cb6447e9d45c5301105a5a08b378315ce069229",
   "stair-pattern-00005/oracle.json": "6632203c73bd5b08fb09744a0809e50d737f1ef6fdb157bfc913e1f97eddb6be",
-  "stair-pattern-005/expected.json": "b774938685173bdfc1e5488ed906913c478fb4a212a9617c8bf53334ada01e23",
+  "stair-pattern-005/expected.json": "9100ab641ea8fb8991595ec205442da465bb902fe981fcabd6369e84156a1348",
   "stair-pattern-005/expected.loss-report.txt": "6fbf83fdcbfcda157cf7cdf7373348cc5e815e5fe6119498af2212ae8bdeaaab",
   "stair-pattern-005/input.ofp.json": "ef4671a4f2507d1634377458e02a547889be75a6ce3a57cca1e15a88f5f13a01",
   "stair-pattern-005/oracle.json": "ad803fe89633d888c17e6fcc2b969b1ea7ce9c7a996df5790694df52b50ca603",
