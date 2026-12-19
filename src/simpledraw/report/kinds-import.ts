@@ -190,6 +190,8 @@ export const IMPORT_KINDS: readonly ImportKind[] = [
   element('beyond-canvas', C, 'element lies beyond SimpleDraw\'s largest canvas; it still loads', 'elements lie beyond SimpleDraw\'s largest canvas; they still load'),
   element('corner-joined', C, 'wall corner joined by moving its ends', 'wall corners joined by moving their ends'),
   element('corner-too-far', C, 'wall corner too far apart to join', 'wall corners too far apart to join'),
+  // Counts places, and lists each wall with an end at one once.
+  element('three-ends-unjoined', C, 'place where three or more wall ends meet, left unjoined', 'places where three or more wall ends meet, left unjoined'),
   element('t-end-moved', C, 'wall end moved onto the wall it meets', 'wall ends moved onto the wall they meet'),
   element('t-unjoined', C, 'T-junction SimpleDraw draws unjoined', 'T-junctions SimpleDraw draws unjoined'),
   element('three-walls', C, 'wall where three or more meet, cut square', 'walls where three or more meet, cut square'),

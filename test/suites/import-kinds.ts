@@ -804,7 +804,8 @@ export default function suite (): Case[] {
       // Each connection the rebuild does not draw as OFP joins it is a line: a corner
       // whose ends are 0.3 m apart, a T whose end is 0.8 m short of its wall (beyond
       // SimpleDraw's 0.01 m plus the wall's 0.1 m on that side), three walls at a
-      // corner (each wall once). A corner whose ends meet, a T whose end lies 0.1 m from
+      // corner (each wall once), three ends at one place left apart (each place
+      // once, each wall once). A corner whose ends meet, a T whose end lies 0.1 m from
       // the wall's line, and a corner both walls state, are drawn as OFP joins them
       // or counted once. A connection to the wall itself is ignored, under Repaired.
       id: 'import-kinds/connection-lines',
@@ -856,6 +857,23 @@ export default function suite (): Case[] {
         same('a T at a 45° corner inside its wall', lines(tee([3, 3]), 'a T at a mitred corner'), {})
         same('a T at a sharp corner poking through its wall', lines(tee([-3, 1]), 'a T at a sharp corner'), { 't-unjoined': ['a'] })
         same('three walls at a corner', lines([w('a', [0, 0], [4, 0]), w('b', [4, 0], [4, 3], [{ at: 'start', to: 'a', toEnd: 'end' }]), w('c', [4, 0], [8, 2], [{ at: 'start', to: 'a', toEnd: 'end' }])], 'three walls'), { 'three-walls': ['a', 'b', 'c'] })
+        // Corners linking three or more ends that do not already share a point: none
+        // is moved, so the place is left unjoined, though its ends lie well within the
+        // join limit. Counted once a place, each wall listed once, however many
+        // corners it states or places it has an end at.
+        const apart = (what: string, walls: JsonObject[]): string[] => sections(ofpFile({ walls }), what).slice(3)
+        same('three ends 0.14 m apart', apart('three ends apart', [
+          w('a', [0, 0], [4, 0], [{ at: 'end', to: 'b', toEnd: 'start' }, { at: 'end', to: 'c', toEnd: 'start' }]),
+          w('b', [4.1, 0.1], [4, 3], [{ at: 'start', to: 'c', toEnd: 'start' }]),
+          w('c', [4.1, -0.1], [8, 0])
+        ]), ['1 place where three or more wall ends meet, left unjoined a b c'])
+        same('two such places sharing a wall', apart('two places', [
+          w('a', [0, 0], [4, 0]),
+          w('b', [-0.1, 0.1], [-2, 3], [{ at: 'start', to: 'a', toEnd: 'start' }]),
+          w('c', [-0.1, -0.1], [-2, -3], [{ at: 'start', to: 'a', toEnd: 'start' }]),
+          w('d', [4.1, 0.1], [6, 3], [{ at: 'start', to: 'a', toEnd: 'end' }]),
+          w('e', [4.1, -0.1], [6, -3], [{ at: 'start', to: 'a', toEnd: 'end' }])
+        ]), ['2 places where three or more wall ends meet, left unjoined a b c d e'])
         // Another tool's walls that meet end to end or start to start are flipped, so
         // SimpleDraw draws no notch and nothing is reported.
         same('walls meeting end to end', lines([w('a', [0, 0], [4, 0]), w('b', [4, 3], [4, 0], [{ at: 'end', to: 'a', toEnd: 'end' }])], 'a twist'), {})
@@ -873,7 +891,7 @@ export default function suite (): Case[] {
         const out = exporting(sd, 'SimpleDraw\'s twist')
         same('SimpleDraw\'s own twist read back', Object.fromEntries(imported(out.ofp as JsonObject, 'its own twist').lines), {})
         same('the twist with no residue', [...imported(stripped(out.ofp as Json) as JsonObject, 'its twist stripped').lines.keys()], [])
-        c.count(13)
+        c.count(15)
       }
     },
     {

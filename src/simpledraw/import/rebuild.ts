@@ -59,7 +59,9 @@ export interface DroppedEntry {
 }
 
 // A report line's element: an OFP element, by its place in the file as read.
-export interface ElementLine { key: string, list: string, index: number, id?: string, detail?: string }
+// `count`, where given, is how many the line counts for this element instead of one:
+// a line that counts places lists each wall once, and counts each place once.
+export interface ElementLine { key: string, list: string, index: number, id?: string, detail?: string, count?: number }
 
 export interface RebuildNotes {
   // Header entries, guards and `order` keys SimpleDraw could not use.
@@ -582,13 +584,15 @@ interface WallEnd { s: Source, end: End, at: [number, number], name?: string, po
 // The report lines for each wall connection SimpleDraw does not draw as OFP joins it:
 // SimpleDraw's own joins of the walls as rebuilt, found as its export finds them,
 // against the file's. A corner whose ends the rebuild did not bring to one point is
-// too far apart to join; one where three or more walls meet is cut square, each
+// too far apart to join, unless corners link three or more ends there: that place is
+// left unjoined, as the arrangement leaves it, counted once and each of its walls
+// listed once; one where three or more walls meet is cut square, each
 // wall listed once; one whose walls run head to head or tail to tail is drawn with
 // a notch, unless both walls are SimpleDraw's own (it drew that notch); a T whose
 // end SimpleDraw does not join to the wall it names is drawn unjoined. A corner is
 // counted once however many of its walls state it, against the wall that states it
 // first.
-function connectionLines (sources: readonly Source[], elements: ById, lineOf: ReadonlyMap<Source, string>, ends: readonly WallEnd[], foreign: (s: Source) => boolean): [string, Source][] {
+function connectionLines (sources: readonly Source[], elements: ById, lineOf: ReadonlyMap<Source, string>, ends: readonly WallEnd[], foreign: (s: Source) => boolean): [string, Source, number?][] {
   const walls = sources.filter(s => s.list === 'walls')
   // With no connection stated, there is nothing to compare, and SimpleDraw's join
   // finder, which pairs every end with every other, need not run.
@@ -602,10 +606,37 @@ function connectionLines (sources: readonly Source[], elements: ById, lineOf: Re
   for (const s of walls) if (!firstById.has(s.id)) firstById.set(s.id, s)
   const byEnd = new Map(ends.map(e => [`${e.s.by}:${e.end}`, e]))
   const endOf = (s: Source, end: End): WallEnd => byEnd.get(`${s.by}:${end}`)!
+  // The places corners link wall ends to, however far apart the ends lie, and the
+  // walls with an end at each.
+  const link = new Map<string, string>()
+  const placeOf = (s: Source, end: End): string => {
+    let k = `${s.by}:${end}`
+    while (link.has(k)) k = link.get(k)!
+    return k
+  }
+  for (const s of walls) {
+    for (const c of Array.isArray(s.el.connections) ? s.el.connections : []) {
+      if (!isJsonObject(c) || (c.at !== 'start' && c.at !== 'end') || (c.toEnd !== 'start' && c.toEnd !== 'end') || !isString(c.to)) continue
+      const other = firstById.get(c.to)
+      if (other === undefined || other === s) continue
+      const [x, y] = [placeOf(s, c.at), placeOf(other, c.toEnd)]
+      if (x !== y) link.set(x, y)
+    }
+  }
+  const atPlace = new Map<string, { ends: number, walls: Source[] }>()
+  for (const s of walls) {
+    for (const end of ['start', 'end'] as const) {
+      const at = atPlace.get(placeOf(s, end)) ?? { ends: 0, walls: [] }
+      at.ends++
+      if (!at.walls.includes(s)) at.walls.push(s)
+      atPlace.set(placeOf(s, end), at)
+    }
+  }
+  const unjoined = new Set<string>()
   // The walls with an end in each group of ends.
   const meeting = new Map<number, Set<Source>>()
   for (const e of ends) if (e.s.list === 'walls') meeting.set(e.group, (meeting.get(e.group) ?? new Set()).add(e.s))
-  const out: [string, Source][] = []
+  const out: [string, Source, number?][] = []
   const seen = new Set<string>()
   const cutSquare = new Set<Source>()
   for (const s of walls) {
@@ -629,10 +660,28 @@ function connectionLines (sources: readonly Source[], elements: ById, lineOf: Re
         continue
       }
       const group = endOf(s, c.at).group
-      if (group !== endOf(other, c.toEnd).group) { out.push(['corner-too-far', s]); continue }
+      if (group !== endOf(other, c.toEnd).group) {
+        const place = placeOf(s, c.at)
+        if (atPlace.get(place)!.ends >= 3) unjoined.add(place)
+        else out.push(['corner-too-far', s])
+        continue
+      }
       const met = meeting.get(group) ?? new Set<Source>()
       if (met.size >= 3) for (const w of met) if (!cutSquare.has(w)) { cutSquare.add(w); out.push(['three-walls', w]) }
     }
+  }
+  // Each wall once, though both its ends may be at such places; each place once, on
+  // its first wall's line.
+  const listed = new Map<Source, [string, Source, number]>()
+  for (const place of unjoined) {
+    const { walls: at } = atPlace.get(place)!
+    for (const w of at) {
+      if (listed.has(w)) continue
+      const line: [string, Source, number] = ['three-ends-unjoined', w, 0]
+      listed.set(w, line)
+      out.push(line)
+    }
+    listed.get(at[0])![2]++
   }
   return out
 }
@@ -937,7 +986,7 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
     }
   }
 
-  lines.push(...connectionLines(sources, elements, lineOf, ends, foreign).map(([key, s]) => ({ key, ...placeOf(s) })))
+  lines.push(...connectionLines(sources, elements, lineOf, ends, foreign).map(([key, s, count]) => ({ key, ...placeOf(s), ...(count !== undefined ? { count } : {}) })))
   // What the arrangement did, on the elements as read.
   const converted = new Set(sources.map(s => s.el))
   for (const l of options.arranged?.lines ?? []) {

@@ -270,7 +270,8 @@ export interface Found {
   key: string
   // The elements the line counts, in the order they are met.
   ids: Ref[]
-  // A count with no ids (entries of the extension, which are not elements).
+  // How many the line counts, where that is not its ids: entries of the extension,
+  // which are not elements, and places, each listing its walls.
   count?: number
   list?: string
   detail?: string
@@ -395,7 +396,7 @@ function found (notes: RebuildNotes, asRead: JsonObject): Found[] {
 
   for (const r of notes.repairs) add({ key: r.key, ids: r.refs.map(x => ofpRef(x.list, x.index, x.id)), ...(r.list !== undefined ? { list: r.list } : {}), ...(r.detail !== undefined ? { detail: r.detail } : {}) })
   for (const p of notes.problems) add({ key: 'converter-problem', ids: [], detail: p })
-  for (const l of notes.lines) add({ key: l.key, ids: [ofpRef(l.list, l.index, l.id)], ...(Object.hasOwn(NOUN_LINES, l.key) ? { list: l.list } : {}), ...(l.detail !== undefined ? { detail: l.detail } : {}) })
+  for (const l of notes.lines) add({ key: l.key, ids: [ofpRef(l.list, l.index, l.id)], ...(Object.hasOwn(NOUN_LINES, l.key) ? { list: l.list } : {}), ...(l.detail !== undefined ? { detail: l.detail } : {}), ...(l.count !== undefined ? { count: l.count } : {}) })
   for (const n of notes.notConverted) add({ key: 'not-converted', ids: [ofpRef(n.list, n.index, n.id)] })
   for (const n of notes.rotationsTooLarge) add({ key: 'rotation-too-large', ids: [ofpRef(n.list, n.index, n.id)] })
   for (const n of notes.treadsClamped) add({ key: 'stair-treads-clamped', ids: [ofpRef(n.list, n.index, n.id)] })
@@ -473,7 +474,7 @@ export function importSections (all: readonly Found[], order: (refs: Iterable<Re
     const listRank = (l: string | undefined): number => (l === undefined ? -1 : OFP_LIST_ORDER.indexOf(l))
     for (const g of [...groups.values()].sort((a, b) => listRank(a.list) - listRank(b.list))) {
       const ids = order(g.ids)
-      sections.get(kind.section)!.push(lineOf(kind, { ids, count: g.ids.length > 0 ? ids.length : g.count, list: g.list, detail: g.detail }))
+      sections.get(kind.section)!.push(lineOf(kind, { ids, count: g.count, list: g.list, detail: g.detail }))
     }
   }
   return IMPORT_SECTIONS.map(title => ({ title, lines: sections.get(title)! }))
