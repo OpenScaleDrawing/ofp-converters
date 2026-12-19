@@ -484,17 +484,17 @@ test('a width or depth that cannot be used draws nothing, noted invalid-value', 
   }
 })
 
-test('shelves, bookcase and wall shelf: a shelf line across per 0.3 m of depth, at least one; the bookcase adds its back panel', () => {
-  for (const [depth, lines] of [[0.2, 1], [0.3, 1], [0.6, 2], [0.9, 3]] as const) {
+test('shelves, bookcase and wall shelf: no shelf lines, which plan cannot see; the bookcase adds its back panel, the wall shelf is hidden', () => {
+  for (const depth of [0.2, 0.3, 0.9]) {
     const d = drawItem('shelves', 0.8, depth)
     assert.deepEqual(codes(d), [], `${depth}`)
+    assert.equal(d.primitives.length, 1, `${depth}: the box alone`)
     assert.ok(sameBox(boxOf(d.primitives[0]), [-0.4, -depth / 2, 0.4, depth / 2]), `${depth}: the box`)
-    const step = depth / (lines + 1)
-    assertBoxes(d.primitives.slice(1), Array.from({ length: lines }, (_, i): Box => [-0.4, -depth / 2 + step * (i + 1), 0.4, -depth / 2 + step * (i + 1)]), `${depth} deep`)
   }
   const book = drawItem('bookcase', 0.8, 0.3)
-  assertBoxes(book.primitives.slice(1), [[-0.4, -0.01, 0.4, -0.01], [-0.4, 0.13, 0.4, 0.13]], 'shelf and back panel')
+  assertBoxes(book.primitives.slice(1), [[-0.4, 0.13, 0.4, 0.13]], 'the back panel alone')
   const wall = drawItem('wallShelf', 0.8, 0.25)
+  assert.equal(wall.primitives.length, 1, 'the wall shelf: its box alone')
   assert.ok(wall.primitives.every(p => p.kind !== 'text' && p.stroke?.role === 'hidden' && p.stroke.dash === 'dashed' && p.part === 'detail'))
 })
 
@@ -524,6 +524,16 @@ test('desk: a drawer pedestal at the right-hand end only when wider than 1 m', (
   assert.equal(drawItem('desk', 1, 0.6).primitives.length, 1)
   const d = drawItem('desk', 1.2, 0.6)
   assertBoxes(d.primitives, [[-0.6, -0.3, 0.6, 0.3], [0.17, -0.27, 0.57, 0.27]], 'top and pedestal')
+  const pedestal = d.primitives[1]
+  assert.ok(pedestal.kind !== 'text' && pedestal.stroke?.role === 'hidden' && pedestal.stroke.dash === 'dashed', 'the pedestal is under the top: hidden')
+})
+
+test('coffeeTable: the shelf below the top is hidden', () => {
+  const d = drawItem('coffeeTable', 1.1, 0.6)
+  assert.equal(d.primitives.length, 2)
+  const [top, shelf] = d.primitives
+  assert.ok(top.kind !== 'text' && top.stroke?.role === 'outline', 'the top')
+  assert.ok(shelf.kind !== 'text' && shelf.stroke?.role === 'hidden' && shelf.stroke.dash === 'dashed', 'the shelf')
 })
 
 test('rangeCooker: a centred box, the oven door line 0.06 m behind the front, and hob rings by the stovetop rule behind it', () => {
@@ -554,8 +564,8 @@ test('rug: a fringe of ticks at both short ends, between the body and the edge',
   assert.ok(sameBox(boxOf(along.primitives[0]), [-0.5, -0.75, 0.5, 0.75]), 'set the other way, the fringe is at front and back')
 })
 
-test('round symbols are inscribed in their rectangle: bar stool, floor lamp, plant, tree, and the shrub\'s lobes', () => {
-  for (const type of ['barStool', 'floorLamp', 'plant', 'shrub', 'tree']) {
+test('round symbols are inscribed in their rectangle: bar stool, floor lamp, plant, and the shrub\'s lobes', () => {
+  for (const type of ['barStool', 'floorLamp', 'plant', 'shrub']) {
     for (const [w, depth] of [[0.6, 0.6], [1, 0.5]] as const) {
       const d = drawItem(type, w, depth)
       assert.deepEqual(codes(d), [], type)
@@ -578,6 +588,36 @@ test('round symbols are inscribed in their rectangle: bar stool, floor lamp, pla
   assert.equal(shrub.stroke?.side, 'inside')
 })
 
+test('tree: a ring of lobes inside the canopy circle, each starting at right angles 7/8 of the way along the one before, and a hidden trunk', () => {
+  for (const [w, depth] of [[3, 3], [4, 2], [0.3, 0.3]] as const) {
+    const d = drawItem('tree', w, depth)
+    assert.deepEqual(codes(d), [], `${w} × ${depth}`)
+    const r = Math.min(w, depth) / 2
+    const arcs = d.primitives.filter(p => p.kind === 'arc')
+    assert.equal(arcs.length, d.primitives.length - 1, 'lobes, then the trunk')
+    assert.ok(arcs.length >= 8, 'a ring of lobes')
+    const radii = new Set(arcs.map(a => a.kind === 'arc' ? a.radius.toFixed(9) : ''))
+    assert.ok(radii.size > 3, 'lobes of varied sizes')
+    for (const [i, a] of arcs.entries()) {
+      assert.ok(a.kind === 'arc' && a.part === 'body' && a.stroke?.side === 'inside', `lobe ${i}`)
+      if (a.kind !== 'arc') continue
+      assertClose(Math.hypot(a.center.x, a.center.y) + a.radius, r, `lobe ${i} reaches the canopy circle`)
+      const b = arcs[(i + 1) % arcs.length]
+      if (b.kind !== 'arc') continue
+      const at = (t: number) => ({ x: a.center.x + a.radius * Math.cos(t), y: a.center.y + a.radius * Math.sin(t) })
+      const joint = at(a.start + a.sweep * 7 / 8)
+      assert.ok(samePoint(joint, { x: b.center.x + b.radius * Math.cos(b.start), y: b.center.y + b.radius * Math.sin(b.start) }), `lobe ${i + 1} starts 7/8 along lobe ${i}`)
+      // Crossing circles meet at right angles when the radii to the joint are perpendicular.
+      const dot = (joint.x - a.center.x) * (joint.x - b.center.x) + (joint.y - a.center.y) * (joint.y - b.center.y)
+      assertClose(dot / (a.radius * b.radius), 0, `lobe ${i + 1} meets lobe ${i} as a T`)
+    }
+    const b = bounds(d.primitives[0])
+    assert.ok(b.minX >= -r - 1e-9 && b.maxX <= r + 1e-9 && b.minY >= -r - 1e-9 && b.maxY <= r + 1e-9, 'inside the canopy\'s box')
+    const trunk = d.primitives[d.primitives.length - 1]
+    assert.ok(trunk.kind === 'circle' && trunk.stroke?.role === 'hidden' && trunk.stroke.dash === 'dashed', 'the trunk is under the canopy: hidden')
+  }
+})
+
 test('radiator, piano and tv unit: fins every 0.05 m, a key per 0.0235 m, a door per 0.6 m', () => {
   assert.equal(drawItem('radiator', 1, 0.1).primitives.length, 1 + 19)
   // The piano: case, keyboard line, two cheeks and a line between each of its 59 keys.
@@ -593,7 +633,6 @@ test('counts that follow size are capped at 1000 before drawing, with one count-
   const sink = drawItem('kitchenSink', 0.8, MAX_LENGTH)
   assert.deepEqual(codes(sink), ['count-capped'])
   for (const [type, w, depth, length] of [
-    ['shelves', 0.8, MAX_LENGTH, 1001], ['bookcase', 0.8, MAX_LENGTH, 1002], ['wallShelf', 0.8, MAX_LENGTH, 1001],
     ['radiator', MAX_LENGTH, 0.1, 1001], ['uprightPiano', MAX_LENGTH, 0.6, 1003], ['tvUnit', MAX_LENGTH, 0.45, 1001],
     ['rug', MAX_LENGTH, MAX_LENGTH, 2001]
   ] as const) {

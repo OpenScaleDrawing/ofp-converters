@@ -21,7 +21,7 @@ import { plant } from '../format/definitions/plant.ts'
 import { radiator, radiatorFins } from '../format/definitions/radiator.ts'
 import { rangeCooker, rangeCookerStrip } from '../format/definitions/rangeCooker.ts'
 import { rug, rugTicks } from '../format/definitions/rug.ts'
-import { shelfCount, shelves } from '../format/definitions/shelves.ts'
+import { shelves } from '../format/definitions/shelves.ts'
 import { shrub } from '../format/definitions/shrub.ts'
 import { tree } from '../format/definitions/tree.ts'
 import { tv } from '../format/definitions/tv.ts'
@@ -148,18 +148,6 @@ function pictogram (w: number, d: number): 'icon' | 'none' {
   return Math.min(w, d) >= PICTOGRAM_MIN_SIDE ? 'icon' : 'none'
 }
 
-/** Shelving: its shelf lines follow its depth, a count the definition caps itself. */
-function shelving (def: ItemDefinition<unknown>, box: RoleStroke = OUTLINE_INSIDE): ItemSymbol {
-  return {
-    def,
-    box,
-    settings: (_w, d, r) => {
-      noteCap(r, shelfCount(d), 'shelves')
-      return {}
-    }
-  }
-}
-
 /** An appliance drawn as its box and pictogram: too small for the pictogram, it is its box, noted. */
 function pictogramAppliance (def: ItemDefinition<unknown>): ItemSymbol {
   return {
@@ -254,9 +242,9 @@ export const ITEM_SYMBOLS: Readonly<Record<string, ItemSymbol>> = {
   dishwasher: pictogramAppliance(dishwasher),
   washingMachine: pictogramAppliance(washingMachine),
   tumbleDryer: pictogramAppliance(tumbleDryer),
-  shelves: shelving(shelves),
-  bookcase: shelving(bookcase),
-  wallShelf: shelving(wallShelf, HIDDEN_INSIDE),
+  shelves: plain(shelves),
+  bookcase: plain(bookcase),
+  wallShelf: plain(wallShelf, HIDDEN_INSIDE),
   coffeeTable: plain(coffeeTable),
   desk: plain(desk),
   gardenTable: plain(gardenTable),

@@ -427,17 +427,19 @@ text.
   convention, except the range cooker's, centred as a run unit. Fixed
   insets are capped at a fraction of the item, so small items keep their
   detail inside rather than boxing.
-  - `shelves`: the box, and a shelf line across it per 0.3 m of depth (at
-    least one), evenly spaced front to back. `bookcase` adds its back panel
-    as a line 0.02 m in front of the back (at most a quarter of the depth),
-    the shelves spaced between the front and that line. `wallShelf` is
-    `shelves` with every line hidden.
-  - `coffeeTable`: a rounded top (radius 0.05 m) and a rounded inner
-    outline 0.06 m in (at most a quarter of the shorter side), the shelf
-    below. `ottoman`: the same shape, rounder (0.08 m) with the seam 0.05 m
+  - Every solid line is an edge seen from above. A part under an opaque
+    top, such as a table's lower shelf or a desk's pedestal, is hidden
+    (dashed); a part that shows only in elevation, such as the shelves of a
+    bookcase, is not drawn.
+  - `shelves`: the box. `bookcase` adds its back panel's top edge as a line
+    0.02 m in front of the back (at most a quarter of the depth).
+    `wallShelf` is the box, hidden.
+  - `coffeeTable`: a rounded top (radius 0.05 m) and, hidden, the shelf
+    below as a rounded outline 0.06 m in (at most a quarter of the shorter
+    side). `ottoman`: the same shape, rounder (0.08 m) with the seam 0.05 m
     in.
   - `desk`: its top; wider than 1 m, a 0.4 m drawer pedestal at the
-    right-hand end, 0.03 m inside the top. Mirrored, it is at the left.
+    right-hand end, 0.03 m inside the top, hidden. Mirrored, it is at the left.
   - `gardenTable`: round, inscribed, when width and depth agree within 1%
     of the larger; otherwise a rectangle with 0.1 m corners.
   - `tvStand`: the stand, and the screen as a rectangle four-fifths of its
@@ -466,15 +468,20 @@ text.
     eight lobes reaching 0.85 of its radius, centred (no side), so it needs
     no concave inside route in SimpleDraw.
   - `shrub`: its canopy as a scalloped outline of nine half-circle lobes,
-    inscribed, one lobe straight back, stroked inside. `tree`: the canopy
-    inscribed and the trunk a circle of 0.15 m (at most a quarter of the
-    canopy) at the centre. OFP gives a tree's and a shrub's size as their
+    inscribed, one lobe straight back, stroked inside. `tree`: the canopy as
+    a ring of eleven lobes, each an arc of its own circle reaching the
+    inscribed circle, their sizes varied by a fixed pattern so it looks drawn
+    by hand and draws the same every time. Neighbouring circles cross at right
+    angles, and each lobe starts on the one before it 7/8 of the way along
+    that one, which runs on a little past the joint: a T. The trunk is a
+    hidden circle of 0.15 m (at most a quarter of the canopy) at the centre,
+    under the canopy. OFP gives a tree's and a shrub's size as their
     canopy's.
   - `rug`: the body, and a fringe 0.05 m long (at most an eighth of the
     longer side) of ticks 0.03 m apart at both short ends, outside the body
     and inside the rectangle; left and right when the rug is at least as
     wide as deep.
-- **Counts that follow size** among the new symbols (shelf lines, the tv
+- **Counts that follow size** among the new symbols (the tv
   unit's doors, piano keys, radiator fins, fringe ticks) are capped at 1000
   by the definition itself; the item layer works out the count first and
   notes `count-capped`.

@@ -2,7 +2,7 @@
 <g transform="scale(1,-1)">
 <g>
 <path d="M -0.595 -0.295 L 0.595 -0.295 L 0.595 0.295 L -0.595 0.295 Z" stroke="#000000" stroke-width="0.01" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
-<path d="M 0.175 -0.265 L 0.565 -0.265 L 0.565 0.265 L 0.175 0.265 Z" stroke="#000000" stroke-width="0.01" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M 0.175 -0.265 L 0.565 -0.265 L 0.565 0.265 L 0.175 0.265 Z" stroke="#000000" stroke-width="0.01" stroke-dasharray="0.04 0.03" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
 </g>
 </g>
 </svg>

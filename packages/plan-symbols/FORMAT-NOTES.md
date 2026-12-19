@@ -180,11 +180,11 @@ beyond `define.ts`, `format.ts` and their own imports):
 | `ofpScaleBar`: OpenFloorPlan's scale bar (below) | `definitions/ofp-scale-bar.ts` | `background`, `blocks`, `outline` | none |
 | `diningChair`: its seat, the whole rectangle, rounded (`outline` inside), and the back rail as a `detail` line 0.08 m in from the back | `definitions/diningChair.ts` | `fill`, `stroke`, `text`, `icon` | `role-pieces.ts` (and its closure: `role-icons.ts`, `transform.ts`, `label-em.ts`) |
 | `deskChair`: a round seat inscribed in the rectangle (`outline` inside), and the back as a `detail` arc at 0.85 of its radius, a third of a turn centred on the back | `definitions/deskChair.ts` | `fill`, `stroke`, `text`, `icon` | as `diningChair` |
-| `shelves`: box `outline` inside; a `detail` line across per 0.3 m of depth, at least one | `definitions/shelves.ts` | `fill`, `stroke`, `text`, `icon` | as `diningChair` |
-| `bookcase`: as `shelves`, with a back-panel `detail` line 0.02 m in front of the back | `definitions/bookcase.ts` | `fill`, `stroke`, `text`, `icon` | `shelves.ts`, and as `diningChair` |
-| `wallShelf`: as `shelves`, every line `hidden`; fallback box hidden | `definitions/wallShelf.ts` | `fill`, `stroke`, `text`, `icon` | `shelves.ts`, and as `diningChair` |
-| `coffeeTable`: rounded top `outline` inside; inner rounded `detail` inside | `definitions/coffeeTable.ts` | `fill`, `stroke`, `text`, `icon` | as `diningChair` |
-| `desk`: box `outline` inside; over 1 m wide, a drawer pedestal `detail` box at the right-hand end | `definitions/desk.ts` | `fill`, `stroke`, `text`, `icon` | as `diningChair` |
+| `shelves`: box `outline` inside | `definitions/shelves.ts` | `fill`, `stroke`, `text`, `icon` | as `diningChair` |
+| `bookcase`: box `outline` inside, with a back-panel `detail` line 0.02 m in front of the back | `definitions/bookcase.ts` | `fill`, `stroke`, `text`, `icon` | as `diningChair` |
+| `wallShelf`: box `hidden` inside; fallback box hidden | `definitions/wallShelf.ts` | `fill`, `stroke`, `text`, `icon` | as `diningChair` |
+| `coffeeTable`: rounded top `outline` inside; inner rounded `hidden` inside | `definitions/coffeeTable.ts` | `fill`, `stroke`, `text`, `icon` | as `diningChair` |
+| `desk`: box `outline` inside; over 1 m wide, a drawer pedestal `hidden` box at the right-hand end | `definitions/desk.ts` | `fill`, `stroke`, `text`, `icon` | as `diningChair` |
 | `gardenTable`: a circle `outline` inside when width and depth agree within 1%, else a rounded rectangle | `definitions/gardenTable.ts` | `fill`, `stroke`, `text`, `icon` | as `diningChair` |
 | `tvStand`: box `outline` inside; the screen a thin `detail` box across the back | `definitions/tvStand.ts` | `fill`, `stroke`, `text`, `icon` | as `diningChair` |
 | `tvUnit`: box `outline` inside; a `detail` door line across the front and dividers; parameter `doors` (count, default 2) | `definitions/tvUnit.ts` | `fill`, `stroke`, `text`, `icon` | as `diningChair` |
@@ -198,25 +198,24 @@ beyond `define.ts`, `format.ts` and their own imports):
 | `plant`: inscribed circle `outline` inside; scalloped leaves `detail` (centred) | `definitions/plant.ts` | `fill`, `stroke`, `text`, `icon` | `scallop.ts`, and as `diningChair` |
 | `rug`: body `outline` inside; fringe ticks `detail` at both short ends | `definitions/rug.ts` | `fill`, `stroke`, `text`, `icon` | as `diningChair` |
 | `shrub`: scalloped circle `outline` inside | `definitions/shrub.ts` | `fill`, `stroke`, `text`, `icon` | `scallop.ts`, and as `diningChair` |
-| `tree`: inscribed canopy circle `outline` inside; trunk circle `detail` inside | `definitions/tree.ts` | `fill`, `stroke`, `text`, `icon` | as `diningChair` |
+| `tree`: canopy as a ring of lobe `outline` arcs inside, each starting on the one before; trunk circle `hidden` inside | `definitions/tree.ts` | `fill`, `stroke`, `text`, `icon` | as `diningChair` |
 
 `scallop.ts` is a helper with no definition: `scallopedCircle`, a closed path
-of half-circle lobes. `shelves.ts` also exports the shelving pieces
-(`shelving`, `shelfCount`) that `bookcase` and `wallShelf` build on. The item definitions take no new part
+of half-circle lobes. The item definitions take no new part
 names: all use the furniture wrapper's `fill`, `stroke`, `text` and `icon`,
 which SimpleDraw's canvas already layers.
 
-- **`shelves` and `coffeeTable` are redesigns of SimpleDraw types.** SimpleDraw
-  has both as plain boxes. Its registry is keyed by type, so copying either
-  file in replaces SimpleDraw's plain box.
+- **`coffeeTable` is a redesign of a SimpleDraw type.** SimpleDraw has it as
+  a plain box. Its registry is keyed by type, so copying the file in replaces
+  SimpleDraw's plain box. `shelves` draws the same plain box SimpleDraw does.
 - **`shrub` is a concave shape stroked inside**, which SimpleDraw's canvas
   refuses today (SD `routes.ts` 63–69). Copied in, it needs a
   concave inside route there, or is drawn centred until it has one. Its side
   offset here joins neighbouring lobes where the offset circles meet. `plant`'s
   scallop is centred, so it has no such need.
-- **Counts that follow size** (shelf lines, `tvUnit`'s doors, piano keys,
+- **Counts that follow size** (`tvUnit`'s doors, piano keys,
   radiator fins, fringe ticks) are capped at `MAX_COUNT` by each definition.
-  `shelfCount`, `pianoKeys`, `radiatorFins` and `rugTicks` are exported, the
+  `pianoKeys`, `radiatorFins` and `rugTicks` are exported, the
   counts before the cap, so a host can note it.
 
 `compassRose`'s closure is `label-em.ts`. The compass and scale-bar

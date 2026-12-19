@@ -445,7 +445,6 @@ const EXTRA_SIZES: Record<string, ReadonlyArray<[string, number, number]>> = {
   kitchenCabinet: [['1.2 m: two doors', 1.2, 0.6]],
   tvUnit: [['2.4 m: four doors', 2.4, 0.45]],
   uprightPiano: [['long and shallow (3 × 0.3)', 3, 0.3]],
-  shelves: [['deep (0.8 × 0.9)', 0.8, 0.9]],
   bed: [['wide (2 × 2)', 2, 2]],
   washingMachine: [['too small for its icon (0.15 × 0.15)', 0.15, 0.15]],
   tree: [['small (0.3 × 0.3)', 0.3, 0.3]]
