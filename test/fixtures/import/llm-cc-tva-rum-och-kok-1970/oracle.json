@@ -765,7 +765,9 @@
         "absent": true
       },
       "/itemAttributes/fillOpacity": 0,
-      "/itemAttributes/outlinePosition": "inside",
+      "/itemAttributes/outlinePosition": {
+        "absent": true
+      },
       "/itemType": "ellipse",
       "/x": {
         "approx": 2.94,
