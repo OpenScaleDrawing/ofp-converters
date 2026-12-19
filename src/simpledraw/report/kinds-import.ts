@@ -85,6 +85,8 @@ export const IMPORT_KINDS: readonly ImportKind[] = [
   element('stair-from-loop', R, 'staircase whose start leads round in a loop, read as starting on the first level', 'staircases whose start leads round in a loop, read as starting on the first level'),
   file('default-view-missing', R, 'The default view names a view that does not exist; read as absent'),
   element('level-missing', R, 'element names a level that does not exist, read as on the first level', 'elements name a level that does not exist, read as on the first level'),
+  element('stair-to-missing', R, 'staircase arriving at a level that does not exist, read as having no stated rise', 'staircases arriving at a level that does not exist, read as having no stated rise'),
+  element('stair-to-missing-rise', R, 'staircase arriving at a level that does not exist, read as rising by its own rise', 'staircases arriving at a level that does not exist, read as rising by their own rise'),
   element('label-target-placed', R, 'label attached to an element that does not exist, placed at its derived position', 'labels attached to an element that does not exist, placed at their derived position'),
   element('label-target-dropped', R, 'label attached to an element that does not exist, dropped', 'labels attached to an element that does not exist, dropped'),
   element('dimension-target-derived', R, 'dimension of an element that does not exist, drawn between its derived ends', 'dimensions of an element that does not exist, drawn between their derived ends'),

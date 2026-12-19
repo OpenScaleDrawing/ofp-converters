@@ -45,14 +45,17 @@ export function counted (n: number, one: string, many: string): string {
   return `${n} ${n === 1 ? one : many}`
 }
 
-// A backslash, a control character (C0, DEL, C1), a line or paragraph separator,
-// or half a surrogate pair.
-const UNPRINTABLE = /[\\\u0000-\u001f\u007f-\u009f\u2028\u2029]|[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g
+// A backslash, a control character (C0, DEL, C1), a line or paragraph separator, a
+// character that draws nothing or changes the direction text is shown in (zero-width
+// spaces and joiners, direction marks, embeddings, overrides and isolates, the word
+// joiner, invisible operators and the byte order mark), or half a surrogate pair.
+const UNPRINTABLE = /[\\\u0000-\u001f\u007f-\u009f\u2028\u2029\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]|[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g
 const SHORT: Readonly<Record<string, string>> = { '\\': '\\\\', '\n': '\\n', '\r': '\\r', '\t': '\\t' }
 
-// The text with each character that could break a line, or be misread as one that
-// does, written as a JSON string writes it (`\n`, `\u2028`); a backslash is doubled,
-// so the escaped form is never ambiguous. The converter's own wording holds none.
+// The text with each character that could break a line, be misread as one that
+// does, or hide or reorder the text around it, written as a JSON string writes it
+// (`\n`, `\u2028`); a backslash is doubled, so the escaped form is never ambiguous.
+// The converter's own wording holds none.
 export function printable (text: string): string {
   return text.replace(UNPRINTABLE, c => SHORT[c] ?? `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`)
 }

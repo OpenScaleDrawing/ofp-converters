@@ -969,6 +969,9 @@
   "import-kinds/duplicate-walls": {
     "from": 12
   },
+  "import-kinds/extension-not-an-object": {
+    "from": 12
+  },
   "import-kinds/first-id-order": {
     "from": 12
   },
@@ -976,6 +979,9 @@
     "from": 12
   },
   "import-kinds/heads-off-grid": {
+    "from": 12
+  },
+  "import-kinds/ids-no-allowed-character": {
     "from": 12
   },
   "import-kinds/label-stair-ambiguous": {
@@ -993,13 +999,22 @@
   "import-kinds/losses": {
     "from": 12
   },
+  "import-kinds/nested-too-deeply": {
+    "from": 12
+  },
   "import-kinds/repair-tolerances": {
+    "from": 12
+  },
+  "import-kinds/repairs-counted-once": {
     "from": 12
   },
   "import-kinds/repairs-keep-the-element": {
     "from": 12
   },
   "import-kinds/repairs-unsettled": {
+    "from": 12
+  },
+  "import-kinds/rings-closed": {
     "from": 12
   },
   "import-kinds/rooms": {

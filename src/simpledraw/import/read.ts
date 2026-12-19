@@ -9,8 +9,9 @@ import { readFileResidue, type FileResidue, type IgnoredEntry, type IgnoredPart 
 import { GUARDED_KEYS, entryKey, guardFingerprint } from '../sections/envelope.ts'
 
 // Why a file was refused, as the report names it: not JSON, JSON that is not an
-// object (what it is instead), or an object with no version string.
-export type Refusal = { kind: 'not-json' } | { kind: 'not-an-object', is: string } | { kind: 'no-version' }
+// object (what it is instead), an object with no version string, or a value nested
+// more deeply than the converter reads.
+export type Refusal = { kind: 'not-json' } | { kind: 'not-an-object', is: string } | { kind: 'no-version' } | { kind: 'value', reason: string }
 
 export class OfpRefusedError extends Error {
   readonly refusal: Refusal
@@ -21,6 +22,28 @@ export class OfpRefusedError extends Error {
 }
 
 const BOM = '\uFEFF'
+
+// How deeply the converter reads nested values. Its walks of a file are recursive,
+// and the deepest a floor plan needs is a handful; far deeper, a walk would run out
+// of stack, so such a file is refused before any is made.
+export const MAX_DEPTH = 256
+
+// How deeply a JSON value nests: 1 for a value that holds no other.
+function depthOf (v: Json): number {
+  let deepest = 0
+  const stack: [Json, number][] = [[v, 1]]
+  while (stack.length > 0) {
+    const [x, d] = stack.pop()!
+    if (d > deepest) deepest = d
+    if (Array.isArray(x)) for (const y of x) stack.push([y, d + 1])
+    else if (isJsonObject(x)) for (const y of Object.values(x)) stack.push([y, d + 1])
+  }
+  return deepest
+}
+
+function checkDepth (v: Json): void {
+  if (depthOf(v) > MAX_DEPTH) throw new OfpRefusedError(`the file nests values more than ${MAX_DEPTH} deep`, { kind: 'value', reason: `values nested more than ${MAX_DEPTH} deep` })
+}
 
 // What a JSON value that is not an object is, in words.
 const whatJson = (v: Json): string =>
@@ -38,6 +61,7 @@ export function parseOfp (input: string | Uint8Array): JsonObject {
     throw new OfpRefusedError(`the data is not JSON (${(e as Error).message})`, { kind: 'not-json' })
   }
   if (!isJsonObject(doc)) throw new OfpRefusedError('the data is not a JSON object', { kind: 'not-an-object', is: whatJson(doc) })
+  checkDepth(doc)
   return doc
 }
 
@@ -66,8 +90,10 @@ export interface ReadOfp {
 }
 
 // The file as read. Refused, as OFP's reader rules require, only when it is not a
-// JSON object or has no `openfloorplan` version string.
+// JSON object or has no `openfloorplan` version string; and, as the converter's
+// own limit, when it nests values too deeply to read.
 export function readOfp (input: string | Uint8Array | JsonObject): ReadOfp {
+  if (!(typeof input === 'string' || input instanceof Uint8Array)) checkDepth(input)
   const asRead = typeof input === 'string' || input instanceof Uint8Array ? parseOfp(input) : clone(input)
   if (typeof asRead.openfloorplan !== 'string') throw new OfpRefusedError('the file has no openfloorplan version string', { kind: 'no-version' })
   const doc = clone(asRead)

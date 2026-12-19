@@ -6,11 +6,12 @@
 // wording change in the validator cannot change what is repaired. In order:
 //
 // 1. the top level: a list that is not a list is read as absent; an entry that is
-//    not an object, or has no usable id, is dropped; reserved-namespace tags OFP
-//    says to ignore are removed;
-// 2. ids: characters OFP does not allow become `_`, in the id and every reference;
-//    a later element with an id already used is noted (references resolve to the
-//    first, in OFP's list order);
+//    not an object, or whose id is not a string of at least one character, is
+//    dropped; reserved-namespace tags OFP says to ignore are removed;
+// 2. ids: characters OFP does not allow become `_`, in the id and every reference,
+//    even where that leaves no other character; a later element with an id already
+//    used, by the file or by a rename, is noted (references resolve to the first,
+//    in OFP's list order);
 // 3. each element on its own: unknown values read as OFP says, required properties
 //    checked, invalid sub-objects and optional properties removed;
 // 4. until nothing changes: references resolved, with OFP's cascades; rings that
@@ -65,8 +66,7 @@ const LISTS: readonly string[] = FIRST_ID_ORDER
 const ELEMENT_LISTS: readonly string[] = LISTS.filter(l => l !== 'views' && l !== 'levels')
 const DEF_OF: Readonly<Record<string, string>> = { ...ELEMENT_DEFS, views: 'view', levels: 'level' }
 
-// The characters an OFP id may hold.
-const ID_CHAR = /[A-Za-z0-9_$.-]/
+// A character an OFP id may not hold.
 const BAD_ID_CHARS = /[^A-Za-z0-9_$.-]/g
 
 // Leaf properties: what a doorway may not have, and what an opening read as a
@@ -163,6 +163,9 @@ function requiredOf (def: string, el: JsonObject): string[] {
 
 const valid = (pointer: string, v: Json): boolean => validateAt(pointer, v).length === 0
 
+// The repairs whose line counts references, not elements.
+const COUNTS_REFERENCES: ReadonlySet<string> = new Set(['reference-wrong-type', 'reference-missing'])
+
 // ---- The repairs ---------------------------------------------------------------------
 
 class Repairer {
@@ -172,6 +175,8 @@ class Repairer {
   // Later elements with an id already used: OFP gives each a new id, so no
   // reference resolves to one, even once the first is dropped.
   readonly later = new Set<JsonObject>()
+  // Each line and element already noted.
+  private readonly said = new Set<string>()
 
   readonly doc: JsonObject
   readonly asRead: JsonObject
@@ -194,7 +199,14 @@ class Repairer {
     return { list, index, ...(id !== undefined ? { id } : {}) }
   }
 
+  // A line counts what its noun names. Where that is the element, an element found
+  // twice for the same line is noted once; a line about references counts each.
   note (key: string, refs: RefAt[], extra: { list?: string, detail?: string } = {}): void {
+    if (!COUNTS_REFERENCES.has(key)) {
+      const said = JSON.stringify([key, extra.detail ?? null, refs.map(r => [r.list, r.index])])
+      if (this.said.has(said)) return
+      this.said.add(said)
+    }
     this.found.push({ key, refs, ...extra })
   }
 
@@ -223,11 +235,14 @@ class Repairer {
           this.dropAt(list, i, 'missing-property', `not an element (${whatValue(el)})`)
           continue
         }
-        if (!isString(el.id) || el.id === '' || ![...el.id].some(ch => ID_CHAR.test(ch))) this.dropAt(list, i, 'missing-property', 'missing a required property (id)')
+        if (!isString(el.id) || el.id === '') this.dropAt(list, i, 'missing-property', 'missing a required property (id)')
       }
     }
     if (Object.hasOwn(this.doc, 'defaultView') && !isString(this.doc.defaultView)) delete this.doc.defaultView
     for (const k of ['metadata', 'extensions']) if (Object.hasOwn(this.doc, k) && !isJsonObject(this.doc[k])) delete this.doc[k]
+    // An extension that is not an object is read as absent. Its line comes from
+    // what the import does not carry.
+    if (isJsonObject(this.doc.extensions)) for (const [ns, v] of Object.entries(this.doc.extensions)) if (!isJsonObject(v)) delete this.doc.extensions[ns]
     if (isJsonObject(this.doc.metadata)) {
       for (const p of Object.keys(this.doc.metadata)) {
         const at = `/$defs/metadata/properties/${p}`
@@ -528,9 +543,11 @@ class Repairer {
             this.note('level-missing', [this.ref(list, i)])
             changed = true
           }
+          // A staircase arriving at no level rises by its own `rise`, else by none
+          // the file states.
           if (Object.hasOwn(el, 'to') && resolves(el.to, ['levels'], list, i) === 'missing') {
             delete el.to
-            this.note('level-missing', [this.ref(list, i)])
+            this.note(isNumber(el.rise) ? 'stair-to-missing-rise' : 'stair-to-missing', [this.ref(list, i)])
             changed = true
           }
         }
@@ -615,15 +632,18 @@ class Repairer {
     return changed
   }
 
-  // Rings that repeat their first point lose the repeated point.
+  // Rings that repeat their first point at the end lose the repeated point, each
+  // time it is repeated, while three points remain.
   rings (): boolean {
     let changed = false
+    const repeats = (ring: Json[]): boolean => {
+      const a = ring[0]
+      const b = ring[ring.length - 1]
+      return ring.length >= 4 && isPoint(a) && isPoint(b) && a[0] === b[0] && a[1] === b[1]
+    }
     const close = (ring: Json | undefined): boolean => {
-      if (!Array.isArray(ring) || ring.length < 4 || !isPoint(ring[0]) || !isPoint(ring[ring.length - 1])) return false
-      const a = ring[0] as number[]
-      const b = ring[ring.length - 1] as number[]
-      if (a[0] !== b[0] || a[1] !== b[1]) return false
-      ring.pop()
+      if (!Array.isArray(ring) || !repeats(ring)) return false
+      while (repeats(ring)) ring.pop()
       return true
     }
     const polygon = (p: Json | undefined): boolean => {

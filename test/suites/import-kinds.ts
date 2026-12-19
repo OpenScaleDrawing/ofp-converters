@@ -255,6 +255,112 @@ export default function suite (): Case[] {
       }
     },
     {
+      // An id with no character OFP allows is renamed as OFP says, each character
+      // becoming `_`, never dropped. Where renames clash, the later element is the
+      // duplicate and references resolve to the first.
+      id: 'import-kinds/ids-no-allowed-character',
+      run (c) {
+        const wall = (id: string, y: number): JsonObject => ({ id, start: [0, y], end: [4, y], leftWidth: 0.1, rightWidth: 0.1 })
+        const r = importOfp(ofpFile({
+          walls: [wall('北壁', 0), wall('東壁', 2), wall('стена', 4)],
+          openings: [{ id: '玄関', wall: '北壁', kind: 'door', position: 1, width: 0.8 }]
+        }))
+        if (!r.ok) fail(`the import failed: ${r.reason}`)
+        same('nothing dropped', r.notes.droppedElements, [])
+        const named = (key: string): string[] => r.notes.repairs.filter(x => x.key === key).flatMap(x => x.refs.map(y => y.id ?? ''))
+        same('renamed', named('id-characters'), ['北壁', '東壁', 'стена', '玄関'])
+        // 北壁 and 東壁 both become __, and 玄関 too.
+        same('given a new id', named('duplicate-id'), ['東壁', '玄関'])
+        const data = r.simpledraw.data as JsonObject
+        same('walls written', ((data.lines ?? []) as JsonObject[]).filter(l => l.lineType !== 'line').length, 3)
+        same('doors written', ((data.lineItems ?? []) as JsonObject[]).length, 1)
+        c.count(5)
+      }
+    },
+    {
+      // A repair line counts what its noun names: an element found twice for one
+      // line is counted and listed once; a line about references counts each. A
+      // staircase arriving at a level that does not exist has no stated rise, or
+      // rises by its own `rise`; it is not on the first level.
+      id: 'import-kinds/repairs-counted-once',
+      run (c) {
+        const segments = [{ type: 'flight', risers: 10, length: 2.5 }]
+        const r = importOfp(ofpFile({
+          walls: [
+            { id: 'w-1', start: [0, 0], end: [4, 0], leftWidth: 0.1, rightWidth: 0.1, material: { material: 5 }, leftFinish: { color: 7 } },
+            { id: 'w-2', start: [0, 3], end: [4, 3], leftWidth: 0.1, rightWidth: 0.1, connections: [{ at: 'start', to: 'o-1' }, { at: 'end', to: 'o-1' }] }
+          ],
+          openings: [{ id: 'o-1', wall: 'w-1', kind: 'door', position: 1, width: 0.8 }],
+          stairs: [
+            { id: 's-1', from: 'nowhere', to: 'nowhere', start: [0, 5], direction: 0, width: 1, segments },
+            { id: 's-2', to: 'nowhere', rise: 2.6, start: [3, 5], direction: 0, width: 1, segments }
+          ]
+        }))
+        if (!r.ok) fail(`the import failed: ${r.reason}`)
+        const block = r.report.sections.find(x => x.title === 'Repaired')?.lines.map(l => `${l.text}: ${(l.ids ?? []).join(' ')}`) ?? []
+        for (const want of [
+          '1 wall with an invalid finish, the finish dropped: w-1',
+          '2 references to an element of the wrong type, treated as missing: w-2 w-2',
+          '1 element names a level that does not exist, read as on the first level: s-1',
+          '1 staircase arriving at a level that does not exist, read as having no stated rise: s-1',
+          '1 staircase arriving at a level that does not exist, read as rising by its own rise: s-2'
+        ]) check(block.includes(want), `no line ${show(want)} in ${show(block)}`)
+        c.count(5)
+      }
+    },
+    {
+      // Another tool's extension that is not an object is read as absent, a repair
+      // of the file, not a problem the converter should have repaired.
+      id: 'import-kinds/extension-not-an-object',
+      run (c) {
+        const r = importOfp(ofpFile({ walls: [{ id: 'w-1', start: [0, 0], end: [4, 0], leftWidth: 0.1, rightWidth: 0.1 }], extensions: { other: 5, kept: { a: 1 } } }))
+        if (!r.ok) fail(`the import failed: ${r.reason}`)
+        same('problems', r.notes.problems, [])
+        same('repaired', r.report.sections.find(x => x.title === 'Repaired')?.lines.map(l => l.text), ['The file\'s extensions.other is not a value OFP 0.0.1 allows there; read as absent'])
+        same('lost', r.report.sections.find(x => x.title === 'Lost')?.lines.map(l => l.text), ['The file\'s extensions from other tools (kept)'])
+        c.count(3)
+      }
+    },
+    {
+      // A file nesting values more deeply than the converter reads is refused in its
+      // own words, never by running out of stack. The version, metadata and `x` take
+      // three levels; each bracket one more.
+      id: 'import-kinds/nested-too-deeply',
+      run (c) {
+        const nested = (brackets: number): string => `{"openfloorplan":"0.0.1","metadata":{"x":${'['.repeat(brackets)}${']'.repeat(brackets)}}}`
+        same('256 deep', importOfp(nested(254)).ok, true)
+        for (const n of [255, 100000]) {
+          const r = importOfp(nested(n))
+          check(!r.ok, `${n + 2} deep was imported`)
+          same(`${n + 2} deep`, r.report.sections.map(x => [x.title, x.lines.map(l => l.text)]), [['Refused', ['The file holds a value the converter cannot carry (values nested more than 256 deep); no SimpleDraw file was written']]])
+        }
+        c.count(3)
+      }
+    },
+    {
+      // Outlines that repeat their first point at the end: the repeat dropped each
+      // time it is repeated, so a triangle written with four points, an outline
+      // closed twice, and an outline and its hole both closed are each kept. The
+      // line names the elements repaired.
+      id: 'import-kinds/rings-closed',
+      run (c) {
+        const square = [[0, 0], [4, 0], [4, 4], [0, 4]]
+        const r = importOfp(ofpFile({
+          areas: [
+            { id: 'a-open', polygon: { outer: square } },
+            { id: 'a-twice', polygon: { outer: [[0, 0], [2, 0], [2, 2], [0, 0], [0, 0]] } },
+            { id: 'a-triangle', polygon: { outer: [[0, 0], [2, 0], [2, 2], [0, 0]] } },
+            { id: 'a-hole', polygon: { outer: [...square, [0, 0]], holes: [[[1, 1], [2, 1], [2, 2], [1, 1]]] } }
+          ]
+        }))
+        if (!r.ok) fail(`the import failed: ${r.reason}`)
+        same('nothing dropped', r.notes.droppedElements, [])
+        const line = r.report.sections.find(x => x.title === 'Repaired')?.lines.find(l => l.text.includes('repeat their first point'))
+        same('the line', line && [line.text, line.ids], ['3 outlines that repeat their first point at the end, the repeated point dropped', ['a-twice', 'a-triangle', 'a-hole']])
+        c.count(2)
+      }
+    },
+    {
       // A later opening with an id already used has no residue that applies, so its
       // head is lowered like any other tool's; and a wall it names resolves to the
       // first wall with that id, never to a later one standing in for it.
