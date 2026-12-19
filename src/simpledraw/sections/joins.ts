@@ -132,6 +132,38 @@ function cut (w: Line, we: End, n: Line, ne: End): { square: boolean, adjustment
   return { square, adjustments }
 }
 
+// A grid of square cells over the plan, so that finding the walls near a point, or
+// the ends at it, costs what is near it rather than the whole plan. Something whose
+// box covers more than MAX_CELLS cells is kept aside and always offered.
+const CELL = 1
+const MAX_CELLS = 4096
+class Grid<T> {
+  private readonly cells = new Map<string, T[]>()
+  private readonly wide: T[] = []
+  private readonly order = new Map<T, number>()
+  add (item: T, x0: number, y0: number, x1: number, y1: number): void {
+    this.order.set(item, this.order.size)
+    const [i0, j0, i1, j1] = [Math.floor(x0 / CELL), Math.floor(y0 / CELL), Math.floor(x1 / CELL), Math.floor(y1 / CELL)]
+    if (!Number.isFinite(i0 + j0 + i1 + j1) || (i1 - i0 + 1) * (j1 - j0 + 1) > MAX_CELLS) { this.wide.push(item); return }
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+      const k = `${i},${j}`
+      const list = this.cells.get(k)
+      if (list) list.push(item)
+      else this.cells.set(k, [item])
+    }
+  }
+  // Everything whose box may hold the point (and its neighbouring cells, for a
+  // tolerance smaller than a cell), each once, in the order added.
+  near (p: Vec, around = false): T[] {
+    const [i, j] = [Math.floor(p[0] / CELL), Math.floor(p[1] / CELL)]
+    const found = new Set<T>(this.wide)
+    if (Number.isFinite(i + j)) {
+      for (let di = around ? -1 : 0; di <= (around ? 1 : 0); di++) for (let dj = around ? -1 : 0; dj <= (around ? 1 : 0); dj++) for (const x of this.cells.get(`${i + di},${j + dj}`) ?? []) found.add(x)
+    } else for (const list of this.cells.values()) for (const x of list) found.add(x)
+    return [...found].sort((a, b) => this.order.get(a)! - this.order.get(b)!)
+  }
+}
+
 export function wallJoins (file: JsonObject): Joins {
   const lines = linesOf(file)
   const byPoint = new Map<string, { line: Line, end: End }[]>()
@@ -187,7 +219,17 @@ export function wallJoins (file: JsonObject): Joins {
     }
   }
 
-  // Unshared ends: a T first.
+  // Unshared ends: a T first. Each wall, and each plain line with width, is found
+  // from the cells its segment's box covers, widened by its wider side and the T
+  // tolerance.
+  const reach = (h: Line): [number, number, number, number] => {
+    const m = Math.max(h.left, h.right) + T_TOLERANCE + LENGTH_EPSILON
+    return [Math.min(h.start[0], h.end[0]) - m, Math.min(h.start[1], h.end[1]) - m, Math.max(h.start[0], h.end[0]) + m, Math.max(h.start[1], h.end[1]) + m]
+  }
+  const wallGrid = new Grid<Line>()
+  for (const h of walls) wallGrid.add(h, ...reach(h))
+  const lineGrid = new Grid<Line>()
+  for (const h of lines) if (!h.wall && (h.left > 0 || h.right > 0)) lineGrid.add(h, ...reach(h))
   const taken = new Set<string>()
   for (const { w, e } of unshared) {
     const p = at(w, e)
@@ -202,7 +244,7 @@ export function wallJoins (file: JsonObject): Joins {
     }
     let host: Line | undefined
     let best = Infinity
-    for (const h of walls) {
+    for (const h of wallGrid.near(p)) {
       const d = within(h)
       if (d !== undefined && d < best) { best = d; host = h }
     }
@@ -211,7 +253,7 @@ export function wallJoins (file: JsonObject): Joins {
       taken.add(`${w.id}:${e}`)
       continue
     }
-    if (lines.some(h => !h.wall && (h.left > 0 || h.right > 0) && within(h) !== undefined)) {
+    if (lineGrid.near(p).some(h => within(h) !== undefined)) {
       corners.add(w.id)
       taken.add(`${w.id}:${e}`)
     }
@@ -222,8 +264,10 @@ export function wallJoins (file: JsonObject): Joins {
   // end could pair with more than one, which SimpleDraw draws is not known: every
   // end there is reported, and none is joined.
   const ends = lines.flatMap(l => (l.wall ? ENDS.filter(e => shared(l, e) === 1).map(e => ({ l, e })) : []))
+  const endGrid = new Grid<{ l: Line, e: End }>()
+  for (const o of ends) { const q = at(o.l, o.e); endGrid.add(o, q[0], q[1], q[0], q[1]) }
   const free = (o: { l: Line, e: End }): boolean => !taken.has(`${o.l.id}:${o.e}`)
-  const partners = (w: Line, e: End): { l: Line, e: End }[] => ends.filter(o => o.l !== w && free(o) && distance(at(o.l, o.e), at(w, e)) <= POINT_SHARING &&
+  const partners = (w: Line, e: End): { l: Line, e: End }[] => endGrid.near(at(w, e), true).filter(o => o.l !== w && free(o) && distance(at(o.l, o.e), at(w, e)) <= POINT_SHARING &&
     (o.l.zero || w.zero || !parallel(w.dir!, o.l.dir!)))
   for (const { w, e } of unshared) {
     if (taken.has(`${w.id}:${e}`)) continue

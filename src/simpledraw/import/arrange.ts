@@ -156,8 +156,10 @@ function removeTwists (doc: JsonObject, mayFlip: (index: number) => boolean): vo
     n++
   }
   const roots: JsonObject[] = []
+  const byComponent: JsonObject[][] = Array.from({ length: n }, () => [])
+  for (const w of corners.keys()) byComponent[component.get(w)!].push(w)
   for (let k = 0; k < n; k++) {
-    const members = [...corners.keys()].filter(w => component.get(w) === k)
+    const members = byComponent[k]
     const fixed = members.filter(w => !mayFlip(index.get(w)!))
     roots.push(...(fixed.length > 0 ? fixed : [members.sort(byId)[0]]))
   }
@@ -227,7 +229,8 @@ function joinWalls (doc: JsonObject, lines: ArrangeLine[]): void {
   walls.forEach((w, index) => { if (isString(w.id) && !first.has(w.id)) first.set(w.id, { el: w, index }) })
   // The ends each corner names, and how many corners name each end.
   const cornerEnds = new Map<string, number>()
-  const key = (w: JsonObject, e: End): string => `${walls.indexOf(w)}:${e}`
+  const place = new Map<JsonObject, number>(walls.map((w, i) => [w, i]))
+  const key = (w: JsonObject, e: End): string => `${place.get(w)!}:${e}`
   const corners: { a: JsonObject, ae: End, b: JsonObject, be: End, by: number }[] = []
   const seen = new Set<string>()
   walls.forEach((w, i) => {
