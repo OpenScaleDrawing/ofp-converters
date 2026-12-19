@@ -1115,7 +1115,7 @@ the arguments and the input and recognises its format by content (`openfloorplan
 present: OFP; an object with `data`: SimpleDraw), never by name, except that a
 `.zip` name or a zip archive's first bytes is refused as a format this version does
 not read. An input neither format is refused with no report, since there is no
-conversion to report on; `--from` makes it one, which then refuses with a report.
+conversion to report on; with `--from` it is converted as that format, and gets a report.
 `outputs.ts` names the output and its report, checks before converting that neither
 is the input and that neither exists (unless `--force`), and writes with the
 exclusive flag, so a file that appears meanwhile is still not replaced. A refused
