@@ -9,31 +9,37 @@ export type { Report } from './simpledraw/report/format.ts'
 export { ConversionRefused } from './simpledraw/export.ts'
 
 // What a conversion's input and output are called in its report: the source's
-// base name, or "input" when none is given. An import's output drops `.json`, then
-// `.ofp`, and adds `.json`; when that would be the input's own name, it is
-// `<name>.simpledraw.json` instead.
-const exportNames = (sourceName = 'input'): { input: string, output: string } => {
-  const input = baseName(sourceName)
-  return { input, output: `${input.replace(/\.json$/i, '')}.ofp.json` }
-}
-const importNames = (sourceName = 'input'): { input: string, output: string } => {
+// base name, or "input" when none is given. An export's output drops `.json` and
+// adds `.ofp.json`. An import's output drops `.json`, then `.ofp`, and adds `.json`;
+// when that would be the input's own name, it is `<name>.simpledraw.json` instead.
+// A caller that writes the output under another name (the command line's `--out`)
+// gives it as `outputName`.
+export const exportOutputName = (sourceName = 'input'): string => `${baseName(sourceName).replace(/\.json$/i, '')}.ofp.json`
+export const importOutputName = (sourceName = 'input'): string => {
   const input = baseName(sourceName)
   const name = input.replace(/\.json$/i, '').replace(/\.ofp$/i, '')
   const output = `${name}.json`
-  return { input, output: output.toLowerCase() === input.toLowerCase() ? `${name}.simpledraw.json` : output }
+  return output.toLowerCase() === input.toLowerCase() ? `${name}.simpledraw.json` : output
+}
+const names = (sourceName: string | undefined, output: string): { input: string, output: string } =>
+  ({ input: baseName(sourceName ?? 'input'), output: baseName(output) })
+
+export interface ConvertOptions {
+  sourceName?: string
+  outputName?: string
 }
 
 export const simpledraw = {
   // Throws ConversionRefused, with its report, for a file it does not convert.
-  toOfp (input: string | Json, options: { sourceName?: string } = {}): { ofp: JsonObject, bytes: Uint8Array, report: Report, reportText: string, checkedSha256: string } {
-    const r = toOfpWithReport(input, { names: exportNames(options.sourceName) })
+  toOfp (input: string | Json, options: ConvertOptions = {}): { ofp: JsonObject, bytes: Uint8Array, report: Report, reportText: string, checkedSha256: string } {
+    const r = toOfpWithReport(input, { names: names(options.sourceName, options.outputName ?? exportOutputName(options.sourceName)) })
     return { ofp: r.ofp, bytes: r.bytes, report: r.report, reportText: r.reportText, checkedSha256: r.checkedSha256 }
   },
 
-  fromOfp (input: string | Uint8Array, options: { sourceName?: string } = {}):
+  fromOfp (input: string | Uint8Array, options: ConvertOptions = {}):
   { ok: true, simpledraw: JsonObject, text: string, report: Report, reportText: string } |
   { ok: false, reason: string, report: Report, reportText: string } {
-    const r = importOfp(input, { names: importNames(options.sourceName) })
+    const r = importOfp(input, { names: names(options.sourceName, options.outputName ?? importOutputName(options.sourceName)) })
     if (!r.ok) return { ok: false, reason: r.reason, report: r.report, reportText: r.reportText }
     return { ok: true, simpledraw: r.simpledraw, text: r.text, report: r.report, reportText: r.reportText }
   }

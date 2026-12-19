@@ -13,6 +13,9 @@
     "url": "https://github.com/OpenScaleDrawing/ofp-converters/issues"
   },
   "homepage": "https://github.com/OpenScaleDrawing/ofp-converters#readme",
+  "bin": {
+    "ofp-convert": "dist/cli/main.js"
+  },
   "engines": {
     "node": ">=22.18"
   },
@@ -25,6 +28,7 @@
     "test:core": "node test/gate.ts --through 15",
     "scope": "node tools/scope-from-kinds.ts",
     "manifest": "node tools/manifest.ts",
+    "write-outputs": "node tools/write-outputs.ts",
     "gen:types": "node tools/gen-types.ts"
   },
   "devDependencies": {
