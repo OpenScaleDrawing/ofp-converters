@@ -21,8 +21,43 @@ export interface Placement { origin: Vec, rotation: number, mirror: boolean }
 export type DashName = 'solid' | 'dotted' | 'dashed' | 'longDash' | 'dashDot'
   | 'dashDotDot' | 'sparseDotted' | 'longDashShortDash'
 
-export interface StrokePaint { color: string, width: number, dash: DashName }
-export interface FillPaint { color: string }
+/** Which side of the drawn geometry a stroke's ink sits on, where the shape
+ *  has an inside (closed shapes and arcs; an arc's inside is towards its
+ *  centre). Absent: centred. */
+export type StrokeSide = 'inside' | 'centered' | 'outside'
+/** What a line is, in a symbol drawn by role: the object's outline, a detail
+ *  inside it, a hidden line (dashed by meaning), or a drafting mark. */
+export type StrokeRole = 'outline' | 'detail' | 'hidden' | 'mark'
+/** What a fill is, in a symbol drawn by role: solid ink, or the page's ground. */
+export type FillRole = 'ink' | 'ground'
+/** A line's weight, in a symbol drawn by role: `nominal` is the paint's width;
+ *  `fine` and `ultraFine` are thinner. */
+export type Weight = 'nominal' | 'fine' | 'ultraFine'
+
+export interface StrokePaint {
+  color: string
+  width: number
+  dash: DashName
+  /** Where the ink sits. The geometry is the measured shape; a writer moves
+   *  the line in or out by half the width it draws (`offsetForSide`). */
+  side?: StrokeSide
+  /** What the line is, for a renderer that restyles by meaning. */
+  role?: StrokeRole
+  /** Its weight, with `role`. */
+  weight?: Weight
+  /** The pen belongs to the artwork (a pictogram's): its width is drawn as
+   *  given, not from the paint's width. */
+  artwork?: true
+  /** The line draws a fill of this role: a filled ring drawn as one line as
+   *  wide as the ring, or the outline that shows a fill when the paint has no
+   *  fill colour. */
+  fillRole?: FillRole
+}
+export interface FillPaint {
+  color: string
+  /** What the fill is, for a renderer that restyles by meaning. */
+  role?: FillRole
+}
 
 /** What a primitive is, for callers that style or test parts separately.
  *  The list is final: later symbols use only names already here, so a caller's
@@ -90,6 +125,8 @@ export interface TextPrimitive {
   anchor: 'start' | 'middle' | 'end'
   rotation: number
   color: string
+  /** Set on text drawn by role. */
+  role?: 'label'
 }
 
 export type ShapePrimitive = LinePrimitive | PolylinePrimitive | ArcPrimitive
@@ -169,25 +206,35 @@ export interface Note {
 export interface SymbolPaint {
   /** Default '#000000'. */
   stroke?: string
-  /** Filled parts (solid door leaves). null: none; each filled part is then
-   *  stroked instead, so it still shows. Default '#000000'. */
+  /** Filled parts of openings, stairs, the compass and the scale bar (solid
+   *  door leaves, the compass's quarters). null: none; each filled part is
+   *  then stroked instead, so it still shows. Item symbols ignore it: their
+   *  solid parts are drawn in `stroke`. Default '#000000'. */
   fill?: string | null
   /** The page colour. It never fills a leaf or a pane. It is the stroke of
-   *  lines drawn over a filled leaf, and the default stroke of an opening's
-   *  parts over the wall fill. Passed through unchanged (a CSS variable with
-   *  a fallback works). null: none; lines over a filled leaf are then
-   *  omitted, and parts over the wall fill take the stroke colour. Default
-   *  '#ffffff'. */
+   *  lines drawn over a filled leaf, the default stroke of an opening's parts
+   *  over the wall fill, and the fill of parts that show the ground (the
+   *  compass's disc, the scale bar's background). Passed through unchanged
+   *  (a CSS variable with a fallback works). null: none; lines over a filled
+   *  leaf are then omitted, ground parts are not filled, and parts over the wall
+   *  fill take the stroke colour. Default '#ffffff'. */
   background?: string | null
   /** Stroke colour of an opening's parts over the wall fill (`leafInWall`,
    *  `slideArrowInWall`, `paneInWall`). Default: `background`. A caller whose
    *  wall has another fill, or none, passes a colour that shows on it. */
   inWall?: string | null
-  /** Line width in metres. Default per symbol. No position depends on it. */
+  /** Line width in metres. Default per symbol. No position in an opening, a
+   *  stair, the compass or the scale bar depends on it. An item's may: a
+   *  toilet's pan is drawn half of it in from its measured edge, and a writer
+   *  draws an inside or outside line half of it in or out. */
   width?: number
   /** Applies to the symbol's ordinary lines. Lines dashed by meaning stay
    *  dashed whatever this says. Default 'solid'. */
   dash?: DashName
+  /** Item symbols only: where every outline of a closed shape sits, in place
+   *  of the symbol's own choice. Other lines, and other symbols, keep theirs.
+   *  Default: the symbol's. */
+  side?: StrokeSide
 }
 
 // ---------------------------------------------------------------------------
@@ -252,6 +299,50 @@ export interface OfpStairInput {
   width: number
   /** At most 1000 are drawn. */
   segments: readonly OfpStairSegment[]
+}
+
+/** A compass (OFP 11.1). `position` is not an input: the caller places the
+ *  drawing at it. */
+export interface OfpCompassInput {
+  /** The diameter of the circle the symbol fits in. */
+  size: number
+  /** 'rose' (default) | 'arrow'. Another value draws the rose, noted. */
+  symbol?: string
+  /** The file's `metadata.northAngle`, OFP degrees clockwise; null when the
+   *  file has none (north unknown). */
+  northAngle: number | null
+}
+
+/** An item (OFP 18). `position`, `rotation`, `mirror` and `name` are not
+ *  inputs: the caller places the drawing and labels it. */
+export interface OfpItemInput {
+  /** A type from OFP 18.1. Any other draws the item's rectangle, noted
+   *  `unknown-type`; `other` draws the rectangle with no note. */
+  type: string
+  /** Size across, in metres. */
+  width: number
+  /** Size front to back, in metres. */
+  depth: number
+}
+
+/** OpenFloorPlan's display units (OFP 3.2). */
+export type LengthUnit = 'm' | 'cm' | 'mm' | 'ft' | 'in' | 'ftIn'
+
+/** A scale bar (OFP 11.2). `position` is not an input: the caller places the
+ *  drawing at it. */
+export interface OfpScaleBarInput {
+  /** The bar's length along x. */
+  length: number
+  /** Default 4. */
+  divisions?: number
+  /** Labels are in `units ?? displayUnits ?? 'm'`; an unknown value of
+   *  either is skipped to the next, noted. */
+  units?: string
+  /** The file's top-level `displayUnits`. */
+  displayUnits?: string
+  /** The caller's own labels, one per division boundary (`divisions + 1`,
+   *  at most 1001); otherwise they are formatted. */
+  labels?: readonly string[]
 }
 
 // ---------------------------------------------------------------------------

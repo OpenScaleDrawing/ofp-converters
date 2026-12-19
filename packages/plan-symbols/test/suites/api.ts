@@ -9,11 +9,16 @@ const EXPORTS = [
   'DASH_PATTERNS',
   'NOTE_CODES',
   'drawDoor',
+  'drawOfpCompass',
+  'drawOfpItem',
   'drawOfpOpening',
+  'drawOfpScaleBar',
   'drawOfpStair',
   'drawStair',
   'drawWindow',
   'drawingBounds',
+  'formatScaleBarLabels',
+  'offsetForSide',
   'writeSvgDocument',
   'writeSvgFragment'
 ]

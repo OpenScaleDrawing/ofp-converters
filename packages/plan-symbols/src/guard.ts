@@ -30,6 +30,11 @@ export class Report {
     else seen.count++
   }
 
+  /** Forgets the causes noted so far: what they capped is not drawn. */
+  dropCaps (): void {
+    this.capCauses.clear()
+  }
+
   /** The notes, with the one `count-capped` note last. */
   finish (): Note[] {
     const out = [...this.notes]

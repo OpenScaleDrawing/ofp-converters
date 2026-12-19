@@ -1,19 +1,22 @@
-// Writes review/index.html: every opening and staircase the review needs,
-// each drawn at line widths 0.005, 0.01 and 0.02 m, once with 1 px lines that
-// do not scale, and (openings) once inside a dark wall band, with its
-// OpenFloorPlan input and notes beside it. For a person to look at; CI keeps
-// it as an artefact.
+// Writes review/index.html: every opening, staircase, item, compass and scale
+// bar the review needs, each drawn at line widths 0.005, 0.01 and 0.02 m, once
+// with 1 px lines that do not scale, and once inside a dark wall band
+// (openings) or with no fill and no background (compasses and scale bars),
+// with its OpenFloorPlan input and notes beside it. For a person to look at;
+// CI keeps it as an artefact.
 
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
-  drawingBounds, drawOfpOpening, drawOfpStair, writeSvgDocument, writeSvgFragment
+  drawingBounds, drawOfpCompass, drawOfpItem, drawOfpOpening, drawOfpScaleBar, drawOfpStair, writeSvgDocument, writeSvgFragment
 } from '../src/index.ts'
 import type {
-  Bounds, OfpOpeningInput, OfpStairInput, OfpStairSegment, Placement, StairDrawing, SymbolDrawing, SymbolPaint
+  Bounds, OfpCompassInput, OfpItemInput, OfpOpeningInput, OfpScaleBarInput, OfpStairInput, OfpStairSegment, Placement, StairDrawing, SymbolDrawing, SymbolPaint
 } from '../src/index.ts'
+import { ITEM_TYPES } from '../src/ofp/items.ts'
 import { placePoint } from '../src/svg.ts'
+import { TYPICAL } from '../test/lib/items.ts'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const outDir = path.join(root, 'review')
@@ -247,7 +250,7 @@ const stairs: StairRow[] = [
   stair('F L L F with the last flight 1.8 m wide', 0.9, [F, SL, SL, { ...F, width: 1.8 }])
 ]
 
-function placedBox (d: StairDrawing, placement: Placement | undefined): Bounds | null {
+function placedBox (d: { bounds: Bounds | null }, placement: Placement | undefined): Bounds | null {
   if (d.bounds === null || placement === undefined) return d.bounds
   const b = d.bounds
   const pts = [{ x: b.minX, y: b.minY }, { x: b.maxX, y: b.minY }, { x: b.maxX, y: b.maxY }, { x: b.minX, y: b.maxY }].map(p => placePoint(placement, p))
@@ -272,6 +275,77 @@ function stairPictures (r: StairRow): Picture[] {
   out.push(draw(undefined, true))
   return out
 }
+
+// ---------------------------------------------------------------------------
+// Compasses and scale bars: symbols with no wall, drawn at each width, with
+// 1 px lines, and with no fill and no background
+
+interface SymbolRow { title: string, input: unknown, draw: (paint?: SymbolPaint) => SymbolDrawing }
+
+const SYMBOL_COLUMNS = [
+  '0.005 m lines', '0.01 m lines (the default)', '0.02 m lines',
+  '1 px lines that do not scale', 'fill null, background null, 0.01 m lines'
+]
+
+const compassRow = (title: string, input: OfpCompassInput): SymbolRow =>
+  ({ title, input, draw: paint => drawOfpCompass(input, paint) })
+
+const compasses: SymbolRow[] = [
+  ...[0, 30, 90, 225].map(a => compassRow(`rose, north ${a}°`, { size: 0.8, northAngle: a })),
+  compassRow('rose, north unknown', { size: 0.8, northAngle: null }),
+  compassRow('rose, 0.3 m across, north 60°', { size: 0.3, northAngle: 60 }),
+  ...[0, 30, 225].map(a => compassRow(`north arrow, north ${a}°`, { size: 0.8, symbol: 'arrow', northAngle: a })),
+  compassRow('north arrow, north unknown', { size: 0.8, symbol: 'arrow', northAngle: null }),
+  compassRow('unknown symbol: the rose', { size: 0.8, symbol: 'star', northAngle: 30 })
+]
+
+const scaleBarRow = (title: string, input: OfpScaleBarInput): SymbolRow =>
+  ({ title, input, draw: paint => drawOfpScaleBar(input, paint) })
+
+const scaleBars: SymbolRow[] = [
+  scaleBarRow('1 m in 4, metres', { length: 1, divisions: 4, units: 'm' }),
+  scaleBarRow('2 m in 4, metres (the specification\'s example)', { length: 2, divisions: 4 }),
+  scaleBarRow('2 m in 3: thirds rounded to 0.01 m', { length: 2, divisions: 3 }),
+  scaleBarRow('10 m in 5, metres', { length: 10, divisions: 5 }),
+  scaleBarRow('2 m in 20: every second label kept', { length: 2, divisions: 20 }),
+  scaleBarRow('2 m in 21: every second, the one before the last dropped', { length: 2, divisions: 21 }),
+  scaleBarRow('0.5 m in 5, centimetres', { length: 0.5, divisions: 5, units: 'cm' }),
+  scaleBarRow('0.3 m in 3, millimetres', { length: 0.3, divisions: 3, units: 'mm' }),
+  scaleBarRow('10 ft in 2, feet and inches', { length: 3.048, divisions: 2, units: 'ftIn' }),
+  scaleBarRow('2 m in 4, feet and inches (from displayUnits)', { length: 2, divisions: 4, displayUnits: 'ftIn' }),
+  scaleBarRow('10 ft in 4, decimal feet', { length: 3.048, divisions: 4, units: 'ft' }),
+  scaleBarRow('1 ft in 4, inches', { length: 0.3048, divisions: 4, units: 'in' }),
+  scaleBarRow('1 m in 2, the caller\'s labels', { length: 1, divisions: 2, labels: ['0', 'half', 'one metre'] }),
+  scaleBarRow('2 m in 100: thinned', { length: 2, divisions: 100 })
+]
+
+function symbolPictures (r: SymbolRow): Picture[] {
+  const out: Picture[] = []
+  for (const width of [0.005, 0.01, 0.02]) {
+    const d = r.draw({ width })
+    out.push({ svg: writeSvgDocument(d, { pixelsPerMetre: PPM * 2, padding: PAD }), notes: noteList(d) })
+  }
+  const d = r.draw()
+  out.push({ svg: document(writeSvgFragment(d, { nonScalingStroke: { pixels: 1 } }), d.bounds), notes: noteList(d) })
+  const bare = r.draw({ fill: null, background: null })
+  out.push({ svg: writeSvgDocument(bare, { pixelsPerMetre: PPM * 2, padding: PAD }), notes: noteList(bare) })
+  return out
+}
+
+const symbolSections: Array<{ id: string, title: string, note: string, rows: SymbolRow[] }> = [
+  {
+    id: 'compasses',
+    title: 'Compasses',
+    note: 'Each in a circle of diameter size, centred on the origin, north turned inside the symbol and its text upright. The rose\'s pen is its own (0.08 of its radius), so it does not follow the line width.',
+    rows: compasses
+  },
+  {
+    id: 'scale-bars',
+    title: 'Scale bars',
+    note: 'Each along x about its centre, length / 40 deep, labels 1.2 depths high below it. The labels are about two-thirds the size SimpleDraw draws (its 1.2 depths is a glyph height, not an em). The bar\'s pen is its own (0.05 of its depth).',
+    rows: scaleBars
+  }
+]
 
 // ---------------------------------------------------------------------------
 // The page
@@ -317,6 +391,199 @@ const stairRows = stairs.map(r => {
 toc.push(`<li><a href="#stairs">Staircases</a> (${stairs.length})</li>`)
 sections.push(`<section id="stairs"><h2>Staircases</h2><p>Each in its own frame (origin at the bottom edge's middle, up the first flight is +y) unless placed.</p><table>${head}${stairRows.join('')}</table></section>`)
 
+// ---------------------------------------------------------------------------
+// Items: every type at typical, small and large sizes, at each line width,
+// mirrored and rotated
+
+interface Row { title: string, input: unknown, pictures: Picture[] }
+interface Table { id: string, title: string, note: string, columns: string[], rows: Row[] }
+
+const ITEM_COLUMNS = [
+  '0.005 m lines', '0.01 m lines (the default)', '0.02 m lines', '1 px lines that do not scale',
+  'mirrored, 0.01 m lines', 'rotated 30°, 0.01 m lines'
+]
+const MIRRORED: Placement = { origin: { x: 0, y: 0 }, rotation: 0, mirror: true }
+const ROTATED: Placement = { origin: { x: 0, y: 0 }, rotation: 30, mirror: false }
+
+/** Pixels per metre that make a picture about 260 px on its longer side. */
+const itemScale = (w: number, d: number): number => Math.min(400, 260 / Math.max(w, d))
+
+function itemPictures (input: OfpItemInput): Picture[] {
+  const ppm = itemScale(input.width, input.depth)
+  const doc = (d: SymbolDrawing, placement?: Placement): Picture => ({
+    svg: writeSvgDocument(d, { pixelsPerMetre: ppm, padding: PAD, ...(placement !== undefined ? { placement } : {}) }),
+    notes: noteList(d)
+  })
+  const out = [0.005, 0.01, 0.02].map(width => doc(drawOfpItem(input, { width })))
+  const d = drawOfpItem(input)
+  out.push({ svg: scaled(writeSvgFragment(d, { nonScalingStroke: { pixels: 1 } }), d.bounds, ppm), notes: noteList(d) })
+  out.push(doc(drawOfpItem(input, { width: 0.01 }), MIRRORED))
+  out.push(doc(drawOfpItem(input, { width: 0.01 }), ROTATED))
+  return out
+}
+
+/** A document of the page's own kind, at a given pixels per metre. */
+function scaled (body: string, b: Bounds | null, ppm: number): string {
+  const v = viewBox(b)
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${n(v.width * ppm)}" height="${n(v.height * ppm)}" viewBox="${n(v.minX)} ${n(-v.maxY)} ${n(v.width)} ${n(v.height)}"><g transform="scale(1,-1)">${body}</g></svg>`
+}
+
+const itemRow = (title: string, input: OfpItemInput): Row => ({ title, input, pictures: itemPictures(input) })
+const SIZES: ReadonlyArray<[string, number]> = [['typical', 1], ['small', 0.5], ['large', 1.6]]
+const round = (x: number): number => Math.round(x * 1e4) / 1e4
+
+/** Sizes where the shape changes with size, beyond the three above. */
+const EXTRA_SIZES: Record<string, ReadonlyArray<[string, number, number]>> = {
+  desk: [['1 m wide: no drawer pedestal', 1, 0.6], ['1.8 m wide', 1.8, 0.7]],
+  rug: [['wider than deep', 3, 1], ['deeper than wide', 1, 3], ['square', 2, 2]],
+  gardenTable: [['rectangular (1.6 × 0.9)', 1.6, 0.9], ['nearly round (1 × 1.005)', 1, 1.005]],
+  sofa: [['1.6 m: one seat', 1.6, 0.9], ['3.2 m: three seats', 3.2, 0.9]],
+  stovetop: [['0.3 × 0.5: two rings', 0.3, 0.5], ['0.9 × 0.6: five rings', 0.9, 0.6], ['0.2 × 0.2: too small, the box', 0.2, 0.2]],
+  rangeCooker: [['0.6 wide', 0.6, 0.6], ['1.2 wide', 1.2, 0.65]],
+  wardrobe: [['2.4 m: four sliding doors', 2.4, 0.6]],
+  cupboard: [['0.5 m: one door', 0.5, 0.4], ['1.8 m: three doors', 1.8, 0.4]],
+  kitchenCabinet: [['1.2 m: two doors', 1.2, 0.6]],
+  tvUnit: [['2.4 m: four doors', 2.4, 0.45]],
+  uprightPiano: [['long and shallow (3 × 0.3)', 3, 0.3]],
+  bed: [['wide (2 × 2)', 2, 2]],
+  washingMachine: [['too small for its icon (0.15 × 0.15)', 0.15, 0.15]],
+  tree: [['small (0.3 × 0.3)', 0.3, 0.3]]
+}
+
+const TYPES = [...ITEM_TYPES]
+const sizeOf = (type: string): readonly [number, number] => TYPICAL[type] ?? [0.6, 0.6]
+const GROUPS: ReadonlyArray<[string, string]> = [
+  ['seating-beds', 'seating, beds and storage'], ['bath-kitchen', 'bathroom and kitchen'],
+  ['appliances', 'appliances'], ['living', 'living, working and outdoors']
+]
+const GROUP_OF: Record<string, string> = {}
+const assign = (group: number, types: string[]): void => { for (const t of types) GROUP_OF[t] = GROUPS[group][0] }
+assign(0, ['armchair', 'sofa', 'twoSeatSofa', 'bed', 'singleBed', 'doubleBed', 'kingBed', 'cotBed', 'bedsideTable', 'sideTable', 'chestOfDrawers', 'wardrobe', 'sideboard', 'cupboard', 'filingCabinet', 'shelves', 'bookcase', 'wallShelf', 'ottoman'])
+assign(1, ['bath', 'shower', 'showerTray', 'toilet', 'basin', 'wallCabinet', 'kitchenCabinet', 'kitchenSink', 'stovetop', 'extractorHood', 'kitchenIsland', 'rangeCooker', 'mirror'])
+assign(2, ['fridgeFreezer', 'fridge', 'oven', 'dishwasher', 'washingMachine', 'tumbleDryer', 'radiator', 'tv'])
+
+const itemTables: Table[] = GROUPS.map(([id, label], gi) => {
+  const rows: Row[] = []
+  for (const type of TYPES.filter(t => (GROUP_OF[t] ?? GROUPS[3][0]) === id)) {
+    const [w, d] = sizeOf(type)
+    for (const [name, f] of SIZES) rows.push(itemRow(`${type}, ${name}`, { type, width: round(w * f), depth: round(d * f) }))
+    for (const [name, ew, ed] of EXTRA_SIZES[type] ?? []) rows.push(itemRow(`${type}, ${name}`, { type, width: ew, depth: ed }))
+  }
+  return {
+    id: `items-${id}`,
+    title: `Items: ${label}`,
+    note: gi === 0
+      ? 'Every type at its typical size, half that size and 1.6 times it, with extra sizes where the shape changes with size. Each in its item rectangle (x across, the back at +y), with its notes; a drawn-as-box note means the symbol did not fit and the rectangle was drawn. The last two columns place the drawing with the writer: mirrored, and turned 30°.'
+      : 'As above.',
+    columns: ITEM_COLUMNS,
+    rows
+  }
+})
+
+// Items' side override, at 0.02 m so the three differ visibly.
+const sideTypes: Array<[string, number, number]> = [
+  ['bed', 1.4, 2], ['kitchenCabinet', 0.6, 0.6], ['wardrobe', 1.5, 0.6], ['sofa', 2.4, 0.9], ['bath', 1.7, 0.75],
+  ['gardenTable', 1, 1], ['tree', 3, 3], ['shrub', 1, 1], ['plant', 0.4, 0.4], ['rangeCooker', 1, 0.6]
+]
+itemTables.push({
+  id: 'items-side',
+  title: 'Items: the side override',
+  note: 'paint.side replaces the side of every outline of a closed shape. All at 0.02 m lines, so the three sides show.',
+  columns: ['the symbol\'s own side', 'side inside', 'side centered', 'side outside'],
+  rows: sideTypes.map(([type, w, d]) => {
+    const input: OfpItemInput = { type, width: w, depth: d }
+    const ppm = itemScale(w, d)
+    const pictures = [undefined, 'inside', 'centered', 'outside'].map(side => {
+      const dr = drawOfpItem(input, { width: 0.02, ...(side !== undefined ? { side: side as 'inside' } : {}) })
+      return { svg: writeSvgDocument(dr, { pixelsPerMetre: ppm, padding: PAD }), notes: noteList(dr) }
+    })
+    return { title: type, input, pictures }
+  })
+})
+
+// Wall-mounted items as svg-renderer draws them: the item first, then a filled
+// worktop rectangle over its lower part (nearer the front), nothing on top.
+const wallMounted = ['wallCabinet', 'extractorHood', 'wallShelf', 'tv', 'mirror', 'picture']
+const WORKTOP_FILL = '#c9b99b'
+itemTables.push({
+  id: 'items-wall',
+  title: 'Items: wall-mounted, under a worktop',
+  note: 'Each item is drawn, then a filled worktop rectangle covers its front half, then nothing is drawn on top, so the dashing shows as it will in a renderer: dashed where it is visible, hidden where the worktop covers it. The worktop reaches 0.1 m beyond the item at the front and both ends.',
+  columns: ['0.005 m lines', '0.01 m lines (the default)', '0.02 m lines', '1 px lines that do not scale'],
+  rows: wallMounted.map(type => {
+    const [w, d] = sizeOf(type)
+    const input: OfpItemInput = { type, width: w, depth: d }
+    const ppm = itemScale(w, d)
+    const worktop = `<rect x="${n(-w / 2 - 0.1)}" y="${n(-d / 2 - 0.1)}" width="${n(w + 0.2)}" height="${n(d / 2 + 0.1)}" fill="${WORKTOP_FILL}"/>`
+    const pictures = [0.005, 0.01, 0.02, undefined].map(width => {
+      const dr = drawOfpItem(input, width !== undefined ? { width } : undefined)
+      const body = writeSvgFragment(dr, width === undefined ? { nonScalingStroke: { pixels: 1 } } : {}) + worktop
+      const b = dr.bounds ?? { minX: 0, minY: 0, maxX: 0, maxY: 0 }
+      return { svg: scaled(body, union(b, { minX: -w / 2 - 0.1, minY: -d / 2 - 0.1, maxX: w / 2 + 0.1, maxY: 0 }), ppm), notes: noteList(dr) }
+    })
+    return { title: type, input, pictures }
+  })
+})
+
+// A run of units side by side: centred outlines share their lines.
+function runRow (title: string, units: Array<[string, number, number]>): Row {
+  const total = units.reduce((a, u) => a + u[1], 0)
+  const depth = Math.max(...units.map(u => u[2]))
+  const placed = (dr: SymbolDrawing, p: Placement): string => writeSvgFragment(dr, { placement: p })
+  const draw = (paint: SymbolPaint | undefined, nonScaling: boolean): Picture => {
+    let x = -total / 2
+    let body = ''
+    let box: Bounds | null = null
+    const notes: string[] = []
+    for (const [type, w, d] of units) {
+      const p: Placement = { origin: { x: x + w / 2, y: 0 }, rotation: 0, mirror: false }
+      const dr = drawOfpItem({ type, width: w, depth: d }, paint)
+      body += nonScaling ? writeSvgFragment(dr, { placement: p, nonScalingStroke: { pixels: 1 } }) : placed(dr, p)
+      box = union(box, placedBox(dr, p))
+      notes.push(...noteList(dr))
+      x += w
+    }
+    return { svg: scaled(body, box, itemScale(total, depth)), notes }
+  }
+  return {
+    title,
+    input: units.map(([type, width, depth]) => ({ type, width, depth })),
+    pictures: [draw({ width: 0.005 }, false), draw({ width: 0.01 }, false), draw({ width: 0.02 }, false), draw(undefined, true)]
+  }
+}
+itemTables.push({
+  id: 'items-runs',
+  title: 'Items: runs of units',
+  note: 'Units side by side, edge to edge. Run units draw their outline centred, so neighbours share one line.',
+  columns: ['0.005 m lines', '0.01 m lines (the default)', '0.02 m lines', '1 px lines that do not scale'],
+  rows: [
+    runRow('three kitchen cabinets', [['kitchenCabinet', 0.6, 0.6], ['kitchenCabinet', 0.6, 0.6], ['kitchenCabinet', 0.6, 0.6]]),
+    runRow('cabinet, sink, dishwasher, cabinet', [['kitchenCabinet', 0.6, 0.6], ['kitchenSink', 0.8, 0.6], ['dishwasher', 0.6, 0.6], ['kitchenCabinet', 0.6, 0.6]]),
+    runRow('fridge-freezer, oven, cabinet, washing machine', [['fridgeFreezer', 0.6, 0.6], ['oven', 0.6, 0.6], ['kitchenCabinet', 0.6, 0.6], ['washingMachine', 0.6, 0.6]])
+  ]
+})
+
+for (const t of itemTables) {
+  const tHead = `<tr><th>Item and its input</th>${t.columns.map(c => `<th>${esc(c)}</th>`).join('')}</tr>`
+  const rows = t.rows.map(r => {
+    count++
+    return `<tr><td class="caption"><b>${esc(r.title)}</b><pre>${esc(JSON.stringify(r.input))}</pre>${notesOf(r.pictures)}</td>${cells(r.pictures, t.columns.length)}</tr>`
+  })
+  toc.push(`<li><a href="#${t.id}">${esc(t.title)}</a> (${t.rows.length})</li>`)
+  sections.push(`<section id="${t.id}"><h2>${esc(t.title)}</h2><p>${esc(t.note)}</p><table>${tHead}${rows.join('')}</table></section>`)
+}
+
+const symbolHead = `<tr><th>Symbol and its input</th>${SYMBOL_COLUMNS.map(c => `<th>${esc(c)}</th>`).join('')}</tr>`
+for (const sec of symbolSections) {
+  const rows = sec.rows.map(r => {
+    count++
+    const pictures = symbolPictures(r)
+    return `<tr><td class="caption"><b>${esc(r.title)}</b><pre>${esc(JSON.stringify(r.input))}</pre>${notesOf(pictures)}</td>${cells(pictures, SYMBOL_COLUMNS.length)}</tr>`
+  })
+  toc.push(`<li><a href="#${sec.id}">${esc(sec.title)}</a> (${sec.rows.length})</li>`)
+  sections.push(`<section id="${sec.id}"><h2>${esc(sec.title)}</h2><p>${esc(sec.note)}</p><table>${symbolHead}${rows.join('')}</table></section>`)
+}
+
 const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -339,7 +606,7 @@ td.caption pre { white-space: pre-wrap; word-break: break-all; font-size: 0.7rem
 </head>
 <body>
 <h1>plan-symbols review page</h1>
-<p>${count} elements, each drawn five ways. Generated by <code>npm run review-page</code>.</p>
+<p>${count} elements, items and symbols, each drawn several ways (the columns say how). Generated by <code>npm run review-page</code>.</p>
 <p><b>Closeness is a taste check.</b> The tests guarantee only that no two lines are drawn on the same line. How close neighbouring lines may sit is judged here, at each width: at 0.005 and 0.01 m and at 1 px they should read as separate lines; at 0.02 m, outside the guarantee, neighbouring lines may merge, as on any plan drawn with a coarse pen.</p>
 <p>Lines over the wall fill (a pocket leaf in its wall, its arrow, a sliding pane behind the wall) are drawn in the page colour, so they show on the dark wall in the last column.</p>
 <ol>${toc.join('')}</ol>
