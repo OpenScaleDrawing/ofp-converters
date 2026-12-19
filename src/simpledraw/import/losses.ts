@@ -70,6 +70,12 @@ function item (el: JsonObject): string[] {
   return out
 }
 
+// A staircase's structure finish, and its treads' material: SimpleDraw keeps only
+// the treads' colour.
+function stair (el: JsonObject): string[] {
+  return el.finish !== undefined || (isJsonObject(el.treadFinish) && Object.hasOwn(el.treadFinish, 'material')) ? ['stair-finish'] : []
+}
+
 // The keys of the lines an element of a list converted by the rebuild is
 // reported on, for what it loses beyond what its rebuild names itself.
 export function lossesOf (list: string, el: JsonObject, doc: JsonObject): string[] {
@@ -79,6 +85,8 @@ export function lossesOf (list: string, el: JsonObject, doc: JsonObject): string
       ? opening(el)
       : list === 'items'
         ? item(el)
-        : list === 'separators' || list === 'floorOpenings' ? [...named(el), ...styled(el)] : []
+        : list === 'stairs'
+          ? stair(el)
+          : list === 'separators' || list === 'floorOpenings' ? [...named(el), ...styled(el)] : []
   return [...own, ...common(el)]
 }

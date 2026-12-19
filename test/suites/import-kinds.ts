@@ -754,8 +754,7 @@ export default function suite (): Case[] {
       // Each connection the rebuild does not draw as OFP joins it is a line: a corner
       // whose ends are 0.3 m apart, a T whose end is 0.8 m short of its wall (beyond
       // SimpleDraw's 0.01 m plus the wall's 0.1 m on that side), three walls at a
-      // corner (each wall once), and walls meeting end to end (a twist SimpleDraw
-      // draws with a notch). A corner whose ends meet, a T whose end lies 0.1 m from
+      // corner (each wall once). A corner whose ends meet, a T whose end lies 0.1 m from
       // the wall's line, and a corner both walls state, are drawn as OFP joins them
       // or counted once. A connection to the wall itself is ignored, under Repaired.
       id: 'import-kinds/connection-lines',
@@ -763,13 +762,19 @@ export default function suite (): Case[] {
         const w = (id: string, start: number[], end: number[], connections?: JsonObject[]): JsonObject => ({ id, start, end, leftWidth: 0.1, rightWidth: 0.1, ...(connections ? { connections } : {}) })
         const lines = (walls: JsonObject[], what: string): JsonObject => Object.fromEntries(imported(ofpFile({ walls }), what).lines)
         same('a corner whose ends meet', lines([w('a', [0, 0], [4, 0]), w('b', [4, 0], [4, 3], [{ at: 'start', to: 'a', toEnd: 'end' }])], 'a corner'), {})
-        same('a corner 0.3 m apart', lines([w('a', [0, 0], [4, 0]), w('b', [4, 0.3], [4, 3], [{ at: 'start', to: 'a', toEnd: 'end' }])], 'a corner apart'), { 'corner-too-far': ['b'] })
-        same('a corner both walls state', lines([w('a', [0, 0], [4, 0], [{ at: 'end', to: 'b', toEnd: 'start' }]), w('b', [4, 0.3], [4, 3], [{ at: 'start', to: 'a', toEnd: 'end' }])], 'a corner stated twice'), { 'corner-too-far': ['a'] })
+        // Within the join limit the ends move to where the walls' lines cross; beyond
+        // it they stay apart.
+        same('a corner 0.3 m apart', lines([w('a', [0, 0], [4, 0]), w('b', [4, 0.3], [4, 3], [{ at: 'start', to: 'a', toEnd: 'end' }])], 'a corner apart'), { 'corner-joined': ['b'] })
+        same('a corner both walls state', lines([w('a', [0, 0], [4, 0], [{ at: 'end', to: 'b', toEnd: 'start' }]), w('b', [4, 0.3], [4, 3], [{ at: 'start', to: 'a', toEnd: 'end' }])], 'a corner stated twice'), { 'corner-joined': ['a'] })
+        same('a corner 0.6 m apart', lines([w('a', [0, 0], [4, 0]), w('b', [4, 0.6], [4, 3], [{ at: 'start', to: 'a', toEnd: 'end' }])], 'a corner too far apart'), { 'corner-too-far': ['b'] })
+        same('a corner both walls state, 0.6 m apart', lines([w('a', [0, 0], [4, 0], [{ at: 'end', to: 'b', toEnd: 'start' }]), w('b', [4, 0.6], [4, 3], [{ at: 'start', to: 'a', toEnd: 'end' }])], 'a corner stated twice, too far'), { 'corner-too-far': ['a'] })
         same('a T 0.1 m from the wall\'s line', lines([w('a', [0, 0], [4, 0]), w('b', [2, 0.1], [2, 3], [{ at: 'start', to: 'a' }])], 'a T'), {})
         same('a T 0.8 m short', lines([w('a', [0, 0], [4, 0]), w('b', [2, 0.8], [2, 3], [{ at: 'start', to: 'a' }])], 'a short T'), { 't-unjoined': ['b'] })
         same('three walls at a corner', lines([w('a', [0, 0], [4, 0]), w('b', [4, 0], [4, 3], [{ at: 'start', to: 'a', toEnd: 'end' }]), w('c', [4, 0], [8, 2], [{ at: 'start', to: 'a', toEnd: 'end' }])], 'three walls'), { 'three-walls': ['a', 'b', 'c'] })
-        same('walls meeting end to end', lines([w('a', [0, 0], [4, 0]), w('b', [4, 3], [4, 0], [{ at: 'end', to: 'a', toEnd: 'end' }])], 'a twist'), { 'twist-kept': ['b'] })
-        same('walls meeting start to start', lines([w('a', [4, 0], [0, 0]), w('b', [4, 0], [4, 3], [{ at: 'start', to: 'a', toEnd: 'start' }])], 'a twist at the starts'), { 'twist-kept': ['b'] })
+        // Another tool's walls that meet end to end or start to start are flipped, so
+        // SimpleDraw draws no notch and nothing is reported.
+        same('walls meeting end to end', lines([w('a', [0, 0], [4, 0]), w('b', [4, 3], [4, 0], [{ at: 'end', to: 'a', toEnd: 'end' }])], 'a twist'), {})
+        same('walls meeting start to start', lines([w('a', [4, 0], [0, 0]), w('b', [4, 0], [4, 3], [{ at: 'start', to: 'a', toEnd: 'start' }])], 'a twist at the starts'), {})
         same('a connection to the wall itself', sections(ofpFile({ walls: [w('a', [0, 0], [4, 0], [{ at: 'end', to: 'a', toEnd: 'start' }])] }), 'a wall connected to itself'),
           ['Repaired', '1 wall connected to itself, the connection ignored a', 'Lost', 'Changed to fit SimpleDraw'])
         // SimpleDraw's own twist, read back with its residue, is its own drawing; with

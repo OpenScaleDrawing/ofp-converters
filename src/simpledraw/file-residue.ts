@@ -45,6 +45,10 @@ const isStrings = (v: Json): v is string[] => Array.isArray(v) && v.every(x => t
 export function readFileResidue (doc: JsonObject): { residue: FileResidue, ignored: IgnoredPart[], ignoredGuards: IgnoredEntry[] } | undefined {
   const ext = isJsonObject(doc.extensions) ? doc.extensions.simpledraw : undefined
   if (!isJsonObject(ext)) return undefined
+  // An extension holding none of the parts is not a file residue (another copy of
+  // SimpleDraw's header, say): ignored, as an element's extension with no
+  // fingerprint is.
+  if (!Object.keys(ext).some(k => PARTS.has(k))) return undefined
   const residue: FileResidue = {}
   const ignored: IgnoredPart[] = []
   const ignoredGuards: IgnoredEntry[] = []

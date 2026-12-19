@@ -42,6 +42,8 @@ import { notCarried, type NotCarried } from './not-carried.ts'
 import type { ReadOfp } from './read.ts'
 import { repairOfp, wallHeight, type DroppedElement, type RepairFound, type RepairOptions } from './repair.ts'
 import { lossesOf } from './losses.ts'
+import { arrange, beyond, contentCanvas, type Arranged } from './arrange.ts'
+import { LEVEL_LABEL_SIZE } from '../constants.ts'
 
 export type { IgnoredEntry }
 
@@ -650,12 +652,14 @@ function connectionLines (sources: readonly Source[], elements: ById, lineOf: Re
 // for a rebuild whose arrays are not yet in the file's order.
 // `own: true` marks the export's check of the file it has just written: its
 // elements are SimpleDraw's, with or without a residue.
-export interface RebuildOptions { stairPattern?: number, drawingOrder?: boolean, own?: boolean, repairs?: RepairOptions }
+export interface RebuildOptions { stairPattern?: number, drawingOrder?: boolean, own?: boolean, repairs?: RepairOptions, arranged?: Arranged, unplaced?: ReadonlySet<JsonObject> }
 
 export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Names, options: RebuildOptions = {}): Rebuilt & { changed: string[], rotationsTooLarge: RebuildNotes['rotationsTooLarge'], treadsClamped: RebuildNotes['treadsClamped'], madeFrom: Map<string, MadeFrom>, worktopsUnmatched: Source[], namesSetAside: IgnoredEntry[], lines: ElementLine[], unapplied: { carrier: string, reason: string }[] } {
   const ctx = openingContext(header)
   const ictx = itemContext(header)
-  const { sources, setAside } = sourcesOf(read, names, ictx)
+  const found = sourcesOf(read, names, ictx)
+  const sources = found.sources.filter(s => options.unplaced?.has(s.el) !== true)
+  const setAside = found.setAside
   const usable = (s: Source): boolean => s.matched && (s.residue === undefined || !isMalformed(s.residue))
   // Another tool's element, as far as the import can tell: not the export's own
   // check of what it wrote, and no residue of its own that applies. What SimpleDraw
@@ -666,6 +670,8 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
   for (const s of sources) if (usable(s)) for (const id of residueClaims(s)) ids.claim(id, s.by)
   for (const s of sources) ids.claim(s.id, s.by)
   for (const e of read.fileResidue?.elements ?? []) if (isJsonObject(e) && isString(e.id)) ids.claim(e.id, 'elements')
+  // A text naming each level, named before the elements, as levels are listed first.
+  const levelTexts = (options.arranged?.levelTexts ?? []).map(t => ({ ...t, sdId: ids.fresh('t', t.id) }))
 
   // Wall ends, joined into groups by the corners between them.
   // Separators are lines with ends too; they share points only with each other.
@@ -813,6 +819,19 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
         elements[textId] = rebuildText(s.el, textId, { id: '', centre })
         attachedTo.set(textId, target.index)
       } else elements[textId] = rebuildText(s.el, textId)
+      // A label another tool attached to a staircase, placed at its derived
+      // position, is attached to the staircase's first part, where it stays.
+      const onStair = options.arranged?.stairLabels.get(s.el)
+      const stairSource = onStair === undefined ? undefined : sources.find(o => o.list === 'stairs' && o.el === onStair)
+      const part = stairSource === undefined ? undefined : firstPartOf.get(stairSource)
+      if (onStair !== undefined) {
+        if (part === undefined) lines.push({ key: 'label-attachment', ...placeOf(s) })
+        else {
+          const t = elements[textId]
+          const p = elements[part]
+          t.attachment = { target: part, kind: 'centerOffset', params: { x: (t.x as number) - (p.x as number), y: (t.y as number) - (p.y as number) }, deps: [part] }
+        }
+      }
       own(textId, s.id)
       made(textId, s, target !== undefined ? { x: 'attachment', y: 'attachment', fontSize: 'size' } : { x: 'position', y: 'position', fontSize: 'size' })
     } else if (s.list === 'stairs') {
@@ -873,6 +892,19 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
   }
 
   lines.push(...connectionLines(sources, elements, lineOf, ends, foreign).map(([key, s]) => ({ key, ...placeOf(s) })))
+  // What the arrangement did, on the elements as read.
+  const converted = new Set(sources.map(s => s.el))
+  for (const l of options.arranged?.lines ?? []) {
+    // A staircase or item another line lists as not converted has no line here.
+    if ((l.key === 'stair-no-rise' || l.key === 'item-host') && !converted.has((read.doc[l.list] as JsonObject[])[l.index])) continue
+    const index = read.origin?.get(l.list)?.[l.index] ?? l.index
+    const raw = (read.asRead[l.list] as Json[])[index]
+    lines.push({ key: l.key, list: l.list, index, ...(isJsonObject(raw) && isString(raw.id) && raw.id !== '' ? { id: raw.id } : {}), ...(l.detail !== undefined ? { detail: l.detail } : {}) })
+  }
+  for (const t of levelTexts) {
+    elements[t.sdId] = { id: t.sdId, type: 'text', x: t.at[0], y: t.at[1], draft: false, content: t.content, fontSize: LEVEL_LABEL_SIZE, angle: 0, color: '#000000' }
+    own(t.sdId, t.id)
+  }
   for (const s of sources) if (s.laterResidue === true) lines.push({ key: 'duplicate-residue', ...placeOf(s) })
 
   // SimpleDraw has no link between staircases: its export finds one again from where
@@ -1196,6 +1228,9 @@ function drawnInAnotherOrder (doc: JsonObject, file: JsonObject, madeFrom: Reado
 
 // The move, applied to the coordinates of points, items and texts, rounded to
 // OFP's length precision. Nothing else holds an absolute position.
+// A text attached to an item by an offset is then put where SimpleDraw's load puts
+// it, at the moved item's centre plus the offset, so the two are never rounded
+// apart.
 function applyMove (data: JsonObject, [dx, dy]: [number, number]): void {
   if (dx === 0 && dy === 0) return
   for (const list of MOVED) {
@@ -1204,6 +1239,16 @@ function applyMove (data: JsonObject, [dx, dy]: [number, number]): void {
       if (typeof el.x === 'number') el.x = roundMoved(el.x + dx)
       if (typeof el.y === 'number') el.y = roundMoved(el.y + dy)
     }
+  }
+  const items = new Map((Array.isArray(data.items) ? data.items : []).filter(isJsonObject).map(it => [it.id, it]))
+  for (const t of Array.isArray(data.texts) ? data.texts : []) {
+    const a = isJsonObject(t) ? t.attachment : undefined
+    if (!isJsonObject(t) || !isJsonObject(a) || a.kind !== 'centerOffset' || !isJsonObject(a.params)) continue
+    const it = items.get(a.target)
+    const { x: px, y: py } = a.params
+    if (it === undefined || typeof it.x !== 'number' || typeof it.y !== 'number' || typeof px !== 'number' || typeof py !== 'number') continue
+    if (typeof t.x === 'number' && Number.isFinite(it.x + px)) t.x = it.x + px
+    if (typeof t.y === 'number' && Number.isFinite(it.y + py)) t.y = it.y + py
   }
 }
 
@@ -1227,12 +1272,55 @@ function openingResidueApplies (read: ReadOfp, index: number): boolean {
   return residue !== undefined && fingerprintOf('openings', el, read.asRead, itemContext({}), residue) === residue.fp
 }
 
+// Whether the residue of the element at this place in the repaired document
+// applies: its fingerprint matched the element as read. A later element with an
+// id already used, and an item another tool gave a new type, are another tool's.
+function appliesAt (read: ReadOfp, list: string, index: number, ctx: ItemContext): boolean {
+  const el = (read.doc[list] as JsonObject[])[index]
+  if (read.later?.has(el) === true || (list === 'items' && retyped(el))) return false
+  const asRead = (read.asRead[list] as Json[])[read.origin?.get(list)?.[index] ?? index]
+  if (!isJsonObject(asRead)) return false
+  const residue = asResidue(isJsonObject(asRead.extensions) ? asRead.extensions.simpledraw : undefined)
+  return residue !== undefined && fingerprintOf(list, asRead, read.asRead, ctx, residue) === residue.fp
+}
+
+// Whether the wall at a place in the repaired document may be flipped: no residue
+// of its own applies, and none that reads it (its openings', the dimensions of it,
+// the items hosted on it), since those were recorded in the wall's own direction.
+function flippable (read: ReadOfp, ctx: ItemContext): (index: number) => boolean {
+  const readers = new Map<Json, [string, number][]>()
+  const add = (list: string, wallOf: (el: JsonObject) => Json | undefined): void => {
+    ;(Array.isArray(read.doc[list]) ? read.doc[list] as Json[] : []).forEach((el, i) => {
+      const w = isJsonObject(el) ? wallOf(el) : undefined
+      if (isString(w)) readers.set(w, [...(readers.get(w) ?? []), [list, i]])
+    })
+  }
+  add('openings', el => el.wall)
+  add('dimensions', el => (isJsonObject(el.of) ? el.of.element : undefined))
+  add('items', el => (isJsonObject(el.host) ? el.host.wall : undefined))
+  return index => {
+    if (appliesAt(read, 'walls', index, ctx)) return false
+    const id = (read.doc.walls as JsonObject[])[index].id
+    return !(readers.get(id) ?? []).some(([list, i]) => appliesAt(read, list, i, ctx))
+  }
+}
+
 export function rebuild (read: ReadOfp, options: RebuildOptions = {}): { file: JsonObject, notes: RebuildNotes, asWritten: ReadonlySet<string>, madeFrom: ReadonlyMap<string, MadeFrom> } {
   const repairs = repairOfp(read.doc, read.asRead, i => openingResidueApplies(read, i), options.repairs)
   read.origin = repairs.origin
   read.later = repairs.later
   const droppedViews = repairs.dropped.filter(d => d.list === 'views').map(d => formatPointer(['views', String(d.index)]))
   const { canvas, fromView: repairedId } = canvasOf(read.doc)
+  // The header first, in whose context the residues are read; then the arrangement,
+  // which flips no wall a residue that applies was recorded on.
+  const placeholder: RebuildNotes['ignored'] = []
+  const ctx = itemContext(header(read, canvas, { ignored: placeholder, staleGuarded: [] } as unknown as RebuildNotes))
+  const unplaced = new Set<JsonObject>()
+  const arranged = arrange(read.doc, flippable(read, ctx), unplaced)
+  if (repairedId === undefined && arranged.bounds !== undefined) {
+    const c = contentCanvas(arranged.bounds)
+    Object.assign(canvas, { width: c.width, height: c.height, move: c.move, clamped: c.clamped })
+  }
   // The view the canvas came from, named as the file names it.
   const fromView = repairedId === undefined ? undefined : asReadId(read, 'views', repairedId)
   const notes: RebuildNotes = {
@@ -1263,8 +1351,15 @@ export function rebuild (read: ReadOfp, options: RebuildOptions = {}): { file: J
   const file = header(read, canvas, notes)
   const data = file.data as JsonObject
 
-  const rebuilt = rebuildElements(read, file, undefined, options)
+  const rebuilt = rebuildElements(read, file, undefined, { ...options, arranged, unplaced })
   notes.lines = rebuilt.lines
+  if (canvas.clamped) {
+    for (const b of beyond(arranged.drawn, canvas.width, canvas.height, canvas.move)) {
+      const index = read.origin?.get(b.list)?.[b.index] ?? b.index
+      const raw = (read.asRead[b.list] as Json[])[index]
+      notes.lines.push({ key: 'beyond-canvas', list: b.list, index, ...(isJsonObject(raw) && isString(raw.id) && raw.id !== '' ? { id: raw.id } : {}) })
+    }
+  }
   notes.changed = rebuilt.changed
   notes.rotationsTooLarge = rebuilt.rotationsTooLarge
   notes.treadsClamped = rebuilt.treadsClamped

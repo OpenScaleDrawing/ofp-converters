@@ -119,6 +119,7 @@ export const IMPORT_KINDS: readonly ImportKind[] = [
   element('item-host', L, 'item hosted on a wall: the link to the wall', 'items hosted on a wall: the link to the wall'),
   element('label-turns', L, 'label that turns with what it is attached to: the turning', 'labels that turn with what they are attached to: the turning'),
   element('label-attachment', L, 'label attached to something SimpleDraw cannot attach text to: the attachment', 'labels attached to something SimpleDraw cannot attach text to: the attachment'),
+  element('label-no-place', L, 'label attached to an element with no centre and no derived position, not written', 'labels attached to elements with no centre and no derived position, not written'),
   element('label-line-spacing', L, 'label with its own line spacing', 'labels with their own line spacing'),
   element('worktop-unmatched', L, 'worktop that does not match a run of kitchen units', 'worktops that do not match a run of kitchen units'),
   element('worktop-absorbed', L, 'worktop absorbed into its kitchen units, without its material or its own thickness', 'worktops absorbed into their kitchen units, without their material or their own thickness'),

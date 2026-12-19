@@ -988,9 +988,10 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
-      // What this build does not convert yet is listed, never dropped: an item
-      // hosted on a wall, an item of a type SimpleDraw has none for, and a worktop
-      // that is no run of units (one over a single bed).
+      // What this build does not convert yet is listed, never dropped: SimpleDraw's
+      // own electrical symbol. An item hosted on a wall is placed on it; an item of a
+      // type SimpleDraw has none for is a labelled outline; a worktop that is no run
+      // of units (one over a single bed) is lost, with its line.
       id: 'items/not-converted-yet',
       run (c) {
         const back = importing(ofpFile({
@@ -1008,10 +1009,10 @@ export default function suite (s: SuiteContext): Case[] {
         }), 'what is not converted yet')
         // A type SimpleDraw has none for (a tv, or `other` with no catalogue id) is
         // drawn as a labelled outline; SimpleDraw's own electrical symbol is not yet.
-        check(show(back.notes.notConverted.map(n => [n.list, n.id]).sort()) === show([['items', 'i-NyElec0001'], ['items', 'i-NyRadi0001']]), `not converted: ${show(back.notes.notConverted)}`)
+        check(show(back.notes.notConverted.map(n => [n.list, n.id]).sort()) === show([['items', 'i-NyElec0001']]), `not converted: ${show(back.notes.notConverted)}`)
         // A worktop over no units is no longer "not converted yet": it is lost, with its line.
         check(show(unmatched(back)) === show(['worktop-1']), `unmatched worktops: ${show(unmatched(back))}`)
-        check(show(itemsOf(back.simpledraw).map(x => [x.id, x.itemType])) === show([['i-NyTv000001', 'oblong'], ['i-NyBed00001', 'bed'], ['i-NyEmpt0001', 'oblong']]), `items written: ${show(itemsOf(back.simpledraw))}`)
+        check(show(itemsOf(back.simpledraw).map(x => [x.id, x.itemType])) === show([['i-NyRadi0001', 'kitchenCabinet'], ['i-NyTv000001', 'oblong'], ['i-NyBed00001', 'bed'], ['i-NyEmpt0001', 'oblong']]), `items written: ${show(itemsOf(back.simpledraw))}`)
         c.count(5)
       }
     }

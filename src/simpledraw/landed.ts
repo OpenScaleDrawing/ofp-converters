@@ -12,7 +12,7 @@ import { stairParts } from './sections/stairs.ts'
 import { isZeroLength } from './sections/walls.ts'
 
 export const LANDED_SIMPLEDRAW: ReadonlySet<string> = new Set(['point', 'wall', 'text', 'opening-on-zero-length-wall', 'door', 'window', 'item', 'text-attached', 'text-reference', 'staircase', 'wall-dimension'])
-export const LANDED_OFP: ReadonlySet<string> = new Set(['view', 'wall', 'opening', 'label', 'item', 'worktop', 'label-attached', 'stair', 'dimension-of', 'separator', 'room', 'floor-opening'])
+export const LANDED_OFP: ReadonlySet<string> = new Set(['view', 'level', 'wall', 'opening', 'label', 'item', 'worktop', 'label-attached', 'stair', 'dimension-of', 'separator', 'room', 'floor-opening'])
 
 // The SimpleDraw kinds in a file that this build does not convert, each once, in
 // the order first met.
@@ -35,7 +35,7 @@ const isPoint = (v: Json | undefined): v is [number, number] =>
 function notYet (list: string, el: Json): boolean {
   if (validateElement(list, el).length > 0) return true
   if (list === 'walls' && isJsonObject(el) && isPoint(el.start) && isPoint(el.end)) return isZeroLength(el.start, el.end)
-  if (list === 'items' && isJsonObject(el)) return el.host !== undefined || !isPoint(el.position) || (sdTypeOf(el) === undefined && simpledrawOwn(el))
+  if (list === 'items' && isJsonObject(el)) return !isPoint(el.position) || (sdTypeOf(el) === undefined && simpledrawOwn(el))
   if (list === 'stairs' && isJsonObject(el)) return !stairConvertsNow(el)
   return false
 }
@@ -47,17 +47,11 @@ const simpledrawOwn = (el: JsonObject): boolean => el.vendor === 'simpledraw' &&
 
 // A staircase this build converts: one whose every segment gives back a part (a
 // flight, with or without the landing one going after it, a straight landing, a
-// 90° turn), with a stated rise if it has risers, no levels, no structure finish,
-// a tread finish that is only a colour, and, if it starts on another staircase's
-// landing, a landing of one this build converts. Another staircase loses something
-// the report has no line for yet.
+// 90° turn), and, if it starts on another staircase's landing, a landing of one
+// this build converts. Its levels, its rise and its finishes are the import's to
+// arrange and report.
 function stairConvertsNow (stair: JsonObject): boolean {
-  if (stair.to !== undefined || typeof stair.from === 'string' || stair.finish !== undefined) return false
-  if (stair.treadFinish !== undefined && !(isJsonObject(stair.treadFinish) && Object.keys(stair.treadFinish).every(k => k === 'color'))) return false
-  const parts = stairParts(stair)
-  if (parts === undefined) return false
-  if (parts.some(p => p.rises > 0) && typeof stair.rise !== 'number') return false
-  return true
+  return stairParts(stair) !== undefined
 }
 
 // The order OFP's reader takes lists in to find the first of two elements, levels
@@ -106,7 +100,7 @@ export function unlandedOfpElements (doc: unknown): OfpElementRef[] {
     const kind = el.kinds.find(k => !LANDED_OFP.has(k))
     let converts = false
     if (kind !== undefined) out.push({ list: el.list, index: el.index, id: el.id, kind })
-    else if (el.list !== 'views' && notYet(el.list, (doc as Record<string, Json[]>)[el.list][el.index])) out.push({ list: el.list, index: el.index, id: el.id, kind: el.kinds[0] })
+    else if (el.list !== 'views' && el.list !== 'levels' && notYet(el.list, (doc as Record<string, Json[]>)[el.list][el.index])) out.push({ list: el.list, index: el.index, id: el.id, kind: el.kinds[0] })
     else {
       converts = true
       if (el.list === 'stairs') stairs.push({ list: el.list, index: el.index, id: el.id, kind: el.kinds[0] })
@@ -182,6 +176,6 @@ const listRank = (doc: unknown, list: string): number => Object.keys(doc as obje
 // The OFP elements of a file this build converts, by list, in list order.
 export function landedOfpElements (doc: unknown): OfpElementRef[] {
   const not = new Set(unlandedOfpElements(doc).map(r => `${r.list}\u0000${r.index}`))
-  return ofpKinds(doc).filter(el => el.list !== 'views' && !el.kinds.some(k => k.startsWith('unknown:')) && !not.has(`${el.list}\u0000${el.index}`))
+  return ofpKinds(doc).filter(el => el.list !== 'views' && el.list !== 'levels' && !el.kinds.some(k => k.startsWith('unknown:')) && !not.has(`${el.list}\u0000${el.index}`))
     .map(el => ({ list: el.list, index: el.index, id: el.id, kind: el.kinds[0] }))
 }

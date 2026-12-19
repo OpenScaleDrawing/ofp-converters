@@ -158,8 +158,10 @@ export default function suite (s: SuiteContext): Case[] {
         const corner = hash('p', 'l-KeepsItsId:end')
         const lines = (data.lines as JsonObject[]).map(l => [l.id, l.start, l.end])
         check(show(lines) === show([[hash('l', 'w-b'), corner, hash('p', 'w-b:end')], ['l-KeepsItsId', hash('p', 'l-KeepsItsId:start'), corner]]), `lines ${show(lines)}`)
+        // With no canvas view the drawing is centred: the walls' bodies span x −0.1 to
+        // 4.1 and y −0.1 to 4, whose centre, rounded to 0.1 m, is (2, 2).
         const points = (data.points as JsonObject[]).map(p => [p.id, p.x, p.y])
-        check(show(points) === show([[corner, 0, 0], [hash('p', 'w-b:end'), 4, 0], [hash('p', 'l-KeepsItsId:start'), 0, 4]]), `points ${show(points)}`)
+        check(show(points) === show([[corner, -2, -2], [hash('p', 'w-b:end'), 2, -2], [hash('p', 'l-KeepsItsId:start'), -2, 2]]), `points ${show(points)}`)
         c.count(1)
       }
     },

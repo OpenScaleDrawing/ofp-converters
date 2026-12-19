@@ -697,12 +697,7 @@ export default function suite (s: SuiteContext): Case[] {
         const cases: [string, JsonObject[]][] = [
           ['a winder', [flight({}, [{ type: 'winder', turn: 'left', risers: 3 }])]],
           ['a 45° turn', [flight({}, [{ type: 'flight', risers: 12, length: 2.75 }, { type: 'landing', length: 0.25 }, { type: 'landing', turn: 'left', angle: 45 }])]],
-          ['a flight of one riser', [flight({}, [{ type: 'flight', risers: 1, length: 0.3 }])]],
-          ['levels', [flight({ to: 'first' })]],
-          ['a structure finish', [flight({ finish: { color: '#ffffff' } })]],
-          ['a tread material', [flight({ treadFinish: { color: '#ffffff', material: 'wood' } })]],
-          ['a level to start from', [flight({ from: 'ground' })]],
-          ['no rise', [(() => { const f = flight(); delete f.rise; return f })()]],
+          ['a flight of one riser', [flight({}, [{ type: 'flight', risers: 1, length: 0.3 }])]]
         ]
         for (const [what, stairs] of cases) {
           const doc = ofpFile(stairs.map(st => JSON.parse(JSON.stringify(st)) as JsonObject))
@@ -711,6 +706,28 @@ export default function suite (s: SuiteContext): Case[] {
           const listed = back.notes.notConverted.filter(n => n.list === 'stairs').map(n => n.id)
           const want = stairs.map(st => st.id as string)
           check(show(listed) === show(want), `${what}: listed ${show(listed)}, expected ${show(want)}`)
+          c.count(1)
+        }
+        // Levels, finishes and a missing rise no longer hold a staircase back: each
+        // converts, with the line for what it loses. Its rise is its `to` level's
+        // elevation less its starting height (2.7 m here), else its `rise`, else its
+        // `from` level's height (none here: OFP's 2.4 m), reported.
+        const now: [string, JsonObject, string[], number][] = [
+          ['levels', flight({ to: 'first' }), [], 2.7],
+          ['a structure finish', flight({ finish: { color: '#ffffff' } }), ['stair-finish'], 2.4],
+          ['a tread material', flight({ treadFinish: { color: '#ffffff', material: 'wood' } }), ['stair-finish'], 2.4],
+          ['a level to start from', flight({ from: 'ground' }), [], 2.4],
+          ['no rise', (() => { const f = flight(); delete f.rise; return f })(), ['stair-no-rise'], 2.4]
+        ]
+        for (const [what, stair, keys, rise] of now) {
+          const doc = ofpFile([JSON.parse(JSON.stringify(stair)) as JsonObject])
+          doc.levels = [{ id: 'ground' }, { id: 'first', elevation: 2.7 }]
+          const back = importing(doc, what)
+          const lines = back.notes.lines.filter(l => l.list === 'stairs').map(l => l.key).filter(k => k !== 'stair-top-riser')
+          const parts = ((back.simpledraw.data as JsonObject).items as JsonObject[]).filter(it => it.itemType === 'staircase')
+          const height = parts.reduce((h, p) => h + ((p.itemAttributes as JsonObject).height as number), 0)
+          check(back.notes.notConverted.length === 0 && show(lines) === show(keys) && Math.abs(height - rise) <= 1e-9,
+            `${what}: not converted ${show(back.notes.notConverted)}, lines ${show(lines)}, expected ${show(keys)}, rise ${height}, expected ${rise}`)
           c.count(1)
         }
         // A start the repairs read as absent: on a staircase that does not exist, on

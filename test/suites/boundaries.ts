@@ -484,12 +484,13 @@ export default function suite (): Case[] {
       }
     },
     {
-      // A corner connection shares a point only between ends within 1e-6 m: another
-      // tool's corner whose ends are 0.3 m or 2e-6 m apart comes back on four
-      // points, and one 5e-7 m apart on three.
+      // Another tool's corner: ends within 1e-6 m share a point unmoved; ends further
+      // apart are joined, each moving along its own wall to where the walls' lines
+      // cross, when neither moves more than the 0.5 m join limit (0.3 m, 2e-6 m), so
+      // they too come back on three points; ends 0.6 m apart stay apart, on four.
       id: 'rebuild/corner-apart',
       run (c) {
-        for (const [gap, want] of [[0.3, 4], [2e-6, 4], [5e-7, 3]] as const) {
+        for (const [gap, want] of [[0.6, 4], [0.3, 3], [2e-6, 3], [5e-7, 3]] as const) {
           const back = importing(JSON.stringify({
             openfloorplan: '0.0.1',
             walls: [

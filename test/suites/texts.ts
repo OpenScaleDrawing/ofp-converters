@@ -17,7 +17,7 @@ import { partialExport } from '../../src/simpledraw/partial.ts'
 import { DECLARATIONS, type Declaration, type EntryFacts, type Verdict } from '../../src/simpledraw/report/declarations.ts'
 import { firstDifference } from '../../src/util/diff.ts'
 import { canonicalJson } from '../../src/util/jcs.ts'
-import { clone, isJsonObject, type Json, type JsonObject } from '../../src/util/json.ts'
+import { clone, isJsonObject, jsonEqual, type Json, type JsonObject } from '../../src/util/json.ts'
 import { formatPointer } from '../../src/util/pointer.ts'
 
 const show = (v: unknown): string => JSON.stringify(v)
@@ -509,17 +509,24 @@ function attachedItemMoved (): Case {
       const ot = textOf(imported.simpledraw, 't-OtLabel001')
       sameJson('another tool\'s attached label', { x: ot.x, y: ot.y, attachment: ot.attachment }, { x: 4, y: 3.5, attachment: attach('i-OtBed00001', 1, -0.5) })
 
-      // Not converted yet, and listed so: a label that turns with its item, and one
-      // attached to a wall.
+      // A label that turns with its item moves with it as SimpleDraw's does, the
+      // turning lost and listed; one attached to a wall is placed at the wall's
+      // midpoint plus its offset, the attachment lost and listed.
       const turning = clone(other)
       ;((turning.labels as JsonObject[])[0].attachment as JsonObject).follows = 'positionAndRotation'
       const t1 = importOfp(turning)
-      check(t1.ok && t1.notes.notConverted.some(n => n.id === 't-OtLabel001'), `a label that turns with its item is not listed as not converted: ${show(t1.ok ? t1.notes.notConverted : t1.reason)}`)
+      const lineKeys = (r: typeof t1): string[] => (r.ok ? r.notes.lines.filter(l => l.id === 't-OtLabel001').map(l => l.key) : [])
+      check(t1.ok && t1.notes.notConverted.length === 0 && show(lineKeys(t1)) === show(['label-turns']) && jsonEqual(textOf(t1.simpledraw, 't-OtLabel001').attachment, attach('i-OtBed00001', 1, -0.5)),
+        `a label that turns with its item: ${show(t1.ok ? { notConverted: t1.notes.notConverted, lines: lineKeys(t1), text: textOf(t1.simpledraw, 't-OtLabel001') } : t1.reason)}`)
       const onWall = clone(other)
       onWall.walls = [{ id: 'w-1', start: [-2, 0], end: [2, 0], leftWidth: 0.1, rightWidth: 0.1 }]
       ;((onWall.labels as JsonObject[])[0].attachment as JsonObject).element = 'w-1'
       const t2 = importOfp(onWall)
-      check(t2.ok && t2.notes.notConverted.some(n => n.id === 't-OtLabel001'), `a label attached to a wall is not listed as not converted: ${show(t2.ok ? t2.notes.notConverted : t2.reason)}`)
+      const t2Text = t2.ok ? textOf(t2.simpledraw, 't-OtLabel001') : {}
+      const t2Move = t2.ok ? t2.notes.canvas.move : [0, 0]
+      check(t2.ok && t2.notes.notConverted.length === 0 && show(lineKeys(t2)) === show(['label-attachment']) && t2Text.attachment === undefined &&
+        Math.abs((t2Text.x as number) - t2Move[0] - 1) <= 0.00005 && Math.abs((t2Text.y as number) - t2Move[1] + 0.5) <= 0.00005,
+        `a label attached to a wall: ${show(t2.ok ? { notConverted: t2.notes.notConverted, lines: lineKeys(t2), text: t2Text, move: t2Move } : t2.reason)}`)
       // A label whose item another tool deleted: with no derived position it is
       // dropped, with its reason; with one, it is placed there, unattached.
       const dangling = clone(other)
@@ -534,8 +541,10 @@ function attachedItemMoved (): Case {
       check(t3b.ok && placed.length === 1 && placed[0].x === 1 && placed[0].y === 2 && placed[0].attachment === undefined &&
         t3b.notes.repairs.some(x => x.key === 'label-target-placed' && x.refs.some(y => y.id === 't-OtLabel001')),
         `a label whose item is gone, with a derived position: ${show(t3b.ok ? { repairs: t3b.notes.repairs, texts: placed } : t3b.reason)}`)
-      // A label attached to an item that is not converted (one hosted on a wall,
-      // with no position) is not converted either, and the import does not stop.
+      // A label attached to an item hosted on a wall follows the item to where its
+      // wall places it: 1 m along w-1 from its start, (-1, 0), and out from the left
+      // face by its 0.1 m and half the basin's 0.4 m depth, (-1, 0.3); plus the
+      // offset, (0, -0.2), in the input's frame.
       const hosted = clone(other)
       hosted.walls = [{ id: 'w-1', start: [-2, 0], end: [2, 0], leftWidth: 0.1, rightWidth: 0.1 }]
       hosted.items = [{ id: 'i-OtBed00001', type: 'basin', width: 0.5, depth: 0.4, host: { wall: 'w-1', position: 1, face: 'left' } }]
@@ -545,7 +554,11 @@ function attachedItemMoved (): Case {
       } catch (e) {
         fail(`a label on a hosted item stopped the import: ${String(e)}`)
       }
-      check(t4.ok && t4.notes.notConverted.some(n => n.id === 't-OtLabel001'), `a label on a hosted item: ${show(t4.ok ? t4.notes.notConverted : t4.reason)}`)
+      const t4Text = t4.ok ? textOf(t4.simpledraw, 't-OtLabel001') : {}
+      const t4Move = t4.ok ? t4.notes.canvas.move : [0, 0]
+      check(t4.ok && t4.notes.notConverted.length === 0 && jsonEqual(t4Text.attachment, attach('i-OtBed00001', 1, -0.5)) &&
+        Math.abs((t4Text.x as number) - t4Move[0]) <= 0.00005 && Math.abs((t4Text.y as number) - t4Move[1] + 0.2) <= 0.00005,
+        `a label on a hosted item: ${show(t4.ok ? { notConverted: t4.notes.notConverted, text: t4Text, move: t4Move } : t4.reason)}`)
       // `follows: "position"` written out is the default: the label converts.
       const follows = clone(other)
       ;((follows.labels as JsonObject[])[0].attachment as JsonObject).follows = 'position'
