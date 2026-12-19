@@ -1620,6 +1620,18 @@
       "test/fixtures/import/levels-out-of-order/oracle.json"
     ]
   },
+  "import/levels-upper-attached/compare": {
+    "from": 13,
+    "files": [
+      "test/fixtures/import/levels-upper-attached/oracle.json"
+    ]
+  },
+  "import/levels-upper-attached/repairs": {
+    "from": 12,
+    "files": [
+      "test/fixtures/import/levels-upper-attached/oracle.json"
+    ]
+  },
   "import/llm-cc-beverley-hills-8-61/compare": {
     "from": 13,
     "needs": [

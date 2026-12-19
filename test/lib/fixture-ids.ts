@@ -31,7 +31,8 @@ export const IMPORT_FIXTURES: Record<string, string[]> = {
     'twist-fixed-free-a', 'twist-fixed-free-b', 'twist-residue-reads-wall', 't-short-005-a', 't-short-005-b',
     't-overshoot-005-a', 't-overshoot-005-b', 't-short-06-a', 't-short-06-b', 'corner-015-door-a', 'corner-015-door-b',
     'corner-06-a', 'corner-06-b', 'point-share-5e-7', 'point-join-1e-5', 'zero-length-wall', 'zero-length-separator',
-    'separator-at-corner', 'far-from-origin', 'larger-than-5000', 'canvas-whole-number', 'connection-moved'
+    'separator-at-corner', 'far-from-origin', 'larger-than-5000', 'canvas-whole-number', 'connection-moved',
+    'levels-upper-attached'
   ],
   // Cases no SimpleDraw file can build: a landing within or outside the
   // stair-pattern tolerance of the flight before it.
@@ -43,7 +44,7 @@ export const IMPORT_FIXTURES: Record<string, string[]> = {
   ]
 }
 
-export const IMPORT_FIXTURE_COUNT = 119
+export const IMPORT_FIXTURE_COUNT = 120
 export const REJECTION_FIXTURES = ['conformance-reject-missing-version', 'reject-not-json', 'reject-json-array', 'reject-no-version']
 
 export const FORWARD_FIXTURES: Record<number, string[]> = {

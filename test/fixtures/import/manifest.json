@@ -147,6 +147,8 @@
   "levels-out-of-order/expected.loss-report.txt": "fe7eb2d15ba82dcfcda36d415833bde7b433ea17d6f9b8fa7e095ed7d1acc0ca",
   "levels-out-of-order/input.ofp.json": "f5ccb6aa51a727281ccfbb24e882a4c27d691044973392897966d603ec51d1c7",
   "levels-out-of-order/oracle.json": "dce016e2a8bd78e389bedca4b5e5b27b3b79b0e9c0c74e0589542e17767755dd",
+  "levels-upper-attached/input.ofp.json": "386736deb6bda98b9ef7842730ec23214550e2ed023d8779322501232bd82a0d",
+  "levels-upper-attached/oracle.json": "2cbc5f74c6d22f44b73de0eb16ea30754f91d7ace62994e34f7473a0ce9f58ac",
   "llm-cc-beverley-hills-8-61/oracle.json": "6c0638050f917f1ec8813027159b13ad1ce3383b4f10ce3e862c9275cb4519e8",
   "llm-cc-tva-rum-och-kok-1970/oracle.json": "da1c433661484aada97291289d0dbc269016fa0e1fc8614a3b5e2129748b7cfa",
   "llm-cc0-30by35-home-plan/oracle.json": "0bde8ef14df231bd98ea44663027f25e2614e46e3829fddc514a05fec939ae99",

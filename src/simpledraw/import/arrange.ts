@@ -49,12 +49,21 @@ export const along = (deg: number): Vec => {
   return [Math.sin(r), Math.cos(r)]
 }
 
+// Each list's first element with each id, with its place, built once per list for
+// one arrangement: no step adds, removes or renames an element.
+let firstIndex = new WeakMap<JsonObject[], Map<string, { el: JsonObject, index: number }>>()
+
 // The first element of a list with this id, with its place.
 function firstOf (doc: JsonObject, list: string, id: Json | undefined): { el: JsonObject, index: number } | undefined {
   if (!isString(id)) return undefined
   const els = listOf(doc, list)
-  const index = els.findIndex(e => isJsonObject(e) && e.id === id)
-  return index < 0 ? undefined : { el: els[index], index }
+  let ix = firstIndex.get(els)
+  if (ix === undefined) {
+    ix = new Map()
+    els.forEach((e, index) => { if (isJsonObject(e) && isString(e.id) && !ix!.has(e.id)) ix!.set(e.id, { el: e, index }) })
+    firstIndex.set(els, ix)
+  }
+  return ix.get(id)
 }
 
 // ---- Twists ----------------------------------------------------------------------
@@ -512,34 +521,42 @@ function translate (el: JsonObject, o: Vec): void {
 // `mayFlip(i)`: whether the wall at index i of `walls` may be flipped (no residue of
 // its own applies, nor one that reads it). `dropped` collects labels with no place.
 export function arrange (doc: JsonObject, mayFlip: (index: number) => boolean, dropped: Set<JsonObject>): Arranged {
+  firstIndex = new WeakMap()
   const lines: ArrangeLine[] = []
   const stairLabels = new Map<JsonObject, JsonObject>()
-  removeTwists(doc, mayFlip)
-  joinWalls(doc, lines)
-  placeLabels(doc, lines, dropped, stairLabels)
 
   // Each element's level: floor plan elements their own or the first; openings and
   // hosted items their wall's; attached labels and dimensions their element's; a
   // staircase its `from` level, or its host's; other drawing-layer elements their
-  // own, else none (the sheet).
+  // own, else none (the sheet). Worked out for every element before any step
+  // removes a link it is read from (a staircase's `from`, a label's attachment, an
+  // item's host).
   const levels = listOf(doc, 'levels')
   const firstLevel = levels[0]
   const levelById = (id: Json | undefined): JsonObject | undefined => firstOf(doc, 'levels', id)?.el
-  const levelOf = (list: string, el: JsonObject, depth = 0): JsonObject | undefined => {
+  const levelRead = (list: string, el: JsonObject, depth = 0): JsonObject | undefined => {
     if (levels.length === 0 || depth > 64) return undefined
-    if (list === 'openings') { const w = firstOf(doc, 'walls', el.wall)?.el; return w === undefined ? firstLevel : levelOf('walls', w, depth + 1) }
-    if (list === 'items' && isJsonObject(el.host)) { const w = firstOf(doc, 'walls', el.host.wall)?.el; return w === undefined ? firstLevel : levelOf('walls', w, depth + 1) }
+    if (list === 'openings') { const w = firstOf(doc, 'walls', el.wall)?.el; return w === undefined ? firstLevel : levelRead('walls', w, depth + 1) }
+    if (list === 'items' && isJsonObject(el.host)) { const w = firstOf(doc, 'walls', el.host.wall)?.el; return w === undefined ? firstLevel : levelRead('walls', w, depth + 1) }
     if (list === 'stairs') {
       if (isString(el.from)) return levelById(el.from) ?? firstLevel
-      if (isJsonObject(el.from)) { const h = firstOf(doc, 'stairs', el.from.stair)?.el; return h === undefined || h === el ? firstLevel : levelOf('stairs', h, depth + 1) }
+      if (isJsonObject(el.from)) { const h = firstOf(doc, 'stairs', el.from.stair)?.el; return h === undefined || h === el ? firstLevel : levelRead('stairs', h, depth + 1) }
       return firstLevel
     }
-    if (list === 'labels' && isJsonObject(el.attachment)) { const t = target(doc, el.attachment.element); return t === undefined ? undefined : levelOf(t.list, t.el, depth + 1) }
-    if (list === 'dimensions' && isJsonObject(el.of)) { const t = target(doc, el.of.element); return t === undefined ? undefined : levelOf(t.list, t.el, depth + 1) }
+    if (list === 'labels' && isJsonObject(el.attachment)) { const t = target(doc, el.attachment.element); return t === undefined ? undefined : levelRead(t.list, t.el, depth + 1) }
+    if (list === 'dimensions' && isJsonObject(el.of)) { const t = target(doc, el.of.element); return t === undefined ? undefined : levelRead(t.list, t.el, depth + 1) }
     if (FLOOR_PLAN.includes(list)) return levelById(el.level) ?? firstLevel
     if (DRAWING_LAYER.includes(list)) return levelById(el.level)
     return undefined
   }
+  const LEVELLED = [...FLOOR_PLAN, 'openings', 'stairs', ...DRAWING_LAYER]
+  const levelAt = new Map<JsonObject, JsonObject | undefined>()
+  if (levels.length > 0) for (const list of LEVELLED) for (const el of listOf(doc, list)) if (isJsonObject(el)) levelAt.set(el, levelRead(list, el))
+  const levelOf = (list: string, el: JsonObject): JsonObject | undefined => (levelAt.has(el) ? levelAt.get(el) : levelRead(list, el))
+
+  removeTwists(doc, mayFlip)
+  joinWalls(doc, lines)
+  placeLabels(doc, lines, dropped, stairLabels)
   stairRises(doc, lines, levelOf)
   placeHosted(doc, lines)
 
@@ -548,8 +565,7 @@ export function arrange (doc: JsonObject, mayFlip: (index: number) => boolean, d
   if (levels.length >= 2) {
     // Each level's elements, by level, before any offset; the sheet's are not moved.
     const members = new Map<JsonObject, { list: string, el: JsonObject }[]>(levels.map(l => [l, []]))
-    const lists = [...FLOOR_PLAN, 'openings', 'stairs', ...DRAWING_LAYER]
-    for (const list of lists) for (const el of listOf(doc, list)) {
+    for (const list of LEVELLED) for (const el of listOf(doc, list)) {
       if (!isJsonObject(el)) continue
       const lv = levelOf(list, el)
       if (lv !== undefined) members.get(lv)?.push({ list, el })
