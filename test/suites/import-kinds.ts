@@ -386,7 +386,10 @@ export default function suite (): Case[] {
         same('made a bed', run('bed', 'coffeeTable'), ['bed', [item.id]])
         same('made a double bed from a bed', run('doubleBed', 'bed'), ['bed', []])
         same('made a double bed from a coffee table', run('doubleBed', 'coffeeTable'), ['bed', [item.id]])
-        c.count(5)
+        // A type SimpleDraw has none for: drawn as a labelled outline, like any other
+        // tool's item of that type, not held back as SimpleDraw's own.
+        same('made other', run('other', 'coffeeTable'), ['oblong', [item.id]])
+        c.count(6)
       }
     },
     {
