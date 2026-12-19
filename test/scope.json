@@ -2985,6 +2985,14 @@
       "test/expected/drawn-geometry/texts.json"
     ]
   },
+  "oracle/face-ends/every-track": {
+    "from": 15,
+    "min": 308
+  },
+  "oracle/face-ends/plan-geometry": {
+    "from": 15,
+    "min": 2
+  },
   "partial/12/we2-core": {
     "from": 10
   },
