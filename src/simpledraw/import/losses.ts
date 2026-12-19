@@ -74,10 +74,10 @@ function item (el: JsonObject): string[] {
 }
 
 // A staircase's structure finish, and its treads' material: SimpleDraw keeps only
-// the treads' colour.
+// the treads' colour. Its name is kept, on its first part.
 function stair (el: JsonObject): string[] {
   const out = el.finish !== undefined || (isJsonObject(el.treadFinish) && Object.hasOwn(el.treadFinish, 'material')) ? ['stair-finish'] : []
-  return [...out, ...named(el), ...styled(el)]
+  return [...out, ...styled(el)]
 }
 
 // The keys of the lines an element of a list converted by the rebuild is

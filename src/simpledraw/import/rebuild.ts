@@ -896,6 +896,9 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
           ? (usable(s) ? ids.take(s.id) : ids.own(s.id, PREFIX_OF.stairs, s.by, s.id))
           : usable(s) && isString(name) ? ids.take(name) : ids.fresh(PREFIX_OF.stairs, `${s.id}#${k + 1}`)
         elements[partId] = rebuildStairPart(p, partId, start, rise, all, colour)
+        // The staircase's name, as every element's, is SimpleDraw's name: its first
+        // part's.
+        if (k === 0 && isString(s.el.name)) elements[partId].name = s.el.name
         partsBuilt.set(s, [...(partsBuilt.get(s) ?? []), elements[partId]])
         if (k === 0) firstPartOf.set(s, partId)
         own(partId, s.id)

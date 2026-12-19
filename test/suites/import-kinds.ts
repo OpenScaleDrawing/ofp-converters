@@ -586,10 +586,10 @@ export default function suite (): Case[] {
       }
     },
     {
-      // A name or style SimpleDraw does not keep: on a separator, a floor opening, an
-      // opening and a staircase, both; on an item and a room, its style (their names
-      // are kept); on a wall, its style beyond its stroke; on a label, beyond its
-      // fill. A separator's dash is not listed, as it is drawn dashed whatever its
+      // A name or style SimpleDraw does not keep: on a separator, a floor opening and
+      // an opening, both; on an item, a room and a staircase, its style (their names
+      // are kept, a staircase's on its first part only); on a wall, its style beyond
+      // its stroke; on a label, beyond its fill. A separator's dash is not listed, as it is drawn dashed whatever its
       // dash and its own line says so. A style that is empty, holds only OFP's
       // default dash, or only properties OFP does not define says nothing.
       id: 'import-kinds/name-and-style',
@@ -601,7 +601,7 @@ export default function suite (): Case[] {
           openings: [{ id: 'o-n', wall: 'w-1', kind: 'door', position: 1, width: 0.8, name: 'Front' }, { id: 'o-s', wall: 'w-1', kind: 'window', position: 3, width: 0.8, style }],
           floorOpenings: [{ id: 'f-ns', polygon: { outer: [[5, 5], [6, 5], [6, 6], [5, 6]] }, name: 'Void', style }],
           items: [{ id: 'i-ns', type: 'bed', position: [8, 8], width: 1, depth: 2, name: 'Bed', style }],
-          stairs: [{ id: 'st-ns', rise: 2.6, start: [10, 0], direction: 0, width: 1, segments: [{ type: 'flight', risers: 10, length: 2.5 }], name: 'Main', style }],
+          stairs: [{ id: 'st-ns', rise: 2.6, start: [10, 0], direction: 0, width: 1, segments: [{ type: 'flight', risers: 5, length: 1.25 }, { type: 'landing', length: 1 }, { type: 'flight', risers: 5, length: 1.25 }], name: 'Main', style }],
           rooms: [{ id: 'r-s', point: [2, 2], name: 'Hall', style: { fill: '#00ff00' } }],
           labels: [{ id: 'la-f', text: 'A', size: 0.3, position: [1, 9], style: { fill: '#0000ff' } }, { id: 'la-s', text: 'B', size: 0.3, position: [2, 9], style: { stroke: '#0000ff' } }]
         }), 'names and styles')
@@ -609,10 +609,12 @@ export default function suite (): Case[] {
           walls: [{ id: 'w-1', start: [0, 0], end: [4, 0], leftWidth: 0.1, rightWidth: 0.1, style: { stroke: '#ff0000' } }],
           separators: [{ id: 's-dot', start: [0, 3], end: [4, 3], style: { dash: 'dotted' } }]
         }), 'a dotted separator')
-        same('names', [...(r.lines.get('element-name') ?? [])].sort(), ['f-ns', 'o-n', 's-n', 'st-ns'])
+        same('names', [...(r.lines.get('element-name') ?? [])].sort(), ['f-ns', 'o-n', 's-n'])
+        const stairNames = Object.values(r.file.data as JsonObject).flatMap(a => Array.isArray(a) ? a : []).filter(e => isJsonObject(e) && e.itemType === 'staircase').map(e => (e as JsonObject).name ?? null)
+        same('the staircase\'s name on its first part only', stairNames, ['Main', null, null])
         same('styles', [...(r.lines.get('element-style') ?? [])].sort(), ['f-ns', 'i-ns', 'la-s', 'o-s', 'r-s', 's-s', 's-w', 'st-ns', 'w-1'])
         same('a dotted separator, and a wall with a stroke', dotted.lines.get('element-style'), undefined)
-        c.count(3)
+        c.count(4)
       }
     },
     {
