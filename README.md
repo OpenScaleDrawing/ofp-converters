@@ -5,13 +5,25 @@ Converters between [OpenFloorPlan](https://github.com/OpenScaleDrawing/OpenFloor
 
 ## What this version converts
 
-The file level (a drawing's name, description, display unit and canvas, and the
-rest of its header, kept in SimpleDraw's extension), points, walls and how they
-join, and texts that are neither attached to anything nor fill in values from an
-element. So a SimpleDraw drawing of walls and such texts converts both ways. The
-converter is being built kind by kind (doors and windows, items, attached texts,
-staircases, dimensions, then the rest). A kind not yet converted is refused on
-export and listed on import, never silently dropped.
+This version converts a floor plan's core, both ways.
+
+**SimpleDraw → OFP:** the drawing's name, description, display unit and canvas
+(the rest of its header kept in SimpleDraw's extension); walls and how they join;
+doors and windows; furniture, fixtures and appliances, kitchen units included;
+texts, attached to an item or filling in its sizes or not; staircases; and the
+lengths a wall shows, as dimensions of the wall.
+
+**OFP → SimpleDraw:** views, levels (laid out side by side), walls, separators,
+openings, rooms, floor openings, items, worktops, labels, staircases and
+dimensions of a wall or separator.
+
+Not yet converted, in either direction: plain lines and the lengths they show,
+curves, shapes (OFP polylines, polygons and ellipses) and areas, compass roses and
+scale bars, electrical symbols, images, free dimensions, and measurements shown
+along walls, lines and items. A SimpleDraw drawing holding any of these is refused,
+with a report naming the kinds. An OFP file holding them converts the rest, and its
+report lists each such element as "of a kind this version of the converter does
+not convert yet". Nothing is dropped silently.
 
 Every conversion, either way, comes with a loss report: what the other format does
 not hold, what it holds but other tools won't show, and, for an import, what was
@@ -45,7 +57,9 @@ more than 50,000 elements, either way: it is refused, with a report saying so.
 
 ## Development
 
-Node 22.18 or later. Tests and tools run directly on the TypeScript sources.
+Node 22.18 or later. Tests and tools run directly on the TypeScript sources. `npm ci`
+also builds the packages in `packages/` (plan-geometry, plan-symbols and
+svg-renderer), which the preview and some checks use.
 
 ```
 npm ci
@@ -56,6 +70,8 @@ npm run test:slow     # the slow checks
 npm run gate -- --through <step>
 npm run gen:types     # regenerate src/ofp/schema-types.ts from the pinned OFP schema
 npm run write-outputs # the OFP output of every sample and fixture in scope, to out/
+npm run preview -- <sample.json> --out <dir>   # the OFP output drawn over the sample's PNG
+npm run freeze        # which import fixtures agree with their oracle; --write freezes them
 ```
 
 `npm test` prints one line per check, then a summary:
