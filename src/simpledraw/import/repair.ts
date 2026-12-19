@@ -685,25 +685,28 @@ class Repairer {
 
   // An opening whose head is above its wall's top is lowered to it, its sill kept;
   // one whose sill is at or above the top is dropped. Not an opening whose own
-  // residue applies: its head is SimpleDraw's, and the round trip gives it back.
+  // residue applies: its head is SimpleDraw's, and the round trip gives it back. A
+  // later opening with an id already used has no residue that applies. Its wall is
+  // the one its reference resolves to: the first with the id.
   heads (residueApplies: (index: number) => boolean): boolean {
     let changed = false
     const walls = new Map<string, JsonObject>()
-    for (const w of this.list('walls')) if (!walls.has(w.id as string)) walls.set(w.id as string, w)
+    for (const w of this.list('walls')) if (!this.later.has(w) && !walls.has(w.id as string)) walls.set(w.id as string, w)
     const els = this.list('openings')
     for (let i = els.length - 1; i >= 0; i--) {
       const o = els[i]
       const wall = walls.get(o.wall as string)
-      if (wall === undefined || residueApplies(this.origin.get('openings')![i])) continue
+      if (wall === undefined || (!this.later.has(o) && residueApplies(this.origin.get('openings')![i]))) continue
       const top = wallHeight(wall, this.doc)
       const window = o.kind === 'window'
       const sill = isNumber(o.sillHeight) ? o.sillHeight : window ? 0.9 : 0
       const height = isNumber(o.height) ? o.height : window ? 1.2 : o.kind === 'gate' ? Math.min(2.0, top) : 2.0
       if (sill + height <= top + HEAD_EPSILON) continue
-      if (sill >= top) {
+      const lowered = loweredHeight(top, sill)
+      if (lowered <= 0) {
         this.drop('openings', i, 'head-dropped', 'its sill is at or above its wall\'s top', { noun: false })
       } else {
-        o.height = roundLength(top - sill)
+        o.height = lowered
         this.note('head-lowered', [this.ref('openings', i)])
       }
       changed = true
@@ -752,6 +755,15 @@ class Repairer {
       ...r.ringIssues.map(x => x.detail)
     ]
   }
+}
+
+// The height that brings an opening's head down to its wall's top, at OFP's
+// precision and never above the top: rounded to the nearest 0.0001 m, and one step
+// lower where that would leave the head above. 0 or less where the sill is within
+// that precision of the top.
+export function loweredHeight (top: number, sill: number): number {
+  const h = roundLength(top - sill)
+  return sill + h > top + HEAD_EPSILON ? roundLength(h - 0.0001) : h
 }
 
 const RING_REASON: Readonly<Record<string, string>> = {
@@ -807,22 +819,57 @@ export function wallHeight (wall: JsonObject, doc: JsonObject): number {
   return level !== undefined && typeof level.height === 'number' ? level.height : 2.4
 }
 
+// The repairs did not settle: a converter bug, which refuses the file rather than
+// running on.
+export class RepairsUnsettledError extends Error {}
+
+export interface RepairOptions {
+  // Test only: the most passes the repairs may make.
+  passLimit?: number
+  // Test only: run after each pass; whether it changed anything.
+  extraPass?: (doc: JsonObject) => boolean
+}
+
+// How many values a JSON value holds, itself included.
+function sizeOf (v: Json): number {
+  let n = 0
+  const stack: Json[] = [v]
+  while (stack.length > 0) {
+    const x = stack.pop()!
+    n++
+    if (Array.isArray(x)) stack.push(...x)
+    else if (isJsonObject(x)) stack.push(...Object.values(x))
+  }
+  return n
+}
+
 // Repairs the working document `doc` (the file as read, its version rewritten) in
 // place. `residueApplies` says, for an opening's place in the file as read, whether
 // its own residue's fingerprint matched.
-export function repairOfp (doc: JsonObject, asRead: JsonObject, residueApplies: (index: number) => boolean = () => false): Repairs {
+export function repairOfp (doc: JsonObject, asRead: JsonObject, residueApplies: (index: number) => boolean = () => false, options: RepairOptions = {}): Repairs {
   const r = new Repairer(doc, asRead)
   r.topLevel()
   r.tags()
   r.ids()
   r.elements()
-  // Each pass removes something or ends, so this ends.
-  for (let pass = true; pass;) {
+  // A pass that finds something to repair changes the document, and the next pass
+  // looks again. A pass that says it changed something but left the document as it
+  // was, or more passes than the document has values, can only be a converter bug:
+  // the file is refused rather than repaired for ever.
+  const limit = options.passLimit ?? sizeOf(doc) + 16
+  let before = JSON.stringify(doc)
+  for (let pass = true, passes = 0; pass; passes++) {
+    if (passes >= limit) throw new RepairsUnsettledError(`its repairs were still finding something after ${limit} passes`)
     pass = r.references()
     pass = r.rings() || pass
     pass = r.verdict() || pass
     pass = r.zeroLength() || pass
     pass = r.heads(residueApplies) || pass
+    if (options.extraPass !== undefined) pass = options.extraPass(doc) || pass
+    if (!pass) break
+    const after = JSON.stringify(doc)
+    if (after === before) throw new RepairsUnsettledError('a pass of its repairs found the same thing to repair again')
+    before = after
   }
   r.sortLevels()
   return { found: r.found, dropped: r.dropped, problems: r.problems(), origin: r.origin, later: r.later }

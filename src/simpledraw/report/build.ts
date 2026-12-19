@@ -492,7 +492,7 @@ export function importReport (notes: RebuildNotes, asRead: JsonObject, names: { 
 // Why an import wrote nothing: a refusal OFP's reader rules require, a file the
 // converter wrote that SimpleDraw would not load, something found that the report
 // has no line for, or a value the arithmetic cannot carry.
-export type ImportRefusal = Refusal | { kind: 'converter-bug', reason: string } | { kind: 'report', reason: string } | { kind: 'value', reason: string }
+export type ImportRefusal = Refusal | { kind: 'converter-bug', reason: string } | { kind: 'report', reason: string } | { kind: 'value', reason: string } | { kind: 'unsettled', reason: string }
 
 export function refusedImportReport (refusal: ImportRefusal, names: { input: string, output: string }): Report {
   let text: string
@@ -502,7 +502,8 @@ export function refusedImportReport (refusal: ImportRefusal, names: { input: str
     case 'no-version': text = IMPORT_KIND.get('refused/no-version')!.line!; break
     case 'converter-bug': text = `The converter could not write a file SimpleDraw would load (${refusal.reason}); no SimpleDraw file was written`; break
     case 'report': text = `The converter has no loss report line for something it found (${refusal.reason}); no SimpleDraw file was written`; break
-    case 'value': text = `The file holds a value the converter cannot carry (${refusal.reason}); no SimpleDraw file was written`
+    case 'value': text = `The file holds a value the converter cannot carry (${refusal.reason}); no SimpleDraw file was written`; break
+    case 'unsettled': text = `The converter could not finish repairing the file (${refusal.reason}); no SimpleDraw file was written`
   }
   return {
     direction: 'import',

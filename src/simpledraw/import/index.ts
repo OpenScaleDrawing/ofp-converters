@@ -1,8 +1,8 @@
 // The import, OFP to SimpleDraw: read the file, rebuild it, and check that
 // SimpleDraw would load the result as written. Only a file OFP's reader rules
-// refuse, a value the rebuild's arithmetic cannot carry, or a converter bug (a file
-// the load check finds SimpleDraw would not load, or something found that the
-// report has no line for) stops it. Either way the result carries its loss report.
+// refuse, a value the rebuild's arithmetic cannot carry, or a converter bug (repairs
+// that do not settle, a file the load check finds SimpleDraw would not load, or
+// something found that the report has no line for) stops it. Either way the result carries its loss report.
 
 import { isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
 import { notFinite, parsePointer } from '../../util/pointer.ts'
@@ -12,6 +12,7 @@ import { formatReport, printable, type Report } from '../report/format.ts'
 import { loadCheckProblems } from './loadcheck.ts'
 import { OfpRefusedError, readOfp } from './read.ts'
 import { rebuild, type MadeFrom, type RebuildNotes } from './rebuild.ts'
+import { RepairsUnsettledError, type RepairOptions } from './repair.ts'
 
 export type ImportResult =
   | { ok: true, simpledraw: JsonObject, text: string, notes: RebuildNotes, report: Report, reportText: string }
@@ -26,6 +27,8 @@ export interface ImportOptions {
   fault?: (file: JsonObject, notes: RebuildNotes) => void
   // Test only: the stair-pattern tolerance the rebuild uses.
   stairPattern?: number
+  // Test only: how the repairs run.
+  repairs?: RepairOptions
 }
 
 export function importOfp (input: string | Uint8Array | JsonObject, options: ImportOptions = {}): ImportResult {
@@ -40,7 +43,15 @@ export function importOfp (input: string | Uint8Array | JsonObject, options: Imp
     }
     throw e
   }
-  const { file, notes, asWritten, madeFrom } = rebuild(read, { stairPattern: options.stairPattern })
+  let rebuilt
+  try {
+    rebuilt = rebuild(read, { stairPattern: options.stairPattern, repairs: options.repairs })
+  } catch (e) {
+    if (!(e instanceof RepairsUnsettledError)) throw e
+    const report = refusedImportReport({ kind: 'unsettled', reason: e.message }, names)
+    return { ok: false, reason: printable(`converter bug: ${e.message}`), report, reportText: formatReport(report) }
+  }
+  const { file, notes, asWritten, madeFrom } = rebuilt
   options.fault?.(file, notes)
   // A number the rebuild's arithmetic took past the largest (a label's size so
   // large that its fontSize is Infinity) cannot be written as JSON. It is named as

@@ -9,6 +9,7 @@ import { exporting } from '../lib/convert.ts'
 import { stripped } from './import-repairs.ts'
 import { importOfp } from '../../src/simpledraw/import/index.ts'
 import { readsOf, residueNamesOf } from '../../src/simpledraw/import/rebuild.ts'
+import { repairOfp } from '../../src/simpledraw/import/repair.ts'
 import { fingerprint } from '../../src/simpledraw/fingerprint.ts'
 import { itemContext } from '../../src/simpledraw/sections/items.ts'
 import { isJsonObject, jsonEqual, type Json, type JsonObject } from '../../src/util/json.ts'
@@ -217,6 +218,89 @@ export default function suite (): Case[] {
         same('a head 2e-9 m above the top', repairsOf(win(1.4 + 2e-9)), ['head-lowered o-1'])
         same('a sill at the top', repairsOf(ofpFile({ walls: [wall('w-1', 4)], openings: [{ id: 'o-1', wall: 'w-1', kind: 'window', position: 1, width: 1, sillHeight: 2.4, height: 0.5 }] })), ['head-dropped o-1'])
         c.count(5)
+      }
+    },
+    {
+      // A head lowered where the top less the sill has more than four decimals: the
+      // height is cut to 0.0001 m below that difference, never rounded up past the
+      // top, and the import ends. Each expected height is the difference worked out
+      // by hand, its fifth decimal and beyond dropped.
+      id: 'import-kinds/heads-off-grid',
+      run (c) {
+        const lowered = (doc: JsonObject): Json | undefined => {
+          const d = structuredClone(doc)
+          const r = repairOfp(d, doc)
+          check(r.found.some(f => f.key === 'head-lowered'), `no head lowered: ${show(r.found)}`)
+          return ((d.openings as JsonObject[])[0]).height
+        }
+        const wall = (extra: JsonObject = {}): JsonObject => ({ id: 'w-1', start: [0, 0], end: [4, 0], leftWidth: 0.1, rightWidth: 0.1, ...extra })
+        const opening = (extra: JsonObject): JsonObject => ({ id: 'o-1', wall: 'w-1', position: 1, width: 0.8, ...extra })
+        // 2.4 - 0.33333 = 2.06667
+        same('a sill of 0.33333 m', lowered(ofpFile({ walls: [wall()], openings: [opening({ kind: 'window', sillHeight: 0.33333, height: 2.5 })] })), 2.0666)
+        // 2.44447 - 0 = 2.44447
+        same('a wall 2.44447 m tall', lowered(ofpFile({ walls: [wall({ height: 2.44447 })], openings: [opening({ kind: 'door', height: 3 })] })), 2.4444)
+        // 2.40006 - 0.3 = 2.10006
+        same('a wall 2.40006 m tall', lowered(ofpFile({ walls: [wall({ height: 2.40006 })], openings: [opening({ kind: 'window', sillHeight: 0.3, height: 2.5 })] })), 2.1)
+        // 8 ft 0 1/8 in = 96.125 x 0.0254 = 2.441575
+        same('a wall 8 ft 0 1/8 in tall', lowered(ofpFile({ walls: [wall({ height: 2.441575 })], openings: [opening({ kind: 'door', height: 2.5 })] })), 2.4415)
+        // A level 2.70006 m tall, the wall naming it with no height of its own.
+        same('a level 2.70006 m tall', lowered(ofpFile({ levels: [{ id: 'g', elevation: 0, height: 2.70006 }], walls: [wall({ level: 'g' })], openings: [opening({ kind: 'door', height: 2.9 })] })), 2.7)
+        // A difference already on the grid is not lowered a further step.
+        same('a sill of 0.3 m on a 2.4 m wall', lowered(ofpFile({ walls: [wall()], openings: [opening({ kind: 'window', sillHeight: 0.3, height: 2.5 })] })), 2.1)
+        for (const h of [2.44447, 2.40006, 2.441575]) {
+          const r = importOfp(ofpFile({ walls: [wall({ height: h })], openings: [opening({ kind: 'door', height: 3 })] }))
+          check(r.ok, `a wall ${h} m tall: the import failed: ${r.ok ? '' : r.reason}`)
+        }
+        c.count(9)
+      }
+    },
+    {
+      // A later opening with an id already used has no residue that applies, so its
+      // head is lowered like any other tool's; and a wall it names resolves to the
+      // first wall with that id, never to a later one standing in for it.
+      id: 'import-kinds/later-duplicate-head',
+      run (c) {
+        const sd = c.readJson('test/fixtures/simpledraw/forward/window-head-2-6.json') as Json
+        const doc = exporting(sd, 'a window above its wall').ofp as JsonObject
+        const openings = doc.openings as JsonObject[]
+        openings.push(structuredClone(openings[0]))
+        const r = importOfp(doc)
+        if (!r.ok) fail(`the import failed: ${r.reason}`)
+        const lowered = r.notes.repairs.filter(x => x.key === 'head-lowered').flatMap(x => x.refs.map(y => `${y.list}[${y.index}]`))
+        same('the copy lowered', lowered, ['openings[1]'])
+        const fallen = importOfp(ofpFile({
+          walls: [
+            { id: 'w-1', start: [0, 0], end: [0, 0], leftWidth: 0.1, rightWidth: 0.1 },
+            { id: 'w-1', start: [0, 0], end: [4, 0], leftWidth: 0.1, rightWidth: 0.1, height: 1 }
+          ],
+          openings: [{ id: 'o-1', wall: 'w-1', kind: 'door', position: 1, width: 0.8 }]
+        }))
+        if (!fallen.ok) fail(`the import failed: ${fallen.reason}`)
+        same('the repairs when the first wall is dropped', fallen.notes.repairs.map(x => x.key).sort(), ['duplicate-id', 'opening-no-wall', 'zero-length'])
+        c.count(2)
+      }
+    },
+    {
+      // Repairs that do not settle are the converter's own fault: the file is
+      // refused, in the converter's words, never repaired for ever.
+      id: 'import-kinds/repairs-unsettled',
+      run (c) {
+        const doc = ofpFile({
+          walls: [{ id: 'w-1', start: [0, 0], end: [0, 0], leftWidth: 0.1, rightWidth: 0.1 }],
+          openings: [{ id: 'o-1', wall: 'w-1', kind: 'door', position: 0, width: 0.8 }]
+        })
+        // Dropping the wall of no length takes one pass, its opening a second, and a
+        // third finds nothing left to repair.
+        const refused = (r: ReturnType<typeof importOfp>): string => {
+          check(!r.ok, 'the import was not refused')
+          return r.report.sections.find(x => x.title === 'Refused')?.lines.map(l => l.text).join(' | ') ?? ''
+        }
+        same('three passes allowed', importOfp(doc, { repairs: { passLimit: 3 } }).ok, true)
+        same('two passes allowed', refused(importOfp(doc, { repairs: { passLimit: 2 } })),
+          'The converter could not finish repairing the file (its repairs were still finding something after 2 passes); no SimpleDraw file was written')
+        same('a pass that changes nothing', refused(importOfp(doc, { repairs: { extraPass: () => true } })),
+          'The converter could not finish repairing the file (a pass of its repairs found the same thing to repair again); no SimpleDraw file was written')
+        c.count(3)
       }
     },
     {

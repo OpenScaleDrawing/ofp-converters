@@ -975,10 +975,16 @@
   "import-kinds/floor-openings": {
     "from": 12
   },
+  "import-kinds/heads-off-grid": {
+    "from": 12
+  },
   "import-kinds/label-stair-ambiguous": {
     "from": 12
   },
   "import-kinds/labelled-outlines": {
+    "from": 12
+  },
+  "import-kinds/later-duplicate-head": {
     "from": 12
   },
   "import-kinds/long-stair-chain": {
@@ -991,6 +997,9 @@
     "from": 12
   },
   "import-kinds/repairs-keep-the-element": {
+    "from": 12
+  },
+  "import-kinds/repairs-unsettled": {
     "from": 12
   },
   "import-kinds/rooms": {

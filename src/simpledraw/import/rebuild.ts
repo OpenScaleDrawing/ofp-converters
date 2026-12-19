@@ -40,7 +40,7 @@ import { disagreeing, drawnOf, placesOf, type DrawnSource } from '../stacking.ts
 import type { IgnoredEntry } from '../file-residue.ts'
 import { notCarried, type NotCarried } from './not-carried.ts'
 import type { ReadOfp } from './read.ts'
-import { repairOfp, wallHeight, type DroppedElement, type RepairFound } from './repair.ts'
+import { repairOfp, wallHeight, type DroppedElement, type RepairFound, type RepairOptions } from './repair.ts'
 import { lossesOf } from './losses.ts'
 
 export type { IgnoredEntry }
@@ -643,7 +643,7 @@ function connectionLines (sources: readonly Source[], elements: ById, lineOf: Re
 // for a rebuild whose arrays are not yet in the file's order.
 // `own: true` marks the export's check of the file it has just written: its
 // elements are SimpleDraw's, with or without a residue.
-export interface RebuildOptions { stairPattern?: number, drawingOrder?: boolean, own?: boolean }
+export interface RebuildOptions { stairPattern?: number, drawingOrder?: boolean, own?: boolean, repairs?: RepairOptions }
 
 export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Names, options: RebuildOptions = {}): Rebuilt & { changed: string[], rotationsTooLarge: RebuildNotes['rotationsTooLarge'], treadsClamped: RebuildNotes['treadsClamped'], madeFrom: Map<string, MadeFrom>, worktopsUnmatched: Source[], namesSetAside: IgnoredEntry[], lines: ElementLine[], unapplied: { carrier: string, reason: string }[] } {
   const ctx = openingContext(header)
@@ -1221,7 +1221,7 @@ function openingResidueApplies (read: ReadOfp, index: number): boolean {
 }
 
 export function rebuild (read: ReadOfp, options: RebuildOptions = {}): { file: JsonObject, notes: RebuildNotes, asWritten: ReadonlySet<string>, madeFrom: ReadonlyMap<string, MadeFrom> } {
-  const repairs = repairOfp(read.doc, read.asRead, i => openingResidueApplies(read, i))
+  const repairs = repairOfp(read.doc, read.asRead, i => openingResidueApplies(read, i), options.repairs)
   read.origin = repairs.origin
   read.later = repairs.later
   const droppedViews = repairs.dropped.filter(d => d.list === 'views').map(d => formatPointer(['views', String(d.index)]))
