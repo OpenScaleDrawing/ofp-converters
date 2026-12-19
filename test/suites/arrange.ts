@@ -236,6 +236,82 @@ function plan (): JsonObject {
   }
 }
 
+// The staircases a built input gives, by SimpleDraw id, and the report lines on them.
+function stairsOf (r: ImportResult): JsonObject[] {
+  if (!r.ok) fail(`the import failed: ${r.reason}`)
+  return (((r.simpledraw.data as JsonObject).items ?? []) as JsonObject[]).filter(i => i.itemType === 'staircase')
+}
+
+function rises (): Case[] {
+  const levels: Json = [{ id: 'g', elevation: 0 }, { id: 'f', elevation: 3, height: 2.7 }]
+  const flight12: Json = [{ type: 'flight', risers: 12, length: 2.75 }]
+  return [
+    {
+      // A staircase starting on another's landing starts at that landing's height:
+      // sA rises 1.5 m over its 6 risers to a landing at 1.5 m; sB starts there and
+      // rises to f at 3 m, so by 1.5 m (M§11), not by 3 m less its own baseHeight.
+      // Its one flight of 6 risers with no landing after it is a part of 5 treads, a
+      // height of 1.5 × 5 / 6 = 1.25, on a base of 1.5. In either file order.
+      id: 'arrange/stair-on-landing-rise',
+      run (c) {
+        const sA: JsonObject = { id: 'sA', from: 'g', start: [1, 1], direction: 0, width: 1, rise: 1.5, segments: [{ type: 'flight', risers: 6, length: 1.25 }, { type: 'landing', length: 1 }] }
+        const sB: JsonObject = { id: 'sB', from: { stair: 'sA', segment: 1 }, to: 'f', baseHeight: 0.7, start: [1, 3.25], direction: 90, width: 1, segments: [{ type: 'flight', risers: 6, length: 1.5 }] }
+        for (const order of [[sA, sB], [sB, sA]]) {
+          const r = importOfp(box({ levels, walls: [wall('w1', [0, 0], [4, 0])], stairs: order }))
+          const b = stairsOf(r).find(x => (x.itemAttributes as JsonObject).height !== 0 && (x.itemAttributes as JsonObject).base === 1.5)
+          check(b !== undefined && jsonEqual(b.itemAttributes, { height: 1.25, treads: 5, base: 1.5 }), `${String(order[0].id)} first: ${show(stairsOf(r).map(x => x.itemAttributes))}`)
+          c.count(1)
+        }
+      }
+    },
+    {
+      // A `to` level at or below where the staircase starts is read as no `to`: its
+      // stated `rise`, else its level's height, reported as no stated rise. A flight
+      // of 12 risers with no landing is a part of 11 treads, 11 / 12 of the rise.
+      id: 'arrange/stair-to-not-above',
+      run (c) {
+        const one = (s: JsonObject): ImportResult => importOfp(box({ levels, walls: [wall('w1', [0, 0], [4, 0])], stairs: [{ id: 's', start: [1, 1], direction: 0, width: 1, segments: flight12, ...s }] }))
+        const height = (r: ImportResult): Json | undefined => (stairsOf(r)[0]?.itemAttributes as JsonObject | undefined)?.height
+        const down = one({ from: 'f', to: 'g' })
+        check(height(down) === 2.475 && show(linesNamed(down, 'stair-no-rise')) === show(['s']), `down to g: ${show(height(down))}, ${show(linesNamed(down, 'stair-no-rise'))}`)
+        const level = one({ from: 'g', to: 'g' })
+        check(height(level) === 2.2 && show(linesNamed(level, 'stair-no-rise')) === show(['s']), `to its own level: ${show(height(level))}, ${show(linesNamed(level, 'stair-no-rise'))}`)
+        const based = one({ from: 'g', to: 'f', baseHeight: 3 })
+        check(height(based) === 2.2 && show(linesNamed(based, 'stair-no-rise')) === show(['s']), `to f from a base of 3 m: ${show(height(based))}`)
+        const stated = one({ from: 'f', to: 'g', rise: 1.2 })
+        check(height(stated) === 1.1 && linesNamed(stated, 'stair-no-rise').length === 0, `down to g with a rise of 1.2: ${show(height(stated))}, ${show(linesNamed(stated, 'stair-no-rise'))}`)
+        c.count(4)
+      }
+    },
+    {
+      // A rise worked out from levels is the shortest decimal (revision 33, item 2):
+      // 2.71235 − 0 is 2.71235, not 2.7124. The 13 risers and the landing one going
+      // after them are one part with the whole rise.
+      id: 'arrange/stair-rise-from-levels-decimal',
+      run (c) {
+        const r = importOfp(box({
+          levels: [{ id: 'g', elevation: 0 }, { id: 'f', elevation: 2.71235 }],
+          walls: [wall('w1', [0, 0], [4, 0])],
+          stairs: [{ id: 's', from: 'g', to: 'f', start: [1, 1], direction: 0, width: 1, segments: [{ type: 'flight', risers: 13, length: 3 }, { type: 'landing', length: 0.25 }] }]
+        }))
+        check(show(stairsOf(r).map(x => x.itemAttributes)) === show([{ height: 2.71235, treads: 13 }]), show(stairsOf(r).map(x => x.itemAttributes)))
+        c.count(1)
+      }
+    },
+    {
+      // On a file with levels, a staircase's `baseHeight` is its start above its
+      // level's floor (revision 33, item 5): kept, the part's base 0.5, and the rise
+      // to f at 3 m is 2.5.
+      id: 'arrange/stair-base-on-levels',
+      run (c) {
+        const r = importOfp(box({ levels, walls: [wall('w1', [0, 0], [4, 0])], stairs: [{ id: 's', from: 'g', to: 'f', baseHeight: 0.5, start: [1, 1], direction: 0, width: 1, segments: [{ type: 'flight', risers: 10, length: 2.25 }, { type: 'landing', length: 0.25 }] }] }))
+        check(show(stairsOf(r).map(x => x.itemAttributes)) === show([{ height: 2.5, treads: 10, base: 0.5 }]), show(stairsOf(r).map(x => x.itemAttributes)))
+        c.count(1)
+      }
+    }
+  ]
+}
+
 // ---- Cases ---------------------------------------------------------------------------------
 
 function placement (): Case[] {
@@ -485,6 +561,7 @@ export default function suite (s: SuiteContext): Case[] {
     ...ids.map((id): Case => ({ id: `import/${id}/compare`, run (c) { compare(c, s, id) } })),
     ...placement(),
     ...moves(),
-    ...others()
+    ...others(),
+    ...rises()
   ]
 }

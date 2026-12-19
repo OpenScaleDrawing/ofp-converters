@@ -12,7 +12,7 @@ import { roundLength, roundTo } from '../../util/round.ts'
 import { ANGLE_EPSILON, JOIN_LIMIT, LENGTH_EPSILON, LEVEL_GAP, LEVEL_LABEL_SIZE, POINT_SHARING, T_TOLERANCE } from '../constants.ts'
 import { MAX_CANVAS } from '../load.ts'
 import { landedOfpElements } from '../landed.ts'
-import { clean, stairParts } from '../sections/stairs.ts'
+import { clean, landingHeight, stairParts } from '../sections/stairs.ts'
 import { widthOf } from '../sections/walls.ts'
 
 type End = 'start' | 'end'
@@ -408,32 +408,54 @@ function placeLabels (doc: JsonObject, lines: ArrangeLine[], dropped: Set<JsonOb
 
 // ---- Staircases ------------------------------------------------------------------
 
-// Each staircase's starting height and total rise, as the rebuild reads them: its
-// `baseHeight` above its level's floor (levels are drawn side by side, each from
-// the floor); its rise from its `to` level, else its `rise`, else its `from`
-// level's height, 2.4 m with no levels, reported.
+// Each staircase's starting height and total rise, as the rebuild reads them. It
+// starts at the height of the landing it starts on, else at its `baseHeight`, above
+// its level's floor (levels are drawn side by side, each from the floor). Its rise
+// is its `to` level's elevation less that start, worked out from the staircase it
+// starts on, whose rise is settled first; a `to` at or below the start is read as
+// no `to`. Without one, its `rise`, else its `from` level's height, 2.4 m with no
+// levels, reported.
 function stairRises (doc: JsonObject, lines: ArrangeLine[], levelOf: (list: string, el: JsonObject) => JsonObject | undefined): void {
   const levels = listOf(doc, 'levels')
+  const stairs = listOf(doc, 'stairs')
   const elevation = (lv: JsonObject | undefined): number => (lv !== undefined && isNumber(lv.elevation) ? lv.elevation : 0)
-  listOf(doc, 'stairs').forEach((s, i) => {
-    const from = levelOf('stairs', s)
-    const base = isNumber(s.baseHeight) ? s.baseHeight : 0
+  const starts = new Map<JsonObject, number>()
+  const noRise = new Map<JsonObject, number>()
+  const settling = new Set<JsonObject>()
+  const settle = (s: JsonObject): number => {
+    const known = starts.get(s)
+    if (known !== undefined) return known
+    settling.add(s)
+    const f = s.from
+    const host = isJsonObject(f) && isNumber(f.segment) ? firstOf(doc, 'stairs', f.stair)?.el : undefined
+    const start = host !== undefined && isJsonObject(f) && isNumber(f.segment) && !settling.has(host)
+      ? landingHeight(host, settle(host), f.segment)
+      : isNumber(s.baseHeight) ? s.baseHeight : 0
     const to = firstOf(doc, 'levels', s.to)?.el
-    if (to !== undefined) {
-      const rise = roundLength(elevation(to) - (elevation(from) + (isJsonObject(s.from) ? 0 : base)))
-      if (rise > 0) s.rise = rise
-      else delete s.rise
-    } else if (!isNumber(s.rise)) {
+    const rise = to === undefined ? undefined : clean(elevation(to) - (elevation(levelOf('stairs', s)) + start))
+    if (rise !== undefined && rise > 0) s.rise = rise
+    else if (!isNumber(s.rise)) {
+      const from = levelOf('stairs', s)
       const height = from !== undefined && isNumber(from.height) ? from.height : 2.4
       const risers = (Array.isArray(s.segments) ? s.segments : []).some(g => isJsonObject(g) && (g.type === 'flight' || g.type === 'winder'))
       if (risers) {
         s.rise = height
-        lines.push({ key: 'stair-no-rise', list: 'stairs', index: i, detail: `${height} m` })
+        noRise.set(s, height)
       }
     }
+    starts.set(s, start)
+    settling.delete(s)
+    return start
+  }
+  for (const s of stairs) if (isJsonObject(s)) settle(s)
+  stairs.forEach((s, i) => {
+    if (!isJsonObject(s)) return
+    const height = noRise.get(s)
+    if (height !== undefined) lines.push({ key: 'stair-no-rise', list: 'stairs', index: i, detail: `${height} m` })
     delete s.to
     if (isString(s.from)) delete s.from
     if (levels.length === 0 || isJsonObject(s.from)) return
+    const base = isNumber(s.baseHeight) ? s.baseHeight : 0
     if (base !== 0) s.baseHeight = base
   })
 }
