@@ -126,3 +126,17 @@ export const STAGE2_MATCH_DISTANCE = 0.05
 // Numbers in the two compare equal within these: lengths (m) and angles (degrees).
 export const STAGE2_LENGTH_TOLERANCE = 0.0001
 export const STAGE2_ANGLE_TOLERANCE = 0.001
+
+// ---- PNG export, for the preview overlay -------------------------------------------
+
+// Where SimpleDraw's PNG export puts the drawing: its pixels per metre are the
+// image's pixel width over the canvas's `width`, times PNG_SCALE; the drawing's
+// origin is at PNG_ORIGIN_AT, as fractions of the image's width and height; y runs down.
+// Fitted on sample 01: its wall's ends, at x = -3 m and 3 m on a 10 m canvas, are
+// drawn from pixel edge 400 to 1600 of 2000, and its reference line (y = 0) is
+// pixel edge 1000. Checked on sample 02's four outer corners.
+export const PNG_SCALE = 1
+export const PNG_ORIGIN_AT = [0.5, 0.5] as const
+// A corner predicted from the calibration lies within this many pixels of the one
+// drawn.
+export const PNG_CALIBRATION_TOLERANCE_PX = 2
