@@ -1096,7 +1096,7 @@ canvas, or it is lost with the other views.
 
 **Too large a file is refused.** A file holding more than 50,000 elements (the
 entries of a SimpleDraw drawing's `data` lists, or of an OFP file's top-level
-lists) is refused in either direction before anything else is read, with a report
+lists) is refused in either direction as soon as the file is parsed, with a report
 saying how many it holds (`src/simpledraw/limits.ts`). The converter's work grows
 faster than the number of elements, and well past the limit it runs out of memory
 rather than finishing.
