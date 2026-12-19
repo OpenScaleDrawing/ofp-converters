@@ -16,6 +16,7 @@ import { holds, readOracleValue } from '../lib/oracle-values.ts'
 import { fixtureInput } from './import-repairs.ts'
 import { importOfp, type ImportResult } from '../../src/simpledraw/import/index.ts'
 import { loadCheckProblems } from '../../src/simpledraw/import/loadcheck.ts'
+import { wallEndLookups } from '../../src/simpledraw/import/rebuild.ts'
 import { loadView } from '../../src/simpledraw/load.ts'
 import { canonicalJson } from '../../src/util/jcs.ts'
 import { clone, isJsonObject, jsonEqual, type Json, type JsonObject } from '../../src/util/json.ts'
@@ -534,23 +535,28 @@ function scaling (): Case[] {
   return [
     {
       // The whole import, not one step of it, costs about as much per wall at any
-      // size: four times the walls, joined, flipped and each with a window, take
-      // under six times as long, where a cost that grows as walls times walls would
-      // take sixteen. Warmed up first, so module loading is not timed.
+      // size. Counted, not timed: the wall ends the rebuild's lookups hand over, for
+      // four times the walls of the loop, joined, flipped and each with a window, are
+      // under six times as many, where lookups that scan every end would give
+      // sixteen. The times are printed, as a report only.
       id: 'arrange/whole-import-scaling',
       run (c) {
         importOfp(loopOf(100))
-        const time = (n: number): number => {
+        const measure = (n: number): { ends: number, ms: number } => {
+          wallEndLookups.ends = 0
           const t = performance.now()
           const r = importOfp(loopOf(n))
           const ms = performance.now() - t
+          const ends = wallEndLookups.ends
           if (!r.ok) fail(`${n} walls: the import failed: ${r.reason}`)
           check(linesNamed(r, 'corner-joined').length === n, `${n} walls: ${linesNamed(r, 'corner-joined').length} corners joined`)
-          return ms
+          check(ends >= 2 * n, `${n} walls: the lookups handed over ${ends} wall ends, fewer than the walls' ${2 * n}`)
+          return { ends, ms }
         }
-        const small = Math.min(time(2000), time(2000))
-        const large = time(8000)
-        check(large < 6 * small, `2000 walls took ${small.toFixed(0)} ms, 8000 took ${large.toFixed(0)} ms`)
+        const small = measure(2000)
+        const large = measure(8000)
+        console.log(`  arrange/whole-import-scaling: 2000 walls ${small.ends} wall ends looked up in ${small.ms.toFixed(0)} ms, 8000 walls ${large.ends} in ${large.ms.toFixed(0)} ms (${(large.ms / small.ms).toFixed(2)}x the time; timing not checked)`)
+        check(large.ends < 6 * small.ends, `2000 walls: ${small.ends} wall ends looked up; 8000 walls: ${large.ends}`)
         c.count(1)
       }
     }

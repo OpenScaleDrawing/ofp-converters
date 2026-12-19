@@ -732,6 +732,11 @@ function clipped (poly: readonly Vec[], outside: (p: Vec) => number): Vec[] {
   return out
 }
 
+// Test only: how many wall ends the rebuild's lookups of a wall's ends and of a
+// group's ends have handed over since a test last set it to 0, so a test can show
+// that they grow with the walls and not with walls × walls.
+export const wallEndLookups = { ends: 0 }
+
 // The elements rebuilt from core, before any residue: each wall as a line and its
 // two points, each label with a position as a text, each opening as a door or
 // window on its wall's line, and each item as the app places one, in the drawing's
@@ -804,6 +809,17 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
     if (group === undefined) inGroup.set(e.group, [e])
     else group.push(e)
   }
+  // A wall's ends, and a group's, each lookup counting the ends it hands over.
+  const endsOfWall = (s: Source): WallEnd[] => {
+    const mine = endsOf.get(s) ?? []
+    wallEndLookups.ends += mine.length
+    return mine
+  }
+  const endsInGroup = (g: number): WallEnd[] => {
+    const group = inGroup.get(g)!
+    wallEndLookups.ends += group.length
+    return group
+  }
 
   // Named ends first: a name is a claim on the point.
   const claims = new PointIds()
@@ -853,10 +869,10 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
   for (const s of sources) {
     if (s.list === 'walls' || s.list === 'separators') {
       const lineId = usable(s) ? ids.take(s.id) : ids.own(s.id, PREFIX_OF.walls, s.by, s.id)
-      const mine = endsOf.get(s) ?? []
+      const mine = endsOfWall(s)
       for (const e of mine) {
         if (e.point !== undefined) continue
-        const group = inGroup.get(e.group)!
+        const group = endsInGroup(e.group)
         const named = group.find(o => o.point !== undefined && o.name === o.point)
         if (named !== undefined) { e.point = named.point; continue }
         let id = groupPoint.get(e.group)
