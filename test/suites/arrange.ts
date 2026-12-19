@@ -39,16 +39,20 @@ export function reportBody (text: string): string {
   return lines.slice(at + 1).join('\n')
 }
 
-// A SimpleDraw file with each `data` array keyed by id: array order carries no
-// drawing meaning (mapping §3), and object keys none either.
-export function keyed (file: JsonObject): string {
+// A SimpleDraw file with each `data` array keyed by id, object keys carrying no
+// meaning. With `inOrder`, the arrays whose order the mapping sets are kept in it:
+// lines, line items and items, written in OFP's drawing order (M§3) so that
+// SimpleDraw's ties draw as OFP's do. Points and texts have no order it states.
+export function keyed (file: JsonObject, inOrder = false): string {
   const c = JSON.parse(canonicalJson(file)) as JsonObject
   const data = isJsonObject(c.data) ? c.data : {}
   for (const [k, v] of Object.entries(data)) {
+    if (inOrder && ORDERED.includes(k)) continue
     if (Array.isArray(v)) data[k] = [...v].sort((a, b) => (String((a as JsonObject).id) < String((b as JsonObject).id) ? -1 : String((a as JsonObject).id) > String((b as JsonObject).id) ? 1 : 0))
   }
   return canonicalJson(c)
 }
+const ORDERED = ['lines', 'lineItems', 'items']
 
 const elementsOf = (file: JsonObject): Map<string, JsonObject> => {
   const out = new Map<string, JsonObject>()
@@ -173,7 +177,7 @@ function compare (c: CaseContext, s: SuiteContext, id: string): void {
   const problems = againstOracle(oracle, r, landingLater(c, s, id))
   if (r.ok && oracle.refused === undefined) {
     const expected = `${DIR}/${id}/expected.json`
-    if (fs.existsSync(path.join(s.root, expected)) && keyed(c.readJson(expected) as JsonObject) !== keyed(r.simpledraw)) problems.push('the file differs from expected.json')
+    if (fs.existsSync(path.join(s.root, expected)) && keyed(c.readJson(expected) as JsonObject, true) !== keyed(r.simpledraw, true)) problems.push('the file differs from expected.json')
     if (r.notes.problems.length > 0 || r.reportText.includes('The converter found a problem')) problems.push(`OFP's checks still find ${show(r.notes.problems)}`)
     const load = loadCheckProblems(r.simpledraw)
     if (load.length > 0) problems.push(`SimpleDraw would not load it: ${load.join('; ')}`)
@@ -188,7 +192,7 @@ function compare (c: CaseContext, s: SuiteContext, id: string): void {
   const pair = /^(.*)-([ab])$/.exec(id)
   if (pair !== null && r.ok) {
     const other = imported(c, s, `${pair[1]}-${pair[2] === 'a' ? 'b' : 'a'}`)
-    if (!other.ok || keyed(other.simpledraw) !== keyed(r.simpledraw)) problems.push('its pair in the other file order gives another file')
+    if (!other.ok || keyed(other.simpledraw, true) !== keyed(r.simpledraw, true)) problems.push('its pair in the other file order gives another file')
     else if (reportBody(other.reportText) !== reportBody(r.reportText)) problems.push('its pair in the other file order gives another report')
   }
   if (problems.length > 0) fail(`${id}: ${problems.join('; ')}`)
@@ -410,7 +414,7 @@ function joins (): Case[] {
           const a = importOfp(box({ walls }))
           const b = importOfp(box({ walls: order.map(id => walls.find(w => w.id === id)!) }))
           if (!a.ok || !b.ok) fail(`${what}: the import failed`)
-          check(keyed(a.simpledraw) === keyed(b.simpledraw), `${what}: the two orders give two files`)
+          check(keyed(a.simpledraw, true) === keyed(b.simpledraw, true), `${what}: the two orders give two files`)
           // The ids under a line are listed in file order, so the lines are compared as sets.
           const lines = (r: ImportResult): string => reportBody(r.reportText).split('\n').sort().join('\n')
           check(lines(a) === lines(b), `${what}: the two orders give two reports`)
@@ -657,7 +661,7 @@ function moves (): Case[] {
         const swapped = clone(doc)
         ;(swapped.walls as JsonObject[]).reverse()
         const r2 = importing(swapped, 'one end slipped, walls reversed')
-        check(keyed(r2.simpledraw) === keyed(r.simpledraw), 'the walls in the other order give another file')
+        check(keyed(r2.simpledraw, true) === keyed(r.simpledraw, true), 'the walls in the other order give another file')
         c.count(1)
       }
     },

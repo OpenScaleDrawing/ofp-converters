@@ -148,7 +148,7 @@ export default function suite (s: SuiteContext): Case[] {
           check(exp.status === 0, `WE7's drawing to OFP: ${show(exp)}`)
           const back = cli(dir, 'again.ofp.json')
           check(back.status === 0, `back to SimpleDraw: ${show(back)}`)
-          check(keyed(JSON.parse(read(dir, 'again.json')) as JsonObject) === keyed(drawing), 'WE7\'s drawing, written to OFP and read back, is not the drawing')
+          check(keyed(JSON.parse(read(dir, 'again.json')) as JsonObject, true) === keyed(drawing, true), 'WE7\'s drawing, written to OFP and read back, is not the drawing')
           const report = read(dir, 'again.loss-report.txt')
           for (const title of ['Repaired', 'Lost', 'Changed to fit SimpleDraw']) {
             check(JSON.stringify(section(report, title)) === JSON.stringify(['  Nothing.']), `reading back the export, "${title}" says ${JSON.stringify(section(report, title))}`)
