@@ -94,9 +94,11 @@ export default function suite (s: SuiteContext): Case[] {
         same('a wall hidden on every track', byId(v0, 'lines', 'l-w')!, hiddenWall)
         same('a plain line with no display fields', byId(v0, 'lines', 'l-c')!, contextual)
         // A truthy showDimension is set false, and overwrites the older primary
-        // fields with a length shown adjacent, whatever they stored.
-        same('showDimension, and the old editor flags', byId(v0, 'lines', 'l-o')!, { id: 'l-o', type: 'line', start: 'p-1', end: 'p-2', showDimension: false, showPrimaryMeasurement: 'length', showPrimaryMeasurementAt: 'adjacent' })
-        same('showDimension beside the field it became', byId(v0, 'lines', 'l-b')!, { id: 'l-b', type: 'line', start: 'p-1', end: 'p-2', showDimension: false, showPrimaryMeasurement: 'length', showPrimaryMeasurementAt: 'adjacent', showPrimaryLengthAt: 'edges', showPrimaryIntervalsAt: 'edges' })
+        // fields with a length shown adjacent, whatever they stored. The rewrite runs
+        // before the format steps, so the version 3 step copies that placement into the
+        // current fields where they are absent.
+        same('showDimension, and the old editor flags', byId(v0, 'lines', 'l-o')!, { id: 'l-o', type: 'line', start: 'p-1', end: 'p-2', showDimension: false, showPrimaryMeasurement: 'length', showPrimaryMeasurementAt: 'adjacent', showPrimaryLengthAt: 'adjacent', showPrimaryIntervalsAt: 'adjacent' })
+        same('showDimension beside the field it became', byId(v0, 'lines', 'l-b')!, { id: 'l-b', type: 'line', start: 'p-1', end: 'p-2', showDimension: false, showPrimaryMeasurement: 'length', showPrimaryMeasurementAt: 'adjacent', showPrimaryLengthAt: 'adjacent', showPrimaryIntervalsAt: 'adjacent' })
         const truthy = loadSimpleDraw(file({ points, lines: [{ id: 'l-t', type: 'line', start: 'p-1', end: 'p-2', showDimension: 1, showPrimaryMeasurement: 'never' }, { id: 'l-f', type: 'line', start: 'p-1', end: 'p-2', showDimension: 0, showPrimaryMeasurement: 'never' }] }))
         same('showDimension 1', byId(truthy, 'lines', 'l-t')!, { id: 'l-t', type: 'line', start: 'p-1', end: 'p-2', showDimension: false, showPrimaryMeasurement: 'length', showPrimaryMeasurementAt: 'adjacent' })
         same('showDimension 0', byId(truthy, 'lines', 'l-f')!, { id: 'l-f', type: 'line', start: 'p-1', end: 'p-2', showDimension: 0, showPrimaryMeasurement: 'never' })

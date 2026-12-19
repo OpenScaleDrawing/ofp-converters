@@ -478,13 +478,24 @@ export function loadView (file: JsonObject): LoadView {
   return { view, target, removed, attachmentsRemoved, repairs, migrations }
 }
 
-// The format's migrations: each step after the version the load reads, in order,
-// then the two that run on every load. Returns the steps that ran.
+// The format's migrations: the `showDimension` rewrite, then each step after the
+// version the load reads, in order, then the one that runs on every load. Returns
+// the steps that ran.
 function migrate (view: JsonObject, repairs: Repair[]): string[] {
   const data = view.data as JsonObject
   const ran: string[] = []
   const version = loadedFormatVersion(view.formatVersion)
   const lines = Array.isArray(data.lines) ? (data.lines as Json[]).filter(isJsonObject) : []
+  // Before the format steps, as the app's file and cloud loads run it. A truthy
+  // `showDimension` becomes the older primary fields, overwriting what they stored;
+  // the current fields, where present, still decide the track.
+  for (const l of lines) {
+    if (!isTruthy(l.showDimension)) continue
+    l.showPrimaryMeasurement = 'length'
+    l.showPrimaryMeasurementAt = 'adjacent'
+    l.showDimension = false
+    repairs.push({ id: l.id as string, what: 'showDimension read as a primary length, adjacent' })
+  }
   if (version < CURRENT_FORMAT_VERSION) {
     for (let to = version + 1; to <= CURRENT_FORMAT_VERSION; to++) {
       ran.push(String(to))
@@ -525,15 +536,6 @@ function migrate (view: JsonObject, repairs: Repair[]): string[] {
     view.formatVersion = CURRENT_FORMAT_VERSION
   }
   ran.push('always')
-  // A truthy `showDimension` becomes the older primary fields, overwriting what they
-  // stored; the current fields, where present, still decide the track.
-  for (const l of lines) {
-    if (!isTruthy(l.showDimension)) continue
-    l.showPrimaryMeasurement = 'length'
-    l.showPrimaryMeasurementAt = 'adjacent'
-    l.showDimension = false
-    repairs.push({ id: l.id as string, what: 'showDimension read as a primary length, adjacent' })
-  }
   for (const list of ELEMENT_ARRAYS) {
     const arr = data[list]
     if (!Array.isArray(arr)) continue
@@ -566,7 +568,6 @@ function everyTrackHidden (l: JsonObject): boolean {
       if (t !== 'Tertiary' && intervals !== 'never') return false
       continue
     }
-    if (t === 'Primary' && isTruthy(l.showDimension)) return false
     if (l[`show${t}Measurement`] !== 'never') return false
   }
   return true
