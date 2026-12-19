@@ -1,4 +1,22 @@
 {
+  "arrange/corner-too-short": {
+    "from": 13
+  },
+  "arrange/flip-rewrites": {
+    "from": 13
+  },
+  "arrange/hosted-item-moved-end": {
+    "from": 13
+  },
+  "arrange/item-label-in-bounds": {
+    "from": 13
+  },
+  "arrange/joins-order-independent": {
+    "from": 13
+  },
+  "arrange/label-on-opening-from-end": {
+    "from": 13
+  },
   "arrange/lands-later-move": {
     "from": 13
   },
@@ -28,6 +46,16 @@
   },
   "arrange/stair-to-not-above": {
     "from": 13
+  },
+  "arrange/t-past-host-end": {
+    "from": 13
+  },
+  "arrange/t-too-short": {
+    "from": 13
+  },
+  "arrange/whole-import-scaling": {
+    "from": 13,
+    "suite": "slow"
   },
   "cli/exit-codes": {
     "from": 14

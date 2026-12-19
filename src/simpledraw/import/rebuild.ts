@@ -584,7 +584,8 @@ interface WallEnd { s: Source, end: End, at: [number, number], name?: string, po
 // The report lines for each wall connection SimpleDraw does not draw as OFP joins it:
 // SimpleDraw's own joins of the walls as rebuilt, found as its export finds them,
 // against the file's. A corner whose ends the rebuild did not bring to one point is
-// too far apart to join, unless corners link three or more ends there: that place is
+// too far apart to join, unless the arrangement left it as too short to join (it is
+// listed there, as a T is), or corners link three or more ends there: that place is
 // left unjoined, as the arrangement leaves it, counted once and each of its walls
 // listed once; one where three or more walls meet is cut square, each
 // wall listed once; one whose walls run head to head or tail to tail is drawn with
@@ -592,7 +593,7 @@ interface WallEnd { s: Source, end: End, at: [number, number], name?: string, po
 // end SimpleDraw does not join to the wall it names is drawn unjoined. A corner is
 // counted once however many of its walls state it, against the wall that states it
 // first.
-function connectionLines (sources: readonly Source[], elements: ById, lineOf: ReadonlyMap<Source, string>, ends: readonly WallEnd[], foreign: (s: Source) => boolean): [string, Source, number?][] {
+function connectionLines (sources: readonly Source[], elements: ById, lineOf: ReadonlyMap<Source, string>, ends: readonly WallEnd[], foreign: (s: Source) => boolean, tooShort: ReadonlySet<string>): [string, Source, number?][] {
   const walls = sources.filter(s => s.list === 'walls')
   // With no connection stated, there is nothing to compare, and SimpleDraw's join
   // finder, which pairs every end with every other, need not run.
@@ -649,6 +650,7 @@ function connectionLines (sources: readonly Source[], elements: ById, lineOf: Re
         const key = `${a}:${c.at}>${b}`
         if (seen.has(key)) continue
         seen.add(key)
+        if (tooShort.has(`${s.index}:${c.at}`)) continue
         if (!drawn.has(key) && !outlineKept(joins.body(a), joins.body(b), c.at)) out.push(['t-unjoined', s])
         continue
       }
@@ -660,6 +662,8 @@ function connectionLines (sources: readonly Source[], elements: ById, lineOf: Re
         continue
       }
       const group = endOf(s, c.at).group
+      // Left unjoined because a wall is too short: listed as that, by the arrangement.
+      if (tooShort.has(`${s.index}:${c.at}`) && tooShort.has(`${other.index}:${c.toEnd}`)) continue
       if (group !== endOf(other, c.toEnd).group) {
         const place = placeOf(s, c.at)
         if (atPlace.get(place)!.ends >= 3) unjoined.add(place)
@@ -789,6 +793,17 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
     }
   }
   ends.forEach((e, i) => { e.group = find(i) })
+  // Each wall's ends, and each group's, in the order of `ends`.
+  const endsOf = new Map<Source, WallEnd[]>()
+  const inGroup = new Map<number, WallEnd[]>()
+  for (const e of ends) {
+    const own = endsOf.get(e.s)
+    if (own === undefined) endsOf.set(e.s, [e])
+    else own.push(e)
+    const group = inGroup.get(e.group)
+    if (group === undefined) inGroup.set(e.group, [e])
+    else group.push(e)
+  }
 
   // Named ends first: a name is a claim on the point.
   const claims = new PointIds()
@@ -838,14 +853,15 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
   for (const s of sources) {
     if (s.list === 'walls' || s.list === 'separators') {
       const lineId = usable(s) ? ids.take(s.id) : ids.own(s.id, PREFIX_OF.walls, s.by, s.id)
-      const mine = ends.filter(e => e.s === s)
+      const mine = endsOf.get(s) ?? []
       for (const e of mine) {
         if (e.point !== undefined) continue
-        const named = ends.find(o => o.group === e.group && o.point !== undefined && o.name === o.point)
+        const group = inGroup.get(e.group)!
+        const named = group.find(o => o.point !== undefined && o.name === o.point)
         if (named !== undefined) { e.point = named.point; continue }
         let id = groupPoint.get(e.group)
         if (id === undefined) {
-          const name = ends.filter(o => o.group === e.group && o.point === undefined).map(o => `${o.s.id}:${o.end}`).sort()[0]
+          const name = group.filter(o => o.point === undefined).map(o => `${o.s.id}:${o.end}`).sort()[0]
           id = ids.fresh('p', name)
           groupPoint.set(e.group, id)
           pointAt.set(id, e.at)
@@ -986,7 +1002,7 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
     }
   }
 
-  lines.push(...connectionLines(sources, elements, lineOf, ends, foreign).map(([key, s, count]) => ({ key, ...placeOf(s), ...(count !== undefined ? { count } : {}) })))
+  lines.push(...connectionLines(sources, elements, lineOf, ends, foreign, options.arranged?.tooShort ?? new Set()).map(([key, s, count]) => ({ key, ...placeOf(s), ...(count !== undefined ? { count } : {}) })))
   // What the arrangement did, on the elements as read.
   const converted = new Set(sources.map(s => s.el))
   for (const l of options.arranged?.lines ?? []) {

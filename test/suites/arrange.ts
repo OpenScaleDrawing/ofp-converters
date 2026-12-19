@@ -325,6 +325,216 @@ function rises (): Case[] {
   ]
 }
 
+// The points a wall's line runs between, in the input's frame, by the wall's id as
+// kept (each id here already has SimpleDraw's form).
+function endsOf (r: ImportResult, id: string): [number, number][] {
+  if (!r.ok) fail(`the import failed: ${r.reason}`)
+  const line = element(r, id)
+  return [line.start, line.end].map(p => inInput(r, element(r, p as string)))
+}
+
+function joins (): Case[] {
+  const triangle: JsonObject[] = [
+    { id: 'l-Triangle00', start: [4.2648, 0.248], end: [-2.0016, 3.1068], leftWidth: 0.2, rightWidth: 0.01, connections: [{ at: 'end', to: 'l-Triangle01', toEnd: 'start' }] },
+    { id: 'l-Triangle01', start: [-2.1492, 3.1662], end: [-1.0489, -3.8229], leftWidth: 0.13, rightWidth: 0.09, connections: [{ at: 'end', to: 'l-Triangle02', toEnd: 'end' }] },
+    { id: 'l-Triangle02', start: [4.1457, 0.3551], end: [-1.0106, -4.0276], leftWidth: 0.01, rightWidth: 0.15, connections: [{ at: 'start', to: 'l-Triangle00', toEnd: 'start' }] },
+    { id: 'l-TriangleT0', start: [0.2927, 0.4339], end: [1.1898, 1.7637], leftWidth: 0.05, rightWidth: 0.05, connections: [{ at: 'end', to: 'l-Triangle00' }] },
+    { id: 'l-TriangleT1', start: [0.5936, -0.6954], end: [1.2986, -1.5212], leftWidth: 0.05, rightWidth: 0.05, connections: [{ at: 'end', to: 'l-Triangle02' }] }
+  ]
+  // A chain of T's: h's end lands on k; w's end would land on h's face 0.1 m past
+  // h's end as read, so it is not moved, whichever is read first.
+  const chain: JsonObject[] = [
+    wall('l-ChainK0001', [3.3, -2], [3.3, 2]),
+    wall('l-ChainH0001', [0, 0], [3, 0], { connections: [{ at: 'end', to: 'l-ChainK0001' }] }),
+    wall('l-ChainW0001', [3.1, 1], [3.1, 0.3], { connections: [{ at: 'end', to: 'l-ChainH0001' }] })
+  ]
+  return [
+    {
+      // A corner join that would turn a short wall end for end, or shrink it to
+      // nothing, is not made (M§5.3): the wall is listed as too short to join, and
+      // nothing else names the corner. a runs (0, 0) to (0.3, 0); its end would move
+      // to b's line at x −0.1 (reversed) or x 0 (nothing left). And from the other
+      // side: b (3.2, −0.4) to (3.2, −0.1) would be reversed by a's line at y 0, its
+      // door at 0.05 from the start staying where it is.
+      id: 'arrange/corner-too-short',
+      run (c) {
+        const short = (bx: number): ImportResult => importOfp(box({ walls: [wall('l-ShortA0001', [0, 0], [0.3, 0], { connections: [{ at: 'end', to: 'l-ShortB0001', toEnd: 'start' }] }), wall('l-ShortB0001', [bx, 0.3], [bx, 3])] }))
+        for (const [what, r] of [['reversed', short(-0.1)], ['shrunk to nothing', short(0)]] as const) {
+          check(show(linesNamed(r, 'corner-too-short')) === show(['l-ShortA0001']) && linesNamed(r, 'corner-joined').length === 0 && linesNamed(r, 'corner-too-far').length === 0 && r.ok && r.notes.notConverted.length === 0,
+            `${what}: lines ${show(r.ok ? r.notes.lines : r.reason)}`)
+          check(near(endsOf(r, 'l-ShortA0001')[1], [0.3, 0]), `${what}: a ends at ${show(endsOf(r, 'l-ShortA0001'))}`)
+          c.count(1)
+        }
+        const r = importOfp(box({
+          walls: [wall('l-LongA00001', [0, 0], [3, 0], { connections: [{ at: 'end', to: 'l-ShortB0001', toEnd: 'start' }] }), wall('l-ShortB0001', [3.2, -0.4], [3.2, -0.1], { leftWidth: 0, rightWidth: 0.3 })],
+          openings: [{ id: 'li-ShortDoor1', wall: 'l-ShortB0001', kind: 'door', position: 0.05, width: 0.1, height: 2 }]
+        }))
+        const door = ((r.ok ? (r.simpledraw.data as JsonObject).lineItems : []) as JsonObject[])[0]
+        check(show(linesNamed(r, 'corner-too-short')) === show(['l-ShortB0001']) && near(endsOf(r, 'l-ShortB0001')[0], [3.2, -0.4]) && door !== undefined && door.position === 0.05 && r.ok && r.notes.notConverted.length === 0,
+          `from b's side: lines ${show(r.ok ? r.notes.lines : r.reason)}, door ${show(door)}`)
+        c.count(1)
+      }
+    },
+    {
+      // The same at a T: t's start, 0.4 m off h's face, would move past t's end at
+      // (2, 0.2) onto h's face at y 0.1. Not moved; listed as too short, not as a T
+      // SimpleDraw draws unjoined.
+      id: 'arrange/t-too-short',
+      run (c) {
+        const r = importOfp(box({ walls: [wall('l-HostH00001', [0, 0], [4, 0]), wall('l-StubT00001', [2, 0.5], [2, 0.2], { connections: [{ at: 'start', to: 'l-HostH00001' }] })] }))
+        check(show(linesNamed(r, 't-too-short')) === show(['l-StubT00001']) && linesNamed(r, 't-end-moved').length === 0 && linesNamed(r, 't-unjoined').length === 0 && near(endsOf(r, 'l-StubT00001')[0], [2, 0.5]),
+          `lines ${show(r.ok ? r.notes.lines : r.reason)}, t ${show(endsOf(r, 'l-StubT00001'))}`)
+        c.count(1)
+      }
+    },
+    {
+      // A T end moves only if it lands on the host's segment (M§5.3): t's start would
+      // land on h's face at x 2.3, 0.3 m past h's end at x 2. It stays, and the T is
+      // listed as drawn unjoined.
+      id: 'arrange/t-past-host-end',
+      run (c) {
+        const r = importOfp(box({ walls: [wall('l-HostH00001', [0, 0], [2, 0]), wall('l-StubT00001', [2.3, 0.4], [2.3, 1.5], { connections: [{ at: 'start', to: 'l-HostH00001' }] })] }))
+        check(linesNamed(r, 't-end-moved').length === 0 && show(linesNamed(r, 't-unjoined')) === show(['l-StubT00001']) && near(endsOf(r, 'l-StubT00001')[0], [2.3, 0.4]),
+          `lines ${show(r.ok ? r.notes.lines : r.reason)}, t ${show(endsOf(r, 'l-StubT00001'))}`)
+        c.count(1)
+      }
+    },
+    {
+      // Corners and T's give one file and one report whichever wall is read first
+      // (M§5.3). The triangle's three imprecise corners and two T's, read in two
+      // orders, once differed by 0.0001 m at a point. In the chain, h's end moves onto
+      // k's face at x 3.2 and w's end stays where it is, in both orders.
+      id: 'arrange/joins-order-independent',
+      run (c) {
+        const same = (what: string, walls: JsonObject[], order: string[]): [ImportResult, ImportResult] => {
+          const a = importOfp(box({ walls }))
+          const b = importOfp(box({ walls: order.map(id => walls.find(w => w.id === id)!) }))
+          if (!a.ok || !b.ok) fail(`${what}: the import failed`)
+          check(keyed(a.simpledraw) === keyed(b.simpledraw), `${what}: the two orders give two files`)
+          // The ids under a line are listed in file order, so the lines are compared as sets.
+          const lines = (r: ImportResult): string => reportBody(r.reportText).split('\n').sort().join('\n')
+          check(lines(a) === lines(b), `${what}: the two orders give two reports`)
+          return [a, b]
+        }
+        same('the triangle', triangle, ['l-TriangleT1', 'l-TriangleT0', 'l-Triangle02', 'l-Triangle00', 'l-Triangle01'])
+        c.count(1)
+        for (const r of same('the chain', chain, ['l-ChainK0001', 'l-ChainW0001', 'l-ChainH0001'])) {
+          check(near(endsOf(r, 'l-ChainH0001')[1], [3.2, 0]) && near(endsOf(r, 'l-ChainW0001')[1], [3.1, 0.3]), `the chain: h ${show(endsOf(r, 'l-ChainH0001'))}, w ${show(endsOf(r, 'l-ChainW0001'))}`)
+        }
+        c.count(1)
+      }
+    },
+    {
+      // A twist removed by flipping a wall rewrites what refers to its ends and
+      // sides (M§5.3 "What a flip rewrites"): b, tail to tail with a, is flipped. The
+      // same plan written with b already the other way, its dimension's edge, its
+      // offset and its item's anchor and face rewritten by hand, gives the same file.
+      id: 'arrange/flip-rewrites',
+      run (c) {
+        const a = wall('l-FlipA00001', [0, 0], [4, 0], { connections: [{ at: 'end', to: 'l-FlipB00001', toEnd: 'end' }] })
+        const twisted = importOfp(box({
+          walls: [a, wall('l-FlipB00001', [4, 3], [4, 0], { leftWidth: 0, rightWidth: 0.3 })],
+          dimensions: [{ id: 'd-FlipDim001', of: { element: 'l-FlipB00001', edge: 'left' }, offset: 0.5 }],
+          items: [{ id: 'i-FlipBasin1', type: 'basin', width: 0.5, depth: 0.4, host: { wall: 'l-FlipB00001', position: 1, face: 'left' } }]
+        }))
+        const straight = importOfp(box({
+          walls: [{ ...a, connections: [{ at: 'end', to: 'l-FlipB00001', toEnd: 'start' }] }, wall('l-FlipB00001', [4, 0], [4, 3], { leftWidth: 0.3, rightWidth: 0 })],
+          dimensions: [{ id: 'd-FlipDim001', of: { element: 'l-FlipB00001', edge: 'right' }, offset: -0.5 }],
+          items: [{ id: 'i-FlipBasin1', type: 'basin', width: 0.5, depth: 0.4, host: { wall: 'l-FlipB00001', anchor: 'end', position: 1, face: 'right' } }]
+        }))
+        if (!twisted.ok || !straight.ok) fail('an import failed')
+        check(keyed(twisted.simpledraw) === keyed(straight.simpledraw), `flipped: ${canonicalJson(twisted.simpledraw.data as Json)}; written: ${canonicalJson(straight.simpledraw.data as Json)}`)
+        c.count(1)
+      }
+    },
+    {
+      // A hosted item anchored at an end a corner moves keeps its place on the plan
+      // (M§5.3 "What moves with an end"): b's start moves 0.3 m out to a's line at
+      // y 0, so the basin's position from it grows from 1 to 1.3, its centre staying
+      // at y 1.3, x 4 − (0.1 + 0.4 / 2) on b's left face.
+      id: 'arrange/hosted-item-moved-end',
+      run (c) {
+        const r = importOfp(box({
+          walls: [wall('l-EndA000001', [0, 0], [4, 0]), wall('l-EndB000001', [4, 0.3], [4, 3], { connections: [{ at: 'start', to: 'l-EndA000001', toEnd: 'end' }] })],
+          items: [{ id: 'i-EndBasin01', type: 'basin', width: 0.5, depth: 0.4, host: { wall: 'l-EndB000001', position: 1, face: 'left' } }]
+        }))
+        check(near(inInput(r, element(r, 'i-EndBasin01')), [3.7, 1.3]), `the basin at ${show(inInput(r, element(r, 'i-EndBasin01')))}`)
+        c.count(1)
+      }
+    },
+    {
+      // A label attached to an item counts in the bounds the drawing is centred on
+      // (M§20.1): the bed spans x −0.6 to 0.6, y −1 to 1, and its label lies at
+      // (10, 9), so the centre is (4.7, 4) and the move (−4.7, −4).
+      id: 'arrange/item-label-in-bounds',
+      run (c) {
+        const r = importOfp(box({ items: [{ id: 'i-FarBed0001', type: 'bed', position: [0, 0], width: 1.2, depth: 2 }], labels: [{ id: 't-FarLabel01', text: 'far', size: 0.2, attachment: { element: 'i-FarBed0001', offset: [10, 9] } }] }))
+        if (!r.ok) fail(`the import failed: ${r.reason}`)
+        check(show(r.notes.canvas.move) === show([-4.7, -4]), `move ${show(r.notes.canvas.move)}`)
+        c.count(1)
+      }
+    },
+    {
+      // A label attached to an opening anchored at the wall's end is placed from the
+      // end (OFP §8.1, an opening's centre): 1 m back from (4, 0) is (3, 0), plus the
+      // offset (0, 0.5).
+      id: 'arrange/label-on-opening-from-end',
+      run (c) {
+        const r = importOfp(box({ walls: [wall('l-OpenWall01', [0, 0], [4, 0])], openings: [{ id: 'li-EndDoor001', wall: 'l-OpenWall01', kind: 'door', anchor: 'end', position: 1, width: 0.8, height: 2 }], labels: [{ id: 't-DoorLabel1', text: 'door', size: 0.2, attachment: { element: 'li-EndDoor001', offset: [0, 0.5] } }] }))
+        check(near(inInput(r, element(r, 't-DoorLabel1')), [3, 0.5]), `the label at ${show(inInput(r, element(r, 't-DoorLabel1')))}`)
+        c.count(1)
+      }
+    }
+  ]
+}
+
+// A closed loop of n walls another tool wrote: every third reversed, each corner
+// 0.1 m apart, so every corner is joined and some flipped, and a window on each.
+function loopOf (n: number): JsonObject {
+  const r = n * 2 / (2 * Math.PI)
+  const at = (i: number): number[] => [Number((r * Math.cos(2 * Math.PI * i / n)).toFixed(4)), Number((r * Math.sin(2 * Math.PI * i / n)).toFixed(4))]
+  const walls: JsonObject[] = []
+  const openings: JsonObject[] = []
+  const reversed = (i: number): boolean => i % 3 === 0
+  for (let i = 0; i < n; i++) {
+    const s = at(i)
+    const e0 = at(i + 1)
+    const l = Math.hypot(e0[0] - s[0], e0[1] - s[1])
+    const e = [Number((e0[0] - (e0[0] - s[0]) / l * 0.1).toFixed(4)), Number((e0[1] - (e0[1] - s[1]) / l * 0.1).toFixed(4))]
+    const j = (i + 1) % n
+    walls.push(wall(`w${i}`, reversed(i) ? e : s, reversed(i) ? s : e, { connections: [{ at: reversed(i) ? 'start' : 'end', to: `w${j}`, toEnd: reversed(j) ? 'end' : 'start' }] }))
+    openings.push({ id: `o${i}`, wall: `w${i}`, kind: 'window', position: 0.3, width: 0.5, height: 1, sill: 0.9 })
+  }
+  return box({ walls, openings })
+}
+
+function scaling (): Case[] {
+  return [
+    {
+      // The whole import, not one step of it, costs about as much per wall at any
+      // size: four times the walls, joined, flipped and each with a window, take
+      // under six times as long, where a cost that grows as walls times walls would
+      // take sixteen. Warmed up first, so module loading is not timed.
+      id: 'arrange/whole-import-scaling',
+      run (c) {
+        importOfp(loopOf(100))
+        const time = (n: number): number => {
+          const t = performance.now()
+          const r = importOfp(loopOf(n))
+          const ms = performance.now() - t
+          if (!r.ok) fail(`${n} walls: the import failed: ${r.reason}`)
+          check(linesNamed(r, 'corner-joined').length === n, `${n} walls: ${linesNamed(r, 'corner-joined').length} corners joined`)
+          return ms
+        }
+        const small = Math.min(time(2000), time(2000))
+        const large = time(8000)
+        check(large < 6 * small, `2000 walls took ${small.toFixed(0)} ms, 8000 took ${large.toFixed(0)} ms`)
+        c.count(1)
+      }
+    }
+  ]
+}
+
 // ---- Cases ---------------------------------------------------------------------------------
 
 function placement (): Case[] {
@@ -575,6 +785,8 @@ export default function suite (s: SuiteContext): Case[] {
     ...placement(),
     ...moves(),
     ...others(),
-    ...rises()
+    ...rises(),
+    ...joins(),
+    ...scaling()
   ]
 }

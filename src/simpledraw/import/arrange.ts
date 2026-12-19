@@ -33,6 +33,10 @@ export interface Arranged {
   bounds: Box | undefined
   // Each drawn element's bounds, for what lies beyond the largest canvas.
   drawn: { list: string, index: number, box: Box }[]
+  // The wall ends, as `<index in walls>:<end>`, of corners and T-junctions left
+  // unjoined because a wall is too short to join, which the report lists as that
+  // and nothing else.
+  tooShort: Set<string>
 }
 
 const isString = (v: Json | undefined): v is string => typeof v === 'string'
@@ -68,10 +72,29 @@ function firstOf (doc: JsonObject, list: string, id: Json | undefined): { el: Js
 
 // ---- Twists ----------------------------------------------------------------------
 
+// What refers to each wall's ends and sides, by the wall's id: the connections
+// to it from other walls, its openings, the dimensions of it and the items hosted
+// on it.
+interface ReferringTo { connections: Map<string, { from: JsonObject, c: JsonObject }[]>, openings: Map<string, JsonObject[]>, dimensions: Map<string, JsonObject[]>, items: Map<string, JsonObject[]> }
+function referringTo (doc: JsonObject): ReferringTo {
+  const push = <T>(m: Map<string, T[]>, k: Json | undefined, v: T): void => {
+    if (!isString(k)) return
+    const at = m.get(k)
+    if (at === undefined) m.set(k, [v])
+    else at.push(v)
+  }
+  const out: ReferringTo = { connections: new Map(), openings: new Map(), dimensions: new Map(), items: new Map() }
+  for (const o of listOf(doc, 'walls')) for (const c of Array.isArray(o.connections) ? o.connections : []) if (isJsonObject(c)) push(out.connections, c.to, { from: o, c })
+  for (const o of listOf(doc, 'openings')) if (isJsonObject(o)) push(out.openings, o.wall, o)
+  for (const d of listOf(doc, 'dimensions')) if (isJsonObject(d) && isJsonObject(d.of)) push(out.dimensions, d.of.element, d)
+  for (const it of listOf(doc, 'items')) if (isJsonObject(it) && isJsonObject(it.host)) push(out.items, it.host.wall, it)
+  return out
+}
+
 // A wall flipped end for end: the same shape, every reference to its ends and
 // sides rewritten (its own, its corners', its openings', the dimensions of it and
 // the items hosted on it).
-function flip (doc: JsonObject, w: JsonObject): void {
+function flip (refs: ReferringTo, w: JsonObject): void {
   ;[w.start, w.end] = [w.end, w.start]
   const [l, r] = [w.leftWidth, w.rightWidth]
   if (r === undefined) delete w.leftWidth
@@ -79,28 +102,24 @@ function flip (doc: JsonObject, w: JsonObject): void {
   if (l === undefined) delete w.rightWidth
   else w.rightWidth = l
   for (const c of Array.isArray(w.connections) ? w.connections : []) if (isJsonObject(c)) c.at = otherEnd(c.at)!
-  for (const o of listOf(doc, 'walls')) {
-    if (o === w) continue
-    for (const c of Array.isArray(o.connections) ? o.connections : []) if (isJsonObject(c) && c.to === w.id && c.toEnd !== undefined) c.toEnd = otherEnd(c.toEnd)!
-  }
-  const mine = (id: Json | undefined): boolean => id === w.id
-  for (const o of listOf(doc, 'openings')) {
-    if (!mine(o.wall)) continue
+  if (!isString(w.id)) return
+  for (const { from, c } of refs.connections.get(w.id) ?? []) if (from !== w && c.toEnd !== undefined) c.toEnd = otherEnd(c.toEnd)!
+  for (const o of refs.openings.get(w.id) ?? []) {
     // Each written out where absent, from OFP's defaults (start, start, left, left).
     o.anchor = otherEnd(o.anchor ?? 'start')!
     o.hingeEnd = otherEnd(o.hingeEnd ?? 'start')!
     o.swingSide = otherSide(o.swingSide ?? 'left')!
     o.insetFace = otherSide(o.insetFace ?? 'left')!
   }
-  for (const d of listOf(doc, 'dimensions')) {
-    if (!isJsonObject(d.of) || !mine(d.of.element)) continue
-    if (d.of.edge !== undefined) d.of.edge = otherSide(d.of.edge)!
+  for (const d of refs.dimensions.get(w.id) ?? []) {
+    const of = d.of as JsonObject
+    if (of.edge !== undefined) of.edge = otherSide(of.edge)!
     if (isNumber(d.offset)) d.offset = d.offset === 0 ? 0 : -d.offset
   }
-  for (const it of listOf(doc, 'items')) {
-    if (!isJsonObject(it.host) || !mine(it.host.wall)) continue
-    it.host.anchor = it.host.anchor === undefined ? 'end' : otherEnd(it.host.anchor)!
-    it.host.face = otherSide(it.host.face)!
+  for (const it of refs.items.get(w.id) ?? []) {
+    const h = it.host as JsonObject
+    h.anchor = h.anchor === undefined ? 'end' : otherEnd(h.anchor)!
+    h.face = otherSide(h.face)!
   }
 }
 
@@ -187,7 +206,8 @@ function removeTwists (doc: JsonObject, mayFlip: (index: number) => boolean): vo
       queue.push(c.other)
     }
   }
-  for (const w of walls) if (flipped.has(w)) flip(doc, w)
+  const refs = referringTo(doc)
+  for (const w of walls) if (flipped.has(w)) flip(refs, w)
 }
 
 // ---- Corners and T-junctions -------------------------------------------------------
@@ -195,21 +215,39 @@ function removeTwists (doc: JsonObject, mayFlip: (index: number) => boolean): vo
 const endAt = (w: JsonObject, e: End): [number, number] => w[e] as [number, number]
 const dirOf = (w: JsonObject): Vec | undefined => unit(sub(endAt(w, 'end'), endAt(w, 'start')))
 
-// Moves a wall's end, and moves by the same distance along the wall every opening
-// and hosted item anchored at that end, so each stays where it was on the plan.
-function moveEnd (doc: JsonObject, w: JsonObject, e: End, to: [number, number]): void {
-  const d = dirOf(w)!
+// The openings and the hosted items on each wall, by the wall's id.
+interface OnWalls { openings: Map<string, JsonObject[]>, items: Map<string, JsonObject[]> }
+function onWalls (doc: JsonObject): OnWalls {
+  const by = (els: JsonObject[], wallOf: (e: JsonObject) => Json | undefined): Map<string, JsonObject[]> => {
+    const m = new Map<string, JsonObject[]>()
+    for (const e of els) {
+      if (!isJsonObject(e)) continue
+      const w = wallOf(e)
+      if (!isString(w)) continue
+      const on = m.get(w)
+      if (on === undefined) m.set(w, [e])
+      else on.push(e)
+    }
+    return m
+  }
+  return { openings: by(listOf(doc, 'openings'), o => o.wall), items: by(listOf(doc, 'items'), it => (isJsonObject(it.host) ? it.host.wall : undefined)) }
+}
+
+// Moves a wall's end along `d`, the wall's direction as read, and moves by the same
+// distance along the wall every opening and hosted item anchored at that end, so
+// each stays where it was on the plan.
+function moveEnd (on: OnWalls, w: JsonObject, e: End, to: [number, number], d: Vec): void {
   const outward = e === 'end' ? d : scale(d, -1)
   const grow = dot(sub(to, endAt(w, e)), outward)
   w[e] = to
-  if (Math.abs(grow) <= LENGTH_EPSILON) return
-  for (const o of listOf(doc, 'openings')) {
-    if (o.wall !== w.id || !isNumber(o.position)) continue
+  if (Math.abs(grow) <= LENGTH_EPSILON || !isString(w.id)) return
+  for (const o of on.openings.get(w.id) ?? []) {
+    if (!isNumber(o.position)) continue
     if ((o.anchor ?? 'start') === e) o.position = roundLength(o.position + grow)
   }
-  for (const it of listOf(doc, 'items')) {
+  for (const it of on.items.get(w.id) ?? []) {
     const h = it.host
-    if (!isJsonObject(h) || h.wall !== w.id || !isNumber(h.position)) continue
+    if (!isJsonObject(h) || !isNumber(h.position)) continue
     if ((h.anchor ?? 'start') === e) h.position = roundLength(h.position + grow)
   }
 }
@@ -225,15 +263,26 @@ function crossing (p: Vec, d: Vec, q: Vec, e: Vec): { t: number, u: number } | u
 
 const rounded = (p: Vec): [number, number] => [roundLength(p[0]), roundLength(p[1])]
 
+// Whether a wall end moved to `to` still lies more than POINT_SHARING beyond the
+// wall's other end, at `from`, along the wall's direction `d`: the wall neither
+// turns end for end nor shrinks to nothing.
+const keepsDirection = (e: End, to: Vec, from: Vec, d: Vec): boolean => dot(sub(to, from), e === 'end' ? d : scale(d, -1)) > POINT_SHARING
+
 // Corners first: two ends a corner names, not within POINT_SHARING, are joined where
 // the walls' reference lines cross, each end moving along its own wall, or at the
 // midpoint of collinear walls, when neither moves more than JOIN_LIMIT; otherwise
 // they stay. Then T-junctions: an end outside SimpleDraw's T tolerance of the wall
 // it names moves along its own wall onto that wall's near face, when that moves it
 // at most JOIN_LIMIT and lands on the wall's segment. An end a corner also names is
-// SimpleDraw's mitre, never moved onto the T's wall.
-function joinWalls (doc: JsonObject, lines: ArrangeLine[]): void {
+// SimpleDraw's mitre, never moved onto the T's wall. A join that would turn a wall
+// end for end or shrink it to nothing, with both its ends' moves, is not made: at
+// a corner or a T-junction, that wall is listed as too short to join. Every corner is worked out
+// from the walls as read, and every T from the walls once the corners are joined,
+// before any move is made, so the result does not depend on the walls' order.
+// Returns the wall ends at corners and T-junctions left unjoined as too short.
+function joinWalls (doc: JsonObject, lines: ArrangeLine[]): Set<string> {
   const walls = listOf(doc, 'walls')
+  const on = onWalls(doc)
   const first = new Map<string, { el: JsonObject, index: number }>()
   walls.forEach((w, index) => { if (isString(w.id) && !first.has(w.id)) first.set(w.id, { el: w, index }) })
   // The ends each corner names, and how many corners name each end.
@@ -255,6 +304,44 @@ function joinWalls (doc: JsonObject, lines: ArrangeLine[]): void {
       cornerEnds.set(key(o, c.toEnd), (cornerEnds.get(key(o, c.toEnd)) ?? 0) + 1)
     }
   })
+  // Each wall's direction as read; every end moves along it.
+  const dirs = new Map<JsonObject, Vec | undefined>(walls.map(w => [w, dirOf(w)]))
+
+  // A plan of moves: each kept only if every wall it moves keeps its direction, with
+  // both its ends where the plan puts them. A wall that fails takes every move of
+  // the plan that touches it out of the plan; the ends left as they are cannot fail.
+  interface Join { moves: { w: JsonObject, e: End, to: [number, number] }[], line: ArrangeLine }
+  const settle = (joins: Join[]): { made: Join[], short: Set<JsonObject>, left: Join[] } => {
+    const short = new Set<JsonObject>()
+    const left: Join[] = []
+    let made = joins.filter(j => {
+      const ok = j.moves.every(m => keepsDirection(m.e, m.to, endAt(m.w, other(m.e)), dirs.get(m.w)!))
+      if (!ok) {
+        for (const m of j.moves) if (!keepsDirection(m.e, m.to, endAt(m.w, other(m.e)), dirs.get(m.w)!)) short.add(m.w)
+        left.push(j)
+      }
+      return ok
+    })
+    const to = new Map<string, [number, number]>()
+    for (const j of made) for (const m of j.moves) to.set(key(m.w, m.e), m.to)
+    const both = new Set<JsonObject>()
+    for (const w of walls) {
+      const s = to.get(key(w, 'start'))
+      const e = to.get(key(w, 'end'))
+      if (s !== undefined && e !== undefined && !keepsDirection('end', e, s, dirs.get(w)!)) both.add(w)
+    }
+    if (both.size > 0) {
+      made = made.filter(j => {
+        const touches = j.moves.some(m => both.has(m.w))
+        if (touches) left.push(j)
+        return !touches
+      })
+      for (const w of both) short.add(w)
+    }
+    return { made, short, left }
+  }
+
+  const cornerJoins: Join[] = []
   for (const { a, ae, b, be, by } of corners) {
     // Three or more walls at one point share it as they are: each pair is joined
     // only where its two ends are named by no other corner.
@@ -262,8 +349,8 @@ function joinWalls (doc: JsonObject, lines: ArrangeLine[]): void {
     const p = endAt(a, ae)
     const q = endAt(b, be)
     if (distance(p, q) <= POINT_SHARING) continue
-    const da = dirOf(a)
-    const db = dirOf(b)
+    const da = dirs.get(a)
+    const db = dirs.get(b)
     if (da === undefined || db === undefined) continue
     let to: [number, number] | undefined
     const x = crossing(p, da, q, db)
@@ -272,16 +359,25 @@ function joinWalls (doc: JsonObject, lines: ArrangeLine[]): void {
     if (to === undefined) continue
     const at = rounded(to)
     if (distance(p, at) > JOIN_LIMIT + LENGTH_EPSILON || distance(q, at) > JOIN_LIMIT + LENGTH_EPSILON) continue
-    moveEnd(doc, a, ae, at)
-    moveEnd(doc, b, be, [at[0], at[1]])
-    lines.push({ key: 'corner-joined', list: 'walls', index: by })
+    cornerJoins.push({ moves: [{ w: a, e: ae, to: at }, { w: b, e: be, to: [at[0], at[1]] }], line: { key: 'corner-joined', list: 'walls', index: by } })
   }
+  const corner = settle(cornerJoins)
+  for (const j of corner.made) {
+    for (const m of j.moves) moveEnd(on, m.w, m.e, m.to, dirs.get(m.w)!)
+    lines.push(j.line)
+  }
+  const shortEnds = new Set<string>()
+  for (const j of corner.left) for (const m of j.moves) shortEnds.add(key(m.w, m.e))
+  walls.forEach((w, i) => { if (corner.short.has(w)) lines.push({ key: 'corner-too-short', list: 'walls', index: i }) })
+
+  const tJoins: Join[] = []
+  const tEnds = new Set<string>()
   walls.forEach((w, i) => {
     for (const c of Array.isArray(w.connections) ? w.connections : []) {
       if (!isJsonObject(c) || (c.at !== 'start' && c.at !== 'end') || c.toEnd !== undefined) continue
       const host = isString(c.to) ? first.get(c.to)?.el : undefined
-      if (host === undefined || host === w || cornerEnds.has(key(w, c.at))) continue
-      const d = dirOf(w)
+      if (host === undefined || host === w || cornerEnds.has(key(w, c.at)) || tEnds.has(key(w, c.at))) continue
+      const d = dirs.get(w)
       const hd = dirOf(host)
       if (d === undefined || hd === undefined || Math.abs(cross(d, hd)) <= ANGLE_EPSILON) continue
       const p = endAt(w, c.at)
@@ -299,10 +395,18 @@ function joinWalls (doc: JsonObject, lines: ArrangeLine[]): void {
       const u = dot(sub(at, hs), hd)
       const length = distance(hs, endAt(host, 'end'))
       if (distance(p, at) > JOIN_LIMIT + LENGTH_EPSILON || u < -LENGTH_EPSILON || u > length + LENGTH_EPSILON) continue
-      moveEnd(doc, w, c.at, at)
-      lines.push({ key: 't-end-moved', list: 'walls', index: i })
+      tEnds.add(key(w, c.at))
+      tJoins.push({ moves: [{ w, e: c.at, to: at }], line: { key: 't-end-moved', list: 'walls', index: i } })
     }
   })
+  const t = settle(tJoins)
+  for (const j of t.made) {
+    for (const m of j.moves) moveEnd(on, m.w, m.e, m.to, dirs.get(m.w)!)
+    lines.push(j.line)
+  }
+  for (const j of t.left) for (const m of j.moves) shortEnds.add(key(m.w, m.e))
+  walls.forEach((w, i) => { if (t.short.has(w)) lines.push({ key: 't-too-short', list: 'walls', index: i }) })
+  return shortEnds
 }
 
 // ---- Placing what SimpleDraw does not attach -----------------------------------------
@@ -577,7 +681,7 @@ export function arrange (doc: JsonObject, mayFlip: (index: number) => boolean, d
   const levelOf = (list: string, el: JsonObject): JsonObject | undefined => (levelAt.has(el) ? levelAt.get(el) : levelRead(list, el))
 
   removeTwists(doc, mayFlip)
-  joinWalls(doc, lines)
+  const tooShort = joinWalls(doc, lines)
   placeLabels(doc, lines, dropped, stairLabels)
   stairRises(doc, lines, levelOf)
   placeHosted(doc, lines)
@@ -631,7 +735,7 @@ export function arrange (doc: JsonObject, mayFlip: (index: number) => boolean, d
   }
   let bounds = drawn.reduce<Box | undefined>((u, d) => union(u, d.box), undefined)
   for (const t of levelTexts) bounds = union(bounds, [t.at[0], t.at[1], t.at[0], t.at[1]])
-  return { lines, levelTexts, stairLabels, bounds, drawn }
+  return { lines, levelTexts, stairLabels, bounds, drawn, tooShort }
 }
 
 // The move that centres content on SimpleDraw's canvas, the bounds' centre rounded
