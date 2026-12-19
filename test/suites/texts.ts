@@ -215,13 +215,23 @@ function tokenCase (units: string): Case {
         text('t-TkRefWall1', 0, 14, typed, { reference: 'l-TkWall0001' }),
         text('t-TkRefPnt01', 0, 15, typed, { reference: 'p-TkStart001' }),
         text('t-TkRefText1', 0, 16, typed, { reference: 't-TkItem0001' }),
-        text('t-TkRefNum01', 0, 17, typed, { reference: 5 })
+        text('t-TkRefNum01', 0, 17, typed, { reference: 5 }),
+        // The load drops drafts before it checks references, so a reference to a draft
+        // text names no text: it stays, and resolves as missing.
+        text('t-TkRefDraft1', 0, 18, typed, { reference: 't-TkDraftTxt1' }),
+        text('t-TkDraftTxt1', 0, 19, 'draft', { draft: true })
       )
-      const rr = roundTrip('the token drawing with references to other elements', refs)
+      // The draft text is dropped as the app drops it; everything else comes back.
+      const refsBack = JSON.parse(JSON.stringify(refs)) as JsonObject
+      ;(refsBack.data as JsonObject).texts = ((refsBack.data as JsonObject).texts as JsonObject[]).filter(x => x.id !== 't-TkDraftTxt1')
+      const rr = roundTrip('the token drawing with references to other elements', refs, refsBack)
       for (const [id, shown] of [['t-TkRefWall1', '{w} {w} \\ a\\b \\'], ['t-TkRefPnt01', '{w} {w} \\ a\\b \\'], ['t-TkRefText1', typed], ['t-TkRefNum01', typed]] as const) {
         check(labelOf(rr, id).text === shown, `${id} shows ${show(labelOf(rr, id).text)}, expected ${show(shown)}`)
       }
       check(catchAll(rr).length === 0, `references to other elements: catch-all ${show(catchAll(rr))}`)
+      check(labelOf(rr, 't-TkRefDraft1').text === '{w} {w} \\ a\\b \\', `a reference to a draft text shows ${show(labelOf(rr, 't-TkRefDraft1').text)}, as one to a wall does`)
+      check(residueOf(labelOf(rr, 't-TkRefDraft1'))?.set?.['/t-TkRefDraft1/reference'] === 't-TkDraftTxt1', `a reference to a draft text is not kept: ${show(residueOf(labelOf(rr, 't-TkRefDraft1')))}`)
+      check(!labels(rr).some(x => x.id === 't-TkDraftTxt1'), 'the draft text was converted')
 
       // Another tool resizes the bed and leaves the label alone: the template and
       // its reference come back, and SimpleDraw fills in the new size.
