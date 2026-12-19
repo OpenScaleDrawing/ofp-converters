@@ -1094,6 +1094,13 @@ use; residues not applied; and, while the converter is built kind by kind, eleme
 of kinds it does not convert yet. A default view has no line of its own: it gives the
 canvas, or it is lost with the other views.
 
+**Too large a file is refused.** A file holding more than 50,000 elements (the
+entries of a SimpleDraw drawing's `data` lists, or of an OFP file's top-level
+lists) is refused in either direction before anything else is read, with a report
+saying how many it holds (`src/simpledraw/limits.ts`). The converter's work grows
+faster than the number of elements, and well past the limit it runs out of memory
+rather than finishing.
+
 **Nothing found goes unreported.** A note the import report has no line for, a
 counted export kind or a declared kind the report does not have, stops the
 conversion as a converter bug, with a "Refused" report naming it: an import returns

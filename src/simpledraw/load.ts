@@ -8,6 +8,7 @@ import { hasLoneSurrogate } from '../util/jcs.ts'
 import { clone, isJsonObject, isTruthy, type Json, type JsonObject } from '../util/json.ts'
 import { formatPointer } from '../util/pointer.ts'
 import { CSS_COLOURS } from './css-colours.ts'
+import { MAX_ELEMENTS, elementCount, tooLarge } from './limits.ts'
 
 // The element arrays of `data`, in the order the format lists them.
 export const ELEMENT_ARRAYS = ['points', 'lines', 'curves', 'lineItems', 'items', 'texts', 'ellipses'] as const
@@ -60,6 +61,11 @@ export class RefusedError extends Error {
 // SimpleDraw itself would refuse the file.
 export class LoadRefusedError extends RefusedError {
   constructor (reasons: string[]) { super('SimpleDraw would not load this file', reasons) }
+}
+
+// The file holds more elements than the converter reads.
+export class SizeRefusedError extends RefusedError {
+  constructor (count: number) { super('the drawing is too large for this version of the converter', [tooLarge(count)]) }
 }
 
 // The file's ids cannot key a residue.
@@ -315,6 +321,8 @@ const TRACKS = ['Primary', 'Secondary', 'Tertiary'] as const
 // the target, so an element the load removes is never refused for its type.
 export function loadSimpleDraw (input: string | Json): LoadView {
   const original = typeof input === 'string' ? parseSimpleDraw(input) : clone(input)
+  const count = isJsonObject(original) ? elementCount(original.data) : 0
+  if (count > MAX_ELEMENTS) throw new SizeRefusedError(count)
   const refused = refusals(original)
   if (refused.length > 0) throw new LoadRefusedError(refused)
   const file = original as JsonObject

@@ -17,7 +17,7 @@ import { loadCheckProblems } from '../../src/simpledraw/import/loadcheck.ts'
 import { readOfp } from '../../src/simpledraw/import/read.ts'
 import { placementValidator, rebuild, removedAsWritten } from '../../src/simpledraw/import/rebuild.ts'
 import {
-  ARRAY_OF_TYPE, IdRefusedError, LoadRefusedError, loadSimpleDraw, loadView, RefusedError, TypeRefusedError, ValueRefusedError
+  ARRAY_OF_TYPE, IdRefusedError, LoadRefusedError, loadSimpleDraw, loadView, RefusedError, SizeRefusedError, TypeRefusedError, ValueRefusedError
 } from '../../src/simpledraw/load.ts'
 import { applyCarriers, type Carrier } from '../../src/simpledraw/residue.ts'
 import {
@@ -139,6 +139,29 @@ export default function suite (s: SuiteContext): Case[] {
         // One id space across the arrays: checked before kinds, so an item clashes too.
         const f = refusedWith(IdRefusedError, header({ data: { points: [point('p-x', 0, 0)], items: [{ id: 'p-x', type: 'item', itemType: 'bed', x: 0, y: 0 }] } }), 'a point and an item p-x')
         check(f.message.includes('p-x is used twice'), `the refusal does not name p-x: ${f.message}`)
+      }
+    },
+    {
+      // A file with more elements than the converter reads is refused before
+      // anything else is done, in either direction; one at the limit is read on
+      // (here to the next refusal: a duplicate id, or no version string). 50,000
+      // elements is the limit.
+      id: 'export/refuses/too-large',
+      run (c) {
+        const points = (n: number): JsonObject[] => Array.from({ length: n }, (_, i) => point(i === 1 ? 'p-0' : `p-${i}`, i, 0))
+        const over = refusedWith(SizeRefusedError, header({ data: { points: points(50_001) } }), '50,001 points')
+        check(over.message === 'the drawing is too large for this version of the converter: it holds 50001 elements, and the converter reads up to 50000', `50,001 points: ${over.message}`)
+        refusedWith(IdRefusedError, header({ data: { points: points(50_000) } }), '50,000 points')
+        // Counted across every list.
+        refusedWith(SizeRefusedError, header({ data: { points: points(25_000), texts: Array.from({ length: 25_001 }, (_, i) => ({ id: `t-${i}`, type: 'text', x: 0, y: 0 })) } }), '50,001 points and texts')
+
+        const walls = (n: number): Json[] => Array.from({ length: n }, () => 0)
+        const big = importOfp(JSON.stringify({ openfloorplan: '0.0.1', walls: walls(50_001) }))
+        check(!big.ok && big.reason === 'the file is too large for this version of the converter: it holds 50001 elements, and the converter reads up to 50000', `an OFP file of 50,001 elements: ${big.ok ? 'converted' : big.reason}`)
+        check(!big.ok && big.reportText.includes('\nRefused\n  The file is too large for this version of the converter: it holds 50001 elements, and the converter reads up to 50000; no SimpleDraw file was written\n'), `its report: ${big.reportText}`)
+        const atLimit = importOfp(JSON.stringify({ walls: walls(50_000) }))
+        check(!atLimit.ok && atLimit.reason === 'the file has no openfloorplan version string', `an OFP file of 50,000 elements and no version: ${atLimit.ok ? 'converted' : atLimit.reason}`)
+        c.count(5)
       }
     },
     {

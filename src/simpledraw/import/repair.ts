@@ -873,8 +873,9 @@ function sizeOf (v: Json): number {
   while (stack.length > 0) {
     const x = stack.pop()!
     n++
-    if (Array.isArray(x)) stack.push(...x)
-    else if (isJsonObject(x)) stack.push(...Object.values(x))
+    // One at a time: spreading a long array would pass each value as an argument.
+    if (Array.isArray(x)) for (const y of x) stack.push(y)
+    else if (isJsonObject(x)) for (const y of Object.values(x)) stack.push(y)
   }
   return n
 }

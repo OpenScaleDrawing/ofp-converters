@@ -61,6 +61,7 @@ export const IMPORT_KINDS: readonly ImportKind[] = [
   file('refused/not-json', 'Refused', 'The file is not JSON; no SimpleDraw file was written'),
   file('refused/not-an-object', 'Refused', 'The file is {detail}, not a JSON object; no SimpleDraw file was written'),
   file('refused/no-version', 'Refused', 'The file has no openfloorplan version string; no SimpleDraw file was written'),
+  file('refused/too-large', 'Refused', 'The file is too large for this version of the converter: {detail}; no SimpleDraw file was written'),
 
   // ---- Repaired: in the order of OFP's repair table ---------------------------------
   file('version', R, 'File says OFP version {detail}, which this converter does not know; read as 0.0.1'),

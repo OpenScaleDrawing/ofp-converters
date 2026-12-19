@@ -40,7 +40,8 @@ Exit codes: 0 converted (an import that had to drop something still converts, an
 its report says what); 1 refused or failed; 2 a mistake in the command.
 
 This version does not read `.zip` files ("Download all my data" bundles and OFP
-packages) or images (`--images`); both are refused.
+packages) or images (`--images`); both are refused. Nor does it convert a file of
+more than 50,000 elements, either way: it is refused, with a report saying so.
 
 ## Development
 
