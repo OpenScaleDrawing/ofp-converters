@@ -467,6 +467,18 @@ export default function suite (s: SuiteContext): Case[] {
             }
           }
         }
+        // Without --force, a file that appears while the run writes is not replaced.
+        await inTemp(dir => {
+          const out = path.join(dir, 'a.out')
+          const appear: Fault = (st, file) => { if (st === 'place' && file === out) fs.writeFileSync(out, 'APPEARED') }
+          let threw = false
+          try {
+            writeFiles([{ file: out, data: 'NEW OUT' }, { file: path.join(dir, 'a.report'), data: 'NEW REPORT' }], false, appear)
+          } catch {
+            threw = true
+          }
+          check(threw && read(dir, 'a.out') === 'APPEARED' && JSON.stringify(listing(dir)) === JSON.stringify(['a.out']), `a file appearing meanwhile, without --force: left ${JSON.stringify(listing(dir))}`)
+        })
         // And with nothing failing, both are written and nothing else is left.
         await inTemp(dir => {
           fs.writeFileSync(path.join(dir, 'a.out'), 'OLD OUT')
