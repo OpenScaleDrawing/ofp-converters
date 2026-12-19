@@ -406,11 +406,16 @@ text.
   bars along both long sides, 0.05 m in; `filingCabinet` one closed drawer
   with a handle a third of its width across the middle of the front panel;
   `kitchenIsland` a kitchen unit with closed hinged doors on both long sides,
-  one per 0.6 m of the longer side on each, whichever way round it is. The chairs are new: `diningChair` a rounded seat
-  filling the rectangle with a back-rail line 0.08 m in from the back (at
-  most a quarter of the depth); `deskChair` a round seat inscribed in the
-  rectangle with the back as an arc of a third of a turn at 0.85 of its
-  radius.
+  one per 0.6 m of the longer side on each, whichever way round it is. The chairs are new. `diningChair`
+  is drawn as SimpleDraw draws the chairs at its tables: the top of the back
+  as a bar 0.05 m deep (at most a fifth of the depth) across the whole
+  width, and in front of it the seat, four-fifths of the back's width, its
+  front corners rounded (0.04 m) and its back corners square. `deskChair`
+  is drawn in the square of its shorter side: a seat with well-rounded
+  corners, an arm either side, and the back as a curved band behind the
+  seat, reaching the back of the square; on a 0.6 m chair, the seat is
+  0.44 m wide with 0.12 m corners, the arms 0.06 m wide, and the band
+  0.06 m thick.
 - **Pictogram appliances** (`oven`, `dishwasher`, `washingMachine`,
   `tumbleDryer`) are a centred box with SimpleDraw's pictogram. Below a
   shorter side of 0.2 m they are the box alone, noted `drawn-as-box`, once
@@ -436,8 +441,11 @@ text.
     `wallShelf` is the box, hidden.
   - `coffeeTable`: a rounded top (radius 0.05 m) and, hidden, the shelf
     below as a rounded outline 0.06 m in (at most a quarter of the shorter
-    side). `ottoman`: the same shape, rounder (0.08 m) with the seam 0.05 m
-    in.
+    side). `ottoman`: the same shape, rounder (0.08 m), solid, with the
+    seam 0.05 m in, and the top tufted with buttons in a diamond pattern:
+    one in each cell of a grid of cells at least 0.2 m square inside the
+    seam, and one where four cells meet (five on a 0.6 m ottoman). Over the
+    cap the cells grow in both directions, keeping the pattern.
   - `desk`: its top; wider than 1 m, a 0.4 m drawer pedestal at the
     right-hand end, 0.03 m inside the top, hidden. Mirrored, it is at the left.
   - `gardenTable`: round, inscribed, when width and depth agree within 1%

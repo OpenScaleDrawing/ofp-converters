@@ -358,25 +358,36 @@ test('kitchenIsland deeper than it is wide: its doors are on the long sides, lef
   ], 'three doors a side')
 })
 
-test('diningChair: the seat fills its rectangle, rounded, with the back rail across the back', () => {
+test('diningChair: the back across the whole width, and in front of it a narrower seat, rounded at the front only', () => {
   const d = drawItem('diningChair', 0.45, 0.5)
   assert.deepEqual(codes(d), [])
-  assert.deepEqual(d.primitives.map(p => [p.kind, p.part]), [['path', 'body'], ['line', 'detail']])
-  assert.ok(sameBox(bounds(d.primitives[0]), [-0.225, -0.25, 0.225, 0.25]))
-  assertBoxes([d.primitives[1]], [[-0.225, 0.17, 0.225, 0.17]], 'the rail')
+  assert.deepEqual(d.primitives.map(p => p.part), ['body', 'body'])
+  assert.ok(sameBox(boxOf(d.primitives[0]), [-0.225, 0.2, 0.225, 0.25]), 'the back')
+  const seat = d.primitives[1]
+  assert.ok(sameBox(bounds(seat), [-0.18, -0.25, 0.18, 0.2]), 'the seat: four-fifths of the back\'s width, up to the back')
+  assert.ok(seat.kind === 'path' && seat.closed, 'the seat is closed')
+  // Two rounded corners, both at the front.
+  const arcs = seat.segments.filter(g => g.kind === 'arc')
+  assert.equal(arcs.length, 2)
+  assert.ok(arcs.every(g => g.kind === 'arc' && g.center.y < -0.2), 'rounded at the front')
 })
 
-test('deskChair: a round seat inscribed in its rectangle, and the back as an arc at the back', () => {
+test('deskChair: a rounded seat, an arm either side and a curved back, in the square of its shorter side', () => {
   for (const [w, depth] of [[0.6, 0.6], [0.4, 0.6]]) {
     const d = drawItem('deskChair', w, depth)
     assert.deepEqual(codes(d), [])
-    const [seat, back] = d.primitives
-    const r = Math.min(w, depth) / 2
-    assert.ok(seat.kind === 'circle' && seat.part === 'body' && samePoint(seat.center, { x: 0, y: 0 }))
-    assertClose(seat.radius, r, 'seat')
-    assert.ok(back.kind === 'arc' && back.part === 'detail')
-    assertClose(back.radius, 0.85 * r, 'back radius')
-    assertClose(back.start + back.sweep / 2, Math.PI / 2, 'centred on the back')
+    const s = Math.min(w, depth)
+    const k = s / 0.6
+    assert.equal(d.primitives.length, 4, 'seat, two arms and the back')
+    assert.ok(d.primitives.every(p => p.part === 'body' && p.kind !== 'text' && p.stroke?.side === 'inside'))
+    const [seat, left, right, back] = d.primitives.map(p => bounds(p))
+    assert.ok(sameBox(seat, [-0.22 * k, -0.28 * k, 0.22 * k, 0.16 * k]), 'the seat')
+    assert.ok(sameBox(left, [-0.3 * k, -0.14 * k, -0.24 * k, 0.1 * k]), 'the left arm')
+    assert.ok(sameBox(right, [0.24 * k, -0.14 * k, 0.3 * k, 0.1 * k]), 'the right arm')
+    assertClose(back.maxY, s / 2, 'the back reaches the back of the square')
+    assert.ok(back.minX >= -s / 2 && back.maxX <= s / 2 && back.minY > seat.minY, 'the back, behind the seat\'s front')
+    const p = d.primitives[3]
+    assert.ok(p.kind === 'path' && p.closed && p.segments.filter(g => g.kind === 'arc').length === 2, 'a curved band')
   }
 })
 
@@ -528,6 +539,21 @@ test('desk: a drawer pedestal at the right-hand end only when wider than 1 m', (
   assert.ok(pedestal.kind !== 'text' && pedestal.stroke?.role === 'hidden' && pedestal.stroke.dash === 'dashed', 'the pedestal is under the top: hidden')
 })
 
+test('ottoman: a rounded top, its seam, and buttons tufted in a diamond pattern', () => {
+  for (const [w, depth, buttons] of [[0.6, 0.6, 5], [0.4, 0.4, 1], [1.2, 0.6, 14]] as const) {
+    const d = drawItem('ottoman', w, depth)
+    assert.deepEqual(codes(d), [], `${w} × ${depth}`)
+    const circles = d.primitives.filter(p => p.kind === 'circle')
+    assert.equal(circles.length, buttons, `${w} × ${depth}: buttons`)
+    for (const c of circles) {
+      assert.ok(c.kind === 'circle' && c.stroke?.role === 'detail', 'a button is a detail')
+      assert.ok(Math.abs(c.center.x) < w / 2 - 0.05 && Math.abs(c.center.y) < depth / 2 - 0.05, 'inside the seam')
+    }
+  }
+  const centre = drawItem('ottoman', 0.6, 0.6).primitives.filter(p => p.kind === 'circle')
+  assert.ok(centre.some(c => c.kind === 'circle' && samePoint(c.center, { x: 0, y: 0 })), 'the middle button of five')
+})
+
 test('coffeeTable: the shelf below the top is hidden', () => {
   const d = drawItem('coffeeTable', 1.1, 0.6)
   assert.equal(d.primitives.length, 2)
@@ -665,6 +691,11 @@ test('counts that follow size are capped at 1000 before drawing, with one count-
     assert.deepEqual(codes(d), ['count-capped'], type)
     assert.equal(d.primitives.length, length, type)
   }
+  // The ottoman's buttons follow both sides: coarser cells keep them within the cap.
+  const ottoman = drawItem('ottoman', MAX_LENGTH, MAX_LENGTH)
+  assert.deepEqual(codes(ottoman), ['count-capped'])
+  const buttons = ottoman.primitives.filter(p => p.kind === 'circle').length
+  assert.ok(buttons > 500 && buttons <= 1000, `ottoman buttons: ${buttons}`)
   const sofa = drawItem('sofa', 2 * MAX_LENGTH, 0.9)
   assert.deepEqual(codes(sofa), ['invalid-value', 'count-capped'])
   assert.equal(sofa.primitives.length, 2 + 2 * 1000)

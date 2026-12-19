@@ -15,7 +15,7 @@ import { diningChair } from '../format/definitions/diningChair.ts'
 import { floorLamp } from '../format/definitions/floorLamp.ts'
 import { gardenTable } from '../format/definitions/gardenTable.ts'
 import { mirror } from '../format/definitions/mirror.ts'
-import { ottoman } from '../format/definitions/ottoman.ts'
+import { ottoman, ottomanButtons } from '../format/definitions/ottoman.ts'
 import { picture } from '../format/definitions/picture.ts'
 import { plant } from '../format/definitions/plant.ts'
 import { radiator, radiatorFins } from '../format/definitions/radiator.ts'
@@ -253,7 +253,14 @@ export const ITEM_SYMBOLS: Readonly<Record<string, ItemSymbol>> = {
   tv: plain(tv, HIDDEN_INSIDE),
   barStool: plain(barStool),
   floorLamp: plain(floorLamp),
-  ottoman: plain(ottoman),
+  ottoman: {
+    def: ottoman,
+    box: OUTLINE_INSIDE,
+    settings: (w, d, r) => {
+      noteCap(r, ottomanButtons(w, d), 'ottoman buttons')
+      return {}
+    }
+  },
   uprightPiano: {
     def: uprightPiano,
     box: OUTLINE_INSIDE,
