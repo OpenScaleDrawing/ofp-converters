@@ -335,6 +335,58 @@ function rises (): Case[] {
         check(show(stairsOf(r).map(x => x.itemAttributes)) === show([{ height: 2.5, treads: 10, base: 0.5 }]), show(stairsOf(r).map(x => x.itemAttributes)))
         c.count(1)
       }
+    },
+    {
+      // A landing's height counts its staircase's `baseHeight` (M§11): sA starts 0.5 m
+      // above g and rises to f at 3 m, so by 2.5 m over its 12 risers, and its landing
+      // after the first 6 is at 0.5 + 2.5 × 6 / 12 = 1.75. sB starts there and rises
+      // to f, by 1.25: its flight of 5 risers with no landing after it is a part of 4
+      // treads, 1.25 × 4 / 5 = 1 high, on a base of 1.75. In either file order.
+      id: 'arrange/stair-on-landing-host-base',
+      run (c) {
+        const sA: JsonObject = { id: 'sA', from: 'g', to: 'f', baseHeight: 0.5, start: [1, 1], direction: 0, width: 1, segments: [{ type: 'flight', risers: 6, length: 1.5 }, { type: 'landing', length: 1 }, { type: 'flight', risers: 6, length: 1.5 }] }
+        const sB: JsonObject = { id: 'sB', from: { stair: 'sA', segment: 1 }, to: 'f', start: [1.5, 3], direction: 90, width: 1, segments: [{ type: 'flight', risers: 5, length: 1.25 }] }
+        for (const order of [[sA, sB], [sB, sA]]) {
+          const r = importOfp(box({ levels, walls: [wall('w1', [0, 0], [4, 0])], stairs: order }))
+          const b = stairsOf(r).filter(x => (x.itemAttributes as JsonObject).treads === 4)
+          check(b.length === 1 && jsonEqual(b[0].itemAttributes, { height: 1, treads: 4, base: 1.75 }), `${String(order[0].id)} first: ${show(stairsOf(r).map(x => x.itemAttributes))}`)
+          c.count(1)
+        }
+      }
+    },
+    {
+      // A staircase starting above its floor with no `to` and no `rise` rises to the
+      // level height from where it starts, its top at the floor above (M§11). g is
+      // 3 m high. On a landing: sA rises 3 m over 12 risers, its landing at
+      // 3 × 6 / 12 = 1.5; sB rises 3 − 1.5 = 1.5, its flight of 5 risers with no
+      // landing after it a part of 4 treads, 1.5 × 4 / 5 = 1.2 high, on a base of 1.5.
+      // From a `baseHeight` of 1: a rise of 2, the same flight 2 × 4 / 5 = 1.6 high. With no levels, from a
+      // `baseHeight` of 0.4 under the 2.4 m default: a rise of 2, 1.6 high. From a
+      // `baseHeight` of 3, at the level height, nothing is left: it rises by the
+      // whole 3 m, 3 × 4 / 5 = 2.4 high. Each is reported as given the level height.
+      id: 'arrange/stair-above-floor-no-rise',
+      run (c) {
+        const lv: Json = [{ id: 'g', elevation: 0, height: 3 }, { id: 'f', elevation: 3 }]
+        const five: Json = [{ type: 'flight', risers: 5, length: 1.25 }]
+        const sA: JsonObject = { id: 'sA', from: 'g', to: 'f', start: [1, 1], direction: 0, width: 1, segments: [{ type: 'flight', risers: 6, length: 1.5 }, { type: 'landing', length: 1 }, { type: 'flight', risers: 6, length: 1.5 }] }
+        const sB: JsonObject = { id: 'sB', from: { stair: 'sA', segment: 1 }, start: [1.5, 3], direction: 90, width: 1, segments: five }
+        for (const order of [[sA, sB], [sB, sA]]) {
+          const r = importOfp(box({ levels: lv, walls: [wall('w1', [0, 0], [4, 0])], stairs: order }))
+          const b = stairsOf(r).filter(x => (x.itemAttributes as JsonObject).treads === 4)
+          check(b.length === 1 && jsonEqual(b[0].itemAttributes, { height: 1.2, treads: 4, base: 1.5 }) && show(linesNamed(r, 'stair-no-rise')) === show(['sB']),
+            `on a landing, ${String(order[0].id)} first: ${show(stairsOf(r).map(x => x.itemAttributes))}, ${show(linesNamed(r, 'stair-no-rise'))}`)
+          c.count(1)
+        }
+        const one = (doc: JsonObject): ImportResult => importOfp(box({ walls: [wall('w1', [0, 0], [4, 0])], ...doc }))
+        const attrs = (r: ImportResult): Json => show(stairsOf(r).map(x => x.itemAttributes))
+        const based = one({ levels: lv, stairs: [{ id: 's', from: 'g', baseHeight: 1, start: [1, 1], direction: 0, width: 1, segments: five }] })
+        check(attrs(based) === show([{ height: 1.6, treads: 4, base: 1 }]) && show(linesNamed(based, 'stair-no-rise')) === show(['s']), `from a base of 1 m: ${attrs(based)}`)
+        const bare = one({ stairs: [{ id: 's', baseHeight: 0.4, start: [1, 1], direction: 0, width: 1, segments: five }] })
+        check(attrs(bare) === show([{ height: 1.6, treads: 4, base: 0.4 }]) && show(linesNamed(bare, 'stair-no-rise')) === show(['s']), `no levels, from a base of 0.4 m: ${attrs(bare)}`)
+        const top = one({ levels: lv, stairs: [{ id: 's', from: 'g', baseHeight: 3, start: [1, 1], direction: 0, width: 1, segments: five }] })
+        check(attrs(top) === show([{ height: 2.4, treads: 4, base: 3 }]) && show(linesNamed(top, 'stair-no-rise')) === show(['s']), `from a base of 3 m: ${attrs(top)}`)
+        c.count(3)
+      }
     }
   ]
 }
@@ -407,6 +459,39 @@ function joins (): Case[] {
         const r = importOfp(box({ walls: [wall('l-HostH00001', [0, 0], [4, 0]), wall('l-StubT00001', [2, 0.5], [2, 0.2], { connections: [{ at: 'start', to: 'l-HostH00001' }] })] }))
         check(show(linesNamed(r, 't-too-short')) === show(['l-StubT00001']) && linesNamed(r, 't-end-moved').length === 0 && linesNamed(r, 't-unjoined').length === 0 && near(endsOf(r, 'l-StubT00001')[0], [2, 0.5]),
           `lines ${show(r.ok ? r.notes.lines : r.reason)}, t ${show(endsOf(r, 'l-StubT00001'))}`)
+        c.count(1)
+      }
+    },
+    {
+      // An end moves for at most one T (M§5.3), the first its wall states: t's end,
+      // with T's to h1 at y 0 and to h2 at y −0.2, moves onto h1's near face at
+      // y 0.05, not through h1 to h2's at y −0.15.
+      id: 'arrange/t-one-per-end',
+      run (c) {
+        const r = importOfp(box({ walls: [
+          wall('l-TwoHostH01', [0, 0], [4, 0], { leftWidth: 0.05, rightWidth: 0.05 }),
+          wall('l-TwoHostH02', [0, -0.2], [4, -0.2], { leftWidth: 0.05, rightWidth: 0.05 }),
+          wall('l-TwoTStub01', [2, 2], [2, 0.3], { leftWidth: 0.05, rightWidth: 0.05, connections: [{ at: 'end', to: 'l-TwoHostH01' }, { at: 'end', to: 'l-TwoHostH02' }] })
+        ] }))
+        check(near(endsOf(r, 'l-TwoTStub01')[1], [2, 0.05]) && show(linesNamed(r, 't-end-moved')) === show(['l-TwoTStub01']),
+          `t ${show(endsOf(r, 'l-TwoTStub01'))}, lines ${show(r.ok ? r.notes.lines : r.reason)}`)
+        c.count(1)
+      }
+    },
+    {
+      // Two T's that each keep a wall's direction alone, but together turn it end for
+      // end, are not made (M§5.3): b's start would move onto h1 at x 0.2 and its end
+      // onto h2 at x 0.1. b is listed as too short and keeps both ends.
+      id: 'arrange/t-both-ends-too-short',
+      run (c) {
+        const r = importOfp(box({ walls: [
+          wall('l-BothHost01', [0.2, -1], [0.2, 1], { leftWidth: 0, rightWidth: 0 }),
+          wall('l-BothHost02', [0.1, -1], [0.1, 1], { leftWidth: 0, rightWidth: 0 }),
+          wall('l-BothStub01', [0, 0], [0.3, 0], { connections: [{ at: 'start', to: 'l-BothHost01' }, { at: 'end', to: 'l-BothHost02' }] })
+        ] }))
+        const ends = endsOf(r, 'l-BothStub01')
+        check(near(ends[0], [0, 0]) && near(ends[1], [0.3, 0]) && show(linesNamed(r, 't-too-short')) === show(['l-BothStub01']) && linesNamed(r, 't-end-moved').length === 0,
+          `b ${show(ends)}, lines ${show(r.ok ? r.notes.lines : r.reason)}`)
         c.count(1)
       }
     },
@@ -726,6 +811,26 @@ function moves (): Case[] {
 
 function others (): Case[] {
   return [
+    {
+      // Doors and windows are written in OFP's drawing order (M§3, M§18: band, order,
+      // larger area first, then id), not as the file lists them. Two windows of one
+      // width on one wall tie until their ids: o-aa, at 3 m, is drawn before o-zz,
+      // at 1 m, which the file lists first.
+      id: 'arrange/openings-in-drawing-order',
+      run (c) {
+        const r = importOfp(box({
+          walls: [wall('w', [0, 0], [6, 0])],
+          openings: [
+            { id: 'o-zz', wall: 'w', kind: 'window', position: 1, width: 0.5, height: 1, sill: 0.9 },
+            { id: 'o-aa', wall: 'w', kind: 'window', position: 3, width: 0.5, height: 1, sill: 0.9 }
+          ]
+        }))
+        if (!r.ok) fail(`the import failed: ${r.reason}`)
+        const written = (((r.simpledraw.data as JsonObject).lineItems ?? []) as JsonObject[]).map(o => o.position)
+        check(show(written) === show([3, 1]), `written at ${show(written)}`)
+        c.count(1)
+      }
+    },
     {
       // LANDS_LATER leaves the move out, since an element a later build converts
       // widens the bounds the oracle centres. An oracle whose move is 8 m off the

@@ -518,8 +518,9 @@ function placeLabels (doc: JsonObject, lines: ArrangeLine[], dropped: Set<JsonOb
 // is its `to` level's elevation less that start, worked out from the staircase it
 // starts on, whose rise is settled first; a `to` at or below the start is read as
 // no `to`, and reported when the staircase states a `rise` it then rises by.
-// Without one, its `rise`, else its `from` level's height, 2.4 m with no levels,
-// reported.
+// Without one, its `rise`, else up to its `from` level's height (2.4 m with no
+// levels) from where it starts, so its top is at the floor above, reported; one
+// starting at or above that height rises by the whole of it.
 function stairRises (doc: JsonObject, lines: ArrangeLine[], levelOf: (list: string, el: JsonObject) => JsonObject | undefined): void {
   const levels = listOf(doc, 'levels')
   const stairs = listOf(doc, 'stairs')
@@ -547,7 +548,8 @@ function stairRises (doc: JsonObject, lines: ArrangeLine[], levelOf: (list: stri
       const height = from !== undefined && isNumber(from.height) ? from.height : 2.4
       const risers = (Array.isArray(s.segments) ? s.segments : []).some(g => isJsonObject(g) && (g.type === 'flight' || g.type === 'winder'))
       if (risers) {
-        s.rise = height
+        const upTo = clean(height - start)
+        s.rise = upTo > 0 ? upTo : height
         noRise.set(s, height)
       }
     }

@@ -32,10 +32,19 @@
   "arrange/move-keeps-relative-values": {
     "from": 13
   },
+  "arrange/openings-in-drawing-order": {
+    "from": 13
+  },
+  "arrange/stair-above-floor-no-rise": {
+    "from": 13
+  },
   "arrange/stair-base-on-levels": {
     "from": 13
   },
   "arrange/stair-name-round-trip": {
+    "from": 13
+  },
+  "arrange/stair-on-landing-host-base": {
     "from": 13
   },
   "arrange/stair-on-landing-rise": {
@@ -45,6 +54,12 @@
     "from": 13
   },
   "arrange/stair-to-not-above": {
+    "from": 13
+  },
+  "arrange/t-both-ends-too-short": {
+    "from": 13
+  },
+  "arrange/t-one-per-end": {
     "from": 13
   },
   "arrange/t-past-host-end": {
