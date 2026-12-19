@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ofp-convert: SimpleDraw drawings to OFP files and back, from the command line.
 //
-//   ofp-convert <input> [--out <path>] [--images <dir>] [--from simpledraw|ofp] [--force]
+//   ofp-convert <input> [--out <path>] [--images <dir>] [--from simpledraw|ofp] [--force] [--help]
 //
 // Exit codes: 0 converted (an import that dropped elements is still converted; its
 // report says what); 1 refused or failed; 2 a usage error. Each conversion, refused

@@ -22,7 +22,7 @@ repaired or changed to fit SimpleDraw.
 ```
 npm ci
 npm run build
-node dist/cli/main.js <input> [--out <path>] [--from simpledraw|ofp] [--force]
+node dist/cli/main.js <input> [--out <path>] [--from simpledraw|ofp] [--force] [--help]
 ```
 
 (`npm link` installs it as `ofp-convert`.) The input is a SimpleDraw drawing (`.json`)
@@ -30,8 +30,11 @@ or an OFP file (`.json`); which one is read from its content, or from `--from`. 
 drawing becomes `<name>.ofp.json`; an OFP file becomes `<name>.json`, with `.ofp`
 taken off the name. The output goes beside the input unless `--out` names a file or
 a folder. Each conversion writes its loss report beside the output, as
-`<output name>.loss-report.txt`, even when the input is refused. An existing file
-is not replaced unless `--force` is given.
+`<output name>.loss-report.txt`, even when the input is refused. An input that is
+neither format gets no report, since nothing was converted, unless `--from` says
+which it is. An existing file is not replaced unless `--force` is given, and even
+then only once its replacement has been written in full: if anything fails, the
+files that were there are left as they were.
 
 Exit codes: 0 converted (an import that had to drop something still converts, and
 its report says what); 1 refused or failed; 2 a mistake in the command.

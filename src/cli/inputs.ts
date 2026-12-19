@@ -7,7 +7,7 @@ import fs from 'node:fs'
 import { parseArgs } from 'node:util'
 import { printable, printablePath } from '../simpledraw/report/format.ts'
 
-export const USAGE = 'usage: ofp-convert <input> [--out <path>] [--images <dir>] [--from simpledraw|ofp] [--force]'
+export const USAGE = 'usage: ofp-convert <input> [--out <path>] [--images <dir>] [--from simpledraw|ofp] [--force] [--help]'
 
 export type Format = 'simpledraw' | 'ofp'
 
@@ -52,6 +52,10 @@ export function parseCommandLine (argv: string[]): Args {
   for (const t of tokens) {
     if (t.kind === 'positional') positionals.push(t.value)
     else if (t.kind === 'option') {
+      // A short option written with more after it (`-h=1`, `-hx`) is named whole,
+      // not as the parser splits it.
+      const arg = argv[t.index]
+      if (!arg.startsWith('--') && arg !== t.rawName) throw new UsageError(`unknown option ${quoted(arg)}`)
       const name = t.name
       if (VALUE_OPTIONS.has(name)) {
         if (t.value === undefined || t.value === '') throw new UsageError(`${printable(t.rawName)} needs a value`)
@@ -109,8 +113,6 @@ export function isZip (file: string, bytes: Uint8Array): boolean {
   return /\.zip$/i.test(file) || ZIP_SIGNATURES.some(sig => sig.every((b, i) => bytes[i] === b))
 }
 
-const BOM = '﻿'
-
 export function decode (bytes: Uint8Array): string {
   return new TextDecoder('utf-8').decode(bytes)
 }
@@ -121,7 +123,8 @@ export function decode (bytes: Uint8Array): string {
 export function recognise (text: string): Format | undefined {
   let doc: unknown
   try {
-    doc = JSON.parse(text.startsWith(BOM) ? text.slice(1) : text)
+    // The decoder has already dropped a leading byte order mark.
+    doc = JSON.parse(text)
   } catch {
     return undefined
   }

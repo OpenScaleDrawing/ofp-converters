@@ -26,7 +26,7 @@ const WRITE_OUTPUTS = 'tools/write-outputs.ts'
 const WE7 = 'test/fixtures/import/we7'
 const NOT_JSON = 'test/fixtures/import/reject-not-json'
 const S29 = '29-gallery-small-ground-floor-plan'
-const USAGE_LINE = 'usage: ofp-convert <input> [--out <path>] [--images <dir>] [--from simpledraw|ofp] [--force]'
+const USAGE_LINE = 'usage: ofp-convert <input> [--out <path>] [--images <dir>] [--from simpledraw|ofp] [--force] [--help]'
 // test/expected/reports/29-gallery-small-ground-floor-plan.txt: "Lost" says
 // "Nothing."; "Kept in the file, but other tools won't show" has five lines.
 const S29_COUNTS = 'Lost 0; Kept in the file, but other tools won\'t show 5'
@@ -262,7 +262,8 @@ export default function suite (s: SuiteContext): Case[] {
             ['--from given twice', ['a.json', '--from', 'ofp', '--from', 'ofp'], '--from is given more than once'],
             ['--out followed by an option', ['--out', '--force', 'a.json'], '--out needs a value; to give one that starts with "-", write --out=<value>'],
             ['--force with a value', ['a.json', '--force=yes'], '--force takes no value'],
-            ['an option name to escape', ['a.json', '--fo‮o'], 'unknown option "--fo\\u202eo"']
+            ['an option name to escape', ['a.json', '--fo‮o'], 'unknown option "--fo\\u202eo"'],
+            ['a short option with more after it', ['a.json', '-h=1'], 'unknown option "-h=1"']
           ]
           for (const [what, args, message] of usage) {
             const r = cli(dir, ...args)

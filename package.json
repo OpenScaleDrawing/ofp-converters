@@ -22,6 +22,7 @@
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "build": "tsc -p tsconfig.build.json",
+    "prepack": "npm run build",
     "test": "node test/run.ts",
     "test:slow": "node test/run.ts --slow",
     "gate": "node test/gate.ts",
