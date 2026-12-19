@@ -55,10 +55,12 @@ test('the spec\'s three levels: two at [0, 0] overlap, so all three go in a row 
   const result = render(JSON.stringify(threeLevels))
   assert.equal(result.report.layout.length, 1)
   assert.match(result.report.layout[0].message, /laid out in a row/)
-  // The compass is not drawn in this version, and is reported. Frame: plans 0..9 × 0..3.1, and each
-  // level's name (0.35 m, centred 0.5 above its plan, so its top at 3.1 + 0.5 + 0.175); plus 0.5.
-  assert.deepEqual(result.report.notDrawn.filter(e => e.id === 'compass').map(e => e.row), ['not-drawn'])
-  assert.equal(viewBox(result.svg), '-0.5 -4.275 10 4.775')
+  // The compass is drawn once, on the sheet, at its own coordinates. Frame: plans 0..9 × 0..3.1, each
+  // level's name (0.35 m, centred 0.5 above its plan, so its top at 3.1 + 0.5 + 0.175), and the
+  // compass as drawn, inside its 1 m circle about [10, 10] (the rose's box is 0.975 of it); plus 0.5.
+  assert.equal(result.report.notDrawn.filter(e => e.id === 'compass').length, 0)
+  assert.match(result.svg ?? '', /<g data-ofp-id="compass"><g transform="translate\(10,10\)">/)
+  assert.equal(viewBox(result.svg), '-0.5 -10.9856 11.4875 11.4856')
 })
 
 test('a level moved into the row keeps its own y offset', () => {
