@@ -620,10 +620,11 @@ function scaling (): Case[] {
   return [
     {
       // The whole import, not one step of it, costs about as much per wall at any
-      // size. Counted, not timed: the wall ends the rebuild's lookups hand over, for
-      // four times the walls of the loop, joined, flipped and each with a window, are
-      // under six times as many, where lookups that scan every end would give
-      // sixteen. The times are printed, as a report only.
+      // size. Counted, not timed: the wall ends and elements on walls that the import's
+      // lookups by wall hand over (the rebuild's, and the arrangement's flips and end
+      // moves), for four times the walls of the loop, joined, flipped and each with a
+      // window, are under six times as many, where lookups that scan every wall's
+      // would give sixteen. The times are printed, as a report only.
       id: 'arrange/whole-import-scaling',
       run (c) {
         importOfp(loopOf(100))

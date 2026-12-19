@@ -43,7 +43,7 @@ import { notCarried, type NotCarried } from './not-carried.ts'
 import type { ReadOfp } from './read.ts'
 import { repairOfp, wallHeight, type DroppedElement, type RepairFound, type RepairOptions } from './repair.ts'
 import { lossesOf } from './losses.ts'
-import { arrange, beyond, contentCanvas, type Arranged } from './arrange.ts'
+import { arrange, beyond, contentCanvas, wallEndLookups, type Arranged } from './arrange.ts'
 import { LEVEL_LABEL_SIZE } from '../constants.ts'
 
 export type { IgnoredEntry }
@@ -732,10 +732,7 @@ function clipped (poly: readonly Vec[], outside: (p: Vec) => number): Vec[] {
   return out
 }
 
-// Test only: how many wall ends the rebuild's lookups of a wall's ends and of a
-// group's ends have handed over since a test last set it to 0, so a test can show
-// that they grow with the walls and not with walls × walls.
-export const wallEndLookups = { ends: 0 }
+export { wallEndLookups }
 
 // The elements rebuilt from core, before any residue: each wall as a line and its
 // two points, each label with a position as a text, each opening as a door or

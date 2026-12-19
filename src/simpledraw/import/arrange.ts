@@ -70,6 +70,18 @@ function firstOf (doc: JsonObject, list: string, id: Json | undefined): { el: Js
   return ix.get(id)
 }
 
+// Test only: how many wall ends, and elements on or referring to a wall, the import's
+// lookups by wall have handed over since a test last set it to 0, so a test can show
+// that they grow with the walls and not with walls × walls. The rebuild's lookups of
+// a wall's ends and of a group's ends count here, as do the lookups below of what
+// refers to a wall being flipped and of what sits on a wall whose end moves.
+export const wallEndLookups = { ends: 0 }
+const handedOver = <T>(found: T[] | undefined): T[] => {
+  const out = found ?? []
+  wallEndLookups.ends += out.length
+  return out
+}
+
 // ---- Twists ----------------------------------------------------------------------
 
 // What refers to each wall's ends and sides, by the wall's id: the connections
@@ -103,20 +115,20 @@ function flip (refs: ReferringTo, w: JsonObject): void {
   else w.rightWidth = l
   for (const c of Array.isArray(w.connections) ? w.connections : []) if (isJsonObject(c)) c.at = otherEnd(c.at)!
   if (!isString(w.id)) return
-  for (const { from, c } of refs.connections.get(w.id) ?? []) if (from !== w && c.toEnd !== undefined) c.toEnd = otherEnd(c.toEnd)!
-  for (const o of refs.openings.get(w.id) ?? []) {
+  for (const { from, c } of handedOver(refs.connections.get(w.id))) if (from !== w && c.toEnd !== undefined) c.toEnd = otherEnd(c.toEnd)!
+  for (const o of handedOver(refs.openings.get(w.id))) {
     // Each written out where absent, from OFP's defaults (start, start, left, left).
     o.anchor = otherEnd(o.anchor ?? 'start')!
     o.hingeEnd = otherEnd(o.hingeEnd ?? 'start')!
     o.swingSide = otherSide(o.swingSide ?? 'left')!
     o.insetFace = otherSide(o.insetFace ?? 'left')!
   }
-  for (const d of refs.dimensions.get(w.id) ?? []) {
+  for (const d of handedOver(refs.dimensions.get(w.id))) {
     const of = d.of as JsonObject
     if (of.edge !== undefined) of.edge = otherSide(of.edge)!
     if (isNumber(d.offset)) d.offset = d.offset === 0 ? 0 : -d.offset
   }
-  for (const it of refs.items.get(w.id) ?? []) {
+  for (const it of handedOver(refs.items.get(w.id))) {
     const h = it.host as JsonObject
     h.anchor = h.anchor === undefined ? 'end' : otherEnd(h.anchor)!
     h.face = otherSide(h.face)!
@@ -241,11 +253,11 @@ function moveEnd (on: OnWalls, w: JsonObject, e: End, to: [number, number], d: V
   const grow = dot(sub(to, endAt(w, e)), outward)
   w[e] = to
   if (Math.abs(grow) <= LENGTH_EPSILON || !isString(w.id)) return
-  for (const o of on.openings.get(w.id) ?? []) {
+  for (const o of handedOver(on.openings.get(w.id))) {
     if (!isNumber(o.position)) continue
     if ((o.anchor ?? 'start') === e) o.position = roundLength(o.position + grow)
   }
-  for (const it of on.items.get(w.id) ?? []) {
+  for (const it of handedOver(on.items.get(w.id))) {
     const h = it.host
     if (!isJsonObject(h) || !isNumber(h.position)) continue
     if ((h.anchor ?? 'start') === e) h.position = roundLength(h.position + grow)
