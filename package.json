@@ -30,9 +30,14 @@
     "scope": "node tools/scope-from-kinds.ts",
     "manifest": "node tools/manifest.ts",
     "write-outputs": "node tools/write-outputs.ts",
-    "gen:types": "node tools/gen-types.ts"
+    "gen:types": "node tools/gen-types.ts",
+    "prepare": "node packages/svg-renderer/tools/build-all.mjs",
+    "preview": "node tools/preview.ts",
+    "freeze": "node tools/freeze.ts"
   },
   "devDependencies": {
+    "@open-scale-drawing/plan-geometry": "file:packages/plan-geometry",
+    "@open-scale-drawing/svg-renderer": "file:packages/svg-renderer",
     "@types/node": "^22",
     "json-schema-to-typescript": "^15.0.4",
     "typescript": "^5.9"
