@@ -25,7 +25,7 @@ const DIR = 'test/fixtures/import'
 const FORWARD = 'test/fixtures/simpledraw/forward'
 const show = (v: unknown): string => JSON.stringify(v)
 
-interface Oracle {
+export interface Oracle {
   refused?: string
   values?: Record<string, Record<string, Json>>
   move?: [number, number]
@@ -92,7 +92,7 @@ export const LANDS_LATER = {
 } as const
 
 // The ids of the elements of the fixture's input that LANDS_LATER leaves out.
-function landingLater (c: CaseContext, s: SuiteContext, id: string): string[] {
+export function landingLater (c: CaseContext, s: SuiteContext, id: string): string[] {
   if (!(LANDS_LATER.fixtures as readonly string[]).includes(id)) return []
   const doc = JSON.parse(new TextDecoder().decode(fixtureInput(c, s.root, id))) as JsonObject
   const out: string[] = []
@@ -127,7 +127,7 @@ const MOVE_LINE = /^  Drawing moved by \(.*\) to centre it on SimpleDraw's canva
 // An import against its oracle: refused with its report; or every value it states,
 // the move, the canvas and the report, less what `later` (LANDS_LATER's elements of
 // the input) leaves out.
-function againstOracle (oracle: Oracle, r: ImportResult, later: readonly string[]): string[] {
+export function againstOracle (oracle: Oracle, r: ImportResult, later: readonly string[]): string[] {
   const problems: string[] = []
   let got = reportBody(r.reportText)
   let want = oracle.report
