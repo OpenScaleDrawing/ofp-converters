@@ -33,11 +33,21 @@ const isPoint = (v: Json | undefined): v is [number, number] =>
 // for, and the report's lines for what a staircase loses, come later in the build.
 // Until then such an element is listed with those of kinds not converted.
 function notYet (list: string, el: Json): boolean {
-  if (validateElement(list, el).length > 0) return true
+  if (validateElement(list, arrangedOpening(list, el)).length > 0) return true
   if (list === 'walls' && isJsonObject(el) && isPoint(el.start) && isPoint(el.end)) return isZeroLength(el.start, el.end)
   if (list === 'items' && isJsonObject(el)) return !isPoint(el.position) || (sdTypeOf(el) === undefined && simpledrawOwn(el))
   if (list === 'stairs' && isJsonObject(el)) return !stairConvertsNow(el)
   return false
+}
+
+// An opening as it is validated once the walls are arranged. A join that moves a
+// wall's end inward keeps an opening anchored there at its place on the plan, so an
+// opening centred in the part the join trims off is left at a negative position. It
+// stays in the file, past the wall's end, and is reported as an overhang. (The
+// repairs have already dropped an opening the file itself gave a negative position.)
+function arrangedOpening (list: string, el: Json): Json {
+  if (list !== 'openings' || !isJsonObject(el) || typeof el.position !== 'number' || el.position >= 0) return el
+  return { ...el, position: 0 }
 }
 
 // An item SimpleDraw itself wrote with no furniture type (an electrical symbol, a

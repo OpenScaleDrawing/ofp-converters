@@ -2,6 +2,7 @@
 // beside it, the refusal to replace an existing file without `--force`, and the
 // writes themselves, which never destroy a file that was there before.
 
+import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { printablePath } from '../simpledraw/report/format.ts'
@@ -107,9 +108,42 @@ const problem = (e: unknown, file: string): WriteRefused => {
   return new WriteRefused(`cannot write ${quoted(file)}`)
 }
 
-let made = 0
-// A name, beside `file`, that nothing has yet.
-const besideName = (file: string): string => path.join(path.dirname(file), `.ofp-convert-${process.pid}-${++made}.tmp`)
+// A temporary name beside `file`. It carries random bytes as well as the process
+// id, so that a file left by an interrupted run (whose process id may come round
+// again) is not met; and a name that is met all the same is passed over, never
+// replaced or removed.
+const NAME_TRIES = 100
+const besideName = (file: string): string =>
+  path.join(path.dirname(file), `.ofp-convert-${process.pid}-${crypto.randomBytes(6).toString('hex')}.tmp`)
+
+// Writes `data` under a new temporary name beside `file`, created exclusively.
+// Test only: `taken` is given each name before it is tried.
+function writeTemporary (file: string, data: Uint8Array | string, taken?: (name: string) => void): string {
+  for (let i = 0; i < NAME_TRIES; i++) {
+    const t = besideName(file)
+    taken?.(t)
+    try {
+      fs.writeFileSync(t, data, { flag: 'wx' })
+      return t
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code === 'EEXIST') continue
+      // The name was free and the write began, so what is there is this run's.
+      try { fs.unlinkSync(t) } catch {}
+      throw e
+    }
+  }
+  throw new Error('no free temporary name')
+}
+
+// A temporary name beside `file` that nothing has, to move `file` aside to.
+function asideName (file: string, taken?: (name: string) => void): string {
+  for (let i = 0; i < NAME_TRIES; i++) {
+    const b = besideName(file)
+    taken?.(b)
+    if (!exists(b)) return b
+  }
+  throw new Error('no free temporary name')
+}
 
 export interface Planned {
   file: string
@@ -119,6 +153,9 @@ export interface Planned {
 // Test only: called before each step of `writeFiles`; a throw stands for that
 // step failing.
 export type Fault = (step: 'temporary' | 'aside' | 'place', file: string) => void
+// Test only: given each temporary name before it is tried, so a test can put a
+// file there first.
+export type NameHook = (name: string) => void
 
 // Writes each file under a temporary name beside it, then puts it in place: with
 // `--force`, a file already there is first moved aside, and removed only once every
@@ -126,27 +163,25 @@ export type Fault = (step: 'temporary' | 'aside' | 'place', file: string) => voi
 // step fails, every file is left as it was before, and nothing this run wrote is
 // left behind. Returns the names of files moved aside that could not be removed
 // after all: each holds what was there before.
-export function writeFiles (files: Planned[], force: boolean, fault?: Fault): string[] {
+export function writeFiles (files: Planned[], force: boolean, fault?: Fault, names?: NameHook): string[] {
   const temporary: string[] = []
   const aside: [string, string][] = []
   const placed: string[] = []
   try {
     for (const f of files) {
-      const t = besideName(f.file)
       try {
         fault?.('temporary', f.file)
-        fs.writeFileSync(t, f.data, { flag: 'wx' })
+        temporary.push(writeTemporary(f.file, f.data, names))
       } catch (e) {
-        try { fs.unlinkSync(t) } catch {}
         throw problem(e, f.file)
       }
-      temporary.push(t)
     }
     if (force) {
       for (const f of files) {
         if (!exists(f.file)) continue
-        const b = besideName(f.file)
+        let b: string
         try {
+          b = asideName(f.file, names)
           fault?.('aside', f.file)
           fs.renameSync(f.file, b)
         } catch (e) {

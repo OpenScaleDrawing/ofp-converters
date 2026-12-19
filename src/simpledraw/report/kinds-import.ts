@@ -215,6 +215,7 @@ export const IMPORT_KINDS: readonly ImportKind[] = [
   element('units-no-worktop-in-file', C, 'kitchen unit with no worktop in the file, given SimpleDraw\'s worktop', 'kitchen units with no worktop in the file, given SimpleDraw\'s worktop'),
   element('units-no-worktop', C, 'kitchen unit with no matching worktop, given SimpleDraw\'s own in 3D', 'kitchen units with no matching worktop, given SimpleDraw\'s own in 3D'),
   element('stair-no-rise', C, 'staircase with no stated rise, given the level height ({detail})', 'staircases with no stated rise, given the level height ({detail})'),
+  element('stair-no-rise-part', C, 'staircase with no stated rise, given a rise of {detail}, up to the level height', 'staircases with no stated rise, given a rise of {detail}, up to the level height'),
   element('stair-treads-clamped', C, 'staircase drawn differently: a flight of more than 1000 risers, whose plan SimpleDraw draws with 1000 treads', 'staircases drawn differently: flights of more than 1000 risers, whose plans SimpleDraw draws with 1000 treads'),
   element('stair-top-riser', C, 'staircase whose top riser SimpleDraw\'s 3D view does not draw', 'staircases whose top riser SimpleDraw\'s 3D view does not draw'),
   element('stair-landing-angle', C, 'staircase with a landing that turns by other than 90°, drawn as a flat part', 'staircases with a landing that turns by other than 90°, drawn as a flat part'),

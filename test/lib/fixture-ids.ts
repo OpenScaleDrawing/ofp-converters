@@ -63,10 +63,11 @@ export const FORWARD_FIXTURES: Record<number, string[]> = {
     'sample-12-without-oblong', 'one-riser-part', 'stair-no-treads', 'stair-pattern-00005', 'stair-pattern-005',
     'chaining-0005', 'chaining-002', 'riser-equality-1e-6', 'text-on-stair'
   ],
-  11: ['overlap-touching', 'overlap-1mm']
+  11: ['overlap-touching', 'overlap-1mm'],
+  15: ['wall-folded-inside-neighbour']
 }
 
-export const FORWARD_FIXTURE_COUNT = 32
+export const FORWARD_FIXTURE_COUNT = 33
 
 // The samples the core build converts whole, with the step at which each becomes
 // whole (before per-check floors).

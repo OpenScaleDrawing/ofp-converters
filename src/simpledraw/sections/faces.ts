@@ -4,8 +4,8 @@
 // corner (OFP 14.5: the faces are mitred), which is its face of the same name when
 // one wall runs into the other and of the other name when they run head to head or
 // tail to tail; at a T, each face meets the near face of the wall it joins, which
-// is left as it is; an end with no connection, or with more than one corner at it,
-// keeps its square end. A dimension of a face measures these ends. The drawing
+// is left as it is, unless the T cannot be joined (tFace); an end with no
+// connection, or with more than one corner at it, keeps its square end. A dimension of a face measures these ends. The drawing
 // order compares the bodies, in which a mitre that runs further out than
 // MITRE_FALLBACK_RATIO allows is cut square, as SimpleDraw cuts one, so that a
 // corner of nearly parallel walls cannot reach far beyond them.
@@ -19,7 +19,11 @@ type End = 'start' | 'end'
 type Side = 'left' | 'right'
 
 // A face shorter than this has no extent: the joined wall's face is trimmed to nothing.
+// It is also the least distance from a host's line at which a T can tell which side
+// of the host a wall lies.
 const FACE_EXTENT_EPSILON = 1e-9
+// A T between walls within this angle of parallel is not joined: the end is square.
+const T_PARALLEL = (3 * Math.PI) / 180
 
 export interface JoinedWall {
   // Whether each face has any length once joined. A face trimmed to nothing has none.
@@ -58,6 +62,24 @@ function crossing (a: { at: Vec, dir: Vec }, b: { at: Vec, dir: Vec }): number |
   const d = cross(a.dir, b.dir)
   if (Math.abs(d) <= ANGLE_EPSILON) return undefined
   return cross(sub(b.at, a.at), b.dir) / d
+}
+
+// The face of `host` that the end `e` of `w` meets in a T: the near face, the one
+// on the side the wall's other end is on. None, so the end is left square, where
+// that end lies on the host's line, where the walls are within T_PARALLEL of
+// parallel, or where the wall runs toward the host at that end rather than away
+// from it, so that its faces would have to run on past its end, through the host's
+// body, to reach the near face (a wall folded back inside its neighbour). Each is
+// how OFP's reference geometry reads a T it cannot join. (That geometry takes the
+// wall's middle where its other end lies on the host's line; the wall then runs
+// toward the host at the T, so the end is square either way.)
+function tFace (w: Wall, e: End, host: Wall): { at: Vec, dir: Vec } | undefined {
+  const side = cross(host.dir, sub(e === 'start' ? w.end : w.start, host.start))
+  const across = cross(host.dir, w.dir)
+  if (Math.abs(side) <= FACE_EXTENT_EPSILON || Math.abs(across) < Math.sin(T_PARALLEL)) return undefined
+  const sign = side > 0 ? 1 : -1
+  if (e === 'start' ? sign * across <= 0 : sign * across >= 0) return undefined
+  return faceLine(host, sign > 0 ? 'left' : 'right')
 }
 
 // The walls of an OFP document as joined: by the first wall with each id, each
@@ -114,13 +136,12 @@ export function joinedWalls (walls: readonly Json[]): Map<string, JoinedWall> {
       const host = ts.get(key(w, e))
       const cs = corners.get(key(w, e)) ?? []
       if (host !== undefined && cs.length === 0) {
-        // The near face of the host: the one on the side the wall's other end is on.
-        const far = e === 'start' ? w.end : w.start
-        const side: Side = cross(host.dir, sub(far, host.start)) >= 0 ? 'left' : 'right'
-        const near = faceLine(host, side)
-        for (const s of ['left', 'right'] as const) {
-          const v = crossing(faceLine(w, s), near)
-          if (v !== undefined) t[s][e] = v
+        const near = tFace(w, e, host)
+        if (near !== undefined) {
+          for (const s of ['left', 'right'] as const) {
+            const v = crossing(faceLine(w, s), near)
+            if (v !== undefined) t[s][e] = v
+          }
         }
       } else if (host === undefined && cs.length === 1) {
         const { other, otherEnd } = cs[0]

@@ -19,7 +19,7 @@ import { DECLARATIONS, chairsOf, type Declaration, type EntryFacts } from './dec
 import { EXPORT_SECTIONS, IMPORT_SECTIONS, REFUSED_SECTION, baseName, counted, type Report, type ReportLine } from './format.ts'
 import { CATCH_ALL, HEADER_ID, KEPT_KEYS, KEPT_KINDS, LOST_ATTACHMENTS, LOST_DROPPED, LOST_UNDRAWN } from './kinds-export.ts'
 import { IMPORT_KIND, IMPORT_KINDS, NOUNS, type ImportKind } from './kinds-import.ts'
-import { tooLarge } from '../limits.ts'
+import { tooLarge, tooManyPoints } from '../limits.ts'
 
 // The kinds the forward rules counted: kind → SimpleDraw ids.
 export type Listed = Map<string, Set<string>>
@@ -506,6 +506,7 @@ export function refusedImportReport (refusal: ImportRefusal, names: { input: str
     case 'not-an-object': text = IMPORT_KIND.get('refused/not-an-object')!.line!.replace('{detail}', refusal.is); break
     case 'no-version': text = IMPORT_KIND.get('refused/no-version')!.line!; break
     case 'too-large': text = IMPORT_KIND.get('refused/too-large')!.line!.replace('{detail}', tooLarge(refusal.count)); break
+    case 'too-many-points': text = IMPORT_KIND.get('refused/too-large')!.line!.replace('{detail}', tooManyPoints(refusal.what, refusal.count)); break
     case 'converter-bug': text = `The converter could not write a file SimpleDraw would load (${refusal.reason}); no SimpleDraw file was written`; break
     case 'report': text = `The converter has no loss report line for something it found (${refusal.reason}); no SimpleDraw file was written`; break
     case 'value': text = `The file holds a value the converter cannot carry (${refusal.reason}); no SimpleDraw file was written`; break

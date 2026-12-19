@@ -1099,7 +1099,11 @@ entries of a SimpleDraw drawing's `data` lists, or of an OFP file's top-level
 lists) is refused in either direction as soon as the file is parsed, with a report
 saying how many it holds (`src/simpledraw/limits.ts`). The converter's work grows
 faster than the number of elements, and well past the limit it runs out of memory
-rather than finishing.
+rather than finishing. Likewise an OFP file with a polygon of more than 5,000 points
+(a ring's points, its holes counted with it) is refused, naming the element: OFP's
+own check that a ring does not cross itself compares every edge with every other, so
+its time grows with the square of the points, and the converter runs that check
+rather than its own.
 
 **Nothing found goes unreported.** A note the import report has no line for, a
 counted export kind or a declared kind the report does not have, stops the
@@ -1131,7 +1135,16 @@ It writes each file under a temporary name beside it and then puts it in place:
 without `--force` by a link, which fails if a file has appeared meanwhile; with it,
 each file there before is moved aside and removed only once both new files are in
 place. If any step fails, every file there before is put back, and nothing the run
-wrote is left: the converter never destroys a file it found. A refused conversion
+wrote is left: the converter never destroys a file it found. A temporary name holds
+the process id and random bytes, and a name already taken (a file an interrupted run
+left) is passed over, never replaced or removed. An output that is a symbolic link
+is itself the file found: `--force` moves the link aside and puts a regular file in
+its place, so the file it linked to is never written (a link to the input is refused
+before that, as the input). The command runs synchronously, so a handler for Ctrl+C
+could run only once the whole command had finished, and Ctrl+C would no longer stop
+a long conversion; none is installed. An interruption between
+moving an old file aside and putting the new one in place leaves the old one under
+its hidden `.ofp-convert-*.tmp` name, which the README tells a user to rename back. A refused conversion
 writes its report and never writes or removes an output; if one was there before,
 its report says it was left unchanged, and if the report itself cannot be written,
 the reason for the refusal is still printed. The API's `outputName` makes the

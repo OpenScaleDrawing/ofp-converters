@@ -46,14 +46,19 @@ a folder. Each conversion writes its loss report beside the output, as
 neither format gets no report, since nothing was converted, unless `--from` says
 which it is. An existing file is not replaced unless `--force` is given, and even
 then only once its replacement has been written in full: if anything fails, the
-files that were there are left as they were.
+files that were there are left as they were. An output that is a symbolic link is
+replaced, with `--force`, by a regular file; the file it linked to is not changed.
+If the command is interrupted (Ctrl+C) while it puts its files in place with
+`--force`, an earlier output can be left beside it under a hidden name beginning
+`.ofp-convert-`; rename it back to restore it.
 
 Exit codes: 0 converted (an import that had to drop something still converts, and
 its report says what); 1 refused or failed; 2 a mistake in the command.
 
 This version does not read `.zip` files ("Download all my data" bundles and OFP
 packages) or images (`--images`); both are refused. Nor does it convert a file of
-more than 50,000 elements, either way: it is refused, with a report saying so.
+more than 50,000 elements, either way, or an OFP file with a polygon of more than
+5,000 points: it is refused, with a report saying so.
 
 ## Development
 

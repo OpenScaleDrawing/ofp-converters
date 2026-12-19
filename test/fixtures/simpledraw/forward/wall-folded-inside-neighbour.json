@@ -1,0 +1,182 @@
+{
+  "name": "Walls running back into a neighbour's body, and one meeting its neighbour nearly parallel",
+  "description": "",
+  "versionDescription": "",
+  "width": 10,
+  "height": 10,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "floorplan",
+  "data": {
+    "lines": [
+      {
+        "id": "l-FoWallA001",
+        "type": "line",
+        "start": "p-FoStartA01",
+        "end": "p-FoCorner01",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.3
+      },
+      {
+        "id": "l-FoWallB001",
+        "type": "line",
+        "start": "p-FoCorner01",
+        "end": "p-FoEndB0001",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.2
+      },
+      {
+        "id": "l-FoWallA002",
+        "type": "line",
+        "start": "p-FoStartA02",
+        "end": "p-FoCorner02",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.3
+      },
+      {
+        "id": "l-FoWallB002",
+        "type": "line",
+        "start": "p-FoStartB02",
+        "end": "p-FoEndB0002",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.2
+      },
+      {
+        "id": "l-FoWallA003",
+        "type": "line",
+        "start": "p-FoStartA03",
+        "end": "p-FoCorner03",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.3
+      },
+      {
+        "id": "l-FoWallB003",
+        "type": "line",
+        "start": "p-FoStartB03",
+        "end": "p-FoEndB0003",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.2
+      }
+    ],
+    "points": [
+      {
+        "id": "p-FoStartA01",
+        "type": "point",
+        "x": -5,
+        "y": 0,
+        "draft": false
+      },
+      {
+        "id": "p-FoCorner01",
+        "type": "point",
+        "x": 0,
+        "y": 0,
+        "draft": false
+      },
+      {
+        "id": "p-FoEndB0001",
+        "type": "point",
+        "x": -1.477212,
+        "y": 0.260472,
+        "draft": false
+      },
+      {
+        "id": "p-FoStartA02",
+        "type": "point",
+        "x": -5,
+        "y": -3,
+        "draft": false
+      },
+      {
+        "id": "p-FoCorner02",
+        "type": "point",
+        "x": 0,
+        "y": -3,
+        "draft": false
+      },
+      {
+        "id": "p-FoStartB02",
+        "type": "point",
+        "x": -4.5,
+        "y": -2.610317,
+        "draft": false
+      },
+      {
+        "id": "p-FoEndB0002",
+        "type": "point",
+        "x": -0.5,
+        "y": -2.75,
+        "draft": false
+      },
+      {
+        "id": "p-FoStartA03",
+        "type": "point",
+        "x": -5,
+        "y": -6,
+        "draft": false
+      },
+      {
+        "id": "p-FoCorner03",
+        "type": "point",
+        "x": 0,
+        "y": -6,
+        "draft": false
+      },
+      {
+        "id": "p-FoStartB03",
+        "type": "point",
+        "x": 1,
+        "y": -5.95,
+        "draft": false
+      },
+      {
+        "id": "p-FoEndB0003",
+        "type": "point",
+        "x": -1,
+        "y": -5.75,
+        "draft": false
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

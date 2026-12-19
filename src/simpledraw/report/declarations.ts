@@ -18,7 +18,7 @@
 import { valueAt } from '../../util/diff.ts'
 import { isJsonObject, jsonEqual, type Json, type JsonObject } from '../../util/json.ts'
 import { lineTracks } from '../kinds.ts'
-import { colourKey } from '../colour.ts'
+import { colourFunction, colourKey } from '../colour.ts'
 import { roundAngle } from '../../util/round.ts'
 import { isElementArray } from '../load.ts'
 import { atNegativePosition, minLeaves, windowInset } from '../sections/openings.ts'
@@ -141,6 +141,17 @@ function sameValue (e: EntryFacts, defaults: Readonly<Record<string, Json>> = {}
   const a = resolve(loadedAt(e))
   const b = resolve(rebuiltAt(e))
   return a !== undefined && b !== undefined ? jsonEqual(a, b) : a === b
+}
+
+// Whether a wall's stored colour is one the app reads that core carries exactly,
+// in another form: an `rgb()` or `hsl()` with no alpha, drawn in the colour the
+// rebuild writes; or `null`, drawn as no colour is, which the rebuild leaves out.
+function wallColourCarried (e: EntryFacts): boolean {
+  if (e.path.length !== 1) return false
+  const v = stored(e)
+  if (v === null) return rebuiltAt(e) === undefined
+  const read = colourFunction(v)
+  return read !== undefined && !read.alpha && read.colour === colourKey(rebuiltAt(e))
 }
 
 // Lengths within half a unit of core's last place (m). An item's `angle` is in
@@ -448,7 +459,7 @@ export const DECLARATIONS: readonly Declaration[] = [
   row('wall/not-read', when(e => isWall(e) && keyIs(e, 'strokeStyle', 'dashScale', 'startEnding', 'endEnding', 'endingSize', 'endingAspect'), notListed(NOT_READ))),
   // A width of 0 written out, and a colour naming the rebuilt one in another form.
   row('wall/colour-number', when(e => isWall(e) && keyIs(e, 'color') && typeof stored(e) === 'number', kind('wall colours')), 'wall colours'),
-  row('wall/same-value', when(e => isWall(e) && keyIs(e, 'outsideWidth', 'insideWidth', 'color'), e => (sameValue(e, { outsideWidth: 0, insideWidth: 0 }) ? notListed(SAME_VALUE) : undefined))),
+  row('wall/same-value', when(e => isWall(e) && keyIs(e, 'outsideWidth', 'insideWidth', 'color'), e => (sameValue(e, { outsideWidth: 0, insideWidth: 0 }) || wallColourCarried(e) ? notListed(SAME_VALUE) : undefined))),
   row('line/line-type', when(e => isPlainLine(e) && keyIs(e, 'lineType'), e => (stored(e) === undefined && rebuiltAt(e) === 'line' ? notListed(SAME_VALUE) : undefined))),
   row('line/reversed', when(e => isPlainLine(e) && keyIs(e, 'start', 'end') && isReversed(e), notListed(SAME_ENCODING))),
   // An absent `dashScale` is 3, the default length.

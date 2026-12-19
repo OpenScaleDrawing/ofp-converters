@@ -363,7 +363,9 @@ function rises (): Case[] {
       // From a `baseHeight` of 1: a rise of 2, the same flight 2 × 4 / 5 = 1.6 high. With no levels, from a
       // `baseHeight` of 0.4 under the 2.4 m default: a rise of 2, 1.6 high. From a
       // `baseHeight` of 3, at the level height, nothing is left: it rises by the
-      // whole 3 m, 3 × 4 / 5 = 2.4 high. Each is reported as given the level height.
+      // whole 3 m, 3 × 4 / 5 = 2.4 high. Each is reported with the rise it was given:
+      // as given the level height where it rises by the whole of it (from 3 m), and
+      // as given a rise up to it otherwise.
       id: 'arrange/stair-above-floor-no-rise',
       run (c) {
         const lv: Json = [{ id: 'g', elevation: 0, height: 3 }, { id: 'f', elevation: 3 }]
@@ -373,18 +375,21 @@ function rises (): Case[] {
         for (const order of [[sA, sB], [sB, sA]]) {
           const r = importOfp(box({ levels: lv, walls: [wall('w1', [0, 0], [4, 0])], stairs: order }))
           const b = stairsOf(r).filter(x => (x.itemAttributes as JsonObject).treads === 4)
-          check(b.length === 1 && jsonEqual(b[0].itemAttributes, { height: 1.2, treads: 4, base: 1.5 }) && show(linesNamed(r, 'stair-no-rise')) === show(['sB']),
-            `on a landing, ${String(order[0].id)} first: ${show(stairsOf(r).map(x => x.itemAttributes))}, ${show(linesNamed(r, 'stair-no-rise'))}`)
+          check(b.length === 1 && jsonEqual(b[0].itemAttributes, { height: 1.2, treads: 4, base: 1.5 }) && linesNamed(r, 'stair-no-rise').length === 0 && show(linesNamed(r, 'stair-no-rise-part')) === show(['sB']),
+            `on a landing, ${String(order[0].id)} first: ${show(stairsOf(r).map(x => x.itemAttributes))}, ${show(r.ok ? r.notes.lines : r.reason)}`)
+          const changed = r.report.sections.find(s => s.title === 'Changed to fit SimpleDraw')?.lines.map(l => l.text) ?? []
+          check(changed.includes('1 staircase with no stated rise, given a rise of 1.5 m, up to the level height') && !changed.some(l => l.includes('given the level height')),
+            `on a landing, ${String(order[0].id)} first: the report's lines ${show(changed)}`)
           c.count(1)
         }
         const one = (doc: JsonObject): ImportResult => importOfp(box({ walls: [wall('w1', [0, 0], [4, 0])], ...doc }))
         const attrs = (r: ImportResult): Json => show(stairsOf(r).map(x => x.itemAttributes))
         const based = one({ levels: lv, stairs: [{ id: 's', from: 'g', baseHeight: 1, start: [1, 1], direction: 0, width: 1, segments: five }] })
-        check(attrs(based) === show([{ height: 1.6, treads: 4, base: 1 }]) && show(linesNamed(based, 'stair-no-rise')) === show(['s']), `from a base of 1 m: ${attrs(based)}`)
+        check(attrs(based) === show([{ height: 1.6, treads: 4, base: 1 }]) && show(linesNamed(based, 'stair-no-rise-part')) === show(['s']) && linesNamed(based, 'stair-no-rise').length === 0, `from a base of 1 m: ${attrs(based)}`)
         const bare = one({ stairs: [{ id: 's', baseHeight: 0.4, start: [1, 1], direction: 0, width: 1, segments: five }] })
-        check(attrs(bare) === show([{ height: 1.6, treads: 4, base: 0.4 }]) && show(linesNamed(bare, 'stair-no-rise')) === show(['s']), `no levels, from a base of 0.4 m: ${attrs(bare)}`)
+        check(attrs(bare) === show([{ height: 1.6, treads: 4, base: 0.4 }]) && show(linesNamed(bare, 'stair-no-rise-part')) === show(['s']) && linesNamed(bare, 'stair-no-rise').length === 0, `no levels, from a base of 0.4 m: ${attrs(bare)}`)
         const top = one({ levels: lv, stairs: [{ id: 's', from: 'g', baseHeight: 3, start: [1, 1], direction: 0, width: 1, segments: five }] })
-        check(attrs(top) === show([{ height: 2.4, treads: 4, base: 3 }]) && show(linesNamed(top, 'stair-no-rise')) === show(['s']), `from a base of 3 m: ${attrs(top)}`)
+        check(attrs(top) === show([{ height: 2.4, treads: 4, base: 3 }]) && show(linesNamed(top, 'stair-no-rise')) === show(['s']) && linesNamed(top, 'stair-no-rise-part').length === 0, `from a base of 3 m: ${attrs(top)}`)
         c.count(3)
       }
     }
@@ -505,6 +510,39 @@ function joins (): Case[] {
         check(linesNamed(r, 't-end-moved').length === 0 && show(linesNamed(r, 't-unjoined')) === show(['l-StubT00001']) && near(endsOf(r, 'l-StubT00001')[0], [2.3, 0.4]),
           `lines ${show(r.ok ? r.notes.lines : r.reason)}, t ${show(endsOf(r, 'l-StubT00001'))}`)
         c.count(1)
+      }
+    },
+    {
+      // An opening centred in the part of a wall a join trims off stays in the file
+      // at its place on the plan, past the wall's new end, and is listed as an
+      // opening past an end of its wall (M§5.3, M§7.1). Corner: a's end moves from
+      // x 4 to b's line at x 3.8, so the window 0.1 m from a's end is left 0.1 m
+      // beyond it. T: t's end moves from y −0.3 to h's near face at y 0.1, so the
+      // window 0.2 m from t's end is left 0.2 m beyond it.
+      id: 'arrange/opening-in-trimmed-part',
+      run (c) {
+        const cases: [string, JsonObject, string, number][] = [
+          ['corner', box({
+            walls: [wall('l-TrimA00001', [0, 0], [4, 0], { connections: [{ at: 'end', to: 'l-TrimB00001', toEnd: 'start' }] }), wall('l-TrimB00001', [3.8, 0], [3.8, 3])],
+            openings: [{ id: 'li-TrimWin001', wall: 'l-TrimA00001', kind: 'window', anchor: 'end', position: 0.1, width: 0.5 }]
+          }), 'l-TrimA00001', -0.1],
+          ['T', box({
+            walls: [wall('l-TrimH00001', [0, 0], [4, 0]), wall('l-TrimT00001', [2, 2], [2, -0.3], { connections: [{ at: 'end', to: 'l-TrimH00001' }] })],
+            openings: [{ id: 'li-TrimWin001', wall: 'l-TrimT00001', kind: 'window', anchor: 'end', position: 0.2, width: 0.5 }]
+          }), 'l-TrimT00001', -0.2]
+        ]
+        for (const [what, doc, host, position] of cases) {
+          const r = importOfp(doc)
+          if (!r.ok) fail(`${what}: the import failed: ${r.reason}`)
+          const win = ((r.simpledraw.data as JsonObject).lineItems as JsonObject[] | undefined)?.find(o => o.id === 'li-TrimWin001')
+          check(win !== undefined && win.line === host && win.position === position && win.anchorPoint === element(r, host).end,
+            `${what}: the window is written as ${show(win)}`)
+          check(show(linesNamed(r, 'opening-overhang')) === show(['li-TrimWin001']) && r.notes.notConverted.length === 0,
+            `${what}: overhang ${show(linesNamed(r, 'opening-overhang'))}, not converted ${show(r.notes.notConverted)}`)
+          check(r.report.sections.find(s => s.title === 'Lost')?.lines.some(l => l.text === '1 opening past an end of its wall, which SimpleDraw does not draw') === true,
+            `${what}: Lost holds ${show(r.report.sections.find(s => s.title === 'Lost')?.lines.map(l => l.text))}`)
+          c.count(1)
+        }
       }
     },
     {

@@ -405,14 +405,16 @@ export default function suite (s: SuiteContext): Case[] {
           }, { measurementSettings: settings }))
           sameJson(`${what}: listed under "dimensions"`, listedDimensions(r), listed ? ['l-MinWall001.primary'] : [])
         }
-        // A drawing with no measurementSettings at all gets 0.05 m, not 0.1 m.
-        for (const [length, listed] of [[0.05, true], [0.0501, false], [0.1, false]] as const) {
-          const what = `a ${length} m wall in a drawing with no measurement settings`
-          const r = roundTrip(what, drawing({
-            points: [point('p-MinS000002', 0, 0), point('p-MinE000002', length, 0)],
-            lines: [wallLine('l-MinWall002', 'p-MinS000002', 'p-MinE000002', 0.1, 0.1, { showPrimaryLength: 'always' })]
-          }))
-          sameJson(`${what}: listed under "dimensions"`, listedDimensions(r), listed ? ['l-MinWall002.primary'] : [])
+        // A drawing with no measurementSettings at all, or null ones, gets 0.05 m, not 0.1 m.
+        for (const header of [{}, { measurementSettings: null }] as JsonObject[]) {
+          for (const [length, listed] of [[0.05, true], [0.0501, false], [0.1, false]] as const) {
+            const what = `a ${length} m wall in a drawing with ${Object.hasOwn(header, 'measurementSettings') ? 'null' : 'no'} measurement settings`
+            const r = roundTrip(what, drawing({
+              points: [point('p-MinS000002', 0, 0), point('p-MinE000002', length, 0)],
+              lines: [wallLine('l-MinWall002', 'p-MinS000002', 'p-MinE000002', 0.1, 0.1, { showPrimaryLength: 'always' })]
+            }, header))
+            sameJson(`${what}: listed under "dimensions"`, listedDimensions(r), listed ? ['l-MinWall002.primary'] : [])
+          }
         }
         // Sides, start to end, left the outside: on a wall of no width the primary
         // length sits to the right, 0.2 m out by default; a positive offset keeps it

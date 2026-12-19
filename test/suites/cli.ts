@@ -16,7 +16,7 @@ import { samplePaths } from '../lib/convert.ts'
 import { loadBuildStep, loadRegistry } from '../lib/registry.ts'
 import { keyed } from './arrange.ts'
 import { simpledraw } from '../../src/index.ts'
-import { samePath, writeFiles, type Fault } from '../../src/cli/outputs.ts'
+import { samePath, writeFiles, type Fault, type NameHook } from '../../src/cli/outputs.ts'
 import { unlandedSimpleDrawKinds } from '../../src/simpledraw/landed.ts'
 import { canonicalJson } from '../../src/util/jcs.ts'
 import type { JsonObject } from '../../src/util/json.ts'
@@ -486,6 +486,55 @@ export default function suite (s: SuiteContext): Case[] {
           check(left.length === 0 && JSON.stringify(listing(dir)) === JSON.stringify(['a.out', 'a.report']) && read(dir, 'a.out') === 'NEW OUT', `a write that succeeds: left ${JSON.stringify(listing(dir))}`)
         })
         c.count(cases)
+      }
+    },
+    {
+      // A file already at a temporary name the write tries (one an interrupted run
+      // left, say) is passed over, never replaced or removed, both for the new
+      // files and for moving the old ones aside with --force: here the first name
+      // tried at each of the four steps is taken.
+      id: 'cli/write-passes-over-leftovers',
+      async run (c) {
+        await inTemp(dir => {
+          fs.writeFileSync(path.join(dir, 'a.out'), 'OLD OUT')
+          fs.writeFileSync(path.join(dir, 'a.report'), 'OLD REPORT')
+          const leftovers: string[] = []
+          let tried = 0
+          const names: NameHook = name => {
+            if (tried++ % 2 !== 0) return
+            fs.writeFileSync(name, `LEFTOVER ${leftovers.length}`)
+            leftovers.push(path.basename(name))
+          }
+          const left = writeFiles([{ file: path.join(dir, 'a.out'), data: 'NEW OUT' }, { file: path.join(dir, 'a.report'), data: 'NEW REPORT' }], true, undefined, names)
+          check(leftovers.length === 4, `the names tried: ${tried}, of which taken ${JSON.stringify(leftovers)}`)
+          check(left.length === 0 && read(dir, 'a.out') === 'NEW OUT' && read(dir, 'a.report') === 'NEW REPORT', `the write: left ${JSON.stringify(left)}, folder ${JSON.stringify(listing(dir))}`)
+          check(JSON.stringify(listing(dir)) === JSON.stringify(['a.out', 'a.report', ...leftovers].sort()), `the folder holds ${JSON.stringify(listing(dir))}`)
+          leftovers.forEach((name, i) => check(read(dir, name) === `LEFTOVER ${i}`, `${name} was changed`))
+          c.count(leftovers.length)
+        })
+      }
+    },
+    {
+      // With --force, an output that is a symbolic link is replaced by a regular
+      // file holding the output; the file it linked to is left as it was.
+      id: 'cli/force-replaces-symbolic-link',
+      async run (c) {
+        const original = sample29(c, s.root)
+        await inTemp(dir => {
+          fs.writeFileSync(path.join(dir, 'a.json'), original)
+          fs.mkdirSync(path.join(dir, 'real'))
+          fs.writeFileSync(path.join(dir, 'real', 'target.json'), 'ORIGINAL')
+          try {
+            fs.symlinkSync(path.join(dir, 'real', 'target.json'), path.join(dir, 'a.ofp.json'), 'file')
+          } catch (e) {
+            throw new DidNotRun(`this system would not make a symbolic link: ${(e as Error).message}`)
+          }
+          const r = cli(dir, 'a.json', '--force')
+          check(r.status === 0, `the conversion: ${show(r)}`)
+          check(!fs.lstatSync(path.join(dir, 'a.ofp.json')).isSymbolicLink() && read(dir, 'a.ofp.json').includes('"openfloorplan"'), 'a.ofp.json is not a regular file holding the output')
+          check(read(dir, 'real/target.json') === 'ORIGINAL', `the link's target now holds ${JSON.stringify(read(dir, 'real/target.json').slice(0, 40))}`)
+          c.count(1)
+        })
       }
     },
     {

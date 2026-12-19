@@ -475,41 +475,48 @@ export default function suite (): Case[] {
       // channel rounded to the nearest, halves up, a component above its range
       // limited to it); a space-separated or decimal form, mixed units, a hex colour
       // with an alpha, and a number draw white; null is no colour, drawn black as an
-      // absent one is. A number is listed, as a wall SimpleDraw may not draw.
+      // absent one is. A number is listed, as a wall SimpleDraw may not draw. A form
+      // core carries exactly (a hex, a name, `rgb()` and `hsl()` with no alpha, null)
+      // is not listed as other SimpleDraw-only detail; one with an alpha, or drawn
+      // white because the app cannot read it, is. A half is a real half: three of the
+      // HSL forms have a channel that floating point puts just below it.
       id: 'colour/wall-forms',
       run (c) {
-        const forms: [string, Json, string | undefined][] = [
-          ['a six-digit hex', '#1A2B3C', '#1a2b3c'],
-          ['a three-digit hex', '#F00', '#ff0000'],
-          ['a name, in any case', 'Red', '#ff0000'],
-          ['rgb of integers', 'rgb(255,0,0)', '#ff0000'],
-          ['rgb with spaces round the commas', 'rgb( 0 , 128 , 255 )', '#0080ff'],
-          ['rgba, alpha dropped', 'rgba(0,128,255,0.5)', '#0080ff'],
-          ['rgb above 255', 'rgb(300,0,0)', '#ff0000'],
-          ['rgb of percentages', 'rgb(10%,20%,30%)', '#1a334d'],
-          ['rgb of percentages, a half rounded up', 'rgb(100%,0%,50%)', '#ff0080'],
-          ['rgb above 100%', 'rgb(150%,0%,0%)', '#ff0000'],
-          ['rgb split by spaces', 'rgb(255 0 0)', '#ffffff'],
-          ['rgb of decimals', 'rgb(1.5,0,0)', '#ffffff'],
-          ['rgb mixing units', 'rgb(10%,20,30)', '#ffffff'],
-          ['rgb of two components', 'rgb(1,2)', '#ffffff'],
-          ['hsl red', 'hsl(0,100%,50%)', '#ff0000'],
-          ['hsl blue', 'hsl(240,100%,50%)', '#0000ff'],
-          ['hsl dark green, a half rounded up', 'hsl(120,100%,25%)', '#008000'],
-          ['hsl grey, a half rounded up', 'hsl(0,0%,50%)', '#808080'],
-          ['hsl with a hue past 360', 'hsl(480,100%,50%)', '#00ff00'],
-          ['hsl with a hue of three turns', 'hsl(1080,100%,50%)', '#ff0000'],
-          ['hsl lighter than half, fully saturated', 'hsl(0,100%,70%)', '#ff6666'],
-          ['hsl lighter than half, a channel rounded down', 'hsl(0,50%,75%)', '#df9f9f'],
-          ['hsl darker than half, a channel rounded up', 'hsl(0,50%,25%)', '#602020'],
-          ['hsla, alpha dropped', 'hsla(0,100%,50%,0.3)', '#ff0000'],
-          ['hsl split by spaces', 'hsl(0 100% 50%)', '#ffffff'],
-          ['hsl without percentages', 'hsl(0,100,50)', '#ffffff'],
-          ['hex with an alpha', '#ff000080', '#ffffff'],
-          ['short hex with an alpha', '#f008', '#ffffff'],
-          ['a name that is no colour', 'notacolour', '#ffffff'],
-          ['null', null, undefined],
-          ['a number', 255, '#ffffff']
+        const forms: [string, Json, string | undefined, boolean][] = [
+          ['a six-digit hex', '#1A2B3C', '#1a2b3c', false],
+          ['a three-digit hex', '#F00', '#ff0000', false],
+          ['a name, in any case', 'Red', '#ff0000', false],
+          ['rgb of integers', 'rgb(255,0,0)', '#ff0000', false],
+          ['rgb with spaces round the commas', 'rgb( 0 , 128 , 255 )', '#0080ff', false],
+          ['rgba, alpha dropped', 'rgba(0,128,255,0.5)', '#0080ff', true],
+          ['rgb above 255', 'rgb(300,0,0)', '#ff0000', false],
+          ['rgb of percentages', 'rgb(10%,20%,30%)', '#1a334d', false],
+          ['rgb of percentages, a half rounded up', 'rgb(100%,0%,50%)', '#ff0080', false],
+          ['rgb above 100%', 'rgb(150%,0%,0%)', '#ff0000', false],
+          ['rgb split by spaces', 'rgb(255 0 0)', '#ffffff', true],
+          ['rgb of decimals', 'rgb(1.5,0,0)', '#ffffff', true],
+          ['rgb mixing units', 'rgb(10%,20,30)', '#ffffff', true],
+          ['rgb of two components', 'rgb(1,2)', '#ffffff', true],
+          ['hsl red', 'hsl(0,100%,50%)', '#ff0000', false],
+          ['hsl blue', 'hsl(240,100%,50%)', '#0000ff', false],
+          ['hsl dark green, a half rounded up', 'hsl(120,100%,25%)', '#008000', false],
+          ['hsl grey, a half rounded up', 'hsl(0,0%,50%)', '#808080', false],
+          ['hsl with a hue past 360', 'hsl(480,100%,50%)', '#00ff00', false],
+          ['hsl with a hue of three turns', 'hsl(1080,100%,50%)', '#ff0000', false],
+          ['hsl lighter than half, fully saturated', 'hsl(0,100%,70%)', '#ff6666', false],
+          ['hsl lighter than half, a channel rounded down', 'hsl(0,50%,75%)', '#df9f9f', false],
+          ['hsl darker than half, a channel rounded up', 'hsl(0,50%,25%)', '#602020', false],
+          ['hsl with a channel exactly a half, rounded up', 'hsl(30,100%,50%)', '#ff8000', false],
+          ['hsl darker than half, each channel exactly a half', 'hsl(0,50%,20%)', '#4d1a1a', false],
+          ['hsl lighter than half, two channels exactly a half', 'hsl(0,100%,95%)', '#ffe6e6', false],
+          ['hsla, alpha dropped', 'hsla(0,100%,50%,0.3)', '#ff0000', true],
+          ['hsl split by spaces', 'hsl(0 100% 50%)', '#ffffff', true],
+          ['hsl without percentages', 'hsl(0,100,50)', '#ffffff', true],
+          ['hex with an alpha', '#ff000080', '#ffffff', true],
+          ['short hex with an alpha', '#f008', '#ffffff', true],
+          ['a name that is no colour', 'notacolour', '#ffffff', true],
+          ['null', null, undefined, false],
+          ['a number', 255, '#ffffff', false]
         ]
         const lines = forms.map(([, color], i) => externalWall(`l-WfWall${String(i).padStart(4, '0')}`, `p-WfS${String(i).padStart(5, '0')}`, `p-WfE${String(i).padStart(5, '0')}`, { color }))
         const r = exporting(drawing({
@@ -529,6 +536,10 @@ export default function suite (): Case[] {
         const other = r.report.sections[1].lines.filter(l => l.text.includes('other SimpleDraw-only detail')).flatMap(l => l.ids ?? [])
         check(!other.includes(`l-WfWall${String(forms.length - 1).padStart(4, '0')}`), `the number colour is also under other detail: ${show(other)}`)
         check(r.report.sections[1].lines.some(l => l.text === '1 wall with a number for its colour, drawn white by other tools; SimpleDraw may not draw it at all'), `the line: ${show(r.report.sections[1].lines.map(l => l.text))}`)
+        forms.forEach(([what, , , listedAsOther], i) => {
+          const id = `l-WfWall${String(i).padStart(4, '0')}`
+          check(other.includes(id) === listedAsOther, `${what}: ${listedAsOther ? 'not ' : ''}listed as other SimpleDraw-only detail`)
+        })
         c.count(forms.length)
       }
     },

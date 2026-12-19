@@ -7,12 +7,14 @@ import { clone, isJsonObject, type Json, type JsonObject } from '../../util/json
 import { READ_AS_VERSION } from '../../ofp/defaults.ts'
 import { readFileResidue, type FileResidue, type IgnoredEntry, type IgnoredPart } from '../file-residue.ts'
 import { GUARDED_KEYS, entryKey, guardFingerprint } from '../sections/envelope.ts'
-import { MAX_ELEMENTS, elementCount, tooLarge } from '../limits.ts'
+import { MAX_ELEMENTS, elementCount, overlargePolygon, tooLarge, tooManyPoints } from '../limits.ts'
+import { NOUNS } from '../report/kinds-import.ts'
 
 // Why a file was refused, as the report names it: not JSON, JSON that is not an
 // object (what it is instead), an object with no version string, a value nested
-// more deeply than the converter reads, or more elements than it reads.
-export type Refusal = { kind: 'not-json' } | { kind: 'not-an-object', is: string } | { kind: 'no-version' } | { kind: 'value', reason: string } | { kind: 'too-large', count: number }
+// more deeply than the converter reads, more elements than it reads, or a polygon
+// of more points.
+export type Refusal = { kind: 'not-json' } | { kind: 'not-an-object', is: string } | { kind: 'no-version' } | { kind: 'value', reason: string } | { kind: 'too-large', count: number } | { kind: 'too-many-points', what: string, count: number }
 
 export class OfpRefusedError extends Error {
   readonly refusal: Refusal
@@ -98,6 +100,11 @@ export function readOfp (input: string | Uint8Array | JsonObject): ReadOfp {
   const asRead = typeof input === 'string' || input instanceof Uint8Array ? parseOfp(input) : clone(input)
   const count = elementCount(asRead)
   if (count > MAX_ELEMENTS) throw new OfpRefusedError(`the file is too large for this version of the converter: ${tooLarge(count)}`, { kind: 'too-large', count })
+  const polygon = overlargePolygon(asRead)
+  if (polygon !== undefined) {
+    const what = `${NOUNS[polygon.list][0]} ${typeof polygon.id === 'string' && polygon.id !== '' ? polygon.id : `${polygon.list}[${polygon.index}]`}`
+    throw new OfpRefusedError(`the file is too large for this version of the converter: ${tooManyPoints(what, polygon.count)}`, { kind: 'too-many-points', what, count: polygon.count })
+  }
   if (typeof asRead.openfloorplan !== 'string') throw new OfpRefusedError('the file has no openfloorplan version string', { kind: 'no-version' })
   const doc = clone(asRead)
   const out: ReadOfp = { asRead, doc, ignoredParts: [], ignoredGuards: [], guards: new Map() }

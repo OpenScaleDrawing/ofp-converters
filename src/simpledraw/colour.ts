@@ -31,46 +31,78 @@ export function ofpColour (v: Json | undefined): string | undefined {
 const hex2 = (n: number): string => n.toString(16).padStart(2, '0')
 const hexOf = (r: number, g: number, b: number): string => `#${hex2(r)}${hex2(g)}${hex2(b)}`
 
-const ALPHA = '(?:\\s*,\\s*\\d*\\.?\\d+)?\\s*'
+const ALPHA = '(\\s*,\\s*\\d*\\.?\\d+)?\\s*'
 const RGB_INTEGERS = new RegExp(`^\\s*(\\d+)\\s*,\\s*(\\d+)\\s*,\\s*(\\d+)${ALPHA}$`)
 const RGB_PERCENTS = new RegExp(`^\\s*(\\d+)%\\s*,\\s*(\\d+)%\\s*,\\s*(\\d+)%${ALPHA}$`)
 const HSL_PARTS = new RegExp(`^\\s*(\\d*\\.?\\d+)\\s*,\\s*(\\d*\\.?\\d+)%\\s*,\\s*(\\d*\\.?\\d+)%${ALPHA}$`)
 
-const channel = (unit: number): number => Math.round(Math.min(1, Math.max(0, unit)) * 255)
+// The HSL conversion is done in exact fractions, so that a channel that is exactly
+// a half is rounded up, as the mapping says, and never down by a floating-point
+// error (hsl(30,100%,50%)'s green is 127.5, which floating point makes 127.4999…).
+interface Fraction { n: bigint, d: bigint }
+const frac = (n: bigint, d = 1n): Fraction => ({ n, d })
+const add = (a: Fraction, b: Fraction): Fraction => frac(a.n * b.d + b.n * a.d, a.d * b.d)
+const subtract = (a: Fraction, b: Fraction): Fraction => frac(a.n * b.d - b.n * a.d, a.d * b.d)
+const times = (a: Fraction, b: Fraction): Fraction => frac(a.n * b.n, a.d * b.d)
+const below = (a: Fraction, b: Fraction): boolean => a.n * b.d < b.n * a.d
+const atMost = (a: Fraction, b: Fraction): boolean => !below(b, a)
+const ZERO = frac(0n)
+const ONE = frac(1n)
+const unitRange = (a: Fraction): Fraction => (below(a, ZERO) ? ZERO : below(ONE, a) ? ONE : a)
+
+// A decimal as written (digits, with at most one point), exactly.
+function decimal (s: string): Fraction {
+  const [whole, part = ''] = s.split('.')
+  return frac(BigInt(`${whole}${part}` || '0'), 10n ** BigInt(part.length))
+}
+
+// A fraction of 0 to 1 as a channel of 0 to 255: the nearest, halves up.
+function channel (unit: Fraction): number {
+  const u = unitRange(unit)
+  return Number((2n * u.n * 255n + u.d) / (2n * u.d))
+}
 
 // One channel of an HSL colour, for the hue's third `t` (the usual conversion, with
 // `p` the lower and `q` the upper of the two lightness bounds).
-function hueChannel (p: number, q: number, t: number): number {
-  const u = t < 0 ? t + 1 : t > 1 ? t - 1 : t
-  if (u < 1 / 6) return p + (q - p) * 6 * u
-  if (u < 1 / 2) return q
-  if (u < 2 / 3) return p + (q - p) * 6 * (2 / 3 - u)
+function hueChannel (p: Fraction, q: Fraction, t: Fraction): Fraction {
+  const u = below(t, ZERO) ? add(t, ONE) : below(ONE, t) ? subtract(t, ONE) : t
+  const six = times(subtract(q, p), frac(6n))
+  if (below(u, frac(1n, 6n))) return add(p, times(six, u))
+  if (below(u, frac(1n, 2n))) return q
+  if (below(u, frac(2n, 3n))) return add(p, times(six, subtract(frac(2n, 3n), u)))
   return p
 }
 
-// The colour a CSS functional colour draws in, as `#rrggbb`, or undefined when
-// the value is not one the app reads: `rgb(r,g,b)` and `rgba(...)` with
-// comma-separated integers or integer percentages, and `hsl(h,s%,l%)` and
-// `hsla(...)`. The alpha is dropped. A component above its range is limited to it.
-// Each channel is rounded to the nearest of 256, halves up.
-export function functionalColour (v: Json | undefined): string | undefined {
+// A CSS functional colour as the app reads it: the colour it draws in, as
+// `#rrggbb`, and whether it was written with an alpha (which is dropped); or
+// undefined when the value is not one the app reads: `rgb(r,g,b)` and `rgba(...)`
+// with comma-separated integers or integer percentages, and `hsl(h,s%,l%)` and
+// `hsla(...)`. A component above its range is limited to it. Each channel is
+// rounded to the nearest of 256, halves up.
+export function colourFunction (v: Json | undefined): { colour: string, alpha: boolean } | undefined {
   if (typeof v !== 'string') return undefined
   const m = /^(rgba?|hsla?)\(([^)]*)\)$/.exec(v)
   if (m === null) return undefined
   if (m[1].startsWith('rgb')) {
     const ints = RGB_INTEGERS.exec(m[2])
-    if (ints !== null) return hexOf(...([1, 2, 3].map(i => Math.min(255, parseInt(ints[i], 10))) as [number, number, number]))
+    if (ints !== null) return { colour: hexOf(...([1, 2, 3].map(i => Math.min(255, parseInt(ints[i], 10))) as [number, number, number])), alpha: ints[4] !== undefined }
     const pcts = RGB_PERCENTS.exec(m[2])
-    if (pcts !== null) return hexOf(...([1, 2, 3].map(i => channel(Math.min(100, parseInt(pcts[i], 10)) / 100)) as [number, number, number]))
+    if (pcts !== null) return { colour: hexOf(...([1, 2, 3].map(i => channel(frac(BigInt(pcts[i]), 100n))) as [number, number, number])), alpha: pcts[4] !== undefined }
     return undefined
   }
   const hsl = HSL_PARTS.exec(m[2])
   if (hsl === null) return undefined
-  const h = (((parseFloat(hsl[1]) / 360) % 1) + 1) % 1
-  const s = Math.min(1, Math.max(0, parseFloat(hsl[2]) / 100))
-  const l = Math.min(1, Math.max(0, parseFloat(hsl[3]) / 100))
-  if (s === 0) return hexOf(channel(l), channel(l), channel(l))
-  const upper = l <= 0.5 ? l * (1 + s) : l + s - l * s
-  const lower = 2 * l - upper
-  return hexOf(channel(hueChannel(lower, upper, h + 1 / 3)), channel(hueChannel(lower, upper, h)), channel(hueChannel(lower, upper, h - 1 / 3)))
+  const turn = decimal(hsl[1])
+  const h = frac(turn.n % (360n * turn.d), 360n * turn.d)
+  const s = unitRange(times(decimal(hsl[2]), frac(1n, 100n)))
+  const l = unitRange(times(decimal(hsl[3]), frac(1n, 100n)))
+  const alpha = hsl[4] !== undefined
+  if (s.n === 0n) return { colour: hexOf(channel(l), channel(l), channel(l)), alpha }
+  const upper = atMost(l, frac(1n, 2n)) ? times(l, add(ONE, s)) : subtract(add(l, s), times(l, s))
+  const lower = subtract(times(frac(2n), l), upper)
+  const third = frac(1n, 3n)
+  return { colour: hexOf(channel(hueChannel(lower, upper, add(h, third))), channel(hueChannel(lower, upper, h)), channel(hueChannel(lower, upper, subtract(h, third)))), alpha }
 }
+
+// The colour a CSS functional colour draws in, as `#rrggbb` (see colourFunction).
+export const functionalColour = (v: Json | undefined): string | undefined => colourFunction(v)?.colour

@@ -6,7 +6,9 @@
 //
 //   node tools/preview.ts <sample.json> [<sample.json> …] --out <dir>   (npm run preview)
 //
-// Each input's PNG is the file beside it with the extension .png. Writes
+// Each input's PNG is the file beside it with the extension .png (an input's
+// `.json` in any case). The input is read as the converter reads it, a leading
+// byte order mark dropped. Writes
 // `<dir>/<name>.preview.svg` for each, and prints the renderer's report lines for
 // anything it repaired, dropped or did not draw, which a reader of the overlay
 // must not mistake for a difference in the conversion.
@@ -21,6 +23,7 @@ import { fileURLToPath } from 'node:url'
 import { render, type Report } from '@open-scale-drawing/svg-renderer'
 import { toOfp } from '../src/simpledraw/export.ts'
 import { PNG_ORIGIN_AT, PNG_SCALE } from '../src/simpledraw/constants.ts'
+import { decode } from '../src/cli/inputs.ts'
 
 /** Where a PNG export of a canvas `canvasWidth` metres wide puts the drawing. */
 export interface PngFrame {
@@ -87,6 +90,14 @@ function reportLines (report: Report): string[] {
   return out
 }
 
+// One input: its name, the PNG beside it, and its text and the PNG's bytes. Throws
+// when either cannot be read.
+export function previewInput (input: string): { name: string, pngPath: string, text: string, png: Buffer } {
+  const name = path.basename(input).replace(/\.json$/i, '')
+  const pngPath = /\.json$/i.test(input) ? input.replace(/\.json$/i, '.png') : `${input}.png`
+  return { name, pngPath, text: decode(fs.readFileSync(input)), png: fs.readFileSync(pngPath) }
+}
+
 const isMain = process.argv[1] !== undefined && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 if (isMain) {
   let inputs: string[]
@@ -103,15 +114,13 @@ if (isMain) {
   }
   let code: 0 | 1 | 2 = 0
   for (const input of inputs) {
-    const name = path.basename(input).replace(/\.json$/, '')
-    const pngPath = input.replace(/\.json$/, '.png')
+    let name: string
     let png: Buffer
     let text: string
     try {
-      text = fs.readFileSync(input, 'utf8')
-      png = fs.readFileSync(pngPath)
+      ({ name, text, png } = previewInput(input))
     } catch {
-      console.log(`DID NOT RUN  ${name}: cannot read ${input} or ${pngPath}`)
+      console.log(`DID NOT RUN  ${path.basename(input)}: cannot read ${input} or the PNG beside it`)
       code = 2
       continue
     }

@@ -531,14 +531,16 @@ function placeLabels (doc: JsonObject, lines: ArrangeLine[], dropped: Set<JsonOb
 // starts on, whose rise is settled first; a `to` at or below the start is read as
 // no `to`, and reported when the staircase states a `rise` it then rises by.
 // Without one, its `rise`, else up to its `from` level's height (2.4 m with no
-// levels) from where it starts, so its top is at the floor above, reported; one
-// starting at or above that height rises by the whole of it.
+// levels) from where it starts, so its top is at the floor above, reported with the
+// rise given (as the level height, where it is the whole of it); one starting at or
+// above that height rises by the whole of it.
 function stairRises (doc: JsonObject, lines: ArrangeLine[], levelOf: (list: string, el: JsonObject) => JsonObject | undefined): void {
   const levels = listOf(doc, 'levels')
   const stairs = listOf(doc, 'stairs')
   const elevation = (lv: JsonObject | undefined): number => (lv !== undefined && isNumber(lv.elevation) ? lv.elevation : 0)
   const starts = new Map<JsonObject, number>()
-  const noRise = new Map<JsonObject, number>()
+  // A staircase given a rise for want of one: the rise, and its level's height.
+  const noRise = new Map<JsonObject, { rise: number, height: number }>()
   const toIgnored = new Set<JsonObject>()
   const settling = new Set<JsonObject>()
   const settle = (s: JsonObject): number => {
@@ -561,8 +563,9 @@ function stairRises (doc: JsonObject, lines: ArrangeLine[], levelOf: (list: stri
       const risers = (Array.isArray(s.segments) ? s.segments : []).some(g => isJsonObject(g) && (g.type === 'flight' || g.type === 'winder'))
       if (risers) {
         const upTo = clean(height - start)
-        s.rise = upTo > 0 ? upTo : height
-        noRise.set(s, height)
+        const given = upTo > 0 ? upTo : height
+        s.rise = given
+        noRise.set(s, { rise: given, height })
       }
     }
     starts.set(s, start)
@@ -572,8 +575,12 @@ function stairRises (doc: JsonObject, lines: ArrangeLine[], levelOf: (list: stri
   for (const s of stairs) if (isJsonObject(s)) settle(s)
   stairs.forEach((s, i) => {
     if (!isJsonObject(s)) return
-    const height = noRise.get(s)
-    if (height !== undefined) lines.push({ key: 'stair-no-rise', list: 'stairs', index: i, detail: `${height} m` })
+    const given = noRise.get(s)
+    if (given !== undefined) {
+      lines.push(given.rise === given.height
+        ? { key: 'stair-no-rise', list: 'stairs', index: i, detail: `${given.height} m` }
+        : { key: 'stair-no-rise-part', list: 'stairs', index: i, detail: `${given.rise} m` })
+    }
     if (toIgnored.has(s)) lines.push({ key: 'stair-to-not-above-rise', list: 'stairs', index: i })
     delete s.to
     if (isString(s.from)) delete s.from

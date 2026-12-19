@@ -1,6 +1,8 @@
 // A minimal PNG reader for the samples' exports: 8-bit RGB or RGBA, not
 // interlaced. Enough to find where SimpleDraw drew dark pixels; anything else is
-// refused with an error naming what it is.
+// refused with an error naming what it is. So is a file cut short: a chunk that
+// runs past the end, no IEND, or image data that does not fill every row, which
+// would otherwise read as black.
 
 import zlib from 'node:zlib'
 
@@ -21,9 +23,11 @@ export function readPng (bytes: Buffer): Png {
   let height = 0
   let channels = 0
   const data: Buffer[] = []
+  let ended = false
   while (at + 8 <= bytes.length) {
     const length = bytes.readUInt32BE(at)
     const type = bytes.toString('latin1', at + 4, at + 8)
+    if (at + 12 + length > bytes.length) throw new Error(`a PNG cut short in its ${type} chunk`)
     const body = bytes.subarray(at + 8, at + 8 + length)
     if (type === 'IHDR') {
       width = body.readUInt32BE(0)
@@ -34,12 +38,14 @@ export function readPng (bytes: Buffer): Png {
       if (depth !== 8 || (colour !== 2 && colour !== 6) || interlace !== 0) throw new Error(`a PNG of depth ${depth}, colour type ${colour}, interlace ${interlace}, which this reader does not read`)
       channels = colour === 6 ? 4 : 3
     } else if (type === 'IDAT') data.push(body)
-    else if (type === 'IEND') break
+    else if (type === 'IEND') { ended = true; break }
     at += 12 + length
   }
   if (channels === 0) throw new Error('a PNG with no header')
+  if (!ended) throw new Error('a PNG cut short: it has no IEND chunk')
   const raw = zlib.inflateSync(Buffer.concat(data))
   const stride = width * channels
+  if (raw.length !== height * (stride + 1)) throw new Error(`a PNG whose image data is ${raw.length} bytes, not the ${height * (stride + 1)} its header gives`)
   const out = new Uint8Array(width * height)
   let prev = new Uint8Array(stride)
   for (let y = 0; y < height; y++) {

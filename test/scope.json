@@ -32,6 +32,9 @@
   "arrange/move-keeps-relative-values": {
     "from": 13
   },
+  "arrange/opening-in-trimmed-part": {
+    "from": 15
+  },
   "arrange/openings-in-drawing-order": {
     "from": 13
   },
@@ -81,6 +84,9 @@
   "cli/force-keeps-files": {
     "from": 14
   },
+  "cli/force-replaces-symbolic-link": {
+    "from": 15
+  },
   "cli/images-refused": {
     "from": 14
   },
@@ -110,6 +116,9 @@
   },
   "cli/write-failure-keeps-files": {
     "from": 14
+  },
+  "cli/write-passes-over-leftovers": {
+    "from": 15
   },
   "cli/zip-refused": {
     "from": 14
@@ -669,6 +678,18 @@
   },
   "forward/texts/validation": {
     "from": 9
+  },
+  "forward/wall-folded-inside-neighbour/report": {
+    "from": 15,
+    "files": [
+      "test/expected/reports/forward/wall-folded-inside-neighbour.txt"
+    ]
+  },
+  "forward/wall-folded-inside-neighbour/round-trip": {
+    "from": 15
+  },
+  "forward/wall-folded-inside-neighbour/validation": {
+    "from": 15
   },
   "forward/window-head-2-6/fp-extension": {
     "from": 7
@@ -2892,6 +2913,9 @@
   "landed/agrees-with-kind-steps": {
     "from": 4
   },
+  "limits/polygon-points": {
+    "from": 15
+  },
   "llm/files": {
     "from": 12,
     "min": 6,
@@ -2996,7 +3020,7 @@
   },
   "oracle/face-ends/every-track": {
     "from": 15,
-    "min": 307
+    "min": 319
   },
   "oracle/face-ends/plan-geometry": {
     "from": 15,
@@ -5104,6 +5128,15 @@
   },
   "tolerance/zero-length": {
     "from": 6
+  },
+  "tools/freeze/exit-codes": {
+    "from": 15
+  },
+  "tools/png/cut-short": {
+    "from": 15
+  },
+  "tools/preview/input-forms": {
+    "from": 15
   },
   "types/current": {
     "from": 2

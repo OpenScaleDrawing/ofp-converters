@@ -165,6 +165,40 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
+      // An OFP polygon of more than 5,000 points, its rings counted together, is
+      // refused before anything else is done, whichever element holds it; one of
+      // 5,000 is read on (here to the next refusal: no version string). OFP's check
+      // that a ring does not cross itself takes time that grows with the square of
+      // its points.
+      id: 'limits/polygon-points',
+      run (c) {
+        const ring = (n: number): Json[] => Array.from({ length: n }, (_, i) => [Math.cos((2 * Math.PI * i) / n), Math.sin((2 * Math.PI * i) / n)])
+        const holding = (n: number): Record<string, JsonObject> => ({
+          views: { id: 'v1', bounds: ring(n) },
+          levels: { id: 'g1', footprint: ring(n) },
+          shapes: { id: 's1', kind: 'polygon', outer: ring(n) },
+          areas: { id: 'a1', polygon: { outer: ring(n) } },
+          floorOpenings: { id: 'f1', polygon: { outer: ring(n) } },
+          worktops: { id: 'w1', polygon: { outer: ring(n) } },
+          rooms: { id: 'r1', point: [0, 0], derived: { polygon: { outer: ring(n) } } }
+        })
+        const nouns: Record<string, string> = { views: 'view v1', levels: 'level g1', shapes: 'shape s1', areas: 'area a1', floorOpenings: 'floor opening f1', worktops: 'worktop w1', rooms: 'room r1' }
+        for (const [list, el] of Object.entries(holding(5_001))) {
+          const r = importOfp(JSON.stringify({ openfloorplan: '0.0.1', [list]: [el] }))
+          const reason = `the file is too large for this version of the converter: ${nouns[list]} has a polygon of 5001 points, and the converter reads up to 5000 in one polygon`
+          check(!r.ok && r.reason === reason, `a ${list} polygon of 5,001 points: ${r.ok ? 'converted' : r.reason}`)
+          check(!r.ok && r.reportText.includes(`\nRefused\n  The file is too large for this version of the converter: ${nouns[list]} has a polygon of 5001 points, and the converter reads up to 5000 in one polygon; no SimpleDraw file was written\n`), `its report: ${r.reportText}`)
+        }
+        for (const [list, el] of Object.entries(holding(5_000))) {
+          const r = importOfp(JSON.stringify({ [list]: [el] }))
+          check(!r.ok && r.reason === 'the file has no openfloorplan version string', `a ${list} polygon of 5,000 points and no version: ${r.ok ? 'converted' : r.reason}`)
+        }
+        const holed = importOfp(JSON.stringify({ openfloorplan: '0.0.1', worktops: [{ polygon: { outer: ring(4_000), holes: [ring(500), ring(501)] } }] }))
+        check(!holed.ok && holed.reason.endsWith('worktop worktops[0] has a polygon of 5001 points, and the converter reads up to 5000 in one polygon'), `a worktop of 4,000 points with holes of 500 and 501: ${holed.ok ? 'converted' : holed.reason}`)
+        c.count(15)
+      }
+    },
+    {
       id: 'export/refuses/id-characters',
       run () {
         for (const id of ['p-a b', 'p-é1', 'p-a.b']) {
