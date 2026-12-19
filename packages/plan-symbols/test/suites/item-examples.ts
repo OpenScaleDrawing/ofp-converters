@@ -358,21 +358,24 @@ test('kitchenIsland deeper than it is wide: its doors are on the long sides, lef
   ], 'three doors a side')
 })
 
-test('diningChair: one outline for the back across the whole width and a seat flaring from narrower to the whole width, rounded at the front only, and a single line between them', () => {
+test('diningChair: the back across the whole width, and the seat flaring from narrower to the whole width, rounded at the front only, ending square on the back', () => {
   const d = drawItem('diningChair', 0.45, 0.5)
   assert.deepEqual(codes(d), [])
-  assert.deepEqual(d.primitives.map(p => [p.kind, p.part]), [['path', 'body'], ['line', 'detail']])
-  const chair = d.primitives[0]
-  assert.ok(chair.kind === 'path' && chair.closed && chair.stroke?.side === 'inside', 'one closed outline')
-  assert.ok(sameBox(bounds(chair), [-0.225, -0.25, 0.225, 0.25]), 'the whole rectangle')
-  // Where it meets the back the seat is 0.85 of the width: its sides run from the back's front edge.
-  assert.ok(chair.segments.some(g => g.kind === 'line' && samePoint(g.to, { x: -0.19125, y: 0.2 })), 'the seat\'s left side meets the back')
-  assert.ok(chair.segments.some(g => g.kind === 'line' && samePoint(g.to, { x: 0.19125, y: 0.2 })), 'the seat\'s right side meets the back')
-  // Two rounded corners, both at the front.
-  const arcs = chair.segments.filter(g => g.kind === 'arc')
+  assert.deepEqual(d.primitives.map(p => p.part), ['body', 'body'])
+  assert.ok(sameBox(boxOf(d.primitives[0]), [-0.225, 0.2, 0.225, 0.25]), 'the back')
+  const seat = d.primitives[1]
+  assert.ok(seat.kind === 'path' && !seat.closed && seat.stroke?.side === undefined, 'the seat: sides and front, open, centred')
+  // Where it meets the back the seat is 0.85 of the width; at the front, the whole
+  // width less half the 0.01 m pen each side, so its ink stays inside.
+  assert.ok(samePoint(seat.start, { x: -0.19125, y: 0.2 }), 'starts on the back\'s front edge')
+  const last = seat.segments[seat.segments.length - 1]
+  assert.ok(last.kind === 'line' && samePoint(last.to, { x: 0.19125, y: 0.2 }), 'ends on the back\'s front edge')
+  const b = bounds(seat)
+  assertClose(b.minY, -0.245, 'the front, half a pen inside the rectangle')
+  assert.ok(b.minX >= -0.22 - 1e-9 && b.maxX <= 0.22 + 1e-9 && b.maxX > 0.21, 'the sides, at least half a pen inside, flaring nearly to it')
+  const arcs = seat.segments.filter(g => g.kind === 'arc')
   assert.equal(arcs.length, 2)
   assert.ok(arcs.every(g => g.kind === 'arc' && g.center.y < -0.2), 'rounded at the front')
-  assertBoxes([d.primitives[1]], [[-0.19125, 0.2, 0.19125, 0.2]], 'one line where the seat meets the back')
 })
 
 test('deskChair: a rounded seat, an arm either side and a curved back, in the square of its shorter side', () => {
@@ -542,7 +545,7 @@ test('desk: a drawer pedestal at the right-hand end only when wider than 1 m', (
   assert.ok(pedestal.kind !== 'text' && pedestal.stroke?.role === 'hidden' && pedestal.stroke.dash === 'dashed', 'the pedestal is under the top: hidden')
 })
 
-test('ottoman: a rounded top, its seam, and buttons tufted in a diamond pattern', () => {
+test('ottoman: a rounded top, its seam, and buttons tufted in a diamond pattern, pinched into tapering creases', () => {
   for (const [w, depth, buttons] of [[0.6, 0.6, 5], [0.4, 0.4, 1], [1.2, 0.6, 14]] as const) {
     const d = drawItem('ottoman', w, depth)
     assert.deepEqual(codes(d), [], `${w} × ${depth}`)
@@ -553,8 +556,17 @@ test('ottoman: a rounded top, its seam, and buttons tufted in a diamond pattern'
       assert.ok(Math.abs(c.center.x) < w / 2 - 0.05 && Math.abs(c.center.y) < depth / 2 - 0.05, 'inside the seam')
     }
   }
-  const centre = drawItem('ottoman', 0.6, 0.6).primitives.filter(p => p.kind === 'circle')
-  assert.ok(centre.some(c => c.kind === 'circle' && samePoint(c.center, { x: 0, y: 0 })), 'the middle button of five')
+  const typical = drawItem('ottoman', 0.6, 0.6).primitives
+  assert.ok(typical.some(c => c.kind === 'circle' && samePoint(c.center, { x: 0, y: 0 })), 'the middle button of five')
+  // Four creases a button, each a wedge: pen-wide at the button, a point at its tip.
+  const wedges = typical.filter(p => p.kind === 'polyline' && p.closed && p.fill !== undefined)
+  assert.equal(wedges.length, 4 * 5, 'four creases a button')
+  for (const p of wedges) {
+    assert.ok(p.kind === 'polyline' && p.points.length === 3 && p.stroke === undefined, 'a filled wedge, unstroked')
+    const [a, tip, b] = p.points
+    assertClose(Math.hypot(a.x - b.x, a.y - b.y), 0.01, 'as wide as the pen at the button')
+    assert.ok(Math.hypot(tip.x - (a.x + b.x) / 2, tip.y - (a.y + b.y) / 2) > 0.01, 'narrowing to a point')
+  }
 })
 
 test('coffeeTable: the shelf below the top is hidden', () => {

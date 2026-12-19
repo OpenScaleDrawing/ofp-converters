@@ -1,11 +1,11 @@
-// A dining chair: one outline for the top of its back, a bar across the whole
-// width at the back, and the seat in front of it, narrower where it meets the
-// back and flaring to the whole width at the front, its front corners slightly
-// rounded; and a single line across where the seat meets the back. The back is
-// at +y.
+// A dining chair: the top of its back, a bar across the whole width at the
+// back, and in front of it the seat, narrower where it meets the back and
+// flaring to the whole width at the front, its front corners slightly rounded.
+// The seat is drawn as its sides and front, ending square on the back's front
+// edge, so the two meet in one clean line. The back is at +y.
 
 import type { Primitive, PathSegment, Vec } from '../format.ts'
-import { DETAIL, OUTLINE_INSIDE, roleFurnitureDefinition, roleLine } from './role-pieces.ts'
+import { OUTLINE_CENTERED, OUTLINE_INSIDE, roleBox, roleFurnitureDefinition } from './role-pieces.ts'
 
 /** The back's depth, at most a fifth of the chair's. */
 const BACK_DEPTH = 0.05
@@ -28,26 +28,27 @@ function fillet(p: Vec, d1: Vec, d2: Vec, r: number): PathSegment[] {
   ]
 }
 
-export const diningChair = roleFurnitureDefinition('diningChair', { width: 0.45, length: 0.5 }, [], ({ w, l, x1, x2, y1, y2 }): Primitive[] => {
+export const diningChair = roleFurnitureDefinition('diningChair', { width: 0.45, length: 0.5 }, [], ({ w, l, lw, x1, x2, y1, y2 }): Primitive[] => {
   const back = y1 - Math.min(BACK_DEPTH, l / 5)
+  // The seat's stroke is centred on an open line, so its line runs half a pen
+  // in from the rectangle at the front and sides, keeping the ink inside.
+  const h = Math.min(lw / 2, w / 8, (back - y2) / 8)
+  const left = x1 + h
+  const right = x2 - h
+  const front = y2 + h
   const sx = w * SEAT_BACK_WIDTH / 2
-  const r = Math.min(SEAT_RADIUS, (back - y2) / 4, w / 4)
-  const side = Math.hypot(x2 - sx, back - y2)
-  // Down the left side, out to the front-left corner; up the right side from the front-right.
-  const down = { x: (x1 + sx) / side, y: (y2 - back) / side }
-  const up = { x: (sx - x2) / side, y: (back - y2) / side }
+  const r = Math.min(SEAT_RADIUS, (back - front) / 4, w / 4)
+  const side = Math.hypot(right - sx, back - front)
+  const down = { x: (left + sx) / side, y: (front - back) / side }
+  const up = { x: (sx - right) / side, y: (back - front) / side }
   const across = { x: 1, y: 0 }
   const segments: PathSegment[] = [
-    { kind: 'line', to: { x: x1, y: back } },
-    { kind: 'line', to: { x: -sx, y: back } },
-    ...fillet({ x: x1, y: y2 }, down, across, r),
-    ...fillet({ x: x2, y: y2 }, across, up, r),
+    ...fillet({ x: left, y: front }, down, across, r),
+    ...fillet({ x: right, y: front }, across, up, r),
     { kind: 'line', to: { x: sx, y: back } },
-    { kind: 'line', to: { x: x2, y: back } },
-    { kind: 'line', to: { x: x2, y: y1 } },
   ]
   return [
-    { kind: 'path', start: { x: x1, y: y1 }, segments, closed: true, stroke: OUTLINE_INSIDE },
-    roleLine(DETAIL, { x: -sx, y: back }, { x: sx, y: back }),
+    ...roleBox(OUTLINE_INSIDE, x1, y1, x2, back),
+    { kind: 'path', start: { x: -sx, y: back }, segments, closed: false, stroke: OUTLINE_CENTERED },
   ]
 })

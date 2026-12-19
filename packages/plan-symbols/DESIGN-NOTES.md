@@ -407,12 +407,15 @@ text.
   with a handle a third of its width across the middle of the front panel;
   `kitchenIsland` a kitchen unit with closed hinged doors on both long sides,
   one per 0.6 m of the longer side on each, whichever way round it is. The chairs are new. `diningChair`
-  is drawn as one outline, after the chairs at SimpleDraw's tables: the top of the back as a bar 0.05 m deep (at most a fifth of the
-  depth) across the whole width, and in front of it the seat, 0.85 of the
-  width where it meets the back and flaring to the whole width at the
-  front, its front corners slightly rounded (0.02 m) and its back corners
-  square. A single line divides seat from back, where SimpleDraw's
-  two touching boxes draw two. `deskChair`
+  is drawn after the chairs at SimpleDraw's tables: the top of the back as
+  a bar 0.05 m deep (at most a fifth of the depth) across the whole width,
+  and in front of it the seat, 0.85 of the width where it meets the back
+  and flaring to the whole width at the front, its front corners slightly
+  rounded (0.02 m). The seat is drawn as its sides and front only, an open
+  line stroked centred half a pen inside the rectangle, ending square on
+  the back's front edge: seat and back share one line, where SimpleDraw's
+  two touching boxes draw two, and no corner of a stepped outline is left
+  to notch. `deskChair`
   is drawn in the square of its shorter side: a seat with well-rounded
   corners, an arm either side, and the back as a curved band behind the
   seat, reaching the back of the square; on a 0.6 m chair, the seat is
@@ -446,8 +449,12 @@ text.
     side). `ottoman`: the same shape, rounder (0.08 m), solid, with the
     seam 0.05 m in, and the top tufted with buttons in a diamond pattern:
     one in each cell of a grid of cells at least 0.2 m square inside the
-    seam, and one where four cells meet (five on a 0.6 m ottoman). Over the
-    cap the cells grow in both directions, keeping the pattern.
+    seam, and one where four cells meet (five on a 0.6 m ottoman). From
+    each button four short creases run along the diagonals towards its
+    neighbours, 0.4 of the way to where they would meet; each is an
+    ink-filled wedge as wide as the pen at the button, narrowing to a
+    point, since a stroke cannot taper. Over the cap the cells grow in both
+    directions, keeping the pattern.
   - `desk`: its top; wider than 1 m, a 0.4 m drawer pedestal at the
     right-hand end, 0.03 m inside the top, hidden. Mirrored, it is at the left.
   - `gardenTable`: round, inscribed, when width and depth agree within 1%
