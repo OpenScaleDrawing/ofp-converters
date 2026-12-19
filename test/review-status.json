@@ -16,9 +16,10 @@
   },
   "test/fixtures/ofp/manifest.json": {
     "reviewed": {
-      "sha256": "0eda0371ffa97f9059e2785d10f948dd332d7614701fd37e479ae1881f23b600",
+      "sha256": "b8f358d88e28ed78f0d973a37b0c4b5ec867c0939ee8b906c905471fabee9a22",
       "by": "review-pass",
-      "date": "2026-12-17"
+      "date": "2026-12-19",
+      "note": "post-handoff review pass at 224f3ef (review-pass-owed-records.md); the code round over d8ae5cb..d243586 converged with its fix pass 224f3ef"
     }
   },
   "test/expected/load-view/36.json": {
@@ -262,10 +263,10 @@
   },
   "test/expected/reports/15-kitchen.txt": {
     "reviewed": {
-      "sha256": "b81ef9c8667576a96885f8a8069d230d21e4f703bbb2872ac416c8af0a86efc0",
+      "sha256": "307e3eeef4b8a8071967ffd89fa98a9f3fd7bad057c348fe046c92c4f5565525",
       "by": "review-pass",
-      "date": "2026-12-18",
-      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+      "date": "2026-12-19",
+      "note": "post-handoff review pass at 224f3ef (review-pass-owed-records.md); the code round over d8ae5cb..d243586 converged with its fix pass 224f3ef"
     }
   },
   "test/expected/reports/17-3d-heights-and-colours.txt": {
@@ -422,10 +423,10 @@
   },
   "test/expected/reports/forward/overhanging-door-undocumented-key.txt": {
     "reviewed": {
-      "sha256": "54b6dc99ec73d1454e5889b1e45c38d5123ffd25b90b74d06649019533a1dc88",
+      "sha256": "6765bf4e67ae47478935b920c4d0959792c929746985dbebdb9ff46b365f513f",
       "by": "review-pass",
-      "date": "2026-12-18",
-      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+      "date": "2026-12-19",
+      "note": "post-handoff review pass at 224f3ef (review-pass-owed-records.md); the code round over d8ae5cb..d243586 converged with its fix pass 224f3ef"
     }
   },
   "test/expected/reports/forward/overlap-1mm.txt": {
@@ -606,10 +607,10 @@
   },
   "test/fixtures/simpledraw/forward/manifest.json": {
     "reviewed": {
-      "sha256": "c1d447c4e4c2547e1156d4b2edc1ad97f6b3b01cf99fd06f53b2722003fc74ea",
+      "sha256": "e6106b4fa2b52e5f124dbf5efe4a68158aaebe6af1b54b29bfcc8e3ee61263b9",
       "by": "review-pass",
-      "date": "2026-12-18",
-      "note": "step 5 oracle review (code-review-step-05-oracles.md) checked its file set; step 5 review round 1 (code-review-step-05-correctness.md, at f6ddc64) checked its 32 hashes after b909468; unchanged since; step 5 converged at round 3"
+      "date": "2026-12-19",
+      "note": "post-handoff review pass at 224f3ef (review-pass-owed-records.md); the code round over d8ae5cb..d243586 converged with its fix pass 224f3ef"
     }
   },
   "test/expected/stacking.json": {
@@ -618,6 +619,70 @@
       "by": "review-pass",
       "date": "2026-12-18",
       "note": "combined review round (code-review-combined-11-answers-correctness.md, with code-review-combined-11-answers-edge.md), at 71fdbae: sample 17's group re-derived by hand from the sample; the other cases unchanged since the step 5 oracle review (code-review-step-05-oracles.md, hash a730eb14f999); unchanged by the combined round's fix pass"
+    }
+  },
+  "test/expected/drawn-geometry/texts.json": {
+    "reviewed": {
+      "sha256": "59302ae9e6ceedace5deb16aa90e96d11a1e3dbb12e51b624c542906392c8a02",
+      "by": "review-pass",
+      "date": "2026-12-19",
+      "note": "post-handoff review pass at 224f3ef (review-pass-owed-records.md); the code round over d8ae5cb..d243586 converged with its fix pass 224f3ef"
+    }
+  },
+  "test/expected/reports/forward/stair-pattern-00005.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-19",
+      "note": "post-handoff review pass at 224f3ef (review-pass-owed-records.md); the code round over d8ae5cb..d243586 converged with its fix pass 224f3ef"
+    }
+  },
+  "test/expected/reports/forward/stair-pattern-005.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-19",
+      "note": "post-handoff review pass at 224f3ef (review-pass-owed-records.md); the code round over d8ae5cb..d243586 converged with its fix pass 224f3ef"
+    }
+  },
+  "test/expected/reports/forward/wall-folded-inside-neighbour.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-19",
+      "note": "post-handoff review pass at 224f3ef (review-pass-owed-records.md); the code round over d8ae5cb..d243586 converged with its fix pass 224f3ef"
+    }
+  },
+  "test/expected/stage2-differences.json": {
+    "reviewed": {
+      "sha256": "2841c84746968002edba772f3eb2e24470e4167167e4e2b3260e458528309c53",
+      "by": "review-pass",
+      "date": "2026-12-19",
+      "note": "post-handoff review pass at 224f3ef (review-pass-owed-records.md); the code round over d8ae5cb..d243586 converged with its fix pass 224f3ef"
+    }
+  },
+  "test/fixtures/file-level/header-off-domain/expected.json": {
+    "reviewed": {
+      "sha256": "f46c2a75c015556cbcd0e2cc9568fd08ece5a324a7d84a1ff0c2b091b83ec662",
+      "by": "review-pass",
+      "date": "2026-12-19",
+      "note": "post-handoff review pass at 224f3ef (review-pass-owed-records.md); the code round over d8ae5cb..d243586 converged with its fix pass 224f3ef"
+    }
+  },
+  "test/fixtures/file-level/header-off-domain/expected.loss-report.txt": {
+    "reviewed": {
+      "sha256": "88600dd2d1bf712ea839fc49d914ea1faf986036d5f5964f203f58eec8225af4",
+      "by": "review-pass",
+      "date": "2026-12-19",
+      "note": "post-handoff review pass at 224f3ef (review-pass-owed-records.md); the code round over d8ae5cb..d243586 converged with its fix pass 224f3ef"
+    }
+  },
+  "test/fixtures/import/manifest.json": {
+    "reviewed": {
+      "sha256": "665fa03c973f9b76b33bd85c8f6b215cfa18d121e43b50b25b1da0f6b200f949",
+      "by": "review-pass",
+      "date": "2026-12-19",
+      "note": "post-handoff review pass at 224f3ef (review-pass-owed-records.md); the code round over d8ae5cb..d243586 converged with its fix pass 224f3ef"
     }
   }
 }
