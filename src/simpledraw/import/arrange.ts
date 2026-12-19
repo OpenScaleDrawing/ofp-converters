@@ -517,14 +517,16 @@ function placeLabels (doc: JsonObject, lines: ArrangeLine[], dropped: Set<JsonOb
 // its level's floor (levels are drawn side by side, each from the floor). Its rise
 // is its `to` level's elevation less that start, worked out from the staircase it
 // starts on, whose rise is settled first; a `to` at or below the start is read as
-// no `to`. Without one, its `rise`, else its `from` level's height, 2.4 m with no
-// levels, reported.
+// no `to`, and reported when the staircase states a `rise` it then rises by.
+// Without one, its `rise`, else its `from` level's height, 2.4 m with no levels,
+// reported.
 function stairRises (doc: JsonObject, lines: ArrangeLine[], levelOf: (list: string, el: JsonObject) => JsonObject | undefined): void {
   const levels = listOf(doc, 'levels')
   const stairs = listOf(doc, 'stairs')
   const elevation = (lv: JsonObject | undefined): number => (lv !== undefined && isNumber(lv.elevation) ? lv.elevation : 0)
   const starts = new Map<JsonObject, number>()
   const noRise = new Map<JsonObject, number>()
+  const toIgnored = new Set<JsonObject>()
   const settling = new Set<JsonObject>()
   const settle = (s: JsonObject): number => {
     const known = starts.get(s)
@@ -538,7 +540,9 @@ function stairRises (doc: JsonObject, lines: ArrangeLine[], levelOf: (list: stri
     const to = firstOf(doc, 'levels', s.to)?.el
     const rise = to === undefined ? undefined : clean(elevation(to) - (elevation(levelOf('stairs', s)) + start))
     if (rise !== undefined && rise > 0) s.rise = rise
-    else if (!isNumber(s.rise)) {
+    else if (isNumber(s.rise)) {
+      if (rise !== undefined) toIgnored.add(s)
+    } else {
       const from = levelOf('stairs', s)
       const height = from !== undefined && isNumber(from.height) ? from.height : 2.4
       const risers = (Array.isArray(s.segments) ? s.segments : []).some(g => isJsonObject(g) && (g.type === 'flight' || g.type === 'winder'))
@@ -556,6 +560,7 @@ function stairRises (doc: JsonObject, lines: ArrangeLine[], levelOf: (list: stri
     if (!isJsonObject(s)) return
     const height = noRise.get(s)
     if (height !== undefined) lines.push({ key: 'stair-no-rise', list: 'stairs', index: i, detail: `${height} m` })
+    if (toIgnored.has(s)) lines.push({ key: 'stair-to-not-above-rise', list: 'stairs', index: i })
     delete s.to
     if (isString(s.from)) delete s.from
     if (levels.length === 0 || isJsonObject(s.from)) return

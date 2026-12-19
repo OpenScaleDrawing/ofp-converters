@@ -1007,7 +1007,7 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
   const converted = new Set(sources.map(s => s.el))
   for (const l of options.arranged?.lines ?? []) {
     // A staircase or item another line lists as not converted has no line here.
-    if ((l.key === 'stair-no-rise' || l.key === 'item-host') && !converted.has((read.doc[l.list] as JsonObject[])[l.index])) continue
+    if ((l.key === 'stair-no-rise' || l.key === 'stair-to-not-above-rise' || l.key === 'item-host') && !converted.has((read.doc[l.list] as JsonObject[])[l.index])) continue
     const index = read.origin?.get(l.list)?.[l.index] ?? l.index
     const raw = (read.asRead[l.list] as Json[])[index]
     lines.push({ key: l.key, list: l.list, index, ...(isJsonObject(raw) && isString(raw.id) && raw.id !== '' ? { id: raw.id } : {}), ...(l.detail !== undefined ? { detail: l.detail } : {}) })

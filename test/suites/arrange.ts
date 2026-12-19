@@ -270,8 +270,9 @@ function rises (): Case[] {
     },
     {
       // A `to` level at or below where the staircase starts is read as no `to`: its
-      // stated `rise`, else its level's height, reported as no stated rise. A flight
-      // of 12 risers with no landing is a part of 11 treads, 11 / 12 of the rise.
+      // stated `rise`, the `to` reported as ignored, else its level's height,
+      // reported as no stated rise. A flight of 12 risers with no landing is a part
+      // of 11 treads, 11 / 12 of the rise.
       id: 'arrange/stair-to-not-above',
       run (c) {
         const one = (s: JsonObject): ImportResult => importOfp(box({ levels, walls: [wall('w1', [0, 0], [4, 0])], stairs: [{ id: 's', start: [1, 1], direction: 0, width: 1, segments: flight12, ...s }] }))
@@ -284,7 +285,15 @@ function rises (): Case[] {
         check(height(based) === 2.2 && show(linesNamed(based, 'stair-no-rise')) === show(['s']), `to f from a base of 3 m: ${show(height(based))}`)
         const stated = one({ from: 'f', to: 'g', rise: 1.2 })
         check(height(stated) === 1.1 && linesNamed(stated, 'stair-no-rise').length === 0, `down to g with a rise of 1.2: ${show(height(stated))}, ${show(linesNamed(stated, 'stair-no-rise'))}`)
-        c.count(4)
+        check(show(linesNamed(stated, 'stair-to-not-above-rise')) === show(['s']), `down to g with a rise of 1.2, the ignored to: ${show(linesNamed(stated, 'stair-to-not-above-rise'))}`)
+        const statedLevel = one({ from: 'g', to: 'g', rise: 1.2 })
+        check(height(statedLevel) === 1.1 && show(linesNamed(statedLevel, 'stair-to-not-above-rise')) === show(['s']), `to its own level with a rise of 1.2: ${show(height(statedLevel))}, ${show(linesNamed(statedLevel, 'stair-to-not-above-rise'))}`)
+        for (const [what, r] of [['down to g', down], ['to its own level', level], ['from a base of 3 m', based]] as const) {
+          check(linesNamed(r, 'stair-to-not-above-rise').length === 0, `${what} with no rise also says the to was ignored`)
+        }
+        const up = one({ from: 'g', to: 'f', rise: 1.2 })
+        check(linesNamed(up, 'stair-to-not-above-rise').length === 0, `up to f with a rise of 1.2 says the to was ignored`)
+        c.count(7)
       }
     },
     {
