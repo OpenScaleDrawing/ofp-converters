@@ -14,7 +14,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { computePlanGeometry, type ConnectionInput, type FaceEnds, type Vec2, type WallInput } from '@open-scale-drawing/plan-geometry'
 import { check, DidNotRun, fail, type Case, type CaseContext, type SuiteContext } from '../lib/case.ts'
-import { exporting } from '../lib/convert.ts'
+import { exporting, importing } from '../lib/convert.ts'
 import { plan } from '../../tools/write-outputs.ts'
 import type { Json } from '../../src/util/json.ts'
 
@@ -139,8 +139,28 @@ function crossCheck (id: string, input: (text: string) => string | Json): Case {
   }
 }
 
+// A face trimmed to nothing by its join has no length to measure: its dimension is
+// not written, the track's settings stay with the wall, and the dimension is listed.
+const EMPTY_FACE = 'test/fixtures/simpledraw/forward/mitre-fallback-one-square.json'
+const emptyFace: Case = {
+  id: 'face-ends/empty-face-not-written',
+  run (c: CaseContext) {
+    const r = exporting(everyTrack(fs.readFileSync(path.join(c.root, EMPTY_FACE), 'utf8')), 'the one-square mitre fallback, every track shown')
+    const ids = list(r.ofp as Obj, 'dimensions').map(d => d.id)
+    check(!ids.includes('l-MoWallB001.secondary'), `a dimension was written for a face with no extent: ${show(ids)}`)
+    check(ids.includes('l-MoWallB001.primary') && ids.includes('l-MoWallA001.secondary'), `the other dimensions were not written: ${show(ids)}`)
+    const listed = r.report.sections[1].lines.filter(l => l.text.includes('dimension that may show a different length') || l.text.includes('dimensions that may show a different length')).flatMap(l => l.ids ?? [])
+    check(listed.includes('l-MoWallB001.secondary'), `the empty face's dimension is not listed: ${show(listed)}`)
+    const back = importing(r.bytes, 'the one-square mitre fallback read back')
+    const line = ((back.simpledraw.data as Obj).lines as Obj[]).find(l => l.id === 'l-MoWallB001')
+    check(line?.showSecondaryLength === 'always', `the wall's own length setting was lost: ${show(line)}`)
+    c.count(1)
+  }
+}
+
 export default function suite (_s: SuiteContext): Case[] {
   return [
+    emptyFace,
     // The files as they are.
     crossCheck('oracle/face-ends/plan-geometry', text => text),
     // The same files with every wall's every track shown.

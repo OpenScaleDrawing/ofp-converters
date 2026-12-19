@@ -685,6 +685,9 @@ export default function suite (): Case[] {
             { id: 'u-up', type: 'kitchenCabinet', position: [1, -3], width: 0.6, depth: 0.6, elevation: 0.5 },
             { id: 'u-low', type: 'kitchenCabinet', position: [2, -3], width: 0.6, depth: 0.6, height: 0.2 },
             { id: 'u-least', type: 'kitchenCabinet', position: [3, -3], width: 0.6, depth: 0.6, height: 0.302 },
+            { id: 's-low', type: 'kitchenSink', position: [4, -3], width: 0.8, depth: 0.6, height: 0.3 },
+            { id: 's-under', type: 'kitchenSink', position: [4, -4], width: 0.8, depth: 0.6, height: 0.549 },
+            { id: 's-least', type: 'kitchenSink', position: [4, -5], width: 0.8, depth: 0.6, height: 0.55 },
             { id: 'hob', type: 'stovetop', position: [5, -3], width: 0.6, depth: 0.5, height: 0.3 },
             { id: 'hood', type: 'extractorHood', position: [7, -3], width: 0.6, depth: 0.5, height: 0.5 }
           ]
@@ -697,13 +700,24 @@ export default function suite (): Case[] {
         same('leaves', r.lines.get('leaves-clamped'), ['o-bifold-1'])
         same('door kinds', r.lines.get('door-kind'), ['o-gate', 'o-double'])
         same('units on the floor', r.lines.get('unit-on-floor'), ['u-up'])
-        same('units raised', r.lines.get('unit-raised'), ['u-low'])
+        // Each type has its own least height: a cabinet's top at 0.332 m (a height of
+        // 0.302 m), a sink's at 0.58 m (0.55 m).
+        same('cabinets raised', r.lines.get('unit-raised'), ['u-low'])
+        same('sinks raised', r.lines.get('sink-raised'), ['s-low', 's-under'])
+        const raised = sections(ofpFile({ items: [
+          { id: 'u-low', type: 'kitchenCabinet', position: [2, -3], width: 0.6, depth: 0.6, height: 0.2 },
+          { id: 's-low', type: 'kitchenSink', position: [4, -3], width: 0.8, depth: 0.6, height: 0.3 }
+        ] }), 'a raised cabinet and sink').filter(l => l.includes('lower than SimpleDraw draws one'))
+        same('the raised lines, the cabinet first', raised, [
+          '1 kitchen cabinet lower than SimpleDraw draws one, drawn with its top at 0.332 m u-low',
+          '1 kitchen sink lower than SimpleDraw draws one, drawn with its top at 0.58 m s-low'
+        ])
         same('heights dropped', r.lines.get('item-height-dropped'), ['hob', 'hood'])
         same('no fixed height for a hob or hood', r.lines.get('item-fixed-height'), undefined)
         // A kitchen unit's elevation is not written as a base SimpleDraw would ignore.
         const unit = [...r.byId.values()].find(el => el.itemType === 'kitchenCabinet' && el.x === 1)
         check(unit !== undefined && !Object.hasOwn(unit.itemAttributes as JsonObject, 'base'), `a unit's base: ${show(unit)}`)
-        c.count(11)
+        c.count(13)
       }
     },
     {

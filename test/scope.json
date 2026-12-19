@@ -117,6 +117,9 @@
   "colour/defaults-and-alpha": {
     "from": 6
   },
+  "colour/wall-forms": {
+    "from": 6
+  },
   "control-a/sample-09": {
     "from": 7
   },
@@ -200,6 +203,9 @@
   },
   "export/sha256-of-bytes": {
     "from": 4
+  },
+  "face-ends/empty-face-not-written": {
+    "from": 15
   },
   "fault/element/residue-entry-dropped": {
     "from": 6
@@ -2861,6 +2867,9 @@
   "items/same-value": {
     "from": 8
   },
+  "items/slot-lists": {
+    "from": 8
+  },
   "joins/connections-sorted": {
     "from": 6
   },
@@ -2987,7 +2996,7 @@
   },
   "oracle/face-ends/every-track": {
     "from": 15,
-    "min": 308
+    "min": 307
   },
   "oracle/face-ends/plan-geometry": {
     "from": 15,

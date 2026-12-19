@@ -63,6 +63,11 @@ export const KEPT_KINDS: readonly ExportKind[] = [
   { key: 'compass details', one: 'compass with its own label or proportions', many: 'compasses with their own label or proportions' },
   { key: 'compass directions', one: 'compass pointing a different way; other tools point them all up', many: 'compasses pointing different ways; other tools point them all up' },
   { key: 'scale bars', one: 'scale bar (SimpleDraw\'s ticks, labels and thickness)', many: 'scale bars (SimpleDraw\'s ticks, labels and thickness)' },
+  {
+    key: 'wall colours',
+    one: 'wall with a number for its colour, drawn white by other tools; SimpleDraw may not draw it at all',
+    many: 'walls with a number for their colour, drawn white by other tools; SimpleDraw may not draw them at all'
+  },
   { key: 'wall corners', one: 'wall or line corner drawn differently', many: 'wall and line corners drawn differently' },
   { key: 'thick lines in 3D', one: 'plain line with width, which SimpleDraw raises in 3D', many: 'plain lines with width, which SimpleDraw raises in 3D' },
   { key: 'centred curves', one: 'curve with uneven sides, drawn centred', many: 'curves with uneven sides, drawn centred' },

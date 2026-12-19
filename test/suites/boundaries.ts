@@ -11,7 +11,7 @@ import { residue as residueOf } from '../lib/residues.ts'
 import { partialExport } from '../../src/simpledraw/partial.ts'
 import type { ExportResult } from '../../src/simpledraw/export.ts'
 import { importOfp } from '../../src/simpledraw/import/index.ts'
-import { clone, isJsonObject, type JsonObject } from '../../src/util/json.ts'
+import { clone, isJsonObject, type Json, type JsonObject } from '../../src/util/json.ts'
 
 const show = (v: unknown): string => JSON.stringify(v)
 const hash = (prefix: string, name: string): string => `${prefix}-${crypto.createHash('sha256').update(name, 'utf8').digest('base64url').slice(0, 10)}`
@@ -453,8 +453,8 @@ export default function suite (): Case[] {
     },
     {
       // Colours: another tool's label with no fill is rebuilt black as the text tool
-      // writes it, `#000000`; a wall colour with an alpha byte has the colour
-      // without it in core.
+      // writes it, `#000000`; a wall colour with an alpha byte is one the app draws
+      // white, so its core stroke is white.
       id: 'colour/defaults-and-alpha',
       run (c) {
         const back = importing(JSON.stringify({ openfloorplan: '0.0.1', labels: [{ id: 'l', text: 'Hall', size: 0.2, position: [1, 2] }] }), 'a label with no fill')
@@ -464,8 +464,72 @@ export default function suite (): Case[] {
           lines: [externalWall('l-CaWall0001', 'p-CaStart001', 'p-CaEnd00001', { color: '#FF000080' })]
         }), 'a wall colour with an alpha byte')
         const style = walls(r.ofp)[0].style
-        check(isJsonObject(style) && style.stroke === '#ff0000', `the wall's style: ${show(style)}`)
+        check(isJsonObject(style) && style.stroke === '#ffffff', `the wall's style: ${show(style)}`)
         c.count(2)
+      }
+    },
+    {
+      // A wall's colour as the app draws its body: a hex colour of three or six digits,
+      // a name, a comma-separated `rgb()` or `rgba()` of integers or integer
+      // percentages, and `hsl()` or `hsla()` give that colour (alpha dropped, each
+      // channel rounded to the nearest, halves up, a component above its range
+      // limited to it); a space-separated or decimal form, mixed units, a hex colour
+      // with an alpha, and a number draw white; null is no colour, drawn black as an
+      // absent one is. A number is listed, as a wall SimpleDraw may not draw.
+      id: 'colour/wall-forms',
+      run (c) {
+        const forms: [string, Json, string | undefined][] = [
+          ['a six-digit hex', '#1A2B3C', '#1a2b3c'],
+          ['a three-digit hex', '#F00', '#ff0000'],
+          ['a name, in any case', 'Red', '#ff0000'],
+          ['rgb of integers', 'rgb(255,0,0)', '#ff0000'],
+          ['rgb with spaces round the commas', 'rgb( 0 , 128 , 255 )', '#0080ff'],
+          ['rgba, alpha dropped', 'rgba(0,128,255,0.5)', '#0080ff'],
+          ['rgb above 255', 'rgb(300,0,0)', '#ff0000'],
+          ['rgb of percentages', 'rgb(10%,20%,30%)', '#1a334d'],
+          ['rgb of percentages, a half rounded up', 'rgb(100%,0%,50%)', '#ff0080'],
+          ['rgb above 100%', 'rgb(150%,0%,0%)', '#ff0000'],
+          ['rgb split by spaces', 'rgb(255 0 0)', '#ffffff'],
+          ['rgb of decimals', 'rgb(1.5,0,0)', '#ffffff'],
+          ['rgb mixing units', 'rgb(10%,20,30)', '#ffffff'],
+          ['rgb of two components', 'rgb(1,2)', '#ffffff'],
+          ['hsl red', 'hsl(0,100%,50%)', '#ff0000'],
+          ['hsl blue', 'hsl(240,100%,50%)', '#0000ff'],
+          ['hsl dark green, a half rounded up', 'hsl(120,100%,25%)', '#008000'],
+          ['hsl grey, a half rounded up', 'hsl(0,0%,50%)', '#808080'],
+          ['hsl with a hue past 360', 'hsl(480,100%,50%)', '#00ff00'],
+          ['hsl with a hue of three turns', 'hsl(1080,100%,50%)', '#ff0000'],
+          ['hsl lighter than half, fully saturated', 'hsl(0,100%,70%)', '#ff6666'],
+          ['hsl lighter than half, a channel rounded down', 'hsl(0,50%,75%)', '#df9f9f'],
+          ['hsl darker than half, a channel rounded up', 'hsl(0,50%,25%)', '#602020'],
+          ['hsla, alpha dropped', 'hsla(0,100%,50%,0.3)', '#ff0000'],
+          ['hsl split by spaces', 'hsl(0 100% 50%)', '#ffffff'],
+          ['hsl without percentages', 'hsl(0,100,50)', '#ffffff'],
+          ['hex with an alpha', '#ff000080', '#ffffff'],
+          ['short hex with an alpha', '#f008', '#ffffff'],
+          ['a name that is no colour', 'notacolour', '#ffffff'],
+          ['null', null, undefined],
+          ['a number', 255, '#ffffff']
+        ]
+        const lines = forms.map(([, color], i) => externalWall(`l-WfWall${String(i).padStart(4, '0')}`, `p-WfS${String(i).padStart(5, '0')}`, `p-WfE${String(i).padStart(5, '0')}`, { color }))
+        const r = exporting(drawing({
+          points: forms.flatMap((_, i) => [point(`p-WfS${String(i).padStart(5, '0')}`, 0, i * 2), point(`p-WfE${String(i).padStart(5, '0')}`, 3, i * 2)]),
+          lines
+        }), 'a wall in each colour form')
+        const back = importing(r.ofp, 'the walls in each colour form')
+        forms.forEach(([what, stored, want], i) => {
+          const w = wall(r.ofp, `l-WfWall${String(i).padStart(4, '0')}`)
+          const stroke = isJsonObject(w.style) ? w.style.stroke : undefined
+          check(stroke === want, `${what}: the stroke is ${show(stroke)}, not ${show(want)}`)
+          const line = linesOf(back.simpledraw).find(l => l.id === `l-WfWall${String(i).padStart(4, '0')}`)
+          check(line !== undefined && show(line.color ?? null) === show(stored), `${what}: comes back as ${show(line?.color)}, not ${show(stored)}`)
+        })
+        const listed = r.report.sections[1].lines.filter(l => l.text.includes('number for its colour')).flatMap(l => l.ids ?? [])
+        check(show(listed) === show([`l-WfWall${String(forms.length - 1).padStart(4, '0')}`]), `walls listed for a number colour: ${show(listed)}`)
+        const other = r.report.sections[1].lines.filter(l => l.text.includes('other SimpleDraw-only detail')).flatMap(l => l.ids ?? [])
+        check(!other.includes(`l-WfWall${String(forms.length - 1).padStart(4, '0')}`), `the number colour is also under other detail: ${show(other)}`)
+        check(r.report.sections[1].lines.some(l => l.text === '1 wall with a number for its colour, drawn white by other tools; SimpleDraw may not draw it at all'), `the line: ${show(r.report.sections[1].lines.map(l => l.text))}`)
+        c.count(forms.length)
       }
     },
     {

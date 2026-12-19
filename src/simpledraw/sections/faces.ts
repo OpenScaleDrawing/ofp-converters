@@ -18,7 +18,12 @@ import { widthOf } from './walls.ts'
 type End = 'start' | 'end'
 type Side = 'left' | 'right'
 
+// A face shorter than this has no extent: the joined wall's face is trimmed to nothing.
+const FACE_EXTENT_EPSILON = 1e-9
+
 export interface JoinedWall {
+  // Whether each face has any length once joined. A face trimmed to nothing has none.
+  extent: Record<Side, boolean>
   // Each face's two ends, start then end, in the wall's direction.
   left: [Vec, Vec]
   right: [Vec, Vec]
@@ -146,7 +151,7 @@ export function joinedWalls (walls: readonly Json[]): Map<string, JoinedWall> {
     const left: [Vec, Vec] = [along('left', 'start'), along('left', 'end')]
     const right: [Vec, Vec] = [along('right', 'start'), along('right', 'end')]
     const b = (s: Side, e: End): Vec => along(s, e, square.has(e))
-    out.set(w.id, { left, right, body: [b('left', 'start'), b('left', 'end'), b('right', 'end'), b('right', 'start')] })
+    out.set(w.id, { extent: { left: t.left.end - t.left.start > FACE_EXTENT_EPSILON, right: t.right.end - t.right.start > FACE_EXTENT_EPSILON }, left, right, body: [b('left', 'start'), b('left', 'end'), b('right', 'end'), b('right', 'start')] })
   }
   return out
 }

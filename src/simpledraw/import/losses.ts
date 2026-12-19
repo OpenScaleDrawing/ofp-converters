@@ -64,9 +64,9 @@ function item (el: JsonObject): string[] {
   else if (t !== undefined && isNumber(el.height) && heightNotDrawn(t, el.height)) out.push('item-fixed-height')
   if (t !== undefined && UNIT_TYPES.has(t)) {
     // A kitchen unit stands on the floor whatever its elevation, and is drawn at
-    // least UNIT_MIN_HEIGHT tall, its worktop included.
+    // least UNIT_MIN_HEIGHT of its type tall, its worktop included.
     if (isNumber(el.elevation) && el.elevation !== 0) out.push('unit-on-floor')
-    if (isNumber(el.height) && unitHeightBack(el.height) < UNIT_MIN_HEIGHT - 0.00005) out.push('unit-raised')
+    if (isNumber(el.height) && unitHeightBack(el.height) < UNIT_MIN_HEIGHT[t] - 0.00005) out.push(t === 'kitchenSink' ? 'sink-raised' : 'unit-raised')
   }
   if (isJsonObject(el.finish) && Object.hasOwn(el.finish, 'material')) out.push('opening-material')
   out.push(...styled(el))

@@ -8,7 +8,7 @@
 import { isJsonObject, isTruthy, type Json, type JsonObject } from '../../util/json.ts'
 import { distance, type Vec } from '../../util/geometry.ts'
 import { roundLength, shortestDecimal } from '../../util/round.ts'
-import { DEFAULT_MEASUREMENT_OFFSET, DEFAULT_MIN_DISPLAY_VALUE } from '../constants.ts'
+import { DEFAULT_MEASUREMENT_OFFSET, DEFAULT_MIN_DISPLAY_VALUE, LOADED_MIN_DISPLAY_VALUE } from '../constants.ts'
 import type { JoinedWall } from './faces.ts'
 import { widthOf } from './walls.ts'
 
@@ -67,16 +67,22 @@ function sideOf (t: Track, left: number, right: number): 'left' | 'right' {
 }
 
 const number = (v: Json | undefined): number | undefined => (typeof v === 'number' && Number.isFinite(v) ? v : undefined)
-// A minimum display value the app uses: a number other than 0, which falls through
-// to the next, as `"default"` does.
+// A track's minimum display value the app uses: a number other than 0, which falls
+// through to the drawing's, as `"default"` does. The drawing's own is read with
+// `number`, so a 0 there is kept.
 const minimum = (v: Json | undefined): number | undefined => (number(v) === 0 ? undefined : number(v))
 
 // The drawing's measurement settings, as the app reads them.
 export interface MeasurementContext { offset: number, minDisplay: number }
 
+// A drawing with no `measurementSettings` at all is given a minimum of 0.05 m as it
+// loads; one with settings but no usable minimum falls back to 0.1 m.
 export function measurementContext (header: JsonObject): MeasurementContext {
-  const ms = isJsonObject(header.measurementSettings) ? header.measurementSettings : {}
-  return { offset: number(ms.measurementOffset) ?? DEFAULT_MEASUREMENT_OFFSET, minDisplay: minimum(ms.minDisplayValue) ?? DEFAULT_MIN_DISPLAY_VALUE }
+  const stored = header.measurementSettings
+  const ms = isJsonObject(stored) ? stored : {}
+  const absent = stored === undefined || stored === null
+  const fallback = absent ? LOADED_MIN_DISPLAY_VALUE : DEFAULT_MIN_DISPLAY_VALUE
+  return { offset: number(ms.measurementOffset) ?? DEFAULT_MEASUREMENT_OFFSET, minDisplay: number(ms.minDisplayValue) ?? fallback }
 }
 
 // A track's offset from its line, as stored (`"default"`, or anything else that is
@@ -107,10 +113,12 @@ export function trackOffsetFrom (t: Track, offset: number, left: number, right: 
 export interface ForwardDimension {
   track: Track
   core: JsonObject
-  // Listed under "dimensions": a centre line that is not the reference line, a
+  // Listed under "dimensions" (always, when it is not written): a centre line that is not the reference line, a
   // length the app hides (its span no longer than the track's minimum), or an end
   // the app may measure differently.
   listed: boolean
+  // Whether it is written: a dimension on a face with no extent is not.
+  written: boolean
 }
 
 // The measured edge's ends: a face's as joined, or the reference line's.
@@ -135,13 +143,14 @@ export function forwardDimensions (line: JsonObject, wall: JsonObject, joined: J
     const edge = edgeOf(t, left, right)
     if (edge === undefined || !showsLength(line, t)) continue
     const offset = ofpOffset(t, trackOffset(line, t, ctx), left, right)
+    const noExtent = joined !== undefined && edge !== 'reference' && !joined.extent[edge]
     const [from, to] = measured(edge, wall, joined)
     const core: JsonObject = { id: `${wall.id as string}.${t}`, of: { element: wall.id as string, edge } }
     if (offset !== 0) core.offset = offset
     core.derived = { from: rounded(from), to: rounded(to) }
     const min = minimum(line[`${t}MeasurementMinDisplayValue`]) ?? ctx.minDisplay
     const offCentre = t === 'tertiary' && left !== right
-    out.push({ track: t, core, listed: offCentre || distance(from, to) <= min || unsureEnd })
+    out.push({ track: t, core, listed: offCentre || distance(from, to) <= min || unsureEnd, written: !noExtent })
   }
   return out
 }

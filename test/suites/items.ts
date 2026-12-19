@@ -582,6 +582,30 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
+      // The colour slots a type is known to have in full: a bed's are `frame` and
+      // `mattress`, a coffee table's `surface`. A key outside them is drawn by nothing
+      // and not listed; one inside them, other than the primary, is 3D detail. The
+      // carcass types' lists are not known in full, so their other keys still are.
+      id: 'items/slot-lists',
+      run (c) {
+        const listed = (type: string, colors3d: JsonObject): boolean =>
+          kept(exporting(drawing([item('i-SlItem0001', type, 0, 0, 1, 1, { colors3d })]), `a ${type} with ${show(colors3d)}`), 'with 3D detail').length > 0
+        const cases: [string, string, JsonObject, boolean][] = [
+          ['a bed with a mattress colour', 'bed', { mattress: '#112233' }, true],
+          ['a bed with a frame colour only', 'bed', { frame: '#654321' }, false],
+          ['a bed with a carcass colour', 'bed', { carcass: '#ff0000' }, false],
+          ['a bed with a surface colour', 'bed', { surface: '#ff0000' }, false],
+          ['a coffee table with a surface colour only', 'coffeeTable', { surface: '#ff0000' }, false],
+          ['a coffee table with a carcass colour', 'coffeeTable', { carcass: '#ff0000' }, false],
+          ['a coffee table with a frame colour', 'coffeeTable', { frame: '#ff0000' }, false],
+          ['a side table with a frame colour', 'sideTable', { frame: '#ff0000' }, true],
+          ['a side table with a carcass colour only', 'sideTable', { carcass: '#ff0000' }, false]
+        ]
+        for (const [what, type, colors3d, want] of cases) check(listed(type, colors3d) === want, `${what}: ${want ? 'not listed' : 'listed'} under 3D detail`)
+        c.count(cases.length)
+      }
+    },
+    {
       // A kitchen unit no worktop is written over is listed under 3D detail:
       // SimpleDraw draws a worktop slab on it, and core has none. A unit is drawn at
       // least 0.332 m tall, so one storing 0.03 m (the slab alone), or under a
@@ -613,8 +637,11 @@ export default function suite (s: SuiteContext): Case[] {
           ['a sink unit storing base 0.3', item('i-NwUnit0001', 'kitchenSink', 0, 0, 0.8, 0.6, { doors: 2, base: 0.3 }), 0.87, undefined],
           ['a unit -1 m tall', cabinet('i-NwUnit0001', 0, 0, { height: -1 }), 0.302, 0.332],
           ['a unit 0.332 m tall', cabinet('i-NwUnit0001', 0, 0, { height: 0.332 }), 0.302, 0.332],
-          // The sink unit has the same least height.
-          ['a sink unit 0.2 m tall', item('i-NwUnit0001', 'kitchenSink', 0, 0, 0.8, 0.6, { doors: 2, height: 0.2 }), 0.302, 0.332]
+          // The sink unit's least is 0.58 m, its worktop included.
+          ['a sink unit 0.2 m tall', item('i-NwUnit0001', 'kitchenSink', 0, 0, 0.8, 0.6, { doors: 2, height: 0.2 }), 0.55, 0.58],
+          ['a sink unit 0.332 m tall', item('i-NwUnit0001', 'kitchenSink', 0, 0, 0.8, 0.6, { doors: 2, height: 0.332 }), 0.55, 0.58],
+          ['a sink unit 0.58 m tall', item('i-NwUnit0001', 'kitchenSink', 0, 0, 0.8, 0.6, { doors: 2, height: 0.58 }), 0.55, 0.58],
+          ['a sink unit 0.6 m tall', item('i-NwUnit0001', 'kitchenSink', 0, 0, 0.8, 0.6, { doors: 2, height: 0.6 }), 0.57, 0.6]
         ] as const) {
           const r = roundTrips(drawing([it]), what)
           const o = coreOf(r, 'i-NwUnit0001')

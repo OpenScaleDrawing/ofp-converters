@@ -311,7 +311,8 @@ const unitHeightWithinRounding = (e: EntryFacts): boolean => {
 const unitHeightRaised = (e: EntryFacts): boolean => {
   const a = loadedAt(e)
   const b = rebuiltOrDefault(e)
-  return typeof a === 'number' && a < UNIT_MIN_HEIGHT && typeof b === 'number' && unitCoreHeight(b) === unitCoreHeight(UNIT_MIN_HEIGHT)
+  const least = UNIT_MIN_HEIGHT[itemType(e) ?? '']
+  return least !== undefined && typeof a === 'number' && a < least && typeof b === 'number' && unitCoreHeight(b) === unitCoreHeight(least)
 }
 
 // An item's `height` or `base` that the rebuild leaves out as the default, being
@@ -446,6 +447,7 @@ export const DECLARATIONS: readonly Declaration[] = [
   row('wall/editor', when(e => isWall(e) && keyIs(e, 'lineType', 'fixedDirection'), notListed(EDITOR))),
   row('wall/not-read', when(e => isWall(e) && keyIs(e, 'strokeStyle', 'dashScale', 'startEnding', 'endEnding', 'endingSize', 'endingAspect'), notListed(NOT_READ))),
   // A width of 0 written out, and a colour naming the rebuilt one in another form.
+  row('wall/colour-number', when(e => isWall(e) && keyIs(e, 'color') && typeof stored(e) === 'number', kind('wall colours')), 'wall colours'),
   row('wall/same-value', when(e => isWall(e) && keyIs(e, 'outsideWidth', 'insideWidth', 'color'), e => (sameValue(e, { outsideWidth: 0, insideWidth: 0 }) ? notListed(SAME_VALUE) : undefined))),
   row('line/line-type', when(e => isPlainLine(e) && keyIs(e, 'lineType'), e => (stored(e) === undefined && rebuiltAt(e) === 'line' ? notListed(SAME_VALUE) : undefined))),
   row('line/reversed', when(e => isPlainLine(e) && keyIs(e, 'start', 'end') && isReversed(e), notListed(SAME_ENCODING))),

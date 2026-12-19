@@ -387,13 +387,16 @@ export default function suite (s: SuiteContext): Case[] {
         }))
         sameJson('l-CentreW001.tertiary', core(list(centre.ofp, 'dimensions')[0] ?? {}), { id: 'l-CentreW001.tertiary', of: { element: 'l-CentreW001', edge: 'reference' }, offset: 0.1, derived: { from: [0, 0], to: [4, 0] } })
         // The minimum a track's span is compared with: the track's own unless it is
-        // "default" or 0, then the drawing's unless it is 0, then 0.1 m.
+        // "default" or 0, then the drawing's (a 0 kept), then 0.1 m when the drawing has
+        // measurement settings without one, and 0.05 m when it has none.
         const minima: [string, JsonObject, JsonObject, number, boolean][] = [
           ['a track minimum of 0 under a drawing minimum of 5', { primaryMeasurementMinDisplayValue: 0 }, { minDisplayValue: 5 }, 3, true],
           ['a "default" track minimum under a drawing minimum of 5', { primaryMeasurementMinDisplayValue: 'default' }, { minDisplayValue: 5 }, 3, true],
-          ['a 0.1 m wall under a drawing minimum of 0', {}, { minDisplayValue: 0 }, 0.1, true],
-          ['a 0.1001 m wall under a drawing minimum of 0', {}, { minDisplayValue: 0 }, 0.1001, false],
-          ['a 0.1 m wall in a drawing with no minimum', {}, {}, 0.1, true]
+          ['a 0.1 m wall under a drawing minimum of 0', {}, { minDisplayValue: 0 }, 0.1, false],
+          ['a 0.001 m wall under a drawing minimum of 0', {}, { minDisplayValue: 0 }, 0.001, false],
+          ['a track minimum of 0 under a drawing minimum of 0', { primaryMeasurementMinDisplayValue: 0 }, { minDisplayValue: 0 }, 0.1, false],
+          ['a 0.1 m wall in a drawing with settings but no minimum', {}, {}, 0.1, true],
+          ['a 0.1001 m wall in a drawing with settings but no minimum', {}, {}, 0.1001, false]
         ]
         for (const [what, track, settings, length, listed] of minima) {
           const r = roundTrip(what, drawing({
@@ -401,6 +404,15 @@ export default function suite (s: SuiteContext): Case[] {
             lines: [wallLine('l-MinWall001', 'p-MinS000001', 'p-MinE000001', 0.1, 0.1, { showPrimaryLength: 'always', ...track })]
           }, { measurementSettings: settings }))
           sameJson(`${what}: listed under "dimensions"`, listedDimensions(r), listed ? ['l-MinWall001.primary'] : [])
+        }
+        // A drawing with no measurementSettings at all gets 0.05 m, not 0.1 m.
+        for (const [length, listed] of [[0.05, true], [0.0501, false], [0.1, false]] as const) {
+          const what = `a ${length} m wall in a drawing with no measurement settings`
+          const r = roundTrip(what, drawing({
+            points: [point('p-MinS000002', 0, 0), point('p-MinE000002', length, 0)],
+            lines: [wallLine('l-MinWall002', 'p-MinS000002', 'p-MinE000002', 0.1, 0.1, { showPrimaryLength: 'always' })]
+          }))
+          sameJson(`${what}: listed under "dimensions"`, listedDimensions(r), listed ? ['l-MinWall002.primary'] : [])
         }
         // Sides, start to end, left the outside: on a wall of no width the primary
         // length sits to the right, 0.2 m out by default; a positive offset keeps it

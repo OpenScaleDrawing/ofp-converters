@@ -384,9 +384,11 @@ export default function suite (s: SuiteContext): Case[] {
           { 'l-AInvld002': {}, 'l-ZWhite001': {} })
         const listed = exporting(crossing({ id: 'l-AInvld001', width: 0.1, extra: invalid }, { id: 'l-ZGrey0001', width: 0.1, extra: { color: '#808080' } }), 'an unknown colour, reported')
         check(listed.report.sections[1].lines.some(l => l.text.includes('other SimpleDraw-only detail') && (l.ids ?? []).includes('l-AInvld001')), `an unknown colour is not listed: ${listed.reportText}`)
-        // A stored null names no colour either: white, not the black of no colour.
+        // A stored null is no colour at all, as the app reads it: the black of an
+        // absent one, so no stroke, ranked as black.
         const nul = roundTrip('a null colour', crossing({ id: 'l-ANull0001', width: 0.1, extra: { color: null } }, { id: 'l-ZGrey0001', width: 0.1, extra: { color: '#808080' } }))
-        check(show(elementsOf(nul).find(x => x.id === 'l-ANull0001')?.style) === show({ stroke: '#ffffff' }), `a null colour's stroke is ${show(elementsOf(nul).find(x => x.id === 'l-ANull0001')?.style)}`)
+        check(elementsOf(nul).find(x => x.id === 'l-ANull0001')?.style === undefined, `a null colour's style is ${show(elementsOf(nul).find(x => x.id === 'l-ANull0001')?.style)}`)
+        sameStacking(nul, { 'l-ANull0001': { order: 1 }, 'l-ZGrey0001': {} })
 
         // Front lines have no colour ordering: of one width, the later (blue) is in
         // front, though red ranks before blue among back lines; OFP's ids put red in

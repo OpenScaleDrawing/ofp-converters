@@ -7,7 +7,7 @@
 
 import { isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
 import { distance, type Vec } from '../../util/geometry.ts'
-import { ofpColour } from '../colour.ts'
+import { functionalColour, ofpColour } from '../colour.ts'
 import { INTERNAL_WALL_MAX_THICKNESS, LENGTH_EPSILON, POINT_SHARING } from '../constants.ts'
 
 export const WALL_LINE_TYPES: readonly string[] = ['externalWall', 'internalWall']
@@ -48,12 +48,16 @@ export function lineIsZeroLength (line: JsonObject, points: ReadonlyMap<string, 
 
 // ---- Forward --------------------------------------------------------------------
 
-// The colour a wall is drawn in: its own, or white for a stored value that names
-// no colour (the app's flat shader starts from white and ignores what it cannot
-// read); undefined, the default, when it stores none.
+// The colour a wall is drawn in, which the app's flat shader reads as a CSS colour:
+// a hex colour of three or six digits, a colour name, an `rgb()` or `hsl()` colour
+// (see functionalColour; the alpha dropped). A hex colour with an alpha, a form it
+// cannot read, or a number is drawn white, the shader's start colour. Undefined, the
+// default, when it stores none; a stored `null` is none.
 export function wallColour (line: JsonObject): string | undefined {
-  if (line.color === undefined) return undefined
-  return ofpColour(line.color) ?? '#ffffff'
+  const c = line.color
+  if (c === undefined || c === null) return undefined
+  if (typeof c === 'string' && /^#[0-9a-fA-F]{4}$|^#[0-9a-fA-F]{8}$/.test(c)) return '#ffffff'
+  return functionalColour(c) ?? ofpColour(c) ?? '#ffffff'
 }
 
 // A wall's core, without its connections (joins.ts): the reference line from start

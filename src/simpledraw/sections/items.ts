@@ -214,14 +214,15 @@ export function defaultHeight (t: string, ctx: ItemContext): number | undefined 
   const h = HEIGHTS[t]
   if (h === undefined) return undefined
   const d = typeof h === 'string' ? styleHeight(ctx, h) : h[ctx.imperial ? 1 : 0]
-  return UNIT_TYPES.has(t) ? Math.max(UNIT_MIN_HEIGHT, d) : d
+  return Object.hasOwn(UNIT_MIN_HEIGHT, t) ? Math.max(UNIT_MIN_HEIGHT[t], d) : d
 }
 
 // The extractor hood's underside is drawn no higher than this (m).
 export const HOOD_MAX_BASE = 2.3
 
-// A kitchen unit is drawn at least this tall (m), its worktop's top included.
-export const UNIT_MIN_HEIGHT = 0.332
+// A kitchen unit is drawn at least this tall (m), its worktop's top included; the
+// least differs by type (a sink has a bowl, a plinth and a worktop to fit).
+export const UNIT_MIN_HEIGHT: Readonly<Record<string, number>> = { kitchenCabinet: 0.332, kitchenSink: 0.58 }
 
 // The height off the floor (m) an item of this type with no `base` of its own is
 // drawn at. A kitchen unit always stands on the floor.
@@ -240,7 +241,7 @@ export function resolvedHeight (it: JsonObject, ctx: ItemContext): number | unde
   if (UNSTATED_HEIGHTS.has(t)) return undefined
   const own = attrsOf(it).height
   if (!isNumber(own)) return defaultHeight(t, ctx)
-  return UNIT_TYPES.has(t) ? Math.max(UNIT_MIN_HEIGHT, own) : own
+  return Object.hasOwn(UNIT_MIN_HEIGHT, t) ? Math.max(UNIT_MIN_HEIGHT[t], own) : own
 }
 
 // The height off the floor the app draws an item at: never below the floor, and a
@@ -278,7 +279,9 @@ const SLOTS: Readonly<Record<string, readonly string[]>> = {
   dishwasher: ['body', 'controls'],
   washingMachine: ['body', 'controls', 'drum', 'rim'],
   tumbleDryer: ['body', 'trim'],
-  extractorHood: ['body', 'grill']
+  extractorHood: ['body', 'grill'],
+  bed: ['frame', 'mattress'],
+  coffeeTable: ['surface']
 }
 
 // Whether a `colors3d` key may be one of a type's colour slots: it is one of the

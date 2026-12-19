@@ -92,6 +92,8 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
     const names = [l.start as string, l.end as string]
     converted.push({ list: 'walls', core, sdIds: [id, ...names], names })
     if (joins.corners.has(id)) count('wall corners', id)
+    // A number is no colour the app reads; it may not draw the wall at all.
+    if (typeof l.color === 'number') count('wall colours', id)
   }
   // The dimensions of the walls converted: one per track that shows its length.
   // Each carries its track's length fields, which its wall then does not.
@@ -112,7 +114,11 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
       ]
       return corners.some(p => p !== line[e])
     })
-    const dims = forwardDimensions(line, c.core, joined.get(id), mctx, unsure)
+    const all = forwardDimensions(line, c.core, joined.get(id), mctx, unsure)
+    // A dimension on a face with no extent is not written; the track's fields stay
+    // with the wall, and the dimension is listed.
+    for (const d of all) if (!d.written) count('dimensions', d.core.id as string)
+    const dims = all.filter(d => d.written)
     if (dims.length === 0) continue
     const keys = new Set(dims.flatMap(d => trackLengthKeys(d.track)))
     c.carries = tokens => !(tokens[0] === id && tokens.length > 1 && keys.has(tokens[1]))
