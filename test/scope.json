@@ -5079,5 +5079,8 @@
   },
   "worktops/units-with-none": {
     "from": 8
+  },
+  "write-outputs/count": {
+    "from": 14
   }
 }

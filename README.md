@@ -17,6 +17,28 @@ Every conversion, either way, comes with a loss report: what the other format do
 not hold, what it holds but other tools won't show, and, for an import, what was
 repaired or changed to fit SimpleDraw.
 
+## Command line
+
+```
+npm ci
+npm run build
+node dist/cli/main.js <input> [--out <path>] [--from simpledraw|ofp] [--force]
+```
+
+(`npm link` installs it as `ofp-convert`.) The input is a SimpleDraw drawing (`.json`)
+or an OFP file (`.json`); which one is read from its content, or from `--from`. A
+drawing becomes `<name>.ofp.json`; an OFP file becomes `<name>.json`, with `.ofp`
+taken off the name. The output goes beside the input unless `--out` names a file or
+a folder. Each conversion writes its loss report beside the output, as
+`<output name>.loss-report.txt`, even when the input is refused. An existing file
+is not replaced unless `--force` is given.
+
+Exit codes: 0 converted (an import that had to drop something still converts, and
+its report says what); 1 refused or failed; 2 a mistake in the command.
+
+This version does not read `.zip` files ("Download all my data" bundles and OFP
+packages) or images (`--images`); both are refused.
+
 ## Development
 
 Node 22.18 or later. Tests and tools run directly on the TypeScript sources.
@@ -29,6 +51,7 @@ npm test              # every check in scope, except the slow ones
 npm run test:slow     # the slow checks
 npm run gate -- --through <step>
 npm run gen:types     # regenerate src/ofp/schema-types.ts from the pinned OFP schema
+npm run write-outputs # the OFP output of every sample and fixture in scope, to out/
 ```
 
 `npm test` prints one line per check, then a summary:

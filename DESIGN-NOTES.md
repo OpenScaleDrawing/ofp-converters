@@ -1108,6 +1108,27 @@ would be the input's own name. Every export refusal, including a failed write-ti
 check, throws `ConversionRefused` with its report (`toOfpWithReport` in `export.ts`,
 which a test can drive with a fault).
 
+## The command line
+
+`src/cli/` wraps the public API and adds nothing to a conversion. `inputs.ts` reads
+the arguments and the input and recognises its format by content (`openfloorplan`
+present: OFP; an object with `data`: SimpleDraw), never by name, except that a
+`.zip` name or a zip archive's first bytes is refused as a format this version does
+not read. An input neither format is refused with no report, since there is no
+conversion to report on; `--from` makes it one, which then refuses with a report.
+`outputs.ts` names the output and its report, checks before converting that neither
+is the input and that neither exists (unless `--force`), and writes with the
+exclusive flag, so a file that appears meanwhile is still not replaced. A refused
+conversion writes its report and never writes or removes an output. The API's
+`outputName` makes the report's header name the file the command wrote. Every
+message is the converter's own wording, with every value from the command line or
+the file system escaped as the report escapes text; a path's backslashes are
+therefore printed doubled.
+
+`tools/write-outputs.ts` writes every in-scope sample's and forward fixture's OFP
+output for OFP's own validator, and counts the files on disk against the
+registry's in-scope round trips.
+
 ## Building kind by kind
 
 The converter is built in steps, each converting more kinds. `src/simpledraw/landed.ts`
