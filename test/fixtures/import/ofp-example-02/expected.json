@@ -1,0 +1,395 @@
+{
+  "name": "Open-plan flat",
+  "description": "A 6.0 m by 4.0 m flat. An invisible separator divides the kitchen from the living room. Furniture carries a Furniture tag, as a DXF layer would import; the new radiator is hosted on the east wall. Views show the flat with and without that furniture, and without appliances, selected by item category rather than by tag.",
+  "versionDescription": "",
+  "width": 9,
+  "height": 7,
+  "precisionZoomDifference": 1.75,
+  "units": "cm",
+  "mode": "floorplan",
+  "data": {
+    "points": [
+      {
+        "id": "p-oXh0JIhkE9",
+        "type": "point",
+        "x": -3,
+        "y": -1.8,
+        "draft": false
+      },
+      {
+        "id": "p-8DHpWPKlZi",
+        "type": "point",
+        "x": 3,
+        "y": -1.8,
+        "draft": false
+      },
+      {
+        "id": "p-GgSNzZoCRI",
+        "type": "point",
+        "x": 3,
+        "y": 2.2,
+        "draft": false
+      },
+      {
+        "id": "p-WVubWW7Upr",
+        "type": "point",
+        "x": -3,
+        "y": 2.2,
+        "draft": false
+      },
+      {
+        "id": "p-u5XqwwM2gX",
+        "type": "point",
+        "x": -0.4,
+        "y": -1.8,
+        "draft": false
+      },
+      {
+        "id": "p-lf4GJsWNP0",
+        "type": "point",
+        "x": -0.4,
+        "y": 2.2,
+        "draft": false
+      }
+    ],
+    "lines": [
+      {
+        "id": "l-YMVZD3Lu8p",
+        "type": "line",
+        "start": "p-oXh0JIhkE9",
+        "end": "p-8DHpWPKlZi",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "insideWidth": 0.25
+      },
+      {
+        "id": "l-Bvj66jtfaX",
+        "type": "line",
+        "start": "p-8DHpWPKlZi",
+        "end": "p-GgSNzZoCRI",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "insideWidth": 0.25
+      },
+      {
+        "id": "l-VerlC3Xisp",
+        "type": "line",
+        "start": "p-GgSNzZoCRI",
+        "end": "p-WVubWW7Upr",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "insideWidth": 0.25
+      },
+      {
+        "id": "l-h5zGeoRrVw",
+        "type": "line",
+        "start": "p-WVubWW7Upr",
+        "end": "p-oXh0JIhkE9",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "insideWidth": 0.25
+      },
+      {
+        "id": "l-877enOItxJ",
+        "type": "line",
+        "start": "p-u5XqwwM2gX",
+        "end": "p-lf4GJsWNP0",
+        "draft": false,
+        "lineType": "line",
+        "strokeStyle": "dashed",
+        "displayLayer": "back"
+      }
+    ],
+    "lineItems": [
+      {
+        "id": "li-NHzYerIzyS",
+        "type": "lineItem",
+        "itemType": "door",
+        "line": "l-YMVZD3Lu8p",
+        "position": 1,
+        "anchorPoint": "p-8DHpWPKlZi",
+        "width": 0.9,
+        "draft": false,
+        "itemAttributes": {
+          "width": 0.9,
+          "hinge": "left",
+          "opening": "outward",
+          "offset": 0
+        }
+      },
+      {
+        "id": "li-cZiCdMcycP",
+        "type": "lineItem",
+        "itemType": "window",
+        "line": "l-h5zGeoRrVw",
+        "position": 2,
+        "anchorPoint": "p-WVubWW7Upr",
+        "width": 1,
+        "draft": false,
+        "itemAttributes": {
+          "width": 1,
+          "offset": 0,
+          "segments": 1,
+          "base": 0.9
+        }
+      },
+      {
+        "id": "li-C07Am_NVWd",
+        "type": "lineItem",
+        "itemType": "window",
+        "line": "l-VerlC3Xisp",
+        "position": 1.6,
+        "anchorPoint": "p-GgSNzZoCRI",
+        "width": 1.8,
+        "draft": false,
+        "itemAttributes": {
+          "width": 1.8,
+          "offset": 0,
+          "segments": 1,
+          "base": 0.6,
+          "height": 1.5
+        }
+      }
+    ],
+    "items": [
+      {
+        "id": "i-r3GASozlxK",
+        "type": "item",
+        "itemType": "oblong",
+        "x": 1.3,
+        "y": 0.4,
+        "angle": 0,
+        "draft": false,
+        "width": 2,
+        "length": 1.4,
+        "itemAttributes": {
+          "lineWidth": 0.01,
+          "strokeColor": "#000000",
+          "fillOpacity": 0
+        }
+      },
+      {
+        "id": "i-EFVM-uQFfd",
+        "type": "item",
+        "itemType": "sofa",
+        "x": 1.3,
+        "y": 1.7,
+        "angle": 0,
+        "draft": false,
+        "width": 2,
+        "length": 0.9,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-V2fMMa6cvp",
+        "type": "item",
+        "itemType": "table",
+        "x": -1.4,
+        "y": 0.4,
+        "angle": 0,
+        "draft": false,
+        "width": 1.2,
+        "length": 0.8,
+        "name": "Dining table",
+        "itemAttributes": {
+          "chairsPerEnd": 0,
+          "chairsPerSide": 0
+        }
+      },
+      {
+        "id": "i-nh7aq_LyB1",
+        "type": "item",
+        "itemType": "coffeeTable",
+        "x": 1.3,
+        "y": 0.4,
+        "angle": 0,
+        "draft": false,
+        "width": 1,
+        "length": 0.5,
+        "itemAttributes": {
+          "height": 0.45
+        }
+      },
+      {
+        "id": "i-UniSRwp58q",
+        "type": "item",
+        "itemType": "fridgeFreezer",
+        "x": -2.675,
+        "y": 1.2,
+        "angle": 1.5707963267948966,
+        "draft": false,
+        "width": 0.6,
+        "length": 0.65,
+        "itemAttributes": {
+          "doors": 2,
+          "doorWidth": 0.6,
+          "applianceId": "none",
+          "text": "F"
+        }
+      },
+      {
+        "id": "i-FKKhYXC3N0",
+        "type": "item",
+        "itemType": "kitchenCabinet",
+        "x": -2.7,
+        "y": -0.8,
+        "angle": 1.5707963267948966,
+        "draft": false,
+        "width": 0.6,
+        "length": 0.6,
+        "itemAttributes": {
+          "unitType": "hinged door",
+          "doors": 1,
+          "colors3d": {
+            "worktop": "#c49a6c"
+          }
+        }
+      },
+      {
+        "id": "i-s2dS50g-xs",
+        "type": "item",
+        "itemType": "kitchenSink",
+        "x": -2.7,
+        "y": -0.2,
+        "angle": 1.5707963267948966,
+        "draft": false,
+        "width": 0.6,
+        "length": 0.6,
+        "itemAttributes": {
+          "doors": 2,
+          "colors3d": {
+            "worktop": "#c49a6c"
+          }
+        }
+      },
+      {
+        "id": "i-ujq22brEI8",
+        "type": "item",
+        "itemType": "oblong",
+        "x": 2.9,
+        "y": 0.2,
+        "angle": -1.5707963267948966,
+        "draft": false,
+        "width": 1,
+        "length": 0.1,
+        "itemAttributes": {
+          "lineWidth": 0.01,
+          "strokeColor": "#000000",
+          "fillOpacity": 0
+        }
+      }
+    ],
+    "texts": [
+      {
+        "id": "t-1lG8UUECE8",
+        "type": "text",
+        "x": -1.4,
+        "y": -1,
+        "draft": false,
+        "content": "Kitchen",
+        "fontSize": 0.3,
+        "angle": 0,
+        "color": "#000000"
+      },
+      {
+        "id": "t-xBzelo2KC4",
+        "type": "text",
+        "x": 0.6,
+        "y": -1,
+        "draft": false,
+        "content": "Living room",
+        "fontSize": 0.3,
+        "angle": 0,
+        "color": "#000000"
+      },
+      {
+        "id": "t-fRs0we4aiB",
+        "type": "text",
+        "x": 1.3,
+        "y": 0.4,
+        "draft": false,
+        "content": "rug",
+        "fontSize": 0.1,
+        "angle": 0,
+        "color": "#000000",
+        "attachment": {
+          "target": "i-r3GASozlxK",
+          "kind": "centerOffset",
+          "params": {
+            "x": 0,
+            "y": 0
+          },
+          "deps": [
+            "i-r3GASozlxK"
+          ]
+        }
+      },
+      {
+        "id": "t-Hd7xlXzJjO",
+        "type": "text",
+        "x": 2.9,
+        "y": 0.2,
+        "draft": false,
+        "content": "radiator",
+        "fontSize": 0.1,
+        "angle": 0,
+        "color": "#000000",
+        "attachment": {
+          "target": "i-ujq22brEI8",
+          "kind": "centerOffset",
+          "params": {
+            "x": 0,
+            "y": 0
+          },
+          "deps": [
+            "i-ujq22brEI8"
+          ]
+        }
+      },
+      {
+        "id": "t-ysXqsEAp5b",
+        "type": "text",
+        "x": -0.4,
+        "y": -2.4,
+        "draft": false,
+        "content": "Open plan",
+        "fontSize": 0.11620415581597224,
+        "angle": 0,
+        "color": "#000000"
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

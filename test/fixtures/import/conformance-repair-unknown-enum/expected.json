@@ -1,0 +1,130 @@
+{
+  "name": "",
+  "description": "",
+  "versionDescription": "",
+  "width": 6,
+  "height": 5,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "floorplan",
+  "data": {
+    "points": [
+      {
+        "id": "p-oXh0JIhkE9",
+        "type": "point",
+        "x": -2,
+        "y": -1.1,
+        "draft": false
+      },
+      {
+        "id": "p-8DHpWPKlZi",
+        "type": "point",
+        "x": 2,
+        "y": -1.1,
+        "draft": false
+      }
+    ],
+    "lines": [
+      {
+        "id": "l-YMVZD3Lu8p",
+        "type": "line",
+        "start": "p-oXh0JIhkE9",
+        "end": "p-8DHpWPKlZi",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "insideWidth": 0.3
+      }
+    ],
+    "lineItems": [
+      {
+        "id": "li-DpX8wzlXsz",
+        "type": "lineItem",
+        "itemType": "door",
+        "line": "l-YMVZD3Lu8p",
+        "position": 2,
+        "anchorPoint": "p-oXh0JIhkE9",
+        "width": 2,
+        "draft": false,
+        "itemAttributes": {
+          "width": 2,
+          "hinge": "right",
+          "opening": "outward",
+          "offset": 0,
+          "percentOpen": 0
+        }
+      }
+    ],
+    "items": [
+      {
+        "id": "i-WZCN9QVyUC",
+        "type": "item",
+        "itemType": "oblong",
+        "x": 0,
+        "y": 0.4,
+        "angle": 0,
+        "draft": false,
+        "width": 2,
+        "length": 2,
+        "itemAttributes": {
+          "lineWidth": 0.01,
+          "strokeColor": "#000000",
+          "fillOpacity": 0
+        }
+      }
+    ],
+    "texts": [
+      {
+        "id": "t-pfdjPc6ntf",
+        "type": "text",
+        "x": 0,
+        "y": 0.4,
+        "draft": false,
+        "content": "Hot tub",
+        "fontSize": 0.1,
+        "angle": 0,
+        "color": "#000000",
+        "attachment": {
+          "target": "i-WZCN9QVyUC",
+          "kind": "centerOffset",
+          "params": {
+            "x": 0,
+            "y": 0
+          },
+          "deps": [
+            "i-WZCN9QVyUC"
+          ]
+        }
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

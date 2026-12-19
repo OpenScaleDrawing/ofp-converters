@@ -1,0 +1,10 @@
+
+Repaired
+  1 id with characters OFP does not allow, each replaced with _
+      south wall
+
+Lost
+  Nothing.
+
+Changed to fit SimpleDraw
+  Drawing moved by (-2, 0.1) to centre it on SimpleDraw's canvas

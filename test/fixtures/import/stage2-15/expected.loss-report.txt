@@ -1,0 +1,20 @@
+Canvas taken from the file's view-drawing-area view
+
+Repaired
+  Nothing.
+
+Lost
+  The view-drawing-area view's id and other properties (name)
+  The file's metadata other than its name and description (generator)
+
+Changed to fit SimpleDraw
+  5 kitchen units with no worktop in the file, given SimpleDraw's worktop
+      i-D2vlpLvrzk
+      i-mGziGgYzxs
+      i-YhOaObBXP2
+      i-fGgH_IZzkq
+      i-cs6Sm-7z-M
+  3 elements drawn in a different order where they overlap
+      i-D2vlpLvrzk
+      i-mGziGgYzxs
+      i-ooGNEIlNEt

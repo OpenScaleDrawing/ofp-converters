@@ -1,0 +1,27 @@
+Canvas taken from the file's view-canvas view
+
+Repaired
+  Nothing.
+
+Lost
+  The view-canvas view's id and other properties (name)
+  The file's metadata other than its name and description (generator)
+
+Changed to fit SimpleDraw
+  3 walls where three or more meet, cut square
+      l-hG112xECXD
+      l--TPOOenk7V
+      l-9-_SObm6HJ
+  7 kitchen units with no worktop in the file, given SimpleDraw's worktop
+      i-1UVTBatkkT
+      i-obzs4OtmEf
+      i-RGoD5WHonB
+      i-OcMNQyxZ2A
+      i-nrettIe8M5
+      i-rJMPmYBWLV
+      i-ChW7vHl6Nu
+  1 staircase whose top riser SimpleDraw's 3D view does not draw
+      i-97M1AKtuvd
+  2 elements drawn in a different order where they overlap
+      l-fvSo_UOGi2
+      i-97M1AKtuvd

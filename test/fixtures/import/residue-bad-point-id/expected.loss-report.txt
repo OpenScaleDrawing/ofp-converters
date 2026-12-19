@@ -1,0 +1,11 @@
+Canvas taken from the file's simpledraw.canvas view
+
+Repaired
+  Nothing.
+
+Lost
+  1 element whose SimpleDraw-only detail could not be restored
+      l-0LKUYg_dwO
+
+Changed to fit SimpleDraw
+  Nothing.

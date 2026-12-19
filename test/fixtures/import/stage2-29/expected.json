@@ -1,0 +1,787 @@
+{
+  "name": "Small Floor Plan",
+  "description": "",
+  "versionDescription": "",
+  "width": 10,
+  "height": 10,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "floorplan",
+  "data": {
+    "points": [
+      {
+        "id": "p-od9Bc7G58r",
+        "type": "point",
+        "x": -4,
+        "y": 4.2,
+        "draft": false
+      },
+      {
+        "id": "p-_c32neGns8",
+        "type": "point",
+        "x": 4,
+        "y": 4.2,
+        "draft": false
+      },
+      {
+        "id": "p-S02FsT9Wdh",
+        "type": "point",
+        "x": 4,
+        "y": -3.8,
+        "draft": false
+      },
+      {
+        "id": "p-W5fMq_Pxki",
+        "type": "point",
+        "x": -4,
+        "y": -3.8,
+        "draft": false
+      },
+      {
+        "id": "p-tj-Wb2Yxq5",
+        "type": "point",
+        "x": -0.7,
+        "y": 4.3,
+        "draft": false
+      },
+      {
+        "id": "p-wbDhVlVCQP",
+        "type": "point",
+        "x": -0.7,
+        "y": 0,
+        "draft": false
+      },
+      {
+        "id": "p-2V7hOcoh1k",
+        "type": "point",
+        "x": 4.1,
+        "y": 0,
+        "draft": false
+      },
+      {
+        "id": "p-x58m7nHd5d",
+        "type": "point",
+        "x": -0.7,
+        "y": 0.1,
+        "draft": false
+      },
+      {
+        "id": "p-1j3AgLL2BY",
+        "type": "point",
+        "x": -0.7,
+        "y": -3.9,
+        "draft": false
+      },
+      {
+        "id": "p-Sm2dYkDD4p",
+        "type": "point",
+        "x": -4,
+        "y": 0,
+        "draft": false
+      },
+      {
+        "id": "p-LuVFZ44vL7",
+        "type": "point",
+        "x": -1.7,
+        "y": 0,
+        "draft": false
+      },
+      {
+        "id": "p-JH5zoQk8lz",
+        "type": "point",
+        "x": -1.7,
+        "y": -1.1,
+        "draft": false
+      },
+      {
+        "id": "p-LVw0KQASlJ",
+        "type": "point",
+        "x": -0.7,
+        "y": -1.1,
+        "draft": false
+      },
+      {
+        "id": "p-K26_O27A25",
+        "type": "point",
+        "x": -4,
+        "y": -1.1,
+        "draft": false
+      }
+    ],
+    "lines": [
+      {
+        "id": "l--TPOOenk7V",
+        "type": "line",
+        "start": "p-JH5zoQk8lz",
+        "end": "p-LVw0KQASlJ",
+        "draft": false,
+        "lineType": "internalWall",
+        "outsideWidth": 0.05,
+        "insideWidth": 0.05
+      },
+      {
+        "id": "l-9-_SObm6HJ",
+        "type": "line",
+        "start": "p-JH5zoQk8lz",
+        "end": "p-K26_O27A25",
+        "draft": false,
+        "lineType": "internalWall",
+        "outsideWidth": 0.05,
+        "insideWidth": 0.05
+      },
+      {
+        "id": "l-E23uHDfVhW",
+        "type": "line",
+        "start": "p-x58m7nHd5d",
+        "end": "p-1j3AgLL2BY",
+        "draft": false,
+        "lineType": "internalWall",
+        "outsideWidth": 0.05,
+        "insideWidth": 0.05
+      },
+      {
+        "id": "l-N0HK0jzgL0",
+        "type": "line",
+        "start": "p-tj-Wb2Yxq5",
+        "end": "p-wbDhVlVCQP",
+        "draft": false,
+        "lineType": "internalWall",
+        "outsideWidth": 0.05,
+        "insideWidth": 0.05
+      },
+      {
+        "id": "l-SfK9v_U9Z0",
+        "type": "line",
+        "start": "p-S02FsT9Wdh",
+        "end": "p-W5fMq_Pxki",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.3
+      },
+      {
+        "id": "l-TBGDOlDF3y",
+        "type": "line",
+        "start": "p-_c32neGns8",
+        "end": "p-S02FsT9Wdh",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.3
+      },
+      {
+        "id": "l-fvSo_UOGi2",
+        "type": "line",
+        "start": "p-Sm2dYkDD4p",
+        "end": "p-LuVFZ44vL7",
+        "draft": false,
+        "lineType": "internalWall",
+        "outsideWidth": 0.05,
+        "insideWidth": 0.05
+      },
+      {
+        "id": "l-hG112xECXD",
+        "type": "line",
+        "start": "p-LuVFZ44vL7",
+        "end": "p-JH5zoQk8lz",
+        "draft": false,
+        "lineType": "internalWall",
+        "outsideWidth": 0.05,
+        "insideWidth": 0.05
+      },
+      {
+        "id": "l-p53mdckU9V",
+        "type": "line",
+        "start": "p-W5fMq_Pxki",
+        "end": "p-od9Bc7G58r",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.3
+      },
+      {
+        "id": "l-t3zdwjc5Kr",
+        "type": "line",
+        "start": "p-od9Bc7G58r",
+        "end": "p-_c32neGns8",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.3
+      },
+      {
+        "id": "l-zGSw2PT_qV",
+        "type": "line",
+        "start": "p-wbDhVlVCQP",
+        "end": "p-2V7hOcoh1k",
+        "draft": false,
+        "lineType": "internalWall",
+        "outsideWidth": 0.05,
+        "insideWidth": 0.05,
+        "showTertiaryLength": "always",
+        "tertiaryLengthOffset": -0.25
+      }
+    ],
+    "lineItems": [
+      {
+        "id": "li-0ZV2QSe15W",
+        "type": "lineItem",
+        "itemType": "window",
+        "line": "l-SfK9v_U9Z0",
+        "position": 1.5787,
+        "anchorPoint": "p-S02FsT9Wdh",
+        "width": 1,
+        "draft": false,
+        "itemAttributes": {
+          "width": 1,
+          "offset": 0.3,
+          "segments": 1,
+          "base": 0.9
+        }
+      },
+      {
+        "id": "li-7DdVWxCi96",
+        "type": "lineItem",
+        "itemType": "door",
+        "line": "l-t3zdwjc5Kr",
+        "position": 1.5594,
+        "anchorPoint": "p-od9Bc7G58r",
+        "width": 0.76,
+        "draft": false,
+        "itemAttributes": {
+          "width": 0.76,
+          "hinge": "left",
+          "opening": "inward",
+          "offset": 0.27
+        }
+      },
+      {
+        "id": "li-7w5uHVqBxt",
+        "type": "lineItem",
+        "itemType": "window",
+        "line": "l-p53mdckU9V",
+        "position": 0.6077,
+        "anchorPoint": "p-od9Bc7G58r",
+        "width": 0.8,
+        "draft": false,
+        "itemAttributes": {
+          "width": 0.8,
+          "offset": 0.3,
+          "segments": 1,
+          "base": 0.9
+        }
+      },
+      {
+        "id": "li-Bb02rUCUEG",
+        "type": "lineItem",
+        "itemType": "window",
+        "line": "l-t3zdwjc5Kr",
+        "position": 2.328,
+        "anchorPoint": "p-_c32neGns8",
+        "width": 2.5,
+        "draft": false,
+        "itemAttributes": {
+          "width": 2.5,
+          "offset": 0.3,
+          "segments": 3,
+          "base": 0.9
+        }
+      },
+      {
+        "id": "li-D07TM_ODWF",
+        "type": "lineItem",
+        "itemType": "door",
+        "line": "l-N0HK0jzgL0",
+        "position": 2.1089,
+        "anchorPoint": "p-tj-Wb2Yxq5",
+        "width": 0.76,
+        "draft": false,
+        "itemAttributes": {
+          "width": 0.76,
+          "hinge": "right",
+          "opening": "outward",
+          "offset": 0
+        }
+      },
+      {
+        "id": "li-KhiIKqcKYq",
+        "type": "lineItem",
+        "itemType": "door",
+        "line": "l-SfK9v_U9Z0",
+        "position": 3.9821,
+        "anchorPoint": "p-W5fMq_Pxki",
+        "width": 0.76,
+        "draft": false,
+        "itemAttributes": {
+          "width": 0.76,
+          "hinge": "left",
+          "opening": "outward",
+          "offset": 0
+        }
+      },
+      {
+        "id": "li-aj46HVlat2",
+        "type": "lineItem",
+        "itemType": "window",
+        "line": "l-SfK9v_U9Z0",
+        "position": 0.8463,
+        "anchorPoint": "p-W5fMq_Pxki",
+        "width": 1,
+        "draft": false,
+        "itemAttributes": {
+          "width": 1,
+          "offset": 0.3,
+          "segments": 1,
+          "base": 0.9
+        }
+      },
+      {
+        "id": "li-e22mrZeKQh",
+        "type": "lineItem",
+        "itemType": "window",
+        "line": "l-SfK9v_U9Z0",
+        "position": 2.5181,
+        "anchorPoint": "p-W5fMq_Pxki",
+        "width": 1,
+        "draft": false,
+        "itemAttributes": {
+          "width": 1,
+          "offset": 0.3,
+          "segments": 1,
+          "base": 0.9
+        }
+      },
+      {
+        "id": "li-kvxS0bo-3j",
+        "type": "lineItem",
+        "itemType": "door",
+        "line": "l-hG112xECXD",
+        "position": 0.5417,
+        "anchorPoint": "p-LuVFZ44vL7",
+        "width": 0.76,
+        "draft": false,
+        "itemAttributes": {
+          "width": 0.76,
+          "hinge": "left",
+          "opening": "inward",
+          "offset": 0.07
+        }
+      },
+      {
+        "id": "li-pFmmsdU8Ji",
+        "type": "lineItem",
+        "itemType": "door",
+        "line": "l-E23uHDfVhW",
+        "position": 0.6567,
+        "anchorPoint": "p-x58m7nHd5d",
+        "width": 0.76,
+        "draft": false,
+        "itemAttributes": {
+          "width": 0.76,
+          "hinge": "right",
+          "opening": "outward",
+          "offset": 0
+        }
+      },
+      {
+        "id": "li-u8tnDwYaV5",
+        "type": "lineItem",
+        "itemType": "door",
+        "line": "l--TPOOenk7V",
+        "position": 0.4968,
+        "anchorPoint": "p-JH5zoQk8lz",
+        "width": 0.76,
+        "draft": false,
+        "itemAttributes": {
+          "width": 0.76,
+          "hinge": "left",
+          "opening": "inward",
+          "offset": 0.07
+        }
+      }
+    ],
+    "items": [
+      {
+        "id": "i-97M1AKtuvd",
+        "type": "item",
+        "itemType": "staircase",
+        "x": -3.5,
+        "y": 1.2000000000000002,
+        "angle": 3.141592653589793,
+        "draft": false,
+        "width": 1,
+        "length": 2.5,
+        "itemAttributes": {
+          "height": 2.215384615384615,
+          "treads": 12
+        }
+      },
+      {
+        "id": "i-4PxW0Gk9Z7",
+        "type": "item",
+        "itemType": "bed",
+        "x": -3,
+        "y": -2.4783,
+        "angle": 1.5707963267948966,
+        "draft": false,
+        "width": 1.4,
+        "length": 2,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-zR4AbOf-Wf",
+        "type": "item",
+        "itemType": "sofa",
+        "x": 1.7,
+        "y": 0.7,
+        "angle": 3.141592653589793,
+        "draft": false,
+        "width": 2,
+        "length": 0.9,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-zXdD_v-hwh",
+        "type": "item",
+        "itemType": "sofa",
+        "x": 3.55,
+        "y": 2.7552,
+        "angle": -1.5707963267948966,
+        "draft": false,
+        "width": 2,
+        "length": 0.9,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-JkZEZ00x1y",
+        "type": "item",
+        "itemType": "table",
+        "x": 1.2,
+        "y": -1.4,
+        "angle": 1.5707963267948966,
+        "draft": false,
+        "width": 0.9,
+        "length": 1.8,
+        "itemAttributes": {
+          "chairsPerEnd": 0,
+          "chairsPerSide": 0
+        }
+      },
+      {
+        "id": "i-ZwS-EkS7nx",
+        "type": "item",
+        "itemType": "coffeeTable",
+        "x": 1.7,
+        "y": 2.6,
+        "angle": -1.5707963267948966,
+        "draft": false,
+        "width": 1.2,
+        "length": 0.8,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-jNKmVQB8KD",
+        "type": "item",
+        "itemType": "drawers",
+        "x": -1.05,
+        "y": -3.1964,
+        "angle": -1.5707963267948966,
+        "draft": false,
+        "width": 1.2,
+        "length": 0.6,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-0VmBOsgrlx",
+        "type": "item",
+        "itemType": "sideboard",
+        "x": 3.75,
+        "y": 0.8839,
+        "angle": -1.5707963267948966,
+        "draft": false,
+        "width": 1.2,
+        "length": 0.5,
+        "itemAttributes": {
+          "doors": 3,
+          "doorWidth": 0.35,
+          "doorType": "hinged"
+        }
+      },
+      {
+        "id": "i-D6c0JQuxAw",
+        "type": "item",
+        "itemType": "sideboard",
+        "x": -1,
+        "y": 3.4177,
+        "angle": -1.5707963267948966,
+        "draft": false,
+        "width": 1.2,
+        "length": 0.5,
+        "itemAttributes": {
+          "doors": 3,
+          "doorWidth": 0.35,
+          "doorType": "hinged"
+        }
+      },
+      {
+        "id": "i-tgC7U8oYp1",
+        "type": "item",
+        "itemType": "fridgeFreezer",
+        "x": 3.7,
+        "y": -1.5103,
+        "angle": -1.5707963267948966,
+        "draft": false,
+        "width": 1,
+        "length": 0.6,
+        "itemAttributes": {
+          "doors": 2,
+          "doorWidth": 0.6,
+          "applianceId": "none",
+          "text": "F"
+        }
+      },
+      {
+        "id": "i-OcMNQyxZ2A",
+        "type": "item",
+        "itemType": "kitchenSink",
+        "x": 2.4187,
+        "y": -3.5,
+        "angle": 3.141592653589793,
+        "draft": false,
+        "width": 0.8,
+        "length": 0.6,
+        "itemAttributes": {
+          "doors": 2
+        }
+      },
+      {
+        "id": "i-cb5uJFTyCQ",
+        "type": "item",
+        "itemType": "cupboard",
+        "x": -0.45,
+        "y": 3.4372,
+        "angle": 1.5707963267948966,
+        "draft": false,
+        "width": 1.2,
+        "length": 0.4,
+        "itemAttributes": {
+          "doors": 1,
+          "doorWidth": 0.9,
+          "doorType": "hinged"
+        }
+      },
+      {
+        "id": "i-nrettIe8M5",
+        "type": "item",
+        "itemType": "kitchenCabinet",
+        "x": 1.0212,
+        "y": -3.5,
+        "angle": 3.141592653589793,
+        "draft": false,
+        "width": 0.8,
+        "length": 0.6,
+        "itemAttributes": {
+          "unitType": "hinged door",
+          "doors": 1
+        }
+      },
+      {
+        "id": "i-1UVTBatkkT",
+        "type": "item",
+        "itemType": "kitchenCabinet",
+        "x": 3.7,
+        "y": -3.5,
+        "angle": -1.5707963267948966,
+        "draft": false,
+        "width": 0.6,
+        "length": 0.6,
+        "itemAttributes": {
+          "unitType": "hinged door",
+          "doors": 1
+        }
+      },
+      {
+        "id": "i-RGoD5WHonB",
+        "type": "item",
+        "itemType": "kitchenCabinet",
+        "x": 3.1202,
+        "y": -3.5,
+        "angle": 3.141592653589793,
+        "draft": false,
+        "width": 0.6,
+        "length": 0.6,
+        "itemAttributes": {
+          "unitType": "hinged door",
+          "doors": 1
+        }
+      },
+      {
+        "id": "i-VEMalGYo51",
+        "type": "item",
+        "itemType": "washingMachine",
+        "x": 3.7,
+        "y": -0.3405,
+        "angle": -1.5707963267948966,
+        "draft": false,
+        "width": 0.6,
+        "length": 0.6,
+        "itemAttributes": {
+          "applianceId": "text",
+          "text": "W"
+        }
+      },
+      {
+        "id": "i-o87UaSez6t",
+        "type": "item",
+        "itemType": "oven",
+        "x": 3.7,
+        "y": -2.3045,
+        "angle": -1.5707963267948966,
+        "draft": false,
+        "width": 0.6,
+        "length": 0.6,
+        "itemAttributes": {
+          "applianceId": "text",
+          "text": "O"
+        }
+      },
+      {
+        "id": "i-obzs4OtmEf",
+        "type": "item",
+        "itemType": "kitchenCabinet",
+        "x": 3.7,
+        "y": -2.9,
+        "angle": -1.5707963267948966,
+        "draft": false,
+        "width": 0.6,
+        "length": 0.6,
+        "itemAttributes": {
+          "unitType": "hinged door",
+          "doors": 1
+        }
+      },
+      {
+        "id": "i-rJMPmYBWLV",
+        "type": "item",
+        "itemType": "kitchenCabinet",
+        "x": 1.7197,
+        "y": -3.5,
+        "angle": 3.141592653589793,
+        "draft": false,
+        "width": 0.6,
+        "length": 0.6,
+        "itemAttributes": {
+          "unitType": "hinged door",
+          "doors": 1
+        }
+      },
+      {
+        "id": "i-6ViTLSnevX",
+        "type": "item",
+        "itemType": "stovetop",
+        "x": 1,
+        "y": -3.5,
+        "angle": 3.141592653589793,
+        "draft": false,
+        "width": 0.6,
+        "length": 0.5,
+        "itemAttributes": {
+          "rings": 4,
+          "base": 0
+        }
+      },
+      {
+        "id": "i-ChW7vHl6Nu",
+        "type": "item",
+        "itemType": "kitchenCabinet",
+        "x": 3.7,
+        "y": -0.8255,
+        "angle": -1.5707963267948966,
+        "draft": false,
+        "width": 0.4,
+        "length": 0.6,
+        "itemAttributes": {
+          "unitType": "hinged door",
+          "doors": 1
+        }
+      },
+      {
+        "id": "i-Jfo4slGtpA",
+        "type": "item",
+        "itemType": "toilet",
+        "x": -3.7,
+        "y": -0.5304,
+        "angle": 1.5707963267948966,
+        "draft": false,
+        "width": 0.4,
+        "length": 0.6,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-Sy3IXpCPIP",
+        "type": "item",
+        "itemType": "sideTable",
+        "x": -3.8,
+        "y": -1.446,
+        "angle": 1.5707963267948966,
+        "draft": false,
+        "width": 0.4,
+        "length": 0.4,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-T_VP3FTd4J",
+        "type": "item",
+        "itemType": "sideTable",
+        "x": -3.8,
+        "y": -3.5105,
+        "angle": 1.5707963267948966,
+        "draft": false,
+        "width": 0.4,
+        "length": 0.4,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-dXaCfDR4QA",
+        "type": "item",
+        "itemType": "sink",
+        "x": -2.8844,
+        "y": -0.9,
+        "angle": 3.141592653589793,
+        "draft": false,
+        "width": 0.5,
+        "length": 0.3,
+        "itemAttributes": {}
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

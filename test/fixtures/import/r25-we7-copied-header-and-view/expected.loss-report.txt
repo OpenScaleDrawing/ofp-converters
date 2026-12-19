@@ -1,0 +1,23 @@
+Canvas taken from the file's simpledraw.canvas view
+
+Repaired
+  File says OFP version 0.1, which this converter does not know; read as 0.0.1
+  1 opening whose wall does not exist, dropped
+      d2
+  1 item of a type OFP 0.0.1 does not define, read as other
+      bag-1
+
+Lost
+  1 room use
+      r1
+  1 entry in the file's SimpleDraw extension ignored, because SimpleDraw could not use it
+
+Changed to fit SimpleDraw
+  1 item with no SimpleDraw type, drawn as a labelled outline
+      bag-1
+  1 staircase with no stated rise, given the level height (2.4 m)
+      s1
+  1 staircase whose top riser SimpleDraw's 3D view does not draw
+      s1
+  1 room written as a text
+      r1

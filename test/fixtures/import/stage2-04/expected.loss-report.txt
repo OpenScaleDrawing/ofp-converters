@@ -1,0 +1,9 @@
+
+Repaired
+  Nothing.
+
+Lost
+  The file's metadata other than its name and description (generator)
+
+Changed to fit SimpleDraw
+  Nothing.

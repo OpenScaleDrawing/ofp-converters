@@ -1,0 +1,14 @@
+Canvas taken from the file's simpledraw.canvas view
+
+Repaired
+  Nothing.
+
+Lost
+  1 element changed by another tool: its SimpleDraw-only detail was not restored
+      l-TrWallB001
+
+Changed to fit SimpleDraw
+  1 wall corner joined by moving its ends
+      l-TrWallB001
+  1 wall corner where the walls run head to head or tail to tail, drawn with a notch
+      l-TrWallB001

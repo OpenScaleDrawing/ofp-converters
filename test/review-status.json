@@ -679,10 +679,10 @@
   },
   "test/fixtures/import/manifest.json": {
     "reviewed": {
-      "sha256": "665fa03c973f9b76b33bd85c8f6b215cfa18d121e43b50b25b1da0f6b200f949",
+      "sha256": "40381fb484d86633cd61261ec4986e6e09756cede98d8b20c4e78306ad744bc1",
       "by": "review-pass",
       "date": "2026-12-19",
-      "note": "post-handoff review pass at 224f3ef (review-pass-owed-records.md); the code round over d8ae5cb..d243586 converged with its fix pass 224f3ef"
+      "note": "after the freeze of 48 import fixtures: additions only (their expected.json and expected.loss-report.txt), every earlier entry unchanged since the review-pass record at 665fa03c; the frozen files themselves are reviewed and loaded at sitting 1"
     }
   }
 }
