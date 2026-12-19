@@ -779,8 +779,8 @@ class Repairer {
 
 // The height that brings an opening's head down to its wall's top, at OFP's
 // precision and never above the top: rounded to the nearest 0.0001 m, and one step
-// lower where that would leave the head above. 0 or less where the sill is within
-// that precision of the top.
+// lower where that would leave the head above. 0 or less where the sill is less
+// than 0.0001 m below the top.
 export function loweredHeight (top: number, sill: number): number {
   const h = roundLength(top - sill)
   return sill + h > top + HEAD_EPSILON ? roundLength(h - 0.0001) : h

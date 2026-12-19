@@ -247,11 +247,16 @@ export default function suite (): Case[] {
         same('a level 2.70006 m tall', lowered(ofpFile({ levels: [{ id: 'g', elevation: 0, height: 2.70006 }], walls: [wall({ level: 'g' })], openings: [opening({ kind: 'door', height: 2.9 })] })), 2.7)
         // A difference already on the grid is not lowered a further step.
         same('a sill of 0.3 m on a 2.4 m wall', lowered(ofpFile({ walls: [wall()], openings: [opening({ kind: 'window', sillHeight: 0.3, height: 2.5 })] })), 2.1)
+        // A sill less than 0.0001 m below the top leaves no height: dropped. One
+        // 0.0001 m below keeps that much.
+        const near = (sill: number): JsonObject => ofpFile({ walls: [wall()], openings: [opening({ kind: 'window', sillHeight: sill, height: 1 })] })
+        same('a sill 0.00009 m below the top', repairOfp(structuredClone(near(2.39991)), near(2.39991)).found.map(f => f.key), ['head-dropped'])
+        same('a sill 0.0001 m below the top', lowered(near(2.3999)), 0.0001)
         for (const h of [2.44447, 2.40006, 2.441575]) {
           const r = importOfp(ofpFile({ walls: [wall({ height: h })], openings: [opening({ kind: 'door', height: 3 })] }))
           check(r.ok, `a wall ${h} m tall: the import failed: ${r.ok ? '' : r.reason}`)
         }
-        c.count(9)
+        c.count(11)
       }
     },
     {
