@@ -136,6 +136,8 @@ export const IMPORT_KINDS: readonly ImportKind[] = [
   element('levels', L, 'level: its name, elevation and height', 'levels: names, elevations and heights'),
   element('tags', L, 'element with tags', 'elements with tags'),
   element('locks', L, 'element with a lock', 'elements with locks'),
+  element('element-name', L, '{noun} with a name, which SimpleDraw does not keep', '{noun} with names, which SimpleDraw does not keep'),
+  element('element-style', L, '{noun} with its own style (stroke, fill, width or dash), which SimpleDraw does not keep', '{noun} with their own styles (stroke, fill, width or dash), which SimpleDraw does not keep'),
   element('views', L, 'view: its rules and bounds', 'views: their rules and bounds'),
   file('canvas-view-properties', L, 'The {view} view\'s other properties ({detail})'),
   file('canvas-view-id', L, 'The {view} view\'s id'),

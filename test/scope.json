@@ -972,6 +972,9 @@
   "import-kinds/extension-not-an-object": {
     "from": 12
   },
+  "import-kinds/file-level-repairs": {
+    "from": 12
+  },
   "import-kinds/first-id-order": {
     "from": 12
   },
@@ -982,6 +985,9 @@
     "from": 12
   },
   "import-kinds/ids-no-allowed-character": {
+    "from": 12
+  },
+  "import-kinds/item-retyped": {
     "from": 12
   },
   "import-kinds/label-stair-ambiguous": {
@@ -999,7 +1005,16 @@
   "import-kinds/losses": {
     "from": 12
   },
+  "import-kinds/name-and-style": {
+    "from": 12
+  },
   "import-kinds/nested-too-deeply": {
+    "from": 12
+  },
+  "import-kinds/renamed-references": {
+    "from": 12
+  },
+  "import-kinds/repair-defaults": {
     "from": 12
   },
   "import-kinds/repair-tolerances": {

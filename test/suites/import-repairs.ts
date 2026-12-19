@@ -1,6 +1,6 @@
 // Each import fixture's repairs: what the file got wrong and the import put right,
-// and the elements it dropped with their reasons, compared with the fixture's
-// oracle. The whole SimpleDraw file and report are compared later in the build,
+// each line with the elements it names, and the elements it dropped with their
+// reasons, compared with the fixture's oracle. The whole SimpleDraw file and report are compared later in the build,
 // once the import arranges the drawing. Every fixture also shows that nothing was
 // left for OFP's checks to find after the repairs, and that SimpleDraw would load
 // what was written; a rejected file is refused with the oracle's reason.
@@ -68,6 +68,16 @@ interface Oracle {
   repairs: string[]
   dropped: { id: string, reason: string }[]
   refused?: string
+  report?: string
+}
+
+// A report's Repaired section as written, each line with the ids under it.
+function repairedBlock (text: string): string[] {
+  const lines = text.split('\n')
+  const at = lines.indexOf('Repaired')
+  if (at < 0) return []
+  const end = lines.indexOf('', at)
+  return lines.slice(at + 1, end < 0 ? undefined : end)
 }
 
 const keyOf = (d: { id: string, reason: string }): string => `${d.id}\u0000${d.reason}`
@@ -114,6 +124,9 @@ export default function suite (s: SuiteContext): Case[] {
       if (!r.ok) fail(`${id}: the import failed: ${r.reason}`)
       const repaired = r.report.sections.find(x => x.title === 'Repaired')?.lines.map(l => l.text) ?? []
       check(show(repaired) === show(oracle.repairs), `${id}: repaired ${show(repaired)}, expected ${show(oracle.repairs)}`)
+      // The elements each line names, as the oracle's report lists them.
+      if (oracle.report === undefined) fail(`${id}: the oracle has no report to compare the repairs' ids with`)
+      check(show(repairedBlock(r.reportText)) === show(repairedBlock(oracle.report)), `${id}: repaired, with ids, ${show(repairedBlock(r.reportText))}, expected ${show(repairedBlock(oracle.report))}`)
       const got = r.notes.droppedElements.map(d => ({ id: d.id, reason: d.reason }))
       const a = got.map(keyOf).sort()
       const b = oracle.dropped.map(keyOf).sort()

@@ -21,7 +21,7 @@ import { wallJoins } from '../sections/joins.ts'
 import { angleOf, rebuildText, rotationTooLarge } from '../sections/text.ts'
 import { hasReference, isShape, referenced, shownContent, tokenContext, tokensShownAsTyped } from '../sections/tokens.ts'
 import { openingContext, rebuildOpening, rebuiltOpeningListed, type RebuiltHost } from '../sections/openings.ts'
-import { itemContext, rebuildItem, sdTypeOf, type ItemContext } from '../sections/items.ts'
+import { itemContext, rebuildItem, retyped, sdTypeOf, type ItemContext } from '../sections/items.ts'
 import { absorbedColour, OFP_THICKNESS, ofpUnit, worktopOver, worktopRuns, type OfpUnit } from '../sections/worktops.ts'
 import { forwardStairs, landingHeight, MAX_TREADS, partOf, rebuildStairPart, risersOf, stairParts } from '../sections/stairs.ts'
 import { freeDimensionLine, measured, rebuildDimension, trackLengthKeys, trackOf, type Edge } from '../sections/dimensions.ts'
@@ -512,7 +512,9 @@ function sourcesOf (read: ReadOfp, names: Names | undefined, ctx: ItemContext): 
     // A worktop makes no SimpleDraw element, so it carries no residue.
     const ext = ref.list !== 'worktops' && isJsonObject(asRead.extensions) ? asRead.extensions.simpledraw : undefined
     const residue = names === undefined ? asResidue(ext) : undefined
-    const matched = residue !== undefined && fingerprintOf(ref.list, asRead, read.asRead, ctx, residue) === residue.fp
+    // An item another tool gave a new type is that tool's: its type wins, and its
+    // residue does not apply.
+    const matched = residue !== undefined && !(ref.list === 'items' && retyped(el)) && fingerprintOf(ref.list, asRead, read.asRead, ctx, residue) === residue.fp
     return { ref, el, id: el.id as string, ext, residue, matched }
   })
   // The ids other elements are rebuilt under: an OFP id with SimpleDraw's form for
@@ -979,7 +981,7 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
   for (const s of sources) if (!usable(s) || s.residue === undefined) for (const key of lossesOf(s.list, s.el, read.doc)) lines.push({ key, ...placeOf(s) })
 
   const carriers: Carrier[] = sources.filter(s => s.residue !== undefined && !offTrack.has(s)).map(s => ({ id: s.id, residue: s.residue!, matched: s.matched }))
-  const changed = sources.filter(s => s.residue !== undefined && !s.matched && !s.onlyFp).map(s => s.id)
+  const changed = sources.filter(s => (s.residue !== undefined && !s.matched && !s.onlyFp) || (s.list === 'items' && retyped(s.el))).map(s => s.id)
   const unapplied = sources.filter(s => offTrack.has(s) && usable(s) && s.residue !== undefined && !s.onlyFp)
     .map(s => ({ carrier: s.id, reason: 'a dimension on a track an earlier dimension sets, written as a line' }))
   const rotationsTooLarge = sources.filter(s => s.list === 'labels' && rotationTooLarge(s.el.rotation)).map(s => ({ list: s.list, index: s.index, id: s.id }))

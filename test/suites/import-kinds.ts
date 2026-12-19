@@ -361,6 +361,92 @@ export default function suite (): Case[] {
       }
     },
     {
+      // An item SimpleDraw wrote whose type another tool changed: the type wins over
+      // the catalogue id, and the item is listed as changed. A type the catalogue
+      // id's SimpleDraw type is drawn from (a bed made a double bed) agrees with it.
+      id: 'import-kinds/item-retyped',
+      run (c) {
+        const doc = exporting(c.readJson('test/fixtures/simpledraw/forward/overlap-1mm.json') as Json, 'a coffee table').ofp as JsonObject
+        const item = (doc.items as JsonObject[])[0]
+        same('as exported', [item.type, item.vendor, item.catalogId], ['coffeeTable', 'simpledraw', 'coffeeTable'])
+        const run = (type: string, catalogId: string): [Json | undefined, string[]] => {
+          const d = structuredClone(doc)
+          Object.assign((d.items as JsonObject[])[0], { type, catalogId })
+          const r = importOfp(d)
+          if (!r.ok) fail(`${type}: the import failed: ${r.reason}`)
+          const it = ((r.simpledraw.data as JsonObject).items as JsonObject[]).find(x => x.id === item.id)
+          return [it?.itemType, r.notes.changed]
+        }
+        same('unchanged', run('coffeeTable', 'coffeeTable'), ['coffeeTable', []])
+        same('made a bed', run('bed', 'coffeeTable'), ['bed', [item.id]])
+        same('made a double bed from a bed', run('doubleBed', 'bed'), ['bed', []])
+        same('made a double bed from a coffee table', run('doubleBed', 'coffeeTable'), ['bed', [item.id]])
+        c.count(5)
+      }
+    },
+    {
+      // An id with a space is renamed, and every kind of reference to it follows the
+      // rename: an item hosted on a wall, a label attached to an item, a dimension of
+      // a wall and a floor opening's staircase each still find their element, so the
+      // rename is the only repair.
+      id: 'import-kinds/renamed-references',
+      run (c) {
+        const r = importOfp(ofpFile({
+          walls: [{ id: 'w 1', start: [0, 0], end: [4, 0], leftWidth: 0.1, rightWidth: 0.1 }],
+          stairs: [{ id: 's 1', rise: 2.6, start: [6, 0], direction: 0, width: 1, segments: [{ type: 'flight', risers: 10, length: 2.5 }] }],
+          floorOpenings: [{ id: 'f-1', stair: 's 1', polygon: { outer: [[5, 0], [7, 0], [7, 3], [5, 3]] } }],
+          items: [
+            { id: 'i 1', type: 'bed', position: [2, 5], width: 1, depth: 2 },
+            { id: 'i-2', type: 'wardrobe', width: 1, depth: 0.6, host: { wall: 'w 1', position: 2, face: 'left' } }
+          ],
+          labels: [{ id: 'la-1', text: 'Bed', size: 0.3, attachment: { element: 'i 1' } }],
+          dimensions: [{ id: 'd-1', of: { element: 'w 1' } }]
+        }))
+        if (!r.ok) fail(`the import failed: ${r.reason}`)
+        same('the repairs', r.notes.repairs.map(x => `${x.key} ${x.refs.map(y => y.id).join(',')}`), ['id-characters w 1', 'id-characters s 1', 'id-characters i 1'])
+        same('nothing dropped', r.notes.droppedElements, [])
+        c.count(2)
+      }
+    },
+    {
+      // The defaults a head is judged by: a window's sill 0.9 m; a gate's height the
+      // lower of 2 m and its wall's top. And an empty layer tag is ignored.
+      id: 'import-kinds/repair-defaults',
+      run (c) {
+        const wall = (height: number): JsonObject => ({ id: 'w-1', start: [0, 0], end: [4, 0], leftWidth: 0.1, rightWidth: 0.1, height })
+        const repaired = (doc: JsonObject): [string[], Json | undefined] => {
+          const d = structuredClone(doc)
+          const r = repairOfp(d, doc)
+          return [r.found.map(f => f.key), ((d.openings ?? []) as JsonObject[])[0]?.height]
+        }
+        // 0.9 + 1.6 = 2.5, above 2.4: lowered to 2.4 - 0.9 = 1.5.
+        same('a window with no sill', repaired(ofpFile({ walls: [wall(2.4)], openings: [{ id: 'o-1', wall: 'w-1', kind: 'window', position: 1, width: 1, height: 1.6 }] })), [['head-lowered'], 1.5])
+        // min(2, 1.5) = 1.5: at the top, not above it.
+        same('a gate with no height', repaired(ofpFile({ walls: [wall(1.5)], openings: [{ id: 'o-1', wall: 'w-1', kind: 'gate', position: 1, width: 1 }] })), [[], undefined])
+        same('an empty layer tag', repaired(ofpFile({ walls: [{ ...wall(2.4), tags: ['layer:', 'kept'] }] }))[0], ['tag-unknown-value'])
+        c.count(3)
+      }
+    },
+    {
+      // The file-level repairs leave nothing for OFP's checks to find: a display unit
+      // and metadata of the wrong type are read as absent. And what OFP's checks
+      // would find after the repairs is reported, as the converter's own fault.
+      id: 'import-kinds/file-level-repairs',
+      run (c) {
+        const wall = { id: 'w-1', start: [0, 0], end: [4, 0], leftWidth: 0.1, rightWidth: 0.1 }
+        const wrong: [string, JsonObject][] = [['displayUnits', { displayUnits: 'furlongs' }], ['metadata', { metadata: 5 }], ['extensions', { extensions: [1] }]]
+        for (const [what, extra] of wrong) {
+          const r = importOfp(ofpFile({ walls: [wall], ...extra }))
+          if (!r.ok) fail(`${what}: the import failed: ${r.reason}`)
+          same(`${what}: problems`, r.notes.problems, [])
+        }
+        const broken = importOfp(ofpFile({ walls: [wall] }), { repairs: { extraPass: d => { (d.walls as JsonObject[])[0].start = 'nowhere'; return false } } })
+        if (!broken.ok) fail(`the import failed: ${broken.reason}`)
+        check(broken.notes.problems.length > 0 && broken.reportText.includes('The converter found a problem it should have repaired'), `what the checks found was not reported:\n${broken.reportText}`)
+        c.count(4)
+      }
+    },
+    {
       // A later opening with an id already used has no residue that applies, so its
       // head is lowered like any other tool's; and a wall it names resolves to the
       // first wall with that id, never to a later one standing in for it.
@@ -427,7 +513,8 @@ export default function suite (): Case[] {
             { id: 'o-sill', wall: 'w-tall', kind: 'door', position: 1, width: 0.8, sillHeight: 0.1 },
             { id: 'o-mat', wall: 'w-near', kind: 'door', position: 1, width: 0.8, finish: { material: 'wood' }, inheritTags: false },
             { id: 'o-open', wall: 'w-off', kind: 'window', position: 1, width: 0.8, operation: 'sideHung' },
-            { id: 'o-fixed', wall: 'w-mat', kind: 'window', position: 1, width: 0.8, operation: 'fixed' }
+            { id: 'o-fixed', wall: 'w-mat', kind: 'window', position: 1, width: 0.8, operation: 'fixed' },
+            { id: 'o-leaf', wall: 'w-solid', kind: 'door', position: 1, width: 0.8, leafConstruction: 'open' }
           ],
           items: [
             { id: 'bed-m', type: 'bed', position: [1, -3], width: 1.4, depth: 2, mirror: true },
@@ -441,7 +528,7 @@ export default function suite (): Case[] {
         same('wall materials', r.lines.get('wall-material'), ['w-mat'])
         same('open walls', r.lines.get('wall-open'), ['w-open'])
         same('door sills', r.lines.get('door-sill'), ['o-sill'])
-        same('opening materials', r.lines.get('opening-material'), ['o-mat'])
+        same('opening materials', r.lines.get('opening-material'), ['o-mat', 'o-leaf'])
         same('windows that open', r.lines.get('window-operation'), ['o-open'])
         same('mirrored items', r.lines.get('item-mirror'), ['bed-m'])
         same('fixed heights', r.lines.get('item-fixed-height'), ['tab-b', 'sofa-h'])
@@ -450,6 +537,26 @@ export default function suite (): Case[] {
         same('inheritTags', r.lines.get('inherit-tags'), ['o-mat'])
         same('other extensions', r.lines.get('other-extensions'), ['w-misc'])
         c.count(12)
+      }
+    },
+    {
+      // A name or style SimpleDraw does not keep: on a separator, a floor opening and
+      // an opening, both; on an item, its style (its name is kept). A style that is
+      // empty, holds only OFP's default dash, or only properties OFP does not define
+      // says nothing.
+      id: 'import-kinds/name-and-style',
+      run (c) {
+        const style = { stroke: '#ff0000', dash: 'dotted' }
+        const r = imported(ofpFile({
+          walls: [{ id: 'w-1', start: [0, 0], end: [4, 0], leftWidth: 0.1, rightWidth: 0.1, name: 'North', style }],
+          separators: [{ id: 's-n', start: [0, 3], end: [4, 3], name: 'Edge' }, { id: 's-s', start: [0, 4], end: [4, 4], style }, { id: 's-e', start: [0, 5], end: [4, 5], style: {} }, { id: 's-d', start: [0, 6], end: [4, 6], style: { dash: 'solid', hatch: 'x' } }, { id: 's-w', start: [0, 7], end: [4, 7], style: { width: 0.01 } }],
+          openings: [{ id: 'o-n', wall: 'w-1', kind: 'door', position: 1, width: 0.8, name: 'Front' }, { id: 'o-s', wall: 'w-1', kind: 'window', position: 3, width: 0.8, style }],
+          floorOpenings: [{ id: 'f-ns', polygon: { outer: [[5, 5], [6, 5], [6, 6], [5, 6]] }, name: 'Void', style }],
+          items: [{ id: 'i-ns', type: 'bed', position: [8, 8], width: 1, depth: 2, name: 'Bed', style }]
+        }), 'names and styles')
+        same('names', r.lines.get('element-name'), ['s-n', 'o-n', 'f-ns'])
+        same('styles', r.lines.get('element-style'), ['s-s', 's-w', 'o-s', 'f-ns', 'i-ns'])
+        c.count(2)
       }
     },
     {

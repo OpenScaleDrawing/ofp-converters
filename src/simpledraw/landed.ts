@@ -7,7 +7,7 @@
 import { validateElement } from '../ofp/checks.ts'
 import { isJsonObject, type Json, type JsonObject } from '../util/json.ts'
 import { ofpKinds, simpledrawKinds } from './kinds.ts'
-import { sdTypeOf } from './sections/items.ts'
+import { retyped, sdTypeOf } from './sections/items.ts'
 import { stairParts } from './sections/stairs.ts'
 import { isZeroLength } from './sections/walls.ts'
 
@@ -43,7 +43,7 @@ function notYet (list: string, el: Json): boolean {
 // An item SimpleDraw itself wrote with no furniture type (an electrical symbol, a
 // shape, a compass): those kinds convert later in the build. Another item with no
 // SimpleDraw type is drawn as a labelled outline.
-const simpledrawOwn = (el: JsonObject): boolean => el.vendor === 'simpledraw' && typeof el.catalogId === 'string' && el.catalogId !== ''
+const simpledrawOwn = (el: JsonObject): boolean => el.vendor === 'simpledraw' && typeof el.catalogId === 'string' && el.catalogId !== '' && !retyped(el)
 
 // A staircase this build converts: one whose every segment gives back a part (a
 // flight, with or without the landing one going after it, a straight landing, a

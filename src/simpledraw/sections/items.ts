@@ -111,12 +111,23 @@ const PLACED_WITH: Readonly<Record<string, JsonObject>> = {
 // (cupboard 32, sideboard 14, fridge-freezer 18), in metres.
 const IMPERIAL_DOOR_WIDTH: Readonly<Record<string, number>> = { cupboard: 0.8128, sideboard: 0.3556, fridgeFreezer: 0.4572 }
 
+// Whether another tool changed the type of an item SimpleDraw wrote: the item
+// names SimpleDraw's type (its vendor and catalogue id), and its OFP type is not
+// one that SimpleDraw type is drawn from (`other`, for a type OFP has none for).
+export function retyped (o: JsonObject): boolean {
+  const catalogId = o.vendor === 'simpledraw' ? str(o.catalogId) : undefined
+  if (catalogId === undefined || catalogId === '') return false
+  const t = str(o.type)
+  if (!Object.hasOwn(OFP_TYPE, catalogId)) return t !== 'other'
+  return t === undefined || !Object.hasOwn(SD_TYPE, t) || SD_TYPE[t] !== catalogId
+}
+
 // The SimpleDraw type an OFP item is rebuilt as, with any key its OFP type sets
 // beyond the tool's own (a fridge has one door): SimpleDraw's own type when the
-// item says it is SimpleDraw's (its catalogue id), else the type table's;
-// undefined for a type SimpleDraw has none for.
+// item says it is SimpleDraw's (its catalogue id) and no other tool has changed its
+// type, else the type table's; undefined for a type SimpleDraw has none for.
 export function sdTypeOf (o: JsonObject): { itemType: string, extra: JsonObject } | undefined {
-  const catalogId = o.vendor === 'simpledraw' ? str(o.catalogId) : undefined
+  const catalogId = o.vendor === 'simpledraw' && !retyped(o) ? str(o.catalogId) : undefined
   if (catalogId !== undefined && (Object.hasOwn(OFP_TYPE, catalogId) || (o.type === 'other' && catalogId !== '' && !isNotFurniture(catalogId)))) return { itemType: catalogId, extra: {} }
   const t = str(o.type)
   if (t === undefined || !Object.hasOwn(SD_TYPE, t)) return undefined

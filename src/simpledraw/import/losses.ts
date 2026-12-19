@@ -26,6 +26,15 @@ function common (el: JsonObject): string[] {
   return out
 }
 
+// A name or a style on a kind whose rebuild keeps neither. A style says something
+// only in the properties OFP defines for it, and a solid dash is its default.
+const named = (el: JsonObject): string[] => (typeof el.name === 'string' ? ['element-name'] : [])
+const styled = (el: JsonObject): string[] => {
+  const st = isJsonObject(el.style) ? el.style : {}
+  const says = ['stroke', 'fill', 'width'].some(p => Object.hasOwn(st, p)) || (Object.hasOwn(st, 'dash') && st.dash !== 'solid')
+  return says ? ['element-style'] : []
+}
+
 function wall (el: JsonObject, doc: JsonObject): string[] {
   const out: string[] = []
   if (Math.abs(wallHeight(el, doc) - SIMPLEDRAW_WALL_HEIGHT) > 0.00005) out.push('wall-height')
@@ -40,6 +49,7 @@ function opening (el: JsonObject): string[] {
   if (door && isNumber(el.sillHeight) && el.sillHeight > 0) out.push('door-sill')
   if ((isJsonObject(el.finish) && Object.hasOwn(el.finish, 'material')) || Object.hasOwn(el, 'revealFinish') || el.leafConstruction === 'open') out.push('opening-material')
   if (el.kind === 'window' && typeof el.operation === 'string' && el.operation !== 'fixed') out.push('window-operation')
+  out.push(...named(el), ...styled(el))
   return out
 }
 
@@ -56,12 +66,19 @@ function item (el: JsonObject): string[] {
     if (isNumber(el.height) && unitHeightBack(el.height) < UNIT_MIN_HEIGHT - 0.00005) out.push('unit-raised')
   }
   if (isJsonObject(el.finish) && Object.hasOwn(el.finish, 'material')) out.push('opening-material')
+  out.push(...styled(el))
   return out
 }
 
 // The keys of the lines an element of a list converted by the rebuild is
 // reported on, for what it loses beyond what its rebuild names itself.
 export function lossesOf (list: string, el: JsonObject, doc: JsonObject): string[] {
-  const own = list === 'walls' ? wall(el, doc) : list === 'openings' ? opening(el) : list === 'items' ? item(el) : []
+  const own = list === 'walls'
+    ? wall(el, doc)
+    : list === 'openings'
+      ? opening(el)
+      : list === 'items'
+        ? item(el)
+        : list === 'separators' || list === 'floorOpenings' ? [...named(el), ...styled(el)] : []
   return [...own, ...common(el)]
 }
