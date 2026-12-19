@@ -253,6 +253,8 @@ export default function suite (): Case[] {
         const near = (sill: number): JsonObject => ofpFile({ walls: [wall()], openings: [opening({ kind: 'window', sillHeight: sill, height: 1 })] })
         same('a sill 0.00009 m below the top', repairOfp(structuredClone(near(2.39991)), near(2.39991)).found.map(f => f.key), ['head-dropped'])
         same('a sill 0.0001 m below the top', lowered(near(2.3999)), 0.0001)
+        const dropped = importOfp(near(2.39991))
+        same('the dropped line', dropped.report.sections.find(x => x.title === 'Repaired')?.lines.map(l => l.text), ['1 opening whose sill is at or within 0.1 mm of its wall\'s top, dropped'])
         for (const h of [2.44447, 2.40006, 2.441575]) {
           const r = importOfp(ofpFile({ walls: [wall({ height: h })], openings: [opening({ kind: 'door', height: 3 })] }))
           check(r.ok, `a wall ${h} m tall: the import failed: ${r.ok ? '' : r.reason}`)
@@ -263,7 +265,7 @@ export default function suite (): Case[] {
         const tall = importOfp(ofpFile({ walls: [wall({ height: 1e12 })], openings: [opening({ kind: 'window', sillHeight: 0.0127, height: 1e12 })] }))
         check(!tall.ok && tall.reportText.includes('The file holds a value the converter cannot carry (wall w-1\'s top, too high to lower an opening\'s head to); no SimpleDraw file was written'), `a wall 1e12 m tall: ${tall.reportText}`)
         check(importOfp(ofpFile({ walls: [wall({ height: 1e12 })], openings: [opening({ kind: 'door', height: 3 })] })).ok, 'a door on a wall 1e12 m tall was refused')
-        c.count(13)
+        c.count(14)
       }
     },
     {
@@ -841,6 +843,16 @@ export default function suite (): Case[] {
         same('a corner end 0.3 m short of a T', lines([w('a', [0, 0], [4, 0]), w('b', [2, 0.4], [2, 3], [{ at: 'start', to: 'a' }]), w('c', [2, 0.4], [-1, 0.4], [{ at: 'start', to: 'b', toEnd: 'start' }])], 'a corner end short of a T'), { 't-unjoined': ['b'] })
         same('a T 0.1 m from the wall\'s line', lines([w('a', [0, 0], [4, 0]), w('b', [2, 0.1], [2, 3], [{ at: 'start', to: 'a' }])], 'a T'), {})
         same('a T 0.8 m short', lines([w('a', [0, 0], [4, 0]), w('b', [2, 0.8], [2, 3], [{ at: 'start', to: 'a' }])], 'a short T'), { 't-unjoined': ['b'] })
+        // A T at a corner SimpleDraw mitres: not reported where the mitred end lies
+        // within the T's wall, so the outline is OFP's. Host h is x -0.1 to 0.1. With
+        // b at 45°, a's mitred corners are (∓0.0207, ±0.05), inside h. With b turning
+        // sharply back, (−3, 1) from the corner, they are (∓0.308, ±0.05): the tip
+        // pokes 0.208 m out of h's far face, which OFP's T trims away, so it is
+        // reported. Cut square, a's end would lie inside h either way.
+        const host = w('h', [0, -3], [0, 3])
+        const tee = (bEnd: number[]): JsonObject[] => [host, { ...w('a', [-4, 0], [0, 0], [{ at: 'end', to: 'h' }]), leftWidth: 0.05, rightWidth: 0.05 }, { ...w('b', [0, 0], bEnd, [{ at: 'start', to: 'a', toEnd: 'end' }]), leftWidth: 0.05, rightWidth: 0.05 }]
+        same('a T at a 45° corner inside its wall', lines(tee([3, 3]), 'a T at a mitred corner'), {})
+        same('a T at a sharp corner poking through its wall', lines(tee([-3, 1]), 'a T at a sharp corner'), { 't-unjoined': ['a'] })
         same('three walls at a corner', lines([w('a', [0, 0], [4, 0]), w('b', [4, 0], [4, 3], [{ at: 'start', to: 'a', toEnd: 'end' }]), w('c', [4, 0], [8, 2], [{ at: 'start', to: 'a', toEnd: 'end' }])], 'three walls'), { 'three-walls': ['a', 'b', 'c'] })
         // Another tool's walls that meet end to end or start to start are flipped, so
         // SimpleDraw draws no notch and nothing is reported.
@@ -859,7 +871,7 @@ export default function suite (): Case[] {
         const out = exporting(sd, 'SimpleDraw\'s twist')
         same('SimpleDraw\'s own twist read back', Object.fromEntries(imported(out.ofp as JsonObject, 'its own twist').lines), {})
         same('the twist with no residue', [...imported(stripped(out.ofp as Json) as JsonObject, 'its twist stripped').lines.keys()], [])
-        c.count(11)
+        c.count(13)
       }
     },
     {
