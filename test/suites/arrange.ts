@@ -149,8 +149,8 @@ function plan (): JsonObject {
       points: [p('p-ArCorner01', 0, 0), p('p-ArCorner02', 4, 0), p('p-ArCorner03', 4, 3), p('p-ArCorner04', 0, 3)],
       lines: [w('l-ArWallA001', 'p-ArCorner01', 'p-ArCorner02'), w('l-ArWallB001', 'p-ArCorner02', 'p-ArCorner03'), w('l-ArWallC001', 'p-ArCorner03', 'p-ArCorner04'), w('l-ArWallD001', 'p-ArCorner04', 'p-ArCorner01')],
       lineItems: [{ id: 'li-ArDoor0001', type: 'lineItem', itemType: 'door', line: 'l-ArWallA001', position: 1.3, width: 0.8, draft: false, itemAttributes: {} }],
-      items: [{ id: 'i-ArBed00001', type: 'item', itemType: 'bed', x: 2.03333, y: 1.51117, angle: 0, draft: false, width: 1.4, length: 2, itemAttributes: {} }],
-      texts: [{ id: 't-ArLabel001', type: 'text', x: 2.18333, y: 1.71117, draft: false, content: 'Bed', fontSize: 0.2, angle: 0, color: '#000000', attachment: { target: 'i-ArBed00001', kind: 'centerOffset', params: { x: 0.15, y: 0.2 }, deps: ['i-ArBed00001'] } }]
+      items: [{ id: 'i-ArBed00001', type: 'item', itemType: 'bed', x: 2.03334, y: 1.51117, angle: 0, draft: false, width: 1.4, length: 2, itemAttributes: {} }],
+      texts: [{ id: 't-ArLabel001', type: 'text', x: 2.18339, y: 1.71117, draft: false, content: 'Bed', fontSize: 0.2, angle: 0, color: '#000000', attachment: { target: 'i-ArBed00001', kind: 'centerOffset', params: { x: 0.15005, y: 0.2 }, deps: ['i-ArBed00001'] } }]
     }
   }
 }
@@ -303,11 +303,12 @@ function moves (): Case[] {
         const label = (data.texts as JsonObject[]).find(t => t.id === 't-ArLabel001')!
         const bed = (data.items as JsonObject[]).find(t => t.id === 'i-ArBed00001')!
         check(door.position === 1.3 && door.width === 0.8, `the door: ${show(door)}`)
-        check(jsonEqual((label.attachment as JsonObject).params, { x: 0.15, y: 0.2 }), `the text's params: ${show(label.attachment)}`)
+        check(jsonEqual((label.attachment as JsonObject).params, { x: 0.15005, y: 0.2 }), `the text's params: ${show(label.attachment)}`)
         check(jsonEqual(r.simpledraw.drawingOrigin, original.drawingOrigin), `the drawing origin: ${show(r.simpledraw.drawingOrigin)}`)
         // The text sits where SimpleDraw's load puts it, at the moved bed plus the
-        // offset: the move never rounds the two apart.
-        check(label.x === (bed.x as number) + 0.15 && label.y === (bed.y as number) + 0.2, `text ${show([label.x, label.y])}, bed ${show([bed.x, bed.y])}`)
+        // offset: the move never rounds the two apart (rounded alone, the text's
+        // 0.18339 would be 0.1834, not the bed's 0.0333 plus 0.15005).
+        check(label.x === (bed.x as number) + 0.15005 && label.y === (bed.y as number) + 0.2, `text ${show([label.x, label.y])}, bed ${show([bed.x, bed.y])}`)
         check(bed.x === 0.0333 && bed.y === 0.0112, `the bed moved to ${show([bed.x, bed.y])}`)
         c.count(1)
       }
@@ -317,6 +318,25 @@ function moves (): Case[] {
 
 function others (): Case[] {
   return [
+    {
+      // Two levels whose own offsets place them touching, sharing an edge but no
+      // area, are apart (M§20.1): each keeps its offset and is named. Ground's wall
+      // spans x 0 to 4, y -0.1 to 0.1; First's, offset 4, x 4 to 8. Offset 3.9 makes
+      // them overlap by 0.1 m: side by side instead.
+      id: 'arrange/levels-touching',
+      run (c) {
+        const file = (dx: number): JsonObject => box({
+          levels: [{ id: 'g', name: 'Ground' }, { id: 'f', name: 'First', elevation: 2.7, offset: [dx, 0] }],
+          walls: [wall('w1', [0, 0], [4, 0]), wall('w2', [0, 0], [4, 0], { level: 'f' })]
+        })
+        const keys = (r: ImportResult): string[] => (r.ok ? [...new Set(r.notes.lines.filter(l => l.list === 'levels').map(l => l.key))].sort() : [])
+        const touching = importOfp(file(4))
+        const over = importOfp(file(3.9))
+        check(show(keys(touching)) === show(['level-names', 'levels']), `touching: ${show(keys(touching))}`)
+        check(show(keys(over)) === show(['levels', 'levels-side-by-side']), `overlapping by 0.1 m: ${show(keys(over))}`)
+        c.count(2)
+      }
+    },
     {
       // SimpleDraw's own head-to-head corner, exported and read back: its twist is
       // its own drawing, so nothing is flipped, and nothing is reported.

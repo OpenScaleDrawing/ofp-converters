@@ -1,4 +1,7 @@
 {
+  "arrange/levels-touching": {
+    "from": 13
+  },
   "arrange/move-corner/editor": {
     "from": 13
   },

@@ -11,6 +11,7 @@ import { importOfp } from '../../src/simpledraw/import/index.ts'
 import { readsOf, residueNamesOf } from '../../src/simpledraw/import/rebuild.ts'
 import { repairOfp } from '../../src/simpledraw/import/repair.ts'
 import { fingerprint } from '../../src/simpledraw/fingerprint.ts'
+import { wallJoins } from '../../src/simpledraw/sections/joins.ts'
 import { itemContext } from '../../src/simpledraw/sections/items.ts'
 import { isJsonObject, jsonEqual, type Json, type JsonObject } from '../../src/util/json.ts'
 
@@ -775,12 +776,33 @@ export default function suite (): Case[] {
         const few = grid(600)
         const many = grid(2400)
         check(many.ms < 8 * Math.max(few.ms, 50), `600 walls took ${few.ms.toFixed(0)} ms, 2400 took ${many.ms.toFixed(0)} ms`)
+        // The join finder alone, on SimpleDraw's own walls, none sharing a point.
+        const finder = (n: number): number => {
+          const points: JsonObject[] = []
+          const walls: JsonObject[] = []
+          for (let i = 0; i < n; i++) {
+            const [x, y] = [(i % 100) * 3, Math.floor(i / 100) * 3]
+            points.push({ id: `p-a${i}`, type: 'point', x, y }, { id: `p-b${i}`, type: 'point', x: x + 2, y })
+            walls.push({ id: `l-${i}`, type: 'line', start: `p-a${i}`, end: `p-b${i}`, lineType: 'internalWall', outsideWidth: 0.1, insideWidth: 0.1 })
+          }
+          const t = performance.now()
+          wallJoins({ data: { points, lines: walls } })
+          return performance.now() - t
+        }
+        const small = finder(2000)
+        const large = finder(8000)
+        check(large < 8 * Math.max(small, 20), `the join finder took ${small.toFixed(0)} ms for 2000 walls, ${large.toFixed(0)} ms for 8000`)
         // Within the join limit the ends move to where the walls' lines cross; beyond
         // it they stay apart.
         same('a corner 0.3 m apart', lines([w('a', [0, 0], [4, 0]), w('b', [4, 0.3], [4, 3], [{ at: 'start', to: 'a', toEnd: 'end' }])], 'a corner apart'), { 'corner-joined': ['b'] })
         same('a corner both walls state', lines([w('a', [0, 0], [4, 0], [{ at: 'end', to: 'b', toEnd: 'start' }]), w('b', [4, 0.3], [4, 3], [{ at: 'start', to: 'a', toEnd: 'end' }])], 'a corner stated twice'), { 'corner-joined': ['a'] })
         same('a corner 0.6 m apart', lines([w('a', [0, 0], [4, 0]), w('b', [4, 0.6], [4, 3], [{ at: 'start', to: 'a', toEnd: 'end' }])], 'a corner too far apart'), { 'corner-too-far': ['b'] })
         same('a corner both walls state, 0.6 m apart', lines([w('a', [0, 0], [4, 0], [{ at: 'end', to: 'b', toEnd: 'start' }]), w('b', [4, 0.6], [4, 3], [{ at: 'start', to: 'a', toEnd: 'end' }])], 'a corner stated twice, too far'), { 'corner-too-far': ['a'] })
+        // Collinear walls meet at the midpoint of their two ends: joined, on one point.
+        same('collinear walls 0.2 m apart', lines([w('a', [0, 0], [4, 0]), w('b', [4.2, 0], [8, 0], [{ at: 'start', to: 'a', toEnd: 'end' }])], 'collinear walls apart'), { 'corner-joined': ['b'] })
+        // An end a corner also names is mitred with its partner, never moved onto the
+        // T's wall, however far short of it: SimpleDraw draws that T unjoined.
+        same('a corner end 0.3 m short of a T', lines([w('a', [0, 0], [4, 0]), w('b', [2, 0.4], [2, 3], [{ at: 'start', to: 'a' }]), w('c', [2, 0.4], [-1, 0.4], [{ at: 'start', to: 'b', toEnd: 'start' }])], 'a corner end short of a T'), { 't-unjoined': ['b'] })
         same('a T 0.1 m from the wall\'s line', lines([w('a', [0, 0], [4, 0]), w('b', [2, 0.1], [2, 3], [{ at: 'start', to: 'a' }])], 'a T'), {})
         same('a T 0.8 m short', lines([w('a', [0, 0], [4, 0]), w('b', [2, 0.8], [2, 3], [{ at: 'start', to: 'a' }])], 'a short T'), { 't-unjoined': ['b'] })
         same('three walls at a corner', lines([w('a', [0, 0], [4, 0]), w('b', [4, 0], [4, 3], [{ at: 'start', to: 'a', toEnd: 'end' }]), w('c', [4, 0], [8, 2], [{ at: 'start', to: 'a', toEnd: 'end' }])], 'three walls'), { 'three-walls': ['a', 'b', 'c'] })
