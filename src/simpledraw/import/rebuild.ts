@@ -585,7 +585,9 @@ interface WallEnd { s: Source, end: End, at: [number, number], name?: string, po
 // first.
 function connectionLines (sources: readonly Source[], elements: ById, lineOf: ReadonlyMap<Source, string>, ends: readonly WallEnd[], foreign: (s: Source) => boolean): [string, Source][] {
   const walls = sources.filter(s => s.list === 'walls')
-  if (walls.length === 0) return []
+  // With no connection stated, there is nothing to compare, and SimpleDraw's join
+  // finder, which pairs every end with every other, need not run.
+  if (!walls.some(s => Array.isArray(s.el.connections) && s.el.connections.length > 0)) return []
   const all = Object.values(elements)
   const joins = wallJoins({ data: { points: all.filter(e => e.type === 'point'), lines: all.filter(e => e.type === 'line') } })
   const corner = (a: string, ae: End, b: string, be: End): string => [`${a}:${ae}`, `${b}:${be}`].sort().join('|')
@@ -595,6 +597,9 @@ function connectionLines (sources: readonly Source[], elements: ById, lineOf: Re
   for (const s of walls) if (!firstById.has(s.id)) firstById.set(s.id, s)
   const byEnd = new Map(ends.map(e => [`${e.s.by}:${e.end}`, e]))
   const endOf = (s: Source, end: End): WallEnd => byEnd.get(`${s.by}:${end}`)!
+  // The walls with an end in each group of ends.
+  const meeting = new Map<number, Set<Source>>()
+  for (const e of ends) if (e.s.list === 'walls') meeting.set(e.group, (meeting.get(e.group) ?? new Set()).add(e.s))
   const out: [string, Source][] = []
   const seen = new Set<string>()
   const cutSquare = new Set<Source>()
@@ -620,8 +625,8 @@ function connectionLines (sources: readonly Source[], elements: ById, lineOf: Re
       }
       const group = endOf(s, c.at).group
       if (group !== endOf(other, c.toEnd).group) { out.push(['corner-too-far', s]); continue }
-      const meeting = new Set(ends.filter(e => e.group === group && e.s.list === 'walls').map(e => e.s))
-      if (meeting.size >= 3) for (const w of meeting) if (!cutSquare.has(w)) { cutSquare.add(w); out.push(['three-walls', w]) }
+      const met = meeting.get(group) ?? new Set<Source>()
+      if (met.size >= 3) for (const w of met) if (!cutSquare.has(w)) { cutSquare.add(w); out.push(['three-walls', w]) }
     }
   }
   return out
