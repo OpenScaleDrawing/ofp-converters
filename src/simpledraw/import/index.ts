@@ -47,6 +47,10 @@ export function importOfp (input: string | Uint8Array | JsonObject, options: Imp
   try {
     rebuilt = rebuild(read, { stairPattern: options.stairPattern, repairs: options.repairs })
   } catch (e) {
+    if (e instanceof OfpRefusedError) {
+      const report = refusedImportReport(e.refusal, names)
+      return { ok: false, reason: printable(e.message), report, reportText: formatReport(report) }
+    }
     if (!(e instanceof RepairsUnsettledError)) throw e
     const report = refusedImportReport({ kind: 'unsettled', reason: e.message }, names)
     return { ok: false, reason: printable(`converter bug: ${e.message}`), report, reportText: formatReport(report) }

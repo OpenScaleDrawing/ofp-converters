@@ -94,7 +94,7 @@ export const IMPORT_KINDS: readonly ImportKind[] = [
   element('reference-missing', R, 'reference to an element that does not exist, read as absent', 'references to an element that does not exist, read as absent'),
   element('connection-to-itself', R, '{noun} connected to itself, the connection ignored', '{noun} connected to themselves, those connections ignored'),
   element('head-lowered', R, 'opening whose head is above its wall\'s top, lowered to it', 'openings whose head is above their wall\'s top, lowered to it'),
-  element('head-dropped', R, 'opening whose sill is at or above its wall\'s top, dropped', 'openings whose sill is at or above their wall\'s top, dropped'),
+  element('head-dropped', R, 'opening whose sill is at or within 0.1 mm of its wall\'s top, dropped', 'openings whose sills are at or within 0.1 mm of their walls\' tops, dropped'),
   element('unknown-item-type', R, 'item of a type OFP 0.0.1 does not define, read as other', 'items of a type OFP 0.0.1 does not define, read as other'),
   element('unknown-opening-kind', R, 'opening of a kind OFP 0.0.1 does not define, read as a doorway', 'openings of a kind OFP 0.0.1 does not define, read as a doorway'),
   element('unknown-operation', R, 'opening with an operation OFP 0.0.1 does not define, drawn closed', 'openings with an operation OFP 0.0.1 does not define, drawn closed'),

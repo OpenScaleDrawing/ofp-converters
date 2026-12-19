@@ -373,7 +373,9 @@ function found (notes: RebuildNotes, asRead: JsonObject): Found[] {
       case 'extensions':
         if (t.length === 1) wrongType('extensions')
         else if (t[1] === 'simpledraw') add({ key: 'entries-ignored', ids: [], count: 1 })
-        else if (!isJsonObject((asRead.extensions as JsonObject)[t[1]])) wrongType(`extensions.${t[1]}`)
+        // A namespace that is not one plain name (`x.y`) is quoted, so it cannot be
+        // read as two keys.
+        else if (!isJsonObject((asRead.extensions as JsonObject)[t[1]])) wrongType(/^[A-Za-z0-9_-]+$/.test(t[1]) ? `extensions.${t[1]}` : `extensions[${JSON.stringify(t[1])}]`)
         else extensions.push(t[1])
         break
       default:

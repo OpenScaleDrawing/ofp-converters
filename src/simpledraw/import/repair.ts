@@ -29,6 +29,7 @@
 import { ELEMENT_DEFS, checkOfp, ofpSchema, ringIssues, validateAt, validateElement } from '../../ofp/checks.ts'
 import { clone, isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
 import { roundLength } from '../../util/round.ts'
+import { OfpRefusedError } from './read.ts'
 import { FIRST_ID_ORDER } from '../landed.ts'
 
 // What a repair found, for the report: its kind's key in the report's table, the
@@ -514,9 +515,18 @@ class Repairer {
           const kept = notSelf.filter(c => !isJsonObject(c) || resolves(c.to, ['walls', 'separators'], list, i) === 'ok')
           if (kept.length < notSelf.length) {
             el.connections = kept
-            this.note('reference-missing', [this.ref(list, i)])
+            // The line counts references: one for each connection dropped whose wall
+            // does not exist. One naming an element of another kind is on its own line.
+            const missing = notSelf.filter(c => isJsonObject(c) && (!isString(c.to) || !first.has(c.to))).length
+            for (let k = 0; k < missing; k++) this.note('reference-missing', [this.ref(list, i)])
             changed = true
           }
+        }
+        // A derived list of levels naming one that is not a level is a stale hint:
+        // derived values are not read or reported, so it is read as absent, unsaid.
+        if (isJsonObject(el.derived) && Array.isArray(el.derived.levels) && el.derived.levels.some(l => !isString(l) || first.get(l) !== 'levels')) {
+          delete el.derived.levels
+          changed = true
         }
         if (list === 'openings' && resolves(el.wall, ['walls'], list, i) === 'missing') {
           this.drop(list, i, 'opening-no-wall', 'its wall does not exist', { noun: false })
@@ -723,8 +733,14 @@ class Repairer {
       const height = isNumber(o.height) ? o.height : window ? 1.2 : o.kind === 'gate' ? Math.min(2.0, top) : 2.0
       if (sill + height <= top + HEAD_EPSILON) continue
       const lowered = loweredHeight(top, sill)
+      // A top so high that a step of 0.0001 m is lost in its rounding cannot be
+      // reached by lowering: a value the converter cannot carry.
+      if (lowered > 0 && sill + lowered > top + HEAD_EPSILON) {
+        const id = isString(wall.id) ? wall.id : ''
+        throw new OfpRefusedError(`wall ${id}'s top is too high to lower an opening's head to`, { kind: 'value', reason: `wall ${id}'s top, too high to lower an opening's head to` })
+      }
       if (lowered <= 0) {
-        this.drop('openings', i, 'head-dropped', 'its sill is at or above its wall\'s top', { noun: false })
+        this.drop('openings', i, 'head-dropped', 'its sill is at or within 0.1 mm of its wall\'s top', { noun: false })
       } else {
         o.height = lowered
         this.note('head-lowered', [this.ref('openings', i)])

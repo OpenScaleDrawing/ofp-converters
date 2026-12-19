@@ -876,7 +876,13 @@ export default function suite (s: SuiteContext): Case[] {
       // Characters that draw nothing or reorder the text: each edge of each range.
       const hidden = '\u200b\u200f\u202a\u202e\u2060\u2069\ufeff'
       check(printable(`x${hidden}y`) === 'x\\u200b\\u200f\\u202a\\u202e\\u2060\\u2069\\ufeffy', `printable, hidden: ${show(printable(`x${hidden}y`))}`)
-      check(printable('\u200a\u2010\u2029\u202f\u205f\u206a') === '\u200a\u2010\\u2029\u202f\u205f\u206a', `printable, beside the ranges: ${show(printable('\u200a\u2010\u2029\u202f\u205f\u206a'))}`)
+      check(printable('\u200a\u2010\u2029\u202f\u205f') === '\u200a\u2010\\u2029\u202f\u205f', `printable, beside the ranges: ${show(printable('\u200a\u2010\u2029\u202f\u205f'))}`)
+      // Every other format character too: the Arabic letter mark, the soft hyphen,
+      // the Mongolian vowel separator, the deprecated format controls, and a tag
+      // character outside the BMP, written as its two halves. A variation selector
+      // (a mark, not a format character) and an emoji are left as they are.
+      const format = 'a\u061cb\u00adc\u180ed\u206ae\u206ff\u{e0041}g\ufe0fh'
+      check(printable(format) === 'a\\u061cb\\u00adc\\u180ed\\u206ae\\u206ff\\udb40\\udc41g\ufe0fh', `printable, format characters: ${show(printable(format))}`)
       const forged = '\n\nRepaired\n  The file is fine'
       const doc = ofpFile({
         openfloorplan: `9${forged}`,

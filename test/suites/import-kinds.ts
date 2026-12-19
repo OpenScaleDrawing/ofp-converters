@@ -257,7 +257,13 @@ export default function suite (): Case[] {
           const r = importOfp(ofpFile({ walls: [wall({ height: h })], openings: [opening({ kind: 'door', height: 3 })] }))
           check(r.ok, `a wall ${h} m tall: the import failed: ${r.ok ? '' : r.reason}`)
         }
-        c.count(11)
+        // A top of 1e12 m, where a step of 0.0001 m is lost in the rounding, cannot be
+        // lowered to: refused as a value the converter cannot carry, not as a
+        // converter bug. A door, with no sill, on the same wall needs no lowering.
+        const tall = importOfp(ofpFile({ walls: [wall({ height: 1e12 })], openings: [opening({ kind: 'window', sillHeight: 0.0127, height: 1e12 })] }))
+        check(!tall.ok && tall.reportText.includes('The file holds a value the converter cannot carry (wall w-1\'s top, too high to lower an opening\'s head to); no SimpleDraw file was written'), `a wall 1e12 m tall: ${tall.reportText}`)
+        check(importOfp(ofpFile({ walls: [wall({ height: 1e12 })], openings: [opening({ kind: 'door', height: 3 })] })).ok, 'a door on a wall 1e12 m tall was refused')
+        c.count(13)
       }
     },
     {
@@ -294,12 +300,17 @@ export default function suite (): Case[] {
         const r = importOfp(ofpFile({
           walls: [
             { id: 'w-1', start: [0, 0], end: [4, 0], leftWidth: 0.1, rightWidth: 0.1, material: { material: 5 }, leftFinish: { color: 7 } },
-            { id: 'w-2', start: [0, 3], end: [4, 3], leftWidth: 0.1, rightWidth: 0.1, connections: [{ at: 'start', to: 'o-1' }, { at: 'end', to: 'o-1' }] }
+            { id: 'w-2', start: [0, 3], end: [4, 3], leftWidth: 0.1, rightWidth: 0.1, connections: [{ at: 'start', to: 'o-1' }, { at: 'end', to: 'o-1' }] },
+            // Two connections to walls that do not exist: two references. A derived
+            // list of levels naming none the file has is a stale hint, read as
+            // absent with no line and no problem.
+            { id: 'w-3', start: [0, 6], end: [4, 6], leftWidth: 0.1, rightWidth: 0.1, connections: [{ at: 'start', to: 'gone' }, { at: 'end', to: 'gone-too' }], derived: { levels: ['nowhere'] } }
           ],
           openings: [{ id: 'o-1', wall: 'w-1', kind: 'door', position: 1, width: 0.8 }],
           stairs: [
             { id: 's-1', from: 'nowhere', to: 'nowhere', start: [0, 5], direction: 0, width: 1, segments },
-            { id: 's-2', to: 'nowhere', rise: 2.6, start: [3, 5], direction: 0, width: 1, segments }
+            { id: 's-2', to: 'nowhere', rise: 2.6, start: [3, 5], direction: 0, width: 1, segments },
+            { id: 's-3', rise: 2.6, start: [6, 5], direction: 0, width: 1, segments, treadFinish: { color: 8 }, from: { stair: 7 } }
           ]
         }))
         if (!r.ok) fail(`the import failed: ${r.reason}`)
@@ -309,9 +320,14 @@ export default function suite (): Case[] {
           '2 references to an element of the wrong type, treated as missing: w-2 w-2',
           '1 element names a level that does not exist, read as on the first level: s-1',
           '1 staircase arriving at a level that does not exist, read as having no stated rise: s-1',
-          '1 staircase arriving at a level that does not exist, read as rising by its own rise: s-2'
+          '1 staircase arriving at a level that does not exist, read as rising by its own rise: s-2',
+          // One element with two invalid parts: a line for each part.
+          '1 staircase with an invalid finish, the finish dropped: s-3',
+          '1 staircase with an invalid start, the start dropped: s-3',
+          '2 references to an element that does not exist, read as absent: w-3 w-3'
         ]) check(block.includes(want), `no line ${show(want)} in ${show(block)}`)
-        c.count(5)
+        same('problems', r.notes.problems, [])
+        c.count(9)
       }
     },
     {
@@ -324,7 +340,10 @@ export default function suite (): Case[] {
         same('problems', r.notes.problems, [])
         same('repaired', r.report.sections.find(x => x.title === 'Repaired')?.lines.map(l => l.text), ['The file\'s extensions.other is not a value OFP 0.0.1 allows there; read as absent'])
         same('lost', r.report.sections.find(x => x.title === 'Lost')?.lines.map(l => l.text), ['The file\'s extensions from other tools (kept)'])
-        c.count(3)
+        // A namespace with a dot is quoted, so it is not read as two keys.
+        const dotted = importOfp(ofpFile({ walls: [{ id: 'w-1', start: [0, 0], end: [4, 0], leftWidth: 0.1, rightWidth: 0.1 }], extensions: { 'x.y': 5 } }))
+        same('a dotted namespace', dotted.report.sections.find(x => x.title === 'Repaired')?.lines.map(l => l.text), ['The file\'s extensions["x.y"] is not a value OFP 0.0.1 allows there; read as absent'])
+        c.count(4)
       }
     },
     {
@@ -340,7 +359,12 @@ export default function suite (): Case[] {
           check(!r.ok, `${n + 2} deep was imported`)
           same(`${n + 2} deep`, r.report.sections.map(x => [x.title, x.lines.map(l => l.text)]), [['Refused', ['The file holds a value the converter cannot carry (values nested more than 256 deep); no SimpleDraw file was written']]])
         }
-        c.count(3)
+        // The same, handed over as an object rather than text.
+        let deep: Json = []
+        for (let k = 1; k < 100000; k++) deep = [deep]
+        const asObject = importOfp({ openfloorplan: '0.0.1', metadata: { x: deep } })
+        same('100002 deep, as an object', asObject.report.sections.map(x => [x.title, x.lines.map(l => l.text)]), [['Refused', ['The file holds a value the converter cannot carry (values nested more than 256 deep); no SimpleDraw file was written']]])
+        c.count(4)
       }
     },
     {
@@ -390,7 +414,12 @@ export default function suite (): Case[] {
         // A type SimpleDraw has none for: drawn as a labelled outline, like any other
         // tool's item of that type, not held back as SimpleDraw's own.
         same('made other', run('other', 'coffeeTable'), ['oblong', [item.id]])
-        c.count(6)
+        // An item of a SimpleDraw type OFP has none for, written as `other`, that
+        // another tool made a bed, with no residue: the type wins, and it is listed.
+        const symbol = importOfp(ofpFile({ items: [{ id: 'i-1', type: 'bed', vendor: 'simpledraw', catalogId: 'electricalSocket', position: [1, 1], width: 1, depth: 2 }] }))
+        if (!symbol.ok) fail(`the retyped symbol: the import failed: ${symbol.reason}`)
+        same('a SimpleDraw-only type made a bed', [((symbol.simpledraw.data as JsonObject).items as JsonObject[]).map(x => x.itemType), symbol.notes.changed], [['bed'], ['i-1']])
+        c.count(7)
       }
     },
     {
@@ -501,7 +530,13 @@ export default function suite (): Case[] {
           'The converter could not finish repairing the file (its repairs were still finding something after 2 passes); no SimpleDraw file was written')
         same('a pass that changes nothing', refused(importOfp(doc, { repairs: { extraPass: () => true } })),
           'The converter could not finish repairing the file (a pass of its repairs found the same thing to repair again); no SimpleDraw file was written')
-        c.count(3)
+        // A cascade far longer than three passes is a file, not a bug: 40 labels, each
+        // attached to the one before and the first to an element that does not exist,
+        // drop one a pass, and the file imports.
+        const chain = ofpFile({ labels: Array.from({ length: 40 }, (_, i) => ({ id: `la-${i}`, text: 'x', size: 0.3, attachment: { element: i === 0 ? 'gone' : `la-${i - 1}` } })) })
+        const cascade = importOfp(chain)
+        same('a chain of 40 labels', cascade.ok ? cascade.notes.droppedElements.length : cascade.reportText, 40)
+        c.count(4)
       }
     },
     {
@@ -549,10 +584,12 @@ export default function suite (): Case[] {
       }
     },
     {
-      // A name or style SimpleDraw does not keep: on a separator, a floor opening and
-      // an opening, both; on an item, its style (its name is kept). A style that is
-      // empty, holds only OFP's default dash, or only properties OFP does not define
-      // says nothing.
+      // A name or style SimpleDraw does not keep: on a separator, a floor opening, an
+      // opening and a staircase, both; on an item and a room, its style (their names
+      // are kept); on a wall, its style beyond its stroke; on a label, beyond its
+      // fill. A separator's dash is not listed, as it is drawn dashed whatever its
+      // dash and its own line says so. A style that is empty, holds only OFP's
+      // default dash, or only properties OFP does not define says nothing.
       id: 'import-kinds/name-and-style',
       run (c) {
         const style = { stroke: '#ff0000', dash: 'dotted' }
@@ -561,11 +598,19 @@ export default function suite (): Case[] {
           separators: [{ id: 's-n', start: [0, 3], end: [4, 3], name: 'Edge' }, { id: 's-s', start: [0, 4], end: [4, 4], style }, { id: 's-e', start: [0, 5], end: [4, 5], style: {} }, { id: 's-d', start: [0, 6], end: [4, 6], style: { dash: 'solid', hatch: 'x' } }, { id: 's-w', start: [0, 7], end: [4, 7], style: { width: 0.01 } }],
           openings: [{ id: 'o-n', wall: 'w-1', kind: 'door', position: 1, width: 0.8, name: 'Front' }, { id: 'o-s', wall: 'w-1', kind: 'window', position: 3, width: 0.8, style }],
           floorOpenings: [{ id: 'f-ns', polygon: { outer: [[5, 5], [6, 5], [6, 6], [5, 6]] }, name: 'Void', style }],
-          items: [{ id: 'i-ns', type: 'bed', position: [8, 8], width: 1, depth: 2, name: 'Bed', style }]
+          items: [{ id: 'i-ns', type: 'bed', position: [8, 8], width: 1, depth: 2, name: 'Bed', style }],
+          stairs: [{ id: 'st-ns', rise: 2.6, start: [10, 0], direction: 0, width: 1, segments: [{ type: 'flight', risers: 10, length: 2.5 }], name: 'Main', style }],
+          rooms: [{ id: 'r-s', point: [2, 2], name: 'Hall', style: { fill: '#00ff00' } }],
+          labels: [{ id: 'la-f', text: 'A', size: 0.3, position: [1, 9], style: { fill: '#0000ff' } }, { id: 'la-s', text: 'B', size: 0.3, position: [2, 9], style: { stroke: '#0000ff' } }]
         }), 'names and styles')
-        same('names', r.lines.get('element-name'), ['s-n', 'o-n', 'f-ns'])
-        same('styles', r.lines.get('element-style'), ['s-s', 's-w', 'o-s', 'f-ns', 'i-ns'])
-        c.count(2)
+        const dotted = imported(ofpFile({
+          walls: [{ id: 'w-1', start: [0, 0], end: [4, 0], leftWidth: 0.1, rightWidth: 0.1, style: { stroke: '#ff0000' } }],
+          separators: [{ id: 's-dot', start: [0, 3], end: [4, 3], style: { dash: 'dotted' } }]
+        }), 'a dotted separator')
+        same('names', [...(r.lines.get('element-name') ?? [])].sort(), ['f-ns', 'o-n', 's-n', 'st-ns'])
+        same('styles', [...(r.lines.get('element-style') ?? [])].sort(), ['f-ns', 'i-ns', 'la-s', 'o-s', 'r-s', 's-s', 's-w', 'st-ns', 'w-1'])
+        same('a dotted separator, and a wall with a stroke', dotted.lines.get('element-style'), undefined)
+        c.count(3)
       }
     },
     {

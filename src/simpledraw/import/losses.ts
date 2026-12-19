@@ -26,12 +26,13 @@ function common (el: JsonObject): string[] {
   return out
 }
 
-// A name or a style on a kind whose rebuild keeps neither. A style says something
-// only in the properties OFP defines for it, and a solid dash is its default.
+// A name, or a style beyond the properties a kind's rebuild keeps (`kept`), on a
+// kind whose rebuild keeps neither. A style says something only in the properties
+// OFP defines for it, and a solid dash is its default.
 const named = (el: JsonObject): string[] => (typeof el.name === 'string' ? ['element-name'] : [])
-const styled = (el: JsonObject): string[] => {
+const styled = (el: JsonObject, kept: readonly string[] = []): string[] => {
   const st = isJsonObject(el.style) ? el.style : {}
-  const says = ['stroke', 'fill', 'width'].some(p => Object.hasOwn(st, p)) || (Object.hasOwn(st, 'dash') && st.dash !== 'solid')
+  const says = ['stroke', 'fill', 'width'].some(p => !kept.includes(p) && Object.hasOwn(st, p)) || (!kept.includes('dash') && Object.hasOwn(st, 'dash') && st.dash !== 'solid')
   return says ? ['element-style'] : []
 }
 
@@ -40,6 +41,8 @@ function wall (el: JsonObject, doc: JsonObject): string[] {
   if (Math.abs(wallHeight(el, doc) - SIMPLEDRAW_WALL_HEIGHT) > 0.00005) out.push('wall-height')
   if (['material', 'leftFinish', 'rightFinish'].some(p => Object.hasOwn(el, p))) out.push('wall-material')
   if (el.construction === 'open') out.push('wall-open')
+  // SimpleDraw keeps a wall's stroke, as its colour.
+  out.push(...styled(el, ['stroke']))
   return out
 }
 
@@ -73,7 +76,8 @@ function item (el: JsonObject): string[] {
 // A staircase's structure finish, and its treads' material: SimpleDraw keeps only
 // the treads' colour.
 function stair (el: JsonObject): string[] {
-  return el.finish !== undefined || (isJsonObject(el.treadFinish) && Object.hasOwn(el.treadFinish, 'material')) ? ['stair-finish'] : []
+  const out = el.finish !== undefined || (isJsonObject(el.treadFinish) && Object.hasOwn(el.treadFinish, 'material')) ? ['stair-finish'] : []
+  return [...out, ...named(el), ...styled(el)]
 }
 
 // The keys of the lines an element of a list converted by the rebuild is
@@ -87,6 +91,14 @@ export function lossesOf (list: string, el: JsonObject, doc: JsonObject): string
         ? item(el)
         : list === 'stairs'
           ? stair(el)
-          : list === 'separators' || list === 'floorOpenings' ? [...named(el), ...styled(el)] : []
+          // A separator is drawn dashed whatever its dash, which its own line says;
+          // a label keeps its fill, as its text's colour; a room keeps its name.
+          : list === 'separators'
+            ? [...named(el), ...styled(el, ['dash'])]
+            : list === 'floorOpenings'
+              ? [...named(el), ...styled(el)]
+              : list === 'labels'
+                ? styled(el, ['fill'])
+                : list === 'rooms' ? styled(el) : []
   return [...own, ...common(el)]
 }
