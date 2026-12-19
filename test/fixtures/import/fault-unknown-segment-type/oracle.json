@@ -85,5 +85,5 @@
     7,
     6
   ],
-  "report": "\nRepaired\n  1 staircase with a segment of a type OFP 0.0.1 does not define, the segment dropped\n      s1\n\nLost\n  Nothing.\n\nChanged to fit SimpleDraw\n  Drawing moved by (-2, -1.5) to centre it on SimpleDraw's canvas\n"
+  "report": "\nRepaired\n  1 staircase with a segment of a type OFP 0.0.1 does not define, the segment dropped\n      s1\n\nLost\n  Nothing.\n\nChanged to fit SimpleDraw\n  Drawing moved by (-2, -1.5) to centre it on SimpleDraw's canvas\n  2 elements drawn in a different order where they overlap\n      w3\n      s1\n"
 }

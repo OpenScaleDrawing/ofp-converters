@@ -9,3 +9,6 @@ Changed to fit SimpleDraw
   Drawing moved by (-2, -1.5) to centre it on SimpleDraw's canvas
   1 staircase whose top riser SimpleDraw's 3D view does not draw
       s1
+  2 elements drawn in a different order where they overlap
+      w3
+      s1

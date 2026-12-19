@@ -133,8 +133,12 @@
       "/length": 0.8,
       "/itemAttributes/lineWidth": 0.01,
       "/itemAttributes/strokeColor": "#000000",
-      "/itemAttributes/strokeStyle": "solid",
-      "/itemAttributes/fillColor": "#888888",
+      "/itemAttributes/strokeStyle": {
+        "absent": true
+      },
+      "/itemAttributes/fillColor": {
+        "absent": true
+      },
       "/itemAttributes/fillOpacity": 0
     },
     "t-vPJVIdz5m_": {

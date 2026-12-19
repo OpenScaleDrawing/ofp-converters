@@ -528,8 +528,12 @@
       },
       "/itemAttributes/lineWidth": 0.01,
       "/itemAttributes/strokeColor": "#000000",
-      "/itemAttributes/strokeStyle": "solid",
-      "/itemAttributes/fillColor": "#888888",
+      "/itemAttributes/strokeStyle": {
+        "absent": true
+      },
+      "/itemAttributes/fillColor": {
+        "absent": true
+      },
       "/itemAttributes/fillOpacity": 0
     },
     "i-liv-sofa-n": {
@@ -620,8 +624,12 @@
     "i-Fyr3pmz8wP": {
       "/itemAttributes/lineWidth": 0.01,
       "/itemAttributes/strokeColor": "#000000",
-      "/itemAttributes/strokeStyle": "solid",
-      "/itemAttributes/fillColor": "#888888",
+      "/itemAttributes/strokeStyle": {
+        "absent": true
+      },
+      "/itemAttributes/fillColor": {
+        "absent": true
+      },
       "/itemAttributes/fillOpacity": 0,
       "/itemType": "oblong",
       "/x": {
@@ -666,8 +674,12 @@
     "i-dGJDGdAEU2": {
       "/itemAttributes/lineWidth": 0.01,
       "/itemAttributes/strokeColor": "#000000",
-      "/itemAttributes/strokeStyle": "solid",
-      "/itemAttributes/fillColor": "#888888",
+      "/itemAttributes/strokeStyle": {
+        "absent": true
+      },
+      "/itemAttributes/fillColor": {
+        "absent": true
+      },
       "/itemAttributes/fillOpacity": 0,
       "/itemType": "oblong",
       "/x": {
@@ -746,8 +758,12 @@
     "i-fCYs9eIjhq": {
       "/itemAttributes/lineWidth": 0.01,
       "/itemAttributes/strokeColor": "#000000",
-      "/itemAttributes/strokeStyle": "solid",
-      "/itemAttributes/fillColor": "#888888",
+      "/itemAttributes/strokeStyle": {
+        "absent": true
+      },
+      "/itemAttributes/fillColor": {
+        "absent": true
+      },
       "/itemAttributes/fillOpacity": 0,
       "/itemAttributes/outlinePosition": "inside",
       "/itemType": "ellipse",
@@ -1016,8 +1032,12 @@
     "i-kok-chair1": {
       "/itemAttributes/lineWidth": 0.01,
       "/itemAttributes/strokeColor": "#000000",
-      "/itemAttributes/strokeStyle": "solid",
-      "/itemAttributes/fillColor": "#888888",
+      "/itemAttributes/strokeStyle": {
+        "absent": true
+      },
+      "/itemAttributes/fillColor": {
+        "absent": true
+      },
       "/itemAttributes/fillOpacity": 0,
       "/itemType": "oblong",
       "/x": {
@@ -1062,8 +1082,12 @@
     "i-kok-chair2": {
       "/itemAttributes/lineWidth": 0.01,
       "/itemAttributes/strokeColor": "#000000",
-      "/itemAttributes/strokeStyle": "solid",
-      "/itemAttributes/fillColor": "#888888",
+      "/itemAttributes/strokeStyle": {
+        "absent": true
+      },
+      "/itemAttributes/fillColor": {
+        "absent": true
+      },
       "/itemAttributes/fillOpacity": 0,
       "/itemType": "oblong",
       "/x": {
@@ -1380,5 +1404,5 @@
     9,
     16
   ],
-  "report": "\nRepaired\n  Nothing.\n\nLost\n  6 room uses\n      r-living\n      r-kok\n      r-sovrum\n      r-hall\n      r-bad\n      r-klk\n  1 metadata property (generator)\n\nChanged to fit SimpleDraw\n  Drawing moved by (-3.3, -6.8) to centre it on SimpleDraw's canvas\n  1 opening whose leaves were clamped\n      win-balcony\n  5 items with no SimpleDraw type, drawn as labelled outlines\n      i-liv-rug1\n      i-liv-rug2\n      i-liv-plant\n      i-kok-chair1\n      i-kok-chair2\n  2 kitchen units with no matching worktop, given SimpleDraw's own in 3D\n      i-kok-cab\n      i-kok-sink\n  2 elements drawn in a different order where they overlap\n      w-north\n      a-balkong\n  6 rooms written as texts\n      r-living\n      r-kok\n      r-sovrum\n      r-hall\n      r-bad\n      r-klk\n  1 area written as a shape\n      a-balkong\n"
+  "report": "\nRepaired\n  Nothing.\n\nLost\n  6 room uses\n      r-living\n      r-kok\n      r-sovrum\n      r-hall\n      r-bad\n      r-klk\n  The file's metadata other than its name and description (generator)\n\nChanged to fit SimpleDraw\n  Drawing moved by (-3.3, -6.8) to centre it on SimpleDraw's canvas\n  1 opening whose leaves were clamped\n      win-balcony\n  5 items with no SimpleDraw type, drawn as labelled outlines\n      i-liv-rug1\n      i-liv-rug2\n      i-liv-plant\n      i-kok-chair1\n      i-kok-chair2\n  2 kitchen units with no worktop in the file, given SimpleDraw's worktop\n      i-kok-cab\n      i-kok-sink\n  2 elements drawn in a different order where they overlap\n      w-north\n      a-balkong\n  6 rooms written as texts\n      r-living\n      r-kok\n      r-sovrum\n      r-hall\n      r-bad\n      r-klk\n  1 area written as a shape\n      a-balkong\n"
 }

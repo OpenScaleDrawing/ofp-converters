@@ -93,8 +93,7 @@
         "length": 0.9,
         "itemAttributes": {
           "chairsPerEnd": 0,
-          "chairsPerSide": 0,
-          "height": 0.75
+          "chairsPerSide": 0
         }
       }
     ]

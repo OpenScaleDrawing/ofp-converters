@@ -73,7 +73,9 @@
       "/length": 0.9,
       "/itemAttributes/chairsPerEnd": 0,
       "/itemAttributes/chairsPerSide": 0,
-      "/itemAttributes/height": 0.75
+      "/itemAttributes/height": {
+        "absent": true
+      }
     }
   },
   "move": [
