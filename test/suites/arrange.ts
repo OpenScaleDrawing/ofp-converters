@@ -299,6 +299,19 @@ function rises (): Case[] {
       }
     },
     {
+      // A staircase's name (M§3, `name` ↔ OFP `name`) goes to SimpleDraw as its first
+      // part's and comes back to OFP's core, not to the extension.
+      id: 'arrange/stair-name-round-trip',
+      run (c) {
+        const r = importOfp(box({ walls: [wall('w1', [0, -0.5], [4, -0.5])], stairs: [{ id: 's1', name: 'Main', start: [1, 0], direction: 0, width: 1, rise: 2.4, segments: [{ type: 'flight', risers: 12, length: 2.75 }, { type: 'landing', length: 0.25 }] }] }))
+        if (!r.ok) fail(`the import failed: ${r.reason}`)
+        const back = exporting(r.simpledraw, 'the imported staircase').ofp
+        const st = ((back.stairs ?? []) as JsonObject[])[0]
+        check(st !== undefined && st.name === 'Main' && !JSON.stringify(st.extensions ?? {}).includes('name'), `exported: ${show(st)}`)
+        c.count(1)
+      }
+    },
+    {
       // On a file with levels, a staircase's `baseHeight` is its start above its
       // level's floor (revision 33, item 5): kept, the part's base 0.5, and the rise
       // to f at 3 m is 2.5.

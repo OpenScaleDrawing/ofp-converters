@@ -385,6 +385,8 @@ export function forwardStairs (parts: readonly Part[]): StairCore[] {
     const first = r.parts[0].p
     const b = bottomOf(first)
     const core: JsonObject = { id: first.id }
+    // The staircase's name is its first part's, as the import gives it back.
+    if (typeof first.it.name === 'string') core.name = first.it.name
     const u = under.get(r)
     if (u !== undefined) core.from = { stair: u.run.parts[0].p.id, segment: u.segment }
     const rise = r.parts.length === 1 ? (isOneRiser(first) ? 0 : first.height) : clean(r.parts.reduce((s, x) => s + x.p.height, 0))

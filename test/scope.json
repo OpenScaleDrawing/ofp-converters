@@ -17,6 +17,9 @@
   "arrange/stair-base-on-levels": {
     "from": 13
   },
+  "arrange/stair-name-round-trip": {
+    "from": 13
+  },
   "arrange/stair-on-landing-rise": {
     "from": 13
   },
