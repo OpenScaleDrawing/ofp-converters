@@ -50,6 +50,16 @@ export interface Forward {
   needs: Map<string, string>
 }
 
+// How many entries the export's lookups of a wall's joins have handed over, so a test
+// can show that the work grows with the walls rather than with their square.
+export const joinLookups = { entries: 0 }
+
+function lookUp<T> (index: ReadonlyMap<string, readonly T[]>, key: string): readonly T[] {
+  const found = index.get(key) ?? []
+  joinLookups.entries += found.length
+  return found
+}
+
 const isUnit = (it: JsonObject): boolean => typeof it.itemType === 'string' && UNIT_TYPES.has(it.itemType)
 
 const arr = (file: JsonObject, list: string): JsonObject[] => {
@@ -66,7 +76,11 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
   const joins = wallJoins(view)
   const converted: Converted[] = []
   const listed = new Map<string, Set<string>>()
-  const count = (kind: string, id: string): void => { listed.set(kind, new Set([...(listed.get(kind) ?? []), id])) }
+  const count = (kind: string, id: string): void => {
+    const ids = listed.get(kind)
+    if (ids === undefined) listed.set(kind, new Set([id]))
+    else ids.add(id)
+  }
 
   // Walls of no length, and the points only they use, are kept whole with their
   // doors and windows.
@@ -101,16 +115,29 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
   const mctx = measurementContext(view)
   const linesById = new Map(arr(view, 'lines').map(l => [l.id as string, l]))
   const pointIdOf = (id: string, end: string): Json | undefined => linesById.get(id)?.[end]
+  // The corners other walls state onto each wall end (`<wall id>:<end>`), each as
+  // the stating wall and its own end there, built once: looking them up per end,
+  // rather than scanning every wall's joins, keeps the export linear in the walls.
+  const cornersOnto = new Map<string, { other: string, at: string }[]>()
+  for (const [other, list] of joins.connections) {
+    for (const x of list) {
+      if (x.toEnd === undefined) continue
+      const key = `${x.to}:${x.toEnd}`
+      const at = cornersOnto.get(key)
+      if (at === undefined) cornersOnto.set(key, [{ other, at: x.at }])
+      else at.push({ other, at: x.at })
+    }
+  }
   for (const c of [...converted]) {
     if (c.list !== 'walls') continue
     const id = c.core.id as string
     const line = wallsConverted.get(id)!
     const unsure = (['start', 'end'] as const).some(e => {
-      const own = joins.connections.get(id) ?? []
+      const own = lookUp(joins.connections, id)
       if (own.some(x => x.at === e && x.toEnd === undefined) || joins.unlike.has(`${id}:${e}`)) return true
       const corners = [
         ...own.filter(x => x.at === e && x.toEnd !== undefined).map(x => pointIdOf(x.to, x.toEnd!)),
-        ...[...joins.connections].flatMap(([other, list]) => list.filter(x => x.to === id && x.toEnd === e).map(x => pointIdOf(other, x.at)))
+        ...lookUp(cornersOnto, `${id}:${e}`).map(x => pointIdOf(x.other, x.at))
       ]
       return corners.some(p => p !== line[e])
     })

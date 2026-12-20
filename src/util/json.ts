@@ -21,6 +21,24 @@ export function jsonEqual (a: Json | undefined, b: Json | undefined): boolean {
   return false
 }
 
+// A deep copy of a JSON value, each object's keys in their order, a key
+// `__proto__` kept as a key. Written out rather than `structuredClone`, which is
+// several times slower on a whole drawing and grows faster than the drawing does.
 export function clone<T extends Json> (v: T): T {
-  return structuredClone(v)
+  return copy(v) as T
+}
+
+function copy (v: Json): Json {
+  if (typeof v !== 'object' || v === null) return v
+  if (Array.isArray(v)) {
+    const out: Json[] = new Array(v.length)
+    for (let i = 0; i < v.length; i++) out[i] = copy(v[i])
+    return out
+  }
+  const out: JsonObject = {}
+  for (const k of Object.keys(v)) {
+    if (k === '__proto__') Object.defineProperty(out, k, { value: copy(v[k]), enumerable: true, writable: true, configurable: true })
+    else out[k] = copy(v[k])
+  }
+  return out
 }
