@@ -23,6 +23,7 @@ import { coreHeadAboveWall, openingContext, openingDefault, rebuiltOpeningListed
 import { itemContext, itemDefault } from './sections/items.ts'
 import { heightDrifts, stairDefault } from './sections/stairs.ts'
 import { ELEMENT_DEFS } from '../ofp/checks.ts'
+import { bestEffortHeld, landedOnly } from './best-effort.ts'
 import { fingerprint, type ElementKind } from './fingerprint.ts'
 import { forward, type Forward } from './forward.ts'
 import { isEmpty, residueEntries, type ById } from './residue.ts'
@@ -102,6 +103,10 @@ export interface ExportOptions {
   // Test only: the stair-pattern tolerance every rebuild uses, so a test can show
   // what the residue absorbs when it is 0.
   stairPattern?: number
+  // Convert the kinds this version converts and keep every other element whole for
+  // SimpleDraw, rather than refuse a file holding a kind it does not convert yet.
+  // Off by default. See DESIGN-NOTES.md, "Best-effort export".
+  bestEffort?: boolean
 }
 
 export interface ExportResult {
@@ -310,8 +315,9 @@ function carried (e: Entries, carries: (tokens: readonly string[]) => boolean): 
 export function toOfp (input: string | Json, options: ExportOptions = {}): ExportResult {
   const original = typeof input === 'string' ? parseSimpleDraw(input) : input
   const lv = loadSimpleDraw(original)
+  const bestEffort = options.bestEffort === true
   const unlanded = unlandedSimpleDrawKinds(lv.view)
-  if (unlanded.length > 0) throw new NotConvertedError(unlanded)
+  if (unlanded.length > 0 && !bestEffort) throw new NotConvertedError(unlanded)
 
   const core: JsonObject = { openfloorplan: READ_AS_VERSION, ...forwardHeader(lv.view) }
   const canvas = canvasFromView(core)
@@ -319,8 +325,12 @@ export function toOfp (input: string | Json, options: ExportOptions = {}): Expor
   // gives a view with no area.
   if (canvas === undefined) throw new ValueRefusedError([`a canvas ${String(lv.view.width)} by ${String(lv.view.height)} m is too small to write as a view`])
   const { set, unset, guard } = headerEntries(lv.target, core, canvas)
-  const fw = forward(lv)
-  const elements: Json[] = fw.held.map(p => clone(p))
+  // Best effort converts only the landed kinds; what it does not convert is held
+  // whole with what the forward rules hold, and counted apart from them.
+  const only = bestEffort ? landedOnly(lv) : undefined
+  const fw = only === undefined ? forward(lv) : forward(lv, only.include, { bestEffort: true })
+  const held = only === undefined ? undefined : bestEffortHeld(lv, fw, only)
+  const elements: Json[] = (held?.elements ?? fw.held).map(p => clone(p))
   const withResidues = residues(fw, core, lv.target, lv.view, options.stairPattern)
   Object.assign(core, withResidues.lists)
 
@@ -345,6 +355,7 @@ export function toOfp (input: string | Json, options: ExportOptions = {}): Expor
 
   const listed: Listed = new Map()
   for (const [k, ids] of fw.listed) listed.set(k, new Set(ids))
+  for (const [k, ids] of held?.listed ?? []) listed.set(k, new Set([...(listed.get(k) ?? []), ...ids]))
   for (const k of headerListed(lv.view)) listed.set(k, new Set([...(listed.get(k) ?? []), HEADER_ID]))
   const entries = [
     ...fileLevelEntries({
@@ -352,7 +363,8 @@ export function toOfp (input: string | Json, options: ExportOptions = {}): Expor
       loaded: lv.view,
       rebuiltHeader: rebuildHeader(core, canvas),
       header: { set, unset },
-      elements: elements as JsonObject[],
+      // What best effort holds is counted by kind, never by its residue entries.
+      elements: fw.held.map(p => clone(p)),
       listOf: el => (typeof el.type === 'string' ? ARRAY_OF_TYPE[el.type] : undefined)
     }),
     ...withResidues.entries

@@ -5,7 +5,9 @@
 // the elements each Listed kind counts. Joins are worked out over the whole file,
 // every line counting, whichever lines are converted.
 
+import { distance, type Vec } from '../util/geometry.ts'
 import { isJsonObject, type Json, type JsonObject } from '../util/json.ts'
+import { LENGTH_EPSILON } from './constants.ts'
 import { ELEMENT_ARRAYS, type LoadView } from './load.ts'
 import { simpledrawKinds } from './kinds.ts'
 import { wallJoins } from './sections/joins.ts'
@@ -21,6 +23,7 @@ import { forwardDimensions, measurementContext, trackLengthKeys } from './sectio
 import { joinedWalls } from './sections/faces.ts'
 import { corrections, disagreeing, drawnOf, overlappingPairs, placesOf, type DrawnSource } from './stacking.ts'
 import { LOST_UNDRAWN } from './report/kinds-export.ts'
+import { BEST_EFFORT_JOIN, BEST_EFFORT_JOIN_DIMENSION } from './report/kinds-best-effort.ts'
 
 export interface Converted {
   list: 'walls' | 'labels' | 'openings' | 'items' | 'worktops' | 'stairs' | 'dimensions'
@@ -58,9 +61,11 @@ const arr = (file: JsonObject, list: string): JsonObject[] => {
 }
 
 // `include` says whether an element (by its array and the element as loaded) is
-// one to convert; the whole-file export converts every element, the partial export
-// only those of landed kinds.
-export function forward (lv: LoadView, include: (list: string, el: JsonObject) => boolean = () => true): Forward {
+// one to convert; the whole-file export converts every element, the partial and the
+// best-effort exports only those of landed kinds. Under `bestEffort` a wall's joins
+// to walls not converted are not written, and where that changes how its end is
+// drawn, or a face it measures, the wall or the dimension is listed.
+export function forward (lv: LoadView, include: (list: string, el: JsonObject) => boolean = () => true, options: { bestEffort?: boolean } = {}): Forward {
   const view = lv.view
   const points = pointsById(view)
   const joins = wallJoins(view)
@@ -79,16 +84,20 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
   }
   for (const c of arr(view, 'curves')) for (const k of Array.isArray(c.points) ? c.points : []) if (typeof k === 'string') usedElsewhere.add(k)
 
+  // The walls that convert, known before any is converted: a T is stated on the
+  // wall that ends there, and its host can come later in the file.
+  const converting = new Set(arr(view, 'lines').filter(l => isWallLine(l) && !zeroLength.has(l.id as string) && include('lines', l)).map(l => l.id as string))
   const wallsConverted = new Map<string, JsonObject>()
   for (const l of arr(view, 'lines')) {
     const id = l.id as string
-    if (!isWallLine(l) || zeroLength.has(id) || !include('lines', l)) continue
+    if (!converting.has(id)) continue
     wallsConverted.set(id, l)
     const start = coordsOf(points.get(l.start as string))!
     const end = coordsOf(points.get(l.end as string))!
     const core = forwardWall(l, start, end)
-    const connections = joins.connections.get(id)
-    if (connections !== undefined && connections.length > 0) core.connections = connections.map(c => ({ ...c }))
+    const all = joins.connections.get(id) ?? []
+    const connections = options.bestEffort === true ? all.filter(c => converting.has(c.to)) : all
+    if (connections.length > 0) core.connections = connections.map(c => ({ ...c }))
     const names = [l.start as string, l.end as string]
     converted.push({ list: 'walls', core, sdIds: [id, ...names], names })
     if (joins.corners.has(id)) count('wall corners', id)
@@ -98,6 +107,14 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
   // The dimensions of the walls converted: one per track that shows its length.
   // Each carries its track's length fields, which its wall then does not.
   const joined = joinedWalls(converted.filter(c => c.list === 'walls').map(c => c.core))
+  // Under best effort: the ends of converted walls that SimpleDraw joins to a wall
+  // that does not convert, where SimpleDraw's outline and OFP's differ.
+  const moved = options.bestEffort === true ? endsMovedAtHeld(converted, converting, joins, joined) : new Map<string, { outline: boolean, faces: Set<string> }>()
+  for (const [id, m] of moved) {
+    if (!m.outline) continue
+    count(BEST_EFFORT_JOIN.key, id)
+    listed.get('wall corners')?.delete(id)
+  }
   const mctx = measurementContext(view)
   const linesById = new Map(arr(view, 'lines').map(l => [l.id as string, l]))
   const pointIdOf = (id: string, end: string): Json | undefined => linesById.get(id)?.[end]
@@ -125,7 +142,9 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
     for (const d of dims) {
       const mine = new Set(trackLengthKeys(d.track))
       converted.push({ list: 'dimensions', core: d.core, sdIds: [], carries: tokens => tokens[0] === id && tokens.length > 1 && mine.has(tokens[1]) })
-      if (d.listed) count('dimensions', d.core.id as string)
+      const edge = (d.core.of as JsonObject).edge as string
+      if (moved.get(id)?.faces.has(edge) === true) count(BEST_EFFORT_JOIN_DIMENSION.key, d.core.id as string)
+      else if (d.listed) count('dimensions', d.core.id as string)
     }
   }
 
@@ -257,6 +276,41 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
     }
   }
   return { converted, held, listed, noWorktop, needs }
+}
+
+// The converted walls joined, in SimpleDraw, to a wall that does not convert (a
+// corner or a T, stated on either wall) at an end where SimpleDraw's drawing of the
+// whole file and OFP's of the walls converted differ by more than LENGTH_EPSILON:
+// by wall id, whether the outline's corners there differ, and which faces ('left',
+// 'right') a dimension measures to a different end. The centre line never moves.
+function endsMovedAtHeld (converted: readonly Converted[], converting: ReadonlySet<string>, joins: ReturnType<typeof wallJoins>, joined: ReturnType<typeof joinedWalls>): Map<string, { outline: boolean, faces: Set<string> }> {
+  const out = new Map<string, { outline: boolean, faces: Set<string> }>()
+  const heldAt = new Set<string>()
+  for (const [id, list] of joins.connections) {
+    for (const c of list) {
+      if (converting.has(id) && !converting.has(c.to)) heldAt.add(`${id}:${c.at}`)
+      if (!converting.has(id) && converting.has(c.to) && c.toEnd !== undefined) heldAt.add(`${c.to}:${c.toEnd}`)
+    }
+  }
+  const differs = (a: Vec, b: Vec): boolean => distance(a, b) > LENGTH_EPSILON
+  for (const c of converted) {
+    if (c.list !== 'walls') continue
+    const id = c.core.id as string
+    const sd = joins.body(id)
+    const ofp = joined.get(id)
+    if (sd === undefined || ofp === undefined) continue
+    let outline = false
+    const faces = new Set<string>()
+    // The body's corners run start left, end left, end right, start right.
+    for (const [e, i, left, right] of [['start', 0, 0, 3], ['end', 1, 1, 2]] as const) {
+      if (!heldAt.has(`${id}:${e}`)) continue
+      if (differs(sd.corners[left], ofp.body[left]) || differs(sd.corners[right], ofp.body[right])) outline = true
+      if (differs(sd.corners[left], ofp.left[i])) faces.add('left')
+      if (differs(sd.corners[right], ofp.right[i])) faces.add('right')
+    }
+    if (outline || faces.size > 0) out.set(id, { outline, faces })
+  }
+  return out
 }
 
 // Writes the drawing order SimpleDraw draws, as `stacking`, on every element of a

@@ -18,6 +18,7 @@ import { canvasViewOf } from '../sections/envelope.ts'
 import { DECLARATIONS, chairsOf, type Declaration, type EntryFacts } from './declarations.ts'
 import { EXPORT_SECTIONS, IMPORT_SECTIONS, REFUSED_SECTION, baseName, counted, type Report, type ReportLine } from './format.ts'
 import { CATCH_ALL, HEADER_ID, KEPT_KEYS, KEPT_KINDS, LOST_ATTACHMENTS, LOST_DROPPED, LOST_UNDRAWN } from './kinds-export.ts'
+import { BEST_EFFORT_KEYS, BEST_EFFORT_KINDS } from './kinds-best-effort.ts'
 import { IMPORT_KIND, IMPORT_KINDS, NOUNS, type ImportKind } from './kinds-import.ts'
 import { tooLarge, tooManyPoints } from '../limits.ts'
 
@@ -126,7 +127,7 @@ export function crossCheck (entries: readonly EntryFacts[], listed: Listed, decl
 }
 
 export function exportReport (facts: ExportFacts, names: { input: string, output: string }, declarations: readonly Declaration[] = DECLARATIONS): Report {
-  for (const k of facts.listed.keys()) if ((!KEPT_KEYS.has(k) && k !== LOST_UNDRAWN.key) || k === CATCH_ALL) throw new ReportError(`a forward rule counted elements under ${k}, which the report does not have`)
+  for (const k of facts.listed.keys()) if ((!KEPT_KEYS.has(k) && !BEST_EFFORT_KEYS.has(k) && k !== LOST_UNDRAWN.key) || k === CATCH_ALL) throw new ReportError(`a forward rule counted elements under ${k}, which the report does not have`)
   const data = isJsonObject(facts.original.data) ? facts.original.data : {}
   const sorted = sortBy(ranks(data, ELEMENT_ARRAYS))
   const order = (ids: Iterable<string>): string[] => sorted([...new Set(ids)].map(id => ({ id })))
@@ -154,7 +155,7 @@ export function exportReport (facts: ExportFacts, names: { input: string, output
   const kept: ReportLine[] = []
   const keptKeys: string[] = []
   const keptFileLevel: boolean[] = []
-  for (const k of KEPT_KINDS) {
+  for (const k of [...KEPT_KINDS, ...BEST_EFFORT_KINDS]) {
     const counted_ = k.key === CATCH_ALL ? catchAll : facts.listed.get(k.key) ?? new Set<string>()
     let ids = order(counted_)
     let suffix = ''

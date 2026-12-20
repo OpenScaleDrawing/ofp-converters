@@ -29,12 +29,15 @@ const names = (sourceName: string | undefined, output: string): { input: string,
 export interface ConvertOptions {
   sourceName?: string
   outputName?: string
+  // SimpleDraw → OFP only: convert what this version converts and keep the rest
+  // whole for SimpleDraw, rather than refuse the file. Off by default.
+  bestEffort?: boolean
 }
 
 export const simpledraw = {
   // Throws ConversionRefused, with its report, for a file it does not convert.
   toOfp (input: string | Json, options: ConvertOptions = {}): { ofp: JsonObject, bytes: Uint8Array, report: Report, reportText: string, checkedSha256: string } {
-    const r = toOfpWithReport(input, { names: names(options.sourceName, options.outputName ?? exportOutputName(options.sourceName)) })
+    const r = toOfpWithReport(input, { names: names(options.sourceName, options.outputName ?? exportOutputName(options.sourceName)), bestEffort: options.bestEffort === true })
     return { ofp: r.ofp, bytes: r.bytes, report: r.report, reportText: r.reportText, checkedSha256: r.checkedSha256 }
   },
 

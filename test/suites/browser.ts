@@ -9,6 +9,14 @@ import { ConversionRefused, simpledraw, type Report } from '../../src/index.ts'
 import { toOfpWithReport } from '../../src/simpledraw/export.ts'
 import { importOfp } from '../../src/simpledraw/import/index.ts'
 import { DECLARATIONS, type Declaration } from '../../src/simpledraw/report/declarations.ts'
+import { BEST_EFFORT_CHANGED_KEYS, BEST_EFFORT_JOIN, BEST_EFFORT_JOIN_DIMENSION, BEST_EFFORT_KEYS } from '../../src/simpledraw/report/kinds-best-effort.ts'
+import { CATCH_ALL } from '../../src/simpledraw/report/kinds-export.ts'
+import { simpledrawKinds } from '../../src/simpledraw/kinds.ts'
+import { LANDED_SIMPLEDRAW } from '../../src/simpledraw/landed.ts'
+import { loadSimpleDraw } from '../../src/simpledraw/load.ts'
+import { wallJoins } from '../../src/simpledraw/sections/joins.ts'
+import { checkOfp, isClean } from '../../src/ofp/checks.ts'
+import { canonicalJson } from '../../src/util/jcs.ts'
 import { sha256Base64url, sha256Bytes, sha256Hex } from '../../src/util/sha256.ts'
 import type { Json, JsonObject } from '../../src/util/json.ts'
 
@@ -52,6 +60,75 @@ function keyProblems (what: string, r: Report): string[] {
     }
   }
   return out
+}
+
+// ---- Best effort ------------------------------------------------------------------
+
+type Converted = ReturnType<typeof simpledraw.toOfp>
+
+// Every sample, read, with whether it holds a kind this version does not convert.
+function samples (c: CaseContext): { n: string, text: string, unlanded: boolean }[] {
+  return [...samplePaths(c.root)].map(([n, rel]) => {
+    const text = c.readText(rel)
+    const kinds = simpledrawKinds(loadSimpleDraw(text).view).flatMap(k => k.kinds)
+    return { n, text, unlanded: kinds.some(k => !LANDED_SIMPLEDRAW.has(k)) }
+  })
+}
+
+function bestEffort (input: string | Json, what: string): Converted {
+  try {
+    return simpledraw.toOfp(input, { bestEffort: true })
+  } catch (e) {
+    if (e instanceof ConversionRefused) fail(`${what}: best effort refused it (${e.kind}${e.cause !== undefined ? `, ${e.cause}` : ''}): ${e.message}`)
+    throw e
+  }
+}
+
+// The ids each kept line lists, by the line's key.
+function keptByKey (r: Converted): Map<string, string[]> {
+  const kept = r.report.sections[1]
+  return new Map((kept.keys ?? []).map((k, i) => [k, kept.lines[i].ids ?? []]))
+}
+
+// The converted walls' connections, by wall id.
+function connectionsOf (doc: JsonObject): Map<string, string> {
+  return new Map(((doc.walls ?? []) as JsonObject[]).map(w => [w.id as string, show(w.connections ?? [])]))
+}
+
+// A synthetic drawing: walls by their ends and widths, a held one showing intervals.
+interface WallSpec { id: string, from: [number, number], to: [number, number], left: number, right: number, held?: boolean, extra?: JsonObject }
+function walls (specs: readonly WallSpec[], points: Record<string, [number, number]> = {}): JsonObject {
+  const at = new Map<string, string>()
+  const pts: JsonObject[] = []
+  const pointAt = (p: [number, number]): string => {
+    const key = `${p[0]},${p[1]}`
+    if (!at.has(key)) {
+      const id = `p-Pt${String(at.size).padStart(8, '0')}`
+      at.set(key, id)
+      pts.push(point(id, p[0], p[1]))
+    }
+    return at.get(key)!
+  }
+  for (const [id, p] of Object.entries(points)) pts.push(point(id, p[0], p[1]))
+  const lines = specs.map(w => ({
+    id: w.id,
+    type: 'line',
+    start: pointAt(w.from),
+    end: pointAt(w.to),
+    draft: false,
+    lineType: 'externalWall',
+    outsideWidth: w.left,
+    insideWidth: w.right,
+    ...(w.held === true ? { showPrimaryIntervals: 'always' } : {}),
+    ...(w.extra ?? {})
+  }))
+  return header({ data: { points: pts, lines } })
+}
+
+// What a best-effort export of a drawing lists under the two keys for what changed.
+function changedListed (r: Converted): string[] {
+  const by = keptByKey(r)
+  return [...BEST_EFFORT_CHANGED_KEYS].flatMap(k => (by.get(k) ?? []).map(id => `${k}: ${id}`))
 }
 
 // A small seeded generator, so the random inputs are the same on every run.
@@ -211,6 +288,233 @@ export default function suite (_s: SuiteContext): Case[] {
         const floor = simpledraw.toOfp(header({ drawingStyle3d: { floorColor: '#ff0000' } })).report.sections[1]
         const f = floor.keys?.indexOf('3D detail') ?? -1
         check(f >= 0 && floor.lines[f].ids === undefined && floor.fileLevel?.[f] === false, `the floor colour alone: ${show(floor)}`)
+        if (problems.length) fail(problems.join(' | '))
+      }
+    },
+    {
+      // Every sample holding a kind this version does not convert converts under best
+      // effort. A failed write-time check is a converter bug, never a pass.
+      id: 'best-effort/every-sample',
+      run (c) {
+        const problems: string[] = []
+        for (const x of samples(c).filter(x => x.unlanded)) {
+          try {
+            const r = simpledraw.toOfp(x.text, { bestEffort: true })
+            const issues = checkOfp(JSON.parse(new TextDecoder().decode(r.bytes)))
+            if (!isClean(issues)) problems.push(`sample ${x.n}: not valid OFP: ${show(issues)}`)
+          } catch (e) {
+            if (!(e instanceof ConversionRefused)) throw e
+            problems.push(`sample ${x.n}: ${e.kind}${e.cause !== undefined ? ` (${e.cause})` : ''}: ${e.message}`)
+          }
+          c.count(1)
+        }
+        if (problems.length) fail(problems.join(' | '))
+      }
+    },
+    {
+      // Each element best effort keeps whole is counted once: never in two lines,
+      // never under the catch-all. The points a held line names, and a legacy
+      // ellipse, are kept and never listed.
+      id: 'best-effort/one-line-per-id',
+      run (c) {
+        const problems: string[] = []
+        const ellipse = header({ data: { points: [point('p-1', 0, 0), point('p-2', 1, 0)], lines: [{ id: 'l-PlainLine1', type: 'line', start: 'p-1', end: 'p-2', draft: false, lineType: 'line' }], ellipses: [{ id: 'e-Ellipse001', type: 'ellipse', x: 0, y: 0, radiusX: 1, radiusY: 2 }] } })
+        const inputs = [...samples(c).filter(x => x.unlanded).map(x => ({ what: `sample ${x.n}`, input: x.text as string | Json })), { what: 'a plain line and an ellipse', input: ellipse }]
+        let ellipses = 0
+        for (const { what, input } of inputs) {
+          const r = bestEffort(input, what)
+          const residue = ((r.ofp.extensions as JsonObject | undefined)?.simpledraw as JsonObject | undefined)?.elements as JsonObject[] | undefined ?? []
+          const lines = r.report.sections.flatMap(s => s.lines.map((l, i) => ({ key: s.keys?.[i], ids: l.ids ?? [] })))
+          const kinds = new Map(simpledrawKinds(loadSimpleDraw(input as string).view).map(k => [k.id, k.kinds]))
+          for (const el of residue) {
+            const id = el.id as string
+            const listing = lines.filter(l => l.ids.includes(id))
+            if (listing.length > 1) problems.push(`${what}: ${id} is in ${listing.length} lines (${listing.map(l => l.key).join(', ')})`)
+            if (listing.some(l => l.key === CATCH_ALL)) problems.push(`${what}: ${id} is under the catch-all`)
+            if (el.type === 'point' && listing.length > 0) problems.push(`${what}: the point ${id} is listed under ${listing[0].key}`)
+            if (el.type === 'ellipse') {
+              ellipses++
+              if (listing.length > 0) problems.push(`${what}: the ellipse ${id} is listed under ${listing[0].key}`)
+            }
+            const unlanded = (kinds.get(id) ?? []).filter(k => !LANDED_SIMPLEDRAW.has(k) && k !== 'legacy-ellipse')
+            if (unlanded.length > 0 && listing.length !== 1) problems.push(`${what}: ${id} (${unlanded.join(', ')}) is in ${listing.length} lines, not 1`)
+          }
+          c.count(1)
+        }
+        check(ellipses > 0, 'no input held an ellipse')
+        const s18 = samples(c).find(x => x.n === '18')
+        if (s18 === undefined) fail('there is no sample 18')
+        const by = keptByKey(bestEffort(s18.text, 'sample 18'))
+        const counted = [...by].filter(([k]) => BEST_EFFORT_KEYS.has(k)).flatMap(([, ids]) => ids)
+        check(counted.length === 19, `sample 18 has ${counted.length} best-effort entries, not 19: ${show([...by])}`)
+        if (problems.length) fail(problems.join(' | '))
+      }
+    },
+    {
+      // On a file the default path converts, best effort writes the same bytes and
+      // the same report.
+      id: 'best-effort/landed-unchanged',
+      run (c) {
+        const problems: string[] = []
+        for (const x of samples(c).filter(x => !x.unlanded)) {
+          const plain = simpledraw.toOfp(x.text)
+          const be = bestEffort(x.text, `sample ${x.n}`)
+          if (Buffer.compare(Buffer.from(plain.bytes), Buffer.from(be.bytes)) !== 0) problems.push(`sample ${x.n}: the bytes differ`)
+          if (plain.reportText !== be.reportText) problems.push(`sample ${x.n}: the reports differ`)
+          c.count(1)
+        }
+        if (problems.length) fail(problems.join(' | '))
+      }
+    },
+    {
+      // Each converted wall states every join SimpleDraw makes, less those to a wall
+      // kept whole, whatever order the file lists the walls in.
+      id: 'best-effort/joins-kept',
+      run (c) {
+        const problems: string[] = []
+        const inputs: { what: string, input: string | Json }[] = samples(c).map(x => ({ what: `sample ${x.n}`, input: x.text }))
+        const s23 = inputs.find(x => x.what === 'sample 23')
+        if (s23 === undefined) fail('there is no sample 23')
+        const moved = JSON.parse(s23.input as string) as JsonObject
+        const lines = (moved.data as JsonObject).lines as JsonObject[]
+        lines.push(lines.shift()!)
+        inputs.push({ what: 'sample 23, its first line last', input: moved })
+        let laterHosts = 0
+        for (const { what, input } of inputs) {
+          const r = bestEffort(input, what)
+          const view = loadSimpleDraw(input as string).view
+          const joins = wallJoins(view)
+          const written = connectionsOf(r.ofp)
+          const order = (((view.data as JsonObject).lines ?? []) as JsonObject[]).map(l => l.id as string)
+          for (const [id, got] of written) {
+            const want = (joins.connections.get(id) ?? []).filter(x => written.has(x.to))
+            if (show(want) !== got) problems.push(`${what}: ${id} states ${got}, not ${show(want)}`)
+            laterHosts += want.filter(x => x.toEnd === undefined && order.indexOf(x.to) > order.indexOf(id)).length
+          }
+          c.count(1)
+        }
+        check(laterHosts > 0, 'no input has a T whose host comes later in the file, so the order the walls convert in was not tested')
+        if (problems.length) fail(problems.join(' | '))
+      }
+    },
+    {
+      // Sample 23's held wall, in either order: the joins to it are not written, and
+      // the two walls whose ends then change, with their outer faces' dimensions, are
+      // listed. Where SimpleDraw and OFP draw the end alike, nothing is listed.
+      id: 'best-effort/joins-dropped',
+      run (c) {
+        const problems: string[] = []
+        const s23 = samples(c).find(x => x.n === '23')
+        if (s23 === undefined) fail('there is no sample 23')
+        const moved = JSON.parse(s23.text) as JsonObject
+        const lines = (moved.data as JsonObject).lines as JsonObject[]
+        check(lines[0].id === 'l-qZFNRVyNiV', `sample 23's first line is ${show(lines[0].id)}`)
+        lines.push(lines.shift()!)
+        for (const [what, input] of [['sample 23', s23.text], ['sample 23, its held wall last', moved]] as const) {
+          const r = bestEffort(input, what)
+          const held = 'l-qZFNRVyNiV'
+          for (const [id, conn] of connectionsOf(r.ofp)) if (conn.includes(`"${held}"`)) problems.push(`${what}: ${id} still joins ${held}`)
+          check(!connectionsOf(r.ofp).has(held), `${what}: ${held} was converted`)
+          const issues = checkOfp(JSON.parse(new TextDecoder().decode(r.bytes)))
+          if (issues.referenceIssues.length > 0) problems.push(`${what}: reference issues ${show(issues.referenceIssues)}`)
+          const by = keptByKey(r)
+          const joinsListed = [...(by.get(BEST_EFFORT_JOIN.key) ?? [])].sort()
+          if (show(joinsListed) !== show(['l-Cp5vry-DEg', 'l-lTTOBLoowI'])) problems.push(`${what}: walls listed under the joins key: ${show(joinsListed)}`)
+          const dims = [...(by.get(BEST_EFFORT_JOIN_DIMENSION.key) ?? [])].sort()
+          if (show(dims) !== show(['l-Cp5vry-DEg.secondary', 'l-lTTOBLoowI.secondary'])) problems.push(`${what}: dimensions listed under the dimension key: ${show(dims)}`)
+          const plain = by.get('dimensions') ?? []
+          for (const d of dims) if (plain.includes(d)) problems.push(`${what}: ${d} is also under dimensions`)
+          for (const w of joinsListed) if ((by.get('wall corners') ?? []).includes(w)) problems.push(`${what}: ${w} is also under wall corners`)
+          c.count(1)
+        }
+        // Where the outlines agree, nothing is listed under either key.
+        const T = 'showTertiaryLength'
+        const none: [string, JsonObject][] = [
+          ['a converted wall ending in a T on a held one', walls([
+            { id: 'l-HostWall01', from: [0, 0], to: [10, 0], left: 0.15, right: 0.15, held: true },
+            { id: 'l-Branch0001', from: [5, 0.15], to: [5, 5], left: 0.1, right: 0.1, extra: { showPrimaryLength: 'always', showSecondaryLength: 'always' } }
+          ])],
+          ['a held wall ending in a T on a converted one', walls([
+            { id: 'l-Branch0001', from: [5, 0.15], to: [5, 5], left: 0.1, right: 0.1, held: true },
+            { id: 'l-HostWall01', from: [0, 0], to: [10, 0], left: 0.15, right: 0.15, extra: { showPrimaryLength: 'always', showSecondaryLength: 'always' } }
+          ])],
+          ['faces of no width at a dropped corner', walls([
+            { id: 'l-Converted1', from: [0, 0], to: [5, 0], left: 0.3, right: 0, extra: { showPrimaryLength: 'always', showSecondaryLength: 'always' } },
+            { id: 'l-HeldWall01', from: [5, 0], to: [5, 5], left: 0, right: 0.1, held: true }
+          ])],
+          ['an end SimpleDraw cuts square', walls([
+            { id: 'l-ShortWall1', from: [0, 0], to: [0.1, 0], left: 0.05, right: 0.05, extra: { showPrimaryLength: 'always', showSecondaryLength: 'always' } },
+            { id: 'l-HeldWall01', from: [0.1, 0], to: [-0.9, 0.3], left: 0.05, right: 0.05, held: true }
+          ])]
+        ]
+        // Precondition: each drawing has two walls, one held, and SimpleDraw joins them.
+        const joinsHeld = (input: JsonObject): boolean => [...wallJoins(loadSimpleDraw(input).view).connections.values()].some(list => list.length > 0)
+        for (const [what, input] of none) {
+          check(joinsHeld(input), `${what}: SimpleDraw does not join the two walls`)
+          const r = bestEffort(input, what)
+          check(r.report.sections[1].keys?.some(k => k.startsWith('kept whole:')) === true, `${what}: nothing was kept whole`)
+          const listed = changedListed(r)
+          if (listed.length > 0) problems.push(`${what}: listed ${show(listed)}`)
+          c.count(1)
+        }
+        // A centre-line track at a dropped corner measures the reference line, which
+        // does not move: never listed as changed, though the wall's corner is.
+        const tertiary = bestEffort(walls([
+          { id: 'l-Converted1', from: [0, 0], to: [5, 0], left: 0.1, right: 0.1, extra: { [T]: 'always' } },
+          { id: 'l-HeldWall01', from: [5, 0], to: [5, 5], left: 0.1, right: 0.1, held: true }
+        ]), 'a centre-line track at a dropped corner')
+        const tl = changedListed(tertiary)
+        if (show(tl) !== show([`${BEST_EFFORT_JOIN.key}: l-Converted1`])) problems.push(`a centre-line track at a dropped corner: listed ${show(tl)}`)
+        c.count(1)
+        if (problems.length) fail(problems.join(' | '))
+      }
+    },
+    {
+      // Sample 25's compass roses are kept whole and listed; OFP gets none.
+      id: 'best-effort/compass-kept',
+      run (c) {
+        const s25 = samples(c).find(x => x.n === '25')
+        if (s25 === undefined) fail('there is no sample 25')
+        const compasses = (((JSON.parse(s25.text) as JsonObject).data as JsonObject).items as JsonObject[]).filter(i => i.itemType === 'compassRose').map(i => i.id as string)
+        check(compasses.length > 0, 'sample 25 holds no compass rose')
+        const r = bestEffort(s25.text, 'sample 25')
+        const listed = keptByKey(r).get('kept whole: compass') ?? []
+        check(show(listed) === show(compasses), `the compass line lists ${show(listed)}, not ${show(compasses)}`)
+        const ofp = r.ofp.compasses
+        check(ofp === undefined || (Array.isArray(ofp) && ofp.length === 0), `the OFP file has compasses ${show(ofp)}`)
+        c.count(compasses.length)
+      }
+    },
+    {
+      // Without the option, the same samples are refused, naming the kinds.
+      id: 'best-effort/default-refuses',
+      run (c) {
+        const problems: string[] = []
+        for (const x of samples(c).filter(x => x.unlanded)) {
+          try {
+            simpledraw.toOfp(x.text)
+            problems.push(`sample ${x.n}: converted`)
+          } catch (e) {
+            if (!(e instanceof ConversionRefused)) throw e
+            if (e.kind !== 'refused' || e.cause !== 'not-converted') problems.push(`sample ${x.n}: ${e.kind}, ${show(e.cause)}`)
+          }
+          c.count(1)
+        }
+        if (problems.length) fail(problems.join(' | '))
+      }
+    },
+    {
+      // What best effort writes reads back, through the public import, as the
+      // drawing SimpleDraw loads.
+      id: 'best-effort/round-trip',
+      run (c) {
+        const problems: string[] = []
+        for (const x of samples(c).filter(x => x.unlanded)) {
+          const back = simpledraw.fromOfp(bestEffort(x.text, `sample ${x.n}`).bytes)
+          if (!back.ok) { problems.push(`sample ${x.n}: the import refused it: ${back.reason}`); continue }
+          if (canonicalJson(back.simpledraw) !== canonicalJson(loadSimpleDraw(x.text).target)) problems.push(`sample ${x.n}: it reads back differently`)
+          c.count(1)
+        }
         if (problems.length) fail(problems.join(' | '))
       }
     }
