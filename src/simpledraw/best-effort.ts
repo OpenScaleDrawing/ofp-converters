@@ -23,12 +23,13 @@ export interface LandedOnly {
 
 export function landedOnly (lv: LoadView): LandedOnly {
   const classified = simpledrawKinds(lv.view)
-  const kindsOf = new Map(classified.map(c => [`${c.list}\u0000${c.index}`, c.kinds]))
+  // By id, which the load has made unique, so that an element of the file as loaded
+  // and the same element as the file holds it are both found.
+  const kindsOf = new Map<string, string[]>()
+  for (const c of classified) if (c.id !== undefined && !kindsOf.has(`${c.list}\u0000${c.id}`)) kindsOf.set(`${c.list}\u0000${c.id}`, c.kinds)
   const landed = (kinds: readonly string[]): boolean => kinds.length > 0 && kinds.every(k => LANDED_SIMPLEDRAW.has(k))
-  const data = lv.view.data as JsonObject
-  const indexOf = (list: string, el: JsonObject): number => (Array.isArray(data[list]) ? data[list].indexOf(el) : -1)
   const include = (list: string, el: JsonObject): boolean => {
-    const kinds = kindsOf.get(`${list}\u0000${indexOf(list, el)}`) ?? []
+    const kinds = kindsOf.get(`${list}\u0000${String(el.id)}`) ?? []
     return list === 'points' ? kinds.length === 0 || landed(kinds) : landed(kinds)
   }
   return { classified, landed, include }

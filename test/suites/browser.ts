@@ -18,6 +18,7 @@ import { BEST_EFFORT_SECTION, EXPORT_SECTIONS } from '../../src/simpledraw/repor
 import { simpledrawKinds } from '../../src/simpledraw/kinds.ts'
 import { LANDED_SIMPLEDRAW } from '../../src/simpledraw/landed.ts'
 import { loadSimpleDraw } from '../../src/simpledraw/load.ts'
+import { landedOnly } from '../../src/simpledraw/best-effort.ts'
 import { wallJoins } from '../../src/simpledraw/sections/joins.ts'
 import { checkOfp, isClean } from '../../src/ofp/checks.ts'
 import { canonicalJson } from '../../src/util/jcs.ts'
@@ -646,6 +647,32 @@ export default function suite (_s: SuiteContext): Case[] {
         const tl = changedListed(tertiary)
         if (show(tl) !== show([`${BEST_EFFORT_JOIN.key}: l-Converted1`])) problems.push(`a centre-line track at a dropped corner: listed ${show(tl)}`)
         c.count(1)
+        if (problems.length) fail(problems.join(' | '))
+      }
+    },
+    {
+      // Which elements best effort converts is the same whether an element is asked
+      // about as the file holds it or as SimpleDraw loads it: each copy of every
+      // element of sample 23 gives the answer its kinds give.
+      id: 'best-effort/include-by-id',
+      run (c) {
+        const s23 = samples(c).find(x => x.n === '23')
+        if (s23 === undefined) fail('there is no sample 23')
+        const lv = loadSimpleDraw(s23.text)
+        const only = landedOnly(lv)
+        const problems: string[] = []
+        let asked = 0
+        for (const k of only.classified) {
+          const want = k.list === 'points' ? k.kinds.length === 0 || only.landed(k.kinds) : only.landed(k.kinds)
+          for (const [copy, file] of [['as loaded', lv.view], ['as held', lv.target]] as const) {
+            const el = (((file.data as JsonObject)[k.list] ?? []) as JsonObject[]).find(e => e.id === k.id)
+            if (el === undefined) continue
+            if (only.include(k.list, el) !== want) problems.push(`${k.list} ${String(k.id)} ${copy}: ${!want ? 'included' : 'left out'}`)
+            asked++
+          }
+        }
+        check(asked > 0 && only.classified.some(k => only.landed(k.kinds)) && only.classified.some(k => !only.landed(k.kinds) && k.list !== 'points'), 'sample 23 does not hold both kinds converted and kinds not')
+        c.count(asked)
         if (problems.length) fail(problems.join(' | '))
       }
     },
