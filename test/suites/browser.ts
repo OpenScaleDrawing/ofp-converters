@@ -213,6 +213,8 @@ const FIPS: [string, string][] = [
 export default function suite (_s: SuiteContext): Case[] {
   return [
     {
+      // The 64-bit length's high word is not reached here (it needs 512 MB); a
+      // 2^29 + 5 byte input was compared with node:crypto by hand.
       id: 'util/sha256-node-parity',
       run (c) {
         const problems: string[] = []
