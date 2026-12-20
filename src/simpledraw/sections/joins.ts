@@ -66,19 +66,7 @@ export interface Joins {
   // cut square or mitred to the one other line sharing its point. Undefined for a
   // line that is no wall or has no length.
   body: (id: string) => WallBody | undefined
-  // End `e` of wall `id` as SimpleDraw draws it mitred to end `otherEnd` of wall
-  // `other`, as at a point the two share, whether or not they share it: SimpleDraw
-  // mitres two ends within CORNER_REACH of each other alike. Its two corners, left
-  // and right; undefined for a wall that is unknown or has no length.
-  mitred: (id: string, e: End, other: string, otherEnd: End) => { left: Vec, right: Vec } | undefined
-  // The other lines, of any kind, with an end within CORNER_REACH of end `e` of
-  // line `id`, by id: SimpleDraw mitres an end no line shares against the first of
-  // these in the file. It scans every line, so it is for the few ends that need it.
-  endsNear: (id: string, e: End) => string[]
 }
-
-// How near two ends SimpleDraw mitres alike, whether or not they share a point.
-export const CORNER_REACH = 0.01
 
 export interface WallBody { start: Vec, end: Vec, left: number, right: number, corners: Vec[] }
 
@@ -320,19 +308,5 @@ export function wallJoins (file: JsonObject): Joins {
     }
     return { start: w.start, end: w.end, left: w.left, right: w.right, corners: [corner('start', 'left'), corner('end', 'left'), corner('end', 'right'), corner('start', 'right')] }
   }
-  const mitred = (id: string, e: End, other: string, otherEnd: End): { left: Vec, right: Vec } | undefined => {
-    const w = byId.get(id)
-    const n = byId.get(other)
-    if (w === undefined || n === undefined) return undefined
-    const c = cut(w, e, n, otherEnd)
-    const side = (s: 'left' | 'right'): Vec => add(add(at(w, e), scale(leftOf(w.dir!), s === 'left' ? w.left : -w.right)), scale(w.dir!, c.along[s]))
-    return { left: side('left'), right: side('right') }
-  }
-  const endsNear = (id: string, e: End): string[] => {
-    const l = lines.find(x => x.id === id)
-    if (l === undefined) return []
-    const p = at(l, e)
-    return lines.filter(x => x !== l && ENDS.some(xe => distance(at(x, xe), p) < CORNER_REACH)).map(x => x.id)
-  }
-  return { connections, corners, unlike, body, mitred, endsNear }
+  return { connections, corners, unlike, body }
 }

@@ -598,7 +598,7 @@ export default function suite (_s: SuiteContext): Case[] {
           ])],
           ['an end SimpleDraw cuts square', walls([
             { id: 'l-ShortWall1', from: [0, 0], to: [0.1, 0], left: 0.05, right: 0.05, extra: { showPrimaryLength: 'always', showSecondaryLength: 'always' } },
-            { id: 'l-HeldWall01', from: [0.1, 0], to: [-0.6071, 0.7071], left: 0.05, right: 0.05, held: true }
+            { id: 'l-HeldWall01', from: [0.1, 0], to: [-0.9, 0.3], left: 0.05, right: 0.05, held: true }
           ])]
         ]
         // Precondition: each drawing has two walls, one held, and SimpleDraw joins them.
@@ -609,28 +609,6 @@ export default function suite (_s: SuiteContext): Case[] {
           check(r.report.sections[1].keys?.some(k => k.startsWith('kept whole:')) === true, `${what}: nothing was kept whole`)
           const listed = changedListed(r)
           if (listed.length > 0) problems.push(`${what}: listed ${show(listed)}`)
-          c.count(1)
-        }
-        // Where SimpleDraw mitres or slants the end against the wall kept whole, the
-        // wall and its faces' dimensions are listed: a right-angle corner of two ends
-        // at one place that share no point, and a T at 45 degrees.
-        const shown = { showPrimaryLength: 'always', showSecondaryLength: 'always' }
-        const sdLine = (id: string, start: string, end: string, held: boolean): JsonObject => ({ id, type: 'line', start, end, draft: false, lineType: 'externalWall', outsideWidth: 0.2, insideWidth: 0.1, ...(held ? { showPrimaryIntervals: 'always' } : shown) })
-        const some: [string, JsonObject, string][] = [
-          ['a right-angle corner of two ends that share no point', header({ data: {
-            points: [point('p-a0000000', 0, 0), point('p-a0000001', 5, 0), point('p-a0000002', 5, 0), point('p-a0000003', 5, 5)],
-            lines: [sdLine('l-Converted1', 'p-a0000000', 'p-a0000001', false), sdLine('l-HeldWall01', 'p-a0000002', 'p-a0000003', true)]
-          } }), 'l-Converted1'],
-          ['a T at 45 degrees on a held wall', header({ data: {
-            points: [point('p-h0000000', 0, 0), point('p-h0000001', 10, 0), point('p-w0000000', 0, 5), point('p-w0000001', 5, 0)],
-            lines: [sdLine('l-HeldWall01', 'p-h0000000', 'p-h0000001', true), sdLine('l-Converted1', 'p-w0000000', 'p-w0000001', false)]
-          } }), 'l-Converted1']
-        ]
-        for (const [what, input, wall] of some) {
-          check(joinsHeld(input), `${what}: SimpleDraw does not join the two walls`)
-          const listed = changedListed(bestEffort(input, what))
-          const want = [`${BEST_EFFORT_JOIN.key}: ${wall}`, `${BEST_EFFORT_JOIN_DIMENSION.key}: ${wall}.primary`, `${BEST_EFFORT_JOIN_DIMENSION.key}: ${wall}.secondary`]
-          if (show(listed) !== show(want)) problems.push(`${what}: listed ${show(listed)}, not ${show(want)}`)
           c.count(1)
         }
         // A centre-line track at a dropped corner measures the reference line, which

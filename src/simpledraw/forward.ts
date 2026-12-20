@@ -5,12 +5,12 @@
 // the elements each Listed kind counts. Joins are worked out over the whole file,
 // every line counting, whichever lines are converted.
 
-import { distance, dot, sub, unit, type Vec } from '../util/geometry.ts'
+import { distance, type Vec } from '../util/geometry.ts'
 import { isJsonObject, type Json, type JsonObject } from '../util/json.ts'
-import { ANGLE_EPSILON, LENGTH_EPSILON } from './constants.ts'
+import { LENGTH_EPSILON } from './constants.ts'
 import { ELEMENT_ARRAYS, type LoadView } from './load.ts'
 import { simpledrawKinds } from './kinds.ts'
-import { wallJoins, type End } from './sections/joins.ts'
+import { wallJoins } from './sections/joins.ts'
 import { freePoints } from './sections/points.ts'
 import { coreAttachment, forwardText } from './sections/text.ts'
 import { referenced, tokenContext } from './sections/tokens.ts'
@@ -123,7 +123,7 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
   const joined = joinedWalls(converted.filter(c => c.list === 'walls').map(c => c.core))
   // Under best effort: the ends of converted walls that SimpleDraw joins to a wall
   // that does not convert, where SimpleDraw's outline and OFP's differ.
-  const moved = options.bestEffort === true ? endsMovedAtHeld(converted, converting, joins, joined, view) : new Map<string, { outline: boolean, faces: Set<string> }>()
+  const moved = options.bestEffort === true ? endsMovedAtHeld(converted, converting, joins, joined) : new Map<string, { outline: boolean, faces: Set<string> }>()
   for (const [id, m] of moved) {
     if (!m.outline) continue
     count(BEST_EFFORT_JOIN.key, id)
@@ -309,34 +309,15 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
 // corner or a T, stated on either wall) at an end where SimpleDraw's drawing of the
 // whole file and OFP's of the walls converted differ by more than LENGTH_EPSILON:
 // by wall id, whether the outline's corners there differ, and which faces ('left',
-// 'right') a dimension measures to a different end. SimpleDraw's end is its corner
-// with the wall kept whole: mitred, at a shared point or at two ends within its
-// corner reach; square at a T at right angles. Where it cannot be worked out with
-// confidence (an angled T, which SimpleDraw slants along its host; ends near more
-// than one other line) every face with width is taken to differ. A face of no
-// width never moves, nor does the centre line.
-function endsMovedAtHeld (converted: readonly Converted[], converting: ReadonlySet<string>, joins: ReturnType<typeof wallJoins>, joined: ReturnType<typeof joinedWalls>, view: JsonObject): Map<string, { outline: boolean, faces: Set<string> }> {
+// 'right') a dimension measures to a different end. The centre line never moves.
+function endsMovedAtHeld (converted: readonly Converted[], converting: ReadonlySet<string>, joins: ReturnType<typeof wallJoins>, joined: ReturnType<typeof joinedWalls>): Map<string, { outline: boolean, faces: Set<string> }> {
   const out = new Map<string, { outline: boolean, faces: Set<string> }>()
-  // Each converted wall end's joins to walls kept whole.
-  const heldAt = new Map<string, { other: string, otherEnd?: End }[]>()
-  const note = (key: string, j: { other: string, otherEnd?: End }): void => { const list = heldAt.get(key); if (list === undefined) heldAt.set(key, [j]); else list.push(j) }
+  const heldAt = new Set<string>()
   for (const [id, list] of joins.connections) {
     for (const c of list) {
-      if (converting.has(id) && !converting.has(c.to)) note(`${id}:${c.at}`, { other: c.to, ...(c.toEnd !== undefined ? { otherEnd: c.toEnd } : {}) })
-      if (!converting.has(id) && converting.has(c.to) && c.toEnd !== undefined) note(`${c.to}:${c.toEnd}`, { other: id, otherEnd: c.at })
+      if (converting.has(id) && !converting.has(c.to)) heldAt.add(`${id}:${c.at}`)
+      if (!converting.has(id) && converting.has(c.to) && c.toEnd !== undefined) heldAt.add(`${c.to}:${c.toEnd}`)
     }
-  }
-  if (heldAt.size === 0) return out
-  const points = pointsById(view)
-  const lines = new Map(arr(view, 'lines').map(l => [l.id as string, l]))
-  const coords = (id: string, e: End): Vec | undefined => {
-    const l = lines.get(id)
-    return l === undefined ? undefined : coordsOf(points.get(l[e] as string))
-  }
-  const direction = (id: string): Vec | undefined => {
-    const a = coords(id, 'start')
-    const b = coords(id, 'end')
-    return a === undefined || b === undefined ? undefined : unit(sub(b, a))
   }
   const differs = (a: Vec, b: Vec): boolean => distance(a, b) > LENGTH_EPSILON
   for (const c of converted) {
@@ -345,39 +326,14 @@ function endsMovedAtHeld (converted: readonly Converted[], converting: ReadonlyS
     const sd = joins.body(id)
     const ofp = joined.get(id)
     if (sd === undefined || ofp === undefined) continue
-    const widths = { left: sd.left, right: sd.right }
     let outline = false
     const faces = new Set<string>()
     // The body's corners run start left, end left, end right, start right.
-    for (const [e, i, li, ri] of [['start', 0, 0, 3], ['end', 1, 1, 2]] as const) {
-      const held = heldAt.get(`${id}:${e}`)
-      if (held === undefined) continue
-      // SimpleDraw's end: its two corners, or undefined where it is not known.
-      let end: { left: Vec, right: Vec } | undefined = { left: sd.corners[li], right: sd.corners[ri] }
-      for (const j of held) {
-        if (j.otherEnd === undefined) {
-          // A T: square at right angles, else slanted along the host.
-          const dw = direction(id)
-          const dh = direction(j.other)
-          if (dw === undefined || dh === undefined || Math.abs(dot(dw, dh)) > ANGLE_EPSILON) end = undefined
-        } else if (lines.get(id)?.[e] !== lines.get(j.other)?.[j.otherEnd]) {
-          // A corner of two ends that share no point: mitred as if they did, when
-          // the wall kept whole is the one line SimpleDraw finds there.
-          const near = joins.endsNear(id, e)
-          end = near.length === 1 && near[0] === j.other ? joins.mitred(id, e, j.other, j.otherEnd) : undefined
-        }
-      }
-      if (end === undefined) {
-        for (const s of ['left', 'right'] as const) {
-          if (widths[s] <= 0) continue
-          faces.add(s)
-          outline = true
-        }
-        continue
-      }
-      if (differs(end.left, ofp.body[li]) || differs(end.right, ofp.body[ri])) outline = true
-      if (differs(end.left, ofp.left[i])) faces.add('left')
-      if (differs(end.right, ofp.right[i])) faces.add('right')
+    for (const [e, i, left, right] of [['start', 0, 0, 3], ['end', 1, 1, 2]] as const) {
+      if (!heldAt.has(`${id}:${e}`)) continue
+      if (differs(sd.corners[left], ofp.body[left]) || differs(sd.corners[right], ofp.body[right])) outline = true
+      if (differs(sd.corners[left], ofp.left[i])) faces.add('left')
+      if (differs(sd.corners[right], ofp.right[i])) faces.add('right')
     }
     if (outline || faces.size > 0) out.set(id, { outline, faces })
   }
