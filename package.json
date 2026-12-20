@@ -39,6 +39,7 @@
     "@open-scale-drawing/plan-geometry": "file:packages/plan-geometry",
     "@open-scale-drawing/svg-renderer": "file:packages/svg-renderer",
     "@types/node": "^22",
+    "esbuild": "0.28.2",
     "json-schema-to-typescript": "^15.0.4",
     "typescript": "^5.9"
   },

@@ -3,6 +3,9 @@
 // cause, each report line's key), and the public API built for a browser.
 
 import crypto from 'node:crypto'
+import path from 'node:path'
+import vm from 'node:vm'
+import { build, transform } from 'esbuild'
 import { check, fail, type Case, type CaseContext, type SuiteContext } from '../lib/case.ts'
 import { samplePaths } from '../lib/convert.ts'
 import { ConversionRefused, simpledraw, type Report } from '../../src/index.ts'
@@ -61,6 +64,54 @@ function keyProblems (what: string, r: Report): string[] {
   }
   return out
 }
+
+// ---- In a browser ------------------------------------------------------------------
+
+// The public entry bundled as a browser's bundler would: ESM, for the browser
+// platform. Rejects if anything (a node: import) cannot be resolved there.
+async function bundleForBrowser (root: string): Promise<string> {
+  let result
+  try {
+    result = await build({ entryPoints: [path.join(root, 'src/index.ts')], bundle: true, platform: 'browser', format: 'esm', write: false, logLevel: 'silent' })
+  } catch (e) {
+    fail(`the public entry does not bundle for a browser: ${(e as Error).message}`)
+  }
+  const file = result.outputFiles[0]
+  if (file === undefined) fail('esbuild produced no output')
+  return file.text
+}
+
+// The names a browser page does not have, which the evaluation context must not
+// have either.
+const NODE_ONLY_GLOBALS = ['process', 'Buffer', 'require', 'module', 'exports', '__dirname', '__filename', 'global', 'setImmediate'] as const
+
+// Evaluates an ESM bundle in a fresh vm context holding only the language's
+// built-ins and TextEncoder, TextDecoder, console and structuredClone, and returns
+// the context and the bundle's exports.
+async function inBrowserLikeContext (esm: string): Promise<{ context: vm.Context, exports: Record<string, unknown> }> {
+  // vm has no ESM loader without a flag, so the bundle's export statement is turned
+  // into a global assignment; the bundled code itself is unchanged.
+  const { code } = await transform(esm, { format: 'iife', globalName: '__bundle', platform: 'browser' })
+  const context = vm.createContext({ console, TextDecoder, structuredClone })
+  // The context is another realm: Node's own TextEncoder would hand the bundle
+  // Uint8Arrays of this realm, which fail its `instanceof Uint8Array` as no browser's
+  // would. So the context's encoder copies its output into the context's own.
+  const install = vm.runInContext(`(encode) => {
+    globalThis.TextEncoder = class TextEncoder {
+      get encoding () { return 'utf-8' }
+      encode (s = '') { return new Uint8Array(encode(String(s))) }
+    }
+  }`, context) as (encode: (s: string) => Uint8Array) => void
+  const encoder = new TextEncoder()
+  install(s => encoder.encode(s))
+  vm.runInContext(code, context, { filename: 'bundle.js' })
+  for (const name of NODE_ONLY_GLOBALS) {
+    if (vm.runInContext(`typeof ${name}`, context) !== 'undefined') fail(`the context has ${name}`)
+  }
+  return { context, exports: vm.runInContext('__bundle', context) as Record<string, unknown> }
+}
+
+const sameBytes = (a: Uint8Array, b: Uint8Array): boolean => Buffer.compare(Buffer.from(a), Buffer.from(b)) === 0
 
 // ---- Best effort ------------------------------------------------------------------
 
@@ -288,6 +339,57 @@ export default function suite (_s: SuiteContext): Case[] {
         const floor = simpledraw.toOfp(header({ drawingStyle3d: { floorColor: '#ff0000' } })).report.sections[1]
         const f = floor.keys?.indexOf('3D detail') ?? -1
         check(f >= 0 && floor.lines[f].ids === undefined && floor.fileLevel?.[f] === false, `the floor colour alone: ${show(floor)}`)
+        if (problems.length) fail(problems.join(' | '))
+      }
+    },
+    {
+      // The public entry, bundled for a browser and run where no Node API exists,
+      // writes the same bytes and reports as in Node: samples 15 and 29, sample 31
+      // under best effort, and stage 2 file 32 imported from text and from bytes.
+      // Each run must convert, on both sides.
+      id: 'browser/runs-without-node',
+      async run (c) {
+        const { context, exports } = await inBrowserLikeContext(await bundleForBrowser(c.root))
+        const bundled = exports.simpledraw as typeof simpledraw
+        check(typeof bundled?.toOfp === 'function' && typeof bundled.fromOfp === 'function', `the bundle exports ${show(Object.keys(exports))}`)
+        const problems: string[] = []
+        const paths = samplePaths(c.root)
+        const exports_: [string, boolean][] = [['15', false], ['29', false], ['31', true]]
+        for (const [n, be] of exports_) {
+          const rel = paths.get(n)
+          if (rel === undefined) fail(`there is no sample ${n}`)
+          const text = c.readText(rel)
+          const what = `sample ${n}${be ? ' with bestEffort' : ''}`
+          const run = (api: typeof simpledraw, side: string): Converted => {
+            try {
+              return api.toOfp(text, { bestEffort: be, sourceName: rel })
+            } catch (e) {
+              fail(`${what}: ${side} did not convert it: ${(e as Error).message}`)
+            }
+          }
+          const here = run(simpledraw, 'Node')
+          const there = run(bundled, 'the bundle')
+          if (!sameBytes(here.bytes, there.bytes)) problems.push(`${what}: the bytes differ`)
+          if (here.reportText !== there.reportText) problems.push(`${what}: the reports differ`)
+          if (here.checkedSha256 !== there.checkedSha256) problems.push(`${what}: the checked hashes differ`)
+          c.count(1)
+        }
+        const rel32 = stage2Paths(c).get('32')
+        if (rel32 === undefined) fail('there is no stage 2 file 32')
+        const bytes = c.readFixture(rel32)
+        const ContextBytes = vm.runInContext('Uint8Array', context) as Uint8ArrayConstructor
+        const inputs: [string, string | Uint8Array, string | Uint8Array][] = [
+          ['text', bytes.toString('utf8'), bytes.toString('utf8')],
+          ['bytes', new Uint8Array(bytes), new ContextBytes(bytes)]
+        ]
+        for (const [how, mine, theirs] of inputs) {
+          const here = simpledraw.fromOfp(mine, { sourceName: rel32 })
+          const there = bundled.fromOfp(theirs, { sourceName: rel32 })
+          if (!here.ok || !there.ok) { problems.push(`stage 2 file 32 from ${how}: Node ${here.ok ? 'converted' : here.reason}, the bundle ${there.ok ? 'converted' : there.reason}`); continue }
+          if (here.text !== there.text) problems.push(`stage 2 file 32 from ${how}: the SimpleDraw files differ`)
+          if (here.reportText !== there.reportText) problems.push(`stage 2 file 32 from ${how}: the reports differ`)
+          c.count(1)
+        }
         if (problems.length) fail(problems.join(' | '))
       }
     },

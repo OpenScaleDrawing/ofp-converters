@@ -105,6 +105,9 @@
   "best-effort/round-trip": {
     "from": 15
   },
+  "browser/runs-without-node": {
+    "from": 15
+  },
   "cli/both-keys-read-as-ofp": {
     "from": 14
   },
