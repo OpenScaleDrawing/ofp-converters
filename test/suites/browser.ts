@@ -439,7 +439,8 @@ export default function suite (_s: SuiteContext): Case[] {
     },
     {
       // Every sample holding a kind this version does not convert converts under best
-      // effort. A failed write-time check is a converter bug, never a pass.
+      // effort, its report keyed line by line. A failed write-time check is a
+      // converter bug, never a pass.
       id: 'best-effort/every-sample',
       run (c) {
         const problems: string[] = []
@@ -448,6 +449,8 @@ export default function suite (_s: SuiteContext): Case[] {
             const r = simpledraw.toOfp(x.text, { bestEffort: true })
             const issues = checkOfp(JSON.parse(new TextDecoder().decode(r.bytes)))
             if (!isClean(issues)) problems.push(`sample ${x.n}: not valid OFP: ${show(issues)}`)
+            // The report a page reads under best effort, keyed line by line.
+            problems.push(...keyProblems(`sample ${x.n}`, r.report))
           } catch (e) {
             if (!(e instanceof ConversionRefused)) throw e
             problems.push(`sample ${x.n}: ${e.kind}${e.cause !== undefined ? ` (${e.cause})` : ''}: ${e.message}`)
