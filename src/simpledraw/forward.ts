@@ -50,16 +50,6 @@ export interface Forward {
   needs: Map<string, string>
 }
 
-// How many entries the export's lookups of a wall's joins have handed over, so a test
-// can show that the work grows with the walls rather than with their square.
-export const joinLookups = { entries: 0 }
-
-function lookUp<T> (index: ReadonlyMap<string, readonly T[]>, key: string): readonly T[] {
-  const found = index.get(key) ?? []
-  joinLookups.entries += found.length
-  return found
-}
-
 const isUnit = (it: JsonObject): boolean => typeof it.itemType === 'string' && UNIT_TYPES.has(it.itemType)
 
 const arr = (file: JsonObject, list: string): JsonObject[] => {
@@ -133,11 +123,11 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
     const id = c.core.id as string
     const line = wallsConverted.get(id)!
     const unsure = (['start', 'end'] as const).some(e => {
-      const own = lookUp(joins.connections, id)
+      const own = joins.connections.get(id) ?? []
       if (own.some(x => x.at === e && x.toEnd === undefined) || joins.unlike.has(`${id}:${e}`)) return true
       const corners = [
         ...own.filter(x => x.at === e && x.toEnd !== undefined).map(x => pointIdOf(x.to, x.toEnd!)),
-        ...lookUp(cornersOnto, `${id}:${e}`).map(x => pointIdOf(x.other, x.at))
+        ...(cornersOnto.get(`${id}:${e}`) ?? []).map(x => pointIdOf(x.other, x.at))
       ]
       return corners.some(p => p !== line[e])
     })

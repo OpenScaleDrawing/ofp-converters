@@ -1,8 +1,10 @@
 // The export's cost per wall at any size. Counted, not timed, like the import's
-// scaling check: the joins the export's lookups by wall end hand over.
+// scaling check: how many walls' joins the export reads, by lookup or by walking
+// them all, which any way of using the joins has to do.
 
 import { check, type Case, type SuiteContext } from '../lib/case.ts'
-import { forward, joinLookups } from '../../src/simpledraw/forward.ts'
+import { forward } from '../../src/simpledraw/forward.ts'
+import { joinReads } from '../../src/simpledraw/sections/joins.ts'
 import { loadSimpleDraw } from '../../src/simpledraw/load.ts'
 import type { JsonObject } from '../../src/util/json.ts'
 
@@ -17,23 +19,23 @@ function zigzag (n: number): JsonObject {
 export default function suite (_s: SuiteContext): Case[] {
   return [
     {
-      // For four times the walls, joined corner to corner, the joins handed over are
+      // For four times the walls, joined corner to corner, the walls' joins read are
       // under six times as many, where a scan of every wall's joins for each end
       // would give sixteen.
       id: 'export/join-lookups-scaling',
       run (c) {
         const measure = (n: number): number => {
           const lv = loadSimpleDraw(zigzag(n))
-          joinLookups.entries = 0
+          joinReads.walls = 0
           const fw = forward(lv)
           const walls = fw.converted.filter(x => x.list === 'walls').length
           check(walls === n, `${n} walls: ${walls} converted`)
-          check(joinLookups.entries >= n, `${n} walls: the lookups handed over ${joinLookups.entries} joins, fewer than the walls`)
-          return joinLookups.entries
+          check(joinReads.walls >= n, `${n} walls: ${joinReads.walls} walls' joins read, fewer than the walls`)
+          return joinReads.walls
         }
         const small = measure(1000)
         const large = measure(4000)
-        check(large < 6 * small, `1000 walls: ${small} joins looked up; 4000 walls: ${large}`)
+        check(large < 6 * small, `1000 walls: ${small} walls' joins read; 4000 walls: ${large}`)
         c.count(1)
       }
     }

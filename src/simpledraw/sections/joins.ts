@@ -70,6 +70,45 @@ export interface Joins {
 
 export interface WallBody { start: Vec, end: Vec, left: number, right: number, corners: Vec[] }
 
+// How many walls' joins have been read from `Joins.connections`, by lookup or by
+// walking the map: every use of the joins passes through here, so a test can show
+// that the work grows with the walls rather than with their square.
+export const joinReads = { walls: 0 }
+
+class ReadCounted<V> extends Map<string, V> {
+  get (key: string): V | undefined {
+    const v = super.get(key)
+    if (v !== undefined) joinReads.walls++
+    return v
+  }
+
+  forEach (f: (value: V, key: string, map: Map<string, V>) => void): void {
+    super.forEach((v, k, m) => { joinReads.walls++; f(v, k, m) })
+  }
+
+  entries (): MapIterator<[string, V]> {
+    return counted(super.entries())
+  }
+
+  values (): MapIterator<V> {
+    return counted(super.values())
+  }
+
+  [Symbol.iterator] (): MapIterator<[string, V]> {
+    return this.entries()
+  }
+}
+
+function counted<T> (it: MapIterator<T>): MapIterator<T> {
+  const next = it.next.bind(it)
+  it.next = () => {
+    const r = next()
+    if (r.done !== true) joinReads.walls++
+    return r
+  }
+  return it
+}
+
 const ENDS: readonly End[] = ['start', 'end']
 const at = (l: Line, e: End): Vec => (e === 'start' ? l.start : l.end)
 const hasEnding = (v: unknown): boolean => v !== undefined && v !== 'none'
@@ -181,7 +220,7 @@ export function wallJoins (file: JsonObject): Joins {
     list.push({ line: l, end: e })
     byPoint.set(l.pointId[e], list)
   }
-  const connections = new Map<string, Connection[]>()
+  const connections = new ReadCounted<Connection[]>()
   const corners = new Set<string>()
   const unlike = new Set<string>()
   const state = (wall: Line, c: Connection): void => {
