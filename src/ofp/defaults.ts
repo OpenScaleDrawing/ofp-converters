@@ -175,6 +175,11 @@ function tokens (pointer: string): string[] {
   return pointer.slice(1).split('/').map(t => t.replace(/~1/g, '/').replace(/~0/g, '~'))
 }
 
+// Each rule's path as tokens, worked out once: defaultFor runs for every property
+// of every element a fingerprint reads.
+let RULE_TOKENS: readonly string[][] | undefined
+const ruleTokens = (): readonly string[][] => (RULE_TOKENS ??= RULES.map(r => tokens(r.path)))
+
 function matches (pattern: string[], path: string[]): boolean {
   return pattern.length === path.length && pattern.every((p, i) => (p === '*' ? /^(0|[1-9]\d*)$/.test(path[i]) : p === path[i]))
 }
@@ -211,8 +216,8 @@ export function defaultFor (
   if (path.length === 0) return undefined
   const holder = at(element, path.slice(0, -1))
   if (!isObject(holder)) return undefined
-  for (const r of RULES) {
-    if (!r.kinds.includes(kind) || !matches(tokens(r.path), path)) continue
+  for (const [i, r] of RULES.entries()) {
+    if (!r.kinds.includes(kind) || !matches(ruleTokens()[i], path)) continue
     if (!whenHolds(r.when, holder)) continue
     const d = r.expr ? r.expr(element, holder, ctx) : { value: r.value }
     return d && { value: clone(d.value as Json) }
