@@ -11,7 +11,7 @@ import { READ_AS_VERSION } from '../ofp/defaults.ts'
 import { firstDifference } from '../util/diff.ts'
 import { sha256Hex } from '../util/hash.ts'
 import { CanonicalError, canonicalJson } from '../util/jcs.ts'
-import { clone, isJsonObject, type Json, type JsonObject } from '../util/json.ts'
+import { NotJsonError, clone, isJsonObject, type Json, type JsonObject } from '../util/json.ts'
 import { notFinite, parsePointer } from '../util/pointer.ts'
 import { fileResidue } from './file-residue.ts'
 import { hasForm, PREFIX_OF } from './import/ids.ts'
@@ -155,7 +155,10 @@ function writeTimeCheck (bytes: Uint8Array, target: JsonObject, stairPattern: nu
 export function toOfpWithReport (input: string | Json, options: ExportOptions & { names: { input: string, output: string } }): ExportResult {
   try {
     return toOfp(input, options)
-  } catch (e) {
+  } catch (thrown) {
+    // A value JSON cannot hold met in any copy the export makes is refused as a
+    // value it cannot carry, like one met in the input.
+    const e = thrown instanceof NotJsonError ? new ValueRefusedError([thrown.message]) : thrown
     if (e instanceof RefusedError) throw new ConversionRefused(e.message, refusedExportReport({ kind: 'refused', reason: e.message }, options.names))
     if (e instanceof WriteCheckError) throw new ConversionRefused(e.message, refusedExportReport({ kind: 'write-check' }, options.names))
     if (e instanceof ReportError) throw new ConversionRefused(e.message, refusedExportReport({ kind: 'report', reason: e.message }, options.names))
