@@ -5160,6 +5160,9 @@
   "util/round/shortest-decimal": {
     "from": 7
   },
+  "util/sha256-node-parity": {
+    "from": 15
+  },
   "walls/front-band": {
     "from": 6
   },
