@@ -2900,6 +2900,9 @@
       "test/fixtures/import/zero-length-wall/oracle.json"
     ]
   },
+  "input/not-json-refused": {
+    "from": 15
+  },
   "items/default-heights": {
     "from": 8
   },

@@ -5,7 +5,7 @@
 // DESIGN-NOTES.md, "Reading a SimpleDraw file".
 
 import { hasLoneSurrogate } from '../util/jcs.ts'
-import { clone, isJsonObject, isTruthy, type Json, type JsonObject } from '../util/json.ts'
+import { NotJsonError, clone, isJsonObject, isTruthy, type Json, type JsonObject } from '../util/json.ts'
 import { formatPointer } from '../util/pointer.ts'
 import { CSS_COLOURS } from './css-colours.ts'
 import { MAX_ELEMENTS, elementCount, tooLarge } from './limits.ts'
@@ -319,8 +319,18 @@ const TRACKS = ['Primary', 'Secondary', 'Tertiary'] as const
 // canonical form, ids that cannot key a
 // residue, or an element whose type is not its array's. Types are checked on
 // the target, so an element the load removes is never refused for its type.
+// Parsed data given as the input, copied; what JSON cannot hold refuses the file.
+function copyOf (input: Json): Json {
+  try {
+    return clone(input)
+  } catch (e) {
+    if (e instanceof NotJsonError) throw new ValueRefusedError([e.message])
+    throw e
+  }
+}
+
 export function loadSimpleDraw (input: string | Json): LoadView {
-  const original = typeof input === 'string' ? parseSimpleDraw(input) : clone(input)
+  const original = typeof input === 'string' ? parseSimpleDraw(input) : copyOf(input)
   const count = isJsonObject(original) ? elementCount(original.data) : 0
   if (count > MAX_ELEMENTS) throw new SizeRefusedError(count)
   const refused = refusals(original)

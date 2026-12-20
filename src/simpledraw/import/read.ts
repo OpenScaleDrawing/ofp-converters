@@ -3,7 +3,7 @@
 // header guards on the file as read, before anything is repaired or moved, so
 // that nothing the converter itself changes counts as another tool's edit.
 
-import { clone, isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
+import { NotJsonError, clone, isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
 import { READ_AS_VERSION } from '../../ofp/defaults.ts'
 import { readFileResidue, type FileResidue, type IgnoredEntry, type IgnoredPart } from '../file-residue.ts'
 import { GUARDED_KEYS, entryKey, guardFingerprint } from '../sections/envelope.ts'
@@ -95,12 +95,22 @@ export interface ReadOfp {
 // The file as read. Refused, as OFP's reader rules require, only when it is not a
 // JSON object or has no `openfloorplan` version string; and, as the converter's
 // own limit, when it nests values too deeply to read.
+// A parsed document given as the input, copied; what JSON cannot hold refuses it.
+function copyOf (input: JsonObject): JsonObject {
+  try {
+    return clone(input)
+  } catch (e) {
+    if (e instanceof NotJsonError) throw new OfpRefusedError(`the file holds a value the converter cannot carry: ${e.message}`, { kind: 'value', reason: e.message })
+    throw e
+  }
+}
+
 export function readOfp (input: string | Uint8Array | JsonObject): ReadOfp {
   // Bytes are told by what they are, not by `instanceof`, which fails for bytes
   // made in another realm (another frame, a worker's transfer, a vm context).
   const raw = typeof input === 'string' || ArrayBuffer.isView(input)
   if (!raw) checkDepth(input)
-  const asRead = raw ? parseOfp(input as string | Uint8Array) : clone(input as JsonObject)
+  const asRead = raw ? parseOfp(input as string | Uint8Array) : copyOf(input as JsonObject)
   const count = elementCount(asRead)
   if (count > MAX_ELEMENTS) throw new OfpRefusedError(`the file is too large for this version of the converter: ${tooLarge(count)}`, { kind: 'too-large', count })
   const polygon = overlargePolygon(asRead)

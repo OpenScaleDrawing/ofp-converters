@@ -21,24 +21,46 @@ export function jsonEqual (a: Json | undefined, b: Json | undefined): boolean {
   return false
 }
 
+// A value given as parsed data that JSON cannot hold: a Date, a Map or another
+// class instance, a function, `undefined`, a hole in an array. `pointer` says where.
+export class NotJsonError extends Error {
+  readonly pointer: string
+  constructor (pointer: string, what: string) {
+    super(`${pointer === '' ? 'the value' : pointer} is ${what}, which JSON cannot hold`)
+    this.pointer = pointer
+  }
+}
+
 // A deep copy of a JSON value, each object's keys in their order, a key
 // `__proto__` kept as a key. Written out rather than `structuredClone`, which is
 // several times slower on a whole drawing and grows faster than the drawing does.
+// Throws NotJsonError for anything JSON cannot hold, which structuredClone would
+// copy as it is (or, for a class instance, as a plain object of its fields).
 export function clone<T extends Json> (v: T): T {
-  return copy(v) as T
+  return copy(v, '') as T
 }
 
-function copy (v: Json): Json {
-  if (typeof v !== 'object' || v === null) return v
+const escape = (k: string): string => k.replace(/~/g, '~0').replace(/\//g, '~1')
+
+function copy (v: Json, at: string): Json {
+  if (v === null || typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') return v
+  if (typeof v !== 'object') throw new NotJsonError(at, v === undefined ? 'undefined' : `a ${typeof v}`)
   if (Array.isArray(v)) {
+    if (Object.getPrototypeOf(v) !== Array.prototype) throw new NotJsonError(at, 'an instance of a class')
     const out: Json[] = new Array(v.length)
-    for (let i = 0; i < v.length; i++) out[i] = copy(v[i])
+    for (let i = 0; i < v.length; i++) {
+      if (!Object.hasOwn(v, i)) throw new NotJsonError(`${at}/${i}`, 'a hole in an array')
+      out[i] = copy(v[i], `${at}/${i}`)
+    }
     return out
   }
+  const proto = Object.getPrototypeOf(v)
+  if (proto !== Object.prototype && proto !== null) throw new NotJsonError(at, `a ${(v as object).constructor?.name ?? 'class'} object`)
   const out: JsonObject = {}
   for (const k of Object.keys(v)) {
-    if (k === '__proto__') Object.defineProperty(out, k, { value: copy(v[k]), enumerable: true, writable: true, configurable: true })
-    else out[k] = copy(v[k])
+    const value = copy(v[k], `${at}/${escape(k)}`)
+    if (k === '__proto__') Object.defineProperty(out, k, { value, enumerable: true, writable: true, configurable: true })
+    else out[k] = value
   }
   return out
 }
