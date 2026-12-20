@@ -1,4 +1,10 @@
 {
+  "api/line-keys": {
+    "from": 15
+  },
+  "api/refusal-kinds": {
+    "from": 15
+  },
   "arrange/corner-too-short": {
     "from": 13
   },

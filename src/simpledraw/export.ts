@@ -28,9 +28,9 @@ import { forward, type Forward } from './forward.ts'
 import { isEmpty, residueEntries, type ById } from './residue.ts'
 import { ApplyError, type Entries } from '../util/diff.ts'
 import { unlandedSimpleDrawKinds } from './landed.ts'
-import { ARRAY_OF_TYPE, ELEMENT_ARRAYS, RefusedError, ValueRefusedError, loadSimpleDraw, parseSimpleDraw, type Removed, type Repair } from './load.ts'
+import { ARRAY_OF_TYPE, ELEMENT_ARRAYS, IdRefusedError, LoadRefusedError, RefusedError, SizeRefusedError, TypeRefusedError, ValueRefusedError, loadSimpleDraw, parseSimpleDraw, type Removed, type Repair } from './load.ts'
 import { canvasFromView, forwardHeader, headerColours, headerEntries, headerListed, rebuildHeader } from './sections/envelope.ts'
-import { ReportError, elementEntries, exportReport, fileLevelEntries, refusedExportReport, type Listed } from './report/build.ts'
+import { ReportError, elementEntries, exportReport, fileLevelEntries, refusedExportReport, type ExportRefusal, type Listed } from './report/build.ts'
 import { HEADER_ID } from './report/kinds-export.ts'
 import type { Declaration, EntryFacts } from './report/declarations.ts'
 import { formatReport, printable, type Report } from './report/format.ts'
@@ -54,17 +54,40 @@ export class WriteCheckError extends Error {
   }
 }
 
+// Why a file was refused, for a caller that acts on the reason without reading
+// the report's wording: SimpleDraw would not load it, it is too large, its ids,
+// element types or values cannot be carried, or it holds kinds this version does
+// not convert.
+export type RefusalCause = 'load' | 'size' | 'ids' | 'types' | 'values' | 'not-converted'
+
 // A SimpleDraw file the export did not convert. Nothing is written; the report
 // says why. The message is escaped as the report's text is, since it can hold the
-// file's values.
+// file's values. `kind` says which: a file the converter refuses (with its
+// `cause`), a file written that failed the write-time check, or something found
+// that the report has no line for; the last two are converter bugs.
 export class ConversionRefused extends Error {
   readonly report: Report
   readonly reportText: string
-  constructor (message: string, report: Report) {
+  readonly kind: ExportRefusal['kind']
+  readonly cause?: RefusalCause
+  constructor (message: string, report: Report, kind: ExportRefusal['kind'], cause?: RefusalCause) {
     super(printable(message))
     this.report = report
     this.reportText = formatReport(report)
+    this.kind = kind
+    if (cause !== undefined) this.cause = cause
   }
+}
+
+// The cause of a refusal, by the error that refused the file.
+function causeOf (e: RefusedError): RefusalCause | undefined {
+  if (e instanceof NotConvertedError) return 'not-converted'
+  if (e instanceof LoadRefusedError) return 'load'
+  if (e instanceof SizeRefusedError) return 'size'
+  if (e instanceof IdRefusedError) return 'ids'
+  if (e instanceof TypeRefusedError) return 'types'
+  if (e instanceof ValueRefusedError) return 'values'
+  return undefined
 }
 
 export interface ExportOptions {
@@ -156,9 +179,9 @@ export function toOfpWithReport (input: string | Json, options: ExportOptions & 
   try {
     return toOfp(input, options)
   } catch (e) {
-    if (e instanceof RefusedError) throw new ConversionRefused(e.message, refusedExportReport({ kind: 'refused', reason: e.message }, options.names))
-    if (e instanceof WriteCheckError) throw new ConversionRefused(e.message, refusedExportReport({ kind: 'write-check' }, options.names))
-    if (e instanceof ReportError) throw new ConversionRefused(e.message, refusedExportReport({ kind: 'report', reason: e.message }, options.names))
+    if (e instanceof RefusedError) throw new ConversionRefused(e.message, refusedExportReport({ kind: 'refused', reason: e.message }, options.names), 'refused', causeOf(e))
+    if (e instanceof WriteCheckError) throw new ConversionRefused(e.message, refusedExportReport({ kind: 'write-check' }, options.names), 'write-check')
+    if (e instanceof ReportError) throw new ConversionRefused(e.message, refusedExportReport({ kind: 'report', reason: e.message }, options.names), 'report')
     throw e
   }
 }

@@ -24,6 +24,15 @@ export interface ReportLine {
 export interface ReportSection {
   title: string
   lines: ReportLine[]
+  // Each line's kind, by its key, index-aligned with `lines`, so a reader can tell
+  // lines apart without matching their wording. An export's lines carry the keys of
+  // kinds-export.ts, an import's those of kinds-import.ts, and a refusal's line
+  // `refused/<kind>`.
+  keys?: string[]
+  // Export sections only, index-aligned with `lines`: whether the line also counts
+  // the drawing's header, written as a suffix after the elements it lists ("… and
+  // the floor colour"). A line about the header alone has no ids and is false.
+  fileLevel?: boolean[]
 }
 
 export interface Report {
