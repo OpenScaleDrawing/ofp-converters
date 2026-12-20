@@ -10,11 +10,12 @@ import { test } from 'node:test'
 import { render } from '../../src/index.ts'
 import { primitiveNodes, symbolGroup } from '../../src/draw/symbols-svg.ts'
 import { stairBox } from '../../src/model/stair-outline.ts'
-import { stairFootprint, type Primitive } from '../../src/plan-symbols.ts'
+import { drawOfpCompass, drawOfpItem, drawOfpScaleBar, paintFromStyle, stairFootprint, type Primitive } from '../../src/plan-symbols.ts'
 import { Writer } from '../../src/svg.ts'
 import { placedGaps } from '../../src/symbols.ts'
 import { modelOf } from '../lib/model.ts'
-import { attrs, band, drawn, groups } from '../lib/svg.ts'
+import { attrs, band, drawn, groups, texts } from '../lib/svg.ts'
+import { exampleText } from '../lib/examples.ts'
 
 type Obj = Record<string, unknown>
 
@@ -294,4 +295,103 @@ test('a flight with more risers than the cap: 200 drawn (a tread line at the bot
   assert.deepEqual(r.report.limits.map(e => [e.row, e.id]), [['limit', 's']])
   const treads = attrs(drawn(r.svg ?? '', 's'), 'data-ofp-part').filter(p => p === 'tread').length
   assert.equal(treads, 199)
+})
+
+// ---- items ----
+
+/** The transform of an item's symbol: the group inside its element group. */
+const itemMatrix = (svg: string, id: string): M => matrixOf(attrs(drawn(svg, id), 'transform')[0])
+
+test('an item at rotation 90 has its back at 3 o\'clock: the library\'s +y (the back) runs east', () => {
+  const svg = render(file({ items: [{ id: 'b', type: 'bed', position: [2, 3], width: 1.4, depth: 2, rotation: 90 }] })).svg ?? ''
+  const m = itemMatrix(svg, 'b')
+  close(apply(m, [0, 0]), [2, 3], 'the centre')
+  close(apply(m, [0, 1]), [3, 3], 'the back, +y, to the east')
+  close(apply(m, [1, 0]), [2, 2], '+x, across, to the south')
+})
+
+test('a mirrored item is reflected across its back-to-front line before it is turned', () => {
+  const item = { id: 's', type: 'sofa', position: [1, 1], width: 2, depth: 0.9, rotation: 90, mirror: true }
+  const svg = render(file({ items: [item] })).svg ?? ''
+  const m = itemMatrix(svg, 's')
+  close(apply(m, [0, 1]), [2, 1], 'the back stays at the back, to the east')
+  close(apply(m, [1, 0]), [1, 2], '+x, mirrored to −x, then turned: to the north')
+  // The same item unmirrored has its +x to the south: only x is reflected.
+  close(apply(itemMatrix(render(file({ items: [{ ...item, mirror: false }] })).svg ?? '', 's'), [1, 0]), [1, 0], 'unmirrored +x')
+})
+
+test('example 02 with item symbols: eight items drawn by the library, only the dining table labelled', () => {
+  const ex02 = exampleText('02-open-plan-flat.json')
+  const result = render(ex02)
+  const svg = result.svg ?? ''
+  for (const id of ['cab-1', 'sink-1', 'fridge-1', 'table-1', 'sofa-1', 'rug-1', 'ctable-1', 'radiator-1']) {
+    assert.doesNotMatch(drawn(svg, id), /<rect /, id)
+    assert.ok(attrs(drawn(svg, id), 'data-ofp-part').length > 0, `${id}: drawn by the library`)
+  }
+  assert.deepEqual(
+    ['cab-1', 'sink-1', 'fridge-1', 'table-1', 'sofa-1', 'rug-1', 'ctable-1', 'radiator-1'].flatMap(id => groups(svg, id).flatMap(texts)),
+    ['Dining table'])
+  assert.deepEqual(result.report.notDrawn, [])
+})
+
+test('an item\'s symbol is the library\'s, placed: the same primitives, written in its group', () => {
+  const item = { id: 'c', type: 'coffeeTable', position: [0, 0], width: 1, depth: 0.5 }
+  const svg = render(file({ items: [item] })).svg ?? ''
+  const d = drawOfpItem({ type: 'coffeeTable', width: 1, depth: 0.5 }, paintFromStyle(undefined))
+  assert.equal(attrs(drawn(svg, 'c'), 'data-ofp-part').length, d.primitives.length)
+})
+
+test('an item too small for its symbol: drawn as its box by the library, labelled with its type, and reported once', () => {
+  const r = render(file({ items: [{ id: 'p', type: 'stovetop', position: [0, 0], width: 0.2, depth: 0.2 }] }))
+  const svg = r.svg ?? ''
+  assert.deepEqual(groups(svg, 'p').flatMap(texts), ['stovetop'])
+  assert.deepEqual(r.report.notDrawn.map(e => [e.row, e.id]), [['fallback', 'p']])
+  assert.match(r.report.notDrawn[0].message, /too small for its symbol/)
+})
+
+test('an unknown item type: reported exactly once, drawn as its rectangle and labelled', () => {
+  const r = render(file({ items: [{ id: 'h', type: 'hotTub', position: [0, 0], width: 2, depth: 2 }] }))
+  const lines = [...r.report.repaired, ...r.report.dropped, ...r.report.notDrawn, ...r.report.rendererFaults].filter(e => e.id === 'h')
+  assert.equal(lines.length, 1, JSON.stringify(lines))
+  assert.deepEqual(groups(r.svg ?? '', 'h').flatMap(texts), ['other'])
+})
+
+test('an item\'s style.fill fills its rectangle under the symbol, which keeps its own stroke', () => {
+  const svg = render(file({ items: [{ id: 'b', type: 'bed', position: [0, 0], width: 1, depth: 2, style: { fill: '#ffcc00', stroke: '#336699' } }] })).svg ?? ''
+  const g = drawn(svg, 'b')
+  assert.match(g, /^<g data-ofp-id="b"><rect x="-0.5" y="-1" width="1" height="2" transform="translate\(0,0\)" fill="#ffcc00" stroke="none"\/><g /)
+  assert.ok(attrs(g, 'stroke').includes('#336699'))
+})
+
+// ---- compasses and scale bars ----
+
+test('a compass at northAngle 20: translated only, with north drawn in by the library', () => {
+  const svg = render(file({ metadata: { northAngle: 20 }, compasses: [{ id: 'c', position: [7.5, 2.5], size: 0.8 }] })).svg ?? ''
+  const g = drawn(svg, 'c')
+  assert.equal(attrs(g, 'transform')[0], 'translate(7.5,2.5)')
+  const d = drawOfpCompass({ size: 0.8, northAngle: 20 }, paintFromStyle(undefined))
+  assert.equal(attrs(g, 'data-ofp-part').length, d.primitives.length)
+  assert.doesNotMatch(g, /data-ofp-part="unknownMark"/)
+})
+
+test('a compass with no northAngle points up and marks north unknown', () => {
+  const g = drawn(render(file({ compasses: [{ id: 'c', position: [0, 0], size: 1, symbol: 'arrow' }] })).svg ?? '', 'c')
+  assert.match(g, /data-ofp-part="unknownMark"/)
+})
+
+test('a scale bar: centred on its position along x, labelled in its units, else the file\'s displayUnits', () => {
+  const bar = { id: 's', position: [1.5, -4], length: 2, divisions: 4 }
+  const svg = render(file({ displayUnits: 'cm', scaleBars: [bar] })).svg ?? ''
+  const g = drawn(svg, 's')
+  assert.equal(attrs(g, 'transform')[0], 'translate(1.5,-4)')
+  const d = drawOfpScaleBar({ length: 2, divisions: 4, units: 'cm' }, paintFromStyle(undefined))
+  assert.deepEqual(texts(g), d.primitives.flatMap(p => p.kind === 'text' ? [p.text] : []))
+  assert.match(texts(g).at(-1) ?? '', / cm$/)
+  assert.match(texts(drawn(render(file({ displayUnits: 'cm', scaleBars: [{ ...bar, units: 'ft' }] })).svg ?? '', 's')).at(-1) ?? '', / ft$/)
+})
+
+test('example 04: the compass rose and scale bar drawn, nothing reported as not drawn', () => {
+  const r = render(exampleText('04-basic-shed-base.json'))
+  assert.deepEqual(r.report.notDrawn, [])
+  for (const id of ['compass-1', 'scale-1']) assert.ok(attrs(drawn(r.svg ?? '', id), 'data-ofp-part').length > 0, id)
 })
