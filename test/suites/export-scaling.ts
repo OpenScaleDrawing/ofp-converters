@@ -1,6 +1,7 @@
 // The export's cost per wall at any size. Counted, not timed, like the import's
-// scaling check: how many walls' joins the export reads, by lookup or by walking
-// them all, which any way of using the joins has to do.
+// scaling check: how many walls' joins the export reads through
+// `Joins.connections`, by lookup or by walking the map. A scan over another copy of
+// the joins (the converted walls' `core.connections`) is not counted.
 
 import { check, type Case, type SuiteContext } from '../lib/case.ts'
 import { forward } from '../../src/simpledraw/forward.ts'
