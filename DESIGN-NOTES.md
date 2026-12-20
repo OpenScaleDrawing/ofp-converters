@@ -163,9 +163,12 @@ The gate is not run in CI: rule 6 changes only when the project owner reviews.
 
 The converter validates OFP with OpenFloorPlan's own checks, not a copy of them.
 The `openfloorplan-spec` package (the OpenFloorPlan repository, as a git
-dependency pinned to a commit) exports them as `openfloorplan-spec/checks`:
+dependency pinned to a commit) exports them as `openfloorplan-spec/checks-core`:
 the schema validator, a validator for any part of the schema by JSON pointer,
-and the identity, reference and ring checks the schema cannot express.
+and the identity, reference and ring checks the schema cannot express. The
+converter passes the pinned schema in itself, imported as data
+(`openfloorplan-spec/schema`), and compiles it once, on first use, so nothing
+reads a file (see "Running in a browser").
 `src/ofp/checks.ts` wraps them: `checkOfp` for a whole file, `validateElement`
 for one element against its list's definition, `validateAt` for a property or
 sub-object that has no definition of its own (pointers are written without
@@ -1158,6 +1161,95 @@ output for OFP's own validator, and counts the files on disk against the
 registry's in-scope round trips. It removes only the `.ofp.json` files an earlier
 run left in its two folders, and refuses a folder holding anything else.
 
+## Running in a browser
+
+The API runs unchanged in a browser, so a web page can convert without sending the
+file anywhere. Nothing under `src/` outside `cli/` imports a Node module:
+
+- **SHA-256** (the export's hash of the bytes it checked, the import's hashed ids) is
+  `src/util/sha256.ts`, plain synchronous JavaScript hashing strings as UTF-8. Ids
+  and every frozen expected file depend on its output, so `util/sha256-node-parity`
+  compares it with `node:crypto` over FIPS 180-4's examples, every length up to 200
+  and thousands of seeded strings, characters outside the BMP and lone surrogates
+  included.
+- **OFP's schema** is a JSON import, for the key order and for the checks (see
+  "OFP's checks").
+
+`browser/runs-without-node` holds this: it bundles `src/index.ts` for the browser
+with esbuild, so a Node import fails the build, and runs the bundle in a `node:vm`
+context holding nothing but the language and `TextEncoder`, `TextDecoder`, `console`
+and `structuredClone`. Its outputs must equal the same conversions run in Node, byte
+for byte, for two drawings the default path converts, one under best effort, and an
+import from text and from bytes. The context's `TextEncoder` returns the context's
+own `Uint8Array`, since a value from another realm fails `instanceof` where a
+browser's would not.
+
+**Repeatable output, per engine.** A conversion reads no clock and no random
+number, and writes keys in a fixed order, so the same input gives the same bytes on
+every run in one JavaScript engine (`repeatable/outputs`). It does not promise the
+same bytes from two engines: ECMAScript does not require `Math.sin`, `Math.cos` and
+the like to round alike, so a computed coordinate can differ in its last place.
+Bytes meant to be compared, such as the expected files and anything published from
+a pinned build, are made in Node, never in a visitor's browser.
+
+## Best-effort export
+
+`bestEffort` (an option of the export, off by default) converts a drawing holding
+kinds this version does not convert instead of refusing it. The default path is
+unchanged: `best-effort/landed-unchanged` requires the same bytes and report, with
+and without the option, for every sample the default path converts.
+
+**What converts.** The kinds in `landed.ts`, chosen as the partial export chooses
+them (`src/simpledraw/best-effort.ts`, which both share): an element is converted
+when every kind it is, by `kinds.ts`, is landed; a point goes with the lines that
+use it. Everything else is kept whole in the file residue's `elements`, beside what
+the forward rules hold: each element not converted, what depends on it (a door or
+window on a wall kept whole, a text attached to, or filled in from, an item kept
+whole), and the points only those elements use. The write-time check then reads the
+file back as for any export, and a file that does not read back is a converter bug,
+refused as `write-check`: never a per-element drop.
+
+**Joins.** They are still worked out over the whole drawing, every line counting, so
+a converted wall's own geometry is what SimpleDraw draws and the write-time check
+compares like with like. Only the joins to walls kept whole are left out of what is
+written. The walls that convert are known before any is converted, because a T is
+stated on the wall that ends there and its host can come later in the file; deciding
+from the walls converted so far would drop valid Ts, whatever the order.
+`best-effort/joins-kept` requires each converted wall to state exactly its joins
+less those to walls kept whole, on every sample and on one reordered.
+
+**What changes at a dropped join** is decided by one rule, comparing two outlines
+the converter already holds: SimpleDraw's, from `wallJoins(…).body`, worked out
+over the whole drawing with each end mitred or cut square as SimpleDraw draws it,
+and OFP's, from `joinedWalls` over the walls converted, which is what an OFP reader
+draws once the join is gone. At each end of a converted wall that SimpleDraw joins
+(a corner or a T, stated on either wall) to a wall kept whole:
+
+- the wall is listed under "join to a wall kept whole" when a corner of its
+  outline there differs between the two by more than `LENGTH_EPSILON`; it is then
+  not also under "wall corners";
+- a dimension of one of its faces is listed under "dimension at a join to a wall
+  kept whole" when the end of the face it measures differs in the same way, whether
+  or not it would otherwise be listed, and is then not also under "dimensions". The
+  centre line does not move, so its dimension never is.
+
+A T onto a wall kept whole, and an end SimpleDraw already cuts square, fall out of
+the comparison: SimpleDraw draws those ends square, as OFP does once the join is
+gone. So does a face of no width, which SimpleDraw never mitres. The default path's
+rule for unsure ends (a T, a corner of ends that share no point, a corner cut square
+or notched), which lists a wall's dimensions under "dimensions", is unchanged; a
+dimension the rule above lists goes under its own key instead.
+
+**One line per element.** The elements best effort keeps whole are counted by kind
+(`report/kinds-best-effort.ts`), never through their residue entries: they are not
+passed to the cross-check, so no declaration and no catch-all sees them. Each is
+counted once: under its first kind not converted, in that file's order, or under
+"depends on an element kept whole". A point a held line or curve names is part of
+that element, and a legacy ellipse is not drawn by SimpleDraw at all, so both are
+kept whole and not counted. An element kept whole for which none of these holds
+stops the export as a report bug. `best-effort/one-line-per-id` checks this on
+every sample.
+
 ## Building kind by kind
 
 The converter is built in steps, each converting more kinds. `src/simpledraw/landed.ts`
@@ -1172,7 +1264,8 @@ An element of a converted kind that OFP's schema refuses, or a wall whose ends a
 at the same place, is listed with the kinds not converted yet: the repairs that
 make such an element usable come later in the build.
 
-**The partial export** (`src/simpledraw/partial.ts`, for tests only) converts the
+**The partial export** (`src/simpledraw/partial.ts`, for tests only; best effort
+shares its choice of what converts) converts the
 elements of the kinds converted so far and skips the rest, reading the whole file
 so that joins count every line. It gives the core and residues of what it
 converted, and nothing else. The per-kind sweep runs every sample through it and
