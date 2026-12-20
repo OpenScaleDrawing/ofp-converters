@@ -314,11 +314,6 @@ export const isLoadableColour = (v: Json | undefined): boolean =>
 
 const TRACKS = ['Primary', 'Secondary', 'Tertiary'] as const
 
-// Reads the file as the app loads it. Throws RefusedError for a file the app
-// refuses, and for one the converter cannot carry: a value with no JSON or
-// canonical form, ids that cannot key a
-// residue, or an element whose type is not its array's. Types are checked on
-// the target, so an element the load removes is never refused for its type.
 // Parsed data given as the input, copied; what JSON cannot hold refuses the file.
 function copyOf (input: Json): Json {
   try {
@@ -329,6 +324,11 @@ function copyOf (input: Json): Json {
   }
 }
 
+// Reads the file as the app loads it. Throws RefusedError for a file the app
+// refuses, and for one the converter cannot carry: a value with no JSON or
+// canonical form, ids that cannot key a
+// residue, or an element whose type is not its array's. Types are checked on
+// the target, so an element the load removes is never refused for its type.
 export function loadSimpleDraw (input: string | Json): LoadView {
   const original = typeof input === 'string' ? parseSimpleDraw(input) : copyOf(input)
   const count = isJsonObject(original) ? elementCount(original.data) : 0

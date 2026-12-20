@@ -71,8 +71,9 @@ export interface Joins {
 export interface WallBody { start: Vec, end: Vec, left: number, right: number, corners: Vec[] }
 
 // How many walls' joins have been read from `Joins.connections`, by lookup or by
-// walking the map: every use of the joins passes through here, so a test can show
-// that the work grows with the walls rather than with their square.
+// walking the map, so a test can show that the work done through it grows with the
+// walls rather than with their square. Reads of other copies of the joins (a
+// converted wall's `connections`) are not counted.
 export const joinReads = { walls: 0 }
 
 class ReadCounted<V> extends Map<string, V> {

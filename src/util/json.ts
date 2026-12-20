@@ -35,18 +35,30 @@ export class NotJsonError extends Error {
 // `__proto__` kept as a key. Written out rather than `structuredClone`, which is
 // several times slower on a whole drawing and grows faster than the drawing does.
 // Throws NotJsonError for anything JSON cannot hold, which structuredClone would
-// copy as it is (or, for a class instance, as a plain object of its fields).
+// copy as it is (or, for a class instance, as a plain object of its fields). Plain
+// objects and arrays made in another realm (another frame, a vm context) are JSON
+// like any other: an object is plain when its prototype chain ends at the first
+// step (an `Object.prototype` of any realm) or has none at all.
 export function clone<T extends Json> (v: T): T {
   return copy(v, '') as T
 }
 
+// pointer.ts's escapeToken, written here because pointer.ts imports this module.
 const escape = (k: string): string => k.replace(/~/g, '~0').replace(/\//g, '~1')
 
+const article = (word: string): string => `${/^[aeiou]/i.test(word) ? 'an' : 'a'} ${word}`
+
+// Plain in any realm: no prototype, or one whose own prototype is none (an
+// `Object.prototype`), and tagged as an ordinary object.
+function isPlainObject (v: object): boolean {
+  const proto = Object.getPrototypeOf(v) as object | null
+  return (proto === null || Object.getPrototypeOf(proto) === null) && Object.prototype.toString.call(v) === '[object Object]'
+}
+
 function copy (v: Json, at: string): Json {
-  if (v === null || typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') return v
-  if (typeof v !== 'object') throw new NotJsonError(at, v === undefined ? 'undefined' : `a ${typeof v}`)
+  if (v === null || typeof v === 'string' || typeof v === 'boolean' || typeof v === 'number') return v
+  if (typeof v !== 'object') throw new NotJsonError(at, v === undefined ? 'undefined' : article(typeof v))
   if (Array.isArray(v)) {
-    if (Object.getPrototypeOf(v) !== Array.prototype) throw new NotJsonError(at, 'an instance of a class')
     const out: Json[] = new Array(v.length)
     for (let i = 0; i < v.length; i++) {
       if (!Object.hasOwn(v, i)) throw new NotJsonError(`${at}/${i}`, 'a hole in an array')
@@ -54,8 +66,10 @@ function copy (v: Json, at: string): Json {
     }
     return out
   }
-  const proto = Object.getPrototypeOf(v)
-  if (proto !== Object.prototype && proto !== null) throw new NotJsonError(at, `a ${(v as object).constructor?.name ?? 'class'} object`)
+  if (!isPlainObject(v)) {
+    const name = (v as object).constructor?.name
+    throw new NotJsonError(at, typeof name === 'string' && name !== '' ? article(name) : 'an instance of a class')
+  }
   const out: JsonObject = {}
   for (const k of Object.keys(v)) {
     const value = copy(v[k], `${at}/${escape(k)}`)
