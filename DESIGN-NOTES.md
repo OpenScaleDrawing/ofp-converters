@@ -1226,19 +1226,15 @@ from the walls converted so far would drop valid Ts, whatever the order.
 `best-effort/joins-kept` requires each converted wall to state exactly its joins
 less those to walls kept whole, on every sample and on one reordered.
 
-**What changes at a dropped join** is decided by one rule, comparing two outlines:
-SimpleDraw's end of the wall, as it draws it with the wall kept whole, and OFP's,
-from `joinedWalls` over the walls converted, which is what an OFP reader draws once
-the join is gone. SimpleDraw's end is worked out from the whole drawing
-(`sections/joins.ts`): at a corner it mitres the end, or cuts it square where the
-mitre runs too far (`body` for two ends sharing a point; `mitred` for two ends
-within `CORNER_REACH` that share none, which SimpleDraw mitres alike when the wall
-kept whole is the one line it finds there); at a T at right angles it cuts the end
-square. SimpleDraw slants an end at an angled T along its host, and that slant is
-not worked out here, nor which line SimpleDraw mitres an end to when more than one
-is within reach: there every face with width is taken to have moved, so a change is
-listed rather than missed. At each end of a converted wall that SimpleDraw joins (a
-corner or a T, stated on either wall) to a wall kept whole:
+**What changes at a dropped join** is decided by one rule, comparing two outlines
+the converter already holds: SimpleDraw's, as the converter models it
+(`wallJoins(…).body`, worked out over the whole drawing), and OFP's, from
+`joinedWalls` over the walls converted, which is what an OFP reader draws once the
+join is gone. The model mitres an end, or cuts it square where the mitre runs too
+far, only where exactly two lines share its point; it takes every other end as
+square, a T and two ends at one place that share no point included. At each end of a
+converted wall that the converter joins (a corner or a T, stated on either wall) to a
+wall kept whole:
 
 - the wall is listed under "join to a wall kept whole" when a corner of its
   outline there differs between the two by more than `LENGTH_EPSILON`; it is then
@@ -1248,10 +1244,10 @@ corner or a T, stated on either wall) to a wall kept whole:
   or not it would otherwise be listed, and is then not also under "dimensions". The
   centre line does not move, so its dimension never is.
 
-A T at right angles onto a wall kept whole, and an end SimpleDraw already cuts
-square, fall out of the comparison: SimpleDraw draws those ends square, as OFP does
-once the join is gone. So does a face of no width, which SimpleDraw neither mitres
-nor slants. The default path's
+A T onto a wall kept whole, two ends at one place that share no point, and an end
+the model cuts square fall out of the comparison: the model takes those ends as
+square, as OFP draws them once the join is gone. So does a face of no width, which
+the model never mitres. The default path's
 rule for unsure ends (a T, a corner of ends that share no point, a corner cut square
 or notched), which lists a wall's dimensions under "dimensions", is unchanged; a
 dimension the rule above lists goes under its own key instead.

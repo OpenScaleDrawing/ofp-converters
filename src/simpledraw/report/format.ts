@@ -2,7 +2,8 @@
 // even when there is nothing to report, so a missing report always means the
 // conversion did not run. It opens with the input's and output's names and the
 // mapping revision the converter implements, then any opening lines (where an
-// import took its canvas from), then its sections, always all of them, in a fixed
+// import took its canvas from), then its sections, always all of them (a
+// best-effort export's third section only when it lists something), in a fixed
 // order. An empty section says "Nothing.". Each line is a count and a wording, or
 // a line about the file as a whole; the ids it counts follow, indented. Every
 // value from a file (a name, an id, a key) is printed escaped, so that no value can
