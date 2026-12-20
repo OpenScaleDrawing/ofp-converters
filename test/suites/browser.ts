@@ -386,45 +386,47 @@ export default function suite (_s: SuiteContext): Case[] {
       }
     },
     {
-      // Nothing in a conversion depends on a clock or on chance: each sample
-      // converted twice, with best effort and without, and each stage 2 file
-      // imported twice, gives the same bytes, or the same refusal.
+      // Nothing in a conversion depends on a clock, on chance, or on what a module
+      // worked out when it loaded: each sample converted, with best effort and
+      // without, and each stage 2 file imported, by two instances of the converter
+      // each loaded afresh (the browser bundle, in two contexts) and by this
+      // process, gives the same bytes, or the same refusal.
       id: 'repeatable/outputs',
-      run (c) {
+      async run (c) {
+        const esm = await bundleForBrowser(c.root)
+        const instances = [simpledraw, ...await Promise.all([1, 2].map(async () => (await inBrowserLikeContext(esm)).exports.simpledraw as typeof simpledraw))]
         const problems: string[] = []
         const byBytes: string[] = []
         const byRefusal: string[] = []
-        const plain = (text: string): { bytes?: Uint8Array, refusal?: string } => {
+        // The bytes, or the refusal's report; a refusal from a bundle is not this
+        // process's ConversionRefused, so it is told by its report.
+        const run = (api: typeof simpledraw, text: string, be: boolean): { bytes?: Uint8Array, report: string } => {
           try {
-            return { bytes: simpledraw.toOfp(text).bytes }
+            const r = api.toOfp(text, { bestEffort: be })
+            return { bytes: r.bytes, report: r.reportText }
           } catch (e) {
-            if (!(e instanceof ConversionRefused)) throw e
-            return { refusal: e.reportText }
+            const report = (e as { reportText?: unknown }).reportText
+            if (typeof report !== 'string') throw e
+            return { report }
           }
         }
+        const same = (xs: { bytes?: Uint8Array, report: string }[]): boolean => xs.every(x => x.report === xs[0].report && (x.bytes === undefined) === (xs[0].bytes === undefined) && (x.bytes === undefined || sameBytes(x.bytes, xs[0].bytes!)))
         for (const x of samples(c)) {
-          const a = bestEffort(x.text, `sample ${x.n}`)
-          const b = bestEffort(x.text, `sample ${x.n}`)
-          if (!sameBytes(a.bytes, b.bytes) || a.reportText !== b.reportText) problems.push(`sample ${x.n} with best effort`)
-          const p = plain(x.text)
-          const q = plain(x.text)
-          if (p.bytes !== undefined && q.bytes !== undefined) {
-            if (!sameBytes(p.bytes, q.bytes)) problems.push(`sample ${x.n}`)
-            byBytes.push(x.n)
-          } else if (p.refusal !== undefined && q.refusal !== undefined) {
-            if (p.refusal !== q.refusal) problems.push(`sample ${x.n}'s refusal`)
-            byRefusal.push(x.n)
-          } else problems.push(`sample ${x.n}: converted once and refused once`)
+          const be = instances.map(api => run(api, x.text, true))
+          if (be.some(r => r.bytes === undefined)) problems.push(`sample ${x.n} was refused with best effort`)
+          else if (!same(be)) problems.push(`sample ${x.n} with best effort`)
+          const plain = instances.map(api => run(api, x.text, false))
+          if (!same(plain)) problems.push(`sample ${x.n}`)
+          ;(plain[0].bytes !== undefined ? byBytes : byRefusal).push(x.n)
           c.count(1)
         }
         for (const [n, rel] of stage2Paths(c)) {
-          const bytes = c.readFixture(rel)
-          const a = simpledraw.fromOfp(bytes)
-          const b = simpledraw.fromOfp(bytes)
-          if ((a.ok ? a.text : a.reportText) !== (b.ok ? b.text : b.reportText) || a.reportText !== b.reportText) problems.push(`stage 2 file ${n}`)
+          const text = c.readText(rel)
+          const got = instances.map(api => { const r = api.fromOfp(text); return `${r.ok ? r.text : ''}\u0000${r.reportText}` })
+          if (got.some(g => g !== got[0])) problems.push(`stage 2 file ${n}`)
           c.count(1)
         }
-        console.log(`  repeatable/outputs: by bytes, without best effort, samples ${byBytes.join(' ')}; by refusal ${byRefusal.join(' ')}; with best effort, all ${byBytes.length + byRefusal.length} by bytes`)
+        console.log(`  repeatable/outputs: by bytes, without best effort, samples ${byBytes.join(' ')}; by refusal ${byRefusal.join(' ')}; with best effort, all ${byBytes.length + byRefusal.length} by bytes; each by this process and two fresh instances`)
         check(byBytes.length > 0 && byRefusal.length > 0, `compared ${byBytes.length} samples by bytes and ${byRefusal.length} by refusal`)
         if (problems.length) fail(`not repeatable: ${problems.join(' | ')}`)
       }
