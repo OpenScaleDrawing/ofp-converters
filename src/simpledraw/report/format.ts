@@ -14,6 +14,10 @@ export const MAPPING_REVISION = 36
 export const EXPORT_SECTIONS = ['Lost', 'Kept in the file, but other tools won\'t show'] as const
 export const IMPORT_SECTIONS = ['Repaired', 'Lost', 'Changed to fit SimpleDraw'] as const
 export const REFUSED_SECTION = 'Refused'
+// A best-effort export's third section, present only when it lists something: what
+// was converted but is drawn differently because a join to a wall kept whole is left
+// out of the OFP file.
+export const BEST_EFFORT_SECTION = 'Changed where a join to a wall kept whole is left out'
 
 export interface ReportLine {
   text: string

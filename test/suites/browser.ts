@@ -14,6 +14,7 @@ import { importOfp } from '../../src/simpledraw/import/index.ts'
 import { DECLARATIONS, type Declaration } from '../../src/simpledraw/report/declarations.ts'
 import { BEST_EFFORT_CHANGED_KEYS, BEST_EFFORT_JOIN, BEST_EFFORT_JOIN_DIMENSION, BEST_EFFORT_KEYS } from '../../src/simpledraw/report/kinds-best-effort.ts'
 import { CATCH_ALL } from '../../src/simpledraw/report/kinds-export.ts'
+import { BEST_EFFORT_SECTION, EXPORT_SECTIONS } from '../../src/simpledraw/report/format.ts'
 import { simpledrawKinds } from '../../src/simpledraw/kinds.ts'
 import { LANDED_SIMPLEDRAW } from '../../src/simpledraw/landed.ts'
 import { loadSimpleDraw } from '../../src/simpledraw/load.ts'
@@ -135,10 +136,9 @@ function bestEffort (input: string | Json, what: string): Converted {
   }
 }
 
-// The ids each kept line lists, by the line's key.
+// The ids each line after Lost lists, by the line's key.
 function keptByKey (r: Converted): Map<string, string[]> {
-  const kept = r.report.sections[1]
-  return new Map((kept.keys ?? []).map((k, i) => [k, kept.lines[i].ids ?? []]))
+  return new Map(r.report.sections.slice(1).flatMap(s => (s.keys ?? []).map((k, i): [string, string[]] => [k, s.lines[i].ids ?? []])))
 }
 
 // The converted walls' connections, by wall id.
@@ -451,6 +451,11 @@ export default function suite (_s: SuiteContext): Case[] {
             if (!isClean(issues)) problems.push(`sample ${x.n}: not valid OFP: ${show(issues)}`)
             // The report a page reads under best effort, keyed line by line.
             problems.push(...keyProblems(`sample ${x.n}`, r.report))
+            // What changed is in its own section, there only when it lists something.
+            const titles = r.report.sections.map(s => s.title)
+            const changes = r.report.sections.flatMap(s => s.keys ?? []).filter(k => BEST_EFFORT_CHANGED_KEYS.has(k)).length
+            if (show(titles) !== show(changes > 0 ? [...EXPORT_SECTIONS, BEST_EFFORT_SECTION] : EXPORT_SECTIONS)) problems.push(`sample ${x.n}: the sections are ${show(titles)}`)
+            if (r.report.sections[1].keys?.some(k => BEST_EFFORT_CHANGED_KEYS.has(k)) === true) problems.push(`sample ${x.n}: a change is listed under Kept`)
           } catch (e) {
             if (!(e instanceof ConversionRefused)) throw e
             problems.push(`sample ${x.n}: ${e.kind}${e.cause !== undefined ? ` (${e.cause})` : ''}: ${e.message}`)
@@ -574,6 +579,10 @@ export default function suite (_s: SuiteContext): Case[] {
           const plain = by.get('dimensions') ?? []
           for (const d of dims) if (plain.includes(d)) problems.push(`${what}: ${d} is also under dimensions`)
           for (const w of joinsListed) if ((by.get('wall corners') ?? []).includes(w)) problems.push(`${what}: ${w} is also under wall corners`)
+          // What changed has its own section, after Kept.
+          const titles = r.report.sections.map(s => s.title)
+          if (show(titles) !== show([...EXPORT_SECTIONS, BEST_EFFORT_SECTION])) problems.push(`${what}: the sections are ${show(titles)}`)
+          if (show(r.report.sections[2]?.keys) !== show([BEST_EFFORT_JOIN.key, BEST_EFFORT_JOIN_DIMENSION.key])) problems.push(`${what}: the changed section's keys are ${show(r.report.sections[2]?.keys)}`)
           c.count(1)
         }
         // Where the outlines agree, nothing is listed under either key.

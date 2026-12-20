@@ -370,7 +370,7 @@ export function toOfp (input: string | Json, options: ExportOptions = {}): Expor
     ...withResidues.entries
   ]
   const report = exportReport(
-    { original: original as JsonObject, removed: lv.removed, attachmentsRemoved: lv.attachmentsRemoved, listed, entries, headerColours: headerColours(lv.view) },
+    { original: original as JsonObject, removed: lv.removed, attachmentsRemoved: lv.attachmentsRemoved, listed, entries, headerColours: headerColours(lv.view), bestEffort },
     options.names ?? { input: 'input', output: 'input.ofp.json' },
     options.declarations
   )
