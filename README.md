@@ -34,7 +34,8 @@ repaired or changed to fit SimpleDraw.
 
 The API is `src/index.ts` (`dist/index.js` once built). It runs in a browser as well
 as in Node: nothing it imports is a Node module, and it reads OFP's schema and checks
-as data.
+as data. OFP's checks compile the schema with ajv on first use, which generates code
+at run time, so a page's Content Security Policy must allow `'unsafe-eval'`.
 
 ```ts
 import { simpledraw, ConversionRefused } from './src/index.ts'
@@ -67,7 +68,8 @@ extension, so SimpleDraw gets them back, and the report lists each once ("… ke
 whole for SimpleDraw: this converter does not convert … yet"). A wall joined to a
 wall kept whole has that join left out of the OFP file, so where that changes how its
 end is drawn the report lists the wall, and any dimension of it that then measures a
-different length. A file written that does not read back is still refused, as a
+different length, in a section of their own ("Changed where a join to a wall kept
+whole is left out"), there only when it lists something. A file written that does not read back is still refused, as a
 `write-check`.
 
 **Keys.** Each section of a report has `keys`, one for each line, in order, naming the

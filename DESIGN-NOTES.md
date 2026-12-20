@@ -1173,20 +1173,28 @@ file anywhere. Nothing under `src/` outside `cli/` imports a Node module:
   and thousands of seeded strings, characters outside the BMP and lone surrogates
   included.
 - **OFP's schema** is a JSON import, for the key order and for the checks (see
-  "OFP's checks").
+  "OFP's checks"). The checks compile it with ajv on first use, which generates
+  code at run time (`new Function`): a page whose Content Security Policy does not
+  allow `'unsafe-eval'` cannot run them, and every export's write-time check and
+  every import runs them. The first conversion also pays for the compile.
+- **Bytes** are told from a parsed document by `ArrayBuffer.isView`, not
+  `instanceof Uint8Array`, so bytes made in another realm (a frame, a vm context)
+  are read as bytes.
 
-`browser/runs-without-node` holds this: it bundles `src/index.ts` for the browser
+`npm run typecheck` also checks `src/` outside `cli/` with no Node types and the
+browser's library (`tsconfig.browser.json`), so a Node global on any path fails it,
+run or not. `browser/runs-without-node` bundles `src/index.ts` for the browser
 with esbuild, so a Node import fails the build, and runs the bundle in a `node:vm`
 context holding nothing but the language and `TextEncoder`, `TextDecoder`, `console`
 and `structuredClone`. Its outputs must equal the same conversions run in Node, byte
 for byte, for two drawings the default path converts, one under best effort, and an
-import from text and from bytes. The context's `TextEncoder` returns the context's
-own `Uint8Array`, since a value from another realm fails `instanceof` where a
-browser's would not.
+import from text, from bytes, and from bytes made outside the context.
 
 **Repeatable output, per engine.** A conversion reads no clock and no random
 number, and writes keys in a fixed order, so the same input gives the same bytes on
-every run in one JavaScript engine (`repeatable/outputs`). It does not promise the
+every run in one JavaScript engine. `repeatable/outputs` compares this process with
+two instances of the bundle, each loaded afresh, so a value fixed when a module
+loads cannot hide. It does not promise the
 same bytes from two engines: ECMAScript does not require `Math.sin`, `Math.cos` and
 the like to round alike, so a computed coordinate can differ in its last place.
 Bytes meant to be compared, such as the expected files and anything published from
@@ -1218,12 +1226,19 @@ from the walls converted so far would drop valid Ts, whatever the order.
 `best-effort/joins-kept` requires each converted wall to state exactly its joins
 less those to walls kept whole, on every sample and on one reordered.
 
-**What changes at a dropped join** is decided by one rule, comparing two outlines
-the converter already holds: SimpleDraw's, from `wallJoins(…).body`, worked out
-over the whole drawing with each end mitred or cut square as SimpleDraw draws it,
-and OFP's, from `joinedWalls` over the walls converted, which is what an OFP reader
-draws once the join is gone. At each end of a converted wall that SimpleDraw joins
-(a corner or a T, stated on either wall) to a wall kept whole:
+**What changes at a dropped join** is decided by one rule, comparing two outlines:
+SimpleDraw's end of the wall, as it draws it with the wall kept whole, and OFP's,
+from `joinedWalls` over the walls converted, which is what an OFP reader draws once
+the join is gone. SimpleDraw's end is worked out from the whole drawing
+(`sections/joins.ts`): at a corner it mitres the end, or cuts it square where the
+mitre runs too far (`body` for two ends sharing a point; `mitred` for two ends
+within `CORNER_REACH` that share none, which SimpleDraw mitres alike when the wall
+kept whole is the one line it finds there); at a T at right angles it cuts the end
+square. SimpleDraw slants an end at an angled T along its host, and that slant is
+not worked out here, nor which line SimpleDraw mitres an end to when more than one
+is within reach: there every face with width is taken to have moved, so a change is
+listed rather than missed. At each end of a converted wall that SimpleDraw joins (a
+corner or a T, stated on either wall) to a wall kept whole:
 
 - the wall is listed under "join to a wall kept whole" when a corner of its
   outline there differs between the two by more than `LENGTH_EPSILON`; it is then
@@ -1233,12 +1248,18 @@ draws once the join is gone. At each end of a converted wall that SimpleDraw joi
   or not it would otherwise be listed, and is then not also under "dimensions". The
   centre line does not move, so its dimension never is.
 
-A T onto a wall kept whole, and an end SimpleDraw already cuts square, fall out of
-the comparison: SimpleDraw draws those ends square, as OFP does once the join is
-gone. So does a face of no width, which SimpleDraw never mitres. The default path's
+A T at right angles onto a wall kept whole, and an end SimpleDraw already cuts
+square, fall out of the comparison: SimpleDraw draws those ends square, as OFP does
+once the join is gone. So does a face of no width, which SimpleDraw neither mitres
+nor slants. The default path's
 rule for unsure ends (a T, a corner of ends that share no point, a corner cut square
 or notched), which lists a wall's dimensions under "dimensions", is unchanged; a
 dimension the rule above lists goes under its own key instead.
+
+**The report** lists what changed in a section of its own, "Changed where a join
+to a wall kept whole is left out", after "Kept in the file, but other tools won't
+show". It is there only when it lists something, so on a file the default path
+converts, best effort writes the default path's report.
 
 **One line per element.** The elements best effort keeps whole are counted by kind
 (`report/kinds-best-effort.ts`), never through their residue entries: they are not
