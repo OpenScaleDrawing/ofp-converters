@@ -89,23 +89,13 @@ const NODE_ONLY_GLOBALS = ['process', 'Buffer', 'require', 'module', 'exports', 
 
 // Evaluates an ESM bundle in a fresh vm context holding only the language's
 // built-ins and TextEncoder, TextDecoder, console and structuredClone, and returns
-// the context and the bundle's exports.
+// the context and the bundle's exports. The context is another realm, so the
+// encoder's bytes are foreign to the bundle, as a frame's or a vm's would be.
 async function inBrowserLikeContext (esm: string): Promise<{ context: vm.Context, exports: Record<string, unknown> }> {
   // vm has no ESM loader without a flag, so the bundle's export statement is turned
   // into a global assignment; the bundled code itself is unchanged.
   const { code } = await transform(esm, { format: 'iife', globalName: '__bundle', platform: 'browser' })
-  const context = vm.createContext({ console, TextDecoder, structuredClone })
-  // The context is another realm: Node's own TextEncoder would hand the bundle
-  // Uint8Arrays of this realm, which fail its `instanceof Uint8Array` as no browser's
-  // would. So the context's encoder copies its output into the context's own.
-  const install = vm.runInContext(`(encode) => {
-    globalThis.TextEncoder = class TextEncoder {
-      get encoding () { return 'utf-8' }
-      encode (s = '') { return new Uint8Array(encode(String(s))) }
-    }
-  }`, context) as (encode: (s: string) => Uint8Array) => void
-  const encoder = new TextEncoder()
-  install(s => encoder.encode(s))
+  const context = vm.createContext({ console, TextEncoder, TextDecoder, structuredClone })
   vm.runInContext(code, context, { filename: 'bundle.js' })
   for (const name of NODE_ONLY_GLOBALS) {
     if (vm.runInContext(`typeof ${name}`, context) !== 'undefined') fail(`the context has ${name}`)
@@ -381,7 +371,8 @@ export default function suite (_s: SuiteContext): Case[] {
         const ContextBytes = vm.runInContext('Uint8Array', context) as Uint8ArrayConstructor
         const inputs: [string, string | Uint8Array, string | Uint8Array][] = [
           ['text', bytes.toString('utf8'), bytes.toString('utf8')],
-          ['bytes', new Uint8Array(bytes), new ContextBytes(bytes)]
+          ['bytes', new Uint8Array(bytes), new ContextBytes(bytes)],
+          ['bytes made in another realm', new Uint8Array(bytes), new Uint8Array(bytes)]
         ]
         for (const [how, mine, theirs] of inputs) {
           const here = simpledraw.fromOfp(mine, { sourceName: rel32 })
