@@ -3183,6 +3183,9 @@
   "registry/stage2-fixtures/in-scope": {
     "from": 1
   },
+  "repeatable/outputs": {
+    "from": 15
+  },
   "report/api/names": {
     "from": 5
   },

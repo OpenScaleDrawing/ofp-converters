@@ -394,6 +394,50 @@ export default function suite (_s: SuiteContext): Case[] {
       }
     },
     {
+      // Nothing in a conversion depends on a clock or on chance: each sample
+      // converted twice, with best effort and without, and each stage 2 file
+      // imported twice, gives the same bytes, or the same refusal.
+      id: 'repeatable/outputs',
+      run (c) {
+        const problems: string[] = []
+        const byBytes: string[] = []
+        const byRefusal: string[] = []
+        const plain = (text: string): { bytes?: Uint8Array, refusal?: string } => {
+          try {
+            return { bytes: simpledraw.toOfp(text).bytes }
+          } catch (e) {
+            if (!(e instanceof ConversionRefused)) throw e
+            return { refusal: e.reportText }
+          }
+        }
+        for (const x of samples(c)) {
+          const a = bestEffort(x.text, `sample ${x.n}`)
+          const b = bestEffort(x.text, `sample ${x.n}`)
+          if (!sameBytes(a.bytes, b.bytes) || a.reportText !== b.reportText) problems.push(`sample ${x.n} with best effort`)
+          const p = plain(x.text)
+          const q = plain(x.text)
+          if (p.bytes !== undefined && q.bytes !== undefined) {
+            if (!sameBytes(p.bytes, q.bytes)) problems.push(`sample ${x.n}`)
+            byBytes.push(x.n)
+          } else if (p.refusal !== undefined && q.refusal !== undefined) {
+            if (p.refusal !== q.refusal) problems.push(`sample ${x.n}'s refusal`)
+            byRefusal.push(x.n)
+          } else problems.push(`sample ${x.n}: converted once and refused once`)
+          c.count(1)
+        }
+        for (const [n, rel] of stage2Paths(c)) {
+          const bytes = c.readFixture(rel)
+          const a = simpledraw.fromOfp(bytes)
+          const b = simpledraw.fromOfp(bytes)
+          if ((a.ok ? a.text : a.reportText) !== (b.ok ? b.text : b.reportText) || a.reportText !== b.reportText) problems.push(`stage 2 file ${n}`)
+          c.count(1)
+        }
+        console.log(`  repeatable/outputs: by bytes, without best effort, samples ${byBytes.join(' ')}; by refusal ${byRefusal.join(' ')}; with best effort, all ${byBytes.length + byRefusal.length} by bytes`)
+        check(byBytes.length > 0 && byRefusal.length > 0, `compared ${byBytes.length} samples by bytes and ${byRefusal.length} by refusal`)
+        if (problems.length) fail(`not repeatable: ${problems.join(' | ')}`)
+      }
+    },
+    {
       // Every sample holding a kind this version does not convert converts under best
       // effort. A failed write-time check is a converter bug, never a pass.
       id: 'best-effort/every-sample',
