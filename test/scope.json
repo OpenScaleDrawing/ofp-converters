@@ -219,6 +219,9 @@
   "export/free-points": {
     "from": 4
   },
+  "export/join-lookups-scaling": {
+    "from": 15
+  },
   "export/refuses/app-would-refuse": {
     "from": 4
   },

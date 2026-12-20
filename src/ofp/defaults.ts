@@ -13,6 +13,8 @@
 // element are listed apart, in CONTEXT_DEFAULTS, and are deliberately never
 // applied. See DESIGN-NOTES.md, "OFP defaults".
 
+import { clone, type Json } from '../util/json.ts'
+
 export const READ_AS_VERSION = '0.0.1'
 
 // What a default can depend on beyond the element itself.
@@ -213,7 +215,7 @@ export function defaultFor (
     if (!r.kinds.includes(kind) || !matches(tokens(r.path), path)) continue
     if (!whenHolds(r.when, holder)) continue
     const d = r.expr ? r.expr(element, holder, ctx) : { value: r.value }
-    return d && { value: structuredClone(d.value) }
+    return d && { value: clone(d.value as Json) }
   }
   return undefined
 }
