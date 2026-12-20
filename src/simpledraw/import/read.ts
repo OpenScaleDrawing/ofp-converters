@@ -92,9 +92,6 @@ export interface ReadOfp {
   later?: ReadonlySet<JsonObject>
 }
 
-// The file as read. Refused, as OFP's reader rules require, only when it is not a
-// JSON object or has no `openfloorplan` version string; and, as the converter's
-// own limit, when it nests values too deeply to read.
 // A parsed document given as the input, copied; what JSON cannot hold refuses it.
 function copyOf (input: JsonObject): JsonObject {
   try {
@@ -105,6 +102,9 @@ function copyOf (input: JsonObject): JsonObject {
   }
 }
 
+// The file as read. Refused, as OFP's reader rules require, only when it is not a
+// JSON object or has no `openfloorplan` version string; and, as the converter's
+// own limit, when it nests values too deeply to read.
 export function readOfp (input: string | Uint8Array | JsonObject): ReadOfp {
   if (!(typeof input === 'string' || input instanceof Uint8Array)) checkDepth(input)
   const asRead = typeof input === 'string' || input instanceof Uint8Array ? parseOfp(input) : copyOf(input)
