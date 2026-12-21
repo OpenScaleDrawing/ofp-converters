@@ -238,11 +238,12 @@ function missingAsPlaced (input: JsonObject, built: Built, reportText: string): 
       (Number.isNaN(turn) || Math.abs(((b.turn - on + turn) % 360 + 540) % 360 - 180) <= 0.01)
   })
   // A ring drawn as one shape, or side by side as lines. The line a shape is drawn
-  // with lies inside its edge, and core's is its middle, so each corner may be off by it.
+  // with lies inside its edge, and core's is its middle, so each corner may be off by it. A
+  // rounded corner strays from its two sides by up to (1 - √½) of its radius.
   const ringDrawn = (ring: Vec[], style: JsonObject): string | undefined => {
     const edge = 0.02 + num(style.width, 0)
     const centre = boxOf(ring)
-    const shape = claim(built.boxes, b => /^(oblong|trapezoid|grid)$/.test(String(b.el.itemType)) && dist(boxOf(corners(b)), centre) <= NEAR + edge && ring.every(p => toRing(p, corners(b)) <= edge) && corners(b).every(p => toRing(p, ring) <= edge + num((b.el.itemAttributes as JsonObject).cornerRadius, 0)))
+    const shape = claim(built.boxes, b => /^(oblong|trapezoid|grid)$/.test(String(b.el.itemType)) && dist(boxOf(corners(b)), centre) <= NEAR + edge && ring.every(p => toRing(p, corners(b)) <= edge + (1 - Math.SQRT1_2) * num((b.el.itemAttributes as JsonObject).cornerRadius, 0)) && corners(b).every(p => toRing(p, ring) <= edge + num((b.el.itemAttributes as JsonObject).cornerRadius, 0)))
     if (shape !== undefined) return undefined
     const without = sidesWithout(ring.map((p, i) => [p, ring[(i + 1) % ring.length]]))
     return without === 0 ? undefined : `${without} of its ${ring.length} sides, and no shape of its outline`

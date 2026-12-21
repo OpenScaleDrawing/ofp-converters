@@ -19,6 +19,8 @@ import { valueAt } from '../../util/diff.ts'
 import { isJsonObject, jsonEqual, type Json, type JsonObject } from '../../util/json.ts'
 import { lineTracks } from '../kinds.ts'
 import { dashOf, otherDashLength } from '../sections/lines.ts'
+import { compassesDisagree, hasOwnLabel, hasOwnProportion } from '../sections/annotations.ts'
+import { electricalSymbol } from '../sections/electrical.ts'
 import { SHAPE_TYPES, arcOf, isFilled } from '../sections/shapes.ts'
 import { colourFunction, colourKey, ofpColour } from '../colour.ts'
 import { roundAngle } from '../../util/round.ts'
@@ -121,7 +123,8 @@ const isLineItem = (e: EntryFacts, t?: string): boolean => e.list === 'lineItems
 const isItem = (e: EntryFacts, ...types: string[]): boolean => e.list === 'items' && (types.length === 0 || types.includes(itemType(e) ?? ''))
 const isShape = (e: EntryFacts): boolean => isItem(e, ...SHAPE_TYPES)
 const isText = (e: EntryFacts): boolean => e.list === 'texts'
-const isElectrical = (e: EntryFacts): boolean => e.list === 'items' && (itemType(e) ?? '').startsWith('electrical')
+const isElectrical = (e: EntryFacts): boolean => e.list === 'items' && electricalSymbol(itemType(e) ?? '') !== undefined
+const hasNo3d = (e: EntryFacts): boolean => isShape(e) || isElectrical(e) || isItem(e, 'compassRose', 'scale')
 
 // ---- Conditions -----------------------------------------------------------------
 
@@ -384,23 +387,6 @@ const FRONT_TYPES = ['cupboard', 'sideboard', 'wardrobe', 'kitchenCabinet', 'wal
 const COUNT_TYPES: Readonly<Record<string, string>> = { sideTable: 'drawers', drawers: 'drawers', shelves: 'boards' }
 const APPLIANCES = ['oven', 'dishwasher', 'washingMachine', 'tumbleDryer', 'fridgeFreezer']
 
-const compassAngles = (file: JsonObject): number[] => {
-  const data = isJsonObject(file.data) ? file.data : {}
-  return (Array.isArray(data.items) ? data.items : [])
-    .filter((i): i is JsonObject => isJsonObject(i) && i.itemType === 'compassRose' && typeof i.angle === 'number')
-    .map(i => i.angle as number)
-}
-// Compasses disagree when two of them point more than half a degree apart.
-const COMPASS_AGREEMENT = (0.5 * Math.PI) / 180
-const compassesDisagree = (file: JsonObject): boolean => {
-  const turn = 2 * Math.PI
-  const a = compassAngles(file)
-  return a.some(x => a.some(y => {
-    const d = Math.abs(((x - y) % turn + turn) % turn)
-    return Math.min(d, turn - d) > COMPASS_AGREEMENT
-  }))
-}
-
 const atLeastZero = (v: Json | undefined): boolean => v === undefined || (typeof v === 'number' && v >= 0)
 // A colour core holds whole: one with an alpha loses it.
 const carriedColour = (v: Json | undefined): boolean => v === undefined || ofpColour(v) === colourKey(v)
@@ -547,7 +533,7 @@ export const DECLARATIONS: readonly Declaration[] = [
   row('text/attachment-not-read', when(e => isText(e) && e.path[0] === 'attachment' && isJsonObject(e.loaded.attachment) && !centreOffset(e), notListed(NOT_READ))),
   row('text/colour', when(e => isText(e) && keyIs(e, 'color'), e => (sameValue(e, { color: 'black' }) ? notListed(SAME_VALUE) : undefined))),
   row('item/unknown-type', when(e => isItem(e) && keyIs(e, 'itemType') && isUnknownType(itemType(e)), kind('unknown items')), 'unknown items'),
-  row('item/colours-3d', when(e => isItem(e) && !isShape(e) && attr(e)[0] === 'colors3d', e => {
+  row('item/colours-3d', when(e => isItem(e) && !hasNo3d(e) && attr(e)[0] === 'colors3d', e => {
     const slot = attr(e)[1]
     // A staircase's treads are its core tread finish, and it draws no other slot.
     if (isItem(e, 'staircase')) {
@@ -624,13 +610,15 @@ export const DECLARATIONS: readonly Declaration[] = [
   row('trapezoid/form', when(e => isItem(e, 'trapezoid') && ((keyIs(e, 'itemType') && e.rebuilt?.itemType === 'oblong') || (keyIs(e, 'cornerRadius') && stored(e) === undefined) ||
     (keyIs(e, 'form') && stored(e) !== undefined) || keyIs(e, 'topWidth') ||
     (keyIs(e, 'topOffset') && [undefined, 'number'].includes(typeof (stored(e) ?? 0))) || (keyIs(e, 'symmetric') && [undefined, true, false].includes(stored(e) as boolean | undefined))), notListed(SAME_ENCODING))),
-  row('shape/no-3d', when(e => isShape(e) && keyIs(e, 'height', 'base', 'colors3d', 'boards', 'drawers'), notListed(`${NOT_READ}: a shape has no 3D`))),
+  row('item/no-3d', when(e => hasNo3d(e) && keyIs(e, 'height', 'base', 'colors3d', 'boards', 'drawers'), notListed(`${NOT_READ}: it has no 3D`))),
 
   // Compasses, scale bars, electrical symbols.
-  row('compass/angle', when(e => isItem(e, 'compassRose') && keyIs(e, 'angle'), e =>
-    compassesDisagree(e.file) ? kind('compass directions') : withinRounding(e) ? notListed(ROUNDING) : undefined), 'compass directions'),
-  row('compass/details', when(e => isItem(e, 'compassRose') && keyIs(e, 'width', 'northLabel'), kind('compass details')), 'compass details'),
-  row('scale-bar', when(e => isItem(e, 'scale') && keyIs(e, 'length', 'scaleSize'), kind('scale bars')), 'scale bars'),
+  // Compasses that agree are drawn as one north, though not to the last digit the same.
+  row('compass/angle', when(e => isItem(e, 'compassRose') && keyIs(e, 'angle') && ['number', 'undefined'].includes(typeof stored(e)), e =>
+    compassesDisagree(e.loadedFile ?? e.file) ? kind('compass directions') : notListed(`${SAME_VALUE}: the compasses agree`)), 'compass directions'),
+  row('compass/details', when(e => isItem(e, 'compassRose') && keyIs(e, 'width', 'northLabel'), e =>
+    (keyIs(e, 'width') ? hasOwnProportion(e.loaded) : hasOwnLabel(e.loaded)) ? kind('compass details') : notListed(keyIs(e, 'width') ? ROUNDING : SAME_VALUE)), 'compass details'),
+  row('scale-bar', when(e => isItem(e, 'scale') && keyIs(e, 'length', 'scaleSize', 'angle'), kind('scale bars')), 'scale bars'),
   row('electrical', when(e => isElectrical(e) && keyIs(e, 'text', 'labelSide'), kind('electrical symbols')), 'electrical symbols'),
 
   // Images.

@@ -11,6 +11,7 @@ import { diff, type Entries } from '../../util/diff.ts'
 import { clone, isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
 import { parsePointer, PointerError } from '../../util/pointer.ts'
 import { FINGERPRINT_HEX_DIGITS } from '../constants.ts'
+import { northAngle } from './annotations.ts'
 import { ELEMENT_ARRAYS, MAX_CANVAS, canvasNumber, isElementArray } from '../load.ts'
 
 // The view whose bounds are SimpleDraw's canvas.
@@ -66,6 +67,8 @@ export const GUARDED_KEYS: readonly string[] = ['name', 'description', 'units', 
 // SimpleDraw's display units, and OFP's for each.
 const UNITS_TO_OFP: Readonly<Record<string, string>> = { m: 'm', cm: 'cm', mm: 'mm', in: 'in', ft: 'ftIn' }
 export const UNITS_FROM_OFP: Readonly<Record<string, string>> = { m: 'm', cm: 'cm', mm: 'mm', in: 'in', ftIn: 'ft', ft: 'ft' }
+// SimpleDraw's units for OFP's, or undefined for what names none.
+export const unitsFrom = (units: Json | undefined): string | undefined => (typeof units === 'string' && Object.hasOwn(UNITS_FROM_OFP, units) ? UNITS_FROM_OFP[units] : undefined)
 
 // ---- Forward --------------------------------------------------------------------
 
@@ -77,6 +80,9 @@ export function forwardHeader (view: JsonObject): JsonObject {
   const metadata: JsonObject = {}
   if (typeof view.name === 'string') metadata.name = view.name
   if (typeof view.description === 'string' && view.description !== '') metadata.description = view.description
+  // North is on the drawing's compasses.
+  const north = northAngle(view)
+  if (north !== undefined) metadata.northAngle = north
   if (Object.keys(metadata).length > 0) out.metadata = metadata
   const units = typeof view.units === 'string' && Object.hasOwn(UNITS_TO_OFP, view.units) ? UNITS_TO_OFP[view.units] : undefined
   if (units !== undefined) out.displayUnits = units
@@ -188,8 +194,7 @@ export function rebuildHeader (doc: JsonObject, canvas: { width: number, height:
   const metadata = isJsonObject(doc.metadata) ? doc.metadata : {}
   if (typeof metadata.name === 'string') h.name = metadata.name
   if (typeof metadata.description === 'string') h.description = metadata.description
-  const units = doc.displayUnits
-  if (typeof units === 'string' && Object.hasOwn(UNITS_FROM_OFP, units)) h.units = UNITS_FROM_OFP[units]
+  h.units = unitsFrom(doc.displayUnits) ?? h.units
   h.width = canvas.width
   h.height = canvas.height
   return h

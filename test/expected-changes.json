@@ -6,6 +6,20 @@
     ],
     "reason": "The outline of the rectangle behind shows through the fill of the one of its size in front, as the picture shows, so it is listed. The first version said nothing of it."
   },
+  "test/fixtures/import/areas-foreign/expected.json": {
+    "sha256": "e15ad9f1db60c934dc9873dabe60d37a4ee902a5667376054e2c6792426172fd",
+    "mapping": [
+      "20"
+    ],
+    "reason": "The centre of the lawn's box is a corner of its L, on the outline and not inside it, so its name goes to the middle of the area level with it. The rule came after the first version, so that our renderer and SimpleDraw show the name in one place."
+  },
+  "test/fixtures/import/areas-foreign/oracle.json": {
+    "sha256": "5cb53536ef413eacd08be92e3c84ea90fa6cf74beab015420c347589c475c0bd",
+    "mapping": [
+      "20"
+    ],
+    "reason": "The centre of the lawn's box is a corner of its L, on the outline and not inside it, so its name goes to the middle of the area level with it. The rule came after the first version, so that our renderer and SimpleDraw show the name in one place."
+  },
   "test/fixtures/import/conformance-repair-unknown-enum/expected.json": {
     "sha256": "dcd8609417dfe958cb6158abe6e8a4c5c73e512a7fd8f7414e2339a124459fc1",
     "mapping": [
@@ -42,5 +56,20 @@
       "17"
     ],
     "reason": "A dimension between two points comes back with its offset negated: SimpleDraw puts the figure of a line of no width on its right, and OFP counts an offset as positive to the left. The first version had the sign the other way."
+  },
+  "test/fixtures/import/llm-pd-sample-floorplan/oracle.json": {
+    "sha256": "110c9a6bd4350ef558cc6452ecd8fdd0e94205d131ce3515560505035ec6c527",
+    "mapping": [
+      "9",
+      "13"
+    ],
+    "reason": "No value changed. The first version was made before compasses and electrical symbols converted; this one, by the same rules, states every key of what it already named, a label's attachment key by key, and the keys that must be absent."
+  },
+  "test/fixtures/import/stage2-16/oracle.json": {
+    "sha256": "39c10a7a97944b2fa049dab9b6d416c90a310ecf1c1498fcd39652797b42e8d1",
+    "mapping": [
+      "14"
+    ],
+    "reason": "No value changed. The first version was made before compasses and electrical symbols converted; this one, by the same rules, states every key of what it already named, a label's attachment key by key, and the keys that must be absent."
   }
 }

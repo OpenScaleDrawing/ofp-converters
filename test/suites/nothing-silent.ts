@@ -156,7 +156,7 @@ export default function suite (s: SuiteContext): Case[] {
         const along = silentElements(shed, drawn, '').map(x => x.split(':')[0]).join(', ')
         check(along === 'shapes base', `a dimension along a shape that is not there: found "${along}"`)
         c.count(1)
-        // The compass gives an item, or is named until its kind is converted; and a line
+        // The compass gives an item; and a line
         // that says only how something is drawn excuses nothing.
         const unsaid = silent(d => { d.items = d.items.filter(x => x.itemType !== 'compassRose') }, r.reportText.split('\n').filter(l => l.trim() !== 'c').join('\n'))
         check(unsaid === 'compasses c', `the compass, not there and not named: found "${unsaid}"`)

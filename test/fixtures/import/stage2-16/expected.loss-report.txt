@@ -1,0 +1,11 @@
+Canvas taken from the file's view-drawing-area view
+
+Repaired
+  Nothing.
+
+Lost
+  The view-drawing-area view's id and other properties (name)
+  The file's metadata other than its name and description (generator)
+
+Changed to fit SimpleDraw
+  Nothing.

@@ -1,0 +1,9 @@
+
+Lost
+  Nothing.
+
+Kept in the file, but other tools won't show
+  3 compasses with their own label or proportions
+      i-otherLabel i-emptyLabel i-oddSizes01
+  2 scale bars (SimpleDraw's ticks, labels and thickness)
+      i-barLevel01 i-barTurned1

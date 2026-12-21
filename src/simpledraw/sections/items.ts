@@ -13,6 +13,7 @@ import { mod360, roundAngle, roundLength, shortestDecimal } from '../../util/rou
 import { colourKey, ofpColour } from '../colour.ts'
 import { isLoadableColour, isLoadableHeight } from '../load.ts'
 import { ITEM_DEFAULT_TOLERANCE, LENGTH_EPSILON, WORKTOP_SLAB } from '../constants.ts'
+import { electricalSymbol } from './electrical.ts'
 import { angleOf } from './text.ts'
 
 const isNumber = (v: Json | undefined): v is number => typeof v === 'number' && Number.isFinite(v)
@@ -73,14 +74,14 @@ const SD_TYPE: Readonly<Record<string, string>> = {
 
 // Item types that are not furniture: other parts of the converter take them.
 const NOT_FURNITURE = new Set(['staircase', 'oblong', 'ellipse', 'grid', 'trapezoid', 'compassRose', 'scale', 'image'])
-const isNotFurniture = (t: string): boolean => NOT_FURNITURE.has(t) || t.startsWith('electrical')
+const isNotFurniture = (t: string): boolean => NOT_FURNITURE.has(t)
 
 // Whether an item type is one this converter does not know: not furniture of the
-// type table, and not one of the other kinds of item.
-export const isUnknownType = (t: Json | undefined): boolean => typeof t === 'string' ? !Object.hasOwn(OFP_TYPE, t) && !isNotFurniture(t) : true
+// type table, not an electrical symbol, and not one of the other kinds of item.
+export const isUnknownType = (t: Json | undefined): boolean => typeof t === 'string' ? !Object.hasOwn(OFP_TYPE, t) && electricalSymbol(t) === undefined && !isNotFurniture(t) : true
 
 // The types that sit along a wall, with the wall at local +x rather than +y.
-const ALONG_WALL = new Set(['bath'])
+const ALONG_WALL = new Set(['bath', 'electricalAlarmCo'])
 
 // Kitchen units: the types SimpleDraw gives a worktop slab in 3D.
 export const UNIT_TYPES = new Set(['kitchenCabinet', 'kitchenSink'])
@@ -364,7 +365,7 @@ export function forwardItem (it: JsonObject, ctx: ItemContext): JsonObject {
   const known = Object.hasOwn(OFP_TYPE, t)
   const o: JsonObject = { id: it.id as string }
   if (typeof it.name === 'string') o.name = it.name
-  else if (!known) o.name = t
+  else if (!known) o.name = electricalSymbol(t)?.name ?? t
   o.type = known ? OFP_TYPE[t] : 'other'
   o.vendor = 'simpledraw'
   o.catalogId = t
@@ -428,6 +429,7 @@ export function itemListed (it: JsonObject): string[] {
   if (FRONT_TYPES.has(t) && (a.unitType === 'drawers' || (isNumber(a.doors) && a.doors >= 1))) out.push('unit fronts')
   if (t === 'stovetop' && [2, 4, 5].includes(a.rings as number)) out.push('hob burners')
   if (isUnknownType(t)) out.push('unknown items')
+  if (electricalSymbol(t) !== undefined) return ['electrical symbols']
   if (drawnDifferently(it)) out.push('items')
   const colours = isJsonObject(a.colors3d) ? Object.keys(a.colors3d) : []
   if (colours.some(s => s !== PRIMARY_SLOT[t] && s !== 'worktop' && mayBeSlot(t, s)) || (Object.hasOwn(COUNT_TYPES, t) && a[COUNT_TYPES[t]] !== undefined)) out.push('3D detail')
@@ -466,12 +468,15 @@ export function rebuildItem (o: JsonObject, id: string, type: { itemType: string
     width: (along ? o.depth : o.width) as number,
     length: (along ? o.width : o.depth) as number
   }
+  const symbol = electricalSymbol(t)
   const unknown = o.type === 'other' && o.vendor === 'simpledraw' && o.catalogId === t && isUnknownType(t)
-  if (typeof o.name === 'string' && !(unknown && o.name === t)) it.name = o.name
-  const a: JsonObject = { ...(PLACED_WITH[t] ?? {}), ...type.extra }
+  // A name the export gave it, its type's or the palette's, is no name of its own.
+  const given = symbol !== undefined ? symbol.name : unknown ? t : undefined
+  if (typeof o.name === 'string' && o.name !== given) it.name = o.name
+  const a: JsonObject = { ...(PLACED_WITH[t] ?? {}), ...type.extra, ...(symbol?.text !== undefined ? { text: symbol.text } : {}) }
   if (ctx.imperial && Object.hasOwn(IMPERIAL_DOOR_WIDTH, t)) a.doorWidth = IMPERIAL_DOOR_WIDTH[t]
   it.itemAttributes = a
-  if (unknown) return it
+  if (unknown || symbol !== undefined) return it
   if (HINGED.has(t) && o.mirror === true) a.hinge = 'right'
   if (isNumber(o.height) && !Object.hasOwn(FIXED_HEIGHTS, t) && !UNSTATED_HEIGHTS.has(t)) {
     const h = UNIT_TYPES.has(t) ? unitHeightBack(o.height) : o.height

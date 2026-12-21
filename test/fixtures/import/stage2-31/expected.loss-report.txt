@@ -1,0 +1,28 @@
+Canvas taken from the file's view-canvas view
+
+Repaired
+  Nothing.
+
+Lost
+  The view-canvas view's id and other properties (name)
+  3 room uses
+      room-t-0DYRwEyzNw
+      room-t-smT-4ljyMb
+      room-t-42_PT0qxF5
+  The file's metadata other than its name and description (generator)
+
+Changed to fit SimpleDraw
+  4 kitchen units with no worktop in the file, given SimpleDraw's worktop
+      i-QwkFpJXenK
+      i-J0w8kLrKJd
+      i-Nb6MkkPbWE
+      i-IEDTs5zkmX
+  4 elements drawn in a different order where they overlap
+      li-yRrW52OiEd
+      i-fxhKUNiO6U
+      i-SuhEuWM_Kl
+      t-MbyTKZnahD
+  3 rooms written as texts
+      room-t-0DYRwEyzNw
+      room-t-smT-4ljyMb
+      room-t-42_PT0qxF5

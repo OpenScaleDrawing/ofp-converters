@@ -1,0 +1,14 @@
+{
+  "items/not-converted-yet": {
+    "what": [
+      "gone"
+    ],
+    "reason": "Electrical symbols convert now, so nothing in it is left unconverted. Its hosted item, outlines and lost worktop are asserted by annotations/symbols-of-other-tools."
+  },
+  "best-effort/compass-kept": {
+    "what": [
+      "gone"
+    ],
+    "reason": "Compasses convert now, so best effort keeps none whole. That what it keeps is listed, and not written, is asserted for every sample by best-effort/one-line-per-id."
+  }
+}

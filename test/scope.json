@@ -1,7 +1,27 @@
 {
+  "annotations/compasses-agree": {
+    "from": 19,
+    "min": 5
+  },
+  "annotations/edits": {
+    "from": 19,
+    "min": 4
+  },
+  "annotations/sample-33-grid": {
+    "from": 19,
+    "min": 2
+  },
   "annotations/scale-divisions": {
     "from": 19,
-    "min": 7
+    "min": 14
+  },
+  "annotations/symbols": {
+    "from": 19,
+    "min": 6
+  },
+  "annotations/symbols-of-other-tools": {
+    "from": 19,
+    "min": 5
   },
   "api/line-keys": {
     "from": 15
@@ -112,9 +132,6 @@
   "arrange/whole-import-scaling": {
     "from": 13,
     "suite": "slow"
-  },
-  "best-effort/compass-kept": {
-    "from": 15
   },
   "best-effort/default-refuses": {
     "from": 15
@@ -3769,9 +3786,6 @@
   "items/no-type": {
     "from": 8
   },
-  "items/not-converted-yet": {
-    "from": 8
-  },
   "items/rebuild-rules": {
     "from": 8
   },
@@ -5907,6 +5921,10 @@
   },
   "sample/38/validation": {
     "from": 10
+  },
+  "shapes/area-name-inside": {
+    "from": 18,
+    "min": 5
   },
   "shapes/ellipse-band": {
     "from": 18,

@@ -1103,7 +1103,8 @@ give back.
   triangle and a shape with two parallel sides, each corner within `SHAPE_FIT` of that
   shape's. Any other comes back as plain lines, without its fill. So does a polygon whose
   residue names lines: that is a closed chain, whatever its outline. An area goes the same
-  way, and its name becomes a text.
+  way, and its name becomes a text at the centre of its box or, where that is outside it or
+  in a hole, in the middle of its widest stretch at that height, where svg-renderer draws it.
 - **Siblings.** A grid's inner lines and an arc's fill, which OFP does not draw on an arc,
   are shapes of their own, `<id>.c1`, `<id>.r1`, `<id>.fill`. Their residue is `drop`. The
   shape's fingerprint reads them all, and it applies only where each is there with its own
@@ -1117,6 +1118,22 @@ give back.
   or a ring OFP does not allow: the shape is kept whole in the file residue.
 - **Listed directly.** A value the shape leaves out can leave nothing in its residue either
   (a grid's `columns`), so the forward rule puts such a shape under other detail itself.
+
+## Compasses, scale bars and electrical symbols
+
+`sections/annotations.ts` and `sections/electrical.ts`.
+
+- **North.** OFP has one north, in `metadata.northAngle`, and turns every compass by it. It
+  is the first compass's where all of them agree within `COMPASS_AGREEMENT`, round the
+  circle; otherwise none is stated and every compass is listed. A compass's fingerprint
+  reads it, so north turned by another tool turns SimpleDraw's compasses too.
+- **Scale bars.** SimpleDraw works the blocks out from the length in the drawing's units.
+  Core's `divisions` is their number where the last is whole. Lengths are compared to a
+  part in 1e9, since 7 ft is just under 7 in binary. Every scale bar is listed: OFP says
+  nothing of its ticks, labels or thickness.
+- **Symbols** have no OFP type. Each is an `other` item named as SimpleDraw's palette names
+  it, and comes back by its catalogue id. The palette's name is not taken for a name of its
+  own. They have no 3D, so neither direction carries a height or a colour.
 
 ## Dimensions
 

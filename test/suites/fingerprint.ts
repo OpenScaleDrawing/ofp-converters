@@ -396,8 +396,6 @@ export default function suite (_s: SuiteContext): Case[] {
         const ring = (x: number): JsonObject => ({ outer: [[x, 0], [x + 1, 0], [x + 1, 1]] })
         const cases: { kind: ElementKind, list: string, element: JsonObject, other: JsonObject }[] = [
           { kind: 'item', list: 'items', element: { id: 's-1', type: 'basin', width: 1, depth: 2, host: { wall: 'w-1', position: 1, face: 'left' } }, other: { host: { wall: 'w-1', position: 2, face: 'left' } } },
-          { kind: 'compass', list: 'compasses', element: { id: 's-1', position: [1, 2], size: 1 }, other: { position: [3, 4] } },
-          { kind: 'scaleBar', list: 'scaleBars', element: { id: 's-1', position: [1, 2], length: 1 }, other: { position: [3, 4] } },
           { kind: 'room', list: 'rooms', element: { id: 's-1', point: [1, 2] }, other: { point: [3, 4] } },
           { kind: 'wall', list: 'walls', element: { id: 's-1', start: [0, 0], end: [4, 0], leftWidth: 0.1, rightWidth: 0.1 }, other: { start: [0, 1], end: [4, 1] } },
           { kind: 'separator', list: 'separators', element: { id: 's-1', start: [0, 0], end: [4, 0] }, other: { start: [0, 1], end: [4, 1] } },
@@ -427,11 +425,14 @@ export default function suite (_s: SuiteContext): Case[] {
             check(cases.some(c => c.kind === kind && Object.hasOwn(c.other, property)), `no case changes a ${kind}'s ${property}`)
           }
         }
-        // Left out, by name: changing an item target's position alone leaves the
-        // label's fingerprint as it was.
-        check(show(NOT_READ_BY_LABEL) === show({ item: ['position'] }), `a label leaves out ${show(NOT_READ_BY_LABEL)} of its target`)
+        // Left out, by name: changing the position alone of an item, a compass or a scale bar
+        // leaves the label's fingerprint as it was.
+        check(show(NOT_READ_BY_LABEL) === show({ item: ['position'], compass: ['position'], scaleBar: ['position'] }), `a label leaves out ${show(NOT_READ_BY_LABEL)} of its target`)
         const placed = ofp('items', { id: 's-1', type: 'bed', width: 1, depth: 2, position: [1, 2] })
         same('an item target\'s position changed', on('item', 'items', placed), fpOf('label', label, [{ id: 's-1', kind: 'item', element: { ...placed, position: [3, 4] }, read: row.read }]))
+        for (const [kind, list, element] of [['compass', 'compasses', { id: 's-1', position: [1, 2], size: 1 }], ['scaleBar', 'scaleBars', { id: 's-1', position: [1, 2], length: 1 }]] as [ElementKind, string, JsonObject][]) {
+          same(`a ${kind} target's position changed`, on(kind, list, element), fpOf('label', label, [{ id: 's-1', kind, element: { ...element, position: [3, 4] }, read: row.read }]))
+        }
         // The exception is the label's: an element that reads another's centre reads
         // an item's position.
         const centre = (element: JsonObject): string => fpOf('label', label, [{ id: 's-1', kind: 'item', element, read: 'centre' }])

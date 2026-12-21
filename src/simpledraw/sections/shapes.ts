@@ -338,6 +338,27 @@ export function shapeCentre (core: JsonObject): [number, number] | undefined {
   return [mid(0), mid(1)]
 }
 
+// Where the name of an area goes: the centre of its box or, where that is not inside the
+// area, the middle of the area's widest stretch at that height.
+export function namePlace (polygon: JsonObject): [number, number] {
+  const rings = [polygon.outer, ...(Array.isArray(polygon.holes) ? polygon.holes : [])].map(r => (Array.isArray(r) ? r : []).filter(isPoint))
+  const [x, y] = shapeCentre({ kind: 'polygon', outer: rings[0] })!
+  // Where the outline and the holes cross that height, left to right: the area lies between
+  // the first and the second, the third and the fourth, and so on.
+  const at: number[] = []
+  for (const ring of rings) {
+    ring.forEach((a, k) => {
+      const b = ring[(k + 1) % ring.length]
+      if ((a[1] > y) !== (b[1] > y)) at.push(a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1]))
+    })
+  }
+  at.sort((a, b) => a - b)
+  const stretches = Array.from({ length: Math.floor(at.length / 2) }, (_, k) => [at[2 * k], at[2 * k + 1]])
+  if (stretches.length === 0 || stretches.some(([from, to]) => from < x && x < to)) return [x, y]
+  const [from, to] = stretches.reduce((best, s) => (s[1] - s[0] > best[1] - best[0] ? s : best))
+  return [(from + to) / 2, y]
+}
+
 // How far the centre OFP gives a shape lies from the item SimpleDraw places a text by,
 // what is no more than the rounding of its corners left out.
 export function centreOff (item: JsonObject, core: JsonObject): [number, number] {
