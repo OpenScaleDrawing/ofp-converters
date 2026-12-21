@@ -1457,9 +1457,7 @@ the process id and random bytes, and a name already taken (a file an interrupted
 left) is passed over, never replaced or removed. An output that is a symbolic link
 is itself the file found: `--force` moves the link aside and puts a regular file in
 its place, so the file it linked to is never written (a link to the input is refused
-before that, as the input). The command runs synchronously, so a handler for Ctrl+C
-could run only once the whole command had finished, and Ctrl+C would no longer stop
-a long conversion; none is installed. An interruption between
+before that, as the input). No handler for Ctrl+C is installed. An interruption between
 moving an old file aside and putting the new one in place leaves the old one under
 its hidden `.ofp-convert-*.tmp` name, which the README tells a user to rename back. A refused conversion
 writes its report and never writes or removes an output; if one was there before,
@@ -1483,17 +1481,62 @@ A zip may come from anyone. `zip.ts` is the only code that reads one, and it wri
   compared afterwards, with the checksum. A link, an encrypted entry, or one packed in another
   way is not read.
 - No entry's name is ever a path. A download's folder names become file names by `safeName`,
-  which leaves no separator, device name or trailing dot.
+  which leaves no separator, device name (`CON`, `COM1`, `COM¹`, `CONIN$`… in any case, with
+  any ending), trailing dot, or character that shows a name otherwise than it is (a
+  right-to-left override, a character of no width), and cuts a name over 200 characters,
+  keeping the drawing's ` (<id>)`.
 - `package.ts` reads `plan.json`, and a picture only to compare its hash. `download.ts`
   converts each drawing's latest version, one at a time, with its own report, and goes on past
   one that fails. A download has no limit on what it unpacks to in all, so one that passes 200
   MiB and 100 times its own size is stopped there.
 - A download also holds files about the account. Nothing reads them, not even to check them,
   and nothing written or printed names them.
-- Messages about a zip are fixed sentences, with no name or value from it but a drawing's path.
+- Messages about a zip are fixed sentences, with no name or value from it but a drawing's path,
+  printed escaped and cut at 300 characters. Stderr names the first 20 folders with no latest
+  version, and the first 20 misplaced drawings; `summary.txt` names them all.
+- A name not marked as UTF-8 that is not UTF-8 is read as code page 437, as the format says.
+- In a download, a picture the export will not pack (past the package's 150 MiB or 999
+  pictures) is not kept, so a drawing with its pictures never comes to more than 50 + 150 MiB,
+  and the 200 MiB limit for one drawing is never what fails it. The whole download's limits (2
+  GiB, 20,000 entries) stay; the refusal names the limit and suggests downloading fewer
+  drawings at a time.
 
 Pictures given with `--images` are looked up among the names the folder has, so an id from a
-drawing is never made into a path.
+drawing is never made into a path, and a file there that is a link is not read: the folder may
+come from someone else, and a link could reach any picture on the disk, to be packed and sent
+back.
+
+### Limits on each conversion
+
+A small file can cost far more than its size: a 50 KB zip unpacks to a drawing of 17 million
+empty objects, and a 100 KB drawing of walls all meeting at one point did take minutes. So
+`isolated.ts` runs every conversion (a single input, each drawing of a download, a package) in
+a process of its own, `worker.ts`, with **2,048 MiB** for its objects (V8's old generation) and
+**15 minutes**. One that meets either is stopped, and fails like any refusal, with a report:
+"The drawing needs more memory than this converter gives one conversion (2048 MiB)", or "takes
+longer than this converter gives one conversion (15 minutes)". A download then goes on to the
+next drawing, and `summary.txt` is always written. Nothing the runtime prints reaches the
+person. A process, not a worker thread: a thread's memory limit did not hold against
+`JSON.parse` filling the heap, and took the whole program down with it. A worker that answered
+is kept for the next drawing, so a download pays for starting one only once, or again after
+one was stopped.
+
+The limits were set from the largest honest drawings there are: the samples (under 30 KB), and
+drawings of 50,000 elements, the most the converter reads, made by tiling the random-drawing
+generator of `test/suites/random-lines.ts` (walls, plain lines, curves, doors, and with items
+and texts). On a laptop (Windows 11, Node 22, 12 GB), the costliest, with items and texts,
+took 3 minutes 8 seconds to export, and still converted, more slowly, with its memory held to
+1,024 MiB; its import took 56 seconds. The samples take about a second and 40 MiB. So the
+limits are twice the memory and nearly five times the time of the costliest honest drawing;
+the memory limit is a number of MiB whatever the machine, and a machine twice as slow still has
+more than twice the time it needs. More memory would buy nothing honest and would let a hostile
+drawing push an ordinary machine into paging; 2,048 MiB is also what Node gives a process by
+default on such a machine, so it is what the command had before. The 50 KB download of 17
+million empty objects meets the memory limit after about a minute. The tests give smaller
+limits, to stop a hostile file sooner.
+
+A folder for a download's outputs that is there already is written in without `--force` only
+when it is empty, as a run stopped before it wrote anything leaves it.
 
 `tools/write-outputs.ts` writes every in-scope sample's and forward fixture's OFP
 output for OFP's own validator, and counts the files on disk against the
