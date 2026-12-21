@@ -12,6 +12,8 @@ export interface Png {
   // Grey level 0 (black) to 255 (white) of each pixel, row by row, alpha
   // composited over white.
   grey: Uint8Array
+  // Its red, green and blue, likewise.
+  rgb: Uint8Array
 }
 
 const SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
@@ -47,6 +49,7 @@ export function readPng (bytes: Buffer): Png {
   const stride = width * channels
   if (raw.length !== height * (stride + 1)) throw new Error(`a PNG whose image data is ${raw.length} bytes, not the ${height * (stride + 1)} its header gives`)
   const out = new Uint8Array(width * height)
+  const rgb = new Uint8Array(width * height * 3)
   let prev = new Uint8Array(stride)
   for (let y = 0; y < height; y++) {
     const filter = raw[y * (stride + 1)]
@@ -73,10 +76,11 @@ export function readPng (bytes: Buffer): Png {
       const alpha = channels === 4 ? line[o + 3] / 255 : 1
       const g = (line[o] + line[o + 1] + line[o + 2]) / 3
       out[y * width + x] = Math.round(g * alpha + 255 * (1 - alpha))
+      for (let k = 0; k < 3; k++) rgb[(y * width + x) * 3 + k] = Math.round(line[o + k] * alpha + 255 * (1 - alpha))
     }
     prev = line
   }
-  return { width, height, grey: out }
+  return { width, height, grey: out, rgb }
 }
 
 // The bounding box of the pixels darker than `threshold` inside a region, as

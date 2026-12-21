@@ -51,7 +51,7 @@ export default function suite (s: SuiteContext): Case[] {
     {
       // Sample 21's rectangle with rounded corners, its extension taken off, is still one:
       // 1.5 by 1 m, its corners' radius 0.2 m.
-      id: 'shapes/rounded-from-core',
+      id: 'shapes/rounded-rectangle-comes-back',
       run (c) {
         const d = sample21()
         delete shapeOf(d, 'i-QvjPOKsWX9').extensions

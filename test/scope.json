@@ -58,7 +58,8 @@
     "from": 15
   },
   "arrange/separator-shares-wall-id": {
-    "from": 16
+    "from": 16,
+    "min": 2
   },
   "arrange/stair-above-floor-no-rise": {
     "from": 13
@@ -228,16 +229,20 @@
     "min": 1
   },
   "curves/drawing-order": {
-    "from": 17
+    "from": 17,
+    "min": 2
   },
   "curves/on-a-level": {
-    "from": 17
+    "from": 17,
+    "min": 1
   },
   "curves/points-on-a-circle": {
-    "from": 17
+    "from": 17,
+    "min": 4
   },
   "curves/shared-points": {
-    "from": 17
+    "from": 17,
+    "min": 4
   },
   "defaults/empty-arrays": {
     "from": 2,
@@ -296,7 +301,8 @@
     "from": 11
   },
   "dimensions/too-short": {
-    "from": 16
+    "from": 16,
+    "min": 2
   },
   "dimensions/track-fields-travel": {
     "from": 11
@@ -3805,16 +3811,20 @@
     "from": 15
   },
   "lines/claimed-twice": {
-    "from": 16
+    "from": 16,
+    "min": 2
   },
   "lines/offset-points-without-neighbour": {
-    "from": 16
+    "from": 16,
+    "min": 5
   },
   "lines/residue-names": {
-    "from": 16
+    "from": 16,
+    "min": 6
   },
   "lines/same-value-not-listed": {
-    "from": 17
+    "from": 17,
+    "min": 1
   },
   "llm/files": {
     "from": 12,
@@ -3912,7 +3922,8 @@
     "from": 7
   },
   "oracle/drawn-geometry/outline-differences": {
-    "from": 16
+    "from": 16,
+    "min": 5
   },
   "oracle/drawn-geometry/outline-tolerance": {
     "from": 1
@@ -5910,7 +5921,8 @@
     "min": 9
   },
   "shapes/label-sizes-fixed": {
-    "from": 18
+    "from": 18,
+    "min": 2
   },
   "shapes/odd-values-listed": {
     "from": 18,
@@ -5923,9 +5935,6 @@
   "shapes/polygons-back": {
     "from": 18,
     "min": 18
-  },
-  "shapes/rounded-from-core": {
-    "from": 18
   },
   "shapes/rounded-rectangle-comes-back": {
     "from": 18,
@@ -5948,7 +5957,8 @@
     "from": 11
   },
   "stacking/openings-never-disagree": {
-    "from": 16
+    "from": 16,
+    "min": 1
   },
   "stacking/same-colour-different-width": {
     "from": 11
@@ -5967,7 +5977,8 @@
     "from": 11
   },
   "stacking/text-near-tie": {
-    "from": 16
+    "from": 16,
+    "min": 2
   },
   "stairs/attached-stair-tie": {
     "from": 10

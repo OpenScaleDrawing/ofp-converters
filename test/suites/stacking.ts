@@ -4,6 +4,8 @@
 // the corrections for each layer. Expected values are worked out by hand from the
 // mapping, never taken from the converter.
 
+import { readPng } from '../lib/png.ts'
+import { pngFrame, toPixel } from '../../tools/preview.ts'
 import { check, fail, type Case, type CaseContext, type SuiteContext } from '../lib/case.ts'
 import { exporting, importing, notesProblems, samplePaths } from '../lib/convert.ts'
 import { loadSimpleDraw } from '../../src/simpledraw/load.ts'
@@ -334,6 +336,29 @@ export default function suite (s: SuiteContext): Case[] {
           lineItems: [window('li-ZWindow0001', 1.5), window('li-AWindow0001', 2.4)]
         }))
         sameStacking(r, { 'li-ZWindow0001': {}, 'li-AWindow0001': {} })
+        c.count(1)
+      }
+    },
+    {
+      // The converter takes the later of two shapes of one size to be in front. In sample
+      // 26's picture, where the two equal rectangles overlap, the fill is the later one's
+      // (#9999ff, not #ff9999), and the earlier one's right and bottom edges run across it.
+      id: 'stacking/exact-tie-picture',
+      run (c) {
+        const base = 'test/fixtures/simpledraw/samples/26-drawing-order'
+        const file = JSON.parse(c.readText(`${base}.json`)) as JsonObject
+        const items = (file.data as JsonObject).items as JsonObject[]
+        check(items[0].id === 'i-fj6hDdjSH9' && items[1].id === 'i-I_hSNtIcvX', 'sample 26 does not begin with its two rectangles')
+        const png = readPng(c.readFixture(`${base}.png`))
+        const frame = pngFrame(file.width as number, png.width, png.height)
+        const colour = (x: number, y: number): string => {
+          const at = toPixel(frame, [x, y]).map(Math.floor)
+          return `#${[0, 1, 2].map(k => png.rgb[(at[1] * png.width + at[0]) * 3 + k].toString(16).padStart(2, '0')).join('')}`
+        }
+        for (const [what, x, y, want] of [
+          ['the earlier one alone', -2, 0.7, '#ff9999'], ['the later one alone', 1.3, 0.2, '#9999ff'], ['the overlap', -1, -0.3, '#9999ff'],
+          ['the earlier one\'s right edge in the overlap', 0.495, 0.2, '#000000'], ['its bottom edge there', -1, -0.995, '#000000']
+        ] as const) check(colour(x, y) === want, `${what} is ${colour(x, y)}, not ${want}`)
         c.count(1)
       }
     },
