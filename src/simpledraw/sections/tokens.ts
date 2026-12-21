@@ -3,10 +3,11 @@
 // it is drawn; OFP labels hold literal text, so the export writes the text as it
 // currently shows, and the template comes back through the residue.
 
-import { isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
+import { isJsonObject, isTruthy, type Json, type JsonObject } from '../../util/json.ts'
 import { roundTo } from '../../util/round.ts'
 import { OPENING_MIN_HEIGHT, WALL_TOP } from '../constants.ts'
 import { ELEMENT_ARRAYS } from '../load.ts'
+import { arcOf, cornerRadius, isShape, trapezoidTop } from './shapes.ts'
 import { doorHeight, openingContext, type OpeningContext } from './openings.ts'
 
 const isNumber = (v: Json | undefined): v is number => typeof v === 'number' && Number.isFinite(v)
@@ -17,6 +18,8 @@ export interface TokenContext {
   units: string
   elements: ReadonlyMap<string, JsonObject>
   opening: OpeningContext
+  // The older text renderer, which writes a square as a plain 2.
+  legacyText: boolean
 }
 
 const UNITS = new Set(['m', 'cm', 'mm', 'in', 'ft'])
@@ -30,7 +33,7 @@ export function tokenContext (view: JsonObject): TokenContext {
     }
   }
   const units = typeof view.units === 'string' && UNITS.has(view.units) ? view.units : 'm'
-  return { units, elements, opening: openingContext(view) }
+  return { units, elements, opening: openingContext(view), legacyText: isTruthy(view.legacyText) }
 }
 
 // Whether a text's tokens are live: it names an element by a non-empty string.
@@ -68,12 +71,68 @@ export function formatLength (metres: number, units: string): string {
   }
 }
 
-const SHAPE_TYPES = new Set(['oblong', 'ellipse', 'grid', 'trapezoid'])
-const SHAPE_TOKENS = new Set(['a', 'p', 'b', 't', 'sl', 'sr', 's'])
+// ---- A shape's own figures ------------------------------------------------------------
 
-// Whether an element is a shape, some of whose tokens are read from its outline,
-// which is converted with the shapes.
-export const isShape = (el: JsonObject): boolean => el.type === 'item' && typeof el.itemType === 'string' && SHAPE_TYPES.has(el.itemType)
+// A figure a token shows. `unsettled`: nobody has said how SimpleDraw works it out, and
+// this is the plain geometric one.
+interface Figure { value: number, area?: boolean, unsettled?: boolean }
+
+const SQUARE_FOOT = 0.09290304
+// The areas (m²) SimpleDraw is known to show in m²: from the first up to the second.
+const SETTLED_AREAS = [1, 10_000]
+
+// An area as a token shows it: with trailing zeros, fewer decimals the larger it is.
+function formatArea (metres: number, ctx: TokenContext): string {
+  const imperial = ctx.units === 'ft' || ctx.units === 'in'
+  const a = imperial ? metres / SQUARE_FOOT : metres
+  return `${a.toFixed(a < 10 ? 2 : a < 100 ? 1 : 0)} ${imperial ? 'ft' : 'm'}${ctx.legacyText ? '2' : '²'}`
+}
+
+// The length of an ellipse from one angle of its own parameter to another (degrees), by
+// Simpson's rule.
+function ellipseLength (a: number, b: number, sweep: number, start: number): number {
+  const n = 2000
+  const speed = (k: number): number => { const t = (start + sweep * k / n) * Math.PI / 180; return Math.hypot(a * Math.sin(t), b * Math.cos(t)) }
+  let sum = speed(0) + speed(n)
+  for (let k = 1; k < n; k++) sum += speed(k) * (k % 2 === 1 ? 4 : 2)
+  return sum * Math.abs(sweep) * Math.PI / 180 / n / 3
+}
+
+// What a token of a shape's own shows, or undefined for one the shape does not have.
+function shapeFigure (token: string, it: JsonObject): Figure | undefined {
+  if (!isNumber(it.width) || !isNumber(it.length)) return undefined
+  const [w, l] = [it.width, it.length]
+  if (it.itemType === 'trapezoid') {
+    const t = trapezoidTop(it)
+    if (t === undefined) return undefined
+    // Each sloping side, by how far its two ends are apart across.
+    const [left, right] = [t.offset - (t.top - w) / 2, t.offset + (t.top - w) / 2].map(d => Math.hypot(l, d))
+    const form = isJsonObject(it.itemAttributes) ? it.itemAttributes.form : undefined
+    switch (token) {
+      case 'a': return { value: (w + t.top) / 2 * l, area: true }
+      case 'p': return { value: w + t.top + left + right }
+      case 'b': return { value: w }
+      case 't': return form === 'triangle' ? undefined : { value: t.top }
+      case 'sl': return { value: left }
+      case 'sr': return { value: right }
+      default: return t.offset === 0 || form === 'parallelogram' ? { value: left } : undefined
+    }
+  }
+  if (token !== 'a' && token !== 'p') return undefined
+  const area = token === 'a'
+  if (it.itemType === 'ellipse') {
+    const [a, b, arc] = [w / 2, l / 2, arcOf(it)]
+    if (arc === undefined) return area ? { value: Math.PI * a * b, area } : { value: ellipseLength(a, b, 360, 0), unsettled: true }
+    // The part of the ellipse its chord cuts off.
+    const sweep = Math.abs(arc.sweep) * Math.PI / 180
+    const [from, to] = [arc.start, arc.start + arc.sweep].map(d => d * Math.PI / 180)
+    const chord = Math.hypot(a * (Math.cos(to) - Math.cos(from)), b * (Math.sin(to) - Math.sin(from)))
+    return { value: area ? a * b * (sweep - Math.sin(sweep)) / 2 : ellipseLength(a, b, arc.sweep, arc.start) + chord, area, unsettled: true }
+  }
+  const r = cornerRadius(it)
+  const value = area ? w * l - (4 - Math.PI) * r * r : 2 * (w + l) - (8 - 2 * Math.PI) * r
+  return { value, area, unsettled: r > 0 || (!area && it.itemType === 'grid') }
+}
 
 // What a door's `{h}` shows, whatever its kind: its own height, else the
 // drawing's default, clamped to the height the app draws it (at least 0.1 m and at
@@ -84,22 +143,21 @@ function doorTokenHeight (door: JsonObject, ctx: TokenContext): number {
   return Math.min(WALL_TOP, Math.max(OPENING_MIN_HEIGHT, h))
 }
 
-// The length a token names on an element, or undefined when it has none there, so
+// The figure a token names on an element, or undefined when it has none there, so
 // that it shows as typed.
-function tokenValue (token: string, el: JsonObject, ctx: TokenContext): number | undefined {
+function tokenValue (token: string, el: JsonObject, ctx: TokenContext): Figure | undefined {
+  const length = (value: number | undefined): Figure | undefined => (value === undefined ? undefined : { value })
   if (el.type === 'item') {
-    if (SHAPE_TOKENS.has(token)) {
-      // Areas, perimeters and a trapezoid's sides are computed from the shape's
-      // outline, which is converted with the shapes.
-      if (isShape(el)) throw new Error(`the {${token}} token of a shape is not converted yet`)
-      return undefined
-    }
     const v = token === 'w' ? el.width : token === 'l' || token === 'h' ? el.length : undefined
-    return isNumber(v) ? v : undefined
+    if (isNumber(v)) return { value: v }
+    if (['w', 'l', 'h'].includes(token) || !isShape(el)) return undefined
+    const f = shapeFigure(token, el)
+    const known = f?.area !== true || (!['ft', 'in'].includes(ctx.units) && f.value >= SETTLED_AREAS[0] && f.value < SETTLED_AREAS[1])
+    return f === undefined || known ? f : { ...f, unsettled: true }
   }
   if (el.type === 'lineItem' && (el.itemType === 'door' || el.itemType === 'window')) {
-    if (token === 'w') return isNumber(el.width) ? el.width : undefined
-    if (token === 'h' && el.itemType === 'door') return doorTokenHeight(el, ctx)
+    if (token === 'w') return length(isNumber(el.width) ? el.width : undefined)
+    if (token === 'h' && el.itemType === 'door') return length(doorTokenHeight(el, ctx))
   }
   return undefined
 }
@@ -114,11 +172,17 @@ export const tokensShownAsTyped = (shown: string): string[] => shown.match(TOKEN
 // typed. With one, `\{` shows `{` and `\\` shows `\`, and each token with a value
 // on the element named shows that value; a token with none, an unknown token and
 // an unclosed `{` show as typed.
-export function shownContent (t: JsonObject, ctx: TokenContext): string {
+export const shownContent = (t: JsonObject, ctx: TokenContext): string => shown(t, ctx).text
+
+// Whether a text shows a figure nobody has said how SimpleDraw works out.
+export const showsUnsettled = (t: JsonObject, ctx: TokenContext): boolean => shown(t, ctx).unsettled
+
+function shown (t: JsonObject, ctx: TokenContext): { text: string, unsettled: boolean } {
   const content = typeof t.content === 'string' ? t.content : ''
-  if (!hasReference(t)) return content
+  if (!hasReference(t)) return { text: content, unsettled: false }
   const el = referenced(t, ctx)
   let out = ''
+  let unsettled = false
   let i = 0
   while (i < content.length) {
     const c = content[i]
@@ -131,7 +195,8 @@ export function shownContent (t: JsonObject, ctx: TokenContext): string {
       const m = TOKEN.exec(content.slice(i))
       const v = m === null ? undefined : tokenValue(m[1], el, ctx)
       if (m !== null && v !== undefined) {
-        out += formatLength(v, ctx.units)
+        out += v.area === true ? formatArea(v.value, ctx) : formatLength(v.value, ctx.units)
+        unsettled ||= v.unsettled === true
         i += m[0].length
         continue
       }
@@ -139,5 +204,5 @@ export function shownContent (t: JsonObject, ctx: TokenContext): string {
     out += c
     i++
   }
-  return out
+  return { text: out, unsettled }
 }

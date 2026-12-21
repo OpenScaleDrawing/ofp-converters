@@ -279,17 +279,3 @@ export function rebuildStroke (line: JsonObject, style: JsonObject): void {
   if (stroke !== undefined) line.color = stroke
   if (dashOf(style.dash) !== 'solid') line.strokeStyle = dashOf(style.dash)
 }
-
-// Whether an outline is one only a chain of lines gives back. A triangle, a corner
-// count a rounded rectangle has, or four corners with two sides near parallel may be a
-// shape of SimpleDraw's own.
-const ROUNDED_RECTANGLE_POINTS = 32
-const NEAR_PARALLEL = 0.02
-export function onlyAsLines (outer: readonly Json[]): boolean {
-  const p = outer.filter(isPoint)
-  if (p.length < 4 || p.length >= ROUNDED_RECTANGLE_POINTS) return false
-  if (p.length > 4) return true
-  const side = (k: number): Vec => sub(p[(k + 1) % 4], p[k])
-  const nearParallel = (a: Vec, b: Vec): boolean => Math.abs(cross(a, b)) <= NEAR_PARALLEL * Math.hypot(...a) * Math.hypot(...b)
-  return !nearParallel(side(0), side(2)) && !nearParallel(side(1), side(3))
-}

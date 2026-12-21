@@ -14,7 +14,7 @@ import { ANGLE_EPSILON, JOIN_LIMIT, LENGTH_EPSILON, LEVEL_GAP, LEVEL_LABEL_SIZE,
 import { MAX_CANVAS } from '../load.ts'
 import { landedOfpElements } from '../landed.ts'
 import { Grid, tDistance, tReach, type THost } from '../sections/joins.ts'
-import { curveExtremes } from '../sections/curves.ts'
+import { shapeCentre, shapeExtremes, shapeItem } from '../sections/shapes.ts'
 import { clean, landingHeight, stairParts } from '../sections/stairs.ts'
 import { widthOf } from '../sections/walls.ts'
 
@@ -555,14 +555,11 @@ function placeHosted (doc: JsonObject, lines: ArrangeLine[]): void {
 // OFP §8.1's centre of an element a label may be attached to, where it gives one
 // and SimpleDraw cannot attach text to it: a wall's or separator's reference line
 // midpoint, an opening's span centre, a room's point, the centre of the bounding box of
-// a floor opening, an area or a shape written as lines.
+// a floor opening, an area or a shape.
 function centreOf (doc: JsonObject, list: string, el: JsonObject): [number, number] | undefined {
   if ((list === 'walls' || list === 'separators') && isPoint(el.start) && isPoint(el.end)) return [(el.start[0] + el.end[0]) / 2, (el.start[1] + el.end[1]) / 2]
   if (list === 'rooms' && isPoint(el.point)) return [el.point[0], el.point[1]]
-  if (list === 'shapes') {
-    const b = boxOf(drawnPoints(doc, list, el))
-    return b === undefined ? undefined : [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]
-  }
+  if (list === 'shapes') return shapeCentre(el)
   if ((list === 'floorOpenings' || list === 'areas') && isJsonObject(el.polygon) && Array.isArray(el.polygon.outer)) {
     const b = boxOf(el.polygon.outer.filter(isPoint))
     return b === undefined ? undefined : [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]
@@ -593,8 +590,9 @@ function target (doc: JsonObject, id: Json | undefined): { list: string, el: Jso
 // staircase: placed at `derived.position`, then attached to the staircase's first
 // part by the rebuild; without one, dropped. To anything else with no centre: at
 // `derived.position`, else dropped. `positionAndRotation` is read as `position`,
-// the turning lost. An attachment to an item is the rebuild's.
-function placeLabels (doc: JsonObject, lines: ArrangeLine[], dropped: Set<JsonObject>, stairLabels: Map<JsonObject, JsonObject>): void {
+// the turning lost. An attachment to an item, or to what becomes a shape (`becomesItem`),
+// is the rebuild's.
+function placeLabels (doc: JsonObject, becomesItem: (list: string, el: JsonObject) => boolean, lines: ArrangeLine[], dropped: Set<JsonObject>, stairLabels: Map<JsonObject, JsonObject>): void {
   listOf(doc, 'labels').forEach((l, i) => {
     const a = l.attachment
     if (!isJsonObject(a)) return
@@ -604,7 +602,7 @@ function placeLabels (doc: JsonObject, lines: ArrangeLine[], dropped: Set<JsonOb
       lines.push({ key: 'label-turns', list: 'labels', index: i })
       delete a.follows
     }
-    if (t.list === 'items') return
+    if (t.list === 'items' || becomesItem(t.list, t.el)) return
     const off: [number, number] = isPoint(a.offset) ? [a.offset[0], a.offset[1]] : [0, 0]
     const c = centreOf(doc, t.list, t.el)
     const derived = isJsonObject(l.derived) && isPoint(l.derived.position) ? l.derived.position : undefined
@@ -719,9 +717,7 @@ function rect (c: Vec, d: Vec, w: number, l: number): Vec[] {
 
 // What an element draws, as points whose box is its bounds: a wall's body, a
 // separator's ends, a room's text, an outline's ring, an item's footprint, a
-// label's position, a staircase's parts, a polyline's or polygon's points, a curve's
-// furthest, the ends of
-// a dimension between two points. Openings, and dimensions of a wall, are drawn on
+// label's position, a staircase's parts, a shape's extremes, the ends of a dimension between two points. Openings, and dimensions of a wall, are drawn on
 // their walls.
 function drawnPoints (doc: JsonObject, list: string, el: JsonObject): Vec[] {
   switch (list) {
@@ -734,11 +730,7 @@ function drawnPoints (doc: JsonObject, list: string, el: JsonObject): Vec[] {
     }
     case 'separators': return [el.start, el.end].filter(isPoint)
     case 'dimensions': return [el.from, el.to].filter(isPoint)
-    case 'shapes': {
-      if (el.kind === 'curve') return curveExtremes(el)
-      const outline = el.kind === 'polyline' ? el.points : el.kind === 'polygon' ? el.outer : undefined
-      return Array.isArray(outline) ? outline.filter(isPoint) : []
-    }
+    case 'shapes': return shapeExtremes(el)
     case 'rooms': return isPoint(el.point) && (isString(el.name) || isString(el.use)) ? [el.point] : []
     case 'floorOpenings':
     case 'areas': return isJsonObject(el.polygon) && Array.isArray(el.polygon.outer) ? el.polygon.outer.filter(isPoint) : []
@@ -749,10 +741,11 @@ function drawnPoints (doc: JsonObject, list: string, el: JsonObject): Vec[] {
     case 'labels': {
       if (isPoint(el.position)) return [el.position]
       const a = el.attachment
-      const t = isJsonObject(a) ? firstOf(doc, 'items', a.element)?.el : undefined
-      if (t === undefined || !isPoint(t.position)) return []
+      const t = isJsonObject(a) ? target(doc, a.element) : undefined
+      const c = t === undefined ? undefined : t.list === 'items' ? t.el.position : centreOf(doc, t.list, t.el)
+      if (!isPoint(c)) return []
       const off = isJsonObject(a) && isPoint(a.offset) ? a.offset : [0, 0]
-      return [[t.position[0] + off[0], t.position[1] + off[1]]]
+      return [[c[0] + off[0], c[1] + off[1]]]
     }
     case 'stairs': {
       const parts = stairParts(el)
@@ -790,8 +783,8 @@ function translate (el: JsonObject, o: Vec): void {
 // `mayFlip(i)`: whether the wall at index i of `walls` may be flipped (no residue of
 // its own applies, nor one that reads it); `applies(i)`: whether a residue of its own
 // applies; `capped(i, e)`: whether that residue gives the wall's end `e` a cap or
-// arrowhead. `dropped` collects labels with no place. `chains` holds the polygons whose
-// residue applies.
+// arrowhead. `dropped` collects labels with no place. `chains` holds the polygons a
+// residue makes chains of plain lines.
 export function arrange (doc: JsonObject, mayFlip: (index: number) => boolean, applies: (index: number) => boolean, dropped: Set<JsonObject>, capped: (index: number, e: End) => boolean = () => false, chains?: ReadonlySet<JsonObject>): Arranged {
   firstIndex = new WeakMap()
   const lines: ArrangeLine[] = []
@@ -829,7 +822,7 @@ export function arrange (doc: JsonObject, mayFlip: (index: number) => boolean, a
   const unstated = stateCorners(doc, applies, capped, w => levelOf('walls', w))
   removeTwists(doc, mayFlip)
   const tooShort = joinWalls(doc, lines)
-  placeLabels(doc, lines, dropped, stairLabels)
+  placeLabels(doc, (list, el) => chains?.has(el) !== true && shapeItem(list, el, '') !== undefined, lines, dropped, stairLabels)
   stairRises(doc, lines, levelOf)
   placeHosted(doc, lines)
 
@@ -873,7 +866,7 @@ export function arrange (doc: JsonObject, mayFlip: (index: number) => boolean, a
 
   // The bounds of everything drawn, as the rebuild will draw it.
   const drawn: Arranged['drawn'] = []
-  const landed = landedOfpElements(doc, chains)
+  const landed = landedOfpElements(doc)
   for (const ref of landed) {
     const el = listOf(doc, ref.list)[ref.index]
     if (!isJsonObject(el) || dropped.has(el)) continue

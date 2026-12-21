@@ -1,0 +1,165 @@
+{
+  "name": "Outlines as wide as the shape",
+  "description": "",
+  "versionDescription": "",
+  "width": 40,
+  "height": 40,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "basic",
+  "data": {
+    "items": [
+      {
+        "id": "i-oblongFull",
+        "type": "item",
+        "itemType": "oblong",
+        "x": -8,
+        "y": 4,
+        "angle": 0,
+        "draft": false,
+        "width": 1,
+        "length": 0.2,
+        "itemAttributes": {
+          "lineWidth": 0.2,
+          "cornerRadius": 0,
+          "strokeColor": "#000000",
+          "strokeStyle": "solid",
+          "fillColor": "#888888",
+          "fillOpacity": 0
+        }
+      },
+      {
+        "id": "i-ellipsFull",
+        "type": "item",
+        "itemType": "ellipse",
+        "x": -5,
+        "y": 4,
+        "angle": 0,
+        "draft": false,
+        "width": 0.3,
+        "length": 0.3,
+        "itemAttributes": {
+          "lineWidth": 0.3,
+          "angleStart": 0,
+          "angleEnd": 360,
+          "strokeColor": "#000000",
+          "strokeStyle": "solid",
+          "fillColor": "#888888",
+          "fillOpacity": 0,
+          "outlinePosition": "inside"
+        }
+      },
+      {
+        "id": "i-trapezFull",
+        "type": "item",
+        "itemType": "trapezoid",
+        "x": -2,
+        "y": 4,
+        "angle": 0,
+        "draft": false,
+        "width": 0.6,
+        "length": 0.3,
+        "itemAttributes": {
+          "lineWidth": 0.3,
+          "strokeColor": "#000000",
+          "strokeStyle": "solid",
+          "dashScale": 3,
+          "fillColor": "#888888",
+          "fillOpacity": 0,
+          "form": "trapezoid",
+          "topWidth": 0.4,
+          "topOffset": 0,
+          "symmetric": true
+        }
+      },
+      {
+        "id": "i-oblongOver",
+        "type": "item",
+        "itemType": "oblong",
+        "x": 1,
+        "y": 4,
+        "angle": 0,
+        "draft": false,
+        "width": 1,
+        "length": 0.2,
+        "itemAttributes": {
+          "lineWidth": 0.5,
+          "cornerRadius": 0,
+          "strokeColor": "#000000",
+          "strokeStyle": "solid",
+          "fillColor": "#888888",
+          "fillOpacity": 0
+        }
+      },
+      {
+        "id": "i-ellipsCent",
+        "type": "item",
+        "itemType": "ellipse",
+        "x": 4,
+        "y": 4,
+        "angle": 0,
+        "draft": false,
+        "width": 0.3,
+        "length": 0.3,
+        "itemAttributes": {
+          "lineWidth": 0.3,
+          "angleStart": 0,
+          "angleEnd": 360,
+          "strokeColor": "#000000",
+          "strokeStyle": "solid",
+          "fillColor": "#888888",
+          "fillOpacity": 0,
+          "outlinePosition": "centered"
+        }
+      },
+      {
+        "id": "i-oblongFits",
+        "type": "item",
+        "itemType": "oblong",
+        "x": 7,
+        "y": 4,
+        "angle": 0,
+        "draft": false,
+        "width": 1,
+        "length": 0.4,
+        "itemAttributes": {
+          "lineWidth": 0.2,
+          "cornerRadius": 0,
+          "strokeColor": "#000000",
+          "strokeStyle": "solid",
+          "fillColor": "#888888",
+          "fillOpacity": 0
+        }
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

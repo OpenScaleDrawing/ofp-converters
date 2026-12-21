@@ -81,18 +81,25 @@ function stair (el: JsonObject): string[] {
   return [...out, ...styled(el)]
 }
 
-// A polygon written as lines keeps its outline only, and a curve its points. A fill on
-// any other outline draws nothing in OFP.
-function shape (el: JsonObject): string[] {
+// A polygon written as lines keeps its outline only, one written as a shape its fill too,
+// and a curve its points. A fill on any other outline draws nothing in OFP.
+function shape (el: JsonObject, asShape: boolean): string[] {
   if (el.kind === 'curve') return [...(drawnElsewhere(el) ? ['curve-handles'] : []), ...(el.closed === true && isJsonObject(el.style) && Object.hasOwn(el.style, 'fill') ? ['curve-fill'] : [])]
   if (el.kind !== 'polygon') return []
-  const out = isJsonObject(el.style) && Object.hasOwn(el.style, 'fill') ? ['shape-fill'] : []
+  const out = !asShape && isJsonObject(el.style) && Object.hasOwn(el.style, 'fill') ? ['shape-fill'] : []
   return Array.isArray(el.holes) && el.holes.length > 0 ? [...out, 'shape-holes'] : out
 }
 
+// What an area comes back as says that it has no fill, where it has none.
+function area (el: JsonObject): string[] {
+  const holes = isJsonObject(el.polygon) && Array.isArray(el.polygon.holes) && el.polygon.holes.length > 0
+  return [...(isJsonObject(el.floorFinish) ? ['area-finish'] : []), ...(holes ? ['shape-holes'] : [])]
+}
+
 // The keys of the lines an element of a list converted by the rebuild is
-// reported on, for what it loses beyond what its rebuild names itself.
-export function lossesOf (list: string, el: JsonObject, doc: JsonObject): string[] {
+// reported on, for what it loses beyond what its rebuild names itself. `asShape` says that
+// a shape or area comes back as one of SimpleDraw's.
+export function lossesOf (list: string, el: JsonObject, doc: JsonObject, asShape = false): string[] {
   const own = list === 'walls'
     ? wall(el, doc)
     : list === 'openings'
@@ -110,8 +117,8 @@ export function lossesOf (list: string, el: JsonObject, doc: JsonObject): string
               : list === 'labels'
                 ? styled(el, ['fill'])
                 : list === 'shapes'
-                  ? shape(el)
+                  ? shape(el, asShape)
                   // A dimension's name and style go whether it sets a track or is a line.
-                  : list === 'dimensions' ? [...named(el), ...styled(el)] : list === 'rooms' ? styled(el) : []
+                  : list === 'dimensions' ? [...named(el), ...styled(el)] : list === 'rooms' ? styled(el) : list === 'areas' ? area(el) : []
   return [...own, ...common(el)]
 }

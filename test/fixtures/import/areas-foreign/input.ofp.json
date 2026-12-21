@@ -1,0 +1,170 @@
+{
+  "openfloorplan": "0.0.1",
+  "metadata": {
+    "name": "Areas from another tool"
+  },
+  "displayUnits": "m",
+  "views": [
+    {
+      "id": "sheet",
+      "bounds": [
+        [
+          -6,
+          -5
+        ],
+        [
+          6,
+          -5
+        ],
+        [
+          6,
+          5
+        ],
+        [
+          -6,
+          5
+        ]
+      ]
+    }
+  ],
+  "defaultView": "sheet",
+  "areas": [
+    {
+      "id": "terrace",
+      "name": "Terrace",
+      "polygon": {
+        "outer": [
+          [
+            -5,
+            1
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            -1,
+            4
+          ],
+          [
+            -5,
+            4
+          ]
+        ]
+      }
+    },
+    {
+      "id": "lawn",
+      "name": "Lawn",
+      "polygon": {
+        "outer": [
+          [
+            1,
+            1
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            5,
+            2.5
+          ],
+          [
+            3,
+            2.5
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            1,
+            4
+          ]
+        ]
+      }
+    },
+    {
+      "id": "path",
+      "polygon": {
+        "outer": [
+          [
+            -5,
+            -4
+          ],
+          [
+            -4,
+            -4
+          ],
+          [
+            -4,
+            -1
+          ],
+          [
+            -5,
+            -1
+          ]
+        ]
+      },
+      "floorFinish": {
+        "material": "gravel"
+      }
+    },
+    {
+      "id": "bed",
+      "polygon": {
+        "outer": [
+          [
+            -2,
+            -4
+          ],
+          [
+            2,
+            -4
+          ],
+          [
+            2,
+            -2
+          ],
+          [
+            -2,
+            -2
+          ]
+        ]
+      },
+      "style": {
+        "stroke": "#336633",
+        "fill": "#99cc66",
+        "width": 0.04,
+        "dash": "dashed"
+      }
+    }
+  ],
+  "labels": [
+    {
+      "id": "on-terrace",
+      "text": "on-terrace",
+      "size": 0.2,
+      "attachment": {
+        "element": "terrace",
+        "offset": [
+          0,
+          -1
+        ]
+      }
+    },
+    {
+      "id": "on-lawn",
+      "text": "on-lawn",
+      "size": 0.2,
+      "attachment": {
+        "element": "lawn",
+        "offset": [
+          -1,
+          0.9
+        ]
+      }
+    }
+  ]
+}

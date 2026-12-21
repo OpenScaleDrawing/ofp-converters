@@ -5215,6 +5215,244 @@
     "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
   },
   {
+    "sample": "11",
+    "direction": "export",
+    "element": "l-xnVEaxlEK4",
+    "field": "connections",
+    "reason": "mapping 5.3 (two walls sharing a point id meet in a corner, stated once, on the later wall in lines); stage 2 stated the same corners on the earlier wall of each pair, which joins the same ends"
+  },
+  {
+    "sample": "11",
+    "direction": "export",
+    "element": "l-hhTLVwmA0F",
+    "field": "connections",
+    "reason": "mapping 5.3 (two walls sharing a point id meet in a corner, stated once, on the later wall in lines); stage 2 stated the same corners on the earlier wall of each pair, which joins the same ends"
+  },
+  {
+    "sample": "11",
+    "direction": "export",
+    "element": "l-pXdum_vZ_V",
+    "field": "connections",
+    "reason": "mapping 5.3 (two walls sharing a point id meet in a corner, stated once, on the later wall in lines); stage 2 stated the same corners on the earlier wall of each pair, which joins the same ends"
+  },
+  {
+    "sample": "11",
+    "direction": "export",
+    "element": "l-w7gAcUSNNL",
+    "field": "connections",
+    "reason": "mapping 5.3 (two walls sharing a point id meet in a corner, stated once, on the later wall in lines); stage 2 stated the same corners on the earlier wall of each pair, which joins the same ends"
+  },
+  {
+    "sample": "11",
+    "direction": "export",
+    "element": "t-doKD5D3VDB",
+    "field": "(only in stage 2's)",
+    "reason": "mapping 9 and P1 (a text is a label, never an inferred room); stage 2 wrote this text as a room, scorecard section 2 (room names drawn as text)"
+  },
+  {
+    "sample": "11",
+    "direction": "export",
+    "element": "t-xKGK3-MPuR",
+    "field": "(only in stage 2's)",
+    "reason": "mapping 9 and P1 (a text is a label, never an inferred room); stage 2 wrote this text as a room, scorecard section 2 (room names drawn as text)"
+  },
+  {
+    "sample": "11",
+    "direction": "export",
+    "element": "t-ZOQ0zXKJS-",
+    "field": "(only in stage 2's)",
+    "reason": "mapping 9 and P1 (a text is a label, never an inferred room); stage 2 wrote this text as a room, scorecard section 2 (room names drawn as text)"
+  },
+  {
+    "sample": "11",
+    "direction": "export",
+    "element": "t-doKD5D3VDB",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 9 and P1 (a text is a label, never an inferred room); stage 2 wrote this text as a room, scorecard section 2 (room names drawn as text)"
+  },
+  {
+    "sample": "11",
+    "direction": "export",
+    "element": "t-xKGK3-MPuR",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 9 and P1 (a text is a label, never an inferred room); stage 2 wrote this text as a room, scorecard section 2 (room names drawn as text)"
+  },
+  {
+    "sample": "11",
+    "direction": "export",
+    "element": "t-ZOQ0zXKJS-",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 9 and P1 (a text is a label, never an inferred room); stage 2 wrote this text as a room, scorecard section 2 (room names drawn as text)"
+  },
+  {
+    "sample": "11",
+    "direction": "export",
+    "element": "t-L8ygFWFIkI",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "11",
+    "direction": "export",
+    "element": "t-L8ygFWFIkI",
+    "field": "position",
+    "reason": "mapping 9 (a text's reference only fills its tokens and never moves it, so the label has a position and no attachment); stage 2 wrote the reference as an attachment"
+  },
+  {
+    "sample": "11",
+    "direction": "export",
+    "element": "t-L8ygFWFIkI",
+    "field": "attachment",
+    "reason": "mapping 9 (a text's reference only fills its tokens and never moves it, so the label has a position and no attachment); stage 2 wrote the reference as an attachment"
+  },
+  {
+    "sample": "11",
+    "direction": "export",
+    "element": "t-L8ygFWFIkI",
+    "field": "derived",
+    "reason": "mapping 9 (a text's reference only fills its tokens and never moves it, so the label has a position and no attachment); stage 2 wrote the reference as an attachment"
+  },
+  {
+    "sample": "11",
+    "direction": "import",
+    "element": "t-ZOQ0zXKJS-",
+    "field": "fontSize",
+    "reason": "mapping 20.1 (a room is written as a text with its name, at an em of 0.2 m); stage 2 wrote this room-name text as a room, so it reads back at the room text size"
+  },
+  {
+    "sample": "11",
+    "direction": "import",
+    "element": "t-doKD5D3VDB",
+    "field": "fontSize",
+    "reason": "mapping 20.1 (a room is written as a text with its name, at an em of 0.2 m); stage 2 wrote this room-name text as a room, so it reads back at the room text size"
+  },
+  {
+    "sample": "11",
+    "direction": "import",
+    "element": "t-xKGK3-MPuR",
+    "field": "fontSize",
+    "reason": "mapping 20.1 (a room is written as a text with its name, at an em of 0.2 m); stage 2 wrote this room-name text as a room, so it reads back at the room text size"
+  },
+  {
+    "sample": "11",
+    "direction": "import",
+    "element": "t-L8ygFWFIkI",
+    "field": "content",
+    "reason": "mapping 9.1 (the label holds the text as shown, with its sizes filled in; the template comes back only through the converter's own residue); stage 2's file, stripped, has the filled text"
+  },
+  {
+    "sample": "11",
+    "direction": "import",
+    "element": "t-L8ygFWFIkI",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "12",
+    "direction": "export",
+    "element": "l-SUgz6O0p5v",
+    "field": "connections",
+    "reason": "mapping 5.3 (two walls sharing a point id meet in a corner, stated once, on the later wall in lines); stage 2 stated the same corners on the earlier wall of each pair, which joins the same ends"
+  },
+  {
+    "sample": "12",
+    "direction": "export",
+    "element": "l-5hL0K9X5UJ",
+    "field": "connections",
+    "reason": "mapping 5.3 (two walls sharing a point id meet in a corner, stated once, on the later wall in lines); stage 2 stated the same corners on the earlier wall of each pair, which joins the same ends"
+  },
+  {
+    "sample": "12",
+    "direction": "export",
+    "element": "l-2VPyImH8eX",
+    "field": "connections",
+    "reason": "mapping 5.3 (two walls sharing a point id meet in a corner, stated once, on the later wall in lines); stage 2 stated the same corners on the earlier wall of each pair, which joins the same ends"
+  },
+  {
+    "sample": "12",
+    "direction": "export",
+    "element": "l-OXJYD7mANL",
+    "field": "connections",
+    "reason": "mapping 5.3 (two walls sharing a point id meet in a corner, stated once, on the later wall in lines); stage 2 stated the same corners on the earlier wall of each pair, which joins the same ends"
+  },
+  {
+    "sample": "12",
+    "direction": "export",
+    "element": "i-mlnL85sME4",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 11 (staircase parts chain only where one part's bottom edge meets another's top; here a rectangle is drawn as the landing between them, so each is a staircase of its own); stage 2 read the two flights and the rectangle as one staircase with a turn"
+  },
+  {
+    "sample": "12",
+    "direction": "export",
+    "element": "i-Tfm4WfeDV0",
+    "field": "segments",
+    "reason": "mapping 11 and P5 (a flight of treads risers over (treads - 1)/treads of the length, then a straight landing one going long); stage 2 wrote each flight over the whole length, and joined the two that meet the drawn landing as one staircase with a turn, scorecard section 2 (stair risers)"
+  },
+  {
+    "sample": "12",
+    "direction": "export",
+    "element": "i-ZCs9aQKZiu",
+    "field": "segments",
+    "reason": "mapping 11 and P5 (a flight of treads risers over (treads - 1)/treads of the length, then a straight landing one going long); stage 2 wrote each flight over the whole length, and joined the two that meet the drawn landing as one staircase with a turn, scorecard section 2 (stair risers)"
+  },
+  {
+    "sample": "12",
+    "direction": "export",
+    "element": "i-M9qqZwY3u4",
+    "field": "segments",
+    "reason": "mapping 11 and P5 (a flight of treads risers over (treads - 1)/treads of the length, then a straight landing one going long); stage 2 wrote each flight over the whole length, and joined the two that meet the drawn landing as one staircase with a turn, scorecard section 2 (stair risers)"
+  },
+  {
+    "sample": "12",
+    "direction": "export",
+    "element": "i-y1qQaccQCn",
+    "field": "rise",
+    "reason": "mapping 11 (staircase parts chain only where one part's bottom edge meets another's top; here a rectangle is drawn as the landing between them, so each is a staircase of its own); stage 2 read the two flights and the rectangle as one staircase with a turn"
+  },
+  {
+    "sample": "12",
+    "direction": "export",
+    "element": "i-y1qQaccQCn",
+    "field": "segments",
+    "reason": "mapping 11 and P5 (a flight of treads risers over (treads - 1)/treads of the length, then a straight landing one going long); stage 2 wrote each flight over the whole length, and joined the two that meet the drawn landing as one staircase with a turn, scorecard section 2 (stair risers)"
+  },
+  {
+    "sample": "12",
+    "direction": "export",
+    "element": "i-UQv08ZGIXk",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 12 (a rectangle is a shape); stage 2 read this one as the landing between two flights and wrote no shape for it"
+  },
+  {
+    "sample": "12",
+    "direction": "export",
+    "element": "t--LEVmcRgb0",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "12",
+    "direction": "import",
+    "element": "i-UohcBwKtUm",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 11 (staircase parts chain only where one part's bottom edge meets another's top; here a rectangle is drawn as the landing between them, so each is a staircase of its own); stage 2 read the two flights and the rectangle as one staircase with a turn"
+  },
+  {
+    "sample": "12",
+    "direction": "import",
+    "element": "i-UQv08ZGIXk",
+    "field": "(only in stage 2's)",
+    "reason": "mapping 12 (a rectangle is a shape); stage 2 read this one as the landing between two flights and wrote no shape for it"
+  },
+  {
+    "sample": "12",
+    "direction": "import",
+    "element": "t--LEVmcRgb0",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
     "sample": "13",
     "direction": "import",
     "element": "i-joYYR1FgSw",
@@ -5341,6 +5579,223 @@
     "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
   },
   {
+    "sample": "14",
+    "direction": "export",
+    "element": "i-iayo3TH1H5",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height, FR 11.9's default for a bed, here 0.6 m); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "14",
+    "direction": "export",
+    "element": "i-iayo3TH1H5",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour for a bed, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "14",
+    "direction": "export",
+    "element": "i-frUiZMsgP8",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height, FR 11.9's default for a bed, here 0.6 m); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "14",
+    "direction": "export",
+    "element": "i-frUiZMsgP8",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour for a bed, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "14",
+    "direction": "export",
+    "element": "i-70-NPihDhe",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height, FR 11.9's default for a bed, here 0.6 m); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "14",
+    "direction": "export",
+    "element": "i-70-NPihDhe",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour for a bed, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "14",
+    "direction": "export",
+    "element": "i-_SrXl3qRXw",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height, FR 11.9's default for a cupboard, here 2.15 m); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "14",
+    "direction": "export",
+    "element": "i-_SrXl3qRXw",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour for a cupboard, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "14",
+    "direction": "export",
+    "element": "i-etKOLqBTnb",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height, FR 11.9's default for a cupboard, here 2.15 m); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "14",
+    "direction": "export",
+    "element": "i-etKOLqBTnb",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour for a cupboard, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "14",
+    "direction": "export",
+    "element": "i-Dp7mfQh_19",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height, FR 11.9's default for a kitchenSink, here 0.9 m less the 0.03 m worktop); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "14",
+    "direction": "export",
+    "element": "i-Dp7mfQh_19",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour for a kitchenSink, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "14",
+    "direction": "export",
+    "element": "i-Dp7mfQh_19.worktop",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 10.3 and P16 (one worktop per run of kitchen cabinets and sinks, at the units' top, in their resolved worktop colour); stage 2 wrote no worktops"
+  },
+  {
+    "sample": "14",
+    "direction": "export",
+    "element": "i-0YjUv8DjQm",
+    "field": "outer",
+    "reason": "mapping 12 (SimpleDraw's outline lies inside the shape's edge and OFP's stroke is centred, so core's outline is moved in by half the line's width); stage 2 wrote the shape's own edge"
+  },
+  {
+    "sample": "14",
+    "direction": "export",
+    "element": "t-ZNhznB6-zu",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "14",
+    "direction": "export",
+    "element": "t-0FwLFUozET",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "14",
+    "direction": "export",
+    "element": "t-_hbM6yjBTR",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "14",
+    "direction": "export",
+    "element": "t-4lfusium5q",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "14",
+    "direction": "export",
+    "element": "t-icN2I3Zob_",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "14",
+    "direction": "export",
+    "element": "t-WI53KlOqvf",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "14",
+    "direction": "export",
+    "element": "t-bdH1wM8bJ6",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "14",
+    "direction": "import",
+    "element": "i-0YjUv8DjQm",
+    "field": "x",
+    "reason": "mapping 12 (core's outline runs along the middle of SimpleDraw's, so the box, and so its centre, is worked out from the edge moved out by half the line's width on import); stage 2 wrote the shape's own edge, so it reads back with its sloping sides moved out and its centre with them"
+  },
+  {
+    "sample": "14",
+    "direction": "import",
+    "element": "i-0YjUv8DjQm",
+    "field": "width",
+    "reason": "mapping 12 (core's outline runs along the middle of SimpleDraw's, so its sizes are moved out by half the line's width on import); stage 2 wrote the shape's own edge, so it reads back larger by one line width"
+  },
+  {
+    "sample": "14",
+    "direction": "import",
+    "element": "i-0YjUv8DjQm",
+    "field": "length",
+    "reason": "mapping 12 (core's outline runs along the middle of SimpleDraw's, so its sizes are moved out by half the line's width on import); stage 2 wrote the shape's own edge, so it reads back larger by one line width"
+  },
+  {
+    "sample": "14",
+    "direction": "import",
+    "element": "t-0FwLFUozET",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "14",
+    "direction": "import",
+    "element": "t-4lfusium5q",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "14",
+    "direction": "import",
+    "element": "t-WI53KlOqvf",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "14",
+    "direction": "import",
+    "element": "t-ZNhznB6-zu",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "14",
+    "direction": "import",
+    "element": "t-_hbM6yjBTR",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "14",
+    "direction": "import",
+    "element": "t-bdH1wM8bJ6",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "14",
+    "direction": "import",
+    "element": "t-icN2I3Zob_",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
     "sample": "17",
     "direction": "import",
     "element": "i-1y2aUBJtfE",
@@ -5360,6 +5815,1595 @@
     "element": "i-1y2aUBJtfE",
     "field": "angle",
     "reason": "mapping 10.2 (a bath sits along a wall: OFP width = SD length, depth = SD width, rotation = 90 - angle in degrees); stage 2 used the furniture frame, so its width, depth and rotation read back swapped and turned"
+  },
+  {
+    "sample": "18",
+    "direction": "export",
+    "element": "l-4pAQG8Jx2X",
+    "field": "points",
+    "reason": "mapping 5.2 (a line with width on one side only is written along the middle of its body, 0.01 m to the left); stage 2 wrote its own points"
+  },
+  {
+    "sample": "18",
+    "direction": "export",
+    "element": "l-NDeaUCh-4g",
+    "field": "stacking",
+    "reason": "mapping 18 (SimpleDraw draws the filled rectangle over the back line, where OFP draws filled shapes below shapes, so their group is ranked: the rectangle in the items band, the line in the walls band); stage 2 wrote no stacking"
+  },
+  {
+    "sample": "18",
+    "direction": "export",
+    "element": "i-shbRZ-nMkH",
+    "field": "stacking",
+    "reason": "mapping 18 (SimpleDraw draws the filled rectangle over the back line, where OFP draws filled shapes below shapes, so their group is ranked: the rectangle in the items band, the line in the walls band); stage 2 wrote no stacking"
+  },
+  {
+    "sample": "18",
+    "direction": "export",
+    "element": "i-shbRZ-nMkH",
+    "field": "outer",
+    "reason": "mapping 12 (SimpleDraw's outline lies inside the shape's edge and OFP's stroke is centred, so core's outline is moved in by half the line's width); stage 2 wrote the shape's own edge"
+  },
+  {
+    "sample": "18",
+    "direction": "export",
+    "element": "t-mBJEmrVF0n",
+    "field": "style",
+    "reason": "mapping 9 (the text's colour is the label's fill: #000000); stage 2 wrote no style, which leaves the colour to the reader"
+  },
+  {
+    "sample": "18",
+    "direction": "export",
+    "element": "t-mBJEmrVF0n",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "18",
+    "direction": "export",
+    "element": "t-j7NSWa1oB6",
+    "field": "style",
+    "reason": "mapping 9 (the text's colour is the label's fill: #000000); stage 2 wrote no style, which leaves the colour to the reader"
+  },
+  {
+    "sample": "18",
+    "direction": "export",
+    "element": "t-j7NSWa1oB6",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "18",
+    "direction": "export",
+    "element": "t-LQZIpL8sV3",
+    "field": "style",
+    "reason": "mapping 9 (the text's colour is the label's fill: #000000); stage 2 wrote no style, which leaves the colour to the reader"
+  },
+  {
+    "sample": "18",
+    "direction": "export",
+    "element": "t-LQZIpL8sV3",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "18",
+    "direction": "export",
+    "element": "t-4oSwc0p8Pi",
+    "field": "style",
+    "reason": "mapping 9 (the text's colour is the label's fill: #000000); stage 2 wrote no style, which leaves the colour to the reader"
+  },
+  {
+    "sample": "18",
+    "direction": "export",
+    "element": "t-4oSwc0p8Pi",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "18",
+    "direction": "export",
+    "element": "t-Pya2msaJ20",
+    "field": "style",
+    "reason": "mapping 9 (the text's colour is the label's fill: #000000); stage 2 wrote no style, which leaves the colour to the reader"
+  },
+  {
+    "sample": "18",
+    "direction": "export",
+    "element": "t-Pya2msaJ20",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "18",
+    "direction": "export",
+    "element": "t-mEOu3-clFh",
+    "field": "style",
+    "reason": "mapping 9 (the text's colour is the label's fill: #000000); stage 2 wrote no style, which leaves the colour to the reader"
+  },
+  {
+    "sample": "18",
+    "direction": "export",
+    "element": "t-mEOu3-clFh",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "18",
+    "direction": "export",
+    "element": "t-bxPsXDsssV",
+    "field": "style",
+    "reason": "mapping 9 (the text's colour is the label's fill: #000000); stage 2 wrote no style, which leaves the colour to the reader"
+  },
+  {
+    "sample": "18",
+    "direction": "export",
+    "element": "t-bxPsXDsssV",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "18",
+    "direction": "export",
+    "element": "t-1eBA8g2DxU",
+    "field": "style",
+    "reason": "mapping 9 (the text's colour is the label's fill: #000000); stage 2 wrote no style, which leaves the colour to the reader"
+  },
+  {
+    "sample": "18",
+    "direction": "export",
+    "element": "t-1eBA8g2DxU",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "18",
+    "direction": "export",
+    "element": "t-pXb7EJnufq",
+    "field": "stacking",
+    "reason": "mapping 18 (the text's box overlaps the line beside it, which disagrees with OFP's order, so both are ranked); stage 2 wrote no stacking"
+  },
+  {
+    "sample": "18",
+    "direction": "export",
+    "element": "t-pXb7EJnufq",
+    "field": "style",
+    "reason": "mapping 9 (the text's colour is the label's fill: #000000); stage 2 wrote no style, which leaves the colour to the reader"
+  },
+  {
+    "sample": "18",
+    "direction": "export",
+    "element": "t-pXb7EJnufq",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "18",
+    "direction": "export",
+    "element": "t-i-I-EWHcPn",
+    "field": "style",
+    "reason": "mapping 9 (the text's colour is the label's fill: #000000); stage 2 wrote no style, which leaves the colour to the reader"
+  },
+  {
+    "sample": "18",
+    "direction": "export",
+    "element": "t-i-I-EWHcPn",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "18",
+    "direction": "export",
+    "element": "t--44S09BS2L",
+    "field": "stacking",
+    "reason": "mapping 18 (the text's box overlaps the line beside it, which disagrees with OFP's order, so both are ranked); stage 2 wrote no stacking"
+  },
+  {
+    "sample": "18",
+    "direction": "export",
+    "element": "t--44S09BS2L",
+    "field": "style",
+    "reason": "mapping 9 (the text's colour is the label's fill: #000000); stage 2 wrote no style, which leaves the colour to the reader"
+  },
+  {
+    "sample": "18",
+    "direction": "export",
+    "element": "t--44S09BS2L",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "18",
+    "direction": "export",
+    "element": "t-ymZFl8XuqI",
+    "field": "style",
+    "reason": "mapping 9 (the text's colour is the label's fill: #000000); stage 2 wrote no style, which leaves the colour to the reader"
+  },
+  {
+    "sample": "18",
+    "direction": "export",
+    "element": "t-ymZFl8XuqI",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "18",
+    "direction": "export",
+    "element": "t-wf2BYUbGvt",
+    "field": "style",
+    "reason": "mapping 9 (the text's colour is the label's fill: #000000); stage 2 wrote no style, which leaves the colour to the reader"
+  },
+  {
+    "sample": "18",
+    "direction": "export",
+    "element": "t-wf2BYUbGvt",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "18",
+    "direction": "export",
+    "element": "t-1qqARYOCVq",
+    "field": "style",
+    "reason": "mapping 9 (the text's colour is the label's fill: #000000); stage 2 wrote no style, which leaves the colour to the reader"
+  },
+  {
+    "sample": "18",
+    "direction": "export",
+    "element": "t-1qqARYOCVq",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "18",
+    "direction": "export",
+    "element": "t-d8BOkkkk0Q",
+    "field": "style",
+    "reason": "mapping 9 (the text's colour is the label's fill: #000000); stage 2 wrote no style, which leaves the colour to the reader"
+  },
+  {
+    "sample": "18",
+    "direction": "export",
+    "element": "t-d8BOkkkk0Q",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "18",
+    "direction": "export",
+    "element": "t-_SHtHUmsbO",
+    "field": "style",
+    "reason": "mapping 9 (the text's colour is the label's fill: #000000); stage 2 wrote no style, which leaves the colour to the reader"
+  },
+  {
+    "sample": "18",
+    "direction": "export",
+    "element": "t-_SHtHUmsbO",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "18",
+    "direction": "export",
+    "element": "t-QA3FJGPwwU",
+    "field": "style",
+    "reason": "mapping 9 (the text's colour is the label's fill: #000000); stage 2 wrote no style, which leaves the colour to the reader"
+  },
+  {
+    "sample": "18",
+    "direction": "export",
+    "element": "t-QA3FJGPwwU",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "18",
+    "direction": "import",
+    "element": "l-4pAQG8Jx2X",
+    "field": "outsideWidth",
+    "reason": "mapping 5.2 (a polyline comes back with half its width on each side); stage 2 kept the line's one-sided width in its extension only"
+  },
+  {
+    "sample": "18",
+    "direction": "import",
+    "element": "l-4pAQG8Jx2X",
+    "field": "insideWidth",
+    "reason": "mapping 5.2 (a polyline comes back with half its width on each side); stage 2 kept the line's one-sided width in its extension only"
+  },
+  {
+    "sample": "18",
+    "direction": "import",
+    "element": "i-shbRZ-nMkH",
+    "field": "width",
+    "reason": "mapping 12 (core's outline runs along the middle of SimpleDraw's, so its sizes are moved out by half the line's width on import); stage 2 wrote the shape's own edge, so it reads back larger by one line width"
+  },
+  {
+    "sample": "18",
+    "direction": "import",
+    "element": "i-shbRZ-nMkH",
+    "field": "length",
+    "reason": "mapping 12 (core's outline runs along the middle of SimpleDraw's, so its sizes are moved out by half the line's width on import); stage 2 wrote the shape's own edge, so it reads back larger by one line width"
+  },
+  {
+    "sample": "18",
+    "direction": "import",
+    "element": "t--44S09BS2L",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "18",
+    "direction": "import",
+    "element": "t-1eBA8g2DxU",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "18",
+    "direction": "import",
+    "element": "t-1qqARYOCVq",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "18",
+    "direction": "import",
+    "element": "t-4oSwc0p8Pi",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "18",
+    "direction": "import",
+    "element": "t-LQZIpL8sV3",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "18",
+    "direction": "import",
+    "element": "t-Pya2msaJ20",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "18",
+    "direction": "import",
+    "element": "t-QA3FJGPwwU",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "18",
+    "direction": "import",
+    "element": "t-_SHtHUmsbO",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "18",
+    "direction": "import",
+    "element": "t-bxPsXDsssV",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "18",
+    "direction": "import",
+    "element": "t-d8BOkkkk0Q",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "18",
+    "direction": "import",
+    "element": "t-i-I-EWHcPn",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "18",
+    "direction": "import",
+    "element": "t-j7NSWa1oB6",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "18",
+    "direction": "import",
+    "element": "t-mBJEmrVF0n",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "18",
+    "direction": "import",
+    "element": "t-mEOu3-clFh",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "18",
+    "direction": "import",
+    "element": "t-pXb7EJnufq",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "18",
+    "direction": "import",
+    "element": "t-wf2BYUbGvt",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "18",
+    "direction": "import",
+    "element": "t-ymZFl8XuqI",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "21",
+    "direction": "export",
+    "element": "i-_uqhFjLxHj.fill",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 12 (OFP never fills an arc, so its fill is a polygon of its own, closed by the chord); stage 2 put the fill on the arc, where it draws nothing"
+  },
+  {
+    "sample": "21",
+    "direction": "export",
+    "element": "i-R9VgC-_DU2",
+    "field": "outer",
+    "reason": "mapping 12 (SimpleDraw's outline lies inside the shape's edge and OFP's stroke is centred, so core's outline is moved in by half the line's width); stage 2 wrote the shape's own edge"
+  },
+  {
+    "sample": "21",
+    "direction": "export",
+    "element": "i-QvjPOKsWX9",
+    "field": "outer",
+    "reason": "mapping 12 (SimpleDraw's outline lies inside the shape's edge and OFP's stroke is centred, so core's outline is moved in by half the line's width, and a cornerRadius is drawn as arcs of 8 segments); stage 2 wrote the box, its corners square"
+  },
+  {
+    "sample": "21",
+    "direction": "export",
+    "element": "i-aSjNEvCTy3",
+    "field": "outer",
+    "reason": "mapping 12 (SimpleDraw's outline lies inside the shape's edge and OFP's stroke is centred, so core's outline is moved in by half the line's width); stage 2 wrote the shape's own edge"
+  },
+  {
+    "sample": "21",
+    "direction": "export",
+    "element": "i-EGsIKPFgWa",
+    "field": "radiusX",
+    "reason": "mapping 12 (SimpleDraw's outline lies inside the shape's edge and OFP's stroke is centred, so core's outline is moved in by half the line's width); stage 2 wrote the shape's own edge"
+  },
+  {
+    "sample": "21",
+    "direction": "export",
+    "element": "i-EGsIKPFgWa",
+    "field": "radiusY",
+    "reason": "mapping 12 (SimpleDraw's outline lies inside the shape's edge and OFP's stroke is centred, so core's outline is moved in by half the line's width); stage 2 wrote the shape's own edge"
+  },
+  {
+    "sample": "21",
+    "direction": "export",
+    "element": "i-v9k9PMXsB9",
+    "field": "radiusX",
+    "reason": "mapping 12 (SimpleDraw's outline lies inside the shape's edge and OFP's stroke is centred, so core's outline is moved in by half the line's width); stage 2 wrote the shape's own edge"
+  },
+  {
+    "sample": "21",
+    "direction": "export",
+    "element": "i-v9k9PMXsB9",
+    "field": "radiusY",
+    "reason": "mapping 12 (SimpleDraw's outline lies inside the shape's edge and OFP's stroke is centred, so core's outline is moved in by half the line's width); stage 2 wrote the shape's own edge"
+  },
+  {
+    "sample": "21",
+    "direction": "export",
+    "element": "i-hPRDjfAT_I",
+    "field": "radiusX",
+    "reason": "mapping 12 (SimpleDraw's outline lies inside the shape's edge and OFP's stroke is centred, so core's outline is moved in by half the line's width); stage 2 wrote the shape's own edge"
+  },
+  {
+    "sample": "21",
+    "direction": "export",
+    "element": "i-hPRDjfAT_I",
+    "field": "radiusY",
+    "reason": "mapping 12 (SimpleDraw's outline lies inside the shape's edge and OFP's stroke is centred, so core's outline is moved in by half the line's width); stage 2 wrote the shape's own edge"
+  },
+  {
+    "sample": "21",
+    "direction": "export",
+    "element": "i-_uqhFjLxHj",
+    "field": "style",
+    "reason": "mapping 12 (an arc has no fill in core: its fill is the .fill polygon); stage 2 wrote style.fill on the arc, which OFP 7.1 does not draw"
+  },
+  {
+    "sample": "21",
+    "direction": "export",
+    "element": "i-_uqhFjLxHj",
+    "field": "radiusX",
+    "reason": "mapping 12 (SimpleDraw's outline lies inside the shape's edge and OFP's stroke is centred, so core's outline is moved in by half the line's width); stage 2 wrote the shape's own edge"
+  },
+  {
+    "sample": "21",
+    "direction": "export",
+    "element": "i-_uqhFjLxHj",
+    "field": "radiusY",
+    "reason": "mapping 12 (SimpleDraw's outline lies inside the shape's edge and OFP's stroke is centred, so core's outline is moved in by half the line's width); stage 2 wrote the shape's own edge"
+  },
+  {
+    "sample": "21",
+    "direction": "export",
+    "element": "i-MG8axjeCW2",
+    "field": "outer",
+    "reason": "mapping 12 (SimpleDraw's outline lies inside the shape's edge and OFP's stroke is centred, so core's outline is moved in by half the line's width); stage 2 wrote the shape's own edge"
+  },
+  {
+    "sample": "21",
+    "direction": "export",
+    "element": "i-X9DyVXouKr",
+    "field": "outer",
+    "reason": "mapping 12 (SimpleDraw's outline lies inside the shape's edge and OFP's stroke is centred, so core's outline is moved in by half the line's width); stage 2 wrote the shape's own edge"
+  },
+  {
+    "sample": "21",
+    "direction": "export",
+    "element": "i-d7e65QVmFH",
+    "field": "outer",
+    "reason": "mapping 12 (SimpleDraw's outline lies inside the shape's edge and OFP's stroke is centred, so core's outline is moved in by half the line's width); stage 2 wrote the shape's own edge"
+  },
+  {
+    "sample": "21",
+    "direction": "export",
+    "element": "i-0_msjPwxzP",
+    "field": "outer",
+    "reason": "mapping 12 (SimpleDraw's outline lies inside the shape's edge and OFP's stroke is centred, so core's outline is moved in by half the line's width); stage 2 wrote the shape's own edge"
+  },
+  {
+    "sample": "21",
+    "direction": "export",
+    "element": "i-UU-eKX7fee",
+    "field": "outer",
+    "reason": "mapping 12 (SimpleDraw's outline lies inside the shape's edge and OFP's stroke is centred, so core's outline is moved in by half the line's width); stage 2 wrote the shape's own edge"
+  },
+  {
+    "sample": "21",
+    "direction": "export",
+    "element": "i-CrmulsAQLm",
+    "field": "outer",
+    "reason": "mapping 12 (SimpleDraw's outline lies inside the shape's edge and OFP's stroke is centred, so core's outline is moved in by half the line's width); stage 2 wrote the shape's own edge"
+  },
+  {
+    "sample": "21",
+    "direction": "export",
+    "element": "i-MG8axjeCW2.c1",
+    "field": "id",
+    "reason": "mapping 12 (a grid's lines are <id>.c1, .r1 and so on; they divide the middle of the outline evenly and stop at its inner edge); stage 2 named them -col1, -row1 and divided the box, edge to edge"
+  },
+  {
+    "sample": "21",
+    "direction": "export",
+    "element": "i-MG8axjeCW2.c1",
+    "field": "points",
+    "reason": "mapping 12 (a grid's lines are <id>.c1, .r1 and so on; they divide the middle of the outline evenly and stop at its inner edge); stage 2 named them -col1, -row1 and divided the box, edge to edge"
+  },
+  {
+    "sample": "21",
+    "direction": "export",
+    "element": "i-MG8axjeCW2.c2",
+    "field": "id",
+    "reason": "mapping 12 (a grid's lines are <id>.c1, .r1 and so on; they divide the middle of the outline evenly and stop at its inner edge); stage 2 named them -col1, -row1 and divided the box, edge to edge"
+  },
+  {
+    "sample": "21",
+    "direction": "export",
+    "element": "i-MG8axjeCW2.c2",
+    "field": "points",
+    "reason": "mapping 12 (a grid's lines are <id>.c1, .r1 and so on; they divide the middle of the outline evenly and stop at its inner edge); stage 2 named them -col1, -row1 and divided the box, edge to edge"
+  },
+  {
+    "sample": "21",
+    "direction": "export",
+    "element": "i-MG8axjeCW2.c3",
+    "field": "id",
+    "reason": "mapping 12 (a grid's lines are <id>.c1, .r1 and so on; they divide the middle of the outline evenly and stop at its inner edge); stage 2 named them -col1, -row1 and divided the box, edge to edge"
+  },
+  {
+    "sample": "21",
+    "direction": "export",
+    "element": "i-MG8axjeCW2.c3",
+    "field": "points",
+    "reason": "mapping 12 (a grid's lines are <id>.c1, .r1 and so on; they divide the middle of the outline evenly and stop at its inner edge); stage 2 named them -col1, -row1 and divided the box, edge to edge"
+  },
+  {
+    "sample": "21",
+    "direction": "export",
+    "element": "i-MG8axjeCW2.r1",
+    "field": "id",
+    "reason": "mapping 12 (a grid's lines are <id>.c1, .r1 and so on; they divide the middle of the outline evenly and stop at its inner edge); stage 2 named them -col1, -row1 and divided the box, edge to edge"
+  },
+  {
+    "sample": "21",
+    "direction": "export",
+    "element": "i-MG8axjeCW2.r1",
+    "field": "points",
+    "reason": "mapping 12 (a grid's lines are <id>.c1, .r1 and so on; they divide the middle of the outline evenly and stop at its inner edge); stage 2 named them -col1, -row1 and divided the box, edge to edge"
+  },
+  {
+    "sample": "21",
+    "direction": "export",
+    "element": "i-X9DyVXouKr.c1",
+    "field": "id",
+    "reason": "mapping 12 (a grid's lines are <id>.c1, .r1 and so on; they divide the middle of the outline evenly and stop at its inner edge); stage 2 named them -col1, -row1 and divided the box, edge to edge"
+  },
+  {
+    "sample": "21",
+    "direction": "export",
+    "element": "i-X9DyVXouKr.c1",
+    "field": "points",
+    "reason": "mapping 12 (a grid's lines are <id>.c1, .r1 and so on; they divide the middle of the outline evenly and stop at its inner edge); stage 2 named them -col1, -row1 and divided the box, edge to edge"
+  },
+  {
+    "sample": "21",
+    "direction": "export",
+    "element": "i-X9DyVXouKr.c2",
+    "field": "id",
+    "reason": "mapping 12 (a grid's lines are <id>.c1, .r1 and so on; they divide the middle of the outline evenly and stop at its inner edge); stage 2 named them -col1, -row1 and divided the box, edge to edge"
+  },
+  {
+    "sample": "21",
+    "direction": "export",
+    "element": "i-X9DyVXouKr.c2",
+    "field": "points",
+    "reason": "mapping 12 (a grid's lines are <id>.c1, .r1 and so on; they divide the middle of the outline evenly and stop at its inner edge); stage 2 named them -col1, -row1 and divided the box, edge to edge"
+  },
+  {
+    "sample": "21",
+    "direction": "export",
+    "element": "i-X9DyVXouKr.r1",
+    "field": "id",
+    "reason": "mapping 12 (a grid's lines are <id>.c1, .r1 and so on; they divide the middle of the outline evenly and stop at its inner edge); stage 2 named them -col1, -row1 and divided the box, edge to edge"
+  },
+  {
+    "sample": "21",
+    "direction": "export",
+    "element": "i-X9DyVXouKr.r1",
+    "field": "points",
+    "reason": "mapping 12 (a grid's lines are <id>.c1, .r1 and so on; they divide the middle of the outline evenly and stop at its inner edge); stage 2 named them -col1, -row1 and divided the box, edge to edge"
+  },
+  {
+    "sample": "21",
+    "direction": "export",
+    "element": "i-X9DyVXouKr.r2",
+    "field": "id",
+    "reason": "mapping 12 (a grid's lines are <id>.c1, .r1 and so on; they divide the middle of the outline evenly and stop at its inner edge); stage 2 named them -col1, -row1 and divided the box, edge to edge"
+  },
+  {
+    "sample": "21",
+    "direction": "export",
+    "element": "i-X9DyVXouKr.r2",
+    "field": "points",
+    "reason": "mapping 12 (a grid's lines are <id>.c1, .r1 and so on; they divide the middle of the outline evenly and stop at its inner edge); stage 2 named them -col1, -row1 and divided the box, edge to edge"
+  },
+  {
+    "sample": "21",
+    "direction": "export",
+    "element": "t-TOgiwej38c",
+    "field": "style",
+    "reason": "mapping 9 (the text's colour is the label's fill: #000000); stage 2 wrote no style, which leaves the colour to the reader"
+  },
+  {
+    "sample": "21",
+    "direction": "export",
+    "element": "t-TOgiwej38c",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "p-PlXXoqBcWN",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 12 (a grid's lines come back as plain lines without the converter's own residue); stage 2 wrote each as a polyline"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "p-QmV8MXciDH",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 12 (a grid's lines come back as plain lines without the converter's own residue); stage 2 wrote each as a polyline"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "p-OkYqqNv7f4",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 12 (a grid's lines come back as plain lines without the converter's own residue); stage 2 wrote each as a polyline"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "p-FgU-G3pVd5",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 12 (a grid's lines come back as plain lines without the converter's own residue); stage 2 wrote each as a polyline"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "p-qNTDSMiYnw",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 12 (a grid's lines come back as plain lines without the converter's own residue); stage 2 wrote each as a polyline"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "p-de3NVVAEx4",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 12 (a grid's lines come back as plain lines without the converter's own residue); stage 2 wrote each as a polyline"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "p-UyIA4i4gtd",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 12 (a grid's lines come back as plain lines without the converter's own residue); stage 2 wrote each as a polyline"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "p-Wu_eqUW-me",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 12 (a grid's lines come back as plain lines without the converter's own residue); stage 2 wrote each as a polyline"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "p-ccgB25LxVn",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 12 (a grid's lines come back as plain lines without the converter's own residue); stage 2 wrote each as a polyline"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "p-spr_UVDKna",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 12 (a grid's lines come back as plain lines without the converter's own residue); stage 2 wrote each as a polyline"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "p-0CGH21s7vp",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 12 (a grid's lines come back as plain lines without the converter's own residue); stage 2 wrote each as a polyline"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "p-nzNYju7Pu7",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 12 (a grid's lines come back as plain lines without the converter's own residue); stage 2 wrote each as a polyline"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "p-LwbhXfIeaJ",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 12 (a grid's lines come back as plain lines without the converter's own residue); stage 2 wrote each as a polyline"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "p-CnpWscsx78",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 12 (a grid's lines come back as plain lines without the converter's own residue); stage 2 wrote each as a polyline"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "p-RfnDXsTE6K",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 12 (a grid's lines come back as plain lines without the converter's own residue); stage 2 wrote each as a polyline"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "p-E4BB3ZKKlA",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 12 (a grid's lines come back as plain lines without the converter's own residue); stage 2 wrote each as a polyline"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "l-8y-HTwz-sF",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 12 (a grid's lines come back as plain lines without the converter's own residue); stage 2 wrote each as a polyline"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "l-29Leh44TFb",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 12 (a grid's lines come back as plain lines without the converter's own residue); stage 2 wrote each as a polyline"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "l-Rvifhkm3Qe",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 12 (a grid's lines come back as plain lines without the converter's own residue); stage 2 wrote each as a polyline"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "l--txJR9cJDS",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 12 (a grid's lines come back as plain lines without the converter's own residue); stage 2 wrote each as a polyline"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "l-hCMSAW8STw",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 12 (a grid's lines come back as plain lines without the converter's own residue); stage 2 wrote each as a polyline"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "l-0fKU_74XEA",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 12 (a grid's lines come back as plain lines without the converter's own residue); stage 2 wrote each as a polyline"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "l-X2BP0X9iw1",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 12 (a grid's lines come back as plain lines without the converter's own residue); stage 2 wrote each as a polyline"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "l-3KdQK3uxSI",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 12 (a grid's lines come back as plain lines without the converter's own residue); stage 2 wrote each as a polyline"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "i-CrmulsAQLm",
+    "field": "width",
+    "reason": "mapping 12 (core's outline runs along the middle of SimpleDraw's, so its sizes are moved out by half the line's width on import); stage 2 wrote the shape's own edge, so it reads back larger by one line width"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "i-CrmulsAQLm",
+    "field": "length",
+    "reason": "mapping 12 (core's outline runs along the middle of SimpleDraw's, so its sizes are moved out by half the line's width on import); stage 2 wrote the shape's own edge, so it reads back larger by one line width"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "i-X9DyVXouKr",
+    "field": "itemType",
+    "reason": "mapping 12 (without its residue a grid's outline comes back as a rectangle); stage 2 named the grid in its extension only"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "i-X9DyVXouKr",
+    "field": "width",
+    "reason": "mapping 12 (core's outline runs along the middle of SimpleDraw's, so its sizes are moved out by half the line's width on import); stage 2 wrote the shape's own edge, so it reads back larger by one line width"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "i-X9DyVXouKr",
+    "field": "length",
+    "reason": "mapping 12 (core's outline runs along the middle of SimpleDraw's, so its sizes are moved out by half the line's width on import); stage 2 wrote the shape's own edge, so it reads back larger by one line width"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "i-v9k9PMXsB9",
+    "field": "width",
+    "reason": "mapping 12 (core's outline runs along the middle of SimpleDraw's, so its sizes are moved out by half the line's width on import); stage 2 wrote the shape's own edge, so it reads back larger by one line width"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "i-v9k9PMXsB9",
+    "field": "length",
+    "reason": "mapping 12 (core's outline runs along the middle of SimpleDraw's, so its sizes are moved out by half the line's width on import); stage 2 wrote the shape's own edge, so it reads back larger by one line width"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "i-QvjPOKsWX9",
+    "field": "width",
+    "reason": "mapping 12 (core's outline runs along the middle of SimpleDraw's, so its sizes are moved out by half the line's width on import); stage 2 wrote the shape's own edge, so it reads back larger by one line width"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "i-QvjPOKsWX9",
+    "field": "length",
+    "reason": "mapping 12 (core's outline runs along the middle of SimpleDraw's, so its sizes are moved out by half the line's width on import); stage 2 wrote the shape's own edge, so it reads back larger by one line width"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "i-mdmwTl8Y6O",
+    "field": "angle",
+    "reason": "mapping 12 (an angle is read back from the triangle's rounded corners, to 0.001 degrees); stage 2 wrote the corners only"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "i-MG8axjeCW2",
+    "field": "itemType",
+    "reason": "mapping 12 (without its residue a grid's outline comes back as a rectangle); stage 2 named the grid in its extension only"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "i-MG8axjeCW2",
+    "field": "width",
+    "reason": "mapping 12 (core's outline runs along the middle of SimpleDraw's, so its sizes are moved out by half the line's width on import); stage 2 wrote the shape's own edge, so it reads back larger by one line width"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "i-MG8axjeCW2",
+    "field": "length",
+    "reason": "mapping 12 (core's outline runs along the middle of SimpleDraw's, so its sizes are moved out by half the line's width on import); stage 2 wrote the shape's own edge, so it reads back larger by one line width"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "i-aSjNEvCTy3",
+    "field": "width",
+    "reason": "mapping 12 (core's outline runs along the middle of SimpleDraw's, so its sizes are moved out by half the line's width on import); stage 2 wrote the shape's own edge, so it reads back larger by one line width"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "i-aSjNEvCTy3",
+    "field": "length",
+    "reason": "mapping 12 (core's outline runs along the middle of SimpleDraw's, so its sizes are moved out by half the line's width on import); stage 2 wrote the shape's own edge, so it reads back larger by one line width"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "i-R9VgC-_DU2",
+    "field": "width",
+    "reason": "mapping 12 (core's outline runs along the middle of SimpleDraw's, so its sizes are moved out by half the line's width on import); stage 2 wrote the shape's own edge, so it reads back larger by one line width"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "i-R9VgC-_DU2",
+    "field": "length",
+    "reason": "mapping 12 (core's outline runs along the middle of SimpleDraw's, so its sizes are moved out by half the line's width on import); stage 2 wrote the shape's own edge, so it reads back larger by one line width"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "i-UU-eKX7fee",
+    "field": "width",
+    "reason": "mapping 12 (core's outline runs along the middle of SimpleDraw's, so its sizes are moved out by half the line's width on import); stage 2 wrote the shape's own edge, so it reads back larger by one line width"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "i-UU-eKX7fee",
+    "field": "length",
+    "reason": "mapping 12 (core's outline runs along the middle of SimpleDraw's, so its sizes are moved out by half the line's width on import); stage 2 wrote the shape's own edge, so it reads back larger by one line width"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "i-EGsIKPFgWa",
+    "field": "width",
+    "reason": "mapping 12 (core's outline runs along the middle of SimpleDraw's, so its sizes are moved out by half the line's width on import); stage 2 wrote the shape's own edge, so it reads back larger by one line width"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "i-EGsIKPFgWa",
+    "field": "length",
+    "reason": "mapping 12 (core's outline runs along the middle of SimpleDraw's, so its sizes are moved out by half the line's width on import); stage 2 wrote the shape's own edge, so it reads back larger by one line width"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "i-HLCoBGpEV2",
+    "field": "width",
+    "reason": "mapping 12 (core's outline runs along the middle of SimpleDraw's, so its sizes are moved out by half the line's width on import); stage 2 wrote the shape's own edge, so it reads back larger by one line width"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "i-HLCoBGpEV2",
+    "field": "length",
+    "reason": "mapping 12 (core's outline runs along the middle of SimpleDraw's, so its sizes are moved out by half the line's width on import); stage 2 wrote the shape's own edge, so it reads back larger by one line width"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "i-0_msjPwxzP",
+    "field": "y",
+    "reason": "mapping 12 (core's outline runs along the middle of SimpleDraw's, so the box, and so its centre, is worked out from the edge moved out by half the line's width on import); stage 2 wrote the shape's own edge, so it reads back with its sloping sides moved out and its centre with them"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "i-0_msjPwxzP",
+    "field": "width",
+    "reason": "mapping 12 (core's outline runs along the middle of SimpleDraw's, so its sizes are moved out by half the line's width on import); stage 2 wrote the shape's own edge, so it reads back larger by one line width"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "i-0_msjPwxzP",
+    "field": "length",
+    "reason": "mapping 12 (core's outline runs along the middle of SimpleDraw's, so its sizes are moved out by half the line's width on import); stage 2 wrote the shape's own edge, so it reads back larger by one line width"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "i-d7e65QVmFH",
+    "field": "width",
+    "reason": "mapping 12 (core's outline runs along the middle of SimpleDraw's, so its sizes are moved out by half the line's width on import); stage 2 wrote the shape's own edge, so it reads back larger by one line width"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "i-d7e65QVmFH",
+    "field": "length",
+    "reason": "mapping 12 (core's outline runs along the middle of SimpleDraw's, so its sizes are moved out by half the line's width on import); stage 2 wrote the shape's own edge, so it reads back larger by one line width"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "i-_uqhFjLxHj",
+    "field": "width",
+    "reason": "mapping 12 (core's outline runs along the middle of SimpleDraw's, so its sizes are moved out by half the line's width on import); stage 2 wrote the shape's own edge, so it reads back larger by one line width"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "i-_uqhFjLxHj",
+    "field": "length",
+    "reason": "mapping 12 (core's outline runs along the middle of SimpleDraw's, so its sizes are moved out by half the line's width on import); stage 2 wrote the shape's own edge, so it reads back larger by one line width"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "i-hPRDjfAT_I",
+    "field": "width",
+    "reason": "mapping 12 (core's outline runs along the middle of SimpleDraw's, so its sizes are moved out by half the line's width on import); stage 2 wrote the shape's own edge, so it reads back larger by one line width"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "i-hPRDjfAT_I",
+    "field": "length",
+    "reason": "mapping 12 (core's outline runs along the middle of SimpleDraw's, so its sizes are moved out by half the line's width on import); stage 2 wrote the shape's own edge, so it reads back larger by one line width"
+  },
+  {
+    "sample": "21",
+    "direction": "import",
+    "element": "t-TOgiwej38c",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "22",
+    "direction": "export",
+    "element": "li-ueXp83MZUB",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face"
+  },
+  {
+    "sample": "22",
+    "direction": "export",
+    "element": "li-vowdkS_-70",
+    "field": "sillHeight",
+    "reason": "mapping 7.3 (base gives sillHeight, the resolved value always written: 0.8 m with no base, since OFP's default is 0.9); stage 2 left it out, which reads as 0.9, scorecard row 54"
+  },
+  {
+    "sample": "22",
+    "direction": "export",
+    "element": "li-vowdkS_-70",
+    "field": "inset",
+    "reason": "mapping 7.3 (offset 0 puts the frame on the reference line: left face, inset = outsideWidth); stage 2 wrote no inset, which reads as 0 from the left (outside) face, scorecard row 52"
+  },
+  {
+    "sample": "22",
+    "direction": "export",
+    "element": "i-c85Us0V4zY",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "22",
+    "direction": "export",
+    "element": "i-c85Us0V4zY",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "22",
+    "direction": "export",
+    "element": "i-c85Us0V4zY",
+    "field": "height",
+    "reason": "mapping 10.3 (the resolved 3D height and primary colour of a bed, FR 11.9: 0.6 m, #D8B589); stage 2 wrote neither"
+  },
+  {
+    "sample": "22",
+    "direction": "export",
+    "element": "i-c85Us0V4zY",
+    "field": "finish",
+    "reason": "mapping 10.3 (the resolved 3D height and primary colour of a bed, FR 11.9: 0.6 m, #D8B589); stage 2 wrote neither"
+  },
+  {
+    "sample": "22",
+    "direction": "export",
+    "element": "i-Ki7-kOFGMG",
+    "field": "outer",
+    "reason": "mapping 12 (SimpleDraw's outline lies inside the shape's edge and OFP's stroke is centred, so core's outline is moved in by half the line's width); stage 2 wrote the shape's own edge"
+  },
+  {
+    "sample": "22",
+    "direction": "export",
+    "element": "i-QXjDQtsjZp",
+    "field": "outer",
+    "reason": "mapping 12 (SimpleDraw's outline lies inside the shape's edge and OFP's stroke is centred, so core's outline is moved in by half the line's width); stage 2 wrote the shape's own edge"
+  },
+  {
+    "sample": "22",
+    "direction": "export",
+    "element": "t-TMAbLXAcWF",
+    "field": "style",
+    "reason": "mapping 9 (the text's colour is the label's fill: #000000); stage 2 wrote no style, which leaves the colour to the reader"
+  },
+  {
+    "sample": "22",
+    "direction": "export",
+    "element": "t-TMAbLXAcWF",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "22",
+    "direction": "export",
+    "element": "t-MwbWzEmI1D",
+    "field": "style",
+    "reason": "mapping 9 (the text's colour is the label's fill: #000000); stage 2 wrote no style, which leaves the colour to the reader"
+  },
+  {
+    "sample": "22",
+    "direction": "export",
+    "element": "t-MwbWzEmI1D",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "22",
+    "direction": "export",
+    "element": "t-PkN6sT0Tdo",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "22",
+    "direction": "export",
+    "element": "t-QdJ71lwg4i",
+    "field": "style",
+    "reason": "mapping 9 (the text's colour is the label's fill: #000000); stage 2 wrote no style, which leaves the colour to the reader"
+  },
+  {
+    "sample": "22",
+    "direction": "export",
+    "element": "t-QdJ71lwg4i",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "22",
+    "direction": "export",
+    "element": "t-WeK_6EZJ38",
+    "field": "style",
+    "reason": "mapping 9 (the text's colour is the label's fill: #000000); stage 2 wrote no style, which leaves the colour to the reader"
+  },
+  {
+    "sample": "22",
+    "direction": "export",
+    "element": "t-WeK_6EZJ38",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "22",
+    "direction": "export",
+    "element": "t-63YkcRW9Me",
+    "field": "style",
+    "reason": "mapping 9 (the text's colour is the label's fill: #000000); stage 2 wrote no style, which leaves the colour to the reader"
+  },
+  {
+    "sample": "22",
+    "direction": "export",
+    "element": "t-63YkcRW9Me",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "22",
+    "direction": "export",
+    "element": "t-71SezebsH7",
+    "field": "style",
+    "reason": "mapping 9 (the text's colour is the label's fill: #000000); stage 2 wrote no style, which leaves the colour to the reader"
+  },
+  {
+    "sample": "22",
+    "direction": "export",
+    "element": "t-71SezebsH7",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "22",
+    "direction": "export",
+    "element": "t-71SezebsH7",
+    "field": "attachment",
+    "reason": "mapping 1 (a value equal to OFP's default is left out: follows is position); stage 2 wrote it out"
+  },
+  {
+    "sample": "22",
+    "direction": "export",
+    "element": "t-0RR9w_so4g",
+    "field": "style",
+    "reason": "mapping 9 (the text's colour is the label's fill: #000000); stage 2 wrote no style, which leaves the colour to the reader"
+  },
+  {
+    "sample": "22",
+    "direction": "export",
+    "element": "t-0RR9w_so4g",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "22",
+    "direction": "export",
+    "element": "t-0RR9w_so4g",
+    "field": "attachment",
+    "reason": "mapping 1 (a value equal to OFP's default is left out: follows is position); stage 2 wrote it out"
+  },
+  {
+    "sample": "22",
+    "direction": "export",
+    "element": "t-Nj_w6ZpZGA",
+    "field": "style",
+    "reason": "mapping 9 (the text's colour is the label's fill: #000000); stage 2 wrote no style, which leaves the colour to the reader"
+  },
+  {
+    "sample": "22",
+    "direction": "export",
+    "element": "t-Nj_w6ZpZGA",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "22",
+    "direction": "export",
+    "element": "t-91Ue3XNF4w",
+    "field": "style",
+    "reason": "mapping 9 (the text's colour is the label's fill: #000000); stage 2 wrote no style, which leaves the colour to the reader"
+  },
+  {
+    "sample": "22",
+    "direction": "export",
+    "element": "t-91Ue3XNF4w",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "22",
+    "direction": "export",
+    "element": "t-ZOfLXxevg6",
+    "field": "style",
+    "reason": "mapping 9 (the text's colour is the label's fill: #000000); stage 2 wrote no style, which leaves the colour to the reader"
+  },
+  {
+    "sample": "22",
+    "direction": "export",
+    "element": "t-ZOfLXxevg6",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "22",
+    "direction": "export",
+    "element": "t-qZFNRVyNiV",
+    "field": "style",
+    "reason": "mapping 9 (the text's colour is the label's fill: #000000); stage 2 wrote no style, which leaves the colour to the reader"
+  },
+  {
+    "sample": "22",
+    "direction": "export",
+    "element": "t-qZFNRVyNiV",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "22",
+    "direction": "import",
+    "element": "i-Ki7-kOFGMG",
+    "field": "width",
+    "reason": "mapping 12 (core's outline runs along the middle of SimpleDraw's, so its sizes are moved out by half the line's width on import); stage 2 wrote the shape's own edge, so it reads back larger by one line width"
+  },
+  {
+    "sample": "22",
+    "direction": "import",
+    "element": "i-Ki7-kOFGMG",
+    "field": "length",
+    "reason": "mapping 12 (core's outline runs along the middle of SimpleDraw's, so its sizes are moved out by half the line's width on import); stage 2 wrote the shape's own edge, so it reads back larger by one line width"
+  },
+  {
+    "sample": "22",
+    "direction": "import",
+    "element": "i-QXjDQtsjZp",
+    "field": "width",
+    "reason": "mapping 12 (core's outline runs along the middle of SimpleDraw's, so its sizes are moved out by half the line's width on import); stage 2 wrote the shape's own edge, so it reads back larger by one line width"
+  },
+  {
+    "sample": "22",
+    "direction": "import",
+    "element": "i-QXjDQtsjZp",
+    "field": "length",
+    "reason": "mapping 12 (core's outline runs along the middle of SimpleDraw's, so its sizes are moved out by half the line's width on import); stage 2 wrote the shape's own edge, so it reads back larger by one line width"
+  },
+  {
+    "sample": "22",
+    "direction": "import",
+    "element": "t-0RR9w_so4g",
+    "field": "content",
+    "reason": "mapping 9.1 (the label holds the text as shown, with its sizes filled in; the template comes back only through the converter's own residue); stage 2's file, stripped, has the filled text"
+  },
+  {
+    "sample": "22",
+    "direction": "import",
+    "element": "t-0RR9w_so4g",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "22",
+    "direction": "import",
+    "element": "t-63YkcRW9Me",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "22",
+    "direction": "import",
+    "element": "t-71SezebsH7",
+    "field": "content",
+    "reason": "mapping 9.1 (the label holds the text as shown, with its sizes filled in; the template comes back only through the converter's own residue); stage 2's file, stripped, has the filled text"
+  },
+  {
+    "sample": "22",
+    "direction": "import",
+    "element": "t-71SezebsH7",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "22",
+    "direction": "import",
+    "element": "t-91Ue3XNF4w",
+    "field": "content",
+    "reason": "mapping 9.1 (the label holds the text as shown, with its sizes filled in; the template comes back only through the converter's own residue); stage 2's file, stripped, has the filled text"
+  },
+  {
+    "sample": "22",
+    "direction": "import",
+    "element": "t-91Ue3XNF4w",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "22",
+    "direction": "import",
+    "element": "t-MwbWzEmI1D",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "22",
+    "direction": "import",
+    "element": "t-Nj_w6ZpZGA",
+    "field": "content",
+    "reason": "mapping 9.1 (the label holds the text as shown, with its sizes filled in; the template comes back only through the converter's own residue); stage 2's file, stripped, has the filled text"
+  },
+  {
+    "sample": "22",
+    "direction": "import",
+    "element": "t-Nj_w6ZpZGA",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "22",
+    "direction": "import",
+    "element": "t-PkN6sT0Tdo",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "22",
+    "direction": "import",
+    "element": "t-QdJ71lwg4i",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "22",
+    "direction": "import",
+    "element": "t-TMAbLXAcWF",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "22",
+    "direction": "import",
+    "element": "t-WeK_6EZJ38",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "22",
+    "direction": "import",
+    "element": "t-ZOfLXxevg6",
+    "field": "content",
+    "reason": "mapping 9.1 (the label holds the text as shown, with its sizes filled in; the template comes back only through the converter's own residue); stage 2's file, stripped, has the filled text"
+  },
+  {
+    "sample": "22",
+    "direction": "import",
+    "element": "t-ZOfLXxevg6",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "22",
+    "direction": "import",
+    "element": "t-qZFNRVyNiV",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "26",
+    "direction": "export",
+    "element": "l-SMJFHVbPrW",
+    "field": "stacking",
+    "reason": "mapping 18 (SimpleDraw draws the three filled shapes over the back lines, the smaller in front and the later of the two equal ones, so the group is ranked in the items band and its back plain line goes to the walls band); stage 2 wrote no band"
+  },
+  {
+    "sample": "26",
+    "direction": "export",
+    "element": "i-fj6hDdjSH9",
+    "field": "stacking",
+    "reason": "mapping 18 (SimpleDraw draws the three filled shapes over the back lines, the smaller in front and the later of the two equal ones, so the group is ranked in the items band and its back plain line goes to the walls band); stage 2 wrote no band"
+  },
+  {
+    "sample": "26",
+    "direction": "export",
+    "element": "i-fj6hDdjSH9",
+    "field": "outer",
+    "reason": "mapping 12 (SimpleDraw's outline lies inside the shape's edge and OFP's stroke is centred, so core's outline is moved in by half the line's width); stage 2 wrote the shape's own edge"
+  },
+  {
+    "sample": "26",
+    "direction": "export",
+    "element": "i-I_hSNtIcvX",
+    "field": "stacking",
+    "reason": "mapping 18 (SimpleDraw draws the three filled shapes over the back lines, the smaller in front and the later of the two equal ones, so the group is ranked in the items band and its back plain line goes to the walls band); stage 2 wrote no band"
+  },
+  {
+    "sample": "26",
+    "direction": "export",
+    "element": "i-I_hSNtIcvX",
+    "field": "outer",
+    "reason": "mapping 12 (SimpleDraw's outline lies inside the shape's edge and OFP's stroke is centred, so core's outline is moved in by half the line's width); stage 2 wrote the shape's own edge"
+  },
+  {
+    "sample": "26",
+    "direction": "export",
+    "element": "i-qOD6fBp8-N",
+    "field": "stacking",
+    "reason": "mapping 18 (SimpleDraw draws the three filled shapes over the back lines, the smaller in front and the later of the two equal ones, so the group is ranked in the items band and its back plain line goes to the walls band); stage 2 wrote no band"
+  },
+  {
+    "sample": "26",
+    "direction": "export",
+    "element": "i-qOD6fBp8-N",
+    "field": "radiusX",
+    "reason": "mapping 12 (SimpleDraw's outline lies inside the shape's edge and OFP's stroke is centred, so core's outline is moved in by half the line's width); stage 2 wrote the shape's own edge"
+  },
+  {
+    "sample": "26",
+    "direction": "export",
+    "element": "i-qOD6fBp8-N",
+    "field": "radiusY",
+    "reason": "mapping 12 (SimpleDraw's outline lies inside the shape's edge and OFP's stroke is centred, so core's outline is moved in by half the line's width); stage 2 wrote the shape's own edge"
+  },
+  {
+    "sample": "26",
+    "direction": "export",
+    "element": "t-Xy0FMogdWp",
+    "field": "style",
+    "reason": "mapping 9 (the text's colour is the label's fill: #000000); stage 2 wrote no style, which leaves the colour to the reader"
+  },
+  {
+    "sample": "26",
+    "direction": "export",
+    "element": "t-Xy0FMogdWp",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "26",
+    "direction": "import",
+    "element": "i-fj6hDdjSH9",
+    "field": "width",
+    "reason": "mapping 12 (core's outline runs along the middle of SimpleDraw's, so its sizes are moved out by half the line's width on import); stage 2 wrote the shape's own edge, so it reads back larger by one line width"
+  },
+  {
+    "sample": "26",
+    "direction": "import",
+    "element": "i-fj6hDdjSH9",
+    "field": "length",
+    "reason": "mapping 12 (core's outline runs along the middle of SimpleDraw's, so its sizes are moved out by half the line's width on import); stage 2 wrote the shape's own edge, so it reads back larger by one line width"
+  },
+  {
+    "sample": "26",
+    "direction": "import",
+    "element": "i-I_hSNtIcvX",
+    "field": "width",
+    "reason": "mapping 12 (core's outline runs along the middle of SimpleDraw's, so its sizes are moved out by half the line's width on import); stage 2 wrote the shape's own edge, so it reads back larger by one line width"
+  },
+  {
+    "sample": "26",
+    "direction": "import",
+    "element": "i-I_hSNtIcvX",
+    "field": "length",
+    "reason": "mapping 12 (core's outline runs along the middle of SimpleDraw's, so its sizes are moved out by half the line's width on import); stage 2 wrote the shape's own edge, so it reads back larger by one line width"
+  },
+  {
+    "sample": "26",
+    "direction": "import",
+    "element": "i-qOD6fBp8-N",
+    "field": "width",
+    "reason": "mapping 12 (core's outline runs along the middle of SimpleDraw's, so its sizes are moved out by half the line's width on import); stage 2 wrote the shape's own edge, so it reads back larger by one line width"
+  },
+  {
+    "sample": "26",
+    "direction": "import",
+    "element": "i-qOD6fBp8-N",
+    "field": "length",
+    "reason": "mapping 12 (core's outline runs along the middle of SimpleDraw's, so its sizes are moved out by half the line's width on import); stage 2 wrote the shape's own edge, so it reads back larger by one line width"
+  },
+  {
+    "sample": "26",
+    "direction": "import",
+    "element": "t-Xy0FMogdWp",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
   },
   {
     "sample": "29",

@@ -240,7 +240,7 @@ export function residues (fw: Forward, header: JsonObject, target: JsonObject, v
   const ctx = openingContext(target)
   const ictx = itemContext(target)
   const read = readOfp(bare)
-  read.chains = new Set((read.doc.shapes as JsonObject[] | undefined ?? []).filter(el => el.kind === 'polygon'))
+  read.chains = new Set((read.doc.shapes as JsonObject[] | undefined ?? []).filter(el => el.kind === 'polygon' && names.has(el.id as string)))
   const rebuilt = rebuildElements(read, target, names, { stairPattern })
   const loaded = byId(view)
   const listOf = (el: JsonObject): string | undefined => (typeof el.type === 'string' ? ARRAY_OF_TYPE[el.type] : undefined)
@@ -262,10 +262,21 @@ export function residues (fw: Forward, header: JsonObject, target: JsonObject, v
     return wall !== undefined && li !== undefined && rebuiltOpeningListed(o, li, wall, ctx).length > 0
   }
   const entries: EntryFacts[] = []
+  const refuse = (id: string, err: unknown): never => {
+    throw err instanceof CanonicalError ? new ValueRefusedError([`${id} holds a number too large to round to OFP's precision`]) : err
+  }
   // Openings SimpleDraw draws otherwise whose evidence residue could not be written:
   // read back, they are another tool's, and reported as such.
   const unmarked: string[] = []
   fw.converted.forEach((c, i) => {
+    // A grid's line or an arc's fill is no SimpleDraw element: it goes away with the shape
+    // it is part of, which carries what neither gives back.
+    if (c.part !== undefined) {
+      try {
+        written[i].extensions = { simpledraw: { fp: fingerprint('shape', c.core), drop: true } }
+      } catch (err) { refuse(c.core.id as string, err) }
+      return
+    }
     // A worktop makes no SimpleDraw element: the units it rests on carry what it
     // does not give back.
     if (c.list === 'worktops') return
@@ -296,20 +307,19 @@ export function residues (fw: Forward, header: JsonObject, target: JsonObject, v
     // A dimension's id is never a SimpleDraw id, so it needs no fingerprint to keep it.
     // An opening SimpleDraw draws otherwise than its core says keeps one too: it is
     // the only evidence, read back, that what it draws is SimpleDraw's own.
-    const keep = c.evidence === true || c.measures !== undefined || (c.list !== 'dimensions' && ((c.list === 'openings' && coreHeadAboveWall(c.core)) || !hasForm(id, prefixOf(c.list, c.core))))
+    const keep = c.evidence === true || c.measures !== undefined || (c.list !== 'dimensions' && ((c.list === 'openings' && coreHeadAboveWall(c.core)) || !hasForm(id, prefixOf(c.list, c.core, c.names !== undefined))))
     const otherwise = !keep && isEmpty(e, c.names) && c.list === 'openings' && drawnOtherwise(c.core)
     if (isEmpty(e, c.names) && !keep && !otherwise) return
     let fp: string
     try {
       const target = c.list === 'labels' && c.core.attachment === undefined ? attachmentTargetOf({ fp: '', set: e.set }, id) : undefined
       const named = target ?? c.measures
-      fp = fingerprint(ELEMENT_DEFS[c.list] as ElementKind, c.core, readsOf(c.list, c.core, bare, ictx, named === undefined ? undefined : { target: named, namesOf }, bareById))
+      fp = fingerprint(ELEMENT_DEFS[c.list] as ElementKind, c.core, readsOf(c.list, c.core, bare, ictx, named === undefined ? undefined : { target: named, namesOf }, bareById, c.siblings))
     } catch (err) {
       // Kept only as evidence of what SimpleDraw draws: an element too large to
       // fingerprint goes without, read back as another tool's.
       if (err instanceof CanonicalError && otherwise) { unmarked.push(id); return }
-      if (err instanceof CanonicalError) throw new ValueRefusedError([`${id} holds a number too large to round to OFP's precision`])
-      throw err
+      return refuse(id, err)
     }
     const r: JsonObject = { fp }
     if (c.measures !== undefined) r.drop = true

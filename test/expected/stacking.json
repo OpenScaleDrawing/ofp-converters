@@ -7,6 +7,10 @@
     { "ids": ["li-Z0lTRutfta", "i-LOiUMASVAf"],
       "expect": { "li-Z0lTRutfta": { "band": "items", "order": 1 }, "i-LOiUMASVAf": {} } }
   ],
+  "26-drawing-order": [
+    { "ids": ["l-iEK7rTW_GI", "l-SMJFHVbPrW", "i-fj6hDdjSH9", "i-I_hSNtIcvX", "i-qOD6fBp8-N"],
+      "expect": {"l-iEK7rTW_GI": {}, "l-SMJFHVbPrW": {"band": "walls"}, "i-fj6hDdjSH9": {"band": "items"}, "i-I_hSNtIcvX": {"band": "items", "order": 1}, "i-qOD6fBp8-N": {"band": "items", "order": 2}} }
+  ],
   "29-gallery-small-ground-floor-plan": [
     { "ids": ["l-fvSo_UOGi2", "i-97M1AKtuvd"],
       "expect": { "l-fvSo_UOGi2": {}, "i-97M1AKtuvd": { "band": "items" } } },

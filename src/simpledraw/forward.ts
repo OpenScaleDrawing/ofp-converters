@@ -13,18 +13,19 @@ import { simpledrawKinds } from './kinds.ts'
 import { wallJoins } from './sections/joins.ts'
 import { freePoints } from './sections/points.ts'
 import { coreAttachment, forwardText } from './sections/text.ts'
-import { referenced, tokenContext } from './sections/tokens.ts'
+import { referenced, showsUnsettled, tokenContext } from './sections/tokens.ts'
 import { arrowsOff, atNegativePosition, belowLeastHeight, forwardOpening, hasCoreForm, headAboveWall, hostOf, leafClamped, openingContext, overhangs } from './sections/openings.ts'
 import { coordsOf, forwardWall, isPlainLine, isWallLine, lineIsZeroLength, pointsById } from './sections/walls.ts'
 import { lineChains, outlineOf, strokeListed } from './sections/lines.ts'
 import { forwardCurve, isPointCurve, knotsAt, widthsDiffer } from './sections/curves.ts'
+import { centreOff, forwardShape, isOvalArc, isShape, type ShapeForm } from './sections/shapes.ts'
 import { UNIT_TYPES, drawnDifferently, forwardItem, hasCoreForm as itemHasCoreForm, itemContext, itemListed } from './sections/items.ts'
 import { forwardWorktops } from './sections/worktops.ts'
 import { forwardStairs, partOf, stairHasCoreForm, stairListed, type Part } from './sections/stairs.ts'
 import { forwardDimensions, forwardLineDimensions, measuredLength, measurementContext, trackLengthKeys, type Edge } from './sections/dimensions.ts'
 import { joinedWalls } from './sections/faces.ts'
-import { corrections, disagreeing, drawnOf, overlappingPairs, placesOf, type DrawnSource } from './stacking.ts'
-import { LOST_UNDRAWN } from './report/kinds-export.ts'
+import { corrections, disagreeing, drawnOf, outlinesOverFills, overlappingPairs, placesOf, type DrawnSource } from './stacking.ts'
+import { CATCH_ALL, LOST_UNDRAWN } from './report/kinds-export.ts'
 import { BEST_EFFORT_JOIN, BEST_EFFORT_JOIN_DIMENSION } from './report/kinds-best-effort.ts'
 
 export interface Converted {
@@ -42,6 +43,10 @@ export interface Converted {
   // The SimpleDraw line a dimension between two points measures. Its rebuild is
   // discarded, and its residue is that line's track fields.
   measures?: string
+  // For a shape that is a group: its grid's lines or its arc's fill, by id.
+  siblings?: string[]
+  // For one of those: its place in the group, back to front, and the shape it is part of.
+  part?: { place: number, of: string }
   // Carries its fingerprint even with nothing else to: the evidence, read back, that
   // what the import would otherwise report is SimpleDraw's own.
   evidence?: boolean
@@ -50,7 +55,7 @@ export interface Converted {
 // The SimpleDraw elements a converted element stands for, besides the points it uses:
 // every part of a staircase, every line of a chain.
 export const standsFor = (c: Converted): string[] =>
-  c.list === 'stairs' ? c.sdIds : c.list === 'shapes' && c.core.kind !== 'curve' ? c.sdIds.slice(0, outlineOf(c.core, c.names).lines) : c.sdIds.slice(0, 1)
+  c.list === 'stairs' ? c.sdIds : c.list === 'shapes' && c.names !== undefined && c.core.kind !== 'curve' ? c.sdIds.slice(0, outlineOf(c.core, c.names).lines) : c.sdIds.slice(0, 1)
 
 export interface Forward {
   converted: Converted[]
@@ -251,16 +256,23 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
   // above 0): it is kept whole. A text attached to an item converted with a core
   // form is a label attached to it; one attached to anything else is placed where
   // it is drawn, its attachment left to the residue. A text is not converted when
-  // an element it needs is not: the item it moves with, or the element whose sizes
-  // fill its tokens when that is an item (a shape's tokens are read from its
-  // outline).
+  // an element it needs is not: the item it moves with, or the item whose sizes fill
+  // its tokens. A text that shows a figure nobody has said how SimpleDraw works out is
+  // listed as other detail.
   const noSize = new Set<string>()
   const needs = new Map<string, string>()
   const tctx = tokenContext(view)
   const itemKinds = new Map(simpledrawKinds(view).filter(k => k.list === 'items').map(k => [k.index, k.kinds]))
   const withCore = new Map<string, JsonObject>()
+  const shapes = new Map<string, ShapeForm>()
   arr(view, 'items').forEach((it, i) => {
-    if ((itemKinds.get(i) ?? []).includes('item') && include('items', it) && itemHasCoreForm(it)) withCore.set(it.id as string, it)
+    const kinds = itemKinds.get(i) ?? []
+    if (!include('items', it) || !itemHasCoreForm(it)) return
+    if (kinds.includes('item')) withCore.set(it.id as string, it)
+    const shape = kinds.includes('shape') ? forwardShape(it) : undefined
+    if (shape === undefined) return
+    shapes.set(it.id as string, shape)
+    withCore.set(it.id as string, it)
   })
   const kinds = new Map(simpledrawKinds(view).filter(k => k.list === 'texts').map(k => [k.index, k.kinds]))
   const listOf = (el: JsonObject): string | undefined => ELEMENT_ARRAYS.find(list => arr(view, list).includes(el))
@@ -281,7 +293,10 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
       count('texts of no size', id)
       return
     }
-    const attach = coreAttachment(t, target !== undefined ? withCore.get(target.id as string) : undefined)
+    const item = target !== undefined ? withCore.get(target.id as string) : undefined
+    const shape = item !== undefined ? shapes.get(item.id as string) : undefined
+    const attach = coreAttachment(t, item, shape !== undefined ? centreOff(item!, shape.core) : undefined)
+    if (showsUnsettled(t, tctx)) count(CATCH_ALL, id)
     converted.push({ list: 'labels', core: forwardText(t, tctx, attach), sdIds: [id] })
   })
 
@@ -317,6 +332,24 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
     count('3D detail', id)
   }
 
+  // Shapes, each with its grid's lines or its arc's fill after it. One OFP cannot hold is
+  // kept whole.
+  arr(view, 'items').forEach((it, i) => {
+    if (!(itemKinds.get(i) ?? []).includes('shape') || !include('items', it)) return
+    const id = it.id as string
+    const form = shapes.get(id)
+    if (form === undefined) {
+      noItemForm.add(id)
+      if (drawnDifferently(it)) count('items', id)
+      return
+    }
+    const siblings = form.siblings.map(s => s.core.id as string)
+    converted.push({ list: 'shapes', core: form.core, sdIds: [id], evidence: isOvalArc(form.core), ...(siblings.length > 0 ? { siblings } : {}) })
+    form.siblings.forEach((s, k) => converted.push({ list: 'shapes', core: s.core, sdIds: [], part: { place: s.behind ? -1 : k + 1, of: id } }))
+    for (const k of form.listed) count(k, id)
+    if (form.undeclared) count(CATCH_ALL, id)
+  })
+
   // Staircases: each run of parts that chain is one staircase. One with no core
   // form (no numeric centre, no size, a negative height, a tread count or angle
   // that is not a number) is kept whole.
@@ -333,7 +366,13 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
   })
   for (const s of forwardStairs(parts)) converted.push({ list: 'stairs', core: s.core, sdIds: s.sdIds, ...(s.names !== undefined ? { names: s.names } : {}) })
 
-  for (const id of stack(converted, view)) count('drawing order', id)
+  const { split, through } = stack(converted, view)
+  for (const id of split) count('drawing order', id)
+  for (const [behind, front] of through) {
+    count('outlines over fills', behind)
+    // Read back, the file as written draws both as SimpleDraw does.
+    for (const c of converted) if (c.list === 'shapes' && (c.core.id === behind || c.core.id === front)) c.evidence = true
+  }
 
   // Held whole: points no line or curve uses, lines and curves of no length, the points only
   // they use, the doors and windows on them and on plain lines (an OFP opening is in a
@@ -398,21 +437,26 @@ function endsMovedAtHeld (converted: readonly Converted[], converting: ReadonlyS
 // Writes the drawing order SimpleDraw draws, as `stacking`, on every element of a
 // group of overlapping elements whose two orders disagree. Returns the ids of the
 // elements OFP still draws in another order with that written: a staircase whose
-// parts SimpleDraw draws on both sides of an element, and that element.
-function stack (converted: Converted[], view: JsonObject): string[] {
+// parts SimpleDraw draws on both sides of an element, and that element (`split`); and the
+// pairs of shapes where the outline of the one behind, named first, shows through the fill
+// of the one in front.
+function stack (converted: Converted[], view: JsonObject): { split: string[], through: [string, string][] } {
   const places = placesOf(view)
   const sources: DrawnSource[] = []
   converted.forEach((c, index) => {
     if (!['walls', 'openings', 'items', 'stairs', 'labels', 'shapes'].includes(c.list)) return
     const sd = c.sdIds.filter(id => places.has(id)).map(id => places.get(id)!)
-    // A chain of lines has the place of whichever of its members comes first.
-    const own = c.list === 'shapes' ? sd.filter(p => p.el.type !== 'point').reduce((a, b) => (b.place < a.place ? b : a)) : places.get(c.core.id as string) ?? sd[0]
+    // A grid's line or an arc's fill has its shape's place, and a chain of lines that of
+    // whichever of its members comes first.
+    const own = c.part !== undefined ? places.get(c.part.of) : c.list === 'shapes' ? sd.filter(p => p.el.type !== 'point').reduce((a, b) => (b.place < a.place ? b : a)) : places.get(c.core.id as string) ?? sd[0]
     if (own === undefined) return
     const parts = c.list === 'stairs' ? sd.filter(p => p.el.type === 'item') : [own]
-    sources.push({ list: c.list, index, core: c.core, sd: parts.map(p => p.el), place: own.place, places: parts.map(p => p.place) })
+    sources.push({ list: c.list, index, core: c.core, sd: parts.map(p => p.el), place: own.place, places: parts.map(p => p.place), ...(c.part !== undefined ? { part: c.part.place } : {}) })
   })
   const drawn = drawnOf(sources, converted.filter(c => c.list === 'walls').map(c => c.core))
   const pairs = overlappingPairs(drawn)
   for (const [i, st] of corrections(drawn, pairs)) converted[drawn[i].index].core.stacking = st
-  return disagreeing(drawn, pairs).map(i => drawn[i].core.id as string)
+  const shapeOf = (i: number): string => converted[drawn[i].index].part?.of ?? drawn[i].core.id as string
+  const through = outlinesOverFills(drawn, pairs).map(([behind, front]): [string, string] => [shapeOf(behind), shapeOf(front)])
+  return { split: disagreeing(drawn, pairs).map(i => drawn[i].core.id as string), through }
 }

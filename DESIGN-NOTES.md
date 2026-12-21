@@ -1019,12 +1019,16 @@ metres to the millimetre, centimetres to 0.1, millimetres whole, inches to 0.01,
 and feet and inches with the inches to 0.001. A reference to a wall, a point or
 nothing shows the tokens as typed, with escapes still processed; the load removes
 a reference to a text, or one that is not a string, so that text shows exactly as
-typed. Areas, perimeters and a trapezoid's sides are read from a shape's
-outline and come with the shapes.
+typed. A shape's area, perimeter and sides are worked out from its sizes. Where nobody has
+said how SimpleDraw does it (an area outside 1 to 10,000 m², any area in an imperial
+drawing, the perimeter of a grid), the plain geometric figure is written and the text
+listed as other detail.
 
 **Attachments.** A text with a `centerOffset` attachment to an item with a core
 form is a label attached to that item, its `params` as the offset: an OFP item's
-centre is its position, as SimpleDraw's is, so no correction is needed. The label has no position; where it is
+centre is its position, as SimpleDraw's is. A shape's is the middle of its box, which for
+an arc or a leaning trapezoid is not the item's, so the offset takes up the difference
+(`centreOff`). The label has no position; where it is
 drawn goes in `derived.position`. The text's own `x`, `y` are a copy the load
 rewrites, so a stale copy is given back by the residue and not listed. Back, an
 attached label is placed at its item's position plus the offset, never at
@@ -1038,6 +1042,33 @@ where it is drawn, with its attachment in the residue, and goes to the catch-all
 one whose attachment is of another kind, or none, which the app keeps but does not
 read, is placed at its stored position and not listed. On import, only labels attached to an item that converts, following its position,
 are converted so far; the others are listed as not converted yet.
+
+## Shapes
+
+SimpleDraw's rectangles, ellipses, grids and trapezoids (`sections/shapes.ts`) are items
+with a box and an outline drawn inside their edge, or for an ellipse where it says. An OFP
+stroke is centred on its line, so the export moves the edge in by half the line's width,
+and the import moves it out again. The residue holds what the corners, rounded, do not
+give back.
+
+- **Back to a shape.** An OFP polygon is tried as a rectangle, a rounded rectangle, a
+  triangle and a shape with two parallel sides, each corner within `SHAPE_FIT` of that
+  shape's. Any other comes back as plain lines, without its fill. So does a polygon whose
+  residue names lines: that is a closed chain, whatever its outline. An area goes the same
+  way, and its name becomes a text.
+- **Siblings.** A grid's inner lines and an arc's fill, which OFP does not draw on an arc,
+  are shapes of their own, `<id>.c1`, `<id>.r1`, `<id>.fill`. Their residue is `drop`. The
+  shape's fingerprint reads them all, and it applies only where each is there with its own
+  as it was written, so a group is restored whole or not at all: nothing is drawn twice,
+  and an edit to one line is never undone. The ids are worked out from the shape the
+  residue gives back, so nothing lists them.
+- **An ellipse's outline** in SimpleDraw is a band of even width, whose middle is not an
+  ellipse unless it is a circle. Core's stroke stands for it up to 1 mm off; beyond that,
+  and for an arc of an ellipse that is not a circle, the shape is listed as other detail.
+- **No core form.** An outline as wide as its shape, a width or form that cannot be read,
+  or a ring OFP does not allow: the shape is kept whole in the file residue.
+- **Listed directly.** A value the shape leaves out can leave nothing in its residue either
+  (a grid's `columns`), so the forward rule puts such a shape under other detail itself.
 
 ## Dimensions
 
@@ -1091,7 +1122,8 @@ front), then doors and windows, then front lines (narrower in front, with no col
 ordering). OFP draws by band, `order`, larger area first, then id. `stacking.ts`
 works out both for every two elements whose drawn outlines share more than
 `OVERLAP_AREA`: walls as joined, footprints, an opening's hole and its leaves'
-swings, a text's drawn box, the stroke of a curve or a chain of plain lines. A wall with a width is cut at its doors and windows,
+swings, a text's drawn box, the stroke of a curve, a chain of plain lines or a shape with
+no fill, the whole of a filled shape. A wall with a width is cut at its doors and windows,
 so an opening never overlaps its own wall. A wall of no width is a hairline, the
 nearest line in its layer, and overlaps an outline it runs inside.
 
@@ -1112,6 +1144,13 @@ nearest line in its layer, and overlaps an outline it runs inside.
 - **Plain lines.** Back ones go to the walls' band in a corrected group; front ones stay
   in `shapes`, above the items and below the figures of dimensions, except beside a front
   wall, which only `front` puts over the items.
+- **Grids and filled arcs.** SimpleDraw draws each as one item, so its lines and its fill
+  are ranked at its size and place, and among themselves back to front. A filled arc's size
+  is scaled by its sweep.
+- **Outlines over fills.** A fill lies just behind its own outline, so a shape's outline
+  shows through the fill of one of nearly its size in front of it. OFP draws each shape
+  whole: the shape behind is listed, and both carry a fingerprint, so that the import of
+  the file as written does not report them.
 - **Staircases.** SimpleDraw ranks each part of a staircase as an item of its own;
   OFP has one `order` for the staircase. A staircase is compared with another
   element by the parts that overlap it, and ranked in its group so that each

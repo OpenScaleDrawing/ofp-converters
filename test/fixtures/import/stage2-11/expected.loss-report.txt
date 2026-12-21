@@ -1,0 +1,18 @@
+Canvas taken from the file's view-drawing-area view
+
+Repaired
+  Nothing.
+
+Lost
+  The view-drawing-area view's id and other properties (name)
+  3 room uses
+      t-doKD5D3VDB
+      t-xKGK3-MPuR
+      t-ZOQ0zXKJS-
+  The file's metadata other than its name and description (generator)
+
+Changed to fit SimpleDraw
+  3 rooms written as texts
+      t-doKD5D3VDB
+      t-xKGK3-MPuR
+      t-ZOQ0zXKJS-

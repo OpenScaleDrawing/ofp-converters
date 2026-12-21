@@ -1,0 +1,576 @@
+{
+  "repairs": [],
+  "dropped": [],
+  "values": {
+    "p-JIfE2bzU4B": {
+      "/type": "point",
+      "/x": -4,
+      "/y": -2,
+      "/draft": false
+    },
+    "p-2-00rURCSL": {
+      "/type": "point",
+      "/x": -2.5,
+      "/y": 2,
+      "/draft": false
+    },
+    "p-1mQcenoc1h": {
+      "/type": "point",
+      "/x": -1,
+      "/y": -1,
+      "/draft": false
+    },
+    "p-DHTdaHhFNv": {
+      "/type": "point",
+      "/x": 0.5,
+      "/y": 2.5,
+      "/draft": false
+    },
+    "p-INcPaQjUAl": {
+      "/type": "point",
+      "/x": 2,
+      "/y": -2,
+      "/draft": false
+    },
+    "l-yMcwsyaTd7": {
+      "/type": "line",
+      "/start": "p-JIfE2bzU4B",
+      "/end": "p-2-00rURCSL",
+      "/draft": false,
+      "/lineType": "line",
+      "/displayLayer": "front",
+      "/outsideWidth": {
+        "absent": true
+      },
+      "/insideWidth": {
+        "absent": true
+      },
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      }
+    },
+    "l-_P5r9lXDOS": {
+      "/type": "line",
+      "/start": "p-2-00rURCSL",
+      "/end": "p-1mQcenoc1h",
+      "/draft": false,
+      "/lineType": "line",
+      "/displayLayer": "front",
+      "/outsideWidth": {
+        "absent": true
+      },
+      "/insideWidth": {
+        "absent": true
+      },
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      }
+    },
+    "l-XyfFG_NdGR": {
+      "/type": "line",
+      "/start": "p-1mQcenoc1h",
+      "/end": "p-DHTdaHhFNv",
+      "/draft": false,
+      "/lineType": "line",
+      "/displayLayer": "front",
+      "/outsideWidth": {
+        "absent": true
+      },
+      "/insideWidth": {
+        "absent": true
+      },
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      }
+    },
+    "l-9fycMc5Wkx": {
+      "/type": "line",
+      "/start": "p-DHTdaHhFNv",
+      "/end": "p-INcPaQjUAl",
+      "/draft": false,
+      "/lineType": "line",
+      "/displayLayer": "front",
+      "/outsideWidth": {
+        "absent": true
+      },
+      "/insideWidth": {
+        "absent": true
+      },
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      }
+    },
+    "p-GA3djgkQX5": {
+      "/type": "point",
+      "/x": 1,
+      "/y": 0,
+      "/draft": false
+    },
+    "p-rgR2q7qFzk": {
+      "/type": "point",
+      "/x": 4,
+      "/y": 0,
+      "/draft": false
+    },
+    "p-JFg4uze3OT": {
+      "/type": "point",
+      "/x": 4,
+      "/y": -3,
+      "/draft": false
+    },
+    "p-0FdTszRv2w": {
+      "/type": "point",
+      "/x": 2.5,
+      "/y": -3.5,
+      "/draft": false
+    },
+    "p-Om7H5ung9X": {
+      "/type": "point",
+      "/x": 1,
+      "/y": -3,
+      "/draft": false
+    },
+    "l-357Zorv9U1": {
+      "/type": "line",
+      "/start": "p-GA3djgkQX5",
+      "/end": "p-rgR2q7qFzk",
+      "/draft": false,
+      "/lineType": "line",
+      "/displayLayer": "front",
+      "/outsideWidth": 0.02,
+      "/insideWidth": 0.02,
+      "/color": "#008000",
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      }
+    },
+    "l-L0gu1OMt_S": {
+      "/type": "line",
+      "/start": "p-rgR2q7qFzk",
+      "/end": "p-JFg4uze3OT",
+      "/draft": false,
+      "/lineType": "line",
+      "/displayLayer": "front",
+      "/outsideWidth": 0.02,
+      "/insideWidth": 0.02,
+      "/color": "#008000",
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      }
+    },
+    "l-HIQeEExDBp": {
+      "/type": "line",
+      "/start": "p-JFg4uze3OT",
+      "/end": "p-0FdTszRv2w",
+      "/draft": false,
+      "/lineType": "line",
+      "/displayLayer": "front",
+      "/outsideWidth": 0.02,
+      "/insideWidth": 0.02,
+      "/color": "#008000",
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      }
+    },
+    "l-LMFZcaMQP_": {
+      "/type": "line",
+      "/start": "p-0FdTszRv2w",
+      "/end": "p-Om7H5ung9X",
+      "/draft": false,
+      "/lineType": "line",
+      "/displayLayer": "front",
+      "/outsideWidth": 0.02,
+      "/insideWidth": 0.02,
+      "/color": "#008000",
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      }
+    },
+    "l-fe3ut-NMLj": {
+      "/type": "line",
+      "/start": "p-Om7H5ung9X",
+      "/end": "p-GA3djgkQX5",
+      "/draft": false,
+      "/lineType": "line",
+      "/displayLayer": "front",
+      "/outsideWidth": 0.02,
+      "/insideWidth": 0.02,
+      "/color": "#008000",
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      }
+    }
+  },
+  "move": [
+    0,
+    0
+  ],
+  "canvas": [
+    10,
+    8
+  ],
+  "report": "Canvas taken from the file's view-canvas view\n\nRepaired\n  Nothing.\n\nLost\n  The view-canvas view's id and other properties (extensions, name, origin)\n  The file's metadata other than its name and description (generator)\n\nChanged to fit SimpleDraw\n  Nothing.\n"
+}

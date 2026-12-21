@@ -1,0 +1,22 @@
+Canvas taken from the file's sheet view
+
+Repaired
+  Nothing.
+
+Lost
+  1 label attached to something SimpleDraw cannot attach text to: the attachment
+      on-lawn
+  The sheet view's id
+  1 area floor finish
+      path
+
+Changed to fit SimpleDraw
+  3 areas written as shapes
+      terrace
+      path
+      bed
+  1 area written as lines, without its fill
+      lawn
+  2 area names written as texts
+      terrace
+      lawn

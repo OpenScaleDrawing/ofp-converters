@@ -143,6 +143,22 @@ export const STAGE2_MATCH_DISTANCE = 0.05
 export const STAGE2_LENGTH_TOLERANCE = 0.0001
 export const STAGE2_ANGLE_TOLERANCE = 0.001
 
+// ---- Shapes ------------------------------------------------------------------------------
+
+// The outline (m) of a shape that states none, as the shape tools draw one.
+export const OUTLINE_LINE_WIDTH = 0.01
+// A rounded corner, and a filled arc, are written as straight pieces of this many degrees.
+export const ARC_STEP = 11.25
+// A polygon is one of SimpleDraw's shapes when each corner lies within this (m) of that
+// shape's: twice what rounding a turned shape's corners to OFP's precision moves them.
+export const SHAPE_FIT = 0.0002
+// Two radii, two sides or two centres of a shape no further apart than this (m) are the
+// same: OFP's precision.
+export const CIRCLE_TOLERANCE = 0.0001
+// SimpleDraw's outline of an ellipse is a band of even width, whose middle is not quite an
+// ellipse. OFP's stroke stands for it up to this far off (m), as for a curve.
+export const ELLIPSE_BAND_TOLERANCE = 0.001
+
 // ---- PNG export, for the preview overlay -------------------------------------------
 
 // Where SimpleDraw's PNG export puts the drawing: its pixels per metre are the

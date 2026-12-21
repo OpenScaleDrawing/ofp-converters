@@ -1,0 +1,239 @@
+{
+  "name": "Room names and areas",
+  "description": "",
+  "versionDescription": "",
+  "width": 12,
+  "height": 10,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "floorplan",
+  "data": {
+    "points": [
+      {
+        "id": "p-Re8jeVaJss",
+        "type": "point",
+        "x": -5,
+        "y": 4,
+        "draft": false
+      },
+      {
+        "id": "p-_gpgjDOE-A",
+        "type": "point",
+        "x": 5,
+        "y": 4,
+        "draft": false
+      },
+      {
+        "id": "p-MMKgsRVJC4",
+        "type": "point",
+        "x": 5,
+        "y": -4,
+        "draft": false
+      },
+      {
+        "id": "p-KMyjGwivSy",
+        "type": "point",
+        "x": -5,
+        "y": -4,
+        "draft": false
+      },
+      {
+        "id": "p-VTNMDVG42D",
+        "type": "point",
+        "x": 0,
+        "y": 4,
+        "draft": false
+      },
+      {
+        "id": "p-UlDb2ZXGFS",
+        "type": "point",
+        "x": 0,
+        "y": -4,
+        "draft": false
+      },
+      {
+        "id": "p-vdFXm3DQW4",
+        "type": "point",
+        "x": -5,
+        "y": 0,
+        "draft": false
+      },
+      {
+        "id": "p-ISCFGBbIQ6",
+        "type": "point",
+        "x": 0,
+        "y": 0,
+        "draft": false
+      }
+    ],
+    "lines": [
+      {
+        "id": "l-7OPwC1F8Dx",
+        "type": "line",
+        "start": "p-vdFXm3DQW4",
+        "end": "p-ISCFGBbIQ6",
+        "draft": false,
+        "lineType": "internalWall",
+        "outsideWidth": 0.05,
+        "insideWidth": 0.05
+      },
+      {
+        "id": "l-eQTr76nldF",
+        "type": "line",
+        "start": "p-VTNMDVG42D",
+        "end": "p-UlDb2ZXGFS",
+        "draft": false,
+        "lineType": "internalWall",
+        "outsideWidth": 0.05,
+        "insideWidth": 0.05
+      },
+      {
+        "id": "l-hhTLVwmA0F",
+        "type": "line",
+        "start": "p-_gpgjDOE-A",
+        "end": "p-MMKgsRVJC4",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.3
+      },
+      {
+        "id": "l-pXdum_vZ_V",
+        "type": "line",
+        "start": "p-MMKgsRVJC4",
+        "end": "p-KMyjGwivSy",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.3
+      },
+      {
+        "id": "l-w7gAcUSNNL",
+        "type": "line",
+        "start": "p-KMyjGwivSy",
+        "end": "p-Re8jeVaJss",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.3
+      },
+      {
+        "id": "l-xnVEaxlEK4",
+        "type": "line",
+        "start": "p-Re8jeVaJss",
+        "end": "p-_gpgjDOE-A",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.3
+      }
+    ],
+    "items": [
+      {
+        "id": "i-lKri_Mg5oy",
+        "type": "item",
+        "itemType": "oblong",
+        "x": 2.5,
+        "y": 0,
+        "angle": 0,
+        "draft": false,
+        "width": 4.9,
+        "length": 7.9,
+        "itemAttributes": {
+          "cornerRadius": 0,
+          "lineWidth": 0.01,
+          "strokeColor": "#000000",
+          "strokeStyle": "solid",
+          "fillColor": "#eeeeee",
+          "fillOpacity": 1
+        }
+      }
+    ],
+    "texts": [
+      {
+        "id": "t-ZOQ0zXKJS-",
+        "type": "text",
+        "x": 2.5,
+        "y": 0.4,
+        "draft": false,
+        "content": "Living room",
+        "fontSize": 0.11549516157670456,
+        "angle": 0,
+        "color": "#000000"
+      },
+      {
+        "id": "t-doKD5D3VDB",
+        "type": "text",
+        "x": -2.5,
+        "y": 2,
+        "draft": false,
+        "content": "Bedroom",
+        "fontSize": 0.11731828962053571,
+        "angle": 0,
+        "color": "#000000"
+      },
+      {
+        "id": "t-xKGK3-MPuR",
+        "type": "text",
+        "x": -2.5,
+        "y": -2,
+        "draft": false,
+        "content": "Bathroom",
+        "fontSize": 0.11669158935546875,
+        "angle": 0,
+        "color": "#000000"
+      },
+      {
+        "id": "t-L8ygFWFIkI",
+        "type": "text",
+        "x": 2.5,
+        "y": -0.3,
+        "draft": false,
+        "content": "Area 38.7 m²",
+        "fontSize": 0.1958897908528646,
+        "angle": 0,
+        "color": "#000000",
+        "attachment": {
+          "target": "i-lKri_Mg5oy",
+          "kind": "centerOffset",
+          "params": {
+            "x": 0,
+            "y": -0.3
+          },
+          "deps": [
+            "i-lKri_Mg5oy"
+          ]
+        }
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

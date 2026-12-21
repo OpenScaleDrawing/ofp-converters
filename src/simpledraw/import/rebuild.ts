@@ -13,18 +13,19 @@ import { clone, isJsonObject, jsonEqual, type Json, type JsonObject } from '../.
 import { formatPointer, parsePointer, PointerError } from '../../util/pointer.ts'
 import { roundLength } from '../../util/round.ts'
 import { applyCarriers, asResidue, isMalformed, PointIds, type ById, type Carrier, type Conflict, type ReadResidue, type Residue, type Validate } from '../residue.ts'
-import { ELEMENT_DEFS } from '../../ofp/checks.ts'
+import { ELEMENT_DEFS, validateElement } from '../../ofp/checks.ts'
 import { ALSO_COVERS, CanonicalError, fingerprint, type ElementKind, type ReadElement } from '../fingerprint.ts'
-import { ANGLE_EPSILON, POINT_SHARING, SHAPE_POINT_DISTANCE } from '../constants.ts'
+import { ANGLE_EPSILON, OUTLINE_LINE_WIDTH, POINT_SHARING, SHAPE_POINT_DISTANCE } from '../constants.ts'
 import { add, cross, distance, dot, scale, sub, unit, type Vec } from '../../util/geometry.ts'
 import { rebuildPoint, rebuildSeparator, rebuildWall, widthOf } from '../sections/walls.ts'
 import { wallJoins, type Joins, type WallBody } from '../sections/joins.ts'
 import { curveKnots, rebuildCurve } from '../sections/curves.ts'
 import { chainNamesProblem, outlineOf, rebuildPlainLine, squaredInChains } from '../sections/lines.ts'
+import { centreOff, forwardShape, shapeCentre, isOvalArc, isShape, shapeItem } from '../sections/shapes.ts'
 import { angleOf, fontSizeFor, longestLine, rebuildText, rotationTooLarge } from '../sections/text.ts'
-import { hasReference, isShape, referenced, shownContent, tokenContext, tokensShownAsTyped } from '../sections/tokens.ts'
+import { hasReference, referenced, shownContent, tokenContext, tokensShownAsTyped } from '../sections/tokens.ts'
 import { openingContext, rebuildOpening, rebuiltOpeningListed, type RebuiltHost } from '../sections/openings.ts'
-import { itemContext, rebuildItem, retyped, sdTypeOf, type ItemContext } from '../sections/items.ts'
+import { hasCoreForm, itemContext, rebuildItem, retyped, sdTypeOf, type ItemContext } from '../sections/items.ts'
 import { absorbedColour, OFP_THICKNESS, ofpUnit, worktopOver, worktopRuns, type OfpUnit } from '../sections/worktops.ts'
 import { forwardStairs, landingHeight, MAX_TREADS, partOf, rebuildStairPart, risersOf, stairParts } from '../sections/stairs.ts'
 import { freeDimensionLine, measured, measuredLength, measurementContext, rebuildDimension, trackLengthKeys, trackOf, type Edge } from '../sections/dimensions.ts'
@@ -39,7 +40,7 @@ import {
   DEFAULT_CANVAS, GUARDED_KEYS, canvasSource, entryKey, outsideHeaderDomain, rebuildHeader, type Canvas
 } from '../sections/envelope.ts'
 import { FIRST_ID_ORDER, elementsById, landedOfpElements, unlandedOfpElements, type ElementsById } from '../landed.ts'
-import { disagreeing, drawnOf, ofpDrawnFirst, placesOf, type DrawnSource } from '../stacking.ts'
+import { disagreeing, drawnOf, outlinesOverFills, overlappingPairs, ofpDrawnFirst, placesOf, type DrawnSource } from '../stacking.ts'
 import type { IgnoredEntry } from '../file-residue.ts'
 import { notCarried, type NotCarried } from './not-carried.ts'
 import type { ReadOfp } from './read.ts'
@@ -171,6 +172,10 @@ const OUTLINE_LABEL_SIZE = 0.1
 // Outlines drawn as an ellipse rather than a rectangle.
 const ROUND_TYPES: ReadonlySet<string> = new Set(['tree', 'shrub', 'plant'])
 
+// The text a room's or an area's name becomes.
+const nameText = (id: string, x: number, y: number, content: string): JsonObject =>
+  ({ id, type: 'text', x, y, draft: false, content, fontSize: fontSizeFor(ROOM_NAME_EM, longestLine(content)), angle: 0, color: '#000000' })
+
 // The outline an item of a type SimpleDraw has none for is drawn as: a rectangle,
 // or for a plant an ellipse, of its footprint, outlined as the shape tools draw
 // one, unfilled.
@@ -186,7 +191,7 @@ function labelledOutline (o: JsonObject, id: string): JsonObject {
     draft: false,
     width: o.width as number,
     length: o.depth as number,
-    itemAttributes: { lineWidth: 0.01, strokeColor: '#000000', fillOpacity: 0 }
+    itemAttributes: { lineWidth: OUTLINE_LINE_WIDTH, strokeColor: '#000000', fillOpacity: 0 }
   }
 }
 
@@ -273,6 +278,9 @@ interface Source {
   // A later element with an id already used, whose extension holds more than an
   // `fp`: that residue was written for the first with the id, and is not applied.
   laterResidue?: boolean
+  // For a grid's line or an arc's fill whose group is as its export wrote it: the shape it
+  // is part of, with which it is restored.
+  partOf?: Source
 }
 
 // The fingerprint of an element as read, over what its rebuild also reads: for an
@@ -282,11 +290,54 @@ function fingerprintOf (list: string, el: JsonObject, read: ReadOfp, ctx: ItemCo
   read.asReadById ??= elementsById(read.asRead)
   try {
     const target = residue === undefined ? undefined : list === 'labels' ? attachmentTargetOf(residue, el.id as string) : list === 'dimensions' ? measuredLineOf(residue) : undefined
-    return fingerprint(ELEMENT_DEFS[list] as ElementKind, el, readsOf(list, el, read.asRead, ctx, target === undefined ? undefined : { target, namesOf: residueNamesOf }, read.asReadById))
+    return fingerprint(ELEMENT_DEFS[list] as ElementKind, el, readsOf(list, el, read.asRead, ctx, target === undefined ? undefined : { target, namesOf: residueNamesOf }, read.asReadById, list === 'shapes' && residue !== undefined ? siblingsOf(el, residue) : []))
   } catch (e) {
     if (e instanceof CanonicalError) return undefined
     throw e
   }
+}
+
+// The ids of the lines of the grid, or of the fill of the arc, that a shape's residue makes
+// of it: those the export writes for the SimpleDraw shape it gives back.
+const MAKES_GROUP = [[], ['itemType'], ['itemAttributes'], ['itemAttributes', 'fillOpacity']]
+function siblingsOf (el: JsonObject, r: ReadResidue): string[] {
+  if (isMalformed(r) || r.ids !== undefined || r.set === undefined || !isString(el.id)) return []
+  const id = el.id
+  if (!MAKES_GROUP.some(t => Object.hasOwn(r.set!, formatPointer([id, ...t]))) || validateElement('shapes', el).length > 0) return []
+  const made = shapeItem('shapes', el, id)
+  if (made === undefined) return []
+  const of: JsonObject = { [id]: made }
+  try { applyInPlace(of, { set: r.set, unset: r.unset ?? [] }) } catch (e) {
+    if (e instanceof ApplyError || e instanceof PointerError) return []
+    throw e
+  }
+  const it = of[id]
+  return isJsonObject(it) && isShape(it) && hasCoreForm(it) ? forwardShape(it)?.siblings.map(s => s.core.id as string) ?? [] : []
+}
+
+// Settles each group, a grid with its lines or an arc with its fill: it is restored whole,
+// or not at all. Where any part of it is not as the export wrote it, its shape's residue
+// does not apply, and what is left of it is another tool's. Returns the ids of the shapes
+// that are gone from a group whose lines or fill are left.
+function settleGroups (sources: readonly Source[]): string[] {
+  const shapes = new Map<string, Source>()
+  for (const s of sources) if (s.list === 'shapes' && !shapes.has(s.id)) shapes.set(s.id, s)
+  const isPart = (s: Source | undefined): s is Source => s !== undefined && s.matched && s.residue !== undefined && !isMalformed(s.residue) && s.residue.drop === true
+  for (const s of shapes.values()) {
+    if (!s.matched || s.residue === undefined) continue
+    const parts = siblingsOf(s.el, s.residue).map(id => shapes.get(id))
+    if (parts.every(isPart)) for (const p of parts) p.partOf = s
+    else s.matched = false
+  }
+  const gone = new Set<string>()
+  for (const s of sources) {
+    if (s.list !== 'shapes' || s.residue === undefined || isMalformed(s.residue) || s.residue.drop !== true) continue
+    const whole = s.id.slice(0, s.id.lastIndexOf('.'))
+    if (s.partOf === undefined && !shapes.has(whole)) gone.add(whole)
+    delete s.residue
+    s.matched = false
+  }
+  return [...gone]
 }
 
 // The `reads` key of a kitchen unit's worktop when no worktop lies over it. `#`
@@ -350,9 +401,10 @@ function readNamed (relation: 'attached-stair' | 'measured-line', by: NamedByRes
 // unit's top in the drawing's context, `ctx`); an attached label's element, what
 // its centre is computed from less an item's position, the element its attachment
 // resolves to, absent if none; what holds the element only its residue names
-// (`named`). `first` finds elements of `doc` by id; a caller
+// (`named`); a shape's `siblings`, the lines of its grid or the fill of its arc. `first` finds elements of `doc` by id; a caller
 // asking for many elements of one document gives the same one each time.
-export function readsOf (list: string, el: JsonObject, doc: JsonObject, ctx: ItemContext, named?: NamedByResidue, first: ElementsById = elementsById(doc)): ReadElement[] {
+export function readsOf (list: string, el: JsonObject, doc: JsonObject, ctx: ItemContext, named?: NamedByResidue, first: ElementsById = elementsById(doc), siblings: readonly string[] = []): ReadElement[] {
+  if (list === 'shapes') return siblings.map(id => ({ id, kind: 'shape', element: first.inList('shapes', id)?.el, read: 'core' }))
   if (list === 'stairs') {
     const f = el.from
     if (!isJsonObject(f) || !isString(f.stair)) return []
@@ -428,6 +480,7 @@ function pointNamesProblem (ids: readonly string[], others: HeldIds): string | u
 
 // Why a shape residue's `ids` cannot name what it rebuilds, or undefined.
 function shapeNamesProblem (shape: JsonObject, ids: readonly string[], own: string, others: HeldIds): string | undefined {
+  if (shape.kind === 'ellipse') return 'ids names lines or points, and an ellipse makes none'
   if (shape.kind !== 'curve') return chainProblem(shape, ids, own, others)
   const knots = curveKnots(shape).length
   return ids.length === knots ? pointNamesProblem(ids, others) : `ids names ${ids.length} points, and the curve has ${knots}`
@@ -533,11 +586,11 @@ function yieldToDimensions (sources: Source[]): IgnoredEntry[] {
   return ignored
 }
 
-function sourcesOf (read: ReadOfp, names: Names | undefined, ctx: ItemContext): { sources: Source[], setAside: IgnoredEntry[] } {
+function sourcesOf (read: ReadOfp, names: Names | undefined, ctx: ItemContext): { sources: Source[], setAside: IgnoredEntry[], partsGone: string[] } {
   // In OFP's list order, never the order of the file's keys, which JSON gives no
   // meaning: the arrays are rebuilt in this order.
   const rank = (list: string): number => FIRST_ID_ORDER.indexOf(list)
-  const refs = landedOfpElements(read.doc, read.chains).sort((a, b) => rank(a.list) - rank(b.list) || a.index - b.index)
+  const refs = landedOfpElements(read.doc).sort((a, b) => rank(a.list) - rank(b.list) || a.index - b.index)
   const seen = refs.map(ref => {
     const el = (read.doc[ref.list] as JsonObject[])[ref.index]
     const asRead = (read.asRead[ref.list] as JsonObject[])[read.origin?.get(ref.list)?.[ref.index] ?? ref.index]
@@ -555,7 +608,7 @@ function sourcesOf (read: ReadOfp, names: Names | undefined, ctx: ItemContext): 
   // so a point name equal to it cannot clash.
   const others = new Set<string>()
   for (const r of seen) {
-    const prefix = prefixOf(r.ref.list, r.el)
+    const prefix = prefixOf(r.ref.list, r.el, read.chains?.has(r.el))
     if (prefix === undefined || hasForm(r.id, prefix) || (r.matched && !isMalformed(r.residue!))) others.add(r.id)
   }
   for (const e of read.fileResidue?.elements ?? []) if (isJsonObject(e) && isString(e.id) && e.type !== 'point') others.add(e.id)
@@ -578,12 +631,13 @@ function sourcesOf (read: ReadOfp, names: Names | undefined, ctx: ItemContext): 
     if (problem !== undefined) residue = { fp: residue.fp, malformed: problem }
     const onlyFp = isJsonObject(ext) && Object.keys(ext).length === 1
     const usable = matched && !isMalformed(residue)
-    if (usable && ref.list === 'shapes' && el.kind !== 'curve' && !isMalformed(residue)) for (const n of (residue.ids ?? []).slice(0, outlineOf(el, residue.ids).lines)) linesNamed.add(n)
+    if (usable && ref.list === 'shapes' && !isMalformed(residue) && residue.ids !== undefined && el.kind !== 'curve') for (const n of residue.ids.slice(0, outlineOf(el, residue.ids).lines)) linesNamed.add(n)
     return { list: ref.list, index: ref.index, id, by, el, residue, matched, onlyFp, ...(usable && !isMalformed(residue) && residue.ids !== undefined ? { names: residue.ids } : {}) }
   })
-  if (names !== undefined) return { sources, setAside: [] }
+  if (names !== undefined) return { sources, setAside: [], partsGone: [] }
+  const partsGone = settleGroups(sources)
   const filePoints = (read.fileResidue?.elements ?? []).filter((e): e is JsonObject => isJsonObject(e) && isString(e.id) && e.type === 'point').map(e => e.id as string)
-  return { sources, setAside: [...setAsideNames(sources, others, filePoints), ...yieldToDimensions(sources)] }
+  return { sources, setAside: [...setAsideNames(sources, others, filePoints), ...yieldToDimensions(sources)], partsGone }
 }
 
 // The ids a residue that applies gives back: its element's own, the names in its
@@ -771,6 +825,9 @@ function clipped (poly: readonly Vec[], outside: (p: Vec) => number): Vec[] {
 
 export { wallEndLookups }
 
+// What an element makes that its residue may discard, with the report lines for it.
+interface Discarded { elements: string[], lines: ElementLine[] }
+
 // The elements rebuilt from core, before any residue: each wall as a line and its
 // two points, each label with a position as a text, each opening as a door or
 // window on its wall's line, and each item as the app places one, in the drawing's
@@ -789,7 +846,7 @@ export { wallEndLookups }
 // elements are SimpleDraw's, with or without a residue.
 export interface RebuildOptions { stairPattern?: number, drawingOrder?: boolean, own?: boolean, repairs?: RepairOptions, arranged?: Arranged, unplaced?: ReadonlySet<JsonObject> }
 
-export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Names, options: RebuildOptions = {}): Rebuilt & { changed: string[], rotationsTooLarge: RebuildNotes['rotationsTooLarge'], treadsClamped: RebuildNotes['treadsClamped'], madeFrom: Map<string, MadeFrom>, worktopsUnmatched: Source[], namesSetAside: IgnoredEntry[], lines: ElementLine[], unapplied: { carrier: string, reason: string }[], ownPoints: Map<string, ById>, discarded: Map<string, { elements: string[], line: ElementLine }>, asDrawn: (elements: ById, applied: ReadonlySet<string>) => ElementLine[] } {
+export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Names, options: RebuildOptions = {}): Rebuilt & { changed: string[], rotationsTooLarge: RebuildNotes['rotationsTooLarge'], treadsClamped: RebuildNotes['treadsClamped'], madeFrom: Map<string, MadeFrom>, worktopsUnmatched: Source[], namesSetAside: IgnoredEntry[], lines: ElementLine[], unapplied: { carrier: string, reason: string }[], ownPoints: Map<string, ById>, discarded: Map<string, Discarded>, asDrawn: (elements: ById, applied: ReadonlySet<string>) => ElementLine[] } {
   const ctx = openingContext(header)
   const ictx = itemContext(header)
   const found = sourcesOf(read, names, ictx)
@@ -879,18 +936,18 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
   // Each wall's and separator's line, as rebuilt.
   const lineOf = new Map<Source, string>()
   // Each shape's points as it alone rebuilds them; and what a dimension between two
-  // points makes, which its residue may discard.
+  // points, a grid's line or an arc's fill makes, which its residue may discard.
   const ownPoints = new Map<string, ById>()
-  const discarded = new Map<string, { elements: string[], line: ElementLine }>()
+  const discarded = new Map<string, Discarded>()
   const units: OfpUnit[] = []
   const unitSource = new Map<string, Source>()
   // The first wall with each OFP id, as rebuilt: the wall an opening names.
   const hosts = new Map<string, RebuiltHost>()
   const inDoc = elementsById(read.doc)
-  // Each attached text, with the list index of the item it is attached to; each
-  // item's SimpleDraw id, by its list index.
-  const attachedTo = new Map<string, number>()
-  const itemIds = new Map<number, string>()
+  // Each attached text, with the element it is attached to; the SimpleDraw item each
+  // item, shape or area is, both by its list and place in it.
+  const attachedTo = new Map<string, string>()
+  const itemIds = new Map<string, string>()
   const treadsClamped: RebuildNotes['treadsClamped'] = []
   // Each staircase's parts as rebuilt, and the id of each one's first part.
   const partsBuilt = new Map<Source, JsonObject[]>()
@@ -944,7 +1001,7 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
       if (content === undefined) { lines.push({ key: 'room-unnamed', ...placeOf(s) }); continue }
       const textId = usable(s) ? ids.take(s.id) : ids.own(s.id, PREFIX_OF.rooms, s.by, s.id)
       const [x, y] = s.el.point as [number, number]
-      elements[textId] = { id: textId, type: 'text', x, y, draft: false, content, fontSize: fontSizeFor(ROOM_NAME_EM, longestLine(content)), angle: 0, color: '#000000' }
+      elements[textId] = nameText(textId, x, y, content)
       own(textId, s.id)
       made(textId, s, { x: 'point', y: 'point' })
       lines.push({ key: 'room-text', ...placeOf(s) })
@@ -968,11 +1025,39 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
       lines.push({ key: 'floor-opening-outline', ...placeOf(s) })
       if (Array.isArray(polygon.holes) && polygon.holes.length > 0) lines.push({ key: 'shape-holes', ...placeOf(s), list: s.list })
       if (isString(s.el.stair)) lines.push({ key: 'floor-opening-stair', ...placeOf(s) })
-    } else if (s.list === 'shapes') {
-      // A curve through its points; or a polyline's or polygon's segments, each a plain
-      // line sharing its points with the next. A residue names the lines, then the points.
+    } else if (s.list === 'shapes' || s.list === 'areas') {
+      // One of SimpleDraw's shapes; a curve through its points; or a polyline's or
+      // polygon's segments, each a plain line sharing its points with the next. A residue
+      // names the lines, then the points. An area's name is a text at its centre.
+      const from = lines.length
+      const [madeOf, area] = [[] as string[], s.list === 'areas']
+      const outer = area ? { kind: 'polygon', outer: (s.el.polygon as JsonObject).outer } : s.el
+      if (s.partOf !== undefined) discarded.set(s.id, { elements: madeOf, lines: [] })
+      const said = (): void => { discarded.get(s.id)?.lines.push(...lines.slice(from)) }
+      if (area && isString(s.el.name) && s.el.name !== '') {
+        const textId = ids.fresh('t', `${s.id}.label`)
+        const [x, y] = shapeCentre(outer)!.map(roundLength)
+        elements[textId] = nameText(textId, x, y, s.el.name)
+        own(textId, s.id)
+        made(textId, s, { x: 'polygon', y: 'polygon' })
+        lines.push({ key: 'area-name', ...placeOf(s) })
+      }
+      const itemId = read.chains?.has(s.el) !== true && shapeItem(s.list, s.el, '') !== undefined ? (usable(s) ? ids.take(s.id) : ids.own(s.id, 'i', s.by, s.id)) : undefined
+      if (itemId !== undefined) {
+        elements[itemId] = shapeItem(s.list, s.el, itemId)!
+        itemIds.set(s.by, itemId)
+        madeOf.push(itemId)
+        own(itemId, s.id)
+        const place = area ? 'polygon' : s.el.kind === 'ellipse' ? 'center' : 'outer'
+        made(itemId, s, { x: place, y: place, width: s.el.kind === 'ellipse' ? 'radiusX' : place, length: s.el.kind === 'ellipse' ? 'radiusY' : place })
+        if (area) lines.push({ key: 'area-shape', ...placeOf(s) })
+        if (foreign(s) && isOvalArc(s.el)) lines.push({ key: 'arc-angles', ...placeOf(s) })
+        said()
+        continue
+      }
+      if (area) lines.push({ key: 'area-lines', ...placeOf(s) })
       const curve = s.el.kind === 'curve'
-      const outline = curve ? { at: curveKnots(s.el), lines: 0 } : outlineOf(s.el, s.names?.filter(isString))
+      const outline = curve ? { at: curveKnots(s.el), lines: 0 } : outlineOf(outer, s.names?.filter(isString))
       const curveId = !curve ? undefined : usable(s) ? ids.take(s.id) : ids.own(s.id, 'c', s.by, s.id)
       const lineIds = Array.from({ length: outline.lines }, (_, k) => s.names?.[k] !== undefined ? ids.take(s.names[k]) : k === 0 ? ids.own(s.id, PREFIX_OF.shapes, s.by, `${s.id}:1`) : ids.fresh('l', `${s.id}:${k + 1}`))
       const mine: ById = {}
@@ -987,7 +1072,8 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
         mine[pointId] = rebuildPoint(pointId, at)
         if (!Object.hasOwn(elements, pointId)) elements[pointId] = mine[pointId]
         own(pointId, s.id)
-        made(pointId, s, { x: 'points', y: 'points' })
+        made(pointId, s, area ? { x: 'polygon', y: 'polygon' } : { x: 'points', y: 'points' })
+        madeOf.push(pointId)
         return pointId
       })
       ownPoints.set(s.id, mine)
@@ -998,24 +1084,29 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
         continue
       }
       lineIds.forEach((id, k) => {
-        elements[id] = rebuildPlainLine(s.el, id, pointIds[k], pointIds[(k + 1) % pointIds.length], 'shapes')
+        elements[id] = rebuildPlainLine(s.el, id, pointIds[k], pointIds[(k + 1) % pointIds.length], s.list)
+        madeOf.push(id)
         own(id, s.id)
         made(id, s, {})
       })
-      if (isString(s.el.name)) elements[lineIds[0]].name = s.el.name
+      if (!area && isString(s.el.name)) elements[lineIds[0]].name = s.el.name
+      said()
     } else if (s.list === 'labels') {
       const textId = usable(s) ? ids.take(s.id) : ids.own(s.id, PREFIX_OF.labels, s.by, s.id)
       // A text its residue attaches to a staircase part that several staircases name
       // goes on the one with the smallest id; the others' claim is not kept.
       const stairTarget = usable(s) && s.residue !== undefined && !isJsonObject(s.el.attachment) ? attachmentTargetOf(s.residue, s.id) : undefined
       if (stairTarget !== undefined && stairsOf(read.asRead).filter(st => st.id === stairTarget || residueNamesOf(st).includes(stairTarget)).length > 1) lines.push({ key: 'label-stair-ambiguous', ...placeOf(s) })
-      // An attached label is placed at its item's centre, the item's position, plus
-      // its offset; the item's SimpleDraw id is known once the items are rebuilt.
+      // An attached label is placed at its item's centre plus its offset, a shape's centre
+      // being OFP's; the item's SimpleDraw id is put in once every item is rebuilt.
       const target = isJsonObject(s.el.attachment) ? inDoc.named(s.el.attachment.element) : undefined
       if (target !== undefined) {
-        const centre = target.el.position as [number, number]
-        elements[textId] = rebuildText(s.el, textId, { id: '', centre })
-        attachedTo.set(textId, target.index)
+        const by = `${target.list}[${target.index}]`
+        const shape = target.list === 'items' ? undefined : elements[itemIds.get(by)!]
+        const centre = shape === undefined ? target.el.position as [number, number] : [shape.x, shape.y] as [number, number]
+        const off = shape === undefined ? undefined : centreOff(shape, target.list === 'areas' ? { kind: 'polygon', outer: (target.el.polygon as JsonObject).outer } : target.el)
+        elements[textId] = rebuildText(s.el, textId, { id: '', centre, ...(off !== undefined ? { off } : {}) })
+        attachedTo.set(textId, by)
       } else elements[textId] = rebuildText(s.el, textId)
       // A label another tool attached to a staircase, placed at its derived
       // position, is attached to the staircase's first part, where it stays.
@@ -1061,7 +1152,7 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
       })
     } else if (s.list === 'items') {
       const itemId = usable(s) ? ids.take(s.id) : ids.own(s.id, PREFIX_OF.items, s.by, s.id)
-      if (!itemIds.has(s.index)) itemIds.set(s.index, itemId)
+      itemIds.set(s.by, itemId)
       const type = sdTypeOf(s.el)
       if (type === undefined) {
         // A type SimpleDraw has none for: an outline of the footprint, with a text
@@ -1127,9 +1218,9 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
   }
 
   // Attachments, once every item is rebuilt: each to the item's SimpleDraw id.
-  for (const [textId, index] of attachedTo) {
+  for (const [textId, by] of attachedTo) {
     const a = elements[textId].attachment as JsonObject
-    const itemId = itemIds.get(index)!
+    const itemId = itemIds.get(by)!
     a.target = itemId
     a.deps = [itemId]
   }
@@ -1182,7 +1273,7 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
   const setsTrack = new Map<Source, { line: string, edge: Edge }>()
   let joined: Map<string, JoinedWall> | undefined
   // A dimension written as a plain line showing its length.
-  const asLine = (s: Source, ends: readonly [Vec, Vec], names: readonly [string, string], from: readonly [string, string]): { elements: string[], line: ElementLine } => {
+  const asLine = (s: Source, ends: readonly [Vec, Vec], names: readonly [string, string], from: readonly [string, string]): Discarded => {
     const lineId = ids.own(s.id, 'l', s.by, s.id)
     const pointIds = names.map((k, i) => {
       const p = ids.fresh('p', `${s.id}:${k}`)
@@ -1197,7 +1288,7 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
     lineOf.set(s, lineId)
     const line = { key: 'dimension-free', ...placeOf(s) }
     lines.push(line)
-    return { elements: [lineId, ...pointIds], line }
+    return { elements: [lineId, ...pointIds], lines: [line] }
   }
   for (const s of sources) {
     if (s.list !== 'dimensions') continue
@@ -1260,10 +1351,17 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
 
   // What each element loses beyond what its own rebuild reports. An element whose
   // residue applies is SimpleDraw's own, and loses nothing.
-  for (const s of sources) if (!usable(s) || s.residue === undefined) for (const key of lossesOf(s.list, s.el, read.doc)) lines.push({ key, ...placeOf(s) })
+  for (const s of sources) {
+    if (usable(s) && s.residue !== undefined) continue
+    const lost = lossesOf(s.list, s.el, read.doc, itemIds.has(s.by)).map(key => ({ key, ...placeOf(s) }))
+    lines.push(...lost)
+    if (s.partOf !== undefined) discarded.get(s.id)!.lines.push(...lost)
+  }
 
   const carriers: Carrier[] = sources.filter(s => s.residue !== undefined && !offTrack.has(s)).map(s => ({ id: s.id, residue: s.residue!, matched: s.matched }))
-  const changed = sources.filter(s => (s.residue !== undefined && !s.matched && !s.onlyFp) || (s.list === 'items' && retyped(s.el))).map(s => s.id)
+  // A grid's line or an arc's fill is discarded where the shape it is part of is restored.
+  for (const s of sources) if (s.partOf !== undefined) carriers.push({ id: s.id, residue: { fp: '', drop: true }, matched: true, parent: s.partOf.id })
+  const changed = [...found.partsGone, ...sources.filter(s => (s.residue !== undefined && !s.matched && !s.onlyFp) || (s.list === 'items' && retyped(s.el))).map(s => s.id)]
   const unapplied = sources.filter(s => offTrack.has(s) && usable(s) && s.residue !== undefined && !s.onlyFp)
     .map(s => ({ carrier: s.id, reason: 'a dimension on a track an earlier dimension sets, written as a line' }))
   const rotationsTooLarge = sources.filter(s => s.list === 'labels' && rotationTooLarge(s.el.rotation)).map(s => ({ list: s.list, index: s.index, id: s.id }))
@@ -1397,9 +1495,7 @@ const sameTokens = (a: readonly string[], b: readonly string[]): boolean => a.le
 // the label showed, and is listed as a label whose sizes are now fixed text. A
 // template that shows the label's tokens as typed, no more and no fewer, stays: its
 // element resized, it shows the new sizes; one that fills no token shows the label's
-// text with or without its element. A template naming a shape kept in the file
-// residue is left as its residue gives it: what a shape's tokens show comes with the
-// shapes.
+// text with or without its element.
 function checkReferences (file: JsonObject, rebuilt: ById, madeFrom: ReadonlyMap<string, MadeFrom>, notes: RebuildNotes): void {
   if (refusals(file).length > 0) return
   const ctx = tokenContext(loadView(file).view)
@@ -1408,8 +1504,6 @@ function checkReferences (file: JsonObject, rebuilt: ById, madeFrom: ReadonlyMap
     const from = madeFrom.get(t.id as string)
     const core = Object.hasOwn(rebuilt, t.id as string) ? rebuilt[t.id as string] : undefined
     if (from === undefined || from.list !== 'labels' || core === undefined) continue
-    const el = referenced(t, ctx)
-    if (el !== undefined && isShape(el)) continue
     const label = core.content as string
     const shown = shownContent(t, ctx)
     if (sameTokens(tokensShownAsTyped(shown), tokensShownAsTyped(label))) continue
@@ -1474,29 +1568,34 @@ function inOfpDrawingOrder (els: JsonObject[], madeFrom: ReadonlyMap<string, Mad
 // The OFP elements that, on the arrays as written, overlap another and are drawn
 // in another order by SimpleDraw than by OFP, each once, in OFP's list order. Taken
 // before the move, while the file is still in OFP's frame. A file the app would
-// refuse has no load to draw.
-function drawnInAnotherOrder (doc: JsonObject, file: JsonObject, madeFrom: ReadonlyMap<string, MadeFrom>): RebuildNotes['order'] {
+// refuse has no load to draw. So are two shapes where the outline of the one behind shows
+// through the fill of the one in front, unless both are SimpleDraw's own (`applied`, by
+// OFP id), whose export listed it.
+function drawnInAnotherOrder (doc: JsonObject, file: JsonObject, madeFrom: ReadonlyMap<string, MadeFrom>, applied: ReadonlySet<string>): RebuildNotes['order'] {
   if (refusals(file).length > 0) return []
   const places = placesOf(loadView(file).view)
   const byElement = new Map<string, DrawnSource>()
   for (const [sdId, from] of madeFrom) {
     const at = places.get(sdId)
-    if (at === undefined || !['walls', 'openings', 'items', 'stairs', 'labels', 'shapes'].includes(from.list)) continue
-    if ((from.list === 'walls' || from.list === 'shapes') && at.el.type === 'point') continue
+    if (at === undefined || !['walls', 'openings', 'items', 'stairs', 'labels', 'shapes', 'areas'].includes(from.list)) continue
+    // An area's name is not compared.
+    if ((from.list !== 'items' && at.el.type === 'point') || (from.list === 'areas' && at.el.type === 'text')) continue
     const key = `${from.list}\u0000${from.index}`
     const s = byElement.get(key)
     if (s !== undefined) {
       s.sd.push(at.el)
       s.places!.push(at.place)
       // A chain of lines has the place of whichever of its members comes first.
-      if (from.list === 'shapes') s.place = Math.min(s.place, at.place)
+      if (from.list === 'shapes' || from.list === 'areas') s.place = Math.min(s.place, at.place)
       continue
     }
     byElement.set(key, { list: from.list, index: from.index, core: (doc[from.list] as JsonObject[])[from.index], sd: [at.el], place: at.place, places: [at.place] })
   }
   const drawn = drawnOf([...byElement.values()], Array.isArray(doc.walls) ? doc.walls : [])
   const rank = (list: string): number => FIRST_ID_ORDER.indexOf(list)
-  return disagreeing(drawn).map(i => drawn[i])
+  const pairs = overlappingPairs(drawn)
+  const through = outlinesOverFills(drawn, pairs).filter(p => !p.every(i => applied.has(drawn[i].core.id as string)))
+  return [...new Set([...disagreeing(drawn, pairs), ...through.flat()])].map(i => drawn[i])
     .sort((a, b) => rank(a.list) - rank(b.list) || a.index - b.index)
     .map(d => ({ list: d.list, index: d.index, id: typeof d.core.id === 'string' ? d.core.id : undefined }))
 }
@@ -1594,7 +1693,7 @@ export function rebuild (read: ReadOfp, options: RebuildOptions = {}): { file: J
   const repairs = repairOfp(read.doc, read.asRead, i => openingResidueApplies(read, i), options.repairs)
   read.origin = repairs.origin
   read.later = repairs.later
-  read.chains = new Set((Array.isArray(read.doc.shapes) ? read.doc.shapes as JsonObject[] : []).filter((el, i) => el.kind === 'polygon' && appliesAt(read, 'shapes', i, itemContext({}))))
+  read.chains = new Set((Array.isArray(read.doc.shapes) ? read.doc.shapes as JsonObject[] : []).filter((el, i) => el.kind === 'polygon' && residueNamesOf(el).length > 0 && appliesAt(read, 'shapes', i, itemContext({}))))
   const droppedViews = repairs.dropped.filter(d => d.list === 'views').map(d => formatPointer(['views', String(d.index)]))
   const { canvas, fromView: repairedId } = canvasOf(read.doc)
   // The header first, in whose context the residues are read; then the arrangement,
@@ -1639,7 +1738,7 @@ export function rebuild (read: ReadOfp, options: RebuildOptions = {}): { file: J
   const data = file.data as JsonObject
 
   const rebuilt = rebuildElements(read, file, undefined, { ...options, arranged, unplaced })
-  notes.notConverted = unlandedOfpElements(read.doc, read.chains)
+  notes.notConverted = unlandedOfpElements(read.doc)
   if (canvas.clamped) {
     for (const b of beyond(arranged.drawn, canvas.width, canvas.height, canvas.move)) {
       const index = read.origin?.get(b.list)?.[b.index] ?? b.index
@@ -1655,7 +1754,7 @@ export function rebuild (read: ReadOfp, options: RebuildOptions = {}): { file: J
   // A dimension whose residue gives its line back discards its own.
   const discarded = [...applied.dropped].flatMap(id => rebuilt.discarded.get(id) ?? [])
   for (const d of discarded) for (const id of d.elements) delete applied.elements[id]
-  const unsaid = new Set(discarded.map(d => d.line))
+  const unsaid = new Set(discarded.flatMap(d => d.lines))
   notes.lines.push(...rebuilt.lines.filter(l => !unsaid.has(l)))
   if (options.own !== true) notes.lines.push(...rebuilt.asDrawn(applied.elements, applied.applied))
   // The joins are made: each wall takes back the id the file gives it, by which OFP's
@@ -1686,7 +1785,7 @@ export function rebuild (read: ReadOfp, options: RebuildOptions = {}): { file: J
   checkAttachments(file, notes, rebuilt.elements, rebuilt.madeFrom)
   checkReferences(file, rebuilt.elements, rebuilt.madeFrom, notes)
   if (read.fileResidue?.order) applyOrder(data, read.fileResidue.order, notes)
-  if (options.drawingOrder !== false) notes.order = drawnInAnotherOrder(read.doc, file, rebuilt.madeFrom)
+  if (options.drawingOrder !== false) notes.order = drawnInAnotherOrder(read.doc, file, rebuilt.madeFrom, applied.applied)
   applyMove(data, canvas.move)
   return { file, notes, asWritten, madeFrom: rebuilt.madeFrom }
 }

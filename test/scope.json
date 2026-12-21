@@ -5741,6 +5741,28 @@
   "sample/38/validation": {
     "from": 10
   },
+  "shapes/group-edits": {
+    "from": 18,
+    "min": 9
+  },
+  "shapes/label-sizes-fixed": {
+    "from": 18
+  },
+  "shapes/odd-values-listed": {
+    "from": 18,
+    "min": 26
+  },
+  "shapes/outline-through-fill": {
+    "from": 18,
+    "min": 4
+  },
+  "shapes/polygons-back": {
+    "from": 18,
+    "min": 18
+  },
+  "shapes/rounded-from-core": {
+    "from": 18
+  },
   "stacking/back-line-colours": {
     "from": 11
   },

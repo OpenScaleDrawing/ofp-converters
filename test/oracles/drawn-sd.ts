@@ -123,6 +123,8 @@ function tokenValue (name: string, ref: Found, units: string, legacyText: boolea
   }
 
   if (type === 'ellipse') {
+    // Every other token is a trapezoid's.
+    if (name !== 'a' && name !== 'p') return undefined
     const start = attrs.angleStart === undefined ? 0 : attrs.angleStart
     const end = attrs.angleEnd === undefined ? 360 : attrs.angleEnd
     if (!isNum(start) || !isNum(end)) throw new NotDrawn('ellipse arc angles are not numbers')

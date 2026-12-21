@@ -227,6 +227,7 @@ export const IMPORT_KINDS: readonly ImportKind[] = [
   element('stair-top-riser', C, 'staircase whose top riser SimpleDraw\'s 3D view does not draw', 'staircases whose top riser SimpleDraw\'s 3D view does not draw'),
   element('stair-landing-angle', C, 'staircase with a landing that turns by other than 90°, drawn as a flat part', 'staircases with a landing that turns by other than 90°, drawn as a flat part'),
   element('stair-winder', C, 'staircase with winders, written as straight parts', 'staircases with winders, written as straight parts'),
+  element('arc-angles', C, 'arc of an ellipse, which SimpleDraw may draw at other angles', 'arcs of ellipses, which SimpleDraw may draw at other angles'),
   element('dimension-free', C, 'dimension written as a line with its length shown', 'dimensions written as lines with their length shown'),
   element('dimension-short', C, 'dimension too short for SimpleDraw to show its figure', 'dimensions too short for SimpleDraw to show their figures'),
   element('order', C, 'element drawn in a different order where it overlaps another', 'elements drawn in a different order where they overlap'),
@@ -234,6 +235,7 @@ export const IMPORT_KINDS: readonly ImportKind[] = [
   element('room-text', C, 'room written as a text', 'rooms written as texts'),
   element('area-shape', C, 'area written as a shape', 'areas written as shapes'),
   element('area-lines', C, 'area written as lines, without its fill', 'areas written as lines, without their fill'),
+  element('area-name', C, 'area name written as a text', 'area names written as texts'),
   element('floor-opening-outline', C, 'floor opening drawn as an outline', 'floor openings drawn as outlines')
 ]
 

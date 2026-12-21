@@ -88,7 +88,6 @@ export const LANDS_LATER = {
     'llm-pd-sample-floorplan', 'llm-cc-tva-rum-och-kok-1970', 'llm-own-sketch-2'
   ],
   kinds: [
-    { what: 'areas', list: 'areas' },
     { what: 'compasses', list: 'compasses' }
   ]
 } as const
@@ -1259,7 +1258,8 @@ function others (): Case[] {
     {
       // WE7 with a header entry that lowers its format version (unset, read as 0, and
       // each of 1 to 3): SimpleDraw's migrations, run on the file written, change
-      // nothing the import wrote.
+      // nothing the import wrote. With it a circle, whose outline an old file's load would
+      // move, and a plain line.
       id: 'file-level/migration-proof',
       run (c) {
         const we7 = c.readJson(`${DIR}/we7/input.ofp.json`) as JsonObject
@@ -1269,10 +1269,16 @@ function others (): Case[] {
         ]
         for (const [what, residue] of entries) {
           const doc = clone(we7)
+          doc.shapes = [
+            ...(Array.isArray(doc.shapes) ? doc.shapes : []),
+            { id: 'circle', kind: 'ellipse', center: [0, 0], radiusX: 0.5, radiusY: 0.5, style: { width: 0.1 } },
+            { id: 'line', kind: 'polyline', points: [[0, 0], [1, 0]] }
+          ]
           doc.extensions = { ...(isJsonObject(doc.extensions) ? doc.extensions : {}), simpledraw: residue }
           const r = importOfp(doc)
           if (!r.ok) fail(`${what}: the import failed: ${r.reason}`)
           const lv = loadView(r.simpledraw)
+          check((((r.simpledraw.data as JsonObject).items ?? []) as JsonObject[]).some(i => i.itemType === 'ellipse'), `${what}: no circle was written`)
           check(jsonEqual(lv.view.data, r.simpledraw.data), `${what}: the load's migrations (${show(lv.migrations)}) changed the elements`)
           c.count(1)
         }

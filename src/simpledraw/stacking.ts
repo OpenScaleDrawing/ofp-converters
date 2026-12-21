@@ -15,20 +15,26 @@
 import { isJsonObject, type Json, type JsonObject } from '../util/json.ts'
 import { add, cross, leftOf, scale, sub, unit, type Vec } from '../util/geometry.ts'
 import { cosDeg, cosRad, roundTo, sinDeg, sinRad } from '../util/round.ts'
-import { ANGLE_EPSILON, CURVE_FLATNESS, FILL_DEPTH, LENGTH_EPSILON, MITRE_FALLBACK_RATIO, OVERLAP_AREA, SIZE_DEPTH, SWING_ARC_STEPS, TEXT_WIDTH_EM } from './constants.ts'
+import { ANGLE_EPSILON, ARC_STEP, CURVE_FLATNESS, FILL_DEPTH, LENGTH_EPSILON, MITRE_FALLBACK_RATIO, OVERLAP_AREA, SIZE_DEPTH, SWING_ARC_STEPS, TEXT_WIDTH_EM } from './constants.ts'
 import { joinedWalls, type JoinedWall } from './sections/faces.ts'
 import { longestLine } from './sections/text.ts'
 import { wallColour, widthOf } from './sections/walls.ts'
 import { ofpColour } from './colour.ts'
 import { curveWidth, flattened } from './sections/curves.ts'
+import { ellipsePath, forwardShape, isArc, isFilled, isShape, shapeSize } from './sections/shapes.ts'
 import { ELEMENT_ARRAYS } from './load.ts'
 
 // OFP's bands, back to front.
 export const BANDS: readonly string[] = ['back', 'images', 'areas', 'rooms', 'filledShapes', 'floorOpenings', 'stairs', 'walls', 'separators', 'openings',
   'items', 'worktops', 'shapes', 'dimensions', 'compasses', 'scaleBars', 'labels', 'front']
 
-// The band each list's elements are drawn in when they state none.
-const OWN_BAND: Readonly<Record<string, string>> = { walls: 'walls', openings: 'openings', items: 'items', stairs: 'stairs', labels: 'labels', shapes: 'shapes' }
+// Whether OFP fills an element's outline: a closed one with a fill.
+const fills = (core: JsonObject): boolean => isJsonObject(core.style) && core.style.fill !== undefined
+const isClosed = (core: JsonObject): boolean => core.kind === 'polygon' || (core.kind === 'ellipse' && !isArc(core)) || (core.kind === 'curve' && core.closed === true)
+
+// The band an element is drawn in when it states none: its list's, but for a shape that
+// is filled.
+const ownBand = (x: { list: string, core: JsonObject }): string => (x.list === 'shapes' && isClosed(x.core) && fills(x.core) ? 'filledShapes' : x.list)
 
 // SimpleDraw's layers, back to front: back lines, then items, stairs and texts,
 // then doors and windows, then front lines.
@@ -66,6 +72,12 @@ export interface Drawn {
   place: number
   // A staircase of several parts: each part, the first part first.
   parts?: DrawnPart[]
+  // One of the shapes, not a line: its outline's stroke, where it has one, and whether
+  // SimpleDraw fills it.
+  shape?: { outline: Vec[][], filled: boolean }
+  // The place of a grid's line or an arc's fill in its group, back to front, the shape
+  // itself being 0: the parts of one SimpleDraw element have its size and place.
+  part?: number
   // A wall or plain line of no width: the hairlines SimpleDraw draws it as.
   hairlines?: [Vec, Vec][]
 }
@@ -80,6 +92,8 @@ export interface DrawnSource {
   sd: JsonObject[]
   place: number
   places?: number[]
+  // For a grid's line or an arc's fill: its place in the group.
+  part?: number
 }
 
 const isNumber = (v: Json | undefined): v is number => typeof v === 'number' && Number.isFinite(v)
@@ -197,12 +211,26 @@ export function strokePieces (points: readonly Vec[], closed: boolean, width: nu
   return pieces
 }
 
-// The line a polyline, polygon or curve runs along, a curve as straight pieces; a polyline that ends where it starts is
-// joined there only when it is closed.
+// The line a shape's stroke runs along, a curve or an ellipse as straight pieces; a
+// polyline that ends where it starts is joined there only when it is closed.
 function strokePath (core: JsonObject): { points: Vec[], closed: boolean } {
+  if (core.kind === 'ellipse') return { points: ellipsePath(core, ELLIPSE_STEP), closed: !isArc(core) }
   if (core.kind === 'curve') return { points: flattened(core, CURVE_FLATNESS), closed: core.closed === true }
   const points = ((core.kind === 'polygon' ? core.outer : core.points) as Json[] | undefined ?? []).filter(isPoint)
   return { points, closed: core.kind === 'polygon' }
+}
+
+// The degrees of a drawn piece of an ellipse.
+const ELLIPSE_STEP = ARC_STEP / 2
+
+// One of SimpleDraw's shapes, or a line or fill beside it: its stroke, and with a fill the
+// whole of its body, out to the stroke's outer edge.
+function shapePieces (core: JsonObject): { pieces: Vec[][], outline: Vec[][] } {
+  const { points, closed } = strokePath(core)
+  const width = isJsonObject(core.style) ? widthOf(core.style.width) : 0
+  const outline = width > 0 ? strokePieces(points, closed, width) : []
+  if (!closed || !fills(core)) return { pieces: outline, outline }
+  return { pieces: [points, ...outline], outline }
 }
 
 // ---- Colours, as SimpleDraw ranks them ------------------------------------------------
@@ -260,7 +288,7 @@ export function drawnOf (sources: readonly DrawnSource[], walls: readonly Json[]
   const out: Drawn[] = []
   for (const s of sources) {
     const sd = s.sd[0]
-    const base = { list: s.list, index: s.index, core: s.core, place: s.place, dark: 0, hue: -1, colour: '#000000' }
+    const base = { list: s.list, index: s.index, core: s.core, place: s.place, dark: 0, hue: -1, colour: '#000000', ...(s.part !== undefined ? { part: s.part } : {}) }
     if (s.list === 'walls') {
       const j: JoinedWall | undefined = joined.get(s.core.id as string)
       if (j === undefined || firstWall.get(s.core.id as string) !== s.core) continue
@@ -268,9 +296,16 @@ export function drawnOf (sources: readonly DrawnSource[], walls: readonly Json[]
       const size = widthOf(sd.outsideWidth) + widthOf(sd.insideWidth)
       const hairline = size === 0 && isPoint(s.core.start) && isPoint(s.core.end) ? { hairlines: [[s.core.start, s.core.end]] as [Vec, Vec][] } : {}
       out.push({ ...base, pieces: triangles(j.body), layer: sd.displayLayer === 'front' ? FRONT : BACK, size, dark, hue, colour: wallColour(sd) ?? '#000000', ...hairline })
-    } else if (s.list === 'shapes') {
+    } else if (isShape(sd)) {
+      const area = s.list === 'areas' ? { kind: 'polygon', outer: (s.core.polygon as JsonObject).outer, ...(s.core.style !== undefined ? { style: s.core.style } : {}) } : s.core
+      // An outline the file gives no width has one in SimpleDraw, inside the shape's edge.
+      const stated = s.part !== undefined || s.list === 'items' || (isJsonObject(area.style) && area.style.width !== undefined)
+      const core = stated ? area : forwardShape(sd)?.core ?? area
+      const { pieces, outline } = s.list === 'items' ? { pieces: [footprint(sd) ?? []], outline: [] } : shapePieces(core)
+      out.push({ ...base, pieces, layer: ITEMS, size: shapeSize(sd), ...(s.list !== 'items' ? { shape: { outline: (s.part ?? 0) < 0 ? [] : outline, filled: fills(core) && isClosed(core) } } : {}) })
+    } else if (s.list === 'shapes' || s.list === 'areas') {
       // A curve, or a chain of plain lines, all of one style.
-      const { points, closed } = strokePath(s.core)
+      const { points, closed } = strokePath(s.list === 'areas' ? { kind: 'polygon', outer: (s.core.polygon as JsonObject).outer } : s.core)
       const { dark, hue } = rank(sd.color)
       const size = sd.type === 'curve' ? curveWidth(sd) : widthOf(sd.outsideWidth) + widthOf(sd.insideWidth)
       const line = { ...base, layer: sd.displayLayer === 'front' ? FRONT : BACK, size, dark, hue, colour: ofpColour(sd.color) ?? '#000000' }
@@ -417,10 +452,14 @@ function lengthInside (p: Vec, q: Vec, pieces: readonly Vec[][]): number {
 // a width has a gap there, so its body and the opening never share area.
 const cutFor = (o: Drawn, w: Drawn): boolean => o.list === 'openings' && w.list === 'walls' && w.hairlines === undefined && o.core.wall === w.core.id
 
+// Test only: how many pairs of outlines have been compared since a test last set it to 0.
+export const comparedPairs = { pairs: 0 }
+
 // Whether two outlines overlap: they share more than OVERLAP_AREA, or, where one is
 // a hairline (a line of no width), it runs inside the other. Two hairlines only
 // cross, and an opening never overlaps the wall it cuts.
 export function overlaps (a: Drawn, b: Drawn): boolean {
+  comparedPairs.pairs++
   if (cutFor(a, b) || cutFor(b, a)) return false
   const runsInside = (lines: readonly [Vec, Vec][], o: Drawn): boolean => lines.some(([p, q]) => lengthInside(p, q, o.pieces) > LENGTH_EPSILON)
   if (a.hairlines !== undefined && b.hairlines !== undefined) return false
@@ -453,7 +492,7 @@ function partInFront (a: Drawn, pa: DrawnPart, b: Drawn, pb: DrawnPart): boolean
     if (a.dark !== b.dark) return a.dark < b.dark
     if (a.hue !== b.hue) return a.hue < b.hue
   }
-  return pa.place > pb.place
+  return pa.place !== pb.place ? pa.place > pb.place : (a.part ?? 0) > (b.part ?? 0)
 }
 
 // SimpleDraw's verdicts on whether `a` is in front of `b`: one for each pair of
@@ -488,16 +527,24 @@ export function split (a: Drawn, b: Drawn): boolean {
 
 const bandOf = (d: Drawn): number => {
   const st = d.core.stacking
-  const b = isJsonObject(st) && typeof st.band === 'string' && BANDS.includes(st.band) ? st.band : OWN_BAND[d.list]
+  const b = isJsonObject(st) && typeof st.band === 'string' && BANDS.includes(st.band) ? st.band : ownBand(d)
   return BANDS.indexOf(b)
 }
 const orderOf = (d: Drawn): number => {
   const st = d.core.stacking
   return isJsonObject(st) && isNumber(st.order) ? st.order : 0
 }
-// OFP's plan area, to 0.001 m²: an item's width by depth, what a polygon or a closed
-// curve encloses, filled or not, and 0 for every other element here.
+// OFP's plan area, to 0.001 m²: an item's width by depth, what an area, a polygon, a whole
+// ellipse or a closed curve encloses, filled or not, less any holes, and 0 for every
+// other element here.
+const enclosed = (polygon: JsonObject): number => {
+  const ring = (r: Json | undefined): number => Math.abs(area((Array.isArray(r) ? r : []).filter(isPoint)))
+  return roundTo(ring(polygon.outer) - (Array.isArray(polygon.holes) ? polygon.holes : []).reduce<number>((sum, h) => sum + ring(h), 0), 3)
+}
 function ofpArea (x: { list: string, core: JsonObject }): number {
+  if (x.list === 'areas') return isJsonObject(x.core.polygon) ? enclosed(x.core.polygon) : 0
+  if (x.list === 'shapes' && x.core.kind === 'polygon') return enclosed(x.core)
+  if (x.list === 'shapes' && x.core.kind === 'ellipse') return isArc(x.core) ? 0 : roundTo(Math.PI * (x.core.radiusX as number) * (x.core.radiusY as number), 3)
   if (x.list === 'items' && isNumber(x.core.width) && isNumber(x.core.depth)) return roundTo(x.core.width * x.core.depth, 3)
   if (x.list === 'shapes') {
     const { points, closed } = strokePath(x.core)
@@ -511,7 +558,7 @@ function ofpArea (x: { list: string, core: JsonObject }): number {
 export function ofpDrawnFirst (a: { list: string, core: JsonObject }, b: { list: string, core: JsonObject }): number {
   const band = (x: { list: string, core: JsonObject }): number => {
     const st = x.core.stacking
-    return BANDS.indexOf(isJsonObject(st) && typeof st.band === 'string' && BANDS.includes(st.band) ? st.band : BANDS.includes(x.list) ? x.list : OWN_BAND[x.list])
+    return BANDS.indexOf(isJsonObject(st) && typeof st.band === 'string' && BANDS.includes(st.band) ? st.band : ownBand(x))
   }
   const order = (x: { core: JsonObject }): number => {
     const st = x.core.stacking
@@ -624,7 +671,7 @@ export function corrections (drawn: readonly Drawn[], pairs: readonly [number, n
   const out = new Map<number, JsonObject>()
   const set = (i: number, band: string | undefined, order: number): void => {
     const st: JsonObject = {}
-    if (band !== undefined && band !== OWN_BAND[drawn[i].list]) st.band = band
+    if (band !== undefined && band !== ownBand(drawn[i])) st.band = band
     if (order !== 0) st.order = order
     if (Object.keys(st).length > 0) out.set(i, st)
   }
@@ -635,7 +682,9 @@ export function corrections (drawn: readonly Drawn[], pairs: readonly [number, n
     const overlapping = (l: number, also: (i: number, j: number) => boolean): number[] => inLayer(l).filter(i =>
       g.pairs.some(([x, y]) => (x === i || y === i) && drawn[x === i ? y : x].layer === l && also(i, x === i ? y : x)))
     const items = [...inLayer(ITEMS), ...inLayer(OPENINGS)]
-    rank(items).forEach((i, k) => set(i, 'items', k))
+    // Elements all of one band need only their order in it.
+    const together = items.length === g.members.length && items.every(i => ownBand(drawn[i]) === ownBand(drawn[items[0]]))
+    rank(items).forEach((i, k) => set(i, together ? undefined : 'items', k))
     const inBand = (layer: number, band: string | undefined): void => {
       const others = new Set(overlapping(layer, (i, j) => drawn[i].colour !== drawn[j].colour))
       for (const i of inLayer(layer)) if (!others.has(i)) set(i, band, 0)
@@ -656,4 +705,18 @@ export function disagreeing (drawn: readonly Drawn[], pairs: readonly [number, n
     out.add(j)
   }
   return [...out].sort((a, b) => a - b)
+}
+
+// Where a shape's fill lies over another shape of nearly its size, SimpleDraw draws the
+// outline of the one behind across that fill, which lies FILL_DEPTH behind its own
+// outline; OFP draws each shape whole. Each such pair of `pairs`, the shape behind first.
+export function outlinesOverFills (drawn: readonly Drawn[], pairs: readonly [number, number][]): [number, number][] {
+  const out: [number, number][] = []
+  for (const pair of pairs) {
+    const [front, back] = sdInFront(drawn[pair[0]], drawn[pair[1]]) ? pair : [pair[1], pair[0]]
+    const [f, b] = [drawn[front], drawn[back]]
+    if (f.shape?.filled !== true || b.shape === undefined || f.place === b.place) continue
+    if (depth(b.size) - depth(f.size) < FILL_DEPTH && sharedArea(b.shape.outline, f.pieces) > OVERLAP_AREA) out.push([back, front])
+  }
+  return out
 }

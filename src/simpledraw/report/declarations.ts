@@ -18,14 +18,15 @@
 import { valueAt } from '../../util/diff.ts'
 import { isJsonObject, jsonEqual, type Json, type JsonObject } from '../../util/json.ts'
 import { lineTracks } from '../kinds.ts'
-import { otherDashLength } from '../sections/lines.ts'
-import { colourFunction, colourKey } from '../colour.ts'
+import { dashOf, otherDashLength } from '../sections/lines.ts'
+import { SHAPE_TYPES, arcOf, isFilled } from '../sections/shapes.ts'
+import { colourFunction, colourKey, ofpColour } from '../colour.ts'
 import { roundAngle } from '../../util/round.ts'
 import { isElementArray } from '../load.ts'
 import { atNegativePosition, minLeaves, windowInset } from '../sections/openings.ts'
 import { widthOf } from '../sections/walls.ts'
 import { curveWidth, widthsDiffer } from '../sections/curves.ts'
-import { HOOD_MAX_BASE, PRIMARY_SLOT, UNIT_MIN_HEIGHT, chairsOf, drawnAtFixedHeight, drawnDifferently, mayBeSlot, unitCoreHeight } from '../sections/items.ts'
+import { HOOD_MAX_BASE, PRIMARY_SLOT, UNIT_MIN_HEIGHT, chairsOf, drawnAtFixedHeight, drawnDifferently, isUnknownType, mayBeSlot, unitCoreHeight } from '../sections/items.ts'
 import { ITEM_DEFAULT_TOLERANCE, LENGTH_EPSILON } from '../constants.ts'
 import { footprintOf, sameFootprint, treadsOf } from '../sections/stairs.ts'
 import { HEADER_DETAIL_COLOURS } from '../sections/envelope.ts'
@@ -118,7 +119,6 @@ const isCurve = (e: EntryFacts): boolean => e.list === 'curves'
 const itemType = (e: EntryFacts): string | undefined => str(e.original.itemType)
 const isLineItem = (e: EntryFacts, t?: string): boolean => e.list === 'lineItems' && (t === undefined || itemType(e) === t)
 const isItem = (e: EntryFacts, ...types: string[]): boolean => e.list === 'items' && (types.length === 0 || types.includes(itemType(e) ?? ''))
-const SHAPE_TYPES = ['oblong', 'ellipse', 'grid', 'trapezoid']
 const isShape = (e: EntryFacts): boolean => isItem(e, ...SHAPE_TYPES)
 const isText = (e: EntryFacts): boolean => e.list === 'texts'
 const isElectrical = (e: EntryFacts): boolean => e.list === 'items' && (itemType(e) ?? '').startsWith('electrical')
@@ -401,6 +401,23 @@ const compassesDisagree = (file: JsonObject): boolean => {
   }))
 }
 
+const atLeastZero = (v: Json | undefined): boolean => v === undefined || (typeof v === 'number' && v >= 0)
+// A colour core holds whole: one with an alpha loses it.
+const carriedColour = (v: Json | undefined): boolean => v === undefined || ofpColour(v) === colourKey(v)
+
+// Whether a grid's key is one its lines in core are drawn from, with a value the app is
+// known to read. While it has inner lines of its own, what they leave out is taken from
+// the outline, which nobody has said.
+function gridKeyDrawn (e: EntryFacts): boolean {
+  const v = attrOf(e.loaded, attr(e)[0])
+  if (keyIs(e, 'columns', 'rows')) return typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 100
+  if (keyIs(e, 'differentInnerLines')) return v === undefined || typeof v === 'boolean'
+  if (attrOf(e.loaded, 'differentInnerLines') !== true) return false
+  if (keyIs(e, 'innerLineWidth')) return typeof v === 'number' && v >= 0
+  if (keyIs(e, 'innerStrokeColor')) return v !== undefined && carriedColour(v)
+  return keyIs(e, 'innerStrokeStyle') && (v === 'solid' || (typeof v === 'string' && dashOf(v) === v))
+}
+
 // ---- The header ---------------------------------------------------------------------
 
 const HEADER_EDITOR = ['versionDescription', 'mode', 'drawingOrigin', 'legacyText', 'formatVersion', 'precisionZoomDifference', 'gridOpacity', 'pointSize', 'drawingVR', 'exportSettings']
@@ -470,7 +487,7 @@ export const DECLARATIONS: readonly Declaration[] = [
     sameValue(e, { outsideWidth: 0, insideWidth: 0, strokeStyle: 'solid' }) ? notListed(SAME_VALUE) : undefined)),
   // A colour that names the rebuilt one in another case or form.
   row('colour/same-value', when(e => (isPlainLine(e) || isCurve(e) || isShape(e)) && keyIs(e, 'color', 'strokeColor', 'fillColor'), e =>
-    sameValue(e) ? notListed(SAME_VALUE) : undefined)),
+    sameValue(e, { strokeColor: '#000000', fillColor: '#888888' }) ? notListed(SAME_VALUE) : undefined)),
   row('line-ends', when(e => (isPlainLine(e) || isCurve(e)) && keyIs(e, 'startEnding', 'endEnding', 'endingSize', 'endingAspect'), e =>
     hasEnding(e) ? kind('line ends') : notListed(NOT_READ)), 'line ends'),
   row('line/measure-to-line', when(e => isPlainLine(e) && keyIs(e, 'measureToLine'), notListed('it changes only interval and gap figures, which the measurement figures kind tests'))),
@@ -529,8 +546,8 @@ export const DECLARATIONS: readonly Declaration[] = [
     (e.path[0] === 'attachment' && (['deps', 'follows'].includes(e.path[1]) || (e.path[1] === 'kind' && centreOffset(e))))), notListed(SAME_ENCODING))),
   row('text/attachment-not-read', when(e => isText(e) && e.path[0] === 'attachment' && isJsonObject(e.loaded.attachment) && !centreOffset(e), notListed(NOT_READ))),
   row('text/colour', when(e => isText(e) && keyIs(e, 'color'), e => (sameValue(e, { color: 'black' }) ? notListed(SAME_VALUE) : undefined))),
-  row('item/unknown-type', when(e => isItem(e) && keyIs(e, 'itemType'), kind('unknown items')), 'unknown items'),
-  row('item/colours-3d', when(e => isItem(e) && attr(e)[0] === 'colors3d', e => {
+  row('item/unknown-type', when(e => isItem(e) && keyIs(e, 'itemType') && isUnknownType(itemType(e)), kind('unknown items')), 'unknown items'),
+  row('item/colours-3d', when(e => isItem(e) && !isShape(e) && attr(e)[0] === 'colors3d', e => {
     const slot = attr(e)[1]
     // A staircase's treads are its core tread finish, and it draws no other slot.
     if (isItem(e, 'staircase')) {
@@ -580,16 +597,34 @@ export const DECLARATIONS: readonly Declaration[] = [
 
   // Shapes.
   row('shape/no-outline', when(e => isShape(e) && keyIs(e, 'lineWidth'), e => (attrOf(e.loaded, 'lineWidth') === 0 ? kind('no outline') : undefined)), 'no outline'),
+  // Core's outline is worked out from them, each corner rounded.
+  row('shape/box', when(e => isShape(e) && !isItem(e, 'ellipse') && keyIs(e, 'x', 'y', 'angle', 'width', 'length'), notListed(SAME_ENCODING))),
+  row('shape/same-value', when(e => isShape(e) && keyIs(e, 'strokeStyle', 'outlinePosition', 'cornerRadius', 'topOffset'), e =>
+    sameValue(e, { strokeStyle: 'solid', outlinePosition: 'inside', cornerRadius: 0, topOffset: 0 }) ? notListed(SAME_VALUE) : undefined)),
   row('shape/not-read', when(e => isShape(e) && (
-    (keyIs(e, 'strokeColor', 'strokeStyle') && attrOf(e.loaded, 'lineWidth') === 0) ||
+    (keyIs(e, 'strokeColor', 'strokeStyle', 'dashScale') && attrOf(e.loaded, 'lineWidth') === 0) ||
     (keyIs(e, 'fillColor') && !((attrOf(e.loaded, 'fillOpacity') as number) > 0)) ||
     (keyIs(e, 'fillOpacity') && (stored(e) as number) > 0 && (stored(e) as number) < 1)), notListed(`${NOT_READ} (fill opacity is a switch)`))),
-  row('ellipse/outline', when(e => isItem(e, 'ellipse') && keyIs(e, 'outlinePosition', 'width', 'length'), notListed(SAME_ENCODING))),
-  row('shape/corner-radius', when(e => isShape(e) && keyIs(e, 'cornerRadius'), notListed(SAME_ENCODING))),
-  row('grid/lines', when(e => isItem(e, 'grid') && keyIs(e, 'columns', 'rows', 'differentInnerLines', 'innerLineWidth', 'innerStrokeColor', 'innerStrokeStyle'), notListed(`${ELSEWHERE}: the grid's lines`))),
-  row('grid/inner-dash-scale', when(e => isItem(e, 'grid') && keyIs(e, 'innerDashScale'), kind('dash lengths')), 'dash lengths'),
-  row('arc/fill', when(e => isItem(e, 'ellipse') && keyIs(e, 'fillColor', 'fillOpacity'), notListed(`${ELSEWHERE}: the fill polygon`))),
-  row('trapezoid/form', when(e => isItem(e, 'trapezoid') && keyIs(e, 'form', 'topWidth', 'topOffset', 'symmetric'), notListed(SAME_ENCODING))),
+  row('ellipse/outline', when(e => isItem(e, 'ellipse') && (keyIs(e, 'width', 'length') ||
+    (keyIs(e, 'outlinePosition') && [undefined, 'inside', 'centered', 'outside'].includes(attrOf(e.loaded, 'outlinePosition') as string | undefined))), notListed(SAME_ENCODING))),
+  // A sweep of 0, or of a whole turn or more, is the whole ellipse, wherever it starts.
+  row('ellipse/whole', when(e => isItem(e, 'ellipse') && keyIs(e, ...ARC_ANGLES), e =>
+    ARC_ANGLES.every(k => typeof attrOf(e.loaded, k) === 'number') && arcOf(e.loaded) === undefined ? notListed(SAME_VALUE) : undefined)),
+  row('shape/corner-radius', when(e => isItem(e, 'oblong') && keyIs(e, 'cornerRadius') && atLeastZero(attrOf(e.loaded, 'cornerRadius')), notListed(SAME_ENCODING))),
+  // The rebuild writes a rectangle, which the grid's lines lie on.
+  row('grid/type', when(e => isItem(e, 'grid') && keyIs(e, 'itemType', 'cornerRadius') && e.rebuilt?.itemType === 'oblong', e =>
+    e.path[0] === 'itemType' || stored(e) === undefined ? notListed(`${ELSEWHERE}: the grid's lines`) : undefined)),
+  row('grid/lines', when(e => isItem(e, 'grid') && gridKeyDrawn(e), notListed(`${ELSEWHERE}: the grid's lines`))),
+  // The keys of its own inner lines are not read while it has none.
+  row('grid/inner-not-read', when(e => isItem(e, 'grid') && attrOf(e.loaded, 'differentInnerLines') !== true && keyIs(e, 'innerLineWidth', 'innerStrokeColor', 'innerStrokeStyle', 'innerDashScale'), notListed(NOT_READ))),
+  row('grid/inner-dash-scale', when(e => isItem(e, 'grid') && keyIs(e, 'innerDashScale') && attrOf(e.loaded, 'differentInnerLines') === true, e =>
+    otherDashLength(attrOf(e.loaded, 'innerStrokeStyle'), attrOf(e.loaded, 'innerDashScale')) && !(attrOf(e.loaded, 'innerLineWidth') === 0) ? kind('dash lengths') : notListed(SAME_VALUE)), 'dash lengths'),
+  row('arc/fill', when(e => isItem(e, 'ellipse') && arcOf(e.loaded) !== undefined && isFilled(e.loaded) && ofpColour(attrOf(e.loaded, 'fillColor') ?? '#888888') !== undefined &&
+    (keyIs(e, 'fillOpacity') || (keyIs(e, 'fillColor') && carriedColour(attrOf(e.loaded, 'fillColor')))), notListed(`${ELSEWHERE}: the fill polygon`))),
+  row('trapezoid/form', when(e => isItem(e, 'trapezoid') && ((keyIs(e, 'itemType') && e.rebuilt?.itemType === 'oblong') || (keyIs(e, 'cornerRadius') && stored(e) === undefined) ||
+    (keyIs(e, 'form') && stored(e) !== undefined) || keyIs(e, 'topWidth') ||
+    (keyIs(e, 'topOffset') && [undefined, 'number'].includes(typeof (stored(e) ?? 0))) || (keyIs(e, 'symmetric') && [undefined, true, false].includes(stored(e) as boolean | undefined))), notListed(SAME_ENCODING))),
+  row('shape/no-3d', when(e => isShape(e) && keyIs(e, 'height', 'base', 'colors3d', 'boards', 'drawers'), notListed(`${NOT_READ}: a shape has no 3D`))),
 
   // Compasses, scale bars, electrical symbols.
   row('compass/angle', when(e => isItem(e, 'compassRose') && keyIs(e, 'angle'), e =>
