@@ -13,9 +13,12 @@ import { Inflate, zipSync, type Zippable } from 'fflate'
 export class ZipRefused extends Error {}
 
 export const MIB = 1024 * 1024
-export interface ArchiveLimits { bytes: number, entries: number }
+// `advice`, where given, follows a refusal for being over either limit.
+export interface ArchiveLimits { bytes: number, entries: number, advice?: string }
 export const PACKAGE_LIMITS: ArchiveLimits = { bytes: 256 * MIB, entries: 1_000 }
-export const DOWNLOAD_LIMITS: ArchiveLimits = { bytes: 2048 * MIB, entries: 20_000 }
+// A SimpleDraw data download holds every version of every drawing, and every picture, so an
+// honest one may be over these.
+export const DOWNLOAD_LIMITS: ArchiveLimits = { bytes: 2048 * MIB, entries: 20_000, advice: '. If it is a SimpleDraw data download, export fewer drawings at a time and convert each download' }
 // The most a package's files may come to when read, or one drawing's in a download with
 // its pictures.
 export const MAX_READ_BYTES = 200 * MIB
@@ -49,6 +52,8 @@ interface Entry {
 }
 
 const DAMAGED = 'it is damaged, or not a zip at all'
+const overSize = (limits: ArchiveLimits): ZipRefused => new ZipRefused(`it is over ${limits.bytes / MIB} MiB, the most this converter reads in one zip${limits.advice ?? ''}`)
+const overCount = (limits: ArchiveLimits): ZipRefused => new ZipRefused(`it holds over ${limits.entries} entries, the most this converter reads in one zip${limits.advice ?? ''}`)
 
 // Whether a file starts as a zip does: with an entry, or, when empty, with its end record.
 export function startsAsZip (file: string): boolean {
@@ -62,13 +67,17 @@ export function startsAsZip (file: string): boolean {
   } finally { fs.closeSync(fd) }
 }
 
+// The characters of code page 437 from 0x80, in which zip's format has a name that does not
+// say it is UTF-8; below 0x80 it is ASCII.
+const CP437 = '\u00c7\u00fc\u00e9\u00e2\u00e4\u00e0\u00e5\u00e7\u00ea\u00eb\u00e8\u00ef\u00ee\u00ec\u00c4\u00c5\u00c9\u00e6\u00c6\u00f4\u00f6\u00f2\u00fb\u00f9\u00ff\u00d6\u00dc\u00a2\u00a3\u00a5\u20a7\u0192\u00e1\u00ed\u00f3\u00fa\u00f1\u00d1\u00aa\u00ba\u00bf\u2310\u00ac\u00bd\u00bc\u00a1\u00ab\u00bb\u2591\u2592\u2593\u2502\u2524\u2561\u2562\u2556\u2555\u2563\u2551\u2557\u255d\u255c\u255b\u2510\u2514\u2534\u252c\u251c\u2500\u253c\u255e\u255f\u255a\u2554\u2569\u2566\u2560\u2550\u256c\u2567\u2568\u2564\u2565\u2559\u2558\u2552\u2553\u256b\u256a\u2518\u250c\u2588\u2584\u258c\u2590\u2580\u03b1\u00df\u0393\u03c0\u03a3\u03c3\u00b5\u03c4\u03a6\u0398\u03a9\u03b4\u221e\u03c6\u03b5\u2229\u2261\u00b1\u2265\u2264\u2320\u2321\u00f7\u2248\u00b0\u2219\u00b7\u221a\u207f\u00b2\u25a0\u00a0'
+
 // A name as text. Writers that forget to say a name is UTF-8 are common, so one that reads
-// as UTF-8 is; any other is read a byte a character.
-function nameOf (raw: Buffer): string {
+// as UTF-8 is; any other is read as code page 437, as the format says.
+export function nameOf (raw: Buffer): string {
   try {
     return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(raw)
   } catch {
-    return raw.toString('latin1')
+    return raw.toString('latin1').replace(/[\u0080-\u00ff]/g, c => CP437[c.charCodeAt(0) - 0x80])
   }
 }
 
@@ -84,7 +93,7 @@ export class ZipFile {
     this.fd = fs.openSync(file, 'r')
     try {
       this.bytes = fs.fstatSync(this.fd).size
-      if (this.bytes > limits.bytes) throw new ZipRefused(`it is over ${limits.bytes / MIB} MiB, the most this converter reads`)
+      if (this.bytes > limits.bytes) throw overSize(limits)
       this.entries = this.directory(limits)
     } catch (e) {
       this.close()
@@ -98,8 +107,8 @@ export class ZipFile {
 
   // Refuses an archive over limits closer than those it was opened with.
   within (limits: ArchiveLimits): void {
-    if (this.bytes > limits.bytes) throw new ZipRefused(`it is over ${limits.bytes / MIB} MiB, the most this converter reads`)
-    if (this.entries.size > limits.entries) throw new ZipRefused(`it holds over ${limits.entries} entries, the most this converter reads`)
+    if (this.bytes > limits.bytes) throw overSize(limits)
+    if (this.entries.size > limits.entries) throw overCount(limits)
   }
 
   private at (position: number, length: number): Buffer {
@@ -125,7 +134,7 @@ export class ZipFile {
     if (count === FULL_16 || size === FULL_32 || start === FULL_32) throw new ZipRefused('it is a zip64 archive, which this converter does not read')
     if (tail.readUInt16LE(end + 4) !== 0 || tail.readUInt16LE(end + 6) !== 0 || tail.readUInt16LE(end + 8) !== count) throw new ZipRefused('it is one part of an archive in several')
     if (start + size > this.bytes - tailBytes + end) throw new ZipRefused(DAMAGED)
-    if (count > limits.entries) throw new ZipRefused(`it holds over ${limits.entries} entries, the most this converter reads`)
+    if (count > limits.entries) throw overCount(limits)
     if (size > MAX_DIRECTORY_BYTES) throw new ZipRefused(DAMAGED)
 
     const dir = this.at(start, size)

@@ -44,7 +44,7 @@ export function parseOfp (input: string | Uint8Array): JsonObject {
     const text = typeof input === 'string' ? input : new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(input)
     doc = JSON.parse(text.startsWith(BOM) ? text.slice(1) : text) as Json
   } catch (e) {
-    throw new OfpRefusedError(`the data is not JSON (${(e as Error).message})`, { kind: 'not-json' })
+    throw new OfpRefusedError('the data is not JSON', { kind: 'not-json' })
   }
   if (!isJsonObject(doc)) throw new OfpRefusedError('the data is not a JSON object', { kind: 'not-an-object', is: whatJson(doc) })
   checkDepth(doc)
