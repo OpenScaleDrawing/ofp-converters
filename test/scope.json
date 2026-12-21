@@ -158,7 +158,8 @@
     "from": 15
   },
   "browser/no-zip-code": {
-    "from": 20
+    "from": 20,
+    "min": 1
   },
   "browser/runs-without-node": {
     "from": 15
