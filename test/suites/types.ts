@@ -2,7 +2,10 @@
 // A generator upgrade or a schema change that loses the element types' named
 // properties fails here, loudly, rather than leaving every property `unknown`.
 
-import { check, fail, type Case, type SuiteContext } from '../lib/case.ts'
+import { spawnSync } from 'node:child_process'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { DidNotRun, check, fail, type Case, type SuiteContext } from '../lib/case.ts'
 import { TYPES_PATH, generateSchemaTypes } from '../../tools/gen-types.ts'
 
 const NAMED = ['Wall', 'Opening', 'Item', 'Label', 'Dimension', 'Stair']
@@ -44,6 +47,22 @@ export default function suite (_s: SuiteContext): Case[] {
           if (!body.some(l => /^ {2}[A-Za-z_$][\w$]*\??: /.test(l))) problems.push(`${name} has no named property`)
         }
         if (problems.length) fail(problems.join('; '))
+      }
+    },
+    {
+      // The library's source compiles with the browser's types alone, so nothing it
+      // reaches uses Node. `npm run typecheck` does the same; the gate runs only checks.
+      id: 'types/browser',
+      run (c) {
+        const tsc = fileURLToPath(import.meta.resolve('typescript/lib/tsc.js'))
+        const config = path.join(c.root, 'tsconfig.browser.json')
+        const r = spawnSync(process.execPath, [tsc, '-p', config, '--listFilesOnly'], { cwd: c.root, encoding: 'utf8' })
+        const files = r.stdout?.split('\n').filter(f => /\/src\/(?!.*node_modules)/.test(f.replaceAll('\\', '/')) && !f.includes('node_modules')) ?? []
+        if (r.status !== 0 || files.length === 0) throw new DidNotRun(`tsc lists no source files for ${path.basename(config)}: ${r.stdout}${r.stderr}`)
+        const t = spawnSync(process.execPath, [tsc, '-p', config], { cwd: c.root, encoding: 'utf8' })
+        if (t.error || t.status === null) throw new DidNotRun(`tsc did not finish: ${t.error?.message ?? String(t.signal)}`)
+        check(t.status === 0, `tsc -p ${path.basename(config)}: ${t.stdout.trim()}`)
+        c.count(files.length)
       }
     }
   ]

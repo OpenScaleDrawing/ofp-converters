@@ -6052,6 +6052,11 @@
   "tools/preview/input-forms": {
     "from": 15
   },
+  "types/browser": {
+    "from": 1,
+    "min": 30,
+    "suite": "slow"
+  },
   "types/current": {
     "from": 2
   },

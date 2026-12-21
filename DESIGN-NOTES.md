@@ -1253,7 +1253,8 @@ file anywhere. Nothing under `src/` outside `cli/` imports a Node module:
 
 `npm run typecheck` also checks `src/` outside `cli/` with no Node types and the
 browser's library (`tsconfig.browser.json`), so a Node global on any path fails it,
-run or not. `browser/runs-without-node` bundles `src/index.ts` for the browser
+run or not (`types/browser` does the same in the slow suite, so the gate sees it).
+`browser/runs-without-node` bundles `src/index.ts` for the browser
 with esbuild, so a Node import fails the build, and runs the bundle in a `node:vm`
 context holding nothing but the language and `TextEncoder`, `TextDecoder`, `console`
 and `structuredClone`. Its outputs must equal the same conversions run in Node, byte
