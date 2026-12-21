@@ -16,8 +16,9 @@ import type { ById } from '../residue.ts'
 import { namesAView } from '../import/not-carried.ts'
 import { canvasViewOf } from '../sections/envelope.ts'
 import { DECLARATIONS, chairsOf, type Declaration, type EntryFacts } from './declarations.ts'
-import { EXPORT_SECTIONS, IMPORT_SECTIONS, REFUSED_SECTION, baseName, counted, type Report, type ReportLine } from './format.ts'
+import { BEST_EFFORT_SECTION, EXPORT_SECTIONS, IMPORT_SECTIONS, REFUSED_SECTION, baseName, counted, type Report, type ReportLine } from './format.ts'
 import { CATCH_ALL, HEADER_ID, KEPT_KEYS, KEPT_KINDS, LOST_ATTACHMENTS, LOST_DROPPED, LOST_UNDRAWN } from './kinds-export.ts'
+import { BEST_EFFORT_CHANGED_KEYS, BEST_EFFORT_KEYS, BEST_EFFORT_KINDS } from './kinds-best-effort.ts'
 import { IMPORT_KIND, IMPORT_KINDS, NOUNS, type ImportKind } from './kinds-import.ts'
 import { tooLarge, tooManyPoints } from '../limits.ts'
 
@@ -90,6 +91,9 @@ export interface ExportFacts {
   // The drawing's 3D style colours counted under 3D detail (HEADER_DETAIL_COLOURS),
   // when the header is; the floor colour alone if not given.
   headerColours?: readonly string[]
+  // A best-effort export, whose report has a third section for what changed where
+  // a join to a wall kept whole is left out.
+  bestEffort?: boolean
 }
 
 // What the report calls each of the drawing's 3D style colours it lists.
@@ -126,29 +130,38 @@ export function crossCheck (entries: readonly EntryFacts[], listed: Listed, decl
 }
 
 export function exportReport (facts: ExportFacts, names: { input: string, output: string }, declarations: readonly Declaration[] = DECLARATIONS): Report {
-  for (const k of facts.listed.keys()) if ((!KEPT_KEYS.has(k) && k !== LOST_UNDRAWN.key) || k === CATCH_ALL) throw new ReportError(`a forward rule counted elements under ${k}, which the report does not have`)
+  for (const k of facts.listed.keys()) if ((!KEPT_KEYS.has(k) && !BEST_EFFORT_KEYS.has(k) && k !== LOST_UNDRAWN.key) || k === CATCH_ALL) throw new ReportError(`a forward rule counted elements under ${k}, which the report does not have`)
   const data = isJsonObject(facts.original.data) ? facts.original.data : {}
   const sorted = sortBy(ranks(data, ELEMENT_ARRAYS))
   const order = (ids: Iterable<string>): string[] => sorted([...new Set(ids)].map(id => ({ id })))
   const items = new Map((Array.isArray(data.items) ? data.items : []).filter(isJsonObject).map(el => [el.id, el]))
   const lost: ReportLine[] = []
+  const lostKeys: string[] = []
   if (facts.removed.length > 0) {
     const ids = order(facts.removed.map(r => r.id))
     lost.push({ text: counted(ids.length, LOST_DROPPED.one, LOST_DROPPED.many), ids })
+    lostKeys.push(LOST_DROPPED.key)
   }
   if (facts.attachmentsRemoved.length > 0) {
     const ids = order(facts.attachmentsRemoved)
     lost.push({ text: counted(ids.length, LOST_ATTACHMENTS.one, LOST_ATTACHMENTS.many), ids })
+    lostKeys.push(LOST_ATTACHMENTS.key)
   }
   const undrawn = facts.listed.get(LOST_UNDRAWN.key)
   if (undrawn !== undefined && undrawn.size > 0) {
     const ids = order(undrawn)
     lost.push({ text: counted(ids.length, LOST_UNDRAWN.one, LOST_UNDRAWN.many), ids })
+    lostKeys.push(LOST_UNDRAWN.key)
   }
 
   const catchAll = crossCheck(facts.entries, facts.listed, declarations)
   const kept: ReportLine[] = []
-  for (const k of KEPT_KINDS) {
+  const keptKeys: string[] = []
+  const keptFileLevel: boolean[] = []
+  const changed: ReportLine[] = []
+  const changedKeys: string[] = []
+  const changedFileLevel: boolean[] = []
+  for (const k of [...KEPT_KINDS, ...BEST_EFFORT_KINDS]) {
     const counted_ = k.key === CATCH_ALL ? catchAll : facts.listed.get(k.key) ?? new Set<string>()
     let ids = order(counted_)
     let suffix = ''
@@ -157,6 +170,8 @@ export function exportReport (facts: ExportFacts, names: { input: string, output
       const phrase = headerColourPhrase(facts.headerColours ?? ['floorColor'])
       if (ids.length === 0) {
         kept.push({ text: `The drawing's ${phrase} (3D detail)` })
+        keptKeys.push(k.key)
+        keptFileLevel.push(false)
         continue
       }
       suffix = ` and the ${phrase}`
@@ -166,14 +181,24 @@ export function exportReport (facts: ExportFacts, names: { input: string, output
       const m = ids.reduce((sum, id) => sum + chairsOf(items.get(id) ?? {}), 0)
       suffix = ` (${counted(m, 'chair', 'chairs')})`
     }
-    kept.push({ text: counted(ids.length, k.one, k.many) + suffix, ids })
+    const [lines, keys, fileLevel] = BEST_EFFORT_CHANGED_KEYS.has(k.key) ? [changed, changedKeys, changedFileLevel] : [kept, keptKeys, keptFileLevel]
+    lines.push({ text: counted(ids.length, k.one, k.many) + suffix, ids })
+    keys.push(k.key)
+    fileLevel.push(k.key === '3D detail' && suffix !== '')
   }
+  if (changed.length > 0 && facts.bestEffort !== true) throw new ReportError(`elements were listed under ${changedKeys.join(', ')} outside a best-effort export`)
   return {
     direction: 'export',
     input: baseName(names.input),
     output: baseName(names.output),
     opening: [],
-    sections: [{ title: EXPORT_SECTIONS[0], lines: lost }, { title: EXPORT_SECTIONS[1], lines: kept }]
+    sections: [
+      { title: EXPORT_SECTIONS[0], lines: lost, keys: lostKeys, fileLevel: lost.map(() => false) },
+      { title: EXPORT_SECTIONS[1], lines: kept, keys: keptKeys, fileLevel: keptFileLevel },
+      // Only when something is in it, so that on a file the default path converts,
+      // best effort writes the default path's report.
+      ...(changed.length > 0 ? [{ title: BEST_EFFORT_SECTION, lines: changed, keys: changedKeys, fileLevel: changedFileLevel }] : [])
+    ]
   }
 }
 
@@ -196,7 +221,7 @@ export function refusedExportReport (refusal: ExportRefusal, names: { input: str
     input: baseName(names.input),
     output: baseName(names.output),
     opening: [],
-    sections: [{ title: REFUSED_SECTION, lines: [{ text: `${text}; no OFP file was written` }] }]
+    sections: [{ title: REFUSED_SECTION, lines: [{ text: `${text}; no OFP file was written` }], keys: [`refused/${refusal.kind}`], fileLevel: [false] }]
   }
 }
 
@@ -455,13 +480,18 @@ export function importSections (all: readonly Found[], order: (refs: Iterable<Re
     const kind = IMPORT_KIND.get(f.key)
     if (kind === undefined || kind.section === REFUSED_SECTION) throw new ReportError(`the report has no line for ${f.key}`)
   }
-  const sections = new Map<string, ReportLine[]>(IMPORT_SECTIONS.map(s => [s, []]))
+  const sections = new Map<string, { lines: ReportLine[], keys: string[] }>(IMPORT_SECTIONS.map(s => [s, { lines: [], keys: [] }]))
+  const push = (kind: ImportKind, line: ReportLine): void => {
+    const s = sections.get(kind.section)!
+    s.lines.push(line)
+    s.keys.push(kind.key)
+  }
   for (const kind of IMPORT_KINDS) {
     if (kind.section === REFUSED_SECTION) continue
     const mine = all.filter(f => f.key === kind.key)
     if (mine.length === 0) continue
     if (kind.line !== undefined) {
-      for (const f of mine) sections.get(kind.section)!.push(lineOf(kind, { ...f, ids: f.ids.map(r => r.id) }))
+      for (const f of mine) push(kind, lineOf(kind, { ...f, ids: f.ids.map(r => r.id) }))
       continue
     }
     const groups = new Map<string, { ids: Ref[], count: number, list?: string, detail?: string }>()
@@ -475,10 +505,10 @@ export function importSections (all: readonly Found[], order: (refs: Iterable<Re
     const listRank = (l: string | undefined): number => (l === undefined ? -1 : OFP_LIST_ORDER.indexOf(l))
     for (const g of [...groups.values()].sort((a, b) => listRank(a.list) - listRank(b.list))) {
       const ids = order(g.ids)
-      sections.get(kind.section)!.push(lineOf(kind, { ids, count: g.count, list: g.list, detail: g.detail }))
+      push(kind, lineOf(kind, { ids, count: g.count, list: g.list, detail: g.detail }))
     }
   }
-  return IMPORT_SECTIONS.map(title => ({ title, lines: sections.get(title)! }))
+  return IMPORT_SECTIONS.map(title => ({ title, ...sections.get(title)! }))
 }
 
 export const canvasFromViewLine = (view: string): string => `Canvas taken from the file's ${view} view`
@@ -517,6 +547,6 @@ export function refusedImportReport (refusal: ImportRefusal, names: { input: str
     input: baseName(names.input),
     output: baseName(names.output),
     opening: [],
-    sections: [{ title: REFUSED_SECTION, lines: [{ text }] }]
+    sections: [{ title: REFUSED_SECTION, lines: [{ text }], keys: [`refused/${refusal.kind}`] }]
   }
 }

@@ -65,8 +65,10 @@ export interface Joins {
   // A wall as SimpleDraw draws it, by id: its reference ends and widths, and its
   // body's four corners (start left, end left, end right, start right), each end
   // cut square or mitred to the one other line sharing its point. Undefined for a
-  // line that is no wall or has no length.
-  body: (id: string) => WallBody | undefined
+  // line that is no wall or has no length. With `apart`, an end at a corner of two
+  // ends that share no point is cut as a shared point's is, which is how SimpleDraw's
+  // pictures show it; without it, such an end is square.
+  body: (id: string, options?: { apart?: boolean }) => WallBody | undefined
 }
 
 export interface WallBody { start: Vec, end: Vec, left: number, right: number, corners: Vec[] }
@@ -266,6 +268,8 @@ export function wallJoins (file: JsonObject): Joins {
 
   // Ends shared with exactly one other line, and ends no other line shares.
   const pairs = new Set<string>()
+  // The other end of each corner of two ends that share no point, by `<wall id>:<end>`.
+  const apart = new Map<string, { line: Line, end: End }>()
   const unshared: { w: Line, e: End }[] = []
   for (const w of walls) {
     for (const e of ENDS) {
@@ -342,6 +346,8 @@ export function wallJoins (file: JsonObject): Joins {
     if (pairs.has(key)) continue
     pairs.add(key)
     corner(w, e, o.l, o.e)
+    apart.set(`${w.id}:${e}`, { line: o.l, end: o.e })
+    apart.set(`${o.l.id}:${o.e}`, { line: w, end: e })
     if (e === o.e || Math.abs(dot(w.dir!, o.l.dir!)) > ANGLE_EPSILON) { corners.add(w.id); corners.add(o.l.id) }
   }
 
@@ -350,12 +356,12 @@ export function wallJoins (file: JsonObject): Joins {
   }
   const byId = new Map<string, Line>()
   for (const w of walls) if (!byId.has(w.id)) byId.set(w.id, w)
-  const body = (id: string): WallBody | undefined => {
+  const body = (id: string, options: { apart?: boolean } = {}): WallBody | undefined => {
     const w = byId.get(id)
     if (w === undefined) return undefined
     const corner = (e: End, side: 'left' | 'right'): Vec => {
       const here = byPoint.get(w.pointId[e])!
-      const other = linesAt(w.pointId[e]) === 2 ? here.find(x => x.line !== w) : undefined
+      const other = linesAt(w.pointId[e]) === 2 ? here.find(x => x.line !== w) : options.apart === true ? apart.get(`${id}:${e}`) : undefined
       const t = other !== undefined && !other.line.zero ? cut(w, e, other.line, other.end).along[side] : 0
       const across = side === 'left' ? w.left : -w.right
       return add(add(at(w, e), scale(leftOf(w.dir!), across)), scale(w.dir!, t))
