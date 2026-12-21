@@ -38,11 +38,13 @@ export const CORE_LAST_STEP = 22
 
 // Samples with drawing-order cases (`test/expected/stacking.json`).
 export const STACKING_SAMPLES = ['15', '17', '26', '29', '31', '32', '36']
+// Samples with pictures, whose report without them is another.
+export const IMAGE_SAMPLES = ['24', '30', '37']
 // Samples with values finer than the rounding, so rounding must change one.
 export const ROUNDING_SAMPLES = ['29', '30', '32']
 
 export const PER_SAMPLE_CHECKS = [
-  'round-trip', 'validation', 'report', 'reserialise', 'reserialise-rounded', 'rounding-changed',
+  'round-trip', 'validation', 'report', 'report-no-images', 'reserialise', 'reserialise-rounded', 'rounding-changed',
   'stacking', 'core-values', 'stage2-export', 'stage2-import', 'edit-isolation'
 ]
 
@@ -124,6 +126,7 @@ export function generateEntries (root: string): Registry {
     put(id('round-trip'), { from: at('round-trip') })
     put(id('validation'), { from: at('validation') })
     put(id('report'), { from: at('report'), files: [`test/expected/reports/${s.base}.txt`] })
+    if (IMAGE_SAMPLES.includes(s.n)) put(id('report-no-images'), { from: at('report'), files: [`test/expected/reports/${s.base}.no-images.txt`] })
     put(id('reserialise'), { from: at('reserialise') })
     put(id('reserialise-rounded'), { from: at('reserialise-rounded') })
     if (ROUNDING_SAMPLES.includes(s.n)) put(id('rounding-changed'), { from: at('rounding-changed'), min: 1 })

@@ -748,6 +748,13 @@
   "forward/order-injection-points/validation": {
     "from": 6
   },
+  "forward/order-shapes/core-values": {
+    "from": 18,
+    "min": 1,
+    "files": [
+      "test/expected/core-values/forward/order-shapes.json"
+    ]
+  },
   "forward/order-shapes/report": {
     "from": 18,
     "files": [
@@ -831,6 +838,13 @@
   },
   "forward/p20-internal-015/validation": {
     "from": 6
+  },
+  "forward/plain-line-dimensions/core-values": {
+    "from": 16,
+    "min": 1,
+    "files": [
+      "test/expected/core-values/forward/plain-line-dimensions.json"
+    ]
   },
   "forward/plain-line-dimensions/report": {
     "from": 16,
@@ -1054,6 +1068,13 @@
   },
   "forward/v1-circle-no-outline-position/validation": {
     "from": 18
+  },
+  "forward/wall-endings/core-values": {
+    "from": 16,
+    "min": 1,
+    "files": [
+      "test/expected/core-values/forward/wall-endings.json"
+    ]
   },
   "forward/wall-endings/report": {
     "from": 16,
@@ -3698,6 +3719,9 @@
   "package/damaged": {
     "from": 20
   },
+  "package/picture-replaced": {
+    "from": 20
+  },
   "package/round-trip": {
     "from": 20
   },
@@ -4946,6 +4970,12 @@
       "test/expected/reports/24-images.txt"
     ]
   },
+  "sample/24/report-no-images": {
+    "from": 20,
+    "files": [
+      "test/expected/reports/24-images.no-images.txt"
+    ]
+  },
   "sample/24/reserialise": {
     "from": 20
   },
@@ -5226,6 +5256,12 @@
     "from": 20,
     "files": [
       "test/expected/reports/30-gallery-large-ground-floor-plan.txt"
+    ]
+  },
+  "sample/30/report-no-images": {
+    "from": 20,
+    "files": [
+      "test/expected/reports/30-gallery-large-ground-floor-plan.no-images.txt"
     ]
   },
   "sample/30/reserialise": {
@@ -5541,6 +5577,12 @@
     "from": 20,
     "files": [
       "test/expected/reports/37-old-format-v2-large-ground-floor-plan.txt"
+    ]
+  },
+  "sample/37/report-no-images": {
+    "from": 20,
+    "files": [
+      "test/expected/reports/37-old-format-v2-large-ground-floor-plan.no-images.txt"
     ]
   },
   "sample/37/reserialise": {

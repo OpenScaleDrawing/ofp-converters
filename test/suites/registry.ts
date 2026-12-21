@@ -19,6 +19,7 @@ import {
 // Floors restated here rather than imported, so a change to the generator's
 // floors fails this suite instead of moving both sides together.
 const FLOOR = { report: 5, coreValues: 5, stage2Export: 6, stacking: 11, stage2Import: 13, editIsolation: 13 }
+const IMAGES = ['24', '30', '37']
 const STACKING = ['15', '17', '26', '29', '31', '32', '36']
 const EMPTY_SAMPLES = ['34', '35']
 
@@ -94,6 +95,7 @@ export default function suite (s: SuiteContext): Case[] {
         expect(id(n, 'stage2-export'), Math.max(step, FLOOR.stage2Export))
         expect(id(n, 'stage2-import'), Math.max(step, FLOOR.stage2Import))
       }
+      if (IMAGES.includes(n)) expect(id(n, 'report-no-images'), Math.max(step, FLOOR.report))
       if (STACKING.includes(n)) expect(id(n, 'stacking'), Math.max(step, FLOOR.stacking))
       c.count(1)
     }
@@ -139,7 +141,7 @@ export default function suite (s: SuiteContext): Case[] {
 
   add('registry/generated/files', c => {
     const r = reg()
-    const bad = Object.keys(r).filter(k => /^sample\/\d\d\/(report|core-values|stacking|stage2-export|stage2-import)$/.test(k))
+    const bad = Object.keys(r).filter(k => /^sample\/\d\d\/(report|report-no-images|core-values|stacking|stage2-export|stage2-import)$/.test(k))
       .filter(k => { c.count(1); return !(r[k].files?.length) })
     if (bad.length) fail(`no files: ${bad.join(', ')}`)
   })
