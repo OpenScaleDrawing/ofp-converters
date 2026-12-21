@@ -336,6 +336,8 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
     noWorktop.add(id)
     count('3D detail', id)
   }
+  // Read back, SimpleDraw's own slab on one of those is no news.
+  for (const c of converted) if (c.list === 'items' && noWorktop.has(c.core.id as string)) c.evidence = true
 
   // Shapes, each with its grid's lines or its arc's fill after it. One OFP cannot hold is
   // kept whole.

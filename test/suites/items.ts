@@ -124,6 +124,23 @@ function absorbed (doc: JsonObject, what: string): boolean {
 export default function suite (s: SuiteContext): Case[] {
   return [
     {
+      // A kitchen unit too narrow for a worktop, stored just as the import would write it:
+      // it converts, and comes back with nothing said, alone or beside a unit that has one.
+      // The widths are about the least OFP's precision tells from none.
+      id: 'items/unit-without-worktop',
+      run (c) {
+        for (const width of [0.00001, 0.00004, 0.0001]) {
+          const thin = { ...cabinet('i-ThinUnit01', 0), width }
+          for (const items of [[thin], [thin, cabinet('i-WideUnit01', 3)]]) {
+            const r = roundTrips(drawing(items), `a unit ${width} m wide, of ${items.length}`)
+            const tops = list(r, 'worktops').length
+            check(tops === items.length - (width < 0.0001 ? 1 : 0), `${width} m wide, of ${items.length}: ${tops} worktops`)
+            c.count(1)
+          }
+        }
+      }
+    },
+    {
       // Another tool moving the table: its new place is taken, its residue (its
       // chairs) is not applied, so it comes back as the tool places a table with
       // no chairs, it is listed as changed, and everything else comes back exactly.

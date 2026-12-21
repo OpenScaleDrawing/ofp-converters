@@ -4,14 +4,17 @@
 // the joins (the converted walls' `core.connections`) is not counted.
 
 import { check, type Case, type SuiteContext } from '../lib/case.ts'
+import { exporting, importing } from '../lib/convert.ts'
 import { ConversionRefused, toOfp, toOfpWithReport } from '../../src/simpledraw/export.ts'
 import { forward } from '../../src/simpledraw/forward.ts'
 import { fingerprinted } from '../../src/simpledraw/fingerprint.ts'
 import { importOfp } from '../../src/simpledraw/import/index.ts'
+import { MAX_ELEMENTS, elementCount } from '../../src/simpledraw/limits.ts'
 import { idLookups } from '../../src/simpledraw/landed.ts'
 import { areaPoints } from '../../src/simpledraw/stacking.ts'
 import { joinReads } from '../../src/simpledraw/sections/joins.ts'
 import { loadSimpleDraw } from '../../src/simpledraw/load.ts'
+import { canonicalJson } from '../../src/util/jcs.ts'
 import type { JsonObject } from '../../src/util/json.ts'
 
 // A zigzag of `n` walls, each joined at a corner to the next on a shared point.
@@ -105,6 +108,27 @@ export default function suite (_s: SuiteContext): Case[] {
         let thrown: unknown
         try { toOfpWithReport(file, { names: { input: 'a', output: 'b' } }) } catch (e) { thrown = e }
         check(thrown instanceof ConversionRefused && thrown.kind === 'refused' && thrown.cause === 'size', `not refused by size: ${String(thrown).slice(0, 200)}`)
+        // 12,600 lines, three lengths of each, and the canvas's view: not what the drawing holds.
+        check((thrown as Error).message.includes('its OFP file would hold 50401 elements'), `says otherwise: ${(thrown as Error).message.slice(0, 200)}`)
+        c.count(1)
+      }
+    },
+    {
+      // The other side of that limit: a file whose lists are just within it, and that holds
+      // more than the limit only with the points kept whole in the extension, which the
+      // import does not count. It converts, and comes back.
+      id: 'export/held-beside-full-lists',
+      run (c) {
+        const [n, free] = [12_475, 1_000]
+        const file = zigzag(n)
+        const data = file.data as JsonObject
+        data.points = [...data.points as JsonObject[], ...Array.from({ length: free }, (_, i) => ({ id: `p-Free${String(i).padStart(6, '0')}`, type: 'point', x: i, y: 9, draft: false }))]
+        data.lines = (data.lines as JsonObject[]).map((l, i) => ({ id: l.id, type: 'line', start: l.start, end: l.end, draft: false, lineType: 'line', displayLayer: 'front', outsideWidth: 0.05, insideWidth: 0.05, showPrimaryLength: 'always', showSecondaryLength: 'always', showTertiaryLength: 'always', color: i % 2 === 0 ? '#ff0000' : '#0000ff' }))
+        const r = exporting(file, 'full lists and held points')
+        const listed = elementCount(r.ofp)
+        const held = ((r.ofp.extensions as JsonObject).simpledraw as JsonObject).elements as JsonObject[]
+        check(listed === 4 * n + 1 && listed <= MAX_ELEMENTS && held.length === free && listed + held.length > MAX_ELEMENTS, `${listed} elements in lists and ${held.length} held, about a limit of ${MAX_ELEMENTS}`)
+        check(canonicalJson(importing(r.bytes, 'full lists and held points').simpledraw) === canonicalJson(file), 'it does not come back as it was')
         c.count(1)
       }
     },

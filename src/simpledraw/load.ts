@@ -63,9 +63,9 @@ export class LoadRefusedError extends RefusedError {
   constructor (reasons: string[]) { super('SimpleDraw would not load this file', reasons) }
 }
 
-// The file holds more elements than the converter reads.
+// The file holds more elements than the converter reads, or its OFP file would.
 export class SizeRefusedError extends RefusedError {
-  constructor (count: number) { super('the drawing is too large for this version of the converter', [tooLarge(count)]) }
+  constructor (count: number, what?: string) { super('the drawing is too large for this version of the converter', [tooLarge(count, what)]) }
 }
 
 // The file's ids cannot key a residue.

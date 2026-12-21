@@ -362,9 +362,10 @@ export function toOfp (input: string | Json, options: ExportOptions = {}): Expor
   const held = only === undefined ? undefined : bestEffortHeld(lv, fw, only)
   const elements: Json[] = (held?.elements ?? fw.held).map(p => clone(p))
   // Every length shown is an element of its own in OFP: the file can hold more than the
-  // drawing does, and more than the import, which checks it, reads.
+  // drawing does, and more than the import, which checks it, reads. Counted as the import
+  // counts: the file's own lists, and not what the extension holds whole.
   const count = fw.converted.length + elementCount(core)
-  if (count > MAX_ELEMENTS) throw new SizeRefusedError(count)
+  if (count > MAX_ELEMENTS) throw new SizeRefusedError(count, 'its OFP file would hold')
   const withResidues = residues(fw, core, lv.target, lv.view, options.stairPattern)
   Object.assign(core, withResidues.lists)
 

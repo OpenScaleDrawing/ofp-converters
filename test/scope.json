@@ -347,6 +347,10 @@
   "export/free-points": {
     "from": 4
   },
+  "export/held-beside-full-lists": {
+    "from": 16,
+    "suite": "slow"
+  },
   "export/id-lookups-scaling": {
     "from": 15
   },
@@ -3813,6 +3817,10 @@
   "items/slot-lists": {
     "from": 8
   },
+  "items/unit-without-worktop": {
+    "from": 8,
+    "min": 6
+  },
   "joins/connections-sorted": {
     "from": 6
   },
@@ -3866,7 +3874,12 @@
     "min": 5
   },
   "lines/random-drawings": {
-    "from": 16
+    "from": 16,
+    "min": 400
+  },
+  "lines/random-drawings-mixed": {
+    "from": 19,
+    "min": 200
   },
   "lines/residue-names": {
     "from": 16,

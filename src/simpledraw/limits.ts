@@ -38,7 +38,8 @@ export function tooDeep (v: Json): boolean {
   return false
 }
 
-export const tooLarge = (n: number): string => `it holds ${n} elements, and the converter reads up to ${MAX_ELEMENTS}`
+// `what` holds that many: the file read, or the one that would be written.
+export const tooLarge = (n: number, what = 'it holds'): string => `${what} ${n} elements, and the converter reads up to ${MAX_ELEMENTS}`
 
 export const MAX_POLYGON_POINTS = 5_000
 
