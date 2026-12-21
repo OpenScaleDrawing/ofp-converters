@@ -1,23 +1,22 @@
 // SimpleDraw's "Download all my data": a zip with a folder for each drawing under
 // `drawings`, holding every version of it, and the account's pictures under `images`. The
 // latest version of each drawing is converted, one at a time, into one folder, with a
-// summary of them all. The files about the account are never opened, and nothing written or
-// printed mentions them.
+// summary of them all. Each drawing is converted apart, within a limit on its memory and its
+// time, so one that cannot be converted stops nothing else. The files about the account are
+// never opened, and nothing written or printed mentions them.
 
 import path from 'node:path'
-import { ConversionRefused, MAPPING_REVISION, simpledraw } from '../index.ts'
+import { MAPPING_REVISION } from '../index.ts'
 import { baseName, printable, printablePath, type Report } from '../simpledraw/report/format.ts'
-import { MAX_PICTURE_BYTES } from '../simpledraw/sections/images.ts'
-import { decode } from './inputs.ts'
+import { INTERNAL, overLimit, type Isolated } from './isolated.ts'
 import { WriteRefused, checkTargets, makeFolder, outputPath, reportPath, sameFile } from './outputs.ts'
 import { outputBytes } from './package.ts'
-import { byPictureId } from './pictures.ts'
 import { converted, quoted, refusal, refused, write, type Io } from './results.ts'
 import { MAX_READ_BYTES, MIB, type ZipFile } from './zip.ts'
 
 export const DRAWINGS = 'drawings/'
-const IMAGES = 'images/'
-const MAX_DRAWING_BYTES = 50 * MIB
+export const IMAGES = 'images/'
+export const MAX_DRAWING_BYTES = 50 * MIB
 // A download is read a drawing at a time, so what it unpacks to in all has no limit of its
 // own; one that unpacks to far more than itself is stopped.
 const MAX_GROWTH = 100
@@ -25,10 +24,36 @@ const LATEST = / latest \(v(\d+)\)\.json$/
 
 const inOrder = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0)
 
-// A name from the archive as a file name Windows allows: never a path, and never a device.
+// The most UTF-16 code units of a name made from a folder's: room for ` (2)` and the longest
+// ending after it, `.ofp.loss-report.txt`, within the 255 a Windows file name may have.
+const MAX_NAME = 200
+// What is printed of a name from the archive, at most; the rest is left out.
+const MAX_SHOWN = 300
+
+// A name from the archive as a file name Windows allows: never a path, never a device, and
+// never one whose characters would show it otherwise than it is (a right-to-left override, a
+// character of no width). One too long is cut, keeping a drawing's ` (<id>)` at its end.
 export function safeName (name: string): string {
-  const s = name.replace(/[<>:"/\\|?*\u0000-\u001f\u007f-\u009f]/g, '_').replace(/[. ]+$/, '')
-  return s === '' ? '_' : s.replace(/^((?:con|prn|aux|nul|com\d|lpt\d) *)(?=\.|$)/i, '$1_')
+  let s = name.replace(/[<>:"/\\|?*\u0000-\u001f\u007f-\u009f\p{Cf}\u2028\u2029]/gu, '_').replace(/[. ]+$/, '')
+  if (s.length > MAX_NAME) {
+    const id = / \([^()]{1,16}\)$/.exec(s)?.[0] ?? ''
+    s = cut(s.slice(0, s.length - id.length), MAX_NAME - id.length).replace(/[. ]+$/, '') + id
+  }
+  return s === '' ? '_' : s.replace(/^((?:con|prn|aux|nul|conin\$|conout\$|com[0-9\u00b9\u00b2\u00b3]|lpt[0-9\u00b9\u00b2\u00b3]) *)(?=\.|$)/i, '$1_')
+}
+
+// The first `n` code units of `s`, less half a pair.
+const cut = (s: string, n: number): string => s.slice(0, /[\uD800-\uDBFF]/.test(s[n - 1] ?? '') ? n - 1 : n)
+
+// A name from the archive as it is printed: escaped, and cut short where it is long.
+export function shown (name: string): string {
+  const p = printable(name)
+  if (p.length <= MAX_SHOWN) return p
+  let end = MAX_SHOWN
+  // Not within an escape: `\u` and four digits, or a backslash and one character.
+  const escape = /\\(?:u[0-9a-fA-F]{0,4}|.)?$/.exec(p.slice(Math.max(0, end - 6), end))
+  if (escape !== null) end -= escape[0].length
+  return `${cut(p, end)}... (${p.length - end} more characters)`
 }
 
 interface Drawings {
@@ -82,10 +107,12 @@ export function drawingsIn (names: readonly string[]): Drawings {
 }
 
 const refusedDrawing = (reason: string): string => `The drawing ${reason}`
+// Of the folders with no latest version and the drawings in no folder of their own, how many
+// are named on stderr; summary.txt names them all.
+const MAX_NAMED = 20
 
-export function convertDownload (zip: ZipFile, input: string, out: string | undefined, force: boolean, io: Io): 0 | 1 {
+export async function convertDownload (zip: ZipFile, input: string, out: string | undefined, force: boolean, io: Io, worker: Isolated): Promise<0 | 1> {
   const drawings = drawingsIn(zip.names)
-  const pictures = new Map([...byPictureId(zip.names.filter(n => n.startsWith(IMAGES)).map(n => n.slice(IMAGES.length)))].map(([id, name]) => [id, IMAGES + name]))
   const folder = outputPath(input, `${baseName(input).replace(/\.zip$/i, '')}-ofp`, out)
   makeFolder(folder, force)
   const summary = path.join(folder, 'summary.txt')
@@ -93,10 +120,12 @@ export function convertDownload (zip: ZipFile, input: string, out: string | unde
 
   const done: string[] = []
   const failed: { path: string, line: string }[] = []
+  // What the drawings read so far have unpacked to, with their pictures.
+  let read = 0
   for (const { entry, name } of drawings.latest) {
     const plain = path.join(folder, `${name}.ofp.json`)
     const report = reportPath(plain)
-    const label = `${printablePath(input)}: ${printable(entry)}`
+    const label = `${printablePath(input)}: ${shown(entry)}`
     const fail = (reason: string, r: Report, message = printable(reason)): void => {
       let why = `see ${printable(baseName(report))}`
       try {
@@ -107,64 +136,49 @@ export function convertDownload (zip: ZipFile, input: string, out: string | unde
         io.stderr(`ofp-convert: ${label} was not converted: ${message}. No report was written: ${e.message}`)
         why = 'its report could not be written'
       }
-      failed.push({ path: entry, line: `${printable(entry)}: ${why}` })
+      failed.push({ path: entry, line: `${shown(entry)}: ${why}` })
     }
     const failWith = (key: string, reason: string): void => fail(reason, refusal('export', key, refusedDrawing(reason), entry, plain), `the drawing ${reason}`)
 
-    if (zip.read > Math.max(MAX_READ_BYTES, MAX_GROWTH * zip.bytes)) { failWith('zip-growth', `was not read: the zip unpacks to over ${MAX_GROWTH} times its size`); continue }
-    const before = zip.read
-    const bytes = zip.entry(entry, MAX_DRAWING_BYTES)
-    if (typeof bytes === 'string') { failWith('zip-entry', bytes === 'too large' ? `is over ${MAX_DRAWING_BYTES / MIB} MiB, the most this converter reads` : 'is damaged in the zip'); continue }
+    if (read > Math.max(MAX_READ_BYTES, MAX_GROWTH * zip.bytes)) { failWith('zip-growth', `was not read: the zip unpacks to over ${MAX_GROWTH} times its size`); continue }
+    const r = await worker.do({ kind: 'drawing', zip: input, entry, names: { sourceName: entry, outputName: plain, packageName: `${name}.ofp.zip` } })
+    read += r.read ?? 0
+    if (r.kind === 'entry') { failWith('zip-entry', r.problem === 'too large' ? `is over ${MAX_DRAWING_BYTES / MIB} MiB, the most this converter reads` : 'is damaged in the zip'); continue }
+    if (r.kind === 'refused') { fail(r.message, r.report, r.message); continue }
+    if (r.kind === 'stopped' && r.why !== 'internal') { failWith(`${r.why}-limit`, overLimit(r.why, worker.limits)); continue }
+    if (r.kind !== 'exported') { failWith('internal', `was not converted: ${INTERNAL}`); continue }
+    const output = path.join(folder, `${name}.ofp.${r.assets.length > 0 ? 'zip' : 'json'}`)
     try {
-      const r = simpledraw.toOfp(decode(bytes), {
-        sourceName: entry,
-        outputName: plain,
-        packageName: `${name}.ofp.zip`,
-        images: id => {
-          const at = pictures.get(id)
-          if (at === undefined) return undefined
-          const left = MAX_READ_BYTES - (zip.read - before)
-          const got = zip.entry(at, Math.min(MAX_PICTURE_BYTES, left))
-          if (got === 'too large' && left < MAX_PICTURE_BYTES) throw new OverLimit()
-          return typeof got === 'string' ? undefined : got
-        }
-      })
-      const output = path.join(folder, `${name}.ofp.${r.assets.length > 0 ? 'zip' : 'json'}`)
       checkTargets(input, [output, report], force)
       write([{ file: output, data: outputBytes(r) }, { file: report, data: r.reportText }], force, io)
-      io.stdout(converted(label, output, report, r.report))
-      done.push(`${printable(entry)} -> ${printable(baseName(output))}`)
     } catch (e) {
-      if (e instanceof ConversionRefused) fail(e.message, e.report, e.message)
-      else if (e instanceof OverLimit) failWith('zip-entry', `and its images are over ${MAX_READ_BYTES / MIB} MiB together, the most this converter reads`)
-      else if (e instanceof WriteRefused) {
-        io.stderr(`ofp-convert: ${label} was not converted: ${e.message}`)
-        failed.push({ path: entry, line: `${printable(entry)}: its output could not be written` })
-      } else failWith('internal', 'was not converted: the converter stopped on an internal error')
+      if (!(e instanceof WriteRefused)) { failWith('internal', `was not converted: ${INTERNAL}`); continue }
+      io.stderr(`ofp-convert: ${label} was not converted: ${e.message}`)
+      failed.push({ path: entry, line: `${shown(entry)}: its output could not be written` })
+      continue
     }
+    io.stdout(converted(label, output, report, r.report))
+    done.push(`${shown(entry)} -> ${printable(baseName(output))}`)
   }
-  for (const p of drawings.noLatest) {
-    failed.push({ path: p, line: `${printable(p)}: it has no latest version` })
-    io.stderr(`ofp-convert: ${printablePath(input)}: ${printable(p)} has no latest version`)
+  const named = (what: string[], line: (p: string) => string): void => {
+    for (const p of what.slice(0, MAX_NAMED)) io.stderr(`ofp-convert: ${printablePath(input)}: ${line(shown(p))}`)
+    if (what.length > MAX_NAMED) io.stderr(`ofp-convert: ${printablePath(input)}: and ${what.length - MAX_NAMED} more, named in ${printablePath(summary)}`)
   }
-  for (const p of drawings.misplaced) {
-    failed.push({ path: p, line: `${printable(p)}: it is not in a folder of its own` })
-    io.stderr(`ofp-convert: ${printablePath(input)}: ${printable(p)} is not in a folder of its own, so it was not converted`)
-  }
+  for (const p of drawings.noLatest) failed.push({ path: p, line: `${shown(p)}: it has no latest version` })
+  named(drawings.noLatest, p => `${p} has no latest version`)
+  for (const p of drawings.misplaced) failed.push({ path: p, line: `${shown(p)}: it is not in a folder of its own` })
+  named(drawings.misplaced, p => `${p} is not in a folder of its own, so it was not converted`)
   failed.sort((a, b) => inOrder(a.path, b.path))
 
   const section = (title: string, lines: string[]): string[] => ['', title, ...(lines.length > 0 ? lines : ['Nothing.']).map(l => `  ${l}`)]
   const text = [
-    `Data download: ${printable(baseName(input))} -> ${printable(baseName(folder))}`,
+    `Data download: ${shown(baseName(input))} -> ${shown(baseName(folder))}`,
     `Mapping revision ${MAPPING_REVISION}`,
     ...section('Converted', done),
     ...section('Not converted', failed.map(f => f.line)),
-    ...section('Older versions, skipped', drawings.older.map(printable))
+    ...section('Older versions, skipped', drawings.older.map(shown))
   ].join('\n') + '\n'
   write([{ file: summary, data: text }], force, io)
   io.stdout(`${printablePath(input)} -> ${printablePath(folder)}, summary ${printablePath(summary)}: Converted ${done.length}; Not converted ${failed.length}`)
   return failed.length > 0 ? 1 : 0
 }
-
-// A drawing and its pictures come to more than is read for one.
-class OverLimit extends Error {}

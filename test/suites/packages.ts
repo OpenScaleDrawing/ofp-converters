@@ -28,16 +28,16 @@ const BACKGROUND = '3aa3d408-37a7-48a0-8316-ff98478dd06d'
 const NOT_OURS = '  1 image from the file\'s assets, which SimpleDraw shows only if its own image store holds it'
 const show = (v: unknown): string => JSON.stringify(v)
 
-function inTemp<T> (use: (dir: string) => T): T {
+async function inTemp<T> (use: (dir: string) => T | Promise<T>): Promise<T> {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ofp-packages-'))
-  try { return use(dir) } finally { fs.rmSync(dir, { recursive: true, force: true }) }
+  try { return await use(dir) } finally { fs.rmSync(dir, { recursive: true, force: true }) }
 }
 
 interface Ran { status: number, stdout: string, stderr: string }
-function cli (dir: string, input: string, ...args: string[]): Ran {
+async function cli (dir: string, input: string, ...args: string[]): Promise<Ran> {
   const stdout: string[] = []
   const stderr: string[] = []
-  const status = run([path.join(dir, input), ...args], { stdout: l => { stdout.push(l) }, stderr: l => { stderr.push(l) } })
+  const status = await run([path.join(dir, input), ...args], { stdout: l => { stdout.push(l) }, stderr: l => { stderr.push(l) } })
   return { status, stdout: stdout.join('\n'), stderr: stderr.join('\n') }
 }
 
@@ -79,9 +79,9 @@ export default function suite (s: SuiteContext): Case[] {
   const expected = (c: CaseContext, id: string): string[] => lines(c.readText(`${DIR}/${id}/expected-listing.txt`))
   const INPUTS_24 = ['24-images.json', `images/${BACKGROUND}.png`, `images/${PLACED}.png`]
   // Sample 24 with its pictures, made a package in `dir`.
-  function packaged (dir: string): string {
+  async function packaged (dir: string): Promise<string> {
     fs.cpSync(fixture('package/round-trip/input'), dir, { recursive: true })
-    const r = cli(dir, '24-images.json', '--images', path.join(dir, 'images'))
+    const r = await cli(dir, '24-images.json', '--images', path.join(dir, 'images'))
     check(r.status === 0 && r.stderr === '', `to a package: ${show(r)}`)
     return path.join(dir, '24-images.ofp.zip')
   }
@@ -89,11 +89,11 @@ export default function suite (s: SuiteContext): Case[] {
   // A download: its files zipped and converted, against its expected listing and summary.
   const download = (id: string, exit: number, options: { make?: () => Uint8Array, more?: (c: CaseContext, dir: string, r: Ran) => void, convert?: typeof cli } = {}): Case => ({
     id: `bundle/${id}`,
-    run (c) {
+    async run (c) {
       const make = options.make ?? (() => zipFolder(fixture(`bundle/${id}/input`)))
-      inTemp(dir => {
+      await inTemp(async dir => {
         fs.writeFileSync(path.join(dir, `${id}.zip`), make())
-        const r = (options.convert ?? cli)(dir, `${id}.zip`)
+        const r = await (options.convert ?? cli)(dir, `${id}.zip`)
         check(r.status === exit, `${id}: ${show(r)}`)
         const got = listing(dir, [`${id}.zip`])
         sameListing(id, got, expected(c, `bundle/${id}`))
@@ -116,9 +116,9 @@ export default function suite (s: SuiteContext): Case[] {
       // Sample 24 with its pictures becomes a package holding them as they were, and comes
       // back exactly with nothing to report; the same input gives the same bytes.
       id: 'package/round-trip',
-      run (c) {
-        inTemp(dir => {
-          const zip = packaged(dir)
+      async run (c) {
+        await inTemp(async dir => {
+          const zip = await packaged(dir)
           sameListing('round-trip', listing(dir, INPUTS_24), expected(c, 'package/round-trip'))
           const entries = entriesOf(zip)
           for (const id of [BACKGROUND, PLACED]) {
@@ -127,22 +127,22 @@ export default function suite (s: SuiteContext): Case[] {
           }
           check(body(dir, '24-images.ofp.loss-report.txt') === c.readText('test/expected/reports/24-images.txt'), 'the report is not that of a drawing with its pictures')
           const bytes = fs.readFileSync(zip)
-          const back = cli(dir, '24-images.ofp.zip', '--out', path.join(dir, 'back.json'))
+          const back = await cli(dir, '24-images.ofp.zip', '--out', path.join(dir, 'back.json'))
           check(back.status === 0, `back: ${show(back)}`)
           check(canonicalJson(JSON.parse(read(dir, 'back.json')) as Json) === canonicalJson(JSON.parse(read(dir, '24-images.json')) as Json), 'the drawing did not come back as it was')
           check(body(dir, 'back.loss-report.txt') === NOTHING, `back: ${body(dir, 'back.loss-report.txt')}`)
-          const again = cli(dir, '24-images.json', '--images', path.join(dir, 'images'), '--force')
+          const again = await cli(dir, '24-images.json', '--images', path.join(dir, 'images'), '--force')
           check(again.status === 0 && fs.readFileSync(zip).equals(bytes), 'the same drawing gave other bytes')
         })
       }
     },
     {
       id: 'package/damaged',
-      run (c) {
-        inTemp(dir => {
+      async run (c) {
+        await inTemp(async dir => {
           const zip = zipFolder(fixture('package/damaged/input'))
           fs.writeFileSync(path.join(dir, 'damaged.zip'), zip.subarray(0, Math.floor(zip.length / 2)))
-          const r = cli(dir, 'damaged.zip')
+          const r = await cli(dir, 'damaged.zip')
           check(r.status === 1 && r.stdout === '', show(r))
           const got = listing(dir, ['damaged.zip'])
           sameListing('damaged', got, expected(c, 'package/damaged'))
@@ -156,14 +156,14 @@ export default function suite (s: SuiteContext): Case[] {
       // A picture put in the place of the one the export wrote is named, alone, and its
       // image comes back with its id and its frame.
       id: 'package/picture-replaced',
-      run (c) {
-        inTemp(dir => {
-          const entries = entriesOf(packaged(dir))
+      async run (c) {
+        await inTemp(async dir => {
+          const entries = entriesOf(await packaged(dir))
           entries[`assets/${PLACED}.png`] = c.readFixture(`${DIR}/package/picture-replaced/input/assets/${PLACED}.png`)
           const apart = path.join(dir, 'apart')
           fs.mkdirSync(apart)
           fs.writeFileSync(path.join(apart, '24-images.ofp.zip'), zipSync(entries))
-          const r = cli(apart, '24-images.ofp.zip')
+          const r = await cli(apart, '24-images.ofp.zip')
           check(r.status === 0, show(r))
           sameListing('picture-replaced', listing(apart, ['24-images.ofp.zip']), expected(c, 'package/picture-replaced'))
           const report = body(apart, '24-images.loss-report.txt')
@@ -177,8 +177,8 @@ export default function suite (s: SuiteContext): Case[] {
       // Each limit, by one byte or one entry where it can be: four refuse the package, and a
       // picture over its own is only named.
       id: 'package/too-large',
-      run (c) {
-        inTemp(dir => {
+      async run (c) {
+        await inTemp(async dir => {
           const input = fixture('package/too-large/input')
           const plan = fs.readFileSync(path.join(input, 'plan.json'))
           const photo = fs.readFileSync(path.join(input, 'assets/photo.png'))
@@ -187,25 +187,25 @@ export default function suite (s: SuiteContext): Case[] {
           put('archive.zip', [{ name: 'plan.json', data: plan }, { name: 'assets/photo.png', data: photo }, { name: 'filler.bin', data: new Uint8Array(256 * MIB), stored: true }])
           put('entries.zip', [{ name: 'plan.json', data: plan }, ...Array.from({ length: 1000 }, (_, i): RawEntry => ({ name: `assets/x${String(i + 1).padStart(4, '0')}.png`, data: photo }))])
           put('plan.zip', [{ name: 'plan.json', data: padded(plan, 50 * MIB + 1, 0x20) }, { name: 'assets/photo.png', data: photo }])
-          inTemp(sources => {
+          await inTemp(async sources => {
             const pictures = path.join(sources, 'images')
             fs.mkdirSync(pictures)
             fs.copyFileSync(path.join(input, 'many/21-pictures.json'), path.join(sources, 'many.json'))
             const drawing = JSON.parse(read(sources, 'many.json')) as { data: { items: { itemAttributes: { imageId: string } }[] } }
             for (const it of drawing.data.items) fs.copyFileSync(path.join(input, 'many/picture.png'), path.join(pictures, `${it.itemAttributes.imageId}.png`))
-            check(cli(sources, 'many.json', '--images', pictures).status === 0, 'the drawing of 21 pictures did not convert')
+            check((await cli(sources, 'many.json', '--images', pictures)).status === 0, 'the drawing of 21 pictures did not convert')
             const many = grown(path.join(sources, 'many.ofp.zip'), (name, d) => (name === 'plan.json' ? d : padded(d, 10_000_000)))
             check(many.length === 22, `${many.length - 1} pictures, not 21`)
             put('total.zip', many)
           })
-          inTemp(sources => {
-            put('image.zip', grown(packaged(sources), (name, d) => (name === `assets/${PLACED}.png` ? padded(d, 10 * MIB + 1) : d)))
+          await inTemp(async sources => {
+            put('image.zip', grown(await packaged(sources), (name, d) => (name === `assets/${PLACED}.png` ? padded(d, 10 * MIB + 1) : d)))
           })
 
           const why: Record<string, RegExp> = { archive: /over 256 MiB/, entries: /over 1000 entries/, plan: /plan\.json is over 50 MiB/, total: /come to over 200 MiB/ }
           const inputs = [...Object.keys(why), 'image']
           for (const f of inputs) {
-            const r = cli(dir, `${f}.zip`)
+            const r = await cli(dir, `${f}.zip`)
             check(r.status === (f === 'image' ? 0 : 1), `${f}: ${show(r)}`)
             if (f !== 'image') check(why[f].test(refusedAs(dir, `${f}.loss-report.txt`)), `${f}: ${refusedAs(dir, `${f}.loss-report.txt`)}`)
             c.count(1)
@@ -221,7 +221,7 @@ export default function suite (s: SuiteContext): Case[] {
       // written but the report beside the input. Names that climb, name a drive or a device,
       // or clash are only names, and nothing is written under them.
       id: 'package/hostile',
-      run (c) {
+      async run (c) {
         const plan = JSON.stringify({ openfloorplan: '0.0.1' })
         const good: RawEntry = { name: 'plan.json', data: plan }
         const elsewhere = ['x/plan.json', 'PLAN.JSON', '../plan.json', '/plan.json', 'C:\\plan.json'].map((name): RawEntry => ({ name, data: plan }))
@@ -243,16 +243,16 @@ export default function suite (s: SuiteContext): Case[] {
           ['a plan anywhere but at the root', rawZip(elsewhere), /neither an OFP package/],
           ['nothing in it', rawZip([]), /neither an OFP package/]
         ]
-        inTemp(outer => {
+        await inTemp(async outer => {
           const dir = path.join(outer, 'a/b')
           fs.mkdirSync(dir, { recursive: true })
-          const convert = (zip: Uint8Array): { r: Ran, wrote: string[] } => {
+          const convert = async (zip: Uint8Array): Promise<{ r: Ran, wrote: string[] }> => {
             fs.writeFileSync(path.join(dir, 'x.zip'), zip)
-            const r = cli(dir, 'x.zip', '--force')
+            const r = await cli(dir, 'x.zip', '--force')
             return { r, wrote: listFiles(outer).filter(f => f !== 'a/b/x.zip') }
           }
           for (const [what, zip, why] of refused) {
-            const { r, wrote } = convert(zip)
+            const { r, wrote } = await convert(zip)
             check(r.status === 1 && show(wrote) === show(['a/b/x.loss-report.txt']), `${what}: ${show(r)}, wrote ${show(wrote)}`)
             check(why.test(refusedAs(dir, 'x.loss-report.txt')) && why.test(r.stderr), `${what}: ${refusedAs(dir, 'x.loss-report.txt')}`)
             c.count(1)
@@ -263,7 +263,7 @@ export default function suite (s: SuiteContext): Case[] {
             // A comment that looks like an end record is a comment.
             rawZip([good], { comment: 'PK\u0005\u0006 and more, longer than an end record is' })
           ]) {
-            const { r, wrote } = convert(zip)
+            const { r, wrote } = await convert(zip)
             check(r.status === 0 && show(wrote) === show(['a/b/x.json', 'a/b/x.loss-report.txt']), `${show(r)}, wrote ${show(wrote)}`)
             c.count(1)
           }
@@ -275,9 +275,9 @@ export default function suite (s: SuiteContext): Case[] {
       // of it is what was put in, or it is refused, and nothing else is thrown. And however
       // much an entry unpacks to, reading stops soon after the limit.
       id: 'package/cut-and-changed',
-      run (c) {
+      async run (c) {
         const plan = JSON.stringify({ openfloorplan: '0.0.1' })
-        inTemp(dir => {
+        await inTemp(async dir => {
           const file = path.join(dir, 'x.zip')
           const attempt = (bytes: Uint8Array): void => {
             fs.writeFileSync(file, bytes)
@@ -344,7 +344,7 @@ export default function suite (s: SuiteContext): Case[] {
     }),
     download('account-never-read', 0, {
       // Through the command itself, so that both its streams are seen whole.
-      convert (dir, input) {
+      async convert (dir, input) {
         const p = spawnSync(process.execPath, ['--no-warnings', path.join(s.root, 'src/cli/main.ts'), path.join(dir, input)], { encoding: 'utf8' })
         return { status: p.status ?? -1, stdout: p.stdout, stderr: p.stderr }
       },
@@ -368,11 +368,11 @@ export default function suite (s: SuiteContext): Case[] {
       // The account's files are not read even to find that they are damaged: it stops nothing,
       // and is not mentioned.
       id: 'bundle/account-damaged',
-      run (c) {
+      async run (c) {
         const drawing = fs.readFileSync(fixture('bundle/account-never-read/input/drawings/Studio (ccccdddd)/Studio latest (v1).json'))
-        inTemp(dir => {
+        await inTemp(async dir => {
           fs.writeFileSync(path.join(dir, 'a.zip'), rawZip([{ name: 'account.json', data: 'x', crc: 5, method: 99 }, { name: 'contents.txt', data: 'y', localName: 'contents.tx!' }, { name: 'drawings/S (1)/S latest (v1).json', data: drawing }]))
-          const r = cli(dir, 'a.zip')
+          const r = await cli(dir, 'a.zip')
           check(r.status === 0 && r.stderr === '' && !/account|contents/.test(r.stdout + read(dir, 'a-ofp/summary.txt')), show(r))
         })
         c.count(1)
@@ -383,7 +383,7 @@ export default function suite (s: SuiteContext): Case[] {
       // without one is named, and so is a drawing in no folder of its own. And the names made
       // from a folder's, which Windows must take.
       id: 'bundle/which-drawings',
-      run (c) {
+      async run (c) {
         const d = DRAWINGS
         const got = drawingsIn([d, `${d}A (1)/`, `${d}A (1)/A latest (v9).json`, `${d}A (1)/A latest (v10).json`, `${d}A (1)/A v2 2026-01-01.json`, `${d}A (1)/note.txt`, `${d}B/B v1.json`, `${d}C/`, `${d}loose latest (v1).json`, `${d}D/deep/D latest (v1).json`, 'account.json', 'images/x.png', `other/${d}E/E latest (v1).json`])
         const want = {
@@ -411,14 +411,14 @@ export default function suite (s: SuiteContext): Case[] {
       // A small archive cannot unpack without end: drawings that all show one picture are
       // converted until it has unpacked to 100 times its size, and the rest are named.
       id: 'bundle/growth',
-      run (c) {
+      async run (c) {
         const id = 'c0ffee00-1234-4abc-9def-0123456789ab'
         const drawing = fs.readFileSync(fixture('bundle/two-drawings/input/drawings/Kitchen plan (1a2b3c4d)/Kitchen plan latest (v3).json'))
         const picture = padded(fs.readFileSync(fixture(`bundle/two-drawings/input/images/${id}.png`)), 10 * MIB)
         const N = 24
-        inTemp(dir => {
+        await inTemp(async dir => {
           fs.writeFileSync(path.join(dir, 'g.zip'), rawZip([{ name: `images/${id}.png`, data: picture }, ...Array.from({ length: N }, (_, i): RawEntry => ({ name: `drawings/K (${String(i).padStart(2, '0')})/K latest (v1).json`, data: drawing }))]))
-          const r = cli(dir, 'g.zip')
+          const r = await cli(dir, 'g.zip')
           // 200 MiB is read whatever the archive's size: 20 pictures of 10 MiB, with a drawing each.
           const packages = listFiles(path.join(dir, 'g-ofp')).filter(f => f.endsWith('.zip')).length
           check(r.status === 1 && packages === 20, `${packages} converted: ${r.stderr.slice(0, 300)}`)
@@ -434,28 +434,35 @@ export default function suite (s: SuiteContext): Case[] {
       // never written through; and a drawing whose output cannot be written is named and the
       // rest go on.
       id: 'bundle/output-folder',
-      run (c) {
-        inTemp(dir => {
+      async run (c) {
+        await inTemp(async dir => {
           const zip = zipFolder(fixture('bundle/two-drawings/input'))
           const at = (f: string): string => path.join(dir, f)
           fs.writeFileSync(at('z.zip'), zip)
           fs.mkdirSync(at('z-ofp'))
           fs.writeFileSync(at('z-ofp/mine.txt'), 'mine')
-          const kept = cli(dir, 'z.zip')
+          const kept = await cli(dir, 'z.zip')
           check(kept.status === 1 && /already exists/.test(kept.stderr) && show(listFiles(at('z-ofp'))) === show(['mine.txt']), show(kept))
-          const forced = cli(dir, 'z.zip', '--force')
+          const forced = await cli(dir, 'z.zip', '--force')
           check(forced.status === 0 && read(dir, 'z-ofp/mine.txt') === 'mine' && fs.existsSync(at('z-ofp/summary.txt')), show(forced))
           c.count(2)
           fs.mkdirSync(at('elsewhere'))
           fs.symlinkSync(at('elsewhere'), at('y-ofp'), 'junction')
           fs.writeFileSync(at('y.zip'), zip)
-          const through = cli(dir, 'y.zip', '--force')
+          const through = await cli(dir, 'y.zip', '--force')
           check(through.status === 1 && /is not a folder/.test(through.stderr) && fs.readdirSync(at('elsewhere')).length === 0, show(through))
           c.count(1)
           const garden = fs.readFileSync(fixture('bundle/two-drawings/input/drawings/Garden (5e6f7a8b)/Garden latest (v1).json'))
-          fs.writeFileSync(at('w.zip'), rawZip([{ name: `drawings/${'n'.repeat(400)}/a latest (v1).json`, data: garden }, { name: 'drawings/ok/a latest (v1).json', data: garden }]))
-          const long = cli(dir, 'w.zip')
-          check(long.status === 1 && show(listFiles(at('w-ofp'))) === show(['ok.ofp.json', 'ok.ofp.loss-report.txt', 'summary.txt']) && read(dir, 'w-ofp/summary.txt').includes(': its output could not be written\n'), show(long))
+          fs.writeFileSync(at('w.zip'), rawZip([{ name: 'drawings/blocked/a latest (v1).json', data: garden }, { name: 'drawings/ok/a latest (v1).json', data: garden }]))
+          fs.mkdirSync(at('w-ofp/blocked.ofp.json'), { recursive: true })
+          const blocked = await cli(dir, 'w.zip', '--force')
+          check(blocked.status === 1 && show(listFiles(at('w-ofp'))) === show(['ok.ofp.json', 'ok.ofp.loss-report.txt', 'summary.txt']) && read(dir, 'w-ofp/summary.txt').includes('  drawings/blocked/a latest (v1).json: its output could not be written\n'), show(blocked))
+          c.count(1)
+          // A name too long for Windows is cut, keeping the drawing's id.
+          fs.writeFileSync(at('v.zip'), rawZip([{ name: `drawings/${'n'.repeat(400)} (0badcafe)/a latest (v1).json`, data: garden }]))
+          const long = await cli(dir, 'v.zip')
+          const cut = `${'n'.repeat(189)} (0badcafe)`
+          check(long.status === 0 && show(listFiles(at('v-ofp'))) === show([`${cut}.ofp.json`, `${cut}.ofp.loss-report.txt`, 'summary.txt']), show(long))
           c.count(1)
         })
       }
@@ -479,10 +486,10 @@ export default function suite (s: SuiteContext): Case[] {
       // Example 4: sample 24's two images as the example gives them, with their pictures and
       // without, and back.
       id: 'we/4',
-      run (c) {
+      async run (c) {
         const rel = samplePaths(s.root).get('24') ?? fail('there is no sample 24')
         const text = c.readText(rel)
-        inTemp(dir => {
+        await inTemp(async dir => {
           fs.writeFileSync(path.join(dir, 'a.json'), text)
           for (const id of [BACKGROUND, PLACED]) fs.writeFileSync(path.join(dir, `${id}.png`), samplePicture(s.root)(id) ?? fail(`no picture ${id}`))
           const want = (src: (id: string) => string): JsonObject[] => [
@@ -493,12 +500,12 @@ export default function suite (s: SuiteContext): Case[] {
             const got = ((JSON.parse(doc) as JsonObject).images as JsonObject[]).map(({ extensions: _, ...el }) => el)
             check(canonicalJson(got) === canonicalJson(w), `${what}: ${show(got)}, not ${show(w)}`)
           }
-          check(cli(dir, 'a.json', '--images', dir).status === 0, 'sample 24 did not convert with its pictures')
+          check((await cli(dir, 'a.json', '--images', dir)).status === 0, 'sample 24 did not convert with its pictures')
           same('with its pictures', Buffer.from(entriesOf(path.join(dir, 'a.ofp.zip'))['plan.json']).toString(), want(id => `assets/${id}.png`))
-          check(cli(dir, 'a.json', '--force').status === 0, 'sample 24 did not convert without its pictures')
+          check((await cli(dir, 'a.json', '--force')).status === 0, 'sample 24 did not convert without its pictures')
           same('without them', read(dir, 'a.ofp.json'), want(id => `https://services.simpledraw.app/images/${id}`))
           for (const f of ['a.ofp.zip', 'a.ofp.json']) {
-            const r = cli(dir, f, '--out', path.join(dir, 'back.json'), '--force')
+            const r = await cli(dir, f, '--out', path.join(dir, 'back.json'), '--force')
             check(r.status === 0 && canonicalJson(JSON.parse(read(dir, 'back.json')) as Json) === canonicalJson(JSON.parse(text) as Json) && body(dir, 'back.loss-report.txt') === NOTHING, `${f} back: ${show(r)}`)
             c.count(1)
           }

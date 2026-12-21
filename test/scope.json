@@ -176,6 +176,14 @@
     "from": 20,
     "min": 5
   },
+  "bundle/device-and-hidden-names": {
+    "from": 20,
+    "min": 15
+  },
+  "bundle/empty-output-folder": {
+    "from": 20,
+    "min": 1
+  },
   "bundle/growth": {
     "from": 20,
     "min": 1,
@@ -185,6 +193,14 @@
     "from": 20,
     "min": 17
   },
+  "bundle/names-in-code-page-437": {
+    "from": 20,
+    "min": 1
+  },
+  "bundle/names-printed-short": {
+    "from": 20,
+    "min": 1
+  },
   "bundle/no-images-folder": {
     "from": 20,
     "min": 3
@@ -193,9 +209,18 @@
     "from": 20,
     "min": 4
   },
+  "bundle/over-limit-says-which": {
+    "from": 20,
+    "min": 1
+  },
   "bundle/output-folder": {
     "from": 20,
-    "min": 4
+    "min": 5
+  },
+  "bundle/pictures-not-packed-not-counted": {
+    "from": 20,
+    "min": 1,
+    "suite": "slow"
   },
   "bundle/too-large": {
     "from": 20,
@@ -212,6 +237,15 @@
   "cli/both-keys-read-as-ofp": {
     "from": 14
   },
+  "cli/drawing-over-memory": {
+    "from": 20,
+    "min": 3
+  },
+  "cli/drawing-over-time": {
+    "from": 20,
+    "min": 2,
+    "suite": "slow"
+  },
   "cli/exit-codes": {
     "from": 14
   },
@@ -220,6 +254,10 @@
   },
   "cli/force-replaces-symbolic-link": {
     "from": 15
+  },
+  "cli/images-links-not-followed": {
+    "from": 20,
+    "min": 1
   },
   "cli/images-refused": {
     "from": 14
@@ -4169,6 +4207,10 @@
     "suite": "slow"
   },
   "package/damaged": {
+    "from": 20,
+    "min": 1
+  },
+  "package/empty-plan": {
     "from": 20,
     "min": 1
   },
