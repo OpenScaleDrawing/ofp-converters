@@ -67,6 +67,13 @@ removing the hook first); a case can claim awaiting for any absent external inpu
 not only its own; and the time limit cannot interrupt a case that never yields
 (a synchronous loop), which only the gate's limit on each run and CI's job limit stop.
 
+Suites whose cases each start many processes of their own, and share nothing, have
+their cases run in a few processes at once (`test/lib/shared-out.ts`): the self-tests of
+the two gates and of the command line. The runner still asks for each case in turn and
+reports it as its own. A process that ends takes only the case it was running with it,
+which did not run. The gate starts the two runs side by side, so between them they keep
+to the machine's processors.
+
 The harness tests itself: `test/suites/harness-*.ts` build throwaway registries in
 a temporary folder, break one rule each, and assert the exact outcome and exit
 code. A rule with no self-test that makes it fail is not trusted.
@@ -138,8 +145,9 @@ Two checks do not depend on anyone having thought of a case:
   report says it is not. It reads the two files and the report's text
   (`test/lib/built-geometry.ts`), and nothing the converter says of its own work, so a
   line, a side or a staircase's part that is lost is found whatever the converter
-  believes. Only lines that say an element is dropped, not written, not converted or
-  absorbed excuse one; `SAYS_NOT_THERE` lists them. A wall end the report says was
+  believes. Only a line that says the whole element is not there excuses one;
+  `SAYS_NOT_THERE` writes each out. It looks at places, sizes and a wall's thickness,
+  and not at what type of item stands somewhere: that is for the oracles. A wall end the report says was
   moved to make a join may be up to 1 m off. The kinds are read from the schema, so one
   OFP adds fails the check until a file holds it.
 - `sample/<n>/edit-isolation`: for each sample's OFP output, each element deleted, and
@@ -246,19 +254,28 @@ a commit would pass here and be missing everywhere else.
 
 It then looks at what the gate's rules do not (`test/lib/step-changes.ts`):
 
-- **Checks.** `test/scope.json` and the external inputs are compared with the baseline
-  and with the registry at the start of every batch since the branch left main. A check
+- **Checks.** `test/scope.json` and the external inputs are compared with the baseline,
+  with main's, and with every version they have had since the branch left main. A check
   gone, moved later, with a lower `min`, without a `files` path or with a new `needs`
-  fails, whether or not the baseline holds it. A `deferred` or `minReason` in the entry
-  is the reason for the second and third; for the rest, `test/scope-changes.json`:
-  `{ "<check id>" | "input:<id>": { "what": ["gone"], "reason": "…" } }`. Each is
-  printed. An entry that names nothing lost fails, so none is written ahead.
+  fails, whether or not the baseline ever held it. `test/scope-changes.json` gives the
+  reasons: `[{ "entry": "<check id>" | "input:<id>", "what": "gone" | "from" | "min" |
+  "files" | "needs" | "input", "now": <what it has instead>, "reason": "…" }]`, without
+  `now` for one that is gone. Each is for that one loss: lowered again, it needs
+  another. An entry's own `deferred` or `minReason` does not stand for it, because that
+  stays as it is when the value moves on.
 - **Expected results.** Every import oracle, `expected.json`, expected report and
-  core-values file is compared with how it stood when the batch began or, if it came
-  later, with how it was first added. One that differs, or is gone, fails unless
-  `test/expected-changes.json` gives the reason and the mapping's section for that very
-  version: `{ "<path>": { "sha256": "…" | "gone", "mapping": ["5.2"], "reason": "…" } }`.
-  Each is printed.
+  core-values file, and every fixture's input, is compared with its first version:
+  main's where the branch began with it, else the one that added it. One that differs,
+  or is gone, fails unless `test/expected-changes.json` gives the reason and the
+  mapping's section for that very version:
+  `{ "<path>": { "sha256": "…" | "gone", "mapping": ["5.2"], "reason": "…" } }`. The
+  sections are looked up in the mapping given with `--mapping`, or found in the
+  workspace the repository is checked out in; where there is none, the gate prints
+  that they are unchecked.
+- **Reasons.** Each reason in use is printed. One for nothing lost or changed fails, so
+  none is written ahead. One rewritten or removed after it was first given is printed
+  with the commit that did it. A merge is held to each side, so taking one side's file
+  whole shows what became of the other's reasons.
 - **Stamps and batches.** Every review record written and every value `batch` has had
   since the branch left main is printed with its commit. A record does not say who
   reviewed, so this is for whoever reads it. Refused: a commit that sets the batch and

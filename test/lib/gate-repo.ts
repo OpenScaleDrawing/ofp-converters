@@ -9,12 +9,16 @@ import type { ChildResult } from './gate.ts'
 import type { Registry } from './registry.ts'
 import { remove, tempRoot } from './synthetic.ts'
 
+// After a commit git starts another process to see whether the repository wants
+// packing, which none of these lives long enough to need.
+const NO_UPKEEP = ['-c', 'maintenance.auto=false', '-c', 'gc.auto=0']
+
 export function git (root: string, ...args: string[]): string {
   return gitIn(root, undefined, ...args)
 }
 
 export function gitIn (root: string, input: string | undefined, ...args: string[]): string {
-  const r = spawnSync('git', ['-C', root, '-c', 'user.name=gate-test', '-c', 'user.email=gate-test@example.invalid', '-c', 'core.autocrlf=false', ...args], { encoding: 'utf8', input })
+  const r = spawnSync('git', ['-C', root, '-c', 'user.name=gate-test', '-c', 'user.email=gate-test@example.invalid', '-c', 'core.autocrlf=false', ...NO_UPKEEP, ...args], { encoding: 'utf8', input })
   if (r.status !== 0) throw new Error(`git ${args.join(' ')}: ${r.stderr}`)
   return r.stdout.trim()
 }

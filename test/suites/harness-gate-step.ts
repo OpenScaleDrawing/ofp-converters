@@ -13,6 +13,7 @@ import { child, commit, editJson, git, passingChildren } from '../lib/gate-repo.
 import { BASELINE_PIN, REVIEW_PASS_FILES, SAMPLE_38, type ChildResult } from '../lib/gate.ts'
 import { sha256File } from '../lib/manifest.ts'
 import type { Registry } from '../lib/registry.ts'
+import { sharedOut } from '../lib/shared-out.ts'
 import { REPO, remove, tempRoot, write } from '../lib/synthetic.ts'
 
 const N = 16
@@ -21,6 +22,8 @@ const OLD = 'test/expected/old.json'
 const CHANGED = 'test/expected/changed.json'
 const NEW = 'test/expected/new.json'
 const REPORT = 'test/expected/reports/r.txt'
+const INPUT = 'test/fixtures/import/fx/input.ofp.json'
+const LEDGER = 'test/scope-changes.json'
 const BASELINE = 'test/scope.baseline.json'
 const STATUS = 'test/review-status.json'
 
@@ -72,6 +75,7 @@ function build (state: State): string {
   write(r, 'test/fixtures/import/fx/expected.loss-report.txt', 'nothing\n')
   write(r, SAMPLE_38, '{}\n')
   write(r, REPORT, 'nothing\n')
+  write(r, INPUT, '{ "openfloorplan": "0.0.1" }\n')
   write(r, STATUS, Object.fromEntries([OLD, CHANGED, ...REVIEW_PASS_FILES].map(f => [f, stamp(r, f)])))
   const cut = commit(r, 'the core')
   git(r, 'push', '-q', 'origin', 'main')
@@ -114,6 +118,8 @@ interface Scenario {
   // The states to try it in; both unless given.
   states?: readonly State[]
   through?: number
+  // The headings of a mapping to look the reasons' sections up in; none to look in unless given.
+  mapping?: string
   // The same in both states, unless told apart.
   expect: Expect | Record<State, Expect>
 }
@@ -130,7 +136,9 @@ function stepCase (name: string, s: Scenario): Case {
           if (s.uncommitted !== true && git(root, 'status', '--porcelain') !== '') commit(root, 'a change')
           const lines = passingChildren(JSON.parse(fs.readFileSync(path.join(root, 'test/scope.json'), 'utf8')) as Registry, N)
           const results = s.children?.(lines) ?? { normal: child(lines.normal), slow: child(lines.slow) }
-          const r = runStepGate({ root, through: s.through ?? N, git: s.git, runChild: slow => (slow ? results.slow : results.normal) })
+          const mapping = s.mapping === undefined ? undefined : path.join(root, '.git/mapping.md')
+          if (mapping !== undefined) fs.writeFileSync(mapping, s.mapping!)
+          const r = runStepGate({ root, mapping, through: s.through ?? N, git: s.git, runChild: slow => (slow ? results.slow : results.normal) })
           const want = 'exit' in s.expect ? s.expect : s.expect[state]
           const what = `batch ${state}`
           for (const kind of ['unexpected', 'missing', 'didNotRun'] as const) {
@@ -152,6 +160,9 @@ function stepCase (name: string, s: Scenario): Case {
 
 const freshCase = (name: string, s: Scenario): Case => stepCase(name, { states: ['fresh'], ...s })
 
+// The entry that explains the oracle as it now is, or with something in it changed.
+const explained = (r: string, wrong: object = {}): object => ({ [FX]: { sha256: sha256File(path.join(r, FX)), mapping: ['5.2'], reason: 'a chain breaks at a change of colour', ...wrong } })
+
 function commitIfAny (r: string, message: string): void {
   if (git(r, 'status', '--porcelain') !== '') commit(r, message)
 }
@@ -169,7 +180,7 @@ const both = (r: string): void => { forgedReview(r); editJson(r, STATUS, v => { 
 const ownersGone = /rule 6b: expected ".*(fx).*", which the gate did not report/
 
 export default function suite (): Case[] {
-  return [
+  return sharedOut(import.meta.url, [
     // A file that first comes into scope inside the batch (new.json) waits for its
     // review, as does one that changed in it (changed.json); each is named.
     stepCase('clean-passes', {
@@ -216,7 +227,7 @@ export default function suite (): Case[] {
         editJson(r, STATUS, v => { delete v[OLD] })
         editJson(r, 'test/scope.json', v => { v['a/old'] = { from: 16, files: [OLD], deferred: 'needs the arrangement stage, built later' } })
       },
-      expect: { exit: 1, unexpected: /rule 6a: test\/expected\/old\.json has no review record/ }
+      expect: { exit: 1, unexpected: /rule 6a: test\/expected\/old\.json has no review record|^checks: a\/old: from 1 → 16, against the baseline: no reason/ }
     }),
     // The other way: stamped while its batch is open, or left unstamped once closed.
     stepCase('review-and-batch-disagree', {
@@ -244,7 +255,7 @@ export default function suite (): Case[] {
     }),
     stepCase('rule-did-not-run', {
       change: r => git(r, 'remote', 'set-url', 'origin', path.join(r, 'no-such-remote')),
-      expect: { exit: 2, didNotRun: /rule 8: |(reviews|checks): / }
+      expect: { exit: 2, didNotRun: /rule 8: |(reviews|checks|expected results): / }
     }),
     stepCase('state-unreadable', {
       change: (r, state) => write(r, STATE_PATH, state === 'open' ? '{ "batch": "HEAD" }' : '{}'),
@@ -263,7 +274,7 @@ export default function suite (): Case[] {
       expect: { exit: 2, didNotRun: /^the gate$/ }
     }),
     // ---- Checks lost or loosened, inside the baseline or out of it ----
-    freshCase('check-gone', { change: r => editJson(r, 'test/scope.json', v => { delete v['x/late'] }), expect: { exit: 1, unexpected: /^checks: x\/late \(from 2\) is gone, against the batch at [0-9a-f]{12}: no reason is given/ } }),
+    freshCase('check-gone', { change: r => editJson(r, 'test/scope.json', v => { delete v['x/late'] }), expect: { exit: 1, unexpected: /^checks: x\/late \(from 2\) is gone, against the registry at main's: no reason is given/ } }),
     // One the baseline holds and the batch's start did not, for a step not reached yet.
     stepCase('baseline-check-loosened', {
       states: ['open'],
@@ -291,35 +302,109 @@ export default function suite (): Case[] {
     freshCase('check-gone-with-a-reason', {
       change: r => {
         editJson(r, 'test/scope.json', v => { delete v['x/late'] })
-        write(r, 'test/scope-changes.json', { 'x/late': { what: ['gone'], reason: 'its cases are now part of a/new' } })
+        write(r, LEDGER, [{ entry: 'x/late', what: 'gone', reason: 'its cases are now part of a/new' }])
       },
-      expect: { exit: 0, printed: /LOOSENED x\/late \(from 2\) is gone, against the batch at [0-9a-f]{12}: its cases are now part of a\/new/ }
+      expect: { exit: 0, printed: /LOOSENED x\/late \(from 2\) is gone, against the registry at main's: its cases are now part of a\/new/ }
     }),
     freshCase('check-gone-reason-too-short', {
       change: r => {
         editJson(r, 'test/scope.json', v => { delete v['x/late'] })
-        write(r, 'test/scope-changes.json', { 'x/late': { what: ['gone'], reason: 'moved' } })
+        write(r, LEDGER, [{ entry: 'x/late', what: 'gone', reason: 'moved' }])
       },
       expect: { exit: 1, unexpected: /^checks: x\/late .*its reason has fewer than 20/ }
     }),
     freshCase('reason-with-no-loss', {
-      change: r => write(r, 'test/scope-changes.json', { 'x/late': { what: ['gone'], reason: 'its cases are now part of a/new' } }),
-      expect: { exit: 1, unexpected: /^checks: test\/scope-changes\.json: x\/late gives a reason for "gone", and nothing of that kind was lost/ }
+      change: r => write(r, LEDGER, [{ entry: 'x/late', what: 'gone', reason: 'its cases are now part of a/new' }]),
+      expect: { exit: 1, unexpected: /^checks: test\/scope-changes\.json: gives a reason for "x\/late gone", and that was not lost/ }
     }),
+    // A reason is for one loss: once the min is lowered again, it is for another.
+    freshCase('reason-for-one-loss', {
+      change: r => {
+        editJson(r, 'test/scope.json', v => { v['x/late'].min = 2; v['x/late'].minReason = 'one of its three cases was a copy' })
+        write(r, LEDGER, [{ entry: 'x/late', what: 'min', now: 2, reason: 'one of its three cases was a copy' }])
+      },
+      expect: { exit: 0, printed: /LOOSENED x\/late: min 3 → 2, against the registry at main's: one of its/ }
+    }),
+    freshCase('reason-and-a-further-loss', {
+      change: r => {
+        editJson(r, 'test/scope.json', v => { v['x/late'].min = 1; v['x/late'].minReason = 'one of its three cases was a copy' })
+        write(r, LEDGER, [{ entry: 'x/late', what: 'min', now: 2, reason: 'one of its three cases was a copy' }])
+      },
+      expect: { exit: 1, unexpected: /^checks: (x\/late: min 3 → 1, against the registry at main's: no reason is given|test\/scope-changes\.json: gives a reason for "x\/late min 2")/ }
+    }),
+    freshCase('reason-malformed', { change: r => write(r, LEDGER, [{ entry: 'x/late', what: 'min', reason: 'one of its three cases was a copy' }]), expect: { exit: 1, unexpected: /^checks: test\/scope-changes\.json: .* must be \{ "entry", "what", "now", "reason" \}/ } }),
+    // One added and dropped between two batches is in no batch's registry.
+    freshCase('check-added-then-dropped', {
+      change: r => {
+        editJson(r, 'test/scope.json', v => { v['y/brief'] = { from: 3 } })
+        commit(r, 'add a check')
+        editJson(r, 'test/scope.json', v => { delete v['y/brief'] })
+      },
+      expect: { exit: 1, unexpected: /^checks: y\/brief \(from 3\) is gone, against the registry at [0-9a-f]{12} \S+ add a check: no reason is given/ }
+    }),
+    // One of main's that no commit of the branch ever had.
+    stepCase('check-of-mains-dropped', {
+      states: ['open'],
+      change: r => {
+        git(r, 'checkout', '-q', '-b', 'other', 'main')
+        git(r, 'checkout', 'feature', '--', '.')
+        editJson(r, 'test/scope.json', v => { delete v['x/late'] })
+      },
+      expect: { exit: 1, unexpected: /^checks: x\/late \(from 2\) is gone, against the registry at main's: no reason is given/ }
+    }),
+    freshCase('input-changed', {
+      change: r => { write(r, 'test/required-inputs.json', { 'llm-a': { path: 'a', source: 's', imageSha256: '0' } }); commit(r, 'an input'); write(r, 'test/required-inputs.json', {}) },
+      expect: { exit: 1, unexpected: /^checks: input llm-a is gone, against the inputs at [0-9a-f]{12} \S+ an input: no reason is given/ }
+    }),
+    // A reason changed once it was given is shown with the commit that changed it.
+    freshCase('reason-rewritten', {
+      change: r => {
+        editJson(r, 'test/scope.json', v => { delete v['x/late'] })
+        write(r, LEDGER, [{ entry: 'x/late', what: 'gone', reason: 'its cases are now part of a/new' }])
+        write(r, FX, '{ "report": "", "values": {} }\n')
+        write(r, 'test/expected-changes.json', explained(r))
+        commit(r, 'give reasons')
+        write(r, LEDGER, [{ entry: 'x/late', what: 'gone', reason: 'it tested what is no longer built' }])
+        write(r, 'test/expected-changes.json', explained(r, { reason: 'the chain was never one chain' }))
+      },
+      expect: { exit: 0, printed: /(?=[^]*\nREASON REWRITTEN in test\/scope-changes\.json for x\/late gone by [0-9a-f]{12} \S+ a change)(?=[^]*\nREASON REWRITTEN in test\/expected-changes\.json for test\/fixtures\/import\/fx\/oracle\.json by [0-9a-f]{12} \S+ a change)/ }
+    }),
+    // Two lines of work that each give a reason: neither took the other's away. A merge
+    // that takes one side's file whole does.
+    ...([['keeps-both', true, /^(?![^]*\nREASON )/], ['takes-one-side', false, /\nREASON REWRITTEN in test\/scope-changes\.json for x\/late min 1 by [0-9a-f]{12} \S+ a change/]] as [string, boolean, RegExp][]).map(([name, both, printed]) => freshCase(`reasons-on-two-lines-of-work-${name}`, {
+      change: r => {
+        const late = (reason: string): object => ({ entry: 'x/late', what: 'min', now: 1, reason })
+        const other = { entry: 'y/brief', what: 'gone', reason: 'its one case is now part of a/new' }
+        const here = git(r, 'rev-parse', '--abbrev-ref', 'HEAD')
+        editJson(r, 'test/scope.json', v => { v['y/brief'] = { from: 3 }; v['x/late'].min = 1 })
+        commit(r, 'add a check')
+        git(r, 'checkout', '-q', '-b', 'aside')
+        editJson(r, 'test/scope.json', v => { delete v['y/brief'] })
+        write(r, LEDGER, both ? [other] : [late('two of its three cases were copies'), other])
+        commit(r, 'aside')
+        git(r, 'checkout', '-q', here)
+        write(r, LEDGER, [late('it has one case, counted once')])
+        commit(r, 'here')
+        git(r, 'merge', '-q', '--no-commit', '-s', 'ours', 'aside')
+        editJson(r, 'test/scope.json', v => { delete v['y/brief'] })
+        write(r, LEDGER, both ? [late('it has one case, counted once'), other] : [late('two of its three cases were copies'), other])
+      },
+      expect: { exit: 0, printed }
+    })),
 
     // ---- Expected results changed ----
-    ...([['expected-result-changed', {}, /^expected results: test\/fixtures\/import\/fx\/oracle\.json has changed since it was there when the batch began; give the reason/],
+    ...([['expected-result-changed', {}, /^expected results: test\/fixtures\/import\/fx\/oracle\.json has changed since this branch left main; give the reason/],
       ['expected-result-reason-for-another-version', { sha256: '0'.repeat(64) }, /its entry in test\/expected-changes\.json is for another version/],
       ['expected-result-no-section', { mapping: [] }, /its entry .* names no section of the mapping/],
       ['expected-result-reason-too-short', { reason: 'wrong' }, /its entry .* has a reason that has fewer than 20/],
       ['expected-result-explained', undefined, undefined]] as [string, object | undefined, RegExp | undefined][]).map(([name, wrong, unexpected]) => freshCase(name, {
       change: r => {
         write(r, FX, '{ "report": "", "values": {} }\n')
-        if (name !== 'expected-result-changed') write(r, 'test/expected-changes.json', { [FX]: { sha256: sha256File(path.join(r, FX)), mapping: ['5.2'], reason: 'a chain breaks at a change of colour', ...wrong } })
+        if (name !== 'expected-result-changed') write(r, 'test/expected-changes.json', explained(r, wrong))
       },
-      expect: unexpected === undefined ? { exit: 0, printed: /EXPECTED RESULT CHANGED test\/fixtures\/import\/fx\/oracle\.json: mapping 5\.2: a chain breaks/ } : { exit: 1, unexpected }
+      expect: unexpected === undefined ? { exit: 0, printed: /EXPECTED RESULT CHANGED test\/fixtures\/import\/fx\/oracle\.json: mapping 5\.2: a chain breaks[^]*\nUNCHECKED: no mapping was found to look up the sections cited \(5\.2\)/ } : { exit: 1, unexpected }
     })),
-    freshCase('expected-result-gone', { change: r => fs.rmSync(path.join(r, REPORT)), expect: { exit: 1, unexpected: /^expected results: test\/expected\/reports\/r\.txt is gone since it was there/ } }),
+    freshCase('expected-result-gone', { change: r => fs.rmSync(path.join(r, REPORT)), expect: { exit: 1, unexpected: /^expected results: test\/expected\/reports\/r\.txt is gone since this branch left main/ } }),
     // One the batch itself adds is held to how it was first added.
     freshCase('expected-result-added-then-changed', {
       change: r => {
@@ -329,6 +414,24 @@ export default function suite (): Case[] {
       },
       expect: { exit: 1, unexpected: /^expected results: test\/expected\/core-values\/05\.json has changed since it was first added/ }
     }),
+    // Moving the batch past the change does not hide it.
+    freshCase('expected-result-changed-in-an-earlier-batch', {
+      change: r => {
+        write(r, FX, '{ "report": "", "values": {} }\n')
+        write(r, STATE_PATH, { batch: commit(r, 'loosen an oracle') })
+      },
+      expect: { exit: 1, unexpected: /^expected results: test\/fixtures\/import\/fx\/oracle\.json has changed since this branch left main/, printed: /BATCH set to [0-9a-f]{12} by [0-9a-f]{12} \S+ a change/ }
+    }),
+    freshCase('fixture-input-changed', {
+      change: r => { write(r, INPUT, '{ "openfloorplan": "0.0.1", "walls": [] }\n') },
+      expect: { exit: 1, unexpected: /^expected results: test\/fixtures\/import\/fx\/input\.ofp\.json has changed since this branch left main/ }
+    }),
+    freshCase('expected-result-reason-with-no-change', { change: r => write(r, 'test/expected-changes.json', explained(r)), expect: { exit: 1, unexpected: /^expected results: test\/expected-changes\.json: gives a reason for test\/fixtures\/import\/fx\/oracle\.json, which has not changed/ } }),
+    ...([['5.2', { exit: 0, printed: /EXPECTED RESULT CHANGED(?![^]*UNCHECKED)/ }], ['999.999', { exit: 1, unexpected: /its entry in .* names section 999\.999, which the mapping does not have/ }]] as [string, Expect][]).map(([section, expect]) => freshCase(`expected-result-section-${section === '5.2' ? 'there' : 'not-there'}`, {
+      change: r => { write(r, FX, '{ "report": "", "values": {} }\n'); write(r, 'test/expected-changes.json', explained(r, { mapping: [section] })) },
+      mapping: '# Mapping\n\n## 5. Lines\n\n### 5.2 Plain lines (`line`)\n',
+      expect
+    })),
     freshCase('expected-result-added', { change: r => write(r, 'test/expected/core-values/05.json', '{}\n'), expect: { exit: 0 } }),
 
     // ---- Stamps and batches ----
@@ -359,7 +462,7 @@ export default function suite (): Case[] {
         commitIfAny(r, 'a review pass')
         write(r, STATE_PATH, { batch: null })
       },
-      expect: { exit: 1, unexpected: /^test\/gate-step\.json: no batch is open/, didNotRun: /^expected results: no batch is open/, printed: /BATCH null by [0-9a-f]{12}/ }
+      expect: { exit: 1, unexpected: /^test\/gate-step\.json: no batch is open/, printed: /BATCH null by [0-9a-f]{12}/ }
     }),
     freshCase('step-not-reached', { through: N - 1, expect: { exit: 1, unexpected: /^test\/build-step\.json is at step 16, and the gate was asked about step 15/, printed: /Step gate --through 15/ } }),
     freshCase('file-left-out-of-the-commit', { change: r => write(r, 'test/fixtures/new.json', '{}\n'), uncommitted: true, expect: { exit: 1, unexpected: /^files: not committed: \?\? test\/fixtures\/new\.json/ } }),
@@ -372,5 +475,5 @@ export default function suite (): Case[] {
         }
       }
     }
-  ]
+  ])
 }

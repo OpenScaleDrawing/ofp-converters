@@ -520,7 +520,7 @@
   },
   "fixtures/core-values/forms": {
     "from": 1,
-    "min": 38
+    "min": 41
   },
   "fixtures/import/oracle-values": {
     "from": 11,
@@ -1420,6 +1420,10 @@
     "from": 1,
     "suite": "slow"
   },
+  "harness/gate-step/check-added-then-dropped": {
+    "from": 1,
+    "suite": "slow"
+  },
   "harness/gate-step/check-did-not-run": {
     "from": 1,
     "suite": "slow"
@@ -1448,6 +1452,10 @@
     "from": 1,
     "suite": "slow"
   },
+  "harness/gate-step/check-of-mains-dropped": {
+    "from": 1,
+    "suite": "slow"
+  },
   "harness/gate-step/clean-passes": {
     "from": 1,
     "suite": "slow"
@@ -1461,6 +1469,10 @@
     "suite": "slow"
   },
   "harness/gate-step/expected-result-changed": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/expected-result-changed-in-an-earlier-batch": {
     "from": 1,
     "suite": "slow"
   },
@@ -1484,11 +1496,27 @@
     "from": 1,
     "suite": "slow"
   },
+  "harness/gate-step/expected-result-reason-with-no-change": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/expected-result-section-not-there": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/expected-result-section-there": {
+    "from": 1,
+    "suite": "slow"
+  },
   "harness/gate-step/file-and-stamp-together": {
     "from": 1,
     "suite": "slow"
   },
   "harness/gate-step/file-left-out-of-the-commit": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/fixture-input-changed": {
     "from": 1,
     "suite": "slow"
   },
@@ -1504,11 +1532,39 @@
     "from": 1,
     "suite": "slow"
   },
+  "harness/gate-step/input-changed": {
+    "from": 1,
+    "suite": "slow"
+  },
   "harness/gate-step/no-batch": {
     "from": 1,
     "suite": "slow"
   },
   "harness/gate-step/owner-problem-gone": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/reason-and-a-further-loss": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/reason-for-one-loss": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/reason-malformed": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/reason-rewritten": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/reasons-on-two-lines-of-work-keeps-both": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/reasons-on-two-lines-of-work-takes-one-side": {
     "from": 1,
     "suite": "slow"
   },
@@ -1563,6 +1619,9 @@
   "harness/gate-step/wrong-pin": {
     "from": 1,
     "suite": "slow"
+  },
+  "harness/gate/asks-git-once": {
+    "from": 1
   },
   "harness/gate/base-not-ancestor": {
     "from": 1
@@ -1741,6 +1800,9 @@
   "harness/gate/review-status-unreadable": {
     "from": 1
   },
+  "harness/gate/runs-side-by-side": {
+    "from": 1
+  },
   "harness/gate/sample-38-no-load": {
     "from": 1
   },
@@ -1832,6 +1894,9 @@
     "from": 1
   },
   "harness/runner/provided-twice": {
+    "from": 1
+  },
+  "harness/runner/shared-out": {
     "from": 1
   },
   "harness/runner/slow-none-in-scope": {
@@ -2739,7 +2804,7 @@
   },
   "import/nothing-silent-finds": {
     "from": 1,
-    "min": 18
+    "min": 23
   },
   "import/ofp-example-01/compare": {
     "from": 13,

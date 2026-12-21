@@ -19,15 +19,23 @@ import { importOfp } from '../../src/simpledraw/import/index.ts'
 import { parseOfp } from '../../src/simpledraw/import/read.ts'
 import { clone, isJsonObject, type Json, type JsonObject } from '../../src/util/json.ts'
 
-// The report's lines that say an element, or what it draws, is not in the file. A
-// line that says only what an element loses or how it is drawn does not excuse one
-// that is not there.
+// The report's lines that say a whole element is not in the file, each written out: one
+// about a part of it ("the segment dropped"), or about how it is drawn, excuses nothing.
 const SAYS_NOT_THERE = [
-  /\bdropped\b/,
-  /\bnot written$/,
-  /\blost$/,
+  /^\d+ [a-z ]+ missing a required property, or with one of the wrong type, dropped$/,
+  /^\d+ [a-z ]+ whose ends are the same point, dropped$/,
+  /^\d+ staircases? left with no valid segment, dropped$/,
+  /^\d+ (opening|item)s? whose walls? (does|do) not exist, dropped$/,
+  /^\d+ labels? attached to an element that does not exist, dropped$/,
+  /^\d+ dimensions? of an element that does not exist, dropped$/,
+  /^\d+ openings? whose (sill is|sills are) at or within 0\.1 mm of (its wall's top|their walls' tops), dropped$/,
+  /^\d+ shapes? of a kind OFP 0\.0\.1 does not define, dropped$/,
+  /^\d+ [a-z ]+ dropped: still invalid after repair \(.*\)$/,
+  /^\d+ labels? attached to (an element|elements) with no centre and no derived position, not written$/,
+  /^\d+ rooms? with neither a name nor a use, not written$/,
+  /^\d+ floor openings? with no outline SimpleDraw can draw, lost$/,
+  /^\d+ elements? of a kind this version of the converter does not convert yet$/,
   /^\d+ images? from outside SimpleDraw's store$/,
-  /of a kind this version of the converter does not convert yet$/,
   /^\d+ worktops? that (does|do) not match a run of kitchen units$/,
   /^\d+ worktops? absorbed into (its|their) kitchen units/
 ]
@@ -156,6 +164,17 @@ export default function suite (s: SuiteContext): Case[] {
         const drawn = { data: { points: [{ id: 'p', x: 0, y: 0 }, { id: 'q', x: 3, y: 0 }], lines: [{ id: 'l', start: 'p', end: 'q', lineType: 'line', showPrimaryLength: 'always' }] } }
         const along = silentElements(shed, drawn, '').map(x => x.split(':')[0]).join(', ')
         check(along === 'shapes base', `a dimension along a shape that is not there: found "${along}"`)
+        c.count(1)
+        // A line about part of an element, or about another kind of thing, does not say it
+        // is not there.
+        for (const line of ['1 outline that repeats its first point at the end, the repeated point dropped', '1 staircase with a segment of a type OFP 0.0.1 does not define, the segment dropped', '1 floor opening with a value OFP 0.0.1 does not define, dropped', '1 floor opening with an invalid finish, the finish dropped']) {
+          const said = `${r.reportText}\n  ${line}\n      f\n      t\n`
+          const gone = silent(d => { d.items = d.items.filter(x => x.itemType !== 'staircase'); d.lines = d.lines.filter(l => l.displayLayer !== 'back' || l.strokeStyle === 'dashed') }, said)
+          check(gone === 'stairs t, floorOpenings f' || gone === 'floorOpenings f, stairs t', `"${line}" excused what is not there: found "${gone}"`)
+          c.count(1)
+        }
+        const thick = silent(d => { for (const l of d.lines) if (/Wall$/.test(l.lineType as string)) l.outsideWidth = 2 * ((l.outsideWidth as number | undefined) ?? 0) })
+        check(thick.includes('walls a') && thick.includes('walls b'), `walls drawn thicker: found "${thick}"`)
         c.count(1)
         // The compass gives an item; and a line
         // that says only how something is drawn excuses nothing.

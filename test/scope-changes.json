@@ -1,8 +1,28 @@
-{
-  "items/not-converted-yet": {
-    "what": [
-      "gone"
-    ],
+[
+  {
+    "entry": "curves/circle-through-three-points",
+    "what": "gone",
+    "reason": "It was registered before the curves were built, and curves/points-on-a-circle, which has three points on a circle among its cases, is the check that was written."
+  },
+  {
+    "entry": "shapes/rounded-from-core",
+    "what": "gone",
+    "reason": "Renamed to shapes/rounded-rectangle-comes-back, the id already registered for it; the case is the same."
+  },
+  {
+    "entry": "we/6",
+    "what": "min",
+    "now": 1,
+    "reason": "It is one worked example, counted once like the third; its four knots, which the first count was of, are compared inside it."
+  },
+  {
+    "entry": "items/not-converted-yet",
+    "what": "gone",
     "reason": "Electrical symbols convert now, so nothing in it is left unconverted. Its hosted item, outlines and lost worktop are asserted by annotations/symbols-of-other-tools."
+  },
+  {
+    "entry": "best-effort/compass-kept",
+    "what": "gone",
+    "reason": "Compasses convert now, so best effort no longer keeps them whole. That what it keeps is listed, and not written, is asserted for every sample by best-effort/one-line-per-id."
   }
-}
+]

@@ -7,11 +7,12 @@ import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { isDeepStrictEqual } from 'node:util'
 import { check, type Case } from '../lib/case.ts'
-import { BASELINE_PIN, runGate, reviewClass, type ChildResult, type RuleId } from '../lib/gate.ts'
+import { BASELINE_PIN, gitRunner, runBoth, runGate, reviewClass, type ChildResult, type RuleId } from '../lib/gate.ts'
 import { child, commit, editJson, git, gitIn, newRemote, originAt, passingChildren, removeRemotes } from '../lib/gate-repo.ts'
 import { sha256File } from '../lib/manifest.ts'
 import { LAST_STEP, PHASE_C_FROM, baselineLosses, type Baseline, type Registry } from '../lib/registry.ts'
-import { REPO, remove, tempRoot, write } from '../lib/synthetic.ts'
+import { sharedOut } from '../lib/shared-out.ts'
+import { REPO, caseImports, makeRoot, remove, repoModule, suiteSource, tempRoot, write, type RootSpec } from '../lib/synthetic.ts'
 
 const N = LAST_STEP
 const FX = 'test/fixtures/import/fx/oracle.json'
@@ -173,7 +174,7 @@ function extendBaseline (r: string, change: (v: any) => void = v => { v.checks['
 }
 
 export default function suite (): Case[] {
-  return [
+  return sharedOut(import.meta.url, [
     gateCase('clean-passes', {
       failing: [],
       printed: /baseline SHA-256: ([0-9a-f]{64})\nrule 8 pinned baseline SHA-256 \(test\/baseline\.sha256\): \1\nrule 8 base: origin refs\/heads\/main = [0-9a-f]{40}\nrule 8 merge base: [0-9a-f]{40}\nrule 8 baseline commit: [0-9a-f]{40} baseline\nrule 8 baseline SHA-256 in that commit: \1\n[\s\S]*SITTING 1: [0-9a-f]{12} .* sitting 1 records; \d+ records first appear in it/
@@ -312,6 +313,56 @@ export default function suite (): Case[] {
       failing: [],
       printed: /IMPORT INPUT CHANGED SINCE SITTING 1: fx\/input\.ofp\.json/
     }),
+    {
+      // The two runs go side by side: here each waits for the other's file, so one after
+      // the other neither would finish. Each keeps its own output and exit code; one that
+      // does not end has no code; and so do both when they cannot be started.
+      id: 'harness/gate/runs-side-by-side',
+      run () {
+        const wait = (mine: string, other: string): string => `
+          const fs = await import('node:fs'); const at = f => new URL('../' + f, import.meta.url)
+          fs.writeFileSync(at('${mine}'), '')
+          for (let i = 0; i < 1200 && !fs.existsSync(at('${other}')); i++) await new Promise(r => setTimeout(r, 50))
+          check(fs.existsSync(at('${other}')), 'the other run had not started')`
+        const spec = (normal: string, slow: string): RootSpec => ({
+          scope: { 'a/one': { from: 1 }, 'a/two': { from: 1 }, 'a/slow': { from: 1, suite: 'slow' } },
+          suites: { 's.ts': suiteSource({ 'a/one': normal, 'a/two': 'fail("no")', 'a/slow': slow }, caseImports()) },
+          files: { 'test/run.ts': `import ${JSON.stringify(repoModule('test/run.ts'))}\n` }
+        })
+        const root = makeRoot('runs', spec(wait('normal', 'slow'), wait('slow', 'normal')))
+        const hung = makeRoot('runs-hung', spec('', 'await new Promise(r => setTimeout(r, 600000))'))
+        try {
+          const r = runBoth(root)
+          check(r.normal.code === 1 && /^PASS a\/one$/m.test(r.normal.stdout) && /^FAIL a\/two: no$/m.test(r.normal.stdout) && !/a\/slow/.test(r.normal.stdout), `the normal run: ${JSON.stringify(r.normal)}`)
+          check(r.slow.code === 0 && /^PASS a\/slow$/m.test(r.slow.stdout) && !/a\/one/.test(r.slow.stdout), `the slow run: ${JSON.stringify(r.slow)}`)
+          const h = runBoth(hung, 8000)
+          check(h.slow.code === null && h.normal.code === 1, `a run that does not end: ${JSON.stringify(h)}`)
+          const none = runBoth(path.join(root, 'nowhere'), 8000)
+          check(none.normal.code !== 0 && none.slow.code !== 0 && !/^ran=/m.test(none.normal.stdout + none.slow.stdout), `runs that cannot start: ${JSON.stringify(none)}`)
+        } finally {
+          remove(root)
+          remove(hung)
+        }
+      }
+    },
+    {
+      // One gate asks git a question once, and the next asks it again.
+      id: 'harness/gate/asks-git-once',
+      run () {
+        const root = tempRoot('gate-asks')
+        try {
+          fs.cpSync(buildTemplate(), root, { recursive: true })
+          const ask = gitRunner(root, 'git')
+          const before = ask(['rev-parse', 'HEAD']).out
+          write(root, 'x.txt', 'x\n')
+          const now = commit(root, 'another')
+          check(before.trim() !== now && ask(['rev-parse', 'HEAD']).out === before && gitRunner(root, 'git')(['rev-parse', 'HEAD']).out.trim() === now, 'a second question was asked again, or a second gate was given the first one\'s answer')
+          check(ask(['cat-file', '--batch'], 'HEAD:x.txt\n').out !== ask(['cat-file', '--batch'], 'HEAD:README.md\n').out, 'two questions that differ in what is written to git had one answer')
+        } finally {
+          remove(root)
+        }
+      }
+    },
     {
       id: 'harness/gate/base-option-refused',
       run () {
@@ -515,5 +566,5 @@ export default function suite (): Case[] {
       }
     },
     gateCase('id-in-two-lines', { children: c => withLines([...c.normal, 'PASS a/one'], c.slow), failing: ['2'] })
-  ]
+  ])
 }
