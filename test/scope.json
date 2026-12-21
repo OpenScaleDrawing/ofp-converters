@@ -11,6 +11,10 @@
     "from": 19,
     "min": 4
   },
+  "annotations/north-with-no-compass": {
+    "from": 19,
+    "min": 2
+  },
   "annotations/sample-33-grid": {
     "from": 19,
     "min": 2
@@ -6192,7 +6196,7 @@
   },
   "shapes/stored-values-read": {
     "from": 18,
-    "min": 5
+    "min": 6
   },
   "stacking/back-line-colours": {
     "from": 11

@@ -134,6 +134,18 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
+      // A north with no compass to point is lost, and listed: with no list of compasses, and
+      // with an empty one.
+      id: 'annotations/north-with-no-compass',
+      run (c) {
+        for (const [what, extra] of [['no list', {}], ['an empty list', { compasses: [] }]] as [string, JsonObject][]) {
+          const says = reported(importOfp({ openfloorplan: '0.0.1', metadata: { northAngle: 90 }, ...extra }))
+          check(says['north-angle'] !== undefined, `${what}: ${show(says)}`)
+          c.count(1)
+        }
+      }
+    },
+    {
       // A label on each of the three keeps its attachment, its template and its residue when
       // another tool moves what it is on, and goes with it. North turned by another tool
       // turns every compass, each listed as changed.

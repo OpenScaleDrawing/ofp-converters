@@ -279,7 +279,9 @@ export default function suite (s: SuiteContext): Case[] {
       // stored offset; a parallelogram's top is its base, whatever its stored top; columns
       // are at most 100; an arc whose sweep rounds to nothing has no core form and is kept
       // whole. The area a text shows of a part of a circle is the part a chord cuts off, as
-      // SimpleDraw fills it, not a sector (FR leaves it open, so the text is listed).
+      // SimpleDraw fills it, not a sector (FR leaves it open, so the text is listed). A label
+      // on a turned rectangle whose corners, rounded, put its centre off the item's by no more
+      // than rounding keeps its offset exactly.
       id: 'shapes/stored-values-read',
       run (c) {
         const bare = { lineWidth: 0 }
@@ -304,6 +306,11 @@ export default function suite (s: SuiteContext): Case[] {
         // 2² × (π/2 − 1) / 2 = 1.1416 m².
         check(typeof said === 'string' && said.startsWith('1.14'), `a quarter circle's area: ${show(said)}`)
         c.count(1)
+        const turned = { ...oblong('i-ReadTurn01', 1.23456, 2.34567, 2, 1), angle: 0.3 }
+        const on = { id: 't-ReadTurn01', type: 'text', x: 1.358016, y: 2.14567, draft: false, content: 'Here', fontSize: 0.2, angle: 0, color: '#000000', attachment: { target: 'i-ReadTurn01', kind: 'centerOffset', params: { x: 0.123456, y: -0.2 }, deps: ['i-ReadTurn01'] } }
+        const offset = (listIn(exporting(drawing({ items: [turned], texts: [on] }), 'a label on a turned rectangle').ofp, 'labels')[0].attachment as JsonObject).offset
+        check(show(offset) === show([0.123456, -0.2]), `a label on a turned rectangle: its offset is ${show(offset)}`)
+        c.count(1)
       }
     },
     {
@@ -314,8 +321,9 @@ export default function suite (s: SuiteContext): Case[] {
       id: 'shapes/fits-from-other-tools',
       run (c) {
         const first = (shapes: JsonObject[]): JsonObject => dataOf(fileOf(importOfp({ openfloorplan: '0.0.1', shapes })), 'items')[0] ?? fail('no item')
-        const square = first([polygon([[0, 0], [2, 0], [2, 2.00005], [0, 2.00005]])])
-        check(Math.abs(square.angle as number) < 1e-12 && square.width === 2, `a square 0.00005 m longer one way: ${show(square)}`)
+        // Its upright sides lean by 0.0006 m, and are longer by 9e-8 m.
+        const square = first([polygon([[0, 0], [2, 0], [2.0006, 2], [0.0006, 2]])])
+        check(Math.abs(square.angle as number) < 1e-12 && square.itemType === 'oblong', `a square leaning 0.0006 m: ${show(square)}`)
         c.count(1)
         const rounded = clone(shapeOf(exporting(drawing({ items: [oblong('i-FitRound01', 0, 0, 2, 1, { lineWidth: 0, cornerRadius: 0.2, fillOpacity: 1 })] }), 'a rounded rectangle').ofp, 'i-FitRound01'))
         delete rounded.extensions
