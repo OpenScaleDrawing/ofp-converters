@@ -1318,7 +1318,15 @@
     "from": 1,
     "suite": "slow"
   },
+  "harness/gate-step/baseline-check-loosened": {
+    "from": 1,
+    "suite": "slow"
+  },
   "harness/gate-step/baseline-edit-not-committed": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/batch-and-stamp-together": {
     "from": 1,
     "suite": "slow"
   },
@@ -1334,7 +1342,67 @@
     "from": 1,
     "suite": "slow"
   },
+  "harness/gate-step/check-gone": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/check-gone-in-an-earlier-batch": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/check-gone-reason-too-short": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/check-gone-with-a-reason": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/check-loosened": {
+    "from": 1,
+    "suite": "slow"
+  },
   "harness/gate-step/clean-passes": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/expected-result-added": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/expected-result-added-then-changed": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/expected-result-changed": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/expected-result-explained": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/expected-result-gone": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/expected-result-no-section": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/expected-result-reason-for-another-version": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/expected-result-reason-too-short": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/file-and-stamp-together": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/file-left-out-of-the-commit": {
     "from": 1,
     "suite": "slow"
   },
@@ -1350,7 +1418,15 @@
     "from": 1,
     "suite": "slow"
   },
+  "harness/gate-step/no-batch": {
+    "from": 1,
+    "suite": "slow"
+  },
   "harness/gate-step/owner-problem-gone": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/reason-with-no-loss": {
     "from": 1,
     "suite": "slow"
   },
@@ -1375,6 +1451,10 @@
     "suite": "slow"
   },
   "harness/gate-step/state-unreadable": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/step-not-reached": {
     "from": 1,
     "suite": "slow"
   },

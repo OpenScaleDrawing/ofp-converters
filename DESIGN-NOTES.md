@@ -102,18 +102,44 @@ has `from` ≥ 23 if and only if it matches one, so a check of this build entere
 with a later step fails at once, and a later build's check cannot be pulled in
 early. The list is empty while no next build is planned.
 
+A check of steps 16 to 22 that loops has a `min` (`registry/later-steps/min`), stated
+from what the check must cover and never from a run of it, so that a loop over nothing
+does not pass. For the samples they come from the independently written core values
+(`STATED_ELEMENTS`). For the others, what one of the `min` is:
+
+| Check | Counts |
+|---|---|
+| `dimensions/plain-line-edits`, `shapes/group-edits` | an edit |
+| `export/chain-lookups-scaling`, `stacking/shape-pairs-scaling` | a layout, each measured at two sizes |
+| `annotations/scale-divisions` | a bar: one in each of five units, one of 7 ft, one of 0.07 m |
+| `package/round-trip`, `package/picture-replaced`, `we/4` | a picture |
+| `package/too-large` | a limit |
+| `bundle/*` | an output compared: a file or zip entry of the expected listing, and for `account-never-read` each output stream too |
+| `stairs/repaired-starts`, the four `…-converted-or-named` | a staircase or dimension |
+| `kinds/all-converted` | a kind of `test/kind-steps.json`, either side |
+| `we/6` | a knot |
+| `fuzz/*` | an input tried |
+
 ## Checks over every kind
 
 Two checks do not depend on anyone having thought of a case:
 
 - `import/nothing-silent`: for every import input in the repo, and one built file for
-  each kind of element OFP's schema allows (`test/lib/ofp-variants.ts`), every element
-  gives a SimpleDraw element, or changes one, or is named in the report. The kinds are
-  read from the schema, so one OFP adds fails the check until a file holds it.
+  each kind of element OFP's schema allows (`test/lib/ofp-variants.ts`), what every
+  element draws is in the SimpleDraw file at its place and size, or a line of the
+  report says it is not. It reads the two files and the report's text
+  (`test/lib/built-geometry.ts`), and nothing the converter says of its own work, so a
+  line, a side or a staircase's part that is lost is found whatever the converter
+  believes. Only lines that say an element is dropped, not written, not converted or
+  absorbed excuse one; `SAYS_NOT_THERE` lists them. A wall end the report says was
+  moved to make a join may be up to 1 m off. The kinds are read from the schema, so one
+  OFP adds fails the check until a file holds it.
 - `sample/<n>/edit-isolation`: for each sample's OFP output, each element deleted, and
   each moved, changes nothing else without saying so. An edit that changed neither the
   file nor the report proves nothing, so it fails too, and
-  `edit-isolation/moves-every-kind` shows that the move moves every kind.
+  `edit-isolation/moves-every-kind` shows that the move moves every kind. It says
+  nothing of the edited element itself: whether an edit reaches that is what the tests
+  of each kind's own edits are for.
 
 ## Fixture manifests
 
@@ -154,7 +180,8 @@ manifests hash bytes.
      compared, unless it is refused, has its `expected.json` and report, whether or
      not it has been loaded (one not whole before a later step, `WHOLE_FROM`, is
      printed instead); each record's reviewer matches its path's class (the project
-     owner for import case folders and sample 38, the review pass otherwise); and
+     owner for import case folders and sample 38, the review pass otherwise), is on a
+     path some check needs, and holds only the keys a record has; and
      every record of the project owner's, and every load record, is in a sitting's
      commit (`test/sittings.json`, by full hash). One that is not was made without
      him, so it fails here and not in his part;
@@ -164,7 +191,8 @@ manifests hash bytes.
      many out of date;
 7. both runs exited 0 and printed exactly one summary line, last, agreeing with
    their check lines, and the slow run ran something and passed;
-8. the baseline has the SHA-256 pinned in `test/baseline.sha256`, the hash recorded
+8. (over the full history, so that a baseline a merge brings in counts too) the
+   baseline has the SHA-256 pinned in `test/baseline.sha256`, the hash recorded
    when it was reviewed; it was touched by exactly one commit since the branch left
    main, and the file now has the SHA-256 it had in that commit. Where main already
    holds a baseline, from an earlier build, no commit is fine if the file is main's,
@@ -199,19 +227,40 @@ not run fails it too, listed apart (exit 2 if nothing else is wrong). Expected:
 - 6b: no review and no load record for every import fixture in scope and for sample
   38. If one is gone, something recorded what only the project owner can. Any entry
   in `test/sittings.json` fails the step gate for the same reason.
-- 6a, with a review batch open: the agents' files that changed since the batch
-  began, or that first come into scope at one of its steps, wait for their review.
-  Each is printed. What is expected of a file is read from its review record as it
-  was when the batch began, so stamping one while the batch is open shows as a
-  problem missing. A batch closes by stamping its files and setting `batch` to
-  `null`; with none open, nothing is expected.
+- 6a: the agents' files that changed since the open review batch began, or that first
+  come into scope at one of its steps, wait for their review. Each is printed. What is
+  expected of a file is read from its review record as it was when the batch began, so
+  stamping one while the batch is open shows as a problem missing.
 
-Every other rule must pass.
+Every other rule must pass, `--through` must be the step the build has reached, and
+everything must be committed: the gate reads the files as they lie, so one left out of
+a commit would pass here and be missing everywhere else.
+
+It then looks at what the gate's rules do not (`test/lib/step-changes.ts`):
+
+- **Checks.** `test/scope.json` and the external inputs are compared with the baseline
+  and with the registry at the start of every batch since the branch left main. A check
+  gone, moved later, with a lower `min`, without a `files` path or with a new `needs`
+  fails, whether or not the baseline holds it. A `deferred` or `minReason` in the entry
+  is the reason for the second and third; for the rest, `test/scope-changes.json`:
+  `{ "<check id>" | "input:<id>": { "what": ["gone"], "reason": "…" } }`. Each is
+  printed. An entry that names nothing lost fails, so none is written ahead.
+- **Expected results.** Every import oracle, `expected.json`, expected report and
+  core-values file is compared with how it stood when the batch began or, if it came
+  later, with how it was first added. One that differs, or is gone, fails unless
+  `test/expected-changes.json` gives the reason and the mapping's section for that very
+  version: `{ "<path>": { "sha256": "…" | "gone", "mapping": ["5.2"], "reason": "…" } }`.
+  Each is printed.
+- **Stamps and batches.** Every review record written and every value `batch` has had
+  since the branch left main is printed with its commit. A record does not say who
+  reviewed, so this is for whoever reads it. Refused: a commit that sets the batch and
+  writes records, and one that changes a file and its record together.
 
 `test/gate-step.json` stores one thing, the commit the open batch began at
-(`{ "batch": "<full hash>" }`, or `null`). The batch's steps and what changed in it
-are worked out from git. That file changes only when a
-batch opens or closes, which is not for whoever is building to do.
+(`{ "batch": "<full hash>" }`). A batch closes as the next opens: a commit stamps its
+files, and a later one sets `batch` to that commit or one after it. No batch at all
+(`null`) fails, since nothing would then say what changed unreviewed. That file changes
+only when a batch closes, which is not for whoever is building to do.
 
 ## OFP's checks
 
