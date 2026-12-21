@@ -3752,6 +3752,9 @@
   "openings/windows": {
     "from": 7
   },
+  "oracle/drawn-geometry/outline-tolerance": {
+    "from": 1
+  },
   "oracle/drawn-geometry/outlines": {
     "from": 16,
     "min": 1,

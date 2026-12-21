@@ -14,6 +14,7 @@ import path from 'node:path'
 import { check, DidNotRun, fail, type Case, type CaseContext, type SuiteContext } from '../lib/case.ts'
 import { exporting } from '../lib/convert.ts'
 import { NotDrawn, textDifferences, type DrawnText } from '../oracles/drawn-text.ts'
+import { outlineTolerance } from '../oracles/drawn-outline.ts'
 import { drawOfpLabel } from '../oracles/drawn-ofp.ts'
 import { DECLARATIONS, type Declaration, type EntryFacts } from '../../src/simpledraw/report/declarations.ts'
 import { plan } from '../../tools/write-outputs.ts'
@@ -106,5 +107,17 @@ function sameEncoding (): Case {
 }
 
 export default function suite (_s: SuiteContext): Case[] {
-  return [sameEncoding()]
+  return [sameEncoding(), {
+    // Only an ellipse that is not a circle has the wider tolerance.
+    id: 'oracle/drawn-geometry/outline-tolerance',
+    run () {
+      const within = (kind: Parameters<typeof outlineTolerance>[0], yes: number, no: number): void =>
+        check(yes <= outlineTolerance(kind) && no > outlineTolerance(kind), `${kind}: ${outlineTolerance(kind)} m does not lie between ${yes} and ${no}`)
+      within('ellipse', 0.0009, 0.0011)
+      within('curve', 0.00015, 0.00025)
+      within('straight', 0.00005, 0.00015)
+      const pieces = outlineTolerance('straight', 1) - outlineTolerance('straight')
+      check(Math.abs(pieces - 0.0048153) < 1e-6, `an arc of 1 m radius in 11.25° pieces adds ${pieces} m`)
+    }
+  }]
 }
