@@ -2,6 +2,9 @@
   "arrange/corner-too-short": {
     "from": 13
   },
+  "arrange/first-of-two-ids": {
+    "from": 15
+  },
   "arrange/flip-rewrites": {
     "from": 13
   },

@@ -17,8 +17,9 @@ import { fixtureInput } from './import-repairs.ts'
 import { importOfp, type ImportResult } from '../../src/simpledraw/import/index.ts'
 import { loadCheckProblems } from '../../src/simpledraw/import/loadcheck.ts'
 import { readOfp } from '../../src/simpledraw/import/read.ts'
-import { rebuild, wallEndLookups } from '../../src/simpledraw/import/rebuild.ts'
+import { readsOf, rebuild, wallEndLookups } from '../../src/simpledraw/import/rebuild.ts'
 import { loadView } from '../../src/simpledraw/load.ts'
+import { itemContext } from '../../src/simpledraw/sections/items.ts'
 import { canonicalJson } from '../../src/util/jcs.ts'
 import { clone, isJsonObject, jsonEqual, type Json, type JsonObject } from '../../src/util/json.ts'
 
@@ -814,6 +815,31 @@ function scaling (): Case[] {
         console.log(`  arrange/whole-import-scaling: 2000 walls ${small.ends} wall ends looked up in ${small.ms.toFixed(0)} ms, 8000 walls ${large.ends} in ${large.ms.toFixed(0)} ms (${(large.ms / small.ms).toFixed(2)}x the time; timing not checked)`)
         check(large.ends < 6 * small.ends, `2000 walls: ${small.ends} wall ends looked up; 8000 walls: ${large.ends}`)
         c.count(1)
+      }
+    },
+    {
+      // A reference names the first of two elements with one id (OFP §20.2), and among
+      // lists the first in OFP's order: what each element's fingerprint reads.
+      id: 'arrange/first-of-two-ids',
+      run (c) {
+        const doc = box({
+          walls: [wall('w', [0, 0], [4, 0]), wall('w', [0, 2], [4, 2], { leftWidth: 0.3 })],
+          stairs: [{ id: 's', start: [0, 0] }, { id: 's', start: [1, 1] }],
+          items: [{ id: 'w', type: 'bed' }, { id: 'i', type: 'bed' }, { id: 'i', type: 'sofa' }]
+        })
+        const at = (list: string, i: number): JsonObject => (doc[list] as JsonObject[])[i]
+        for (const [what, list, el, want] of [
+          ['an opening', 'openings', { id: 'o', wall: 'w' }, at('walls', 0)],
+          ['a dimension', 'dimensions', { id: 'd', of: { element: 'w' } }, at('walls', 0)],
+          ['a staircase', 'stairs', { id: 't', from: { stair: 's', segment: 0 } }, at('stairs', 0)],
+          ['a label on an item', 'labels', { id: 'l', attachment: { element: 'i' } }, at('items', 1)],
+          ['a label on a wall and an item with one id', 'labels', { id: 'l', attachment: { element: 'w' } }, at('walls', 0)],
+          ['an opening on no wall', 'openings', { id: 'o', wall: 'gone' }, undefined]
+        ] as [string, string, JsonObject, JsonObject | undefined][]) {
+          const reads = readsOf(list, el, doc, itemContext({}))
+          check(reads.length === 1 && reads[0].element === want, `${what}: reads ${show(reads)}`)
+          c.count(1)
+        }
       }
     },
     {

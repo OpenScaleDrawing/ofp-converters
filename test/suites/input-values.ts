@@ -109,7 +109,11 @@ export default function suite (_s: SuiteContext): Case[] {
           ['export, 100,000 deep', exported(drawing(nested(100000)))],
           ['import, itself', imported(ofp(itself))],
           ['import, 257 deep', imported(ofp(nested(255)))]
-        ]) { check(DEEP.test(got), `${what}: ${got}`); c.count(1) }
+        ]) {
+          // Refused as a value, in the converter's words, not by an error of another kind.
+          check(DEEP.test(got) && /^the file (holds|nests) values /.test(got), `${what}: ${got}`)
+          c.count(1)
+        }
         check(!DEEP.test(exported(drawing(nested(200)))), 'export, 204 deep: refused for its depth')
         check(imported(ofp(nested(254))) === 'converted', `import, 256 deep: ${imported(ofp(nested(254)))}`)
       }
