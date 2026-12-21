@@ -5,6 +5,7 @@
 
 import { NotJsonError, clone, isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
 import { READ_AS_VERSION } from '../../ofp/defaults.ts'
+import type { ElementsById } from '../landed.ts'
 import { readFileResidue, type FileResidue, type IgnoredEntry, type IgnoredPart } from '../file-residue.ts'
 import { GUARDED_KEYS, entryKey, guardFingerprint } from '../sections/envelope.ts'
 import { MAX_ELEMENTS, elementCount, overlargePolygon, tooLarge, tooManyPoints } from '../limits.ts'
@@ -69,8 +70,10 @@ export function parseOfp (input: string | Uint8Array): JsonObject {
 }
 
 export interface ReadOfp {
-  // The file as read.
+  // The file as read, which nothing changes.
   asRead: JsonObject
+  // Its elements by id, made when first asked for.
+  asReadById?: ElementsById
   // The working copy, its version rewritten to the one it is read as.
   doc: JsonObject
   // The version the file declares, when it is not the one it is read as.

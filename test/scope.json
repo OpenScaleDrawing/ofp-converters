@@ -80,6 +80,9 @@
   "arrange/unstated-corners-scaling": {
     "from": 15
   },
+  "arrange/wall-id-reads-scaling": {
+    "from": 15
+  },
   "arrange/whole-import-scaling": {
     "from": 13,
     "suite": "slow"

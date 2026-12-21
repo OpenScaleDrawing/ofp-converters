@@ -36,7 +36,7 @@ import {
 import {
   DEFAULT_CANVAS, GUARDED_KEYS, canvasSource, entryKey, outsideHeaderDomain, rebuildHeader, type Canvas
 } from '../sections/envelope.ts'
-import { FIRST_ID_ORDER, firstElement, landedOfpElements, unlandedOfpElements } from '../landed.ts'
+import { FIRST_ID_ORDER, elementsById, landedOfpElements, unlandedOfpElements, type ElementsById } from '../landed.ts'
 import { disagreeing, drawnOf, ofpDrawnFirst, placesOf, type DrawnSource } from '../stacking.ts'
 import type { IgnoredEntry } from '../file-residue.ts'
 import { notCarried, type NotCarried } from './not-carried.ts'
@@ -276,10 +276,11 @@ interface Source {
 // The fingerprint of an element as read, over what its rebuild also reads: for an
 // opening, its wall's widths (the first wall with its id, as read); for a kitchen
 // unit, its worktop, in the drawing's context (`ctx`).
-function fingerprintOf (list: string, el: JsonObject, doc: JsonObject, ctx: ItemContext, residue: ReadResidue | undefined): string | undefined {
+function fingerprintOf (list: string, el: JsonObject, read: ReadOfp, ctx: ItemContext, residue: ReadResidue | undefined): string | undefined {
+  read.asReadById ??= elementsById(read.asRead)
   try {
     const stairTarget = list === 'labels' && residue !== undefined ? attachmentTargetOf(residue, el.id as string) : undefined
-    return fingerprint(ELEMENT_DEFS[list] as ElementKind, el, readsOf(list, el, doc, ctx, stairTarget === undefined ? undefined : { target: stairTarget, namesOf: residueNamesOf }))
+    return fingerprint(ELEMENT_DEFS[list] as ElementKind, el, readsOf(list, el, read.asRead, ctx, stairTarget === undefined ? undefined : { target: stairTarget, namesOf: residueNamesOf }, read.asReadById))
   } catch (e) {
     if (e instanceof CanonicalError) return undefined
     throw e
@@ -336,26 +337,27 @@ export function stairRead (a: AttachedStair, doc: JsonObject): ReadElement {
 // kitchen unit's worktop, the first in `doc` that rests on it, absent if none (the
 // unit's top in the drawing's context, `ctx`); an attached label's element, what
 // its centre is computed from less an item's position, the element its attachment
-// resolves to, absent if none.
-export function readsOf (list: string, el: JsonObject, doc: JsonObject, ctx: ItemContext, attachedStair?: AttachedStair): ReadElement[] {
+// resolves to, absent if none. `first` finds elements of `doc` by id; a caller
+// asking for many elements of one document gives the same one each time.
+export function readsOf (list: string, el: JsonObject, doc: JsonObject, ctx: ItemContext, attachedStair?: AttachedStair, first: ElementsById = elementsById(doc)): ReadElement[] {
   if (list === 'stairs') {
     const f = el.from
     if (!isJsonObject(f) || !isString(f.stair)) return []
     const row = ALSO_COVERS.find(r => r.kind === 'stair' && r.relation === 'from-stair')!
-    return [{ id: f.stair, kind: 'stair', element: stairsOf(doc).find(st => st.id === f.stair), read: row.read }]
+    return [{ id: f.stair, kind: 'stair', element: first.inList('stairs', f.stair)?.el, read: row.read }]
   }
   if (list === 'labels') {
     const a = el.attachment
     if (!isJsonObject(a) && attachedStair !== undefined) return [stairRead(attachedStair, doc)]
     if (!isJsonObject(a) || !isString(a.element)) return []
     const row = ALSO_COVERS.find(r => r.kind === 'label' && r.relation === 'attachment-target')!
-    const target = firstElement(doc, a.element)
+    const target = first.named(a.element)
     // A level or a view has no centre, which reading it refuses.
     const kind = target === undefined ? 'item' : Object.hasOwn(ELEMENT_DEFS, target.list) ? ELEMENT_DEFS[target.list] as ElementKind : 'level'
     return [{
       id: a.element,
       kind,
-      element: target === undefined ? undefined : target.el as JsonObject,
+      element: target?.el,
       read: row.read
     }]
   }
@@ -370,17 +372,11 @@ export function readsOf (list: string, el: JsonObject, doc: JsonObject, ctx: Ite
     const of = el.of
     if (!isJsonObject(of)) return []
     const row = ALSO_COVERS.find(r => r.kind === 'dimension' && r.relation === 'measured-wall')!
-    return [{ id: isString(of.element) ? of.element : '', kind: 'wall', element: firstWall(doc, of.element), read: row.read }]
+    return [{ id: isString(of.element) ? of.element : '', kind: 'wall', element: first.inList('walls', of.element)?.el, read: row.read }]
   }
   if (list !== 'openings') return []
   const row = ALSO_COVERS.find(r => r.kind === 'opening' && r.relation === 'host-wall')!
-  return [{ id: typeof el.wall === 'string' ? el.wall : '', kind: 'wall', element: firstWall(doc, el.wall), read: row.read }]
-}
-
-// The first wall in `doc` with this id, if any.
-function firstWall (doc: JsonObject, id: Json | undefined): JsonObject | undefined {
-  const walls = Array.isArray(doc.walls) ? doc.walls : []
-  return isString(id) ? walls.find((w): w is JsonObject => isJsonObject(w) && w.id === id) : undefined
+  return [{ id: typeof el.wall === 'string' ? el.wall : '', kind: 'wall', element: first.inList('walls', el.wall)?.el, read: row.read }]
 }
 
 // A staircase's starting height: the height of the landing it starts on, else its
@@ -517,7 +513,7 @@ function sourcesOf (read: ReadOfp, names: Names | undefined, ctx: ItemContext): 
     const residue = names === undefined ? asResidue(ext) : undefined
     // An item another tool gave a new type is that tool's: its type wins, and its
     // residue does not apply.
-    const matched = residue !== undefined && !(ref.list === 'items' && retyped(el)) && fingerprintOf(ref.list, asRead, read.asRead, ctx, residue) === residue.fp
+    const matched = residue !== undefined && !(ref.list === 'items' && retyped(el)) && fingerprintOf(ref.list, asRead, read, ctx, residue) === residue.fp
     return { ref, el, id: el.id as string, ext, residue, matched }
   })
   // The ids other elements are rebuilt under: an OFP id with SimpleDraw's form for
@@ -843,6 +839,7 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
   const unitSource = new Map<string, Source>()
   // The first wall with each OFP id, as rebuilt: the wall an opening names.
   const hosts = new Map<string, RebuiltHost>()
+  const inDoc = elementsById(read.doc)
   // Each attached text, with the list index of the item it is attached to; each
   // item's SimpleDraw id, by its list index.
   const attachedTo = new Map<string, number>()
@@ -932,9 +929,9 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
       if (stairTarget !== undefined && stairsOf(read.asRead).filter(st => st.id === stairTarget || residueNamesOf(st).includes(stairTarget)).length > 1) lines.push({ key: 'label-stair-ambiguous', ...placeOf(s) })
       // An attached label is placed at its item's centre, the item's position, plus
       // its offset; the item's SimpleDraw id is known once the items are rebuilt.
-      const target = isJsonObject(s.el.attachment) ? firstElement(read.doc, s.el.attachment.element as string) : undefined
+      const target = isJsonObject(s.el.attachment) ? inDoc.named(s.el.attachment.element) : undefined
       if (target !== undefined) {
-        const centre = (target.el as JsonObject).position as [number, number]
+        const centre = target.el.position as [number, number]
         elements[textId] = rebuildText(s.el, textId, { id: '', centre })
         attachedTo.set(textId, target.index)
       } else elements[textId] = rebuildText(s.el, textId)
@@ -1410,7 +1407,7 @@ function openingResidueApplies (read: ReadOfp, index: number): boolean {
   const el = (read.asRead.openings as Json[])[index]
   if (!isJsonObject(el)) return false
   const residue = asResidue(isJsonObject(el.extensions) ? el.extensions.simpledraw : undefined)
-  return residue !== undefined && fingerprintOf('openings', el, read.asRead, itemContext({}), residue) === residue.fp
+  return residue !== undefined && fingerprintOf('openings', el, read, itemContext({}), residue) === residue.fp
 }
 
 // Whether the residue of the element at this place in the repaired document
@@ -1422,7 +1419,7 @@ function appliesAt (read: ReadOfp, list: string, index: number, ctx: ItemContext
   const asRead = (read.asRead[list] as Json[])[read.origin?.get(list)?.[index] ?? index]
   if (!isJsonObject(asRead)) return false
   const residue = asResidue(isJsonObject(asRead.extensions) ? asRead.extensions.simpledraw : undefined)
-  return residue !== undefined && fingerprintOf(list, asRead, read.asRead, ctx, residue) === residue.fp
+  return residue !== undefined && fingerprintOf(list, asRead, read, ctx, residue) === residue.fp
 }
 
 // Whether the wall at a place in the repaired document may be flipped: no residue

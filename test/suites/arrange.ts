@@ -16,7 +16,8 @@ import { holds, readOracleValue } from '../lib/oracle-values.ts'
 import { fixtureInput } from './import-repairs.ts'
 import { importOfp, type ImportResult } from '../../src/simpledraw/import/index.ts'
 import { loadCheckProblems } from '../../src/simpledraw/import/loadcheck.ts'
-import { wallEndLookups } from '../../src/simpledraw/import/rebuild.ts'
+import { readOfp } from '../../src/simpledraw/import/read.ts'
+import { rebuild, wallEndLookups } from '../../src/simpledraw/import/rebuild.ts'
 import { loadView } from '../../src/simpledraw/load.ts'
 import { canonicalJson } from '../../src/util/jcs.ts'
 import { clone, isJsonObject, jsonEqual, type Json, type JsonObject } from '../../src/util/json.ts'
@@ -812,6 +813,42 @@ function scaling (): Case[] {
         const large = measure(8000)
         console.log(`  arrange/whole-import-scaling: 2000 walls ${small.ends} wall ends looked up in ${small.ms.toFixed(0)} ms, 8000 walls ${large.ends} in ${large.ms.toFixed(0)} ms (${(large.ms / small.ms).toFixed(2)}x the time; timing not checked)`)
         check(large.ends < 6 * small.ends, `2000 walls: ${small.ends} wall ends looked up; 8000 walls: ${large.ends}`)
+        c.count(1)
+      }
+    },
+    {
+      // How often a wall's `id` is read, over a whole rebuild of walls that each carry an
+      // opening, a label and a dimension with an extension of its own, whose
+      // fingerprints read the wall or the element named: counted on the walls
+      // themselves, as read and as repaired, so a scan of every wall per element
+      // shows whatever code does it. Four times the walls: under six times the reads,
+      // where a scan each would give sixteen.
+      id: 'arrange/wall-id-reads-scaling',
+      run (c) {
+        const extensions: JsonObject = { simpledraw: { fp: '0' } }
+        const measure = (n: number): number => {
+          const ids = Array.from({ length: n }, (_, i) => `w${i}`)
+          const read = readOfp(box({
+            walls: ids.map((id, i) => wall(id, [(i % 50) * 6, Math.floor(i / 50) * 6], [(i % 50) * 6 + 4, Math.floor(i / 50) * 6], { extensions })),
+            openings: ids.map(id => ({ id: `o-${id}`, wall: id, kind: 'window', position: 1, width: 0.5, height: 1, sillHeight: 0.9, extensions })),
+            labels: ids.map(id => ({ id: `t-${id}`, text: id, size: 0.2, attachment: { element: id }, extensions })),
+            dimensions: ids.map(id => ({ id: `d-${id}`, of: { element: id }, extensions }))
+          }))
+          let reads = 0
+          for (const doc of [read.asRead, read.doc]) {
+            for (const w of doc.walls as JsonObject[]) {
+              let id = w.id
+              Object.defineProperty(w, 'id', { enumerable: true, configurable: true, get: () => { reads++; return id }, set: (v: Json) => { id = v } })
+            }
+          }
+          const { file } = rebuild(read)
+          check(((file.data as JsonObject).lineItems as Json[]).length === n, `${n} walls: ${show(((file.data as JsonObject).lineItems as Json[]).length)} openings rebuilt`)
+          check(reads >= n, `${n} walls: ${reads} reads of a wall's id, fewer than the walls`)
+          return reads
+        }
+        const small = measure(250)
+        const large = measure(1000)
+        check(large < 6 * small, `250 walls: ${small} reads of a wall's id; 1000 walls: ${large}`)
         c.count(1)
       }
     },
