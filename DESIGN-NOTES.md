@@ -119,9 +119,18 @@ does not pass. For the samples they come from the independently written core val
 | `dimensions/plain-line-edits`, `shapes/group-edits` | an edit |
 | `export/chain-lookups-scaling`, `stacking/shape-pairs-scaling` | a layout, each measured at two sizes |
 | `annotations/scale-divisions` | a bar: one in each of five units, one of 7 ft, one of 0.07 m |
-| `package/round-trip`, `package/picture-replaced`, `we/4` | a picture |
+| `package/round-trip`, `package/picture-replaced`, `we/4`, `images/sample-pictures` | a picture |
+| `images/mixed-drawings` | a drawing made up |
+| `browser/no-zip-code` | a build |
+| `images/pictures-taken`, `images/drawn-size`, `images/opacity`, `images/bounds` | an image |
+| `images/sources` | a form of `src` |
+| `images/background`, `images/labels`, `images/evidence` | a thing asserted of a file: a stacking, an edit, a state of the package |
+| `package/hostile` | an archive |
+| `package/cut-and-changed` | an archive cut or changed at one byte: four for each byte of one of over 200 |
+| `bundle/which-drawings` | a listing, or a name |
+| `bundle/output-folder` | a run |
 | `package/too-large` | a limit |
-| `bundle/*` | an output compared: a file or zip entry of the expected listing, and for `account-never-read` each output stream too |
+| The other `bundle/*` | an output compared: a file or zip entry of the expected listing, and for `account-never-read` each output stream too |
 | `stairs/repaired-starts`, the four `…-converted-or-named` | a staircase or dimension |
 | `kinds/all-converted` | a kind of `test/kind-steps.json`, either side |
 | `fuzz/*` | an input tried |
@@ -422,10 +431,10 @@ edit either; an element the file does not have reads as `null`. The file's
 OFP id.
 
 An attached label reads its target's centre, which OFP section 8.1 defines by the
-target's kind: an item's position, a room's point, a shape's or image's bounding
+target's kind: an item's position, a room's point, a shape's bounding
 box. So what is read depends on the kind (`CENTRE_FROM`): the properties the centre
 is computed from, such as an ellipse's centre, radii, rotation and arc angles. Only
-the target's own properties are read, less an item's `position`
+the target's own properties are read, less the `position` of an item, an image, a compass or a scale bar
 (`NOT_READ_BY_LABEL`): SimpleDraw places a text attached to an item from the item's
 position whenever it loads, so a move by another tool leaves the label's residue
 applying. An opening's centre and a hosted item's also
@@ -1209,6 +1218,27 @@ becomes one OFP dimension `of` the wall, id `<line id>.primary`, `.secondary` or
   whose figure SimpleDraw hides. The export gives such a dimension a fingerprint even with
   nothing else to carry, so that its own file does not report it.
 
+## Images
+
+`sections/images.ts`. A SimpleDraw file names a picture by its id in SimpleDraw's image
+store and never holds it.
+
+- **Where the picture is.** A caller can give the export each picture by its id. One that is
+  a PNG, JPEG or WebP by its first bytes goes in the package as `assets/<id>.<type>`, if the
+  id has the store's form (a lower-case version 4 UUID), since only then does the import read
+  the name as an id. Every other image links to the store, and is listed. The import takes
+  back only those two forms; the id's form decides, not where the file came from.
+- **Evidence.** An image in a package carries its fingerprint and `picture`, the SHA-256 of
+  its file. An `assets/` image without a fingerprint that matches, or whose file in the
+  package has another hash or could not be read, is reported as one SimpleDraw's store may
+  not have. With no file to compare, the fingerprint decides.
+- **What is drawn.** Core holds the rectangle the picture is drawn in. The frame, the fit and
+  the ratio are the residue's. OFP cannot crop, or fade.
+- **A label on an image** reads nothing of it but that it is there, as for an item.
+- **Limits.** What the export packs is within what the renderer and this converter read: a
+  picture too many, or too large, links instead.
+- An image that names no picture, or has no size, is kept whole.
+
 ## Drawing order
 
 SimpleDraw draws by layer: back lines (narrower, then darker, then by hue, in
@@ -1239,6 +1269,9 @@ nearest line in its layer, and overlaps an outline it runs inside.
 - **Plain lines.** Back ones go to the walls' band in a corrected group; front ones stay
   in `shapes`, above the items and below the figures of dimensions, except beside a front
   wall, which only `front` puts over the items.
+- **Background images** are behind everything in SimpleDraw and in OFP's lowest band, so one
+  is compared only with other elements of that band. Otherwise a traced plan would join all
+  that is drawn on it into one group.
 - **Grids and filled arcs.** SimpleDraw draws each as one item, so its lines and its fill
   are ranked at its size and place, and among themselves back to front. A filled arc's size
   is scaled by its sweep.
@@ -1409,8 +1442,7 @@ which a test can drive with a fault).
 `src/cli/` wraps the public API and adds nothing to a conversion. `inputs.ts` reads
 the arguments and the input and recognises its format by content (`openfloorplan`
 present: OFP; an object with `data`: SimpleDraw), never by name, except that a
-`.zip` name or a zip archive's first bytes is refused as a format this version does
-not read. An input neither format is refused with no report, since there is no
+`.zip` name or a zip archive's first bytes makes it a zip (below). An input neither format is refused with no report, since there is no
 conversion to report on; with `--from` it is converted as that format, and gets a report.
 `outputs.ts` names the output and its report, and checks before converting that
 neither is the input, by the file's identity (device and file number) where it
@@ -1438,6 +1470,31 @@ own wording, with every value from the command line or the file system escaped a
 the report escapes text, except that a path keeps its backslashes, so it prints as
 it was typed.
 
+### Zips
+
+A zip may come from anyone. `zip.ts` is the only code that reads one, and it writes nothing.
+
+- It reads the file in pieces, not whole, and checks the whole directory before any entry: how
+  many entries there are, that none has another's name, and that no two share bytes (a small
+  archive could otherwise list one entry thousands of times). Zip64, several-part archives
+  and anything malformed are refused.
+- An entry is read only when asked for by its exact name, a small piece at a time, against a
+  limit counted on what comes out. The sizes an archive states are never relied on, only
+  compared afterwards, with the checksum. A link, an encrypted entry, or one packed in another
+  way is not read.
+- No entry's name is ever a path. A download's folder names become file names by `safeName`,
+  which leaves no separator, device name or trailing dot.
+- `package.ts` reads `plan.json`, and a picture only to compare its hash. `download.ts`
+  converts each drawing's latest version, one at a time, with its own report, and goes on past
+  one that fails. A download has no limit on what it unpacks to in all, so one that passes 200
+  MiB and 100 times its own size is stopped there.
+- A download also holds files about the account. Nothing reads them, not even to check them,
+  and nothing written or printed names them.
+- Messages about a zip are fixed sentences, with no name or value from it but a drawing's path.
+
+Pictures given with `--images` are looked up among the names the folder has, so an id from a
+drawing is never made into a path.
+
 `tools/write-outputs.ts` writes every in-scope sample's and forward fixture's OFP
 output for OFP's own validator, and counts the files on disk against the
 registry's in-scope round trips. It removes only the `.ofp.json` files an earlier
@@ -1459,6 +1516,8 @@ file anywhere. Nothing under `src/` outside `cli/` imports a Node module:
   code at run time (`new Function`): a page whose Content Security Policy does not
   allow `'unsafe-eval'` cannot run them, and every export's write-time check and
   every import runs them. The first conversion also pays for the compile.
+- **Zips** are the command line's: the API takes and gives a package's files, so that
+  a page that has no use for them does not carry the library (`browser/no-zip-code`).
 - **Bytes** are told from a parsed document by `ArrayBuffer.isView`, not
   `instanceof Uint8Array`, so bytes made in another realm (a frame, a vm context)
   are read as bytes.

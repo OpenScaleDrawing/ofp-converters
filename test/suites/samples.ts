@@ -5,7 +5,7 @@
 // when the build converts every kind its sample holds (test/scope.json).
 
 import { check, fail, type Case, type SuiteContext } from '../lib/case.ts'
-import { exporting, importing, notesProblems, samplePaths } from '../lib/convert.ts'
+import { exporting, importing, notesProblems, samplePaths, samplePicture } from '../lib/convert.ts'
 import { OTHER_NAMESPACE, reserialise } from '../lib/reserialise.ts'
 import { loadOracle } from './defaults.ts'
 import { checkOfp, ELEMENT_DEFS, isClean } from '../../src/ofp/checks.ts'
@@ -67,10 +67,15 @@ export default function suite (s: SuiteContext): Case[] {
           const r = exporting(text, what)
           check(sha256Hex(r.bytes) === r.checkedSha256, `${what}: the write-time check read bytes with SHA-256 ${r.checkedSha256}, not the ${sha256Hex(r.bytes)} written`)
           check(r.removed.length === 0 && r.attachmentsRemoved.length === 0, `${what}: the load removed ${JSON.stringify([...r.removed, ...r.attachmentsRemoved])}`)
-          const back = importing(r.bytes, what)
-          sameFile(what, back.simpledraw, original)
-          const problems = notesProblems(back.notes)
-          if (problems.length > 0) fail(`${what}: the import noted ${problems.join('; ')}`)
+          const comesBack = (bytes: Uint8Array, how: string): void => {
+            const back = importing(bytes, how)
+            sameFile(how, back.simpledraw, original)
+            const problems = notesProblems(back.notes)
+            if (problems.length > 0) fail(`${how}: the import noted ${problems.join('; ')}`)
+          }
+          comesBack(r.bytes, what)
+          const withPictures = exporting(text, what, { images: samplePicture(s.root) })
+          if (withPictures.pictures.length > 0) comesBack(withPictures.bytes, `${what} with its pictures`)
         }
       },
       {

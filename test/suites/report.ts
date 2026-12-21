@@ -8,7 +8,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { check, fail, type Case, type CaseContext, type SuiteContext } from '../lib/case.ts'
-import { exporting, importing, notesProblems, samplePaths } from '../lib/convert.ts'
+import { exporting, importing, notesProblems, samplePaths, samplePicture } from '../lib/convert.ts'
 import { coreValueProblems } from '../lib/core-values.ts'
 import { FORWARD_FIXTURES } from '../lib/fixture-ids.ts'
 import { ConversionRefused, simpledraw } from '../../src/index.ts'
@@ -145,15 +145,25 @@ export default function suite (s: SuiteContext): Case[] {
       id: `sample/${n}/report`,
       run (c) {
         const want = c.readText(`${REPORTS}/${base}.txt`)
-        const r = exporting(c.readText(rel), `sample ${n}`)
+        const r = exporting(c.readText(rel), `sample ${n}`, { images: samplePicture(s.root) })
         sameText(`sample ${n}'s report`, bodyOf(r.reportText), want)
       }
     })
+    // One whose images' pictures are at hand, without them.
+    if (fs.existsSync(path.join(s.root, REPORTS, `${base}.no-images.txt`))) {
+      cases.push({
+        id: `sample/${n}/report-no-images`,
+        run (c) {
+          const r = exporting(c.readText(rel), `sample ${n}`)
+          sameText(`sample ${n}'s report without its pictures`, bodyOf(r.reportText), c.readText(`${REPORTS}/${base}.no-images.txt`))
+        }
+      })
+    }
     if (fs.existsSync(path.join(s.root, CORE_VALUES, `${n}.json`))) {
       cases.push({
         id: `sample/${n}/core-values`,
         run (c) {
-          const r = exporting(c.readText(rel), `sample ${n}`)
+          const r = exporting(c.readText(rel), `sample ${n}`, { images: samplePicture(s.root) })
           coreValues(c, `sample ${n}`, r.ofp, `${CORE_VALUES}/${n}.json`)
         }
       })

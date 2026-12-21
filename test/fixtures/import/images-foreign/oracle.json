@@ -1,0 +1,200 @@
+{
+  "repairs": [],
+  "dropped": [],
+  "values": {
+    "i-izspGLYvxZ": {
+      "/type": "item",
+      "/itemType": "image",
+      "/x": -6,
+      "/y": 3,
+      "/angle": 0,
+      "/draft": false,
+      "/width": 2,
+      "/length": 2,
+      "/itemAttributes/imageId": "3f2b8c1e-7d4a-4e6b-9a01-5c2d7e8f9a10",
+      "/itemAttributes/aspectRatio": {
+        "approx": 1,
+        "tol": 1e-09
+      },
+      "/itemAttributes/fit": "contain",
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      },
+      "/itemAttributes/opacity": {
+        "absent": true
+      },
+      "/itemAttributes/scaleFactor": {
+        "absent": true
+      },
+      "/itemAttributes/background": {
+        "absent": true
+      }
+    },
+    "i-9NLGa3GVsG": {
+      "/type": "item",
+      "/itemType": "image",
+      "/x": 2,
+      "/y": 3,
+      "/angle": 0,
+      "/draft": false,
+      "/width": 2,
+      "/length": 1,
+      "/itemAttributes/imageId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "/itemAttributes/aspectRatio": {
+        "approx": 2,
+        "tol": 1e-09
+      },
+      "/itemAttributes/fit": "contain",
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      },
+      "/itemAttributes/opacity": {
+        "absent": true
+      },
+      "/itemAttributes/scaleFactor": {
+        "absent": true
+      },
+      "/itemAttributes/background": {
+        "absent": true
+      }
+    },
+    "i-2ElzEoyCEE": {
+      "/type": "item",
+      "/itemType": "image",
+      "/x": -4,
+      "/y": -2,
+      "/angle": 0,
+      "/draft": false,
+      "/width": 4,
+      "/length": 2.5,
+      "/itemAttributes/imageId": "b1946ac9-2492-4d23-8b7a-0c6f3f1d2e55",
+      "/itemAttributes/aspectRatio": {
+        "approx": 1.6,
+        "tol": 1e-09
+      },
+      "/itemAttributes/fit": "contain",
+      "/itemAttributes/background": true,
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      },
+      "/itemAttributes/opacity": {
+        "absent": true
+      },
+      "/itemAttributes/scaleFactor": {
+        "absent": true
+      }
+    },
+    "i-mHk5exiLHd": {
+      "/type": "item",
+      "/itemType": "image",
+      "/x": 3,
+      "/y": -2,
+      "/angle": {
+        "approx": -0.5235987756,
+        "tol": 1e-06
+      },
+      "/draft": false,
+      "/width": 3,
+      "/length": 1.5,
+      "/itemAttributes/imageId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "/itemAttributes/aspectRatio": {
+        "approx": 2,
+        "tol": 1e-09
+      },
+      "/itemAttributes/fit": "contain",
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      },
+      "/itemAttributes/opacity": {
+        "absent": true
+      },
+      "/itemAttributes/scaleFactor": {
+        "absent": true
+      },
+      "/itemAttributes/background": {
+        "absent": true
+      }
+    },
+    "t-un5fnFGaip": {
+      "/type": "text",
+      "/x": {
+        "approx": -6,
+        "tol": 5e-05
+      },
+      "/y": {
+        "approx": 1.7,
+        "tol": 5e-05
+      },
+      "/content": "on-uuid",
+      "/fontSize": {
+        "approx": 0.1173182896,
+        "tol": 1e-09
+      },
+      "/angle": 0,
+      "/color": "#000000",
+      "/draft": false,
+      "/attachment/target": "i-izspGLYvxZ",
+      "/attachment/kind": "centerOffset",
+      "/attachment/params/x": 0,
+      "/attachment/params/y": -1.3,
+      "/attachment/deps": [
+        "i-izspGLYvxZ"
+      ],
+      "/reference": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      }
+    },
+    "t-ZHZalpgVSf": {
+      "/type": "text",
+      "/x": {
+        "approx": -1.5,
+        "tol": 5e-05
+      },
+      "/y": {
+        "approx": 1.7,
+        "tol": 5e-05
+      },
+      "/content": "on-lost",
+      "/fontSize": {
+        "approx": 0.1173182896,
+        "tol": 1e-09
+      },
+      "/angle": 0,
+      "/color": "#000000",
+      "/draft": false,
+      "/reference": {
+        "absent": true
+      },
+      "/attachment": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      }
+    }
+  },
+  "move": [
+    0,
+    0
+  ],
+  "canvas": [
+    16,
+    12
+  ],
+  "report": "Canvas taken from the file's sheet view\n\nRepaired\n  Nothing.\n\nLost\n  1 label attached to something SimpleDraw cannot attach text to: the attachment\n      on-lost\n  2 images from outside SimpleDraw's store\n      named-asset\n      other-url\n  The sheet view's id\n\nChanged to fit SimpleDraw\n  1 image from the file's assets, which SimpleDraw shows only if its own image store holds it\n      uuid-asset\n"
+}

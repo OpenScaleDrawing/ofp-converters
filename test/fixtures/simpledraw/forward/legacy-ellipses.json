@@ -1,0 +1,78 @@
+{
+  "name": "A legacy ellipse",
+  "description": "",
+  "versionDescription": "",
+  "width": 40,
+  "height": 40,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "basic",
+  "data": {
+    "lines": [
+      {
+        "id": "l-hairline01",
+        "type": "line",
+        "start": "p-pt00000001",
+        "end": "p-pt00000002",
+        "draft": false,
+        "lineType": "line",
+        "displayLayer": "front"
+      }
+    ],
+    "points": [
+      {
+        "id": "p-pt00000001",
+        "type": "point",
+        "x": -3,
+        "y": 0,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000002",
+        "type": "point",
+        "x": 3,
+        "y": 0,
+        "draft": false
+      }
+    ],
+    "ellipses": [
+      {
+        "id": "e-legacyOval",
+        "type": "ellipse",
+        "x": 0,
+        "y": 3,
+        "radiusX": 1,
+        "radiusY": 0.5
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

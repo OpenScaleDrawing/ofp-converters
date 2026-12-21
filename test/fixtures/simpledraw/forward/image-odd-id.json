@@ -1,0 +1,107 @@
+{
+  "name": "Images with unusual ids",
+  "description": "",
+  "versionDescription": "",
+  "width": 40,
+  "height": 40,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "basic",
+  "data": {
+    "items": [
+      {
+        "id": "i-notUuidImg",
+        "type": "item",
+        "itemType": "image",
+        "x": -8,
+        "y": 3,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2,
+        "itemAttributes": {
+          "aspectRatio": 1.5,
+          "imageId": "front-garden_2026",
+          "fit": "contain"
+        }
+      },
+      {
+        "id": "i-upperUuid1",
+        "type": "item",
+        "itemType": "image",
+        "x": -3,
+        "y": 3,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2,
+        "itemAttributes": {
+          "aspectRatio": 1.5,
+          "imageId": "A1B2C3D4-1111-4222-8333-444455556666",
+          "fit": "contain"
+        }
+      },
+      {
+        "id": "i-dotInId001",
+        "type": "item",
+        "itemType": "image",
+        "x": 2,
+        "y": 3,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2,
+        "itemAttributes": {
+          "aspectRatio": 1.5,
+          "imageId": "front.png",
+          "fit": "contain"
+        }
+      },
+      {
+        "id": "i-slashInId1",
+        "type": "item",
+        "itemType": "image",
+        "x": 7,
+        "y": 3,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2,
+        "itemAttributes": {
+          "aspectRatio": 1.5,
+          "imageId": "a/b c",
+          "fit": "contain"
+        }
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

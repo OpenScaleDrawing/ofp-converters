@@ -9931,5 +9931,1930 @@
     "element": "p-1PbjFXG43n",
     "field": "(only in stage 2's)",
     "reason": "mapping 5.3 OFP to SD (ends a corner joins within 1e-6 m share one point; only residue ids give back separate points at one place); the sample keeps its own point id here beside another at the same place, and stage 2 wrote a corner joining the two ends with no residue, so the import shares one point"
+  },
+  {
+    "sample": "24",
+    "direction": "export",
+    "element": "l-pTo-rrL4t0",
+    "field": "connections",
+    "reason": "mapping 5.3 (two walls sharing a point id meet in a corner, stated once, on the later wall in lines); stage 2 stated the same corners on the earlier wall of each pair, which joins the same ends"
+  },
+  {
+    "sample": "24",
+    "direction": "export",
+    "element": "l-0LKUYg_dwO",
+    "field": "connections",
+    "reason": "mapping 5.3 (two walls sharing a point id meet in a corner, stated once, on the later wall in lines); stage 2 stated the same corners on the earlier wall of each pair, which joins the same ends"
+  },
+  {
+    "sample": "24",
+    "direction": "export",
+    "element": "l-sZsQYZa8bB",
+    "field": "connections",
+    "reason": "mapping 5.3 (two walls sharing a point id meet in a corner, stated once, on the later wall in lines); stage 2 stated the same corners on the earlier wall of each pair, which joins the same ends"
+  },
+  {
+    "sample": "24",
+    "direction": "export",
+    "element": "l-i2nsBjcgqS",
+    "field": "connections",
+    "reason": "mapping 5.3 (two walls sharing a point id meet in a corner, stated once, on the later wall in lines); stage 2 stated the same corners on the earlier wall of each pair, which joins the same ends"
+  },
+  {
+    "sample": "24",
+    "direction": "export",
+    "element": "li-PzabAUt0y-",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "24",
+    "direction": "export",
+    "element": "i-ziKkTGw_Zr",
+    "field": "stacking",
+    "reason": "mapping 15 and P13 (a background image is in the band back); stage 2 wrote no band, which leaves it in the band images"
+  },
+  {
+    "sample": "24",
+    "direction": "export",
+    "element": "i-ziKkTGw_Zr",
+    "field": "src",
+    "reason": "mapping 15 (the picture was not supplied, so src is its URL in SimpleDraw's image store; supplied, it is assets/<id>); stage 2 wrote images/<id>, where the data download keeps the file and an OFP package does not"
+  },
+  {
+    "sample": "24",
+    "direction": "export",
+    "element": "i-ziKkTGw_Zr",
+    "field": "tags",
+    "reason": "mapping 15 (a background image is its band and nothing else); stage 2 tagged it background, which no OFP reader acts on"
+  },
+  {
+    "sample": "24",
+    "direction": "export",
+    "element": "i-dNFfGprivm",
+    "field": "src",
+    "reason": "mapping 15 (the picture was not supplied, so src is its URL in SimpleDraw's image store; supplied, it is assets/<id>); stage 2 wrote images/<id>, where the data download keeps the file and an OFP package does not"
+  },
+  {
+    "sample": "24",
+    "direction": "import",
+    "element": "i-ziKkTGw_Zr",
+    "field": "(only in stage 2's)",
+    "reason": "mapping 15 (only the image store's URL and assets/<id> name a picture SimpleDraw can show); stage 2 wrote images/<id>, where the data download keeps the file, so the import has no image for it"
+  },
+  {
+    "sample": "24",
+    "direction": "import",
+    "element": "i-dNFfGprivm",
+    "field": "(only in stage 2's)",
+    "reason": "mapping 15 (only the image store's URL and assets/<id> name a picture SimpleDraw can show); stage 2 wrote images/<id>, where the data download keeps the file, so the import has no image for it"
+  },
+  {
+    "sample": "24",
+    "direction": "import",
+    "element": "l-0LKUYg_dwO",
+    "field": "lineType",
+    "reason": "mapping 5.1 and P20 (with no extension, a wall over 0.15 m thick in total is an externalWall: this one is 0.16 m); the sample stores internalWall, which only the residue stage 2 does not write gives back"
+  },
+  {
+    "sample": "24",
+    "direction": "import",
+    "element": "l-i2nsBjcgqS",
+    "field": "lineType",
+    "reason": "mapping 5.1 and P20 (with no extension, a wall over 0.15 m thick in total is an externalWall: this one is 0.16 m); the sample stores internalWall, which only the residue stage 2 does not write gives back"
+  },
+  {
+    "sample": "24",
+    "direction": "import",
+    "element": "l-pTo-rrL4t0",
+    "field": "lineType",
+    "reason": "mapping 5.1 and P20 (with no extension, a wall over 0.15 m thick in total is an externalWall: this one is 0.16 m); the sample stores internalWall, which only the residue stage 2 does not write gives back"
+  },
+  {
+    "sample": "24",
+    "direction": "import",
+    "element": "l-sZsQYZa8bB",
+    "field": "lineType",
+    "reason": "mapping 5.1 and P20 (with no extension, a wall over 0.15 m thick in total is an externalWall: this one is 0.16 m); the sample stores internalWall, which only the residue stage 2 does not write gives back"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "l-0I4XxAJs4l",
+    "field": "connections",
+    "reason": "mapping 5.3 (a corner of two walls is stated once, on the later wall in lines, and a T-junction on the wall that ends there); stage 2 stated corners on the earlier wall of each pair"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "l-4KGEa3Y5dI",
+    "field": "connections",
+    "reason": "mapping 5.3 (a corner of two walls is stated once, on the later wall in lines, and a T-junction on the wall that ends there); stage 2 stated corners on the earlier wall of each pair"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "l-lErZKTR4mR",
+    "field": "connections",
+    "reason": "mapping 5.3 (a corner of two walls is stated once, on the later wall in lines, and a T-junction on the wall that ends there); stage 2 stated corners on the earlier wall of each pair"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "l-UoqsBgpprM",
+    "field": "connections",
+    "reason": "mapping 5.3 (a corner of two walls is stated once, on the later wall in lines, and a T-junction on the wall that ends there); stage 2 stated corners on the earlier wall of each pair"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "l-dkxWgsaO91",
+    "field": "connections",
+    "reason": "mapping 5.3 (a corner of two walls is stated once, on the later wall in lines, and a T-junction on the wall that ends there); stage 2 stated corners on the earlier wall of each pair"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "l-Rm7iMgKt9r",
+    "field": "connections",
+    "reason": "mapping 5.3 (a corner of two walls is stated once, on the later wall in lines, and a T-junction on the wall that ends there); stage 2 stated corners on the earlier wall of each pair"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "l-9mC25BrKTt",
+    "field": "connections",
+    "reason": "mapping 5.3 (a corner of two walls is stated once, on the later wall in lines, and a T-junction on the wall that ends there); stage 2 stated corners on the earlier wall of each pair"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "l-vB53GG4hMz",
+    "field": "connections",
+    "reason": "mapping 5.3 (a corner of two walls is stated once, on the later wall in lines, and a T-junction on the wall that ends there); stage 2 stated corners on the earlier wall of each pair"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "l-oA-x8JorKi",
+    "field": "connections",
+    "reason": "mapping 5.3 (a corner of two walls is stated once, on the later wall in lines, and a T-junction on the wall that ends there); stage 2 stated corners on the earlier wall of each pair"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "l-2QbDv3gufM",
+    "field": "connections",
+    "reason": "mapping 5.3 (a corner of two walls is stated once, on the later wall in lines, and a T-junction on the wall that ends there); stage 2 stated corners on the earlier wall of each pair"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "l--q6R4376XL",
+    "field": "connections",
+    "reason": "mapping 5.3 (a corner of two walls is stated once, on the later wall in lines, and a T-junction on the wall that ends there); stage 2 stated corners on the earlier wall of each pair"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "l-HdVzlbWJSW",
+    "field": "connections",
+    "reason": "mapping 5.3 (a corner of two walls is stated once, on the later wall in lines, and a T-junction on the wall that ends there); stage 2 stated corners on the earlier wall of each pair"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "l-Icl9avK24i",
+    "field": "connections",
+    "reason": "mapping 5.3 (an end within 0.01 m of another wall's body is a T-junction, stated on the wall that ends there); stage 2 stated the one at its start and not the one at its end"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "l-XopFD34pe-",
+    "field": "connections",
+    "reason": "mapping 5.3 (a corner of two walls is stated once, on the later wall in lines, and a T-junction on the wall that ends there); stage 2 stated corners on the earlier wall of each pair"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "l-BV_FylfDM1",
+    "field": "connections",
+    "reason": "mapping 5.3 (a corner of two walls is stated once, on the later wall in lines, and a T-junction on the wall that ends there); stage 2 stated corners on the earlier wall of each pair"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "l-qMNBjtqa-N",
+    "field": "connections",
+    "reason": "mapping 5.3 (a corner of two walls is stated once, on the later wall in lines, and a T-junction on the wall that ends there); stage 2 stated corners on the earlier wall of each pair"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "li-R_xYZPkrrc",
+    "field": "sillHeight",
+    "reason": "mapping 7.3 (base gives sillHeight, the resolved value always written: 0.8 m with no base, since OFP's default is 0.9); stage 2 left it out, which reads as 0.9, scorecard row 54"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "li-R_xYZPkrrc",
+    "field": "inset",
+    "reason": "mapping 7.3 (a window whose offset is no further out than outsideWidth is measured from the left face: inset = outsideWidth - offset = 0.3 - 0.15); stage 2 kept the offset in its extension and wrote no inset, which reads as 0 from the left (outside) face, scorecard section 2 (window offset to OFP inset)"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "li-mVoGPT99uw",
+    "field": "sillHeight",
+    "reason": "mapping 7.3 (base gives sillHeight, the resolved value always written: 0.8 m with no base, since OFP's default is 0.9); stage 2 left it out, which reads as 0.9, scorecard row 54"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "li-mVoGPT99uw",
+    "field": "inset",
+    "reason": "mapping 7.3 (a window whose offset is no further out than outsideWidth is measured from the left face: inset = outsideWidth - offset = 0.3 - 0.15); stage 2 kept the offset in its extension and wrote no inset, which reads as 0 from the left (outside) face, scorecard section 2 (window offset to OFP inset)"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "li-QSXAHvipje",
+    "field": "sillHeight",
+    "reason": "mapping 7.3 (base gives sillHeight, the resolved value always written: 0.8 m with no base, since OFP's default is 0.9); stage 2 left it out, which reads as 0.9, scorecard row 54"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "li-QSXAHvipje",
+    "field": "inset",
+    "reason": "mapping 7.3 (a window whose offset is no further out than outsideWidth is measured from the left face: inset = outsideWidth - offset = 0.3 - 0.15); stage 2 kept the offset in its extension and wrote no inset, which reads as 0 from the left (outside) face, scorecard section 2 (window offset to OFP inset)"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "li-xzOcpn7V58",
+    "field": "sillHeight",
+    "reason": "mapping 7.3 (base gives sillHeight, the resolved value always written: 0.8 m with no base, since OFP's default is 0.9); stage 2 left it out, which reads as 0.9, scorecard row 54"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "li-xzOcpn7V58",
+    "field": "inset",
+    "reason": "mapping 7.3 (a window whose offset is no further out than outsideWidth is measured from the left face: inset = outsideWidth - offset = 0.3 - 0.15); stage 2 kept the offset in its extension and wrote no inset, which reads as 0 from the left (outside) face, scorecard section 2 (window offset to OFP inset)"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "li-t-_2mkgXLI",
+    "field": "sillHeight",
+    "reason": "mapping 7.3 (base gives sillHeight, the resolved value always written: 0.8 m with no base, since OFP's default is 0.9); stage 2 left it out, which reads as 0.9, scorecard row 54"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "li-t-_2mkgXLI",
+    "field": "inset",
+    "reason": "mapping 7.3 (a window whose offset is no further out than outsideWidth is measured from the left face: inset = outsideWidth - offset = 0.3 - 0.15); stage 2 kept the offset in its extension and wrote no inset, which reads as 0 from the left (outside) face, scorecard section 2 (window offset to OFP inset)"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "li-N6Ljcd3uSj",
+    "field": "sillHeight",
+    "reason": "mapping 7.3 (base gives sillHeight, the resolved value always written: 0.8 m with no base, since OFP's default is 0.9); stage 2 left it out, which reads as 0.9, scorecard row 54"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "li-N6Ljcd3uSj",
+    "field": "inset",
+    "reason": "mapping 7.3 (a window whose offset is no further out than outsideWidth is measured from the left face: inset = outsideWidth - offset = 0.3 - 0.15); stage 2 kept the offset in its extension and wrote no inset, which reads as 0 from the left (outside) face, scorecard section 2 (window offset to OFP inset)"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "li-7OWqzEsOOF",
+    "field": "sillHeight",
+    "reason": "mapping 7.3 (base gives sillHeight, the resolved value always written: 0.8 m with no base, since OFP's default is 0.9); stage 2 left it out, which reads as 0.9, scorecard row 54"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "li-7OWqzEsOOF",
+    "field": "inset",
+    "reason": "mapping 7.3 (a window whose offset is no further out than outsideWidth is measured from the left face: inset = outsideWidth - offset = 0.3 - 0.15); stage 2 kept the offset in its extension and wrote no inset, which reads as 0 from the left (outside) face, scorecard section 2 (window offset to OFP inset)"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "li-0xlGkz7sxC",
+    "field": "sillHeight",
+    "reason": "mapping 7.3 (base gives sillHeight, the resolved value always written: 0.8 m with no base, since OFP's default is 0.9); stage 2 left it out, which reads as 0.9, scorecard row 54"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "li-0xlGkz7sxC",
+    "field": "inset",
+    "reason": "mapping 7.3 (a window whose offset is no further out than outsideWidth is measured from the left face: inset = outsideWidth - offset = 0.3 - 0.15); stage 2 kept the offset in its extension and wrote no inset, which reads as 0 from the left (outside) face, scorecard section 2 (window offset to OFP inset)"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "li-XXaylh8cjJ",
+    "field": "sillHeight",
+    "reason": "mapping 7.3 (base gives sillHeight, the resolved value always written: 0.8 m with no base, since OFP's default is 0.9); stage 2 left it out, which reads as 0.9, scorecard row 54"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "li-XXaylh8cjJ",
+    "field": "inset",
+    "reason": "mapping 7.3 (a window whose offset is no further out than outsideWidth is measured from the left face: inset = outsideWidth - offset = 0.3 - 0.15); stage 2 kept the offset in its extension and wrote no inset, which reads as 0 from the left (outside) face, scorecard section 2 (window offset to OFP inset)"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "li-49FrXRmrVg",
+    "field": "sillHeight",
+    "reason": "mapping 7.3 (base gives sillHeight, the resolved value always written: 0.8 m with no base, since OFP's default is 0.9); stage 2 left it out, which reads as 0.9, scorecard row 54"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "li-49FrXRmrVg",
+    "field": "inset",
+    "reason": "mapping 7.3 (a window whose offset is no further out than outsideWidth is measured from the left face: inset = outsideWidth - offset = 0.3 - 0.15); stage 2 kept the offset in its extension and wrote no inset, which reads as 0 from the left (outside) face, scorecard section 2 (window offset to OFP inset)"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "li-CsyxWc54Tn",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "li-oId8Trr_ws",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "li-hD05vbPjGv",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "li-nw_snc7eXT",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "li-1FA9r98Vym",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "li-0IGidQpS2c",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "li-M37VaIkSxU",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "li-b6hOLKDtfO",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "li-7207mmWw2H",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "li-E2320IOes5",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-OXa4kq6ns1",
+    "field": "segments",
+    "reason": "mapping 11 and P5 (a flight of treads risers over (treads - 1)/treads of the length, then a straight landing one going long: 12 risers over 2.2917 m and a 0.2083 m landing); stage 2 wrote one flight of treads + 1 = 13 risers over the whole 2.5 m, scorecard section 2 (stair risers)"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-bN-fl0uYhI",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-bN-fl0uYhI",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-bN-fl0uYhI",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height, FR 11.9's default for a table, here 0.8 m); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-bN-fl0uYhI",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the surface: #D8B589 by default, which no 3D style key feeds, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-g33Rtm5iOs",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-g33Rtm5iOs",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-g33Rtm5iOs",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height, FR 11.9's default for a table, here 0.8 m); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-g33Rtm5iOs",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the surface: #D8B589 by default, which no 3D style key feeds, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-j0oCidF7qn",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-j0oCidF7qn",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-j0oCidF7qn",
+    "field": "height",
+    "reason": "mapping 10.3 (a kitchen unit's height is its resolved SimpleDraw height, the default counterHeight 0.9 m, less the 0.03 m worktop slab, since OFP's units exclude the worktop; P16); stage 2 wrote no height"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-j0oCidF7qn",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the door: cabinetDoorColor, grey by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-bTJ3Y9Ur2Q",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-bTJ3Y9Ur2Q",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-bTJ3Y9Ur2Q",
+    "field": "height",
+    "reason": "mapping 10.3 (a kitchen unit's height is its resolved SimpleDraw height, the default counterHeight 0.9 m, less the 0.03 m worktop slab, since OFP's units exclude the worktop; P16); stage 2 wrote no height"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-bTJ3Y9Ur2Q",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the door: cabinetDoorColor, grey by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-yvjlyOMu9W",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-yvjlyOMu9W",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-yvjlyOMu9W",
+    "field": "height",
+    "reason": "mapping 10.3 (a kitchen unit's height is its resolved SimpleDraw height, the default counterHeight 0.9 m, less the 0.03 m worktop slab, since OFP's units exclude the worktop; P16); stage 2 wrote no height"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-yvjlyOMu9W",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the door: cabinetDoorColor, grey by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-bfv6rAlMuH",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-bfv6rAlMuH",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-bfv6rAlMuH",
+    "field": "height",
+    "reason": "mapping 10.3 (a kitchen unit's height is its resolved SimpleDraw height, the default counterHeight 0.9 m, less the 0.03 m worktop slab, since OFP's units exclude the worktop; P16); stage 2 wrote no height"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-bfv6rAlMuH",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the door: cabinetDoorColor, grey by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-ePSzndlCXC",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-ePSzndlCXC",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-ePSzndlCXC",
+    "field": "height",
+    "reason": "mapping 10.3 (a kitchen unit's height is its resolved SimpleDraw height, the default counterHeight 0.9 m, less the 0.03 m worktop slab, since OFP's units exclude the worktop; P16); stage 2 wrote no height"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-ePSzndlCXC",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the door: cabinetDoorColor, grey by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-LQcPc5vcPG",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-LQcPc5vcPG",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-LQcPc5vcPG",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the upholstery: SaddleBrown by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-JzbDzJfVw0",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-JzbDzJfVw0",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-JzbDzJfVw0",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the upholstery: SaddleBrown by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-Uy5Mt5ZtLY",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-Uy5Mt5ZtLY",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-Uy5Mt5ZtLY",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height, FR 11.9's default for a coffeeTable, here 0.4 m); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-Uy5Mt5ZtLY",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the surface: #D8B589 by default, which no 3D style key feeds, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-_ADDyDDmvY",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-_ADDyDDmvY",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-_ADDyDDmvY",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height, FR 11.9's default for a cupboard, here 2.15 m); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-_ADDyDDmvY",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-bzvI9mPlbl",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-bzvI9mPlbl",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-bzvI9mPlbl",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height, FR 11.9's default for a sideboard, here 0.85 m); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-bzvI9mPlbl",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-vtKWfbfYcX",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-vtKWfbfYcX",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-vtKWfbfYcX",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the upholstery: SaddleBrown by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-EZrrIBKs9Z",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-EZrrIBKs9Z",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-EZrrIBKs9Z",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the upholstery: SaddleBrown by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-xJwijiBJfZ",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-xJwijiBJfZ",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-xJwijiBJfZ",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height, FR 11.9's default for a shelves, here 2.1 m); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-xJwijiBJfZ",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-woX8gUgZmT",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-woX8gUgZmT",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-woX8gUgZmT",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height, FR 11.9's default for a washingMachine, here 0.9 m); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-woX8gUgZmT",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the body: white by default, which no 3D style key feeds, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-gk0a4nymDv",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-gk0a4nymDv",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-gk0a4nymDv",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height, FR 11.9's default for a shelves, here 2.1 m); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-gk0a4nymDv",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-4GBd_cbQDj",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-4GBd_cbQDj",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-4GBd_cbQDj",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height, FR 11.9's default for a sink, here 0.8 m); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-4GBd_cbQDj",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the body: sanitarywareColor, white by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-1bmzYZD9TK",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-1bmzYZD9TK",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-1bmzYZD9TK",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height, FR 11.9's default for a sink, here 0.8 m); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-1bmzYZD9TK",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the body: sanitarywareColor, white by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-AZGUFiC8lH",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-AZGUFiC8lH",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-AZGUFiC8lH",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the body: sanitarywareColor, white by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-j0oCidF7qn.worktop",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 10.3 and P16 (one worktop per run of kitchen cabinets and sinks, at the units' top, in their resolved worktop colour); stage 2 wrote no worktops"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-bTJ3Y9Ur2Q.worktop",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 10.3 and P16 (one worktop per run of kitchen cabinets and sinks, at the units' top, in their resolved worktop colour); stage 2 wrote no worktops"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-yvjlyOMu9W.worktop",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 10.3 and P16 (one worktop per run of kitchen cabinets and sinks, at the units' top, in their resolved worktop colour); stage 2 wrote no worktops"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-bfv6rAlMuH.worktop",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 10.3 and P16 (one worktop per run of kitchen cabinets and sinks, at the units' top, in their resolved worktop colour); stage 2 wrote no worktops"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-ePSzndlCXC.worktop",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 10.3 and P16 (one worktop per run of kitchen cabinets and sinks, at the units' top, in their resolved worktop colour); stage 2 wrote no worktops"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-ofM3ytwaMv",
+    "field": "stacking",
+    "reason": "mapping 15 and P13 (a background image is in the band back); stage 2 wrote no band, which leaves it in the band images"
+  },
+  {
+    "sample": "30",
+    "direction": "export",
+    "element": "i-ofM3ytwaMv",
+    "field": "src",
+    "reason": "mapping 15 (the picture was not supplied, so src is its URL in SimpleDraw's image store; supplied, it is assets/<id>); stage 2 wrote images/<id>, where the data download keeps the file and an OFP package does not"
+  },
+  {
+    "sample": "30",
+    "direction": "import",
+    "element": "i-ofM3ytwaMv",
+    "field": "(only in stage 2's)",
+    "reason": "mapping 15 (only the image store's URL and assets/<id> name a picture SimpleDraw can show); stage 2 wrote images/<id>, where the data download keeps the file, so the import has no image for it"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "l-0I4XxAJs4l",
+    "field": "connections",
+    "reason": "mapping 5.3 (a corner of two walls is stated once, on the later wall in lines, and a T-junction on the wall that ends there); stage 2 stated corners on the earlier wall of each pair"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "l-4KGEa3Y5dI",
+    "field": "connections",
+    "reason": "mapping 5.3 (a corner of two walls is stated once, on the later wall in lines, and a T-junction on the wall that ends there); stage 2 stated corners on the earlier wall of each pair"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "l-lErZKTR4mR",
+    "field": "connections",
+    "reason": "mapping 5.3 (a corner of two walls is stated once, on the later wall in lines, and a T-junction on the wall that ends there); stage 2 stated corners on the earlier wall of each pair"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "l-UoqsBgpprM",
+    "field": "connections",
+    "reason": "mapping 5.3 (a corner of two walls is stated once, on the later wall in lines, and a T-junction on the wall that ends there); stage 2 stated corners on the earlier wall of each pair"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "l-dkxWgsaO91",
+    "field": "connections",
+    "reason": "mapping 5.3 (a corner of two walls is stated once, on the later wall in lines, and a T-junction on the wall that ends there); stage 2 stated corners on the earlier wall of each pair"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "l-Rm7iMgKt9r",
+    "field": "connections",
+    "reason": "mapping 5.3 (a corner of two walls is stated once, on the later wall in lines, and a T-junction on the wall that ends there); stage 2 stated corners on the earlier wall of each pair"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "l-9mC25BrKTt",
+    "field": "connections",
+    "reason": "mapping 5.3 (a corner of two walls is stated once, on the later wall in lines, and a T-junction on the wall that ends there); stage 2 stated corners on the earlier wall of each pair"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "l-vB53GG4hMz",
+    "field": "connections",
+    "reason": "mapping 5.3 (a corner of two walls is stated once, on the later wall in lines, and a T-junction on the wall that ends there); stage 2 stated corners on the earlier wall of each pair"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "l-oA-x8JorKi",
+    "field": "connections",
+    "reason": "mapping 5.3 (a corner of two walls is stated once, on the later wall in lines, and a T-junction on the wall that ends there); stage 2 stated corners on the earlier wall of each pair"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "l-2QbDv3gufM",
+    "field": "connections",
+    "reason": "mapping 5.3 (a corner of two walls is stated once, on the later wall in lines, and a T-junction on the wall that ends there); stage 2 stated corners on the earlier wall of each pair"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "l--q6R4376XL",
+    "field": "connections",
+    "reason": "mapping 5.3 (a corner of two walls is stated once, on the later wall in lines, and a T-junction on the wall that ends there); stage 2 stated corners on the earlier wall of each pair"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "l-HdVzlbWJSW",
+    "field": "connections",
+    "reason": "mapping 5.3 (a corner of two walls is stated once, on the later wall in lines, and a T-junction on the wall that ends there); stage 2 stated corners on the earlier wall of each pair"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "l-Icl9avK24i",
+    "field": "connections",
+    "reason": "mapping 5.3 (an end within 0.01 m of another wall's body is a T-junction, stated on the wall that ends there); stage 2 stated the one at its start and not the one at its end"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "l-XopFD34pe-",
+    "field": "connections",
+    "reason": "mapping 5.3 (a corner of two walls is stated once, on the later wall in lines, and a T-junction on the wall that ends there); stage 2 stated corners on the earlier wall of each pair"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "l-BV_FylfDM1",
+    "field": "connections",
+    "reason": "mapping 5.3 (a corner of two walls is stated once, on the later wall in lines, and a T-junction on the wall that ends there); stage 2 stated corners on the earlier wall of each pair"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "l-qMNBjtqa-N",
+    "field": "connections",
+    "reason": "mapping 5.3 (a corner of two walls is stated once, on the later wall in lines, and a T-junction on the wall that ends there); stage 2 stated corners on the earlier wall of each pair"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "li-R_xYZPkrrc",
+    "field": "sillHeight",
+    "reason": "mapping 7.3 (base gives sillHeight, the resolved value always written: 0.8 m with no base, since OFP's default is 0.9); stage 2 left it out, which reads as 0.9, scorecard row 54"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "li-R_xYZPkrrc",
+    "field": "inset",
+    "reason": "mapping 7.3 (a window whose offset is no further out than outsideWidth is measured from the left face: inset = outsideWidth - offset = 0.3 - 0.15); stage 2 kept the offset in its extension and wrote no inset, which reads as 0 from the left (outside) face, scorecard section 2 (window offset to OFP inset)"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "li-mVoGPT99uw",
+    "field": "sillHeight",
+    "reason": "mapping 7.3 (base gives sillHeight, the resolved value always written: 0.8 m with no base, since OFP's default is 0.9); stage 2 left it out, which reads as 0.9, scorecard row 54"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "li-mVoGPT99uw",
+    "field": "inset",
+    "reason": "mapping 7.3 (a window whose offset is no further out than outsideWidth is measured from the left face: inset = outsideWidth - offset = 0.3 - 0.15); stage 2 kept the offset in its extension and wrote no inset, which reads as 0 from the left (outside) face, scorecard section 2 (window offset to OFP inset)"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "li-QSXAHvipje",
+    "field": "sillHeight",
+    "reason": "mapping 7.3 (base gives sillHeight, the resolved value always written: 0.8 m with no base, since OFP's default is 0.9); stage 2 left it out, which reads as 0.9, scorecard row 54"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "li-QSXAHvipje",
+    "field": "inset",
+    "reason": "mapping 7.3 (a window whose offset is no further out than outsideWidth is measured from the left face: inset = outsideWidth - offset = 0.3 - 0.15); stage 2 kept the offset in its extension and wrote no inset, which reads as 0 from the left (outside) face, scorecard section 2 (window offset to OFP inset)"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "li-xzOcpn7V58",
+    "field": "sillHeight",
+    "reason": "mapping 7.3 (base gives sillHeight, the resolved value always written: 0.8 m with no base, since OFP's default is 0.9); stage 2 left it out, which reads as 0.9, scorecard row 54"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "li-xzOcpn7V58",
+    "field": "inset",
+    "reason": "mapping 7.3 (a window whose offset is no further out than outsideWidth is measured from the left face: inset = outsideWidth - offset = 0.3 - 0.15); stage 2 kept the offset in its extension and wrote no inset, which reads as 0 from the left (outside) face, scorecard section 2 (window offset to OFP inset)"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "li-t-_2mkgXLI",
+    "field": "sillHeight",
+    "reason": "mapping 7.3 (base gives sillHeight, the resolved value always written: 0.8 m with no base, since OFP's default is 0.9); stage 2 left it out, which reads as 0.9, scorecard row 54"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "li-t-_2mkgXLI",
+    "field": "inset",
+    "reason": "mapping 7.3 (a window whose offset is no further out than outsideWidth is measured from the left face: inset = outsideWidth - offset = 0.3 - 0.15); stage 2 kept the offset in its extension and wrote no inset, which reads as 0 from the left (outside) face, scorecard section 2 (window offset to OFP inset)"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "li-N6Ljcd3uSj",
+    "field": "sillHeight",
+    "reason": "mapping 7.3 (base gives sillHeight, the resolved value always written: 0.8 m with no base, since OFP's default is 0.9); stage 2 left it out, which reads as 0.9, scorecard row 54"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "li-N6Ljcd3uSj",
+    "field": "inset",
+    "reason": "mapping 7.3 (a window whose offset is no further out than outsideWidth is measured from the left face: inset = outsideWidth - offset = 0.3 - 0.15); stage 2 kept the offset in its extension and wrote no inset, which reads as 0 from the left (outside) face, scorecard section 2 (window offset to OFP inset)"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "li-7OWqzEsOOF",
+    "field": "sillHeight",
+    "reason": "mapping 7.3 (base gives sillHeight, the resolved value always written: 0.8 m with no base, since OFP's default is 0.9); stage 2 left it out, which reads as 0.9, scorecard row 54"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "li-7OWqzEsOOF",
+    "field": "inset",
+    "reason": "mapping 7.3 (a window whose offset is no further out than outsideWidth is measured from the left face: inset = outsideWidth - offset = 0.3 - 0.15); stage 2 kept the offset in its extension and wrote no inset, which reads as 0 from the left (outside) face, scorecard section 2 (window offset to OFP inset)"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "li-0xlGkz7sxC",
+    "field": "sillHeight",
+    "reason": "mapping 7.3 (base gives sillHeight, the resolved value always written: 0.8 m with no base, since OFP's default is 0.9); stage 2 left it out, which reads as 0.9, scorecard row 54"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "li-0xlGkz7sxC",
+    "field": "inset",
+    "reason": "mapping 7.3 (a window whose offset is no further out than outsideWidth is measured from the left face: inset = outsideWidth - offset = 0.3 - 0.15); stage 2 kept the offset in its extension and wrote no inset, which reads as 0 from the left (outside) face, scorecard section 2 (window offset to OFP inset)"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "li-XXaylh8cjJ",
+    "field": "sillHeight",
+    "reason": "mapping 7.3 (base gives sillHeight, the resolved value always written: 0.8 m with no base, since OFP's default is 0.9); stage 2 left it out, which reads as 0.9, scorecard row 54"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "li-XXaylh8cjJ",
+    "field": "inset",
+    "reason": "mapping 7.3 (a window whose offset is no further out than outsideWidth is measured from the left face: inset = outsideWidth - offset = 0.3 - 0.15); stage 2 kept the offset in its extension and wrote no inset, which reads as 0 from the left (outside) face, scorecard section 2 (window offset to OFP inset)"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "li-49FrXRmrVg",
+    "field": "sillHeight",
+    "reason": "mapping 7.3 (base gives sillHeight, the resolved value always written: 0.8 m with no base, since OFP's default is 0.9); stage 2 left it out, which reads as 0.9, scorecard row 54"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "li-49FrXRmrVg",
+    "field": "inset",
+    "reason": "mapping 7.3 (a window whose offset is no further out than outsideWidth is measured from the left face: inset = outsideWidth - offset = 0.3 - 0.15); stage 2 kept the offset in its extension and wrote no inset, which reads as 0 from the left (outside) face, scorecard section 2 (window offset to OFP inset)"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "li-CsyxWc54Tn",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "li-oId8Trr_ws",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "li-hD05vbPjGv",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "li-nw_snc7eXT",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "li-1FA9r98Vym",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "li-0IGidQpS2c",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "li-M37VaIkSxU",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "li-b6hOLKDtfO",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "li-7207mmWw2H",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "li-E2320IOes5",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face, against scorecard row 44 (Correct: the offset is from the face the door opens toward)"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-OXa4kq6ns1",
+    "field": "segments",
+    "reason": "mapping 11 and P5 (a flight of treads risers over (treads - 1)/treads of the length, then a straight landing one going long: 12 risers over 2.2917 m and a 0.2083 m landing); stage 2 wrote one flight of treads + 1 = 13 risers over the whole 2.5 m, scorecard section 2 (stair risers)"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-bN-fl0uYhI",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-bN-fl0uYhI",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-bN-fl0uYhI",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height, FR 11.9's default for a table, here 0.8 m); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-bN-fl0uYhI",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the surface: #D8B589 by default, which no 3D style key feeds, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-g33Rtm5iOs",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-g33Rtm5iOs",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-g33Rtm5iOs",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height, FR 11.9's default for a table, here 0.8 m); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-g33Rtm5iOs",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the surface: #D8B589 by default, which no 3D style key feeds, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-j0oCidF7qn",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-j0oCidF7qn",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-j0oCidF7qn",
+    "field": "height",
+    "reason": "mapping 10.3 (a kitchen unit's height is its resolved SimpleDraw height, the default counterHeight 0.9 m, less the 0.03 m worktop slab, since OFP's units exclude the worktop; P16); stage 2 wrote no height"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-j0oCidF7qn",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the door: cabinetDoorColor, grey by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-bTJ3Y9Ur2Q",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-bTJ3Y9Ur2Q",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-bTJ3Y9Ur2Q",
+    "field": "height",
+    "reason": "mapping 10.3 (a kitchen unit's height is its resolved SimpleDraw height, the default counterHeight 0.9 m, less the 0.03 m worktop slab, since OFP's units exclude the worktop; P16); stage 2 wrote no height"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-bTJ3Y9Ur2Q",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the door: cabinetDoorColor, grey by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-yvjlyOMu9W",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-yvjlyOMu9W",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-yvjlyOMu9W",
+    "field": "height",
+    "reason": "mapping 10.3 (a kitchen unit's height is its resolved SimpleDraw height, the default counterHeight 0.9 m, less the 0.03 m worktop slab, since OFP's units exclude the worktop; P16); stage 2 wrote no height"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-yvjlyOMu9W",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the door: cabinetDoorColor, grey by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-bfv6rAlMuH",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-bfv6rAlMuH",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-bfv6rAlMuH",
+    "field": "height",
+    "reason": "mapping 10.3 (a kitchen unit's height is its resolved SimpleDraw height, the default counterHeight 0.9 m, less the 0.03 m worktop slab, since OFP's units exclude the worktop; P16); stage 2 wrote no height"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-bfv6rAlMuH",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the door: cabinetDoorColor, grey by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-ePSzndlCXC",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-ePSzndlCXC",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-ePSzndlCXC",
+    "field": "height",
+    "reason": "mapping 10.3 (a kitchen unit's height is its resolved SimpleDraw height, the default counterHeight 0.9 m, less the 0.03 m worktop slab, since OFP's units exclude the worktop; P16); stage 2 wrote no height"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-ePSzndlCXC",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the door: cabinetDoorColor, grey by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-LQcPc5vcPG",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-LQcPc5vcPG",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-LQcPc5vcPG",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the upholstery: SaddleBrown by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-JzbDzJfVw0",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-JzbDzJfVw0",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-JzbDzJfVw0",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the upholstery: SaddleBrown by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-Uy5Mt5ZtLY",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-Uy5Mt5ZtLY",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-Uy5Mt5ZtLY",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height, FR 11.9's default for a coffeeTable, here 0.4 m); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-Uy5Mt5ZtLY",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the surface: #D8B589 by default, which no 3D style key feeds, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-_ADDyDDmvY",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-_ADDyDDmvY",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-_ADDyDDmvY",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height, FR 11.9's default for a cupboard, here 2.15 m); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-_ADDyDDmvY",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-bzvI9mPlbl",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-bzvI9mPlbl",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-bzvI9mPlbl",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height, FR 11.9's default for a sideboard, here 0.85 m); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-bzvI9mPlbl",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-vtKWfbfYcX",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-vtKWfbfYcX",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-vtKWfbfYcX",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the upholstery: SaddleBrown by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-EZrrIBKs9Z",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-EZrrIBKs9Z",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-EZrrIBKs9Z",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the upholstery: SaddleBrown by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-xJwijiBJfZ",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-xJwijiBJfZ",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-xJwijiBJfZ",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height, FR 11.9's default for a shelves, here 2.1 m); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-xJwijiBJfZ",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-woX8gUgZmT",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-woX8gUgZmT",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-woX8gUgZmT",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height, FR 11.9's default for a washingMachine, here 0.9 m); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-woX8gUgZmT",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the body: white by default, which no 3D style key feeds, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-gk0a4nymDv",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-gk0a4nymDv",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-gk0a4nymDv",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height, FR 11.9's default for a shelves, here 2.1 m); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-gk0a4nymDv",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the carcass: #D8B589, which no 3D style key feeds, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-4GBd_cbQDj",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-4GBd_cbQDj",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-4GBd_cbQDj",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height, FR 11.9's default for a sink, here 0.8 m); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-4GBd_cbQDj",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the body: sanitarywareColor, white by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-1bmzYZD9TK",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-1bmzYZD9TK",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-1bmzYZD9TK",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height, FR 11.9's default for a sink, here 0.8 m); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-1bmzYZD9TK",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the body: sanitarywareColor, white by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-AZGUFiC8lH",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-AZGUFiC8lH",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-AZGUFiC8lH",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the body: sanitarywareColor, white by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-j0oCidF7qn.worktop",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 10.3 and P16 (one worktop per run of kitchen cabinets and sinks, at the units' top, in their resolved worktop colour); stage 2 wrote no worktops"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-bTJ3Y9Ur2Q.worktop",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 10.3 and P16 (one worktop per run of kitchen cabinets and sinks, at the units' top, in their resolved worktop colour); stage 2 wrote no worktops"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-yvjlyOMu9W.worktop",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 10.3 and P16 (one worktop per run of kitchen cabinets and sinks, at the units' top, in their resolved worktop colour); stage 2 wrote no worktops"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-bfv6rAlMuH.worktop",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 10.3 and P16 (one worktop per run of kitchen cabinets and sinks, at the units' top, in their resolved worktop colour); stage 2 wrote no worktops"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-ePSzndlCXC.worktop",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 10.3 and P16 (one worktop per run of kitchen cabinets and sinks, at the units' top, in their resolved worktop colour); stage 2 wrote no worktops"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-ofM3ytwaMv",
+    "field": "stacking",
+    "reason": "mapping 15 and P13 (a background image is in the band back); stage 2 wrote no band, which leaves it in the band images"
+  },
+  {
+    "sample": "37",
+    "direction": "export",
+    "element": "i-ofM3ytwaMv",
+    "field": "src",
+    "reason": "mapping 15 (the picture was not supplied, so src is its URL in SimpleDraw's image store; supplied, it is assets/<id>); stage 2 wrote images/<id>, where the data download keeps the file and an OFP package does not"
+  },
+  {
+    "sample": "37",
+    "direction": "import",
+    "element": "i-ofM3ytwaMv",
+    "field": "(only in stage 2's)",
+    "reason": "mapping 15 (only the image store's URL and assets/<id> name a picture SimpleDraw can show); stage 2 wrote images/<id>, where the data download keeps the file, so the import has no image for it"
   }
 ]

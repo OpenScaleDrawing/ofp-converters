@@ -15,6 +15,7 @@ import { MAX_CANVAS } from '../load.ts'
 import { landedOfpElements } from '../landed.ts'
 import { Grid, tDistance, tReach, type THost } from '../sections/joins.ts'
 import { thicknessOf } from '../sections/annotations.ts'
+import { imageIdFrom } from '../sections/images.ts'
 import { unitsFrom } from '../sections/envelope.ts'
 import { shapeCentre, shapeExtremes, shapeItem } from '../sections/shapes.ts'
 import { clean, landingHeight, stairParts } from '../sections/stairs.ts'
@@ -556,11 +557,12 @@ function placeHosted (doc: JsonObject, lines: ArrangeLine[]): void {
 
 // OFP §8.1's centre of an element a label may be attached to, where it gives one
 // and SimpleDraw cannot attach text to it: a wall's or separator's reference line
-// midpoint, an opening's span centre, a room's point, the centre of the bounding box of
+// midpoint, an opening's span centre, a room's point, an image's position, the centre of the bounding box of
 // a floor opening, an area or a shape.
 function centreOf (doc: JsonObject, list: string, el: JsonObject): [number, number] | undefined {
   if ((list === 'walls' || list === 'separators') && isPoint(el.start) && isPoint(el.end)) return [(el.start[0] + el.end[0]) / 2, (el.start[1] + el.end[1]) / 2]
   if (list === 'rooms' && isPoint(el.point)) return [el.point[0], el.point[1]]
+  if (list === 'images' && isPoint(el.position)) return [el.position[0], el.position[1]]
   if (list === 'shapes') return shapeCentre(el)
   if ((list === 'floorOpenings' || list === 'areas') && isJsonObject(el.polygon) && Array.isArray(el.polygon.outer)) {
     const b = boxOf(el.polygon.outer.filter(isPoint))
@@ -588,7 +590,9 @@ function target (doc: JsonObject, id: Json | undefined): { list: string, el: Jso
 }
 
 // The lists whose every element becomes one SimpleDraw item, at its position.
-const ITEM_LISTS: ReadonlySet<string> = new Set(['items', 'compasses', 'scaleBars'])
+const ITEM_LISTS: ReadonlySet<string> = new Set(['items', 'images', 'compasses', 'scaleBars'])
+// An image of a picture SimpleDraw's store could not hold becomes nothing.
+const isLost = (list: string, el: JsonObject): boolean => list === 'images' && imageIdFrom(el.src) === undefined
 
 // Labels attached to what SimpleDraw cannot attach text to. To an element OFP gives
 // a centre: placed at that centre plus the offset, the attachment lost. To a
@@ -607,7 +611,7 @@ function placeLabels (doc: JsonObject, becomesItem: (list: string, el: JsonObjec
       lines.push({ key: 'label-turns', list: 'labels', index: i })
       delete a.follows
     }
-    if (ITEM_LISTS.has(t.list) || becomesItem(t.list, t.el)) return
+    if ((ITEM_LISTS.has(t.list) && !isLost(t.list, t.el)) || becomesItem(t.list, t.el)) return
     const off: [number, number] = isPoint(a.offset) ? [a.offset[0], a.offset[1]] : [0, 0]
     const c = centreOf(doc, t.list, t.el)
     const derived = isJsonObject(l.derived) && isPoint(l.derived.position) ? l.derived.position : undefined
@@ -750,6 +754,7 @@ function drawnPoints (doc: JsonObject, list: string, el: JsonObject): Vec[] {
       return isPoint(el.position) && isNumber(el.size) ? rect(el.position, along(north), el.size / 2, el.size) : []
     }
     case 'scaleBars': return isPoint(el.position) && isNumber(el.length) ? rect(el.position, along(0), el.length, thicknessOf(el.length, unitsFrom(doc.displayUnits))) : []
+    case 'images': return !isLost(list, el) && isPoint(el.position) && isNumber(el.width) && isNumber(el.height) ? rect(el.position, along(isNumber(el.rotation) ? el.rotation : 0), el.width, el.height) : []
     case 'labels': {
       if (isPoint(el.position)) return [el.position]
       const a = el.attachment

@@ -1,0 +1,11 @@
+Data download: no-images-folder.zip -> no-images-folder-ofp
+Mapping revision 42
+
+Converted
+  drawings/Hallway (0badcafe)/Hallway latest (v2).json -> Hallway (0badcafe).ofp.json
+
+Not converted
+  Nothing.
+
+Older versions, skipped
+  Nothing.

@@ -21,6 +21,7 @@ import { lineTracks } from '../kinds.ts'
 import { dashOf, otherDashLength } from '../sections/lines.ts'
 import { compassesDisagree, hasOwnLabel, hasOwnProportion } from '../sections/annotations.ts'
 import { electricalSymbol } from '../sections/electrical.ts'
+import { imageIdOf, isCropped, isFaded, isKnownFit } from '../sections/images.ts'
 import { SHAPE_TYPES, arcOf, isFilled } from '../sections/shapes.ts'
 import { colourFunction, colourKey, ofpColour } from '../colour.ts'
 import { roundAngle } from '../../util/round.ts'
@@ -124,7 +125,7 @@ const isItem = (e: EntryFacts, ...types: string[]): boolean => e.list === 'items
 const isShape = (e: EntryFacts): boolean => isItem(e, ...SHAPE_TYPES)
 const isText = (e: EntryFacts): boolean => e.list === 'texts'
 const isElectrical = (e: EntryFacts): boolean => e.list === 'items' && electricalSymbol(itemType(e) ?? '') !== undefined
-const hasNo3d = (e: EntryFacts): boolean => isShape(e) || isElectrical(e) || isItem(e, 'compassRose', 'scale')
+const hasNo3d = (e: EntryFacts): boolean => isShape(e) || isElectrical(e) || isItem(e, 'compassRose', 'scale', 'image')
 
 // ---- Conditions -----------------------------------------------------------------
 
@@ -404,6 +405,15 @@ function gridKeyDrawn (e: EntryFacts): boolean {
   return keyIs(e, 'innerStrokeStyle') && (v === 'solid' || (typeof v === 'string' && dashOf(v) === v))
 }
 
+// Whether SimpleDraw reads an image's key as it stands: a fit it knows, and a ratio, or a
+// scale where the fit is scaled, that is above 0.
+const frameIsRead = (e: EntryFacts): boolean => {
+  const v = attrOf(e.loaded, attr(e)[0])
+  if (keyIs(e, 'fit')) return isKnownFit(v)
+  if (keyIs(e, 'width', 'length') || (keyIs(e, 'scaleFactor') && attrOf(e.loaded, 'fit') !== 'scaled')) return true
+  return v === undefined || (typeof v === 'number' && Number.isFinite(v) && v > 0)
+}
+
 // ---- The header ---------------------------------------------------------------------
 
 const HEADER_EDITOR = ['versionDescription', 'mode', 'drawingOrigin', 'legacyText', 'formatVersion', 'precisionZoomDifference', 'gridOpacity', 'pointSize', 'drawingVR', 'exportSettings']
@@ -440,7 +450,7 @@ export const DECLARATIONS: readonly Declaration[] = [
     stored(e) === undefined && rebuiltAt(e) === GUARDED_DEFAULTS[e.path[0]] ? notListed(SAME_VALUE) : undefined)),
   row('file/free-point', when(e => e.where === 'file-element' && e.list === 'points', notListed(EDITOR))),
   row('file/legacy-ellipse', when(e => e.where === 'file-element' && e.list === 'ellipses', notListed(NOT_READ))),
-  row('file/image-placeholder', when(e => e.where === 'file-element' && isItem(e, 'image') && attrOf(e.original, 'imageId') === undefined, kind('image placeholders')), 'image placeholders'),
+  row('file/image-placeholder', when(e => e.where === 'file-element' && isItem(e, 'image') && imageIdOf(e.loaded) === undefined, kind('image placeholders')), 'image placeholders'),
   row('file/opening-not-on-a-wall', when(e => e.where === 'file-element' && e.list === 'lineItems', e =>
     atNegativePosition(e.original) ? notListed(UNDRAWN) : kind('openings')), 'openings'),
   row('file/item-drawn-differently', when(e => e.where === 'file-element' && e.list === 'items' && drawnDifferently(e.original), kind('items')), 'items'),
@@ -622,11 +632,11 @@ export const DECLARATIONS: readonly Declaration[] = [
   row('electrical', when(e => isElectrical(e) && keyIs(e, 'text', 'labelSide'), kind('electrical symbols')), 'electrical symbols'),
 
   // Images.
-  row('image/opacity', when(e => isItem(e, 'image') && keyIs(e, 'opacity'), kind('faded images')), 'faded images'),
+  row('image/opacity', when(e => isItem(e, 'image') && keyIs(e, 'opacity'), e =>
+    isFaded(e.loaded) ? kind('faded images') : attrOf(e.loaded, 'opacity') === 1 ? notListed(SAME_VALUE) : undefined), 'faded images'),
   row('image/frame', when(e => isItem(e, 'image') && keyIs(e, 'width', 'length', 'aspectRatio', 'scaleFactor', 'fit'), e =>
-    keyIs(e, 'fit') && attrOf(e.loaded, 'fit') === 'cover' ? kind('cropped images') : notListed(SAME_ENCODING)), 'cropped images'),
-  row('image/defaults', when(e => isItem(e, 'image') && keyIs(e, 'background', 'draft', 'fit'), e =>
-    (keyIs(e, 'background') && stored(e) === false) || stored(e) === undefined ? notListed(SAME_VALUE) : undefined)),
+    keyIs(e, 'fit') && isCropped(e.loaded) ? kind('cropped images') : frameIsRead(e) ? notListed(SAME_ENCODING) : undefined), 'cropped images'),
+  row('image/background', when(e => isItem(e, 'image') && keyIs(e, 'background') && [false, undefined].includes(stored(e) as boolean | undefined), notListed(SAME_VALUE))),
 
   // Measurement display, on lines and items.
   row('measurements/length', when(e => e.list === 'lines' && e.path.length >= 1 &&

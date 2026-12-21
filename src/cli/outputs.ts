@@ -89,6 +89,21 @@ export function checkTargets (input: string, targets: string[], force: boolean):
   }
 }
 
+// Makes the folder a conversion of several files writes in. One that is there already is
+// written in only with `--force`, and never through a link.
+export function makeFolder (folder: string, force: boolean): void {
+  if (!exists(folder)) {
+    try {
+      fs.mkdirSync(folder)
+    } catch (e) {
+      throw problem(e, folder)
+    }
+    return
+  }
+  if (!fs.lstatSync(folder).isDirectory()) throw new WriteRefused(`cannot write in ${quoted(folder)}: it is not a folder`)
+  if (!force) throw new WriteRefused(`${quoted(folder)} already exists; nothing was written. Use --force to replace the files in it`)
+}
+
 export function exists (p: string): boolean {
   try {
     fs.lstatSync(p)

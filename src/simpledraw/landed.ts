@@ -7,12 +7,11 @@
 import { validateElement } from '../ofp/checks.ts'
 import { isJsonObject, type Json, type JsonObject } from '../util/json.ts'
 import { ofpKinds, simpledrawKinds } from './kinds.ts'
-import { retyped, sdTypeOf } from './sections/items.ts'
 import { stairParts } from './sections/stairs.ts'
 import { isZeroLength } from './sections/walls.ts'
 
-export const LANDED_SIMPLEDRAW: ReadonlySet<string> = new Set(['point', 'wall', 'text', 'opening-on-zero-length-wall', 'door', 'window', 'item', 'text-attached', 'text-reference', 'staircase', 'wall-dimension', 'line', 'line-dimension', 'opening-on-line', 'curve', 'shape', 'compass', 'scale-bar', 'electrical'])
-export const LANDED_OFP: ReadonlySet<string> = new Set(['view', 'level', 'wall', 'opening', 'label', 'item', 'worktop', 'label-attached', 'stair', 'dimension-of', 'dimension-free', 'separator', 'room', 'floor-opening', 'shape-polyline', 'shape-curve', 'shape-polygon', 'shape-ellipse', 'area', 'compass', 'scale-bar'])
+export const LANDED_SIMPLEDRAW: ReadonlySet<string> = new Set(['point', 'wall', 'text', 'opening-on-zero-length-wall', 'door', 'window', 'item', 'text-attached', 'text-reference', 'staircase', 'wall-dimension', 'line', 'line-dimension', 'opening-on-line', 'curve', 'shape', 'compass', 'scale-bar', 'electrical', 'image', 'legacy-ellipse'])
+export const LANDED_OFP: ReadonlySet<string> = new Set(['view', 'level', 'wall', 'opening', 'label', 'item', 'worktop', 'label-attached', 'stair', 'dimension-of', 'dimension-free', 'separator', 'room', 'floor-opening', 'shape-polyline', 'shape-curve', 'shape-polygon', 'shape-ellipse', 'area', 'compass', 'scale-bar', 'image'])
 
 // The SimpleDraw kinds in a file that this build does not convert, each once, in
 // the order first met.
@@ -29,13 +28,12 @@ const isPoint = (v: Json | undefined): v is [number, number] =>
 
 // Why an element of a landed kind is not converted yet: the repairs that make an
 // invalid element valid, the rule for a wall of no length, the placing of an item
-// hosted on a wall, the outline drawn for an item of a type SimpleDraw has none
-// for, and the report's lines for what a staircase loses, come later in the build.
+// hosted on a wall, and the report's lines for what a staircase loses, come later in the build.
 // Until then such an element is listed with those of kinds not converted.
 function notYet (list: string, el: Json): boolean {
   if (validateElement(list, arrangedOpening(list, el)).length > 0) return true
   if (list === 'walls' && isJsonObject(el) && isPoint(el.start) && isPoint(el.end)) return isZeroLength(el.start, el.end)
-  if (list === 'items' && isJsonObject(el)) return !isPoint(el.position) || (sdTypeOf(el) === undefined && simpledrawOwn(el))
+  if (list === 'items' && isJsonObject(el)) return !isPoint(el.position)
   if (list === 'stairs' && isJsonObject(el)) return !stairConvertsNow(el)
   return false
 }
@@ -49,11 +47,6 @@ function arrangedOpening (list: string, el: Json): Json {
   if (list !== 'openings' || !isJsonObject(el) || typeof el.position !== 'number' || el.position >= 0) return el
   return { ...el, position: 0 }
 }
-
-// An item SimpleDraw itself wrote with a type that is none of its items' (an image):
-// those kinds convert later in the build. Another item with no
-// SimpleDraw type is drawn as a labelled outline.
-const simpledrawOwn = (el: JsonObject): boolean => el.vendor === 'simpledraw' && typeof el.catalogId === 'string' && el.catalogId !== '' && !retyped(el)
 
 // A staircase this build converts: one whose every segment gives back a part (a
 // flight, with or without the landing one going after it, a straight landing, a
@@ -149,7 +142,7 @@ export function elementsById (doc: unknown): ElementsById {
 // a reference resolves to the first of two elements with one id): the repair that
 // drops one whose wall is missing comes later in the build. Likewise an attached
 // label is converted only when the element it is attached to is an item that is, or a
-// shape, area, compass or scale bar, and it follows that element's position only: the arrangement has placed
+// shape, area, image, compass or scale bar, and it follows that element's position only: the arrangement has placed
 // every other.
 export function unlandedOfpElements (doc: unknown): OfpElementRef[] {
   const out: OfpElementRef[] = []
@@ -232,7 +225,7 @@ export function unlandedOfpElements (doc: unknown): OfpElementRef[] {
     const a = ((doc as Record<string, Json[]>).labels[l.index] as Record<string, Json>).attachment as Record<string, Json>
     const target = first.named(a.element)
     const follows = a.follows === undefined || a.follows === 'position'
-    if (target === undefined || !(target.list === 'items' ? items.has(target.index) : ['shapes', 'areas', 'compasses', 'scaleBars'].includes(target.list)) || !follows) out.push(l)
+    if (target === undefined || !(target.list === 'items' ? items.has(target.index) : ['shapes', 'areas', 'images', 'compasses', 'scaleBars'].includes(target.list)) || !follows) out.push(l)
   }
   return out.sort((a, b) => listRank(doc, a.list) - listRank(doc, b.list) || a.index - b.index)
 }

@@ -1,0 +1,12 @@
+Data download: two-drawings.zip -> two-drawings-ofp
+Mapping revision 42
+
+Converted
+  drawings/Garden (5e6f7a8b)/Garden latest (v1).json -> Garden (5e6f7a8b).ofp.json
+  drawings/Kitchen plan (1a2b3c4d)/Kitchen plan latest (v3).json -> Kitchen plan (1a2b3c4d).ofp.zip
+
+Not converted
+  Nothing.
+
+Older versions, skipped
+  drawings/Kitchen plan (1a2b3c4d)/Kitchen plan v2 2026-11-02.json

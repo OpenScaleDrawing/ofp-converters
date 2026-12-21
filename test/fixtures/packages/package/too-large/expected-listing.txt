@@ -1,0 +1,6 @@
+archive.loss-report.txt
+entries.loss-report.txt
+image.json
+image.loss-report.txt
+plan.loss-report.txt
+total.loss-report.txt

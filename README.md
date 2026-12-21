@@ -12,16 +12,16 @@ This version converts a floor plan's core, both ways.
 doors and windows; furniture, fixtures and appliances, kitchen units included;
 texts, attached to an item or filling in its sizes or not; staircases; plain lines,
 those joined end to end as one shape; curves; shapes, grids and fills; compass roses and
-scale bars; electrical and lighting symbols; and the lengths a wall or a plain line
-shows, as dimensions.
+scale bars; electrical and lighting symbols; images; and the lengths a wall or a plain
+line shows, as dimensions.
 
 **OFP → SimpleDraw:** views, levels (laid out side by side), walls, separators,
 openings, rooms, areas, floor openings, items, worktops, labels, staircases, shapes
-(polylines, polygons, ellipses and curves), compasses, scale bars, and dimensions of a
-wall or between two points.
+(polylines, polygons, ellipses and curves), compasses, scale bars, images, and
+dimensions of a wall or separator or between two points.
 
-Not yet converted, in either direction: images, dimensions of a separator, and the
-measurements other than lengths shown along walls, lines and items. A SimpleDraw drawing holding any of these is refused,
+Not yet converted, in either direction: the measurements other than lengths shown
+along walls, lines and items. A SimpleDraw drawing holding any of these is refused,
 with a report naming the kinds. An OFP file holding them converts the rest, and its
 report lists each such element as "of a kind this version of the converter does
 not convert yet". Nothing is dropped silently. A program can ask for a drawing to be
@@ -42,7 +42,7 @@ at run time, so a page's Content Security Policy must allow `'unsafe-eval'`.
 import { simpledraw, ConversionRefused } from './src/index.ts'
 
 const out = simpledraw.toOfp(text, { sourceName: 'kitchen.json' })
-// { ofp, bytes, report, reportText, checkedSha256 }
+// { ofp, bytes, assets, report, reportText, checkedSha256 }
 
 const back = simpledraw.fromOfp(textOrBytes, { sourceName: 'kitchen.ofp.json' })
 // { ok: true, simpledraw, text, report, reportText }
@@ -75,6 +75,13 @@ different length, in a section of their own ("Changed where a join to a wall kep
 whole is left out"), there only when it lists something. A file written that does not read back is still refused, as a
 `write-check`.
 
+**Images.** A SimpleDraw drawing names its pictures by id and does not hold them. Give
+`toOfp` an `images` function, from an id to the picture's bytes, and the pictures come back in
+`assets`, each `{ name, data }`, to go in an OFP package with the file as `plan.json`. An
+image with no picture given links to SimpleDraw's image store. `fromOfp` takes an `assets`
+function, from a name in the package to its bytes, to tell whether a picture was replaced.
+Neither reads or writes a zip.
+
 **Keys.** Each section of a report has `keys`, one for each line, in order, naming the
 line's kind: an export's from `src/simpledraw/report/kinds-export.ts` and
 `kinds-best-effort.ts`, an import's from `kinds-import.ts`, and a refusal's
@@ -87,7 +94,7 @@ the drawing's header as well as the items it lists ("… and the floor colour").
 ```
 npm ci
 npm run build
-node dist/cli/main.js <input> [--out <path>] [--from simpledraw|ofp] [--force] [--help]
+node dist/cli/main.js <input> [--out <path>] [--images <dir>] [--from simpledraw|ofp] [--force] [--help]
 ```
 
 (`npm link` installs it as `ofp-convert`.) The input is a SimpleDraw drawing (`.json`)
@@ -108,8 +115,17 @@ If the command is interrupted (Ctrl+C) while it puts its files in place with
 Exit codes: 0 converted (an import that had to drop something still converts, and
 its report says what); 1 refused or failed; 2 a mistake in the command.
 
-This version does not read `.zip` files ("Download all my data" bundles and OFP
-packages) or images (`--images`); both are refused. Nor does it convert a file of
+**Pictures.** `--images <dir>` gives the pictures of a drawing's images, each file named by its
+id, as in the `images` folder of SimpleDraw's "Download all my data". The output is then an
+OFP package, `<name>.ofp.zip`, unless no picture was used.
+
+**Zips.** An OFP package converts as the file in it does. "Download all my data" converts the
+latest version of every drawing into a folder, `<name>-ofp`, with a report for each and a
+`summary.txt`. A drawing that fails does not stop the rest, and the exit code is then 1. The
+files about your account are never opened. A zip that is damaged, too large or neither of
+these is refused.
+
+This version does not convert a file of
 more than 50,000 elements, either way, or an OFP file with a polygon of more than
 5,000 points, or a file whose values nest more than 256 deep: it is refused, with a
 report saying so.

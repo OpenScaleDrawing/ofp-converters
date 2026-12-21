@@ -1,6 +1,6 @@
 // Random drawings of walls, plain lines, curves and doors that share points, from a
 // seed, so that a failure is the same every time; and more with shapes, grids, compasses,
-// scale bars, electrical symbols, furniture, stairs and texts among them. No arrangement
+// scale bars, electrical symbols, images, furniture, stairs and texts among them. No arrangement
 // may refuse a drawing. Each must convert to valid OFP and come back exactly, with nothing
 // noted; and what comes back, exported again, gives the same file, but for the order of
 // the keys in its extensions.
@@ -105,6 +105,7 @@ function itemsAndTexts (seed: number, place: () => number, points: readonly Json
     () => ({ itemType: pick(['electricalOutletDuplex', 'electricalSwitch', 'electricalAlarmCo', 'electricalLightCeiling']), width: 0.177, length: 0.24, itemAttributes: next() < 0.5 ? { text: 'a' } : {} }),
     () => ({ itemType: pick(['bed', 'sideTable', 'bath']), width: 0.8, length: 1.8, itemAttributes: {} }),
     () => ({ itemType: 'kitchenCabinet', width: 0.6, length: 0.6, itemAttributes: {} }),
+    () => ({ itemType: 'image', width: 3, length: 2.25, itemAttributes: { imageId: pick(['3aa3d408-37a7-48a0-8316-ff98478dd06d', '529bf518-907a-433e-80b5-3fd88cd43ca1']), aspectRatio: pick([1, 1.3333333333333333]), ...(next() < 0.3 ? { background: true, opacity: 0.5 } : { fit: pick(['contain', 'cover']) }) } }),
     () => ({ itemType: 'staircase', width: 1, length: 3, itemAttributes: { height: 2.4, treads: 12 } })
   ]
   const items = Array.from({ length: next() < 0.2 ? 0 : 1 + below(6) }, (_, k): JsonObject => ({
@@ -126,7 +127,7 @@ export default function suite (): Case[] {
       run (c) {
         const problems: string[] = []
         const seen = { walls: 0, polygon: 0, polyline: 0, curve: 0, openings: 0, dimensions: 0, kept: 0, shared: 0 }
-        const seenItems = { ellipse: 0, items: 0, symbols: 0, compasses: 0, scaleBars: 0, worktops: 0, stairs: 0, labels: 0, attached: 0 }
+        const seenItems = { ellipse: 0, items: 0, symbols: 0, compasses: 0, scaleBars: 0, images: 0, worktops: 0, stairs: 0, labels: 0, attached: 0 }
         for (let seed = first; seed < first + count; seed++) {
           const file = drawing(seed, withItems)
           try {
@@ -147,7 +148,7 @@ export default function suite (): Case[] {
               const ids = ((s.extensions as JsonObject | undefined)?.simpledraw as JsonObject | undefined)?.ids as string[] | undefined ?? []
               if (s.kind === 'polyline' && new Set(ids).size < ids.length) seen.shared++
             }
-            for (const k of ['items', 'compasses', 'scaleBars', 'worktops', 'stairs', 'labels'] as const) seenItems[k] += ((r.ofp[k] ?? []) as Json[]).length
+            for (const k of ['items', 'images', 'compasses', 'scaleBars', 'worktops', 'stairs', 'labels'] as const) seenItems[k] += ((r.ofp[k] ?? []) as Json[]).length
             seenItems.symbols += ((r.ofp.items ?? []) as JsonObject[]).filter(i => String(i.catalogId).startsWith('electrical')).length
             seenItems.attached += ((r.ofp.labels ?? []) as JsonObject[]).filter(l => l.attachment !== undefined).length
             seen.openings += ((r.ofp.openings ?? []) as Json[]).length

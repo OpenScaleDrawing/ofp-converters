@@ -1,0 +1,11 @@
+Data download: account-never-read.zip -> account-never-read-ofp
+Mapping revision 42
+
+Converted
+  drawings/Studio (ccccdddd)/Studio latest (v1).json -> Studio (ccccdddd).ofp.json
+
+Not converted
+  Nothing.
+
+Older versions, skipped
+  Nothing.

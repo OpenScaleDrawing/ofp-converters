@@ -1,0 +1,7 @@
+
+Lost
+  Nothing.
+
+Kept in the file, but other tools won't show
+  2 empty image frames, which SimpleDraw draws as placeholders
+      i-noIdImage1 i-emptyIdImg

@@ -349,7 +349,7 @@ export default function suite (s: SuiteContext): Case[] {
         }
         const view = { id: 'v-2', bounds: [[0, 0], [1, 0], [1, 1], [0, 1]] }
         const faults: [string, (d: JsonObject) => void, string, string][] = [
-          ['an image added', d => { d.images = [{ id: 'g-x', src: 'assets/x.png', position: [0, 0], width: 1, height: 1 }] }, 'notConverted', 'g-x'],
+          ['a staircase with a winder added', d => { d.stairs = [{ id: 'g-x', segments: [{ type: 'flight', length: 1, risers: 4 }, { type: 'winder', turn: 'left', risers: 3 }, { type: 'flight', length: 1, risers: 4 }], start: [20, 20], direction: 0, width: 1, rise: 2.4 }] }, 'notConverted', 'g-x'],
           ['an order for walls', d => { simpledrawOf(d).order = { walls: ['x'] } }, 'ignored', 'walls'],
           ['an entry the import drops', d => { simpledrawOf(d).elements = [{ id: 'p-b', type: 'point', x: 'no', y: 0 }] }, 'dropped', 'p-b'],
           ['an order for an array the file lacks', d => { simpledrawOf(d).order = { lines: ['l-x'] } }, 'ignored', 'the file has no lines'],

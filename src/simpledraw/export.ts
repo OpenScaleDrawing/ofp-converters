@@ -21,6 +21,7 @@ import { readOfp } from './import/read.ts'
 import { attachmentTargetOf, readsOf, rebuild, rebuildElements, type RebuildNotes } from './import/rebuild.ts'
 import { coreHeadAboveWall, openingContext, openingDefault, rebuiltOpeningListed } from './sections/openings.ts'
 import { itemContext, itemDefault } from './sections/items.ts'
+import { MAX_PACKAGE_PICTURES, MAX_PACKAGE_PICTURE_BYTES, MAX_PICTURE_BYTES, MAX_PLAN_BYTES, imageHasCoreForm, imageIdOf, isImage, isStoreId, pictureType, type Picture, type PictureSource } from './sections/images.ts'
 import { heightDrifts, stairDefault } from './sections/stairs.ts'
 import { ELEMENT_DEFS } from '../ofp/checks.ts'
 import { bestEffortHeld, landedOnly } from './best-effort.ts'
@@ -92,6 +93,10 @@ function causeOf (e: RefusedError): RefusalCause | undefined {
   return undefined
 }
 
+// What the report calls the input and the output, which has another name when it is a
+// package.
+export interface OutputNames { input: string, output: string, packageOutput?: string }
+
 export interface ExportOptions {
   // Test only: changes the OFP document after it is complete and before it is
   // serialised, so a test can show the write-time check stops a faulty file.
@@ -100,7 +105,7 @@ export interface ExportOptions {
   // withdraw one and see the catch-all fill.
   declarations?: readonly Declaration[]
   // The input's and output's names, for the report's first line.
-  names?: { input: string, output: string }
+  names?: OutputNames
   // Test only: the stair-pattern tolerance every rebuild uses, so a test can show
   // what the residue absorbs when it is 0.
   stairPattern?: number
@@ -108,11 +113,17 @@ export interface ExportOptions {
   // SimpleDraw, rather than refuse a file holding a kind it does not convert yet.
   // Off by default. See DESIGN-NOTES.md, "Best-effort export".
   bestEffort?: boolean
+  // The pictures of the drawing's images. Each given goes in the package; an image whose
+  // picture is not given links to SimpleDraw's store.
+  images?: PictureSource
 }
 
 export interface ExportResult {
   ofp: JsonObject
   bytes: Uint8Array
+  // The package's pictures, in the order of their names, each at `assets/<name>`; none when
+  // the output is a file alone.
+  pictures: Picture[]
   // The SHA-256 of the bytes the write-time check read back.
   checkedSha256: string
   // What the load removes, which the OFP file does not hold.
@@ -181,7 +192,7 @@ function writeTimeCheck (bytes: Uint8Array, target: JsonObject, stairPattern: nu
 // written that fails the write-time check, and something found that the report
 // has no line for each throw a ConversionRefused, which carries a report saying
 // why in the converter's own words.
-export function toOfpWithReport (input: string | Json, options: ExportOptions & { names: { input: string, output: string } }): ExportResult {
+export function toOfpWithReport (input: string | Json, options: ExportOptions & { names: OutputNames }): ExportResult {
   try {
     return toOfp(input, options)
   } catch (thrown) {
@@ -328,6 +339,7 @@ export function residues (fw: Forward, header: JsonObject, target: JsonObject, v
     if (c.crowded !== undefined) r.crowded = c.crowded
     if (Object.keys(e.set).length > 0) r.set = e.set
     if (e.unset.length > 0) r.unset = e.unset
+    if (c.picture !== undefined) r.picture = c.picture.sha256
     written[i].extensions = { simpledraw: r }
   })
   return { lists, entries, rebuilt: rebuilt.elements, unmarked }
@@ -340,6 +352,28 @@ function carried (e: Entries, carries: (tokens: readonly string[]) => boolean): 
     set: Object.fromEntries(Object.entries(e.set).filter(([p]) => carries(parsePointer(p)))),
     unset: e.unset.filter(p => carries(parsePointer(p)))
   }
+}
+
+// The pictures that go in the package, by id: those the source has, each a PNG, JPEG or
+// WebP within the limits, for ids that may name a file.
+function picturesOf (view: JsonObject, source: PictureSource): Map<string, Picture> {
+  const out = new Map<string, Picture>()
+  const asked = new Set<string>()
+  const data = isJsonObject(view.data) ? view.data : {}
+  let total = 0
+  for (const it of Array.isArray(data.items) ? data.items : []) {
+    if (!isJsonObject(it) || !isImage(it) || !imageHasCoreForm(it)) continue
+    const id = imageIdOf(it)!
+    if (!isStoreId(id) || asked.has(id)) continue
+    asked.add(id)
+    const bytes = source(id)
+    const type = bytes === undefined ? undefined : pictureType(bytes)
+    if (bytes === undefined || type === undefined || bytes.length > MAX_PICTURE_BYTES) continue
+    if (total + bytes.length > MAX_PACKAGE_PICTURE_BYTES || out.size === MAX_PACKAGE_PICTURES) continue
+    total += bytes.length
+    out.set(id, { name: `${id}.${type}`, sha256: sha256Hex(bytes), data: bytes })
+  }
+  return out
 }
 
 export function toOfp (input: string | Json, options: ExportOptions = {}): ExportResult {
@@ -358,7 +392,8 @@ export function toOfp (input: string | Json, options: ExportOptions = {}): Expor
   // Best effort converts only the landed kinds; what it does not convert is held
   // whole with what the forward rules hold, and counted apart from them.
   const only = bestEffort ? landedOnly(lv) : undefined
-  const fw = only === undefined ? forward(lv) : forward(lv, only.include, { bestEffort: true })
+  const pictures = options.images === undefined ? undefined : picturesOf(lv.view, options.images)
+  const fw = only === undefined ? forward(lv, undefined, { pictures }) : forward(lv, only.include, { bestEffort: true, pictures })
   const held = only === undefined ? undefined : bestEffortHeld(lv, fw, only)
   const elements: Json[] = (held?.elements ?? fw.held).map(p => clone(p))
   // Every length shown is an element of its own in OFP: the file can hold more than the
@@ -388,6 +423,11 @@ export function toOfp (input: string | Json, options: ExportOptions = {}): Expor
   const bytes = new TextEncoder().encode(JSON.stringify(ofp, null, 2) + '\n')
   const checkedSha256 = writeTimeCheck(bytes, lv.target, options.stairPattern, [...(fw.listed.get('drawing order') ?? [])], withResidues.unmarked)
 
+  // `plan.json` too large for a package: the drawing goes out alone, its images linked.
+  const used = new Map(fw.converted.flatMap(c => (c.picture === undefined ? [] : [[c.picture.name, c.picture] as const])))
+  if (used.size > 0 && bytes.length > MAX_PLAN_BYTES) return toOfp(input, { ...options, images: undefined })
+  const names = options.names ?? { input: 'input', output: 'input.ofp.json' }
+
   const listed: Listed = new Map()
   for (const [k, ids] of fw.listed) listed.set(k, new Set(ids))
   for (const [k, ids] of held?.listed ?? []) listed.set(k, new Set([...(listed.get(k) ?? []), ...ids]))
@@ -406,10 +446,11 @@ export function toOfp (input: string | Json, options: ExportOptions = {}): Expor
   ]
   const report = exportReport(
     { original: original as JsonObject, removed: lv.removed, attachmentsRemoved: lv.attachmentsRemoved, listed, entries, headerColours: headerColours(lv.view), bestEffort },
-    options.names ?? { input: 'input', output: 'input.ofp.json' },
+    { input: names.input, output: used.size > 0 ? names.packageOutput ?? names.output : names.output },
     options.declarations
   )
-  return { ofp, bytes, checkedSha256, removed: lv.removed, attachmentsRemoved: lv.attachmentsRemoved, repairs: lv.repairs, report, reportText: formatReport(report) }
+  const inPackage = [...used.values()].sort((a, b) => (a.name < b.name ? -1 : 1))
+  return { ofp, bytes, pictures: inPackage, checkedSha256, removed: lv.removed, attachmentsRemoved: lv.attachmentsRemoved, repairs: lv.repairs, report, reportText: formatReport(report) }
 }
 
 // The elements of a SimpleDraw file by id: the first element with each id, in the

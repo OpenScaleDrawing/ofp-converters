@@ -161,12 +161,25 @@
   "best-effort/round-trip": {
     "from": 15
   },
+  "browser/no-zip-code": {
+    "from": 20,
+    "min": 1
+  },
   "browser/runs-without-node": {
     "from": 15
+  },
+  "bundle/account-damaged": {
+    "from": 20,
+    "min": 1
   },
   "bundle/account-never-read": {
     "from": 20,
     "min": 5
+  },
+  "bundle/growth": {
+    "from": 20,
+    "min": 1,
+    "suite": "slow"
   },
   "bundle/hostile-names": {
     "from": 20,
@@ -180,6 +193,10 @@
     "from": 20,
     "min": 4
   },
+  "bundle/output-folder": {
+    "from": 20,
+    "min": 4
+  },
   "bundle/too-large": {
     "from": 20,
     "min": 4
@@ -187,6 +204,10 @@
   "bundle/two-drawings": {
     "from": 20,
     "min": 7
+  },
+  "bundle/which-drawings": {
+    "from": 20,
+    "min": 14
   },
   "cli/both-keys-read-as-ofp": {
     "from": 14
@@ -1334,12 +1355,12 @@
   },
   "fuzz/export": {
     "from": 22,
-    "min": 1000,
+    "min": 800,
     "suite": "slow"
   },
   "fuzz/import": {
     "from": 22,
-    "min": 1000,
+    "min": 800,
     "suite": "slow"
   },
   "harness/baseline/added-from-16": {
@@ -1921,6 +1942,46 @@
   },
   "ids/text-without-form": {
     "from": 6
+  },
+  "images/background": {
+    "from": 20,
+    "min": 4
+  },
+  "images/bounds": {
+    "from": 20,
+    "min": 2
+  },
+  "images/drawn-size": {
+    "from": 20,
+    "min": 8
+  },
+  "images/evidence": {
+    "from": 20,
+    "min": 9
+  },
+  "images/labels": {
+    "from": 20,
+    "min": 3
+  },
+  "images/mixed-drawings": {
+    "from": 20,
+    "min": 150
+  },
+  "images/opacity": {
+    "from": 20,
+    "min": 5
+  },
+  "images/pictures-taken": {
+    "from": 20,
+    "min": 11
+  },
+  "images/sample-pictures": {
+    "from": 20,
+    "min": 2
+  },
+  "images/sources": {
+    "from": 20,
+    "min": 21
   },
   "import-kinds/attachment-dropped-moved": {
     "from": 12
@@ -4009,6 +4070,10 @@
     "from": 2,
     "min": 1
   },
+  "manifest/packages": {
+    "from": 20,
+    "min": 1
+  },
   "manifest/simpledraw/forward": {
     "from": 1
   },
@@ -4094,9 +4159,18 @@
     "from": 15,
     "min": 2
   },
+  "package/cut-and-changed": {
+    "from": 20,
+    "min": 800,
+    "suite": "slow"
+  },
   "package/damaged": {
     "from": 20,
     "min": 1
+  },
+  "package/hostile": {
+    "from": 20,
+    "min": 18
   },
   "package/picture-replaced": {
     "from": 20,

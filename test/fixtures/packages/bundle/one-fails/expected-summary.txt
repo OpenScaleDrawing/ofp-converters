@@ -1,0 +1,11 @@
+Data download: one-fails.zip -> one-fails-ofp
+Mapping revision 42
+
+Converted
+  drawings/Porch (aaaabbbb)/Porch latest (v1).json -> Porch (aaaabbbb).ofp.json
+
+Not converted
+  drawings/Broken (99999999)/Broken latest (v4).json: see Broken (99999999).ofp.loss-report.txt
+
+Older versions, skipped
+  Nothing.

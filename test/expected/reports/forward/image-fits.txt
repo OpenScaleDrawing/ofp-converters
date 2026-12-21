@@ -1,0 +1,14 @@
+
+Lost
+  Nothing.
+
+Kept in the file, but other tools won't show
+  2 cropped images, shown uncropped
+      i-fitCover01 i-fitCover02
+  14 images linked from SimpleDraw's image store: anyone with the link can fetch them, and they stop showing if the image or the account is deleted
+      i-fitContain i-unreadScal i-fitAbsent1 i-fitStretch i-fitScaled1
+      i-fitCover01 i-fitCover02 i-fitUnknown i-ratioZero1 i-ratioMinus
+      i-ratioText1 i-scaleZero1 i-scaleMinus i-scaleText1
+  7 elements with other SimpleDraw-only detail
+      i-fitUnknown i-ratioZero1 i-ratioMinus i-ratioText1 i-scaleZero1
+      i-scaleMinus i-scaleText1
