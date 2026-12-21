@@ -79,8 +79,9 @@ export default function suite (s: SuiteContext): Case[] {
   return [
     {
       // The join rules no fixture covers on its own: two unshared ends meeting at
-      // a right angle (a corner, nothing reported) and at 60 degrees (a corner,
-      // both reported); three unshared ends at one place (reported, joined to
+      // a right angle (a corner, nothing reported, unless they run head to head or tail
+      // to tail, when both are reported exactly as two ends sharing a point are) and at
+      // 60 degrees (a corner, both reported); three unshared ends at one place (reported, joined to
       // none); and, through the partial export, since plain lines are converted
       // later, a wall meeting a plain line (reported only where the cut is not
       // square at the point) and a wall's end on a plain line with width.
@@ -96,6 +97,24 @@ export default function suite (s: SuiteContext): Case[] {
         const right = exporting(two(90), 'two unshared ends at a right angle')
         check(show(connections(wall(right.ofp, 'l-TwoWallB01'))) === show([{ at: 'start', to: 'l-TwoWallA01', toEnd: 'end' }]) && counted(right, 'corner').length === 0,
           `at a right angle: ${show(walls(right.ofp).map(w => w.connections))}, corners ${show(counted(right, 'corner'))}`)
+        for (const [what, aEnds, bEnds, at] of [
+          ['head to head', ['p-TwistFarA1', 'p-TwistNearA'], ['p-TwistFarB1', 'p-TwistNearB'], 'end'],
+          ['tail to tail', ['p-TwistNearA', 'p-TwistFarA1'], ['p-TwistNearB', 'p-TwistFarB1'], 'start']
+        ] as [string, [string, string], [string, string], string][]) {
+          const meeting = (sharing: boolean): JsonObject => {
+            const on = (id: string): string => (sharing && id === 'p-TwistNearB' ? 'p-TwistNearA' : id)
+            return drawing({
+              points: [point('p-TwistFarA1', -4, 0), point('p-TwistNearA', 0, 0), ...(sharing ? [] : [point('p-TwistNearB', 0, 0)]), point('p-TwistFarB1', 0, 4)],
+              lines: [externalWall('l-TwistWallA', aEnds[0], aEnds[1]), externalWall('l-TwistWallB', on(bEnds[0]), on(bEnds[1]))]
+            })
+          }
+          const [apart, shared] = [exporting(meeting(false), `${what}, two points`), exporting(meeting(true), `${what}, one point`)]
+          for (const [points, r] of [['two points', apart], ['one point', shared]] as const) {
+            check(show(connections(wall(r.ofp, 'l-TwistWallB'))) === show([{ at, to: 'l-TwistWallA', toEnd: at }]), `${what}, ${points}: ${show(walls(r.ofp).map(w => w.connections))}`)
+            check(show(counted(r, 'corner')) === show(['l-TwistWallA', 'l-TwistWallB']), `${what}, ${points}: corners ${show(counted(r, 'corner'))}`)
+          }
+          check(show(apart.report.sections) === show(shared.report.sections), `${what}: the reports differ: ${show(apart.report.sections)}, ${show(shared.report.sections)}`)
+        }
         const sixty = exporting(two(60), 'two unshared ends at 60 degrees')
         check(connections(wall(sixty.ofp, 'l-TwoWallB01')).length === 1 && show(counted(sixty, 'corner')) === show(['l-TwoWallA01', 'l-TwoWallB01']),
           `at 60 degrees: ${show(walls(sixty.ofp).map(w => w.connections))}, corners ${show(counted(sixty, 'corner'))}`)

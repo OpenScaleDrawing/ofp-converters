@@ -20,9 +20,10 @@
 // T on the nearest wall whose segment's interior it lies within SimpleDraw's T
 // tolerance of, unless the two are parallel (against a plain line with width,
 // SimpleDraw's T is reported and nothing is written); else a corner with the one
-// other unshared wall end at the same place, reported unless the walls are at
-// right angles (several such ends at one place are all reported, and none is
-// joined); else free.
+// other unshared wall end at the same place, which SimpleDraw's pictures show cut as
+// a shared point's two ends are: reported when the walls run head to head or tail to
+// tail, and at any angle but a right one, where few pictures show the cut (several
+// such ends at one place are all reported, and none is joined); else free.
 //
 // A corner is stated on the later of its two walls in the file's lines, a T on
 // the wall that ends there.
@@ -57,7 +58,7 @@ export interface Joins {
   connections: Map<string, Connection[]>
   // The walls SimpleDraw draws differently from these connections.
   corners: Set<string>
-  // Of those, the ends of a corner (`<wall id>:<end>`) where SimpleDraw's faces end
+  // Of those, the ends of a corner on one point (`<wall id>:<end>`) where SimpleDraw's faces end
   // elsewhere than OFP's mitre: an end it cuts square, and both ends of walls that
   // run head to head or tail to tail, where it draws a notch.
   unlike: Set<string>
@@ -339,7 +340,7 @@ export function wallJoins (file: JsonObject): Joins {
     if (pairs.has(key)) continue
     pairs.add(key)
     corner(w, e, o.l, o.e)
-    if (Math.abs(dot(w.dir!, o.l.dir!)) > ANGLE_EPSILON) { corners.add(w.id); corners.add(o.l.id) }
+    if (e === o.e || Math.abs(dot(w.dir!, o.l.dir!)) > ANGLE_EPSILON) { corners.add(w.id); corners.add(o.l.id) }
   }
 
   for (const list of connections.values()) {

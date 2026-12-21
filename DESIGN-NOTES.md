@@ -598,7 +598,10 @@ line there):
   interior it lies within 0.01 m, plus that wall's width on the end's side, of,
   unless the two are parallel. Against a plain line with width SimpleDraw's T is
   reported and nothing is written. Otherwise, with exactly one other such wall end
-  at the same place, it is a corner, reported unless the walls are at right angles.
+  at the same place, it is a corner. SimpleDraw's pictures show such a pair, exactly
+  coincident, cut as two ends sharing a point are, so it is reported when the walls
+  run head to head or tail to tail. It is also reported at any angle but a right one,
+  where few pictures show the cut.
   Several such ends at one place are reported and joined to none.
 
 On import, exactly two wall ends of one level at the same place (within 1e-6 m) that no
