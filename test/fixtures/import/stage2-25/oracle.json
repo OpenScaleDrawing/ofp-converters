@@ -1,0 +1,367 @@
+{
+  "repairs": [],
+  "dropped": [],
+  "values": {
+    "p-7zmaWwOUSC": {
+      "/type": "point",
+      "/x": -4,
+      "/y": -2.5,
+      "/draft": false
+    },
+    "p-NzIcbO7rTy": {
+      "/type": "point",
+      "/x": -1,
+      "/y": -2.5,
+      "/draft": false
+    },
+    "l-K_z12NH63r": {
+      "/type": "line",
+      "/start": "p-7zmaWwOUSC",
+      "/end": "p-NzIcbO7rTy",
+      "/draft": false,
+      "/lineType": "externalWall",
+      "/outsideWidth": 0.3,
+      "/fixedDirection": true,
+      "/insideWidth": {
+        "absent": true
+      },
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      },
+      "/displayLayer": {
+        "absent": true
+      }
+    },
+    "p-QysXDVoPLq": {
+      "/type": "point",
+      "/x": -1,
+      "/y": -3.5,
+      "/draft": false
+    },
+    "l-cJj8rDkTt0": {
+      "/type": "line",
+      "/start": "p-NzIcbO7rTy",
+      "/end": "p-QysXDVoPLq",
+      "/draft": false,
+      "/lineType": "externalWall",
+      "/outsideWidth": 0.3,
+      "/fixedDirection": true,
+      "/insideWidth": {
+        "absent": true
+      },
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      },
+      "/displayLayer": {
+        "absent": true
+      }
+    },
+    "p-ki_SlSWZLX": {
+      "/type": "point",
+      "/x": -4,
+      "/y": -3.5,
+      "/draft": false
+    },
+    "l-UCaHxsW_oK": {
+      "/type": "line",
+      "/start": "p-QysXDVoPLq",
+      "/end": "p-ki_SlSWZLX",
+      "/draft": false,
+      "/lineType": "externalWall",
+      "/outsideWidth": 0.3,
+      "/fixedDirection": true,
+      "/insideWidth": {
+        "absent": true
+      },
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      },
+      "/displayLayer": {
+        "absent": true
+      }
+    },
+    "l-X0m7e_ygLW": {
+      "/type": "line",
+      "/start": "p-ki_SlSWZLX",
+      "/end": "p-7zmaWwOUSC",
+      "/draft": false,
+      "/lineType": "externalWall",
+      "/outsideWidth": 0.3,
+      "/fixedDirection": true,
+      "/insideWidth": {
+        "absent": true
+      },
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      },
+      "/displayLayer": {
+        "absent": true
+      }
+    },
+    "i-7APlKitZHr": {
+      "/type": "item",
+      "/itemType": "compassRose",
+      "/x": -3,
+      "/y": 2,
+      "/angle": 0,
+      "/draft": false,
+      "/width": {
+        "approx": 0.5,
+        "tol": 1e-09
+      },
+      "/length": 1,
+      "/itemAttributes": {},
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      }
+    },
+    "i-T38cO4AHVm": {
+      "/type": "item",
+      "/itemType": "compassRose",
+      "/x": -1,
+      "/y": 2,
+      "/angle": 0,
+      "/draft": false,
+      "/width": {
+        "approx": 0.5,
+        "tol": 1e-09
+      },
+      "/length": 1,
+      "/itemAttributes": {},
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      }
+    },
+    "i-H2GIb9L4TQ": {
+      "/type": "item",
+      "/itemType": "compassRose",
+      "/x": 1,
+      "/y": 2,
+      "/angle": 0,
+      "/draft": false,
+      "/width": {
+        "approx": 0.5,
+        "tol": 1e-09
+      },
+      "/length": 1,
+      "/itemAttributes": {},
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      }
+    },
+    "i-VvPqY7pcR-": {
+      "/type": "item",
+      "/itemType": "scale",
+      "/x": -2.5,
+      "/y": -1,
+      "/angle": 0,
+      "/draft": false,
+      "/width": 2,
+      "/length": {
+        "approx": 0.1,
+        "tol": 1e-09
+      },
+      "/itemAttributes": {},
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      }
+    },
+    "i-l719JEjVcx": {
+      "/type": "item",
+      "/itemType": "scale",
+      "/x": 1.5,
+      "/y": -1,
+      "/angle": 0,
+      "/draft": false,
+      "/width": 3,
+      "/length": {
+        "approx": 0.1,
+        "tol": 1e-09
+      },
+      "/itemAttributes": {},
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      }
+    }
+  },
+  "move": [
+    0,
+    0
+  ],
+  "canvas": [
+    10,
+    8
+  ],
+  "report": "Canvas taken from the file's view-canvas view\n\nRepaired\n  Nothing.\n\nLost\n  The view-canvas view's id and other properties (extensions, name, origin)\n  The file's metadata other than its name and description (generator)\n\nChanged to fit SimpleDraw\n  Nothing.\n"
+}

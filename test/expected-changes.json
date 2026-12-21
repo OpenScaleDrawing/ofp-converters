@@ -1,0 +1,75 @@
+{
+  "test/expected/reports/26-drawing-order.txt": {
+    "sha256": "4e755fc0704dcd259c3091fbd9209a2d5d88e2849ebf3ee2486899ff1332404c",
+    "mapping": [
+      "18"
+    ],
+    "reason": "The outline of the rectangle behind shows through the fill of the one of its size in front, as the picture shows, so it is listed. The first version said nothing of it."
+  },
+  "test/fixtures/import/areas-foreign/expected.json": {
+    "sha256": "e15ad9f1db60c934dc9873dabe60d37a4ee902a5667376054e2c6792426172fd",
+    "mapping": [
+      "20"
+    ],
+    "reason": "The centre of the lawn's box is a corner of its L, on the outline and not inside it, so its name goes to the middle of the area level with it. The rule came after the first version, so that our renderer and SimpleDraw show the name in one place."
+  },
+  "test/fixtures/import/areas-foreign/oracle.json": {
+    "sha256": "5cb53536ef413eacd08be92e3c84ea90fa6cf74beab015420c347589c475c0bd",
+    "mapping": [
+      "20"
+    ],
+    "reason": "The centre of the lawn's box is a corner of its L, on the outline and not inside it, so its name goes to the middle of the area level with it. The rule came after the first version, so that our renderer and SimpleDraw show the name in one place."
+  },
+  "test/fixtures/import/conformance-repair-unknown-enum/expected.json": {
+    "sha256": "dcd8609417dfe958cb6158abe6e8a4c5c73e512a7fd8f7414e2339a124459fc1",
+    "mapping": [
+      "3"
+    ],
+    "reason": "The outline that stands for an item keeps the item's name. The first version, written from the converter, left it off."
+  },
+  "test/fixtures/import/llm-cc-tva-rum-och-kok-1970/oracle.json": {
+    "sha256": "2a17b06ef594a9b2150b46f943a8204e05fe0f27a6ad86e1bf5e1334d3219ab0",
+    "mapping": [
+      "10.3",
+      "12",
+      "20"
+    ],
+    "reason": "The balcony's name becomes a text and its shape has every key the shape tool writes; a hob with no stated elevation stands at OFP's default of 0, which is not SimpleDraw's counter height, so it is written. The first version was made before areas converted."
+  },
+  "test/fixtures/import/llm-cc0-30by35-home-plan/oracle.json": {
+    "sha256": "5c7db5dacdadf465cc3c72904449eb87df1fbe2e0a5e54489b860b6dcddaf2a8",
+    "mapping": [
+      "17"
+    ],
+    "reason": "A dimension between two points comes back with its offset negated: SimpleDraw puts the figure of a line of no width on its right, and OFP counts an offset as positive to the left. The first version had the sign the other way."
+  },
+  "test/fixtures/import/llm-cc0-gosschalk-house-sketch/oracle.json": {
+    "sha256": "e38a73f63513f58a15d0009755d91ea8e829d73894ed5a956de0696b53678fc9",
+    "mapping": [
+      "17"
+    ],
+    "reason": "A dimension between two points comes back with its offset negated: SimpleDraw puts the figure of a line of no width on its right, and OFP counts an offset as positive to the left. The first version had the sign the other way."
+  },
+  "test/fixtures/import/llm-own-sketch-2/oracle.json": {
+    "sha256": "da649309af628d51db7358720fbc5d9de0591652d416067ab64e5dffc17c891d",
+    "mapping": [
+      "17"
+    ],
+    "reason": "A dimension between two points comes back with its offset negated: SimpleDraw puts the figure of a line of no width on its right, and OFP counts an offset as positive to the left. The first version had the sign the other way."
+  },
+  "test/fixtures/import/llm-pd-sample-floorplan/oracle.json": {
+    "sha256": "110c9a6bd4350ef558cc6452ecd8fdd0e94205d131ce3515560505035ec6c527",
+    "mapping": [
+      "9",
+      "13"
+    ],
+    "reason": "No value changed. The first version was made before compasses and electrical symbols converted; this one, by the same rules, states every key of what it already named, a label's attachment key by key, and the keys that must be absent."
+  },
+  "test/fixtures/import/stage2-16/oracle.json": {
+    "sha256": "39c10a7a97944b2fa049dab9b6d416c90a310ecf1c1498fcd39652797b42e8d1",
+    "mapping": [
+      "14"
+    ],
+    "reason": "No value changed. The first version was made before compasses and electrical symbols converted; this one, by the same rules, states every key of what it already named, a label's attachment key by key, and the keys that must be absent."
+  }
+}

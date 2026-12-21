@@ -11,8 +11,8 @@ import { retyped, sdTypeOf } from './sections/items.ts'
 import { stairParts } from './sections/stairs.ts'
 import { isZeroLength } from './sections/walls.ts'
 
-export const LANDED_SIMPLEDRAW: ReadonlySet<string> = new Set(['point', 'wall', 'text', 'opening-on-zero-length-wall', 'door', 'window', 'item', 'text-attached', 'text-reference', 'staircase', 'wall-dimension', 'line', 'line-dimension', 'opening-on-line', 'curve', 'shape'])
-export const LANDED_OFP: ReadonlySet<string> = new Set(['view', 'level', 'wall', 'opening', 'label', 'item', 'worktop', 'label-attached', 'stair', 'dimension-of', 'dimension-free', 'separator', 'room', 'floor-opening', 'shape-polyline', 'shape-curve', 'shape-polygon', 'shape-ellipse', 'area'])
+export const LANDED_SIMPLEDRAW: ReadonlySet<string> = new Set(['point', 'wall', 'text', 'opening-on-zero-length-wall', 'door', 'window', 'item', 'text-attached', 'text-reference', 'staircase', 'wall-dimension', 'line', 'line-dimension', 'opening-on-line', 'curve', 'shape', 'compass', 'scale-bar', 'electrical'])
+export const LANDED_OFP: ReadonlySet<string> = new Set(['view', 'level', 'wall', 'opening', 'label', 'item', 'worktop', 'label-attached', 'stair', 'dimension-of', 'dimension-free', 'separator', 'room', 'floor-opening', 'shape-polyline', 'shape-curve', 'shape-polygon', 'shape-ellipse', 'area', 'compass', 'scale-bar'])
 
 // The SimpleDraw kinds in a file that this build does not convert, each once, in
 // the order first met.
@@ -50,8 +50,8 @@ function arrangedOpening (list: string, el: Json): Json {
   return { ...el, position: 0 }
 }
 
-// An item SimpleDraw itself wrote with no furniture type (an electrical symbol, a
-// shape, a compass): those kinds convert later in the build. Another item with no
+// An item SimpleDraw itself wrote with a type that is none of its items' (an image):
+// those kinds convert later in the build. Another item with no
 // SimpleDraw type is drawn as a labelled outline.
 const simpledrawOwn = (el: JsonObject): boolean => el.vendor === 'simpledraw' && typeof el.catalogId === 'string' && el.catalogId !== '' && !retyped(el)
 
@@ -149,7 +149,7 @@ export function elementsById (doc: unknown): ElementsById {
 // a reference resolves to the first of two elements with one id): the repair that
 // drops one whose wall is missing comes later in the build. Likewise an attached
 // label is converted only when the element it is attached to is an item that is, or a
-// shape or area, and it follows that element's position only: the arrangement has placed
+// shape, area, compass or scale bar, and it follows that element's position only: the arrangement has placed
 // every other.
 export function unlandedOfpElements (doc: unknown): OfpElementRef[] {
   const out: OfpElementRef[] = []
@@ -232,7 +232,7 @@ export function unlandedOfpElements (doc: unknown): OfpElementRef[] {
     const a = ((doc as Record<string, Json[]>).labels[l.index] as Record<string, Json>).attachment as Record<string, Json>
     const target = first.named(a.element)
     const follows = a.follows === undefined || a.follows === 'position'
-    if (target === undefined || !(target.list === 'items' ? items.has(target.index) : ['shapes', 'areas'].includes(target.list)) || !follows) out.push(l)
+    if (target === undefined || !(target.list === 'items' ? items.has(target.index) : ['shapes', 'areas', 'compasses', 'scaleBars'].includes(target.list)) || !follows) out.push(l)
   }
   return out.sort((a, b) => listRank(doc, a.list) - listRank(doc, b.list) || a.index - b.index)
 }

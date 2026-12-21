@@ -23,6 +23,8 @@ export class NotDrawn extends Error {}
 // - Where a corner or a filled arc of radius r is drawn in 11.25° pieces, the depth of
 //   one piece's chord besides.
 export function outlineTolerance (kind: 'straight' | 'curve' | 'ellipse', piecesRadius = 0): number {
+  // No distance is more than NaN, so one would let any difference pass.
+  if (!Number.isFinite(piecesRadius) || piecesRadius < 0) throw new Error(`a radius of ${piecesRadius} m is no radius`)
   const base = { straight: 0.0001, curve: 0.0002, ellipse: 0.001 }[kind]
   return base + piecesRadius * (1 - Math.cos(Math.PI / 32))
 }

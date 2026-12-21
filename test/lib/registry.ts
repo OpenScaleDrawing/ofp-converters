@@ -51,7 +51,9 @@ export const PATHS = {
   requiredInputs: 'test/required-inputs.json',
   kindSteps: 'test/kind-steps.json',
   reviewStatus: 'test/review-status.json',
-  sittings: 'test/sittings.json'
+  sittings: 'test/sittings.json',
+  scopeChanges: 'test/scope-changes.json',
+  expectedChanges: 'test/expected-changes.json'
 } as const
 
 export function readJsonFile (root: string, rel: string): unknown {
@@ -171,30 +173,42 @@ export function isBound (baselineEntry: Entry): boolean {
 // does in the registry. The entries main's had for this build's own steps are this
 // build's to change, so those, and the phase C list, are only named.
 export function baselineLosses (mains: Baseline, now: Baseline): { losses: string[], changes: string[] } {
-  const losses: string[] = []
+  const own = (id: string): boolean => Object.hasOwn(mains.checks, id) && mains.checks[id].from >= FIRST_STEP
+  const lost = registryLosses(mains, now).filter(l => !own(l.entry))
+  const losses = lost.map(l => l.text)
   const changes: string[] = []
   for (const [id, was] of Object.entries(mains.checks)) {
     const is = Object.hasOwn(now.checks, id) ? now.checks[id] : undefined
-    if (was.from >= FIRST_STEP) {
-      if (is === undefined) changes.push(`${id} (from ${was.from}) is gone`)
-      else if (!isDeepStrictEqual(is, was)) changes.push(`${id}: ${JSON.stringify(was)} → ${JSON.stringify(is)}`)
-      continue
-    }
-    if (is === undefined) { losses.push(`${id} (from ${was.from}) is gone`); continue }
-    const before = losses.length
-    if (is.from > was.from) losses.push(`${id}: from ${was.from} → ${is.from}`)
-    if ((is.min ?? 0) < (was.min ?? 0)) losses.push(`${id}: min ${was.min} → ${is.min ?? 0}`)
-    for (const f of was.files ?? []) if (!(is.files ?? []).includes(f)) losses.push(`${id}: lost files path "${f}"`)
-    for (const n of is.needs ?? []) if (!(was.needs ?? []).includes(n)) losses.push(`${id}: gained needs "${n}"`)
-    if (losses.length === before && !isDeepStrictEqual(is, was)) changes.push(`${id}: ${JSON.stringify(was)} → ${JSON.stringify(is)}`)
-  }
-  for (const [id, was] of Object.entries(mains.inputs)) {
-    const is = Object.hasOwn(now.inputs, id) ? now.inputs[id] : undefined
-    if (is === undefined) losses.push(`input ${id} is gone`)
-    else if (!isDeepStrictEqual(is, was)) losses.push(`input ${id}: ${JSON.stringify(was)} → ${JSON.stringify(is)}`)
+    if (is === undefined ? !own(id) : isDeepStrictEqual(is, was) || lost.some(l => l.entry === id)) continue
+    changes.push(is === undefined ? `${id} (from ${was.from}) is gone` : `${id}: ${JSON.stringify(was)} → ${JSON.stringify(is)}`)
   }
   if (!isDeepStrictEqual(mains.phaseC, now.phaseC)) changes.push(`phaseC: ${mains.phaseC.length} patterns → ${now.phaseC.length}`)
   return { losses, changes }
+}
+
+// One thing a registry gives up that an earlier one held, by the entry it is in: a
+// check's id, or `input:<id>` for an external input.
+export interface Loss { entry: string, what: 'gone' | 'from' | 'min' | 'files' | 'needs' | 'input', text: string }
+
+// Everything `now` gives up of `was`: a check gone, moved later, with a lower `min`,
+// without a `files` path, or with a new `needs`; an input gone or changed.
+export function registryLosses (was: { checks: Registry, inputs: RequiredInputs }, now: { checks: Registry, inputs: RequiredInputs }): Loss[] {
+  const out: Loss[] = []
+  for (const [id, w] of Object.entries(was.checks)) {
+    const is = Object.hasOwn(now.checks, id) ? now.checks[id] : undefined
+    const add = (what: Loss['what'], text: string): void => { out.push({ entry: id, what, text: `${id}${text}` }) }
+    if (is === undefined) { add('gone', ` (from ${w.from}) is gone`); continue }
+    if (is.from > w.from) add('from', `: from ${w.from} → ${is.from}`)
+    if ((is.min ?? 0) < (w.min ?? 0)) add('min', `: min ${w.min} → ${is.min ?? 0}`)
+    for (const f of w.files ?? []) if (!(is.files ?? []).includes(f)) add('files', `: lost files path "${f}"`)
+    for (const n of is.needs ?? []) if (!(w.needs ?? []).includes(n)) add('needs', `: gained needs "${n}"`)
+  }
+  for (const [id, w] of Object.entries(was.inputs)) {
+    const is = Object.hasOwn(now.inputs, id) ? now.inputs[id] : undefined
+    if (is === undefined) out.push({ entry: `input:${id}`, what: 'input', text: `input ${id} is gone` })
+    else if (!isDeepStrictEqual(is, w)) out.push({ entry: `input:${id}`, what: 'input', text: `input ${id}: ${JSON.stringify(w)} → ${JSON.stringify(is)}` })
+  }
+  return out
 }
 
 export function baselineViolations (

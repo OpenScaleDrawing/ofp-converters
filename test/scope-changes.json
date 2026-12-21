@@ -1,0 +1,8 @@
+{
+  "items/not-converted-yet": {
+    "what": [
+      "gone"
+    ],
+    "reason": "Electrical symbols convert now, so nothing in it is left unconverted. Its hosted item, outlines and lost worktop are asserted by annotations/symbols-of-other-tools."
+  }
+}

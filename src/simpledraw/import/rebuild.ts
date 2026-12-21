@@ -14,14 +14,15 @@ import { formatPointer, parsePointer, PointerError } from '../../util/pointer.ts
 import { roundLength } from '../../util/round.ts'
 import { applyCarriers, asResidue, isMalformed, PointIds, type ById, type Carrier, type Conflict, type ReadResidue, type Residue, type Validate } from '../residue.ts'
 import { ELEMENT_DEFS, validateElement } from '../../ofp/checks.ts'
-import { ALSO_COVERS, CanonicalError, fingerprint, type ElementKind, type ReadElement } from '../fingerprint.ts'
+import { ALSO_COVERS, METADATA_KEY, CanonicalError, fingerprint, type ElementKind, type ReadElement } from '../fingerprint.ts'
 import { ANGLE_EPSILON, OUTLINE_LINE_WIDTH, POINT_SHARING, SHAPE_POINT_DISTANCE } from '../constants.ts'
 import { add, cross, distance, dot, scale, sub, unit, type Vec } from '../../util/geometry.ts'
 import { rebuildPoint, rebuildSeparator, rebuildWall, widthOf } from '../sections/walls.ts'
 import { wallJoins, type Joins, type WallBody } from '../sections/joins.ts'
 import { curveKnots, rebuildCurve } from '../sections/curves.ts'
 import { chainNamesProblem, outlineOf, leftAt, rebuildPlainLine, squaredInChains } from '../sections/lines.ts'
-import { centreOff, forwardShape, shapeCentre, isOvalArc, isShape, shapeItem } from '../sections/shapes.ts'
+import { rebuildCompass, rebuildScaleBar } from '../sections/annotations.ts'
+import { centreOff, forwardShape, namePlace, isOvalArc, isShape, shapeItem } from '../sections/shapes.ts'
 import { angleOf, fontSizeFor, longestLine, rebuildText, rotationTooLarge } from '../sections/text.ts'
 import { hasReference, referenced, shownContent, tokenContext, tokensShownAsTyped } from '../sections/tokens.ts'
 import { openingContext, rebuildOpening, rebuiltOpeningListed, type RebuiltHost } from '../sections/openings.ts'
@@ -414,6 +415,10 @@ function readNamed (relation: 'attached-stair' | 'measured-line', by: NamedByRes
 // (`named`); a shape's `siblings`, the lines of its grid or the fill of its arc. `first` finds elements of `doc` by id; a caller
 // asking for many elements of one document gives the same one each time.
 export function readsOf (list: string, el: JsonObject, doc: JsonObject, ctx: ItemContext, named?: NamedByResidue, first: ElementsById = elementsById(doc), siblings: readonly string[] = []): ReadElement[] {
+  if (list === 'compasses') {
+    const row = ALSO_COVERS.find(r => r.kind === 'compass')!
+    return [{ id: METADATA_KEY, kind: 'metadata', element: isJsonObject(doc.metadata) ? doc.metadata : undefined, read: row.read }]
+  }
   if (list === 'shapes') return siblings.map(id => ({ id, kind: 'shape', element: first.inList('shapes', id)?.el, read: 'core' }))
   if (list === 'stairs') {
     const f = el.from
@@ -1037,7 +1042,7 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
     } else if (s.list === 'shapes' || s.list === 'areas') {
       // One of SimpleDraw's shapes; a curve through its points; or a polyline's or
       // polygon's segments, each a plain line sharing its points with the next. A residue
-      // names the lines, then the points. An area's name is a text at its centre.
+      // names the lines, then the points. An area's name is a text inside it.
       const from = lines.length
       const [madeOf, area] = [[] as string[], s.list === 'areas']
       const outer = area ? { kind: 'polygon', outer: (s.el.polygon as JsonObject).outer } : s.el
@@ -1045,7 +1050,7 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
       const said = (): void => { discarded.get(s.id)?.lines.push(...lines.slice(from)) }
       if (area && isString(s.el.name) && s.el.name !== '') {
         const textId = ids.fresh('t', `${s.id}.label`)
-        const [x, y] = shapeCentre(outer)!.map(roundLength)
+        const [x, y] = namePlace(s.el.polygon as JsonObject).map(roundLength)
         elements[textId] = nameText(textId, x, y, s.el.name)
         own(textId, s.id)
         made(textId, s, { x: 'polygon', y: 'polygon' })
@@ -1104,6 +1109,12 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
       })
       if (!area && isString(s.el.name)) elements[lineIds[0]].name = s.el.name
       said()
+    } else if (s.list === 'compasses' || s.list === 'scaleBars') {
+      const itemId = usable(s) ? ids.take(s.id) : ids.own(s.id, PREFIX_OF[s.list], s.by, s.id)
+      elements[itemId] = s.list === 'compasses' ? rebuildCompass(s.el, itemId, isJsonObject(read.doc.metadata) ? read.doc.metadata.northAngle : undefined) : rebuildScaleBar(s.el, itemId, header.units)
+      itemIds.set(s.by, itemId)
+      own(itemId, s.id)
+      made(itemId, s, { x: 'position', y: 'position', width: s.list === 'compasses' ? 'size' : 'length', length: s.list === 'compasses' ? 'size' : 'length' })
     } else if (s.list === 'labels') {
       const textId = usable(s) ? ids.take(s.id) : ids.own(s.id, PREFIX_OF.labels, s.by, s.id)
       // A text its residue attaches to a staircase part that several staircases name
@@ -1115,7 +1126,7 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
       const target = isJsonObject(s.el.attachment) ? inDoc.named(s.el.attachment.element) : undefined
       if (target !== undefined) {
         const by = `${target.list}[${target.index}]`
-        const shape = target.list === 'items' ? undefined : elements[itemIds.get(by)!]
+        const shape = ['shapes', 'areas'].includes(target.list) ? elements[itemIds.get(by)!] : undefined
         const centre = shape === undefined ? target.el.position as [number, number] : [shape.x, shape.y] as [number, number]
         const off = shape === undefined ? undefined : centreOff(shape, target.list === 'areas' ? { kind: 'polygon', outer: (target.el.polygon as JsonObject).outer } : target.el)
         elements[textId] = rebuildText(s.el, textId, { id: '', centre, ...(off !== undefined ? { off } : {}) })
@@ -1386,7 +1397,7 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
   // residue applies is SimpleDraw's own, and loses nothing.
   for (const s of sources) {
     if (usable(s) && s.residue !== undefined) continue
-    const lost = lossesOf(s.list, s.el, read.doc, itemIds.has(s.by)).map(key => ({ key, ...placeOf(s) }))
+    const lost = lossesOf(s.list, s.el, read.doc, itemIds.has(s.by), header.units).map(key => ({ key, ...placeOf(s) }))
     lines.push(...lost)
     if (s.partOf !== undefined) discarded.get(s.id)!.lines.push(...lost)
   }
@@ -1616,7 +1627,7 @@ function drawnInAnotherOrder (doc: JsonObject, file: JsonObject, madeFrom: Reado
   const byElement = new Map<string, DrawnSource>()
   for (const [sdId, from] of madeFrom) {
     const at = places.get(sdId)
-    if (at === undefined || !['walls', 'openings', 'items', 'stairs', 'labels', 'shapes', 'areas'].includes(from.list)) continue
+    if (at === undefined || !['walls', 'openings', 'items', 'stairs', 'labels', 'shapes', 'areas', 'compasses', 'scaleBars'].includes(from.list)) continue
     // An area's name is not compared.
     if ((from.list !== 'items' && at.el.type === 'point') || (from.list === 'areas' && at.el.type === 'text')) continue
     const key = `${from.list}\u0000${from.index}`

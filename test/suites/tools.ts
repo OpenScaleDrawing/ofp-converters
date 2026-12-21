@@ -128,12 +128,18 @@ export default function suite (s: SuiteContext): Case[] {
           put('test/build-step.json', '{ "step": 20 }')
           put('test/scope.json', show({ [`import/${id}/compare`]: { from: 20 } }))
           const unzipped = importOfp(plan)
-          put(`${dir}/oracle.json`, show({ report: reportBody(unzipped.reportText) }))
           let given: string | undefined
-          const v = judge(root, id, (input, options) => {
+          const judged = (): Verdict => judge(root, id, (input, options) => {
             given = options?.names?.input
             return importOfp(unzipSync(input as Uint8Array)['plan.json'], options)
           })
+          // An oracle with the right report and no values would freeze the converter's
+          // own output unseen.
+          put(`${dir}/oracle.json`, show({ report: reportBody(unzipped.reportText) }))
+          const bare = judged()
+          check(bare.outcome === 'disagrees' && /states no values/.test(bare.reason), `an oracle with no values: ${show(bare)}`)
+          put(`${dir}/oracle.json`, show({ report: reportBody(unzipped.reportText), values: { 'l-ZipWall001': { '/type': 'line' } } }))
+          const v = judged()
           check(v.outcome === 'freeze' && given === `${id}.ofp.zip`, `the freeze tool: ${show(v)}, given ${show(given)}`)
 
           put(`${dir}/input.ofp.zip`, zipSync({ 'other.json': plan }))

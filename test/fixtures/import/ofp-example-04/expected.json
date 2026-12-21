@@ -1,0 +1,356 @@
+{
+  "name": "Garden shed base",
+  "description": "A scale drawing that uses only the drawing layer: a concrete base, a path, a tree, a gate swing drawn as an arc of an ellipse, dimensions, labels, a compass rose and a scale bar. The first label shows how a tool keeps a live-text template in its own extension.",
+  "versionDescription": "",
+  "width": 11,
+  "height": 10,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "floorplan",
+  "data": {
+    "points": [
+      {
+        "id": "p-ZGP5xUDUhG",
+        "type": "point",
+        "x": -1.9,
+        "y": 0.6,
+        "draft": false
+      },
+      {
+        "id": "p-N4DoVJbauu",
+        "type": "point",
+        "x": -1.9,
+        "y": -0.6,
+        "draft": false
+      },
+      {
+        "id": "p-mhdwONEYnk",
+        "type": "point",
+        "x": -0.8,
+        "y": -1.8,
+        "draft": false
+      },
+      {
+        "id": "p-mc6VJl-4y7",
+        "type": "point",
+        "x": 1.6,
+        "y": -1.8,
+        "draft": false
+      },
+      {
+        "id": "p-L8BUBeo8tl",
+        "type": "point",
+        "x": -4.4,
+        "y": -2.4,
+        "draft": false
+      },
+      {
+        "id": "p-QNl9xFoqOZ",
+        "type": "point",
+        "x": -2.4,
+        "y": -2,
+        "draft": false
+      },
+      {
+        "id": "p-QHHHayJuw5",
+        "type": "point",
+        "x": -0.4,
+        "y": -2.6,
+        "draft": false
+      },
+      {
+        "id": "p-H7KAZ9Jnsa",
+        "type": "point",
+        "x": -3.4,
+        "y": 3,
+        "draft": false
+      },
+      {
+        "id": "p-4Y1alI1AzQ",
+        "type": "point",
+        "x": -0.4,
+        "y": 3,
+        "draft": false
+      },
+      {
+        "id": "p-4-KiDfFuS7",
+        "type": "point",
+        "x": -0.4,
+        "y": 0.6,
+        "draft": false
+      },
+      {
+        "id": "p-Hbdypsj2LJ",
+        "type": "point",
+        "x": -0.4,
+        "y": 3,
+        "draft": false
+      },
+      {
+        "id": "p-daepPRY4WS",
+        "type": "point",
+        "x": -0.4,
+        "y": 2.2,
+        "draft": false
+      },
+      {
+        "id": "p-UERWraATJk",
+        "type": "point",
+        "x": 0.7,
+        "y": 2.2,
+        "draft": false
+      }
+    ],
+    "lines": [
+      {
+        "id": "l-MqUWBJ5R_h",
+        "type": "line",
+        "start": "p-ZGP5xUDUhG",
+        "end": "p-N4DoVJbauu",
+        "draft": false,
+        "lineType": "line",
+        "displayLayer": "front",
+        "color": "#7f7f7f",
+        "strokeStyle": "dashed",
+        "name": "Path"
+      },
+      {
+        "id": "l-qy5LO8RSBu",
+        "type": "line",
+        "start": "p-N4DoVJbauu",
+        "end": "p-mhdwONEYnk",
+        "draft": false,
+        "lineType": "line",
+        "displayLayer": "front",
+        "color": "#7f7f7f",
+        "strokeStyle": "dashed"
+      },
+      {
+        "id": "l-mzLTZgxfVR",
+        "type": "line",
+        "start": "p-mhdwONEYnk",
+        "end": "p-mc6VJl-4y7",
+        "draft": false,
+        "lineType": "line",
+        "displayLayer": "front",
+        "color": "#7f7f7f",
+        "strokeStyle": "dashed"
+      },
+      {
+        "id": "l-zxHm8fpZC4",
+        "type": "line",
+        "start": "p-4-KiDfFuS7",
+        "end": "p-Hbdypsj2LJ",
+        "draft": false,
+        "lineType": "line",
+        "displayLayer": "front",
+        "showPrimaryLength": "always",
+        "primaryLengthOffset": 0.5
+      },
+      {
+        "id": "l-s9l79Cwq1M",
+        "type": "line",
+        "start": "p-daepPRY4WS",
+        "end": "p-UERWraATJk",
+        "draft": false,
+        "lineType": "line",
+        "displayLayer": "front",
+        "showPrimaryLength": "always",
+        "primaryLengthOffset": 0
+      },
+      {
+        "id": "l-EYz4rASeem",
+        "type": "line",
+        "start": "p-H7KAZ9Jnsa",
+        "end": "p-4Y1alI1AzQ",
+        "draft": false,
+        "lineType": "line",
+        "displayLayer": "front",
+        "showPrimaryLength": "always",
+        "primaryLengthOffset": -0.5
+      }
+    ],
+    "curves": [
+      {
+        "id": "c-oYWB6IX8WB",
+        "type": "curve",
+        "points": [
+          "p-L8BUBeo8tl",
+          "p-QNl9xFoqOZ",
+          "p-QHHHayJuw5"
+        ],
+        "draft": false,
+        "outsideWidth": 0.005,
+        "insideWidth": 0.005,
+        "displayLayer": "front",
+        "color": "#4f7942",
+        "name": "Lawn edge"
+      }
+    ],
+    "items": [
+      {
+        "id": "i-yuZiFy_UUL",
+        "type": "item",
+        "itemType": "oblong",
+        "x": -1.9,
+        "y": 1.8,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2.4,
+        "itemAttributes": {
+          "cornerRadius": 0,
+          "lineWidth": 0.01,
+          "strokeColor": "#4d4d4d",
+          "strokeStyle": "solid",
+          "fillColor": "#c9c5bd",
+          "fillOpacity": 1
+        },
+        "name": "Concrete base"
+      },
+      {
+        "id": "i-3Jxe24stR5",
+        "type": "item",
+        "itemType": "ellipse",
+        "x": 1.8,
+        "y": 2.2,
+        "angle": 0,
+        "draft": false,
+        "width": 2.2,
+        "length": 2.2,
+        "itemAttributes": {
+          "lineWidth": 0.01,
+          "strokeColor": "#4f7942",
+          "strokeStyle": "solid",
+          "fillColor": "#a9c79a",
+          "fillOpacity": 1,
+          "angleStart": 0,
+          "angleEnd": 360,
+          "outlinePosition": "inside"
+        },
+        "name": "Apple tree canopy"
+      },
+      {
+        "id": "i-Df27hP8dkc",
+        "type": "item",
+        "itemType": "ellipse",
+        "x": 3.1,
+        "y": -1.8,
+        "angle": 0,
+        "draft": false,
+        "width": 1.8,
+        "length": 1.8,
+        "itemAttributes": {
+          "lineWidth": 0.01,
+          "strokeColor": "#7f7f7f",
+          "strokeStyle": "dotted",
+          "fillColor": "#888888",
+          "fillOpacity": 0,
+          "angleStart": -180,
+          "angleEnd": -270,
+          "outlinePosition": "inside"
+        },
+        "name": "Gate swing"
+      },
+      {
+        "id": "i-_bMFMlXq_W",
+        "type": "item",
+        "itemType": "compassRose",
+        "x": 4.1,
+        "y": 3.1,
+        "angle": -0.3490658503988659,
+        "draft": false,
+        "width": 0.4,
+        "length": 0.8,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-n9MNEGqQSj",
+        "type": "item",
+        "itemType": "scale",
+        "x": -1.9,
+        "y": -3.4,
+        "angle": 0,
+        "draft": false,
+        "width": 2,
+        "length": 0.1,
+        "itemAttributes": {}
+      }
+    ],
+    "texts": [
+      {
+        "id": "t-vDt7xrJowc",
+        "type": "text",
+        "x": -1.9,
+        "y": 1.8,
+        "draft": false,
+        "content": "Concrete base 3.00 m × 2.40 m, 100 mm deep",
+        "fontSize": 0.05657014392671131,
+        "angle": 0,
+        "color": "#000000"
+      },
+      {
+        "id": "t-DnBzDm8GTs",
+        "type": "text",
+        "x": 0.4,
+        "y": -1.5,
+        "draft": false,
+        "content": "Gravel path",
+        "fontSize": 0.06929709694602273,
+        "angle": 0,
+        "color": "#000000"
+      },
+      {
+        "id": "t-MDqcivDeou",
+        "type": "text",
+        "x": 1.8,
+        "y": 0.8000000000000003,
+        "draft": false,
+        "content": "Apple tree (approx.)",
+        "fontSize": 0.0684356689453125,
+        "angle": 0,
+        "color": "#4f7942",
+        "attachment": {
+          "target": "i-3Jxe24stR5",
+          "kind": "centerOffset",
+          "params": {
+            "x": 0,
+            "y": -1.4
+          },
+          "deps": [
+            "i-3Jxe24stR5"
+          ]
+        }
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

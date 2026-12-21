@@ -12,6 +12,7 @@ import path from 'node:path'
 import { check, fail, type Case, type CaseContext, type SuiteContext } from '../lib/case.ts'
 import { exporting, importing } from '../lib/convert.ts'
 import { IMPORT_FIXTURES } from '../lib/fixture-ids.ts'
+import { NO_VALUES, oracleFormProblems } from '../lib/oracle-form.ts'
 import { holds, readOracleValue } from '../lib/oracle-values.ts'
 import { fixtureDocument, fixtureInput, fixtureNames } from './import-repairs.ts'
 import { importOfp, type ImportResult } from '../../src/simpledraw/import/index.ts'
@@ -87,9 +88,7 @@ export const LANDS_LATER = {
     'llm-cc-beverley-hills-8-61', 'llm-cc0-30by35-home-plan', 'llm-cc0-gosschalk-house-sketch',
     'llm-pd-sample-floorplan', 'llm-cc-tva-rum-och-kok-1970', 'llm-own-sketch-2'
   ],
-  kinds: [
-    { what: 'compasses', list: 'compasses' }
-  ]
+  kinds: [] as readonly { what: string, list: string }[]
 } as const
 
 // The ids of the elements of the fixture's input that LANDS_LATER leaves out.
@@ -128,8 +127,9 @@ const MOVE_LINE = /^  Drawing moved by \(.*\) to centre it on SimpleDraw's canva
 // An import against its oracle: refused with its report; or every value it states,
 // the move, the canvas and the report, less what `later` (LANDS_LATER's elements of
 // the input) leaves out.
-export function againstOracle (oracle: Oracle, r: ImportResult, later: readonly string[]): string[] {
-  const problems: string[] = []
+// `noValues`: the fixture is one whose import has no element to state (NO_VALUES).
+export function againstOracle (oracle: Oracle, r: ImportResult, later: readonly string[], noValues = false): string[] {
+  const problems = oracleFormProblems(oracle, noValues, r.ok ? r.simpledraw : undefined)
   let got = reportBody(r.reportText)
   let want = oracle.report
   if (later.length > 0) {
@@ -176,7 +176,7 @@ export function againstOracle (oracle: Oracle, r: ImportResult, later: readonly 
 function compare (c: CaseContext, s: SuiteContext, id: string): void {
   const oracle = c.readJson(`${DIR}/${id}/oracle.json`) as Oracle
   const r = imported(c, s, id)
-  const problems = againstOracle(oracle, r, landingLater(c, s, id))
+  const problems = againstOracle(oracle, r, landingLater(c, s, id), Object.hasOwn(NO_VALUES, id))
   if (r.ok && oracle.refused === undefined) {
     const expected = `${DIR}/${id}/expected.json`
     if (fs.existsSync(path.join(s.root, expected)) && keyed(c.readJson(expected) as JsonObject, true) !== keyed(r.simpledraw, true)) problems.push('the file differs from expected.json')
@@ -1204,19 +1204,19 @@ function others (): Case[] {
       // LANDS_LATER leaves the move out, since an element a later build converts
       // widens the bounds the oracle centres. An oracle whose move is 8 m off the
       // import's in each axis, with a wall's point stated where that move puts it,
-      // agrees once the compass (a later kind) is left out; with nothing left out,
+      // agrees once the image (a later kind) is left out; with nothing left out,
       // the move differs.
       id: 'arrange/lands-later-move',
       run (c) {
-        const r = importOfp(box({ walls: [wall('w-a', [0, 0], [4, 0])], compasses: [{ id: 'c-far', position: [20, 20], size: 1 }] }))
+        const r = importOfp(box({ walls: [wall('w-a', [0, 0], [4, 0])], images: [{ id: 'g-far', src: 'assets/far.png', position: [20, 20], width: 1, height: 1 }] }))
         if (!r.ok) fail(`the import failed: ${r.reason}`)
         const [mx, my] = r.notes.canvas.move
         const move: [number, number] = [mx - 8, my - 8]
         const p = [...elementsOf(r.simpledraw).values()].find(e => e.type === 'point')!
         const report = reportBody(r.reportText).split('\n').map(l => (MOVE_LINE.test(l) ? `  Drawing moved by (${move[0]}, ${move[1]}) to centre it on SimpleDraw's canvas` : l)).join('\n')
         const oracle: Oracle = { move, values: { [p.id as string]: { '/x': (p.x as number) - 8, '/y': (p.y as number) - 8 } }, report }
-        const left = againstOracle(oracle, r, ['c-far'])
-        check(left.length === 0, `with the compass left out: ${left.join('; ')}`)
+        const left = againstOracle(oracle, r, ['g-far'])
+        check(left.length === 0, `with the image left out: ${left.join('; ')}`)
         const whole = againstOracle(oracle, r, [])
         check(whole.some(x => x.startsWith('move ')), `with nothing left out, no move problem: ${whole.join('; ')}`)
         c.count(2)

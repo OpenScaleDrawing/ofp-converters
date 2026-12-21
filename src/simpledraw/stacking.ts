@@ -317,7 +317,7 @@ export function drawnOf (sources: readonly DrawnSource[], walls: readonly Json[]
     } else if (s.list === 'openings') {
       const pieces = openingPieces(s.core, typeof s.core.wall === 'string' ? firstWall.get(s.core.wall) : undefined)
       out.push({ ...base, pieces, layer: OPENINGS, size: 0 })
-    } else if (s.list === 'items' || s.list === 'stairs') {
+    } else if (['items', 'stairs', 'compasses', 'scaleBars'].includes(s.list)) {
       const size = (p: JsonObject): number => (isNumber(p.width) ? p.width : 0) + (isNumber(p.length) ? p.length : 0)
       const parts: DrawnPart[] = s.sd.map((p, k) => {
         const f = footprint(p)

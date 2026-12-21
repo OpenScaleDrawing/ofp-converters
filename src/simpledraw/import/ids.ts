@@ -18,7 +18,7 @@ export const hasForm = (id: string, prefix: Prefix | undefined): boolean => pref
 
 // The prefix of the SimpleDraw element each OFP list's element is rebuilt as, under
 // its own id.
-export const PREFIX_OF: Readonly<Record<string, Prefix>> = { walls: 'l', separators: 'l', floorOpenings: 'l', areas: 'l', openings: 'li', labels: 't', rooms: 't', items: 'i', stairs: 'i', shapes: 'l' }
+export const PREFIX_OF: Readonly<Record<string, Prefix>> = { walls: 'l', separators: 'l', floorOpenings: 'l', areas: 'l', openings: 'li', labels: 't', rooms: 't', items: 'i', stairs: 'i', shapes: 'l', compasses: 'i', scaleBars: 'i' }
 
 // The same for one element: a shape or area is rebuilt as a curve, as a shape, or as lines;
 // `lines` says that a residue makes it a chain of lines, whatever its outline.

@@ -117,12 +117,12 @@ export const CENTRE_FROM: Readonly<Record<ElementKind, readonly string[] | 'core
   worktop: 'core'
 }
 
-// What an attached label's fingerprint leaves out of its target's centre: an item's
-// `position`. SimpleDraw places a text attached to an item at the item's position
+// What an attached label's fingerprint leaves out of its target's centre: an item's, a
+// compass's or a scale bar's `position`. SimpleDraw places a text attached to an item at the item's position
 // plus the text's offset whenever it loads the file, so nothing a label's residue
 // gives back depends on where the item is; a label whose item another tool moved
 // keeps its residue, and with it a template whose tokens read the item's sizes.
-export const NOT_READ_BY_LABEL: Readonly<Partial<Record<ElementKind, readonly string[]>>> = { item: ['position'] }
+export const NOT_READ_BY_LABEL: Readonly<Partial<Record<ElementKind, readonly string[]>>> = { item: ['position'], compass: ['position'], scaleBar: ['position'] }
 
 // Orientation angles, reduced modulo 360 wherever they occur. `sweep` is not
 // one: a sweep of 0 and of 360 differ.

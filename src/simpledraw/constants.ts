@@ -159,6 +159,14 @@ export const CIRCLE_TOLERANCE = 0.0001
 // ellipse. OFP's stroke stands for it up to this far off (m), as for a curve.
 export const ELLIPSE_BAND_TOLERANCE = 0.001
 
+// ---- Compasses and scale bars ---------------------------------------------------------
+
+// Two compasses point the same way when they are no further apart than this (degrees).
+export const COMPASS_AGREEMENT = 0.5
+// A scale bar's length, its blocks and their count are compared to this fraction: 7 ft
+// works out as 6.999999999999999.
+export const SCALE_BAR_TOLERANCE = 1e-9
+
 // ---- PNG export, for the preview overlay -------------------------------------------
 
 // Where SimpleDraw's PNG export puts the drawing: its pixels per metre are the

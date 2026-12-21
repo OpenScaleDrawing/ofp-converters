@@ -1,0 +1,20 @@
+Canvas taken from the file's sheet view
+
+Repaired
+  Nothing.
+
+Lost
+  1 compass symbol
+      arrow
+  1 scale bar with its own divisions
+      bar-other
+  1 scale bar with its own units
+      bar-cm
+  1 compass with its own style (stroke, fill, width or dash), which SimpleDraw does not keep
+      styled-rose
+  1 scale bar with its own style (stroke, fill, width or dash), which SimpleDraw does not keep
+      bar-styled
+  The sheet view's id
+
+Changed to fit SimpleDraw
+  Nothing.

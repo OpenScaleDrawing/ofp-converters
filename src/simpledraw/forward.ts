@@ -18,6 +18,7 @@ import { arrowsOff, atNegativePosition, belowLeastHeight, forwardOpening, hasCor
 import { coordsOf, forwardWall, isPlainLine, isWallLine, lineIsZeroLength, pointsById } from './sections/walls.ts'
 import { lineChains, outlineOf, strokeListed } from './sections/lines.ts'
 import { forwardCurve, isPointCurve, knotsAt, widthsDiffer } from './sections/curves.ts'
+import { compassesDisagree, forwardCompass, forwardScaleBar, hasOwnLabel, hasOwnProportion } from './sections/annotations.ts'
 import { centreOff, forwardShape, isOvalArc, isShape, type ShapeForm } from './sections/shapes.ts'
 import { UNIT_TYPES, drawnDifferently, forwardItem, hasCoreForm as itemHasCoreForm, itemContext, itemListed } from './sections/items.ts'
 import { forwardWorktops } from './sections/worktops.ts'
@@ -29,7 +30,7 @@ import { CATCH_ALL, LOST_KNOTS, LOST_UNDRAWN } from './report/kinds-export.ts'
 import { BEST_EFFORT_JOIN, BEST_EFFORT_JOIN_DIMENSION } from './report/kinds-best-effort.ts'
 
 export interface Converted {
-  list: 'walls' | 'labels' | 'openings' | 'items' | 'worktops' | 'stairs' | 'shapes' | 'dimensions'
+  list: 'walls' | 'labels' | 'openings' | 'items' | 'worktops' | 'stairs' | 'shapes' | 'dimensions' | 'compasses' | 'scaleBars'
   core: JsonObject
   // The SimpleDraw ids the element absorbs: the element's own, then the points
   // its rebuild makes, in the order of its residue's `ids`. None for a worktop,
@@ -272,7 +273,7 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
   arr(view, 'items').forEach((it, i) => {
     const kinds = itemKinds.get(i) ?? []
     if (!include('items', it) || !itemHasCoreForm(it)) return
-    if (kinds.includes('item')) withCore.set(it.id as string, it)
+    if (['item', 'electrical', 'compass', 'scale-bar'].some(k => kinds.includes(k))) withCore.set(it.id as string, it)
     const shape = kinds.includes('shape') ? forwardShape(it) : undefined
     if (shape === undefined) return
     shapes.set(it.id as string, shape)
@@ -313,7 +314,7 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
   const itemCores = new Map<string, JsonObject>()
   const items: JsonObject[] = []
   arr(view, 'items').forEach((it, i) => {
-    if (!(itemKinds.get(i) ?? []).includes('item') || !include('items', it)) return
+    if (!['item', 'electrical'].some(k => (itemKinds.get(i) ?? []).includes(k)) || !include('items', it)) return
     const id = it.id as string
     if (!itemHasCoreForm(it)) {
       noItemForm.add(id)
@@ -352,6 +353,25 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
     form.siblings.forEach((s, k) => converted.push({ list: 'shapes', core: s.core, sdIds: [], part: { place: s.behind ? -1 : k + 1, of: id } }))
     for (const k of form.listed) count(k, id)
     if (form.undeclared) count(CATCH_ALL, id)
+  })
+
+  // Compasses and scale bars. A compass's own label and proportions, and a scale bar's look,
+  // have no place in core; nor has a compass that points another way than the first.
+  const turned = compassesDisagree(view)
+  arr(view, 'items').forEach((it, i) => {
+    const kinds = itemKinds.get(i) ?? []
+    const compass = kinds.includes('compass')
+    if ((!compass && !kinds.includes('scale-bar')) || !include('items', it)) return
+    const id = it.id as string
+    if (!itemHasCoreForm(it)) {
+      noItemForm.add(id)
+      if (drawnDifferently(it)) count('items', id)
+      return
+    }
+    converted.push(compass ? { list: 'compasses', core: forwardCompass(it), sdIds: [id] } : { list: 'scaleBars', core: forwardScaleBar(it, view.units), sdIds: [id] })
+    if (!compass) count('scale bars', id)
+    else if (hasOwnLabel(it) || hasOwnProportion(it)) count('compass details', id)
+    if (compass && turned) count('compass directions', id)
   })
 
   // Staircases: each run of parts that chain is one staircase. One with no core
@@ -448,7 +468,7 @@ function stack (converted: Converted[], view: JsonObject): { split: string[], th
   const places = placesOf(view)
   const sources: DrawnSource[] = []
   converted.forEach((c, index) => {
-    if (!['walls', 'openings', 'items', 'stairs', 'labels', 'shapes'].includes(c.list)) return
+    if (!['walls', 'openings', 'items', 'stairs', 'labels', 'shapes', 'compasses', 'scaleBars'].includes(c.list)) return
     const sd = c.sdIds.filter(id => places.has(id)).map(id => places.get(id)!)
     // A grid's line or an arc's fill has its shape's place, and a chain of lines that of
     // whichever of its members comes first.

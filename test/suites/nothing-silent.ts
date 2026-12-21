@@ -1,94 +1,67 @@
-// Nothing an import is given vanishes. For every OFP file in the repo that is an
-// import's input, and one built file for each kind of element the schema allows,
-// every element either gives a SimpleDraw element, or changes one, or is named in
-// the report. One that does none of these was lost without a word, whatever the
-// converter believes about it; and an import that throws fails the same way.
+// Nothing an import is given vanishes, whole or in part. For every OFP file in the
+// repo that is an import's input, and one built file for each kind of element the
+// schema allows, what every element draws is in the SimpleDraw file, at its place and
+// size, or the report has a line that says it is not. The two files and the report's
+// text are all this reads (test/lib/built-geometry.ts), so an element is found missing
+// whatever the converter believes about it; an import that throws fails the same way.
 
 import fs from 'node:fs'
 import path from 'node:path'
+import { missingGeometry, reportLines } from '../lib/built-geometry.ts'
 import { check, fail, type Case, type CaseContext, type SuiteContext } from '../lib/case.ts'
 import { IMPORT_FIXTURES } from '../lib/fixture-ids.ts'
 import { ofpPackageRoot } from '../lib/ofp-package.ts'
 import { uncovered, variants } from '../lib/ofp-variants.ts'
+import { loadRegistry } from '../lib/registry.ts'
 import { fixtureDocument, fixtureInput, fixtureNames, stripped } from './import-repairs.ts'
 import { STAGE2_DIR } from '../../tools/scope-from-kinds.ts'
-import { ELEMENT_DEFS } from '../../src/ofp/checks.ts'
 import { importOfp } from '../../src/simpledraw/import/index.ts'
-import { readOfp } from '../../src/simpledraw/import/read.ts'
-import { rebuild } from '../../src/simpledraw/import/rebuild.ts'
+import { parseOfp } from '../../src/simpledraw/import/read.ts'
 import { clone, isJsonObject, type Json, type JsonObject } from '../../src/util/json.ts'
-import { canonicalJson } from '../../src/util/jcs.ts'
 
-const listOf = (v: Json | undefined): Json[] => (Array.isArray(v) ? v : [])
+// The report's lines that say an element, or what it draws, is not in the file. A
+// line that says only what an element loses or how it is drawn does not excuse one
+// that is not there.
+const SAYS_NOT_THERE = [
+  /\bdropped\b/,
+  /\bnot written$/,
+  /\blost$/,
+  /of a kind this version of the converter does not convert yet$/,
+  /^\d+ worktops? that (does|do) not match a run of kitchen units$/,
+  /^\d+ worktops? absorbed into (its|their) kitchen units/
+]
 
-// A SimpleDraw file's elements by id, without their places: an element taken out of
-// the input can move the whole drawing, which says nothing about what it gave.
-function contents (file: JsonObject): Map<string, string> {
-  const out = new Map<string, string>()
-  for (const list of Object.values(isJsonObject(file.data) ? file.data : {})) {
-    for (const e of listOf(list)) {
-      if (!isJsonObject(e)) continue
-      const { x: _x, y: _y, ...rest } = e
-      out.set(String(e.id), canonicalJson(rest))
-    }
-  }
-  return out
-}
-
-export interface Imported { file: JsonObject, gave: Set<string>, named: Set<string> }
-
-// The elements of `input` an import loses without a word, as `list id`. `gave` holds
-// `list index` of those a SimpleDraw element in the file was made from, and `named`
-// the ids the report lists. An element that gave none and is not named must change
-// something in the file: a dimension shows on its wall, a worktop in its units.
-export function silentElements (input: JsonObject, got: Imported, without: (list: string, index: number) => JsonObject): string[] {
+// The elements of `input` that are not in `file` and that the report does not say are
+// not, as `<list> <id>: <what was looked for>`.
+export function silentElements (input: JsonObject, file: JsonObject, reportText: string): string[] {
+  const said = new Set(reportLines(reportText).filter(l => SAYS_NOT_THERE.some(re => re.test(l.text))).flatMap(l => l.ids))
   const out: string[] = []
-  let whole: Map<string, string> | undefined
-  for (const list of Object.keys(ELEMENT_DEFS)) {
-    listOf(input[list]).forEach((el, i) => {
-      if (got.gave.has(`${list} ${i}`)) return
-      const id = isJsonObject(el) && typeof el.id === 'string' && el.id !== '' ? el.id : undefined
-      if ((id !== undefined && got.named.has(id)) || got.named.has(`${list}[${i}]`)) return
-      whole ??= contents(got.file)
-      const less = contents(without(list, i))
-      if ([...whole].some(([k, v]) => less.has(k) && less.get(k) !== v)) return
-      out.push(`${list} ${id ?? i}`)
-    })
+  for (const [at, what] of missingGeometry(input, file, reportText)) {
+    const [list, i] = at.split(' ')
+    const el = (input[list] as Json[])[Number(i)]
+    const id = isJsonObject(el) && typeof el.id === 'string' && el.id !== '' ? el.id : undefined
+    if ((id !== undefined && said.has(id)) || said.has(`${list}[${i}]`)) continue
+    out.push(`${list} ${id ?? `[${i}]`}: ${what}`)
   }
   return out
-}
-
-// Imports `input`. `document` is the OFP file in it, where that is a package's.
-function importing (input: string | Uint8Array, document: string | Uint8Array = input): { input: JsonObject, got: Imported } | { refused: string } {
-  const r = importOfp(input)
-  if (!r.ok) return { refused: r.reason }
-  const read = readOfp(document)
-  const rebuilt = rebuild(read)
-  const present = contents(r.simpledraw)
-  const gave = new Set<string>()
-  for (const [sdId, from] of rebuilt.madeFrom) if (present.has(sdId)) gave.add(`${from.list} ${read.origin?.get(from.list)?.[from.index] ?? from.index}`)
-  const named = new Set(r.report.sections.flatMap(s => s.lines.flatMap(l => l.ids ?? [])))
-  return { input: read.asRead, got: { file: r.simpledraw, gave, named } }
-}
-
-const less = (input: JsonObject) => (list: string, index: number): JsonObject => {
-  const doc = clone(input)
-  ;(doc[list] as Json[]).splice(index, 1)
-  const r = importOfp(doc)
-  if (!r.ok) fail(`without ${list}[${index}] the import is refused: ${r.reason}`)
-  return r.simpledraw
 }
 
 interface Input { name: string, bytes: string | Uint8Array, document?: string, refused: boolean }
 
 // Every import input in the repo.
-function repoInputs (c: CaseContext, root: string): Input[] {
+function repoInputs (c: CaseContext, s: SuiteContext): Input[] {
+  const { root } = s
+  const registry = loadRegistry(root)
   const out: Input[] = []
   for (const id of Object.values(IMPORT_FIXTURES).flat()) {
     const oracle = `test/fixtures/import/${id}/oracle.json`
-    // A fixture of a later step may not be written yet.
-    if (!fs.existsSync(path.join(root, oracle))) continue
-    out.push({ name: id, bytes: fixtureInput(c, root, id), ...(fixtureNames(root, id).input.endsWith('.zip') ? { document: JSON.stringify(fixtureDocument(c, root, id)) } : {}), refused: (c.readJson(oracle) as JsonObject).refused !== undefined })
+    if (!fs.existsSync(path.join(root, oracle))) {
+      // A fixture of a later step may not be written yet; one of a step reached must be.
+      check(registry[`import/${id}/compare`].from > s.buildStep, `${id} is in scope and has no oracle, so its input would be passed over`)
+      continue
+    }
+    const zipped = fixtureNames(root, id).input.endsWith('.zip')
+    out.push({ name: id, bytes: fixtureInput(c, root, id), ...(zipped ? { document: JSON.stringify(fixtureDocument(c, root, id)) } : {}), refused: (c.readJson(oracle) as JsonObject).refused !== undefined })
   }
   for (const f of fs.readdirSync(path.join(root, STAGE2_DIR)).filter(f => f.endsWith('.ofp.json')).sort()) {
     const text = c.readText(`${STAGE2_DIR}/${f}`)
@@ -110,49 +83,86 @@ export default function suite (s: SuiteContext): Case[] {
         const vs = variants()
         const missing = uncovered(vs)
         check(missing.length === 0, `no built file holds ${missing.join(', ')}, which the schema allows`)
-        const inputs = [...repoInputs(c, s.root), ...vs.map((v): Input => ({ name: v.name, bytes: JSON.stringify(v.doc), refused: false }))]
+        const inputs = [...repoInputs(c, s), ...vs.map((v): Input => ({ name: v.name, bytes: JSON.stringify(v.doc), refused: false }))]
         const problems: string[] = []
         for (const { name, bytes, document, refused } of inputs) {
           c.count(1)
           try {
-            const r = importing(bytes, document)
-            if ('refused' in r) { if (!refused) problems.push(`${name}: refused: ${r.refused}`); continue }
+            const r = importOfp(bytes)
+            if (!r.ok) { if (!refused) problems.push(`${name}: refused: ${r.reason}`); continue }
             if (refused) { problems.push(`${name}: imported, not refused`); continue }
-            for (const el of silentElements(r.input, r.got, less(r.input))) problems.push(`${name}: ${el} gave nothing and is not in the report`)
+            for (const el of silentElements(parseOfp(document ?? bytes), r.simpledraw, r.reportText)) problems.push(`${name}: ${el}, not in the file and not in the report`)
           } catch (e) {
-            problems.push(`${name}: the import threw: ${(e as Error).message}`)
+            problems.push(`${name}: threw: ${(e as Error).message}`)
           }
         }
-        if (problems.length > 0) fail(`${problems.length} of ${inputs.length} files: ${problems.slice(0, 20).join('; ')}`)
+        if (problems.length > 0) fail(`${problems.length} in ${inputs.length} files: ${problems.slice(0, 20).join('; ')}`)
       }
     },
     {
-      // The check above can fail: an element whose SimpleDraw element is missing from
-      // the file, and one the report leaves out, are each found, and only those.
+      // The check above can fail: whatever is taken out of a file, moved, or made
+      // another size is found, and only that.
       id: 'import/nothing-silent-finds',
       run (c) {
         const doc: JsonObject = {
           openfloorplan: '0.0.1',
-          walls: [{ id: 'w', start: [0, 0], end: [4, 0], leftWidth: 0.1, rightWidth: 0.1 }],
+          walls: [
+            { id: 'a', start: [0, 0], end: [4, 0], leftWidth: 0.1, rightWidth: 0.1, connections: [{ at: 'end', to: 'b', toEnd: 'start' }] },
+            { id: 'b', start: [4, 0], end: [4, 5], leftWidth: 0.1, rightWidth: 0.1 }
+          ],
+          separators: [{ id: 's', start: [0, 6], end: [3, 6] }],
+          openings: [{ id: 'o', wall: 'a', kind: 'door', position: 2, width: 0.8 }],
           items: [{ id: 'i', type: 'bed', position: [2, 2], width: 1, depth: 2 }],
-          areas: [{ id: 'a', polygon: { outer: [[1, 1], [3, 1], [3, 2]] } }],
-          dimensions: [{ id: 'd', of: { element: 'w' } }]
+          rooms: [{ id: 'r', point: [1, 4], name: 'Bedroom' }],
+          floorOpenings: [{ id: 'f', polygon: { outer: [[6, 1], [8, 1], [8, 2], [6, 2]] } }],
+          stairs: [{ id: 't', start: [10, 1], direction: 0, width: 1, rise: 2.6, segments: [{ type: 'flight', risers: 5, length: 1.25 }, { type: 'landing', turn: 'left' }, { type: 'flight', risers: 5, length: 1.25 }] }],
+          compasses: [{ id: 'c', position: [6, 6], size: 1 }],
+          dimensions: [{ id: 'd', of: { element: 'b' } }]
         }
-        const r = importing(JSON.stringify(doc))
-        if ('refused' in r) fail(`refused: ${r.refused}`)
-        const { input, got } = r
-        const silent = (g: Imported, w = less(input)): string => silentElements(input, g, w).join(', ')
-        check(silent(got) === '', `before anything is taken away: ${silent(got)}`)
-        const cases: [string, string, string][] = [
-          ['the wall, not in the file', silent({ ...got, gave: new Set([...got.gave].filter(k => k !== 'walls 0')) }, () => got.file), 'walls w, dimensions d'],
-          ['the bed, not in the file', silent({ ...got, gave: new Set([...got.gave].filter(k => k !== 'items 0')) }), 'items i'],
-          ['a dimension its wall does not show', silent(got, () => got.file), 'dimensions d']
+        const r = importOfp(JSON.stringify(doc))
+        if (!r.ok) fail(`refused: ${r.reason}`)
+        type Data = Record<string, JsonObject[]>
+        const silent = (change: (d: Data) => void = () => {}, report = r.reportText): string => {
+          const file = clone(r.simpledraw)
+          change(file.data as unknown as Data)
+          return silentElements(doc, file, report).map(x => x.split(':')[0]).join(', ')
+        }
+        check(silent() === '', `before anything is taken away: ${silent()}`)
+        const at = (d: Data, id: string): [number, number] => { const p = d.points.find(x => x.id === id)!; return [p.x as number, p.y as number] }
+        const walls = (d: Data): JsonObject[] => d.lines.filter(l => /Wall$/.test(l.lineType as string))
+        const horizontal = (d: Data, l: JsonObject): boolean => at(d, l.start as string)[1] === at(d, l.end as string)[1]
+        const drop = (d: Data, list: string, x: JsonObject): void => { d[list] = d[list].filter(y => y !== x) }
+        const bed = (d: Data): JsonObject => d.items.find(x => x.itemType === 'bed')!
+        const parts = (d: Data): JsonObject[] => d.items.filter(x => x.itemType === 'staircase')
+        const cases: [string, (d: Data) => void, string][] = [
+          ['a wall\'s line, its points kept', d => drop(d, 'lines', walls(d).find(l => horizontal(d, l))!), 'walls a, openings o'],
+          ['one of two walls at a corner, with its own point', d => { const w = walls(d).find(l => horizontal(d, l))!; const other = walls(d).find(l => l !== w)!; drop(d, 'lines', w); d.points = d.points.filter(p => ![w.start, w.end].includes(p.id as string) || [other.start, other.end].includes(p.id as string)) }, 'walls a, openings o'],
+          ['the separator', d => drop(d, 'lines', d.lines.find(l => l.strokeStyle === 'dashed')!), 'separators s'],
+          ['the door', d => { d.lineItems = [] }, 'openings o'],
+          ['the door, moved along', d => { d.lineItems[0].position = 2.25 }, 'openings o'],
+          ['the bed', d => drop(d, 'items', bed(d)), 'items i'],
+          ['the bed, moved', d => { bed(d).x = (bed(d).x as number) + 0.25 }, 'items i'],
+          ['the bed, half its size', d => { bed(d).width = 0.5 }, 'items i'],
+          ['the bed, turned', d => { bed(d).angle = Math.PI / 2 }, 'items i'],
+          ['the room\'s name', d => { d.texts = [] }, 'rooms r'],
+          ['one side of the floor opening', d => drop(d, 'lines', d.lines.find(l => l.displayLayer === 'back' && l.strokeStyle !== 'dashed')!), 'floorOpenings f'],
+          ...[0, 1, 2].map((n): [string, (d: Data) => void, string] => [`the staircase's part ${n + 1} of 3`, d => { check(parts(d).length === 3, `the staircase has ${parts(d).length} parts`); drop(d, 'items', parts(d)[n]) }, 'stairs t']),
+          ['the length shown on a wall', d => { for (const l of d.lines) for (const k of Object.keys(l)) if (/^show/.test(k)) delete l[k] }, 'dimensions d']
         ]
-        for (const [what, found, want] of cases) { check(found === want, `${what}: found "${found}", expected "${want}"`); c.count(1) }
-        // The area gives an element, or is named until its kind is converted.
-        const bare = silent({ ...got, gave: new Set([...got.gave].filter(k => k !== 'areas 0')), named: new Set() })
-        check(bare === 'areas a', `the area, given nothing and not named: found "${bare}"`)
+        for (const [what, change, want] of cases) { check(silent(change) === want, `${what}: found "${silent(change)}", expected "${want}"`); c.count(1) }
+        // A shape that is only partly there takes no line from a dimension along it.
+        const shed: JsonObject = { openfloorplan: '0.0.1', shapes: [{ id: 'base', kind: 'polygon', outer: [[0, 0], [3, 0], [3, 2], [0, 2]] }], dimensions: [{ id: 'side', from: [0, 0], to: [3, 0] }] }
+        const drawn = { data: { points: [{ id: 'p', x: 0, y: 0 }, { id: 'q', x: 3, y: 0 }], lines: [{ id: 'l', start: 'p', end: 'q', lineType: 'line', showPrimaryLength: 'always' }] } }
+        const along = silentElements(shed, drawn, '').map(x => x.split(':')[0]).join(', ')
+        check(along === 'shapes base', `a dimension along a shape that is not there: found "${along}"`)
         c.count(1)
+        // The compass gives an item; and a line
+        // that says only how something is drawn excuses nothing.
+        const unsaid = silent(d => { d.items = d.items.filter(x => x.itemType !== 'compassRose') }, r.reportText.split('\n').filter(l => l.trim() !== 'c').join('\n'))
+        check(unsaid === 'compasses c', `the compass, not there and not named: found "${unsaid}"`)
+        const how = silent(d => drop(d, 'lines', d.lines.find(l => l.strokeStyle === 'dashed')!))
+        check(/separator drawn as a dashed line/.test(r.reportText) && how === 'separators s', `the separator, said only to be drawn as a dashed line: found "${how}"`)
+        c.count(2)
       }
     }
   ]

@@ -259,6 +259,11 @@ export default function suite (_s: SuiteContext): Case[] {
       within('straight', 0.00005, 0.00015)
       const pieces = outlineTolerance('straight', 1) - outlineTolerance('straight')
       check(Math.abs(pieces - 0.0048153) < 1e-6, `an arc of 1 m radius in 11.25° pieces adds ${pieces} m`)
+      for (const radius of [NaN, Infinity, -1]) {
+        let refused = false
+        try { outlineTolerance('straight', radius) } catch { refused = true }
+        check(refused, `a radius of ${radius} was taken`)
+      }
     }
   }]
 }
