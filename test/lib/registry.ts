@@ -4,6 +4,7 @@
 
 import fs from 'node:fs'
 import path from 'node:path'
+import { isDeepStrictEqual } from 'node:util'
 
 export interface Entry {
   from: number
@@ -161,6 +162,39 @@ export function reasonProblem (reason: unknown): string | undefined {
 // Which baseline entries the rules bind: those this build owns.
 export function isBound (baselineEntry: Entry): boolean {
   return baselineEntry.from <= LAST_STEP
+}
+
+// What a baseline written over main's gives up, and what else it changes. What main's
+// held for an earlier build's steps is kept: no check gone, none moved later, no
+// `min` lowered, no `files` path or external input dropped, no `needs` gained (a
+// check with an absent need does not run). A reason does not excuse one here, as it
+// does in the registry. The entries main's had for this build's own steps are this
+// build's to change, so those, and the phase C list, are only named.
+export function baselineLosses (mains: Baseline, now: Baseline): { losses: string[], changes: string[] } {
+  const losses: string[] = []
+  const changes: string[] = []
+  for (const [id, was] of Object.entries(mains.checks)) {
+    const is = Object.hasOwn(now.checks, id) ? now.checks[id] : undefined
+    if (was.from >= FIRST_STEP) {
+      if (is === undefined) changes.push(`${id} (from ${was.from}) is gone`)
+      else if (!isDeepStrictEqual(is, was)) changes.push(`${id}: ${JSON.stringify(was)} → ${JSON.stringify(is)}`)
+      continue
+    }
+    if (is === undefined) { losses.push(`${id} (from ${was.from}) is gone`); continue }
+    const before = losses.length
+    if (is.from > was.from) losses.push(`${id}: from ${was.from} → ${is.from}`)
+    if ((is.min ?? 0) < (was.min ?? 0)) losses.push(`${id}: min ${was.min} → ${is.min ?? 0}`)
+    for (const f of was.files ?? []) if (!(is.files ?? []).includes(f)) losses.push(`${id}: lost files path "${f}"`)
+    for (const n of is.needs ?? []) if (!(was.needs ?? []).includes(n)) losses.push(`${id}: gained needs "${n}"`)
+    if (losses.length === before && !isDeepStrictEqual(is, was)) changes.push(`${id}: ${JSON.stringify(was)} → ${JSON.stringify(is)}`)
+  }
+  for (const [id, was] of Object.entries(mains.inputs)) {
+    const is = Object.hasOwn(now.inputs, id) ? now.inputs[id] : undefined
+    if (is === undefined) losses.push(`input ${id} is gone`)
+    else if (!isDeepStrictEqual(is, was)) losses.push(`input ${id}: ${JSON.stringify(was)} → ${JSON.stringify(is)}`)
+  }
+  if (!isDeepStrictEqual(mains.phaseC, now.phaseC)) changes.push(`phaseC: ${mains.phaseC.length} patterns → ${now.phaseC.length}`)
+  return { losses, changes }
 }
 
 export function baselineViolations (

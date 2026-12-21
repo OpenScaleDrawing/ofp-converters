@@ -1051,6 +1051,18 @@
   "forward/v1-circle-no-outline-position/validation": {
     "from": 18
   },
+  "forward/wall-endings/report": {
+    "from": 16,
+    "files": [
+      "test/expected/reports/forward/wall-endings.txt"
+    ]
+  },
+  "forward/wall-endings/round-trip": {
+    "from": 16
+  },
+  "forward/wall-endings/validation": {
+    "from": 16
+  },
   "forward/wall-folded-inside-neighbour/report": {
     "from": 15,
     "files": [
@@ -1225,6 +1237,86 @@
   "harness/baseline/phase-c-changed": {
     "from": 1
   },
+  "harness/gate-step/arguments": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/baseline-edit-not-committed": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/batch-from-another-branch": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/check-did-not-run": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/check-failed": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/clean-passes": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/forged-load": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/forged-review": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/forged-with-a-sitting": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/owner-problem-gone": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/registry-unreadable": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/review-and-batch-disagree": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/rule-did-not-run": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/second-baseline-edit": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/sitting-alone": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/state-unreadable": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/unreviewed-and-deferred-into-the-batch": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/unreviewed-from-before-the-batch": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/unreviewed-when-the-batch-began": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/wrong-pin": {
+    "from": 1,
+    "suite": "slow"
+  },
   "harness/gate/base-not-ancestor": {
     "from": 1
   },
@@ -1249,6 +1341,9 @@
   "harness/gate/baseline-id-unregistered": {
     "from": 1
   },
+  "harness/gate/baseline-losses": {
+    "from": 1
+  },
   "harness/gate/baseline-pin-missing": {
     "from": 1
   },
@@ -1270,6 +1365,9 @@
   "harness/gate/by-class-mismatch": {
     "from": 1
   },
+  "harness/gate/check-did-not-run": {
+    "from": 1
+  },
   "harness/gate/clean-passes": {
     "from": 1
   },
@@ -1277,6 +1375,9 @@
     "from": 1
   },
   "harness/gate/diarmid-record-unsat": {
+    "from": 1
+  },
+  "harness/gate/failed-and-did-not-run": {
     "from": 1
   },
   "harness/gate/failing-case": {
@@ -1297,7 +1398,19 @@
   "harness/gate/import-load-stale": {
     "from": 1
   },
+  "harness/gate/import-no-expected-file": {
+    "from": 1
+  },
+  "harness/gate/import-no-expected-report": {
+    "from": 1
+  },
   "harness/gate/import-no-load-record": {
+    "from": 1
+  },
+  "harness/gate/import-not-whole-yet-15": {
+    "from": 1
+  },
+  "harness/gate/import-not-whole-yet-16": {
     "from": 1
   },
   "harness/gate/import-review-pass-unsat": {
@@ -1310,6 +1423,24 @@
     "from": 1
   },
   "harness/gate/loaded-record-unsat": {
+    "from": 1
+  },
+  "harness/gate/main-baseline-edited-uncommitted": {
+    "from": 1
+  },
+  "harness/gate/main-baseline-extended": {
+    "from": 1
+  },
+  "harness/gate/main-baseline-extended-pin-old": {
+    "from": 1
+  },
+  "harness/gate/main-baseline-extended-twice": {
+    "from": 1
+  },
+  "harness/gate/main-baseline-kept": {
+    "from": 1
+  },
+  "harness/gate/main-baseline-loses-a-check": {
     "from": 1
   },
   "harness/gate/min-lowered-with-reason": {
@@ -1327,6 +1458,12 @@
   "harness/gate/normal-two-summaries": {
     "from": 1
   },
+  "harness/gate/owner-has-done-nothing": {
+    "from": 1
+  },
+  "harness/gate/owner-record-no-sittings": {
+    "from": 1
+  },
   "harness/gate/pending-no-pattern": {
     "from": 1
   },
@@ -1336,7 +1473,16 @@
   "harness/gate/review-hash-mismatch": {
     "from": 1
   },
+  "harness/gate/review-status-unreadable": {
+    "from": 1
+  },
   "harness/gate/sample-38-no-load": {
+    "from": 1
+  },
+  "harness/gate/sitting-commit-unknown": {
+    "from": 1
+  },
+  "harness/gate/sitting-not-a-hash": {
     "from": 1
   },
   "harness/gate/slow-exit-1": {
@@ -3305,6 +3451,18 @@
       "test/fixtures/import/unnamed-window-with-leaf-construction/oracle.json"
     ]
   },
+  "import/wall-endings-edited/compare": {
+    "from": 16,
+    "files": [
+      "test/fixtures/import/wall-endings-edited/oracle.json"
+    ]
+  },
+  "import/wall-endings-edited/repairs": {
+    "from": 16,
+    "files": [
+      "test/fixtures/import/wall-endings-edited/oracle.json"
+    ]
+  },
   "import/we7/compare": {
     "from": 13,
     "files": [
@@ -3644,6 +3802,9 @@
     "from": 1
   },
   "registry/import/fixture-ids": {
+    "from": 1
+  },
+  "registry/import/whole-from": {
     "from": 1
   },
   "registry/kind-steps/valid": {

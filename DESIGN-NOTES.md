@@ -88,8 +88,8 @@ decide which kinds it converts, so the registry and the build cannot disagree
 about a file. Everything else in the registry is written by hand.
 
 `test/scope.baseline.json` is the registry, the external inputs and the phase C
-patterns as first committed, in a commit of their own, and never edited on the
-branch. Its rules stop a check leaving scope silently: a check the baseline binds
+patterns as this build first committed them, in a commit of their own, and never
+edited after it on the branch. Its rules stop a check leaving scope silently: a check the baseline binds
 (baseline `from` ≤ 22) cannot be removed, cannot move later without a `deferred`
 reason, cannot lower its `min` without a `minReason`, cannot gain a `needs` and
 cannot lose a `files` path. Reasons must be complete in themselves, since the
@@ -133,19 +133,32 @@ manifests hash bytes.
    matches a phase C pattern;
 5. every external input in scope is present, and at least `llm/files`' `min` LLM
    files;
-6. review status (`test/review-status.json`): every `files` path in scope, the four
-   review-pass files and every manifest has a review record equal to its current
-   hash; every import fixture has a load record equal to its current
-   `expected.json` (or `refused`); sample 38 has a load record; and each record's
-   reviewer matches its path's class (the project owner for import case folders
-   and sample 38, the review pass otherwise). Records of the project owner's that
-   no sitting commit (`test/sittings.json`) holds are printed;
+6. review status (`test/review-status.json`), in two parts, because the project
+   owner's part waits for him and the agents' never may:
+   - 6a, the agents' work: every `files` path in scope, the four review-pass files
+     and every manifest exists; each that the review pass answers for has a review
+     record equal to its current hash; every import fixture whose whole file is
+     compared, unless it is refused, has its `expected.json` and report, whether or
+     not it has been loaded (one not whole before a later step, `WHOLE_FROM`, is
+     printed instead); each record's reviewer matches its path's class (the project
+     owner for import case folders and sample 38, the review pass otherwise); and
+     every record of the project owner's, and every load record, is in a sitting's
+     commit (`test/sittings.json`, by full hash). One that is not was made without
+     him, so it fails here and not in his part;
+   - 6b, the project owner's: he has reviewed every import oracle and sample 38 as
+     they now are, and loaded every import fixture's current `expected.json` (or
+     recorded `refused`) and sample 38. The gate prints how many are missing and how
+     many out of date;
 7. both runs exited 0 and printed exactly one summary line, last, agreeing with
    their check lines, and the slow run ran something and passed;
 8. the baseline has the SHA-256 pinned in `test/baseline.sha256`, the hash recorded
-   when it was reviewed; it was created on this branch and touched by exactly one
-   commit since the branch left main, and the file now has the SHA-256 it had in
-   that commit. The base is main as the remote `origin` reports it
+   when it was reviewed; it was touched by exactly one commit since the branch left
+   main, and the file now has the SHA-256 it had in that commit. Where main already
+   holds a baseline, from an earlier build, no commit is fine if the file is main's,
+   and one is fine if it keeps what main's holds for the earlier steps: no check
+   gone, moved later or with a lower `min`, no `files` path or input dropped, no
+   `needs` gained, reasons or not. An entry main's had for this build's own steps
+   may change; each that does is printed. The base is main as the remote `origin` reports it
    (`git ls-remote`), and it must be an ancestor of `HEAD`. It is never an option
    or a local ref, because a base someone can choose or move (`origin/main`
    included) could put a commit that edits the baseline outside the range. The pin
@@ -155,10 +168,37 @@ manifests hash bytes.
    gate fails. The gate prints the pin, the base, the baseline commit and the
    hashes.
 
-A rule that could not be checked is reported as `DIDNOTRUN`, never as a pass; the
-gate exits 1 if any rule failed, 2 if the only problems are rules that did not run.
+A rule that could not be checked is reported as `DIDNOTRUN`, never as a pass, and
+one that failed and could not be checked wholly lists the two apart. So does the
+last line: `GATE FAIL: rules 6b; did not run: rules 8`. The gate exits 1 if any rule
+failed, 2 if the only problems are rules that did not run.
 
-The gate is not run in CI: rule 6 changes only when the project owner reviews.
+The gate is not run in CI: rule 6b changes only when the project owner reviews.
+
+## The step gate
+
+While a build is in progress the gate cannot pass, so its exit code says nothing.
+`npm run gate:step -- --through <N>` runs it and compares its problems, one by one,
+with the only ones a build in progress must have. It exits 0 on exactly that set: a
+problem more is unexpected, a problem fewer is missing, and either fails. What did
+not run fails it too, listed apart (exit 2 if nothing else is wrong). Expected:
+
+- 6b: no review and no load record for every import fixture in scope and for sample
+  38. If one is gone, something recorded what only the project owner can. Any entry
+  in `test/sittings.json` fails the step gate for the same reason.
+- 6a, with a review batch open: the agents' files that changed since the batch
+  began, or that first come into scope at one of its steps, wait for their review.
+  Each is printed. What is expected of a file is read from its review record as it
+  was when the batch began, so stamping one while the batch is open shows as a
+  problem missing. A batch closes by stamping its files and setting `batch` to
+  `null`; with none open, nothing is expected.
+
+Every other rule must pass.
+
+`test/gate-step.json` stores one thing, the commit the open batch began at
+(`{ "batch": "<full hash>" }`, or `null`). The batch's steps and what changed in it
+are worked out from git. That file changes only when a
+batch opens or closes, which is not for whoever is building to do.
 
 ## OFP's checks
 

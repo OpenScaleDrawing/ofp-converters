@@ -41,7 +41,7 @@ export const IMPORT_FIXTURES: Record<string, string[]> = {
   'stair pattern': ['stair-pattern-00005', 'stair-pattern-005'],
   'stage 2, stripped': stage2(...Array.from({ length: 37 }, (_, i) => String(i + 1).padStart(2, '0'))),
   'kinds beyond the core': [
-    'free-dimensions-and-polylines', 'curves-foreign', 'shapes-foreign', 'areas-foreign', 'annotations-foreign',
+    'free-dimensions-and-polylines', 'wall-endings-edited', 'curves-foreign', 'shapes-foreign', 'areas-foreign', 'annotations-foreign',
     'images-foreign', 'stairs-foreign', 'separator-dimension'
   ],
   'LLM-written': [
@@ -54,7 +54,7 @@ export const IMPORT_FIXTURES: Record<string, string[]> = {
 // file together, because its kinds are converted there; every other one's repairs
 // are compared from IMPORT_REPAIRS_STEP and its whole file from IMPORT_COMPARE_STEP.
 export const LATER_IMPORT_FIXTURES: Record<number, string[]> = {
-  16: ['free-dimensions-and-polylines', ...stage2('05', '23', '28')],
+  16: ['free-dimensions-and-polylines', 'wall-endings-edited', ...stage2('05', '23', '28')],
   17: ['curves-foreign', ...stage2('20')],
   18: ['shapes-foreign', 'areas-foreign', ...stage2('11', '14', '18', '19', '21', '22', '26')],
   19: ['ofp-example-04', 'annotations-foreign', ...stage2('25', '27', '31', '33')],
@@ -75,7 +75,7 @@ export const WHOLE_FROM: Readonly<Record<string, number>> = {
   'llm-pd-sample-floorplan': 19
 }
 
-export const IMPORT_FIXTURE_COUNT = 147
+export const IMPORT_FIXTURE_COUNT = 148
 export const REJECTION_FIXTURES = ['conformance-reject-missing-version', 'reject-not-json', 'reject-json-array', 'reject-no-version']
 
 export const FORWARD_FIXTURES: Record<number, string[]> = {
@@ -98,7 +98,7 @@ export const FORWARD_FIXTURES: Record<number, string[]> = {
   15: ['wall-folded-inside-neighbour'],
   16: [
     'door-on-plain-line', 'bow-tie-chain', 'two-line-loop', 'plain-lines-head-to-head', 'chain-breaks',
-    'chain-uneven-sides', 'plain-line-zero-length', 'plain-line-dimensions'
+    'chain-uneven-sides', 'plain-line-zero-length', 'plain-line-dimensions', 'wall-endings'
   ],
   17: ['curve-knots', 'curve-uneven-sides'],
   18: [
@@ -110,7 +110,7 @@ export const FORWARD_FIXTURES: Record<number, string[]> = {
   21: ['older-measurement-fields', 'item-gaps', 'unknown-kinds']
 }
 
-export const FORWARD_FIXTURE_COUNT = 59
+export const FORWARD_FIXTURE_COUNT = 60
 
 // Every sample, with the step at which the build converts it whole (before
 // per-check floors).

@@ -4,6 +4,7 @@
 
 import { isDeepStrictEqual } from 'node:util'
 import { check, fail, type Case, type CaseContext, type SuiteContext } from '../lib/case.ts'
+import { ofpKinds } from '../../src/simpledraw/kinds.ts'
 import {
   FORWARD_FIXTURE_COUNT, FORWARD_FIXTURES, IMPORT_COMPARE_STEP, IMPORT_FIXTURE_COUNT, IMPORT_FIXTURES, IMPORT_REPAIRS_STEP,
   LATER_IMPORT_FIXTURES, REJECTION_FIXTURES, SAMPLE_STEPS, WHOLE_FROM
@@ -216,6 +217,21 @@ export default function suite (s: SuiteContext): Case[] {
     }
     for (const f of REJECTION_FIXTURES) check(want.includes(f), `rejection fixture ${f} is not in the table`)
     c.count(got.length)
+  })
+
+  // The LLM-written fixtures hold later kinds, and are compared without them until
+  // they are converted: each is whole from the step of its latest kind.
+  add('registry/import/whole-from', c => {
+    const steps = loadKindSteps(s.root).ofp
+    const inputs = loadRequiredInputs(s.root)
+    const got: Record<string, number> = {}
+    for (const f of IMPORT_FIXTURES['LLM-written']) {
+      const last = Math.max(...ofpKinds(c.readJson(inputs[f].path)).flatMap(e => e.kinds.map(k => steps[k])))
+      check(Number.isInteger(last), `${f} holds a kind with no step`)
+      if (last > IMPORT_COMPARE_STEP) got[f] = last
+      c.count(1)
+    }
+    check(isDeepStrictEqual(got, { ...WHOLE_FROM }), `whole from ${JSON.stringify(got)}, but the table says ${JSON.stringify(WHOLE_FROM)}`)
   })
 
   add('registry/forward/fixture-ids', c => {

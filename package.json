@@ -26,6 +26,7 @@
     "test": "node test/run.ts",
     "test:slow": "node test/run.ts --slow",
     "gate": "node test/gate.ts",
+    "gate:step": "node test/gate-step.ts",
     "test:core": "node test/gate.ts --through 15",
     "scope": "node tools/scope-from-kinds.ts",
     "manifest": "node tools/manifest.ts",

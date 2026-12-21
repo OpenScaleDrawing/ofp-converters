@@ -8,8 +8,9 @@ import { spawnSync } from 'node:child_process'
 import { isDeepStrictEqual } from 'node:util'
 import { check, type Case } from '../lib/case.ts'
 import { BASELINE_PIN, runGate, reviewClass, type ChildResult, type RuleId } from '../lib/gate.ts'
+import { child, commit, editJson, git, gitIn, newRemote, originAt, passingChildren, removeRemotes } from '../lib/gate-repo.ts'
 import { sha256File } from '../lib/manifest.ts'
-import { LAST_STEP, PHASE_C_FROM, type Registry } from '../lib/registry.ts'
+import { LAST_STEP, PHASE_C_FROM, baselineLosses, type Baseline, type Registry } from '../lib/registry.ts'
 import { REPO, remove, tempRoot, write } from '../lib/synthetic.ts'
 
 const N = LAST_STEP
@@ -29,6 +30,7 @@ const REGISTRY: Registry = {
   'llm/files': { from: 12, min: 1, needs: ['llm-a'] },
   'manifest/import': { from: 1 },
   'sample/38/loads': { from: 4 },
+  'k/this-build': { from: 16 },
   'p/later': { from: PHASE_C_FROM }
 }
 const INPUTS = { 'llm-a': { path: 'test/fixtures/llm/llm-a.ofp.json', source: 'a', imageSha256: '0' } }
@@ -42,43 +44,17 @@ const FILES: Record<string, string> = {
   [IMPORT_MANIFEST]: '{}\n',
   [FX]: '{ "repairs": [], "dropped": [], "values": {}, "report": "" }\n',
   'test/fixtures/import/fx/expected.json': '{ "data": {} }\n',
+  'test/fixtures/import/fx/expected.loss-report.txt': 'nothing lost\n',
   [REJ]: '{ "refused": "not JSON", "repairs": [], "dropped": [], "values": {}, "report": "" }\n',
   'test/fixtures/llm/llm-a.ofp.json': '{ "openfloorplan": "0.0.1" }\n',
   [S38]: '{ "data": {} }\n'
-}
-
-function git (root: string, ...args: string[]): string {
-  return gitIn(root, undefined, ...args)
-}
-
-function gitIn (root: string, input: string | undefined, ...args: string[]): string {
-  const r = spawnSync('git', ['-C', root, '-c', 'user.name=gate-test', '-c', 'user.email=gate-test@example.invalid', '-c', 'core.autocrlf=false', ...args], { encoding: 'utf8', input })
-  if (r.status !== 0) throw new Error(`git ${args.join(' ')}: ${r.stderr}`)
-  return r.stdout.trim()
-}
-
-// Bare repositories standing in for the remote; removed after each test.
-const remotes: string[] = []
-
-function newRemote (): string {
-  const bare = tempRoot('gate-origin')
-  remotes.push(bare)
-  git(bare, 'init', '-q', '--bare', '-b', 'main')
-  return bare
-}
-
-// Points the test repository's origin at a fresh remote whose main is `commit`.
-function originMainAt (r: string, commit: string): void {
-  const bare = newRemote()
-  git(r, 'push', '-q', bare, `${commit}:refs/heads/main`)
-  git(r, 'remote', 'set-url', 'origin', bare)
 }
 
 function reviewStatus (root: string): Record<string, unknown> {
   const rs: Record<string, { reviewed: object, loaded?: object }> = {}
   const sha = (rel: string) => sha256File(path.join(root, rel))
   for (const rel of Object.keys(FILES)) {
-    if (rel.endsWith('expected.json') || rel.startsWith('test/fixtures/llm/')) continue
+    if (rel.includes('/expected.') || rel.startsWith('test/fixtures/llm/')) continue
     rs[rel] = { reviewed: { sha256: sha(rel), by: reviewClass(rel), date: '2026-12-15' } }
   }
   rs[FX].loaded = { sha256: sha('test/fixtures/import/fx/expected.json'), date: '2026-12-15' }
@@ -96,13 +72,13 @@ function buildTemplate (): string {
   if (template && fs.existsSync(template)) return template
   const root = tempRoot('gate-template')
   process.once('exit', () => remove(root))
-  git(root, 'init', '-q', '-b', 'main')
+  git(root, 'init', '-q', '--template=', '-b', 'main')
   write(root, 'README.md', 'gate self-test\n')
   git(root, 'add', 'README.md')
   git(root, 'commit', '-q', '-m', 'start')
   const origin = tempRoot('gate-template-origin')
   process.once('exit', () => remove(origin))
-  git(origin, 'init', '-q', '--bare', '-b', 'main')
+  git(origin, 'init', '-q', '--template=', '--bare', '-b', 'main')
   git(root, 'remote', 'add', 'origin', origin)
   git(root, 'push', '-q', 'origin', 'main')
   git(root, 'checkout', '-q', '-b', 'feature')
@@ -126,41 +102,19 @@ function buildTemplate (): string {
   return root
 }
 
-function passingChildren (registry: Registry): { normal: string[], slow: string[] } {
-  const normal: string[] = []
-  const slow: string[] = []
-  for (const [id, e] of Object.entries(registry)) {
-    if (e.from > N) continue
-    ;(e.suite === 'slow' ? slow : normal).push(`PASS ${id}`)
-  }
-  return { normal, slow }
-}
-
 const summary = (passed: number) => `ran=${passed} passed=${passed} failed=0 didnotrun=0 awaiting=0 pending=0`
-
-// The summary line and exit code the runner would give these check lines.
-function child (lines: string[]): ChildResult {
-  const n = (label: string) => lines.filter(l => l.startsWith(`${label} `)).length
-  const [p, f, d, a] = [n('PASS'), n('FAIL'), n('DIDNOTRUN'), n('AWAITING')]
-  const code = f ? 1 : d || p + f === 0 ? 2 : 0
-  return { code, stdout: [...lines, `ran=${p + f} passed=${p} failed=${f} didnotrun=${d} awaiting=${a} pending=0`].join('\n') + '\n' }
-}
 
 interface Scenario {
   change?: (root: string) => void
   children?: (c: { normal: string[], slow: string[] }) => { normal: ChildResult, slow: ChildResult } | void
   git?: string
+  // The step the gate runs through; the last unless given.
+  through?: number
   failing: RuleId[]
-  // Of `failing`, the rules that could not be checked (exit 2 if nothing else failed).
+  // Of `failing`, the rules with nothing found wrong that could not be checked (exit
+  // 2 if nothing else failed).
   didNotRun?: RuleId[]
   printed?: RegExp
-}
-
-function editJson (root: string, rel: string, f: (v: any) => void): void {
-  const p = path.join(root, rel)
-  const v = JSON.parse(fs.readFileSync(p, 'utf8'))
-  f(v)
-  fs.writeFileSync(p, JSON.stringify(v, null, 2) + '\n')
 }
 
 function gateCase (name: string, s: Scenario): Case {
@@ -168,19 +122,20 @@ function gateCase (name: string, s: Scenario): Case {
     id: `harness/gate/${name}`,
     run () {
       const root = tempRoot(`gate-${name}`)
+      const through = s.through ?? N
       try {
         fs.cpSync(buildTemplate(), root, { recursive: true })
         s.change?.(root)
         const registry = JSON.parse(fs.readFileSync(path.join(root, 'test/scope.json'), 'utf8')) as Registry
-        const lines = passingChildren(registry)
+        const lines = passingChildren(registry, through)
         const custom = s.children?.(lines)
         const results = custom ?? { normal: child(lines.normal), slow: child(lines.slow) }
-        const r = runGate({ root, through: N, git: s.git, runChild: slow => (slow ? results.slow : results.normal) })
+        const r = runGate({ root, through, git: s.git, runChild: slow => (slow ? results.slow : results.normal) })
         const failed = r.verdicts.filter(v => !v.ok).map(v => v.rule).sort()
         const want = [...s.failing].sort()
         const dnr = r.verdicts.filter(v => v.didNotRun).map(v => v.rule).sort()
         const wantDnr = [...(s.didNotRun ?? [])].sort()
-        check(r.verdicts.length === 9, `expected 9 rule verdicts, got ${r.verdicts.length}\n${r.output}`)
+        check(r.verdicts.length === 10, `expected 10 rule verdicts, got ${r.verdicts.length}\n${r.output}`)
         check(isDeepStrictEqual(failed, want), `expected rules ${want.join(', ') || 'none'} to fail; got ${failed.join(', ') || 'none'}\n${r.output}`)
         check(isDeepStrictEqual(dnr, wantDnr), `expected rules ${wantDnr.join(', ') || 'none'} not to run; got ${dnr.join(', ') || 'none'}\n${r.output}`)
         const wantExit = want.length === 0 ? 0 : want.length > wantDnr.length ? 1 : 2
@@ -188,7 +143,7 @@ function gateCase (name: string, s: Scenario): Case {
         if (s.printed) check(s.printed.test(r.output), `expected the output to show ${s.printed}\n${r.output}`)
       } finally {
         remove(root)
-        for (const bare of remotes.splice(0)) remove(bare)
+        removeRemotes()
       }
     }
   }
@@ -208,6 +163,13 @@ function editBaselineInLaterCommit (r: string): string {
   git(r, 'add', 'test/scope.baseline.json', 'test/scope.json')
   git(r, 'commit', '-q', '-m', 'drop a check')
   return baselineCommit
+}
+
+// A baseline with a check added, and its registry and pin to match.
+function extendBaseline (r: string, change: (v: any) => void = v => { v.checks['a/three'] = { from: 17 } }): void {
+  editJson(r, 'test/scope.baseline.json', change)
+  editJson(r, 'test/scope.json', v => { Object.assign(v, JSON.parse(fs.readFileSync(path.join(r, 'test/scope.baseline.json'), 'utf8')).checks) })
+  write(r, BASELINE_PIN, sha256File(path.join(r, 'test/scope.baseline.json')) + '\n')
 }
 
 export default function suite (): Case[] {
@@ -234,33 +196,33 @@ export default function suite (): Case[] {
     gateCase('pending-no-pattern', { change: r => editJson(r, 'test/scope.json', v => { v['q/later'] = { from: PHASE_C_FROM } }), failing: ['4'] }),
     gateCase('input-missing', { change: r => fs.rmSync(path.join(r, 'test/fixtures/llm/llm-a.ofp.json')), failing: ['5'] }),
     gateCase('llm-count-short', { change: r => editJson(r, 'test/scope.json', v => { v['llm/files'].min = 2 }), failing: ['5'] }),
-    gateCase('review-hash-mismatch', { change: r => write(r, 'test/expected/a.json', '{ "a": 2 }\n'), failing: ['6'] }),
-    gateCase('files-path-missing', { change: r => fs.rmSync(path.join(r, 'test/expected/a.json')), failing: ['6'] }),
-    gateCase('import-no-load-record', { change: r => editJson(r, 'test/review-status.json', v => { delete v[FX].loaded }), failing: ['6'] }),
-    gateCase('import-load-stale', { change: r => write(r, 'test/fixtures/import/fx/expected.json', '{ "data": { "points": [] } }\n'), failing: ['6'] }),
-    gateCase('rejection-not-refused', { change: r => editJson(r, 'test/review-status.json', v => { v[REJ].loaded.sha256 = 'abc' }), failing: ['6'] }),
-    gateCase('sample-38-no-load', { change: r => editJson(r, 'test/review-status.json', v => { delete v[S38].loaded }), failing: ['6'] }),
+    gateCase('review-hash-mismatch', { change: r => write(r, 'test/expected/a.json', '{ "a": 2 }\n'), failing: ['6a'] }),
+    gateCase('files-path-missing', { change: r => fs.rmSync(path.join(r, 'test/expected/a.json')), failing: ['6a'] }),
+    gateCase('import-no-load-record', { change: r => editJson(r, 'test/review-status.json', v => { delete v[FX].loaded }), failing: ['6b'] }),
+    gateCase('import-load-stale', { change: r => write(r, 'test/fixtures/import/fx/expected.json', '{ "data": { "points": [] } }\n'), failing: ['6b'] }),
+    gateCase('rejection-not-refused', { change: r => editJson(r, 'test/review-status.json', v => { v[REJ].loaded.sha256 = 'abc' }), failing: ['6a', '6b'] }),
+    gateCase('sample-38-no-load', { change: r => editJson(r, 'test/review-status.json', v => { delete v[S38].loaded }), failing: ['6b'] }),
     gateCase('diarmid-record-unsat', {
       change: r => editJson(r, 'test/review-status.json', v => { v[FX].reviewed.date = '2026-12-16' }),
-      failing: [],
+      failing: ['6a'],
       printed: /NOT IN ANY SITTING: test\/fixtures\/import\/fx\/oracle\.json/
     }),
     gateCase('loaded-record-unsat', {
       change: r => editJson(r, 'test/review-status.json', v => { v[S38].loaded.date = '2026-12-16' }),
-      failing: [],
+      failing: ['6a'],
       printed: /NOT IN ANY SITTING: test\/fixtures\/simpledraw\/samples\/38-l-stair-parts\.json \(reviewed by Diarmid, loaded\)/
     }),
     gateCase('import-review-pass-unsat', {
       change: r => editJson(r, 'test/review-status.json', v => { v[FX].reviewed.by = 'review-pass' }),
-      failing: ['6'],
+      failing: ['6a', '6b'],
       printed: /NOT IN ANY SITTING: test\/fixtures\/import\/fx\/oracle\.json \(reviewed by review-pass/
     }),
-    gateCase('by-class-mismatch', { change: r => editJson(r, 'test/review-status.json', v => { v['test/expected/a.json'].reviewed.by = 'Diarmid' }), failing: ['6'] }),
-    gateCase('by-class-import-manifest', { change: r => editJson(r, 'test/review-status.json', v => { v[IMPORT_MANIFEST].reviewed.by = 'Diarmid' }), failing: ['6'] }),
-    gateCase('by-class-case-folder', { change: r => editJson(r, 'test/review-status.json', v => { v[REJ].reviewed.by = 'review-pass' }), failing: ['6'] }),
+    gateCase('by-class-mismatch', { change: r => editJson(r, 'test/review-status.json', v => { v['test/expected/a.json'].reviewed.by = 'Diarmid' }), failing: ['6a'] }),
+    gateCase('by-class-import-manifest', { change: r => editJson(r, 'test/review-status.json', v => { v[IMPORT_MANIFEST].reviewed.by = 'Diarmid' }), failing: ['6a'] }),
+    gateCase('by-class-case-folder', { change: r => editJson(r, 'test/review-status.json', v => { v[REJ].reviewed.by = 'review-pass' }), failing: ['6a', '6b'] }),
     gateCase('withdrawn-fingerprint', {
       change: r => editJson(r, 'test/expected/fingerprints.json', v => { v['w-1'].status = 'withdrawn'; v['w-1'].reason = 'cannot be reproduced' }),
-      failing: ['6']
+      failing: ['6a']
     }),
     gateCase('slow-exit-1', { children: c => withLines(c.normal, c.slow, 1), failing: ['7'] }),
     gateCase('slow-no-summary', { children: c => withLines(c.normal, c.slow, 0, null), failing: ['7'] }),
@@ -274,7 +236,7 @@ export default function suite (): Case[] {
       failing: ['8']
     }),
     gateCase('baseline-tree-differs', { change: r => fs.appendFileSync(path.join(r, 'test/scope.baseline.json'), '\n'), failing: ['8'] }),
-    gateCase('no-git', { git: 'git-not-installed-for-this-test', failing: ['6', '8'], didNotRun: ['8'] }),
+    gateCase('no-git', { git: 'git-not-installed-for-this-test', failing: ['6a', '8'], didNotRun: ['6a', '8'], printed: /\nGATE FAIL: did not run: rules 6a, 8\n/ }),
     gateCase('base-ref-missing', {
       change: r => git(r, 'remote', 'set-url', 'origin', path.join(r, 'no-such-remote')),
       failing: ['8'],
@@ -296,7 +258,7 @@ export default function suite (): Case[] {
     gateCase('base-not-ancestor', {
       change: r => {
         const start = git(r, 'rev-parse', 'main')
-        originMainAt(r, git(r, 'commit-tree', `${start}^{tree}`, '-p', start, '-m', 'elsewhere'))
+        originAt(r, { main: git(r, 'commit-tree', `${start}^{tree}`, '-p', start, '-m', 'elsewhere') })
       },
       failing: ['8'],
       printed: /is not an ancestor of HEAD/
@@ -310,7 +272,7 @@ export default function suite (): Case[] {
         editJson(r, 'test/scope.json', v => { delete v['a/two'] })
         git(r, 'add', 'test/scope.baseline.json', 'test/scope.json')
         git(r, 'commit', '-q', '-m', 'baseline')
-        originMainAt(r, deletion)
+        originAt(r, { main: deletion })
       },
       failing: ['8'],
       printed: /differs from the pinned SHA-256/
@@ -326,10 +288,10 @@ export default function suite (): Case[] {
     }),
     gateCase('baseline-edited-base-moved', {
       change: r => {
-        originMainAt(r, editBaselineInLaterCommit(r))
+        originAt(r, { main: editBaselineInLaterCommit(r) })
       },
       failing: ['8'],
-      printed: /already holds test\/scope\.baseline\.json/
+      printed: /loses what main's holds: a\/two \(from 12\) is gone/
     }),
     gateCase('normal-exit-1-clean-summary', { children: c => ({ normal: { ...child(c.normal), code: 1 }, slow: child(c.slow) }), failing: ['7'] }),
     gateCase('normal-no-summary', { children: c => ({ normal: { code: 0, stdout: c.normal.join('\n') + '\n' }, slow: child(c.slow) }), failing: ['7'] }),
@@ -362,6 +324,151 @@ export default function suite (): Case[] {
         } finally {
           remove(root)
         }
+      }
+    },
+    // A check that did not run is a rule that did not run, not one that failed.
+    gateCase('check-did-not-run', {
+      children: c => ({ normal: child([...c.normal.filter(l => l !== 'PASS a/one'), 'DIDNOTRUN a/one: no fixture']), slow: child(c.slow) }),
+      failing: ['2', '7'],
+      didNotRun: ['2', '7'],
+      printed: /- did not run: DIDNOTRUN a\/one: no fixture\n[\s\S]*\nGATE FAIL: did not run: rules 2, 7\n/
+    }),
+    gateCase('failed-and-did-not-run', {
+      change: r => write(r, 'test/expected/a.json', '{ "a": 2 }\n'),
+      children: c => ({ normal: child([...c.normal.filter(l => l !== 'PASS a/one'), 'AWAITING a/one: needs llm-a']), slow: child(c.slow) }),
+      failing: ['2', '6a'],
+      didNotRun: ['2'],
+      printed: /\nGATE FAIL: rules 6a; did not run: rules 2\n/
+    }),
+    gateCase('review-status-unreadable', { change: r => write(r, 'test/review-status.json', '{'), failing: ['6a', '6b'], didNotRun: ['6a', '6b'] }),
+    // The project owner's part alone fails 6b alone, and says how much is left.
+    gateCase('owner-has-done-nothing', {
+      change: r => {
+        editJson(r, 'test/review-status.json', v => { for (const p of [FX, REJ, S38]) delete v[p] })
+        fs.rmSync(path.join(r, 'test/sittings.json'))
+      },
+      failing: ['6b'],
+      printed: /THE PROJECT OWNER'S: reviews missing 3, out of date 0; loads missing 3, out of date 0\n[\s\S]*\nGATE FAIL: rules 6b\n/
+    }),
+    gateCase('owner-record-no-sittings', { change: r => fs.rmSync(path.join(r, 'test/sittings.json')), failing: ['6a'], printed: /NOT IN ANY SITTING: test\/fixtures\/import\/fx\/oracle\.json/ }),
+    gateCase('sitting-commit-unknown', { change: r => write(r, 'test/sittings.json', { 1: '0'.repeat(40) }), failing: ['6a'], didNotRun: ['6a'] }),
+    gateCase('sitting-not-a-hash', {
+      change: r => {
+        editJson(r, 'test/review-status.json', v => { v[FX].reviewed.date = '2026-12-16' })
+        write(r, 'test/sittings.json', { 1: 'HEAD' })
+        commit(r, 'a sitting nobody held')
+      },
+      failing: ['6a'],
+      printed: /sitting 1: "HEAD" is not a commit's full hash/
+    }),
+    // The files to load are the agents' to make, whether or not one is loaded yet.
+    gateCase('import-no-expected-file', {
+      change: r => {
+        editJson(r, 'test/review-status.json', v => { delete v[FX].loaded })
+        fs.rmSync(path.join(r, 'test/fixtures/import/fx/expected.json'))
+      },
+      failing: ['6a', '6b'],
+      printed: /import fixture fx has no expected\.json/
+    }),
+    gateCase('import-no-expected-report', { change: r => fs.rmSync(path.join(r, 'test/fixtures/import/fx/expected.loss-report.txt')), failing: ['6a'], printed: /import fixture fx has no expected\.loss-report\.txt/ }),
+    // One not whole yet has no file to load, and is named; at the step it is whole, it must.
+    ...([[15, ['6b']], [16, ['6a', '6b']]] as const).map(([through, failing]) => gateCase(`import-not-whole-yet-${through}`, {
+      change: r => {
+        const oracle = 'test/fixtures/import/llm-own-sketch-2/oracle.json'
+        write(r, oracle, '{ "repairs": [] }\n')
+        editJson(r, 'test/scope.json', v => { v['import/llm-own-sketch-2/compare'] = { from: 13, files: [oracle] } })
+      },
+      through,
+      failing: [...failing],
+      printed: through === 15 ? /NOT FROZEN until step 16, when every kind it holds is converted: import fixture llm-own-sketch-2/ : /import fixture llm-own-sketch-2 has no expected\.json/
+    })),
+    // Main holds a baseline, from an earlier build.
+    gateCase('main-baseline-kept', {
+      change: r => originAt(r, { main: git(r, 'rev-parse', 'HEAD') }),
+      failing: [],
+      printed: /rule 8 baseline commit: none on this branch; it is main's/
+    }),
+    gateCase('main-baseline-edited-uncommitted', {
+      change: r => {
+        originAt(r, { main: git(r, 'rev-parse', 'HEAD') })
+        extendBaseline(r)
+      },
+      failing: ['8'],
+      printed: /differs from main's \([0-9a-f]{12}\), and no commit changes it/
+    }),
+    gateCase('main-baseline-extended', {
+      change: r => {
+        originAt(r, { main: git(r, 'rev-parse', 'HEAD') })
+        extendBaseline(r, v => { v.checks['k/this-build'].from = 17; v.phaseC = ['p/*', 'q/*'] })
+        commit(r, 'extend the baseline')
+      },
+      failing: [],
+      printed: /rule 8 CHANGED from main's baseline: k\/this-build: \{"from":16\} → \{"from":17\}\nrule 8 CHANGED from main's baseline: phaseC: 1 patterns → 2/
+    }),
+    gateCase('main-baseline-loses-a-check', {
+      change: r => {
+        originAt(r, { main: git(r, 'rev-parse', 'HEAD') })
+        editJson(r, 'test/scope.json', v => { delete v['a/two'] })
+        extendBaseline(r, v => { delete v.checks['a/two'] })
+        commit(r, 'write the baseline without one')
+      },
+      failing: ['8'],
+      printed: /loses what main's holds: a\/two \(from 12\) is gone/
+    }),
+    gateCase('main-baseline-extended-pin-old', {
+      change: r => {
+        originAt(r, { main: git(r, 'rev-parse', 'HEAD') })
+        const pin = fs.readFileSync(path.join(r, BASELINE_PIN), 'utf8')
+        extendBaseline(r)
+        write(r, BASELINE_PIN, pin)
+        commit(r, 'extend the baseline')
+      },
+      failing: ['8'],
+      printed: /differs from the pinned SHA-256/
+    }),
+    gateCase('main-baseline-extended-twice', {
+      change: r => {
+        originAt(r, { main: git(r, 'rev-parse', 'HEAD') })
+        extendBaseline(r)
+        commit(r, 'extend the baseline')
+        extendBaseline(r, v => { v.checks['a/four'] = { from: 17 } })
+        commit(r, 'extend it again')
+      },
+      failing: ['8'],
+      printed: /touched again by [0-9a-f]{12} extend it again/
+    }),
+    {
+      // Each way a baseline can give up what main's holds is a loss; a change to an
+      // entry of this build's own steps is only named.
+      id: 'harness/gate/baseline-losses',
+      run (c) {
+        const mains: Baseline = {
+          checks: { 'c/kept': { from: 12, min: 2, files: ['f'], needs: ['in-1'] }, 'o/own': { from: 16, min: 2, files: ['f'] } },
+          inputs: { 'in-1': { path: 'p', source: 's', imageSha256: '0' } },
+          phaseC: ['p/*']
+        }
+        const losses = (f: (b: Baseline) => void): ReturnType<typeof baselineLosses> => { const b = structuredClone(mains); f(b); return baselineLosses(mains, b) }
+        const same = losses(() => {})
+        check(same.losses.length === 0 && same.changes.length === 0, `the same baseline: ${JSON.stringify(same)}`)
+        const bad: [string, (b: Baseline) => void][] = [
+          ['gone', b => { delete b.checks['c/kept'] }],
+          ['later, with a reason', b => { b.checks['c/kept'].from = 13; b.checks['c/kept'].deferred = 'needs the arrangement stage, built later' }],
+          ['min lowered, with a reason', b => { b.checks['c/kept'].min = 1; b.checks['c/kept'].minReason = 'one image was withdrawn by its owner' }],
+          ['min gone', b => { delete b.checks['c/kept'].min }],
+          ['files path gone', b => { b.checks['c/kept'].files = [] }],
+          ['need gained', b => { b.checks['c/kept'].needs = ['in-1', 'in-2'] }],
+          ['input gone', b => { b.inputs = {} }],
+          ['input from another source', b => { b.inputs['in-1'].source = 'x' }]
+        ]
+        for (const [what, f] of bad) { check(losses(f).losses.length === 1, `${what}: ${JSON.stringify(losses(f))}`); c.count(1) }
+        const fine: [string, (b: Baseline) => void, number][] = [
+          ['added', b => { b.checks['n/new'] = { from: 17 } }, 0],
+          ['earlier', b => { b.checks['c/kept'].from = 11 }, 1],
+          ['this build\'s own, gone', b => { delete b.checks['o/own'] }, 1],
+          ['this build\'s own, later, min and files dropped', b => { b.checks['o/own'] = { from: 18 } }, 1],
+          ['phase C list emptied', b => { b.phaseC = [] }, 1]
+        ]
+        for (const [what, f, n] of fine) { const r = losses(f); check(r.losses.length === 0 && r.changes.length === n, `${what}: ${JSON.stringify(r)}`); c.count(1) }
       }
     },
     gateCase('id-in-two-lines', { children: c => withLines([...c.normal, 'PASS a/one'], c.slow), failing: ['2'] })
