@@ -3,7 +3,7 @@
 
 import { isDeepStrictEqual } from 'node:util'
 import { check, type Case } from '../lib/case.ts'
-import { BASELINE_RULES, type Registry, type RequiredInputs } from '../lib/registry.ts'
+import { BASELINE_RULES, PHASE_C_FROM, type Registry, type RequiredInputs } from '../lib/registry.ts'
 import { runChecks } from '../lib/runner.ts'
 import { makeRoot, remove, repoModule, write } from '../lib/synthetic.ts'
 
@@ -12,7 +12,7 @@ const RULE_IDS = BASELINE_RULES.map(r => `registry/baseline/${r}`)
 function base (): { scope: Registry, inputs: RequiredInputs, phaseC: string[] } {
   const scope: Registry = {
     'x/core': { from: 3, min: 2, needs: ['in-1'], files: ['test/expected/x.json'] },
-    'p/one': { from: 16 }
+    'p/one': { from: PHASE_C_FROM }
   }
   for (const id of RULE_IDS) scope[id] = { from: 1 }
   return {
@@ -65,9 +65,9 @@ export default function suite (): Case[] {
     baselineCase('needs-added', b => { b.scope['x/core'].needs = ['in-1', 'in-2'] }, ['needs-not-added']),
     baselineCase('files-path-removed', b => { b.scope['x/core'].files = [] }, ['files-kept']),
     baselineCase('input-removed', b => { delete b.inputs['in-1'] }, ['inputs-kept']),
-    baselineCase('from-16-no-pattern', b => { b.scope['x/core'].from = 16; b.scope['x/core'].deferred = 'waits for the next build' }, ['phase-c-boundary']),
-    baselineCase('pattern-from-12', b => { b.scope['p/one'].from = 12 }, ['phase-c-boundary']),
-    baselineCase('added-from-16', b => { b.scope['p/new'] = { from: 16 } }, ['added-from']),
+    baselineCase('from-16-no-pattern', b => { b.scope['x/core'].from = PHASE_C_FROM; b.scope['x/core'].deferred = 'waits for the next build' }, ['phase-c-boundary']),
+    baselineCase('pattern-from-12', b => { b.scope['p/one'].from = PHASE_C_FROM - 1 }, ['phase-c-boundary']),
+    baselineCase('added-from-16', b => { b.scope['p/new'] = { from: PHASE_C_FROM } }, ['added-from']),
     baselineCase('deferred-with-reason', b => { b.scope['x/core'].from = 5; b.scope['x/core'].deferred = 'needs the arrangement stage, built later' }, []),
     baselineCase('deferred-reason-too-short', b => { b.scope['x/core'].from = 5; b.scope['x/core'].deferred = '.' }, ['from-deferred']),
     baselineCase('deferred-reason-path', b => { b.scope['x/core'].from = 5; b.scope['x/core'].deferred = 'see claude/plans/the-plan.md for why' }, ['from-deferred']),

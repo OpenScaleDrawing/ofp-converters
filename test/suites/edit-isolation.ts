@@ -7,7 +7,7 @@
 
 import { check, fail, type Case, type SuiteContext } from '../lib/case.ts'
 import { exporting, samplePaths } from '../lib/convert.ts'
-import { CORE_SAMPLE_STEPS } from '../lib/fixture-ids.ts'
+import { SAMPLE_STEPS } from '../lib/fixture-ids.ts'
 import { ELEMENT_DEFS } from '../../src/ofp/checks.ts'
 import { importOfp } from '../../src/simpledraw/import/index.ts'
 import { clone, isJsonObject, jsonEqual, type Json, type JsonObject } from '../../src/util/json.ts'
@@ -47,7 +47,7 @@ function madeBy (el: JsonObject): string[] {
 export default function suite (s: SuiteContext): Case[] {
   const cases: Case[] = []
   for (const [n, rel] of samplePaths(s.root)) {
-    if (!Object.hasOwn(CORE_SAMPLE_STEPS, n) || n === '34' || n === '35') continue
+    if (!Object.hasOwn(SAMPLE_STEPS, n) || n === '34' || n === '35') continue
     cases.push({
       id: `sample/${n}/edit-isolation`,
       run (c) {

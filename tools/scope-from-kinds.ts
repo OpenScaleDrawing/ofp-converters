@@ -33,8 +33,8 @@ export const FLOORS: Record<string, number> = {
 // Import fixtures: repairs are compared from step 12, whole files from step 13.
 export const IMPORT_REPAIRS_FROM = 12
 export const IMPORT_COMPARE_FROM = 13
-// Where the build's core ends: samples whole by then have expected core values.
-export const CORE_LAST_STEP = 15
+// Samples whole by this step have expected core values: all of them.
+export const CORE_LAST_STEP = 22
 
 // Samples with drawing-order cases (`test/expected/stacking.json`).
 export const STACKING_SAMPLES = ['15', '17', '26', '29', '31', '32', '36']

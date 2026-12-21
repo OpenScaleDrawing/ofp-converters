@@ -2,8 +2,10 @@
 // comes into scope. The registry must hold exactly these; a fixture found to be
 // needed later is added as a new check, never by renaming or dropping one here.
 
+const stage2 = (...ns: string[]): string[] => ns.map(n => `stage2-${n}`)
+
 export const IMPORT_FIXTURES: Record<string, string[]> = {
-  'OFP examples': ['ofp-example-01', 'ofp-example-02', 'ofp-example-03'],
+  'OFP examples': ['ofp-example-01', 'ofp-example-02', 'ofp-example-03', 'ofp-example-04'],
   conformance: [
     'reject-missing-version', 'repair-dangling-default-view', 'repair-dangling-wall', 'repair-duplicate-id',
     'repair-element-missing-property', 'repair-id-characters', 'repair-stair-from-not-landing',
@@ -37,14 +39,43 @@ export const IMPORT_FIXTURES: Record<string, string[]> = {
   // Cases no SimpleDraw file can build: a landing within or outside the
   // stair-pattern tolerance of the flight before it.
   'stair pattern': ['stair-pattern-00005', 'stair-pattern-005'],
-  'stage 2, stripped': ['01', '02', '03', '04', '06', '07', '08', '09', '10', '12', '13', '15', '16', '17', '29', '32', '34', '35', '36'].map(n => `stage2-${n}`),
+  'stage 2, stripped': stage2(...Array.from({ length: 37 }, (_, i) => String(i + 1).padStart(2, '0'))),
+  'kinds beyond the core': [
+    'free-dimensions-and-polylines', 'curves-foreign', 'shapes-foreign', 'areas-foreign', 'annotations-foreign',
+    'images-foreign', 'stairs-foreign', 'separator-dimension'
+  ],
   'LLM-written': [
     'llm-cc-beverley-hills-8-61', 'llm-cc0-30by35-home-plan', 'llm-cc0-gosschalk-house-sketch',
     'llm-pd-sample-floorplan', 'llm-cc-tva-rum-och-kok-1970', 'llm-own-sketch-2'
   ]
 }
 
-export const IMPORT_FIXTURE_COUNT = 120
+// The step at which each later import fixture comes into scope, repairs and whole
+// file together, because its kinds are converted there; every other one's repairs
+// are compared from IMPORT_REPAIRS_STEP and its whole file from IMPORT_COMPARE_STEP.
+export const LATER_IMPORT_FIXTURES: Record<number, string[]> = {
+  16: ['free-dimensions-and-polylines', ...stage2('05', '23', '28')],
+  17: ['curves-foreign', ...stage2('20')],
+  18: ['shapes-foreign', 'areas-foreign', ...stage2('11', '14', '18', '19', '21', '22', '26')],
+  19: ['ofp-example-04', 'annotations-foreign', ...stage2('25', '27', '31', '33')],
+  20: ['images-foreign', ...stage2('24', '30', '37')],
+  21: ['stairs-foreign', 'separator-dimension']
+}
+export const IMPORT_REPAIRS_STEP = 12
+export const IMPORT_COMPARE_STEP = 13
+
+// Import fixtures whose compare check is in scope before every kind they hold is
+// converted, with the step at which they are whole. Until then the check compares
+// what is converted, and there is no whole file to freeze.
+export const WHOLE_FROM: Readonly<Record<string, number>> = {
+  'llm-own-sketch-2': 16,
+  'llm-cc0-30by35-home-plan': 16,
+  'llm-cc0-gosschalk-house-sketch': 16,
+  'llm-cc-tva-rum-och-kok-1970': 18,
+  'llm-pd-sample-floorplan': 19
+}
+
+export const IMPORT_FIXTURE_COUNT = 147
 export const REJECTION_FIXTURES = ['conformance-reject-missing-version', 'reject-not-json', 'reject-json-array', 'reject-no-version']
 
 export const FORWARD_FIXTURES: Record<number, string[]> = {
@@ -64,18 +95,36 @@ export const FORWARD_FIXTURES: Record<number, string[]> = {
     'chaining-0005', 'chaining-002', 'riser-equality-1e-6', 'text-on-stair'
   ],
   11: ['overlap-touching', 'overlap-1mm'],
-  15: ['wall-folded-inside-neighbour']
+  15: ['wall-folded-inside-neighbour'],
+  16: [
+    'door-on-plain-line', 'bow-tie-chain', 'two-line-loop', 'plain-lines-head-to-head', 'chain-breaks',
+    'chain-uneven-sides', 'plain-line-zero-length', 'plain-line-dimensions'
+  ],
+  17: ['curve-knots', 'curve-uneven-sides'],
+  18: [
+    'v1-circle-no-outline-position', 'outline-collapses', 'texts-on-shapes', 'arc-whole-turns', 'shape-tokens',
+    'order-shapes', 'grid-no-inner-lines'
+  ],
+  19: ['annotation-defaults', 'scale-bar-units'],
+  20: ['image-no-image-id', 'image-fits', 'image-odd-id', 'legacy-ellipses'],
+  21: ['older-measurement-fields', 'item-gaps', 'unknown-kinds']
 }
 
-export const FORWARD_FIXTURE_COUNT = 33
+export const FORWARD_FIXTURE_COUNT = 59
 
-// The samples the core build converts whole, with the step at which each becomes
-// whole (before per-check floors).
-export const CORE_SAMPLE_STEPS: Record<string, number> = {
+// Every sample, with the step at which the build converts it whole (before
+// per-check floors).
+export const SAMPLE_STEPS: Record<string, number> = {
   '01': 6, '02': 6, '03': 6, '04': 6,
   '06': 7, '07': 7, '08': 7, '09': 7, '10': 7,
   13: 8, 15: 8, 17: 8,
   32: 10, 38: 10,
   29: 11, 36: 11,
-  34: 4, 35: 4
+  34: 4, 35: 4,
+  '05': 16, 19: 16, 28: 16,
+  20: 17,
+  11: 18, 12: 18, 14: 18, 18: 18, 21: 18, 22: 18, 26: 18,
+  16: 19, 25: 19, 27: 19, 31: 19, 33: 19,
+  24: 20, 30: 20, 37: 20,
+  23: 21
 }

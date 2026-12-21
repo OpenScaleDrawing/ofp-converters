@@ -31,10 +31,15 @@ export interface Baseline {
   phaseC: string[]
 }
 
-// The last step of this build; a check added after the baseline may not be later.
-export const LAST_STEP = 15
-// The first step that belongs to the next build (phase C).
-export const PHASE_C_FROM = 16
+// The first and last steps of this build. The steps before it built the core, and
+// main's baseline holds their checks. A check added after the baseline may not be
+// later than the last.
+export const FIRST_STEP = 16
+export const LAST_STEP = 22
+// The first step that would belong to a next build, whose checks would have to
+// match a pattern in test/phase-c.json. No next build is planned, so the list is
+// empty and no check may be that late.
+export const PHASE_C_FROM = 23
 export const MAX_STEP = 22
 
 export const PATHS = {

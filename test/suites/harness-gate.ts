@@ -9,10 +9,10 @@ import { isDeepStrictEqual } from 'node:util'
 import { check, type Case } from '../lib/case.ts'
 import { BASELINE_PIN, runGate, reviewClass, type ChildResult, type RuleId } from '../lib/gate.ts'
 import { sha256File } from '../lib/manifest.ts'
-import type { Registry } from '../lib/registry.ts'
+import { LAST_STEP, PHASE_C_FROM, type Registry } from '../lib/registry.ts'
 import { REPO, remove, tempRoot, write } from '../lib/synthetic.ts'
 
-const N = 15
+const N = LAST_STEP
 const FX = 'test/fixtures/import/fx/oracle.json'
 const REJ = 'test/fixtures/import/rej/oracle.json'
 const S38 = 'test/fixtures/simpledraw/samples/38-l-stair-parts.json'
@@ -29,7 +29,7 @@ const REGISTRY: Registry = {
   'llm/files': { from: 12, min: 1, needs: ['llm-a'] },
   'manifest/import': { from: 1 },
   'sample/38/loads': { from: 4 },
-  'p/later': { from: 16 }
+  'p/later': { from: PHASE_C_FROM }
 }
 const INPUTS = { 'llm-a': { path: 'test/fixtures/llm/llm-a.ofp.json', source: 'a', imageSha256: '0' } }
 
@@ -216,10 +216,10 @@ export default function suite (): Case[] {
       failing: [],
       printed: /baseline SHA-256: ([0-9a-f]{64})\nrule 8 pinned baseline SHA-256 \(test\/baseline\.sha256\): \1\nrule 8 base: origin refs\/heads\/main = [0-9a-f]{40}\nrule 8 merge base: [0-9a-f]{40}\nrule 8 baseline commit: [0-9a-f]{40} baseline\nrule 8 baseline SHA-256 in that commit: \1\n[\s\S]*SITTING 1: [0-9a-f]{12} .* sitting 1 records; \d+ records first appear in it/
     }),
-    gateCase('build-step-behind', { change: r => write(r, 'test/build-step.json', { step: 14 }), failing: ['1'] }),
+    gateCase('build-step-behind', { change: r => write(r, 'test/build-step.json', { step: N - 1 }), failing: ['1'] }),
     gateCase('failing-case', { children: c => withLines([...c.normal.filter(l => l !== 'PASS a/one'), 'FAIL a/one: no'], c.slow), failing: ['2', '7'] }),
     gateCase('from-moved-beyond', {
-      change: r => editJson(r, 'test/scope.json', v => { v['a/two'] = { from: 16, deferred: 'waits for the next build' } }),
+      change: r => editJson(r, 'test/scope.json', v => { v['a/two'] = { from: PHASE_C_FROM, deferred: 'waits for the next build' } }),
       failing: ['3', '4']
     }),
     gateCase('deferral-within', {
@@ -231,7 +231,7 @@ export default function suite (): Case[] {
       change: r => editJson(r, 'test/scope.json', v => { v['llm/files'].min = 0; v['llm/files'].minReason = 'one image withdrawn' }),
       failing: ['3b']
     }),
-    gateCase('pending-no-pattern', { change: r => editJson(r, 'test/scope.json', v => { v['q/later'] = { from: 16 } }), failing: ['4'] }),
+    gateCase('pending-no-pattern', { change: r => editJson(r, 'test/scope.json', v => { v['q/later'] = { from: PHASE_C_FROM } }), failing: ['4'] }),
     gateCase('input-missing', { change: r => fs.rmSync(path.join(r, 'test/fixtures/llm/llm-a.ofp.json')), failing: ['5'] }),
     gateCase('llm-count-short', { change: r => editJson(r, 'test/scope.json', v => { v['llm/files'].min = 2 }), failing: ['5'] }),
     gateCase('review-hash-mismatch', { change: r => write(r, 'test/expected/a.json', '{ "a": 2 }\n'), failing: ['6'] }),

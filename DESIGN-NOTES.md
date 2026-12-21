@@ -6,11 +6,12 @@ maintainer needs before changing the thing it describes.
 ## Words used in the code
 
 - **Build step** (or just *step*): the converter is built in numbered steps, 1 to
-  15 for the first release, and `test/build-step.json` says which step the code
-  has reached. Every check names the step from which it must pass (`from`).
-- **Phase C**: the kinds of element the first release does not convert. Their
-  checks are registered with steps 16 to 22 and stay pending; `test/phase-c.json`
-  lists their id patterns.
+  15 for the core and 16 to 22 for every other kind, and `test/build-step.json`
+  says which step the code has reached. Every check names the step from which it
+  must pass (`from`); one from a later step is pending.
+- **Phase C**: a next build, whose checks would be registered with steps after this
+  one's last and match an id pattern in `test/phase-c.json`. While the core was
+  built, steps 16 to 22 were that. None is planned now, so the list is empty.
 - **Stage 2 outputs** (`test/fixtures/stage2/`): OFP files written by an LLM from
   the sample drawings before this converter existed. They are a second opinion
   with known errors, compared with the converter's output in both directions.
@@ -89,17 +90,17 @@ about a file. Everything else in the registry is written by hand.
 `test/scope.baseline.json` is the registry, the external inputs and the phase C
 patterns as first committed, in a commit of their own, and never edited on the
 branch. Its rules stop a check leaving scope silently: a check the baseline binds
-(baseline `from` ≤ 15) cannot be removed, cannot move later without a `deferred`
+(baseline `from` ≤ 22) cannot be removed, cannot move later without a `deferred`
 reason, cannot lower its `min` without a `minReason`, cannot gain a `needs` and
 cannot lose a `files` path. Reasons must be complete in themselves, since the
 repo's readers cannot see where the decision was made: at least 20 letters or
 digits, and no reference to something outside the repo (a workspace path, a task
 number, a review finding id). The check is a lint; a reason is still read in review.
 
-`test/phase-c.json` lists the id patterns that belong to the next build. An entry
-has `from` ≥ 16 if and only if it matches one, so a check of this build entered
+`test/phase-c.json` lists the id patterns that belong to a next build. An entry
+has `from` ≥ 23 if and only if it matches one, so a check of this build entered
 with a later step fails at once, and a later build's check cannot be pulled in
-early.
+early. The list is empty while no next build is planned.
 
 ## Fixture manifests
 

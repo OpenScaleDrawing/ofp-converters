@@ -7,7 +7,7 @@
 import { check, DidNotRun, fail, type Case, type CaseContext, type SuiteContext } from '../lib/case.ts'
 import { samplePaths } from '../lib/convert.ts'
 import { exportDifferences, importDifferences, type Difference } from '../../tools/compare-stage2.ts'
-import { CORE_SAMPLE_STEPS } from '../lib/fixture-ids.ts'
+import { SAMPLE_STEPS } from '../lib/fixture-ids.ts'
 import { isJsonObject } from '../../src/util/json.ts'
 
 export const DIFFERENCES_PATH = 'test/expected/stage2-differences.json'
@@ -41,7 +41,7 @@ export default function suite (s: SuiteContext): Case[] {
   for (const [n] of samplePaths(s.root)) {
     if (n === '38') continue
     // Stage 2's output of a core sample, stripped and imported, against the sample.
-    if (Object.hasOwn(CORE_SAMPLE_STEPS, n)) {
+    if (Object.hasOwn(SAMPLE_STEPS, n)) {
       cases.push({ id: `sample/${n}/stage2-import`, run (c) { explainedAgainst(c, n, 'import', importDifferences(s.root, n)) } })
     }
     cases.push({
