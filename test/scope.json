@@ -1355,12 +1355,12 @@
   },
   "fuzz/export": {
     "from": 22,
-    "min": 800,
+    "min": 1000,
     "suite": "slow"
   },
   "fuzz/import": {
     "from": 22,
-    "min": 800,
+    "min": 1000,
     "suite": "slow"
   },
   "harness/baseline/added-from-16": {
