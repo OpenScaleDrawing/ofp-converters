@@ -1852,6 +1852,10 @@
     "from": 20,
     "min": 4
   },
+  "images/bounds": {
+    "from": 20,
+    "min": 2
+  },
   "images/drawn-size": {
     "from": 20,
     "min": 8
@@ -1868,6 +1872,10 @@
     "from": 20,
     "min": 150
   },
+  "images/opacity": {
+    "from": 20,
+    "min": 5
+  },
   "images/pictures-taken": {
     "from": 20,
     "min": 11
@@ -1878,7 +1886,7 @@
   },
   "images/sources": {
     "from": 20,
-    "min": 19
+    "min": 21
   },
   "import-kinds/attachment-dropped-moved": {
     "from": 12

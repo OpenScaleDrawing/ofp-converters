@@ -174,6 +174,34 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
+      // Below 1 an image is faded, which other tools do not draw; 1 says what no value says;
+      // and what SimpleDraw makes of any other value nobody has said.
+      id: 'images/opacity',
+      run (c) {
+        const cases: [Json, 'faded images' | typeof CATCH_ALL | undefined][] = [[0.5, 'faded images'], [0, 'faded images'], [1, undefined], [2, CATCH_ALL], ['0.5', CATCH_ALL]]
+        const items = cases.map(([opacity], k) => image(`i-Opacity${String(k).padStart(3, '0')}`, k, 3 * k, 0, 1, 1, { opacity }))
+        const r = roundTrip('opacity', drawing({ items }))
+        cases.forEach(([opacity, key], k) => {
+          const under = ['faded images', CATCH_ALL].filter(x => r.kept[x]?.includes(items[k].id as string))
+          check(show(under) === show(key === undefined ? [] : [key]), `an opacity of ${show(opacity)} is under ${show(under)}`)
+          c.count(1)
+        })
+      }
+    },
+    {
+      // A drawing with no view is centred on what is drawn of it: an image SimpleDraw can
+      // show, and not one that is lost.
+      id: 'images/bounds',
+      run (c) {
+        for (const [src, x] of [[`assets/${uuid(1)}.png`, -8], ['assets/plan.png', 0]] as const) {
+          const r = importOfp({ openfloorplan: '0.0.1', shapes: [{ id: 'line', kind: 'polyline', points: [[-2, -1], [2, 1]] }], images: [{ id: 'far', src, position: [17, 0], width: 2, height: 2 }] })
+          if (!r.ok) fail(`the import failed: ${r.reason}`)
+          check(r.notes.canvas.move[0] === x, `with ${src} it is moved by ${show(r.notes.canvas.move)}`)
+          c.count(1)
+        }
+      }
+    },
+    {
       // A background image is behind everything, and joins nothing drawn on it into one
       // group; two of them are drawn the smaller frame in front, whatever OFP would do.
       id: 'images/background',
@@ -206,7 +234,7 @@ export default function suite (s: SuiteContext): Case[] {
       // A label on an image is attached to it, moves with it, and keeps its tokens.
       id: 'images/labels',
       run (c) {
-        const file = drawing({ items: [image('i-Labelled01', 1, 2, 1, 3, 2, { aspectRatio: 1 })], texts: [text('t-OnImage001', 2.5, -0.5, 'Site plan {w}', attached('i-Labelled01', 0.5, -1.5))] })
+        const file = drawing({ items: [image('i-Labelled01', 1, 2, 1, 3, 2, { aspectRatio: 1 })], texts: [text('t-OnImage001', 2.5, -0.5, 'Site plan {w}', { ...attached('i-Labelled01', 0.5, -1.5), highlighted: true })] })
         const r = roundTrip('a label on an image', file)
         check(show(withId(listIn(r.ofp, 'labels'), 't-OnImage001').attachment) === show({ element: 'i-Labelled01', offset: [0.5, -1.5] }), show(listIn(r.ofp, 'labels')))
         c.count(1)
@@ -214,7 +242,7 @@ export default function suite (s: SuiteContext): Case[] {
         listIn(doc, 'images')[0].position = [5, 5]
         const moved = importOfp(doc)
         const t = withId(dataOf(fileOf(moved), 'texts'), 't-OnImage001')
-        check(t.x === 5.5 && t.y === 3.5 && t.content === 'Site plan {w}' && show(reported(moved)['changed-by-another-tool']) === show(['i-Labelled01']), `moved: ${show(t)}, ${show(reported(moved))}`)
+        check(t.x === 5.5 && t.y === 3.5 && t.content === 'Site plan {w}' && t.highlighted === true && show(reported(moved)['changed-by-another-tool']) === show(['i-Labelled01']), `moved: ${show(t)}, ${show(reported(moved))}`)
         c.count(1)
         const gone = clone(r.ofp)
         listIn(gone, 'images')[0].src = 'https://example.org/a.png'
@@ -232,7 +260,8 @@ export default function suite (s: SuiteContext): Case[] {
         const STORE = 'https://services.simpledraw.app/images/'
         const cases: [string, string | undefined, string | undefined][] = [
           [`${STORE}${id}`, id, undefined], [`${STORE}any-Id_9`, 'any-Id_9', undefined], [`assets/${id}.png`, id, 'image-assets'], [`assets/${id}.gif`, id, 'image-assets'],
-          ...[`${STORE}${id}/thumbnail`, `${STORE}${id}?x=1`, STORE, `${STORE}${id}\n`, `http://services.simpledraw.app/images/${id}`, `assets/${id.toUpperCase().replace('8', 'A')}.png`, `assets/${id}`, `assets/../assets/${id}.png`, `assets/sub/${id}.png`,
+          // Other tools name files by UUID too, but the store's are of version 4.
+          ...[`assets/${id.replace('-4000-', '-1000-')}.png`, `assets/${id.replace('-8000-', '-c000-')}.png`, `${STORE}${id}/thumbnail`, `${STORE}${id}?x=1`, STORE, `${STORE}${id}\n`, `http://services.simpledraw.app/images/${id}`, `assets/${id.toUpperCase().replace('8', 'A')}.png`, `assets/${id}`, `assets/../assets/${id}.png`, `assets/sub/${id}.png`,
             `./assets/${id}.png`, `ASSETS/${id}.png`, 'assets/plan.png', 'data:image/png;base64,AAAA', `images/${id}.png`, `C:\\${id}.png`].map((src): [string, undefined, string] => [src, undefined, 'image-outside'])
         ]
         for (const [src, want, key] of cases) {

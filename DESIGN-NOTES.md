@@ -114,7 +114,7 @@ does not pass. For the samples they come from the independently written core val
 | `annotations/scale-divisions` | a bar: one in each of five units, one of 7 ft, one of 0.07 m |
 | `package/round-trip`, `package/picture-replaced`, `we/4`, `images/sample-pictures` | a picture |
 | `images/mixed-drawings` | a drawing made up |
-| `images/pictures-taken`, `images/drawn-size` | an image |
+| `images/pictures-taken`, `images/drawn-size`, `images/opacity`, `images/bounds` | an image |
 | `images/sources` | a form of `src` |
 | `images/background`, `images/labels`, `images/evidence` | a thing asserted of a file: a stacking, an edit, a state of the package |
 | `package/hostile` | an archive |
