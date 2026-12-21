@@ -1248,8 +1248,9 @@ the converter already holds: SimpleDraw's, as the converter models it
 `joinedWalls` over the walls converted, which is what an OFP reader draws once the
 join is gone. The model mitres an end, or cuts it square where the mitre runs too
 far, where exactly two lines share its point, or where it is one of exactly two wall
-ends at one place that share no point, which SimpleDraw's pictures show cut the same
-way; it takes every other end as square, a T included. At each end of a
+ends at one place that share no point; it takes every other end as square, a T
+included. SimpleDraw's pictures show such a pair of separate points mitred, and notched
+head to head; that it falls back to square ends as a shared point's does is assumed. At each end of a
 converted wall that the converter joins (a corner or a T, stated on either wall) to a
 wall kept whole:
 

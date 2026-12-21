@@ -112,7 +112,7 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
   // Each carries its track's length fields, which its wall then does not.
   const joined = joinedWalls(converted.filter(c => c.list === 'walls').map(c => c.core))
   // Under best effort: the ends of converted walls joined to a wall that does not
-  // convert, where SimpleDraw's outline as the converter models it (`joins.body`)
+  // convert, where SimpleDraw's outline as the converter models it (`joins.body`, `apart`)
   // and OFP's differ.
   const moved = options.bestEffort === true ? endsMovedAtHeld(converted, converting, joins, joined) : new Map<string, { outline: boolean, faces: Set<string> }>()
   for (const [id, m] of moved) {
@@ -298,7 +298,7 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
 
 // The converted walls joined to a wall that does not convert (a corner or a T,
 // stated on either wall) at an end where SimpleDraw's outline of the whole file as
-// the converter models it (`joins.body`) and OFP's of the walls converted differ by
+// the converter models it (`joins.body`, `apart`) and OFP's of the walls converted differ by
 // more than LENGTH_EPSILON:
 // by wall id, whether the outline's corners there differ, and which faces ('left',
 // 'right') a dimension measures to a different end. The centre line never moves.

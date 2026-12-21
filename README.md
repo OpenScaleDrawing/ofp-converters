@@ -65,7 +65,9 @@ version's limits refuse), `value` (a value the converter cannot carry), or
 this version does not convert is converted as far as it goes instead of refused.
 Those elements, and what depends on them, are kept whole in the file's SimpleDraw
 extension, so SimpleDraw gets them back, and the report lists each once ("… kept
-whole for SimpleDraw: this converter does not convert … yet"). A wall joined to a
+whole for SimpleDraw: this converter does not convert … yet"). That holds for the file as written:
+if another tool changes a converted wall next to one kept whole, the import can drop
+the kept wall, or join the edited wall to another it touches. The report says so. A wall joined to a
 wall kept whole has that join left out of the OFP file, so where that changes how its
 end is drawn the report lists the wall, and any dimension of it that then measures a
 different length, in a section of their own ("Changed where a join to a wall kept
