@@ -239,6 +239,25 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
+      // Two shapes whose residues name one line: the first has it, the second's is not
+      // applied. And two dimensions with one id, the first SimpleDraw's own: its line gets
+      // its track back, and the other is a line of its own, reported.
+      id: 'lines/claimed-twice',
+      run (c) {
+        const shape = (id: string, y: number): JsonObject => ({ id, kind: 'polyline', points: [[0, y], [2, y], [2, y + 2]], style: { width: 0.1 } })
+        const named = (id: string, y: number): JsonObject => ({ ...shape(id, y), extensions: { simpledraw: { fp: fingerprint('shape', shape(id, y)), ids: [id, 'l-TwiceNamed', `p-Twice${y}000a`, `p-Twice${y}000b`, `p-Twice${y}000c`] } } })
+        const r = importOfp({ openfloorplan: '0.0.1', shapes: [named('l-TwiceFirst', 0), named('l-TwiceOther', 5)] })
+        check(show(reported(r)['not-restored']) === show(['l-TwiceOther']), show(reported(r)))
+        check(dataOf(fileOf(r), 'lines').length === 4, `${dataOf(fileOf(r), 'lines').length} lines, not 4`)
+        const d = clone(exporting(measured(), 'the measured lines').ofp)
+        d.dimensions = [...listIn(d, 'dimensions'), { id: ON_FIRST, from: [20, 0], to: [22, 0] }]
+        const two = importOfp(d)
+        check(show(reported(two)['dimension-free']) === show([ON_FIRST]) && lineOf(fileOf(two), FIRST).showSecondaryLength === 'always', show(reported(two)))
+        check(dataOf(fileOf(two), 'lines').length === 4, `${dataOf(fileOf(two), 'lines').length} lines, not the three and the other dimension's`)
+        c.count(2)
+      }
+    },
+    {
       // A separator that has a wall's id: its own connections name its own ends, so the
       // wall's corner the file does not state is still joined; one that names the wall by
       // its `to` names the wall's end, which is then not joined.

@@ -219,6 +219,18 @@
   "control-a/sample-24": {
     "from": 20
   },
+  "curves/drawing-order": {
+    "from": 17
+  },
+  "curves/on-a-level": {
+    "from": 17
+  },
+  "curves/points-on-a-circle": {
+    "from": 17
+  },
+  "curves/shared-points": {
+    "from": 17
+  },
   "defaults/empty-arrays": {
     "from": 2,
     "min": 20
@@ -537,19 +549,16 @@
     "from": 16
   },
   "forward/chain-breaks/report": {
-    "from": 17,
+    "from": 16,
     "files": [
       "test/expected/reports/forward/chain-breaks.txt"
-    ],
-    "deferred": "One of its chains has a curve through a shared point, and curves convert at step 17."
+    ]
   },
   "forward/chain-breaks/round-trip": {
-    "from": 17,
-    "deferred": "One of its chains has a curve through a shared point, and curves convert at step 17."
+    "from": 16
   },
   "forward/chain-breaks/validation": {
-    "from": 17,
-    "deferred": "One of its chains has a curve through a shared point, and curves convert at step 17."
+    "from": 16
   },
   "forward/chain-uneven-sides/report": {
     "from": 16,
@@ -3665,6 +3674,9 @@
   },
   "limits/polygon-points": {
     "from": 15
+  },
+  "lines/claimed-twice": {
+    "from": 16
   },
   "lines/offset-points-without-neighbour": {
     "from": 16

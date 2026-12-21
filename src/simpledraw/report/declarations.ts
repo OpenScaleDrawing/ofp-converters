@@ -23,6 +23,7 @@ import { roundAngle } from '../../util/round.ts'
 import { isElementArray } from '../load.ts'
 import { atNegativePosition, minLeaves, windowInset } from '../sections/openings.ts'
 import { widthOf } from '../sections/walls.ts'
+import { curveWidth, widthsDiffer } from '../sections/curves.ts'
 import { HOOD_MAX_BASE, PRIMARY_SLOT, UNIT_MIN_HEIGHT, chairsOf, drawnAtFixedHeight, drawnDifferently, mayBeSlot, unitCoreHeight } from '../sections/items.ts'
 import { ITEM_DEFAULT_TOLERANCE, LENGTH_EPSILON } from '../constants.ts'
 import { footprintOf, sameFootprint, treadsOf } from '../sections/stairs.ts'
@@ -473,8 +474,9 @@ export const DECLARATIONS: readonly Declaration[] = [
     hasEnding(e) ? kind('line ends') : notListed(NOT_READ)), 'line ends'),
   row('line/measure-to-line', when(e => isPlainLine(e) && keyIs(e, 'measureToLine'), notListed('it changes only interval and gap figures, which the measurement figures kind tests'))),
   row('curve/smoothing', when(e => isCurve(e) && keyIs(e, 'smoothing'), notListed(SAME_ENCODING))),
+  // Even widths: none, or a total below the least a curve is drawn at, which core holds.
   row('curve/widths', when(e => isCurve(e) && keyIs(e, 'outsideWidth', 'insideWidth'), e =>
-    !jsonEqual(attrOf(e.loaded, 'outsideWidth'), attrOf(e.loaded, 'insideWidth')) ? kind('centred curves') : sameValue(e) ? notListed(SAME_VALUE) : undefined), 'centred curves'),
+    widthsDiffer(e.loaded) ? kind('centred curves') : e.rebuilt !== undefined && Math.abs(curveWidth(e.loaded) - curveWidth(e.rebuilt)) <= LENGTH_EPSILON ? notListed(SAME_VALUE) : undefined), 'centred curves'),
 
   // Doors and windows.
   row('opening/not-read', when(e => isLineItem(e) && (keyIs(e, 'width') && e.path[0] === 'itemAttributes'), notListed(NOT_READ))),

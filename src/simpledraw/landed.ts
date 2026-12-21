@@ -12,8 +12,8 @@ import { stairParts } from './sections/stairs.ts'
 import { onlyAsLines } from './sections/lines.ts'
 import { isZeroLength } from './sections/walls.ts'
 
-export const LANDED_SIMPLEDRAW: ReadonlySet<string> = new Set(['point', 'wall', 'text', 'opening-on-zero-length-wall', 'door', 'window', 'item', 'text-attached', 'text-reference', 'staircase', 'wall-dimension', 'line', 'line-dimension', 'opening-on-line'])
-export const LANDED_OFP: ReadonlySet<string> = new Set(['view', 'level', 'wall', 'opening', 'label', 'item', 'worktop', 'label-attached', 'stair', 'dimension-of', 'dimension-free', 'separator', 'room', 'floor-opening', 'shape-polyline'])
+export const LANDED_SIMPLEDRAW: ReadonlySet<string> = new Set(['point', 'wall', 'text', 'opening-on-zero-length-wall', 'door', 'window', 'item', 'text-attached', 'text-reference', 'staircase', 'wall-dimension', 'line', 'line-dimension', 'opening-on-line', 'curve'])
+export const LANDED_OFP: ReadonlySet<string> = new Set(['view', 'level', 'wall', 'opening', 'label', 'item', 'worktop', 'label-attached', 'stair', 'dimension-of', 'dimension-free', 'separator', 'room', 'floor-opening', 'shape-polyline', 'shape-curve'])
 
 // The SimpleDraw kinds in a file that this build does not convert, each once, in
 // the order first met.

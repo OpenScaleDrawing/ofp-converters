@@ -107,6 +107,9 @@ export const ROOM_NAME_EM = 0.2
 // The size (m) of the text naming the type of an OFP item SimpleDraw has no type
 // for, drawn on the outline that stands in for it.
 export const ITEM_TYPE_LABEL_SIZE = 0.1
+// A curve is compared with other elements, and its area taken, as straight pieces no
+// further than this (m) from it.
+export const CURVE_FLATNESS = 0.001
 // Two curves differ visibly when sampled points are further apart than this (m),
 // sampling each span at CURVE_SAMPLES points.
 export const CURVE_HANDLE_TOLERANCE = 0.001

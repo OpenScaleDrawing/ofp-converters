@@ -15,11 +15,12 @@
 import { isJsonObject, type Json, type JsonObject } from '../util/json.ts'
 import { add, cross, leftOf, scale, sub, unit, type Vec } from '../util/geometry.ts'
 import { cosDeg, cosRad, roundTo, sinDeg, sinRad } from '../util/round.ts'
-import { ANGLE_EPSILON, FILL_DEPTH, LENGTH_EPSILON, MITRE_FALLBACK_RATIO, OVERLAP_AREA, SIZE_DEPTH, SWING_ARC_STEPS, TEXT_WIDTH_EM } from './constants.ts'
+import { ANGLE_EPSILON, CURVE_FLATNESS, FILL_DEPTH, LENGTH_EPSILON, MITRE_FALLBACK_RATIO, OVERLAP_AREA, SIZE_DEPTH, SWING_ARC_STEPS, TEXT_WIDTH_EM } from './constants.ts'
 import { joinedWalls, type JoinedWall } from './sections/faces.ts'
 import { longestLine } from './sections/text.ts'
 import { wallColour, widthOf } from './sections/walls.ts'
 import { ofpColour } from './colour.ts'
+import { curveWidth, flattened } from './sections/curves.ts'
 import { ELEMENT_ARRAYS } from './load.ts'
 
 // OFP's bands, back to front.
@@ -196,9 +197,10 @@ export function strokePieces (points: readonly Vec[], closed: boolean, width: nu
   return pieces
 }
 
-// The line a polyline or polygon runs along; a polyline that ends where it starts is
+// The line a polyline, polygon or curve runs along, a curve as straight pieces; a polyline that ends where it starts is
 // joined there only when it is closed.
 function strokePath (core: JsonObject): { points: Vec[], closed: boolean } {
+  if (core.kind === 'curve') return { points: flattened(core, CURVE_FLATNESS), closed: core.closed === true }
   const points = ((core.kind === 'polygon' ? core.outer : core.points) as Json[] | undefined ?? []).filter(isPoint)
   return { points, closed: core.kind === 'polygon' }
 }
@@ -267,10 +269,10 @@ export function drawnOf (sources: readonly DrawnSource[], walls: readonly Json[]
       const hairline = size === 0 && isPoint(s.core.start) && isPoint(s.core.end) ? { hairlines: [[s.core.start, s.core.end]] as [Vec, Vec][] } : {}
       out.push({ ...base, pieces: triangles(j.body), layer: sd.displayLayer === 'front' ? FRONT : BACK, size, dark, hue, colour: wallColour(sd) ?? '#000000', ...hairline })
     } else if (s.list === 'shapes') {
-      // A chain of plain lines, all of one style.
+      // A curve, or a chain of plain lines, all of one style.
       const { points, closed } = strokePath(s.core)
       const { dark, hue } = rank(sd.color)
-      const size = widthOf(sd.outsideWidth) + widthOf(sd.insideWidth)
+      const size = sd.type === 'curve' ? curveWidth(sd) : widthOf(sd.outsideWidth) + widthOf(sd.insideWidth)
       const line = { ...base, layer: sd.displayLayer === 'front' ? FRONT : BACK, size, dark, hue, colour: ofpColour(sd.color) ?? '#000000' }
       const segments = points.map((p, k): [Vec, Vec] => [p, points[(k + 1) % points.length]]).slice(0, closed ? undefined : -1)
       if (size > 0) out.push({ ...line, pieces: strokePieces(points, closed, size) })
@@ -493,11 +495,14 @@ const orderOf = (d: Drawn): number => {
   const st = d.core.stacking
   return isJsonObject(st) && isNumber(st.order) ? st.order : 0
 }
-// OFP's plan area, to 0.001 m²: an item's width by depth, what a polygon encloses,
-// filled or not, and 0 for every other element here.
+// OFP's plan area, to 0.001 m²: an item's width by depth, what a polygon or a closed
+// curve encloses, filled or not, and 0 for every other element here.
 function ofpArea (x: { list: string, core: JsonObject }): number {
   if (x.list === 'items' && isNumber(x.core.width) && isNumber(x.core.depth)) return roundTo(x.core.width * x.core.depth, 3)
-  if (x.list === 'shapes' && x.core.kind === 'polygon' && Array.isArray(x.core.outer)) return roundTo(Math.abs(area(x.core.outer.filter(isPoint))), 3)
+  if (x.list === 'shapes') {
+    const { points, closed } = strokePath(x.core)
+    return closed ? roundTo(Math.abs(area(points)), 3) : 0
+  }
   return 0
 }
 

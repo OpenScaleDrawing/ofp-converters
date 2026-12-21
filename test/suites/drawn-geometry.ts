@@ -122,7 +122,14 @@ const UNDRAWN: ReadonlySet<string> = new Set([
   // Two lines over one another, which it gives as neither one band nor two.
   'two-line-loop#l-loopTAtoB1',
   // Lines that meet a line of no length, whose way of joining nobody has said.
-  'plain-line-zero-length#l-neighbour1', 'plain-line-zero-length#l-neighbour2', 'plain-line-zero-length#l-neighbour4'
+  'plain-line-zero-length#l-neighbour1', 'plain-line-zero-length#l-neighbour2', 'plain-line-zero-length#l-neighbour4',
+  // A side with no width beside one that has some; an arrowhead, under which nobody has
+  // said where the line stops; lines one of which is cut square where they meet; and a
+  // corner a curve runs through.
+  'chain-breaks#l-sideSplitA', 'chain-breaks#l-sideSplitB', 'chain-breaks#l-startArrwB', 'chain-breaks#l-oneSquareA', 'chain-breaks#l-knotOnPntA',
+  // Curves with uneven sides, which core draws centred, as the report lists; and one with
+  // no width stored.
+  'curve-uneven-sides#c-unevenOpen', 'curve-uneven-sides#c-leftOnly01', 'curve-uneven-sides#c-unevenClsd', 'curve-uneven-sides#c-noWidths01'
 ])
 
 // What the export's report lists as drawn differently, and is: a run of lines whose

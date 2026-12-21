@@ -14,7 +14,7 @@ import { CanonicalError, canonicalJson } from '../util/jcs.ts'
 import { NotJsonError, clone, isJsonObject, type Json, type JsonObject } from '../util/json.ts'
 import { notFinite, parsePointer } from '../util/pointer.ts'
 import { fileResidue } from './file-residue.ts'
-import { hasForm, PREFIX_OF } from './import/ids.ts'
+import { hasForm, prefixOf } from './import/ids.ts'
 import { importOfp } from './import/index.ts'
 import { notesProblems } from './import/notes.ts'
 import { readOfp } from './import/read.ts'
@@ -296,7 +296,7 @@ export function residues (fw: Forward, header: JsonObject, target: JsonObject, v
     // A dimension's id is never a SimpleDraw id, so it needs no fingerprint to keep it.
     // An opening SimpleDraw draws otherwise than its core says keeps one too: it is
     // the only evidence, read back, that what it draws is SimpleDraw's own.
-    const keep = c.evidence === true || c.measures !== undefined || (c.list !== 'dimensions' && ((c.list === 'openings' && coreHeadAboveWall(c.core)) || !(Object.hasOwn(PREFIX_OF, c.list) && hasForm(id, PREFIX_OF[c.list]))))
+    const keep = c.evidence === true || c.measures !== undefined || (c.list !== 'dimensions' && ((c.list === 'openings' && coreHeadAboveWall(c.core)) || !hasForm(id, prefixOf(c.list, c.core))))
     const otherwise = !keep && isEmpty(e, c.names) && c.list === 'openings' && drawnOtherwise(c.core)
     if (isEmpty(e, c.names) && !keep && !otherwise) return
     let fp: string

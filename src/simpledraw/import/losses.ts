@@ -5,6 +5,7 @@
 
 import { isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
 import { heightNotDrawn, mirrors, sdTypeOf, UNIT_MIN_HEIGHT, UNIT_TYPES, unitHeightBack } from '../sections/items.ts'
+import { drawnElsewhere } from '../sections/curves.ts'
 import { wallHeight } from './repair.ts'
 
 const isNumber = (v: Json | undefined): v is number => typeof v === 'number' && Number.isFinite(v)
@@ -80,9 +81,10 @@ function stair (el: JsonObject): string[] {
   return [...out, ...styled(el)]
 }
 
-// A polygon written as lines keeps its outline only. A fill on any other outline
-// draws nothing in OFP.
+// A polygon written as lines keeps its outline only, and a curve its points. A fill on
+// any other outline draws nothing in OFP.
 function shape (el: JsonObject): string[] {
+  if (el.kind === 'curve') return [...(drawnElsewhere(el) ? ['curve-handles'] : []), ...(el.closed === true && isJsonObject(el.style) && Object.hasOwn(el.style, 'fill') ? ['curve-fill'] : [])]
   if (el.kind !== 'polygon') return []
   const out = isJsonObject(el.style) && Object.hasOwn(el.style, 'fill') ? ['shape-fill'] : []
   return Array.isArray(el.holes) && el.holes.length > 0 ? [...out, 'shape-holes'] : out

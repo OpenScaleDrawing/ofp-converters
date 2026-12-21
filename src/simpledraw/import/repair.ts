@@ -697,14 +697,17 @@ class Repairer {
     return changed
   }
 
-  // Walls and separators whose ends are the same point, and polylines and dimensions
-  // whose points all are.
+  // Walls and separators whose ends are the same point, and polylines, curves and
+  // dimensions whose points all are.
   zeroLength (): boolean {
     let changed = false
     const pointsOf: Record<string, (el: JsonObject) => Json[]> = {
       walls: el => [el.start, el.end],
       separators: el => [el.start, el.end],
-      shapes: el => (el.kind === 'polyline' && Array.isArray(el.points) ? el.points : []),
+      shapes: el => {
+        const points = Array.isArray(el.points) ? el.points : []
+        return el.kind === 'polyline' ? points : el.kind === 'curve' ? points.map(p => (isJsonObject(p) ? p.at : null)) : []
+      },
       dimensions: el => (el.of === undefined ? [el.from, el.to] : [])
     }
     for (const [list, of] of Object.entries(pointsOf)) {

@@ -14,6 +14,7 @@ import { ANGLE_EPSILON, JOIN_LIMIT, LENGTH_EPSILON, LEVEL_GAP, LEVEL_LABEL_SIZE,
 import { MAX_CANVAS } from '../load.ts'
 import { landedOfpElements } from '../landed.ts'
 import { Grid, tDistance, tReach, type THost } from '../sections/joins.ts'
+import { curveExtremes } from '../sections/curves.ts'
 import { clean, landingHeight, stairParts } from '../sections/stairs.ts'
 import { widthOf } from '../sections/walls.ts'
 
@@ -718,7 +719,8 @@ function rect (c: Vec, d: Vec, w: number, l: number): Vec[] {
 
 // What an element draws, as points whose box is its bounds: a wall's body, a
 // separator's ends, a room's text, an outline's ring, an item's footprint, a
-// label's position, a staircase's parts, a polyline's or polygon's points, the ends of
+// label's position, a staircase's parts, a polyline's or polygon's points, a curve's
+// furthest, the ends of
 // a dimension between two points. Openings, and dimensions of a wall, are drawn on
 // their walls.
 function drawnPoints (doc: JsonObject, list: string, el: JsonObject): Vec[] {
@@ -733,6 +735,7 @@ function drawnPoints (doc: JsonObject, list: string, el: JsonObject): Vec[] {
     case 'separators': return [el.start, el.end].filter(isPoint)
     case 'dimensions': return [el.from, el.to].filter(isPoint)
     case 'shapes': {
+      if (el.kind === 'curve') return curveExtremes(el)
       const outline = el.kind === 'polyline' ? el.points : el.kind === 'polygon' ? el.outer : undefined
       return Array.isArray(outline) ? outline.filter(isPoint) : []
     }
@@ -766,7 +769,8 @@ const DRAWING_LAYER = ['shapes', 'labels', 'dimensions', 'images', 'compasses', 
 
 // Every absolute position an element holds, moved by `o`.
 function translate (el: JsonObject, o: Vec): void {
-  const at = (v: Json | undefined): Json | undefined => (isPoint(v) ? [clean(v[0] + o[0]), clean(v[1] + o[1])] : v)
+  // A curve's points hold their place under `at`, beside handles, which do not move.
+  const at = (v: Json | undefined): Json | undefined => (isPoint(v) ? [clean(v[0] + o[0]), clean(v[1] + o[1])] : isJsonObject(v) && isPoint(v.at) ? { ...v, at: at(v.at)! } : v)
   const ring = (r: Json | undefined): Json | undefined => (Array.isArray(r) ? r.map(at) as Json : r)
   for (const k of ['start', 'end', 'point', 'position', 'from', 'to', 'center']) if (isPoint(el[k])) el[k] = at(el[k])!
   for (const k of ['points', 'outer']) if (Array.isArray(el[k])) el[k] = ring(el[k])!

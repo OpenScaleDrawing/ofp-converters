@@ -17,6 +17,7 @@ import { referenced, tokenContext } from './sections/tokens.ts'
 import { arrowsOff, atNegativePosition, belowLeastHeight, forwardOpening, hasCoreForm, headAboveWall, hostOf, leafClamped, openingContext, overhangs } from './sections/openings.ts'
 import { coordsOf, forwardWall, isPlainLine, isWallLine, lineIsZeroLength, pointsById } from './sections/walls.ts'
 import { lineChains, outlineOf, strokeListed } from './sections/lines.ts'
+import { forwardCurve, isPointCurve, knotsAt, widthsDiffer } from './sections/curves.ts'
 import { UNIT_TYPES, drawnDifferently, forwardItem, hasCoreForm as itemHasCoreForm, itemContext, itemListed } from './sections/items.ts'
 import { forwardWorktops } from './sections/worktops.ts'
 import { forwardStairs, partOf, stairHasCoreForm, stairListed, type Part } from './sections/stairs.ts'
@@ -49,7 +50,7 @@ export interface Converted {
 // The SimpleDraw elements a converted element stands for, besides the points it uses:
 // every part of a staircase, every line of a chain.
 export const standsFor = (c: Converted): string[] =>
-  c.list === 'stairs' ? c.sdIds : c.list === 'shapes' ? c.sdIds.slice(0, outlineOf(c.core, c.names).lines) : c.sdIds.slice(0, 1)
+  c.list === 'stairs' ? c.sdIds : c.list === 'shapes' && c.core.kind !== 'curve' ? c.sdIds.slice(0, outlineOf(c.core, c.names).lines) : c.sdIds.slice(0, 1)
 
 export interface Forward {
   converted: Converted[]
@@ -98,7 +99,14 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
     if (zero && include('lines', l)) zeroLength.add(l.id as string)
     else for (const k of ['start', 'end']) if (typeof l[k] === 'string') usedElsewhere.add(l[k] as string)
   }
-  for (const c of arr(view, 'curves')) for (const k of Array.isArray(c.points) ? c.points : []) if (typeof k === 'string') usedElsewhere.add(k)
+  // So are curves of no length.
+  const pointCurves = new Map<string, readonly string[]>()
+  for (const c of arr(view, 'curves')) {
+    const knots = knotsAt(c, id => coordsOf(points.get(id)))
+    if (knots !== undefined && isPointCurve(knots) && include('curves', c)) pointCurves.set(c.id as string, knots.ids)
+    else for (const k of Array.isArray(c.points) ? c.points : []) if (typeof k === 'string') usedElsewhere.add(k)
+  }
+  const inPointCurves = new Set([...pointCurves.values()].flat())
 
   // The walls that convert, known before any is converted: a T is stated on the
   // wall that ends there, and its host can come later in the file.
@@ -207,6 +215,15 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
       }
     }
     if (onDimensions.size > 0) shape.carries = tokens => !(tokens.length > 1 && onDimensions.get(tokens[0])?.has(tokens[1]) === true)
+  }
+
+  for (const curve of arr(view, 'curves')) {
+    const id = curve.id as string
+    const knots = knotsAt(curve, p => coordsOf(points.get(p)))
+    if (knots === undefined || pointCurves.has(id) || !include('curves', curve)) continue
+    converted.push({ list: 'shapes', core: forwardCurve(curve, knots), sdIds: [id, ...knots.ids], names: knots.ids })
+    for (const k of strokeListed(curve)) count(k, id)
+    if (widthsDiffer(curve)) count('centred curves', id)
   }
 
   // Doors and windows on the walls converted. One whose values OFP cannot hold (a
@@ -318,7 +335,7 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
 
   for (const id of stack(converted, view)) count('drawing order', id)
 
-  // Held whole: points no line or curve uses, lines of no length, the points only
+  // Held whole: points no line or curve uses, lines and curves of no length, the points only
   // they use, the doors and windows on them and on plain lines (an OFP opening is in a
   // wall), doors and windows with no core form, texts of no size, and items with no core
   // form; as the file holds them.
@@ -328,8 +345,9 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
   for (const list of ELEMENT_ARRAYS) {
     for (const el of arr(lv.target, list)) {
       const id = el.id as string
-      const keep = (list === 'points' && ((freeIds.has(id) && include('points', el)) || (!usedElsewhere.has(id) && arr(view, 'lines').some(l => zeroLength.has(l.id as string) && (l.start === id || l.end === id))))) ||
+      const keep = (list === 'points' && ((freeIds.has(id) && include('points', el)) || (!usedElsewhere.has(id) && include('points', el) && inPointCurves.has(id)) || (!usedElsewhere.has(id) && arr(view, 'lines').some(l => zeroLength.has(l.id as string) && (l.start === id || l.end === id))))) ||
         (list === 'lines' && zeroLength.has(id)) ||
+        (list === 'curves' && pointCurves.has(id)) ||
         (list === 'lineItems' && ((typeof el.line === 'string' && zeroLength.has(el.line)) || onPlain.has(id) || noForm.has(id))) ||
         (list === 'texts' && noSize.has(id)) ||
         (list === 'items' && noItemForm.has(id))
@@ -388,7 +406,7 @@ function stack (converted: Converted[], view: JsonObject): string[] {
     if (!['walls', 'openings', 'items', 'stairs', 'labels', 'shapes'].includes(c.list)) return
     const sd = c.sdIds.filter(id => places.has(id)).map(id => places.get(id)!)
     // A chain of lines has the place of whichever of its members comes first.
-    const own = c.list === 'shapes' ? sd.filter(p => p.el.type === 'line').reduce((a, b) => (b.place < a.place ? b : a)) : places.get(c.core.id as string) ?? sd[0]
+    const own = c.list === 'shapes' ? sd.filter(p => p.el.type !== 'point').reduce((a, b) => (b.place < a.place ? b : a)) : places.get(c.core.id as string) ?? sd[0]
     if (own === undefined) return
     const parts = c.list === 'stairs' ? sd.filter(p => p.el.type === 'item') : [own]
     sources.push({ list: c.list, index, core: c.core, sd: parts.map(p => p.el), place: own.place, places: parts.map(p => p.place) })

@@ -1,0 +1,460 @@
+{
+  "repairs": [],
+  "dropped": [],
+  "values": {
+    "p-ldAW7srA-_": {
+      "/type": "point",
+      "/x": -7,
+      "/y": 5,
+      "/draft": false
+    },
+    "p-Rrd2KqUb8z": {
+      "/type": "point",
+      "/x": -5,
+      "/y": 4,
+      "/draft": false
+    },
+    "c-cNPDXhLrnH": {
+      "/type": "curve",
+      "/points": [
+        "p-ldAW7srA-_",
+        "p-Rrd2KqUb8z"
+      ],
+      "/draft": false,
+      "/outsideWidth": 0.005,
+      "/insideWidth": 0.005,
+      "/displayLayer": "front",
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/smoothing": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      }
+    },
+    "p-SjPzl7ts7X": {
+      "/type": "point",
+      "/x": -3,
+      "/y": 4,
+      "/draft": false
+    },
+    "p-sa7fZ5lG_W": {
+      "/type": "point",
+      "/x": -2,
+      "/y": 5,
+      "/draft": false
+    },
+    "p-ntzcwMjMt9": {
+      "/type": "point",
+      "/x": -1,
+      "/y": 4,
+      "/draft": false
+    },
+    "c-FRXU2Ma-ly": {
+      "/type": "curve",
+      "/points": [
+        "p-SjPzl7ts7X",
+        "p-sa7fZ5lG_W",
+        "p-ntzcwMjMt9"
+      ],
+      "/draft": false,
+      "/outsideWidth": 0.02,
+      "/insideWidth": 0.02,
+      "/displayLayer": "front",
+      "/smoothing": 1,
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      }
+    },
+    "p-cp3QyH9q6L": {
+      "/type": "point",
+      "/x": 1,
+      "/y": 4,
+      "/draft": false
+    },
+    "p-Nvsjc_FJdN": {
+      "/type": "point",
+      "/x": 3,
+      "/y": 5,
+      "/draft": false
+    },
+    "c-En0sL--Zsk": {
+      "/type": "curve",
+      "/points": [
+        "p-cp3QyH9q6L",
+        "p-Nvsjc_FJdN",
+        "p-cp3QyH9q6L"
+      ],
+      "/draft": false,
+      "/outsideWidth": 0.005,
+      "/insideWidth": 0.005,
+      "/displayLayer": "front",
+      "/smoothing": 1,
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      }
+    },
+    "p-8-sr2v0BZ9": {
+      "/type": "point",
+      "/x": -7,
+      "/y": 0,
+      "/draft": false
+    },
+    "p-nZr5v1WpUN": {
+      "/type": "point",
+      "/x": -5,
+      "/y": 2,
+      "/draft": false
+    },
+    "p-6SmgZnbjBb": {
+      "/type": "point",
+      "/x": -3,
+      "/y": 1,
+      "/draft": false
+    },
+    "p-srJT0gjb-u": {
+      "/type": "point",
+      "/x": -2,
+      "/y": 2,
+      "/draft": false
+    },
+    "c-XPEQMMPQNZ": {
+      "/type": "curve",
+      "/points": [
+        "p-8-sr2v0BZ9",
+        "p-nZr5v1WpUN",
+        "p-6SmgZnbjBb",
+        "p-srJT0gjb-u"
+      ],
+      "/draft": false,
+      "/outsideWidth": 0.005,
+      "/insideWidth": 0.005,
+      "/displayLayer": "front",
+      "/color": "#aa00aa",
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/smoothing": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      }
+    },
+    "p-ts883Od5C_": {
+      "/type": "point",
+      "/x": 0,
+      "/y": 0,
+      "/draft": false
+    },
+    "p-K1W8dDmCEr": {
+      "/type": "point",
+      "/x": 3,
+      "/y": 1,
+      "/draft": false
+    },
+    "c-1o0w-00z6L": {
+      "/type": "curve",
+      "/points": [
+        "p-ts883Od5C_",
+        "p-K1W8dDmCEr"
+      ],
+      "/draft": false,
+      "/outsideWidth": 0.01,
+      "/insideWidth": 0.01,
+      "/displayLayer": "front",
+      "/strokeStyle": "dotted",
+      "/color": {
+        "absent": true
+      },
+      "/smoothing": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      }
+    },
+    "p-RFx58pQKVJ": {
+      "/type": "point",
+      "/x": 5,
+      "/y": 0,
+      "/draft": false
+    },
+    "p-GzQ74Yg1Da": {
+      "/type": "point",
+      "/x": 7,
+      "/y": 0.5,
+      "/draft": false
+    },
+    "p-jOxCKb0XDv": {
+      "/type": "point",
+      "/x": 6.5,
+      "/y": 2,
+      "/draft": false
+    },
+    "p-l2XPDtVR-a": {
+      "/type": "point",
+      "/x": 5,
+      "/y": 1.5,
+      "/draft": false
+    },
+    "c-1tGMr8DgRc": {
+      "/type": "curve",
+      "/points": [
+        "p-RFx58pQKVJ",
+        "p-GzQ74Yg1Da",
+        "p-jOxCKb0XDv",
+        "p-l2XPDtVR-a",
+        "p-RFx58pQKVJ"
+      ],
+      "/draft": false,
+      "/outsideWidth": 0.01,
+      "/insideWidth": 0.01,
+      "/displayLayer": "front",
+      "/color": "#336633",
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/smoothing": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      }
+    },
+    "p-TkIw5iGyaZ": {
+      "/type": "point",
+      "/x": -7,
+      "/y": -3,
+      "/draft": false
+    },
+    "p-ggzgSA3rdO": {
+      "/type": "point",
+      "/x": -5,
+      "/y": -2,
+      "/draft": false
+    },
+    "p-JphiOihhq0": {
+      "/type": "point",
+      "/x": -5,
+      "/y": -2,
+      "/draft": false
+    },
+    "p-_ZK4hvmB9j": {
+      "/type": "point",
+      "/x": -3,
+      "/y": -3,
+      "/draft": false
+    },
+    "c-8-W0wadLcL": {
+      "/type": "curve",
+      "/points": [
+        "p-TkIw5iGyaZ",
+        "p-ggzgSA3rdO",
+        "p-JphiOihhq0",
+        "p-_ZK4hvmB9j"
+      ],
+      "/draft": false,
+      "/outsideWidth": 0.005,
+      "/insideWidth": 0.005,
+      "/displayLayer": "front",
+      "/smoothing": 1,
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      }
+    },
+    "t-df7BjBxwHw": {
+      "/type": "text",
+      "/x": {
+        "approx": 1.5,
+        "tol": 5e-05
+      },
+      "/y": {
+        "approx": -1.0639167095,
+        "tol": 5e-05
+      },
+      "/content": "on-other",
+      "/fontSize": {
+        "approx": 0.1166915894,
+        "tol": 1e-09
+      },
+      "/angle": 0,
+      "/color": "#000000",
+      "/draft": false,
+      "/reference": {
+        "absent": true
+      },
+      "/attachment": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      }
+    },
+    "t-jcMRdmc7h7": {
+      "/type": "text",
+      "/x": {
+        "approx": 2.5,
+        "tol": 5e-05
+      },
+      "/y": {
+        "approx": 3.5,
+        "tol": 5e-05
+      },
+      "/content": "on-closed-2",
+      "/fontSize": {
+        "approx": 0.1154951616,
+        "tol": 1e-09
+      },
+      "/angle": 0,
+      "/color": "#000000",
+      "/draft": false,
+      "/reference": {
+        "absent": true
+      },
+      "/attachment": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      }
+    }
+  },
+  "move": [
+    0,
+    0
+  ],
+  "canvas": [
+    16,
+    12
+  ],
+  "report": "Canvas taken from the file's sheet view\n\nRepaired\n  Nothing.\n\nLost\n  1 curve whose handles SimpleDraw does not keep: it draws its own curve through the points\n      other-handles\n  1 closed curve with a fill, which SimpleDraw does not fill\n      closed-filled\n  2 labels attached to something SimpleDraw cannot attach text to: the attachment\n      on-other\n      on-closed-2\n  The sheet view's id\n\nChanged to fit SimpleDraw\n  Nothing.\n"
+}

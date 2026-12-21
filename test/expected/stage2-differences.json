@@ -1337,6 +1337,34 @@
     "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the body: sanitarywareColor, white by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
   },
   {
+    "sample": "20",
+    "direction": "export",
+    "element": "c-MBZVTn6Si-",
+    "field": "points",
+    "reason": "mapping 6 (handles from SimpleDraw's own tangents: along the circle through each point and its neighbours, scaled by 1 - smoothing); stage 2 worked them out as Catmull-Rom tangents, scorecard rows 112 and 113"
+  },
+  {
+    "sample": "20",
+    "direction": "export",
+    "element": "c-KtvjWc8ZxH",
+    "field": "points",
+    "reason": "mapping 6 (handles from SimpleDraw's own tangents: along the circle through each point and its neighbours, scaled by 1 - smoothing); stage 2 worked them out as Catmull-Rom tangents, scorecard rows 112 and 113"
+  },
+  {
+    "sample": "20",
+    "direction": "export",
+    "element": "c-9Pz_fHHwfs",
+    "field": "points",
+    "reason": "mapping 6 (handles from SimpleDraw's own tangents: along the circle through each point and its neighbours, scaled by 1 - smoothing); stage 2 worked them out as Catmull-Rom tangents, scorecard rows 112 and 113"
+  },
+  {
+    "sample": "20",
+    "direction": "export",
+    "element": "c-ZAddDgimA1",
+    "field": "points",
+    "reason": "mapping 6 (an open curve of two points is drawn straight, so it has no handles); stage 2 wrote handles along the line, which draw the same path"
+  },
+  {
     "sample": "28",
     "direction": "export",
     "element": "l-2o0pDfZ2CX",

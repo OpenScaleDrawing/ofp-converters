@@ -1,0 +1,7 @@
+
+Lost
+  Nothing.
+
+Kept in the file, but other tools won't show
+  3 curves with uneven sides, drawn centred
+      c-unevenOpen c-leftOnly01 c-unevenClsd

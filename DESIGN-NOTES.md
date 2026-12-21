@@ -718,6 +718,27 @@ when it closes on a ring OFP allows. A curve through the point does not count.
 - **No core form.** A line of no length, and a door or window on a plain line (OFP's
   openings are in walls), are kept whole in the file residue.
 
+## Curves
+
+A SimpleDraw curve (`sections/curves.ts`) is a list of points and one `smoothing`. Its
+tangents are worked out from them: at each point, along the circle through it and its two
+neighbours, as long as that circle's arc over the span needs, scaled by `1 - smoothing`.
+OFP states a curve's handles, so the export computes them, a third of each tangent, and
+the import drops them: SimpleDraw draws its own curve through the points.
+
+- **Reported** on import where the two curves run more than 1 mm apart, by their place
+  and not by how far along the span a sample falls, so that handles along a straight line
+  are no difference.
+- **`smoothing`** has no place in core. A curve with no handles comes back with 1, which
+  is straight; any other with none, the app's own 0.5. A stored one is in the residue.
+- **Widths.** A stroke's two sides cannot differ in OFP, nor a curve be moved to its
+  middle exactly, so one with uneven sides is written centred, and reported. A curve is
+  never drawn narrower than 0.1 mm.
+- **Points at one place** stay points of their own: SimpleDraw's tangents there depend on
+  them. A curve all of whose points are at one place is kept whole in the file residue.
+- **Box and body.** A label's place and an import's bounds use the curve's own box, from
+  each span's turning points; drawing order uses its stroke along straight pieces.
+
 ## Doors and windows
 
 A door or window (`sections/openings.ts`) becomes an OFP opening on its wall, at its
@@ -1070,7 +1091,7 @@ front), then doors and windows, then front lines (narrower in front, with no col
 ordering). OFP draws by band, `order`, larger area first, then id. `stacking.ts`
 works out both for every two elements whose drawn outlines share more than
 `OVERLAP_AREA`: walls as joined, footprints, an opening's hole and its leaves'
-swings, a text's drawn box, a chain of plain lines' stroke. A wall with a width is cut at its doors and windows,
+swings, a text's drawn box, the stroke of a curve or a chain of plain lines. A wall with a width is cut at its doors and windows,
 so an opening never overlaps its own wall. A wall of no width is a hairline, the
 nearest line in its layer, and overlaps an outline it runs inside.
 
