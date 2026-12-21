@@ -11,7 +11,7 @@ import { unzipSync } from 'fflate'
 import { Awaiting, DidNotRun, check, fail, type Case, type CaseContext, type SuiteContext } from '../lib/case.ts'
 import { IMPORT_FIXTURES } from '../lib/fixture-ids.ts'
 import { ofpPackageRoot } from '../lib/ofp-package.ts'
-import { importOfp } from '../../src/simpledraw/import/index.ts'
+import { importOfp, type ImportOptions, type ImportResult } from '../../src/simpledraw/import/index.ts'
 import { loadCheckProblems } from '../../src/simpledraw/import/loadcheck.ts'
 import { isJsonObject, type Json, type JsonObject } from '../../src/util/json.ts'
 
@@ -51,14 +51,23 @@ export function fixtureNames (root: string, id: string): { input: string, output
 
 // The OFP file of a fixture's input: the input itself, or a package's `plan.json`.
 export function fixtureDocument (c: CaseContext, root: string, id: string): Json {
-  let bytes = fixtureInput(c, root, id)
-  if (ownInput(root, id)?.endsWith('.zip') === true) {
-    let entries: Record<string, Uint8Array>
-    try { entries = unzipSync(bytes, { filter: f => f.name === 'plan.json' }) } catch (e) { throw new DidNotRun(`${id}'s input is not a zip: ${(e as Error).message}`) }
-    if (entries['plan.json'] === undefined) throw new DidNotRun(`${id}'s input has no plan.json`)
-    bytes = entries['plan.json']
-  }
-  return c.parseJson(new TextDecoder().decode(bytes), `${id}'s input`) as Json
+  const bytes = fixtureInput(c, root, id)
+  const plan = ownInput(root, id)?.endsWith('.zip') === true ? unpacked(bytes, id)['plan.json'] : bytes
+  return c.parseJson(new TextDecoder().decode(plan), `${id}'s input`) as Json
+}
+
+function unpacked (bytes: Uint8Array, id: string): Record<string, Uint8Array> {
+  let entries: Record<string, Uint8Array>
+  try { entries = unzipSync(bytes) } catch (e) { throw new DidNotRun(`${id}'s input is not a zip: ${(e as Error).message}`) }
+  if (entries['plan.json'] === undefined) throw new DidNotRun(`${id}'s input has no plan.json`)
+  return entries
+}
+
+// The import of a fixture's input: of a package, its `plan.json`, with the package's files.
+export function importInput (input: string | Uint8Array, options: ImportOptions = {}): ImportResult {
+  if (typeof input === 'string' || !(input[0] === 0x50 && input[1] === 0x4b)) return importOfp(input, options)
+  const entries = unpacked(input, options.names?.input ?? 'the package')
+  return importOfp(entries['plan.json'], { ...options, assets: name => (Object.hasOwn(entries, name) ? entries[name] : undefined) })
 }
 
 // A fixture's input, as bytes: its own (a package's are the zip's), an OFP example or
@@ -140,7 +149,7 @@ export default function suite (s: SuiteContext): Case[] {
     id: `import/${id}/repairs`,
     run (c) {
       const oracle = c.readJson(`${DIR}/${id}/oracle.json`) as Oracle
-      const r = importOfp(fixtureInput(c, s.root, id), { names: fixtureNames(s.root, id) })
+      const r = importInput(fixtureInput(c, s.root, id), { names: fixtureNames(s.root, id) })
       if (oracle.refused !== undefined) {
         check(!r.ok, `${id} was imported, not refused`)
         const refused = r.report.sections.find(x => x.title === 'Refused')?.lines.map(l => l.text) ?? []

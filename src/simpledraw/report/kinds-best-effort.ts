@@ -17,7 +17,6 @@ const held = (kind: string, one: string, many: string, what = many): ExportKind 
 export const BEST_EFFORT_HELD_KINDS: readonly (ExportKind & { kind: string })[] = [
   held('line-intervals', 'plain line showing intervals', 'plain lines showing intervals', 'the intervals plain lines show'),
   held('wall-intervals', 'wall showing intervals', 'walls showing intervals', 'the intervals walls show'),
-  held('image', 'image', 'images'),
   held('item-measurements', 'item showing its measurements', 'items showing their measurements', 'the measurements items show')
 ]
 

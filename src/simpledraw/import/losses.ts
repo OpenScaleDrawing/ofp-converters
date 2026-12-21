@@ -133,6 +133,6 @@ export function lossesOf (list: string, el: JsonObject, doc: JsonObject, asShape
                 : list === 'shapes'
                   ? shape(el, asShape)
                   // A dimension's name and style go whether it sets a track or is a line.
-                  : list === 'dimensions' ? [...named(el), ...styled(el)] : list === 'rooms' ? styled(el) : list === 'areas' ? area(el) : list === 'compasses' ? compass(el) : list === 'scaleBars' ? scaleBar(el, units) : []
+                  : list === 'dimensions' ? [...named(el), ...styled(el)] : list === 'rooms' ? styled(el) : list === 'areas' ? area(el) : list === 'compasses' ? compass(el) : list === 'scaleBars' ? scaleBar(el, units) : list === 'images' ? styled(el) : []
   return [...own, ...common(el)]
 }

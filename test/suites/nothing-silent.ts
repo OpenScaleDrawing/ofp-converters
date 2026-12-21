@@ -13,7 +13,7 @@ import { IMPORT_FIXTURES } from '../lib/fixture-ids.ts'
 import { ofpPackageRoot } from '../lib/ofp-package.ts'
 import { uncovered, variants } from '../lib/ofp-variants.ts'
 import { loadRegistry } from '../lib/registry.ts'
-import { fixtureDocument, fixtureInput, fixtureNames, stripped } from './import-repairs.ts'
+import { fixtureDocument, fixtureInput, fixtureNames, importInput, stripped } from './import-repairs.ts'
 import { STAGE2_DIR } from '../../tools/scope-from-kinds.ts'
 import { importOfp } from '../../src/simpledraw/import/index.ts'
 import { parseOfp } from '../../src/simpledraw/import/read.ts'
@@ -26,6 +26,7 @@ const SAYS_NOT_THERE = [
   /\bdropped\b/,
   /\bnot written$/,
   /\blost$/,
+  /^\d+ images? from outside SimpleDraw's store$/,
   /of a kind this version of the converter does not convert yet$/,
   /^\d+ worktops? that (does|do) not match a run of kitchen units$/,
   /^\d+ worktops? absorbed into (its|their) kitchen units/
@@ -88,7 +89,7 @@ export default function suite (s: SuiteContext): Case[] {
         for (const { name, bytes, document, refused } of inputs) {
           c.count(1)
           try {
-            const r = importOfp(bytes)
+            const r = importInput(bytes)
             if (!r.ok) { if (!refused) problems.push(`${name}: refused: ${r.reason}`); continue }
             if (refused) { problems.push(`${name}: imported, not refused`); continue }
             for (const el of silentElements(parseOfp(document ?? bytes), r.simpledraw, r.reportText)) problems.push(`${name}: ${el}, not in the file and not in the report`)

@@ -32,8 +32,7 @@ import { IMPORT_FIXTURES } from '../test/lib/fixture-ids.ts'
 import { NO_VALUES } from '../test/lib/oracle-form.ts'
 import { loadBuildStep, loadRegistry } from '../test/lib/registry.ts'
 import { againstOracle, landingLater, reportBody, type Oracle } from '../test/suites/arrange.ts'
-import { fixtureInput, fixtureNames } from '../test/suites/import-repairs.ts'
-import { importOfp } from '../src/simpledraw/import/index.ts'
+import { fixtureInput, fixtureNames, importInput } from '../test/suites/import-repairs.ts'
 import { loadCheckProblems } from '../src/simpledraw/import/loadcheck.ts'
 
 const DIR = 'test/fixtures/import'
@@ -43,7 +42,7 @@ export type Verdict =
   | { id: string, outcome: 'skip' | 'disagrees', reason: string }
 
 // `importer` is the converter's import; a test gives another.
-export function judge (root: string, id: string, importer: typeof importOfp = importOfp): Verdict {
+export function judge (root: string, id: string, importer: typeof importInput = importInput): Verdict {
   const c = makeCaseContext(root)
   const s = { root, buildStep: loadBuildStep(root) }
   const oracle = c.readJson(`${DIR}/${id}/oracle.json`) as Oracle

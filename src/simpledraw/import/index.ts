@@ -12,6 +12,7 @@ import { formatReport, printable, type Report } from '../report/format.ts'
 import { loadCheckProblems } from './loadcheck.ts'
 import { OfpRefusedError, readOfp } from './read.ts'
 import { rebuild, type MadeFrom, type RebuildNotes } from './rebuild.ts'
+import type { AssetSource } from '../sections/images.ts'
 import { RepairsUnsettledError, type RepairOptions } from './repair.ts'
 
 export type ImportResult =
@@ -21,6 +22,8 @@ export type ImportResult =
 export interface ImportOptions {
   // The input's and output's names, for the report's first line.
   names?: { input: string, output: string }
+  // The files of the package the document came in, by name.
+  assets?: AssetSource
   // Test only: changes the SimpleDraw file and the notes after the rebuild, before
   // the load check and the report, so a test can show that a file SimpleDraw would
   // not load, or a note the report has no line for, stops the import.
@@ -55,7 +58,7 @@ export function importOfp (input: string | Uint8Array | JsonObject, options: Imp
   }
   let rebuilt
   try {
-    rebuilt = rebuild(read, { stairPattern: options.stairPattern, repairs: options.repairs })
+    rebuilt = rebuild(read, { stairPattern: options.stairPattern, repairs: options.repairs, assets: options.assets })
   } catch (e) {
     if (e instanceof OfpRefusedError) {
       const report = refusedImportReport(e.refusal, names)

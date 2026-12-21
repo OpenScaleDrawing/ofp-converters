@@ -1,0 +1,16 @@
+Canvas taken from the file's view-main view
+
+Repaired
+  Nothing.
+
+Lost
+  2 images from outside SimpleDraw's store
+      i-ziKkTGw_Zr
+      i-dNFfGprivm
+  1 element with tags
+      i-ziKkTGw_Zr
+  The view-main view's id and other properties (extensions, name, origin, rules)
+  The file's metadata other than its name and description (generator)
+
+Changed to fit SimpleDraw
+  Nothing.

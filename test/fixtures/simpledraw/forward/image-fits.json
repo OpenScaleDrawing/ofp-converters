@@ -1,0 +1,271 @@
+{
+  "name": "How images fit",
+  "description": "",
+  "versionDescription": "",
+  "width": 60,
+  "height": 40,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "basic",
+  "data": {
+    "items": [
+      {
+        "id": "i-fitContain",
+        "type": "item",
+        "itemType": "image",
+        "x": -24,
+        "y": 6,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2,
+        "itemAttributes": {
+          "aspectRatio": 2,
+          "imageId": "a0000001-1111-4222-8333-444455556666",
+          "fit": "contain"
+        }
+      },
+      {
+        "id": "i-unreadScal",
+        "type": "item",
+        "itemType": "image",
+        "x": -18,
+        "y": 6,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2,
+        "itemAttributes": {
+          "aspectRatio": 2,
+          "imageId": "a0000002-1111-4222-8333-444455556666",
+          "fit": "contain",
+          "scaleFactor": 0
+        }
+      },
+      {
+        "id": "i-fitAbsent1",
+        "type": "item",
+        "itemType": "image",
+        "x": -12,
+        "y": 6,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2,
+        "itemAttributes": {
+          "aspectRatio": 2,
+          "imageId": "a0000003-1111-4222-8333-444455556666"
+        }
+      },
+      {
+        "id": "i-fitStretch",
+        "type": "item",
+        "itemType": "image",
+        "x": -6,
+        "y": 6,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2,
+        "itemAttributes": {
+          "aspectRatio": 2,
+          "imageId": "a0000004-1111-4222-8333-444455556666",
+          "fit": "stretch"
+        }
+      },
+      {
+        "id": "i-fitScaled1",
+        "type": "item",
+        "itemType": "image",
+        "x": 0,
+        "y": 6,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2,
+        "itemAttributes": {
+          "aspectRatio": 2,
+          "imageId": "a0000005-1111-4222-8333-444455556666",
+          "fit": "scaled",
+          "scaleFactor": 0.5
+        }
+      },
+      {
+        "id": "i-fitCover01",
+        "type": "item",
+        "itemType": "image",
+        "x": 6,
+        "y": 6,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2,
+        "itemAttributes": {
+          "aspectRatio": 2,
+          "imageId": "a0000006-1111-4222-8333-444455556666",
+          "fit": "cover"
+        }
+      },
+      {
+        "id": "i-fitCover02",
+        "type": "item",
+        "itemType": "image",
+        "x": 12,
+        "y": 6,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2,
+        "itemAttributes": {
+          "aspectRatio": 0.5,
+          "imageId": "a0000007-1111-4222-8333-444455556666",
+          "fit": "cover"
+        }
+      },
+      {
+        "id": "i-fitUnknown",
+        "type": "item",
+        "itemType": "image",
+        "x": -24,
+        "y": 0,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2,
+        "itemAttributes": {
+          "aspectRatio": 2,
+          "imageId": "a0000008-1111-4222-8333-444455556666",
+          "fit": "tile"
+        }
+      },
+      {
+        "id": "i-ratioZero1",
+        "type": "item",
+        "itemType": "image",
+        "x": -18,
+        "y": 0,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2,
+        "itemAttributes": {
+          "aspectRatio": 0,
+          "imageId": "a0000009-1111-4222-8333-444455556666",
+          "fit": "contain"
+        }
+      },
+      {
+        "id": "i-ratioMinus",
+        "type": "item",
+        "itemType": "image",
+        "x": -12,
+        "y": 0,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2,
+        "itemAttributes": {
+          "aspectRatio": -1,
+          "imageId": "a000000a-1111-4222-8333-444455556666",
+          "fit": "contain"
+        }
+      },
+      {
+        "id": "i-ratioText1",
+        "type": "item",
+        "itemType": "image",
+        "x": -6,
+        "y": 0,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2,
+        "itemAttributes": {
+          "aspectRatio": "wide",
+          "imageId": "a000000b-1111-4222-8333-444455556666",
+          "fit": "contain"
+        }
+      },
+      {
+        "id": "i-scaleZero1",
+        "type": "item",
+        "itemType": "image",
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2,
+        "itemAttributes": {
+          "aspectRatio": 2,
+          "imageId": "a000000c-1111-4222-8333-444455556666",
+          "fit": "scaled",
+          "scaleFactor": 0
+        }
+      },
+      {
+        "id": "i-scaleMinus",
+        "type": "item",
+        "itemType": "image",
+        "x": 6,
+        "y": 0,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2,
+        "itemAttributes": {
+          "aspectRatio": 2,
+          "imageId": "a000000d-1111-4222-8333-444455556666",
+          "fit": "scaled",
+          "scaleFactor": -1
+        }
+      },
+      {
+        "id": "i-scaleText1",
+        "type": "item",
+        "itemType": "image",
+        "x": 12,
+        "y": 0,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2,
+        "itemAttributes": {
+          "aspectRatio": 2,
+          "imageId": "a000000e-1111-4222-8333-444455556666",
+          "fit": "scaled",
+          "scaleFactor": "half"
+        }
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

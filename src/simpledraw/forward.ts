@@ -19,6 +19,7 @@ import { coordsOf, forwardWall, isPlainLine, isWallLine, lineIsZeroLength, point
 import { lineChains, outlineOf, strokeListed } from './sections/lines.ts'
 import { forwardCurve, isPointCurve, knotsAt, widthsDiffer } from './sections/curves.ts'
 import { compassesDisagree, forwardCompass, forwardScaleBar, hasOwnLabel, hasOwnProportion } from './sections/annotations.ts'
+import { forwardImage, imageHasCoreForm, imageIdOf, isCropped, isFaded, type Picture } from './sections/images.ts'
 import { centreOff, forwardShape, isOvalArc, isShape, type ShapeForm } from './sections/shapes.ts'
 import { UNIT_TYPES, drawnDifferently, forwardItem, hasCoreForm as itemHasCoreForm, itemContext, itemListed } from './sections/items.ts'
 import { forwardWorktops } from './sections/worktops.ts'
@@ -30,7 +31,7 @@ import { CATCH_ALL, LOST_UNDRAWN } from './report/kinds-export.ts'
 import { BEST_EFFORT_JOIN, BEST_EFFORT_JOIN_DIMENSION } from './report/kinds-best-effort.ts'
 
 export interface Converted {
-  list: 'walls' | 'labels' | 'openings' | 'items' | 'worktops' | 'stairs' | 'shapes' | 'dimensions' | 'compasses' | 'scaleBars'
+  list: 'walls' | 'labels' | 'openings' | 'items' | 'worktops' | 'stairs' | 'shapes' | 'dimensions' | 'images' | 'compasses' | 'scaleBars'
   core: JsonObject
   // The SimpleDraw ids the element absorbs: the element's own, then the points
   // its rebuild makes, in the order of its residue's `ids`. None for a worktop,
@@ -51,6 +52,8 @@ export interface Converted {
   // Carries its fingerprint even with nothing else to: the evidence, read back, that
   // what the import would otherwise report is SimpleDraw's own.
   evidence?: boolean
+  // For an image whose picture was given: the picture, which goes in the package.
+  picture?: Picture
 }
 
 // The SimpleDraw elements a converted element stands for, besides the points it uses:
@@ -83,8 +86,9 @@ const arr = (file: JsonObject, list: string): JsonObject[] => {
 // one to convert; the whole-file export converts every element, the partial and the
 // best-effort exports only those of landed kinds. Under `bestEffort` a wall's joins
 // to walls not converted are not written, and where that changes how its end is
-// drawn, or a face it measures, the wall or the dimension is listed.
-export function forward (lv: LoadView, include: (list: string, el: JsonObject) => boolean = () => true, options: { bestEffort?: boolean } = {}): Forward {
+// drawn, or a face it measures, the wall or the dimension is listed. `pictures` are the
+// pictures that go in the package, by their ids.
+export function forward (lv: LoadView, include: (list: string, el: JsonObject) => boolean = () => true, options: { bestEffort?: boolean, pictures?: ReadonlyMap<string, Picture> } = {}): Forward {
   const view = lv.view
   const points = pointsById(view)
   const joins = wallJoins(view)
@@ -269,6 +273,7 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
   arr(view, 'items').forEach((it, i) => {
     const kinds = itemKinds.get(i) ?? []
     if (!include('items', it) || !itemHasCoreForm(it)) return
+    if (kinds.includes('image') && imageHasCoreForm(it)) withCore.set(it.id as string, it)
     if (['item', 'electrical', 'compass', 'scale-bar'].some(k => kinds.includes(k))) withCore.set(it.id as string, it)
     const shape = kinds.includes('shape') ? forwardShape(it) : undefined
     if (shape === undefined) return
@@ -370,6 +375,25 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
     if (compass && turned) count('compass directions', id)
   })
 
+  // Images. One that names no picture is drawn as an empty frame, and one with no size not
+  // at all: each is kept whole.
+  arr(view, 'items').forEach((it, i) => {
+    if (!(itemKinds.get(i) ?? []).includes('image') || !include('items', it)) return
+    const id = it.id as string
+    if (!imageHasCoreForm(it)) {
+      noItemForm.add(id)
+      if (imageIdOf(it) === undefined) count('image placeholders', id)
+      if (drawnDifferently(it)) count('items', id)
+      return
+    }
+    const picture = options.pictures?.get(imageIdOf(it)!)
+    const core = forwardImage(it, picture)
+    converted.push({ list: 'images', core, sdIds: [id], ...(picture !== undefined ? { picture, evidence: true } : {}) })
+    if (picture === undefined) count('linked images', id)
+    if (isFaded(it)) count('faded images', id)
+    if (isCropped(it)) count('cropped images', id)
+  })
+
   // Staircases: each run of parts that chain is one staircase. One with no core
   // form (no numeric centre, no size, a negative height, a tread count or angle
   // that is not a number) is kept whole.
@@ -397,7 +421,7 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
   // Held whole: points no line or curve uses, lines and curves of no length, the points only
   // they use, the doors and windows on them and on plain lines (an OFP opening is in a
   // wall), doors and windows with no core form, texts of no size, and items with no core
-  // form; as the file holds them.
+  // form; as the file holds them. So are legacy ellipses, which the app stores and does not draw.
   const onPlain = new Set(arr(view, 'lineItems').filter(li => typeof li.line === 'string' && plain.has(li.line) && include('lineItems', li)).map(li => li.id as string))
   const freeIds = new Set(freePoints(lv.target).map(p => p.id))
   const held: JsonObject[] = []
@@ -409,6 +433,7 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
         (list === 'curves' && pointCurves.has(id)) ||
         (list === 'lineItems' && ((typeof el.line === 'string' && zeroLength.has(el.line)) || onPlain.has(id) || noForm.has(id))) ||
         (list === 'texts' && noSize.has(id)) ||
+        (list === 'ellipses' && include('ellipses', el)) ||
         (list === 'items' && noItemForm.has(id))
       if (!keep) continue
       held.push(el)
@@ -464,7 +489,7 @@ function stack (converted: Converted[], view: JsonObject): { split: string[], th
   const places = placesOf(view)
   const sources: DrawnSource[] = []
   converted.forEach((c, index) => {
-    if (!['walls', 'openings', 'items', 'stairs', 'labels', 'shapes', 'compasses', 'scaleBars'].includes(c.list)) return
+    if (!['walls', 'openings', 'items', 'stairs', 'labels', 'shapes', 'images', 'compasses', 'scaleBars'].includes(c.list)) return
     const sd = c.sdIds.filter(id => places.has(id)).map(id => places.get(id)!)
     // A grid's line or an arc's fill has its shape's place, and a chain of lines that of
     // whichever of its members comes first.

@@ -17,6 +17,9 @@ export interface Residue {
   unset?: string[]
   // Discard this element's whole rebuild (an element the forward rule added).
   drop?: true
+  // The SHA-256 of the picture the export wrote for this image; it changes nothing in
+  // the rebuild.
+  picture?: string
 }
 
 // A residue with an `fp` whose other fields are not what a residue holds. It is
@@ -55,8 +58,16 @@ export function asResidue (ext: Json | undefined): ReadResidue | undefined {
     if (ext.drop === true) r.drop = true
     else bad.push('drop is not true')
   }
+  if (Object.hasOwn(ext, 'picture')) {
+    if (typeof ext.picture === 'string') r.picture = ext.picture
+    else bad.push('picture is not a string')
+  }
   return bad.length > 0 ? { fp: ext.fp, malformed: bad.join('; ') } : r
 }
+
+// Whether an extension with a fingerprint holds evidence alone: nothing of the element's
+// own that would be lost when another tool changes it.
+export const holdsOnlyEvidence = (ext: Json | undefined): boolean => isJsonObject(ext) && Object.keys(ext).every(k => k === 'fp' || k === 'picture')
 
 // The SimpleDraw elements a rebuild made, and the originals, keyed by id.
 export type ById = Record<string, JsonObject>

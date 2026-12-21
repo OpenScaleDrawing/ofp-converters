@@ -22,6 +22,7 @@ import { wallColour, widthOf } from './sections/walls.ts'
 import { ofpColour } from './colour.ts'
 import { curveWidth, flattened } from './sections/curves.ts'
 import { ellipsePath, forwardShape, isArc, isFilled, isShape, shapeSize } from './sections/shapes.ts'
+import { isBackground } from './sections/images.ts'
 import { ELEMENT_ARRAYS } from './load.ts'
 
 // OFP's bands, back to front.
@@ -36,8 +37,9 @@ const isClosed = (core: JsonObject): boolean => core.kind === 'polygon' || (core
 // is filled.
 const ownBand = (x: { list: string, core: JsonObject }): string => (x.list === 'shapes' && isClosed(x.core) && fills(x.core) ? 'filledShapes' : x.list)
 
-// SimpleDraw's layers, back to front: back lines, then items, stairs and texts,
+// SimpleDraw's layers, back to front: background images, back lines, then items, stairs and texts,
 // then doors and windows, then front lines.
+const BACKGROUND = 1
 const BACK = 3
 const ITEMS = 4
 const OPENINGS = 5
@@ -322,6 +324,11 @@ export function drawnOf (sources: readonly DrawnSource[], walls: readonly Json[]
         return { pieces: f === undefined ? [] : [f], size: size(p), place: s.places?.[k] ?? s.place }
       })
       out.push({ ...base, pieces: parts.flatMap(p => p.pieces), layer: ITEMS, size: size(sd), ...(parts.length > 1 ? { parts } : {}) })
+    } else if (s.list === 'images') {
+      // The rectangle the picture is drawn in, ranked by the size of its frame.
+      const f = footprint({ ...sd, width: s.core.width, length: s.core.height })
+      const size = (sd.width as number) + (sd.length as number)
+      out.push({ ...base, pieces: f === undefined ? [] : [f], layer: isBackground(sd) ? BACKGROUND : ITEMS, size })
     } else if (s.list === 'labels') {
       const t = textPieces(sd, s.core)
       if (t !== undefined) out.push({ ...base, pieces: t.pieces, layer: ITEMS, size: t.size })
@@ -452,6 +459,10 @@ function lengthInside (p: Vec, q: Vec, pieces: readonly Vec[][]): number {
 // a width has a gap there, so its body and the opening never share area.
 const cutFor = (o: Drawn, w: Drawn): boolean => o.list === 'openings' && w.list === 'walls' && w.hairlines === undefined && o.core.wall === w.core.id
 
+// Whether `a` is a background image and `b` is in front of it in both programs, whatever
+// else is there: SimpleDraw draws it behind everything, OFP in its lowest band.
+const behindAll = (a: Drawn, b: Drawn): boolean => a.layer === BACKGROUND && b.layer !== BACKGROUND && bandOf(b) > bandOf(a)
+
 // Test only: how many pairs of outlines have been compared since a test last set it to 0.
 export const comparedPairs = { pairs: 0 }
 
@@ -460,7 +471,7 @@ export const comparedPairs = { pairs: 0 }
 // cross, and an opening never overlaps the wall it cuts.
 export function overlaps (a: Drawn, b: Drawn): boolean {
   comparedPairs.pairs++
-  if (cutFor(a, b) || cutFor(b, a)) return false
+  if (cutFor(a, b) || cutFor(b, a) || behindAll(a, b) || behindAll(b, a)) return false
   const runsInside = (lines: readonly [Vec, Vec][], o: Drawn): boolean => lines.some(([p, q]) => lengthInside(p, q, o.pieces) > LENGTH_EPSILON)
   if (a.hairlines !== undefined && b.hairlines !== undefined) return false
   if (a.hairlines !== undefined) return runsInside(a.hairlines, b)
@@ -485,7 +496,7 @@ function partInFront (a: Drawn, pa: DrawnPart, b: Drawn, pb: DrawnPart): boolean
   if (a.layer === ITEMS && (a.list === 'labels') !== (b.list === 'labels')) {
     return a.list === 'labels' ? depth(pa.size) - depth(pb.size) < FILL_DEPTH : depth(pb.size) - depth(pa.size) >= FILL_DEPTH
   }
-  if (a.layer === BACK || a.layer === FRONT || a.layer === ITEMS) {
+  if (a.layer !== OPENINGS) {
     if (pa.size !== pb.size) return pa.size < pb.size
   }
   if (a.layer === BACK) {
@@ -534,7 +545,7 @@ const orderOf = (d: Drawn): number => {
   const st = d.core.stacking
   return isJsonObject(st) && isNumber(st.order) ? st.order : 0
 }
-// OFP's plan area, to 0.001 m²: an item's width by depth, what an area, a polygon, a whole
+// OFP's plan area, to 0.001 m²: an item's width by depth, an image's by height, what an area, a polygon, a whole
 // ellipse or a closed curve encloses, filled or not, less any holes, and 0 for every
 // other element here.
 const enclosed = (polygon: JsonObject): number => {
@@ -545,6 +556,7 @@ function ofpArea (x: { list: string, core: JsonObject }): number {
   if (x.list === 'areas') return isJsonObject(x.core.polygon) ? enclosed(x.core.polygon) : 0
   if (x.list === 'shapes' && x.core.kind === 'polygon') return enclosed(x.core)
   if (x.list === 'shapes' && x.core.kind === 'ellipse') return isArc(x.core) ? 0 : roundTo(Math.PI * (x.core.radiusX as number) * (x.core.radiusY as number), 3)
+  if (x.list === 'images' && isNumber(x.core.width) && isNumber(x.core.height)) return roundTo(x.core.width * x.core.height, 3)
   if (x.list === 'items' && isNumber(x.core.width) && isNumber(x.core.depth)) return roundTo(x.core.width * x.core.depth, 3)
   if (x.list === 'shapes') {
     const { points, closed } = strokePath(x.core)
@@ -665,7 +677,8 @@ function ranked (drawn: readonly Drawn[], ids: readonly number[], pairs: readonl
 // lines in the `walls` band, and a back line that overlaps one of another colour ranked
 // among those; a front wall in the `front` band, and front plain lines with it, which
 // otherwise keep their own, above the items and below the dimensions; a front line that
-// overlaps one of another colour ranked among those. `order: 0`,
+// overlaps one of another colour ranked among those; background images by SimpleDraw's
+// order among themselves. `order: 0`,
 // and a band an element is in anyway, are not written.
 export function corrections (drawn: readonly Drawn[], pairs: readonly [number, number][] = overlappingPairs(drawn)): Map<number, JsonObject> {
   const out = new Map<number, JsonObject>()
@@ -681,6 +694,7 @@ export function corrections (drawn: readonly Drawn[], pairs: readonly [number, n
     const inLayer = (l: number): number[] => g.members.filter(i => drawn[i].layer === l)
     const overlapping = (l: number, also: (i: number, j: number) => boolean): number[] => inLayer(l).filter(i =>
       g.pairs.some(([x, y]) => (x === i || y === i) && drawn[x === i ? y : x].layer === l && also(i, x === i ? y : x)))
+    rank(inLayer(BACKGROUND)).forEach((i, k) => set(i, 'back', k))
     const items = [...inLayer(ITEMS), ...inLayer(OPENINGS)]
     // Elements all of one band need only their order in it.
     const together = items.length === g.members.length && items.every(i => ownBand(drawn[i]) === ownBand(drawn[items[0]]))

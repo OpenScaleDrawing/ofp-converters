@@ -150,7 +150,10 @@ const UNDRAWN: ReadonlySet<string> = new Set([
   // A centred outline as wide as its ellipse.
   'outline-collapses#i-ellipsCent',
   // Lines with an arrowhead, under which nobody has said where the line stops.
-  '18-lines-styles#l-Pd5WcH_duG', '18-lines-styles#l-3LL0eZi7uD', '18-lines-styles#l-9YF54Mh76x'
+  '18-lines-styles#l-Pd5WcH_duG', '18-lines-styles#l-3LL0eZi7uD', '18-lines-styles#l-9YF54Mh76x',
+  // Images cropped to their frames, which OFP cannot do, as the report lists; and those with a
+  // fit, a ratio or a scale SimpleDraw does not document how it reads.
+  'image-fits#i-fitCover01', 'image-fits#i-fitCover02', 'image-fits#i-fitUnknown', 'image-fits#i-ratioZero1', 'image-fits#i-ratioMinus', 'image-fits#i-ratioText1', 'image-fits#i-scaleZero1', 'image-fits#i-scaleMinus', 'image-fits#i-scaleText1'
 ])
 
 // What the export's report lists as drawn differently, and is: a run of lines whose
@@ -199,7 +202,7 @@ function outlines (): Case {
         const items = new Map((isObj(input.data) && Array.isArray(input.data.items) ? input.data.items : []).filter(isObj).map(i => [i.id as string, i]))
         const shapes = (Array.isArray(ofp.shapes) ? ofp.shapes : []).filter(isObj)
         let other = 0
-        for (const el of shapes) {
+        for (const el of [...shapes, ...(Array.isArray(ofp.images) ? ofp.images : []).filter(isObj)]) {
           const id = el.id as string
           // A grid's lines and an arc's fill are drawn with the shape they are part of.
           if (id.includes('.')) continue

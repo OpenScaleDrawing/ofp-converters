@@ -12,7 +12,8 @@ import { applyInPlace, ApplyError } from '../../util/diff.ts'
 import { clone, isJsonObject, jsonEqual, type Json, type JsonObject } from '../../util/json.ts'
 import { formatPointer, parsePointer, PointerError } from '../../util/pointer.ts'
 import { roundLength } from '../../util/round.ts'
-import { applyCarriers, asResidue, isMalformed, PointIds, type ById, type Carrier, type Conflict, type ReadResidue, type Residue, type Validate } from '../residue.ts'
+import { applyCarriers, asResidue, holdsOnlyEvidence, isMalformed, PointIds, type ById, type Carrier, type Conflict, type ReadResidue, type Residue, type Validate } from '../residue.ts'
+import { sha256Hex } from '../../util/hash.ts'
 import { ELEMENT_DEFS, validateElement } from '../../ofp/checks.ts'
 import { ALSO_COVERS, METADATA_KEY, CanonicalError, fingerprint, type ElementKind, type ReadElement } from '../fingerprint.ts'
 import { ANGLE_EPSILON, OUTLINE_LINE_WIDTH, POINT_SHARING, SHAPE_POINT_DISTANCE } from '../constants.ts'
@@ -22,6 +23,7 @@ import { wallJoins, type Joins, type WallBody } from '../sections/joins.ts'
 import { curveKnots, rebuildCurve } from '../sections/curves.ts'
 import { chainNamesProblem, outlineOf, rebuildPlainLine, squaredInChains } from '../sections/lines.ts'
 import { rebuildCompass, rebuildScaleBar } from '../sections/annotations.ts'
+import { imageIdFrom, isAssetSrc, rebuildImage, type AssetSource } from '../sections/images.ts'
 import { centreOff, forwardShape, namePlace, isOvalArc, isShape, shapeItem } from '../sections/shapes.ts'
 import { angleOf, fontSizeFor, longestLine, rebuildText, rotationTooLarge } from '../sections/text.ts'
 import { hasReference, referenced, shownContent, tokenContext, tokensShownAsTyped } from '../sections/tokens.ts'
@@ -627,14 +629,14 @@ function sourcesOf (read: ReadOfp, names: Names | undefined, ctx: ItemContext): 
     // A later element with an id already used is given a new id; its residue names
     // the first's, so it is another tool's element.
     if (read.later?.has(el) === true) {
-      const onlyFp = isJsonObject(ext) && Object.keys(ext).length === 1
+      const onlyFp = holdsOnlyEvidence(ext)
       return { list: ref.list, index: ref.index, id, by, el, matched: false, onlyFp: false, ...(onlyFp ? {} : { laterResidue: true }) }
     }
     const problem = !isMalformed(residue) && residue.ids !== undefined
       ? ref.list === 'walls' ? pointNamesProblem(residue.ids, others) : ref.list === 'stairs' ? partNamesProblem(residue.ids, id) : ref.list === 'shapes' ? shapeNamesProblem(el, residue.ids, id, { has: n => others.has(n) || linesNamed.has(n) }) : undefined
       : undefined
     if (problem !== undefined) residue = { fp: residue.fp, malformed: problem }
-    const onlyFp = isJsonObject(ext) && Object.keys(ext).length === 1
+    const onlyFp = holdsOnlyEvidence(ext)
     const usable = matched && !isMalformed(residue)
     if (usable && ref.list === 'shapes' && !isMalformed(residue) && residue.ids !== undefined && el.kind !== 'curve') for (const n of residue.ids.slice(0, outlineOf(el, residue.ids).lines)) linesNamed.add(n)
     return { list: ref.list, index: ref.index, id, by, el, residue, matched, onlyFp, ...(usable && !isMalformed(residue) && residue.ids !== undefined ? { names: residue.ids } : {}) }
@@ -849,7 +851,8 @@ interface Discarded { elements: string[], lines: ElementLine[] }
 // for a rebuild whose arrays are not yet in the file's order.
 // `own: true` marks the export's check of the file it has just written: its
 // elements are SimpleDraw's, with or without a residue.
-export interface RebuildOptions { stairPattern?: number, drawingOrder?: boolean, own?: boolean, repairs?: RepairOptions, arranged?: Arranged, unplaced?: ReadonlySet<JsonObject> }
+// `assets` gives the files of the package the document came in.
+export interface RebuildOptions { stairPattern?: number, drawingOrder?: boolean, own?: boolean, repairs?: RepairOptions, arranged?: Arranged, unplaced?: ReadonlySet<JsonObject>, assets?: AssetSource }
 
 export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Names, options: RebuildOptions = {}): Rebuilt & { changed: string[], rotationsTooLarge: RebuildNotes['rotationsTooLarge'], treadsClamped: RebuildNotes['treadsClamped'], madeFrom: Map<string, MadeFrom>, worktopsUnmatched: Source[], namesSetAside: IgnoredEntry[], lines: ElementLine[], unapplied: { carrier: string, reason: string }[], ownPoints: Map<string, ById>, discarded: Map<string, Discarded>, asDrawn: (elements: ById, applied: ReadonlySet<string>) => ElementLine[] } {
   const ctx = openingContext(header)
@@ -863,6 +866,19 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
   // draws otherwise than such an element says is reported; its own file, read
   // back, draws as it did.
   const foreign = (s: Source): boolean => names === undefined && options.own !== true && !(usable(s) && s.residue !== undefined)
+  // Whether the package holds another file than the export put there, or one that could not
+  // be read to tell. With no file, or no hash to compare, there is nothing to say so.
+  const hashes = new Map<string, string | undefined>()
+  const pictureReplaced = (s: Source): boolean => {
+    const wrote = s.residue !== undefined && !isMalformed(s.residue) ? s.residue.picture : undefined
+    if (wrote === undefined) return false
+    const src = s.el.src as string
+    if (!hashes.has(src)) {
+      const held = options.assets?.(src)
+      hashes.set(src, held === undefined || held === 'unread' ? held : sha256Hex(held))
+    }
+    return hashes.get(src) !== undefined && hashes.get(src) !== wrote
+  }
   const ids = new Ids()
   for (const s of sources) if (usable(s)) for (const id of residueClaims(s)) ids.claim(id, s.by)
   for (const s of sources) ids.claim(s.id, s.by)
@@ -1096,6 +1112,15 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
       })
       if (!area && isString(s.el.name)) elements[lineIds[0]].name = s.el.name
       said()
+    } else if (s.list === 'images') {
+      const imageId = imageIdFrom(s.el.src)
+      if (imageId === undefined) { lines.push({ key: 'image-outside', ...placeOf(s) }); continue }
+      const itemId = usable(s) ? ids.take(s.id) : ids.own(s.id, PREFIX_OF.images, s.by, s.id)
+      elements[itemId] = rebuildImage(s.el, itemId, imageId)
+      itemIds.set(s.by, itemId)
+      own(itemId, s.id)
+      made(itemId, s, { x: 'position', y: 'position', width: 'width', length: 'height' })
+      if (isAssetSrc(s.el.src) && (foreign(s) || pictureReplaced(s))) lines.push({ key: 'image-assets', ...placeOf(s) })
     } else if (s.list === 'compasses' || s.list === 'scaleBars') {
       const itemId = usable(s) ? ids.take(s.id) : ids.own(s.id, PREFIX_OF[s.list], s.by, s.id)
       elements[itemId] = s.list === 'compasses' ? rebuildCompass(s.el, itemId, isJsonObject(read.doc.metadata) ? read.doc.metadata.northAngle : undefined) : rebuildScaleBar(s.el, itemId, header.units)
@@ -1588,7 +1613,7 @@ function drawnInAnotherOrder (doc: JsonObject, file: JsonObject, madeFrom: Reado
   const byElement = new Map<string, DrawnSource>()
   for (const [sdId, from] of madeFrom) {
     const at = places.get(sdId)
-    if (at === undefined || !['walls', 'openings', 'items', 'stairs', 'labels', 'shapes', 'areas', 'compasses', 'scaleBars'].includes(from.list)) continue
+    if (at === undefined || !['walls', 'openings', 'items', 'stairs', 'labels', 'shapes', 'areas', 'images', 'compasses', 'scaleBars'].includes(from.list)) continue
     // An area's name is not compared.
     if ((from.list !== 'items' && at.el.type === 'point') || (from.list === 'areas' && at.el.type === 'text')) continue
     const key = `${from.list}\u0000${from.index}`
