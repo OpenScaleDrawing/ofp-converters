@@ -56,6 +56,9 @@
   "arrange/repeated-wall-id": {
     "from": 15
   },
+  "arrange/separator-shares-wall-id": {
+    "from": 16
+  },
   "arrange/stair-above-floor-no-rise": {
     "from": 13
   },
@@ -266,6 +269,9 @@
   },
   "dimensions/tertiary-offset-precision": {
     "from": 11
+  },
+  "dimensions/too-short": {
+    "from": 16
   },
   "dimensions/track-fields-travel": {
     "from": 11
@@ -531,16 +537,19 @@
     "from": 16
   },
   "forward/chain-breaks/report": {
-    "from": 16,
+    "from": 17,
     "files": [
       "test/expected/reports/forward/chain-breaks.txt"
-    ]
+    ],
+    "deferred": "One of its chains has a curve through a shared point, and curves convert at step 17."
   },
   "forward/chain-breaks/round-trip": {
-    "from": 16
+    "from": 17,
+    "deferred": "One of its chains has a curve through a shared point, and curves convert at step 17."
   },
   "forward/chain-breaks/validation": {
-    "from": 16
+    "from": 17,
+    "deferred": "One of its chains has a curve through a shared point, and curves convert at step 17."
   },
   "forward/chain-uneven-sides/report": {
     "from": 16,
@@ -3657,6 +3666,12 @@
   "limits/polygon-points": {
     "from": 15
   },
+  "lines/offset-points-without-neighbour": {
+    "from": 16
+  },
+  "lines/residue-names": {
+    "from": 16
+  },
   "llm/files": {
     "from": 12,
     "min": 6,
@@ -3751,6 +3766,9 @@
   },
   "openings/windows": {
     "from": 7
+  },
+  "oracle/drawn-geometry/outline-differences": {
+    "from": 16
   },
   "oracle/drawn-geometry/outline-tolerance": {
     "from": 1
@@ -5720,6 +5738,9 @@
   "stacking/joined-bodies": {
     "from": 11
   },
+  "stacking/openings-never-disagree": {
+    "from": 16
+  },
   "stacking/same-colour-different-width": {
     "from": 11
   },
@@ -5734,6 +5755,9 @@
   },
   "stacking/text-lines": {
     "from": 11
+  },
+  "stacking/text-near-tie": {
+    "from": 16
   },
   "stairs/attached-stair-tie": {
     "from": 10

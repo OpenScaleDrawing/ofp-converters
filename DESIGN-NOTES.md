@@ -647,8 +647,12 @@ line there):
   ends. Head to head or tail to tail (SimpleDraw pairs faces by name, so it draws a
   notch), or only one end square: a corner, and both walls are reported as drawn
   differently. A wall and a wall of no length: no connection, the wall's end
-  reported. A wall and a plain line: no connection, reported where SimpleDraw's cut
-  is not square at the point.
+  reported. A wall and a plain line: no connection, each reported where SimpleDraw's
+  cut of it is not square at the point.
+- **A cap or arrowhead** on either line's end at a point squares both ends there, so two
+  walls get no connection: OFP draws unconnected ends square. A wall end with one joins
+  nothing, and is reported where it lies on another line's body, since nobody has said
+  which of the two decides there.
 - **Three or more lines share a point:** no connection; SimpleDraw cuts every end
   square.
 - **An end no other line shares** is a T on the nearest wall whose segment's
@@ -660,13 +664,21 @@ line there):
   run head to head or tail to tail. It is also reported at any angle but a right one,
   where few pictures show the cut.
   Several such ends at one place are reported and joined to none.
+- **An end no other line shares that meets a plain line, or is one's.** At another
+  line's end on another point, SimpleDraw is taken to cut it as on a shared point, and it
+  is reported where that is not square. A thick plain line's end inside another's body is
+  drawn to its own end, as sample 28's picture shows, and not reported; short of one, or
+  in or beside a wall, it is. These are `met` in `wallJoins`; the import reports them too,
+  over the drawing as rebuilt, unless the residues of all the elements concerned apply.
 
 On import, exactly two wall ends of one level at the same place (within 1e-6 m) that no
 connection names are joined as a stated corner is, and reported: files from other
 tools often leave the connection out, and SimpleDraw then cuts a pair that runs head to
 head on the wrong diagonal. Left as they are: three or more ends at one place, a pair
-whose own residues both apply, parallel walls, and an end SimpleDraw joins to a third
-wall as a T. A pair so sharp that SimpleDraw cuts both ends square shares a point too,
+whose own residues both apply, parallel walls, an end SimpleDraw joins to a third
+wall as a T, and an end a wall's own residue gives a cap or arrowhead, which is not
+counted among the ends there either. A separator that shares a wall's id names its own
+ends by its own connections, never the wall's. A pair so sharp that SimpleDraw cuts both ends square shares a point too,
 with no line, since it is drawn as the file draws it.
 
 The arrangement and the rebuild find walls by id. Where a file uses one id for several
@@ -677,6 +689,34 @@ report and SimpleDraw's ids still use the id in the file.
 On import, ends a corner joins share one point when they are within 1e-6 m. An end
 whose residue names a point takes it; an end with no name takes the point of a named
 end it is joined to, or a new one.
+
+## Plain lines
+
+Any other SimpleDraw line is a plain line, joined at shared points by the same rules as
+walls. OFP mitres corners only inside one shape, so `sections/lines.ts` joins plain lines
+that share a point with no third line into a **chain**, one `polyline`, or a `polygon`
+when it closes on a ring OFP allows. A curve through the point does not count.
+
+- **Where a chain breaks.** At any difference in how the two lines are drawn (width, how
+  it is split between the sides, colour, dash, layer), at a cap or arrowhead, and where
+  SimpleDraw squares both ends or uneven lines fold straight back, so that one shape would
+  draw something else. The mitre SimpleDraw draws where only the style changes is lost,
+  and not reported.
+- **Uneven sides.** An OFP stroke is centred on its line, so a chain whose sides differ is
+  written along the middle of its body. Every point's stored place is in its residue,
+  also of a point a wall or another chain gives back, so that it survives that other
+  element's being edited or deleted. A chain with a member that would vanish or turn round
+  when moved is written as one shape a line, and reported.
+- **Head to head.** A chain runs on through lines that meet head to head: OFP draws the
+  corner the drawing means, SimpleDraw a notch. Both lines are reported wherever a face
+  ends in another place, which one-sided lines at a right angle do although each of their
+  ends is square.
+- **Coming back.** Each segment becomes a line that shares its points with the next. The
+  residue's `ids` name the lines and then the points, and their number says whether a
+  polyline that ends where it starts was closed. In another tool's file it is closed when
+  it has three points or more, and points at one place are one.
+- **No core form.** A line of no length, and a door or window on a plain line (OFP's
+  openings are in walls), are kept whole in the file residue.
 
 ## Doors and windows
 
@@ -981,9 +1021,9 @@ are converted so far; the others are listed as not converted yet.
 ## Dimensions
 
 SimpleDraw stores no dimensions, only display settings: three tracks to a line,
-each of which may show its length. A track that shows its length in an export
+each of which may show its length. A wall's track that shows its length in an export
 becomes one OFP dimension `of` the wall, id `<line id>.primary`, `.secondary` or
-`.tertiary` (`sections/dimensions.ts`).
+`.tertiary` (`sections/dimensions.ts`); a plain line's, a dimension between two points.
 
 - **Which face.** The primary track is on the zero-width side, or the right
   (inside) face when both widths are non-zero; the secondary is the other face; the
@@ -992,8 +1032,8 @@ becomes one OFP dimension `of` the wall, id `<line id>.primary`, `.secondary` or
   the outside, the external face. Which fields decide a track follows the format:
   the current fields when either is present, else the older field, which the load
   overwrites with a length shown adjacent wherever `showDimension` is truthy.
-- **Where.** The offset is the track's, or the drawing's `measurementOffset`, positive
-  on the left. `derived.from` and `derived.to` are the measured face's ends as OFP
+- **Where.** The offset is the track's, or the drawing's `measurementOffset` (for the
+  centre line, 0), positive on the left. `derived.from` and `derived.to` are the measured face's ends as OFP
   joins the walls (`sections/faces.ts`), so a reader that cannot join faces still
   places it. At a corner a face meets the other wall's face on the same side of
   the corner: the face of the same name when one wall runs into the other, of the
@@ -1007,8 +1047,20 @@ becomes one OFP dimension `of` the wall, id `<line id>.primary`, `.secondary` or
   measured face's or the line's, end to end) no longer than the track's minimum
   display value (its own unless `"default"` or 0, else the drawing's unless 0, else
   0.1 m), and a wall whose end is a T, a corner of ends
-  that share no point, a corner SimpleDraw cuts square at that end, or a head to
-  head or tail to tail corner, where SimpleDraw may measure to another place.
+  that share no point, a corner SimpleDraw cuts square at that end, a head to
+  head or tail to tail corner, or any other end reported under "wall corners", where
+  SimpleDraw may measure to another place.
+- **A plain line's** measures the line's own faces as SimpleDraw joins them, whatever
+  chain the line is in: mitred with the one other line at a point, of any kind or colour,
+  else square. OFP cannot say which line it measures, so from core alone it is a thin line
+  showing its length. SimpleDraw's own carries `drop`, which discards that line, and the
+  track's fields for the original one. Its fingerprint reads the whole shape the line is
+  in, because a chain's later lines have their ids only in that shape's residue: any edit
+  to the shape leaves the dimension where it was drawn, reported, and never on a line that
+  may not be the one it measured.
+- **Too short.** The import reports a dimension no longer than the drawing's minimum,
+  whose figure SimpleDraw hides. The export gives such a dimension a fingerprint even with
+  nothing else to carry, so that its own file does not report it.
 
 ## Drawing order
 
@@ -1018,22 +1070,27 @@ front), then doors and windows, then front lines (narrower in front, with no col
 ordering). OFP draws by band, `order`, larger area first, then id. `stacking.ts`
 works out both for every two elements whose drawn outlines share more than
 `OVERLAP_AREA`: walls as joined, footprints, an opening's hole and its leaves'
-swings, a text's drawn box. A wall with a width is cut at its doors and windows,
+swings, a text's drawn box, a chain of plain lines' stroke. A wall with a width is cut at its doors and windows,
 so an opening never overlaps its own wall. A wall of no width is a hairline, the
 nearest line in its layer, and overlaps an outline it runs inside.
 
 - **Groups.** Overlapping elements chain into groups. A group in which any pair
   disagrees has every element corrected, never just the pair, since lifting one
   element can put it over a third that SimpleDraw draws above it.
-- **One predicate.** A pair disagrees when its two orders differ, except two back
-  lines of one resolved colour, which draw the same pixels either way. The export's
+- **One predicate.** A pair disagrees when its two orders differ, except two lines of
+  one layer and one resolved colour, which draw the same pixels either way, and two doors
+  or windows, which SimpleDraw gives no order among. The export's
   groups and the import's report use the same function, so a file the converter
   wrote reports nothing.
 - **Colours.** SimpleDraw ranks colours from their hex only: a colour name ranks as
   black with no hue, though it draws in its colour. A wall colour that names nothing
   ranks as black too, but draws white, so its core stroke is white.
 - **Exact ties** go to the later element, as the rebuild already assumes, except
-  that a text tied with an item is in front of the item's fill.
+  that a text tied with an item, or so little larger that SimpleDraw's depths differ by
+  less than the fill lies behind the item, is in front of the item's fill.
+- **Plain lines.** Back ones go to the walls' band in a corrected group; front ones stay
+  in `shapes`, above the items and below the figures of dimensions, except beside a front
+  wall, which only `front` puts over the items.
 - **Staircases.** SimpleDraw ranks each part of a staircase as an item of its own;
   OFP has one `order` for the staircase. A staircase is compared with another
   element by the parts that overlap it, and ranked in its group so that each
@@ -1339,6 +1396,9 @@ that element, and a legacy ellipse is not drawn by SimpleDraw at all, so both ar
 kept whole and not counted. An element kept whole for which none of these holds
 stops the export as a report bug. `best-effort/one-line-per-id` checks this on
 every sample.
+
+A chain of plain lines breaks where the next line is kept whole. OFP then draws that end
+square, as it does where a chain changes style, and it is not reported.
 
 ## Building kind by kind
 

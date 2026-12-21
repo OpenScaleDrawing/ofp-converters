@@ -8,13 +8,21 @@
 // Every attached text is drawn too, with or without such an entry: an attachment
 // places a text by a different rule in each format, and the entries alone may
 // all fall on unattached texts.
+//
+// The same for outlines: every shape of every sample and forward fixture whose round
+// trip is in scope is drawn twice, by two functions written apart
+// (test/oracles/drawn-sd-outline.ts, drawn-ofp-outline.ts), and compared. How many of a
+// sample's elements OFP holds in another form, and so must be compared, is stated in
+// outlines.json, never counted by the run alone.
 
 import fs from 'node:fs'
 import path from 'node:path'
 import { check, DidNotRun, fail, type Case, type CaseContext, type SuiteContext } from '../lib/case.ts'
 import { exporting } from '../lib/convert.ts'
 import { NotDrawn, textDifferences, type DrawnText } from '../oracles/drawn-text.ts'
-import { outlineTolerance } from '../oracles/drawn-outline.ts'
+import { outlineDifferences, outlineTolerance, NotDrawn as OutlineNotDrawn, type DrawnOutline } from '../oracles/drawn-outline.ts'
+import { drawSdOutline } from '../oracles/drawn-sd-outline.ts'
+import { drawOfpOutline } from '../oracles/drawn-ofp-outline.ts'
 import { drawOfpLabel } from '../oracles/drawn-ofp.ts'
 import { DECLARATIONS, type Declaration, type EntryFacts } from '../../src/simpledraw/report/declarations.ts'
 import { plan } from '../../tools/write-outputs.ts'
@@ -106,8 +114,87 @@ function sameEncoding (): Case {
   }
 }
 
+// What the forward fixtures hold that SimpleDraw's half does not draw. A sample's are
+// in outlines.json.
+const UNDRAWN: ReadonlySet<string> = new Set([
+  // Lines head to head or tail to tail, where SimpleDraw draws a notch: no one band.
+  'plain-lines-head-to-head#l-endsTFrst1', 'plain-lines-head-to-head#l-strtTSuth2', 'chain-uneven-sides#l-oneSided01', 'chain-uneven-sides#l-revrsUnv01', 'plain-line-dimensions#l-chainFirst',
+  // Two lines over one another, which it gives as neither one band nor two.
+  'two-line-loop#l-loopTAtoB1',
+  // Lines that meet a line of no length, whose way of joining nobody has said.
+  'plain-line-zero-length#l-neighbour1', 'plain-line-zero-length#l-neighbour2', 'plain-line-zero-length#l-neighbour4'
+])
+
+// What the export's report lists as drawn differently, and is: a run of lines whose
+// middle line could not be offset, so that each is a shape of its own with square ends.
+const LISTED: ReadonlySet<string> = new Set(['chain-uneven-sides#l-noOffset01', 'chain-uneven-sides#l-noOffset02', 'chain-uneven-sides#l-noOffset03'])
+
+interface OutlineCount { expected: number, excluded: { id: string, reason: string }[] }
+
+function outlines (): Case {
+  return {
+    id: 'oracle/drawn-geometry/outlines',
+    run (c: CaseContext) {
+      const stated = c.readJson('test/expected/drawn-geometry/outlines.json') as unknown as Record<string, OutlineCount>
+      const planned = plan(c.root, path.join(c.root, 'out'))
+      const differences: string[] = []
+      const undrawn = new Set<string>()
+      let compared = 0
+      for (const p of planned) {
+        const name = path.basename(p.input, '.json')
+        const sample = path.dirname(p.input).endsWith('samples')
+        const input = JSON.parse(fs.readFileSync(p.input, 'utf8')) as Obj
+        const ofp = exporting(structuredClone(input) as Json, name).ofp as Obj
+        const count = sample ? stated[name] : undefined
+        if (sample && count === undefined) throw new DidNotRun(`outlines.json states nothing for ${name}`)
+        const lines = new Map((isObj(input.data) && Array.isArray(input.data.lines) ? input.data.lines : []).filter(isObj).map(l => [l.id as string, l]))
+        let other = 0
+        for (const el of (Array.isArray(ofp.shapes) ? ofp.shapes : []).filter(isObj)) {
+          const id = el.id as string
+          if (count?.excluded.some(x => x.id === id) === true) continue
+          // A chain's lines, by the names its residue gives, in order.
+          const ext = isObj(el.extensions) && isObj(el.extensions.simpledraw) ? el.extensions.simpledraw : {}
+          const members = lines.has(id) ? (Array.isArray(ext.ids) ? ext.ids as string[] : [id]).filter(x => lines.has(x)) : [id]
+          // Even lines are in core as they are stored; the rest is in another form.
+          const even = lines.has(id) && members.every(m => (lines.get(m)!.outsideWidth ?? 0) === (lines.get(m)!.insideWidth ?? 0))
+          if (!even) other++
+          try {
+            const d = outlineDifferences(drawSdOutline(structuredClone(input), members), drawOfpOutline(structuredClone(ofp), [id]), outlineTolerance(el.kind === 'curve' ? 'curve' : 'straight'))
+            if (d.length > 0 && !LISTED.has(`${name}#${id}`)) differences.push(`${name}: ${id}: ${d.join('; ')}`)
+            compared++
+          } catch (e) {
+            if (!(e instanceof OutlineNotDrawn)) throw e
+            if (!UNDRAWN.has(`${name}#${id}`)) throw new DidNotRun(`${name}: ${id}: ${e.message}`)
+            undrawn.add(`${name}#${id}`)
+          }
+        }
+        if (count !== undefined && other !== count.expected) differences.push(`${name}: ${other} elements in another form were compared, and outlines.json states ${count.expected}`)
+      }
+      if (differences.length > 0) fail(differences.join(' | '))
+      const names = new Set(planned.map(p => path.basename(p.input, '.json')))
+      const drawn = [...UNDRAWN].filter(x => names.has(x.split('#')[0]) && !undrawn.has(x))
+      check(drawn.length === 0, `listed as not drawn, and drawn: ${show(drawn)}`)
+      c.count(compared)
+    }
+  }
+}
+
 export default function suite (_s: SuiteContext): Case[] {
-  return [sameEncoding(), {
+  return [sameEncoding(), outlines(), {
+    // The comparison itself finds what it is for: a stroke moved, one of another width,
+    // one missing.
+    id: 'oracle/drawn-geometry/outline-differences',
+    run (c: CaseContext) {
+      const line = (y: number, width = 0.1): { strokes: { path: [number, number][], closed: boolean, width: number }[], areas: [] } => ({ strokes: [{ path: [[0, y], [4, y]], closed: false, width }], areas: [] })
+      for (const [what, b, same] of [
+        ['itself', line(0), true], ['one 0.00009 m away', line(0.00009), true], ['one 0.00011 m away', line(0.00011), false], ['a wider one', line(0, 0.1002), false], ['none', { strokes: [], areas: [] } as DrawnOutline, false]
+      ] as [string, DrawnOutline, boolean][]) {
+        const d = outlineDifferences(line(0), b, outlineTolerance('straight'))
+        check((d.length === 0) === same, `${what}: ${show(d)}`)
+        c.count(1)
+      }
+    }
+  }, {
     // Only an ellipse that is not a circle has the wider tolerance.
     id: 'oracle/drawn-geometry/outline-tolerance',
     run () {

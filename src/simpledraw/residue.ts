@@ -84,13 +84,13 @@ export class PointIds {
   private readonly at = new Map<string, readonly [number, number]>()
 
   // True if `id` names the end at `xy` (its first claim, or the same point again).
-  claim (id: string, xy: readonly [number, number]): boolean {
+  claim (id: string, xy: readonly [number, number], within = POINT_ID_DISTANCE): boolean {
     const first = this.at.get(id)
     if (first === undefined) {
       this.at.set(id, xy)
       return true
     }
-    return Math.hypot(xy[0] - first[0], xy[1] - first[1]) <= POINT_ID_DISTANCE
+    return Math.hypot(xy[0] - first[0], xy[1] - first[1]) <= within
   }
 }
 

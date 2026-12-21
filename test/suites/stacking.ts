@@ -24,7 +24,7 @@ function sameFile (what: string, got: Json, want: Json): void {
   if (canonicalJson(got) !== canonicalJson(want)) fail(`${what}: differs at ${show(firstDifference(got, want))}`)
 }
 
-const LISTS = ['walls', 'openings', 'items', 'stairs', 'labels']
+const LISTS = ['walls', 'openings', 'items', 'stairs', 'labels', 'shapes']
 const elementsOf = (doc: JsonObject): JsonObject[] => LISTS.flatMap(k => (Array.isArray(doc[k]) ? doc[k] : []) as JsonObject[])
 
 // The elements of an export as both apps draw them, independently of the export's
@@ -324,6 +324,36 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
+      // Two doors or windows never disagree: SimpleDraw gives no order among them.
+      id: 'stacking/openings-never-disagree',
+      run (c) {
+        const window = (id: string, position: number): JsonObject => ({ id, type: 'lineItem', itemType: 'window', line: 'l-TwoWins001', position, anchorPoint: 'p-TwoWins00a', width: 1, draft: false, itemAttributes: { width: 1, offset: 0, segments: 1 } })
+        const r = roundTrip('two windows that share 0.1 m', drawing({
+          points: [point('p-TwoWins00a', 0, 0), point('p-TwoWins00b', 6, 0)],
+          lines: [wallLine('l-TwoWins001', 'p-TwoWins00a', 'p-TwoWins00b', 0.2)],
+          lineItems: [window('li-ZWindow0001', 1.5), window('li-AWindow0001', 2.4)]
+        }))
+        sameStacking(r, { 'li-ZWindow0001': {}, 'li-AWindow0001': {} })
+        c.count(1)
+      }
+    },
+    {
+      // A text a little larger than the item under it is still in front of the item's
+      // fill, which lies 0.001 behind it: over a 1 x 1 m item, of size 2, up to a size
+      // of 2.093. Ten characters are 5.5 em long and 1 em tall, and `fontSize` f is
+      // drawn at an em of 1.72690 f, so f 0.182 is 2.043 and f 0.190 is 2.133.
+      id: 'stacking/text-near-tie',
+      run (c) {
+        const over = (fontSize: number): JsonObject => drawing({
+          items: [item('i-NearTie001', 'bed', 0, 0, 1, 1)],
+          texts: [{ id: 't-NearTie001', type: 'text', x: 0, y: 0, draft: false, content: 'ten  chars', fontSize, angle: 0, color: '#000000' }]
+        })
+        sameStacking(roundTrip('a text within the near tie', over(0.182)), { 'i-NearTie001': {}, 't-NearTie001': {} })
+        sameStacking(roundTrip('a text beyond it', over(0.19)), { 'i-NearTie001': { order: 1 }, 't-NearTie001': { band: 'items' } })
+        c.count(2)
+      }
+    },
+    {
       // Back walls of one width and different colours, ranked by SimpleDraw's rules
       // (FR answer 5: the narrower, then the darker, then by hue; darkness the mean
       // of red, green and blue): in each pair OFP's ids put the second on top and
@@ -400,13 +430,30 @@ export default function suite (s: SuiteContext): Case[] {
         const fb = (stackingOf(front, 'l-ABlue0001') ?? {}) as JsonObject
         check(((fb.order ?? 0) as number) > ((fr.order ?? 0) as number) && fb.band === fr.band, `front lines: red ${show(fr)}, blue ${show(fb)}`)
         // Front lines are ordered by width, as back lines are: the 0.1 m line is in
-        // front of the 0.3 m one stored after it, which OFP's ids would put on top.
-        const widths = roundTrip('front lines 0.1 and 0.3 m wide', crossing(
+        // front of the 0.3 m one stored after it, which OFP's ids would put on top. Of
+        // one colour, they are one body, and neither is ordered.
+        const front2 = (colour: string): JsonObject => crossing(
           { id: 'l-AThinFr001', width: 0.1, extra: { displayLayer: 'front' } },
-          { id: 'l-ZWideFr001', width: 0.3, extra: { displayLayer: 'front' } }))
+          { id: 'l-ZWideFr001', width: 0.3, extra: { displayLayer: 'front', color: colour } })
+        sameStacking(roundTrip('front lines of one colour', front2('#000000')), { 'l-AThinFr001': {}, 'l-ZWideFr001': {} })
+        const widths = roundTrip('front lines 0.1 and 0.3 m wide', front2('#0000ff'))
         const ft = (stackingOf(widths, 'l-AThinFr001') ?? {}) as JsonObject
         const fw = (stackingOf(widths, 'l-ZWideFr001') ?? {}) as JsonObject
         check(((ft.order ?? 0) as number) > ((fw.order ?? 0) as number) && ft.band === fw.band, `front lines of two widths: thin ${show(ft)}, wide ${show(fw)}`)
+
+        // Plain lines. A front one keeps its own band, above the items and below the
+        // figures of dimensions, unless a front wall in its group takes it to `front`. A
+        // back one in a group that disagrees goes to the walls' band, under the items.
+        const rug = item('i-LineRug001', 'sofa', 2, 0, 3, 3)
+        const withLines = (lines: JsonObject[]): JsonObject => drawing({
+          points: [point('p-LnA0000001', 0, 0), point('p-LnA0000002', 4, 0), point('p-LnB0000001', 2, -1), point('p-LnB0000002', 2, 1)], lines, items: [rug]
+        })
+        const plainLine = (id: string, start: string, end: string, extra: JsonObject): JsonObject => ({ id, type: 'line', start, end, draft: false, lineType: 'line', outsideWidth: 0.05, insideWidth: 0.05, ...extra })
+        const back = plainLine('l-LnBack0001', 'p-LnA0000001', 'p-LnA0000002', { displayLayer: 'back' })
+        const over = plainLine('l-LnFront001', 'p-LnB0000001', 'p-LnB0000002', { displayLayer: 'front', color: '#ff0000' })
+        sameStacking(roundTrip('a back and a front plain line over a sofa', withLines([back, over])), { 'l-LnBack0001': { band: 'walls' }, 'l-LnFront001': {}, 'i-LineRug001': {} })
+        sameStacking(roundTrip('a front plain line over a front wall', withLines([wallLine('l-LnWall0001', 'p-LnA0000001', 'p-LnA0000002', 0.2, { displayLayer: 'front' }), over])),
+          { 'l-LnWall0001': { band: 'front' }, 'l-LnFront001': { band: 'front', order: 1 }, 'i-LineRug001': {} })
 
         // A wall of no width is a hairline at its layer's place, the nearest line in
         // it: a back one behind every item, a front one in front of every item, and

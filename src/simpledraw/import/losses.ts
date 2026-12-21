@@ -80,6 +80,14 @@ function stair (el: JsonObject): string[] {
   return [...out, ...styled(el)]
 }
 
+// A polygon written as lines keeps its outline only. A fill on any other outline
+// draws nothing in OFP.
+function shape (el: JsonObject): string[] {
+  if (el.kind !== 'polygon') return []
+  const out = isJsonObject(el.style) && Object.hasOwn(el.style, 'fill') ? ['shape-fill'] : []
+  return Array.isArray(el.holes) && el.holes.length > 0 ? [...out, 'shape-holes'] : out
+}
+
 // The keys of the lines an element of a list converted by the rebuild is
 // reported on, for what it loses beyond what its rebuild names itself.
 export function lossesOf (list: string, el: JsonObject, doc: JsonObject): string[] {
@@ -99,6 +107,9 @@ export function lossesOf (list: string, el: JsonObject, doc: JsonObject): string
               ? [...named(el), ...styled(el)]
               : list === 'labels'
                 ? styled(el, ['fill'])
-                : list === 'rooms' ? styled(el) : []
+                : list === 'shapes'
+                  ? shape(el)
+                  // A dimension's name and style go whether it sets a track or is a line.
+                  : list === 'dimensions' ? [...named(el), ...styled(el)] : list === 'rooms' ? styled(el) : []
   return [...own, ...common(el)]
 }

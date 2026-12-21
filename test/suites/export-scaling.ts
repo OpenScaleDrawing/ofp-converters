@@ -65,6 +65,32 @@ export default function suite (_s: SuiteContext): Case[] {
         check(large < 6 * small, `150 walls: ${small} elements gone through; 600 walls: ${large}`)
         c.count(1)
       }
+    },
+    {
+      // Each plain line's dimension's fingerprint reads the shape its line is in, found by
+      // the names its residue gives. For four times the lines, each showing its length,
+      // whether they are one long chain or a chain each, the elements gone through are
+      // under six times as many, where going through every shape for each would give
+      // sixteen.
+      id: 'export/chain-lookups-scaling',
+      run (c) {
+        for (const [what, style] of [['one chain', () => ({})], ['a chain each', (i: number) => ({ color: i % 2 === 0 ? '#ff0000' : '#0000ff' })]] as [string, (i: number) => JsonObject][]) {
+          const measure = (n: number): number => {
+            const file = zigzag(n)
+            const data = file.data as JsonObject
+            data.lines = (data.lines as JsonObject[]).map((l, i) => ({ id: l.id, type: 'line', start: l.start, end: l.end, draft: false, lineType: 'line', displayLayer: 'front', outsideWidth: 0.05, insideWidth: 0.05, showPrimaryLength: 'always', ...style(i) }))
+            idLookups.elements = 0
+            const out = toOfp(file).ofp
+            check((out.shapes as JsonObject[]).length === (what === 'one chain' ? 1 : n) && (out.dimensions as JsonObject[]).length === n, `${what}, ${n} lines: ${(out.shapes as JsonObject[]).length} shapes, ${(out.dimensions as JsonObject[]).length} dimensions`)
+            check(idLookups.elements > 0, `${what}: nothing was counted`)
+            return idLookups.elements
+          }
+          const small = measure(150)
+          const large = measure(600)
+          check(large < 6 * small, `${what}: 150 lines, ${small} elements gone through; 600 lines, ${large}`)
+          c.count(1)
+        }
+      }
     }
   ]
 }

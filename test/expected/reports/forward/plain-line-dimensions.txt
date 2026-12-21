@@ -1,0 +1,12 @@
+
+Lost
+  Nothing.
+
+Kept in the file, but other tools won't show
+  2 lines with arrowheads or other line ends
+      l-redCase03a l-blackCas3b
+  4 wall and line corners drawn differently
+      l-blackCase4 l-wallCase04 l-chainFirst l-chainRevrs
+  7 dimensions that may show a different length or be drawn differently
+      l-wallCase04.secondary l-chainFirst.primary l-chainFirst.secondary l-chainRevrs.primary l-chainRevrs.secondary
+      l-belowMinim.primary l-ownMinimum.primary

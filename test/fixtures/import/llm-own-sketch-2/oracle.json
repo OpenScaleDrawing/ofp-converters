@@ -3,417 +3,1326 @@
   "dropped": [],
   "values": {
     "p-oXh0JIhkE9": {
-      "/x": {
-        "approx": -1.9,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": 1,
-        "tol": 0.0001
-      }
+      "/type": "point",
+      "/x": -1.9,
+      "/y": 1,
+      "/draft": false
     },
     "p-8DHpWPKlZi": {
-      "/x": {
-        "approx": -1.9,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": 1.5,
-        "tol": 0.0001
-      }
+      "/type": "point",
+      "/x": -1.9,
+      "/y": 1.5,
+      "/draft": false
     },
     "l-YMVZD3Lu8p": {
+      "/type": "line",
       "/start": "p-oXh0JIhkE9",
       "/end": "p-8DHpWPKlZi",
+      "/draft": false,
       "/lineType": "internalWall",
-      "/outsideWidth": 0.1
+      "/outsideWidth": 0.1,
+      "/insideWidth": {
+        "absent": true
+      },
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      },
+      "/displayLayer": {
+        "absent": true
+      }
     },
     "p-GgSNzZoCRI": {
-      "/x": {
-        "approx": -0.4,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": 1.5,
-        "tol": 0.0001
-      }
+      "/type": "point",
+      "/x": -0.4,
+      "/y": 1.5,
+      "/draft": false
     },
     "l-Bvj66jtfaX": {
+      "/type": "line",
       "/start": "p-8DHpWPKlZi",
       "/end": "p-GgSNzZoCRI",
+      "/draft": false,
       "/lineType": "internalWall",
-      "/outsideWidth": 0.1
+      "/outsideWidth": 0.1,
+      "/insideWidth": {
+        "absent": true
+      },
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      },
+      "/displayLayer": {
+        "absent": true
+      }
     },
     "p-WVubWW7Upr": {
-      "/x": {
-        "approx": -0.4,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": 1.35,
-        "tol": 0.0001
-      }
+      "/type": "point",
+      "/x": -0.4,
+      "/y": 1.35,
+      "/draft": false
     },
     "l-VerlC3Xisp": {
+      "/type": "line",
       "/start": "p-GgSNzZoCRI",
       "/end": "p-WVubWW7Upr",
+      "/draft": false,
       "/lineType": "internalWall",
-      "/outsideWidth": 0.1
+      "/outsideWidth": 0.1,
+      "/insideWidth": {
+        "absent": true
+      },
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      },
+      "/displayLayer": {
+        "absent": true
+      }
     },
     "p-CKpDzGHBn1": {
-      "/x": {
-        "approx": -0.1,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": 1.35,
-        "tol": 0.0001
-      }
+      "/type": "point",
+      "/x": -0.1,
+      "/y": 1.35,
+      "/draft": false
     },
     "l-h5zGeoRrVw": {
+      "/type": "line",
       "/start": "p-WVubWW7Upr",
       "/end": "p-CKpDzGHBn1",
+      "/draft": false,
       "/lineType": "internalWall",
-      "/outsideWidth": 0.1
+      "/outsideWidth": 0.1,
+      "/insideWidth": {
+        "absent": true
+      },
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      },
+      "/displayLayer": {
+        "absent": true
+      }
     },
     "p-lahtoobYSg": {
-      "/x": {
-        "approx": -0.1,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": 1.5,
-        "tol": 0.0001
-      }
+      "/type": "point",
+      "/x": -0.1,
+      "/y": 1.5,
+      "/draft": false
     },
     "l-uzSfJpl22X": {
+      "/type": "line",
       "/start": "p-CKpDzGHBn1",
       "/end": "p-lahtoobYSg",
+      "/draft": false,
       "/lineType": "internalWall",
-      "/outsideWidth": 0.1
+      "/outsideWidth": 0.1,
+      "/insideWidth": {
+        "absent": true
+      },
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      },
+      "/displayLayer": {
+        "absent": true
+      }
     },
     "p-wWNxJj8i7e": {
-      "/x": {
-        "approx": 1.9,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": 1.5,
-        "tol": 0.0001
-      }
+      "/type": "point",
+      "/x": 1.9,
+      "/y": 1.5,
+      "/draft": false
     },
     "l-1bwY9ZeCgh": {
+      "/type": "line",
       "/start": "p-lahtoobYSg",
       "/end": "p-wWNxJj8i7e",
+      "/draft": false,
       "/lineType": "internalWall",
-      "/outsideWidth": 0.1
+      "/outsideWidth": 0.1,
+      "/insideWidth": {
+        "absent": true
+      },
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      },
+      "/displayLayer": {
+        "absent": true
+      }
     },
     "p-6r2bYBnM0C": {
-      "/x": {
-        "approx": 1.9,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -1.5,
-        "tol": 0.0001
-      }
+      "/type": "point",
+      "/x": 1.9,
+      "/y": -1.5,
+      "/draft": false
     },
     "l-xDovycYH45": {
+      "/type": "line",
       "/start": "p-wWNxJj8i7e",
       "/end": "p-6r2bYBnM0C",
+      "/draft": false,
       "/lineType": "internalWall",
-      "/outsideWidth": 0.1
+      "/outsideWidth": 0.1,
+      "/insideWidth": {
+        "absent": true
+      },
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      },
+      "/displayLayer": {
+        "absent": true
+      }
     },
     "p-O2uWTJbOxF": {
-      "/x": {
-        "approx": 0.3,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -1.5,
-        "tol": 0.0001
-      }
+      "/type": "point",
+      "/x": 0.3,
+      "/y": -1.5,
+      "/draft": false
     },
     "l-y6wjO2G7Yh": {
+      "/type": "line",
       "/start": "p-6r2bYBnM0C",
       "/end": "p-O2uWTJbOxF",
+      "/draft": false,
       "/lineType": "internalWall",
-      "/outsideWidth": 0.1
+      "/outsideWidth": 0.1,
+      "/insideWidth": {
+        "absent": true
+      },
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      },
+      "/displayLayer": {
+        "absent": true
+      }
     },
     "p-7pwCfRbBSw": {
-      "/x": {
-        "approx": 0.3,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -1,
-        "tol": 0.0001
-      }
+      "/type": "point",
+      "/x": 0.3,
+      "/y": -1,
+      "/draft": false
     },
     "l-8G3HT03n06": {
+      "/type": "line",
       "/start": "p-O2uWTJbOxF",
       "/end": "p-7pwCfRbBSw",
+      "/draft": false,
       "/lineType": "internalWall",
-      "/outsideWidth": 0.1
+      "/outsideWidth": 0.1,
+      "/insideWidth": {
+        "absent": true
+      },
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      },
+      "/displayLayer": {
+        "absent": true
+      }
     },
     "p-klliGNgnB0": {
-      "/x": {
-        "approx": -0.3,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -1,
-        "tol": 0.0001
-      }
+      "/type": "point",
+      "/x": -0.3,
+      "/y": -1,
+      "/draft": false
     },
     "l-ST6jfI1_m8": {
+      "/type": "line",
       "/start": "p-7pwCfRbBSw",
       "/end": "p-klliGNgnB0",
+      "/draft": false,
       "/lineType": "internalWall",
-      "/outsideWidth": 0.1
+      "/outsideWidth": 0.1,
+      "/insideWidth": {
+        "absent": true
+      },
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      },
+      "/displayLayer": {
+        "absent": true
+      }
     },
     "p-M2hQGX4OLR": {
-      "/x": {
-        "approx": -0.3,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -1.5,
-        "tol": 0.0001
-      }
+      "/type": "point",
+      "/x": -0.3,
+      "/y": -1.5,
+      "/draft": false
     },
     "l-64P2wARch0": {
+      "/type": "line",
       "/start": "p-klliGNgnB0",
       "/end": "p-M2hQGX4OLR",
+      "/draft": false,
       "/lineType": "internalWall",
-      "/outsideWidth": 0.1
+      "/outsideWidth": 0.1,
+      "/insideWidth": {
+        "absent": true
+      },
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      },
+      "/displayLayer": {
+        "absent": true
+      }
     },
     "p-vewSTB9Gdf": {
-      "/x": {
-        "approx": -1.9,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -1.5,
-        "tol": 0.0001
-      }
+      "/type": "point",
+      "/x": -1.9,
+      "/y": -1.5,
+      "/draft": false
     },
     "l-OSl6DJBziw": {
+      "/type": "line",
       "/start": "p-M2hQGX4OLR",
       "/end": "p-vewSTB9Gdf",
+      "/draft": false,
       "/lineType": "internalWall",
-      "/outsideWidth": 0.1
+      "/outsideWidth": 0.1,
+      "/insideWidth": {
+        "absent": true
+      },
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      },
+      "/displayLayer": {
+        "absent": true
+      }
     },
     "p-nffAsClejN": {
-      "/x": {
-        "approx": -1.9,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -1,
-        "tol": 0.0001
-      }
+      "/type": "point",
+      "/x": -1.9,
+      "/y": -1,
+      "/draft": false
     },
     "l-WT3wluvVma": {
+      "/type": "line",
       "/start": "p-vewSTB9Gdf",
       "/end": "p-nffAsClejN",
+      "/draft": false,
       "/lineType": "internalWall",
-      "/outsideWidth": 0.1
-    },
-    "p-u5XqwwM2gX": {
-      "/x": {
-        "approx": -1.9,
-        "tol": 0.0001
+      "/outsideWidth": 0.1,
+      "/insideWidth": {
+        "absent": true
       },
-      "/y": {
-        "approx": -1,
-        "tol": 0.0001
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      },
+      "/displayLayer": {
+        "absent": true
       }
     },
-    "l-877enOItxJ": {
-      "/start": "p-u5XqwwM2gX",
-      "/end": "p-lf4GJsWNP0",
-      "/lineType": "line",
-      "/strokeStyle": "dashed",
-      "/displayLayer": "back"
+    "p-u5XqwwM2gX": {
+      "/type": "point",
+      "/x": -1.9,
+      "/y": -1,
+      "/draft": false
     },
     "p-lf4GJsWNP0": {
-      "/x": {
-        "approx": -1.9,
-        "tol": 0.0001
+      "/type": "point",
+      "/x": -1.9,
+      "/y": 1,
+      "/draft": false
+    },
+    "l-877enOItxJ": {
+      "/type": "line",
+      "/start": "p-u5XqwwM2gX",
+      "/end": "p-lf4GJsWNP0",
+      "/draft": false,
+      "/lineType": "line",
+      "/displayLayer": "back",
+      "/strokeStyle": "dashed",
+      "/outsideWidth": {
+        "absent": true
       },
-      "/y": {
-        "approx": 1,
-        "tol": 0.0001
+      "/insideWidth": {
+        "absent": true
+      },
+      "/color": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
       }
     },
     "p-_lSi36TJTD": {
-      "/x": {
-        "approx": -1.9,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": 1.5,
-        "tol": 0.0001
-      }
+      "/type": "point",
+      "/x": -1.9,
+      "/y": 1.5,
+      "/draft": false
     },
     "p-F7-vzdEsR6": {
-      "/x": {
-        "approx": -0.4,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": 1.5,
-        "tol": 0.0001
-      }
+      "/type": "point",
+      "/x": -0.4,
+      "/y": 1.5,
+      "/draft": false
     },
     "l-ESl-Mk2o0d": {
+      "/type": "line",
       "/start": "p-_lSi36TJTD",
       "/end": "p-F7-vzdEsR6",
+      "/draft": false,
       "/lineType": "line",
+      "/displayLayer": "front",
       "/showPrimaryLength": "always",
-      "/primaryLengthOffset": 0.3,
-      "/displayLayer": "front"
+      "/primaryLengthOffset": -0.3,
+      "/outsideWidth": {
+        "absent": true
+      },
+      "/insideWidth": {
+        "absent": true
+      },
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      }
     },
     "p-q4vVxqzJln": {
-      "/x": {
-        "approx": -0.1,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": 1.5,
-        "tol": 0.0001
-      }
+      "/type": "point",
+      "/x": -0.1,
+      "/y": 1.5,
+      "/draft": false
     },
     "p-ap-uhhyChs": {
-      "/x": {
-        "approx": 1.9,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": 1.5,
-        "tol": 0.0001
-      }
+      "/type": "point",
+      "/x": 1.9,
+      "/y": 1.5,
+      "/draft": false
     },
     "l-cbx7qq69Q9": {
+      "/type": "line",
       "/start": "p-q4vVxqzJln",
       "/end": "p-ap-uhhyChs",
+      "/draft": false,
       "/lineType": "line",
+      "/displayLayer": "front",
       "/showPrimaryLength": "always",
-      "/primaryLengthOffset": 0.3,
-      "/displayLayer": "front"
+      "/primaryLengthOffset": -0.3,
+      "/outsideWidth": {
+        "absent": true
+      },
+      "/insideWidth": {
+        "absent": true
+      },
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      }
     },
     "p-SpHS5q5AFt": {
-      "/x": {
-        "approx": -0.4,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": 1.35,
-        "tol": 0.0001
-      }
+      "/type": "point",
+      "/x": -0.4,
+      "/y": 1.35,
+      "/draft": false
     },
     "p-1WtbOOL4LP": {
-      "/x": {
-        "approx": -0.4,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": 1.5,
-        "tol": 0.0001
-      }
+      "/type": "point",
+      "/x": -0.4,
+      "/y": 1.5,
+      "/draft": false
     },
     "l-UQNm9L7MFf": {
+      "/type": "line",
       "/start": "p-SpHS5q5AFt",
       "/end": "p-1WtbOOL4LP",
+      "/draft": false,
       "/lineType": "line",
+      "/displayLayer": "front",
       "/showPrimaryLength": "always",
-      "/primaryLengthOffset": 0.2,
-      "/displayLayer": "front"
+      "/primaryLengthOffset": -0.2,
+      "/outsideWidth": {
+        "absent": true
+      },
+      "/insideWidth": {
+        "absent": true
+      },
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      }
     },
     "p-nYbRIy6WzD": {
-      "/x": {
-        "approx": -0.4,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": 1.35,
-        "tol": 0.0001
-      }
+      "/type": "point",
+      "/x": -0.4,
+      "/y": 1.35,
+      "/draft": false
     },
     "p-FQBib064_w": {
-      "/x": {
-        "approx": -0.1,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": 1.35,
-        "tol": 0.0001
-      }
+      "/type": "point",
+      "/x": -0.1,
+      "/y": 1.35,
+      "/draft": false
     },
     "l-BQegw-lUPc": {
+      "/type": "line",
       "/start": "p-nYbRIy6WzD",
       "/end": "p-FQBib064_w",
+      "/draft": false,
       "/lineType": "line",
+      "/displayLayer": "front",
       "/showPrimaryLength": "always",
-      "/primaryLengthOffset": -0.1,
-      "/displayLayer": "front"
+      "/primaryLengthOffset": 0.1,
+      "/outsideWidth": {
+        "absent": true
+      },
+      "/insideWidth": {
+        "absent": true
+      },
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      }
     },
     "p-sr3Nw3BsJj": {
-      "/x": {
-        "approx": 1.9,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": 1.5,
-        "tol": 0.0001
-      }
+      "/type": "point",
+      "/x": 1.9,
+      "/y": 1.5,
+      "/draft": false
     },
     "p-YwAYcQR1Ni": {
-      "/x": {
-        "approx": 1.9,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -1.5,
-        "tol": 0.0001
-      }
+      "/type": "point",
+      "/x": 1.9,
+      "/y": -1.5,
+      "/draft": false
     },
     "l-6OZJ2ldRKv": {
+      "/type": "line",
       "/start": "p-sr3Nw3BsJj",
       "/end": "p-YwAYcQR1Ni",
+      "/draft": false,
       "/lineType": "line",
+      "/displayLayer": "front",
       "/showPrimaryLength": "always",
-      "/primaryLengthOffset": -0.3,
-      "/displayLayer": "front"
+      "/primaryLengthOffset": 0.3,
+      "/outsideWidth": {
+        "absent": true
+      },
+      "/insideWidth": {
+        "absent": true
+      },
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      }
     },
     "p-abJl7Zw3JZ": {
-      "/x": {
-        "approx": -1.9,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -1,
-        "tol": 0.0001
-      }
+      "/type": "point",
+      "/x": -1.9,
+      "/y": -1,
+      "/draft": false
     },
     "p-Z-wXcNTiu3": {
-      "/x": {
-        "approx": -1.9,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": 1,
-        "tol": 0.0001
-      }
+      "/type": "point",
+      "/x": -1.9,
+      "/y": 1,
+      "/draft": false
     },
     "l-a1vMhuJIOS": {
+      "/type": "line",
       "/start": "p-abJl7Zw3JZ",
       "/end": "p-Z-wXcNTiu3",
+      "/draft": false,
       "/lineType": "line",
+      "/displayLayer": "front",
       "/showPrimaryLength": "always",
-      "/primaryLengthOffset": -0.3,
-      "/displayLayer": "front"
+      "/primaryLengthOffset": 0.3,
+      "/outsideWidth": {
+        "absent": true
+      },
+      "/insideWidth": {
+        "absent": true
+      },
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      }
     }
   },
   "move": [

@@ -78,6 +78,9 @@ export interface ReadOfp {
   // Once the later walls among those have ids of their own in the working copy
   // (`ownWallIds`): the id the file gives each.
   fileIds?: ReadonlyMap<JsonObject, string>
+  // Once repaired: the polygons of the working copy whose residue applies, which are
+  // chains of plain lines.
+  chains?: ReadonlySet<JsonObject>
 }
 
 // A parsed document given as the input, copied; what JSON cannot hold refuses it.

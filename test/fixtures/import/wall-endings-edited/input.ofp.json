@@ -1,0 +1,398 @@
+{
+  "openfloorplan": "0.0.1",
+  "metadata": {
+    "name": "Wall endings"
+  },
+  "displayUnits": "m",
+  "views": [
+    {
+      "id": "simpledraw.canvas",
+      "bounds": [
+        [
+          -50,
+          -10
+        ],
+        [
+          50,
+          -10
+        ],
+        [
+          50,
+          10
+        ],
+        [
+          -50,
+          10
+        ]
+      ]
+    }
+  ],
+  "defaultView": "simpledraw.canvas",
+  "dimensions": [
+    {
+      "id": "l-cornerA001.secondary",
+      "derived": {
+        "from": [
+          0,
+          0.1
+        ],
+        "to": [
+          4,
+          0.1
+        ]
+      },
+      "extensions": {
+        "simpledraw": {
+          "fp": "b8a908a783c09859",
+          "unset": [
+            "/l-cornerA001/secondaryLengthOffset"
+          ]
+        }
+      },
+      "offset": 0.2,
+      "of": {
+        "element": "l-cornerA001",
+        "edge": "left"
+      }
+    },
+    {
+      "id": "l-stubOnWal3.primary",
+      "derived": {
+        "from": [
+          23,
+          0.1
+        ],
+        "to": [
+          20.05,
+          0.1
+        ]
+      },
+      "extensions": {
+        "simpledraw": {
+          "fp": "e4a17e6e59a4edd9",
+          "unset": [
+            "/l-stubOnWal3/primaryLengthOffset"
+          ]
+        }
+      },
+      "offset": -0.2,
+      "of": {
+        "element": "l-stubOnWal3",
+        "edge": "right"
+      }
+    }
+  ],
+  "walls": [
+    {
+      "id": "l-cornerA001",
+      "extensions": {
+        "simpledraw": {
+          "fp": "15ddba1e21d9c86f",
+          "ids": [
+            "p-ptCorner1a",
+            "p-ptCorner1b"
+          ],
+          "set": {
+            "/l-cornerA001/lineType": "internalWall",
+            "/l-cornerA001/endEnding": "stub"
+          },
+          "unset": [
+            "/l-cornerA001/fixedDirection"
+          ]
+        }
+      },
+      "start": [
+        0,
+        0
+      ],
+      "end": [
+        4,
+        0
+      ],
+      "leftWidth": 0.1,
+      "rightWidth": 0.1
+    },
+    {
+      "id": "l-cornerB001",
+      "extensions": {
+        "simpledraw": {
+          "fp": "d67a895b81345af4",
+          "ids": [
+            "p-ptCorner1b",
+            "p-ptCorner1c"
+          ],
+          "set": {
+            "/l-cornerB001/lineType": "internalWall"
+          },
+          "unset": [
+            "/l-cornerB001/fixedDirection"
+          ]
+        }
+      },
+      "start": [
+        4,
+        0
+      ],
+      "end": [
+        4,
+        -3
+      ],
+      "leftWidth": 0.1,
+      "rightWidth": 0.15
+    },
+    {
+      "id": "l-headToHdA2",
+      "extensions": {
+        "simpledraw": {
+          "fp": "3df486cf22aaa786",
+          "ids": [
+            "p-ptHeads02a",
+            "p-ptHeads02b"
+          ],
+          "set": {
+            "/l-headToHdA2/lineType": "internalWall",
+            "/l-headToHdA2/endEnding": "stub"
+          },
+          "unset": [
+            "/l-headToHdA2/fixedDirection"
+          ]
+        }
+      },
+      "start": [
+        10,
+        0
+      ],
+      "end": [
+        14,
+        0
+      ],
+      "leftWidth": 0.1,
+      "rightWidth": 0.1
+    },
+    {
+      "id": "l-headToHdB2",
+      "extensions": {
+        "simpledraw": {
+          "fp": "e5002a07630eb6f6",
+          "ids": [
+            "p-ptHeads02c",
+            "p-ptHeads02b"
+          ],
+          "set": {
+            "/l-headToHdB2/lineType": "internalWall"
+          },
+          "unset": [
+            "/l-headToHdB2/fixedDirection"
+          ]
+        }
+      },
+      "start": [
+        14,
+        -3
+      ],
+      "end": [
+        14,
+        0
+      ],
+      "leftWidth": 0.1,
+      "rightWidth": 0.1,
+      "connections": [
+        {
+          "at": "end",
+          "to": "l-headToHdA2",
+          "toEnd": "end"
+        }
+      ]
+    },
+    {
+      "id": "l-hostWall03",
+      "extensions": {
+        "simpledraw": {
+          "fp": "cf75c7c36799f1e3",
+          "ids": [
+            "p-ptHost003a",
+            "p-ptHost003b"
+          ],
+          "set": {
+            "/l-hostWall03/lineType": "internalWall"
+          },
+          "unset": [
+            "/l-hostWall03/fixedDirection"
+          ]
+        }
+      },
+      "start": [
+        20,
+        2
+      ],
+      "end": [
+        20,
+        -2
+      ],
+      "leftWidth": 0.2,
+      "rightWidth": 0.15
+    },
+    {
+      "id": "l-stubOnWal3",
+      "extensions": {
+        "simpledraw": {
+          "fp": "792b9eab723d953b",
+          "ids": [
+            "p-ptStub003a",
+            "p-ptStub003b"
+          ],
+          "set": {
+            "/l-stubOnWal3/lineType": "internalWall",
+            "/l-stubOnWal3/endEnding": "stub"
+          },
+          "unset": [
+            "/l-stubOnWal3/fixedDirection"
+          ]
+        }
+      },
+      "start": [
+        23,
+        0
+      ],
+      "end": [
+        20.05,
+        0
+      ],
+      "leftWidth": 0.1,
+      "rightWidth": 0.1
+    },
+    {
+      "id": "l-sepPointA4",
+      "extensions": {
+        "simpledraw": {
+          "fp": "109d7a86f48acab9",
+          "ids": [
+            "p-ptSepar04a",
+            "p-ptSepar04b"
+          ],
+          "set": {
+            "/l-sepPointA4/lineType": "internalWall",
+            "/l-sepPointA4/endEnding": "stub"
+          },
+          "unset": [
+            "/l-sepPointA4/fixedDirection"
+          ]
+        }
+      },
+      "start": [
+        30,
+        0
+      ],
+      "end": [
+        34,
+        0
+      ],
+      "leftWidth": 0.1,
+      "rightWidth": 0.1
+    },
+    {
+      "id": "l-sepPointB4",
+      "extensions": {
+        "simpledraw": {
+          "fp": "93ad3176ed5ca681",
+          "ids": [
+            "p-ptSepar04c",
+            "p-ptSepar04d"
+          ],
+          "set": {
+            "/l-sepPointB4/lineType": "internalWall",
+            "/l-sepPointB4/startEnding": "stub"
+          },
+          "unset": [
+            "/l-sepPointB4/fixedDirection"
+          ]
+        }
+      },
+      "start": [
+        34,
+        0
+      ],
+      "end": [
+        34,
+        -3
+      ],
+      "leftWidth": 0.1,
+      "rightWidth": 0.1
+    },
+    {
+      "id": "l-arrowEndA5",
+      "extensions": {
+        "simpledraw": {
+          "fp": "e74db1b6dc2c923f",
+          "ids": [
+            "p-ptArrow05a",
+            "p-ptArrow05b"
+          ],
+          "set": {
+            "/l-arrowEndA5/lineType": "internalWall",
+            "/l-arrowEndA5/endEnding": "closedArrow"
+          },
+          "unset": [
+            "/l-arrowEndA5/fixedDirection"
+          ]
+        }
+      },
+      "start": [
+        40,
+        0
+      ],
+      "end": [
+        44,
+        0
+      ],
+      "leftWidth": 0.1,
+      "rightWidth": 0.1
+    },
+    {
+      "id": "l-arrowEndB5",
+      "extensions": {
+        "simpledraw": {
+          "fp": "638733f2b7d48358",
+          "ids": [
+            "p-ptArrow05b",
+            "p-ptArrow05c"
+          ],
+          "set": {
+            "/l-arrowEndB5/lineType": "internalWall"
+          },
+          "unset": [
+            "/l-arrowEndB5/fixedDirection"
+          ]
+        }
+      },
+      "start": [
+        44,
+        0
+      ],
+      "end": [
+        44,
+        -3
+      ],
+      "leftWidth": 0.1,
+      "rightWidth": 0.1
+    }
+  ],
+  "extensions": {
+    "simpledraw": {
+      "order": {
+        "lines": [
+          "l-cornerA001",
+          "l-cornerB001",
+          "l-headToHdA2",
+          "l-headToHdB2",
+          "l-hostWall03",
+          "l-stubOnWal3",
+          "l-sepPointA4",
+          "l-sepPointB4",
+          "l-arrowEndA5",
+          "l-arrowEndB5"
+        ]
+      }
+    }
+  }
+}

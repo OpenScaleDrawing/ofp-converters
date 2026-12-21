@@ -5,8 +5,9 @@
 // elements chain into groups, and a group in which any pair disagrees has every
 // element corrected with `stacking`, so that OFP draws the group as SimpleDraw does.
 // One predicate decides whether a pair disagrees, for the export's groups and the
-// import's report: back lines of one colour never do, since their union is the
-// same in either order. SimpleDraw ranks each part of a staircase as an item of its
+// import's report: lines of one layer and one colour never do, since their union is the
+// same in either order, nor do two doors or windows, which SimpleDraw gives no order
+// among. SimpleDraw ranks each part of a staircase as an item of its
 // own, and OFP the staircase as one: where its parts fall on both sides of an
 // element they overlap, no `stacking` can hold both, and the pair disagrees
 // whatever is written. See DESIGN-NOTES.md, "Drawing order".
@@ -14,10 +15,11 @@
 import { isJsonObject, type Json, type JsonObject } from '../util/json.ts'
 import { add, cross, leftOf, scale, sub, unit, type Vec } from '../util/geometry.ts'
 import { cosDeg, cosRad, roundTo, sinDeg, sinRad } from '../util/round.ts'
-import { LENGTH_EPSILON, OVERLAP_AREA, SWING_ARC_STEPS, TEXT_WIDTH_EM } from './constants.ts'
+import { ANGLE_EPSILON, FILL_DEPTH, LENGTH_EPSILON, MITRE_FALLBACK_RATIO, OVERLAP_AREA, SIZE_DEPTH, SWING_ARC_STEPS, TEXT_WIDTH_EM } from './constants.ts'
 import { joinedWalls, type JoinedWall } from './sections/faces.ts'
 import { longestLine } from './sections/text.ts'
 import { wallColour, widthOf } from './sections/walls.ts'
+import { ofpColour } from './colour.ts'
 import { ELEMENT_ARRAYS } from './load.ts'
 
 // OFP's bands, back to front.
@@ -25,7 +27,7 @@ export const BANDS: readonly string[] = ['back', 'images', 'areas', 'rooms', 'fi
   'items', 'worktops', 'shapes', 'dimensions', 'compasses', 'scaleBars', 'labels', 'front']
 
 // The band each list's elements are drawn in when they state none.
-const OWN_BAND: Readonly<Record<string, string>> = { walls: 'walls', openings: 'openings', items: 'items', stairs: 'stairs', labels: 'labels' }
+const OWN_BAND: Readonly<Record<string, string>> = { walls: 'walls', openings: 'openings', items: 'items', stairs: 'stairs', labels: 'labels', shapes: 'shapes' }
 
 // SimpleDraw's layers, back to front: back lines, then items, stairs and texts,
 // then doors and windows, then front lines.
@@ -63,8 +65,8 @@ export interface Drawn {
   place: number
   // A staircase of several parts: each part, the first part first.
   parts?: DrawnPart[]
-  // A wall of no width: the line SimpleDraw draws it as, a hairline.
-  line?: [Vec, Vec]
+  // A wall or plain line of no width: the hairlines SimpleDraw draws it as.
+  hairlines?: [Vec, Vec][]
 }
 
 // The input for one OFP element: its list, index and core, and the SimpleDraw
@@ -163,6 +165,44 @@ function textPieces (t: JsonObject, label: JsonObject): { pieces: Vec[][], size:
   return { pieces: [rectangle([t.x, t.y], w, h, a)], size: w + h }
 }
 
+// The body of a stroke of this width along a line, one piece a segment, each corner
+// mitred as OFP draws it. A mitre longer than MITRE_FALLBACK_RATIO allows is cut
+// square, as a wall's body is.
+export function strokePieces (points: readonly Vec[], closed: boolean, width: number): Vec[][] {
+  const n = points.length
+  const segments = closed ? n : n - 1
+  const at = (k: number): Vec => points[(k + n) % n]
+  const dirs = Array.from({ length: segments }, (_, k) => unit(sub(at(k + 1), at(k))))
+  const h = width / 2
+  // How far past the end of a segment along `d` its left face runs at the corner with
+  // the next segment, along `e`; its right face runs as far the other way. One of the
+  // two is trimmed, which may not take more than the segment's own `length`.
+  const mitre = (d: Vec | undefined, e: Vec | undefined, length: number): number => {
+    if (d === undefined || e === undefined || Math.abs(cross(d, e)) <= ANGLE_EPSILON) return 0
+    const t = -h * cross(d, e) / (1 + d[0] * e[0] + d[1] * e[1])
+    return Math.hypot(t, h) > Math.min(MITRE_FALLBACK_RATIO * h, length) + LENGTH_EPSILON ? 0 : t
+  }
+  const pieces: Vec[][] = []
+  for (let k = 0; k < segments; k++) {
+    const d = dirs[k]
+    if (d === undefined) continue
+    const [a, b] = [at(k), at(k + 1)]
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1])
+    const s = closed || k > 0 ? mitre(dirs[(k - 1 + segments) % segments], d, length) : 0
+    const e = closed || k < segments - 1 ? mitre(d, dirs[(k + 1) % segments], length) : 0
+    const side = scale(leftOf(d), h)
+    pieces.push(...triangles([add(add(a, side), scale(d, -s)), add(add(b, side), scale(d, e)), add(sub(b, side), scale(d, -e)), add(sub(a, side), scale(d, s))]))
+  }
+  return pieces
+}
+
+// The line a polyline or polygon runs along; a polyline that ends where it starts is
+// joined there only when it is closed.
+function strokePath (core: JsonObject): { points: Vec[], closed: boolean } {
+  const points = ((core.kind === 'polygon' ? core.outer : core.points) as Json[] | undefined ?? []).filter(isPoint)
+  return { points, closed: core.kind === 'polygon' }
+}
+
 // ---- Colours, as SimpleDraw ranks them ------------------------------------------------
 
 // The red, green and blue of a stored hex colour; anything else, a colour name
@@ -224,8 +264,17 @@ export function drawnOf (sources: readonly DrawnSource[], walls: readonly Json[]
       if (j === undefined || firstWall.get(s.core.id as string) !== s.core) continue
       const { dark, hue } = rank(sd.color)
       const size = widthOf(sd.outsideWidth) + widthOf(sd.insideWidth)
-      const hairline = size === 0 && isPoint(s.core.start) && isPoint(s.core.end) ? { line: [s.core.start, s.core.end] as [Vec, Vec] } : {}
+      const hairline = size === 0 && isPoint(s.core.start) && isPoint(s.core.end) ? { hairlines: [[s.core.start, s.core.end]] as [Vec, Vec][] } : {}
       out.push({ ...base, pieces: triangles(j.body), layer: sd.displayLayer === 'front' ? FRONT : BACK, size, dark, hue, colour: wallColour(sd) ?? '#000000', ...hairline })
+    } else if (s.list === 'shapes') {
+      // A chain of plain lines, all of one style.
+      const { points, closed } = strokePath(s.core)
+      const { dark, hue } = rank(sd.color)
+      const size = widthOf(sd.outsideWidth) + widthOf(sd.insideWidth)
+      const line = { ...base, layer: sd.displayLayer === 'front' ? FRONT : BACK, size, dark, hue, colour: ofpColour(sd.color) ?? '#000000' }
+      const segments = points.map((p, k): [Vec, Vec] => [p, points[(k + 1) % points.length]]).slice(0, closed ? undefined : -1)
+      if (size > 0) out.push({ ...line, pieces: strokePieces(points, closed, size) })
+      else out.push({ ...line, pieces: segments.map(([p, q]) => [p, q]), hairlines: segments })
     } else if (s.list === 'openings') {
       const pieces = openingPieces(s.core, typeof s.core.wall === 'string' ? firstWall.get(s.core.wall) : undefined)
       out.push({ ...base, pieces, layer: OPENINGS, size: 0 })
@@ -364,16 +413,17 @@ function lengthInside (p: Vec, q: Vec, pieces: readonly Vec[][]): number {
 
 // Whether `o` is an opening in the wall `w`, which is cut where `o` is: a wall with
 // a width has a gap there, so its body and the opening never share area.
-const cutFor = (o: Drawn, w: Drawn): boolean => o.list === 'openings' && w.list === 'walls' && w.line === undefined && o.core.wall === w.core.id
+const cutFor = (o: Drawn, w: Drawn): boolean => o.list === 'openings' && w.list === 'walls' && w.hairlines === undefined && o.core.wall === w.core.id
 
 // Whether two outlines overlap: they share more than OVERLAP_AREA, or, where one is
-// a hairline (a wall of no width), it runs inside the other. Two hairlines only
+// a hairline (a line of no width), it runs inside the other. Two hairlines only
 // cross, and an opening never overlaps the wall it cuts.
 export function overlaps (a: Drawn, b: Drawn): boolean {
   if (cutFor(a, b) || cutFor(b, a)) return false
-  if (a.line !== undefined && b.line !== undefined) return false
-  if (a.line !== undefined) return lengthInside(a.line[0], a.line[1], b.pieces) > LENGTH_EPSILON
-  if (b.line !== undefined) return lengthInside(b.line[0], b.line[1], a.pieces) > LENGTH_EPSILON
+  const runsInside = (lines: readonly [Vec, Vec][], o: Drawn): boolean => lines.some(([p, q]) => lengthInside(p, q, o.pieces) > LENGTH_EPSILON)
+  if (a.hairlines !== undefined && b.hairlines !== undefined) return false
+  if (a.hairlines !== undefined) return runsInside(a.hairlines, b)
+  if (b.hairlines !== undefined) return runsInside(b.hairlines, a)
   return sharedArea(a.pieces, b.pieces) > OVERLAP_AREA
 }
 
@@ -381,16 +431,22 @@ export function overlaps (a: Drawn, b: Drawn): boolean {
 
 const partsOf = (d: Drawn): DrawnPart[] => d.parts ?? [{ pieces: d.pieces, size: d.size, place: d.place }]
 
-// Whether SimpleDraw draws part `pa` of `a` in front of part `pb` of `b`. A text
-// tied with an item is in front of the item's fill, which sits just behind it;
+// How far back SimpleDraw puts something of this size in the layer of items.
+const depth = (size: number): number => SIZE_DEPTH * size / (size + 1)
+
+// Whether SimpleDraw draws part `pa` of `a` in front of part `pb` of `b`. An item's
+// fill sits FILL_DEPTH behind the item, so a text tied with it, or a little larger, is
+// still in front;
 // any other exact tie goes to the later element (TIE_LATER_IN_FRONT). Front lines
 // have no colour ordering.
 function partInFront (a: Drawn, pa: DrawnPart, b: Drawn, pb: DrawnPart): boolean {
   if (a.layer !== b.layer) return a.layer > b.layer
+  if (a.layer === ITEMS && (a.list === 'labels') !== (b.list === 'labels')) {
+    return a.list === 'labels' ? depth(pa.size) - depth(pb.size) < FILL_DEPTH : depth(pb.size) - depth(pa.size) >= FILL_DEPTH
+  }
   if (a.layer === BACK || a.layer === FRONT || a.layer === ITEMS) {
     if (pa.size !== pb.size) return pa.size < pb.size
   }
-  if (a.layer === ITEMS && (a.list === 'labels') !== (b.list === 'labels')) return a.list === 'labels'
   if (a.layer === BACK) {
     if (a.dark !== b.dark) return a.dark < b.dark
     if (a.hue !== b.hue) return a.hue < b.hue
@@ -437,9 +493,13 @@ const orderOf = (d: Drawn): number => {
   const st = d.core.stacking
   return isJsonObject(st) && isNumber(st.order) ? st.order : 0
 }
-// OFP's plan area: an item's width by depth, to 0.001 m²; every other element here, 0.
-const ofpArea = (d: Drawn): number =>
-  d.list === 'items' && isNumber(d.core.width) && isNumber(d.core.depth) ? roundTo(d.core.width * d.core.depth, 3) : 0
+// OFP's plan area, to 0.001 m²: an item's width by depth, what a polygon encloses,
+// filled or not, and 0 for every other element here.
+function ofpArea (x: { list: string, core: JsonObject }): number {
+  if (x.list === 'items' && isNumber(x.core.width) && isNumber(x.core.depth)) return roundTo(x.core.width * x.core.depth, 3)
+  if (x.list === 'shapes' && x.core.kind === 'polygon' && Array.isArray(x.core.outer)) return roundTo(Math.abs(area(x.core.outer.filter(isPoint))), 3)
+  return 0
+}
 
 // OFP's drawing order of two core elements of any lists (OFP §6.3): negative when
 // `a` is drawn first. An element's band is its `stacking.band`, else its own list's.
@@ -452,10 +512,8 @@ export function ofpDrawnFirst (a: { list: string, core: JsonObject }, b: { list:
     const st = x.core.stacking
     return isJsonObject(st) && isNumber(st.order) ? st.order : 0
   }
-  const area = (x: { list: string, core: JsonObject }): number =>
-    x.list === 'items' && isNumber(x.core.width) && isNumber(x.core.depth) ? roundTo(x.core.width * x.core.depth, 3) : 0
   const [x, y] = [String(a.core.id), String(b.core.id)]
-  return band(a) - band(b) || order(a) - order(b) || area(b) - area(a) || (x < y ? -1 : x > y ? 1 : 0)
+  return band(a) - band(b) || order(a) - order(b) || ofpArea(b) - ofpArea(a) || (x < y ? -1 : x > y ? 1 : 0)
 }
 
 // Whether OFP draws `a` in front of `b`.
@@ -469,10 +527,11 @@ export function ofpInFront (a: Drawn, b: Drawn): boolean {
 }
 
 // Whether the order of two overlapping elements differs, and can change what is
-// drawn: back lines of one colour are one opaque body either way; parts on both
-// sides differ whatever OFP's order is.
+// drawn: lines of one layer and one colour are one opaque body either way; doors and
+// windows have no order among themselves; parts on both sides differ whatever OFP's
+// order is.
 export function disagree (a: Drawn, b: Drawn): boolean {
-  if (a.layer === BACK && b.layer === BACK && a.colour === b.colour) return false
+  if (a.layer === b.layer && (a.layer === OPENINGS || ((a.layer === BACK || a.layer === FRONT) && a.colour === b.colour))) return false
   return split(a, b) || sdInFront(a, b) !== ofpInFront(a, b)
 }
 
@@ -550,9 +609,11 @@ function ranked (drawn: readonly Drawn[], ids: readonly number[], pairs: readonl
 }
 
 // The `stacking` each element of a group with a disagreeing pair takes: layer 4
-// elements and openings in the `items` band, ranked by SimpleDraw's order; a back
-// wall that overlaps a back line of another colour ranked among those; a front
-// line in the `front` band, ranked among the front lines it overlaps. `order: 0`,
+// elements and openings in the `items` band, ranked by SimpleDraw's order; back plain
+// lines in the `walls` band, and a back line that overlaps one of another colour ranked
+// among those; a front wall in the `front` band, and front plain lines with it, which
+// otherwise keep their own, above the items and below the dimensions; a front line that
+// overlaps one of another colour ranked among those. `order: 0`,
 // and a band an element is in anyway, are not written.
 export function corrections (drawn: readonly Drawn[], pairs: readonly [number, number][] = overlappingPairs(drawn)): Map<number, JsonObject> {
   const out = new Map<number, JsonObject>()
@@ -570,10 +631,13 @@ export function corrections (drawn: readonly Drawn[], pairs: readonly [number, n
       g.pairs.some(([x, y]) => (x === i || y === i) && drawn[x === i ? y : x].layer === l && also(i, x === i ? y : x)))
     const items = [...inLayer(ITEMS), ...inLayer(OPENINGS)]
     rank(items).forEach((i, k) => set(i, 'items', k))
-    rank(overlapping(BACK, (i, j) => drawn[i].colour !== drawn[j].colour)).forEach((i, k) => set(i, undefined, k))
-    const front = new Set(overlapping(FRONT, () => true))
-    for (const i of inLayer(FRONT)) if (!front.has(i)) set(i, 'front', 0)
-    rank([...front]).forEach((i, k) => set(i, 'front', k))
+    const inBand = (layer: number, band: string | undefined): void => {
+      const others = new Set(overlapping(layer, (i, j) => drawn[i].colour !== drawn[j].colour))
+      for (const i of inLayer(layer)) if (!others.has(i)) set(i, band, 0)
+      rank([...others]).forEach((i, k) => set(i, band, k))
+    }
+    inBand(BACK, 'walls')
+    inBand(FRONT, inLayer(FRONT).some(i => drawn[i].list === 'walls') ? 'front' : undefined)
   }
   return out
 }

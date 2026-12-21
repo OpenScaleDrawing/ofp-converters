@@ -14,6 +14,8 @@ export const WALL_LINE_TYPES: readonly string[] = ['externalWall', 'internalWall
 
 export const isWallLine = (line: JsonObject): boolean => typeof line.lineType === 'string' && WALL_LINE_TYPES.includes(line.lineType)
 
+export const isPlainLine = (line: JsonObject): boolean => typeof line.lineType !== 'string' || line.lineType === 'line'
+
 // A width as the converter reads it: a number of 0 or more. Anything else is
 // read as 0; the stored value comes back through the residue.
 export const widthOf = (v: Json | undefined): number => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : 0)
@@ -76,14 +78,16 @@ export function forwardWall (line: JsonObject, start: Vec, end: Vec): JsonObject
 
 // ---- Backward ---------------------------------------------------------------------
 
-// The bands OFP draws in, in order. A wall in a band above `items` is drawn in
-// front of items, as SimpleDraw draws a line whose `displayLayer` is `front`.
+// The bands OFP draws in, in order. A line in a band above `items`, stated or else
+// its list's own, is drawn in front of items, as SimpleDraw draws a line whose
+// `displayLayer` is `front`.
 const BANDS = ['back', 'images', 'areas', 'rooms', 'filledShapes', 'floorOpenings', 'stairs', 'walls', 'separators', 'openings',
   'items', 'worktops', 'shapes', 'dimensions', 'compasses', 'scaleBars', 'labels', 'front']
 
-function inFront (el: JsonObject): boolean {
-  const band = isJsonObject(el.stacking) ? el.stacking.band : undefined
-  return typeof band === 'string' && BANDS.indexOf(band) > BANDS.indexOf('items')
+export function inFront (el: JsonObject, own: string): boolean {
+  const stated = isJsonObject(el.stacking) ? el.stacking.band : undefined
+  const band = typeof stated === 'string' ? stated : own
+  return BANDS.indexOf(band) > BANDS.indexOf('items')
 }
 
 // The line a wall's core gives, with the point ids given, as the wall tools write
@@ -100,7 +104,7 @@ export function rebuildWall (wall: JsonObject, id: string, startId: string, endI
   if (right > 0) line.insideWidth = right
   const stroke = isJsonObject(wall.style) ? ofpColour(wall.style.stroke) : undefined
   if (stroke !== undefined) line.color = stroke
-  if (inFront(wall)) line.displayLayer = 'front'
+  if (inFront(wall, 'walls')) line.displayLayer = 'front'
   if (typeof wall.name === 'string') line.name = wall.name
   return line
 }

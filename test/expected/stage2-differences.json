@@ -56,6 +56,118 @@
     "reason": "mapping 5.3 (exactly two lines share the point id l-J1KAwT5N9Y's end and l-z0dvlC8KAY's start: a corner, stated on the later wall; the T rule is for ends no other line shares); stage 2 also wrote T-junctions where those ends lie on l-w3XeJiUeze's line, scorecard row 16 (Partly right: an end on another wall's line read as a T)"
   },
   {
+    "sample": "05",
+    "direction": "export",
+    "element": "t-Lkz1o1JzGq",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "05",
+    "direction": "export",
+    "element": "t-caRQ7uVHr0",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "05",
+    "direction": "export",
+    "element": "t-s9oZb55vhK",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "05",
+    "direction": "export",
+    "element": "t-xUVYWb1H7P",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "05",
+    "direction": "export",
+    "element": "t-614uh4rw5A",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "05",
+    "direction": "export",
+    "element": "t-Sl4Km7ikGh",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "05",
+    "direction": "export",
+    "element": "t-rpv4hCiHAG",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "05",
+    "direction": "export",
+    "element": "t-eNuAAEFkbv",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "05",
+    "direction": "import",
+    "element": "t-614uh4rw5A",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "05",
+    "direction": "import",
+    "element": "t-Lkz1o1JzGq",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "05",
+    "direction": "import",
+    "element": "t-Sl4Km7ikGh",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "05",
+    "direction": "import",
+    "element": "t-caRQ7uVHr0",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "05",
+    "direction": "import",
+    "element": "t-eNuAAEFkbv",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "05",
+    "direction": "import",
+    "element": "t-rpv4hCiHAG",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "05",
+    "direction": "import",
+    "element": "t-s9oZb55vhK",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "05",
+    "direction": "import",
+    "element": "t-xUVYWb1H7P",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
     "sample": "06",
     "direction": "export",
     "element": "li-OqcvrBlzlb",
@@ -1223,6 +1335,188 @@
     "element": "i-1y2aUBJtfE",
     "field": "finish",
     "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the body: sanitarywareColor, white by default, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "28",
+    "direction": "export",
+    "element": "l-2o0pDfZ2CX",
+    "field": "(only in stage 2's)",
+    "reason": "mapping 5.2 (plain lines joined end to end in one style become one shape, a closed chain a polygon named by its first line, so its corners are mitred as SimpleDraw draws them); stage 2 wrote the frame's four lines as four polylines"
+  },
+  {
+    "sample": "28",
+    "direction": "export",
+    "element": "l-BN5iuzWKhA",
+    "field": "(only in stage 2's)",
+    "reason": "mapping 5.2 (plain lines joined end to end in one style become one shape, a closed chain a polygon named by its first line, so its corners are mitred as SimpleDraw draws them); stage 2 wrote the frame's four lines as four polylines"
+  },
+  {
+    "sample": "28",
+    "direction": "export",
+    "element": "l-PYa41eyqhl",
+    "field": "(only in stage 2's)",
+    "reason": "mapping 5.2 (plain lines joined end to end in one style become one shape, a closed chain a polygon named by its first line, so its corners are mitred as SimpleDraw draws them); stage 2 wrote the frame's four lines as four polylines"
+  },
+  {
+    "sample": "28",
+    "direction": "export",
+    "element": "l-OcNWuq812w",
+    "field": "kind",
+    "reason": "mapping 5.2 (plain lines joined end to end in one style become one shape, a closed chain a polygon named by its first line, so its corners are mitred as SimpleDraw draws them); stage 2 wrote the frame's four lines as four polylines"
+  },
+  {
+    "sample": "28",
+    "direction": "export",
+    "element": "l-OcNWuq812w",
+    "field": "outer",
+    "reason": "mapping 5.2 (plain lines joined end to end in one style become one shape, a closed chain a polygon named by its first line, so its corners are mitred as SimpleDraw draws them); stage 2 wrote the frame's four lines as four polylines"
+  },
+  {
+    "sample": "28",
+    "direction": "export",
+    "element": "l-OcNWuq812w",
+    "field": "points",
+    "reason": "mapping 5.2 (plain lines joined end to end in one style become one shape, a closed chain a polygon named by its first line, so its corners are mitred as SimpleDraw draws them); stage 2 wrote the frame's four lines as four polylines"
+  },
+  {
+    "sample": "28",
+    "direction": "export",
+    "element": "l-BH7m8JomJc",
+    "field": "stacking",
+    "reason": "mapping 18 (a joist over the text beneath it disagrees with OFP's order, so every element of their group is ranked: SimpleDraw draws the narrower front line in front, joists over the frame); stage 2 wrote no stacking"
+  },
+  {
+    "sample": "28",
+    "direction": "export",
+    "element": "l-z6K82osLDs",
+    "field": "stacking",
+    "reason": "mapping 18 (a joist over the text beneath it disagrees with OFP's order, so every element of their group is ranked: SimpleDraw draws the narrower front line in front, joists over the frame); stage 2 wrote no stacking"
+  },
+  {
+    "sample": "28",
+    "direction": "export",
+    "element": "l-sfzvPVsLCf",
+    "field": "stacking",
+    "reason": "mapping 18 (a joist over the text beneath it disagrees with OFP's order, so every element of their group is ranked: SimpleDraw draws the narrower front line in front, joists over the frame); stage 2 wrote no stacking"
+  },
+  {
+    "sample": "28",
+    "direction": "export",
+    "element": "t-7Zaix5ck8C",
+    "field": "stacking",
+    "reason": "mapping 18 (SimpleDraw draws the front joist over this text, where OFP draws labels over shapes, so the text goes to the items band); stage 2 wrote no stacking"
+  },
+  {
+    "sample": "28",
+    "direction": "export",
+    "element": "t-7Zaix5ck8C",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "28",
+    "direction": "export",
+    "element": "t-_G2NuXLWkd",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "28",
+    "direction": "export",
+    "element": "l-OcNWuq812w.primary",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 17 (each track of a plain line that shows its length is a dimension between the two ends of the face it measures); stage 2 kept the frame's length settings in its extension only"
+  },
+  {
+    "sample": "28",
+    "direction": "export",
+    "element": "l-OcNWuq812w.secondary",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 17 (each track of a plain line that shows its length is a dimension between the two ends of the face it measures); stage 2 kept the frame's length settings in its extension only"
+  },
+  {
+    "sample": "28",
+    "direction": "export",
+    "element": "l-2o0pDfZ2CX.primary",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 17 (each track of a plain line that shows its length is a dimension between the two ends of the face it measures); stage 2 kept the frame's length settings in its extension only"
+  },
+  {
+    "sample": "28",
+    "direction": "export",
+    "element": "l-2o0pDfZ2CX.secondary",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 17 (each track of a plain line that shows its length is a dimension between the two ends of the face it measures); stage 2 kept the frame's length settings in its extension only"
+  },
+  {
+    "sample": "28",
+    "direction": "export",
+    "element": "l-BN5iuzWKhA.primary",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 17 (each track of a plain line that shows its length is a dimension between the two ends of the face it measures); stage 2 kept the frame's length settings in its extension only"
+  },
+  {
+    "sample": "28",
+    "direction": "export",
+    "element": "l-BN5iuzWKhA.secondary",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 17 (each track of a plain line that shows its length is a dimension between the two ends of the face it measures); stage 2 kept the frame's length settings in its extension only"
+  },
+  {
+    "sample": "28",
+    "direction": "export",
+    "element": "l-PYa41eyqhl.primary",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 17 (each track of a plain line that shows its length is a dimension between the two ends of the face it measures); stage 2 kept the frame's length settings in its extension only"
+  },
+  {
+    "sample": "28",
+    "direction": "export",
+    "element": "l-PYa41eyqhl.secondary",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 17 (each track of a plain line that shows its length is a dimension between the two ends of the face it measures); stage 2 kept the frame's length settings in its extension only"
+  },
+  {
+    "sample": "28",
+    "direction": "import",
+    "element": "p-bScPp46wF2",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 5.3 (only walls are joined on import, so each polyline's ends are points of its own); stage 2 wrote the frame as four polylines that touch, where the sample shares four points"
+  },
+  {
+    "sample": "28",
+    "direction": "import",
+    "element": "p-BqC3yhFO46",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 5.3 (only walls are joined on import, so each polyline's ends are points of its own); stage 2 wrote the frame as four polylines that touch, where the sample shares four points"
+  },
+  {
+    "sample": "28",
+    "direction": "import",
+    "element": "p-6DNN_kVPkP",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 5.3 (only walls are joined on import, so each polyline's ends are points of its own); stage 2 wrote the frame as four polylines that touch, where the sample shares four points"
+  },
+  {
+    "sample": "28",
+    "direction": "import",
+    "element": "p-QOZMb2LXgz",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 5.3 (only walls are joined on import, so each polyline's ends are points of its own); stage 2 wrote the frame as four polylines that touch, where the sample shares four points"
+  },
+  {
+    "sample": "28",
+    "direction": "import",
+    "element": "t-7Zaix5ck8C",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "28",
+    "direction": "import",
+    "element": "t-_G2NuXLWkd",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
   },
   {
     "sample": "32",

@@ -1,0 +1,309 @@
+{
+  "name": "Measurements",
+  "description": "",
+  "versionDescription": "",
+  "width": 12,
+  "height": 10,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "floorplan",
+  "data": {
+    "points": [
+      {
+        "id": "p-NjNEgCpsXR",
+        "type": "point",
+        "x": -5,
+        "y": 4,
+        "draft": false
+      },
+      {
+        "id": "p-mXf4D8zKEz",
+        "type": "point",
+        "x": 2,
+        "y": 4,
+        "draft": false
+      },
+      {
+        "id": "p-kdt0pPwthd",
+        "type": "point",
+        "x": 2,
+        "y": -1,
+        "draft": false
+      },
+      {
+        "id": "p-WhWtdSXepk",
+        "type": "point",
+        "x": -5,
+        "y": -1,
+        "draft": false
+      },
+      {
+        "id": "p-LrCJ2D3WbG",
+        "type": "point",
+        "x": -5,
+        "y": 1.5,
+        "draft": false
+      },
+      {
+        "id": "p-Cq1bG-_ae0",
+        "type": "point",
+        "x": -2,
+        "y": 1.5,
+        "draft": false
+      },
+      {
+        "id": "p-jE50qXyDbz",
+        "type": "point",
+        "x": 3,
+        "y": 3,
+        "draft": false
+      },
+      {
+        "id": "p-JfAsjBmbe8",
+        "type": "point",
+        "x": 5.5,
+        "y": 3,
+        "draft": false
+      },
+      {
+        "id": "p-Zo-s_joaf8",
+        "type": "point",
+        "x": 3,
+        "y": 1,
+        "draft": false
+      },
+      {
+        "id": "p-HnDoMzwGGk",
+        "type": "point",
+        "x": 5.5,
+        "y": 0,
+        "draft": false
+      },
+      {
+        "id": "p-u_5PWUtlnH",
+        "type": "point",
+        "x": 3,
+        "y": 3,
+        "draft": false
+      },
+      {
+        "id": "p-g9bbaFFhQZ",
+        "type": "point",
+        "x": 5.5,
+        "y": 3,
+        "draft": false
+      }
+    ],
+    "lines": [
+      {
+        "id": "l-0c7cBTBcRd",
+        "type": "line",
+        "start": "p-kdt0pPwthd",
+        "end": "p-WhWtdSXepk",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.3
+      },
+      {
+        "id": "l-Cp5vry-DEg",
+        "type": "line",
+        "start": "p-mXf4D8zKEz",
+        "end": "p-kdt0pPwthd",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.3,
+        "showSecondaryLength": "always",
+        "secondaryLengthOffset": 3.4
+      },
+      {
+        "id": "l-F8CLn8x_lK",
+        "type": "line",
+        "start": "p-LrCJ2D3WbG",
+        "end": "p-Cq1bG-_ae0",
+        "draft": false,
+        "lineType": "internalWall",
+        "outsideWidth": 0.05,
+        "insideWidth": 0.05,
+        "showPrimaryLength": "always",
+        "primaryLengthOffset": 0.25,
+        "showSecondaryLength": "always",
+        "secondaryLengthOffset": 0.25,
+        "showTertiaryLength": "always",
+        "tertiaryLengthOffset": 0
+      },
+      {
+        "id": "l-lTTOBLoowI",
+        "type": "line",
+        "start": "p-WhWtdSXepk",
+        "end": "p-NjNEgCpsXR",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.3,
+        "showSecondaryLength": "always",
+        "secondaryLengthOffset": 0.5
+      },
+      {
+        "id": "l-qZFNRVyNiV",
+        "type": "line",
+        "start": "p-NjNEgCpsXR",
+        "end": "p-mXf4D8zKEz",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.3,
+        "showSecondaryLength": "always",
+        "secondaryLengthOffset": 0.25,
+        "showPrimaryLength": "always",
+        "primaryLengthOffset": 0.25
+      },
+      {
+        "id": "l-BVA8MuL_pP",
+        "type": "line",
+        "start": "p-jE50qXyDbz",
+        "end": "p-JfAsjBmbe8",
+        "draft": false,
+        "lineType": "line",
+        "displayLayer": "front"
+      },
+      {
+        "id": "l-uhF1bAhTnx",
+        "type": "line",
+        "start": "p-Zo-s_joaf8",
+        "end": "p-HnDoMzwGGk",
+        "draft": false,
+        "lineType": "line",
+        "displayLayer": "front"
+      },
+      {
+        "id": "l-Y2eJKJagoB",
+        "type": "line",
+        "start": "p-u_5PWUtlnH",
+        "end": "p-g9bbaFFhQZ",
+        "draft": false,
+        "lineType": "line",
+        "displayLayer": "front",
+        "showPrimaryLength": "always",
+        "primaryLengthOffset": 0.25
+      }
+    ],
+    "lineItems": [
+      {
+        "id": "li-7RFww5oA06",
+        "type": "lineItem",
+        "itemType": "window",
+        "line": "l-qZFNRVyNiV",
+        "position": 5,
+        "anchorPoint": "p-NjNEgCpsXR",
+        "width": 1.2,
+        "draft": false,
+        "itemAttributes": {
+          "width": 1.2,
+          "offset": 0.3,
+          "segments": 1,
+          "base": 0.9
+        }
+      },
+      {
+        "id": "li-e4T5YsiB7M",
+        "type": "lineItem",
+        "itemType": "door",
+        "line": "l-qZFNRVyNiV",
+        "position": 2,
+        "anchorPoint": "p-NjNEgCpsXR",
+        "width": 0.8,
+        "draft": false,
+        "itemAttributes": {
+          "width": 0.8,
+          "hinge": "left",
+          "opening": "inward",
+          "offset": 0.27
+        }
+      }
+    ],
+    "items": [
+      {
+        "id": "i-2QCTKbsSI1",
+        "type": "item",
+        "itemType": "bed",
+        "x": 0,
+        "y": 0.8,
+        "angle": 0,
+        "draft": false,
+        "width": 1.4,
+        "length": 2,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-5B2fBNS4nP",
+        "type": "item",
+        "itemType": "table",
+        "x": -3,
+        "y": 0,
+        "angle": 0,
+        "draft": false,
+        "width": 0.9,
+        "length": 1.2,
+        "itemAttributes": {
+          "chairsPerEnd": 0,
+          "chairsPerSide": 0
+        }
+      }
+    ],
+    "texts": [
+      {
+        "id": "t-A7QWMguQqL",
+        "type": "text",
+        "x": 4.2,
+        "y": -0.6,
+        "draft": false,
+        "content": "line not measured to (measureToLine false)",
+        "fontSize": 0.05657014392671131,
+        "angle": 0,
+        "color": "#000000"
+      },
+      {
+        "id": "t-WWMS39cZKz",
+        "type": "text",
+        "x": 4.2,
+        "y": 2.4,
+        "draft": false,
+        "content": "a plain line used as a dimension",
+        "fontSize": 0.0567007064819336,
+        "angle": 0,
+        "color": "#000000"
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

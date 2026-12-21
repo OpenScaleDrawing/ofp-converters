@@ -1,0 +1,309 @@
+{
+  "repairs": [],
+  "dropped": [],
+  "values": {
+    "p-ptCorner1a": {
+      "/type": "point",
+      "/x": 0,
+      "/y": 0
+    },
+    "p-ptCorner1b": {
+      "/type": "point",
+      "/x": 4,
+      "/y": 0
+    },
+    "p-ptHeads02a": {
+      "/type": "point",
+      "/x": 10,
+      "/y": 0
+    },
+    "p-ptHeads02b": {
+      "/type": "point",
+      "/x": 14,
+      "/y": 0
+    },
+    "p-ptStub003a": {
+      "/type": "point",
+      "/x": 23,
+      "/y": 0
+    },
+    "p-ptStub003b": {
+      "/type": "point",
+      "/x": 20.05,
+      "/y": 0
+    },
+    "p-ptSepar04a": {
+      "/type": "point",
+      "/x": 30,
+      "/y": 0
+    },
+    "p-ptSepar04b": {
+      "/type": "point",
+      "/x": 34,
+      "/y": 0
+    },
+    "p-ptSepar04c": {
+      "/type": "point",
+      "/x": 34,
+      "/y": 0
+    },
+    "p-ptSepar04d": {
+      "/type": "point",
+      "/x": 34,
+      "/y": -3
+    },
+    "p-ptArrow05a": {
+      "/type": "point",
+      "/x": 40,
+      "/y": 0
+    },
+    "p-ptArrow05b": {
+      "/type": "point",
+      "/x": 44,
+      "/y": 0
+    },
+    "p-ptArrow05c": {
+      "/type": "point",
+      "/x": 44,
+      "/y": -3
+    },
+    "l-cornerA001": {
+      "/type": "line",
+      "/start": "p-ptCorner1a",
+      "/end": "p-ptCorner1b",
+      "/lineType": "internalWall",
+      "/outsideWidth": 0.1,
+      "/insideWidth": 0.1,
+      "/endEnding": "stub",
+      "/showSecondaryLength": "always",
+      "/secondaryLengthOffset": {
+        "absent": true
+      }
+    },
+    "p-vzcWPDfLNS": {
+      "/type": "point",
+      "/x": 4,
+      "/y": 0,
+      "/draft": false
+    },
+    "p-3go8oZr-AN": {
+      "/type": "point",
+      "/x": 4,
+      "/y": -3,
+      "/draft": false
+    },
+    "l-cornerB001": {
+      "/type": "line",
+      "/start": "p-vzcWPDfLNS",
+      "/end": "p-3go8oZr-AN",
+      "/lineType": "externalWall",
+      "/outsideWidth": 0.1,
+      "/insideWidth": 0.15,
+      "/draft": false,
+      "/fixedDirection": true,
+      "/color": {
+        "absent": true
+      },
+      "/displayLayer": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      }
+    },
+    "l-headToHdA2": {
+      "/type": "line",
+      "/start": "p-ptHeads02a",
+      "/end": "p-ptHeads02b",
+      "/lineType": "internalWall",
+      "/outsideWidth": 0.1,
+      "/insideWidth": 0.1,
+      "/endEnding": "stub"
+    },
+    "p-evOEgLHean": {
+      "/type": "point",
+      "/x": 14,
+      "/y": -3,
+      "/draft": false
+    },
+    "l-headToHdB2": {
+      "/type": "line",
+      "/start": "p-ptHeads02b",
+      "/end": "p-evOEgLHean",
+      "/lineType": "externalWall",
+      "/outsideWidth": 0.1,
+      "/insideWidth": 0.1,
+      "/draft": false,
+      "/fixedDirection": true,
+      "/color": {
+        "absent": true
+      },
+      "/displayLayer": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      }
+    },
+    "p-rwFaZ8udbA": {
+      "/type": "point",
+      "/x": 20,
+      "/y": 2,
+      "/draft": false
+    },
+    "p-YsOnpgovrO": {
+      "/type": "point",
+      "/x": 20,
+      "/y": -2,
+      "/draft": false
+    },
+    "l-hostWall03": {
+      "/type": "line",
+      "/start": "p-rwFaZ8udbA",
+      "/end": "p-YsOnpgovrO",
+      "/lineType": "externalWall",
+      "/outsideWidth": 0.2,
+      "/insideWidth": 0.15,
+      "/draft": false,
+      "/fixedDirection": true,
+      "/color": {
+        "absent": true
+      },
+      "/displayLayer": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      }
+    },
+    "l-stubOnWal3": {
+      "/type": "line",
+      "/start": "p-ptStub003a",
+      "/end": "p-ptStub003b",
+      "/lineType": "internalWall",
+      "/outsideWidth": 0.1,
+      "/insideWidth": 0.1,
+      "/endEnding": "stub",
+      "/showPrimaryLength": "always",
+      "/primaryLengthOffset": {
+        "absent": true
+      }
+    },
+    "l-sepPointA4": {
+      "/type": "line",
+      "/start": "p-ptSepar04a",
+      "/end": "p-ptSepar04b",
+      "/lineType": "internalWall",
+      "/outsideWidth": 0.1,
+      "/insideWidth": 0.1,
+      "/endEnding": "stub"
+    },
+    "l-sepPointB4": {
+      "/type": "line",
+      "/start": "p-ptSepar04c",
+      "/end": "p-ptSepar04d",
+      "/lineType": "internalWall",
+      "/outsideWidth": 0.1,
+      "/insideWidth": 0.1,
+      "/startEnding": "stub"
+    },
+    "l-arrowEndA5": {
+      "/type": "line",
+      "/start": "p-ptArrow05a",
+      "/end": "p-ptArrow05b",
+      "/lineType": "internalWall",
+      "/outsideWidth": 0.1,
+      "/insideWidth": 0.1,
+      "/endEnding": "closedArrow"
+    },
+    "l-arrowEndB5": {
+      "/type": "line",
+      "/start": "p-ptArrow05b",
+      "/end": "p-ptArrow05c",
+      "/lineType": "internalWall",
+      "/outsideWidth": 0.1,
+      "/insideWidth": 0.1
+    }
+  },
+  "move": [
+    0,
+    0
+  ],
+  "canvas": [
+    100,
+    20
+  ],
+  "report": "Canvas taken from the file's simpledraw.canvas view\n\nRepaired\n  Nothing.\n\nLost\n  3 elements changed by another tool: their SimpleDraw-only detail was not restored\n      l-cornerB001\n      l-headToHdB2\n      l-hostWall03\n\nChanged to fit SimpleDraw\n  1 wall or line end that meets another line, which SimpleDraw may cut or extend\n      l-stubOnWal3\n  1 wall corner drawn square, because SimpleDraw keeps a cap or arrowhead on a wall's end\n      l-headToHdB2\n"
+}

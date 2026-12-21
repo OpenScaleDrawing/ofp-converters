@@ -1,0 +1,80 @@
+{
+ "elements": {
+  "l-yMcwsyaTd7": {
+   "/kind": "polyline",
+   "/points": [
+    [
+     -4,
+     -2
+    ],
+    [
+     -2.5,
+     2
+    ],
+    [
+     -1,
+     -1
+    ],
+    [
+     0.5,
+     2.5
+    ],
+    [
+     2,
+     -2
+    ]
+   ],
+   "/style/stroke": {
+    "absent": true
+   },
+   "/style/width": {
+    "absent": true
+   },
+   "/style/dash": {
+    "absent": true
+   },
+   "/style/fill": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  },
+  "l-357Zorv9U1": {
+   "/kind": "polygon",
+   "/outer": [
+    [
+     1,
+     0
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     -3
+    ],
+    [
+     2.5,
+     -3.5
+    ],
+    [
+     1,
+     -3
+    ]
+   ],
+   "/style/width": 0.04,
+   "/style/stroke": "#008000",
+   "/style/dash": {
+    "absent": true
+   },
+   "/style/fill": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  }
+ }
+}

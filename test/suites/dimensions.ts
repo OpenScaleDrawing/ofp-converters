@@ -285,7 +285,7 @@ export default function suite (s: SuiteContext): Case[] {
           { id: 'l-W1Wall0001.primary', of: { element: 'l-W1Wall0001', edge: 'right' }, offset: -0.5, derived: { from: [0, -0.1], to: [4, -0.1] } },
           { id: 'l-W1Wall0001.secondary', of: { element: 'l-W1Wall0001', edge: 'left' }, offset: 0.2, derived: { from: [0, 0.1], to: [4, 0.1] } },
           { id: 'l-W1Wall0001.tertiary', of: { element: 'l-W1Wall0001', edge: 'reference' }, offset: 0.3, derived: { from: [0, 0], to: [4, 0] } },
-          { id: 'l-W2Wall0001.tertiary', of: { element: 'l-W2Wall0001', edge: 'reference' }, offset: 0.25, derived: { from: [0, 5], to: [4, 5] } },
+          { id: 'l-W2Wall0001.tertiary', of: { element: 'l-W2Wall0001', edge: 'reference' }, offset: 0.05, derived: { from: [0, 5], to: [4, 5] } },
           { id: 'l-W3Wall0001.primary', of: { element: 'l-W3Wall0001', edge: 'right' }, offset: -0.2, derived: { from: [0, -5], to: [4, -5] } },
           { id: 'l-W4Wall0001.primary', of: { element: 'l-W4Wall0001', edge: 'left' }, offset: 0.2, derived: { from: [0, -10], to: [4, -10] } },
           // The right faces as joined: mitred at the corner to x = 4.1, trimmed at the
@@ -362,7 +362,7 @@ export default function suite (s: SuiteContext): Case[] {
       //   (x = 3.9), so its secondary track measures 3.9 m, under its own minimum of
       //   3.95 m though the reference line is 4 m: listed.
       // - Widths 0.1 (left) and 0.3: the centre line is (0.1 - 0.3) / 2 = -0.1 m, to
-      //   the right of the reference line, so the tertiary offset is -0.1 + 0.2 = 0.1,
+      //   the right of the reference line, so the tertiary offset, stored nowhere, is -0.1 + 0,
       //   rounded (unrounded, 0.10000000000000002).
       id: 'dimensions/settings-and-faces',
       run (c) {
@@ -385,7 +385,7 @@ export default function suite (s: SuiteContext): Case[] {
           points: [point('p-CentreS001', 0, 0), point('p-CentreE001', 4, 0)],
           lines: [wallLine('l-CentreW001', 'p-CentreS001', 'p-CentreE001', 0.1, 0.3, { showTertiaryLength: 'always' })]
         }))
-        sameJson('l-CentreW001.tertiary', core(list(centre.ofp, 'dimensions')[0] ?? {}), { id: 'l-CentreW001.tertiary', of: { element: 'l-CentreW001', edge: 'reference' }, offset: 0.1, derived: { from: [0, 0], to: [4, 0] } })
+        sameJson('l-CentreW001.tertiary', core(list(centre.ofp, 'dimensions')[0] ?? {}), { id: 'l-CentreW001.tertiary', of: { element: 'l-CentreW001', edge: 'reference' }, offset: -0.1, derived: { from: [0, 0], to: [4, 0] } })
         // The minimum a track's span is compared with: the track's own unless it is
         // "default" or 0, then the drawing's (a 0 kept), then 0.1 m when the drawing has
         // measurement settings without one, and 0.05 m when it has none.

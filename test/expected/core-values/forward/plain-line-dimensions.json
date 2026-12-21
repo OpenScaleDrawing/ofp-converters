@@ -1,0 +1,628 @@
+{
+  "elements": {
+    "l-blackCase1.primary": {
+      "/from/0": {
+        "approx": 0,
+        "tol": 5e-05
+      },
+      "/from/1": {
+        "approx": 29.9,
+        "tol": 5e-05
+      },
+      "/to/0": {
+        "approx": 3.9,
+        "tol": 5e-05
+      },
+      "/to/1": {
+        "approx": 29.9,
+        "tol": 5e-05
+      },
+      "/offset": -0.2
+    },
+    "l-blackCase1.secondary": {
+      "/from/0": {
+        "approx": 0,
+        "tol": 5e-05
+      },
+      "/from/1": {
+        "approx": 30.1,
+        "tol": 5e-05
+      },
+      "/to/0": {
+        "approx": 4.1,
+        "tol": 5e-05
+      },
+      "/to/1": {
+        "approx": 30.1,
+        "tol": 5e-05
+      },
+      "/offset": 0.2
+    },
+    "l-blackCase1.tertiary": {
+      "/from/0": {
+        "approx": 0,
+        "tol": 5e-05
+      },
+      "/from/1": {
+        "approx": 30,
+        "tol": 5e-05
+      },
+      "/to/0": {
+        "approx": 4,
+        "tol": 5e-05
+      },
+      "/to/1": {
+        "approx": 30,
+        "tol": 5e-05
+      },
+      "/offset": {
+        "absent": true
+      }
+    },
+    "l-blackCase2.primary": {
+      "/from/0": {
+        "approx": 0,
+        "tol": 5e-05
+      },
+      "/from/1": {
+        "approx": 23.9,
+        "tol": 5e-05
+      },
+      "/to/0": {
+        "approx": 4,
+        "tol": 5e-05
+      },
+      "/to/1": {
+        "approx": 23.9,
+        "tol": 5e-05
+      },
+      "/offset": -0.2
+    },
+    "l-blackCase2.secondary": {
+      "/from/0": {
+        "approx": 0,
+        "tol": 5e-05
+      },
+      "/from/1": {
+        "approx": 24.1,
+        "tol": 5e-05
+      },
+      "/to/0": {
+        "approx": 4,
+        "tol": 5e-05
+      },
+      "/to/1": {
+        "approx": 24.1,
+        "tol": 5e-05
+      },
+      "/offset": 0.2
+    },
+    "l-blackCase2.tertiary": {
+      "/from/0": {
+        "approx": 0,
+        "tol": 5e-05
+      },
+      "/from/1": {
+        "approx": 24,
+        "tol": 5e-05
+      },
+      "/to/0": {
+        "approx": 4,
+        "tol": 5e-05
+      },
+      "/to/1": {
+        "approx": 24,
+        "tol": 5e-05
+      },
+      "/offset": {
+        "absent": true
+      }
+    },
+    "l-blackCas3a.primary": {
+      "/from/0": {
+        "approx": 0,
+        "tol": 5e-05
+      },
+      "/from/1": {
+        "approx": 17.9,
+        "tol": 5e-05
+      },
+      "/to/0": {
+        "approx": 4,
+        "tol": 5e-05
+      },
+      "/to/1": {
+        "approx": 17.9,
+        "tol": 5e-05
+      },
+      "/offset": -0.2
+    },
+    "l-blackCas3a.secondary": {
+      "/from/0": {
+        "approx": 0,
+        "tol": 5e-05
+      },
+      "/from/1": {
+        "approx": 18.1,
+        "tol": 5e-05
+      },
+      "/to/0": {
+        "approx": 4,
+        "tol": 5e-05
+      },
+      "/to/1": {
+        "approx": 18.1,
+        "tol": 5e-05
+      },
+      "/offset": 0.2
+    },
+    "l-blackCas3a.tertiary": {
+      "/from/0": {
+        "approx": 0,
+        "tol": 5e-05
+      },
+      "/from/1": {
+        "approx": 18,
+        "tol": 5e-05
+      },
+      "/to/0": {
+        "approx": 4,
+        "tol": 5e-05
+      },
+      "/to/1": {
+        "approx": 18,
+        "tol": 5e-05
+      },
+      "/offset": {
+        "absent": true
+      }
+    },
+    "l-blackCas3b.primary": {
+      "/from/0": {
+        "approx": 0,
+        "tol": 5e-05
+      },
+      "/from/1": {
+        "approx": 11.9,
+        "tol": 5e-05
+      },
+      "/to/0": {
+        "approx": 4,
+        "tol": 5e-05
+      },
+      "/to/1": {
+        "approx": 11.9,
+        "tol": 5e-05
+      },
+      "/offset": -0.2
+    },
+    "l-blackCas3b.secondary": {
+      "/from/0": {
+        "approx": 0,
+        "tol": 5e-05
+      },
+      "/from/1": {
+        "approx": 12.1,
+        "tol": 5e-05
+      },
+      "/to/0": {
+        "approx": 4,
+        "tol": 5e-05
+      },
+      "/to/1": {
+        "approx": 12.1,
+        "tol": 5e-05
+      },
+      "/offset": 0.2
+    },
+    "l-blackCas3b.tertiary": {
+      "/from/0": {
+        "approx": 0,
+        "tol": 5e-05
+      },
+      "/from/1": {
+        "approx": 12,
+        "tol": 5e-05
+      },
+      "/to/0": {
+        "approx": 4,
+        "tol": 5e-05
+      },
+      "/to/1": {
+        "approx": 12,
+        "tol": 5e-05
+      },
+      "/offset": {
+        "absent": true
+      }
+    },
+    "l-blackCase4.primary": {
+      "/from/0": {
+        "approx": 0,
+        "tol": 5e-05
+      },
+      "/from/1": {
+        "approx": 5.9,
+        "tol": 5e-05
+      },
+      "/to/0": {
+        "approx": 3.9,
+        "tol": 5e-05
+      },
+      "/to/1": {
+        "approx": 5.9,
+        "tol": 5e-05
+      },
+      "/offset": -0.2
+    },
+    "l-blackCase4.secondary": {
+      "/from/0": {
+        "approx": 0,
+        "tol": 5e-05
+      },
+      "/from/1": {
+        "approx": 6.1,
+        "tol": 5e-05
+      },
+      "/to/0": {
+        "approx": 4.1,
+        "tol": 5e-05
+      },
+      "/to/1": {
+        "approx": 6.1,
+        "tol": 5e-05
+      },
+      "/offset": 0.2
+    },
+    "l-blackCase4.tertiary": {
+      "/from/0": {
+        "approx": 0,
+        "tol": 5e-05
+      },
+      "/from/1": {
+        "approx": 6,
+        "tol": 5e-05
+      },
+      "/to/0": {
+        "approx": 4,
+        "tol": 5e-05
+      },
+      "/to/1": {
+        "approx": 6,
+        "tol": 5e-05
+      },
+      "/offset": {
+        "absent": true
+      }
+    },
+    "l-wallCase04.secondary": {
+      "/of/element": "l-wallCase04",
+      "/of/edge": "left",
+      "/offset": 0.2,
+      "/derived/from/0": {
+        "approx": 4.1,
+        "tol": 5e-05
+      },
+      "/derived/from/1": {
+        "approx": 6,
+        "tol": 5e-05
+      },
+      "/derived/to/0": {
+        "approx": 4.1,
+        "tol": 5e-05
+      },
+      "/derived/to/1": {
+        "approx": 3,
+        "tol": 5e-05
+      }
+    },
+    "l-unevenTrks.primary": {
+      "/from/0": {
+        "approx": 0,
+        "tol": 5e-05
+      },
+      "/from/1": {
+        "approx": -0.05,
+        "tol": 5e-05
+      },
+      "/to/0": {
+        "approx": 4,
+        "tol": 5e-05
+      },
+      "/to/1": {
+        "approx": -0.05,
+        "tol": 5e-05
+      },
+      "/offset": -0.3
+    },
+    "l-unevenTrks.secondary": {
+      "/from/0": {
+        "approx": 0,
+        "tol": 5e-05
+      },
+      "/from/1": {
+        "approx": 0.15,
+        "tol": 5e-05
+      },
+      "/to/0": {
+        "approx": 4,
+        "tol": 5e-05
+      },
+      "/to/1": {
+        "approx": 0.15,
+        "tol": 5e-05
+      },
+      "/offset": -0.4
+    },
+    "l-unevenTrks.tertiary": {
+      "/from/0": {
+        "approx": 0,
+        "tol": 5e-05
+      },
+      "/from/1": {
+        "approx": 0.05,
+        "tol": 5e-05
+      },
+      "/to/0": {
+        "approx": 4,
+        "tol": 5e-05
+      },
+      "/to/1": {
+        "approx": 0.05,
+        "tol": 5e-05
+      },
+      "/offset": 0.25
+    },
+    "l-leftOnly01.primary": {
+      "/from/0": {
+        "approx": 0,
+        "tol": 5e-05
+      },
+      "/from/1": {
+        "approx": -4,
+        "tol": 5e-05
+      },
+      "/to/0": {
+        "approx": 4,
+        "tol": 5e-05
+      },
+      "/to/1": {
+        "approx": -4,
+        "tol": 5e-05
+      },
+      "/offset": -0.2
+    },
+    "l-leftOnly01.secondary": {
+      "/from/0": {
+        "approx": 0,
+        "tol": 5e-05
+      },
+      "/from/1": {
+        "approx": -3.8,
+        "tol": 5e-05
+      },
+      "/to/0": {
+        "approx": 4,
+        "tol": 5e-05
+      },
+      "/to/1": {
+        "approx": -3.8,
+        "tol": 5e-05
+      },
+      "/offset": 0.2
+    },
+    "l-rightOnly1.primary": {
+      "/from/0": {
+        "approx": 0,
+        "tol": 5e-05
+      },
+      "/from/1": {
+        "approx": -7,
+        "tol": 5e-05
+      },
+      "/to/0": {
+        "approx": 4,
+        "tol": 5e-05
+      },
+      "/to/1": {
+        "approx": -7,
+        "tol": 5e-05
+      },
+      "/offset": 0.2
+    },
+    "l-rightOnly1.secondary": {
+      "/from/0": {
+        "approx": 0,
+        "tol": 5e-05
+      },
+      "/from/1": {
+        "approx": -7.2,
+        "tol": 5e-05
+      },
+      "/to/0": {
+        "approx": 4,
+        "tol": 5e-05
+      },
+      "/to/1": {
+        "approx": -7.2,
+        "tol": 5e-05
+      },
+      "/offset": -0.2
+    },
+    "l-hairline01.primary": {
+      "/from/0": {
+        "approx": 0,
+        "tol": 5e-05
+      },
+      "/from/1": {
+        "approx": -10,
+        "tol": 5e-05
+      },
+      "/to/0": {
+        "approx": 4,
+        "tol": 5e-05
+      },
+      "/to/1": {
+        "approx": -10,
+        "tol": 5e-05
+      },
+      "/offset": -0.2
+    },
+    "l-chainFirst.tertiary": {
+      "/from/0": {
+        "approx": 0,
+        "tol": 5e-05
+      },
+      "/from/1": {
+        "approx": -14,
+        "tol": 5e-05
+      },
+      "/to/0": {
+        "approx": 4,
+        "tol": 5e-05
+      },
+      "/to/1": {
+        "approx": -14,
+        "tol": 5e-05
+      },
+      "/offset": {
+        "absent": true
+      }
+    },
+    "l-chainRevrs.tertiary": {
+      "/from/0": {
+        "approx": 4,
+        "tol": 5e-05
+      },
+      "/from/1": {
+        "approx": -17,
+        "tol": 5e-05
+      },
+      "/to/0": {
+        "approx": 4,
+        "tol": 5e-05
+      },
+      "/to/1": {
+        "approx": -14,
+        "tol": 5e-05
+      },
+      "/offset": {
+        "absent": true
+      }
+    },
+    "l-chainFirst.primary": {
+      "/from/0": {
+        "approx": 0,
+        "tol": 5e-05
+      },
+      "/from/1": {
+        "approx": -14.1,
+        "tol": 5e-05
+      },
+      "/to/0": {
+        "approx": 4.1,
+        "tol": 5e-05
+      },
+      "/to/1": {
+        "approx": -14.1,
+        "tol": 5e-05
+      },
+      "/offset": -0.2
+    },
+    "l-chainFirst.secondary": {
+      "/from/0": {
+        "approx": 0,
+        "tol": 5e-05
+      },
+      "/from/1": {
+        "approx": -13.9,
+        "tol": 5e-05
+      },
+      "/to/0": {
+        "approx": 3.9,
+        "tol": 5e-05
+      },
+      "/to/1": {
+        "approx": -13.9,
+        "tol": 5e-05
+      },
+      "/offset": 0.2
+    },
+    "l-chainRevrs.primary": {
+      "/from/0": {
+        "approx": 4.1,
+        "tol": 5e-05
+      },
+      "/from/1": {
+        "approx": -17,
+        "tol": 5e-05
+      },
+      "/to/0": {
+        "approx": 4.1,
+        "tol": 5e-05
+      },
+      "/to/1": {
+        "approx": -14.1,
+        "tol": 5e-05
+      },
+      "/offset": -0.2
+    },
+    "l-chainRevrs.secondary": {
+      "/from/0": {
+        "approx": 3.9,
+        "tol": 5e-05
+      },
+      "/from/1": {
+        "approx": -17,
+        "tol": 5e-05
+      },
+      "/to/0": {
+        "approx": 3.9,
+        "tol": 5e-05
+      },
+      "/to/1": {
+        "approx": -13.9,
+        "tol": 5e-05
+      },
+      "/offset": 0.2
+    },
+    "l-belowMinim.primary": {
+      "/from/0": {
+        "approx": 0,
+        "tol": 5e-05
+      },
+      "/from/1": {
+        "approx": -21,
+        "tol": 5e-05
+      },
+      "/to/0": {
+        "approx": 0.08,
+        "tol": 5e-05
+      },
+      "/to/1": {
+        "approx": -21,
+        "tol": 5e-05
+      },
+      "/offset": -0.2
+    },
+    "l-ownMinimum.primary": {
+      "/from/0": {
+        "approx": 0,
+        "tol": 5e-05
+      },
+      "/from/1": {
+        "approx": -24,
+        "tol": 5e-05
+      },
+      "/to/0": {
+        "approx": 4,
+        "tol": 5e-05
+      },
+      "/to/1": {
+        "approx": -24,
+        "tol": 5e-05
+      },
+      "/offset": -0.2
+    }
+  }
+}

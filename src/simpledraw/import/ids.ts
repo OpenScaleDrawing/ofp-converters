@@ -16,7 +16,7 @@ export const hasForm = (id: string, prefix: Prefix): boolean => new RegExp(`^${p
 
 // The prefix of the SimpleDraw element each OFP list's element is rebuilt as, under
 // its own id.
-export const PREFIX_OF: Readonly<Record<string, Prefix>> = { walls: 'l', separators: 'l', floorOpenings: 'l', openings: 'li', labels: 't', rooms: 't', items: 'i', stairs: 'i' }
+export const PREFIX_OF: Readonly<Record<string, Prefix>> = { walls: 'l', separators: 'l', floorOpenings: 'l', openings: 'li', labels: 't', rooms: 't', items: 'i', stairs: 'i', shapes: 'l' }
 
 const hashed = (prefix: Prefix, name: string): string =>
   `${prefix}-${sha256Base64url(name).slice(0, 10)}`

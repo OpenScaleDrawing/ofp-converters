@@ -203,6 +203,11 @@ export const IMPORT_KINDS: readonly ImportKind[] = [
   element('t-too-short', C, 'wall too short to join at a T-junction, left unjoined', 'walls too short to join at a T-junction, left unjoined'),
   element('three-walls', C, 'wall where three or more meet, cut square', 'walls where three or more meet, cut square'),
   element('twist-kept', C, 'wall corner where the walls run head to head or tail to tail, drawn with a notch', 'wall corners where the walls run head to head or tail to tail, drawn with a notch'),
+  // Each counts ends, and lists each element once.
+  element('wall-end-line', C, 'wall end where another line ends, which SimpleDraw may cut at an angle', 'wall ends where another line ends, which SimpleDraw may cut at an angle'),
+  element('line-end-met', C, 'wall or line end that meets another line, which SimpleDraw may cut or extend', 'wall or line ends that meet another line, which SimpleDraw may cut or extend'),
+  // Counts corners, and lists the wall that states each.
+  element('corner-ending', C, 'wall corner drawn square, because SimpleDraw keeps a cap or arrowhead on a wall\'s end', 'wall corners drawn square, because SimpleDraw keeps a cap or arrowhead on a wall\'s end'),
   element('leaves-clamped', C, 'opening whose leaves were clamped', 'openings whose leaves were clamped'),
   element('opening-height-clamped', C, 'opening with its head above 2.4 m or less than 0.1 m tall, drawn within those limits', 'openings with their heads above 2.4 m or less than 0.1 m tall, drawn within those limits'),
   element('open-angle-capped', C, 'door open wider than 180°, drawn open at 180°', 'doors open wider than 180°, drawn open at 180°'),
@@ -223,6 +228,7 @@ export const IMPORT_KINDS: readonly ImportKind[] = [
   element('stair-landing-angle', C, 'staircase with a landing that turns by other than 90°, drawn as a flat part', 'staircases with a landing that turns by other than 90°, drawn as a flat part'),
   element('stair-winder', C, 'staircase with winders, written as straight parts', 'staircases with winders, written as straight parts'),
   element('dimension-free', C, 'dimension written as a line with its length shown', 'dimensions written as lines with their length shown'),
+  element('dimension-short', C, 'dimension too short for SimpleDraw to show its figure', 'dimensions too short for SimpleDraw to show their figures'),
   element('order', C, 'element drawn in a different order where it overlaps another', 'elements drawn in a different order where they overlap'),
   element('separator', C, 'separator drawn as a dashed line', 'separators drawn as dashed lines'),
   element('room-text', C, 'room written as a text', 'rooms written as texts'),

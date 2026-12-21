@@ -56,6 +56,7 @@ export const METADATA_KEY = '#metadata'
 export type Relation =
   | 'host-wall' // an opening's `wall`
   | 'measured-wall' // the wall a dimension's `of` names
+  | 'measured-line' // the shape holding the plain line a dimension's residue names
   | 'attachment-target' // a label's core `attachment` target
   | 'attached-stair' // the staircase a label's text is attached to in its residue
   | 'from-stair' // the staircase a staircase's `from` names
@@ -73,6 +74,7 @@ export interface AlsoCovers {
 export const ALSO_COVERS: readonly AlsoCovers[] = [
   { kind: 'opening', relation: 'host-wall', read: ['leftWidth', 'rightWidth'] },
   { kind: 'dimension', relation: 'measured-wall', read: ['leftWidth', 'rightWidth'] },
+  { kind: 'dimension', relation: 'measured-line', read: 'core' },
   { kind: 'label', relation: 'attachment-target', read: 'label-centre' },
   { kind: 'label', relation: 'attached-stair', read: 'core' },
   { kind: 'stair', relation: 'from-stair', read: 'core' },

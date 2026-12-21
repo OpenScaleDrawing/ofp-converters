@@ -9,7 +9,7 @@
 import type { JsonObject } from '../util/json.ts'
 import { dependents, landedOnly } from './best-effort.ts'
 import { residues } from './export.ts'
-import { forward } from './forward.ts'
+import { forward, standsFor } from './forward.ts'
 import { ARRAY_OF_TYPE, loadSimpleDraw } from './load.ts'
 import { crossCheck, fileLevelEntries, type Listed } from './report/build.ts'
 import { DECLARATIONS, type Declaration, type EntryFacts } from './report/declarations.ts'
@@ -38,9 +38,8 @@ export function partialExport (input: string | JsonObject, declarations: readonl
   // not held, is skipped. A text goes with the item it moves with, and the item
   // whose sizes fill its tokens.
   const heldIds = new Set(fw.held.map(el => el.id as string))
-  // A worktop is no SimpleDraw element: its units are converted. A staircase
-  // absorbs every part of its run; a wall's other ids name its points.
-  const converted: string[] = fw.converted.flatMap(c => (c.list === 'stairs' ? c.sdIds : c.sdIds.slice(0, 1)))
+  // A worktop is no SimpleDraw element: its units are converted.
+  const converted: string[] = fw.converted.flatMap(standsFor)
   for (const c of only.classified) if (only.landed(c.kinds) && c.id !== undefined && heldIds.has(c.id)) converted.push(c.id)
   const skipped: PartialExport['skipped'] = dependents(lv, fw, only)
 

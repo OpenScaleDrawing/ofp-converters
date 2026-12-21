@@ -284,7 +284,7 @@ export default function suite (_s: SuiteContext): Case[] {
         exportCase('two points p-a', viaApi(header({ data: { points: [point('p-a', 0, 0), point('p-a', 1, 1)] } })), 'refused', 'ids')
         exportCase('a point typed as a line', viaApi(header({ data: { points: [point('p-a', 0, 0, { type: 'line' })] } })), 'refused', 'types')
         exportCase('a canvas too small to write', viaApi(header({ width: 5e-324 })), 'refused', 'values')
-        exportCase('a plain line', viaApi(header({ data: { points: [point('p-1', 0, 0), point('p-2', 1, 0)], lines: [{ id: 'l-1', type: 'line', start: 'p-1', end: 'p-2', lineType: 'line' }] } })), 'refused', 'not-converted')
+        exportCase('a plain line showing intervals', viaApi(header({ data: { points: [point('p-1', 0, 0), point('p-2', 1, 0)], lines: [{ id: 'l-1', type: 'line', start: 'p-1', end: 'p-2', lineType: 'line', showPrimaryIntervals: 'always' }] } })), 'refused', 'not-converted')
         exportCase('a file written that does not read back', () => toOfpWithReport(header(), { names: n, fault: doc => { (doc.metadata as JsonObject).name = 'Changed' } }), 'write-check', undefined)
         const rogue: Declaration = { id: 'rogue', kinds: [], declare: e => (e.where === 'header' ? { kind: 'nonsense' } : undefined) }
         exportCase('a kind the report does not have', () => toOfpWithReport(header({ mode: 'basic' }), { names: n, declarations: [...DECLARATIONS, rogue] }), 'report', undefined)
@@ -506,11 +506,13 @@ export default function suite (_s: SuiteContext): Case[] {
           c.count(1)
         }
         check(ellipses > 0, 'no input held an ellipse')
-        const s18 = samples(c).find(x => x.n === '18')
-        if (s18 === undefined) fail('there is no sample 18')
-        const by = keptByKey(bestEffort(s18.text, 'sample 18'))
+        // A wall showing intervals, the door and window on it, two items showing their
+        // measurements; and the two walls joined to that wall, each with a dimension.
+        const s23 = samples(c).find(x => x.n === '23')
+        if (s23 === undefined) fail('there is no sample 23')
+        const by = keptByKey(bestEffort(s23.text, 'sample 23'))
         const counted = [...by].filter(([k]) => BEST_EFFORT_KEYS.has(k)).flatMap(([, ids]) => ids)
-        check(counted.length === 19, `sample 18 has ${counted.length} best-effort entries, not 19: ${show([...by])}`)
+        check(counted.length === 9, `sample 23 has ${counted.length} best-effort entries, not 9: ${show([...by])}`)
         if (problems.length) fail(problems.join(' | '))
       }
     },

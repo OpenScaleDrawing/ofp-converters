@@ -213,7 +213,8 @@ function tooLargeToWrite (c: Forward['converted'][number], pointer: string): str
 // form for its kind (the import keeps such an id only for an element whose residue
 // applies), or it is an opening whose head is above the wall's top (the import
 // lowers the head of any opening whose residue does not apply): either carries its
-// fingerprint alone. Returns the
+// fingerprint alone. A dimension of a plain line discards its own rebuild and gives
+// the line back its track's fields. Returns the
 // core with each residue in place, and the residue entries for the report. Values
 // the arithmetic cannot carry refuse the file, in the converter's words: a core
 // number that works out to Infinity or NaN, and one too large for the fingerprint
@@ -235,9 +236,12 @@ export function residues (fw: Forward, header: JsonObject, target: JsonObject, v
   const bare: JsonObject = { openfloorplan: READ_AS_VERSION, ...clone(header), ...clone(lists) }
   const bareById = elementsById(bare)
   const names = new Map(fw.converted.filter(c => c.names !== undefined).map(c => [c.core.id as string, c.names!]))
+  const namesOf = (el: JsonObject): readonly string[] => names.get(el.id as string) ?? []
   const ctx = openingContext(target)
   const ictx = itemContext(target)
-  const rebuilt = rebuildElements(readOfp(bare), target, names, { stairPattern })
+  const read = readOfp(bare)
+  read.chains = new Set((read.doc.shapes as JsonObject[] | undefined ?? []).filter(el => el.kind === 'polygon'))
+  const rebuilt = rebuildElements(read, target, names, { stairPattern })
   const loaded = byId(view)
   const listOf = (el: JsonObject): string | undefined => (typeof el.type === 'string' ? ARRAY_OF_TYPE[el.type] : undefined)
   const drifts = heightDrifts(fw.converted.filter(c => c.list === 'stairs'))
@@ -268,29 +272,38 @@ export function residues (fw: Forward, header: JsonObject, target: JsonObject, v
     const id = c.core.id as string
     const mine = new Set(c.sdIds)
     for (const sd of ownedBy.get(id) ?? []) mine.add(sd)
+    // What a dimension of a plain line rebuilds as is discarded: only its line counts.
+    if (c.measures !== undefined) { mine.clear(); mine.add(c.measures) }
     const pick = (from: ById): ById => Object.fromEntries([...mine].filter(k => Object.hasOwn(from, k)).map(k => [k, from[k]]))
+    // The points of a chain with uneven sides lie along its middle. It carries every
+    // one's stored place, also of one another line makes there, so that it still comes
+    // back where it was when that line is gone; the report reads what the file as a
+    // whole does not give back.
+    const own = rebuilt.ownPoints.get(id)
     let e
+    let reported
     try {
-      e = residueEntries(pick(rebuilt.elements), pick(originals))
+      reported = residueEntries(pick(rebuilt.elements), pick(originals))
+      e = own === undefined ? reported : residueEntries({ ...pick(rebuilt.elements), ...own }, pick(originals))
     } catch (err) {
       if (err instanceof ApplyError) throw new WriteCheckError(`the residue of ${id} cannot be written: ${err.message}`)
       throw err
     }
-    if (c.carries !== undefined) e = carried(e, c.carries)
+    if (c.carries !== undefined) [e, reported] = [carried(e, c.carries), carried(reported, c.carries)]
     const defaultOf = (el: JsonObject, path: readonly string[]): Json | undefined =>
       el.type === 'lineItem' ? openingDefault(el, path, ctx) : el.type === 'item' ? (el.itemType === 'staircase' ? stairDefault(path, ictx.imperial) : itemDefault(el, path, ictx)) : undefined
-    entries.push(...elementEntries({ entries: e, original: originals, loaded, rebuilt: rebuilt.elements, file: target, loadedFile: view, listOf, defaultOf, noWorktop: fw.noWorktop, heightDrifts: drifts }))
+    entries.push(...elementEntries({ entries: reported, original: originals, loaded, rebuilt: rebuilt.elements, file: target, loadedFile: view, listOf, defaultOf, noWorktop: fw.noWorktop, heightDrifts: drifts }))
     // A dimension's id is never a SimpleDraw id, so it needs no fingerprint to keep it.
     // An opening SimpleDraw draws otherwise than its core says keeps one too: it is
     // the only evidence, read back, that what it draws is SimpleDraw's own.
-    const keep = c.list !== 'dimensions' && ((c.list === 'openings' && coreHeadAboveWall(c.core)) || !(Object.hasOwn(PREFIX_OF, c.list) && hasForm(id, PREFIX_OF[c.list])))
+    const keep = c.evidence === true || c.measures !== undefined || (c.list !== 'dimensions' && ((c.list === 'openings' && coreHeadAboveWall(c.core)) || !(Object.hasOwn(PREFIX_OF, c.list) && hasForm(id, PREFIX_OF[c.list]))))
     const otherwise = !keep && isEmpty(e, c.names) && c.list === 'openings' && drawnOtherwise(c.core)
     if (isEmpty(e, c.names) && !keep && !otherwise) return
     let fp: string
     try {
       const target = c.list === 'labels' && c.core.attachment === undefined ? attachmentTargetOf({ fp: '', set: e.set }, id) : undefined
-      const stair = target === undefined ? undefined : { target, namesOf: (st: JsonObject) => names.get(st.id as string) ?? [] }
-      fp = fingerprint(ELEMENT_DEFS[c.list] as ElementKind, c.core, readsOf(c.list, c.core, bare, ictx, stair, bareById))
+      const named = target ?? c.measures
+      fp = fingerprint(ELEMENT_DEFS[c.list] as ElementKind, c.core, readsOf(c.list, c.core, bare, ictx, named === undefined ? undefined : { target: named, namesOf }, bareById))
     } catch (err) {
       // Kept only as evidence of what SimpleDraw draws: an element too large to
       // fingerprint goes without, read back as another tool's.
@@ -299,6 +312,7 @@ export function residues (fw: Forward, header: JsonObject, target: JsonObject, v
       throw err
     }
     const r: JsonObject = { fp }
+    if (c.measures !== undefined) r.drop = true
     if (c.names !== undefined) r.ids = [...c.names]
     if (Object.keys(e.set).length > 0) r.set = e.set
     if (e.unset.length > 0) r.unset = e.unset

@@ -1,0 +1,10 @@
+
+Lost
+  1 door or window at a negative position or past an end of its wall, which SimpleDraw does not draw
+      li-doorNegatv
+
+Kept in the file, but other tools won't show
+  1 plain line with width, which SimpleDraw raises in 3D
+      l-plainHost1
+  2 doors and windows drawn differently
+      li-doorPlain1 li-winPlain02

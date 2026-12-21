@@ -5,7 +5,7 @@
 // DESIGN-NOTES.md, "Best-effort export".
 
 import { isJsonObject, type JsonObject } from '../util/json.ts'
-import type { Forward } from './forward.ts'
+import { standsFor, type Forward } from './forward.ts'
 import { simpledrawKinds, type ClassifiedElement } from './kinds.ts'
 import { LANDED_SIMPLEDRAW } from './landed.ts'
 import { ELEMENT_ARRAYS, type LoadView } from './load.ts'
@@ -43,7 +43,7 @@ export function dependents (lv: LoadView, fw: Forward, only: LandedOnly): { id: 
   const data = lv.view.data as JsonObject
   const lines = new Map((Array.isArray(data.lines) ? data.lines : []).filter(isJsonObject).map(l => [l.id, l]))
   const heldIds = new Set(fw.held.map(el => el.id as string))
-  const done = new Set([...fw.converted.flatMap(c => (c.list === 'stairs' ? c.sdIds : c.sdIds.slice(0, 1))), ...heldIds])
+  const done = new Set([...fw.converted.flatMap(standsFor), ...heldIds])
   const out: { id: string, needs: string }[] = []
   for (const c of only.classified) {
     if (!only.landed(c.kinds) || c.id === undefined || heldIds.has(c.id)) continue

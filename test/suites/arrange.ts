@@ -88,9 +88,8 @@ export const LANDS_LATER = {
     'llm-pd-sample-floorplan', 'llm-cc-tva-rum-och-kok-1970', 'llm-own-sketch-2'
   ],
   kinds: [
-    { what: 'free dimensions', list: 'dimensions', is: (el: JsonObject): boolean => !Object.hasOwn(el, 'of') && Object.hasOwn(el, 'from') && Object.hasOwn(el, 'to') },
-    { what: 'areas', list: 'areas', is: (): boolean => true },
-    { what: 'compasses', list: 'compasses', is: (): boolean => true }
+    { what: 'areas', list: 'areas' },
+    { what: 'compasses', list: 'compasses' }
   ]
 } as const
 
@@ -100,7 +99,7 @@ export function landingLater (c: CaseContext, s: SuiteContext, id: string): stri
   const doc = fixtureDocument(c, s.root, id) as JsonObject
   const out: string[] = []
   for (const k of LANDS_LATER.kinds) {
-    for (const el of Array.isArray(doc[k.list]) ? doc[k.list] as Json[] : []) if (isJsonObject(el) && typeof el.id === 'string' && k.is(el)) out.push(el.id)
+    for (const el of Array.isArray(doc[k.list]) ? doc[k.list] as Json[] : []) if (isJsonObject(el) && typeof el.id === 'string') out.push(el.id)
   }
   return out
 }

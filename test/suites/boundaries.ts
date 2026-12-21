@@ -377,13 +377,13 @@ export default function suite (): Case[] {
         })
         const listed = (f: JsonObject): string[] => [...(partialExport(f).listed.get('wall corners') ?? [])]
         const cases: [string, JsonObject, string[]][] = [
-          ['a perpendicular plain line 0.1 m wide', withLine(0, 3, { outsideWidth: 0.1 }), ['l-PlWall0001']],
-          ['a perpendicular plain line 0.1 m wide each side', withLine(0, 3, { outsideWidth: 0.1, insideWidth: 0.1 }), ['l-PlWall0001']],
+          ['a perpendicular plain line 0.1 m wide', withLine(0, 3, { outsideWidth: 0.1 }), ['l-PlWall0001', 'l-PlLine0001']],
+          ['a perpendicular plain line 0.1 m wide each side', withLine(0, 3, { outsideWidth: 0.1, insideWidth: 0.1 }), ['l-PlWall0001', 'l-PlLine0001']],
           ['a skew plain line', withLine(2, 3), ['l-PlWall0001']],
           ['a skew plain line with an ending at the wall', withLine(2, 3, { startEnding: 'closedArrow' }), []],
           ['a skew plain line with an ending at its far end', withLine(2, 3, { endEnding: 'closedArrow' }), ['l-PlWall0001']],
-          ['a 0.2 m wall, the plain line running north', withLine(0, 3, { outsideWidth: 0.3 }, 0.2), []],
-          ['a 0.2 m wall, the plain line running south', withLine(0, -3, { outsideWidth: 0.3 }, 0.2), ['l-PlWall0001']]
+          ['a 0.2 m wall, the plain line running north', withLine(0, 3, { outsideWidth: 0.3 }, 0.2), ['l-PlLine0001']],
+          ['a 0.2 m wall, the plain line running south', withLine(0, -3, { outsideWidth: 0.3 }, 0.2), ['l-PlWall0001', 'l-PlLine0001']]
         ]
         for (const [what, f, want] of cases) {
           check(show(listed(f)) === show(want), `${what}: ${show(listed(f))}`)

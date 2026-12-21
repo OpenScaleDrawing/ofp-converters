@@ -9,10 +9,11 @@ import { isJsonObject, type Json, type JsonObject } from '../util/json.ts'
 import { ofpKinds, simpledrawKinds } from './kinds.ts'
 import { retyped, sdTypeOf } from './sections/items.ts'
 import { stairParts } from './sections/stairs.ts'
+import { onlyAsLines } from './sections/lines.ts'
 import { isZeroLength } from './sections/walls.ts'
 
-export const LANDED_SIMPLEDRAW: ReadonlySet<string> = new Set(['point', 'wall', 'text', 'opening-on-zero-length-wall', 'door', 'window', 'item', 'text-attached', 'text-reference', 'staircase', 'wall-dimension'])
-export const LANDED_OFP: ReadonlySet<string> = new Set(['view', 'level', 'wall', 'opening', 'label', 'item', 'worktop', 'label-attached', 'stair', 'dimension-of', 'separator', 'room', 'floor-opening'])
+export const LANDED_SIMPLEDRAW: ReadonlySet<string> = new Set(['point', 'wall', 'text', 'opening-on-zero-length-wall', 'door', 'window', 'item', 'text-attached', 'text-reference', 'staircase', 'wall-dimension', 'line', 'line-dimension', 'opening-on-line'])
+export const LANDED_OFP: ReadonlySet<string> = new Set(['view', 'level', 'wall', 'opening', 'label', 'item', 'worktop', 'label-attached', 'stair', 'dimension-of', 'dimension-free', 'separator', 'room', 'floor-opening', 'shape-polyline'])
 
 // The SimpleDraw kinds in a file that this build does not convert, each once, in
 // the order first met.
@@ -39,6 +40,12 @@ function notYet (list: string, el: Json): boolean {
   if (list === 'stairs' && isJsonObject(el)) return !stairConvertsNow(el)
   return false
 }
+
+// A polygon this build converts: one whose outline can only be a chain of plain lines,
+// or one of `chains`, those whose residue applies. The outlines SimpleDraw has shapes
+// for come later in the build.
+const polygonConverts = (el: Json, chains: ReadonlySet<JsonObject>): boolean =>
+  isJsonObject(el) && (chains.has(el) || (Array.isArray(el.outer) && onlyAsLines(el.outer)))
 
 // An opening as it is validated once the walls are arranged. A join that moves a
 // wall's end inward keeps an opening anchored there at its place on the plan, so an
@@ -85,6 +92,10 @@ export interface ElementsById {
   // The element, level or view a reference names: the first with the id, the lists
   // taken in OFP's order, as a reference resolves to the first of two with one id.
   named: (id: Json | undefined) => FoundElement | undefined
+  // The element of a list a SimpleDraw id was rebuilt from: the one with that id, or
+  // whose residue gives it (`namesOf`, the same for every call); of several, the one
+  // with the smallest id.
+  naming: (list: string, sdId: string, namesOf: (el: JsonObject) => readonly string[]) => JsonObject | undefined
 }
 
 // Test only: how many elements the indexes below have gone through since a test last
@@ -118,7 +129,25 @@ export function elementsById (doc: unknown): ElementsById {
     }
     return undefined
   }
-  return { inList, named }
+  const byName = new Map<string, Map<string, JsonObject>>()
+  const naming: ElementsById['naming'] = (list, sdId, namesOf) => {
+    let names = byName.get(list)
+    if (names === undefined) {
+      names = new Map()
+      const arr = Object.hasOwn(lists, list) ? lists[list] : undefined
+      for (const el of Array.isArray(arr) ? arr : []) {
+        idLookups.elements++
+        if (!isJsonObject(el) || typeof el.id !== 'string') continue
+        for (const n of new Set([el.id, ...namesOf(el)])) {
+          const held = names.get(n)
+          if (held === undefined || el.id < (held.id as string)) names.set(n, el)
+        }
+      }
+      byName.set(list, names)
+    }
+    return names.get(sdId)
+  }
+  return { inList, named, naming }
 }
 
 // The OFP elements of a file that this build does not convert: list, index, id
@@ -129,7 +158,8 @@ export function elementsById (doc: unknown): ElementsById {
 // label is converted only when the element it is attached to is an item that is,
 // and it follows that item's position only: the repairs for a dangling attachment,
 // the rules for other elements and for following an item's rotation come later.
-export function unlandedOfpElements (doc: unknown): OfpElementRef[] {
+// `chains` holds the polygons whose residue applies, which are chains of plain lines.
+export function unlandedOfpElements (doc: unknown, chains: ReadonlySet<JsonObject> = new Set()): OfpElementRef[] {
   const out: OfpElementRef[] = []
   const openings: OfpElementRef[] = []
   const attached: OfpElementRef[] = []
@@ -141,7 +171,8 @@ export function unlandedOfpElements (doc: unknown): OfpElementRef[] {
   const items = new Set<number>()
   for (const el of ofpKinds(doc)) {
     if (el.kinds.some(k => k.startsWith('unknown:list-'))) continue
-    const kind = el.kinds.find(k => !LANDED_OFP.has(k))
+    const chain = el.kinds[0] === 'shape-polygon' && polygonConverts((doc as Record<string, Json[]>)[el.list][el.index], chains)
+    const kind = chain ? undefined : el.kinds.find(k => !LANDED_OFP.has(k))
     let converts = false
     if (kind !== undefined) out.push({ list: el.list, index: el.index, id: el.id, kind })
     else if (el.list !== 'views' && el.list !== 'levels' && notYet(el.list, (doc as Record<string, Json[]>)[el.list][el.index])) out.push({ list: el.list, index: el.index, id: el.id, kind: el.kinds[0] })
@@ -149,7 +180,7 @@ export function unlandedOfpElements (doc: unknown): OfpElementRef[] {
       converts = true
       if (el.list === 'stairs') stairs.push({ list: el.list, index: el.index, id: el.id, kind: el.kinds[0] })
       if (el.list === 'openings') openings.push({ list: el.list, index: el.index, id: el.id, kind: el.kinds[0] })
-      if (el.list === 'dimensions') dimensions.push({ list: el.list, index: el.index, id: el.id, kind: el.kinds[0] })
+      if (el.kinds[0] === 'dimension-of') dimensions.push({ list: el.list, index: el.index, id: el.id, kind: el.kinds[0] })
       if (el.kinds[0] === 'label-attached') attached.push({ list: el.list, index: el.index, id: el.id, kind: el.kinds[0] })
       if (el.list === 'items') items.add(el.index)
     }
@@ -219,8 +250,8 @@ export function unlandedOfpElements (doc: unknown): OfpElementRef[] {
 const listRank = (doc: unknown, list: string): number => Object.keys(doc as object).indexOf(list)
 
 // The OFP elements of a file this build converts, by list, in list order.
-export function landedOfpElements (doc: unknown): OfpElementRef[] {
-  const not = new Set(unlandedOfpElements(doc).map(r => `${r.list}\u0000${r.index}`))
+export function landedOfpElements (doc: unknown, chains?: ReadonlySet<JsonObject>): OfpElementRef[] {
+  const not = new Set(unlandedOfpElements(doc, chains).map(r => `${r.list}\u0000${r.index}`))
   return ofpKinds(doc).filter(el => el.list !== 'views' && el.list !== 'levels' && !el.kinds.some(k => k.startsWith('unknown:')) && !not.has(`${el.list}\u0000${el.index}`))
     .map(el => ({ list: el.list, index: el.index, id: el.id, kind: el.kinds[0] }))
 }

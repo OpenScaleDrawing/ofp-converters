@@ -1,0 +1,182 @@
+{
+  "name": "A door on a plain line",
+  "description": "",
+  "versionDescription": "",
+  "width": 40,
+  "height": 40,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "floorplan",
+  "data": {
+    "lines": [
+      {
+        "id": "l-plainHost1",
+        "type": "line",
+        "start": "p-pt00000001",
+        "end": "p-pt00000002",
+        "draft": false,
+        "lineType": "line",
+        "outsideWidth": 0.05,
+        "insideWidth": 0.05,
+        "displayLayer": "front"
+      },
+      {
+        "id": "l-plainHost2",
+        "type": "line",
+        "start": "p-pt00000003",
+        "end": "p-pt00000004",
+        "draft": false,
+        "lineType": "line",
+        "displayLayer": "front"
+      },
+      {
+        "id": "l-wallHost03",
+        "type": "line",
+        "start": "p-pt00000005",
+        "end": "p-pt00000006",
+        "draft": false,
+        "lineType": "internalWall",
+        "outsideWidth": 0.05,
+        "insideWidth": 0.05
+      }
+    ],
+    "points": [
+      {
+        "id": "p-pt00000001",
+        "type": "point",
+        "x": -8,
+        "y": 2,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000002",
+        "type": "point",
+        "x": -3,
+        "y": 2,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000003",
+        "type": "point",
+        "x": -8,
+        "y": -2,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000004",
+        "type": "point",
+        "x": -3,
+        "y": -2,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000005",
+        "type": "point",
+        "x": 2,
+        "y": 2,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000006",
+        "type": "point",
+        "x": 7,
+        "y": 2,
+        "draft": false
+      }
+    ],
+    "lineItems": [
+      {
+        "id": "li-doorPlain1",
+        "type": "lineItem",
+        "itemType": "door",
+        "line": "l-plainHost1",
+        "position": 2,
+        "anchorPoint": "p-pt00000001",
+        "width": 0.8,
+        "draft": false,
+        "itemAttributes": {
+          "width": 0.8,
+          "hinge": "left",
+          "opening": "inward",
+          "offset": 0
+        }
+      },
+      {
+        "id": "li-winPlain02",
+        "type": "lineItem",
+        "itemType": "window",
+        "line": "l-plainHost2",
+        "position": 2.5,
+        "anchorPoint": "p-pt00000003",
+        "width": 1,
+        "draft": false,
+        "itemAttributes": {
+          "width": 1,
+          "offset": 0,
+          "segments": 1
+        }
+      },
+      {
+        "id": "li-doorWall03",
+        "type": "lineItem",
+        "itemType": "door",
+        "line": "l-wallHost03",
+        "position": 2,
+        "anchorPoint": "p-pt00000005",
+        "width": 0.8,
+        "draft": false,
+        "itemAttributes": {
+          "width": 0.8,
+          "hinge": "left",
+          "opening": "inward",
+          "offset": 0
+        }
+      },
+      {
+        "id": "li-doorNegatv",
+        "type": "lineItem",
+        "itemType": "door",
+        "line": "l-plainHost1",
+        "position": -1,
+        "anchorPoint": "p-pt00000001",
+        "width": 0.8,
+        "draft": false,
+        "itemAttributes": {
+          "width": 0.8,
+          "hinge": "left",
+          "opening": "inward",
+          "offset": 0
+        }
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

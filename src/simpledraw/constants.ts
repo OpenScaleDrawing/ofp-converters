@@ -14,6 +14,9 @@ export const FINGERPRINT_HEX_DIGITS = 16
 // A point id a residue names for two ends names both only if they are within
 // this distance (m); otherwise it names the first, and the other gets a new point.
 export const POINT_ID_DISTANCE = 1e-6
+// The same for a point of a shape written as lines. Its residue can hold the point's
+// place to the last digit while another element's core holds it at OFP's precision (m).
+export const SHAPE_POINT_DISTANCE = 1e-4
 // Corner ends this close (m) share a point without moving. Measured as for
 // POINT_ID_DISTANCE, the Euclidean distance between the ends, so that an end
 // which joins a corner is never refused that corner's point id, or the reverse.
@@ -74,6 +77,10 @@ export const OVERLAP_AREA = 1e-6
 export const SWING_ARC_STEPS = 8
 // Of two elements tied exactly in drawing order, the later is drawn in front.
 export const TIE_LATER_IN_FRONT = true
+// SimpleDraw draws an element of size s, among the items, this much times s / (s + 1)
+// further back; an item's fill lies FILL_DEPTH behind the item itself.
+export const SIZE_DEPTH = 0.1
+export const FILL_DEPTH = 0.001
 // A text's drawn width is estimated as its longest line times this many ems.
 export const TEXT_WIDTH_EM = 0.55
 

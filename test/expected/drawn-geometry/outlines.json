@@ -1,0 +1,168 @@
+{
+  "01-single-wall": {
+    "expected": 0,
+    "excluded": []
+  },
+  "02-rectangular-room": {
+    "expected": 0,
+    "excluded": []
+  },
+  "03-wall-junctions": {
+    "expected": 0,
+    "excluded": []
+  },
+  "04-wall-thicknesses": {
+    "expected": 0,
+    "excluded": []
+  },
+  "05-wall-widths-and-separators": {
+    "expected": 0,
+    "excluded": []
+  },
+  "06-door-kinds": {
+    "expected": 0,
+    "excluded": []
+  },
+  "07-door-leaf-counts": {
+    "expected": 0,
+    "excluded": []
+  },
+  "08-door-glazing-and-opening": {
+    "expected": 0,
+    "excluded": []
+  },
+  "09-door-hinge-swing-offset": {
+    "expected": 0,
+    "excluded": []
+  },
+  "10-windows": {
+    "expected": 0,
+    "excluded": []
+  },
+  "11-room-labels": {
+    "expected": 1,
+    "excluded": []
+  },
+  "12-staircases": {
+    "expected": 1,
+    "excluded": []
+  },
+  "13-furniture": {
+    "expected": 0,
+    "excluded": []
+  },
+  "14-rotated-and-mirrored-items": {
+    "expected": 1,
+    "excluded": []
+  },
+  "15-kitchen": {
+    "expected": 0,
+    "excluded": []
+  },
+  "16-electrical": {
+    "expected": 0,
+    "excluded": []
+  },
+  "17-3d-heights-and-colours": {
+    "expected": 0,
+    "excluded": []
+  },
+  "18-lines-styles": {
+    "expected": 2,
+    "excluded": []
+  },
+  "19-polylines": {
+    "expected": 0,
+    "excluded": []
+  },
+  "20-curves": {
+    "expected": 3,
+    "excluded": [
+      {
+        "id": "c-9Pz_fHHwfs",
+        "reason": "a curve with uneven sides (0.03 m and 0 m)"
+      },
+      {
+        "id": "c-ZAddDgimA1",
+        "reason": "its end is a closed arrowhead: where the line stops under the head is not in the sources"
+      }
+    ]
+  },
+  "21-shapes-and-fills": {
+    "expected": 15,
+    "excluded": [
+      {
+        "id": "i-X9DyVXouKr",
+        "reason": "its inner lines (0.005 m) are narrower than its outline (0.01 m): two spacings, 0.0008 m apart, both fit the picture"
+      }
+    ]
+  },
+  "22-text-and-placeholders": {
+    "expected": 2,
+    "excluded": []
+  },
+  "23-measurements": {
+    "expected": 0,
+    "excluded": []
+  },
+  "24-images": {
+    "expected": 2,
+    "excluded": []
+  },
+  "25-compass-scale-origin": {
+    "expected": 0,
+    "excluded": []
+  },
+  "26-drawing-order": {
+    "expected": 3,
+    "excluded": []
+  },
+  "27-basic-garden": {
+    "expected": 9,
+    "excluded": []
+  },
+  "28-basic-shed-base-imperial": {
+    "expected": 0,
+    "excluded": []
+  },
+  "29-gallery-small-ground-floor-plan": {
+    "expected": 0,
+    "excluded": []
+  },
+  "30-gallery-large-ground-floor-plan": {
+    "expected": 1,
+    "excluded": []
+  },
+  "31-one-bedroom-flat": {
+    "expected": 0,
+    "excluded": []
+  },
+  "32-two-storey-house": {
+    "expected": 0,
+    "excluded": []
+  },
+  "33-basic-allotment": {
+    "expected": 12,
+    "excluded": []
+  },
+  "34-empty-floorplan": {
+    "expected": 0,
+    "excluded": []
+  },
+  "35-empty-basic": {
+    "expected": 0,
+    "excluded": []
+  },
+  "36-old-format-v0-small-ground-floor-plan": {
+    "expected": 0,
+    "excluded": []
+  },
+  "37-old-format-v2-large-ground-floor-plan": {
+    "expected": 1,
+    "excluded": []
+  },
+  "38-l-stair-parts": {
+    "expected": 0,
+    "excluded": []
+  }
+}

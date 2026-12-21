@@ -15,18 +15,19 @@ import { freePoints } from './sections/points.ts'
 import { coreAttachment, forwardText } from './sections/text.ts'
 import { referenced, tokenContext } from './sections/tokens.ts'
 import { arrowsOff, atNegativePosition, belowLeastHeight, forwardOpening, hasCoreForm, headAboveWall, hostOf, leafClamped, openingContext, overhangs } from './sections/openings.ts'
-import { coordsOf, forwardWall, isWallLine, lineIsZeroLength, pointsById } from './sections/walls.ts'
+import { coordsOf, forwardWall, isPlainLine, isWallLine, lineIsZeroLength, pointsById } from './sections/walls.ts'
+import { lineChains, outlineOf, strokeListed } from './sections/lines.ts'
 import { UNIT_TYPES, drawnDifferently, forwardItem, hasCoreForm as itemHasCoreForm, itemContext, itemListed } from './sections/items.ts'
 import { forwardWorktops } from './sections/worktops.ts'
 import { forwardStairs, partOf, stairHasCoreForm, stairListed, type Part } from './sections/stairs.ts'
-import { forwardDimensions, measurementContext, trackLengthKeys } from './sections/dimensions.ts'
+import { forwardDimensions, forwardLineDimensions, measuredLength, measurementContext, trackLengthKeys, type Edge } from './sections/dimensions.ts'
 import { joinedWalls } from './sections/faces.ts'
 import { corrections, disagreeing, drawnOf, overlappingPairs, placesOf, type DrawnSource } from './stacking.ts'
 import { LOST_UNDRAWN } from './report/kinds-export.ts'
 import { BEST_EFFORT_JOIN, BEST_EFFORT_JOIN_DIMENSION } from './report/kinds-best-effort.ts'
 
 export interface Converted {
-  list: 'walls' | 'labels' | 'openings' | 'items' | 'worktops' | 'stairs' | 'dimensions'
+  list: 'walls' | 'labels' | 'openings' | 'items' | 'worktops' | 'stairs' | 'shapes' | 'dimensions'
   core: JsonObject
   // The SimpleDraw ids the element absorbs: the element's own, then the points
   // its rebuild makes, in the order of its residue's `ids`. None for a worktop,
@@ -37,7 +38,18 @@ export interface Converted {
   // carries, where it shares a SimpleDraw element with another: a wall leaves its
   // generated dimensions' track fields to them.
   carries?: (tokens: readonly string[]) => boolean
+  // The SimpleDraw line a dimension between two points measures. Its rebuild is
+  // discarded, and its residue is that line's track fields.
+  measures?: string
+  // Carries its fingerprint even with nothing else to: the evidence, read back, that
+  // what the import would otherwise report is SimpleDraw's own.
+  evidence?: boolean
 }
+
+// The SimpleDraw elements a converted element stands for, besides the points it uses:
+// every part of a staircase, every line of a chain.
+export const standsFor = (c: Converted): string[] =>
+  c.list === 'stairs' ? c.sdIds : c.list === 'shapes' ? c.sdIds.slice(0, outlineOf(c.core, c.names).lines) : c.sdIds.slice(0, 1)
 
 export interface Forward {
   converted: Converted[]
@@ -77,12 +89,12 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
     else ids.add(id)
   }
 
-  // Walls of no length, and the points only they use, are kept whole with their
+  // Lines of no length, and the points only they use, are kept whole with their
   // doors and windows.
   const zeroLength = new Set<string>()
   const usedElsewhere = new Set<string>()
   for (const l of arr(view, 'lines')) {
-    const zero = isWallLine(l) && lineIsZeroLength(l, points)
+    const zero = (isWallLine(l) || isPlainLine(l)) && lineIsZeroLength(l, points)
     if (zero && include('lines', l)) zeroLength.add(l.id as string)
     else for (const k of ['start', 'end']) if (typeof l[k] === 'string') usedElsewhere.add(l[k] as string)
   }
@@ -159,11 +171,42 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
     c.carries = tokens => !(tokens[0] === id && tokens.length > 1 && keys.has(tokens[1]))
     for (const d of dims) {
       const mine = new Set(trackLengthKeys(d.track))
-      converted.push({ list: 'dimensions', core: d.core, sdIds: [], carries: tokens => tokens[0] === id && tokens.length > 1 && mine.has(tokens[1]) })
-      const edge = (d.core.of as JsonObject).edge as string
+      const edge = (d.core.of as JsonObject).edge as Edge
+      const body = joins.body(id, { apart: true })
+      const evidence = body !== undefined && measuredLength(edge, body) <= mctx.minDisplay
+      converted.push({ list: 'dimensions', core: d.core, sdIds: [], evidence, carries: tokens => tokens[0] === id && tokens.length > 1 && mine.has(tokens[1]) })
       if (moved.get(id)?.faces.has(edge) === true) count(BEST_EFFORT_JOIN_DIMENSION.key, d.core.id as string)
       else if (d.listed) count('dimensions', d.core.id as string)
     }
+  }
+
+  // Plain lines, joined into chains, each a shape; and the dimensions of their tracks,
+  // whose length fields go with them as a wall's do.
+  const plain = new Set<string>()
+  const metEnds = new Set(joins.met.map(m => `${m.line.id}:${m.end}`))
+  const chains = lineChains(joins.table, linesById, l => include('lines', linesById.get(l.id)!))
+  for (const chain of chains.chains) {
+    const names = [...chain.members.map(m => m.line.id), ...chain.pointIds]
+    const shape: Converted = { list: 'shapes', core: chain.core, sdIds: names, names }
+    converted.push(shape)
+    const onDimensions = new Map<string, Set<string>>()
+    for (const { line } of chain.members) {
+      const { id } = line
+      const l = linesById.get(id)!
+      plain.add(id)
+      for (const k of strokeListed(l)) count(k, id)
+      if (view.mode === 'floorplan' && (line.left > 0 || line.right > 0)) count('thick lines in 3D', id)
+      if (joins.corners.has(id) || chains.corners.has(id)) count('wall corners', id)
+      const unsure = (['start', 'end'] as const).some(e => metEnds.has(`${id}:${e}`) || chains.notched.has(`${id}:${e}`) || joins.table.partner(line, e)?.line.formless === true)
+      for (const d of forwardLineDimensions(l, joins.body(id)!, mctx, unsure)) {
+        if (d.listed || !d.written) count('dimensions', d.core.id as string)
+        if (!d.written) continue
+        const mine = new Set(trackLengthKeys(d.track))
+        onDimensions.set(id, new Set([...(onDimensions.get(id) ?? []), ...mine]))
+        converted.push({ list: 'dimensions', core: d.core, sdIds: [], measures: id, carries: tokens => tokens[0] === id && tokens.length > 1 && mine.has(tokens[1]) })
+      }
+    }
+    if (onDimensions.size > 0) shape.carries = tokens => !(tokens.length > 1 && onDimensions.get(tokens[0])?.has(tokens[1]) === true)
   }
 
   // Doors and windows on the walls converted. One whose values OFP cannot hold (a
@@ -275,9 +318,11 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
 
   for (const id of stack(converted, view)) count('drawing order', id)
 
-  // Held whole: points no line or curve uses, walls of no length, the points only
-  // they use, the doors and windows on them, doors and windows with no core form,
-  // texts of no size, and items with no core form; as the file holds them.
+  // Held whole: points no line or curve uses, lines of no length, the points only
+  // they use, the doors and windows on them and on plain lines (an OFP opening is in a
+  // wall), doors and windows with no core form, texts of no size, and items with no core
+  // form; as the file holds them.
+  const onPlain = new Set(arr(view, 'lineItems').filter(li => typeof li.line === 'string' && plain.has(li.line) && include('lineItems', li)).map(li => li.id as string))
   const freeIds = new Set(freePoints(lv.target).map(p => p.id))
   const held: JsonObject[] = []
   for (const list of ELEMENT_ARRAYS) {
@@ -285,7 +330,7 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
       const id = el.id as string
       const keep = (list === 'points' && ((freeIds.has(id) && include('points', el)) || (!usedElsewhere.has(id) && arr(view, 'lines').some(l => zeroLength.has(l.id as string) && (l.start === id || l.end === id))))) ||
         (list === 'lines' && zeroLength.has(id)) ||
-        (list === 'lineItems' && ((typeof el.line === 'string' && zeroLength.has(el.line)) || noForm.has(id))) ||
+        (list === 'lineItems' && ((typeof el.line === 'string' && zeroLength.has(el.line)) || onPlain.has(id) || noForm.has(id))) ||
         (list === 'texts' && noSize.has(id)) ||
         (list === 'items' && noItemForm.has(id))
       if (!keep) continue
@@ -340,9 +385,10 @@ function stack (converted: Converted[], view: JsonObject): string[] {
   const places = placesOf(view)
   const sources: DrawnSource[] = []
   converted.forEach((c, index) => {
-    if (!['walls', 'openings', 'items', 'stairs', 'labels'].includes(c.list)) return
+    if (!['walls', 'openings', 'items', 'stairs', 'labels', 'shapes'].includes(c.list)) return
     const sd = c.sdIds.filter(id => places.has(id)).map(id => places.get(id)!)
-    const own = places.get(c.core.id as string) ?? sd[0]
+    // A chain of lines has the place of whichever of its members comes first.
+    const own = c.list === 'shapes' ? sd.filter(p => p.el.type === 'line').reduce((a, b) => (b.place < a.place ? b : a)) : places.get(c.core.id as string) ?? sd[0]
     if (own === undefined) return
     const parts = c.list === 'stairs' ? sd.filter(p => p.el.type === 'item') : [own]
     sources.push({ list: c.list, index, core: c.core, sd: parts.map(p => p.el), place: own.place, places: parts.map(p => p.place) })

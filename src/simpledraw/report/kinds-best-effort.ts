@@ -15,12 +15,9 @@ const held = (kind: string, one: string, many: string, what = many): ExportKind 
 
 // One per SimpleDraw kind this version does not convert, by kinds.ts's name for it.
 export const BEST_EFFORT_HELD_KINDS: readonly (ExportKind & { kind: string })[] = [
-  held('line', 'plain line', 'plain lines'),
-  held('line-dimension', 'plain line showing its length', 'plain lines showing their length', 'the lengths plain lines show'),
   held('line-intervals', 'plain line showing intervals', 'plain lines showing intervals', 'the intervals plain lines show'),
   held('wall-intervals', 'wall showing intervals', 'walls showing intervals', 'the intervals walls show'),
   held('curve', 'curve', 'curves'),
-  held('opening-on-line', 'door or window on a plain line', 'doors and windows on plain lines'),
   held('shape', 'shape', 'shapes'),
   held('compass', 'compass rose', 'compass roses'),
   held('scale-bar', 'scale bar', 'scale bars'),

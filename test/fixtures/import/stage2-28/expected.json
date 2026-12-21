@@ -1,0 +1,250 @@
+{
+  "name": "Shed base (feet)",
+  "description": "",
+  "versionDescription": "",
+  "width": 3.6576,
+  "height": 3.048,
+  "precisionZoomDifference": 1.75,
+  "units": "ft",
+  "mode": "floorplan",
+  "data": {
+    "points": [
+      {
+        "id": "p-s4Fkum4dSf",
+        "type": "point",
+        "x": -1.2192,
+        "y": 0.9144,
+        "draft": false
+      },
+      {
+        "id": "p-agU60b8S2i",
+        "type": "point",
+        "x": 1.2192,
+        "y": 0.9144,
+        "draft": false
+      },
+      {
+        "id": "p-bScPp46wF2",
+        "type": "point",
+        "x": 1.2192,
+        "y": 0.9144,
+        "draft": false
+      },
+      {
+        "id": "p-6G37m0Nsxg",
+        "type": "point",
+        "x": 1.2192,
+        "y": -0.9144,
+        "draft": false
+      },
+      {
+        "id": "p-BqC3yhFO46",
+        "type": "point",
+        "x": 1.2192,
+        "y": -0.9144,
+        "draft": false
+      },
+      {
+        "id": "p-Lt41sVev-z",
+        "type": "point",
+        "x": -1.2192,
+        "y": -0.9144,
+        "draft": false
+      },
+      {
+        "id": "p-6DNN_kVPkP",
+        "type": "point",
+        "x": -1.2192,
+        "y": -0.9144,
+        "draft": false
+      },
+      {
+        "id": "p-QOZMb2LXgz",
+        "type": "point",
+        "x": -1.2192,
+        "y": 0.9144,
+        "draft": false
+      },
+      {
+        "id": "p-EGqgMzAC21",
+        "type": "point",
+        "x": -0.6096,
+        "y": 0.9144,
+        "draft": false
+      },
+      {
+        "id": "p-e96eAwAtKK",
+        "type": "point",
+        "x": -0.6096,
+        "y": -0.9144,
+        "draft": false
+      },
+      {
+        "id": "p-6f7UdCl-5G",
+        "type": "point",
+        "x": 0,
+        "y": 0.9144,
+        "draft": false
+      },
+      {
+        "id": "p-gv5n6_XgKh",
+        "type": "point",
+        "x": 0,
+        "y": -0.9144,
+        "draft": false
+      },
+      {
+        "id": "p-5GSUvKYXfQ",
+        "type": "point",
+        "x": 0.6096,
+        "y": 0.9144,
+        "draft": false
+      },
+      {
+        "id": "p-0sLNE_bu2l",
+        "type": "point",
+        "x": 0.6096,
+        "y": -0.9144,
+        "draft": false
+      }
+    ],
+    "lines": [
+      {
+        "id": "l-2o0pDfZ2CX",
+        "type": "line",
+        "start": "p-bScPp46wF2",
+        "end": "p-6G37m0Nsxg",
+        "draft": false,
+        "lineType": "line",
+        "displayLayer": "front",
+        "outsideWidth": 0.01,
+        "insideWidth": 0.01
+      },
+      {
+        "id": "l-BH7m8JomJc",
+        "type": "line",
+        "start": "p-EGqgMzAC21",
+        "end": "p-e96eAwAtKK",
+        "draft": false,
+        "lineType": "line",
+        "displayLayer": "front",
+        "outsideWidth": 0.003,
+        "insideWidth": 0.003,
+        "color": "#555555",
+        "strokeStyle": "dashed"
+      },
+      {
+        "id": "l-BN5iuzWKhA",
+        "type": "line",
+        "start": "p-BqC3yhFO46",
+        "end": "p-Lt41sVev-z",
+        "draft": false,
+        "lineType": "line",
+        "displayLayer": "front",
+        "outsideWidth": 0.01,
+        "insideWidth": 0.01
+      },
+      {
+        "id": "l-OcNWuq812w",
+        "type": "line",
+        "start": "p-s4Fkum4dSf",
+        "end": "p-agU60b8S2i",
+        "draft": false,
+        "lineType": "line",
+        "displayLayer": "front",
+        "outsideWidth": 0.01,
+        "insideWidth": 0.01
+      },
+      {
+        "id": "l-PYa41eyqhl",
+        "type": "line",
+        "start": "p-6DNN_kVPkP",
+        "end": "p-QOZMb2LXgz",
+        "draft": false,
+        "lineType": "line",
+        "displayLayer": "front",
+        "outsideWidth": 0.01,
+        "insideWidth": 0.01
+      },
+      {
+        "id": "l-sfzvPVsLCf",
+        "type": "line",
+        "start": "p-5GSUvKYXfQ",
+        "end": "p-0sLNE_bu2l",
+        "draft": false,
+        "lineType": "line",
+        "displayLayer": "front",
+        "outsideWidth": 0.003,
+        "insideWidth": 0.003,
+        "color": "#555555",
+        "strokeStyle": "dashed"
+      },
+      {
+        "id": "l-z6K82osLDs",
+        "type": "line",
+        "start": "p-6f7UdCl-5G",
+        "end": "p-gv5n6_XgKh",
+        "draft": false,
+        "lineType": "line",
+        "displayLayer": "front",
+        "outsideWidth": 0.003,
+        "insideWidth": 0.003,
+        "color": "#555555",
+        "strokeStyle": "dashed"
+      }
+    ],
+    "texts": [
+      {
+        "id": "t-7Zaix5ck8C",
+        "type": "text",
+        "x": 0,
+        "y": 0,
+        "draft": false,
+        "content": "Concrete base, 4 in deep",
+        "fontSize": 0.045506795247395836,
+        "angle": 0,
+        "color": "#000000"
+      },
+      {
+        "id": "t-_G2NuXLWkd",
+        "type": "text",
+        "x": 0,
+        "y": -1.2192,
+        "draft": false,
+        "content": "Joists at 2 ft centers",
+        "fontSize": 0.03416997736150568,
+        "angle": 0,
+        "color": "#000000"
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

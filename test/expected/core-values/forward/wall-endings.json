@@ -1,0 +1,90 @@
+{
+  "elements": {
+    "l-cornerA001": {
+      "/connections": {
+        "absent": true
+      }
+    },
+    "l-cornerB001": {
+      "/connections": {
+        "absent": true
+      }
+    },
+    "l-headToHdA2": {
+      "/connections": {
+        "absent": true
+      }
+    },
+    "l-headToHdB2": {
+      "/connections": {
+        "absent": true
+      }
+    },
+    "l-hostWall03": {
+      "/connections": {
+        "absent": true
+      }
+    },
+    "l-stubOnWal3": {
+      "/connections": {
+        "absent": true
+      }
+    },
+    "l-sepPointA4": {
+      "/connections": {
+        "absent": true
+      }
+    },
+    "l-sepPointB4": {
+      "/connections": {
+        "absent": true
+      }
+    },
+    "l-arrowEndA5": {
+      "/connections": {
+        "absent": true
+      }
+    },
+    "l-arrowEndB5": {
+      "/connections": {
+        "absent": true
+      }
+    },
+    "l-cornerA001.secondary": {
+      "/derived/from/0": {
+        "approx": 0,
+        "tol": 5e-05
+      },
+      "/derived/from/1": {
+        "approx": 0.1,
+        "tol": 5e-05
+      },
+      "/derived/to/0": {
+        "approx": 4,
+        "tol": 5e-05
+      },
+      "/derived/to/1": {
+        "approx": 0.1,
+        "tol": 5e-05
+      }
+    },
+    "l-stubOnWal3.primary": {
+      "/derived/from/0": {
+        "approx": 23,
+        "tol": 5e-05
+      },
+      "/derived/from/1": {
+        "approx": 0.1,
+        "tol": 5e-05
+      },
+      "/derived/to/0": {
+        "approx": 20.05,
+        "tol": 5e-05
+      },
+      "/derived/to/1": {
+        "approx": 0.1,
+        "tol": 5e-05
+      }
+    }
+  }
+}

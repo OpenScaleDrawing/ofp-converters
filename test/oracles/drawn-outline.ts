@@ -26,3 +26,44 @@ export function outlineTolerance (kind: 'straight' | 'curve' | 'ellipse', pieces
   const base = { straight: 0.0001, curve: 0.0002, ellipse: 0.001 }[kind]
   return base + piecesRadius * (1 - Math.cos(Math.PI / 32))
 }
+
+// ---- Comparing two drawings of one element -------------------------------------------
+
+const toSegment = (p: Vec, a: Vec, b: Vec): number => {
+  const d: Vec = [b[0] - a[0], b[1] - a[1]]
+  const l2 = d[0] * d[0] + d[1] * d[1]
+  const t = l2 === 0 ? 0 : Math.max(0, Math.min(1, ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / l2))
+  return Math.hypot(p[0] - a[0] - t * d[0], p[1] - a[1] - t * d[1])
+}
+
+const toPath = (p: Vec, path: readonly Vec[], closed: boolean): number => {
+  let best = path.length === 1 ? Math.hypot(p[0] - path[0][0], p[1] - path[0][1]) : Infinity
+  for (let k = 0; k < path.length - (closed ? 0 : 1); k++) best = Math.min(best, toSegment(p, path[k], path[(k + 1) % path.length]))
+  return best
+}
+
+// How far a point of either path lies from the other path, at most.
+export const pathDistance = (a: { path: readonly Vec[], closed: boolean }, b: { path: readonly Vec[], closed: boolean }): number =>
+  Math.max(...a.path.map(p => toPath(p, b.path, b.closed)), ...b.path.map(p => toPath(p, a.path, a.closed)))
+
+// Where two drawings differ by more than `tolerance`: each stroke, and each filled
+// region, paired with the nearest one not yet paired; a stroke's width, which is stated
+// and never computed from a curve, within the lengths' own tolerance.
+export function outlineDifferences (a: DrawnOutline, b: DrawnOutline, tolerance: number): string[] {
+  const out: string[] = []
+  const pair = <T extends { path: readonly Vec[], closed: boolean }>(what: string, xs: T[], ys: T[], also: (x: T, y: T) => string | undefined): void => {
+    if (xs.length !== ys.length) { out.push(`${xs.length} ${what} against ${ys.length}`); return }
+    const left = [...ys]
+    for (const x of xs) {
+      const y = left.map(o => ({ o, d: pathDistance(x, o) })).sort((p, q) => p.d - q.d)[0]
+      left.splice(left.indexOf(y.o), 1)
+      if (!(y.d <= tolerance)) out.push(`${what} ${y.d.toFixed(6)} m apart, more than ${tolerance}`)
+      const more = also(x, y.o)
+      if (more !== undefined) out.push(more)
+    }
+  }
+  pair('strokes', a.strokes, b.strokes, (x, y) => (Math.abs(x.width - y.width) <= outlineTolerance('straight') ? undefined : `a stroke ${x.width} m wide against ${y.width} m`))
+  const ring = (path: Vec[]): { path: Vec[], closed: boolean } => ({ path, closed: true })
+  pair('areas', a.areas.map(ring), b.areas.map(ring), () => undefined)
+  return out
+}

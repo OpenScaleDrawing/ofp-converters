@@ -13,7 +13,7 @@ import { isJsonObject, type Json } from '../../src/util/json.ts'
 export type OracleValue = { kind: 'exact', value: Json } | { kind: 'absent' } | { kind: 'approx', approx: number, tol: number }
 
 // The pointers whose value is itself an object.
-export const OBJECT_VALUED: ReadonlySet<string> = new Set(['/attachment'])
+export const OBJECT_VALUED: ReadonlySet<string> = new Set(['/attachment', '/itemAttributes'])
 
 export class OracleFormError extends Error {}
 

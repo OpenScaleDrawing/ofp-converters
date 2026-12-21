@@ -1,15 +1,20 @@
-// Dimensions: the lengths SimpleDraw shows along a wall's measurement tracks, and
-// OFP dimensions `of` a wall. SimpleDraw stores only display settings, three tracks
+// Dimensions: the lengths SimpleDraw shows along a line's measurement tracks, and
+// OFP dimensions `of` a wall or between two points. SimpleDraw stores only display settings, three tracks
 // to a line; a track that shows its length in an export becomes one OFP dimension
 // of the face it measures, `<line id>.<track>`. Its residue carries the track's
 // length fields, so that they go with it when another tool deletes it. Backward, a
-// dimension sets its track to show its length always, at its offset.
+// dimension sets its track to show its length always, at its offset. An OFP dimension
+// cannot be `of` a plain line, so that line's is a dimension between the two points
+// its face runs from and to; from core alone it comes back as a line of its own that
+// shows its length, which its residue discards (`drop`), giving the original line its
+// fields back.
 
 import { isJsonObject, isTruthy, type Json, type JsonObject } from '../../util/json.ts'
-import { distance, type Vec } from '../../util/geometry.ts'
+import { add, distance, dot, leftOf, scale, sub, unit, type Vec } from '../../util/geometry.ts'
 import { roundLength, shortestDecimal } from '../../util/round.ts'
 import { DEFAULT_MEASUREMENT_OFFSET, DEFAULT_MIN_DISPLAY_VALUE, LOADED_MIN_DISPLAY_VALUE } from '../constants.ts'
 import type { JoinedWall } from './faces.ts'
+import type { WallBody } from './joins.ts'
 import { widthOf } from './walls.ts'
 
 export const TRACKS = ['primary', 'secondary', 'tertiary'] as const
@@ -85,9 +90,10 @@ export function measurementContext (header: JsonObject): MeasurementContext {
   return { offset: number(ms.measurementOffset) ?? DEFAULT_MEASUREMENT_OFFSET, minDisplay: number(ms.minDisplayValue) ?? fallback }
 }
 
-// A track's offset from its line, as stored (`"default"`, or anything else that is
-// not a number, is the drawing's), positive away from the face it measures.
-export const trackOffset = (line: JsonObject, t: Track, ctx: MeasurementContext): number => number(line[`${t}LengthOffset`]) ?? ctx.offset
+// A track's offset from its line, as stored, positive away from the face it measures.
+// Where none is stored (`"default"`, or anything else that is not a number), a face's
+// is the drawing's, and the centre line's figure sits on the line.
+export const trackOffset = (line: JsonObject, t: Track, ctx: MeasurementContext): number => number(line[`${t}LengthOffset`]) ?? (t === 'tertiary' ? 0 : ctx.offset)
 
 // The tertiary track's centre line lies this far to the left of the reference line.
 const centreOf = (left: number, right: number): number => (left - right) / 2
@@ -155,6 +161,33 @@ export function forwardDimensions (line: JsonObject, wall: JsonObject, joined: J
   return out
 }
 
+// The dimensions of a plain line's tracks that show their length, for the line as the
+// app loads it and its body as SimpleDraw joins it. Each is between the two ends of
+// what the track measures, in the line's own direction. `unsureEnd` says whether an
+// end of a face is one the app may place elsewhere; the centre line runs from point to
+// point, whatever cuts the faces.
+export function forwardLineDimensions (line: JsonObject, body: WallBody, ctx: MeasurementContext, unsureEnd: boolean): ForwardDimension[] {
+  const { left, right } = body
+  const dir = unit(sub(body.end, body.start))
+  if (dir === undefined) return []
+  const centre = scale(leftOf(dir), (left - right) / 2)
+  const [startLeft, endLeft, endRight, startRight] = body.corners
+  const out: ForwardDimension[] = []
+  for (const t of TRACKS) {
+    if (!showsLength(line, t) || (t === 'secondary' && left === 0 && right === 0) || (t === 'tertiary' && (left === 0 || right === 0))) continue
+    const side = sideOf(t, left, right)
+    const [from, to]: [Vec, Vec] = t === 'tertiary' ? [add(body.start, centre), add(body.end, centre)] : side === 'left' ? [startLeft, endLeft] : [startRight, endRight]
+    const stored = trackOffset(line, t, ctx)
+    const offset = side === 'left' ? stored : 0 - stored
+    const core: JsonObject = { id: `${line.id as string}.${t}`, from: rounded(from), to: rounded(to) }
+    if (offset !== 0) core.offset = offset
+    const min = minimum(line[`${t}MeasurementMinDisplayValue`]) ?? ctx.minDisplay
+    const length = dot(sub(to, from), dir)
+    out.push({ track: t, core, listed: length <= min || (t !== 'tertiary' && unsureEnd), written: dot(sub(core.to as [number, number], core.from as [number, number]), dir) > 0 })
+  }
+  return out
+}
+
 // ---- Backward ---------------------------------------------------------------------
 
 // Sets on a wall's rebuilt line the track an OFP dimension of the wall names, as the
@@ -171,9 +204,16 @@ export function rebuildDimension (line: JsonObject, dimension: JsonObject, wall:
   return t
 }
 
-// A dimension SimpleDraw cannot show on its wall's track, because an earlier one
-// already shows its length there: a plain line from `startId` to `endId`, the ends
-// of the edge it measures, showing its length at its offset, as SimpleDraw draws a
+// How long the app finds what a dimension of a wall measures: the face its edge names,
+// as the app joins the wall, or the wall point to point.
+export function measuredLength (edge: Edge, body: WallBody): number {
+  const [startLeft, endLeft, endRight, startRight] = body.corners
+  return edge === 'left' ? distance(startLeft, endLeft) : edge === 'right' ? distance(startRight, endRight) : distance(body.start, body.end)
+}
+
+// A dimension SimpleDraw shows on no wall's track: one between two points, or one of a
+// wall whose track an earlier one already sets. A plain line from `startId` to `endId`,
+// the ends of what it measures, showing its length at its offset, as SimpleDraw draws a
 // free dimension. The line runs in the wall's direction, so the offset keeps its
 // side; a line of no width has its primary track on the right.
 export function freeDimensionLine (id: string, startId: string, endId: string, dimension: JsonObject): JsonObject {
