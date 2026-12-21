@@ -139,10 +139,20 @@ export default function suite (s: SuiteContext): Case[] {
                 return li !== undefined && li.type === 'lineItem' && typeof li.line === 'string' && !jsonEqual(ends(after, li.line), ends(before, li.line)) &&
                   r.notes.lines.some(l => l.key === 'corner-joined' || l.key === 't-end-moved')
               }
+              // A text attached to an item goes where the item goes, by as much, and is
+              // otherwise as it was.
+              const rides = (id: string): boolean => {
+                const [was, now] = [before.get(id)!, after.get(id)]
+                const target = isJsonObject(was.attachment) ? was.attachment.target as string : undefined
+                const [from, to] = [target === undefined ? undefined : before.get(target), target === undefined ? undefined : after.get(target)]
+                if (was.type !== 'text' || now === undefined || from === undefined || to === undefined || !named.has(target!)) return false
+                const by = (k: 'x' | 'y'): boolean => Math.abs(((now[k] as number) - (was[k] as number)) - ((to[k] as number) - (from[k] as number))) < 1e-9
+                return by('x') && by('y') && jsonEqual({ ...now, x: was.x, y: was.y }, was)
+              }
               for (const [id, was] of before) {
                 const now = after.get(id)
                 if (now !== undefined && jsonEqual(now, was)) continue
-                if (named.has(id) || follows(id)) continue
+                if (named.has(id) || follows(id) || rides(id)) continue
                 problems.push(`${list} ${String(el.id)} ${how}: ${id} came back ${now === undefined ? 'missing' : 'changed'}, unnamed`)
               }
             }

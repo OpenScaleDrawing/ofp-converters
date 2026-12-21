@@ -5741,6 +5741,14 @@
   "sample/38/validation": {
     "from": 10
   },
+  "shapes/ellipse-band": {
+    "from": 18,
+    "min": 4
+  },
+  "shapes/filled-arc-size": {
+    "from": 18,
+    "min": 2
+  },
   "shapes/group-edits": {
     "from": 18,
     "min": 9

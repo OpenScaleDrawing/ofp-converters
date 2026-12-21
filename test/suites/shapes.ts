@@ -8,8 +8,10 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { check, fail, type Case, type SuiteContext } from '../lib/case.ts'
 import { exporting, importing, notesProblems, samplePaths } from '../lib/convert.ts'
+import { residue as residueOf } from '../lib/residues.ts'
 import { importOfp, type ImportResult } from '../../src/simpledraw/import/index.ts'
 import { loadCheckProblems } from '../../src/simpledraw/import/loadcheck.ts'
+import { fingerprint, type ReadElement } from '../../src/simpledraw/fingerprint.ts'
 import { comparedPairs } from '../../src/simpledraw/stacking.ts'
 import { canonicalJson } from '../../src/util/jcs.ts'
 import { firstDifference } from '../../src/util/diff.ts'
@@ -70,6 +72,11 @@ export default function suite (s: SuiteContext): Case[] {
         const [GRID, ARC] = ['i-X9DyVXouKr', 'i-_uqhFjLxHj']
         const whole = sample21()
         const original = fileOf(importOfp(whole))
+        // Each shape's fingerprint covers its lines or its fill, whole.
+        for (const [id, parts] of [[GRID, ['c1', 'c2', 'r1', 'r2']], [ARC, ['fill']]] as [string, string[]][]) {
+          const reads = parts.map((p): ReadElement => ({ id: `${id}.${p}`, kind: 'shape', element: shapeOf(whole, `${id}.${p}`), read: 'core' }))
+          check(residueOf(shapeOf(whole, id))?.fp === fingerprint('shape', shapeOf(whole, id), reads), `${id}'s fingerprint does not read ${parts.join(', ')}`)
+        }
         const without = (id: string) => (d: JsonObject): void => { d.shapes = listIn(d, 'shapes').filter(x => x.id !== id) }
         // The lines an edit leaves, of the grid's two of columns and two of rows.
         const cases: [string, string, number, (d: JsonObject) => void][] = [
@@ -223,6 +230,32 @@ export default function suite (s: SuiteContext): Case[] {
             moved.outer = (moved.outer as number[][]).map(([x, y]) => [x + 0.1, y])
             check(show(reported(importOfp(d)).order) === show(['i-Through001', 'i-Through002']), `${what}, one moved: ${show(reported(importOfp(d)))}`)
           }
+          c.count(1)
+        }
+      }
+    },
+    {
+      // SimpleDraw takes a filled half circle of 2 by 2 m to be of size 2, half of 4: it is in
+      // front of a table of size 3 that comes later. Unfilled, it is of size 4, behind it.
+      id: 'shapes/filled-arc-size',
+      run (c) {
+        const arc = (fillOpacity: number): JsonObject => shape('i-HalfRound1', 'ellipse', 0, 0, 2, 2, { angleStart: 0, angleEnd: 180, outlinePosition: 'inside', fillOpacity })
+        const table = { id: 'i-HalfTable1', type: 'item', itemType: 'table', x: 0, y: 1, angle: 0, draft: false, width: 1.5, length: 1.5, itemAttributes: {} }
+        for (const [what, fill, want] of [['filled', 1, null], ['unfilled', 0, { order: 1 }]] as [string, number, Json][]) {
+          const ofp = exporting(drawing({ items: [arc(fill), table] }), what).ofp
+          check(show(listIn(ofp, 'items')[0].stacking ?? null) === show(want), `${what}: the table's order is ${show(listIn(ofp, 'items')[0].stacking)}`)
+          c.count(1)
+        }
+      }
+    },
+    {
+      // An ellipse of 2 by 1 m with a line of 0.1 m, whose outline's middle is 3 mm off any
+      // ellipse, is listed; with one of 0.01 m, 0.3 mm off, or drawn centred, it is not.
+      id: 'shapes/ellipse-band',
+      run (c) {
+        for (const [what, lineWidth, outlinePosition, want] of [['a wide line', 0.1, 'inside', true], ['a wide line outside', 0.1, 'outside', true], ['a thin line', 0.01, 'inside', false], ['a wide line, centred', 0.1, 'centered', false]] as [string, number, string, boolean][]) {
+          const r = exporting(drawing({ items: [shape('i-BandEllip1', 'ellipse', 0, 0, 2, 1, { lineWidth, outlinePosition, angleStart: 0, angleEnd: 360 })] }), what)
+          check(r.report.sections[1].lines.some(l => l.text.includes('other SimpleDraw-only detail')) === want, `${what}: ${r.reportText}`)
           c.count(1)
         }
       }
