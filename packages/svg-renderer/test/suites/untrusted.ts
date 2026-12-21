@@ -50,11 +50,14 @@ test('CRLF and runs of spaces in a label', () => {
   assert.match(r.svg ?? '', />a {2}<\/text><text [^>]*> {2}b</)
 })
 
-test('a scale bar with 1e9 divisions: not drawn in this version, so nothing is divided', () => {
+test('a scale bar with 1e9 divisions: capped at its limit before the library is called, reported', () => {
   const t = performance.now()
   const r = safe(file({ scaleBars: [{ id: 'sb', position: [0, 0], length: 5, divisions: 1e9 }] }))
   assert.ok(performance.now() - t < 1000)
-  assert.deepEqual(r.report.notDrawn.map(e => [e.row, e.id]), [['not-drawn', 'sb']])
+  assert.deepEqual(r.report.notDrawn, [])
+  assert.deepEqual(r.report.limits.map(e => [e.row, e.id, e.message]), [['limit', 'sb', 'scaleBars/sb: 1000000000 divisions; 100 are drawn']])
+  // 100 blocks: the bar is divided at the limit, not at 1e9.
+  assert.equal((r.svg ?? '').match(/data-ofp-part="block"/g)?.length ?? 0, 50)
 })
 
 test('30,000 walls: the list is cut at its limit, reported, and the rest drawn in time', () => {

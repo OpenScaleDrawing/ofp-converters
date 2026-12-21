@@ -1,11 +1,11 @@
-// The symbols for openings, stairs and items. Openings and stairs are drawn
+// The symbols for openings, stairs, items, compasses and scale bars. Openings and stairs are drawn
 // by the plan symbol library (through plan-symbols.ts), placed here: an
 // opening in its gap frame as plan-geometry cut it, a staircase at its
 // `start`, turned by its `direction`. What the library notes is reported
 // against the element. Where the library fails, a fallback draws the element
 // and the fault is reported: an opening as a closed leaf across its gap with
-// no movement mark, a stair as its segment outlines. Items are rectangles,
-// labelled, until the library draws item symbols.
+// no movement mark, a stair as its segment outlines, an item as its
+// rectangle. Items, compasses and scale bars are drawn by the library too.
 
 import type { GapFrame, PlanGeometry } from '@open-scale-drawing/plan-geometry'
 import { add, angleOf, boxOf, emptyBox, normaliseAngle, rectangleCorners, rotateCw, type Box, type Vec2 } from './geometry.ts'
@@ -14,10 +14,11 @@ import { openingCentre, openingHeights, type LevelInfo, type ModelElement, type 
 import { stairOutlines } from './model/stair-outline.ts'
 import { addedTextKey, orderKey } from './order.ts'
 import {
-  drawOfpOpening, failed, IN_WALL_PARTS, paintFromStyle, stairDrawing, stairInput, styleWidth,
-  type Note, type OfpOpeningInput, type Primitive, type SymbolDrawing
+  drawOfpCompass, drawOfpItem, drawOfpOpening, drawOfpScaleBar, failed, IN_WALL_PARTS, paintFromStyle, stairDrawing, stairInput, styleWidth,
+  type Note, type OfpCompassInput, type OfpItemInput, type OfpOpeningInput, type OfpScaleBarInput, type Primitive, type SymbolDrawing
 } from './plan-symbols.ts'
-import { MAX_DOOR_LEAVES, MAX_RISERS_PER_FLIGHT } from './read/limits.ts'
+import { MAX_DOOR_LEAVES, MAX_RISERS_PER_FLIGHT, MAX_SCALE_BAR_DIVISIONS } from './read/limits.ts'
+import { displayUnit } from './units.ts'
 import type { ReportEntry } from './report.ts'
 import { el, placement } from './svg.ts'
 import { boxOfAll, DrawContext, elementGroup, INK, PAPER, PASS, ringsPath, WALL_FILL } from './draw/context.ts'
@@ -25,6 +26,7 @@ import { symbolGroup, type SymbolStrokes } from './draw/symbols-svg.ts'
 import { ITEM_LABEL_SIZE, textBlock, typeWords } from './draw/text.ts'
 
 const num = (v: unknown): number | undefined => typeof v === 'number' && Number.isFinite(v) ? v : undefined
+const isPoint = (v: unknown): v is Vec2 => Array.isArray(v) && v.length === 2 && v.every(n => typeof n === 'number' && Number.isFinite(n))
 
 /** A closed leaf's thickness, in metres, where the wall is at least that thick. */
 export const LEAF_THICKNESS = 0.04
@@ -277,28 +279,111 @@ function drawStairFallback (ctx: DrawContext, target: Target, me: ModelElement):
 
 // ---- items ----
 
-/**
- * An item as a rectangle of its width and depth, placed and turned as the
- * item is, and labelled: with its name, or its type in words. The label is
- * not turned with the item.
- */
-export function drawItem (ctx: DrawContext, target: Target, me: ModelElement): boolean {
-  const placed = ctx.model.itemPlacement(me)
-  if (!placed) return false
-  const w = num(me.el.width) ?? 0
-  const d = num(me.el.depth) ?? 0
-  const style = ctx.style(me)
-  const rect = el('rect', [
-    ['x', -w / 2], ['y', -d / 2], ['width', w], ['height', d],
-    ['transform', placement(placed.position, placed.rotation)],
-    ['fill', typeof style?.fill === 'string' ? style.fill : 'none'],
-    ...ctx.stroke(style)
-  ])
-  ctx.add(target, orderKey('items', me.el, ctx.model.styleOn), elementGroup(me.id, [rect]),
-    boxOf(rectangleCorners(placed.position, w, d, placed.rotation)))
-  const name = typeof me.el.name === 'string' ? me.el.name : typeof me.el.type === 'string' ? typeWords(me.el.type) : ''
-  const t = textBlock(name, ITEM_LABEL_SIZE, INK, placed.position, 0)
-  if (t) ctx.add(target, addedTextKey(me.id), elementGroup(me.id, [t.node], [['data-ofp-text', 'label']]), t.box)
-  return true
+/** The transform that places an item: at its position, turned by its rotation, mirrored left to right first (OFP 18.2). */
+function itemTransform (at: Placed, mirror: boolean): string {
+  return mirror ? `${placement(at.position, at.rotation)} scale(-1,1)` : placement(at.position, at.rotation)
 }
 
+/** A drawing's box, mirrored left to right in its own frame. */
+const mirrored = (d: SymbolDrawing): SymbolDrawing =>
+  d.bounds ? { ...d, bounds: { ...d.bounds, minX: -d.bounds.maxX, maxX: -d.bounds.minX } } : d
+
+/**
+ * Draws an item, placed and turned as the item is, mirrored first when it
+ * says so. With item symbols on, by the library: a type with no symbol, or an
+ * item too small for its symbol, is drawn as its rectangle by the library.
+ * With symbols off, or where the library fails, the renderer draws the
+ * rectangle itself. An item drawn as a rectangle or box, or with a `name`, is
+ * labelled: with its name, or its type in words. The label is not turned with
+ * the item. A `style.fill` fills the rectangle, under the symbol.
+ */
+export function drawItem (ctx: DrawContext, target: Target, me: ModelElement): void {
+  const placed = ctx.model.itemPlacement(me)
+  if (!placed) return
+  const w = num(me.el.width) ?? 0
+  const d = num(me.el.depth) ?? 0
+  const mirror = me.el.mirror === true
+  const style = ctx.style(me)
+  const fill = typeof style?.fill === 'string' ? style.fill : undefined
+  const transform = itemTransform(placed, mirror)
+  const rectBox = boxOf(rectangleCorners(placed.position, w, d, placed.rotation))
+  const rect = (stroked: boolean) => el('rect', [
+    ['x', -w / 2], ['y', -d / 2], ['width', w], ['height', d],
+    ['transform', transform],
+    ['fill', fill ?? 'none'],
+    ...(stroked ? ctx.stroke(style) : [['stroke', 'none'] as const])
+  ])
+  let asBox = true
+  let children = [rect(true)]
+  let box = rectBox
+  if (ctx.itemSymbols) {
+    const drawing = drawOfpItem({ type: String(me.el.type), width: w, depth: d } satisfies OfpItemInput, paintFromStyle(style))
+    // An unknown type was repaired to `other` when the file was read, and reported then.
+    reportNotes(ctx, me, drawing.notes.filter(n => n.code !== 'unknown-type' && n.code !== 'drawn-as-box'))
+    if (failed(drawing)) {
+      ctx.report(ctx.notDrawn, { row: 'fallback', id: me.id, message: 'drawn as its rectangle, because its symbol could not be drawn' })
+    } else {
+      if (drawing.notes.some(n => n.code === 'drawn-as-box')) {
+        ctx.report(ctx.notDrawn, { row: 'fallback', id: me.id, message: `drawn as its rectangle: ${w} × ${d} m is too small for its symbol` })
+      } else if (me.el.type !== 'other') {
+        asBox = false
+      }
+      children = [
+        ...(fill !== undefined ? [rect(false)] : []),
+        symbolGroup([['transform', transform]], drawing.primitives, strokesFor(ctx, me))
+      ]
+      box = placedBox(mirror ? mirrored(drawing) : drawing, placed)
+    }
+  }
+  ctx.add(target, orderKey('items', me.el, ctx.model.styleOn), elementGroup(me.id, children), box)
+  const name = typeof me.el.name === 'string' ? me.el.name : asBox && typeof me.el.type === 'string' ? typeWords(me.el.type) : ''
+  const t = textBlock(name, ITEM_LABEL_SIZE, INK, placed.position, 0)
+  if (t) ctx.add(target, addedTextKey(me.id), elementGroup(me.id, [t.node], [['data-ofp-text', 'label']]), t.box)
+}
+
+// ---- compasses and scale bars ----
+
+/** Draws a compass at its position, pointing to the file's `metadata.northAngle`; north is drawn in by the library. */
+export function drawCompass (ctx: DrawContext, target: Target, me: ModelElement): void {
+  if (!isPoint(me.el.position)) return
+  const metadata = ctx.model.doc.metadata
+  const north = metadata !== null && typeof metadata === 'object' ? num((metadata as Record<string, unknown>).northAngle) : undefined
+  const input: OfpCompassInput = {
+    size: me.el.size as number,
+    northAngle: north ?? null,
+    ...(typeof me.el.symbol === 'string' ? { symbol: me.el.symbol } : {})
+  }
+  drawSheetSymbol(ctx, target, me, 'compasses', drawOfpCompass(input, paintFromStyle(ctx.style(me))))
+}
+
+/**
+ * Draws a scale bar centred at its position, along x, labelled in
+ * `units ?? displayUnits ?? 'm'` by the library. Its divisions are capped at
+ * the renderer's limit first.
+ */
+export function drawScaleBar (ctx: DrawContext, target: Target, me: ModelElement): void {
+  if (!isPoint(me.el.position)) return
+  let divisions = num(me.el.divisions)
+  if (divisions !== undefined && divisions > MAX_SCALE_BAR_DIVISIONS) {
+    ctx.report(ctx.limits, { row: 'limit', id: me.id, message: `${me.list}/${me.id}: ${divisions} divisions; ${MAX_SCALE_BAR_DIVISIONS} are drawn` })
+    divisions = MAX_SCALE_BAR_DIVISIONS
+  }
+  const input: OfpScaleBarInput = {
+    length: me.el.length as number,
+    units: displayUnit(me.el.units, ctx.model.doc.displayUnits),
+    ...(divisions !== undefined ? { divisions } : {})
+  }
+  drawSheetSymbol(ctx, target, me, 'scaleBars', drawOfpScaleBar(input, paintFromStyle(ctx.style(me))))
+}
+
+/** A compass or scale bar, translated to its position: either has no rotation of its own. Where the library fails, nothing is drawn, and it is reported. */
+function drawSheetSymbol (ctx: DrawContext, target: Target, me: ModelElement, list: string, drawing: SymbolDrawing): void {
+  reportNotes(ctx, me, drawing.notes)
+  if (failed(drawing)) {
+    ctx.report(ctx.notDrawn, { row: 'not-drawn', id: me.id, message: 'not drawn, because its symbol could not be drawn' })
+    return
+  }
+  const at: Placed = { position: me.el.position as Vec2, rotation: 0 }
+  const children = drawing.primitives.length ? [placedGroup(at, drawing.primitives, strokesFor(ctx, me))] : []
+  ctx.add(target, orderKey(list, me.el, ctx.model.styleOn), elementGroup(me.id, children), placedBox(drawing, at))
+}

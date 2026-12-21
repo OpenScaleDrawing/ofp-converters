@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="461.12" height="66.8" viewBox="-1.1183 -0.125 2.3056 0.334">
+<g transform="scale(1,-1)">
+<g>
+<path d="M -1 -0.025 L 1 -0.025 L 1 0.025 L -1 0.025 Z" stroke="none" fill="#ffffff" fill-rule="evenodd"/>
+<path d="M -1 -0.025 L -0.9048 -0.025 L -0.9048 0.025 L -1 0.025 Z" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<path d="M -0.8095 -0.025 L -0.7143 -0.025 L -0.7143 0.025 L -0.8095 0.025 Z" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<path d="M -0.619 -0.025 L -0.5238 -0.025 L -0.5238 0.025 L -0.619 0.025 Z" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<path d="M -0.4286 -0.025 L -0.3333 -0.025 L -0.3333 0.025 L -0.4286 0.025 Z" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<path d="M -0.2381 -0.025 L -0.1429 -0.025 L -0.1429 0.025 L -0.2381 0.025 Z" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<path d="M -0.0476 -0.025 L 0.0476 -0.025 L 0.0476 0.025 L -0.0476 0.025 Z" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<path d="M 0.1429 -0.025 L 0.2381 -0.025 L 0.2381 0.025 L 0.1429 0.025 Z" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<path d="M 0.3333 -0.025 L 0.4286 -0.025 L 0.4286 0.025 L 0.3333 0.025 Z" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<path d="M 0.5238 -0.025 L 0.619 -0.025 L 0.619 0.025 L 0.5238 0.025 Z" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<path d="M 0.7143 -0.025 L 0.8095 -0.025 L 0.8095 0.025 L 0.7143 0.025 Z" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<path d="M 0.9048 -0.025 L 1 -0.025 L 1 0.025 L 0.9048 0.025 Z" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<path d="M -0.9988 -0.0238 L 0.9988 -0.0238 L 0.9988 0.0238 L -0.9988 0.0238 Z" stroke="#000000" stroke-width="0.0025" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<text transform="translate(-1 -0.079) scale(1,-1) rotate(0) translate(0 0.018)" font-size="0.06" text-anchor="middle" fill="#000000">0</text>
+<text transform="translate(-0.8095 -0.079) scale(1,-1) rotate(0) translate(0 0.018)" font-size="0.06" text-anchor="middle" fill="#000000">0.19</text>
+<text transform="translate(-0.619 -0.079) scale(1,-1) rotate(0) translate(0 0.018)" font-size="0.06" text-anchor="middle" fill="#000000">0.38</text>
+<text transform="translate(-0.4286 -0.079) scale(1,-1) rotate(0) translate(0 0.018)" font-size="0.06" text-anchor="middle" fill="#000000">0.57</text>
+<text transform="translate(-0.2381 -0.079) scale(1,-1) rotate(0) translate(0 0.018)" font-size="0.06" text-anchor="middle" fill="#000000">0.76</text>
+<text transform="translate(-0.0476 -0.079) scale(1,-1) rotate(0) translate(0 0.018)" font-size="0.06" text-anchor="middle" fill="#000000">0.95</text>
+<text transform="translate(0.1429 -0.079) scale(1,-1) rotate(0) translate(0 0.018)" font-size="0.06" text-anchor="middle" fill="#000000">1.14</text>
+<text transform="translate(0.3333 -0.079) scale(1,-1) rotate(0) translate(0 0.018)" font-size="0.06" text-anchor="middle" fill="#000000">1.33</text>
+<text transform="translate(0.5238 -0.079) scale(1,-1) rotate(0) translate(0 0.018)" font-size="0.06" text-anchor="middle" fill="#000000">1.52</text>
+<text transform="translate(0.7143 -0.079) scale(1,-1) rotate(0) translate(0 0.018)" font-size="0.06" text-anchor="middle" fill="#000000">1.71</text>
+<text transform="translate(1 -0.079) scale(1,-1) rotate(0) translate(0 0.018)" font-size="0.06" text-anchor="middle" fill="#000000">2 m</text>
+</g>
+</g>
+</svg>

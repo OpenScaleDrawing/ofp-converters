@@ -75,7 +75,8 @@ const DRAWING_CHECKS: Record<string, (r: RenderResult, svg: string) => void> = {
     assert.ok(filled(svg, 'w1'))
   },
   'The SVG holds a drawn element: item-1 as a rectangle labelled "Hot tub".': (r, svg) => {
-    assert.match(drawn(svg, 'item-1'), /<rect x="-1" y="-1" width="2" height="2" transform="translate\(2,1\.5\)"/)
+    // Repaired to `other`, which the symbol library draws as the item's rectangle.
+    assert.match(drawn(svg, 'item-1'), /<g transform="translate\(2,1\.5\)"><path d="M-1 -1L1 -1L1 1L-1 1Z" fill="none"/)
     assert.deepEqual(groups(svg, 'item-1').flatMap(texts), ['Hot tub'])
   },
   'Exactly one report line for door-1\'s unknown operation, the symbols\' unknown-operation note; the reader writes none. door-1 is drawn closed with no movement mark (no arc, no arrow); the same door with no operation is drawn with its swing arc and no report line.': (r, svg) => {

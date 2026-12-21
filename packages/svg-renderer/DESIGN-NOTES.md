@@ -384,7 +384,7 @@ automatic or the view has none (reported either way).
 ## Drawing
 
 `src/draw/` draws each kind; `src/symbols.ts` holds the symbols for openings,
-stairs and items. These are its readings:
+stairs, items, compasses and scale bars. These are its readings:
 
 - **Colour.** An element with no `style` is drawn in black, a wall filled
   `#4d4d4d`. With a `style` it follows it in full: a wall whose style gives
@@ -469,9 +469,27 @@ stairs and items. These are its readings:
 - **Caps.** Before calling the library the renderer draws at most 8 leaves
   on a door or gate and 200 risers in a flight, each cap reported under
   `limits`.
-- **Items** are rectangles of their width and depth, labelled with their
-  name or their type in words; with item symbols asked for, one report line
-  says so.
+- **Items** are drawn by the symbol library in the item's rectangle (x
+  across, the back at +y), placed at the item's position, turned by its
+  rotation, and mirrored left to right first when `mirror` is true (`scale(-1,1)`
+  innermost, OFP 18.2). A type with no symbol (`other`, which an unknown type
+  is repaired to) and an item too small for its symbol are drawn by the
+  library as their rectangle; too small is reported under `notDrawn`. With
+  item symbols off, or where the library fails, the renderer draws the
+  rectangle itself. An item is labelled, with its name or its type in words,
+  when it is drawn as a rectangle or has a `name`. The library ignores `fill`
+  for items, so a `style.fill` fills the item's rectangle, unstroked, under
+  the symbol. An unknown type is reported once, by the reader's repair; the
+  library's `unknown-type` note is not forwarded.
+- **Compasses and scale bars** are drawn by the library about their
+  position, translated only: north and the bar's direction are drawn in. A
+  compass points to `metadata.northAngle`, or up with the library's unknown
+  mark when the file has none. A scale bar's labels are the library's, in
+  `units ?? displayUnits ?? 'm'` (unknown values passed over, as for
+  dimension figures): it gives the unit on the last label only and keeps
+  the labels distinct, which a bar needs and a dimension figure does not.
+  Divisions over the renderer's limit (100) are cut to it and reported
+  under `limits` before the library is called.
 - **Dimensions.** The measured points are `from` and `to`; for one attached
   with `edge` `"reference"` (the default), the wall's or separator's `start`
   and `end`; with `"left"` or `"right"`, the ends of the joined face from
@@ -517,9 +535,6 @@ stairs and items. These are its readings:
   Without usable bytes, or past the drawing's image budget, an image is an
   empty frame of its size, placed the same way, and the report's `images`
   list says why.
-- **Not drawn in this version:** compass roses and scale bars, each reported
-  once by id; they wait for the symbol library's next release, with item
-  symbols.
 - **Wall geometry notes** are reported: those for a wall not drawn at all
   (invalid, zero length, left with nothing) under `dropped`, the rest under
   `repaired`, once each however many plans show the wall.

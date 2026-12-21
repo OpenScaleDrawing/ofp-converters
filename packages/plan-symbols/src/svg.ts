@@ -7,6 +7,7 @@ import { drawingBounds } from './bounds.ts'
 import { DASH_PATTERNS } from './dash.ts'
 import { isFinitePrimitive } from './drawing.ts'
 import { addPoint, emptyBox } from './geometry.ts'
+import { offsetForSide } from './side.ts'
 import type { Bounds, PathSegment, Placement, Primitive, ShapePrimitive, SvgFragmentOptions, SymbolDrawing, TextPrimitive, Vec } from './types.ts'
 
 const TWO_PI = 2 * Math.PI
@@ -155,11 +156,25 @@ function element (w: Writer, p: Primitive): string {
   }
 }
 
+/** A stroke with a side is drawn centred on its shape moved by half the
+ *  width written; a fill stays on the measured shape, so a filled shape with
+ *  a moved stroke is written as its fill, then its stroke. Strokes that do
+ *  not scale have no width in metres, so they are drawn centred. */
+function placed (w: Writer, p: Primitive): string {
+  if (p.kind === 'text' || p.stroke === undefined || w.nonScaling !== undefined) return element(w, p)
+  const moved = offsetForSide(p, p.stroke.width)
+  if (moved === p) return element(w, p)
+  if (p.fill === undefined) return element(w, moved)
+  const { stroke: _stroke, ...fillOnly } = p
+  const { fill: _fill, ...strokeOnly } = moved as ShapePrimitive
+  return element(w, fillOnly as ShapePrimitive) + '\n' + element(w, strokeOnly as ShapePrimitive)
+}
+
 /** A primitive holding a non-finite number, or a malformed caller-built one
  *  (a missing field, a cycle, a getter that throws), is skipped. */
 function safeElement (w: Writer, p: Primitive): string {
   try {
-    return isFinitePrimitive(p) ? element(w, p) : ''
+    return isFinitePrimitive(p) ? placed(w, p) : ''
   } catch {
     return ''
   }

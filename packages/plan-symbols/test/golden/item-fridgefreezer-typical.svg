@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="170" viewBox="-0.4 -0.425 0.8 0.85">
+<g transform="scale(1,-1)">
+<g>
+<path d="M -0.3 -0.225 L 0.3 -0.225 L 0.3 0.325 L -0.3 0.325 Z" stroke="#000000" stroke-width="0.01" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M -0.3 -0.325 L 0.3 -0.325 L 0.3 -0.225 L -0.3 -0.225 Z" stroke="#000000" stroke-width="0.01" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M 0 0 L 0 0.15" stroke="#000000" stroke-width="0.025" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M 0 0.0833 L 0.05 0.1333" stroke="#000000" stroke-width="0.025" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M 0 0.0833 L -0.05 0.1333" stroke="#000000" stroke-width="0.025" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M 0 0 L -0.1299 0.075" stroke="#000000" stroke-width="0.025" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M -0.0722 0.0417 L -0.0905 0.11" stroke="#000000" stroke-width="0.025" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M -0.0722 0.0417 L -0.1405 0.0234" stroke="#000000" stroke-width="0.025" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M 0 0 L -0.1299 -0.075" stroke="#000000" stroke-width="0.025" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M -0.0722 -0.0417 L -0.1405 -0.0234" stroke="#000000" stroke-width="0.025" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M -0.0722 -0.0417 L -0.0905 -0.11" stroke="#000000" stroke-width="0.025" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M 0 0 L 0 -0.15" stroke="#000000" stroke-width="0.025" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M 0 -0.0833 L -0.05 -0.1333" stroke="#000000" stroke-width="0.025" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M 0 -0.0833 L 0.05 -0.1333" stroke="#000000" stroke-width="0.025" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M 0 0 L 0.1299 -0.075" stroke="#000000" stroke-width="0.025" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M 0.0722 -0.0417 L 0.0905 -0.11" stroke="#000000" stroke-width="0.025" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M 0.0722 -0.0417 L 0.1405 -0.0234" stroke="#000000" stroke-width="0.025" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M 0 0 L 0.1299 0.075" stroke="#000000" stroke-width="0.025" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M 0.0722 0.0417 L 0.1405 0.0234" stroke="#000000" stroke-width="0.025" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M 0.0722 0.0417 L 0.0905 0.11" stroke="#000000" stroke-width="0.025" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+</g>
+</g>
+</svg>

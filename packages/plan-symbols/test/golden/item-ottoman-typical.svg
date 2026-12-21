@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="-0.4 -0.4 0.8 0.8">
+<g transform="scale(1,-1)">
+<g>
+<path d="M 0.295 -0.22 L 0.295 0.22 A 0.075 0.075 0 0 1 0.22 0.295 L -0.22 0.295 A 0.075 0.075 0 0 1 -0.295 0.22 L -0.295 -0.22 A 0.075 0.075 0 0 1 -0.22 -0.295 L 0.22 -0.295 A 0.075 0.075 0 0 1 0.295 -0.22 Z" stroke="#000000" stroke-width="0.01" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M 0.245 -0.2 L 0.245 0.2 A 0.045 0.045 0 0 1 0.2 0.245 L -0.2 0.245 A 0.045 0.045 0 0 1 -0.245 0.2 L -0.245 -0.2 A 0.045 0.045 0 0 1 -0.2 -0.245 L 0.2 -0.245 A 0.045 0.045 0 0 1 0.245 -0.2 Z" stroke="#000000" stroke-width="0.01" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<circle cx="-0.125" cy="-0.125" r="0.007" stroke="#000000" stroke-width="0.01" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M -0.1201 -0.113 L -0.1 -0.1 L -0.113 -0.1201 Z" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<path d="M -0.137 -0.1201 L -0.15 -0.1 L -0.1299 -0.113 Z" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<path d="M -0.1299 -0.137 L -0.15 -0.15 L -0.137 -0.1299 Z" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<path d="M -0.113 -0.1299 L -0.1 -0.15 L -0.1201 -0.137 Z" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<circle cx="-0.125" cy="0.125" r="0.007" stroke="#000000" stroke-width="0.01" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M -0.1201 0.137 L -0.1 0.15 L -0.113 0.1299 Z" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<path d="M -0.137 0.1299 L -0.15 0.15 L -0.1299 0.137 Z" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<path d="M -0.1299 0.113 L -0.15 0.1 L -0.137 0.1201 Z" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<path d="M -0.113 0.1201 L -0.1 0.1 L -0.1201 0.113 Z" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<circle cx="0.125" cy="-0.125" r="0.007" stroke="#000000" stroke-width="0.01" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M 0.1299 -0.113 L 0.15 -0.1 L 0.137 -0.1201 Z" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<path d="M 0.113 -0.1201 L 0.1 -0.1 L 0.1201 -0.113 Z" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<path d="M 0.1201 -0.137 L 0.1 -0.15 L 0.113 -0.1299 Z" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<path d="M 0.137 -0.1299 L 0.15 -0.15 L 0.1299 -0.137 Z" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<circle cx="0.125" cy="0.125" r="0.007" stroke="#000000" stroke-width="0.01" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M 0.1299 0.137 L 0.15 0.15 L 0.137 0.1299 Z" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<path d="M 0.113 0.1299 L 0.1 0.15 L 0.1201 0.137 Z" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<path d="M 0.1201 0.113 L 0.1 0.1 L 0.113 0.1201 Z" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<path d="M 0.137 0.1201 L 0.15 0.1 L 0.1299 0.113 Z" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<circle cx="0" cy="0" r="0.007" stroke="#000000" stroke-width="0.01" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M 0.0049 0.012 L 0.025 0.025 L 0.012 0.0049 Z" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<path d="M -0.012 0.0049 L -0.025 0.025 L -0.0049 0.012 Z" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<path d="M -0.0049 -0.012 L -0.025 -0.025 L -0.012 -0.0049 Z" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<path d="M 0.012 -0.0049 L 0.025 -0.025 L 0.0049 -0.012 Z" stroke="none" fill="#000000" fill-rule="evenodd"/>
+</g>
+</g>
+</svg>
