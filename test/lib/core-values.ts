@@ -10,7 +10,7 @@
 
 import fs from 'node:fs'
 import { ofpSchemaPath } from './ofp-package.ts'
-import { isAbsent, unknownToken } from './oracle-form.ts'
+import { MOST_TOLERANCE, isAbsent, unknownToken } from './oracle-form.ts'
 import { OracleFormError } from './oracle-values.ts'
 import { isJsonObject, jsonEqual, type Json, type JsonObject } from '../../src/util/json.ts'
 import { getAt } from '../../src/util/pointer.ts'
@@ -42,7 +42,7 @@ function valueProblem (at: string, got: Json | undefined, want: Json): string | 
   if (isJsonObject(want) && FORM_WORDS.some(w => Object.hasOwn(want, w))) {
     const keys = Object.keys(want).sort().join()
     if (keys === 'absent' && want.absent === true) return got === undefined ? undefined : `${at} is ${show(got)}, and must be absent`
-    if (keys !== 'approx,tol' || typeof want.approx !== 'number' || typeof want.tol !== 'number' || want.tol < 0) throw new OracleFormError(`${at}: ${show(want)} is not a value form this reader knows`)
+    if (keys !== 'approx,tol' || typeof want.approx !== 'number' || typeof want.tol !== 'number' || !(want.tol >= 0 && want.tol <= MOST_TOLERANCE)) throw new OracleFormError(`${at}: ${show(want)} is not a value form this reader knows`)
     return typeof got === 'number' && Math.abs(got - want.approx) <= want.tol + 1e-12 ? undefined : `${at} is ${show(got)}, not within ${want.tol} of ${want.approx}`
   }
   return got !== undefined && jsonEqual(got, want) ? undefined : `${at} is ${show(got)}, expected ${show(want)}`

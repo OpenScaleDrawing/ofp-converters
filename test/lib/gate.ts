@@ -4,8 +4,10 @@
 // DESIGN-NOTES.md, "The gate".
 
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
 import { WHOLE_FROM } from './fixture-ids.ts'
 import { LINE_RE, SUMMARY_RE } from './runner.ts'
@@ -24,7 +26,10 @@ export interface GateOptions {
   root: string
   through: number
   git?: string
+  // Stands in for the two runs, in self-tests.
   runChild?: (slow: boolean) => ChildResult
+  // The step gate's own, so that it does not ask git again what the gate asked.
+  ask?: Git
 }
 
 // What the branch is measured against for rule 8: main as the remote has it now,
@@ -149,14 +154,22 @@ function childProblems (name: string, child: ChildResult, p: Parsed, notChecked:
 // The gate runs unattended: git must fail rather than ask for credentials.
 const NO_PROMPT = { ...process.env, GIT_TERMINAL_PROMPT: '0' }
 
-export type Git = (args: string[]) => { ok: boolean, out: string, err: string }
+export type Git = (args: string[], input?: string) => { ok: boolean, out: string, err: string }
 type GitRaw = (args: string[]) => { ok: boolean, out: Buffer, err: string }
 
+// Asks git, and each question once: nothing here changes the repository, so while one
+// gate looks at it the answer to the same question is the same.
 export function gitRunner (root: string, bin: string): Git {
-  return (args: string[]) => {
-    const r = spawnSync(bin, ['-C', root, ...args], { encoding: 'utf8', env: NO_PROMPT })
-    if (r.error) return { ok: false, out: '', err: r.error.message }
-    return { ok: r.status === 0, out: r.stdout ?? '', err: (r.stderr ?? '').trim() }
+  const asked = new Map<string, ReturnType<Git>>()
+  return (args, input) => {
+    const key = [...args, input ?? ''].join('\0')
+    let answer = asked.get(key)
+    if (answer === undefined) {
+      const r = spawnSync(bin, ['-C', root, ...args], { encoding: 'utf8', env: NO_PROMPT, input, maxBuffer: 1024 * 1024 * 1024 })
+      answer = r.error ? { ok: false, out: '', err: r.error.message } : { ok: r.status === 0, out: r.stdout ?? '', err: (r.stderr ?? '').trim() }
+      asked.set(key, answer)
+    }
+    return answer
   }
 }
 
@@ -168,12 +181,21 @@ function gitRawRunner (root: string, bin: string): GitRaw {
   }
 }
 
-export function defaultRunChild (root: string): (slow: boolean) => ChildResult {
-  return slow => {
-    const args = [path.join(root, 'test/run.ts'), '--root', root]
-    if (slow) args.push('--slow')
-    const r = spawnSync(process.execPath, args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: CHILD_TIMEOUT_MS })
-    return { code: r.status, stdout: (r.stdout ?? '') + (r.error ? `\n${r.error.message}` : '') }
+// The two runs, side by side: they share nothing. If the process that starts them
+// fails, neither has an exit code or any output, which rule 7 refuses.
+export function runBoth (root: string, limitMs = CHILD_TIMEOUT_MS): { normal: ChildResult, slow: ChildResult } {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ofpc-runs-'))
+  try {
+    const results = path.join(dir, 'results.json')
+    const r = spawnSync(process.execPath, [fileURLToPath(new URL('./run-both.ts', import.meta.url)), root, String(limitMs), results], { encoding: 'utf8', timeout: limitMs + 60_000 })
+    try {
+      return JSON.parse(fs.readFileSync(results, 'utf8')) as { normal: ChildResult, slow: ChildResult }
+    } catch {
+      const none = { code: null, stdout: `the two runs were not started: ${r.error?.message ?? r.stderr}` }
+      return { normal: none, slow: none }
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
   }
 }
 
@@ -195,17 +217,15 @@ export function runGate (opts: GateOptions): GateResult {
     const output = `GATE DID NOT RUN: cannot load the registry: ${(e as Error).message}\n`
     return { verdicts, printed, exitCode: 2, output }
   }
-  const git = gitRunner(root, opts.git ?? 'git')
+  const git = opts.ask ?? gitRunner(root, opts.git ?? 'git')
   const gitRaw = gitRawRunner(root, opts.git ?? 'git')
-  const runChild = opts.runChild ?? defaultRunChild(root)
   const inScope = (id: string) => registry[id].from <= N
 
   // Rule 1
   verdict('1', `build step ≥ ${N}`, step >= N ? [] : [`test/build-step.json says ${step}`])
 
   // Children
-  const normal = runChild(false)
-  const slow = runChild(true)
+  const { normal, slow } = opts.runChild ? { normal: opts.runChild(false), slow: opts.runChild(true) } : runBoth(root)
   const pn = parseChild(normal.stdout)
   const ps = parseChild(slow.stdout)
 

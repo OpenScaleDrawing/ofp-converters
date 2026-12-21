@@ -188,7 +188,9 @@ export function baselineLosses (mains: Baseline, now: Baseline): { losses: strin
 
 // One thing a registry gives up that an earlier one held, by the entry it is in: a
 // check's id, or `input:<id>` for an external input.
-export interface Loss { entry: string, what: 'gone' | 'from' | 'min' | 'files' | 'needs' | 'input', text: string }
+// `now` is what it has instead: the later step, the lower `min`, the path lost, the need
+// gained, or the input as it is; nothing for a check that is gone.
+export interface Loss { entry: string, what: 'gone' | 'from' | 'min' | 'files' | 'needs' | 'input', now?: number | string, text: string }
 
 // Everything `now` gives up of `was`: a check gone, moved later, with a lower `min`,
 // without a `files` path, or with a new `needs`; an input gone or changed.
@@ -196,17 +198,17 @@ export function registryLosses (was: { checks: Registry, inputs: RequiredInputs 
   const out: Loss[] = []
   for (const [id, w] of Object.entries(was.checks)) {
     const is = Object.hasOwn(now.checks, id) ? now.checks[id] : undefined
-    const add = (what: Loss['what'], text: string): void => { out.push({ entry: id, what, text: `${id}${text}` }) }
+    const add = (what: Loss['what'], text: string, value?: number | string): void => { out.push({ entry: id, what, ...(value === undefined ? {} : { now: value }), text: `${id}${text}` }) }
     if (is === undefined) { add('gone', ` (from ${w.from}) is gone`); continue }
-    if (is.from > w.from) add('from', `: from ${w.from} → ${is.from}`)
-    if ((is.min ?? 0) < (w.min ?? 0)) add('min', `: min ${w.min} → ${is.min ?? 0}`)
-    for (const f of w.files ?? []) if (!(is.files ?? []).includes(f)) add('files', `: lost files path "${f}"`)
-    for (const n of is.needs ?? []) if (!(w.needs ?? []).includes(n)) add('needs', `: gained needs "${n}"`)
+    if (is.from > w.from) add('from', `: from ${w.from} → ${is.from}`, is.from)
+    if ((is.min ?? 0) < (w.min ?? 0)) add('min', `: min ${w.min} → ${is.min ?? 0}`, is.min ?? 0)
+    for (const f of w.files ?? []) if (!(is.files ?? []).includes(f)) add('files', `: lost files path "${f}"`, f)
+    for (const n of is.needs ?? []) if (!(w.needs ?? []).includes(n)) add('needs', `: gained needs "${n}"`, n)
   }
   for (const [id, w] of Object.entries(was.inputs)) {
     const is = Object.hasOwn(now.inputs, id) ? now.inputs[id] : undefined
-    if (is === undefined) out.push({ entry: `input:${id}`, what: 'input', text: `input ${id} is gone` })
-    else if (!isDeepStrictEqual(is, w)) out.push({ entry: `input:${id}`, what: 'input', text: `input ${id}: ${JSON.stringify(w)} → ${JSON.stringify(is)}` })
+    if (is === undefined) out.push({ entry: `input:${id}`, what: 'input', now: 'gone', text: `input ${id} is gone` })
+    else if (!isDeepStrictEqual(is, w)) out.push({ entry: `input:${id}`, what: 'input', now: JSON.stringify(is), text: `input ${id}: ${JSON.stringify(w)} → ${JSON.stringify(is)}` })
   }
   return out
 }

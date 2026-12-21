@@ -129,7 +129,7 @@ const MOVE_LINE = /^  Drawing moved by \(.*\) to centre it on SimpleDraw's canva
 // the input) leaves out.
 // `noValues`: the fixture is one whose import has no element to state (NO_VALUES).
 export function againstOracle (oracle: Oracle, r: ImportResult, later: readonly string[], noValues = false): string[] {
-  const problems = oracleFormProblems(oracle, noValues, r.ok ? r.simpledraw : undefined)
+  const problems = oracleFormProblems(oracle, noValues, r.ok ? r.simpledraw : undefined, later.length === 0)
   let got = reportBody(r.reportText)
   let want = oracle.report
   if (later.length > 0) {

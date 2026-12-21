@@ -48,8 +48,41 @@ function npmTestCase (name: string, body: string, assert: (r: { status: number |
 const SUMMARY = /^ran=\d+ passed=\d+ failed=\d+ didnotrun=\d+ awaiting=\d+ pending=\d+$/
 const SUMMARIES = new RegExp(SUMMARY.source, 'gm')
 
+// A suite whose cases are shared among two processes: each result is the case's own,
+// and a process that ends takes only the case it was running with it.
+const sharedCase: Case = {
+  id: 'harness/runner/shared-out',
+  run: () => {
+    const bodies: Record<string, string> = {
+      'a/counts': 'c.count(3)',
+      'a/ends': 'process.exit(0)',
+      'a/fails': 'fail("no")',
+      'a/late': 'setTimeout(() => {}, 5)',
+      'a/reads': 'c.readJson("test/none.json")',
+      'a/short': 'c.count(1)',
+      'a/throws': 'throw new Error("boom")',
+      'a/unawaited': 'Promise.reject(new Error("dropped"))',
+      'a/where': 'if (process.env.OFPC_CASE_SHARE === undefined) fail("it ran in the runner itself")'
+    }
+    const cases = Object.entries(bodies).map(([id, body]) => `{ id: ${JSON.stringify(id)}, async run (c) { ${body} } }`).join(',\n')
+    const suite = (n: number): string => `${caseImports()}import { sharedOut } from ${JSON.stringify(repoModule('test/lib/shared-out.ts'))}\nexport default () => sharedOut(import.meta.url, [${cases}], ${n})\n`
+    const scope = Object.fromEntries(Object.keys(bodies).map(id => [id, id === 'a/short' ? { from: 1, min: 2 } : id === 'a/counts' ? { from: 1, min: 3 } : OK]))
+    return withRoot('shared-out', { scope, suites: { 's.ts': suite(3) } }, async root => {
+      const r = await runChecks({ root, slow: false })
+      const want: Record<string, string> = { 'a/counts': 'pass', 'a/ends': 'didnotrun', 'a/fails': 'fail', 'a/late': 'pass', 'a/reads': 'didnotrun', 'a/short': 'didnotrun', 'a/throws': 'didnotrun', 'a/unawaited': 'didnotrun', 'a/where': 'pass' }
+      for (const [id, outcome] of Object.entries(want)) check(lineOf(r, id)?.outcome === outcome, `${id}: ${JSON.stringify(lineOf(r, id))}, expected ${outcome}\n${r.output}`)
+      check(r.lines.length === Object.keys(want).length && r.exitCode === 1, `${r.lines.length} lines, exit ${r.exitCode}\n${r.output}`)
+    }).then(() => withRoot('shared-out-dead', { scope, suites: { 's.ts': suite(2).replace("setTimeout(() => {}, 5)", 'process.exit(1)').replace('c.count(3)', 'process.exit(1)') } }, async root => {
+      // Both processes gone, whatever is left did not run; nothing waits for ever.
+      const r = await runChecks({ root, slow: false })
+      check(lineOf(r, 'a/where')?.outcome === 'didnotrun' && r.lines.length === Object.keys(bodies).length, `with no process left: ${r.output}`)
+    }))
+  }
+}
+
 export default function suite (): Case[] {
   return [
+    sharedCase,
     runnerCase('empty-case-set', { scope: {}, suites: { 'empty.ts': 'export default function () { return [] }\n' } }, r => {
       expectOutcome(r, 'harness/cases', 'didnotrun', 2)
     }),
