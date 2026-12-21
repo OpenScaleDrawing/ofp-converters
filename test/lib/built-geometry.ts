@@ -163,6 +163,10 @@ function levelsPlaced (input: JsonObject, built: Built): JsonObject[] {
 const JOIN = 1
 const MOVES_ENDS = /^\d+ (wall corners? joined by moving|wall ends? moved onto)/
 const ONE_RISER = /with a flight of one riser/
+const UNKNOWN_SEGMENT = /with a segment of a type OFP 0\.0\.1 does not define, the segment dropped$/
+// How far the middle of a rounded corner lies from the nearer side, over its radius.
+const ROUND = 1 - Math.SQRT1_2
+const radiusOf = (b: Box): number => (isJsonObject(b.el.itemAttributes) ? num(b.el.itemAttributes.cornerRadius, 0) : 0)
 
 // The elements of an OFP file whose geometry is not in the SimpleDraw file, as
 // `list index` with what was looked for. `given` is the file as the import had it.
@@ -186,6 +190,7 @@ function missingAsPlaced (input: JsonObject, built: Built, reportText: string): 
   for (const w of objects(input.walls)) for (const c of objects(w.connections)) if (listed.has(w.id as string) || listed.has(c.to as string)) { joined.add(w.id as string); joined.add(c.to as string) }
   const slack = (wall: Json | undefined): number => (typeof wall === 'string' && joined.has(wall) ? JOIN : NEAR)
   const oneRiser = under(ONE_RISER)
+  const unknownSegment = under(UNKNOWN_SEGMENT)
   const missing = new Map<string, string>()
   const used = new Set<JsonObject>()
   const claim = <T extends { el: JsonObject }>(from: T[], test: (x: T) => boolean): T | undefined => {
@@ -242,7 +247,7 @@ function missingAsPlaced (input: JsonObject, built: Built, reportText: string): 
   const ringDrawn = (ring: Vec[], style: JsonObject): string | undefined => {
     const edge = 0.02 + num(style.width, 0)
     const centre = boxOf(ring)
-    const shape = claim(built.boxes, b => /^(oblong|trapezoid|grid)$/.test(String(b.el.itemType)) && dist(boxOf(corners(b)), centre) <= NEAR + edge && ring.every(p => toRing(p, corners(b)) <= edge) && corners(b).every(p => toRing(p, ring) <= edge + num((b.el.itemAttributes as JsonObject).cornerRadius, 0)))
+    const shape = claim(built.boxes, b => /^(oblong|trapezoid|grid)$/.test(String(b.el.itemType)) && dist(boxOf(corners(b)), centre) <= NEAR + edge && ring.every(p => toRing(p, corners(b)) <= edge + ROUND * radiusOf(b)) && corners(b).every(p => toRing(p, ring) <= edge + radiusOf(b)))
     if (shape !== undefined) return undefined
     const without = sidesWithout(ring.map((p, i) => [p, ring[(i + 1) % ring.length]]))
     return without === 0 ? undefined : `${without} of its ${ring.length} sides, and no shape of its outline`
@@ -264,7 +269,10 @@ function missingAsPlaced (input: JsonObject, built: Built, reportText: string): 
   }
 
   const look: Record<string, (el: JsonObject) => string | undefined> = {
-    walls: el => (claim(built.lines, l => isWall(l) && same(l, el.start as unknown as Vec, el.end as unknown as Vec, slack(el.id))) ? undefined : 'a wall between its ends'),
+    walls: el => {
+      const thick = num(el.leftWidth, NaN) + num(el.rightWidth, NaN)
+      return claim(built.lines, l => isWall(l) && same(l, el.start as unknown as Vec, el.end as unknown as Vec, slack(el.id)) && Math.abs(num(l.el.outsideWidth, 0) + num(l.el.insideWidth, 0) - thick) <= NEAR) ? undefined : 'a wall of its thickness between its ends'
+    },
     separators: el => (claim(built.lines, l => !isWall(l) && same(l, el.start as unknown as Vec, el.end as unknown as Vec)) ? undefined : 'a line between its ends'),
     openings: el => {
       const w = wallOf(el.wall)
@@ -287,8 +295,9 @@ function missingAsPlaced (input: JsonObject, built: Built, reportText: string): 
     },
     stairs: el => {
       const parts = built.boxes.filter(b => b.el.itemType === 'staircase')
-      const flights = objects(el.segments)
-      const cover = stairCover(el).filter((_, i) => !(oneRiser.has(el.id as string) && flights[i].type === 'flight' && flights[i].risers === 1))
+      // A segment of no known type is walked over as if it were not there, once said.
+      const flights = objects(el.segments).filter(g => !unknownSegment.has(el.id as string) || ['flight', 'landing', 'winder'].includes(String(g.type)))
+      const cover = stairCover({ ...el, segments: flights }).filter((_, i) => !(oneRiser.has(el.id as string) && flights[i].type === 'flight' && flights[i].risers === 1))
       // The corners of a segment, drawn a little in from its own, and its middle.
       const open = cover.filter(s => (s.turn === 0 || s.turn === 90) && ![s.middle, ...s.corners.map(c => mid(mid(c, s.middle), c))].every(p => parts.some(b => inBox(p, b))))
       const partial = cover.filter(s => s.turn !== 0 && s.turn !== 90 && !parts.some(b => inBox(s.middle, b)))

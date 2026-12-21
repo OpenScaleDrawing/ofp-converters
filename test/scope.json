@@ -482,7 +482,7 @@
   },
   "fixtures/core-values/forms": {
     "from": 1,
-    "min": 38
+    "min": 41
   },
   "fixtures/import/oracle-values": {
     "from": 11,
@@ -2661,7 +2661,7 @@
   },
   "import/nothing-silent-finds": {
     "from": 1,
-    "min": 18
+    "min": 23
   },
   "import/ofp-example-01/compare": {
     "from": 13,
