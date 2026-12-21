@@ -83,8 +83,8 @@ export const KEPT_KINDS: readonly ExportKind[] = [
   { key: 'staircases', one: 'staircase drawn differently', many: 'staircases drawn differently' },
   {
     key: 'drawing order',
-    one: 'element drawn in a different order where it overlaps, because SimpleDraw draws each part of a staircase in its own place in the order',
-    many: 'elements drawn in a different order where they overlap, because SimpleDraw draws each part of a staircase in its own place in the order'
+    one: "element drawn in a different order where it overlaps, because SimpleDraw draws one between two parts of the other: a staircase's flights, or a shape's fill and outline",
+    many: "elements drawn in a different order where they overlap, because SimpleDraw draws one between two parts of the other: a staircase's flights, or a shape's fill and outline"
   },
   {
     key: 'outlines over fills',

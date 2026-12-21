@@ -239,7 +239,7 @@ export default function suite (s: SuiteContext): Case[] {
         const sofa = (y: number): JsonObject => item('i-PartsSofa1', 'sofa', 0, y, 1.2, 1.2)
         const bigFirst = [part('i-PartsStA01', 0, 3, { height: 1.2, treads: 6 }), part('i-PartsStB01', 1.8, 0.6, { height: 0.4, treads: 2, base: 1.2 })]
         const smallFirst = [part('i-PartsStA01', 0, 0.6, { height: 0.4, treads: 2 }), part('i-PartsStB01', 1.8, 3, { height: 1.2, treads: 6, base: 0.4 })]
-        const lines = (r: ReturnType<typeof exporting>): string[] => r.report.sections.flatMap(s => s.lines).filter(l => l.text.includes('each part of a staircase')).flatMap(l => [l.text, ...(l.ids ?? [])])
+        const lines = (r: ReturnType<typeof exporting>): string[] => r.report.sections.flatMap(s => s.lines).filter(l => l.text.includes('different order')).flatMap(l => [l.text, ...(l.ids ?? [])])
         // Over B only: B spans y 1.5 to 2.1, the sofa 1.8 to 3.0.
         const overB = roundTrip('a sofa over the small second part', drawing({ items: [...bigFirst, sofa(2.4)] }))
         const stairs = (Array.isArray(overB.stairs) ? overB.stairs : []) as JsonObject[]
@@ -263,7 +263,7 @@ export default function suite (s: SuiteContext): Case[] {
         const file = drawing({ items: [...bigFirst, sofa(1.6)] })
         const r = exporting(file, 'a sofa over both parts')
         sameStacking(r.ofp, { 'i-PartsStA01': { band: 'items' }, 'i-PartsSofa1': { order: 1 } })
-        check(show(lines(r)) === show(['2 elements drawn in a different order where they overlap, because SimpleDraw draws each part of a staircase in its own place in the order', 'i-PartsStA01', 'i-PartsSofa1']), `the report: ${show(lines(r))}`)
+        check(show(lines(r)) === show(["2 elements drawn in a different order where they overlap, because SimpleDraw draws one between two parts of the other: a staircase's flights, or a shape's fill and outline", 'i-PartsStA01', 'i-PartsSofa1']), `the report: ${show(lines(r))}`)
         const back = importing(r.bytes, 'a sofa over both parts')
         sameFile('a sofa over both parts', back.simpledraw, file)
         check(show(back.notes.order.map(o => o.id)) === show(['i-PartsStA01', 'i-PartsSofa1']), `the import's order notes: ${show(back.notes.order)}`)

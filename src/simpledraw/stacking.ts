@@ -489,15 +489,24 @@ const partsOf = (d: Drawn): DrawnPart[] => d.parts ?? [{ pieces: d.pieces, size:
 // How far back SimpleDraw puts something of this size in the layer of items.
 const depth = (size: number): number => SIZE_DEPTH * size / (size + 1)
 
-// Whether SimpleDraw draws part `pa` of `a` in front of part `pb` of `b`. An item's
-// fill sits FILL_DEPTH behind the item, so a text tied with it, or a little larger, is
-// still in front; any other exact tie goes to the later element (TIE_LATER_IN_FRONT).
-// Front lines have no colour ordering.
+// Whether `a`, of layer 4, is compared with the fill of `b` rather than with `b` itself: a
+// text with any item or shape, and any other element that is not a shape with a filled
+// shape. A fill sits FILL_DEPTH behind its own element.
+const againstFill = (a: Drawn, b: Drawn): boolean =>
+  a.list === 'labels' ? b.list !== 'labels' : a.shape === undefined && b.list !== 'labels' && b.shape?.filled === true
+
+// Whether SimpleDraw draws a layer 4 part of size `sa` in front of one of size `sb`, as
+// SimpleDraw ranks them; `later` says whether the first is the later in the array.
+const nearer = (sa: number, sb: number, later: boolean): boolean => (sa !== sb ? sa < sb : later)
+
+// Whether SimpleDraw draws part `pa` of `a` in front of part `pb` of `b`. A fill sits
+// FILL_DEPTH behind its element, so a text, or an item against a filled shape, tied with
+// it, or a little larger, is still in front; any other exact tie goes to the later element
+// (TIE_LATER_IN_FRONT). Front lines have no colour ordering.
 function partInFront (a: Drawn, pa: DrawnPart, b: Drawn, pb: DrawnPart): boolean {
   if (a.layer !== b.layer) return a.layer > b.layer
-  if (a.layer === ITEMS && (a.list === 'labels') !== (b.list === 'labels')) {
-    return a.list === 'labels' ? depth(pa.size) - depth(pb.size) < FILL_DEPTH : depth(pb.size) - depth(pa.size) >= FILL_DEPTH
-  }
+  if (a.layer === ITEMS && againstFill(a, b)) return depth(pa.size) - depth(pb.size) < FILL_DEPTH
+  if (a.layer === ITEMS && againstFill(b, a)) return depth(pb.size) - depth(pa.size) >= FILL_DEPTH
   if (a.layer !== OPENINGS) {
     if (pa.size !== pb.size) return pa.size < pb.size
   }
@@ -531,11 +540,20 @@ function verdicts (a: Drawn, b: Drawn): boolean[] {
 // their overlapping parts.
 export const sdInFront = (a: Drawn, b: Drawn): boolean => verdicts(a, b)[0]
 
+// Whether SimpleDraw draws an item that is not a shape in front of a filled shape's fill
+// and behind its outline, where that outline crosses it.
+function betweenFillAndOutline (item: Drawn, shape: Drawn): boolean {
+  if (item.layer !== ITEMS || shape.layer !== ITEMS || !againstFill(item, shape) || item.list === 'labels' || shape.shape!.outline.length === 0) return false
+  return partsOf(item).some(p => partInFront(item, p, shape, partsOf(shape)[0]) && !nearer(p.size, shape.size, p.place > shape.place) &&
+    sharedArea(shape.shape!.outline, p.pieces) > OVERLAP_AREA)
+}
+
 // Whether SimpleDraw draws some parts of `a` in front of `b` and some behind, or `a`
-// in front of some parts of `b` and behind others, which one OFP order cannot hold.
+// in front of some parts of `b` and behind others, which one OFP order cannot hold. An
+// item between a shape's fill and its outline is one of these.
 export function split (a: Drawn, b: Drawn): boolean {
   const v = verdicts(a, b)
-  return v.some(x => x !== v[0])
+  return v.some(x => x !== v[0]) || betweenFillAndOutline(a, b) || betweenFillAndOutline(b, a)
 }
 
 const bandOf = (d: Drawn): number => {

@@ -2,7 +2,7 @@
 // seed, so that a failure is the same every time; and more with shapes, grids, compasses,
 // scale bars, electrical symbols, images, furniture, stairs and texts among them. No arrangement
 // may refuse a drawing. Each must convert to valid OFP and come back exactly, with nothing
-// noted; and what comes back, exported again, gives the same file, but for the order of
+// noted but the pairs its report lists as drawn in another order; and what comes back, exported again, gives the same file, but for the order of
 // the keys in its extensions.
 
 import { check, fail, type Case } from '../lib/case.ts'
@@ -137,7 +137,9 @@ export default function suite (): Case[] {
             const back = importing(r.bytes, 'read back')
             const target = loadSimpleDraw(file).target
             if (canonicalJson(back.simpledraw) !== canonicalJson(target)) fail(`differs at ${JSON.stringify(firstDifference(back.simpledraw, target))}`)
-            const noted = notesProblems(back.notes)
+            // What the export lists as drawn in another order, the import reports too.
+            const order = r.report.sections[1].lines.filter((_, k) => r.report.sections[1].keys![k] === 'drawing order').flatMap(l => [...(l.ids ?? [])])
+            const noted = notesProblems(back.notes, { order })
             if (noted.length > 0) fail(noted.join('; ').slice(0, 200))
             if (seed % 10 === 0 && canonicalJson(toOfp(back.simpledraw).ofp) !== canonicalJson(r.ofp)) fail('exported again, it gives another file')
             const shapes = (r.ofp.shapes ?? []) as JsonObject[]
