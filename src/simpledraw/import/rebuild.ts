@@ -19,7 +19,7 @@ import { ANGLE_EPSILON, POINT_SHARING } from '../constants.ts'
 import { add, cross, distance, dot, scale, sub, unit, type Vec } from '../../util/geometry.ts'
 import { rebuildPoint, rebuildSeparator, rebuildWall, widthOf } from '../sections/walls.ts'
 import { wallJoins, type WallBody } from '../sections/joins.ts'
-import { angleOf, rebuildText, rotationTooLarge } from '../sections/text.ts'
+import { angleOf, fontSizeFor, longestLine, rebuildText, rotationTooLarge } from '../sections/text.ts'
 import { hasReference, isShape, referenced, shownContent, tokenContext, tokensShownAsTyped } from '../sections/tokens.ts'
 import { openingContext, rebuildOpening, rebuiltOpeningListed, type RebuiltHost } from '../sections/openings.ts'
 import { itemContext, rebuildItem, retyped, sdTypeOf, type ItemContext } from '../sections/items.ts'
@@ -36,15 +36,15 @@ import {
 import {
   DEFAULT_CANVAS, GUARDED_KEYS, canvasSource, entryKey, outsideHeaderDomain, rebuildHeader, type Canvas
 } from '../sections/envelope.ts'
-import { FIRST_ID_ORDER, firstElement, landedOfpElements, unlandedOfpElements } from '../landed.ts'
+import { FIRST_ID_ORDER, elementsById, landedOfpElements, unlandedOfpElements, type ElementsById } from '../landed.ts'
 import { disagreeing, drawnOf, ofpDrawnFirst, placesOf, type DrawnSource } from '../stacking.ts'
 import type { IgnoredEntry } from '../file-residue.ts'
 import { notCarried, type NotCarried } from './not-carried.ts'
 import type { ReadOfp } from './read.ts'
 import { repairOfp, wallHeight, type DroppedElement, type RepairFound, type RepairOptions } from './repair.ts'
 import { lossesOf } from './losses.ts'
-import { arrange, beyond, contentCanvas, wallEndLookups, type Arranged } from './arrange.ts'
-import { LEVEL_LABEL_SIZE } from '../constants.ts'
+import { arrange, beyond, contentCanvas, ownWallIds, wallEndLookups, type Arranged } from './arrange.ts'
+import { LEVEL_LABEL_SIZE, ROOM_NAME_EM } from '../constants.ts'
 
 export type { IgnoredEntry }
 
@@ -164,8 +164,6 @@ export function placementValidator (owners: Map<string, Set<string>>): Validate 
 
 const isString = (v: Json | undefined): v is string => typeof v === 'string'
 
-// The size of a room's name: there is no OFP property to take it from.
-const ROOM_FONT_SIZE = 0.3
 // The size of the text naming an item drawn as an outline.
 const OUTLINE_LABEL_SIZE = 0.1
 // Outlines drawn as an ellipse rather than a rectangle.
@@ -278,10 +276,11 @@ interface Source {
 // The fingerprint of an element as read, over what its rebuild also reads: for an
 // opening, its wall's widths (the first wall with its id, as read); for a kitchen
 // unit, its worktop, in the drawing's context (`ctx`).
-function fingerprintOf (list: string, el: JsonObject, doc: JsonObject, ctx: ItemContext, residue: ReadResidue | undefined): string | undefined {
+function fingerprintOf (list: string, el: JsonObject, read: ReadOfp, ctx: ItemContext, residue: ReadResidue | undefined): string | undefined {
+  read.asReadById ??= elementsById(read.asRead)
   try {
     const stairTarget = list === 'labels' && residue !== undefined ? attachmentTargetOf(residue, el.id as string) : undefined
-    return fingerprint(ELEMENT_DEFS[list] as ElementKind, el, readsOf(list, el, doc, ctx, stairTarget === undefined ? undefined : { target: stairTarget, namesOf: residueNamesOf }))
+    return fingerprint(ELEMENT_DEFS[list] as ElementKind, el, readsOf(list, el, read.asRead, ctx, stairTarget === undefined ? undefined : { target: stairTarget, namesOf: residueNamesOf }, read.asReadById))
   } catch (e) {
     if (e instanceof CanonicalError) return undefined
     throw e
@@ -338,26 +337,27 @@ export function stairRead (a: AttachedStair, doc: JsonObject): ReadElement {
 // kitchen unit's worktop, the first in `doc` that rests on it, absent if none (the
 // unit's top in the drawing's context, `ctx`); an attached label's element, what
 // its centre is computed from less an item's position, the element its attachment
-// resolves to, absent if none.
-export function readsOf (list: string, el: JsonObject, doc: JsonObject, ctx: ItemContext, attachedStair?: AttachedStair): ReadElement[] {
+// resolves to, absent if none. `first` finds elements of `doc` by id; a caller
+// asking for many elements of one document gives the same one each time.
+export function readsOf (list: string, el: JsonObject, doc: JsonObject, ctx: ItemContext, attachedStair?: AttachedStair, first: ElementsById = elementsById(doc)): ReadElement[] {
   if (list === 'stairs') {
     const f = el.from
     if (!isJsonObject(f) || !isString(f.stair)) return []
     const row = ALSO_COVERS.find(r => r.kind === 'stair' && r.relation === 'from-stair')!
-    return [{ id: f.stair, kind: 'stair', element: stairsOf(doc).find(st => st.id === f.stair), read: row.read }]
+    return [{ id: f.stair, kind: 'stair', element: first.inList('stairs', f.stair)?.el, read: row.read }]
   }
   if (list === 'labels') {
     const a = el.attachment
     if (!isJsonObject(a) && attachedStair !== undefined) return [stairRead(attachedStair, doc)]
     if (!isJsonObject(a) || !isString(a.element)) return []
     const row = ALSO_COVERS.find(r => r.kind === 'label' && r.relation === 'attachment-target')!
-    const target = firstElement(doc, a.element)
+    const target = first.named(a.element)
     // A level or a view has no centre, which reading it refuses.
     const kind = target === undefined ? 'item' : Object.hasOwn(ELEMENT_DEFS, target.list) ? ELEMENT_DEFS[target.list] as ElementKind : 'level'
     return [{
       id: a.element,
       kind,
-      element: target === undefined ? undefined : target.el as JsonObject,
+      element: target?.el,
       read: row.read
     }]
   }
@@ -372,17 +372,11 @@ export function readsOf (list: string, el: JsonObject, doc: JsonObject, ctx: Ite
     const of = el.of
     if (!isJsonObject(of)) return []
     const row = ALSO_COVERS.find(r => r.kind === 'dimension' && r.relation === 'measured-wall')!
-    return [{ id: isString(of.element) ? of.element : '', kind: 'wall', element: firstWall(doc, of.element), read: row.read }]
+    return [{ id: isString(of.element) ? of.element : '', kind: 'wall', element: first.inList('walls', of.element)?.el, read: row.read }]
   }
   if (list !== 'openings') return []
   const row = ALSO_COVERS.find(r => r.kind === 'opening' && r.relation === 'host-wall')!
-  return [{ id: typeof el.wall === 'string' ? el.wall : '', kind: 'wall', element: firstWall(doc, el.wall), read: row.read }]
-}
-
-// The first wall in `doc` with this id, if any.
-function firstWall (doc: JsonObject, id: Json | undefined): JsonObject | undefined {
-  const walls = Array.isArray(doc.walls) ? doc.walls : []
-  return isString(id) ? walls.find((w): w is JsonObject => isJsonObject(w) && w.id === id) : undefined
+  return [{ id: typeof el.wall === 'string' ? el.wall : '', kind: 'wall', element: first.inList('walls', el.wall)?.el, read: row.read }]
 }
 
 // A staircase's starting height: the height of the landing it starts on, else its
@@ -519,8 +513,8 @@ function sourcesOf (read: ReadOfp, names: Names | undefined, ctx: ItemContext): 
     const residue = names === undefined ? asResidue(ext) : undefined
     // An item another tool gave a new type is that tool's: its type wins, and its
     // residue does not apply.
-    const matched = residue !== undefined && !(ref.list === 'items' && retyped(el)) && fingerprintOf(ref.list, asRead, read.asRead, ctx, residue) === residue.fp
-    return { ref, el, id: el.id as string, ext, residue, matched }
+    const matched = residue !== undefined && !(ref.list === 'items' && retyped(el)) && fingerprintOf(ref.list, asRead, read, ctx, residue) === residue.fp
+    return { ref, el, id: read.fileIds?.get(el) ?? el.id as string, ext, residue, matched }
   })
   // The ids other elements are rebuilt under: an OFP id with SimpleDraw's form for
   // its kind, the id of an element whose residue applies, and the id of a
@@ -592,8 +586,10 @@ interface WallEnd { s: Source, end: End, at: [number, number], name?: string, po
 // a notch, unless both walls are SimpleDraw's own (it drew that notch); a T whose
 // end SimpleDraw does not join to the wall it names is drawn unjoined. A corner is
 // counted once however many of its walls state it, against the wall that states it
-// first.
-function connectionLines (sources: readonly Source[], elements: ById, lineOf: ReadonlyMap<Source, string>, ends: readonly WallEnd[], foreign: (s: Source) => boolean, tooShort: ReadonlySet<string>): [string, Source, number?][] {
+// first. The corners the arrangement added (`unstated`) are counted where SimpleDraw
+// draws one, each wall listed once: where its mitre is too long and both ends stay
+// square, the walls are drawn as the file draws them, and there is no line.
+function connectionLines (sources: readonly Source[], elements: ById, lineOf: ReadonlyMap<Source, string>, ends: readonly WallEnd[], foreign: (s: Source) => boolean, tooShort: ReadonlySet<string>, unstated: ReadonlySet<JsonObject>): [string, Source, number?][] {
   const walls = sources.filter(s => s.list === 'walls')
   // With no connection stated, there is nothing to compare, and SimpleDraw's join
   // finder, which pairs every end with every other, need not run.
@@ -604,7 +600,7 @@ function connectionLines (sources: readonly Source[], elements: ById, lineOf: Re
   const drawn = new Set<string>()
   for (const [w, cs] of joins.connections) for (const c of cs) drawn.add(c.toEnd !== undefined ? corner(w, c.at, c.to, c.toEnd) : `${w}:${c.at}>${c.to}`)
   const firstById = new Map<string, Source>()
-  for (const s of walls) if (!firstById.has(s.id)) firstById.set(s.id, s)
+  for (const s of walls) if (!firstById.has(s.el.id as string)) firstById.set(s.el.id as string, s)
   const byEnd = new Map(ends.map(e => [`${e.s.by}:${e.end}`, e]))
   const endOf = (s: Source, end: End): WallEnd => byEnd.get(`${s.by}:${end}`)!
   // The places corners link wall ends to, however far apart the ends lie, and the
@@ -640,6 +636,7 @@ function connectionLines (sources: readonly Source[], elements: ById, lineOf: Re
   const out: [string, Source, number?][] = []
   const seen = new Set<string>()
   const cutSquare = new Set<Source>()
+  const added = new Map<Source, number>()
   for (const s of walls) {
     for (const c of Array.isArray(s.el.connections) ? s.el.connections : []) {
       if (!isJsonObject(c) || (c.at !== 'start' && c.at !== 'end') || !isString(c.to)) continue
@@ -658,6 +655,7 @@ function connectionLines (sources: readonly Source[], elements: ById, lineOf: Re
       if (seen.has(key)) continue
       seen.add(key)
       if (drawn.has(key)) {
+        if (unstated.has(c)) added.set(s, (added.get(s) ?? 0) + 1)
         if (c.at === c.toEnd && (foreign(s) || foreign(other))) out.push(['twist-kept', s])
         continue
       }
@@ -674,6 +672,7 @@ function connectionLines (sources: readonly Source[], elements: ById, lineOf: Re
       if (met.size >= 3) for (const w of met) if (!cutSquare.has(w)) { cutSquare.add(w); out.push(['three-walls', w]) }
     }
   }
+  for (const [s, count] of added) out.push(['corner-unstated', s, count])
   // Each wall once, though both its ends may be at such places; each place once, on
   // its first wall's line.
   const listed = new Map<Source, [string, Source, number]>()
@@ -783,7 +782,7 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
   const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i])))
   const endOf = new Map(ends.map((e, i) => [`${e.s.by}:${e.end}`, i]))
   const firstById = new Map<string, Source>()
-  for (const s of walls) if (!firstById.has(`${s.list}:${s.id}`)) firstById.set(`${s.list}:${s.id}`, s)
+  for (const s of walls) if (!firstById.has(`${s.list}:${s.el.id as string}`)) firstById.set(`${s.list}:${s.el.id as string}`, s)
   for (const s of walls) {
     for (const c of Array.isArray(s.el.connections) ? s.el.connections : []) {
       if (!isJsonObject(c) || (c.at !== 'start' && c.at !== 'end') || (c.toEnd !== 'start' && c.toEnd !== 'end') || !isString(c.to)) continue
@@ -845,6 +844,7 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
   const unitSource = new Map<string, Source>()
   // The first wall with each OFP id, as rebuilt: the wall an opening names.
   const hosts = new Map<string, RebuiltHost>()
+  const inDoc = elementsById(read.doc)
   // Each attached text, with the list index of the item it is attached to; each
   // item's SimpleDraw id, by its list index.
   const attachedTo = new Map<string, number>()
@@ -902,7 +902,7 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
       if (content === undefined) { lines.push({ key: 'room-unnamed', ...placeOf(s) }); continue }
       const textId = usable(s) ? ids.take(s.id) : ids.own(s.id, PREFIX_OF.rooms, s.by, s.id)
       const [x, y] = s.el.point as [number, number]
-      elements[textId] = { id: textId, type: 'text', x, y, draft: false, content, fontSize: ROOM_FONT_SIZE, angle: 0, color: '#000000' }
+      elements[textId] = { id: textId, type: 'text', x, y, draft: false, content, fontSize: fontSizeFor(ROOM_NAME_EM, longestLine(content)), angle: 0, color: '#000000' }
       own(textId, s.id)
       made(textId, s, { x: 'point', y: 'point' })
       lines.push({ key: 'room-text', ...placeOf(s) })
@@ -934,9 +934,9 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
       if (stairTarget !== undefined && stairsOf(read.asRead).filter(st => st.id === stairTarget || residueNamesOf(st).includes(stairTarget)).length > 1) lines.push({ key: 'label-stair-ambiguous', ...placeOf(s) })
       // An attached label is placed at its item's centre, the item's position, plus
       // its offset; the item's SimpleDraw id is known once the items are rebuilt.
-      const target = isJsonObject(s.el.attachment) ? firstElement(read.doc, s.el.attachment.element as string) : undefined
+      const target = isJsonObject(s.el.attachment) ? inDoc.named(s.el.attachment.element) : undefined
       if (target !== undefined) {
-        const centre = (target.el as JsonObject).position as [number, number]
+        const centre = target.el.position as [number, number]
         elements[textId] = rebuildText(s.el, textId, { id: '', centre })
         attachedTo.set(textId, target.index)
       } else elements[textId] = rebuildText(s.el, textId)
@@ -1015,7 +1015,7 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
     }
   }
 
-  lines.push(...connectionLines(sources, elements, lineOf, ends, foreign, options.arranged?.tooShort ?? new Set()).map(([key, s, count]) => ({ key, ...placeOf(s), ...(count !== undefined ? { count } : {}) })))
+  lines.push(...connectionLines(sources, elements, lineOf, ends, foreign, options.arranged?.tooShort ?? new Set(), options.arranged?.unstated ?? new Set()).map(([key, s, count]) => ({ key, ...placeOf(s), ...(count !== undefined ? { count } : {}) })))
   // What the arrangement did, on the elements as read.
   const converted = new Set(sources.map(s => s.el))
   for (const l of options.arranged?.lines ?? []) {
@@ -1412,7 +1412,7 @@ function openingResidueApplies (read: ReadOfp, index: number): boolean {
   const el = (read.asRead.openings as Json[])[index]
   if (!isJsonObject(el)) return false
   const residue = asResidue(isJsonObject(el.extensions) ? el.extensions.simpledraw : undefined)
-  return residue !== undefined && fingerprintOf('openings', el, read.asRead, itemContext({}), residue) === residue.fp
+  return residue !== undefined && fingerprintOf('openings', el, read, itemContext({}), residue) === residue.fp
 }
 
 // Whether the residue of the element at this place in the repaired document
@@ -1424,7 +1424,7 @@ function appliesAt (read: ReadOfp, list: string, index: number, ctx: ItemContext
   const asRead = (read.asRead[list] as Json[])[read.origin?.get(list)?.[index] ?? index]
   if (!isJsonObject(asRead)) return false
   const residue = asResidue(isJsonObject(asRead.extensions) ? asRead.extensions.simpledraw : undefined)
-  return residue !== undefined && fingerprintOf(list, asRead, read.asRead, ctx, residue) === residue.fp
+  return residue !== undefined && fingerprintOf(list, asRead, read, ctx, residue) === residue.fp
 }
 
 // Whether the wall at a place in the repaired document may be flipped: no residue
@@ -1459,7 +1459,8 @@ export function rebuild (read: ReadOfp, options: RebuildOptions = {}): { file: J
   const placeholder: RebuildNotes['ignored'] = []
   const ctx = itemContext(header(read, canvas, { ignored: placeholder, staleGuarded: [] } as unknown as RebuildNotes))
   const unplaced = new Set<JsonObject>()
-  const arranged = arrange(read.doc, flippable(read, ctx), unplaced)
+  read.fileIds = ownWallIds(read.doc, repairs.later)
+  const arranged = arrange(read.doc, flippable(read, ctx), i => appliesAt(read, 'walls', i, ctx), unplaced)
   if (repairedId === undefined && arranged.bounds !== undefined) {
     const c = contentCanvas(arranged.bounds)
     Object.assign(canvas, { width: c.width, height: c.height, move: c.move, clamped: c.clamped })
@@ -1478,7 +1479,7 @@ export function rebuild (read: ReadOfp, options: RebuildOptions = {}): { file: J
     attachmentsRemoved: [],
     textsMoved: [],
     sizesFixed: [],
-    notConverted: unlandedOfpElements(read.doc),
+    notConverted: [],
     rotationsTooLarge: [],
     treadsClamped: [],
     order: [],
@@ -1495,6 +1496,10 @@ export function rebuild (read: ReadOfp, options: RebuildOptions = {}): { file: J
   const data = file.data as JsonObject
 
   const rebuilt = rebuildElements(read, file, undefined, { ...options, arranged, unplaced })
+  // The joins are made: each wall takes back the id the file gives it, by which OFP's
+  // drawing order ranks it and the notes name it.
+  for (const [w, id] of read.fileIds) w.id = id
+  notes.notConverted = unlandedOfpElements(read.doc)
   notes.lines = rebuilt.lines
   if (canvas.clamped) {
     for (const b of beyond(arranged.drawn, canvas.width, canvas.height, canvas.move)) {

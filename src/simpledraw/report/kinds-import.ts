@@ -192,6 +192,8 @@ export const IMPORT_KINDS: readonly ImportKind[] = [
   element('level-names', C, 'level name added as text', 'level names added as text'),
   element('beyond-canvas', C, 'element lies beyond SimpleDraw\'s largest canvas; it still loads', 'elements lie beyond SimpleDraw\'s largest canvas; they still load'),
   element('corner-joined', C, 'wall corner joined by moving its ends', 'wall corners joined by moving their ends'),
+  // Counts corners, and lists the later wall of each once.
+  element('corner-unstated', C, 'wall corner joined, where two wall ends meet and the file states no connection', 'wall corners joined, where two wall ends meet and the file states no connection'),
   element('corner-too-far', C, 'wall corner too far apart to join', 'wall corners too far apart to join'),
   element('corner-too-short', C, 'wall too short to join at a corner, left unjoined', 'walls too short to join at a corner, left unjoined'),
   // Counts places, and lists each wall with an end at one once.

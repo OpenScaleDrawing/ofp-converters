@@ -48,7 +48,10 @@
       "/x": 0,
       "/y": 0,
       "/content": "Bedroom",
-      "/fontSize": 0.3
+      "/fontSize": {
+        "approx": 0.11731828962053571,
+        "tol": 1e-9
+      }
     }
   },
   "move": [

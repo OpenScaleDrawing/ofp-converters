@@ -2,7 +2,7 @@
   "repairs": [],
   "dropped": [],
   "values": {
-    "p---yvaQRGXp": {
+    "p-zHPWPxAfMP": {
       "/x": {
         "approx": -3.3,
         "tol": 0.0001
@@ -11,22 +11,6 @@
         "approx": -6.8,
         "tol": 0.0001
       }
-    },
-    "p-VyWDRrIUBO": {
-      "/x": {
-        "approx": -3.3,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -0.7,
-        "tol": 0.0001
-      }
-    },
-    "l-QUWUX0ESwT": {
-      "/start": "p---yvaQRGXp",
-      "/end": "p-VyWDRrIUBO",
-      "/lineType": "internalWall",
-      "/outsideWidth": 0.15
     },
     "p-0Ug8oD9Xsq": {
       "/x": {
@@ -37,6 +21,12 @@
         "approx": -0.7,
         "tol": 0.0001
       }
+    },
+    "l-QUWUX0ESwT": {
+      "/start": "p-zHPWPxAfMP",
+      "/end": "p-0Ug8oD9Xsq",
+      "/lineType": "internalWall",
+      "/outsideWidth": 0.15
     },
     "p-1OglXNpPos": {
       "/x": {
@@ -82,17 +72,7 @@
       "/lineType": "internalWall",
       "/outsideWidth": 0.15
     },
-    "p-UFJwjD_RAv": {
-      "/x": {
-        "approx": -0.58,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": 5.58,
-        "tol": 0.0001
-      }
-    },
-    "p-opZLIPGpdw": {
+    "p-iI4bmEXC4w": {
       "/x": {
         "approx": 3.22,
         "tol": 0.0001
@@ -103,20 +83,10 @@
       }
     },
     "l-N4fJj8MSl8": {
-      "/start": "p-UFJwjD_RAv",
-      "/end": "p-opZLIPGpdw",
+      "/start": "p-XKtgtmx4wJ",
+      "/end": "p-iI4bmEXC4w",
       "/lineType": "internalWall",
       "/outsideWidth": 0.15
-    },
-    "p-iI4bmEXC4w": {
-      "/x": {
-        "approx": 3.22,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": 5.58,
-        "tol": 0.0001
-      }
     },
     "p-0965fx0GVS": {
       "/x": {
@@ -134,28 +104,8 @@
       "/lineType": "internalWall",
       "/outsideWidth": 0.15
     },
-    "p-VVLK_h1Hgd": {
-      "/x": {
-        "approx": 3.22,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -6.8,
-        "tol": 0.0001
-      }
-    },
-    "p-zHPWPxAfMP": {
-      "/x": {
-        "approx": -3.3,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -6.8,
-        "tol": 0.0001
-      }
-    },
     "l-aZEIRiADvs": {
-      "/start": "p-VVLK_h1Hgd",
+      "/start": "p-0965fx0GVS",
       "/end": "p-zHPWPxAfMP",
       "/lineType": "internalWall",
       "/outsideWidth": 0.15
@@ -268,7 +218,7 @@
       "/outsideWidth": 0.06,
       "/insideWidth": 0.06
     },
-    "p-rfNK7hFjy2": {
+    "p-vHtxMQX7UJ": {
       "/x": {
         "approx": -3.3,
         "tol": 0.0001
@@ -278,18 +228,8 @@
         "tol": 0.0001
       }
     },
-    "p-vHtxMQX7UJ": {
-      "/x": {
-        "approx": -0.45,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -2.5,
-        "tol": 0.0001
-      }
-    },
     "l-2jsdh3F_9Z": {
-      "/start": "p-rfNK7hFjy2",
+      "/start": "p-o4WwLnecx1",
       "/end": "p-vHtxMQX7UJ",
       "/lineType": "internalWall",
       "/outsideWidth": 0.06,
@@ -298,7 +238,7 @@
     "li-s3xy3QVFNL": {
       "/itemType": "door",
       "/line": "l-QUWUX0ESwT",
-      "/anchorPoint": "p---yvaQRGXp",
+      "/anchorPoint": "p-zHPWPxAfMP",
       "/position": 5.03,
       "/width": 0.8,
       "/itemAttributes/width": 0.8,
@@ -368,12 +308,12 @@
     "li-1ish4fVMPv": {
       "/itemType": "door",
       "/line": "l-2jsdh3F_9Z",
-      "/anchorPoint": "p-rfNK7hFjy2",
+      "/anchorPoint": "p-vHtxMQX7UJ",
       "/position": 1.36,
       "/width": 0.7,
       "/itemAttributes/width": 0.7,
       "/itemAttributes/hinge": "left",
-      "/itemAttributes/opening": "inward",
+      "/itemAttributes/opening": "outward",
       "/itemAttributes/offset": {
         "approx": 0.09,
         "tol": 0.0001
@@ -382,7 +322,7 @@
     "li-I8LPppEWRY": {
       "/itemType": "door",
       "/line": "l-N4fJj8MSl8",
-      "/anchorPoint": "p-UFJwjD_RAv",
+      "/anchorPoint": "p-XKtgtmx4wJ",
       "/position": 1.87,
       "/width": 2.6,
       "/itemAttributes/width": 2.6,
@@ -401,7 +341,7 @@
     "li-IEGs9Cw2_U": {
       "/itemType": "window",
       "/line": "l-aZEIRiADvs",
-      "/anchorPoint": "p-VVLK_h1Hgd",
+      "/anchorPoint": "p-0965fx0GVS",
       "/position": 4.82,
       "/width": 1.6,
       "/itemAttributes/width": 1.6,
@@ -415,7 +355,7 @@
     "li-xXeRxDlSLh": {
       "/itemType": "window",
       "/line": "l-aZEIRiADvs",
-      "/anchorPoint": "p-VVLK_h1Hgd",
+      "/anchorPoint": "p-0965fx0GVS",
       "/position": 1.94,
       "/width": 1.7,
       "/itemAttributes/width": 1.7,
@@ -436,7 +376,10 @@
         "approx": 2.2,
         "tol": 0.0001
       },
-      "/fontSize": 0.3,
+      "/fontSize": {
+        "approx": 0.115814208984375,
+        "tol": 1e-9
+      },
       "/color": "#000000"
     },
     "t-XRH8JD_V6p": {
@@ -449,7 +392,10 @@
         "approx": -4.8,
         "tol": 0.0001
       },
-      "/fontSize": 0.3,
+      "/fontSize": {
+        "approx": 0.12400309244791669,
+        "tol": 1e-9
+      },
       "/color": "#000000"
     },
     "t-02QBwGYlUa": {
@@ -462,7 +408,10 @@
         "approx": -5.4,
         "tol": 0.0001
       },
-      "/fontSize": 0.3,
+      "/fontSize": {
+        "approx": 0.11815388997395834,
+        "tol": 1e-9
+      },
       "/color": "#000000"
     },
     "t-FCGl4oNa-S": {
@@ -475,7 +424,10 @@
         "approx": -1.6,
         "tol": 0.0001
       },
-      "/fontSize": 0.3,
+      "/fontSize": {
+        "approx": 0.1210784912109375,
+        "tol": 1e-9
+      },
       "/color": "#000000"
     },
     "t-khtrV4uNNN": {
@@ -488,7 +440,10 @@
         "approx": -1.6,
         "tol": 0.0001
       },
-      "/fontSize": 0.3,
+      "/fontSize": {
+        "approx": 0.12400309244791669,
+        "tol": 1e-9
+      },
       "/color": "#000000"
     },
     "t-UtNuChuWrV": {
@@ -501,7 +456,10 @@
         "approx": -3.2,
         "tol": 0.0001
       },
-      "/fontSize": 0.3,
+      "/fontSize": {
+        "approx": 0.12400309244791669,
+        "tol": 1e-9
+      },
       "/color": "#000000"
     },
     "i-mvExwCVbVs": {
@@ -1406,5 +1364,5 @@
     9,
     16
   ],
-  "report": "\nRepaired\n  Nothing.\n\nLost\n  6 room uses\n      r-living\n      r-kok\n      r-sovrum\n      r-hall\n      r-bad\n      r-klk\n  The file's metadata other than its name and description (generator)\n\nChanged to fit SimpleDraw\n  Drawing moved by (-3.3, -6.8) to centre it on SimpleDraw's canvas\n  1 opening whose leaves were clamped\n      win-balcony\n  5 items with no SimpleDraw type, drawn as labelled outlines\n      i-liv-rug1\n      i-liv-rug2\n      i-liv-plant\n      i-kok-chair1\n      i-kok-chair2\n  2 kitchen units with no worktop in the file, given SimpleDraw's worktop\n      i-kok-cab\n      i-kok-sink\n  2 elements drawn in a different order where they overlap\n      w-north\n      a-balkong\n  6 rooms written as texts\n      r-living\n      r-kok\n      r-sovrum\n      r-hall\n      r-bad\n      r-klk\n  1 area written as a shape\n      a-balkong\n"
+  "report": "\nRepaired\n  Nothing.\n\nLost\n  6 room uses\n      r-living\n      r-kok\n      r-sovrum\n      r-hall\n      r-bad\n      r-klk\n  The file's metadata other than its name and description (generator)\n\nChanged to fit SimpleDraw\n  Drawing moved by (-3.3, -6.8) to centre it on SimpleDraw's canvas\n  6 wall corners joined, where two wall ends meet and the file states no connection\n      w-hall-living\n      w-north\n      w-east\n      w-south\n      w-kok-north\n  1 opening whose leaves were clamped\n      win-balcony\n  5 items with no SimpleDraw type, drawn as labelled outlines\n      i-liv-rug1\n      i-liv-rug2\n      i-liv-plant\n      i-kok-chair1\n      i-kok-chair2\n  2 kitchen units with no worktop in the file, given SimpleDraw's worktop\n      i-kok-cab\n      i-kok-sink\n  2 elements drawn in a different order where they overlap\n      w-north\n      a-balkong\n  6 rooms written as texts\n      r-living\n      r-kok\n      r-sovrum\n      r-hall\n      r-bad\n      r-klk\n  1 area written as a shape\n      a-balkong\n"
 }

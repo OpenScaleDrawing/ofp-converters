@@ -933,7 +933,10 @@
         "approx": 2.259,
         "tol": 0.0001
       },
-      "/fontSize": 0.3,
+      "/fontSize": {
+        "approx": 0.11481148856026788,
+        "tol": 1e-9
+      },
       "/color": "#000000"
     },
     "t-bQxycUddo3": {
@@ -946,7 +949,10 @@
         "approx": -0.546,
         "tol": 0.0001
       },
-      "/fontSize": 0.3,
+      "/fontSize": {
+        "approx": 0.11351486732219829,
+        "tol": 1e-9
+      },
       "/color": "#000000"
     },
     "t-qDwFhJz3ot": {
@@ -959,7 +965,10 @@
         "approx": -1.404,
         "tol": 0.0001
       },
-      "/fontSize": 0.3,
+      "/fontSize": {
+        "approx": 0.11815388997395834,
+        "tol": 1e-9
+      },
       "/color": "#000000"
     },
     "t-vr9agITlBj": {
@@ -972,7 +981,10 @@
         "approx": -3.846,
         "tol": 0.0001
       },
-      "/fontSize": 0.3,
+      "/fontSize": {
+        "approx": 0.11464436848958333,
+        "tol": 1e-9
+      },
       "/color": "#000000"
     },
     "t-HzdoPEP2vj": {
@@ -985,7 +997,10 @@
         "approx": -6.981,
         "tol": 0.0001
       },
-      "/fontSize": 0.3,
+      "/fontSize": {
+        "approx": 0.11669158935546875,
+        "tol": 1e-9
+      },
       "/color": "#000000"
     },
     "t-WYuoWnIwUM": {
@@ -998,7 +1013,10 @@
         "approx": -5.661,
         "tol": 0.0001
       },
-      "/fontSize": 0.3,
+      "/fontSize": {
+        "approx": 0.11669158935546875,
+        "tol": 1e-9
+      },
       "/color": "#000000"
     },
     "t-M3pYopf1O_": {
@@ -1011,7 +1029,10 @@
         "approx": -5.496,
         "tol": 0.0001
       },
-      "/fontSize": 0.3,
+      "/fontSize": {
+        "approx": 0.11815388997395834,
+        "tol": 1e-9
+      },
       "/color": "#000000"
     },
     "i-znnN6IViUj": {

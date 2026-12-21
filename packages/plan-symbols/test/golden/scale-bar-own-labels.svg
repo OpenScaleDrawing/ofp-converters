@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="261.54" height="53.4" viewBox="-0.6091 -0.1125 1.3077 0.267">
+<g transform="scale(1,-1)">
+<g>
+<path d="M -0.5 -0.0125 L 0.5 -0.0125 L 0.5 0.0125 L -0.5 0.0125 Z" stroke="none" fill="#ffffff" fill-rule="evenodd"/>
+<path d="M -0.5 -0.0125 L 0 -0.0125 L 0 0.0125 L -0.5 0.0125 Z" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<path d="M -0.4994 -0.0119 L 0.4994 -0.0119 L 0.4994 0.0119 L -0.4994 0.0119 Z" stroke="#000000" stroke-width="0.0013" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<text transform="translate(-0.5 -0.0395) scale(1,-1) rotate(0) translate(0 0.009)" font-size="0.03" text-anchor="middle" fill="#000000">0</text>
+<text transform="translate(0 -0.0395) scale(1,-1) rotate(0) translate(0 0.009)" font-size="0.03" text-anchor="middle" fill="#000000">half</text>
+<text transform="translate(0.5 -0.0395) scale(1,-1) rotate(0) translate(0 0.009)" font-size="0.03" text-anchor="middle" fill="#000000">one metre</text>
+</g>
+</g>
+</svg>

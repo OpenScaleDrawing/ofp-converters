@@ -8,6 +8,12 @@
   "arrange/corner-too-short": {
     "from": 13
   },
+  "arrange/far-coordinates": {
+    "from": 15
+  },
+  "arrange/first-of-two-ids": {
+    "from": 15
+  },
   "arrange/flip-rewrites": {
     "from": 13
   },
@@ -44,6 +50,9 @@
   "arrange/openings-in-drawing-order": {
     "from": 13
   },
+  "arrange/repeated-wall-id": {
+    "from": 15
+  },
   "arrange/stair-above-floor-no-rise": {
     "from": 13
   },
@@ -76,6 +85,21 @@
   },
   "arrange/t-too-short": {
     "from": 13
+  },
+  "arrange/unstated-corner-of-simpledraw": {
+    "from": 15
+  },
+  "arrange/unstated-corner-square": {
+    "from": 15
+  },
+  "arrange/unstated-corners": {
+    "from": 15
+  },
+  "arrange/unstated-corners-scaling": {
+    "from": 15
+  },
+  "arrange/wall-id-reads-scaling": {
+    "from": 15
   },
   "arrange/whole-import-scaling": {
     "from": 13,
@@ -221,6 +245,9 @@
   },
   "export/free-points": {
     "from": 4
+  },
+  "export/id-lookups-scaling": {
+    "from": 15
   },
   "export/join-lookups-scaling": {
     "from": 15
@@ -2900,7 +2927,13 @@
       "test/fixtures/import/zero-length-wall/oracle.json"
     ]
   },
+  "input/not-finite-refused": {
+    "from": 15
+  },
   "input/not-json-refused": {
+    "from": 15
+  },
+  "input/too-deep-refused": {
     "from": 15
   },
   "items/default-heights": {
@@ -5014,6 +5047,9 @@
   },
   "texts/attached-item-moved": {
     "from": 9
+  },
+  "texts/room-name-size": {
+    "from": 15
   },
   "tokens/units/cm": {
     "from": 9

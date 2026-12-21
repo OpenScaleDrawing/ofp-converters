@@ -108,7 +108,8 @@ its report says what); 1 refused or failed; 2 a mistake in the command.
 This version does not read `.zip` files ("Download all my data" bundles and OFP
 packages) or images (`--images`); both are refused. Nor does it convert a file of
 more than 50,000 elements, either way, or an OFP file with a polygon of more than
-5,000 points: it is refused, with a report saying so.
+5,000 points, or a file whose values nest more than 256 deep: it is refused, with a
+report saying so.
 
 ## Development
 

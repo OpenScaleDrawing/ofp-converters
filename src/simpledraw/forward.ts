@@ -315,7 +315,7 @@ function endsMovedAtHeld (converted: readonly Converted[], converting: ReadonlyS
   for (const c of converted) {
     if (c.list !== 'walls') continue
     const id = c.core.id as string
-    const sd = joins.body(id)
+    const sd = joins.body(id, { apart: true })
     const ofp = joined.get(id)
     if (sd === undefined || ofp === undefined) continue
     let outline = false

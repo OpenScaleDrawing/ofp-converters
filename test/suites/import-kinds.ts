@@ -85,9 +85,11 @@ export default function suite (): Case[] {
             { id: 'r3', point: [5, 6] }
           ]
         }), 'three rooms')
-        const text = (content: string, x: number, y: number, id: string): JsonObject => ({ id, type: 'text', x, y, draft: false, content, fontSize: 0.3, angle: 0, color: '#000000' })
-        same('a named room', r.byId.get(hash('t', 'r1')), text('Kitchen', 1, 2, hash('t', 'r1')))
-        same('a room with a use only', r.byId.get(hash('t', 'r2')), text('study', 3, 4, hash('t', 'r2')))
+        // Drawn at an em of 0.2 m: 0.2 × (1.6L + 0.5) / (42 / 23.583984375 × 1.6L), for
+        // 7 letters and for 5.
+        const text = (content: string, fontSize: number, x: number, y: number, id: string): JsonObject => ({ id, type: 'text', x, y, draft: false, content, fontSize, angle: 0, color: '#000000' })
+        same('a named room', r.byId.get(hash('t', 'r1')), text('Kitchen', 0.11731828962053571, 1, 2, hash('t', 'r1')))
+        same('a room with a use only', r.byId.get(hash('t', 'r2')), text('study', 0.11932373046875001, 3, 4, hash('t', 'r2')))
         check(!r.byId.has(hash('t', 'r3')), 'a room with neither a name nor a use wrote a text')
         same('rooms written as texts', r.lines.get('room-text'), ['r1', 'r2'])
         same('room uses', r.lines.get('room-use'), ['r1', 'r2'])

@@ -92,8 +92,11 @@ export const LOADED_MIN_DISPLAY_VALUE = 0.05
 
 // The gap (m) left between levels laid out side by side.
 export const LEVEL_GAP = 2
-// The size (m) of a level's or a room's label.
+// The `fontSize` of a level's name.
 export const LEVEL_LABEL_SIZE = 0.3
+// The em (m) a room's name is drawn at: OFP gives it no size, and this is the size
+// the svg-renderer package draws one at.
+export const ROOM_NAME_EM = 0.2
 // The size (m) of the text naming the type of an OFP item SimpleDraw has no type
 // for, drawn on the outline that stands in for it.
 export const ITEM_TYPE_LABEL_SIZE = 0.1

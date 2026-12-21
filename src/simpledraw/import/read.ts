@@ -5,9 +5,10 @@
 
 import { NotJsonError, clone, isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
 import { READ_AS_VERSION } from '../../ofp/defaults.ts'
+import type { ElementsById } from '../landed.ts'
 import { readFileResidue, type FileResidue, type IgnoredEntry, type IgnoredPart } from '../file-residue.ts'
 import { GUARDED_KEYS, entryKey, guardFingerprint } from '../sections/envelope.ts'
-import { MAX_ELEMENTS, elementCount, overlargePolygon, tooLarge, tooManyPoints } from '../limits.ts'
+import { MAX_DEPTH, MAX_ELEMENTS, TOO_DEEP, elementCount, overlargePolygon, tooDeep, tooLarge, tooManyPoints } from '../limits.ts'
 import { NOUNS } from '../report/kinds-import.ts'
 
 // Why a file was refused, as the report names it: not JSON, JSON that is not an
@@ -26,26 +27,8 @@ export class OfpRefusedError extends Error {
 
 const BOM = '\uFEFF'
 
-// How deeply the converter reads nested values. Its walks of a file are recursive,
-// and the deepest a floor plan needs is a handful; far deeper, a walk would run out
-// of stack, so such a file is refused before any is made.
-export const MAX_DEPTH = 256
-
-// How deeply a JSON value nests: 1 for a value that holds no other.
-function depthOf (v: Json): number {
-  let deepest = 0
-  const stack: [Json, number][] = [[v, 1]]
-  while (stack.length > 0) {
-    const [x, d] = stack.pop()!
-    if (d > deepest) deepest = d
-    if (Array.isArray(x)) for (const y of x) stack.push([y, d + 1])
-    else if (isJsonObject(x)) for (const y of Object.values(x)) stack.push([y, d + 1])
-  }
-  return deepest
-}
-
 function checkDepth (v: Json): void {
-  if (depthOf(v) > MAX_DEPTH) throw new OfpRefusedError(`the file nests values more than ${MAX_DEPTH} deep`, { kind: 'value', reason: `values nested more than ${MAX_DEPTH} deep` })
+  if (tooDeep(v)) throw new OfpRefusedError(`the file nests values more than ${MAX_DEPTH} deep`, { kind: 'value', reason: TOO_DEEP })
 }
 
 // What a JSON value that is not an object is, in words.
@@ -69,8 +52,10 @@ export function parseOfp (input: string | Uint8Array): JsonObject {
 }
 
 export interface ReadOfp {
-  // The file as read.
+  // The file as read, which nothing changes.
   asRead: JsonObject
+  // Its elements by id, made when first asked for.
+  asReadById?: ElementsById
   // The working copy, its version rewritten to the one it is read as.
   doc: JsonObject
   // The version the file declares, when it is not the one it is read as.
@@ -90,6 +75,9 @@ export interface ReadOfp {
   // Once repaired: the later elements with an id already used, as the working copy
   // holds them. OFP gives each a new id.
   later?: ReadonlySet<JsonObject>
+  // Once the later walls among those have ids of their own in the working copy
+  // (`ownWallIds`): the id the file gives each.
+  fileIds?: ReadonlyMap<JsonObject, string>
 }
 
 // A parsed document given as the input, copied; what JSON cannot hold refuses it.

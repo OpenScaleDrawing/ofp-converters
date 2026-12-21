@@ -679,10 +679,10 @@
   },
   "test/fixtures/import/manifest.json": {
     "reviewed": {
-      "sha256": "40381fb484d86633cd61261ec4986e6e09756cede98d8b20c4e78306ad744bc1",
+      "sha256": "2bb4ad805135466f8d3215d92a274433e3a1e0874b857330cf286bb233f89223",
       "by": "review-pass",
-      "date": "2026-12-19",
-      "note": "after the freeze of 48 import fixtures: additions only (their expected.json and expected.loss-report.txt), every earlier entry unchanged since the review-pass record at 665fa03c; the frozen files themselves are reviewed and loaded at sitting 1"
+      "date": "2026-12-21",
+      "note": "24 entries changed since the previous record (room text size; corners joined where two wall ends meet with no connection stated); a review pass checked all 422 hashes against their files. The fixtures themselves have not been reviewed by the project owner"
     }
   }
 }

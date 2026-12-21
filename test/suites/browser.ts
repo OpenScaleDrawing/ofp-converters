@@ -167,6 +167,20 @@ function walls (specs: readonly WallSpec[], points: Record<string, [number, numb
   return header({ data: { points: pts, lines } })
 }
 
+// The same drawing with each wall's ends on points of its own, at the same places.
+function unshared (drawing: JsonObject): JsonObject {
+  const data = drawing.data as { points: JsonObject[], lines: JsonObject[] }
+  const at = new Map(data.points.map(p => [p.id as string, p]))
+  const points: JsonObject[] = []
+  const own = (id: Json, line: number, end: string): string => {
+    const p = { ...at.get(id as string)!, id: `p-${end}${String(line).padStart(7, '0')}` }
+    points.push(p)
+    return p.id
+  }
+  const lines = data.lines.map((l, i) => ({ ...l, start: own(l.start, i, 'S'), end: own(l.end, i, 'E') }))
+  return { ...drawing, data: { points, lines } }
+}
+
 // What a best-effort export of a drawing lists under the two keys for what changed.
 function changedListed (r: Converted): string[] {
   const by = keptByKey(r)
@@ -610,6 +624,24 @@ export default function suite (_s: SuiteContext): Case[] {
           const listed = changedListed(r)
           if (listed.length > 0) problems.push(`${what}: listed ${show(listed)}`)
           c.count(1)
+        }
+        // Two ends at one place that share no point are cut as a shared point's are, so
+        // the converted wall and its dimensions are listed as for a shared point,
+        // whichever way the walls run and in either order.
+        const dims = { showPrimaryLength: 'always', showSecondaryLength: 'always' }
+        const pairs: [string, [number, number], [number, number]][] = [['head to tail', [5, 0], [5, 5]], ['head to head', [5, 5], [5, 0]]]
+        for (const [what, from, to] of pairs) {
+          for (const heldFirst of [false, true]) {
+            const kept = { id: 'l-HeldWall01', from, to, left: 0.1, right: 0.1, held: true }
+            const conv = { id: 'l-Converted1', from: [0, 0] as [number, number], to: [5, 0] as [number, number], left: 0.1, right: 0.1, extra: dims }
+            const input = walls(heldFirst ? [kept, conv] : [conv, kept])
+            const apart = unshared(input)
+            check(joinsHeld(apart), `${what}, no shared point: SimpleDraw does not join the two walls`)
+            const [together, separate] = [input, apart].map(x => changedListed(bestEffort(x, what)))
+            check(together.length > 0, `${what}, a shared point: nothing was listed`)
+            if (show(separate) !== show(together)) problems.push(`${what}, ${heldFirst ? 'held first' : 'held last'}, no shared point: listed ${show(separate)}, not ${show(together)}`)
+            c.count(1)
+          }
         }
         // A centre-line track at a dropped corner measures the reference line, which
         // does not move: never listed as changed, though the wall's corner is.

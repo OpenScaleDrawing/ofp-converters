@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="195.0656" height="351.7702" viewBox="-0.178 -0.4674 0.4877 0.8794">
+<g transform="scale(1,-1)">
+<g>
+<path d="M 0 0.234 L -0.078 0.0624 L 0.078 0.0624 Z" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<path d="M 0 -0.312 L 0 0.0624" stroke="#000000" stroke-width="0.0104" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<text transform="translate(0 0.3198) scale(1,-1) rotate(0) translate(0 0.0286)" font-size="0.0953" text-anchor="middle" fill="#000000">N</text>
+<text transform="translate(0.1716 -0.1716) scale(1,-1) rotate(0) translate(0 0.0374)" font-size="0.1248" text-anchor="middle" fill="#000000">?</text>
+</g>
+</g>
+</svg>

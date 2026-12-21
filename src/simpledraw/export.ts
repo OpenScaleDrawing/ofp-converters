@@ -28,7 +28,7 @@ import { fingerprint, type ElementKind } from './fingerprint.ts'
 import { forward, type Forward } from './forward.ts'
 import { isEmpty, residueEntries, type ById } from './residue.ts'
 import { ApplyError, type Entries } from '../util/diff.ts'
-import { unlandedSimpleDrawKinds } from './landed.ts'
+import { elementsById, unlandedSimpleDrawKinds } from './landed.ts'
 import { ARRAY_OF_TYPE, ELEMENT_ARRAYS, IdRefusedError, LoadRefusedError, RefusedError, SizeRefusedError, TypeRefusedError, ValueRefusedError, loadSimpleDraw, parseSimpleDraw, type Removed, type Repair } from './load.ts'
 import { canvasFromView, forwardHeader, headerColours, headerEntries, headerListed, rebuildHeader } from './sections/envelope.ts'
 import { ReportError, elementEntries, exportReport, fileLevelEntries, refusedExportReport, type ExportRefusal, type Listed } from './report/build.ts'
@@ -233,6 +233,7 @@ export function residues (fw: Forward, header: JsonObject, target: JsonObject, v
     return el
   })
   const bare: JsonObject = { openfloorplan: READ_AS_VERSION, ...clone(header), ...clone(lists) }
+  const bareById = elementsById(bare)
   const names = new Map(fw.converted.filter(c => c.names !== undefined).map(c => [c.core.id as string, c.names!]))
   const ctx = openingContext(target)
   const ictx = itemContext(target)
@@ -289,7 +290,7 @@ export function residues (fw: Forward, header: JsonObject, target: JsonObject, v
     try {
       const target = c.list === 'labels' && c.core.attachment === undefined ? attachmentTargetOf({ fp: '', set: e.set }, id) : undefined
       const stair = target === undefined ? undefined : { target, namesOf: (st: JsonObject) => names.get(st.id as string) ?? [] }
-      fp = fingerprint(ELEMENT_DEFS[c.list] as ElementKind, c.core, readsOf(c.list, c.core, bare, ictx, stair))
+      fp = fingerprint(ELEMENT_DEFS[c.list] as ElementKind, c.core, readsOf(c.list, c.core, bare, ictx, stair, bareById))
     } catch (err) {
       // Kept only as evidence of what SimpleDraw draws: an element too large to
       // fingerprint goes without, read back as another tool's.

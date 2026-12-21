@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="-0.4 -0.4 0.8 0.8">
+<g transform="scale(1,-1)">
+<g>
+<path d="M -0.3 -0.3 L 0.3 -0.3 L 0.3 0.3 L -0.3 0.3 Z" stroke="#000000" stroke-width="0.01" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M 0.144 -0.152 L 0.144 0.152 A 0.016 0.016 0 0 1 0.128 0.168 L -0.128 0.168 A 0.016 0.016 0 0 1 -0.144 0.152 L -0.144 -0.152 A 0.016 0.016 0 0 1 -0.128 -0.168 L 0.128 -0.168 A 0.016 0.016 0 0 1 0.144 -0.152 Z" stroke="#000000" stroke-width="0.016" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<circle cx="0.048" cy="0.12" r="0.016" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<circle cx="0.096" cy="0.12" r="0.016" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<circle cx="0" cy="-0.016" r="0.088" stroke="#000000" stroke-width="0.016" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M -0.032 0.016 C -0.032 -0.016 -0.048 -0.016 -0.048 -0.048" stroke="#000000" stroke-width="0.016" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M 0.008 0.016 C 0.008 -0.016 -0.008 -0.016 -0.008 -0.048" stroke="#000000" stroke-width="0.016" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<path d="M 0.048 0.016 C 0.048 -0.016 0.032 -0.016 0.032 -0.048" stroke="#000000" stroke-width="0.016" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+</g>
+</g>
+</svg>

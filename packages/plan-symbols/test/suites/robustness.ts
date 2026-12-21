@@ -6,10 +6,12 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { drawDoor, drawOfpOpening, drawOfpStair, drawStair, drawWindow, NOTE_CODES, writeSvgDocument, writeSvgFragment } from '../../src/index.ts'
+import { drawDoor, drawOfpCompass, drawOfpItem, drawOfpOpening, drawOfpScaleBar, drawOfpStair, drawStair, drawWindow, formatScaleBarLabels, NOTE_CODES, writeSvgDocument, writeSvgFragment } from '../../src/index.ts'
 import type { DashName, OfpStairSegment, PartName, Primitive, StairDrawing, SymbolDrawing } from '../../src/index.ts'
 import { noSafetyNet, rng } from '../lib/check.ts'
 import { coincidences, describeCoincidence } from '../lib/coincidence.ts'
+import { ITEM_TYPES } from '../../src/ofp/items.ts'
+import { MAX_LENGTH } from '../../src/guard.ts'
 
 const CALLS = 2000
 
@@ -75,6 +77,98 @@ test('drawOfpOpening: revolving doors 0.03 and 0.06 wide, and the largest inputs
   checkDrawing(gate, 'the widest railing gate')
   assert.deepEqual(gate.notes.map(n => n.code), ['invalid-value', 'count-capped'])
   assert.ok(gate.primitives.length > 19_000)
+})
+
+test('drawOfpCompass: 2,000 seeded random calls', () => {
+  const { pick, chance } = picker(17)
+  for (let i = 0; i < CALLS; i++) {
+    const wild = (sane: () => unknown, p = 0.1): unknown => chance(p) ? pick(WILD) : sane()
+    let input: unknown = {
+      size: chance(0.02) ? pick([1e6, 1e12, 1e-300]) : wild(() => pick([0.05, 0.3, 0.8, 2, 12])),
+      symbol: chance(0.6) ? pick(['rose', 'arrow', 'star', 3, null]) : undefined,
+      northAngle: chance(0.9) ? wild(() => pick([0, 30, 90, 359.9, 360, -45, 1e9, -1e-300, null])) : undefined
+    }
+    if (chance(0.01)) input = pick([undefined, null, 3, 'rose', []])
+    const paint = chance(0.3)
+      ? { fill: pick([null, '#123456', 4]), background: pick([null, '#eeeeee', undefined]), width: pick([0.005, 0.02, -1, Number.NaN, 1e9]), side: pick(['inside', 'outside', 'middle', undefined]), dash: pick(['dashed', 'wavy', undefined]) }
+      : undefined
+    checkDrawing(drawOfpCompass(input as never, paint as never), `call ${i}: ${JSON.stringify(input)}`)
+  }
+})
+
+test('drawOfpItem: 2,000 seeded random calls, inside the rectangle whenever a symbol is drawn', () => {
+  const { pick, chance } = picker(23)
+  const SIZES = [1e-12, 1e-5, 0.02, 0.05, 0.2, 0.3, 0.45, 0.6, 0.9, 1.4, 2, 3, 12]
+  const seen = new Set<unknown>()
+  for (let i = 0; i < CALLS; i++) {
+    const wild = (sane: () => unknown, p = 0.08): unknown => chance(p) ? pick(WILD) : sane()
+    const size = (): unknown => chance(0.02) ? pick([MAX_LENGTH, 2 * MAX_LENGTH, 1e12, 1e-300]) : wild(() => pick(SIZES))
+    let input: unknown = {
+      type: chance(0.9) ? pick(ITEM_TYPES) : pick(['hotTub', '', 3, null, undefined]),
+      width: size(),
+      depth: size()
+    }
+    if (chance(0.01)) input = pick([undefined, null, 3, 'bed', []])
+    const paint = chance(0.4)
+      ? { width: pick([0.005, 0.01, 0.02, 0.03, -1, Number.NaN, 1e9, undefined]), side: pick(['inside', 'centered', 'outside', 'middle', 3, undefined]), dash: pick(['dashed', 'wavy', undefined]), fill: pick([null, '#123456', undefined]) }
+      : undefined
+    const label = `call ${i}: ${JSON.stringify(input)} ${JSON.stringify(paint)}`
+    seen.add((input as { type?: unknown } | null)?.type)
+    const d = drawOfpItem(input as never, paint as never)
+    checkDrawing(d, label)
+    const x = input as { width?: unknown, depth?: unknown } | null
+    if (d.bounds !== null && typeof x?.width === 'number' && typeof x.depth === 'number') {
+      const w = Math.min(x.width, MAX_LENGTH)
+      const depth = Math.min(x.depth, MAX_LENGTH)
+      const tol = 1e-9 * Math.max(1, w, depth)
+      const b = d.bounds
+      assert.ok(b.minX >= -w / 2 - tol && b.maxX <= w / 2 + tol && b.minY >= -depth / 2 - tol && b.maxY <= depth / 2 + tol, `${label}: outside its rectangle`)
+    }
+  }
+  assert.deepEqual(ITEM_TYPES.filter(t => !seen.has(t)), [], 'every item type is drawn')
+})
+
+const UNIT_VALUES: readonly unknown[] = ['m', 'cm', 'mm', 'ft', 'in', 'ftIn', 'yd', '', 3, null]
+
+test('drawOfpScaleBar: 2,000 seeded random calls', () => {
+  const { pick, chance, random } = picker(18)
+  for (let i = 0; i < CALLS; i++) {
+    const wild = (sane: () => unknown, p = 0.1): unknown => chance(p) ? pick(WILD) : sane()
+    const divisions = chance(0.02) ? pick([1e9, 1000, 5000]) : chance(0.8) ? wild(() => pick([1, 2, 3, 4, 5, 10, 21, 100, 2.5, 0.3])) : undefined
+    let input: unknown = {
+      length: chance(0.02) ? pick([1e6, 1e12, 1e-300, 5e-7]) : wild(() => pick([0.01, 0.3, 1, 2, 3.048, 10, 100])),
+      divisions,
+      units: chance(0.6) ? pick(UNIT_VALUES) : undefined,
+      displayUnits: chance(0.4) ? pick(UNIT_VALUES) : undefined,
+      labels: chance(0.2)
+        ? pick([undefined, 'x', [1, 2], Array.from({ length: Math.floor(random() * 6) }, (_, k) => `L${k}`), Array.from({ length: chance(0.1) ? 100_000 : 5 }, () => 'x')])
+        : undefined
+    }
+    if (chance(0.01)) input = pick([undefined, null, 3, 'bar', []])
+    const paint = chance(0.3)
+      ? { fill: pick([null, '#123456', 4]), background: pick([null, '#eeeeee', undefined]), width: pick([0.005, 0.02, -1, Number.NaN, 1e9]), side: pick(['inside', 'middle', undefined]), dash: pick(['dashed', 'wavy', undefined]) }
+      : undefined
+    const label = `call ${i}: ${String(JSON.stringify(input)).slice(0, 400)}`
+    const d = drawOfpScaleBar(input as never, paint as never)
+    checkDrawing(d, label)
+    assert.ok(d.primitives.filter(p => p.kind === 'text').length <= 1001, `${label}: labels`)
+  }
+})
+
+test('formatScaleBarLabels: 2,000 seeded random calls', () => {
+  const { pick, chance } = picker(19)
+  for (let i = 0; i < CALLS; i++) {
+    const wild = (sane: () => unknown, p = 0.15): unknown => chance(p) ? pick(WILD) : sane()
+    const args = [
+      wild(() => pick([1e-9, 0.01, 0.3, 2, 3.048, 1e5, 1e6, 1e12])),
+      wild(() => pick([1, 2, 3, 4, 20, 21, 1000, 1e9, 2.5])),
+      pick(UNIT_VALUES)
+    ]
+    const label = `call ${i}: ${JSON.stringify(args)}`
+    const out = formatScaleBarLabels(...(args as [number, number, string]))
+    assert.ok(Array.isArray(out.labels) && out.labels.length <= 1001 && out.labels.every(s => typeof s === 'string' && !/NaN|Infinity|undefined/.test(s)), label)
+    assert.ok(out.notes.every(n => NOTE_CODES.includes(n.code) && n.code !== 'internal-error'), `${label}: ${JSON.stringify(out.notes)}`)
+  }
 })
 
 const DOOR_KINDS = ['hinged', 'opening', 'arch', 'pocket', 'slidingFront', 'slidingInOpening', 'bifold', 'verticalSliding', 'doubleActing', 'rollUp', 'revolving']

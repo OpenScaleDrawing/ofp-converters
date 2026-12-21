@@ -16,8 +16,11 @@ import { holds, readOracleValue } from '../lib/oracle-values.ts'
 import { fixtureInput } from './import-repairs.ts'
 import { importOfp, type ImportResult } from '../../src/simpledraw/import/index.ts'
 import { loadCheckProblems } from '../../src/simpledraw/import/loadcheck.ts'
-import { wallEndLookups } from '../../src/simpledraw/import/rebuild.ts'
+import { readOfp } from '../../src/simpledraw/import/read.ts'
+import { readsOf, rebuild, wallEndLookups } from '../../src/simpledraw/import/rebuild.ts'
 import { loadView } from '../../src/simpledraw/load.ts'
+import { fingerprint } from '../../src/simpledraw/fingerprint.ts'
+import { itemContext } from '../../src/simpledraw/sections/items.ts'
 import { canonicalJson } from '../../src/util/jcs.ts'
 import { clone, isJsonObject, jsonEqual, type Json, type JsonObject } from '../../src/util/json.ts'
 
@@ -421,6 +424,253 @@ function joins (): Case[] {
   ]
   return [
     {
+      // Two wall ends that meet with no connection naming either are joined as a
+      // stated corner is: one shared point, twists removed, and one line that counts the
+      // corners and lists the later wall of each, each wall once. b meets a at (4, 0).
+      // A case that is not joined has no such line; where the points are checked too, it
+      // keeps one for each wall.
+      id: 'arrange/unstated-corners',
+      run (c) {
+        const KEY = 'corner-unstated'
+        const meets = (r: ImportResult, a: string, ae: 'start' | 'end', b: string, be: 'start' | 'end'): boolean => element(r, a)[ae] === element(r, b)[be]
+        const counted = (r: ImportResult): number => (r.ok ? r.notes.lines.filter(l => l.key === KEY).reduce((n, l) => n + (l.count ?? 1), 0) : -1)
+        const A = 'l-UnstatedA0'
+        const B = 'l-UnstatedB0'
+        const C = 'l-UnstatedC0'
+        const D = 'l-UnstatedD0'
+        const a = wall(A, [0, 0], [4, 0])
+        const b = wall(B, [4, 0], [4, 3])
+        const joined = (what: string, r: ImportResult, ids: string[], corners = ids.length): void => {
+          check(show(linesNamed(r, KEY)) === show(ids) && counted(r) === corners, `${what}: lines ${show(r.ok ? r.notes.lines : r.reason)}`)
+          c.count(1)
+        }
+        const one = importOfp(box({ walls: [a, b] }))
+        joined('head to tail', one, [B])
+        check(meets(one, A, 'end', B, 'start'), 'head to tail: two points')
+        check(one.reportText.includes('\n  1 wall corner joined, where two wall ends meet and the file states no connection\n      l-UnstatedB0\n'), one.reportText)
+
+        // Head to head: b is flipped, and nothing says it is drawn with a notch.
+        const twist = importOfp(box({ walls: [a, wall(B, [4, 3], [4, 0], { leftWidth: 0.2 })] }))
+        joined('head to head', twist, [B])
+        check(meets(twist, A, 'end', B, 'start') && element(twist, B).outsideWidth === 0.1 && element(twist, B).insideWidth === 0.2, `head to head: b is ${show(element(twist, B))}`)
+        check(linesNamed(twist, 'twist-kept').length === 0, 'head to head: a notch is reported')
+
+        // A closed loop of four: four corners, on three walls.
+        const loop = importOfp(box({ walls: [a, b, wall(C, [4, 3], [0, 3]), wall(D, [0, 3], [0, 0])] }))
+        joined('a loop', loop, [B, C, D], 4)
+        check(loop.reportText.includes('\n  4 wall corners joined, where two wall ends meet and the file states no connection\n      l-UnstatedB0\n      l-UnstatedC0\n      l-UnstatedD0\n'), loop.reportText)
+
+        // Within 1e-6 m, and not beyond.
+        joined('0.9e-6 m apart', importOfp(box({ walls: [a, wall(B, [4.0000009, 0], [4, 3])] })), [B])
+        const off = importOfp(box({ walls: [a, wall(B, [4.000002, 0], [4, 3])] }))
+        joined('2e-6 m apart', off, [])
+        check(!meets(off, A, 'end', B, 'start'), '2e-6 m apart: one point')
+
+        // Three ends at one place, one pair of them stated or none.
+        // Three each within 1e-6 m of the next, but not all of each other, are three too.
+        const third = wall(C, [4, 0], [7, -2])
+        joined('three in a row', importOfp(box({ walls: [a, wall(B, [4.0000008, 0], [4, 3]), wall(C, [4.0000016, 0], [7, -2])] })), [])
+        for (const [what, walls] of [['three ends', [a, b, third]], ['three ends, two stated', [a, { ...b, connections: [{ at: 'start', to: A, toEnd: 'end' }] }, third]]] as [string, JsonObject[]][]) {
+          const r = importOfp(box({ walls }))
+          joined(what, r, [])
+          check(!meets(r, A, 'end', C, 'start') && !meets(r, B, 'start', C, 'start'), `${what}: c shares a point`)
+        }
+
+        // Collinear walls, end to end.
+        const flush = importOfp(box({ walls: [a, wall(B, [4, 0], [8, 0])] }))
+        joined('collinear', flush, [])
+        check(!meets(flush, A, 'end', B, 'start'), 'collinear: one point')
+
+        // Both ends lie on a third wall's line, which SimpleDraw joins each to as a T;
+        // one end, where the third wall is parallel to the other.
+        for (const [what, second, host] of [
+          ['two Ts', wall(B, [4, 0], [6, 2]), wall(C, [4, -3], [4, 3])],
+          ['one T, of b', wall(B, [4, 0], [4, 3]), wall(C, [2, 0.05], [6, 0.05])],
+          ['one T, of a', wall(B, [4, 0], [4, 3]), wall(C, [4.05, -2], [4.05, 2])]
+        ] as [string, JsonObject, JsonObject][]) {
+          const r = importOfp(box({ walls: [a, second, host] }))
+          joined(what, r, [])
+          check(!meets(r, A, 'end', B, 'start'), `${what}: one point`)
+        }
+        // The third wall 0.2 m away is no T: its side there is 0.1 m, the tolerance 0.01.
+        joined('a wall near by', importOfp(box({ walls: [a, b, wall(C, [4.2, -3], [4.2, 3])] })), [B])
+
+        // Either end already connected: a T, a corner elsewhere, or a separator.
+        const far = wall(C, [4.3, 0.3], [8, 3])
+        for (const [what, doc] of [
+          ['a T stated', { walls: [a, { ...b, connections: [{ at: 'start', to: C }] }, wall(C, [4.1, -3], [4.1, 3])] }],
+          ['a T stated on the first wall', { walls: [{ ...a, connections: [{ at: 'end', to: C }] }, b, wall(C, [4.3, -3], [4.3, 3])] }],
+          ['a corner stated by another wall', { walls: [a, b, { ...far, connections: [{ at: 'start', to: B, toEnd: 'start' }] }] }],
+          ['a separator', { walls: [a, b], separators: [{ id: 's1', start: [4, 0], end: [6, -2], connections: [{ at: 'start', to: B, toEnd: 'start' }] }] }]
+        ] as [string, JsonObject][]) joined(what, importOfp(box(doc)), [])
+        // The other end of either being connected changes nothing.
+        joined('the far end connected', importOfp(box({ walls: [a, b, wall(C, [4, 3], [0, 3], { connections: [{ at: 'start', to: B, toEnd: 'end' }] })] })), [B])
+        // A connection to a wall the file does not have is dropped first.
+        joined('a missing wall named', importOfp(box({ walls: [a, { ...b, connections: [{ at: 'start', to: 'gone', toEnd: 'end' }] }] })), [B])
+
+        // A separator at the same place is no wall end, and keeps a point of its own.
+        const sep = importOfp(box({ walls: [a, b], separators: [{ id: 'l-UnstatedS0', start: [4, 0], end: [6, -2] }] }))
+        joined('a separator there', sep, [B])
+        check(meets(sep, A, 'end', B, 'start') && !meets(sep, A, 'end', 'l-UnstatedS0', 'start'), 'a separator shares the corner\'s point')
+
+        // Levels: the same place on another level is another place. A wall that names
+        // no level is on the first.
+        const levels: Json = [{ id: 'g', elevation: 0 }, { id: 'f', elevation: 3 }]
+        joined('two levels', importOfp(box({ levels, walls: [{ ...a, level: 'g' }, { ...b, level: 'f' }] })), [])
+        joined('two levels, a pair on each', importOfp(box({ levels, walls: [a, { ...b, level: 'g' }, wall(C, [0, 0], [4, 0], { level: 'f' }), wall(D, [4, 0], [4, 3], { level: 'f' })] })), [B, D])
+
+        joined('a third wall on another level', importOfp(box({ levels, walls: [a, b, wall(C, [2, 0.05], [6, 0.05], { level: 'f' })] })), [B])
+
+        // The input is not changed.
+        const given = box({ walls: [clone(a), clone(b)] })
+        const before = show(given)
+        importOfp(given)
+        check(show(given) === before, 'the input was changed')
+      }
+    },
+    {
+      // A wall id used twice: references name the first wall with it, but a corner the
+      // file does not state is between the two walls that meet, whichever they are.
+      // The second `a` keeps its id in the report, and what refers to `a` stays with
+      // the first when the second is flipped or its end is moved.
+      id: 'arrange/repeated-wall-id',
+      run (c) {
+        const lineEnds = (r: ImportResult): string[] => {
+          if (!r.ok) fail(`the import failed: ${r.reason}`)
+          return ((r.simpledraw.data as JsonObject).lines as JsonObject[]).map(l => show([l.start, l.end].map(p => inInput(r, element(r, p as string)).map(v => Math.round(v * 1e4) / 1e4 + 0)))).sort()
+        }
+        const points = (r: ImportResult): number => (r.ok ? ((r.simpledraw.data as JsonObject).points as Json[]).length : -1)
+        const keys = (r: ImportResult): string => show(r.ok ? r.notes.lines.map(l => [l.key, l.id, l.count ?? 1]) : r.reason)
+        const cases: [string, JsonObject[], string[], number, [string, string, number][]][] = [
+          // b meets the second a, which lies 0.4 m from the first.
+          ['near the first', [wall('a', [0, 0], [4, 0]), wall('a', [0, 0.4], [4, 0.4]), wall('b', [4, 0.4], [4, 3])],
+            ['[[0,0],[4,0]]', '[[0,0.4],[4,0.4]]', '[[4,0.4],[4,3]]'], 5, [['corner-unstated', 'b', 1]]],
+          // Head to head with the second a, far from the first: b is flipped.
+          ['far from the first', [wall('a', [0, 0], [4, 0]), wall('a', [0, 9], [4, 9]), wall('b', [4, 12], [4, 9])],
+            ['[[0,0],[4,0]]', '[[0,9],[4,9]]', '[[4,9],[4,12]]'], 5, [['corner-unstated', 'b', 1]]],
+          // A third wall already has the id the second a might be given.
+          ['a_2 used', [wall('a', [0, 0], [4, 0]), wall('a_2', [0, 6], [4, 6]), wall('a', [0, 9], [4, 9]), wall('b', [4, 9], [4, 12])],
+            ['[[0,0],[4,0]]', '[[0,6],[4,6]]', '[[0,9],[4,9]]', '[[4,9],[4,12]]'], 7, [['corner-unstated', 'b', 1]]],
+          ['a chain', [wall('a', [0, 0], [4, 0]), wall('a', [4, 0], [4, 3]), wall('b', [4, 3], [0, 3])],
+            ['[[0,0],[4,0]]', '[[4,0],[4,3]]', '[[4,3],[0,3]]'], 4, [['corner-unstated', 'a', 1], ['corner-unstated', 'b', 1]]],
+          // The first a's end is connected; the second's is not.
+          ['the first connected', [wall('a', [0, 0], [4, 0], { connections: [{ at: 'end', to: 'c', toEnd: 'start' }] }), wall('c', [4, 0], [4, -3]), wall('a', [0, 9], [4, 9]), wall('b', [4, 9], [4, 12])],
+            ['[[0,0],[4,0]]', '[[0,9],[4,9]]', '[[4,0],[4,-3]]', '[[4,9],[4,12]]'], 6, [['corner-unstated', 'b', 1]]]
+        ]
+        for (const [what, walls, ends, count, lines] of cases) {
+          const r = importOfp(box({ walls }))
+          check(show(lineEnds(r)) === show([...ends].sort()), `${what}: lines ${show(lineEnds(r))}`)
+          check(points(r) === count, `${what}: ${points(r)} points`)
+          check(keys(r) === show(lines), `${what}: ${keys(r)}`)
+          c.count(1)
+        }
+        // OFP draws walls in the order of their ids: the second a is an a there, before
+        // a1.
+        const crossed = importOfp(box({ walls: [wall('a', [0, 0], [4, 0]), wall('a1', [0, 6], [4, 6]), wall('a', [0, 9], [4, 9], { leftWidth: 0.2 }), wall('Z', [2, 8], [2, 10], { style: { stroke: '#ff0000' } })] }))
+        if (!crossed.ok) fail(`the import failed: ${crossed.reason}`)
+        const heights = ((crossed.simpledraw.data as JsonObject).lines as JsonObject[]).map(l => Math.round(inInput(crossed, element(crossed, l.start as string))[1]))
+        check(show(heights) === show([8, 0, 9, 6]), `drawing order: walls at y ${show(heights)}`)
+        c.count(1)
+        // The second a is flipped (Z, first by id, keeps its direction), then moved
+        // 0.2 m to a corner it states: the door and the dimension on the first stay.
+        const door: JsonObject = { id: 'o', wall: 'a', kind: 'door', position: 1, width: 0.8, height: 2, swingSide: 'left' }
+        const plan = (second: JsonObject): JsonObject => box({ walls: [wall('Z', [8, 9], [4, 9]), wall('a', [0, 0], [4, 0]), second], openings: [door], dimensions: [{ id: 'd', of: { element: 'a', edge: 'left' }, offset: 0.5 }] })
+        const drawn = (r: ImportResult): string => {
+          if (!r.ok) fail(`the import failed: ${r.reason}`)
+          const li = ((r.simpledraw.data as JsonObject).lineItems as JsonObject[])[0]
+          const line = element(r, li.line as string)
+          const tracks = Object.fromEntries(Object.entries(line).filter(([k]) => /primary|secondary|tertiary/i.test(k)))
+          return show([inInput(r, element(r, li.anchorPoint as string)).map(v => Math.round(v * 1e4) / 1e4 + 0), li.position, (li.itemAttributes as JsonObject).opening, tracks])
+        }
+        const still = drawn(importOfp(plan(wall('a', [0, 20], [4, 20]))))
+        check(still.startsWith('[[0,0],1,"outward",'), `the first wall's door and dimension: ${still}`)
+        for (const [what, second] of [
+          ['flipped', wall('a', [4, 12], [4, 9])],
+          ['flipped by a stated corner', wall('a', [4, 12], [4, 9], { connections: [{ at: 'end', to: 'Z', toEnd: 'end' }] })],
+          ['moved', wall('a', [4, 9.2], [4, 12], { connections: [{ at: 'start', to: 'Z', toEnd: 'end' }] })]
+        ] as [string, JsonObject][]) {
+          const r = importOfp(plan(second))
+          check(drawn(r) === still, `the second a ${what}: the first wall's are ${drawn(r)}, were ${still}`)
+          c.count(1)
+        }
+      }
+    },
+    {
+      // A wall 1e16 m out, where neighbouring whole numbers are no longer numbers of
+      // their own: the import ends, joins what meets there and here, and says what lies
+      // beyond the canvas. With no connection stated, and with one.
+      id: 'arrange/far-coordinates',
+      run (c) {
+        const F = 1e16
+        const a = wall('l-FarOutA001', [0, 0], [4, 0])
+        for (const [what, connections] of [['none stated', undefined], ['one stated', [{ at: 'start', to: 'l-FarOutA001', toEnd: 'end' }]]] as [string, Json | undefined][]) {
+          const r = importOfp(box({ walls: [
+            a, wall('l-FarOutB001', [4, 0], [4, 3], connections === undefined ? {} : { connections }),
+            wall('l-FarOutC001', [F, 0], [F, 3]), wall('l-FarOutD001', [F, 3], [F + 8, 3]), wall('l-FarOutE001', [-F, 5], [F, 5])
+          ] }))
+          check(show(linesNamed(r, 'corner-unstated')) === show(connections === undefined ? ['l-FarOutB001', 'l-FarOutD001'] : ['l-FarOutD001']), `${what}: ${show(r.ok ? r.notes.lines : r.reason)}`)
+          check(element(r, 'l-FarOutA001').end === element(r, 'l-FarOutB001').start && element(r, 'l-FarOutC001').end === element(r, 'l-FarOutD001').start, `${what}: the corners are not one point each`)
+          check(new Set(linesNamed(r, 'beyond-canvas')).has('l-FarOutC001') && r.reportText.includes("Canvas reduced to SimpleDraw's largest"), `${what}: ${r.reportText}`)
+          c.count(1)
+        }
+      }
+    },
+    {
+      // Two walls 0.2 m thick meeting at 5° with no connection: SimpleDraw's mitre there
+      // is longer than its limit, so both ends stay square, as the file draws them.
+      // They share a point, and no line says a corner was joined, on import or after
+      // an export and an import with the extensions left out.
+      id: 'arrange/unstated-corner-square',
+      run (c) {
+        const second = (degrees: number): JsonObject => wall('l-SquareB001', [0, 0], [-4 * Math.cos(degrees * Math.PI / 180), 4 * Math.sin(degrees * Math.PI / 180)].map(v => Number(v.toFixed(4))))
+        const meeting = (degrees: number): ImportResult => importOfp(box({ walls: [wall('l-SquareA001', [-4, 0], [0, 0]), second(degrees)] }))
+        const r = meeting(5)
+        check(element(r, 'l-SquareA001').end === element(r, 'l-SquareB001').start, '5°: two points')
+        check(r.ok && r.notes.lines.length === 0, `5°: ${show(r.ok ? r.notes.lines : r.reason)}`)
+        const out = exporting((r as { simpledraw: JsonObject }).simpledraw, '5°').ofp
+        for (const w of out.walls as JsonObject[]) { check(w.connections === undefined, `5°: ${show(w)}`); delete w.extensions }
+        const again = importOfp(out)
+        check(linesNamed(again, 'corner-unstated').length === 0, `5°, again: ${show(again.ok ? again.notes.lines : again.reason)}`)
+        check(show(linesNamed(meeting(45), 'corner-unstated')) === show(['l-SquareB001']), '45°: no line')
+        c.count(2)
+      }
+    },
+    {
+      // Two walls sharing a point at 5°, where SimpleDraw cuts both ends square: the
+      // export states no connection. Read back, both residues apply, so the pair is
+      // as SimpleDraw stored it, with no line; where another tool has since widened
+      // one of the walls, the pair is joined like any other, on the point the other
+      // wall's residue names; its ends are still cut square, so no line says so.
+      id: 'arrange/unstated-corner-of-simpledraw',
+      run (c) {
+        const p = (id: string, x: number, y: number): JsonObject => ({ id, type: 'point', x, y, draft: false })
+        const w = (id: string, start: string, end: string): JsonObject => ({ id, type: 'line', start, end, draft: false, lineType: 'externalWall', fixedDirection: true, outsideWidth: 0.3 })
+        const original: JsonObject = {
+          name: 'Sharp', description: '', width: 20, height: 20, units: 'm', mode: 'floorplan', formatVersion: 4,
+          data: { points: [p('p-SharpTop01', -4, 0), p('p-SharpMid01', 0, 0), p('p-SharpEnd01', -4, 0.35)], lines: [w('l-SharpWall1', 'p-SharpTop01', 'p-SharpMid01'), w('l-SharpWall2', 'p-SharpMid01', 'p-SharpEnd01')] }
+        }
+        const out = exporting(original, 'the sharp corner')
+        check(((out.ofp.walls ?? []) as JsonObject[]).every(x => x.connections === undefined), `a connection is written: ${show(out.ofp.walls)}`)
+        const back = importOfp(out.bytes)
+        check(back.ok && jsonEqual(back.simpledraw, original) && back.notes.lines.length === 0, `read back: ${show(back.ok ? back.notes.lines : back.reason)}`)
+        const doc = clone(out.ofp)
+        ;(doc.walls as JsonObject[])[1].leftWidth = 0.4
+        const edited = importOfp(doc)
+        check(linesNamed(edited, 'corner-unstated').length === 0, `edited: ${show(edited.ok ? edited.notes.lines : edited.reason)}`)
+        check(element(edited, 'l-SharpWall1').end === 'p-SharpMid01' && element(edited, 'l-SharpWall2').start === 'p-SharpMid01', `edited: ${show(element(edited, 'l-SharpWall2'))}`)
+        // Two walls SimpleDraw keeps on separate points at one place, each with a residue
+        // that applies and no connection: both points come back, and no line.
+        const kept = (id: string, start: number[], end: number[], ids: string[]): JsonObject => {
+          const core = wall(id, start, end)
+          return { ...core, extensions: { simpledraw: { fp: fingerprint('wall', core), ids } } }
+        }
+        const pair = importOfp(box({ walls: [kept('l-SharpKeep1', [-4, 0], [0, 0], ['p-SharpKeepA', 'p-SharpKeepB']), kept('l-SharpKeep2', [0, 0], [0, 4], ['p-SharpKeepC', 'p-SharpKeepD'])] }))
+        check(pair.ok && pair.notes.lines.length === 0, `separate points: ${show(pair.ok ? pair.notes.lines : pair.reason)}`)
+        check(element(pair, 'l-SharpKeep1').end === 'p-SharpKeepB' && element(pair, 'l-SharpKeep2').start === 'p-SharpKeepC', `separate points: ${show([element(pair, 'l-SharpKeep1'), element(pair, 'l-SharpKeep2')])}`)
+        c.count(3)
+      }
+    },
+    {
       // A corner join that would turn a short wall end for end, or shrink it to
       // nothing, is not made (M§5.3): the wall is listed as too short to join, and
       // nothing else names the corner. a runs (0, 0) to (0.3, 0); its end would move
@@ -681,6 +931,88 @@ function scaling (): Case[] {
         const large = measure(8000)
         console.log(`  arrange/whole-import-scaling: 2000 walls ${small.ends} wall ends looked up in ${small.ms.toFixed(0)} ms, 8000 walls ${large.ends} in ${large.ms.toFixed(0)} ms (${(large.ms / small.ms).toFixed(2)}x the time; timing not checked)`)
         check(large.ends < 6 * small.ends, `2000 walls: ${small.ends} wall ends looked up; 8000 walls: ${large.ends}`)
+        c.count(1)
+      }
+    },
+    {
+      // A reference names the first of two elements with one id (OFP §20.2), and among
+      // lists the first in OFP's order: what each element's fingerprint reads.
+      id: 'arrange/first-of-two-ids',
+      run (c) {
+        const doc = box({
+          walls: [wall('w', [0, 0], [4, 0]), wall('w', [0, 2], [4, 2], { leftWidth: 0.3 })],
+          stairs: [{ id: 's', start: [0, 0] }, { id: 's', start: [1, 1] }],
+          items: [{ id: 'w', type: 'bed' }, { id: 'i', type: 'bed' }, { id: 'i', type: 'sofa' }]
+        })
+        const at = (list: string, i: number): JsonObject => (doc[list] as JsonObject[])[i]
+        for (const [what, list, el, want] of [
+          ['an opening', 'openings', { id: 'o', wall: 'w' }, at('walls', 0)],
+          ['a dimension', 'dimensions', { id: 'd', of: { element: 'w' } }, at('walls', 0)],
+          ['a staircase', 'stairs', { id: 't', from: { stair: 's', segment: 0 } }, at('stairs', 0)],
+          ['a label on an item', 'labels', { id: 'l', attachment: { element: 'i' } }, at('items', 1)],
+          ['a label on a wall and an item with one id', 'labels', { id: 'l', attachment: { element: 'w' } }, at('walls', 0)],
+          ['an opening on no wall', 'openings', { id: 'o', wall: 'gone' }, undefined]
+        ] as [string, string, JsonObject, JsonObject | undefined][]) {
+          const reads = readsOf(list, el, doc, itemContext({}))
+          check(reads.length === 1 && reads[0].element === want, `${what}: reads ${show(reads)}`)
+          c.count(1)
+        }
+      }
+    },
+    {
+      // How often a wall's `id` is read, over a whole rebuild of walls that each carry an
+      // opening, a label and a dimension with an extension of its own, whose
+      // fingerprints read the wall or the element named: counted on the walls
+      // themselves, as read and as repaired, so a scan of every wall per element
+      // shows whatever code does it. Four times the walls: under six times the reads,
+      // where a scan each would give sixteen.
+      id: 'arrange/wall-id-reads-scaling',
+      run (c) {
+        const extensions: JsonObject = { simpledraw: { fp: '0' } }
+        const measure = (n: number): number => {
+          const ids = Array.from({ length: n }, (_, i) => `w${i}`)
+          const read = readOfp(box({
+            walls: ids.map((id, i) => wall(id, [(i % 50) * 6, Math.floor(i / 50) * 6], [(i % 50) * 6 + 4, Math.floor(i / 50) * 6], { extensions })),
+            openings: ids.map(id => ({ id: `o-${id}`, wall: id, kind: 'window', position: 1, width: 0.5, height: 1, sillHeight: 0.9, extensions })),
+            labels: ids.map(id => ({ id: `t-${id}`, text: id, size: 0.2, attachment: { element: id }, extensions })),
+            dimensions: ids.map(id => ({ id: `d-${id}`, of: { element: id }, extensions }))
+          }))
+          let reads = 0
+          for (const doc of [read.asRead, read.doc]) {
+            for (const w of doc.walls as JsonObject[]) {
+              let id = w.id
+              Object.defineProperty(w, 'id', { enumerable: true, configurable: true, get: () => { reads++; return id }, set: (v: Json) => { id = v } })
+            }
+          }
+          const { file } = rebuild(read)
+          check(((file.data as JsonObject).lineItems as Json[]).length === n, `${n} walls: ${show(((file.data as JsonObject).lineItems as Json[]).length)} openings rebuilt`)
+          check(reads >= n, `${n} walls: ${reads} reads of a wall's id, fewer than the walls`)
+          return reads
+        }
+        const small = measure(250)
+        const large = measure(1000)
+        check(large < 6 * small, `250 walls: ${small} reads of a wall's id; 1000 walls: ${large}`)
+        c.count(1)
+      }
+    },
+    {
+      // The same for walls that meet with no connection stated: a zigzag, every other
+      // wall reversed, each corner found, tested for a T, joined and flipped.
+      id: 'arrange/unstated-corners-scaling',
+      run (c) {
+        const measure = (n: number): number => {
+          const at = (i: number): number[] => [i * 3, i % 2 === 0 ? 0 : 2]
+          const walls = Array.from({ length: n }, (_, i) => (i % 2 === 0 ? wall(`w${i}`, at(i), at(i + 1)) : wall(`w${i}`, at(i + 1), at(i))))
+          wallEndLookups.ends = 0
+          const r = importOfp(box({ walls }))
+          const ends = wallEndLookups.ends
+          check(linesNamed(r, 'corner-unstated').length === n - 1, `${n} walls: ${linesNamed(r, 'corner-unstated').length} corners joined`)
+          check(ends >= 2 * n, `${n} walls: the lookups handed over ${ends}, fewer than the walls' ${2 * n} ends`)
+          return ends
+        }
+        const small = measure(500)
+        const large = measure(2000)
+        check(large < 6 * small, `500 walls: ${small} looked up; 2000 walls: ${large}`)
         c.count(1)
       }
     }

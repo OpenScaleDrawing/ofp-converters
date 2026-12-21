@@ -117,13 +117,19 @@
       "/x": -1.4,
       "/y": -1,
       "/content": "Kitchen",
-      "/fontSize": 0.3
+      "/fontSize": {
+        "approx": 0.11731828962053571,
+        "tol": 1e-9
+      }
     },
     "t-xBzelo2KC4": {
       "/x": 0.6,
       "/y": -1,
       "/content": "Living room",
-      "/fontSize": 0.3
+      "/fontSize": {
+        "approx": 0.11549516157670456,
+        "tol": 1e-9
+      }
     },
     "t-ysXqsEAp5b": {
       "/x": -0.4,

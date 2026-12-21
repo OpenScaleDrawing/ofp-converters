@@ -4,7 +4,9 @@
 // the joins (the converted walls' `core.connections`) is not counted.
 
 import { check, type Case, type SuiteContext } from '../lib/case.ts'
+import { toOfp } from '../../src/simpledraw/export.ts'
 import { forward } from '../../src/simpledraw/forward.ts'
+import { idLookups } from '../../src/simpledraw/landed.ts'
 import { joinReads } from '../../src/simpledraw/sections/joins.ts'
 import { loadSimpleDraw } from '../../src/simpledraw/load.ts'
 import type { JsonObject } from '../../src/util/json.ts'
@@ -37,6 +39,30 @@ export default function suite (_s: SuiteContext): Case[] {
         const small = measure(1000)
         const large = measure(4000)
         check(large < 6 * small, `1000 walls: ${small} walls' joins read; 4000 walls: ${large}`)
+        c.count(1)
+      }
+    },
+    {
+      // Each opening's fingerprint reads its wall, found by id. For four times the walls,
+      // each with an opening, the elements the export's id lookups go through are under
+      // six times as many, where going through every wall for each opening would give
+      // sixteen.
+      id: 'export/id-lookups-scaling',
+      run (c) {
+        const measure = (n: number): number => {
+          const file = zigzag(n)
+          const data = file.data as JsonObject
+          // Stored attributes the converter does not write, so each opening has a residue.
+          data.lineItems = (data.lines as JsonObject[]).map((l, i) => ({ id: `li-${String(i).padStart(10, '0')}`, type: 'lineItem', itemType: 'door', line: l.id, anchorPoint: l.start, position: 1.5, width: 0.8, draft: false, itemAttributes: { hinge: 'left' } }))
+          idLookups.elements = 0
+          const out = toOfp(file).ofp
+          check((out.openings as JsonObject[]).filter(o => o.extensions !== undefined).length === n, `${n} walls: not every opening has a residue`)
+          check(idLookups.elements >= n, `${n} walls: ${idLookups.elements} elements gone through, fewer than the walls`)
+          return idLookups.elements
+        }
+        const small = measure(150)
+        const large = measure(600)
+        check(large < 6 * small, `150 walls: ${small} elements gone through; 600 walls: ${large}`)
         c.count(1)
       }
     }

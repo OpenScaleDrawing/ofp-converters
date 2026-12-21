@@ -601,8 +601,24 @@ line there):
   interior it lies within 0.01 m, plus that wall's width on the end's side, of,
   unless the two are parallel. Against a plain line with width SimpleDraw's T is
   reported and nothing is written. Otherwise, with exactly one other such wall end
-  at the same place, it is a corner, reported unless the walls are at right angles.
+  at the same place, it is a corner. SimpleDraw's pictures show such a pair, exactly
+  coincident, cut as two ends sharing a point are, so it is reported when the walls
+  run head to head or tail to tail. It is also reported at any angle but a right one,
+  where few pictures show the cut.
   Several such ends at one place are reported and joined to none.
+
+On import, exactly two wall ends of one level at the same place (within 1e-6 m) that no
+connection names are joined as a stated corner is, and reported: files from other
+tools often leave the connection out, and SimpleDraw then cuts a pair that runs head to
+head on the wrong diagonal. Left as they are: three or more ends at one place, a pair
+whose own residues both apply, parallel walls, and an end SimpleDraw joins to a third
+wall as a T. A pair so sharp that SimpleDraw cuts both ends square shares a point too,
+with no line, since it is drawn as the file draws it.
+
+The arrangement and the rebuild find walls by id. Where a file uses one id for several
+walls, each later one is first given an id of its own in the working copy, so a step
+that pairs two walls finds the two it means. References still name the first, and the
+report and SimpleDraw's ids still use the id in the file.
 
 On import, ends a corner joins share one point when they are within 1e-6 m. An end
 whose residue names a point takes it; an end with no name takes the point of a named
@@ -1228,11 +1244,12 @@ less those to walls kept whole, on every sample and on one reordered.
 
 **What changes at a dropped join** is decided by one rule, comparing two outlines
 the converter already holds: SimpleDraw's, as the converter models it
-(`wallJoins(…).body`, worked out over the whole drawing), and OFP's, from
+(`wallJoins(…).body` with `apart`, worked out over the whole drawing), and OFP's, from
 `joinedWalls` over the walls converted, which is what an OFP reader draws once the
 join is gone. The model mitres an end, or cuts it square where the mitre runs too
-far, only where exactly two lines share its point; it takes every other end as
-square, a T and two ends at one place that share no point included. At each end of a
+far, where exactly two lines share its point, or where it is one of exactly two wall
+ends at one place that share no point, which SimpleDraw's pictures show cut the same
+way; it takes every other end as square, a T included. At each end of a
 converted wall that the converter joins (a corner or a T, stated on either wall) to a
 wall kept whole:
 
@@ -1244,9 +1261,9 @@ wall kept whole:
   or not it would otherwise be listed, and is then not also under "dimensions". The
   centre line does not move, so its dimension never is.
 
-A T onto a wall kept whole, two ends at one place that share no point, and an end
-the model cuts square fall out of the comparison: the model takes those ends as
-square, as OFP draws them once the join is gone. So does a face of no width, which
+A T onto a wall kept whole and an end the model cuts square fall out of the
+comparison: the model takes those ends as square, as OFP draws them once the join is
+gone. So does a face of no width, which
 the model never mitres. The default path's
 rule for unsure ends (a T, a corner of ends that share no point, a corner cut square
 or notched), which lists a wall's dimensions under "dimensions", is unchanged; a

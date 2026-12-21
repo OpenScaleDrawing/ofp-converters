@@ -6,11 +6,15 @@
 // and never places anything: an opening in its gap frame (origin at the gap's
 // centre on the wall's reference line, +x along the wall from its start, +y
 // to the wall's left), a staircase in its stair frame (origin at `start`, +y
-// up the first segment). The renderer places every drawing.
+// up the first segment), an item in its rectangle (origin at its centre, x
+// across, the back at +y), a compass and a scale bar about their centres,
+// north and the bar's direction already drawn in. The renderer places every
+// drawing.
 
 import {
-  drawOfpOpening, drawOfpStair,
-  type Note, type OfpOpeningInput, type OfpStairInput, type OfpStairSegment, type PartName,
+  drawOfpCompass, drawOfpItem, drawOfpOpening, drawOfpScaleBar, drawOfpStair,
+  type Note, type OfpCompassInput, type OfpItemInput, type OfpOpeningInput, type OfpScaleBarInput,
+  type OfpStairInput, type OfpStairSegment, type PartName,
   type PathSegment, type Primitive, type ShapePrimitive, type StairDrawing, type SymbolDrawing, type SymbolPaint,
   type TextPrimitive
 } from '@open-scale-drawing/plan-symbols'
@@ -19,9 +23,9 @@ import { add, rotateCw, type Vec2 } from './geometry.ts'
 import { MAX_RISERS_PER_FLIGHT } from './read/limits.ts'
 import { FIXED_HAIRLINE } from './svg.ts'
 
-export { drawOfpOpening, drawOfpStair }
+export { drawOfpCompass, drawOfpItem, drawOfpOpening, drawOfpScaleBar, drawOfpStair }
 export type {
-  Note, OfpOpeningInput, OfpStairInput, PartName, PathSegment, Primitive, ShapePrimitive, StairDrawing,
+  Note, OfpCompassInput, OfpItemInput, OfpOpeningInput, OfpScaleBarInput, OfpStairInput, PartName, PathSegment, Primitive, ShapePrimitive, StairDrawing,
   SymbolDrawing, SymbolPaint, TextPrimitive
 }
 

@@ -41,7 +41,10 @@
       "/x": 3,
       "/y": -0.4,
       "/content": "Bedroom",
-      "/fontSize": 0.3
+      "/fontSize": {
+        "approx": 0.11731828962053571,
+        "tol": 1e-9
+      }
     },
     "i-UpBasin001": {
       "/type": "item",

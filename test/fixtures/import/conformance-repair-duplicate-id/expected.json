@@ -24,13 +24,6 @@
         "draft": false
       },
       {
-        "id": "p-WUNyaszqKj",
-        "type": "point",
-        "x": 1.8,
-        "y": -1.4,
-        "draft": false
-      },
-      {
         "id": "p-3oFcaYtQYF",
         "type": "point",
         "x": 1.8,
@@ -52,7 +45,7 @@
       {
         "id": "l-SO3j6lSYjs",
         "type": "line",
-        "start": "p-WUNyaszqKj",
+        "start": "p-8DHpWPKlZi",
         "end": "p-3oFcaYtQYF",
         "draft": false,
         "lineType": "externalWall",

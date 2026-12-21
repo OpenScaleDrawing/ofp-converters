@@ -12,10 +12,6 @@
       "/x": 1.8,
       "/y": -1.4
     },
-    "p-WUNyaszqKj": {
-      "/x": 1.8,
-      "/y": -1.4
-    },
     "p-3oFcaYtQYF": {
       "/x": 1.8,
       "/y": 1.6
@@ -25,7 +21,7 @@
       "/end": "p-8DHpWPKlZi"
     },
     "l-SO3j6lSYjs": {
-      "/start": "p-WUNyaszqKj",
+      "/start": "p-8DHpWPKlZi",
       "/end": "p-3oFcaYtQYF"
     },
     "li-SAitEsD08p": {
@@ -42,5 +38,5 @@
     7,
     6
   ],
-  "report": "\nRepaired\n  1 element whose id was already used, given a new id\n      w1\n\nLost\n  Nothing.\n\nChanged to fit SimpleDraw\n  Drawing moved by (-2.2, -1.4) to centre it on SimpleDraw's canvas\n"
+  "report": "\nRepaired\n  1 element whose id was already used, given a new id\n      w1\n\nLost\n  Nothing.\n\nChanged to fit SimpleDraw\n  Drawing moved by (-2.2, -1.4) to centre it on SimpleDraw's canvas\n  1 wall corner joined, where two wall ends meet and the file states no connection\n      w1\n"
 }

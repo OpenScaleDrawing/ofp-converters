@@ -311,31 +311,46 @@
       "/x": -8,
       "/y": 4.2,
       "/content": "Living / dining",
-      "/fontSize": 0.3
+      "/fontSize": {
+        "approx": 0.11464436848958333,
+        "tol": 1e-9
+      }
     },
     "t-G73la94XI8": {
       "/x": -3,
       "/y": 0,
       "/content": "Kitchen",
-      "/fontSize": 0.3
+      "/fontSize": {
+        "approx": 0.11731828962053571,
+        "tol": 1e-9
+      }
     },
     "t-UZ99U_fL65": {
       "/x": 4,
       "/y": 1.8,
       "/content": "Bedroom 1",
-      "/fontSize": 0.3
+      "/fontSize": {
+        "approx": 0.11620415581597224,
+        "tol": 1e-9
+      }
     },
     "t-NxqT5TxuVy": {
       "/x": 4,
       "/y": 0,
       "/content": "Bedroom 2",
-      "/fontSize": 0.3
+      "/fontSize": {
+        "approx": 0.11620415581597224,
+        "tol": 1e-9
+      }
     },
     "t-xFTgrtBmUV": {
       "/x": 9.5,
       "/y": 0.8,
       "/content": "Bathroom",
-      "/fontSize": 0.3
+      "/fontSize": {
+        "approx": 0.11669158935546875,
+        "tol": 1e-9
+      }
     },
     "t-09RD3-nydv": {
       "/x": 6,

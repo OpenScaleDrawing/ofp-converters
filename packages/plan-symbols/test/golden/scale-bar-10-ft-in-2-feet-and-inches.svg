@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="670.2654" height="80.8432" viewBox="-1.6519 -0.1381 3.3513 0.4042">
+<g transform="scale(1,-1)">
+<g>
+<path d="M -1.524 -0.0381 L 1.524 -0.0381 L 1.524 0.0381 L -1.524 0.0381 Z" stroke="none" fill="#ffffff" fill-rule="evenodd"/>
+<path d="M -1.524 -0.0381 L 0 -0.0381 L 0 0.0381 L -1.524 0.0381 Z" stroke="none" fill="#000000" fill-rule="evenodd"/>
+<path d="M -1.5221 -0.0362 L 1.5221 -0.0362 L 1.5221 0.0362 L -1.5221 0.0362 Z" stroke="#000000" stroke-width="0.0038" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+<text transform="translate(-1.524 -0.1204) scale(1,-1) rotate(0) translate(0 0.0274)" font-size="0.0914" text-anchor="middle" fill="#000000">0</text>
+<text transform="translate(0 -0.1204) scale(1,-1) rotate(0) translate(0 0.0274)" font-size="0.0914" text-anchor="middle" fill="#000000">5&apos;</text>
+<text transform="translate(1.524 -0.1204) scale(1,-1) rotate(0) translate(0 0.0274)" font-size="0.0914" text-anchor="middle" fill="#000000">10&apos;</text>
+</g>
+</g>
+</svg>

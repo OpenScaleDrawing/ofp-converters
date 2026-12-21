@@ -73,18 +73,52 @@ export const FIRST_ID_ORDER: readonly string[] = [
   'items', 'worktops', 'shapes', 'labels', 'dimensions', 'images', 'compasses', 'scaleBars'
 ]
 
-// The element, level or view an OFP reference names: the first with the id, its
-// lists taken in OFP's order, as a reference resolves to the first of two with one
-// id.
-export function firstElement (doc: unknown, id: string): { list: string, index: number, el: Json } | undefined {
-  if (typeof doc !== 'object' || doc === null || Array.isArray(doc)) return undefined
-  for (const list of FIRST_ID_ORDER) {
-    const arr = (doc as Record<string, Json>)[list]
-    if (!Array.isArray(arr)) continue
-    const index = arr.findIndex(el => isJsonObject(el) && el.id === id)
-    if (index >= 0) return { list, index, el: arr[index] }
+export interface FoundElement { list: string, index: number, el: JsonObject }
+
+// The elements an OFP file's references name, by id, each list's ids indexed when it
+// is first asked for, so a lookup costs the same in a file of any size. It holds for
+// the document as it was then: one whose elements are added, removed or renamed
+// needs a new one.
+export interface ElementsById {
+  // The first element of a list with this id.
+  inList: (list: string, id: Json | undefined) => FoundElement | undefined
+  // The element, level or view a reference names: the first with the id, the lists
+  // taken in OFP's order, as a reference resolves to the first of two with one id.
+  named: (id: Json | undefined) => FoundElement | undefined
+}
+
+// Test only: how many elements the indexes below have gone through since a test last
+// set it to 0, so a test can show that the work grows with a file and not with its
+// square.
+export const idLookups = { elements: 0 }
+
+export function elementsById (doc: unknown): ElementsById {
+  const lists = typeof doc === 'object' && doc !== null && !Array.isArray(doc) ? doc as Record<string, Json> : {}
+  const indexed = new Map<string, Map<string, FoundElement>>()
+  const inList = (list: string, id: Json | undefined): FoundElement | undefined => {
+    if (typeof id !== 'string') return undefined
+    let ix = indexed.get(list)
+    if (ix === undefined) {
+      ix = new Map()
+      const arr = Object.hasOwn(lists, list) ? lists[list] : undefined
+      for (const [index, el] of (Array.isArray(arr) ? arr : []).entries()) {
+        idLookups.elements++
+        if (!isJsonObject(el)) continue
+        const own = el.id
+        if (typeof own === 'string' && !ix.has(own)) ix.set(own, { list, index, el })
+      }
+      indexed.set(list, ix)
+    }
+    return ix.get(id)
   }
-  return undefined
+  const named = (id: Json | undefined): FoundElement | undefined => {
+    for (const list of FIRST_ID_ORDER) {
+      const found = inList(list, id)
+      if (found !== undefined) return found
+    }
+    return undefined
+  }
+  return { inList, named }
 }
 
 // The OFP elements of a file that this build does not convert: list, index, id
@@ -171,9 +205,10 @@ export function unlandedOfpElements (doc: unknown): OfpElementRef[] {
     }
   }
   for (const r of stairs) if (!converting.has(r.index)) out.push(r)
+  const first = elementsById(doc)
   for (const l of attached) {
     const a = ((doc as Record<string, Json[]>).labels[l.index] as Record<string, Json>).attachment as Record<string, Json>
-    const target = typeof a.element === 'string' ? firstElement(doc, a.element) : undefined
+    const target = first.named(a.element)
     const follows = a.follows === undefined || a.follows === 'position'
     if (target === undefined || target.list !== 'items' || !items.has(target.index) || !follows) out.push(l)
   }

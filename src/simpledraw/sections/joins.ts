@@ -20,9 +20,10 @@
 // T on the nearest wall whose segment's interior it lies within SimpleDraw's T
 // tolerance of, unless the two are parallel (against a plain line with width,
 // SimpleDraw's T is reported and nothing is written); else a corner with the one
-// other unshared wall end at the same place, reported unless the walls are at
-// right angles (several such ends at one place are all reported, and none is
-// joined); else free.
+// other unshared wall end at the same place, which SimpleDraw's pictures show cut as
+// a shared point's two ends are: reported when the walls run head to head or tail to
+// tail, and at any angle but a right one, where few pictures show the cut (several
+// such ends at one place are all reported, and none is joined); else free.
 //
 // A corner is stated on the later of its two walls in the file's lines, a T on
 // the wall that ends there.
@@ -57,15 +58,17 @@ export interface Joins {
   connections: Map<string, Connection[]>
   // The walls SimpleDraw draws differently from these connections.
   corners: Set<string>
-  // Of those, the ends of a corner (`<wall id>:<end>`) where SimpleDraw's faces end
+  // Of those, the ends of a corner on one point (`<wall id>:<end>`) where SimpleDraw's faces end
   // elsewhere than OFP's mitre: an end it cuts square, and both ends of walls that
   // run head to head or tail to tail, where it draws a notch.
   unlike: Set<string>
   // A wall as SimpleDraw draws it, by id: its reference ends and widths, and its
   // body's four corners (start left, end left, end right, start right), each end
   // cut square or mitred to the one other line sharing its point. Undefined for a
-  // line that is no wall or has no length.
-  body: (id: string) => WallBody | undefined
+  // line that is no wall or has no length. With `apart`, an end at a corner of two
+  // ends that share no point is cut as a shared point's is, which is how SimpleDraw's
+  // pictures show it; without it, such an end is square.
+  body: (id: string, options?: { apart?: boolean }) => WallBody | undefined
 }
 
 export interface WallBody { start: Vec, end: Vec, left: number, right: number, corners: Vec[] }
@@ -186,7 +189,7 @@ function cut (w: Line, we: End, n: Line, ne: End): { square: boolean, adjustment
 // box covers more than MAX_CELLS cells is kept aside and always offered.
 const CELL = 1
 const MAX_CELLS = 4096
-class Grid<T> {
+export class Grid<T> {
   private readonly cells = new Map<string, T[]>()
   private readonly wide: T[] = []
   private readonly order = new Map<T, number>()
@@ -194,8 +197,10 @@ class Grid<T> {
     this.order.set(item, this.order.size)
     const [i0, j0, i1, j1] = [Math.floor(x0 / CELL), Math.floor(y0 / CELL), Math.floor(x1 / CELL), Math.floor(y1 / CELL)]
     if (!Number.isFinite(i0 + j0 + i1 + j1) || (i1 - i0 + 1) * (j1 - j0 + 1) > MAX_CELLS) { this.wide.push(item); return }
-    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
-      const k = `${i},${j}`
+    // Counted, not stepped from one cell number to the next: far enough out, adding 1
+    // to a number gives the same number, and the step would never end.
+    for (let m = 0; m <= i1 - i0; m++) for (let n = 0; n <= j1 - j0; n++) {
+      const k = `${i0 + m},${j0 + n}`
       const list = this.cells.get(k)
       if (list) list.push(item)
       else this.cells.set(k, [item])
@@ -211,6 +216,29 @@ class Grid<T> {
     } else for (const list of this.cells.values()) for (const x of list) found.add(x)
     return [...found].sort((a, b) => this.order.get(a)! - this.order.get(b)!)
   }
+}
+
+// A wall as the T test reads it: its reference line and its width on each side.
+export interface THost { start: Vec, dir: Vec, length: number, left: number, right: number }
+
+// How far a wall end at `p`, of a wall running along `d`, lies from a host's
+// reference line, when SimpleDraw would join it to the host as a T: beside the
+// interior of the host's segment, not at its own ends, within the T tolerance of the
+// host's width on that side, and the two not parallel. Undefined otherwise.
+export function tDistance (p: Vec, d: Vec, h: THost): number | undefined {
+  if (parallel(d, h.dir)) return undefined
+  const rel = sub(p, h.start)
+  const u = dot(rel, h.dir)
+  if (!(u > POINT_SHARING && u < h.length - POINT_SHARING)) return undefined
+  const off = cross(h.dir, rel)
+  const tolerance = T_TOLERANCE + (off >= 0 ? h.left : h.right)
+  return Math.abs(off) <= tolerance + LENGTH_EPSILON ? Math.abs(off) : undefined
+}
+
+// The box within which a point may be a T on this host.
+export function tReach (h: { start: Vec, end: Vec, left: number, right: number }): [number, number, number, number] {
+  const m = Math.max(h.left, h.right) + T_TOLERANCE + LENGTH_EPSILON
+  return [Math.min(h.start[0], h.end[0]) - m, Math.min(h.start[1], h.end[1]) - m, Math.max(h.start[0], h.end[0]) + m, Math.max(h.start[1], h.end[1]) + m]
 }
 
 export function wallJoins (file: JsonObject): Joins {
@@ -240,6 +268,8 @@ export function wallJoins (file: JsonObject): Joins {
 
   // Ends shared with exactly one other line, and ends no other line shares.
   const pairs = new Set<string>()
+  // The other end of each corner of two ends that share no point, by `<wall id>:<end>`.
+  const apart = new Map<string, { line: Line, end: End }>()
   const unshared: { w: Line, e: End }[] = []
   for (const w of walls) {
     for (const e of ENDS) {
@@ -271,26 +301,14 @@ export function wallJoins (file: JsonObject): Joins {
   // Unshared ends: a T first. Each wall, and each plain line with width, is found
   // from the cells its segment's box covers, widened by its wider side and the T
   // tolerance.
-  const reach = (h: Line): [number, number, number, number] => {
-    const m = Math.max(h.left, h.right) + T_TOLERANCE + LENGTH_EPSILON
-    return [Math.min(h.start[0], h.end[0]) - m, Math.min(h.start[1], h.end[1]) - m, Math.max(h.start[0], h.end[0]) + m, Math.max(h.start[1], h.end[1]) + m]
-  }
   const wallGrid = new Grid<Line>()
-  for (const h of walls) wallGrid.add(h, ...reach(h))
+  for (const h of walls) wallGrid.add(h, ...tReach(h))
   const lineGrid = new Grid<Line>()
-  for (const h of lines) if (!h.wall && (h.left > 0 || h.right > 0)) lineGrid.add(h, ...reach(h))
+  for (const h of lines) if (!h.wall && (h.left > 0 || h.right > 0)) lineGrid.add(h, ...tReach(h))
   const taken = new Set<string>()
   for (const { w, e } of unshared) {
     const p = at(w, e)
-    const within = (h: Line): number | undefined => {
-      if (h === w || h.zero || parallel(w.dir!, h.dir!)) return undefined
-      const rel = sub(p, h.start)
-      const u = dot(rel, h.dir!)
-      if (!(u > POINT_SHARING && u < h.length - POINT_SHARING)) return undefined
-      const d = cross(h.dir!, rel)
-      const tolerance = T_TOLERANCE + (d >= 0 ? h.left : h.right)
-      return Math.abs(d) <= tolerance + LENGTH_EPSILON ? Math.abs(d) : undefined
-    }
+    const within = (h: Line): number | undefined => (h === w || h.dir === undefined ? undefined : tDistance(p, w.dir!, { ...h, dir: h.dir }))
     let host: Line | undefined
     let best = Infinity
     for (const h of wallGrid.near(p)) {
@@ -328,7 +346,9 @@ export function wallJoins (file: JsonObject): Joins {
     if (pairs.has(key)) continue
     pairs.add(key)
     corner(w, e, o.l, o.e)
-    if (Math.abs(dot(w.dir!, o.l.dir!)) > ANGLE_EPSILON) { corners.add(w.id); corners.add(o.l.id) }
+    apart.set(`${w.id}:${e}`, { line: o.l, end: o.e })
+    apart.set(`${o.l.id}:${o.e}`, { line: w, end: e })
+    if (e === o.e || Math.abs(dot(w.dir!, o.l.dir!)) > ANGLE_EPSILON) { corners.add(w.id); corners.add(o.l.id) }
   }
 
   for (const list of connections.values()) {
@@ -336,12 +356,12 @@ export function wallJoins (file: JsonObject): Joins {
   }
   const byId = new Map<string, Line>()
   for (const w of walls) if (!byId.has(w.id)) byId.set(w.id, w)
-  const body = (id: string): WallBody | undefined => {
+  const body = (id: string, options: { apart?: boolean } = {}): WallBody | undefined => {
     const w = byId.get(id)
     if (w === undefined) return undefined
     const corner = (e: End, side: 'left' | 'right'): Vec => {
       const here = byPoint.get(w.pointId[e])!
-      const other = linesAt(w.pointId[e]) === 2 ? here.find(x => x.line !== w) : undefined
+      const other = linesAt(w.pointId[e]) === 2 ? here.find(x => x.line !== w) : options.apart === true ? apart.get(`${id}:${e}`) : undefined
       const t = other !== undefined && !other.line.zero ? cut(w, e, other.line, other.end).along[side] : 0
       const across = side === 'left' ? w.left : -w.right
       return add(add(at(w, e), scale(leftOf(w.dir!), across)), scale(w.dir!, t))
