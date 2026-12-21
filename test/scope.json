@@ -30,7 +30,8 @@
     "from": 15
   },
   "arrange/capped-end-not-counted": {
-    "from": 16
+    "from": 16,
+    "min": 2
   },
   "arrange/corner-too-short": {
     "from": 13
@@ -253,7 +254,8 @@
     "min": 2
   },
   "curves/least-width-and-losses": {
-    "from": 17
+    "from": 17,
+    "min": 3
   },
   "curves/on-a-level": {
     "from": 17,
@@ -264,7 +266,8 @@
     "min": 4
   },
   "curves/points-taken-out": {
-    "from": 17
+    "from": 17,
+    "min": 2
   },
   "curves/shared-points": {
     "from": 17,
@@ -292,7 +295,8 @@
     "min": 21
   },
   "dimensions/beside-no-length": {
-    "from": 16
+    "from": 16,
+    "min": 1
   },
   "dimensions/core-wins-only-where-residue-applies": {
     "from": 11
@@ -349,7 +353,8 @@
   },
   "export/held-beside-full-lists": {
     "from": 16,
-    "suite": "slow"
+    "suite": "slow",
+    "min": 1
   },
   "export/id-lookups-scaling": {
     "from": 15
@@ -358,7 +363,8 @@
     "from": 15
   },
   "export/one-chain-scaling": {
-    "from": 16
+    "from": 16,
+    "min": 2
   },
   "export/refuses/app-would-refuse": {
     "from": 4
@@ -388,7 +394,8 @@
     "from": 4
   },
   "export/too-large-once-written": {
-    "from": 16
+    "from": 16,
+    "min": 1
   },
   "face-ends/empty-face-not-written": {
     "from": 15
@@ -3916,23 +3923,28 @@
     "from": 15
   },
   "lines/chain-place": {
-    "from": 16
+    "from": 16,
+    "min": 1
   },
   "lines/claimed-twice": {
     "from": 16,
     "min": 2
   },
   "lines/left-at-a-point": {
-    "from": 16
+    "from": 16,
+    "min": 9
   },
   "lines/loop-kept-open": {
-    "from": 16
+    "from": 16,
+    "min": 6
   },
   "lines/loop-not-a-polygon": {
-    "from": 16
+    "from": 16,
+    "min": 4
   },
   "lines/named-points": {
-    "from": 16
+    "from": 16,
+    "min": 2
   },
   "lines/offset-points-without-neighbour": {
     "from": 16,
@@ -3955,7 +3967,8 @@
     "min": 1
   },
   "lines/where-chains-break": {
-    "from": 16
+    "from": 16,
+    "min": 14
   },
   "llm/files": {
     "from": 12,

@@ -6,6 +6,13 @@
     ],
     "reason": "The outline of the rectangle behind shows through the fill of the one of its size in front, as the picture shows, so it is listed. The first version said nothing of it."
   },
+  "test/expected/reports/forward/bow-tie-chain.txt": {
+    "sha256": "4860a7d0d70b9c10912dfc38214105336b2089867944cf14347abb8fdd0e4ddf",
+    "mapping": [
+      "5.2"
+    ],
+    "reason": "A loop that crosses itself is written as a polyline that repeats its first point, so OFP draws two square ends where it closes and SimpleDraw a mitre: both lines there are listed. The first version said nothing of it."
+  },
   "test/fixtures/import/areas-foreign/expected.json": {
     "sha256": "e15ad9f1db60c934dc9873dabe60d37a4ee902a5667376054e2c6792426172fd",
     "mapping": [
