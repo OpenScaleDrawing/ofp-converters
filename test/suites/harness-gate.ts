@@ -363,6 +363,7 @@ export default function suite (): Case[] {
       printed: /test\/expected\/a\.json: its review record has a key "note"/
     }),
     gateCase('record-key-inside', { change: r => editJson(r, 'test/review-status.json', v => { v['test/expected/a.json'].reviewed.for = 'Diarmid' }), failing: ['6a'], printed: /a key "reviewed\.for"/ }),
+    gateCase('record-note-of-the-review-pass', { change: r => editJson(r, 'test/review-status.json', v => { v['test/expected/a.json'].reviewed.note = 'the counts were checked by hand' }), failing: [] }),
     gateCase('record-on-another-path', {
       change: r => editJson(r, 'test/review-status.json', v => { v['test/fixtures/Import/fx/oracle.json'] = { reviewed: { sha256: '0', by: 'review-pass', date: '2026-12-15' } } }),
       failing: ['6a'],

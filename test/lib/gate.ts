@@ -479,7 +479,7 @@ export function importFixturesInScope (registry: Registry, N: number): string[] 
   return [...out].sort()
 }
 
-const RECORD_KEYS: Record<string, readonly string[]> = { '': ['reviewed', 'loaded', 'inputSha256'], reviewed: ['sha256', 'by', 'date'], loaded: ['sha256', 'date'] }
+const RECORD_KEYS: Record<string, readonly string[]> = { '': ['reviewed', 'loaded', 'inputSha256'], reviewed: ['sha256', 'by', 'date', 'note'], loaded: ['sha256', 'date'] }
 
 function unknownKeys (rec: ReviewRecord): string[] {
   const out: string[] = []

@@ -1478,6 +1478,10 @@
     "from": 1,
     "suite": "slow"
   },
+  "harness/gate-step/stamp-with-a-note": {
+    "from": 1,
+    "suite": "slow"
+  },
   "harness/gate-step/state-unreadable": {
     "from": 1,
     "suite": "slow"
@@ -1659,6 +1663,9 @@
     "from": 1
   },
   "harness/gate/record-key-inside": {
+    "from": 1
+  },
+  "harness/gate/record-note-of-the-review-pass": {
     "from": 1
   },
   "harness/gate/record-on-another-path": {

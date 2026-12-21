@@ -339,6 +339,10 @@ export default function suite (): Case[] {
         fresh: { exit: 1, unexpected: /^reviews: test\/expected\/old\.json is changed and stamped by one commit/, missing: /old\.json changed since its review/ }
       }
     }),
+    freshCase('stamp-with-a-note', {
+      change: r => editJson(r, STATUS, v => { v[OLD].reviewed.note = 'loaded in SimpleDraw by the project owner' }),
+      expect: { exit: 0, printed: /STAMPED test\/expected\/old\.json by [0-9a-f]{12} \S+ a change, its note: "loaded in SimpleDraw by the project owner"/ }
+    }),
     // As a builder might review his own file: change, stamp and move the batch.
     freshCase('batch-and-stamp-together', {
       change: r => {

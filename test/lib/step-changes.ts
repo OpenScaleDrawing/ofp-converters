@@ -86,7 +86,9 @@ export function stampsAndBatches (repo: Repo, cut: string, statePath: string): F
       const before = repo.git(['cat-file', '-e', `${c.sha}^:${PATHS.reviewStatus}`]).ok ? jsonAt<Status>(repo, `${c.sha}^`, PATHS.reviewStatus) : {}
       for (const p of [...new Set([...Object.keys(before), ...Object.keys(now)])].sort()) {
         if (isDeepStrictEqual(before[p], now[p])) continue
-        printed.push(`${now[p] === undefined ? 'RECORD REMOVED' : 'STAMPED'} ${p} ${by}`)
+        // Its note counts for nothing, and is shown, since it may claim what the record does not.
+        const note = (now[p] as { reviewed?: { note?: unknown } } | undefined)?.reviewed?.note
+        printed.push(`${now[p] === undefined ? 'RECORD REMOVED' : 'STAMPED'} ${p} ${by}${note === undefined ? '' : `, its note: ${JSON.stringify(note)}`}`)
         if (now[p] !== undefined) stamped.push(p)
       }
     }
