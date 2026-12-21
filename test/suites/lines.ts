@@ -360,6 +360,11 @@ export default function suite (s: SuiteContext): Case[] {
         }
         const own = importing(exporting(drawing({ points: at.slice(0, 3), lines: [a, { ...b, ...red }] }), 'two of two colours').bytes, 'two of two colours')
         check(notesProblems(own.notes).length === 0, `two of two colours: ${notesProblems(own.notes).join('; ')}`)
+        // A third line kept whole, one of no length, is still there: for lines and for walls.
+        for (const pair of [[a, b], [asWall(a), asWall(b)]]) {
+          const held = importing(exporting(drawing({ points: [...at.slice(0, 3), point('p-LeftPt000d', 0, 0)], lines: [...pair, to('l-LeftNoLen1', 'p-LeftPt000d')] }), 'a third of no length').bytes, 'a third of no length')
+          check(notesProblems(held.notes).length === 0, `a third of no length: ${notesProblems(held.notes).join('; ')}`)
+        }
       }
     },
     {
