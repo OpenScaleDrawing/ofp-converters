@@ -1,6 +1,7 @@
 {
   "annotations/scale-divisions": {
-    "from": 19
+    "from": 19,
+    "min": 7
   },
   "api/line-keys": {
     "from": 15
@@ -142,22 +143,28 @@
     "from": 15
   },
   "bundle/account-never-read": {
-    "from": 20
+    "from": 20,
+    "min": 5
   },
   "bundle/hostile-names": {
-    "from": 20
+    "from": 20,
+    "min": 17
   },
   "bundle/no-images-folder": {
-    "from": 20
+    "from": 20,
+    "min": 3
   },
   "bundle/one-fails": {
-    "from": 20
+    "from": 20,
+    "min": 4
   },
   "bundle/too-large": {
-    "from": 20
+    "from": 20,
+    "min": 4
   },
   "bundle/two-drawings": {
-    "from": 20
+    "from": 20,
+    "min": 7
   },
   "cli/both-keys-read-as-ofp": {
     "from": 14
@@ -217,7 +224,8 @@
     "from": 7
   },
   "control-a/sample-24": {
-    "from": 20
+    "from": 20,
+    "min": 1
   },
   "curves/drawing-order": {
     "from": 17
@@ -265,13 +273,18 @@
     "from": 11
   },
   "dimensions/plain-line-edits": {
-    "from": 16
+    "from": 16,
+    "min": 7
   },
   "dimensions/rebuild-rules": {
     "from": 11
   },
   "dimensions/second-on-track": {
     "from": 12
+  },
+  "dimensions/separator-converted-or-named": {
+    "from": 21,
+    "min": 2
   },
   "dimensions/settings-and-faces": {
     "from": 11
@@ -293,7 +306,8 @@
     "min": 164
   },
   "export/chain-lookups-scaling": {
-    "from": 16
+    "from": 16,
+    "min": 2
   },
   "export/free-points": {
     "from": 4
@@ -462,7 +476,7 @@
   },
   "fixtures/core-values/forms": {
     "from": 1,
-    "min": 23
+    "min": 38
   },
   "fixtures/import/oracle-values": {
     "from": 11,
@@ -808,7 +822,7 @@
   },
   "forward/order-shapes/core-values": {
     "from": 18,
-    "min": 1,
+    "min": 19,
     "files": [
       "test/expected/core-values/forward/order-shapes.json"
     ]
@@ -899,7 +913,7 @@
   },
   "forward/plain-line-dimensions/core-values": {
     "from": 16,
-    "min": 1,
+    "min": 32,
     "files": [
       "test/expected/core-values/forward/plain-line-dimensions.json"
     ]
@@ -1141,7 +1155,7 @@
   },
   "forward/wall-endings/core-values": {
     "from": 16,
-    "min": 1,
+    "min": 12,
     "files": [
       "test/expected/core-values/forward/wall-endings.json"
     ]
@@ -1266,6 +1280,16 @@
   "forward/zero-length-wall-shared-end/validation": {
     "from": 6
   },
+  "fuzz/export": {
+    "from": 22,
+    "min": 1000,
+    "suite": "slow"
+  },
+  "fuzz/import": {
+    "from": 22,
+    "min": 1000,
+    "suite": "slow"
+  },
   "harness/baseline/added-from-16": {
     "from": 1
   },
@@ -1336,7 +1360,15 @@
     "from": 1,
     "suite": "slow"
   },
+  "harness/gate-step/baseline-check-loosened": {
+    "from": 1,
+    "suite": "slow"
+  },
   "harness/gate-step/baseline-edit-not-committed": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/batch-and-stamp-together": {
     "from": 1,
     "suite": "slow"
   },
@@ -1352,7 +1384,67 @@
     "from": 1,
     "suite": "slow"
   },
+  "harness/gate-step/check-gone": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/check-gone-in-an-earlier-batch": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/check-gone-reason-too-short": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/check-gone-with-a-reason": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/check-loosened": {
+    "from": 1,
+    "suite": "slow"
+  },
   "harness/gate-step/clean-passes": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/expected-result-added": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/expected-result-added-then-changed": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/expected-result-changed": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/expected-result-explained": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/expected-result-gone": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/expected-result-no-section": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/expected-result-reason-for-another-version": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/expected-result-reason-too-short": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/file-and-stamp-together": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/file-left-out-of-the-commit": {
     "from": 1,
     "suite": "slow"
   },
@@ -1368,7 +1460,15 @@
     "from": 1,
     "suite": "slow"
   },
+  "harness/gate-step/no-batch": {
+    "from": 1,
+    "suite": "slow"
+  },
   "harness/gate-step/owner-problem-gone": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/reason-with-no-loss": {
     "from": 1,
     "suite": "slow"
   },
@@ -1392,7 +1492,15 @@
     "from": 1,
     "suite": "slow"
   },
+  "harness/gate-step/stamp-with-a-note": {
+    "from": 1,
+    "suite": "slow"
+  },
   "harness/gate-step/state-unreadable": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/step-not-reached": {
     "from": 1,
     "suite": "slow"
   },
@@ -1430,7 +1538,13 @@
   "harness/gate/baseline-edited-base-moved": {
     "from": 1
   },
+  "harness/gate/baseline-edited-in-a-merge": {
+    "from": 1
+  },
   "harness/gate/baseline-edited-local-main-moved": {
+    "from": 1
+  },
+  "harness/gate/baseline-from-a-merge": {
     "from": 1
   },
   "harness/gate/baseline-id-unregistered": {
@@ -1560,6 +1674,18 @@
     "from": 1
   },
   "harness/gate/pending-no-pattern": {
+    "from": 1
+  },
+  "harness/gate/record-key-inside": {
+    "from": 1
+  },
+  "harness/gate/record-note-of-the-review-pass": {
+    "from": 1
+  },
+  "harness/gate/record-on-another-path": {
+    "from": 1
+  },
+  "harness/gate/record-with-a-note": {
     "from": 1
   },
   "harness/gate/rejection-not-refused": {
@@ -2325,7 +2451,8 @@
     ]
   },
   "import/file-residue-opening-plain-line": {
-    "from": 16
+    "from": 16,
+    "min": 2
   },
   "import/free-dimensions-and-polylines/compare": {
     "from": 16,
@@ -2524,11 +2651,11 @@
   },
   "import/nothing-silent": {
     "from": 15,
-    "min": 372
+    "min": 374
   },
   "import/nothing-silent-finds": {
     "from": 1,
-    "min": 4
+    "min": 18
   },
   "import/ofp-example-01/compare": {
     "from": 13,
@@ -2615,7 +2742,8 @@
     ]
   },
   "import/r25-sample-09-unstripped/assets-name": {
-    "from": 20
+    "from": 20,
+    "min": 1
   },
   "import/r25-sample-09-unstripped/compare": {
     "from": 13,
@@ -3663,7 +3791,8 @@
     "from": 6
   },
   "kinds/all-converted": {
-    "from": 22
+    "from": 22,
+    "min": 46
   },
   "kinds/classified": {
     "from": 1,
@@ -3811,16 +3940,20 @@
     "min": 2
   },
   "package/damaged": {
-    "from": 20
+    "from": 20,
+    "min": 1
   },
   "package/picture-replaced": {
-    "from": 20
+    "from": 20,
+    "min": 2
   },
   "package/round-trip": {
-    "from": 20
+    "from": 20,
+    "min": 2
   },
   "package/too-large": {
-    "from": 20
+    "from": 20,
+    "min": 5
   },
   "partial/12/we2-core": {
     "from": 10
@@ -3938,6 +4071,9 @@
     "from": 1
   },
   "registry/kind-steps/valid": {
+    "from": 1
+  },
+  "registry/later-steps/min": {
     "from": 1
   },
   "registry/llm/inputs": {
@@ -4247,11 +4383,12 @@
     "files": [
       "test/expected/core-values/05.json"
     ],
-    "min": 1
+    "min": 9
   },
   "sample/05/edit-isolation": {
     "from": 16,
-    "suite": "slow"
+    "suite": "slow",
+    "min": 18
   },
   "sample/05/report": {
     "from": 16,
@@ -4496,11 +4633,12 @@
     "files": [
       "test/expected/core-values/11.json"
     ],
-    "min": 1
+    "min": 5
   },
   "sample/11/edit-isolation": {
     "from": 18,
-    "suite": "slow"
+    "suite": "slow",
+    "min": 10
   },
   "sample/11/report": {
     "from": 18,
@@ -4537,11 +4675,12 @@
     "files": [
       "test/expected/core-values/12.json"
     ],
-    "min": 1
+    "min": 2
   },
   "sample/12/edit-isolation": {
     "from": 18,
-    "suite": "slow"
+    "suite": "slow",
+    "min": 4
   },
   "sample/12/report": {
     "from": 18,
@@ -4622,11 +4761,12 @@
     "files": [
       "test/expected/core-values/14.json"
     ],
-    "min": 1
+    "min": 8
   },
   "sample/14/edit-isolation": {
     "from": 18,
-    "suite": "slow"
+    "suite": "slow",
+    "min": 16
   },
   "sample/14/report": {
     "from": 18,
@@ -4717,11 +4857,12 @@
     "files": [
       "test/expected/core-values/16.json"
     ],
-    "min": 1
+    "min": 20
   },
   "sample/16/edit-isolation": {
     "from": 19,
-    "suite": "slow"
+    "suite": "slow",
+    "min": 40
   },
   "sample/16/report": {
     "from": 19,
@@ -4809,11 +4950,12 @@
     "files": [
       "test/expected/core-values/18.json"
     ],
-    "min": 1
+    "min": 36
   },
   "sample/18/edit-isolation": {
     "from": 18,
-    "suite": "slow"
+    "suite": "slow",
+    "min": 72
   },
   "sample/18/report": {
     "from": 18,
@@ -4850,11 +4992,12 @@
     "files": [
       "test/expected/core-values/19.json"
     ],
-    "min": 1
+    "min": 2
   },
   "sample/19/edit-isolation": {
     "from": 16,
-    "suite": "slow"
+    "suite": "slow",
+    "min": 4
   },
   "sample/19/report": {
     "from": 16,
@@ -4891,11 +5034,12 @@
     "files": [
       "test/expected/core-values/20.json"
     ],
-    "min": 1
+    "min": 5
   },
   "sample/20/edit-isolation": {
     "from": 17,
-    "suite": "slow"
+    "suite": "slow",
+    "min": 10
   },
   "sample/20/report": {
     "from": 17,
@@ -4932,11 +5076,12 @@
     "files": [
       "test/expected/core-values/21.json"
     ],
-    "min": 1
+    "min": 26
   },
   "sample/21/edit-isolation": {
     "from": 18,
-    "suite": "slow"
+    "suite": "slow",
+    "min": 52
   },
   "sample/21/report": {
     "from": 18,
@@ -4973,11 +5118,12 @@
     "files": [
       "test/expected/core-values/22.json"
     ],
-    "min": 1
+    "min": 14
   },
   "sample/22/edit-isolation": {
     "from": 18,
-    "suite": "slow"
+    "suite": "slow",
+    "min": 28
   },
   "sample/22/report": {
     "from": 18,
@@ -5014,11 +5160,12 @@
     "files": [
       "test/expected/core-values/23.json"
     ],
-    "min": 1
+    "min": 12
   },
   "sample/23/edit-isolation": {
     "from": 21,
-    "suite": "slow"
+    "suite": "slow",
+    "min": 24
   },
   "sample/23/report": {
     "from": 21,
@@ -5055,11 +5202,12 @@
     "files": [
       "test/expected/core-values/24.json"
     ],
-    "min": 1
+    "min": 2
   },
   "sample/24/edit-isolation": {
     "from": 20,
-    "suite": "slow"
+    "suite": "slow",
+    "min": 4
   },
   "sample/24/report": {
     "from": 20,
@@ -5102,11 +5250,12 @@
     "files": [
       "test/expected/core-values/25.json"
     ],
-    "min": 1
+    "min": 6
   },
   "sample/25/edit-isolation": {
     "from": 19,
-    "suite": "slow"
+    "suite": "slow",
+    "min": 10
   },
   "sample/25/report": {
     "from": 19,
@@ -5143,11 +5292,12 @@
     "files": [
       "test/expected/core-values/26.json"
     ],
-    "min": 1
+    "min": 6
   },
   "sample/26/edit-isolation": {
     "from": 18,
-    "suite": "slow"
+    "suite": "slow",
+    "min": 12
   },
   "sample/26/report": {
     "from": 18,
@@ -5191,11 +5341,12 @@
     "files": [
       "test/expected/core-values/27.json"
     ],
-    "min": 1
+    "min": 26
   },
   "sample/27/edit-isolation": {
     "from": 19,
-    "suite": "slow"
+    "suite": "slow",
+    "min": 50
   },
   "sample/27/report": {
     "from": 19,
@@ -5232,11 +5383,12 @@
     "files": [
       "test/expected/core-values/28.json"
     ],
-    "min": 1
+    "min": 14
   },
   "sample/28/edit-isolation": {
     "from": 16,
-    "suite": "slow"
+    "suite": "slow",
+    "min": 28
   },
   "sample/28/report": {
     "from": 16,
@@ -5343,11 +5495,12 @@
     "files": [
       "test/expected/core-values/30.json"
     ],
-    "min": 1
+    "min": 3
   },
   "sample/30/edit-isolation": {
     "from": 20,
-    "suite": "slow"
+    "suite": "slow",
+    "min": 6
   },
   "sample/30/report": {
     "from": 20,
@@ -5394,11 +5547,12 @@
     "files": [
       "test/expected/core-values/31.json"
     ],
-    "min": 1
+    "min": 11
   },
   "sample/31/edit-isolation": {
     "from": 19,
-    "suite": "slow"
+    "suite": "slow",
+    "min": 20
   },
   "sample/31/report": {
     "from": 19,
@@ -5417,7 +5571,7 @@
   },
   "sample/31/stacking": {
     "from": 19,
-    "min": 1,
+    "min": 5,
     "files": [
       "test/expected/stacking.json"
     ]
@@ -5494,11 +5648,12 @@
     "files": [
       "test/expected/core-values/33.json"
     ],
-    "min": 1
+    "min": 34
   },
   "sample/33/edit-isolation": {
     "from": 19,
-    "suite": "slow"
+    "suite": "slow",
+    "min": 66
   },
   "sample/33/report": {
     "from": 19,
@@ -5664,11 +5819,12 @@
     "files": [
       "test/expected/core-values/37.json"
     ],
-    "min": 1
+    "min": 3
   },
   "sample/37/edit-isolation": {
     "from": 20,
-    "suite": "slow"
+    "suite": "slow",
+    "min": 6
   },
   "sample/37/report": {
     "from": 20,
@@ -5771,11 +5927,19 @@
   "shapes/rounded-from-core": {
     "from": 18
   },
+  "shapes/rounded-rectangle-comes-back": {
+    "from": 18,
+    "min": 1
+  },
   "stacking/back-line-colours": {
     "from": 11
   },
   "stacking/door-swings": {
     "from": 11
+  },
+  "stacking/exact-tie-picture": {
+    "from": 18,
+    "min": 1
   },
   "stacking/forward-rules": {
     "from": 11
@@ -5790,7 +5954,8 @@
     "from": 11
   },
   "stacking/shape-pairs-scaling": {
-    "from": 18
+    "from": 18,
+    "min": 2
   },
   "stacking/stair-and-item-tie": {
     "from": 11
@@ -5825,11 +5990,20 @@
   "stairs/not-converted-yet": {
     "from": 10
   },
+  "stairs/one-riser-converted-or-named": {
+    "from": 21,
+    "min": 2
+  },
+  "stairs/other-turn-converted-or-named": {
+    "from": 21,
+    "min": 2
+  },
   "stairs/rebuild-rules": {
     "from": 10
   },
   "stairs/repaired-starts": {
-    "from": 21
+    "from": 21,
+    "min": 5
   },
   "stairs/report-rows": {
     "from": 10
@@ -5845,6 +6019,10 @@
   },
   "stairs/turn-needs-a-part-that-joins": {
     "from": 10
+  },
+  "stairs/winder-converted-or-named": {
+    "from": 21,
+    "min": 2
   },
   "sweep/01": {
     "from": 6
@@ -5901,10 +6079,12 @@
     "from": 6
   },
   "sweep/19": {
-    "from": 16
+    "from": 16,
+    "min": 9
   },
   "sweep/20": {
-    "from": 17
+    "from": 17,
+    "min": 5
   },
   "sweep/21": {
     "from": 6
@@ -6211,13 +6391,16 @@
     ]
   },
   "we/3": {
-    "from": 16
+    "from": 16,
+    "min": 1
   },
   "we/4": {
-    "from": 20
+    "from": 20,
+    "min": 2
   },
   "we/6": {
-    "from": 17
+    "from": 17,
+    "min": 1
   },
   "worktops/drift": {
     "from": 8

@@ -10,7 +10,7 @@ import {
   LATER_IMPORT_FIXTURES, REJECTION_FIXTURES, SAMPLE_STEPS, WHOLE_FROM
 } from '../lib/fixture-ids.ts'
 import {
-  LAST_STEP, MAX_STEP, entryProblems, loadBuildStep, loadRegistry, loadRequiredInputs, type Registry
+  FIRST_STEP, LAST_STEP, MAX_STEP, entryProblems, loadBuildStep, loadRegistry, loadRequiredInputs, type Registry
 } from '../lib/registry.ts'
 import {
   generateEntries, isGeneratedId, loadKindSteps, sampleInfo, withRecordedChanges
@@ -177,6 +177,15 @@ export default function suite (s: SuiteContext): Case[] {
       check(e.from === want || (e.deferred !== undefined && e.from > want), `${id(info.n, 'edit-isolation')}: from ${e.from}, expected ${want}`)
       c.count(1)
     }
+  })
+
+  // A check that loops over nothing passes unless it must count something, so each one
+  // of this build's steps states how much, but those that compare one named file.
+  add('registry/later-steps/min', c => {
+    const oneFile = /^(sample\/\d\d\/(round-trip|validation|report|report-no-images|reserialise|reserialise-rounded|stage2-export|stage2-import)|forward\/[^/]+\/(round-trip|validation|report)|import\/[^/]+\/(repairs|compare))$/
+    const bad = Object.entries(reg()).filter(([k, e]) => e.from >= FIRST_STEP && !oneFile.test(k) && !((e.min ?? 0) >= 1)).map(([k]) => k)
+    if (bad.length) fail(`no min: ${bad.join(', ')}`)
+    c.count(1)
   })
 
   add('registry/import/files', c => {

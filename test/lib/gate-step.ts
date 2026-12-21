@@ -5,19 +5,21 @@
 // problems those are, and passes on that set of problems and no other: one more is a
 // failure, and so is one missing. See DESIGN-NOTES.md, "The step gate".
 
-import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import {
   PROBLEM, SAMPLE_38, gitRunner, importFixturesInScope, requiredPaths, reviewClass, runGate, sample38InScope,
-  type ChildResult, type GateResult, type Git, type RuleId
+  type ChildResult, type GateResult, type RuleId
 } from './gate.ts'
 import { sha256 } from './manifest.ts'
-import { PATHS, loadRegistry, readJsonFile, type Registry } from './registry.ts'
+import { PATHS, loadBuildStep, loadRegistry, readJsonFile, type Registry } from './registry.ts'
+import { NotChecked, blobId, branchCut, expectedChanges, filesAt, jsonAt, must, scopeChanges, stampsAndBatches, uncommitted, type Found, type Repo } from './step-changes.ts'
 
 // Which review batch is open: `{ "batch": "<commit>" }`, the full hash of the commit
-// it began at, or `{ "batch": null }` when none is. Nothing else about the state is
-// stored. It changes only when a batch opens or closes.
+// it began at. Nothing else about the state is stored. One batch closes when the
+// next opens: its files are stamped in a commit of their own, and a later commit sets
+// the batch to that one or a later one. `null`, no batch at all, is refused: with
+// nothing to measure from, whatever is stamped would pass unnamed.
 export const STATE_PATH = 'test/gate-step.json'
 
 export interface StepGateOptions {
@@ -37,17 +39,6 @@ export interface StepGateResult {
   output: string
 }
 
-class NotChecked extends Error {}
-
-interface Repo { root: string, git: Git }
-
-function must (r: { ok: boolean, out: string, err: string }, what: string): string {
-  if (!r.ok) throw new NotChecked(`${what}${r.err ? ` (${r.err})` : ''}`)
-  return r.out.trim()
-}
-
-const blobId = (bytes: Buffer): string => crypto.createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex')
-
 function readBatch (root: string): string | null {
   let v: unknown
   try { v = readJsonFile(root, STATE_PATH) } catch (e) { throw new NotChecked(`cannot read ${STATE_PATH}: ${(e as Error).message}`) }
@@ -65,18 +56,11 @@ function reviewsToCome (repo: Repo, registry: Registry, N: number, batch: string
   must(repo.git(['cat-file', '-e', `${batch}^{commit}`]), `the commit the open batch began at, ${batch.slice(0, 12)}, is not in this repository`)
   const ancestor = repo.git(['merge-base', '--is-ancestor', batch, 'HEAD'])
   if (!ancestor.ok) throw new NotChecked(`the commit the open batch began at, ${batch.slice(0, 12)}, is not an ancestor of HEAD${ancestor.err ? ` (${ancestor.err})` : ''}`)
-  const then = <T>(rel: string): T => {
-    const text = must(repo.git(['show', `${batch}:${rel}`]), `cannot read ${rel} at ${batch.slice(0, 12)}`)
-    try { return JSON.parse(text) as T } catch (e) { throw new NotChecked(`${rel} at ${batch.slice(0, 12)} is not JSON: ${(e as Error).message}`) }
-  }
+  const then = <T>(rel: string): T => jsonAt<T>(repo, batch, rel)
   const step = then<{ step: number }>(PATHS.buildStep).step
   const registryThen = then<Registry>(PATHS.scope)
   const statusThen = then<Record<string, { reviewed?: { sha256?: string } }>>(PATHS.reviewStatus)
-  const blobs = new Map<string, string>()
-  for (const l of must(repo.git(['ls-tree', '-r', batch]), `cannot list the files at ${batch.slice(0, 12)}`).split('\n')) {
-    const m = /^\d+ blob ([0-9a-f]+)\t(.*)$/.exec(l)
-    if (m) blobs.set(m[2], m[1])
-  }
+  const blobs = filesAt(repo, batch)
   info.push(`open batch: began at ${batch.slice(0, 12)}, ${must(repo.git(['log', '-1', '--format=%cs %s', batch]), 'cannot read the commit the open batch began at')}; its steps are those after ${step}`)
 
   const wasInScope = new Set(requiredPaths(registryThen, step))
@@ -148,7 +132,7 @@ export function runStepGate (opts: StepGateOptions): StepGateResult {
   work('6a', () => {
     batch = readBatch(root)
     if (batch !== null) return reviewsToCome(repo, registry, through, batch, info)
-    info.push('no batch is open, so every file of the agents\' must be reviewed')
+    unexpected.push(`${STATE_PATH}: no batch is open, so nothing says what has changed and not been reviewed; the next batch opens as one closes`)
     return []
   })
   work('6b', () => ownersProblems(registry, through))
@@ -171,6 +155,35 @@ export function runStepGate (opts: StepGateOptions): StepGateResult {
     if (v.rule === '6b') expectedLines.push(`EXPECTED rule 6b: ${matched.length} problems, the reviews and loads only the project owner can make`)
     else for (const p of matched) expectedLines.push(`EXPECTED rule ${v.rule}: ${p}`)
   }
+
+  // Beyond the gate's rules: what the build may not quietly give up.
+  const look = (what: string, f: () => Found): void => {
+    try {
+      const { problems, printed } = f()
+      unexpected.push(...problems.map(p => `${what}: ${p}`))
+      info.push(...printed)
+    } catch (e) {
+      if (!(e instanceof NotChecked)) throw e
+      didNotRun.push(`${what}: ${e.message}`)
+    }
+  }
+  const step = loadBuildStep(root)
+  if (step !== through) unexpected.push(`${PATHS.buildStep} is at step ${step}, and the gate was asked about step ${through}; only the step the build has reached can be passed`)
+  look('files', () => ({ problems: uncommitted(repo).map(l => `not committed: ${l}`), printed: [] }))
+  let batches: string[] | undefined
+  look('reviews', () => {
+    const r = stampsAndBatches(repo, branchCut(repo), STATE_PATH)
+    batches = r.batches
+    return r
+  })
+  look('checks', () => {
+    if (batches === undefined) throw new NotChecked('the batches since the branch was cut are not known')
+    return scopeChanges(repo, registry, typeof batch === 'string' ? [...batches, batch] : batches)
+  })
+  look('expected results', () => {
+    if (typeof batch !== 'string') throw new NotChecked('no batch is open to measure them from')
+    return expectedChanges(repo, batch)
+  })
 
   // The project owner has held no sitting yet, so a recorded one was made for him.
   if (fs.existsSync(path.join(root, PATHS.sittings))) {

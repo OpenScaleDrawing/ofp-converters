@@ -11,7 +11,7 @@ import { WHOLE_FROM } from './fixture-ids.ts'
 import { LINE_RE, SUMMARY_RE } from './runner.ts'
 import { MANIFEST_ROOTS, manifestPath, sha256, sha256File } from './manifest.ts'
 import {
-  LAST_STEP, PATHS, baselineLosses, loadBaseline, loadBuildStep, loadRegistry, loadRequiredInputs, matchesAny, readJsonFile,
+  LAST_STEP, MAX_STEP, PATHS, baselineLosses, loadBaseline, loadBuildStep, loadRegistry, loadRequiredInputs, matchesAny, readJsonFile,
   type Baseline, type Registry, type RequiredInputs
 } from './registry.ts'
 
@@ -395,9 +395,9 @@ function baselineRule (git: Git, gitRaw: GitRaw, fileSha: string, root: string):
     for (const c of changes) info.push(`rule 8 CHANGED from main's baseline: ${c}`)
   }
 
-  const log = git(['log', '--reverse', '--format=%H %s', `${mbSha}..HEAD`, '--', PATHS.baseline])
-  if (!log.ok) return didNotRun(`git log failed: ${log.err}`)
-  const commits = log.out.split('\n').filter(Boolean).map(l => ({ sha: l.slice(0, 40), subject: l.slice(41) }))
+  const touched = commitsTouching(git, `${mbSha}..HEAD`, [PATHS.baseline])
+  if ('err' in touched) return didNotRun(`git log failed: ${touched.err}`)
+  const commits = touched.commits
   if (commits.length === 0 && mainHolds) {
     info.push('rule 8 baseline commit: none on this branch; it is main\'s')
     if (mainsSha !== fileSha) problems.push(`${PATHS.baseline} (SHA-256 ${fileSha.slice(0, 12)}) differs from main's (${mainsSha!.slice(0, 12)}), and no commit changes it`)
@@ -420,6 +420,29 @@ function baselineRule (git: Git, gitRaw: GitRaw, fileSha: string, root: string):
     problems.push(`${PATHS.baseline} now (SHA-256 ${fileSha.slice(0, 12)}) differs from its baseline commit (${committedSha.slice(0, 12)})`)
   }
   return done()
+}
+
+export interface Touch { sha: string, date: string, subject: string, merge: boolean, files: { path: string, blob: string, added: boolean }[] }
+
+// The commits in a range that change any of these paths, oldest first, over the full
+// history: by default git leaves out a side branch whose change a merge did not take,
+// or took whole, and an edit brought in that way would not show. A merge counts only
+// where its own content is none of its parents'.
+export function commitsTouching (git: Git, range: string, paths: readonly string[]): { commits: Touch[] } | { err: string } {
+  const r = git(['log', '--reverse', '--topo-order', '--full-history', '-c', '--raw', '--no-abbrev', '--no-renames', '--format=%x01%H%x02%cs%x02%s%x02%P', range, '--', ...paths])
+  if (!r.ok) return { err: r.err }
+  const commits: Touch[] = []
+  for (const block of r.out.split('\x01').slice(1)) {
+    const [head, ...lines] = block.split('\n')
+    const [sha, date, subject, parents] = head.split('\x02')
+    const files: Touch['files'] = []
+    for (const l of lines) {
+      const m = /^:+[0-7 ]+ ([0-9a-f ]+) ([A-Z]+)\t(.*)$/.exec(l)
+      if (m) files.push({ path: m[3], blob: m[1].split(' ').at(-1)!, added: /^A+$/.test(m[2]) })
+    }
+    if (files.length > 0) commits.push({ sha, date, subject, merge: parents.includes(' '), files })
+  }
+  return { commits }
 }
 
 function readReviewStatus (root: string): ReviewStatus | undefined {
@@ -454,6 +477,17 @@ export function importFixturesInScope (registry: Registry, N: number): string[] 
     if (m && e.from <= N) out.add(m[1])
   }
   return [...out].sort()
+}
+
+const RECORD_KEYS: Record<string, readonly string[]> = { '': ['reviewed', 'loaded', 'inputSha256'], reviewed: ['sha256', 'by', 'date', 'note'], loaded: ['sha256', 'date'] }
+
+function unknownKeys (rec: ReviewRecord): string[] {
+  const out: string[] = []
+  for (const [at, allowed] of Object.entries(RECORD_KEYS)) {
+    const o = at === '' ? rec : (rec as Record<string, unknown>)[at]
+    if (typeof o === 'object' && o !== null) for (const k of Object.keys(o)) if (!allowed.includes(k)) out.push(at === '' ? k : `${at}.${k}`)
+  }
+  return out
 }
 
 interface ReviewProblems {
@@ -523,8 +557,12 @@ function reviewStatusProblems (root: string, registry: Registry, N: number, git:
   }
   printed.push(`THE PROJECT OWNER'S: reviews missing ${noReview}, out of date ${staleReview}; loads missing ${noLoad}, out of date ${staleLoad}`)
 
-  // Who may write each record.
+  // Who may write each record, for what, and what one may hold: anything else would
+  // stand in the file unread.
+  const known = new Set(requiredPaths(registry, MAX_STEP))
   for (const [p, rec] of Object.entries(rs)) {
+    if (!known.has(p)) agents.push(`${p}: has a review record, but no check or rule needs one there`)
+    for (const k of unknownKeys(rec)) agents.push(`${p}: its review record has a key "${k}", which nothing reads`)
     const cls = reviewClass(p)
     if (rec.reviewed && rec.reviewed.by !== cls) agents.push(`${p}: reviewed by "${rec.reviewed.by}", but its path needs "${cls}"`)
     if (rec.loaded && cls !== 'Diarmid') agents.push(`${p}: has a load record, but only the project owner's paths are loaded`)

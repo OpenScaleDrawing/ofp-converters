@@ -96,6 +96,7 @@ export function variants (): Variant[] {
 
   add('wall', 'walls', { start: [0, 2], end: [4, 2], leftWidth: 0.05, rightWidth: 0.05 })
   add('wall of no width', 'walls', { start: [0, 2], end: [4, 2], leftWidth: 0, rightWidth: 0 })
+  add('wall at a corner', 'walls', { start: [6, 0], end: [6, 3], leftWidth: 0.1, rightWidth: 0.1, connections: [{ at: 'start', to: 'a-wall', toEnd: 'end' }] })
   add('separator', 'separators', { start: [0, 2], end: [4, 2] })
   add('room', 'rooms', { point: [2, 2], name: 'Study' })
   add('room with no name', 'rooms', { point: [2, 2] })
@@ -147,6 +148,8 @@ export function variants (): Variant[] {
   }
 
   add('dimension of its own', 'dimensions', { from: [1, 2], to: [3, 2], offset: 0.3 })
+  // Along a side of a shape, whose own line may lie in the same place.
+  add('dimension along a shape', 'dimensions', { from: [1, 1], to: [3, 1] }, { shapes: [{ id: 'a-shape', kind: 'polygon', outer: L_SHAPE }, { id: 'a-line', kind: 'polyline', points: [[1, 1], [3, 1]] }] })
   const separator: JsonObject = { separators: [{ id: 'a-separator', start: [0, 2], end: [4, 2] }] }
   for (const edge of allowed(s, 'dimension', 'allOf', 1, 'properties', 'of', 'properties', 'edge', 'enum')) {
     add(`dimension of a wall, ${edge}`, 'dimensions', { of: { element: 'a-wall', edge }, offset: 0.3 })

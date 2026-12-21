@@ -12,6 +12,7 @@ import path from 'node:path'
 import { check, fail, type Case, type CaseContext, type SuiteContext } from '../lib/case.ts'
 import { exporting, importing } from '../lib/convert.ts'
 import { IMPORT_FIXTURES } from '../lib/fixture-ids.ts'
+import { NO_VALUES, oracleFormProblems } from '../lib/oracle-form.ts'
 import { holds, readOracleValue } from '../lib/oracle-values.ts'
 import { fixtureDocument, fixtureInput, fixtureNames } from './import-repairs.ts'
 import { importOfp, type ImportResult } from '../../src/simpledraw/import/index.ts'
@@ -128,8 +129,9 @@ const MOVE_LINE = /^  Drawing moved by \(.*\) to centre it on SimpleDraw's canva
 // An import against its oracle: refused with its report; or every value it states,
 // the move, the canvas and the report, less what `later` (LANDS_LATER's elements of
 // the input) leaves out.
-export function againstOracle (oracle: Oracle, r: ImportResult, later: readonly string[]): string[] {
-  const problems: string[] = []
+// `noValues`: the fixture is one whose import has no element to state (NO_VALUES).
+export function againstOracle (oracle: Oracle, r: ImportResult, later: readonly string[], noValues = false): string[] {
+  const problems = oracleFormProblems(oracle, noValues, r.ok ? r.simpledraw : undefined)
   let got = reportBody(r.reportText)
   let want = oracle.report
   if (later.length > 0) {
@@ -176,7 +178,7 @@ export function againstOracle (oracle: Oracle, r: ImportResult, later: readonly 
 function compare (c: CaseContext, s: SuiteContext, id: string): void {
   const oracle = c.readJson(`${DIR}/${id}/oracle.json`) as Oracle
   const r = imported(c, s, id)
-  const problems = againstOracle(oracle, r, landingLater(c, s, id))
+  const problems = againstOracle(oracle, r, landingLater(c, s, id), Object.hasOwn(NO_VALUES, id))
   if (r.ok && oracle.refused === undefined) {
     const expected = `${DIR}/${id}/expected.json`
     if (fs.existsSync(path.join(s.root, expected)) && keyed(c.readJson(expected) as JsonObject, true) !== keyed(r.simpledraw, true)) problems.push('the file differs from expected.json')
