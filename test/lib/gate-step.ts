@@ -13,7 +13,7 @@ import {
 } from './gate.ts'
 import { sha256 } from './manifest.ts'
 import { PATHS, loadBuildStep, loadRegistry, readJsonFile, type Registry } from './registry.ts'
-import { NotChecked, blobId, branchCut, expectedChanges, filesAt, jsonAt, must, scopeChanges, stampsAndBatches, uncommitted, type Found, type Repo } from './step-changes.ts'
+import { NotChecked, blobId, branchCut, expectedChanges, filesAt, jsonAt, mappingSections, must, scopeChanges, stampsAndBatches, uncommitted, type Found, type Repo } from './step-changes.ts'
 
 // Which review batch is open: `{ "batch": "<commit>" }`, the full hash of the commit
 // it began at. Nothing else about the state is stored. One batch closes when the
@@ -27,6 +27,8 @@ export interface StepGateOptions {
   through: number
   git?: string
   runChild?: (slow: boolean) => ChildResult
+  // The mapping whose sections the reasons for changed results cite.
+  mapping?: string
 }
 
 export interface StepGateResult {
@@ -89,8 +91,9 @@ function ownersProblems (registry: Registry, N: number): string[] {
 
 export function runStepGate (opts: StepGateOptions): StepGateResult {
   const { root, through } = opts
-  const gate: GateResult = runGate(opts)
-  const repo: Repo = { root, git: gitRunner(root, opts.git ?? 'git') }
+  const ask = gitRunner(root, opts.git ?? 'git')
+  const gate: GateResult = runGate({ ...opts, ask })
+  const repo: Repo = { root, git: ask }
   const unexpected: string[] = []
   const missing: string[] = []
   const didNotRun: string[] = []
@@ -170,20 +173,10 @@ export function runStepGate (opts: StepGateOptions): StepGateResult {
   const step = loadBuildStep(root)
   if (step !== through) unexpected.push(`${PATHS.buildStep} is at step ${step}, and the gate was asked about step ${through}; only the step the build has reached can be passed`)
   look('files', () => ({ problems: uncommitted(repo).map(l => `not committed: ${l}`), printed: [] }))
-  let batches: string[] | undefined
-  look('reviews', () => {
-    const r = stampsAndBatches(repo, branchCut(repo), STATE_PATH)
-    batches = r.batches
-    return r
-  })
-  look('checks', () => {
-    if (batches === undefined) throw new NotChecked('the batches since the branch was cut are not known')
-    return scopeChanges(repo, registry, typeof batch === 'string' ? [...batches, batch] : batches)
-  })
-  look('expected results', () => {
-    if (typeof batch !== 'string') throw new NotChecked('no batch is open to measure them from')
-    return expectedChanges(repo, batch)
-  })
+  // All measured from where the branch left main, so that moving the batch hides none.
+  look('reviews', () => stampsAndBatches(repo, branchCut(repo), STATE_PATH))
+  look('checks', () => scopeChanges(repo, registry, branchCut(repo)))
+  look('expected results', () => expectedChanges(repo, branchCut(repo), mappingSections(root, opts.mapping)))
 
   // The project owner has held no sitting yet, so a recorded one was made for him.
   if (fs.existsSync(path.join(root, PATHS.sittings))) {

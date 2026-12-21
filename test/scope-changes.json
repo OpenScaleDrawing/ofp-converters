@@ -1,0 +1,18 @@
+[
+  {
+    "entry": "curves/circle-through-three-points",
+    "what": "gone",
+    "reason": "It was registered before the curves were built, and curves/points-on-a-circle, which has three points on a circle among its cases, is the check that was written."
+  },
+  {
+    "entry": "shapes/rounded-from-core",
+    "what": "gone",
+    "reason": "Renamed to shapes/rounded-rectangle-comes-back, the id already registered for it; the case is the same."
+  },
+  {
+    "entry": "we/6",
+    "what": "min",
+    "now": 1,
+    "reason": "It is one worked example, counted once like the third; its four knots, which the first count was of, are compared inside it."
+  }
+]

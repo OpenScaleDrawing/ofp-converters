@@ -1382,6 +1382,10 @@
     "from": 1,
     "suite": "slow"
   },
+  "harness/gate-step/check-added-then-dropped": {
+    "from": 1,
+    "suite": "slow"
+  },
   "harness/gate-step/check-did-not-run": {
     "from": 1,
     "suite": "slow"
@@ -1410,6 +1414,10 @@
     "from": 1,
     "suite": "slow"
   },
+  "harness/gate-step/check-of-mains-dropped": {
+    "from": 1,
+    "suite": "slow"
+  },
   "harness/gate-step/clean-passes": {
     "from": 1,
     "suite": "slow"
@@ -1423,6 +1431,10 @@
     "suite": "slow"
   },
   "harness/gate-step/expected-result-changed": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/expected-result-changed-in-an-earlier-batch": {
     "from": 1,
     "suite": "slow"
   },
@@ -1446,11 +1458,27 @@
     "from": 1,
     "suite": "slow"
   },
+  "harness/gate-step/expected-result-reason-with-no-change": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/expected-result-section-not-there": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/expected-result-section-there": {
+    "from": 1,
+    "suite": "slow"
+  },
   "harness/gate-step/file-and-stamp-together": {
     "from": 1,
     "suite": "slow"
   },
   "harness/gate-step/file-left-out-of-the-commit": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/fixture-input-changed": {
     "from": 1,
     "suite": "slow"
   },
@@ -1466,11 +1494,31 @@
     "from": 1,
     "suite": "slow"
   },
+  "harness/gate-step/input-changed": {
+    "from": 1,
+    "suite": "slow"
+  },
   "harness/gate-step/no-batch": {
     "from": 1,
     "suite": "slow"
   },
   "harness/gate-step/owner-problem-gone": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/reason-and-a-further-loss": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/reason-for-one-loss": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/reason-malformed": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/reason-rewritten": {
     "from": 1,
     "suite": "slow"
   },

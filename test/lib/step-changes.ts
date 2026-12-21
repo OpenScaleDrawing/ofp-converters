@@ -55,12 +55,9 @@ function touching (repo: Repo, range: string, paths: string[]): Exclude<ReturnTy
 }
 
 // A ledger of reasons, or an empty one where the file does not exist.
-function ledger (root: string, rel: string): Record<string, unknown> {
-  if (!fs.existsSync(path.join(root, rel))) return {}
-  let v: unknown
-  try { v = readJsonFile(root, rel) } catch (e) { throw new NotChecked(`cannot read ${rel}: ${(e as Error).message}`) }
-  if (typeof v !== 'object' || v === null || Array.isArray(v)) throw new NotChecked(`${rel} is not an object`)
-  return v as Record<string, unknown>
+function ledger (root: string, rel: string, empty: unknown): unknown {
+  if (!fs.existsSync(path.join(root, rel))) return empty
+  try { return readJsonFile(root, rel) } catch (e) { throw new NotChecked(`cannot read ${rel}: ${(e as Error).message}`) }
 }
 
 const keysAre = (o: unknown, ...keys: string[]): o is Record<string, unknown> => typeof o === 'object' && o !== null && isDeepStrictEqual(Object.keys(o).sort(), [...keys].sort())
@@ -71,10 +68,9 @@ const keysAre = (o: unknown, ...keys: string[]): o is Record<string, unknown> =>
 // that opens a batch and writes a review record, which would let the work just
 // stamped fall before the batch; and one that changes a file and its record together,
 // which leaves no version of the file anyone else could have reviewed.
-export function stampsAndBatches (repo: Repo, cut: string, statePath: string): Found & { batches: string[] } {
+export function stampsAndBatches (repo: Repo, cut: string, statePath: string): Found {
   const problems: string[] = []
   const printed: string[] = []
-  const batches: string[] = []
   const commits = touching(repo, `${cut}..HEAD`, [statePath, PATHS.reviewStatus])
   for (const c of commits) {
     const by = `by ${short(c.sha)} ${c.date} ${c.subject}`
@@ -95,7 +91,6 @@ export function stampsAndBatches (repo: Repo, cut: string, statePath: string): F
     if (changes(statePath)) {
       const v = jsonAt<{ batch?: unknown }>(repo, c.sha, statePath).batch
       printed.push(`BATCH ${typeof v === 'string' ? `set to ${short(v)}` : JSON.stringify(v)} ${by}`)
-      if (typeof v === 'string' && /^[0-9a-f]{40}$/.test(v)) batches.push(v)
       if (stamped.length > 0) problems.push(`${short(c.sha)} ${c.subject} both sets the batch and stamps ${stamped.length} file${stamped.length === 1 ? '' : 's'} (${stamped.slice(0, 3).join(', ')}); stamp them in a commit before it`)
     }
     if (stamped.length > 0) {
@@ -103,80 +98,167 @@ export function stampsAndBatches (repo: Repo, cut: string, statePath: string): F
       for (const p of stamped) if (with_.has(p)) problems.push(`${p} is changed and stamped by one commit, ${short(c.sha)} ${c.subject}; no one could review it in between`)
     }
   }
-  return { problems, printed, batches }
-}
-
-// A check lost or loosened since any batch began, or against the baseline, with its
-// reason: `test/scope-changes.json`, `{ "<check id>" | "input:<id>": { "what": [...],
-// "reason": "…" } }`, or for a later `from` or a lower `min` the entry's own
-// `deferred` or `minReason`. An entry there that names nothing lost is refused, so
-// none can be written ahead of the loss.
-export function scopeChanges (repo: Repo, registry: Registry, batches: readonly string[]): Found {
-  const now = { checks: registry, inputs: loadRequiredInputs(repo.root) }
-  const found = new Map<string, Loss & { since: string }>()
-  const compare = (was: { checks: Registry, inputs: RequiredInputs }, since: string): void => {
-    for (const l of registryLosses(was, now)) if (!found.has(`${l.entry} ${l.what} ${l.text}`)) found.set(`${l.entry} ${l.what} ${l.text}`, { ...l, since })
-  }
-  compare(loadBaseline(repo.root), 'the baseline')
-  for (const b of new Set(batches)) compare({ checks: jsonAt(repo, b, PATHS.scope), inputs: jsonAt(repo, b, PATHS.requiredInputs) }, `the batch at ${short(b)}`)
-
-  const problems: string[] = []
-  const printed: string[] = []
-  const reasons = ledger(repo.root, PATHS.scopeChanges)
-  const used = new Set<string>()
-  for (const l of found.values()) {
-    const entry = Object.hasOwn(registry, l.entry) ? registry[l.entry] : undefined
-    const own = l.what === 'from' ? entry?.deferred : l.what === 'min' ? entry?.minReason : undefined
-    const r = reasons[l.entry]
-    const listed = keysAre(r, 'what', 'reason') && Array.isArray(r.what) && r.what.includes(l.what)
-    if (listed) used.add(`${l.entry} ${l.what}`)
-    const reason = own ?? (listed ? r.reason : undefined)
-    const wrong = reason === undefined ? `no reason is given in ${PATHS.scopeChanges}` : reasonProblem(reason)
-    if (wrong !== undefined) problems.push(`${l.text}, against ${l.since}: ${reason === undefined ? wrong : `its reason ${wrong}`}`)
-    else printed.push(`LOOSENED ${l.text}, against ${l.since}: ${String(reason)}`)
-  }
-  for (const [k, r] of Object.entries(reasons)) {
-    if (!keysAre(r, 'what', 'reason') || !Array.isArray(r.what) || r.what.length === 0) { problems.push(`${PATHS.scopeChanges}: ${k} must be { "what": [...], "reason": "…" }`); continue }
-    for (const w of r.what) if (!used.has(`${k} ${String(w)}`)) problems.push(`${PATHS.scopeChanges}: ${k} gives a reason for "${String(w)}", and nothing of that kind was lost; remove it`)
-  }
   return { problems, printed }
 }
 
-// Files that say what the converter must do, worked out without it.
-export const EXPECTED_RESULT = /^test\/(fixtures\/import\/[^/]+\/(oracle\.json|expected\.json|expected\.loss-report\.txt)|expected\/(core-values|reports)\/.+)$/
+// Files at many commits, read by one git: undefined where the commit has no such file.
+function contentsAt (repo: Repo, specs: readonly string[]): (string | undefined)[] {
+  if (specs.length === 0) return []
+  const all = Buffer.from(must(repo.git(['cat-file', '--batch'], specs.join('\n') + '\n'), 'cannot read the files\' earlier versions') + '\n', 'utf8')
+  const out: (string | undefined)[] = []
+  let at = 0
+  for (const spec of specs) {
+    const end = all.indexOf(10, at)
+    const head = all.toString('utf8', at, end)
+    at = end + 1
+    if (head.endsWith(' missing')) { out.push(undefined); continue }
+    const size = Number(/^[0-9a-f]+ blob (\d+)$/.exec(head)?.[1] ?? NaN)
+    if (Number.isNaN(size)) throw new NotChecked(`git gave "${head}" for ${spec}`)
+    out.push(all.toString('utf8', at, at + size))
+    at += size + 1
+  }
+  return out
+}
 
-// Expected results that differ from how they stood when the batch began, or, where
-// they came later, from how they were first added. Each needs its reason and the
-// section of the mapping it follows from: `test/expected-changes.json`,
+const parsed = (text: string | undefined, what: string): unknown => {
+  if (text === undefined) return undefined
+  try { return JSON.parse(text) } catch (e) { throw new NotChecked(`${what} is not JSON: ${(e as Error).message}`) }
+}
+
+// Every version a file has had on this branch, from where it left main, which is
+// main's own, to the last commit; oldest first.
+function versions (repo: Repo, cut: string, rel: string): { commit: string, by: string, value: unknown }[] {
+  const commits = touching(repo, `${cut}..HEAD`, [rel])
+  const at = [{ commit: cut, by: 'main\'s' }, ...commits.map(c => ({ commit: c.sha, by: `${short(c.sha)} ${c.date} ${c.subject}` }))]
+  const texts = contentsAt(repo, at.map(a => `${a.commit}:${rel}`))
+  return at.map((a, i) => ({ ...a, value: parsed(texts[i], `${rel} at ${short(a.commit)}`) }))
+}
+
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
+
+// A ledger's entries by what each is for, and each later edit of one, or removal, with
+// the commit that made it: a reason rewritten after it was read is otherwise shown as
+// it now stands.
+function ledgerEdits (repo: Repo, cut: string, rel: string, entriesOf: (v: unknown) => Map<string, unknown>): string[] {
+  const out: string[] = []
+  let before = new Map<string, unknown>()
+  for (const v of versions(repo, cut, rel)) {
+    const now = entriesOf(v.value)
+    for (const [k, was] of before) if (!isDeepStrictEqual(now.get(k), was)) out.push(`REASON ${now.has(k) ? 'REWRITTEN' : 'REMOVED'} in ${rel} for ${k} by ${v.by}`)
+    before = now
+  }
+  return out
+}
+
+const lossKey = (e: { entry?: unknown, what?: unknown, now?: unknown }): string => [e.entry, e.what, e.now].filter(x => x !== undefined).join(' ')
+
+// A check lost or loosened against the baseline, main's registry, or any version the
+// registry has had on this branch, each with its reason in `test/scope-changes.json`:
+// `[{ "entry": "<check id>" | "input:<id>", "what": "gone" | "from" | "min" | "files" |
+// "needs" | "input", "now": <what it has instead>, "reason": "…" }]`. An entry is for that
+// one loss: a lower `min` again, or another path lost, is another. The registry's own
+// `deferred` and `minReason` do not stand for it, since they stay as they are when the
+// value moves on. An entry that names nothing lost is refused, so none can be written
+// ahead of the loss.
+export function scopeChanges (repo: Repo, registry: Registry, cut: string): Found {
+  const now = { checks: registry, inputs: loadRequiredInputs(repo.root) }
+  const found = new Map<string, Loss & { since: string }>()
+  const compare = (was: { checks: Registry, inputs: RequiredInputs }, since: string): void => {
+    for (const l of registryLosses(was, now)) if (!found.has(lossKey(l))) found.set(lossKey(l), { ...l, since })
+  }
+  compare(loadBaseline(repo.root), 'the baseline')
+  for (const v of versions(repo, cut, PATHS.scope)) if (v.value !== undefined) compare({ checks: v.value as Registry, inputs: {} }, `the registry at ${v.by}`)
+  for (const v of versions(repo, cut, PATHS.requiredInputs)) if (v.value !== undefined) compare({ checks: {}, inputs: v.value as RequiredInputs }, `the inputs at ${v.by}`)
+
+  const problems: string[] = []
+  const reasons = ledger(repo.root, PATHS.scopeChanges, [])
+  if (!Array.isArray(reasons)) throw new NotChecked(`${PATHS.scopeChanges} is not a list`)
+  const byKey = new Map<string, unknown>()
+  for (const r of reasons as unknown[]) {
+    const plain = keysAre(r, 'entry', 'what', 'reason') && r.what === 'gone'
+    if (!plain && !(keysAre(r, 'entry', 'what', 'now', 'reason') && r.what !== 'gone')) { problems.push(`${PATHS.scopeChanges}: ${JSON.stringify(r).slice(0, 120)} must be { "entry", "what", "now", "reason" }, without "now" for a check that is gone`); continue }
+    const k = lossKey(r)
+    if (byKey.has(k)) problems.push(`${PATHS.scopeChanges}: ${k} is there twice`)
+    byKey.set(k, r.reason)
+    if (!found.has(k)) problems.push(`${PATHS.scopeChanges}: gives a reason for "${k}", and that was not lost; remove it`)
+  }
+  const printed: string[] = []
+  for (const [k, l] of found) {
+    const reason = byKey.get(k)
+    const wrong = byKey.has(k) ? reasonProblem(reason) : undefined
+    if (!byKey.has(k)) problems.push(`${l.text}, against ${l.since}: no reason is given for this in ${PATHS.scopeChanges}`)
+    else if (wrong !== undefined) problems.push(`${l.text}, against ${l.since}: its reason ${wrong}`)
+    else printed.push(`LOOSENED ${l.text}, against ${l.since}: ${String(reason)}`)
+  }
+  printed.push(...ledgerEdits(repo, cut, PATHS.scopeChanges, v => new Map((Array.isArray(v) ? v : []).filter(isRecord).map(r => [lossKey(r), r]))))
+  return { problems, printed }
+}
+
+// Files that say what the converter must do, worked out without it, and the inputs they
+// are for.
+export const EXPECTED_RESULT = /^test\/(fixtures\/import\/[^/]+\/(oracle\.json|expected\.json|expected\.loss-report\.txt|input\.ofp\.(json|zip))|fixtures\/(simpledraw\/(forward|samples)|stage2|llm)\/(?!manifest\.json$)[^/]+\.json|expected\/(core-values|reports)\/.+)$/
+const EXPECTED_DIRS = ['test/fixtures/import', 'test/fixtures/simpledraw', 'test/fixtures/stage2', 'test/fixtures/llm', 'test/expected/core-values', 'test/expected/reports']
+
+// The sections of the mapping, by the numbers its headings have: from the file given, or
+// from the workspace this repository is checked out in, where there is one.
+export function mappingSections (root: string, file?: string): { from: string, sections: Set<string> } | undefined {
+  const candidates: string[] = file === undefined ? [] : [file]
+  if (file === undefined) {
+    for (let dir = path.resolve(root); path.dirname(dir) !== dir; dir = path.dirname(dir)) {
+      const reports = path.join(dir, 'claude/reports')
+      if (fs.existsSync(reports)) candidates.push(...fs.readdirSync(reports).sort().map(d => path.join(reports, d, 'mapping.md')))
+    }
+  }
+  const from = candidates.find(f => fs.existsSync(f))
+  if (from === undefined) {
+    if (file !== undefined) throw new NotChecked(`there is no mapping at ${file}`)
+    return undefined
+  }
+  const sections = new Set([...fs.readFileSync(from, 'utf8').matchAll(/^#{2,5} (\d+(?:\.\d+)*)\.? /gm)].map(m => m[1]))
+  if (sections.size === 0) throw new NotChecked(`${from} has no numbered sections`)
+  return { from, sections }
+}
+
+// Expected results, and fixtures' inputs, that differ from their first version: main's
+// where this branch began with them, else the one that added them. The open batch has
+// no say in it. Each needs its reason and the section of the mapping it follows from:
+// `test/expected-changes.json`,
 // `{ "<path>": { "sha256": "<the file now>" | "gone", "mapping": ["5.2"], "reason": "…" } }`.
 // The hash ties the reason to one version of the file.
-export function expectedChanges (repo: Repo, since: string): Found {
+export function expectedChanges (repo: Repo, cut: string, mapping: ReturnType<typeof mappingSections>): Found {
   const problems: string[] = []
   const printed: string[] = []
-  const reasons = ledger(repo.root, PATHS.expectedChanges)
-  const atStart = filesAt(repo, since)
-  const first = new Map([...atStart].filter(([p]) => EXPECTED_RESULT.test(p)))
-  for (const c of touching(repo, `${since}..HEAD`, ['test/fixtures/import', 'test/expected/core-values', 'test/expected/reports'])) {
+  const reasons = ledger(repo.root, PATHS.expectedChanges, {})
+  if (!isRecord(reasons)) throw new NotChecked(`${PATHS.expectedChanges} is not an object`)
+  const atCut = filesAt(repo, cut)
+  const first = new Map([...atCut].filter(([p]) => EXPECTED_RESULT.test(p)))
+  for (const c of touching(repo, `${cut}..HEAD`, EXPECTED_DIRS)) {
     for (const f of c.files) if (EXPECTED_RESULT.test(f.path) && !first.has(f.path) && !/^0+$/.test(f.blob)) first.set(f.path, f.blob)
   }
   const changed = new Set<string>()
+  const unchecked = new Set<string>()
   for (const [p, blob] of [...first].sort(([a], [b]) => (a < b ? -1 : 1))) {
     let bytes: Buffer | undefined
     try { bytes = fs.readFileSync(path.join(repo.root, p)) } catch {}
     if (bytes !== undefined && blobId(bytes) === blob) continue
     changed.add(p)
     const now = bytes === undefined ? 'gone' : sha256(bytes)
-    const what = `${p} ${bytes === undefined ? 'is gone' : 'has changed'} since it was ${atStart.has(p) ? 'there when the batch began' : 'first added'}`
+    const what = `${p} ${bytes === undefined ? 'is gone' : 'has changed'} since ${atCut.has(p) ? 'this branch left main' : 'it was first added'}`
     const r = reasons[p]
     if (r === undefined) { problems.push(`${what}; give the reason and the mapping's section in ${PATHS.expectedChanges}`); continue }
     const wrong = !keysAre(r, 'sha256', 'mapping', 'reason') ? 'must be { "sha256", "mapping", "reason" }'
       : r.sha256 !== now ? 'is for another version of the file'
         : !Array.isArray(r.mapping) || r.mapping.length === 0 || !r.mapping.every(m => typeof m === 'string' && /^\d+(\.\d+)*$/.test(m)) ? 'names no section of the mapping'
-          : reasonProblem(r.reason) !== undefined ? `has a reason that ${reasonProblem(r.reason)}` : undefined
-    if (wrong !== undefined) problems.push(`${what}; its entry in ${PATHS.expectedChanges} ${wrong}`)
-    else printed.push(`EXPECTED RESULT CHANGED ${p}: mapping ${(r as { mapping: string[] }).mapping.join(', ')}: ${String((r as { reason: string }).reason)}`)
+          : mapping !== undefined && r.mapping.some(m => !mapping.sections.has(m as string)) ? `names section ${r.mapping.filter(m => !mapping.sections.has(m as string)).join(', ')}, which the mapping does not have`
+            : reasonProblem(r.reason) !== undefined ? `has a reason that ${reasonProblem(r.reason)}` : undefined
+    if (wrong !== undefined) { problems.push(`${what}; its entry in ${PATHS.expectedChanges} ${wrong}`); continue }
+    const cited = (r as { mapping: string[] }).mapping
+    if (mapping === undefined) for (const m of cited) unchecked.add(m)
+    printed.push(`EXPECTED RESULT CHANGED ${p}: mapping ${cited.join(', ')}: ${String((r as { reason: string }).reason)}`)
   }
-  for (const p of Object.keys(reasons)) if (!changed.has(p)) printed.push(`${PATHS.expectedChanges}: ${p} has not changed in this batch`)
+  if (unchecked.size > 0) printed.push(`UNCHECKED: no mapping was found to look up the sections cited (${[...unchecked].sort().join(', ')}); give it with --mapping`)
+  for (const p of Object.keys(reasons)) if (!changed.has(p)) problems.push(`${PATHS.expectedChanges}: gives a reason for ${p}, which has not changed; remove it`)
+  printed.push(...ledgerEdits(repo, cut, PATHS.expectedChanges, v => new Map(isRecord(v) ? Object.entries(v) : [])))
   return { problems, printed }
 }
 
