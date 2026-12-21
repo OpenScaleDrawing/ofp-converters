@@ -150,8 +150,8 @@ export const OUTLINE_LINE_WIDTH = 0.01
 // A rounded corner, and a filled arc, are written as straight pieces of this many degrees.
 export const ARC_STEP = 11.25
 // A polygon is one of SimpleDraw's shapes when each corner lies within this (m) of that
-// shape's: twice what rounding a turned shape's corners to OFP's precision moves them.
-export const SHAPE_FIT = 0.0002
+// shape's: files rounded to the millimetre, as other tools write them, keep their shapes.
+export const SHAPE_FIT = 0.001
 // Two radii, two sides or two centres of a shape no further apart than this (m) are the
 // same: OFP's precision.
 export const CIRCLE_TOLERANCE = 0.0001

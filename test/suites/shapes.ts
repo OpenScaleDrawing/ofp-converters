@@ -118,8 +118,10 @@ export default function suite (s: SuiteContext): Case[] {
       run (c) {
         const cases: [string, number[][], Json][] = [
           ['a rectangle', [[0, 0], [4, 0], [4, 2], [0, 2]], 'oblong'],
-          ['one with a corner 0.0002 m out', [[0, 0], [4, 0], [4.0002, 2], [0, 2]], 'oblong'],
-          ['one with a corner 0.001 m out', [[0, 0], [4, 0], [4.001, 2], [0, 2]], 'trapezoid'],
+          ['one with a corner 0.001 m out', [[0, 0], [4, 0], [4.001, 2], [0, 2]], 'oblong'],
+          ['one with a corner 0.003 m out', [[0, 0], [4, 0], [4.003, 2], [0, 2]], 'trapezoid'],
+          ['a leaning one whose top is 0.001 m shorter', [[0, 0], [4, 0], [4.999, 2], [1, 2]], 'parallelogram'],
+          ['one whose top is 0.003 m shorter', [[0, 0], [4, 0], [4.997, 2], [1, 2]], 'trapezoid'],
           ['a leaning one', [[0, 0], [4, 0], [5, 2], [1, 2]], 'parallelogram'],
           ['one with its second and fourth sides parallel', [[0, 0], [4, 1], [4, 2], [0, 5]], 'trapezoid'],
           ['a triangle', [[0, 0], [4, 0], [1, 2]], 'triangle'],
@@ -135,6 +137,39 @@ export default function suite (s: SuiteContext): Case[] {
             c.count(1)
           }
         }
+      }
+    },
+    {
+      // Other tools often round to the millimetre. Turned rectangles, trapezoids and
+      // parallelograms of random sizes and angles, their corners so rounded, come back as
+      // themselves, filled, but that a parallelogram whose two sides came to differ by more
+      // than 0.001 m is a trapezoid; rounded to the centimetre, most do not.
+      id: 'shapes/rounded-to-the-millimetre',
+      run (c) {
+        let seed = 12345
+        const random = (): number => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648 }
+        const turned = (corners: number[][], deg: number, at: number[], step: number): number[][] => {
+          const [cs, sn] = [Math.cos(deg * Math.PI / 180), Math.sin(deg * Math.PI / 180)]
+          return corners.map(([x, y]) => [x * cs - y * sn + at[0], x * sn + y * cs + at[1]].map(v => Math.round(v / step) * step))
+        }
+        const kinds: [string, (w: number, l: number) => number[][]][] = [
+          ['oblong', (w, l) => [[-w / 2, -l / 2], [w / 2, -l / 2], [w / 2, l / 2], [-w / 2, l / 2]]],
+          ['trapezoid', (w, l) => [[-w / 2, -l / 2], [w / 2, -l / 2], [w / 4, l / 2], [-w / 3, l / 2]]],
+          ['parallelogram', (w, l) => [[-w / 2, -l / 2], [w / 2, -l / 2], [w / 2 + l / 3, l / 2], [-w / 2 + l / 3, l / 2]]]
+        ]
+        const cm: Record<string, number> = {}
+        for (let k = 0; k < 300; k++) {
+          const [kind, make] = kinds[k % 3]
+          const [w, l, deg, at] = [0.3 + random() * 5, 0.3 + random() * 5, random() * 360, [random() * 20 - 10, random() * 20 - 10]]
+          const f = fileOf(importOfp({ openfloorplan: '0.0.1', shapes: [{ id: 'a', kind: 'polygon', outer: turned(make(w, l), deg, at, 0.001), style: { fill: '#ff0000' } }] }))
+          const it = dataOf(f, 'items')[0]
+          const got = it === undefined ? `${dataOf(f, 'lines').length} lines` : it.itemType === 'trapezoid' ? (it.itemAttributes as JsonObject).form : it.itemType
+          check((got === kind || (kind === 'parallelogram' && got === 'trapezoid')) && ((it.itemAttributes as JsonObject).fillOpacity as number) > 0, `${kind} ${k} (${w} by ${l}, at ${deg}°): ${show(got)}`)
+          const centimetre = typeOf(polygon(turned(make(w, l), deg, at, 0.01)))
+          cm[String(centimetre === kind)] = (cm[String(centimetre === kind)] ?? 0) + 1
+          c.count(1)
+        }
+        check((cm.false ?? 0) > (cm.true ?? 0), `rounded to the centimetre: ${show(cm)}`)
       }
     },
     {
@@ -187,6 +222,11 @@ export default function suite (s: SuiteContext): Case[] {
           ['no columns', true, id => cut(grid(id, {}), 'columns')],
           ['two and a half rows', true, id => grid(id, { rows: 2.5 })],
           ['a negative line width', true, id => oblong(id, 0, 0, 2, 1, { lineWidth: -0.01 })],
+          // Read as 0, as on any other item.
+          ['an angle of null', true, id => ({ ...oblong(id, 0, 0, 2, 1), angle: null })],
+          ['an angle in a string, on a grid', true, id => ({ ...grid(id, {}), angle: '1' })],
+          ['an angle of true, on a trapezoid', true, id => ({ ...trapezoid(id, {}), angle: true })],
+          ['an angle that is an object', true, id => ({ ...oblong(id, 0, 0, 2, 1), angle: {} })],
           ['nothing but what must be there', false, id => cut(oblong(id, 0, 0, 2, 1), 'strokeStyle', 'strokeColor', 'fillColor', 'cornerRadius')],
           ['colours in other forms', false, id => oblong(id, 0, 0, 2, 1, { strokeColor: '#F00', fillColor: 'White', fillOpacity: 1 })],
           ['a switch of a half', false, id => oblong(id, 0, 0, 2, 1, { fillOpacity: 0.5 })],
@@ -232,6 +272,156 @@ export default function suite (s: SuiteContext): Case[] {
           }
           c.count(1)
         }
+      }
+    },
+    {
+      // Stored values the app reads otherwise. A symmetric trapezoid is centred whatever its
+      // stored offset; a parallelogram's top is its base, whatever its stored top; columns
+      // are at most 100; an arc whose sweep rounds to nothing has no core form and is kept
+      // whole. The area a text shows of a part of a circle is the part a chord cuts off, as
+      // SimpleDraw fills it, not a sector (FR leaves it open, so the text is listed).
+      id: 'shapes/stored-values-read',
+      run (c) {
+        const bare = { lineWidth: 0 }
+        const outerOf = (it: JsonObject): Json => shapeOf(exporting(drawing({ items: [it] }), String(it.id)).ofp, it.id as string).outer as Json
+        const symmetric = outerOf(shape('i-ReadTrap01', 'trapezoid', 0, 0, 2, 1, { ...bare, form: 'trapezoid', topWidth: 1, topOffset: 0.3, symmetric: true }))
+        check(show(symmetric) === show([[-1, -0.5], [1, -0.5], [0.5, 0.5], [-0.5, 0.5]]), `a symmetric trapezoid with an offset: ${show(symmetric)}`)
+        const leaning = outerOf(shape('i-ReadPara01', 'trapezoid', 0, 0, 2, 1, { ...bare, form: 'parallelogram', topWidth: 0.5, topOffset: 0.3, symmetric: false }))
+        check(show(leaning) === show([[-1.15, -0.5], [0.85, -0.5], [1.15, 0.5], [-0.85, 0.5]]), `a parallelogram with a stored top: ${show(leaning)}`)
+        c.count(2)
+        const grid = exporting(drawing({ items: [shape('i-ReadGrid01', 'grid', 0, 0, 20, 2, { columns: 150, rows: 1 })] }), 'a grid of 150 columns').ofp
+        const lines = listIn(grid, 'shapes').filter(x => (x.id as string).startsWith('i-ReadGrid01.c')).length
+        check(lines === 99, `a grid of 150 columns: ${lines} inner lines`)
+        c.count(1)
+        const sliver = shape('i-ReadArc001', 'ellipse', 0, 0, 2, 2, { angleStart: 0, angleEnd: 0.0001, outlinePosition: 'inside' })
+        const r = exporting(drawing({ items: [sliver] }), 'an arc of no sweep')
+        check(listIn(r.ofp, 'shapes').length === 0 && r.report.sections[1].lines.some(l => l.text.includes('other SimpleDraw-only detail') && (l.ids ?? []).includes('i-ReadArc001')), `an arc of no sweep: ${r.reportText}`)
+        sameFile('an arc of no sweep', importing(r.bytes, 'an arc of no sweep').simpledraw, drawing({ items: [sliver] }))
+        c.count(1)
+        const quarter = shape('i-ReadQuart1', 'ellipse', 0, 0, 4, 4, { ...bare, angleStart: 0, angleEnd: 90, outlinePosition: 'inside', fillOpacity: 1 })
+        const text = { id: 't-ReadArea01', type: 'text', x: 0, y: 0, draft: false, content: '{a}', fontSize: 0.2, angle: 0, color: '#000000', reference: 'i-ReadQuart1' }
+        const said = listIn(exporting(drawing({ items: [quarter], texts: [text] }), 'a quarter circle\'s area').ofp, 'labels')[0]?.text
+        // 2² × (π/2 − 1) / 2 = 1.1416 m².
+        check(typeof said === 'string' && said.startsWith('1.14'), `a quarter circle's area: ${show(said)}`)
+        c.count(1)
+      }
+    },
+    {
+      // Polygons other tools write, fitted to SimpleDraw's shapes. A rectangle whose sides
+      // differ by less than OFP's precision runs along its first side. A rounded rectangle's
+      // radius is the mean of what its two pairs of sides give. A trapezoid runs the way its
+      // longer parallel side does. And OFP ranks an area by what it encloses less its holes.
+      id: 'shapes/fits-from-other-tools',
+      run (c) {
+        const first = (shapes: JsonObject[]): JsonObject => dataOf(fileOf(importOfp({ openfloorplan: '0.0.1', shapes })), 'items')[0] ?? fail('no item')
+        const square = first([polygon([[0, 0], [2, 0], [2, 2.00005], [0, 2.00005]])])
+        check(Math.abs(square.angle as number) < 1e-12 && square.width === 2, `a square 0.00005 m longer one way: ${show(square)}`)
+        c.count(1)
+        const rounded = clone(shapeOf(exporting(drawing({ items: [oblong('i-FitRound01', 0, 0, 2, 1, { lineWidth: 0, cornerRadius: 0.2, fillOpacity: 1 })] }), 'a rounded rectangle').ofp, 'i-FitRound01'))
+        delete rounded.extensions
+        rounded.outer = (rounded.outer as number[][]).map(([x, y]) => [x, y * 1.0008])
+        // Its long sides give 0.2; its short ones (1.0008 − 0.6 × 1.0008) / 2 = 0.20016.
+        const radius = (first([rounded]).itemAttributes as JsonObject).cornerRadius
+        check(radius === 0.2001, `a rounded rectangle 0.08% taller: its radius is ${show(radius)}, not 0.2001`)
+        c.count(1)
+        const wide = first([polygon([[0, 0], [2, 0.0008], [3, 1], [-1, 1]])])
+        check(Math.abs(wide.angle as number) < 1e-12 && (wide.itemAttributes as JsonObject).topWidth === 4, `a trapezoid wider at the top, its base 0.0008 m aslant: ${show(wide)}`)
+        c.count(1)
+        const ring = { id: 'ring', polygon: { outer: [[0, 0], [10, 0], [10, 10], [0, 10]], holes: [[[0.5, 0.5], [9.5, 0.5], [9.5, 9.5], [0.5, 9.5]]] }, style: { fill: '#99ccff' } }
+        const pad = { id: 'pad', polygon: { outer: [[-2, -2], [3, -2], [3, 3], [-2, 3]] }, style: { fill: '#ffcc99' } }
+        // OFP: the ring encloses 19 m², the pad 25, so the ring is drawn over it. SimpleDraw,
+        // which has no holes, draws the pad, smaller, in front.
+        check(show(reported(importOfp({ openfloorplan: '0.0.1', areas: [ring, pad] })).order) === show(['pad', 'ring']), `a ring of an area and a pad: ${show(reported(importOfp({ openfloorplan: '0.0.1', areas: [ring, pad] })))}`)
+        c.count(1)
+      }
+    },
+    {
+      // A dash length is listed only where a dashed line is drawn: on an outline with a
+      // width, and on a grid's own inner lines where it has some, of a width, with room for
+      // them. Where nothing is drawn the key is not read, and nothing else is listed for
+      // it. A grid whose lines have no width, or no room, is listed in the catch-all.
+      id: 'shapes/dash-lengths-drawn',
+      run (c) {
+        const dashed = { strokeStyle: 'dashed', dashScale: 5 }
+        const own = (attrs: JsonObject): JsonObject => ({ differentInnerLines: true, innerLineWidth: 0.01, innerStrokeColor: '#ff0000', innerStrokeStyle: 'dashed', innerDashScale: 5, ...attrs })
+        const grid = (id: string, size: number, attrs: JsonObject): JsonObject => shape(id, 'grid', 0, 0, size, size, { columns: 2, rows: 2, ...attrs })
+        const cases: [string, JsonObject, boolean, boolean, number][] = [
+          ['a dashed outline of no width', oblong('i-DashDrawn1', 0, 0, 2, 1, { ...dashed, lineWidth: 0 }), false, false, 0],
+          ['a dashed outline', oblong('i-DashDrawn1', 0, 0, 2, 1, dashed), true, false, 0],
+          ['a grid of one cell, its own inner lines dashed', grid('i-DashDrawn1', 2, own({ columns: 1, rows: 1 })), false, false, 0],
+          ['a grid of four cells, its own inner lines dashed', grid('i-DashDrawn1', 2, own({})), true, false, 2],
+          ['the same, its inner lines of no width', grid('i-DashDrawn1', 2, own({ innerLineWidth: 0 })), false, true, 0],
+          ['a grid with no room for its lines', grid('i-DashDrawn1', 0.03, own({})), false, true, 0]
+        ]
+        for (const [what, it, dash, other, lines] of cases) {
+          const r = exporting(drawing({ items: [it] }), what)
+          const kept = r.report.sections[1]
+          check(kept.keys!.includes('dash lengths') === dash, `${what}: dash lengths ${dash ? 'not ' : ''}listed: ${r.reportText}`)
+          check(kept.lines.some(l => l.text.includes('other SimpleDraw-only detail')) === other, `${what}: the catch-all ${other ? 'not ' : ''}listed: ${r.reportText}`)
+          const got = listIn(r.ofp, 'shapes').filter(x => (x.id as string).startsWith('i-DashDrawn1.')).length
+          check(got === lines, `${what}: ${got} inner lines written, not ${lines}`)
+          sameFile(what, importing(r.bytes, what).simpledraw, drawing({ items: [it] }))
+          c.count(1)
+        }
+      }
+    },
+    {
+      // A shape's fill lies 0.001 behind it on SimpleDraw's scale of depth, against an item
+      // as against a text: an item as large as a filled shape, or up to about
+      // 0.01 × (s + 1)² larger in width + length, is drawn in front of the fill, and OFP must
+      // draw it in front. The shape's outline is then in front of the item: where the
+      // shape has one crossing the item, no order says it, and the pair is listed under
+      // drawing order, by the export and by an import of other tools' files alike. With no
+      // fill, and with an item clearly larger, nothing changes.
+      id: 'shapes/item-over-fill',
+      run (c) {
+        const item = (id: string, itemType: string, x: number, width: number, length: number, attrs: JsonObject = {}): JsonObject =>
+          ({ id, type: 'item', itemType, x, y: 0, angle: 0, draft: false, width, length, itemAttributes: attrs })
+        const filled = (lineWidth: number): JsonObject => ({ fillOpacity: 1, lineWidth })
+        const ofpOrder = (ofp: JsonObject, id: string): [string, number] => {
+          const el = ['items', 'shapes', 'compasses', 'scaleBars'].flatMap(k => listIn(ofp, k)).find(x => x.id === id) ?? fail(`no element ${id}`)
+          const st = (el.stacking ?? {}) as JsonObject
+          return [String(st.band ?? ''), Number(st.order ?? 0)]
+        }
+        // Each case: two elements, the first drawn after; whether OFP must draw the item in
+        // front, and the ids listed under drawing order.
+        const cases: [string, JsonObject[], string, string, boolean, string[]][] = [
+          ['a table a little larger than a filled rectangle with no outline', [oblong('i-FillRect01', 0, 0, 1.5, 0.88, filled(0)), item('i-FillTable1', 'table', 0, 1.5, 0.9)], 'i-FillTable1', 'i-FillRect01', true, []],
+          ['the same with an outline', [oblong('i-FillRect01', 0, 0, 1.5, 0.88, filled(0.02)), item('i-FillTable1', 'table', 0, 1.5, 0.9)], 'i-FillTable1', 'i-FillRect01', true, ['i-FillRect01', 'i-FillTable1']],
+          ['a compass and a filled square of its size after it', [item('i-FillComp01', 'compassRose', 0, 0.5, 1), oblong('i-FillSqr001', 0, 0, 0.75, 0.75, filled(0.02))], 'i-FillComp01', 'i-FillSqr001', true, ['i-FillComp01', 'i-FillSqr001']],
+          ['a ceiling fan and a filled square a little smaller', [oblong('i-FillSqr001', 0, 0, 0.75, 0.75, filled(0)), item('i-FillFan001', 'electricalFanCeiling', 0, 0.76, 0.76)], 'i-FillFan001', 'i-FillSqr001', true, []],
+          ['a scale bar before a filled shape of its size', [item('i-FillBar001', 'scale', 0, 2, 0.1), oblong('i-FillSqr001', 0, 0, 2, 0.1, filled(0))], 'i-FillBar001', 'i-FillSqr001', true, []],
+          ['a bed clearly larger than a filled square', [item('i-FillRug001', 'bed', 0, 2, 2), oblong('i-FillSqr001', 0, 0, 1, 1, filled(0.02))], 'i-FillRug001', 'i-FillSqr001', false, []],
+          ['a table on an unfilled rectangle', [oblong('i-FillRect01', 0, 0, 1.5, 0.88, { lineWidth: 0.02 }), item('i-FillTable1', 'table', 0, 1.5, 0.9)], 'i-FillTable1', 'i-FillRect01', false, []]
+        ]
+        for (const [what, items, front, back, inFront, listed] of cases) {
+          const r = exporting(drawing({ items }), what)
+          const [f, b] = [ofpOrder(r.ofp, front), ofpOrder(r.ofp, back)]
+          // An item's band is above a filled shape's and below an unfilled one's: compared
+          // by band first, then order.
+          const bands = ['filledShapes', 'items', 'shapes', 'compasses', 'scaleBars']
+          const rank = (id: string, [band, order]: [string, number]): [number, number] => {
+            const list = ['items', 'shapes', 'compasses', 'scaleBars'].find(k => listIn(r.ofp, k).some(x => x.id === id))!
+            const el = listIn(r.ofp, list).find(x => x.id === id)!
+            const own = list === 'shapes' ? ((el.style as JsonObject | undefined)?.fill !== undefined ? 'filledShapes' : 'shapes') : list
+            return [bands.indexOf(band === '' ? own : band), order]
+          }
+          const [rf, rb] = [rank(front, f), rank(back, b)]
+          const ofpFront = rf[0] !== rb[0] ? rf[0] > rb[0] : rf[1] > rb[1]
+          check(ofpFront === inFront, `${what}: OFP draws ${front} ${ofpFront ? 'in front of' : 'behind'} ${back} (${show(f)}, ${show(b)})`)
+          const order = r.report.sections[1].lines.filter(l => l.text.includes('different order')).flatMap(l => [...(l.ids ?? [])])
+          check(show(order) === show(listed), `${what}: drawing order lists ${show(order)}, not ${show(listed)}`)
+          c.count(1)
+        }
+        // Another tool's compass, and a filled square of its size in the front band: SimpleDraw
+        // draws the compass in front of the fill, so the pair is reported.
+        const foreign = importOfp({
+          openfloorplan: '0.0.1',
+          compasses: [{ id: 'cmp', position: [0, 0], size: 1 }],
+          shapes: [{ id: 'sq', kind: 'polygon', outer: [[-0.375, -0.375], [0.375, -0.375], [0.375, 0.375], [-0.375, 0.375]], style: { fill: '#888888' }, stacking: { band: 'front' } }]
+        })
+        check(show(reported(foreign).order) === show(['cmp', 'sq']), `another tool's compass under a filled square: ${show(reported(foreign))}`)
+        c.count(1)
       }
     },
     {

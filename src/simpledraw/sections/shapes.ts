@@ -230,6 +230,14 @@ function gridLines (it: JsonObject, lineWidth: number, outline: OutlineStyle): {
   return { lines, style, undrawn: false, otherDashes: own && some && otherDashLength(style.dash, style.dashScale) }
 }
 
+// Whether a grid's own inner lines are drawn dashed with another dash length.
+export function gridInnerDashes (it: JsonObject): boolean {
+  const a = attrsOf(it)
+  const lineWidth = a.lineWidth === undefined ? OUTLINE_LINE_WIDTH : a.lineWidth
+  if (!isNumber(lineWidth) || lineWidth < 0) return false
+  return gridLines(it, lineWidth, { width: lineWidth, stroke: a.strokeColor, dash: dashOf(a.strokeStyle), dashScale: a.dashScale }).otherDashes
+}
+
 // ---- Ellipses ------------------------------------------------------------------------------
 
 // Which way, and how far, an ellipse's outline lies from its edge: in, on it, or out.
@@ -268,15 +276,32 @@ function offBand (it: JsonObject, lineWidth: number, radiusX: number, radiusY: n
   })
 }
 
-// The distance from a point to an ellipse about [0, 0]: the nearest of its points, found
-// by narrowing round the nearest of a ring of samples.
+// The distance from a point to an ellipse about [0, 0], its axes along x and y. By symmetry
+// the point is taken into the first quarter, the longer axis along x. The nearest point
+// of the ellipse is where the normal through it meets the point: the root, found by
+// halving, of the function D. Eberly gives ("Distance from a point to an ellipse").
 function toEllipse (p: Vec, rx: number, ry: number): number {
-  const far = (deg: number): number => distance(p, [rx * cosDeg(deg), ry * sinDeg(deg)])
-  let best = 0
-  let step = 1
-  for (let deg = 0; deg < 360; deg += step) if (far(deg) < far(best)) best = deg
-  for (; step > 1e-9; step /= 2) for (const deg of [best - step / 2, best + step / 2]) if (far(deg) < far(best)) best = deg
-  return far(best)
+  const [e0, e1, y0, y1] = rx >= ry ? [rx, ry, Math.abs(p[0]), Math.abs(p[1])] : [ry, rx, Math.abs(p[1]), Math.abs(p[0])]
+  if (y1 === 0) {
+    // On the longer axis: the nearest point is its end, or off the axis where the point
+    // lies inside the ellipse near its centre.
+    const along = e0 * y0 / (e0 * e0 - e1 * e1)
+    return along < 1 ? Math.hypot(e0 * along - y0, e1 * Math.sqrt(1 - along * along)) : Math.abs(y0 - e0)
+  }
+  if (y0 === 0) return Math.abs(y1 - e1)
+  const [z0, z1] = [y0 / e0, y1 / e1]
+  const r0 = (e0 / e1) ** 2
+  const D = (s: number): number => (r0 * z0 / (s + r0)) ** 2 + (z1 / (s + 1)) ** 2 - 1
+  if (D(0) === 0) return 0
+  let [lo, hi] = D(0) < 0 ? [z1 - 1, 0] : [0, Math.hypot(r0 * z0, z1) - 1]
+  let s = (lo + hi) / 2
+  for (let k = 0; k < 1100 && s !== lo && s !== hi; k++, s = (lo + hi) / 2) {
+    const d = D(s)
+    if (d === 0) break
+    if (d > 0) lo = s
+    else hi = s
+  }
+  return Math.hypot(r0 * y0 / (s + r0) - y0, y1 / (s + 1) - y1)
 }
 
 // Points along core's arc from its start to its end, equal steps of at most ARC_STEP.
@@ -499,7 +524,7 @@ function trapezoid (ring: readonly Vec[], line: number): Fitted | undefined {
     if (along === undefined) continue
     const [from, to] = [middle(p[0], p[1]), middle(p[2], p[3])]
     const fitted = [add(from, scale(along, -b / 2)), add(from, scale(along, b / 2)), add(to, scale(along, t / 2)), add(to, scale(along, -t / 2))]
-    if (near(p, fitted)) return onBase(fitted, along, line, Math.abs(b - t) <= SHAPE_FIT ? 'parallelogram' : 'trapezoid')
+    if (near(p, fitted)) return onBase(fitted, along, line, Math.abs(b - t) <= SHAPE_FIT + LENGTH_EPSILON ? 'parallelogram' : 'trapezoid')
   }
   return undefined
 }

@@ -22,7 +22,7 @@ import { dashOf, otherDashLength } from '../sections/lines.ts'
 import { compassesDisagree, hasOwnLabel, hasOwnProportion } from '../sections/annotations.ts'
 import { electricalSymbol } from '../sections/electrical.ts'
 import { imageIdOf, isCropped, isFaded, isKnownFit } from '../sections/images.ts'
-import { SHAPE_TYPES, arcOf, isFilled } from '../sections/shapes.ts'
+import { SHAPE_TYPES, arcOf, gridInnerDashes, isFilled } from '../sections/shapes.ts'
 import { colourFunction, colourKey, ofpColour } from '../colour.ts'
 import { roundAngle } from '../../util/round.ts'
 import { isElementArray } from '../load.ts'
@@ -476,7 +476,7 @@ export const DECLARATIONS: readonly Declaration[] = [
   row('line/line-type', when(e => isPlainLine(e) && keyIs(e, 'lineType'), e => (stored(e) === undefined && rebuiltAt(e) === 'line' ? notListed(SAME_VALUE) : undefined))),
   row('line/reversed', when(e => isPlainLine(e) && keyIs(e, 'start', 'end') && isReversed(e), notListed(SAME_ENCODING))),
   // An absent `dashScale` is 3, the default length.
-  row('dash-scale', when(e => (isPlainLine(e) || isCurve(e) || isShape(e)) && keyIs(e, 'dashScale'), e =>
+  row('dash-scale', when(e => (isPlainLine(e) || isCurve(e) || (isShape(e) && attrOf(e.loaded, 'lineWidth') !== 0)) && keyIs(e, 'dashScale'), e =>
     otherDashLength(attrOf(e.loaded, 'strokeStyle'), attrOf(e.loaded, 'dashScale')) ? kind('dash lengths') : notListed(SAME_VALUE)), 'dash lengths'),
   // A side with no width, and a solid stroke, written out.
   row('stroke/same-value', when(e => (isPlainLine(e) || isCurve(e)) && keyIs(e, 'outsideWidth', 'insideWidth', 'strokeStyle'), e =>
@@ -594,7 +594,8 @@ export const DECLARATIONS: readonly Declaration[] = [
   // Shapes.
   row('shape/no-outline', when(e => isShape(e) && keyIs(e, 'lineWidth'), e => (attrOf(e.loaded, 'lineWidth') === 0 ? kind('no outline') : undefined)), 'no outline'),
   // Core's outline is worked out from them, each corner rounded.
-  row('shape/box', when(e => isShape(e) && !isItem(e, 'ellipse') && keyIs(e, 'x', 'y', 'angle', 'width', 'length'), notListed(SAME_ENCODING))),
+  // An `angle` that is not a number is read as 0, as on any other item, and listed.
+  row('shape/box', when(e => isShape(e) && !isItem(e, 'ellipse') && (keyIs(e, 'x', 'y', 'width', 'length') || (keyIs(e, 'angle') && ['number', 'undefined'].includes(typeof stored(e)))), notListed(SAME_ENCODING))),
   row('shape/same-value', when(e => isShape(e) && keyIs(e, 'strokeStyle', 'outlinePosition', 'cornerRadius', 'topOffset'), e =>
     sameValue(e, { strokeStyle: 'solid', outlinePosition: 'inside', cornerRadius: 0, topOffset: 0 }) ? notListed(SAME_VALUE) : undefined)),
   row('shape/not-read', when(e => isShape(e) && (
@@ -613,8 +614,9 @@ export const DECLARATIONS: readonly Declaration[] = [
   row('grid/lines', when(e => isItem(e, 'grid') && gridKeyDrawn(e), notListed(`${ELSEWHERE}: the grid's lines`))),
   // The keys of its own inner lines are not read while it has none.
   row('grid/inner-not-read', when(e => isItem(e, 'grid') && attrOf(e.loaded, 'differentInnerLines') !== true && keyIs(e, 'innerLineWidth', 'innerStrokeColor', 'innerStrokeStyle', 'innerDashScale'), notListed(NOT_READ))),
+  // Listed where its own inner lines are drawn dashed; where none are drawn, not read.
   row('grid/inner-dash-scale', when(e => isItem(e, 'grid') && keyIs(e, 'innerDashScale') && attrOf(e.loaded, 'differentInnerLines') === true, e =>
-    otherDashLength(attrOf(e.loaded, 'innerStrokeStyle'), attrOf(e.loaded, 'innerDashScale')) && !(attrOf(e.loaded, 'innerLineWidth') === 0) ? kind('dash lengths') : notListed(SAME_VALUE)), 'dash lengths'),
+    gridInnerDashes(e.loaded) ? kind('dash lengths') : notListed(otherDashLength(attrOf(e.loaded, 'innerStrokeStyle'), attrOf(e.loaded, 'innerDashScale')) ? NOT_READ : SAME_VALUE)), 'dash lengths'),
   row('arc/fill', when(e => isItem(e, 'ellipse') && arcOf(e.loaded) !== undefined && isFilled(e.loaded) && ofpColour(attrOf(e.loaded, 'fillColor') ?? '#888888') !== undefined &&
     (keyIs(e, 'fillOpacity') || (keyIs(e, 'fillColor') && carriedColour(attrOf(e.loaded, 'fillColor')))), notListed(`${ELSEWHERE}: the fill polygon`))),
   row('trapezoid/form', when(e => isItem(e, 'trapezoid') && ((keyIs(e, 'itemType') && e.rebuilt?.itemType === 'oblong') || (keyIs(e, 'cornerRadius') && stored(e) === undefined) ||
