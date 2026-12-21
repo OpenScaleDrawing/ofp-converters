@@ -9,7 +9,7 @@ import type { ModelElement } from '../model/model.ts'
 import { addedTextKey, orderKey } from '../order.ts'
 import { el } from '../svg.ts'
 import { boxOfAll, DrawContext, elementGroup, INK, ringsPath } from './context.ts'
-import { PLACE_NAME_SIZE, textBlock, typeWords } from './text.ts'
+import { ROOM_NAME_SIZE, textBlock, typeWords } from './text.ts'
 
 type Obj = Record<string, unknown>
 const isObj = (v: unknown): v is Obj => v !== null && typeof v === 'object' && !Array.isArray(v)
@@ -66,7 +66,7 @@ function namePoint (rings: Vec2[][]): Vec2 {
 
 /** A room's or area's name, centred on a point. */
 function drawName (ctx: DrawContext, target: Target, me: ModelElement, name: string, at: Vec2): void {
-  const t = textBlock(name, PLACE_NAME_SIZE, INK, at, 0)
+  const t = textBlock(name, ROOM_NAME_SIZE, INK, at, 0)
   if (t) ctx.add(target, addedTextKey(me.id), elementGroup(me.id, [t.node], [['data-ofp-text', 'name']]), t.box)
 }
 
