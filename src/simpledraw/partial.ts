@@ -43,7 +43,7 @@ export function partialExport (input: string | JsonObject, declarations: readonl
   for (const c of only.classified) if (only.landed(c.kinds) && c.id !== undefined && heldIds.has(c.id)) converted.push(c.id)
   const skipped: PartialExport['skipped'] = dependents(lv, fw, only)
 
-  const header: JsonObject = forwardHeader(lv.view)
+  const header: JsonObject = forwardHeader(lv.view, it => only.include('items', it))
   const r = residues(fw, header, lv.target, lv.view)
   const entries = [
     ...fileLevelEntries({

@@ -383,15 +383,15 @@ export function toOfp (input: string | Json, options: ExportOptions = {}): Expor
   const unlanded = unlandedSimpleDrawKinds(lv.view)
   if (unlanded.length > 0 && !bestEffort) throw new NotConvertedError(unlanded)
 
-  const core: JsonObject = { openfloorplan: READ_AS_VERSION, ...forwardHeader(lv.view) }
+  // Best effort converts only the landed kinds; what it does not convert is held
+  // whole with what the forward rules hold, and counted apart from them.
+  const only = bestEffort ? landedOnly(lv) : undefined
+  const core: JsonObject = { openfloorplan: READ_AS_VERSION, ...forwardHeader(lv.view, only === undefined ? undefined : it => only.include('items', it)) }
   const canvas = canvasFromView(core)
   // A canvas whose half width or height is too small to be a number other than 0
   // gives a view with no area.
   if (canvas === undefined) throw new ValueRefusedError([`a canvas ${String(lv.view.width)} by ${String(lv.view.height)} m is too small to write as a view`])
   const { set, unset, guard } = headerEntries(lv.target, core, canvas)
-  // Best effort converts only the landed kinds; what it does not convert is held
-  // whole with what the forward rules hold, and counted apart from them.
-  const only = bestEffort ? landedOnly(lv) : undefined
   const pictures = options.images === undefined ? undefined : picturesOf(lv.view, options.images)
   const fw = only === undefined ? forward(lv, undefined, { pictures }) : forward(lv, only.include, { bestEffort: true, pictures })
   const held = only === undefined ? undefined : bestEffortHeld(lv, fw, only)

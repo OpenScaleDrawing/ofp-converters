@@ -83,6 +83,36 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
+      // North is read only from the compasses the file's core holds. One kept whole, as one of
+      // no size is, or one best effort holds back, states none: alone, it leaves north
+      // unknown, and beside a converted compass that points another way it does not hide
+      // that one's north. Best effort never refuses a drawing for it.
+      id: 'annotations/north-from-converted',
+      run (c) {
+        const turn = (deg: number): number => deg * Math.PI / 180
+        const compass = (id: string, x: number, deg: number, extra: JsonObject = {}): JsonObject => item(id, 'compassRose', x, 0, 0.5, 1, {}, { angle: turn(deg), ...extra })
+        const shown = { measurements: { width: 'always' } }
+        const flat = { width: 0, length: 0 }
+        // Each case: the compasses, whether by best effort, and where each points.
+        for (const [what, items, bestEffort] of [
+          ['one of no size, and one at 30°', [compass('i-NorthFlat1', 0, -90, flat), compass('i-NorthTrue1', 3, -30)], false],
+          ['one of no size alone', [compass('i-NorthFlat1', 0, -90, flat)], false],
+          ['best effort, one showing its width alone', [compass('i-NorthMeas1', 0, -45, shown)], true],
+          ['best effort, one showing its width, and one at 30°', [compass('i-NorthMeas1', 0, -90, shown), compass('i-NorthTrue1', 3, -30)], true]
+        ] as [string, JsonObject[], boolean][]) {
+          const r = exporting(drawing({ items }), what, { bestEffort })
+          const converted = listIn(r.ofp, 'compasses').map(x => x.id as string)
+          check(!converted.includes('i-NorthFlat1'), `${what}: a compass of no size was converted`)
+          // Best effort holds back the compass showing its width while item measurements do
+          // not convert; either way north is that of the compasses converted.
+          const norths = new Set(items.filter(i => converted.includes(i.id as string)).map(i => Math.round(-(i.angle as number) * 180 / Math.PI)))
+          const want = norths.size === 1 ? [...norths][0] : undefined
+          check(((r.ofp.metadata as JsonObject | undefined)?.northAngle) === want, `${what}: north is ${show((r.ofp.metadata as JsonObject | undefined)?.northAngle)}, not ${show(want)} (converted: ${show(converted)})`)
+          c.count(1)
+        }
+      }
+    },
+    {
       // A label on each of the three keeps its attachment, its template and its residue when
       // another tool moves what it is on, and goes with it. North turned by another tool
       // turns every compass, each listed as changed.

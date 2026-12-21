@@ -24,22 +24,25 @@ const annotation = (it: JsonObject, core: JsonObject): JsonObject =>
 // Where a compass points, clockwise from up the page in degrees.
 const northOf = (it: JsonObject): number => mod360(isNumber(it.angle) ? -it.angle * 180 / Math.PI : 0)
 
-const compassesOf = (file: JsonObject): JsonObject[] => {
+// The file's compasses that core holds, of those `converts` passes.
+const compassesOf = (file: JsonObject, converts: (it: JsonObject) => boolean = () => true): JsonObject[] => {
   const data = isJsonObject(file.data) ? file.data : {}
-  return (Array.isArray(data.items) ? data.items : []).filter(isJsonObject).filter(i => isCompass(i) && hasCoreForm(i))
+  return (Array.isArray(data.items) ? data.items : []).filter(isJsonObject).filter(i => isCompass(i) && hasCoreForm(i) && converts(i))
 }
 
 // Whether two of a file's compasses point more than COMPASS_AGREEMENT apart, measured
 // round the circle.
-export function compassesDisagree (file: JsonObject): boolean {
-  const norths = compassesOf(file).map(northOf)
+export function compassesDisagree (file: JsonObject, converts?: (it: JsonObject) => boolean): boolean {
+  const norths = compassesOf(file, converts).map(northOf)
   return norths.some(a => norths.some(b => { const d = mod360(a - b); return Math.min(d, 360 - d) > COMPASS_AGREEMENT + LENGTH_EPSILON }))
 }
 
-// The file's north, by its first compass; undefined with none, or where they disagree.
-export function northAngle (file: JsonObject): number | undefined {
-  const [first] = compassesOf(file)
-  return first === undefined || compassesDisagree(file) ? undefined : mod360(roundAngle(northOf(first)))
+// The file's north, by the first of the compasses converted; undefined with none, or where
+// they disagree. One kept whole states none: the file would show a north no compass in it
+// points to.
+export function northAngle (file: JsonObject, converts?: (it: JsonObject) => boolean): number | undefined {
+  const [first] = compassesOf(file, converts)
+  return first === undefined || compassesDisagree(file, converts) ? undefined : mod360(roundAngle(northOf(first)))
 }
 
 export const forwardCompass = (it: JsonObject): JsonObject => annotation(it, { size: it.length as number })
