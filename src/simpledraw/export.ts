@@ -26,6 +26,7 @@ import { ELEMENT_DEFS } from '../ofp/checks.ts'
 import { bestEffortHeld, landedOnly } from './best-effort.ts'
 import { fingerprint, type ElementKind } from './fingerprint.ts'
 import { forward, type Forward } from './forward.ts'
+import { MAX_ELEMENTS, elementCount } from './limits.ts'
 import { isEmpty, residueEntries, type ById } from './residue.ts'
 import { ApplyError, type Entries } from '../util/diff.ts'
 import { elementsById, unlandedSimpleDrawKinds } from './landed.ts'
@@ -360,6 +361,10 @@ export function toOfp (input: string | Json, options: ExportOptions = {}): Expor
   const fw = only === undefined ? forward(lv) : forward(lv, only.include, { bestEffort: true })
   const held = only === undefined ? undefined : bestEffortHeld(lv, fw, only)
   const elements: Json[] = (held?.elements ?? fw.held).map(p => clone(p))
+  // Every length shown is an element of its own in OFP: the file can hold more than the
+  // drawing does, and more than the import, which checks it, reads.
+  const count = fw.converted.length + elementCount(core)
+  if (count > MAX_ELEMENTS) throw new SizeRefusedError(count)
   const withResidues = residues(fw, core, lv.target, lv.view, options.stairPattern)
   Object.assign(core, withResidues.lists)
 

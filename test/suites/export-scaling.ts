@@ -4,7 +4,7 @@
 // the joins (the converted walls' `core.connections`) is not counted.
 
 import { check, type Case, type SuiteContext } from '../lib/case.ts'
-import { toOfp } from '../../src/simpledraw/export.ts'
+import { ConversionRefused, toOfp, toOfpWithReport } from '../../src/simpledraw/export.ts'
 import { forward } from '../../src/simpledraw/forward.ts'
 import { fingerprinted } from '../../src/simpledraw/fingerprint.ts'
 import { importOfp } from '../../src/simpledraw/import/index.ts'
@@ -91,6 +91,21 @@ export default function suite (_s: SuiteContext): Case[] {
         const [small, large] = [measure(100), measure(400)]
         check(large[0] < 6 * small[0] && large[1] < 6 * small[1], `100 lines: ${small[0]} characters and ${small[1]} points; 400 lines: ${large[0]} and ${large[1]}`)
         c.count(2)
+      }
+    },
+    {
+      // A drawing within the limit whose lengths, one element each in OFP, make a file the
+      // import would not read: refused as too large, as a drawing over the limit is, and not
+      // as an error of the converter's.
+      id: 'export/too-large-once-written',
+      run (c) {
+        const file = zigzag(12_600)
+        const data = file.data as JsonObject
+        data.lines = (data.lines as JsonObject[]).map(l => ({ id: l.id, type: 'line', start: l.start, end: l.end, draft: false, lineType: 'line', outsideWidth: 0.05, insideWidth: 0.05, showPrimaryLength: 'always', showSecondaryLength: 'always', showTertiaryLength: 'always', color: Number((l.id as string).slice(2)) % 2 === 0 ? '#ff0000' : '#0000ff' }))
+        let thrown: unknown
+        try { toOfpWithReport(file, { names: { input: 'a', output: 'b' } }) } catch (e) { thrown = e }
+        check(thrown instanceof ConversionRefused && thrown.kind === 'refused' && thrown.cause === 'size', `not refused by size: ${String(thrown).slice(0, 200)}`)
+        c.count(1)
       }
     },
     {

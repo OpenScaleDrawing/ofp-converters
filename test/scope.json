@@ -346,6 +346,9 @@
   "export/sha256-of-bytes": {
     "from": 4
   },
+  "export/too-large-once-written": {
+    "from": 16
+  },
   "face-ends/empty-face-not-written": {
     "from": 15
   },

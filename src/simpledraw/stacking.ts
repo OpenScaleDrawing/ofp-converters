@@ -623,7 +623,11 @@ export function overlappingPairs (drawn: readonly Drawn[]): [number, number][] {
 // in order, with the pairs that lie within it.
 export function groupsOf (drawn: readonly Drawn[], pairs: readonly [number, number][]): { members: number[], pairs: [number, number][] }[] {
   const parent = drawn.map((_, i) => i)
-  const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i])))
+  // Not recursive: a run of overlapping elements can be as long as the drawing.
+  const find = (i: number): number => {
+    while (parent[i] !== i) i = parent[i] = parent[parent[i]]
+    return i
+  }
   for (const [i, j] of pairs) parent[find(i)] = find(j)
   const groups = new Map<number, { members: number[], pairs: [number, number][] }>()
   for (const [i, j] of pairs) {
@@ -632,7 +636,7 @@ export function groupsOf (drawn: readonly Drawn[], pairs: readonly [number, numb
     g.pairs.push([i, j])
     groups.set(r, g)
   }
-  for (const [r, g] of groups) g.members = drawn.map((_, i) => i).filter(i => find(i) === r)
+  drawn.forEach((_, i) => groups.get(find(i))?.members.push(i))
   return [...groups.values()]
 }
 
