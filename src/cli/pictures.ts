@@ -1,7 +1,8 @@
 // The pictures of a drawing's images, from a folder laid out as SimpleDraw's "Download all
 // my data" lays out its `images`: each picture's file is named by its id in SimpleDraw's
 // image store. A drawing's ids are looked up among the names the folder has, and never made
-// into a path.
+// into a path. A link there is not followed: the folder may come from someone else, and a
+// link could reach any picture on the disk, to be packed and sent back.
 
 import fs from 'node:fs'
 import path from 'node:path'
@@ -36,7 +37,7 @@ export function folderPictures (folder: string): PictureSource {
     if (name === undefined) return undefined
     const file = path.join(folder, name)
     try {
-      const st = fs.statSync(file)
+      const st = fs.lstatSync(file)
       return st.isFile() && st.size <= MAX_PICTURE_BYTES ? fs.readFileSync(file) : undefined
     } catch {
       return undefined

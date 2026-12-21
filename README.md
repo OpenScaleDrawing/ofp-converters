@@ -125,7 +125,13 @@ OFP package, `<name>.ofp.zip`, unless no picture was used.
 latest version of every drawing into a folder, `<name>-ofp`, with a report for each and a
 `summary.txt`. A drawing that fails does not stop the rest, and the exit code is then 1. The
 files about your account are never opened. A zip that is damaged, too large or neither of
-these is refused.
+these is refused. A download over 2 GiB or 20,000 entries is refused whole: download fewer
+drawings at a time.
+
+**Limits.** Each conversion, and each drawing of a download, may use up to 2,048 MiB of memory
+and take up to 15 minutes. One that needs more is stopped, and its report says which limit it
+met; the rest of a download goes on. The largest honest drawings tried, of 50,000 elements, need
+well under either.
 
 This version does not convert a file of
 more than 50,000 elements, either way, or an OFP file with a polygon of more than

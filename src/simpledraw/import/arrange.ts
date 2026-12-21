@@ -120,6 +120,12 @@ export function ownWallIds (doc: JsonObject, later: ReadonlySet<JsonObject>): Ma
 
 // ---- Corners the file does not state ------------------------------------------------
 
+function remembered<K> (known: Map<K, boolean>, key: K, ask: () => boolean): boolean {
+  let v = known.get(key)
+  if (v === undefined) known.set(key, v = ask())
+  return v
+}
+
 // Where exactly two wall ends of one level are at one place and no connection names
 // either, states a corner between them, on the later wall, so that every later step
 // treats the pair as any other corner. Not where both walls' own residues apply
@@ -130,8 +136,14 @@ export function ownWallIds (doc: JsonObject, later: ReadonlySet<JsonObject>): Ma
 // element with the id. A wall end to which its own residue, applying, gives a cap or
 // arrowhead (`capped`) is square: it joins nothing, and is not counted. Every wall has
 // an id of its own here (`ownWallIds`). Returns the connections added.
-function stateCorners (doc: JsonObject, applies: (index: number) => boolean, capped: (index: number, e: End) => boolean, levelOf: (w: JsonObject) => JsonObject | undefined): Set<JsonObject> {
+function stateCorners (doc: JsonObject, appliesTo: (index: number) => boolean, cappedAt: (index: number, e: End) => boolean, levelOf: (w: JsonObject) => JsonObject | undefined): Set<JsonObject> {
   const added = new Set<JsonObject>()
+  // Each is asked once a wall or end: both take a fingerprint, and where many wall ends
+  // meet at one point each end is asked about every other.
+  const applying = new Map<number, boolean>()
+  const capping = new Map<string, boolean>()
+  const applies = (index: number): boolean => remembered(applying, index, () => appliesTo(index))
+  const capped = (index: number, e: End): boolean => remembered(capping, `${index}:${e}`, () => cappedAt(index, e))
   interface PlacedEnd { index: number, e: End, at: Vec }
   interface Placed { host: THost, end: Vec, level: JsonObject | undefined }
   // The wall ends a connection names, by the wall's id. A `to` that is no wall's id
