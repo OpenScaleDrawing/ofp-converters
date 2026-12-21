@@ -150,6 +150,12 @@ export default function suite (s: SuiteContext): Case[] {
           ['the length shown on a wall', d => { for (const l of d.lines) for (const k of Object.keys(l)) if (/^show/.test(k)) delete l[k] }, 'dimensions d']
         ]
         for (const [what, change, want] of cases) { check(silent(change) === want, `${what}: found "${silent(change)}", expected "${want}"`); c.count(1) }
+        // A shape that is only partly there takes no line from a dimension along it.
+        const shed: JsonObject = { openfloorplan: '0.0.1', shapes: [{ id: 'base', kind: 'polygon', outer: [[0, 0], [3, 0], [3, 2], [0, 2]] }], dimensions: [{ id: 'side', from: [0, 0], to: [3, 0] }] }
+        const drawn = { data: { points: [{ id: 'p', x: 0, y: 0 }, { id: 'q', x: 3, y: 0 }], lines: [{ id: 'l', start: 'p', end: 'q', lineType: 'line', showPrimaryLength: 'always' }] } }
+        const along = silentElements(shed, drawn, '').map(x => x.split(':')[0]).join(', ')
+        check(along === 'shapes base', `a dimension along a shape that is not there: found "${along}"`)
+        c.count(1)
         // The compass gives an item, or is named until its kind is converted; and a line
         // that says only how something is drawn excuses nothing.
         const unsaid = silent(d => { d.items = d.items.filter(x => x.itemType !== 'compassRose') }, r.reportText.split('\n').filter(l => l.trim() !== 'c').join('\n'))

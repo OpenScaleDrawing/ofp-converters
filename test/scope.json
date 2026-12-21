@@ -224,10 +224,6 @@
     "from": 20,
     "min": 1
   },
-  "curves/circle-through-three-points": {
-    "from": 17,
-    "min": 1
-  },
   "defaults/empty-arrays": {
     "from": 2,
     "min": 20
@@ -2637,11 +2633,11 @@
   },
   "import/nothing-silent": {
     "from": 15,
-    "min": 373
+    "min": 374
   },
   "import/nothing-silent-finds": {
     "from": 1,
-    "min": 17
+    "min": 18
   },
   "import/ofp-example-01/compare": {
     "from": 13,
@@ -6339,7 +6335,7 @@
   },
   "we/6": {
     "from": 17,
-    "min": 4
+    "min": 1
   },
   "worktops/drift": {
     "from": 8

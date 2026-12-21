@@ -117,7 +117,6 @@ does not pass. For the samples they come from the independently written core val
 | `bundle/*` | an output compared: a file or zip entry of the expected listing, and for `account-never-read` each output stream too |
 | `stairs/repaired-starts`, the four `…-converted-or-named` | a staircase or dimension |
 | `kinds/all-converted` | a kind of `test/kind-steps.json`, either side |
-| `we/6` | a knot |
 | `fuzz/*` | an input tried |
 
 ## Checks over every kind

@@ -195,6 +195,16 @@ function missingAsPlaced (input: JsonObject, built: Built, reportText: string): 
   }
   const same = (l: Line, a: Vec, b: Vec, off = NEAR): boolean => (dist(l.start, a) <= off && dist(l.end, b) <= off) || (dist(l.start, b) <= off && dist(l.end, a) <= off)
   const isWall = (l: Line): boolean => /Wall$/.test(String(l.el.lineType))
+  // How many of these sides have no line. All are claimed or none, so that a shape that
+  // is not there takes nothing from what runs along it; and a line that shows a length
+  // last, since it may be a dimension's.
+  const plain = built.lines.filter(l => !isWall(l)).sort((a, b) => shown(a.el) - shown(b.el))
+  const sidesWithout = (sides: [Vec, Vec][]): number => {
+    const got = sides.filter(([a, b]) => dist(a, b) > NEAR).map(([a, b]) => claim(plain, l => same(l, a, b)))
+    const without = got.filter(l => l === undefined).length
+    if (without > 0) for (const l of got) if (l !== undefined) used.delete(l.el)
+    return without
+  }
   const firstWithId = new Map<string, { list: string, el: JsonObject }>()
   for (const list of ['walls', 'separators', 'openings', 'rooms', 'areas', 'stairs', 'floorOpenings', 'items', 'worktops', 'shapes', 'labels', 'dimensions', 'images', 'compasses', 'scaleBars']) {
     for (const el of objects(input[list])) if (typeof el.id === 'string' && !firstWithId.has(el.id)) firstWithId.set(el.id, { list, el })
@@ -234,8 +244,8 @@ function missingAsPlaced (input: JsonObject, built: Built, reportText: string): 
     const centre = boxOf(ring)
     const shape = claim(built.boxes, b => /^(oblong|trapezoid|grid)$/.test(String(b.el.itemType)) && dist(boxOf(corners(b)), centre) <= NEAR + edge && ring.every(p => toRing(p, corners(b)) <= edge) && corners(b).every(p => toRing(p, ring) <= edge + num((b.el.itemAttributes as JsonObject).cornerRadius, 0)))
     if (shape !== undefined) return undefined
-    const open = ring.filter((p, i) => dist(p, ring[(i + 1) % ring.length]) <= NEAR ? false : claim(built.lines, l => !isWall(l) && same(l, p, ring[(i + 1) % ring.length])) === undefined)
-    return open.length === 0 ? undefined : `${open.length} of its ${ring.length} sides, and no shape of its outline`
+    const without = sidesWithout(ring.map((p, i) => [p, ring[(i + 1) % ring.length]]))
+    return without === 0 ? undefined : `${without} of its ${ring.length} sides, and no shape of its outline`
   }
   const textAt = (content: string, at: Vec | undefined): boolean => {
     const t = built.texts.find(x => !used.has(x) && x.content === content && (at === undefined || dist(built.textAt(x), at) <= NEAR))
@@ -297,8 +307,8 @@ function missingAsPlaced (input: JsonObject, built: Built, reportText: string): 
       if (el.kind === 'polygon') return ringDrawn(el.outer as unknown as Vec[], style)
       if (el.kind === 'polyline') {
         const ps = el.points as unknown as Vec[]
-        const sides = ps.slice(1).filter((p, i) => dist(p, ps[i]) > NEAR ? claim(built.lines, l => !isWall(l) && same(l, ps[i], p)) === undefined : false)
-        return sides.length === 0 ? undefined : `${sides.length} of its ${ps.length - 1} sides`
+        const without = sidesWithout(ps.slice(1).map((p, i) => [ps[i], p]))
+        return without === 0 ? undefined : `${without} of its ${ps.length - 1} sides`
       }
       if (el.kind === 'ellipse') {
         const edge = 0.02 + num(style.width, 0)
