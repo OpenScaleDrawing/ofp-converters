@@ -655,8 +655,8 @@ export default function suite (_s: SuiteContext): Case[] {
   return [
     {
       // A room's text is drawn at an em of 0.2 m whatever its length, the size the
-      // renderer draws a room's name at: its `fontSize`, put through answer 1's rule
-      // with its longest line, draws at 0.2, and the export's label has that `size`.
+      // renderer draws a room's name at: its `fontSize`, put through SimpleDraw's
+      // text size rule with its longest line, draws at 0.2, and the export's label has that `size`.
       // A name, a use standing in for one, and a name of two lines. A level's name
       // keeps its own `fontSize`.
       id: 'texts/room-name-size',

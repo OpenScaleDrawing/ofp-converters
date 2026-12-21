@@ -609,7 +609,13 @@ connection names are joined as a stated corner is, and reported: files from othe
 tools often leave the connection out, and SimpleDraw then cuts a pair that runs head to
 head on the wrong diagonal. Left as they are: three or more ends at one place, a pair
 whose own residues both apply, parallel walls, and an end SimpleDraw joins to a third
-wall as a T.
+wall as a T. A pair so sharp that SimpleDraw cuts both ends square shares a point too,
+with no line, since it is drawn as the file draws it.
+
+The arrangement and the rebuild find walls by id. Where a file uses one id for several
+walls, each later one is first given an id of its own in the working copy, so a step
+that pairs two walls finds the two it means. References still name the first, and the
+report and SimpleDraw's ids still use the id in the file.
 
 On import, ends a corner joins share one point when they are within 1e-6 m. An end
 whose residue names a point takes it; an end with no name takes the point of a named

@@ -195,8 +195,10 @@ export class Grid<T> {
     this.order.set(item, this.order.size)
     const [i0, j0, i1, j1] = [Math.floor(x0 / CELL), Math.floor(y0 / CELL), Math.floor(x1 / CELL), Math.floor(y1 / CELL)]
     if (!Number.isFinite(i0 + j0 + i1 + j1) || (i1 - i0 + 1) * (j1 - j0 + 1) > MAX_CELLS) { this.wide.push(item); return }
-    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
-      const k = `${i},${j}`
+    // Counted, not stepped from one cell number to the next: far enough out, adding 1
+    // to a number gives the same number, and the step would never end.
+    for (let m = 0; m <= i1 - i0; m++) for (let n = 0; n <= j1 - j0; n++) {
+      const k = `${i0 + m},${j0 + n}`
       const list = this.cells.get(k)
       if (list) list.push(item)
       else this.cells.set(k, [item])

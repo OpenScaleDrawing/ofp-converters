@@ -43,7 +43,7 @@ import { notCarried, type NotCarried } from './not-carried.ts'
 import type { ReadOfp } from './read.ts'
 import { repairOfp, wallHeight, type DroppedElement, type RepairFound, type RepairOptions } from './repair.ts'
 import { lossesOf } from './losses.ts'
-import { arrange, beyond, contentCanvas, wallEndLookups, type Arranged } from './arrange.ts'
+import { arrange, beyond, contentCanvas, ownWallIds, wallEndLookups, type Arranged } from './arrange.ts'
 import { LEVEL_LABEL_SIZE, ROOM_NAME_EM } from '../constants.ts'
 
 export type { IgnoredEntry }
@@ -514,7 +514,7 @@ function sourcesOf (read: ReadOfp, names: Names | undefined, ctx: ItemContext): 
     // An item another tool gave a new type is that tool's: its type wins, and its
     // residue does not apply.
     const matched = residue !== undefined && !(ref.list === 'items' && retyped(el)) && fingerprintOf(ref.list, asRead, read, ctx, residue) === residue.fp
-    return { ref, el, id: el.id as string, ext, residue, matched }
+    return { ref, el, id: read.fileIds?.get(el) ?? el.id as string, ext, residue, matched }
   })
   // The ids other elements are rebuilt under: an OFP id with SimpleDraw's form for
   // its kind, the id of an element whose residue applies, and the id of a
@@ -586,8 +586,10 @@ interface WallEnd { s: Source, end: End, at: [number, number], name?: string, po
 // a notch, unless both walls are SimpleDraw's own (it drew that notch); a T whose
 // end SimpleDraw does not join to the wall it names is drawn unjoined. A corner is
 // counted once however many of its walls state it, against the wall that states it
-// first.
-function connectionLines (sources: readonly Source[], elements: ById, lineOf: ReadonlyMap<Source, string>, ends: readonly WallEnd[], foreign: (s: Source) => boolean, tooShort: ReadonlySet<string>): [string, Source, number?][] {
+// first. The corners the arrangement added (`unstated`) are counted where SimpleDraw
+// draws one, each wall listed once: where its mitre is too long and both ends stay
+// square, the walls are drawn as the file draws them, and there is no line.
+function connectionLines (sources: readonly Source[], elements: ById, lineOf: ReadonlyMap<Source, string>, ends: readonly WallEnd[], foreign: (s: Source) => boolean, tooShort: ReadonlySet<string>, unstated: ReadonlySet<JsonObject>): [string, Source, number?][] {
   const walls = sources.filter(s => s.list === 'walls')
   // With no connection stated, there is nothing to compare, and SimpleDraw's join
   // finder, which pairs every end with every other, need not run.
@@ -598,7 +600,7 @@ function connectionLines (sources: readonly Source[], elements: ById, lineOf: Re
   const drawn = new Set<string>()
   for (const [w, cs] of joins.connections) for (const c of cs) drawn.add(c.toEnd !== undefined ? corner(w, c.at, c.to, c.toEnd) : `${w}:${c.at}>${c.to}`)
   const firstById = new Map<string, Source>()
-  for (const s of walls) if (!firstById.has(s.id)) firstById.set(s.id, s)
+  for (const s of walls) if (!firstById.has(s.el.id as string)) firstById.set(s.el.id as string, s)
   const byEnd = new Map(ends.map(e => [`${e.s.by}:${e.end}`, e]))
   const endOf = (s: Source, end: End): WallEnd => byEnd.get(`${s.by}:${end}`)!
   // The places corners link wall ends to, however far apart the ends lie, and the
@@ -634,6 +636,7 @@ function connectionLines (sources: readonly Source[], elements: ById, lineOf: Re
   const out: [string, Source, number?][] = []
   const seen = new Set<string>()
   const cutSquare = new Set<Source>()
+  const added = new Map<Source, number>()
   for (const s of walls) {
     for (const c of Array.isArray(s.el.connections) ? s.el.connections : []) {
       if (!isJsonObject(c) || (c.at !== 'start' && c.at !== 'end') || !isString(c.to)) continue
@@ -652,6 +655,7 @@ function connectionLines (sources: readonly Source[], elements: ById, lineOf: Re
       if (seen.has(key)) continue
       seen.add(key)
       if (drawn.has(key)) {
+        if (unstated.has(c)) added.set(s, (added.get(s) ?? 0) + 1)
         if (c.at === c.toEnd && (foreign(s) || foreign(other))) out.push(['twist-kept', s])
         continue
       }
@@ -668,6 +672,7 @@ function connectionLines (sources: readonly Source[], elements: ById, lineOf: Re
       if (met.size >= 3) for (const w of met) if (!cutSquare.has(w)) { cutSquare.add(w); out.push(['three-walls', w]) }
     }
   }
+  for (const [s, count] of added) out.push(['corner-unstated', s, count])
   // Each wall once, though both its ends may be at such places; each place once, on
   // its first wall's line.
   const listed = new Map<Source, [string, Source, number]>()
@@ -777,7 +782,7 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
   const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i])))
   const endOf = new Map(ends.map((e, i) => [`${e.s.by}:${e.end}`, i]))
   const firstById = new Map<string, Source>()
-  for (const s of walls) if (!firstById.has(`${s.list}:${s.id}`)) firstById.set(`${s.list}:${s.id}`, s)
+  for (const s of walls) if (!firstById.has(`${s.list}:${s.el.id as string}`)) firstById.set(`${s.list}:${s.el.id as string}`, s)
   for (const s of walls) {
     for (const c of Array.isArray(s.el.connections) ? s.el.connections : []) {
       if (!isJsonObject(c) || (c.at !== 'start' && c.at !== 'end') || (c.toEnd !== 'start' && c.toEnd !== 'end') || !isString(c.to)) continue
@@ -1010,7 +1015,7 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
     }
   }
 
-  lines.push(...connectionLines(sources, elements, lineOf, ends, foreign, options.arranged?.tooShort ?? new Set()).map(([key, s, count]) => ({ key, ...placeOf(s), ...(count !== undefined ? { count } : {}) })))
+  lines.push(...connectionLines(sources, elements, lineOf, ends, foreign, options.arranged?.tooShort ?? new Set(), options.arranged?.unstated ?? new Set()).map(([key, s, count]) => ({ key, ...placeOf(s), ...(count !== undefined ? { count } : {}) })))
   // What the arrangement did, on the elements as read.
   const converted = new Set(sources.map(s => s.el))
   for (const l of options.arranged?.lines ?? []) {
@@ -1018,7 +1023,7 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
     if ((l.key === 'stair-no-rise' || l.key === 'stair-to-not-above-rise' || l.key === 'item-host') && !converted.has((read.doc[l.list] as JsonObject[])[l.index])) continue
     const index = read.origin?.get(l.list)?.[l.index] ?? l.index
     const raw = (read.asRead[l.list] as Json[])[index]
-    lines.push({ key: l.key, list: l.list, index, ...(isJsonObject(raw) && isString(raw.id) && raw.id !== '' ? { id: raw.id } : {}), ...(l.detail !== undefined ? { detail: l.detail } : {}), ...(l.count !== undefined ? { count: l.count } : {}) })
+    lines.push({ key: l.key, list: l.list, index, ...(isJsonObject(raw) && isString(raw.id) && raw.id !== '' ? { id: raw.id } : {}), ...(l.detail !== undefined ? { detail: l.detail } : {}) })
   }
   for (const t of levelTexts) {
     elements[t.sdId] = { id: t.sdId, type: 'text', x: t.at[0], y: t.at[1], draft: false, content: t.content, fontSize: LEVEL_LABEL_SIZE, angle: 0, color: '#000000' }
@@ -1454,6 +1459,7 @@ export function rebuild (read: ReadOfp, options: RebuildOptions = {}): { file: J
   const placeholder: RebuildNotes['ignored'] = []
   const ctx = itemContext(header(read, canvas, { ignored: placeholder, staleGuarded: [] } as unknown as RebuildNotes))
   const unplaced = new Set<JsonObject>()
+  read.fileIds = ownWallIds(read.doc, repairs.later)
   const arranged = arrange(read.doc, flippable(read, ctx), i => appliesAt(read, 'walls', i, ctx), unplaced)
   if (repairedId === undefined && arranged.bounds !== undefined) {
     const c = contentCanvas(arranged.bounds)
@@ -1473,7 +1479,7 @@ export function rebuild (read: ReadOfp, options: RebuildOptions = {}): { file: J
     attachmentsRemoved: [],
     textsMoved: [],
     sizesFixed: [],
-    notConverted: unlandedOfpElements(read.doc),
+    notConverted: [],
     rotationsTooLarge: [],
     treadsClamped: [],
     order: [],
@@ -1490,6 +1496,10 @@ export function rebuild (read: ReadOfp, options: RebuildOptions = {}): { file: J
   const data = file.data as JsonObject
 
   const rebuilt = rebuildElements(read, file, undefined, { ...options, arranged, unplaced })
+  // The joins are made: each wall takes back the id the file gives it, by which OFP's
+  // drawing order ranks it and the notes name it.
+  for (const [w, id] of read.fileIds) w.id = id
+  notes.notConverted = unlandedOfpElements(read.doc)
   notes.lines = rebuilt.lines
   if (canvas.clamped) {
     for (const b of beyond(arranged.drawn, canvas.width, canvas.height, canvas.move)) {

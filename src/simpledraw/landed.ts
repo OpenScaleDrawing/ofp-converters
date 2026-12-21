@@ -87,6 +87,11 @@ export interface ElementsById {
   named: (id: Json | undefined) => FoundElement | undefined
 }
 
+// Test only: how many elements the indexes below have gone through since a test last
+// set it to 0, so a test can show that the work grows with a file and not with its
+// square.
+export const idLookups = { elements: 0 }
+
 export function elementsById (doc: unknown): ElementsById {
   const lists = typeof doc === 'object' && doc !== null && !Array.isArray(doc) ? doc as Record<string, Json> : {}
   const indexed = new Map<string, Map<string, FoundElement>>()
@@ -97,6 +102,7 @@ export function elementsById (doc: unknown): ElementsById {
       ix = new Map()
       const arr = Object.hasOwn(lists, list) ? lists[list] : undefined
       for (const [index, el] of (Array.isArray(arr) ? arr : []).entries()) {
+        idLookups.elements++
         if (!isJsonObject(el)) continue
         const own = el.id
         if (typeof own === 'string' && !ix.has(own)) ix.set(own, { list, index, el })

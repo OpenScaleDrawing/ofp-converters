@@ -20,9 +20,8 @@ import { widthOf } from '../sections/walls.ts'
 type End = 'start' | 'end'
 type Box = [number, number, number, number]
 
-// A report line the arrangement adds, on an element of the repaired document;
-// `count`, how many things it counts there, when not one.
-export interface ArrangeLine { key: string, list: string, index: number, detail?: string, count?: number }
+// A report line the arrangement adds, on an element of the repaired document.
+export interface ArrangeLine { key: string, list: string, index: number, detail?: string }
 
 // A text naming a level, centred above where the level is drawn.
 export interface LevelText { id: string, content: string, at: [number, number] }
@@ -40,6 +39,9 @@ export interface Arranged {
   // unjoined because a wall is too short to join, which the report lists as that
   // and nothing else.
   tooShort: Set<string>
+  // The connections added for corners the file does not state, which the report counts
+  // where SimpleDraw draws a corner.
+  unstated: ReadonlySet<JsonObject>
 }
 
 const isString = (v: Json | undefined): v is string => typeof v === 'string'
@@ -86,6 +88,32 @@ const handedOver = <T>(found: T[] | undefined): T[] => {
   return out
 }
 
+// ---- Walls with one id --------------------------------------------------------------
+
+// Gives each later wall whose id is already used (`later`) an id of its own, no
+// element's, so that every step here and in the rebuild that finds a wall by id finds
+// the wall meant. What the file's references name is unchanged: the first wall with
+// the id. Returns the id the file gives each wall changed, by which the report and
+// SimpleDraw's ids still name it.
+export function ownWallIds (doc: JsonObject, later: ReadonlySet<JsonObject>): Map<JsonObject, string> {
+  const fileIds = new Map<JsonObject, string>()
+  const walls = listOf(doc, 'walls').filter(w => later.has(w))
+  if (walls.length === 0) return fileIds
+  const used = new Set<Json>()
+  for (const list of Object.values(doc)) if (Array.isArray(list)) for (const el of list) if (isJsonObject(el) && el.id !== undefined) used.add(el.id)
+  const next = new Map<string, number>()
+  for (const w of walls) {
+    const id = w.id as string
+    let n = next.get(id) ?? 2
+    while (used.has(`${id}_${n}`)) n++
+    next.set(id, n + 1)
+    fileIds.set(w, id)
+    w.id = `${id}_${n}`
+    used.add(w.id)
+  }
+  return fileIds
+}
+
 // ---- Corners the file does not state ------------------------------------------------
 
 // Where exactly two wall ends of one level are at one place and no connection names
@@ -94,8 +122,10 @@ const handedOver = <T>(found: T[] | undefined): T[] => {
 // (`applies`), which put back what SimpleDraw stored; nor for parallel walls, which
 // meet flush without one; nor where SimpleDraw joins either end to a third wall as a
 // T, which a shared point would undo. Separators are not counted: their points are
-// always their own.
-function stateCorners (doc: JsonObject, lines: ArrangeLine[], applies: (index: number) => boolean, levelOf: (w: JsonObject) => JsonObject | undefined): void {
+// always their own. Every wall has an id of its own here (`ownWallIds`). Returns the
+// connections added.
+function stateCorners (doc: JsonObject, applies: (index: number) => boolean, levelOf: (w: JsonObject) => JsonObject | undefined): Set<JsonObject> {
+  const added = new Set<JsonObject>()
   interface PlacedEnd { index: number, e: End, at: Vec }
   interface Placed { host: THost, end: Vec, level: JsonObject | undefined }
   const connected = new Set<string>()
@@ -132,7 +162,6 @@ function stateCorners (doc: JsonObject, lines: ArrangeLine[], applies: (index: n
   const free = (index: number, e: End): boolean => !connected.has(`${walls[index].id as string}:${e}`)
   walls.forEach((w, index) => {
     if (!placed.has(index)) return
-    let count = 0
     for (const e of ['start', 'end'] as const) {
       const at = endAt(w, e)
       if (!free(index, e)) continue
@@ -143,11 +172,12 @@ function stateCorners (doc: JsonObject, lines: ArrangeLine[], applies: (index: n
       if (applies(index) && applies(o.index)) continue
       if (Math.abs(cross(placed.get(index)!.host.dir, placed.get(o.index)!.host.dir)) <= ANGLE_EPSILON) continue
       if (isT(index, at) || isT(o.index, o.at)) continue
-      w.connections = [...(Array.isArray(w.connections) ? w.connections : []), { at: e, to: walls[o.index].id as string, toEnd: o.e }]
-      count++
+      const c: JsonObject = { at: e, to: walls[o.index].id as string, toEnd: o.e }
+      w.connections = [...(Array.isArray(w.connections) ? w.connections : []), c]
+      added.add(c)
     }
-    if (count > 0) lines.push({ key: 'corner-unstated', list: 'walls', index, count })
   })
+  return added
 }
 
 // ---- Twists ----------------------------------------------------------------------
@@ -775,7 +805,7 @@ export function arrange (doc: JsonObject, mayFlip: (index: number) => boolean, a
   if (levels.length > 0) for (const list of LEVELLED) for (const el of listOf(doc, list)) if (isJsonObject(el)) levelAt.set(el, levelRead(list, el))
   const levelOf = (list: string, el: JsonObject): JsonObject | undefined => (levelAt.has(el) ? levelAt.get(el) : levelRead(list, el))
 
-  stateCorners(doc, lines, applies, w => levelOf('walls', w))
+  const unstated = stateCorners(doc, applies, w => levelOf('walls', w))
   removeTwists(doc, mayFlip)
   const tooShort = joinWalls(doc, lines)
   placeLabels(doc, lines, dropped, stairLabels)
@@ -831,7 +861,7 @@ export function arrange (doc: JsonObject, mayFlip: (index: number) => boolean, a
   }
   let bounds = drawn.reduce<Box | undefined>((u, d) => union(u, d.box), undefined)
   for (const t of levelTexts) bounds = union(bounds, [t.at[0], t.at[1], t.at[0], t.at[1]])
-  return { lines, levelTexts, stairLabels, bounds, drawn, tooShort }
+  return { lines, levelTexts, stairLabels, bounds, drawn, tooShort, unstated }
 }
 
 // The move that centres content on SimpleDraw's canvas, the bounds' centre rounded

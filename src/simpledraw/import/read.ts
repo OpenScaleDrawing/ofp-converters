@@ -75,6 +75,9 @@ export interface ReadOfp {
   // Once repaired: the later elements with an id already used, as the working copy
   // holds them. OFP gives each a new id.
   later?: ReadonlySet<JsonObject>
+  // Once the later walls among those have ids of their own in the working copy
+  // (`ownWallIds`): the id the file gives each.
+  fileIds?: ReadonlyMap<JsonObject, string>
 }
 
 // A parsed document given as the input, copied; what JSON cannot hold refuses it.
