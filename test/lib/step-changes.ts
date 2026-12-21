@@ -136,18 +136,25 @@ function versions (repo: Repo, cut: string, rel: string): { commit: string, by: 
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 
-// A ledger's entries by what each is for, and each later edit of one, or removal, with
-// the commit that made it: a reason rewritten after it was read is otherwise shown as
-// it now stands.
+// Each edit of a ledger's entry after it was first given, or its removal, with the commit
+// that made it: a reason rewritten after it was read is otherwise shown as it now stands.
+// A commit is held to its own parents, not to the one before it in the list, which may be
+// another line of work's; and a merge to each of them, since it may take one side's file
+// whole. `entriesOf` gives the entries by what each is for.
 function ledgerEdits (repo: Repo, cut: string, rel: string, entriesOf: (v: unknown) => Map<string, unknown>): string[] {
-  const out: string[] = []
-  let before = new Map<string, unknown>()
-  for (const v of versions(repo, cut, rel)) {
-    const now = entriesOf(v.value)
-    for (const [k, was] of before) if (!isDeepStrictEqual(now.get(k), was)) out.push(`REASON ${now.has(k) ? 'REWRITTEN' : 'REMOVED'} in ${rel} for ${k} by ${v.by}`)
-    before = now
+  const commits = must(repo.git(['log', '--reverse', '--topo-order', '--full-history', '--format=%H%x02%P%x02%cs%x02%s', `${cut}..HEAD`, '--', rel]), `cannot list the commits of ${rel}`).split('\n').filter(Boolean).map(l => {
+    const [sha, parents, date, subject] = l.split('\x02')
+    return { sha, parents: parents.split(' ').filter(Boolean), by: `${short(sha)} ${date} ${subject}` }
+  })
+  const needed = [...new Set(commits.flatMap(c => [c.sha, ...c.parents]))]
+  const texts = contentsAt(repo, needed.map(sha => `${sha}:${rel}`))
+  const entries = new Map(needed.map((sha, i) => [sha, entriesOf(parsed(texts[i], `${rel} at ${short(sha)}`))]))
+  const out = new Set<string>()
+  for (const c of commits) {
+    const now = entries.get(c.sha)!
+    for (const p of c.parents) for (const [k, was] of entries.get(p)!) if (!isDeepStrictEqual(now.get(k), was)) out.add(`REASON ${now.has(k) ? 'REWRITTEN' : 'REMOVED'} in ${rel} for ${k} by ${c.by}`)
   }
-  return out
+  return [...out]
 }
 
 const lossKey = (e: { entry?: unknown, what?: unknown, now?: unknown }): string => [e.entry, e.what, e.now].filter(x => x !== undefined).join(' ')

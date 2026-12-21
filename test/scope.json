@@ -1539,6 +1539,14 @@
     "from": 1,
     "suite": "slow"
   },
+  "harness/gate-step/reasons-on-two-lines-of-work-keeps-both": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/reasons-on-two-lines-of-work-takes-one-side": {
+    "from": 1,
+    "suite": "slow"
+  },
   "harness/gate-step/reason-with-no-loss": {
     "from": 1,
     "suite": "slow"

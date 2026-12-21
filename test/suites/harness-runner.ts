@@ -66,7 +66,7 @@ const sharedCase: Case = {
     }
     const cases = Object.entries(bodies).map(([id, body]) => `{ id: ${JSON.stringify(id)}, async run (c) { ${body} } }`).join(',\n')
     const suite = (n: number): string => `${caseImports()}import { sharedOut } from ${JSON.stringify(repoModule('test/lib/shared-out.ts'))}\nexport default () => sharedOut(import.meta.url, [${cases}], ${n})\n`
-    const scope = Object.fromEntries(Object.keys(bodies).map(id => [id, id === 'a/short' ? { from: 1, min: 2 } : OK]))
+    const scope = Object.fromEntries(Object.keys(bodies).map(id => [id, id === 'a/short' ? { from: 1, min: 2 } : id === 'a/counts' ? { from: 1, min: 3 } : OK]))
     return withRoot('shared-out', { scope, suites: { 's.ts': suite(3) } }, async root => {
       const r = await runChecks({ root, slow: false })
       const want: Record<string, string> = { 'a/counts': 'pass', 'a/ends': 'didnotrun', 'a/fails': 'fail', 'a/late': 'pass', 'a/reads': 'didnotrun', 'a/short': 'didnotrun', 'a/throws': 'didnotrun', 'a/unawaited': 'didnotrun', 'a/where': 'pass' }

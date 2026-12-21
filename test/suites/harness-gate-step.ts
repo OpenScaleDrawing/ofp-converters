@@ -369,6 +369,28 @@ export default function suite (): Case[] {
       },
       expect: { exit: 0, printed: /(?=[^]*\nREASON REWRITTEN in test\/scope-changes\.json for x\/late gone by [0-9a-f]{12} \S+ a change)(?=[^]*\nREASON REWRITTEN in test\/expected-changes\.json for test\/fixtures\/import\/fx\/oracle\.json by [0-9a-f]{12} \S+ a change)/ }
     }),
+    // Two lines of work that each give a reason: neither took the other's away. A merge
+    // that takes one side's file whole does.
+    ...([['keeps-both', true, /^(?![^]*\nREASON )/], ['takes-one-side', false, /\nREASON REWRITTEN in test\/scope-changes\.json for x\/late min 1 by [0-9a-f]{12} \S+ a change/]] as [string, boolean, RegExp][]).map(([name, both, printed]) => freshCase(`reasons-on-two-lines-of-work-${name}`, {
+      change: r => {
+        const late = (reason: string): object => ({ entry: 'x/late', what: 'min', now: 1, reason })
+        const other = { entry: 'y/brief', what: 'gone', reason: 'its one case is now part of a/new' }
+        const here = git(r, 'rev-parse', '--abbrev-ref', 'HEAD')
+        editJson(r, 'test/scope.json', v => { v['y/brief'] = { from: 3 }; v['x/late'].min = 1 })
+        commit(r, 'add a check')
+        git(r, 'checkout', '-q', '-b', 'aside')
+        editJson(r, 'test/scope.json', v => { delete v['y/brief'] })
+        write(r, LEDGER, both ? [other] : [late('two of its three cases were copies'), other])
+        commit(r, 'aside')
+        git(r, 'checkout', '-q', here)
+        write(r, LEDGER, [late('it has one case, counted once')])
+        commit(r, 'here')
+        git(r, 'merge', '-q', '--no-commit', '-s', 'ours', 'aside')
+        editJson(r, 'test/scope.json', v => { delete v['y/brief'] })
+        write(r, LEDGER, both ? [late('it has one case, counted once'), other] : [late('two of its three cases were copies'), other])
+      },
+      expect: { exit: 0, printed }
+    })),
 
     // ---- Expected results changed ----
     ...([['expected-result-changed', {}, /^expected results: test\/fixtures\/import\/fx\/oracle\.json has changed since this branch left main; give the reason/],

@@ -265,7 +265,8 @@ It then looks at what the gate's rules do not (`test/lib/step-changes.ts`):
   that they are unchecked.
 - **Reasons.** Each reason in use is printed. One for nothing lost or changed fails, so
   none is written ahead. One rewritten or removed after it was first given is printed
-  with the commit that did it.
+  with the commit that did it. A merge is held to each side, so taking one side's file
+  whole shows what became of the other's reasons.
 - **Stamps and batches.** Every review record written and every value `batch` has had
   since the branch left main is printed with its commit. A record does not say who
   reviewed, so this is for whoever reads it. Refused: a commit that sets the batch and
