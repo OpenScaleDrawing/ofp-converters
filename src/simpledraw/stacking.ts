@@ -1,0 +1,590 @@
+// Drawing order. SimpleDraw draws by layer (back lines, then items, stairs and texts
+// as one layer ranked by size, then doors and windows, then front lines); OFP by
+// band, `order`, larger area first, then id. For every two elements whose drawn
+// outlines share more than OVERLAP_AREA, both orders are worked out. Overlapping
+// elements chain into groups, and a group in which any pair disagrees has every
+// element corrected with `stacking`, so that OFP draws the group as SimpleDraw does.
+// One predicate decides whether a pair disagrees, for the export's groups and the
+// import's report: back lines of one colour never do, since their union is the
+// same in either order. SimpleDraw ranks each part of a staircase as an item of its
+// own, and OFP the staircase as one: where its parts fall on both sides of an
+// element they overlap, no `stacking` can hold both, and the pair disagrees
+// whatever is written. See DESIGN-NOTES.md, "Drawing order".
+
+import { isJsonObject, type Json, type JsonObject } from '../util/json.ts'
+import { add, cross, leftOf, scale, sub, unit, type Vec } from '../util/geometry.ts'
+import { cosDeg, cosRad, roundTo, sinDeg, sinRad } from '../util/round.ts'
+import { LENGTH_EPSILON, OVERLAP_AREA, SWING_ARC_STEPS, TEXT_WIDTH_EM } from './constants.ts'
+import { joinedWalls, type JoinedWall } from './sections/faces.ts'
+import { longestLine } from './sections/text.ts'
+import { wallColour, widthOf } from './sections/walls.ts'
+import { ELEMENT_ARRAYS } from './load.ts'
+
+// OFP's bands, back to front.
+export const BANDS: readonly string[] = ['back', 'images', 'areas', 'rooms', 'filledShapes', 'floorOpenings', 'stairs', 'walls', 'separators', 'openings',
+  'items', 'worktops', 'shapes', 'dimensions', 'compasses', 'scaleBars', 'labels', 'front']
+
+// The band each list's elements are drawn in when they state none.
+const OWN_BAND: Readonly<Record<string, string>> = { walls: 'walls', openings: 'openings', items: 'items', stairs: 'stairs', labels: 'labels' }
+
+// SimpleDraw's layers, back to front: back lines, then items, stairs and texts,
+// then doors and windows, then front lines.
+const BACK = 3
+const ITEMS = 4
+const OPENINGS = 5
+const FRONT = 6
+
+// A part of a staircase as SimpleDraw ranks it: an item of its own.
+export interface DrawnPart {
+  pieces: Vec[][]
+  size: number
+  place: number
+}
+
+// An element as both apps draw it: its OFP element, the SimpleDraw element it is
+// (a staircase's first part, for a staircase of several), and its outline as convex
+// pieces.
+export interface Drawn {
+  list: string
+  index: number
+  core: JsonObject
+  pieces: Vec[][]
+  layer: number
+  // Layer 4: width + length (a text's drawn width + height). Layers 3 and 6: the
+  // line's width.
+  size: number
+  // Layer 3: darkness and hue as SimpleDraw ranks them (a colour name, or a value
+  // that names no colour, ranks as black with no hue), and the colour it draws in,
+  // resolved (white for a value that names no colour).
+  dark: number
+  hue: number
+  colour: string
+  // Its place among the file's elements, for exact ties.
+  place: number
+  // A staircase of several parts: each part, the first part first.
+  parts?: DrawnPart[]
+  // A wall of no width: the line SimpleDraw draws it as, a hairline.
+  line?: [Vec, Vec]
+}
+
+// The input for one OFP element: its list, index and core, and the SimpleDraw
+// elements it is drawn as, as the app loads them, with their places (`places`, one
+// for each of `sd`; else `place` for each).
+export interface DrawnSource {
+  list: string
+  index: number
+  core: JsonObject
+  sd: JsonObject[]
+  place: number
+  places?: number[]
+}
+
+const isNumber = (v: Json | undefined): v is number => typeof v === 'number' && Number.isFinite(v)
+const isPoint = (v: Json | undefined): v is [number, number] => Array.isArray(v) && v.length === 2 && v.every(isNumber)
+
+// ---- Outlines -----------------------------------------------------------------------
+
+// A rectangle centred at `c`, `w` across and `l` along the direction at angle `a`
+// (radians, anticlockwise, 0 along +y), as SimpleDraw places an item.
+function rectangle (c: Vec, w: number, l: number, a: number): Vec[] {
+  const u: Vec = [-sinRad(a), cosRad(a)]
+  const s = scale(leftOf(u), w / 2)
+  const h = scale(u, l / 2)
+  return [add(sub(c, h), s), sub(sub(c, h), s), sub(add(c, h), s), add(add(c, h), s)]
+}
+
+// A quadrilateral as two triangles, which are convex however it is shaped. A
+// rectangle is convex already, and is one piece.
+const triangles = (q: Vec[]): Vec[][] => [[q[0], q[1], q[2]], [q[0], q[2], q[3]]]
+
+// An item's or staircase part's footprint.
+function footprint (it: JsonObject): Vec[] | undefined {
+  if (!isNumber(it.x) || !isNumber(it.y) || !isNumber(it.width) || !isNumber(it.length)) return undefined
+  return rectangle([it.x, it.y], it.width, it.length, isNumber(it.angle) ? it.angle : 0)
+}
+
+// An opening's outline: the hole across its wall's full thickness over its span,
+// and, for a door that swings, each leaf's swing at its open angle, from the jamb it
+// is hinged on, on the face it sits at.
+function openingPieces (o: JsonObject, wall: JsonObject | undefined): Vec[][] {
+  if (wall === undefined || !isPoint(wall.start) || !isPoint(wall.end) || !isNumber(o.position) || !isNumber(o.width)) return []
+  const d = unit(sub(wall.end, wall.start))
+  if (d === undefined) return []
+  const origin: Vec = wall.start
+  const len = Math.hypot(wall.end[0] - wall.start[0], wall.end[1] - wall.start[1])
+  const n = leftOf(d)
+  const left = widthOf(wall.leftWidth)
+  const right = widthOf(wall.rightWidth)
+  const centre = o.anchor === 'end' ? len - o.position : o.position
+  const at = (along: number, across: number): Vec => add(add(origin, scale(d, along)), scale(n, across))
+  const a = centre - o.width / 2
+  const b = centre + o.width / 2
+  const pieces = triangles([at(a, left), at(b, left), at(b, -right), at(a, -right)])
+  const operation = typeof o.operation === 'string' ? o.operation : 'swing'
+  if (o.kind !== 'door' && o.kind !== 'gate') return pieces
+  if (operation !== 'swing' && operation !== 'doubleActing') return pieces
+  const open = isNumber(o.openAngle) ? o.openAngle : 90
+  if (open <= 0) return pieces
+  const side = o.swingSide === 'right' ? -1 : 1
+  const inset = isNumber(o.inset) ? o.inset : 0
+  const across = o.insetFace === 'right' ? -right + inset : left - inset
+  const leaves = isNumber(o.leaves) && o.leaves === 2 ? 2 : 1
+  const hinges: [number, number][] = leaves === 2
+    ? [[a, 1], [b, -1]]
+    : o.hingeEnd === 'end' ? [[b, -1]] : [[a, 1]]
+  const r = o.width / leaves
+  for (const [s, toward] of hinges) {
+    const h = at(s, across)
+    // From closed (along the wall, towards the other jamb) to open, turning towards
+    // the swing side, in pieces of at most a quarter turn.
+    const start = Math.atan2(d[1] * toward, d[0] * toward) * 180 / Math.PI
+    const turn = side * toward > 0 ? 1 : -1
+    const sweep = Math.min(open, 360)
+    for (let done = 0; done < sweep; done += 90) {
+      const part = Math.min(90, sweep - done)
+      const pts: Vec[] = [h]
+      for (let k = 0; k <= SWING_ARC_STEPS; k++) {
+        const ang = start + turn * (done + part * k / SWING_ARC_STEPS)
+        pts.push(add(h, [r * cosDeg(ang), r * sinDeg(ang)]))
+      }
+      pieces.push(pts)
+    }
+  }
+  return pieces
+}
+
+// A text's outline: its drawn width (the longest line, TEXT_WIDTH_EM ems a
+// character) by its lines' height, centred where it is drawn, turned with it.
+function textPieces (t: JsonObject, label: JsonObject): { pieces: Vec[][], size: number } | undefined {
+  if (!isNumber(t.x) || !isNumber(t.y) || !isNumber(label.size) || typeof label.text !== 'string') return undefined
+  const w = longestLine(label.text) * TEXT_WIDTH_EM * label.size
+  const h = label.text.split('\n').length * label.size
+  const a = isNumber(t.angle) ? t.angle : 0
+  return { pieces: [rectangle([t.x, t.y], w, h, a)], size: w + h }
+}
+
+// ---- Colours, as SimpleDraw ranks them ------------------------------------------------
+
+// The red, green and blue of a stored hex colour; anything else, a colour name
+// included, ranks as black with no hue.
+function rgbOf (v: Json | undefined): [number, number, number] | undefined {
+  if (typeof v !== 'string') return undefined
+  const s = v.toLowerCase()
+  const six = /^#([0-9a-f]{6})([0-9a-f]{2})?$/.exec(s)
+  const three = /^#([0-9a-f]{3})([0-9a-f])?$/.exec(s)
+  const hex = six !== null ? six[1] : three !== null ? [...three[1]].map(c => c + c).join('') : undefined
+  if (hex === undefined) return undefined
+  return [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16)) as [number, number, number]
+}
+
+// Darkness as the mean of red, green and blue (lower is darker), and the hue in
+// degrees, or -1 for none.
+function rank (v: Json | undefined): { dark: number, hue: number } {
+  const rgb = rgbOf(v)
+  if (rgb === undefined) return { dark: 0, hue: -1 }
+  const [r, g, b] = rgb
+  const max = Math.max(r, g, b)
+  const min = Math.min(r, g, b)
+  const dark = (r + g + b) / 3
+  if (max === min) return { dark, hue: -1 }
+  const c = max - min
+  const h = max === r ? ((g - b) / c) % 6 : max === g ? (b - r) / c + 2 : (r - g) / c + 4
+  return { dark, hue: (h * 60 + 360) % 360 }
+}
+
+// The places of a file's elements, in the format's array order: what an exact tie
+// in drawing order goes by.
+export function placesOf (file: JsonObject): Map<string, { el: JsonObject, place: number }> {
+  const out = new Map<string, { el: JsonObject, place: number }>()
+  const data = isJsonObject(file.data) ? file.data : {}
+  let place = 0
+  for (const list of ELEMENT_ARRAYS) {
+    for (const el of Array.isArray(data[list]) ? data[list] : []) {
+      if (!isJsonObject(el)) { place++; continue }
+      if (typeof el.id === 'string' && !out.has(el.id)) out.set(el.id, { el, place })
+      place++
+    }
+  }
+  return out
+}
+
+// ---- The drawn elements ---------------------------------------------------------------
+
+// Each source as drawn, with the walls' joined bodies worked out from `walls`.
+export function drawnOf (sources: readonly DrawnSource[], walls: readonly Json[]): Drawn[] {
+  const joined = joinedWalls(walls)
+  const firstWall = new Map<string, JsonObject>()
+  for (const w of walls) if (isJsonObject(w) && typeof w.id === 'string' && !firstWall.has(w.id)) firstWall.set(w.id, w)
+  const out: Drawn[] = []
+  for (const s of sources) {
+    const sd = s.sd[0]
+    const base = { list: s.list, index: s.index, core: s.core, place: s.place, dark: 0, hue: -1, colour: '#000000' }
+    if (s.list === 'walls') {
+      const j: JoinedWall | undefined = joined.get(s.core.id as string)
+      if (j === undefined || firstWall.get(s.core.id as string) !== s.core) continue
+      const { dark, hue } = rank(sd.color)
+      const size = widthOf(sd.outsideWidth) + widthOf(sd.insideWidth)
+      const hairline = size === 0 && isPoint(s.core.start) && isPoint(s.core.end) ? { line: [s.core.start, s.core.end] as [Vec, Vec] } : {}
+      out.push({ ...base, pieces: triangles(j.body), layer: sd.displayLayer === 'front' ? FRONT : BACK, size, dark, hue, colour: wallColour(sd) ?? '#000000', ...hairline })
+    } else if (s.list === 'openings') {
+      const pieces = openingPieces(s.core, typeof s.core.wall === 'string' ? firstWall.get(s.core.wall) : undefined)
+      out.push({ ...base, pieces, layer: OPENINGS, size: 0 })
+    } else if (s.list === 'items' || s.list === 'stairs') {
+      const size = (p: JsonObject): number => (isNumber(p.width) ? p.width : 0) + (isNumber(p.length) ? p.length : 0)
+      const parts: DrawnPart[] = s.sd.map((p, k) => {
+        const f = footprint(p)
+        return { pieces: f === undefined ? [] : [f], size: size(p), place: s.places?.[k] ?? s.place }
+      })
+      out.push({ ...base, pieces: parts.flatMap(p => p.pieces), layer: ITEMS, size: size(sd), ...(parts.length > 1 ? { parts } : {}) })
+    } else if (s.list === 'labels') {
+      const t = textPieces(sd, s.core)
+      if (t !== undefined) out.push({ ...base, pieces: t.pieces, layer: ITEMS, size: t.size })
+    }
+  }
+  return out
+}
+
+// ---- Overlap ---------------------------------------------------------------------------
+
+function area (p: readonly Vec[]): number {
+  let a = 0
+  for (let i = 0; i < p.length; i++) a += cross(p[i], p[(i + 1) % p.length])
+  return a / 2
+}
+
+// A convex polygon, anticlockwise.
+const anticlockwise = (p: Vec[]): Vec[] => (area(p) < 0 ? [...p].reverse() : p)
+
+// The part of `subject` inside the convex polygon `c`, anticlockwise
+// (Sutherland-Hodgman).
+// The arithmetic is written out, as `cross(sub(b, a), sub(p, a))` and
+// `add(p, scale(sub(q, p), t))` would compute it, because this runs for every
+// overlapping pair of pieces.
+function clipTo (subject: Vec[], c: Vec[]): Vec[] {
+  let out = subject
+  for (let i = 0; i < c.length && out.length > 0; i++) {
+    const ax = c[i][0]
+    const ay = c[i][1]
+    const ex = c[(i + 1) % c.length][0] - ax
+    const ey = c[(i + 1) % c.length][1] - ay
+    const input = out
+    out = []
+    for (let k = 0; k < input.length; k++) {
+      const p = input[k]
+      const q = input[(k + 1) % input.length]
+      const ip = ex * (p[1] - ay) - ey * (p[0] - ax)
+      const iq = ex * (q[1] - ay) - ey * (q[0] - ax)
+      if (ip >= 0) out.push(p)
+      if ((ip >= 0) !== (iq >= 0)) {
+        const t = ip / (ip - iq)
+        out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t])
+      }
+    }
+  }
+  return out
+}
+
+type Box = [number, number, number, number]
+
+function box (pieces: readonly Vec[][]): Box {
+  let x0 = Infinity
+  let y0 = Infinity
+  let x1 = -Infinity
+  let y1 = -Infinity
+  for (const piece of pieces) {
+    for (const [x, y] of piece) {
+      if (x < x0) x0 = x
+      if (x > x1) x1 = x
+      if (y < y0) y0 = y
+      if (y > y1) y1 = y
+    }
+  }
+  return [x0, y0, x1, y1]
+}
+const apart = (a: Box, b: Box): boolean => a[2] < b[0] || b[2] < a[0] || a[3] < b[1] || b[3] < a[1]
+
+// An outline's box, each piece's, and each piece anticlockwise, worked out once
+// for each outline.
+interface Prepared { all: Box, each: Box[], ccw: Vec[][] }
+const prepared = new WeakMap<Vec[][], Prepared>()
+function boxesOf (pieces: Vec[][]): Prepared {
+  let b = prepared.get(pieces)
+  if (b === undefined) {
+    b = { all: box(pieces), each: pieces.map(p => box([p])), ccw: pieces.map(anticlockwise) }
+    prepared.set(pieces, b)
+  }
+  return b
+}
+
+// The area two outlines share.
+export function sharedArea (a: Vec[][], b: Vec[][]): number {
+  if (a.length === 0 || b.length === 0) return 0
+  const ba = boxesOf(a)
+  const bb = boxesOf(b)
+  if (apart(ba.all, bb.all)) return 0
+  let s = 0
+  for (let i = 0; i < a.length; i++) {
+    if (apart(ba.each[i], bb.all)) continue
+    for (let k = 0; k < b.length; k++) {
+      if (apart(ba.each[i], bb.each[k])) continue
+      const r = clipTo(ba.ccw[i], bb.ccw[k])
+      if (r.length >= 3) s += Math.abs(area(r))
+    }
+  }
+  return s
+}
+
+// The length of the segment p-q that lies inside one convex piece, at most (each
+// piece clipped in turn, Cyrus-Beck). A segment lying along an edge of a piece
+// with an area only touches it, as a wall with a width would; a piece with no
+// area (the hole of an opening in a hairline) is a line, which one lying along it
+// is on.
+function lengthInside (p: Vec, q: Vec, pieces: readonly Vec[][]): number {
+  let best = 0
+  for (const piece of pieces) {
+    const c = anticlockwise(piece)
+    const flat = area(c) === 0
+    let t0 = 0
+    let t1 = 1
+    for (let i = 0; i < c.length && t0 <= t1; i++) {
+      const a = c[i]
+      const e = sub(c[(i + 1) % c.length], a)
+      // Inside is to the left of each edge: cross(e, x - a) >= 0 along x = p + t (q - p).
+      const f0 = cross(e, sub(p, a))
+      const df = cross(e, sub(q, p))
+      if (df === 0) {
+        if (f0 < 0 || (f0 === 0 && !flat)) t1 = -1
+      } else if (df > 0) t0 = Math.max(t0, -f0 / df)
+      else t1 = Math.min(t1, -f0 / df)
+    }
+    if (t1 > t0) best = Math.max(best, (t1 - t0) * Math.hypot(q[0] - p[0], q[1] - p[1]))
+  }
+  return best
+}
+
+// Whether `o` is an opening in the wall `w`, which is cut where `o` is: a wall with
+// a width has a gap there, so its body and the opening never share area.
+const cutFor = (o: Drawn, w: Drawn): boolean => o.list === 'openings' && w.list === 'walls' && w.line === undefined && o.core.wall === w.core.id
+
+// Whether two outlines overlap: they share more than OVERLAP_AREA, or, where one is
+// a hairline (a wall of no width), it runs inside the other. Two hairlines only
+// cross, and an opening never overlaps the wall it cuts.
+export function overlaps (a: Drawn, b: Drawn): boolean {
+  if (cutFor(a, b) || cutFor(b, a)) return false
+  if (a.line !== undefined && b.line !== undefined) return false
+  if (a.line !== undefined) return lengthInside(a.line[0], a.line[1], b.pieces) > LENGTH_EPSILON
+  if (b.line !== undefined) return lengthInside(b.line[0], b.line[1], a.pieces) > LENGTH_EPSILON
+  return sharedArea(a.pieces, b.pieces) > OVERLAP_AREA
+}
+
+// ---- The two orders ---------------------------------------------------------------------
+
+const partsOf = (d: Drawn): DrawnPart[] => d.parts ?? [{ pieces: d.pieces, size: d.size, place: d.place }]
+
+// Whether SimpleDraw draws part `pa` of `a` in front of part `pb` of `b`. A text
+// tied with an item is in front of the item's fill, which sits just behind it;
+// any other exact tie goes to the later element (TIE_LATER_IN_FRONT). Front lines
+// have no colour ordering.
+function partInFront (a: Drawn, pa: DrawnPart, b: Drawn, pb: DrawnPart): boolean {
+  if (a.layer !== b.layer) return a.layer > b.layer
+  if (a.layer === BACK || a.layer === FRONT || a.layer === ITEMS) {
+    if (pa.size !== pb.size) return pa.size < pb.size
+  }
+  if (a.layer === ITEMS && (a.list === 'labels') !== (b.list === 'labels')) return a.list === 'labels'
+  if (a.layer === BACK) {
+    if (a.dark !== b.dark) return a.dark < b.dark
+    if (a.hue !== b.hue) return a.hue < b.hue
+  }
+  return pa.place > pb.place
+}
+
+// SimpleDraw's verdicts on whether `a` is in front of `b`: one for each pair of
+// their parts that overlap, those sharing more than OVERLAP_AREA if any do, the
+// first parts' if none share any area.
+function verdicts (a: Drawn, b: Drawn): boolean[] {
+  const pa = partsOf(a)
+  const pb = partsOf(b)
+  if (pa.length === 1 && pb.length === 1) return [partInFront(a, pa[0], b, pb[0])]
+  const shared: { v: boolean, over: boolean }[] = []
+  for (const x of pa) {
+    for (const y of pb) {
+      const s = sharedArea(x.pieces, y.pieces)
+      if (s > 0) shared.push({ v: partInFront(a, x, b, y), over: s > OVERLAP_AREA })
+    }
+  }
+  const over = shared.filter(x => x.over)
+  const used = over.length > 0 ? over : shared
+  return used.length > 0 ? used.map(x => x.v) : [partInFront(a, pa[0], b, pb[0])]
+}
+
+// Whether SimpleDraw draws `a` in front of `b` where they overlap, by the first of
+// their overlapping parts.
+export const sdInFront = (a: Drawn, b: Drawn): boolean => verdicts(a, b)[0]
+
+// Whether SimpleDraw draws some parts of `a` in front of `b` and some behind, or `a`
+// in front of some parts of `b` and behind others, which one OFP order cannot hold.
+export function split (a: Drawn, b: Drawn): boolean {
+  const v = verdicts(a, b)
+  return v.some(x => x !== v[0])
+}
+
+const bandOf = (d: Drawn): number => {
+  const st = d.core.stacking
+  const b = isJsonObject(st) && typeof st.band === 'string' && BANDS.includes(st.band) ? st.band : OWN_BAND[d.list]
+  return BANDS.indexOf(b)
+}
+const orderOf = (d: Drawn): number => {
+  const st = d.core.stacking
+  return isJsonObject(st) && isNumber(st.order) ? st.order : 0
+}
+// OFP's plan area: an item's width by depth, to 0.001 m²; every other element here, 0.
+const ofpArea = (d: Drawn): number =>
+  d.list === 'items' && isNumber(d.core.width) && isNumber(d.core.depth) ? roundTo(d.core.width * d.core.depth, 3) : 0
+
+// OFP's drawing order of two core elements of any lists (OFP §6.3): negative when
+// `a` is drawn first. An element's band is its `stacking.band`, else its own list's.
+export function ofpDrawnFirst (a: { list: string, core: JsonObject }, b: { list: string, core: JsonObject }): number {
+  const band = (x: { list: string, core: JsonObject }): number => {
+    const st = x.core.stacking
+    return BANDS.indexOf(isJsonObject(st) && typeof st.band === 'string' && BANDS.includes(st.band) ? st.band : BANDS.includes(x.list) ? x.list : OWN_BAND[x.list])
+  }
+  const order = (x: { core: JsonObject }): number => {
+    const st = x.core.stacking
+    return isJsonObject(st) && isNumber(st.order) ? st.order : 0
+  }
+  const area = (x: { list: string, core: JsonObject }): number =>
+    x.list === 'items' && isNumber(x.core.width) && isNumber(x.core.depth) ? roundTo(x.core.width * x.core.depth, 3) : 0
+  const [x, y] = [String(a.core.id), String(b.core.id)]
+  return band(a) - band(b) || order(a) - order(b) || area(b) - area(a) || (x < y ? -1 : x > y ? 1 : 0)
+}
+
+// Whether OFP draws `a` in front of `b`.
+export function ofpInFront (a: Drawn, b: Drawn): boolean {
+  if (bandOf(a) !== bandOf(b)) return bandOf(a) > bandOf(b)
+  if (orderOf(a) !== orderOf(b)) return orderOf(a) > orderOf(b)
+  if (ofpArea(a) !== ofpArea(b)) return ofpArea(a) < ofpArea(b)
+  const x = a.core.id as string
+  const y = b.core.id as string
+  return x > y
+}
+
+// Whether the order of two overlapping elements differs, and can change what is
+// drawn: back lines of one colour are one opaque body either way; parts on both
+// sides differ whatever OFP's order is.
+export function disagree (a: Drawn, b: Drawn): boolean {
+  if (a.layer === BACK && b.layer === BACK && a.colour === b.colour) return false
+  return split(a, b) || sdInFront(a, b) !== ofpInFront(a, b)
+}
+
+// ---- Groups and corrections --------------------------------------------------------------
+
+// The overlapping pairs, by index into `drawn`, in index order. Each outline's box
+// is worked out once, and only pairs whose boxes meet are clipped: the boxes are
+// swept in order of their left edges.
+export function overlappingPairs (drawn: readonly Drawn[]): [number, number][] {
+  const all = drawn.map(d => (d.pieces.length > 0 ? boxesOf(d.pieces).all : undefined))
+  const byLeft = drawn.map((_, i) => i).filter(i => all[i] !== undefined).sort((i, j) => all[i]![0] - all[j]![0] || i - j)
+  const out: [number, number][] = []
+  for (let k = 0; k < byLeft.length; k++) {
+    const i = byLeft[k]
+    const bi = all[i]!
+    for (let m = k + 1; m < byLeft.length; m++) {
+      const j = byLeft[m]
+      const bj = all[j]!
+      if (bj[0] > bi[2]) break
+      if (apart(bi, bj) || !overlaps(drawn[i], drawn[j])) continue
+      out.push(i < j ? [i, j] : [j, i])
+    }
+  }
+  return out.sort((x, y) => x[0] - y[0] || x[1] - y[1])
+}
+
+// The groups that overlapping pairs chain into, each a list of indexes into `drawn`
+// in order, with the pairs that lie within it.
+export function groupsOf (drawn: readonly Drawn[], pairs: readonly [number, number][]): { members: number[], pairs: [number, number][] }[] {
+  const parent = drawn.map((_, i) => i)
+  const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i])))
+  for (const [i, j] of pairs) parent[find(i)] = find(j)
+  const groups = new Map<number, { members: number[], pairs: [number, number][] }>()
+  for (const [i, j] of pairs) {
+    const r = find(i)
+    const g = groups.get(r) ?? { members: [], pairs: [] }
+    g.pairs.push([i, j])
+    groups.set(r, g)
+  }
+  for (const [r, g] of groups) g.members = drawn.map((_, i) => i).filter(i => find(i) === r)
+  return [...groups.values()]
+}
+
+// Elements in SimpleDraw's order, back to front, by index into `drawn`: each pair
+// that overlaps as SimpleDraw draws it where they overlap, and otherwise as it ranks
+// their first parts. Where parts make that impossible, the first parts decide.
+function ranked (drawn: readonly Drawn[], ids: readonly number[], pairs: readonly [number, number][]): number[] {
+  const first = (x: number, y: number): boolean => {
+    const a = drawn[x]
+    const b = drawn[y]
+    return partInFront(a, partsOf(a)[0], b, partsOf(b)[0])
+  }
+  if (!ids.some(i => drawn[i].parts !== undefined)) return [...ids].sort((x, y) => (first(x, y) ? 1 : -1))
+  const set = new Set(ids)
+  // For each element, how many elements it is in front of are not placed yet, and
+  // which elements are in front of it.
+  const waiting = new Map<number, number>(ids.map(i => [i, 0]))
+  const above = new Map<number, number[]>(ids.map(i => [i, []]))
+  for (const [i, j] of pairs) {
+    if (!set.has(i) || !set.has(j)) continue
+    const [front, back] = sdInFront(drawn[i], drawn[j]) ? [i, j] : [j, i]
+    waiting.set(front, waiting.get(front)! + 1)
+    above.get(back)!.push(front)
+  }
+  const out: number[] = []
+  const left = new Set(ids)
+  while (left.size > 0) {
+    const free = [...left].filter(i => waiting.get(i) === 0)
+    const next = (free.length > 0 ? free : [...left]).reduce((x, y) => (first(x, y) ? y : x))
+    out.push(next)
+    left.delete(next)
+    for (const f of above.get(next)!) waiting.set(f, waiting.get(f)! - 1)
+  }
+  return out
+}
+
+// The `stacking` each element of a group with a disagreeing pair takes: layer 4
+// elements and openings in the `items` band, ranked by SimpleDraw's order; a back
+// wall that overlaps a back line of another colour ranked among those; a front
+// line in the `front` band, ranked among the front lines it overlaps. `order: 0`,
+// and a band an element is in anyway, are not written.
+export function corrections (drawn: readonly Drawn[], pairs: readonly [number, number][] = overlappingPairs(drawn)): Map<number, JsonObject> {
+  const out = new Map<number, JsonObject>()
+  const set = (i: number, band: string | undefined, order: number): void => {
+    const st: JsonObject = {}
+    if (band !== undefined && band !== OWN_BAND[drawn[i].list]) st.band = band
+    if (order !== 0) st.order = order
+    if (Object.keys(st).length > 0) out.set(i, st)
+  }
+  for (const g of groupsOf(drawn, pairs)) {
+    const rank = (ids: number[]): number[] => ranked(drawn, ids, g.pairs)
+    if (!g.pairs.some(([i, j]) => disagree(drawn[i], drawn[j]))) continue
+    const inLayer = (l: number): number[] => g.members.filter(i => drawn[i].layer === l)
+    const overlapping = (l: number, also: (i: number, j: number) => boolean): number[] => inLayer(l).filter(i =>
+      g.pairs.some(([x, y]) => (x === i || y === i) && drawn[x === i ? y : x].layer === l && also(i, x === i ? y : x)))
+    const items = [...inLayer(ITEMS), ...inLayer(OPENINGS)]
+    rank(items).forEach((i, k) => set(i, 'items', k))
+    rank(overlapping(BACK, (i, j) => drawn[i].colour !== drawn[j].colour)).forEach((i, k) => set(i, undefined, k))
+    const front = new Set(overlapping(FRONT, () => true))
+    for (const i of inLayer(FRONT)) if (!front.has(i)) set(i, 'front', 0)
+    rank([...front]).forEach((i, k) => set(i, 'front', k))
+  }
+  return out
+}
+
+// The elements in an overlapping pair that disagrees, by index into `drawn`.
+export function disagreeing (drawn: readonly Drawn[], pairs: readonly [number, number][] = overlappingPairs(drawn)): number[] {
+  const out = new Set<number>()
+  for (const [i, j] of pairs) {
+    if (!disagree(drawn[i], drawn[j])) continue
+    out.add(i)
+    out.add(j)
+  }
+  return [...out].sort((a, b) => a - b)
+}

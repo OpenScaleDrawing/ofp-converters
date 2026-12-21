@@ -1,0 +1,10 @@
+
+Repaired
+  1 shape of a kind OFP 0.0.1 does not define, dropped
+      sh1
+
+Lost
+  Nothing.
+
+Changed to fit SimpleDraw
+  Drawing moved by (-2, -1.5) to centre it on SimpleDraw's canvas

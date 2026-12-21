@@ -1,0 +1,75 @@
+{
+  "repairs": [],
+  "dropped": [],
+  "values": {
+    "p-oXh0JIhkE9": {
+      "/type": "point",
+      "/x": -2000,
+      "/y": -1500,
+      "/draft": false
+    },
+    "p-8DHpWPKlZi": {
+      "/type": "point",
+      "/x": 2000,
+      "/y": -1500,
+      "/draft": false
+    },
+    "p-GgSNzZoCRI": {
+      "/type": "point",
+      "/x": 2000,
+      "/y": 1500,
+      "/draft": false
+    },
+    "p-WVubWW7Upr": {
+      "/type": "point",
+      "/x": -2000,
+      "/y": 1500,
+      "/draft": false
+    },
+    "l-YMVZD3Lu8p": {
+      "/type": "line",
+      "/start": "p-oXh0JIhkE9",
+      "/end": "p-8DHpWPKlZi",
+      "/draft": false,
+      "/lineType": "externalWall",
+      "/insideWidth": 200,
+      "/fixedDirection": true
+    },
+    "l-Bvj66jtfaX": {
+      "/type": "line",
+      "/start": "p-8DHpWPKlZi",
+      "/end": "p-GgSNzZoCRI",
+      "/draft": false,
+      "/lineType": "externalWall",
+      "/insideWidth": 200,
+      "/fixedDirection": true
+    },
+    "l-VerlC3Xisp": {
+      "/type": "line",
+      "/start": "p-GgSNzZoCRI",
+      "/end": "p-WVubWW7Upr",
+      "/draft": false,
+      "/lineType": "externalWall",
+      "/insideWidth": 200,
+      "/fixedDirection": true
+    },
+    "l-h5zGeoRrVw": {
+      "/type": "line",
+      "/start": "p-WVubWW7Upr",
+      "/end": "p-oXh0JIhkE9",
+      "/draft": false,
+      "/lineType": "externalWall",
+      "/insideWidth": 200,
+      "/fixedDirection": true
+    }
+  },
+  "move": [
+    -2000,
+    -1500
+  ],
+  "canvas": [
+    4402,
+    3402
+  ],
+  "report": "\nRepaired\n  Nothing.\n\nLost\n  Nothing.\n\nChanged to fit SimpleDraw\n  Drawing moved by (-2000, -1500) to centre it on SimpleDraw's canvas\n"
+}

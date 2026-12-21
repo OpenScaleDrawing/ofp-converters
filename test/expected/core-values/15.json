@@ -1,0 +1,138 @@
+{
+  "elements": {
+    "l-7CiMW7X8ML": {
+      "/start": [
+        -3,
+        2.5
+      ],
+      "/end": [
+        3,
+        2.5
+      ],
+      "/leftWidth": 0.3,
+      "/rightWidth": 0
+    },
+    "l-E2Mi5wZLkK": {
+      "/start": [
+        3,
+        2.5
+      ],
+      "/end": [
+        3,
+        -2.5
+      ],
+      "/leftWidth": 0.3,
+      "/rightWidth": 0
+    },
+    "l-VY1XVPXn7p": {
+      "/start": [
+        3,
+        -2.5
+      ],
+      "/end": [
+        -3,
+        -2.5
+      ],
+      "/leftWidth": 0.3,
+      "/rightWidth": 0
+    },
+    "l-FoKhS4JUWp": {
+      "/start": [
+        -3,
+        -2.5
+      ],
+      "/end": [
+        -3,
+        2.5
+      ],
+      "/leftWidth": 0.3,
+      "/rightWidth": 0
+    },
+    "i-D2vlpLvrzk": {
+      "/position": [
+        -2.7,
+        2.2
+      ]
+    },
+    "i-mGziGgYzxs": {
+      "/position": [
+        -2.1,
+        2.2
+      ]
+    },
+    "i-YhOaObBXP2": {
+      "/position": [
+        -1.4,
+        2.2
+      ]
+    },
+    "i-D3frsOvNM8": {
+      "/position": [
+        -0.7,
+        2.2
+      ]
+    },
+    "i-I0YQHMIZEa": {
+      "/position": [
+        -0.1,
+        2.2
+      ]
+    },
+    "i-Dxda5GVMki": {
+      "/position": [
+        0.5,
+        2.2
+      ]
+    },
+    "i-fGgH_IZzkq": {
+      "/position": [
+        1.1,
+        2.2
+      ]
+    },
+    "i-m6JOOf46tg": {
+      "/position": [
+        1.7,
+        2.2
+      ]
+    },
+    "i-ooGNEIlNEt": {
+      "/position": [
+        -2.4,
+        2.35
+      ]
+    },
+    "i-qRLPKeTAQ-": {
+      "/position": [
+        -0.1,
+        2.2
+      ]
+    },
+    "i-GAKVqZA4Nz": {
+      "/position": [
+        1.6,
+        2.35
+      ]
+    },
+    "i-cs6Sm-7z-M": {
+      "/position": [
+        -0.5,
+        -0.5
+      ]
+    },
+    "i-sNJTmW_ivy": {
+      "/position": [
+        2.7,
+        -2.2
+      ],
+      "/rotation": 90
+    },
+    "i-UwBCbD7Q2B": {
+      "/position": [
+        2.7,
+        -1.5
+      ],
+      "/rotation": 90
+    }
+  }
+}

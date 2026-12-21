@@ -1,0 +1,104 @@
+{
+  "repairs": [
+    "1 reference to an element of the wrong type, treated as missing",
+    "1 opening whose wall does not exist, dropped"
+  ],
+  "dropped": [
+    {
+      "id": "d2",
+      "reason": "its wall does not exist"
+    }
+  ],
+  "values": {
+    "p-oXh0JIhkE9": {
+      "/type": "point",
+      "/x": -2,
+      "/y": -1.5,
+      "/draft": false
+    },
+    "p-8DHpWPKlZi": {
+      "/type": "point",
+      "/x": 2,
+      "/y": -1.5,
+      "/draft": false
+    },
+    "p-GgSNzZoCRI": {
+      "/type": "point",
+      "/x": 2,
+      "/y": 1.5,
+      "/draft": false
+    },
+    "p-WVubWW7Upr": {
+      "/type": "point",
+      "/x": -2,
+      "/y": 1.5,
+      "/draft": false
+    },
+    "p-QtEXQqB6P8": {
+      "/type": "point",
+      "/x": 0,
+      "/y": -1.5,
+      "/draft": false
+    },
+    "p-HkbEVhzj9k": {
+      "/type": "point",
+      "/x": 0,
+      "/y": 1.5,
+      "/draft": false
+    },
+    "l-YMVZD3Lu8p": {
+      "/type": "line",
+      "/start": "p-oXh0JIhkE9",
+      "/end": "p-8DHpWPKlZi",
+      "/draft": false,
+      "/lineType": "externalWall",
+      "/insideWidth": 0.2,
+      "/fixedDirection": true
+    },
+    "l-Bvj66jtfaX": {
+      "/type": "line",
+      "/start": "p-8DHpWPKlZi",
+      "/end": "p-GgSNzZoCRI",
+      "/draft": false,
+      "/lineType": "externalWall",
+      "/insideWidth": 0.2,
+      "/fixedDirection": true
+    },
+    "l-VerlC3Xisp": {
+      "/type": "line",
+      "/start": "p-GgSNzZoCRI",
+      "/end": "p-WVubWW7Upr",
+      "/draft": false,
+      "/lineType": "externalWall",
+      "/insideWidth": 0.2,
+      "/fixedDirection": true
+    },
+    "l-h5zGeoRrVw": {
+      "/type": "line",
+      "/start": "p-WVubWW7Upr",
+      "/end": "p-oXh0JIhkE9",
+      "/draft": false,
+      "/lineType": "externalWall",
+      "/insideWidth": 0.2,
+      "/fixedDirection": true
+    },
+    "l-6LwWPILu4Y": {
+      "/type": "line",
+      "/start": "p-QtEXQqB6P8",
+      "/end": "p-HkbEVhzj9k",
+      "/draft": false,
+      "/lineType": "line",
+      "/strokeStyle": "dashed",
+      "/displayLayer": "back"
+    }
+  },
+  "move": [
+    -2,
+    -1.5
+  ],
+  "canvas": [
+    7,
+    6
+  ],
+  "report": "\nRepaired\n  1 reference to an element of the wrong type, treated as missing\n      d2\n  1 opening whose wall does not exist, dropped\n      d2\n\nLost\n  Nothing.\n\nChanged to fit SimpleDraw\n  Drawing moved by (-2, -1.5) to centre it on SimpleDraw's canvas\n  1 separator drawn as a dashed line\n      s1\n"
+}

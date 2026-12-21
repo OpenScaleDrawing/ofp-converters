@@ -1,0 +1,366 @@
+{
+  "name": "Electrical and lighting symbols",
+  "description": "",
+  "versionDescription": "",
+  "width": 10,
+  "height": 8,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "floorplan",
+  "data": {
+    "lines": [
+      {
+        "id": "l-UwBCbD7Q2B",
+        "type": "line",
+        "start": "p-o810Ae6CBJ",
+        "end": "p-9TryaNbg-t",
+        "draft": false,
+        "lineType": "externalWall",
+        "outsideWidth": 0.3
+      },
+      {
+        "id": "l-62sSHPCJlJ",
+        "type": "line",
+        "start": "p-9TryaNbg-t",
+        "end": "p-WIm038qxBa",
+        "draft": false,
+        "lineType": "externalWall",
+        "outsideWidth": 0.3
+      },
+      {
+        "id": "l-synolEqilt",
+        "type": "line",
+        "start": "p-WIm038qxBa",
+        "end": "p-UzmoxSoNVq",
+        "draft": false,
+        "lineType": "externalWall",
+        "outsideWidth": 0.3
+      },
+      {
+        "id": "l-GOgrxq6z7D",
+        "type": "line",
+        "start": "p-UzmoxSoNVq",
+        "end": "p-o810Ae6CBJ",
+        "draft": false,
+        "lineType": "externalWall",
+        "outsideWidth": 0.3
+      }
+    ],
+    "points": [
+      {
+        "id": "p-o810Ae6CBJ",
+        "type": "point",
+        "x": -4,
+        "y": 3,
+        "draft": false
+      },
+      {
+        "id": "p-9TryaNbg-t",
+        "type": "point",
+        "x": 4,
+        "y": 3,
+        "draft": false
+      },
+      {
+        "id": "p-WIm038qxBa",
+        "type": "point",
+        "x": 4,
+        "y": -3,
+        "draft": false
+      },
+      {
+        "id": "p-UzmoxSoNVq",
+        "type": "point",
+        "x": -4,
+        "y": -3,
+        "draft": false
+      }
+    ],
+    "items": [
+      {
+        "id": "i-ApQRTsWtz8",
+        "type": "item",
+        "itemType": "electricalOutletDuplex",
+        "x": -3.2,
+        "y": 2.88,
+        "angle": 0,
+        "draft": false,
+        "width": 0.177,
+        "length": 0.24,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-m79e1bkinU",
+        "type": "item",
+        "itemType": "electricalOutletEv",
+        "x": -2,
+        "y": 2.88,
+        "angle": 0,
+        "draft": false,
+        "width": 0.142,
+        "length": 0.24,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-AiLrPXApFv",
+        "type": "item",
+        "itemType": "electricalSwitch",
+        "x": -0.8,
+        "y": 2.9,
+        "angle": 0,
+        "draft": false,
+        "width": 0.057,
+        "length": 0.2,
+        "itemAttributes": {
+          "text": "a"
+        }
+      },
+      {
+        "id": "i-Za_TKsIELx",
+        "type": "item",
+        "itemType": "electricalSwitch",
+        "x": 0.4,
+        "y": 2.9,
+        "angle": 0,
+        "draft": false,
+        "width": 0.057,
+        "length": 0.2,
+        "itemAttributes": {
+          "text": "3",
+          "labelSide": "left"
+        }
+      },
+      {
+        "id": "i-SCt19TONcd",
+        "type": "item",
+        "itemType": "electricalLightWall",
+        "x": 1.6,
+        "y": 2.875,
+        "angle": 0,
+        "draft": false,
+        "width": 0.25,
+        "length": 0.25,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-ReE_K025pn",
+        "type": "item",
+        "itemType": "electricalLightUnderCabinet",
+        "x": 2.8,
+        "y": 2.905,
+        "angle": 0,
+        "draft": false,
+        "width": 0.19,
+        "length": 0.19,
+        "itemAttributes": {
+          "text": "*UC"
+        }
+      },
+      {
+        "id": "i-wp25BMYupA",
+        "type": "item",
+        "itemType": "electricalAlarmCo",
+        "x": -3.9615,
+        "y": 0,
+        "angle": 3.141593,
+        "draft": false,
+        "width": 0.077,
+        "length": 0.23,
+        "itemAttributes": {
+          "text": "*CM"
+        }
+      },
+      {
+        "id": "i-sjl4J66G0z",
+        "type": "item",
+        "itemType": "electricalOutletFloor",
+        "x": -2.5,
+        "y": 1,
+        "angle": 0,
+        "draft": false,
+        "width": 0.22,
+        "length": 0.22,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-O7BL-k1Pfa",
+        "type": "item",
+        "itemType": "electricalOutletCeiling",
+        "x": -1.1,
+        "y": 1,
+        "angle": 0,
+        "draft": false,
+        "width": 0.24,
+        "length": 0.24,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-yBSTM9gf1U",
+        "type": "item",
+        "itemType": "electricalOutletJunction",
+        "x": 0.3,
+        "y": 1,
+        "angle": 0,
+        "draft": false,
+        "width": 0.15,
+        "length": 0.15,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-OCPC4QaI5C",
+        "type": "item",
+        "itemType": "electricalAlarmSmoke",
+        "x": 1.7,
+        "y": 1,
+        "angle": 0,
+        "draft": false,
+        "width": 0.15,
+        "length": 0.15,
+        "itemAttributes": {
+          "text": "*SD"
+        }
+      },
+      {
+        "id": "i-UsBdrj9Xu-",
+        "type": "item",
+        "itemType": "electricalFanExhaust",
+        "x": 3.1,
+        "y": 1,
+        "angle": 0,
+        "draft": false,
+        "width": 0.23,
+        "length": 0.23,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-EPGKSiUprV",
+        "type": "item",
+        "itemType": "electricalFanCombo",
+        "x": -2.5,
+        "y": -0.4,
+        "angle": 0,
+        "draft": false,
+        "width": 0.23,
+        "length": 0.23,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-Qa2sOfEIOM",
+        "type": "item",
+        "itemType": "electricalFanCeiling",
+        "x": -1.1,
+        "y": -0.4,
+        "angle": 0,
+        "draft": false,
+        "width": 0.76,
+        "length": 0.76,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-8GdMzfg-W9",
+        "type": "item",
+        "itemType": "electricalLightCeiling",
+        "x": 0.3,
+        "y": -0.4,
+        "angle": 0,
+        "draft": false,
+        "width": 0.13,
+        "length": 0.13,
+        "itemAttributes": {
+          "text": "L1"
+        }
+      },
+      {
+        "id": "i-1vHHitjMrX",
+        "type": "item",
+        "itemType": "electricalLightPendant",
+        "x": 1.7,
+        "y": -0.4,
+        "angle": 0,
+        "draft": false,
+        "width": 0.25,
+        "length": 0.25,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-4tANPtEc2a",
+        "type": "item",
+        "itemType": "electricalLightRecessed",
+        "x": 3.1,
+        "y": -0.4,
+        "angle": 0,
+        "draft": false,
+        "width": 0.25,
+        "length": 0.25,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-8dvJviuQlW",
+        "type": "item",
+        "itemType": "electricalLightDirectional",
+        "x": -2.5,
+        "y": -1.8,
+        "angle": 0,
+        "draft": false,
+        "width": 0.13,
+        "length": 0.13,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-OI5js4-7zI",
+        "type": "item",
+        "itemType": "electricalLightVapor",
+        "x": -1.1,
+        "y": -1.8,
+        "angle": 0,
+        "draft": false,
+        "width": 0.25,
+        "length": 0.25,
+        "itemAttributes": {
+          "text": "*VP"
+        }
+      },
+      {
+        "id": "i-obLYQnM4Aq",
+        "type": "item",
+        "itemType": "electricalLightFlatPanel",
+        "x": 0.3,
+        "y": -1.8,
+        "angle": 0,
+        "draft": false,
+        "width": 0.6,
+        "length": 0.21,
+        "itemAttributes": {}
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "pixels",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

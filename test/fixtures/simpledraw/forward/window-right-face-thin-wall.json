@@ -1,0 +1,86 @@
+{
+  "name": "Right-face window, thin wall",
+  "description": "",
+  "versionDescription": "",
+  "width": 10,
+  "height": 10,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "floorplan",
+  "data": {
+    "lines": [
+      {
+        "id": "l-WtWall0001",
+        "type": "line",
+        "start": "p-WtStart001",
+        "end": "p-WtEnd00001",
+        "draft": false,
+        "lineType": "internalWall",
+        "outsideWidth": 0.05,
+        "insideWidth": 0.05
+      }
+    ],
+    "points": [
+      {
+        "id": "p-WtStart001",
+        "type": "point",
+        "x": -2,
+        "y": 0,
+        "draft": false
+      },
+      {
+        "id": "p-WtEnd00001",
+        "type": "point",
+        "x": 2,
+        "y": 0,
+        "draft": false
+      }
+    ],
+    "lineItems": [
+      {
+        "id": "li-WtWin00001",
+        "type": "lineItem",
+        "itemType": "window",
+        "line": "l-WtWall0001",
+        "position": 2,
+        "anchorPoint": "p-WtStart001",
+        "width": 1,
+        "draft": false,
+        "itemAttributes": {
+          "width": 1,
+          "offset": 0.15,
+          "segments": 1
+        }
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

@@ -1,0 +1,251 @@
+// Input the app loads, or another tool may write, that the converter must still
+// handle in its own terms: ids without SimpleDraw's form, residue names that are
+// not points, rotations too large to reduce, and values the arithmetic cannot
+// carry. Each either converts, or is refused or reported in the converter's words.
+
+import crypto from 'node:crypto'
+import { check, fail, type Case } from '../lib/case.ts'
+import { exporting, importing } from '../lib/convert.ts'
+import { residue as residueOf } from '../lib/residues.ts'
+import { importOfp } from '../../src/simpledraw/import/index.ts'
+import { ConversionRefused, simpledraw } from '../../src/index.ts'
+import { isJsonObject, type JsonObject } from '../../src/util/json.ts'
+
+const show = (v: unknown): string => JSON.stringify(v)
+const hash = (prefix: string, name: string): string => `${prefix}-${crypto.createHash('sha256').update(name, 'utf8').digest('base64url').slice(0, 10)}`
+
+const drawing = (data: JsonObject): JsonObject => ({
+  name: 'Odd', description: '', width: 20, height: 20, units: 'm', mode: 'floorplan', data, formatVersion: 4
+})
+const point = (id: string, x: number, y: number): JsonObject => ({ id, type: 'point', x, y, draft: false })
+const externalWall = (id: string, start: string, end: string, extra: JsonObject = {}): JsonObject =>
+  ({ id, type: 'line', start, end, draft: false, lineType: 'externalWall', fixedDirection: true, outsideWidth: 0.3, ...extra })
+const text = (id: string, extra: JsonObject = {}): JsonObject =>
+  ({ id, type: 'text', x: 1, y: 2, draft: false, content: 'Hall', fontSize: 0.1, angle: 0, color: '#000000', ...extra })
+const walls = (doc: JsonObject): JsonObject[] => (Array.isArray(doc.walls) ? doc.walls : []) as JsonObject[]
+const lines = (file: JsonObject): JsonObject[] => ((file.data as JsonObject).lines ?? []) as JsonObject[]
+const labels = (doc: JsonObject): JsonObject[] => (Array.isArray(doc.labels) ? doc.labels : []) as JsonObject[]
+const texts = (file: JsonObject): JsonObject[] => ((file.data as JsonObject).texts ?? []) as JsonObject[]
+const extensionOf = (el: JsonObject): JsonObject | undefined => (isJsonObject(el.extensions) && isJsonObject(el.extensions.simpledraw) ? el.extensions.simpledraw : undefined)
+
+export default function suite (): Case[] {
+  return [
+    {
+      // SimpleDraw checks only a text id's `t-` prefix, so `t-abc` loads. The import
+      // keeps an id without SimpleDraw's form only from a residue that applies, so
+      // such a text carries its fingerprint alone, and comes back under its own id;
+      // one with the form carries nothing. Another tool's label with such an id gets
+      // a new one, by the import's id rule (computed here); and once another tool
+      // edits the label, its fingerprint-only extension is not counted as a residue
+      // another tool changed.
+      id: 'ids/text-without-form',
+      run (c) {
+        for (const id of ['t-abc', 't-ABCDEFGHIJK']) {
+          const r = exporting(drawing({ texts: [text(id)] }), `a text ${id}`)
+          const ext = extensionOf(labels(r.ofp)[0])
+          check(ext !== undefined && show(Object.keys(ext)) === show(['fp']), `${id}'s label carries ${show(ext)}, not its fingerprint alone`)
+          c.count(1)
+        }
+        const formed = exporting(drawing({ texts: [text('t-HasTheForm')] }), 'a text with the form')
+        check(extensionOf(labels(formed.ofp)[0]) === undefined, `t-HasTheForm's label carries ${show(labels(formed.ofp)[0].extensions)}`)
+
+        const other = importing(JSON.stringify({ openfloorplan: '0.0.1', labels: [{ id: 't-abc', text: 'Hall', size: 0.2, position: [1, 2] }] }), 'another tool\'s label t-abc')
+        check(show(texts(other.simpledraw).map(t => t.id)) === show([hash('t', 't-abc')]), `another tool's t-abc came in as ${show(texts(other.simpledraw).map(t => t.id))}`)
+
+        const edited = exporting(drawing({ texts: [text('t-abc')] }), 'a text t-abc').ofp
+        labels(edited)[0].text = 'Hall, retyped'
+        const back = importOfp(JSON.stringify(edited))
+        if (!back.ok) fail(`the edited file did not import: ${back.reason}`)
+        check(back.notes.changed.length === 0 && !back.reportText.includes('changed by another tool'), `an extension holding only fp was counted as changed: ${show(back.notes.changed)}\n${back.reportText}`)
+        c.count(3)
+      }
+    },
+    {
+      // A label's rotation is reduced to one turn in degrees, into an angle in
+      // (-π, π]: half a turn either way is π. Up to MAX_ROTATION (1e12°) it is used
+      // (1e12° is 280° past a whole number of turns);
+      // beyond it, it is read as 0 and reported, at once rather than after a loop
+      // that never ends (1e20°).
+      id: 'text/rotation-reduced',
+      run (c) {
+        const angleFrom = (rotation: number): { angle: unknown, report: string } => {
+          const doc = { openfloorplan: '0.0.1', labels: [{ id: 'other', text: 'Hall', size: 0.2, position: [1, 2], rotation }] }
+          const back = importOfp(JSON.stringify(doc))
+          if (!back.ok) fail(`rotation ${rotation}: the import failed: ${back.reason}`)
+          return { angle: texts(back.simpledraw)[0].angle, report: back.reportText }
+        }
+        const LINE = 'label with a rotation too large to use, drawn unrotated'
+        const want: [number, number][] = [[180, Math.PI], [-180, Math.PI], [540, Math.PI], [-540, Math.PI], [720.5, -0.5 * Math.PI / 180], [90, -Math.PI / 2], [1e12, -280 * Math.PI / 180 + 2 * Math.PI]]
+        for (const [rotation, angle] of want) {
+          const got = angleFrom(rotation)
+          check(got.angle === angle && !got.report.includes(LINE), `rotation ${rotation}: angle ${show(got.angle)}, not ${angle}; ${got.report}`)
+          c.count(1)
+        }
+        for (const rotation of [1000000000000.001, -1e20, 1e20]) {
+          const got = angleFrom(rotation)
+          check(got.angle === 0 && got.report.includes(`${LINE}\n      other`), `rotation ${rotation}: angle ${show(got.angle)}; ${got.report}`)
+          c.count(1)
+        }
+      }
+    },
+    {
+      // Another tool edits a wall's residue `ids` and leaves its core alone, so the
+      // fingerprint still matches. A name SimpleDraw would not load a point under,
+      // or that is an id another element is rebuilt under, makes the residue
+      // unusable: the wall comes back as the rebuild makes it, its points given new
+      // ids, and is listed as detail not restored. The file is never refused, and
+      // the name never written. A name that is a point id applies, including one
+      // equal to another tool's id that is rebuilt under a new one.
+      id: 'residue/ids-not-points',
+      run (c) {
+        const sd = drawing({
+          points: [point('p-NpStart001', 0, 0), point('p-NpCorner01', 4, 0), point('p-NpEnd00001', 4, 4)],
+          lines: [externalWall('l-NpWallA001', 'p-NpStart001', 'p-NpCorner01'), externalWall('l-NpWallB001', 'p-NpCorner01', 'p-NpEnd00001')],
+          texts: [text('t-NpText0001')]
+        })
+        const r = exporting(sd, 'two walls and a text')
+        const withName = (name: string): ReturnType<typeof importOfp> => {
+          const doc = JSON.parse(JSON.stringify(r.ofp)) as JsonObject
+          const res = extensionOf(walls(doc).find(w => w.id === 'l-NpWallA001')!)!
+          ;(res.ids as string[])[0] = name
+          return importOfp(JSON.stringify(doc))
+        }
+        for (const name of ['l-NpWallB001', 'l-NpWallA001', 't-NpText0001', 'x-1', 'p-a b', 'point-x.y']) {
+          const back = withName(name)
+          if (!back.ok) fail(`ids[0] ${show(name)}: the import was refused: ${back.reason}`)
+          const a = lines(back.simpledraw).find(l => l.id === 'l-NpWallA001')
+          check(a !== undefined && a.start !== name && !((back.simpledraw.data as JsonObject).points as JsonObject[]).some(p => p.id === name), `ids[0] ${show(name)}: wall A came back as ${show(a)}`)
+          check(back.notes.failed.length === 1 && back.notes.failed[0].carrier === 'l-NpWallA001' && /not a point id/.test(back.notes.failed[0].reason), `ids[0] ${show(name)}: failed ${show(back.notes.failed)}`)
+          check(back.reportText.includes('element whose SimpleDraw-only detail could not be restored\n      l-NpWallA001'), `ids[0] ${show(name)}: ${back.reportText}`)
+          c.count(1)
+        }
+        // A line's id is not checked for a prefix, so a wall may have one in a
+        // point's form; a name equal to it names that wall, not a point.
+        const pointFormed = exporting(drawing({
+          points: [point('p-NpStart001', 0, 0), point('p-NpCorner01', 4, 0), point('p-NpOther001', 0, 4), point('p-NpOther002', 4, 4)],
+          lines: [externalWall('l-NpWallA001', 'p-NpStart001', 'p-NpCorner01'), externalWall('p-NpWallC001', 'p-NpOther001', 'p-NpOther002')]
+        }), 'a wall whose id has a point\'s form')
+        const doc = JSON.parse(JSON.stringify(pointFormed.ofp)) as JsonObject
+        ;(extensionOf(walls(doc).find(w => w.id === 'l-NpWallA001')!)!.ids as string[])[0] = 'p-NpWallC001'
+        const named = importOfp(JSON.stringify(doc))
+        if (!named.ok) fail(`ids[0] naming a wall in a point's form: the import was refused: ${named.reason}`)
+        check(named.notes.failed.length === 1 && named.notes.failed[0].carrier === 'l-NpWallA001' && lines(named.simpledraw).find(l => l.id === 'l-NpWallA001')?.start !== 'p-NpWallC001',
+          `ids[0] naming a wall in a point's form: failed ${show(named.notes.failed)}, lines ${show(lines(named.simpledraw))}`)
+        c.count(1)
+
+        // The same for an element held whole in the file residue: a wall of no
+        // length, whose id has a point's form. The residue naming it is set aside,
+        // and the held wall comes back.
+        const heldFormed = exporting(drawing({
+          points: [point('p-NpStart001', 0, 0), point('p-NpCorner01', 4, 0), point('p-NpZero0001', 8, 8)],
+          lines: [externalWall('l-NpWallA001', 'p-NpStart001', 'p-NpCorner01'), externalWall('p-NpZeroW001', 'p-NpZero0001', 'p-NpZero0001')]
+        }), 'a wall of no length whose id has a point\'s form')
+        const heldDoc = JSON.parse(JSON.stringify(heldFormed.ofp)) as JsonObject
+        ;(extensionOf(walls(heldDoc).find(w => w.id === 'l-NpWallA001')!)!.ids as string[])[0] = 'p-NpZeroW001'
+        const held = importOfp(JSON.stringify(heldDoc))
+        if (!held.ok) fail(`ids[0] naming a held element: the import was refused: ${held.reason}`)
+        check(held.notes.failed.length === 1 && held.notes.failed[0].carrier === 'l-NpWallA001' && held.notes.dropped.length === 0 &&
+          lines(held.simpledraw).some(l => l.id === 'p-NpZeroW001' && l.start === 'p-NpZero0001'),
+        `ids[0] naming a held element: failed ${show(held.notes.failed)}, dropped ${show(held.notes.dropped)}, lines ${show(lines(held.simpledraw))}`)
+        c.count(1)
+
+        // Another tool's wall and label whose OFP ids are names in our wall's `ids`:
+        // neither id has its kind's form, so both are rebuilt under new ids, and the
+        // names still apply.
+        const clashFree = JSON.parse(JSON.stringify(r.ofp)) as JsonObject
+        walls(clashFree).push({ id: 'p-NpCorner01', start: [10, 10], end: [14, 10], leftWidth: 0.1, rightWidth: 0.1 })
+        labels(clashFree).push({ id: 'p-NpStart001', text: 'Other', size: 0.2, position: [10, 12] })
+        const other = importOfp(JSON.stringify(clashFree))
+        if (!other.ok) fail(`another tool's elements with our point names: the import was refused: ${other.reason}`)
+        const wallA = lines(other.simpledraw).find(l => l.id === 'l-NpWallA001')
+        check(other.notes.failed.length === 0 && wallA?.start === 'p-NpStart001' && wallA?.end === 'p-NpCorner01' &&
+          lines(other.simpledraw).some(l => l.id === hash('l', 'p-NpCorner01')) && texts(other.simpledraw).some(t => t.id === hash('t', 'p-NpStart001')),
+        `another tool's elements with our point names: failed ${show(other.notes.failed)}, lines ${show(lines(other.simpledraw))}, texts ${show(texts(other.simpledraw).map(t => t.id))}`)
+        c.count(1)
+
+        const fine = withName('p-NpRenamed1')
+        if (!fine.ok) fail(`a point name: the import was refused: ${fine.reason}`)
+        check(lines(fine.simpledraw).find(l => l.id === 'l-NpWallA001')?.start === 'p-NpRenamed1' && fine.notes.failed.length === 0, `a point name: ${show(lines(fine.simpledraw))}, failed ${show(fine.notes.failed)}`)
+        c.count(1)
+      }
+    },
+    {
+      // SimpleDraw loads a text whose fontSize is 0 or less, and OFP's label size
+      // must be above 0: such a text has no label, and is kept whole in the file
+      // residue, listed as kept but not shown by other tools. It comes back
+      // exactly (the export's write-time check), and the import notes nothing.
+      id: 'text/no-size',
+      run (c) {
+        for (const fontSize of [0, -0, -0.3]) {
+          const sd = drawing({ texts: [text('t-NsText0001', { fontSize }), text('t-NsText0002')] })
+          const r = exporting(sd, `a text with fontSize ${fontSize}`)
+          check(show(labels(r.ofp).map(l => l.id)) === show(['t-NsText0002']), `fontSize ${fontSize}: labels ${show(labels(r.ofp).map(l => l.id))}`)
+          const ext = extensionOf(r.ofp)
+          check(show(ext?.elements) === show([text('t-NsText0001', { fontSize })]), `fontSize ${fontSize}: the file residue's elements are ${show(ext?.elements)}`)
+          const line = r.report.sections.flatMap(s => s.lines).find(l => l.text.includes('size of 0 or less'))
+          check(line?.text === '1 text with a size of 0 or less' && show(line.ids) === show(['t-NsText0001']), `fontSize ${fontSize}: ${r.reportText}`)
+          check(!r.reportText.includes('other SimpleDraw-only detail'), `fontSize ${fontSize}: ${r.reportText}`)
+          const back = importing(r.bytes, `the export of a text with fontSize ${fontSize}`)
+          check(show(texts(back.simpledraw).map(t => [t.id, t.fontSize])) === show([['t-NsText0001', fontSize], ['t-NsText0002', 0.1]]), `fontSize ${fontSize}: texts ${show(texts(back.simpledraw))}`)
+          c.count(5)
+        }
+      }
+    },
+    {
+      // Values SimpleDraw loads that the arithmetic cannot carry: each export is
+      // refused with a report in the converter's own words, never a raw error. An
+      // import whose label size makes a fontSize too large to write is refused the
+      // same way, not as a converter bug. A text at 1e300 m is still converted.
+      id: 'refusal/values',
+      run (c) {
+        const twoPoints = (a: number, b: number, extra: JsonObject = {}): JsonObject => drawing({
+          points: [point('p-RvStart001', a, 0), point('p-RvEnd00001', b, 0)],
+          lines: [externalWall('l-RvWall0001', 'p-RvStart001', 'p-RvEnd00001', extra)]
+        })
+        const cases: [string, JsonObject, string][] = [
+          ['a text angle of 1e307', drawing({ texts: [text('t-RvText0001', { angle: 1e307 })] }), "t-RvText0001's angle is too large to convert"],
+          ['a text angle of -1e307', drawing({ texts: [text('t-RvText0001', { angle: -1e307 })] }), "t-RvText0001's angle is too large to convert"],
+          ['a text angle of 1e306', drawing({ texts: [text('t-RvText0001', { angle: 1e306 })] }), "t-RvText0001's angle is too large to convert"],
+          ['a fontSize of 1e308', drawing({ texts: [text('t-RvText0001', { fontSize: 1e308 })] }), "t-RvText0001's fontSize is too large to convert"],
+          ['an outsideWidth of 1e308', twoPoints(0, 4, { outsideWidth: 1e308 }), 'l-RvWall0001 holds a number too large to round'],
+          ['coordinates of 1e308', twoPoints(-1e308, 1e308), 'l-RvWall0001 holds a number too large to round']
+        ]
+        for (const [what, sd, reason] of cases) {
+          try {
+            simpledraw.toOfp(sd)
+            fail(`${what}: the export wrote a file`)
+          } catch (e) {
+            if (!(e instanceof ConversionRefused)) fail(`${what}: threw ${(e as Error)?.constructor?.name}: ${(e as Error)?.message}`)
+            check(e.reportText.includes('The file holds values the converter cannot carry: ') && e.reportText.includes(reason), `${what}: ${e.reportText}`)
+          }
+          c.count(1)
+        }
+        exporting(drawing({ texts: [text('t-RvText0001', { x: 1e300 })] }), 'a text at 1e300 m')
+
+        // On import, by the OFP element and property: a label size whose fontSize is
+        // too large, and positions the canvas's move takes past the largest number
+        // (a canvas centred at -1e308). A value no OFP property gave (a text a
+        // residue adds) is named generically. None points into the SimpleDraw file.
+        const far = -1e308
+        const view = { id: 'simpledraw.canvas', bounds: [[far - 1e293, -5], [far + 1e293, -5], [far + 1e293, 5], [far - 1e293, 5]] }
+        const own = exporting(twoPoints(0, 4), 'a wall').ofp
+        const added = JSON.parse(JSON.stringify(own)) as JsonObject
+        const res = extensionOf(walls(added)[0])!
+        res.set = { ...(isJsonObject(res.set) ? res.set : {}), '/t-RvAdded001': text('t-RvAdded001', { x: 1.7e308 }) }
+        added.views = [view]
+        const imports: [string, JsonObject, string][] = [
+          ['a label size of 1e308', { openfloorplan: '0.0.1', labels: [{ id: 'huge', text: 'Hall', size: 1e308, position: [0, 0] }] }, "label huge's size is too large to convert"],
+          ['a label moved past the largest number', { openfloorplan: '0.0.1', views: [view], labels: [{ id: 'far', text: 'Hall', size: 0.2, position: [1.7e308, 0] }] }, "label far's position is too large to convert"],
+          ['a wall moved past the largest number', { openfloorplan: '0.0.1', views: [view], walls: [{ id: 'w-far', start: [1.7e308, 0], end: [0, 0], leftWidth: 0.1, rightWidth: 0.1 }] }, "wall w-far's start is too large to convert"],
+          ['a text a residue adds, moved past the largest number', added, 'a value in the file is too large to convert']
+        ]
+        for (const [what, doc, reason] of imports) {
+          const back = simpledraw.fromOfp(JSON.stringify(doc))
+          check(!back.ok && back.reportText.includes(`The file holds a value the converter cannot carry (${reason})`) && !back.reportText.includes('converter bug') && !back.reportText.includes('/data/'),
+            `${what}: ${back.reportText}`)
+          c.count(1)
+        }
+      }
+    }
+  ]
+}

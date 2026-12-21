@@ -1,0 +1,90 @@
+{
+  "name": "Twist across free walls",
+  "description": "",
+  "width": 20,
+  "height": 20,
+  "units": "m",
+  "mode": "floorplan",
+  "data": {
+    "points": [
+      {
+        "id": "p-TfAStart01",
+        "type": "point",
+        "x": 0,
+        "y": 0,
+        "draft": false
+      },
+      {
+        "id": "p-TfAEnd0001",
+        "type": "point",
+        "x": 2,
+        "y": 0,
+        "draft": false
+      },
+      {
+        "id": "p-30GACqvnAy",
+        "type": "point",
+        "x": 2,
+        "y": 2,
+        "draft": false
+      },
+      {
+        "id": "p-TfBEnd0001",
+        "type": "point",
+        "x": 4,
+        "y": 2,
+        "draft": false
+      },
+      {
+        "id": "p-TfBStart01",
+        "type": "point",
+        "x": 4,
+        "y": 4,
+        "draft": false
+      }
+    ],
+    "lines": [
+      {
+        "id": "l-TfWallA001",
+        "type": "line",
+        "start": "p-TfAStart01",
+        "end": "p-TfAEnd0001",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.2
+      },
+      {
+        "id": "l-TfWallB001",
+        "type": "line",
+        "start": "p-TfBStart01",
+        "end": "p-TfBEnd0001",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.2
+      },
+      {
+        "id": "l-7DFoL95WGR",
+        "type": "line",
+        "start": "p-TfAEnd0001",
+        "end": "p-30GACqvnAy",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.2
+      },
+      {
+        "id": "l-hE7MCBZOLq",
+        "type": "line",
+        "start": "p-TfBEnd0001",
+        "end": "p-30GACqvnAy",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.2
+      }
+    ]
+  },
+  "formatVersion": 4
+}

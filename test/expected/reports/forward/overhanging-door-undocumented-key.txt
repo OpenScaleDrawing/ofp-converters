@@ -1,0 +1,8 @@
+
+Lost
+  1 door or window at a negative position or past an end of its wall, which SimpleDraw does not draw
+      li-OdDoor0001
+
+Kept in the file, but other tools won't show
+  1 element with other SimpleDraw-only detail
+      li-OdDoor0001

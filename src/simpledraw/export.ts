@@ -1,0 +1,360 @@
+// The export, SimpleDraw to OFP. The file is read as the app loads it; core is
+// written by the forward rules; the residue is what the import path, run on that
+// core, does not give back; and before anything is returned, the serialised bytes
+// are read back through the real import and must give the original exactly, with
+// nothing noted on the way (the write-time check). See DESIGN-NOTES.md, "The file
+// level" and "The write-time check".
+
+import { checkOfp, isClean } from '../ofp/checks.ts'
+import { inSchemaOrder } from '../ofp/key-order.ts'
+import { READ_AS_VERSION } from '../ofp/defaults.ts'
+import { firstDifference } from '../util/diff.ts'
+import { sha256Hex } from '../util/hash.ts'
+import { CanonicalError, canonicalJson } from '../util/jcs.ts'
+import { NotJsonError, clone, isJsonObject, type Json, type JsonObject } from '../util/json.ts'
+import { notFinite, parsePointer } from '../util/pointer.ts'
+import { fileResidue } from './file-residue.ts'
+import { hasForm, PREFIX_OF } from './import/ids.ts'
+import { importOfp } from './import/index.ts'
+import { notesProblems } from './import/notes.ts'
+import { readOfp } from './import/read.ts'
+import { attachmentTargetOf, readsOf, rebuild, rebuildElements, type RebuildNotes } from './import/rebuild.ts'
+import { coreHeadAboveWall, openingContext, openingDefault, rebuiltOpeningListed } from './sections/openings.ts'
+import { itemContext, itemDefault } from './sections/items.ts'
+import { heightDrifts, stairDefault } from './sections/stairs.ts'
+import { ELEMENT_DEFS } from '../ofp/checks.ts'
+import { fingerprint, type ElementKind } from './fingerprint.ts'
+import { forward, type Forward } from './forward.ts'
+import { isEmpty, residueEntries, type ById } from './residue.ts'
+import { ApplyError, type Entries } from '../util/diff.ts'
+import { elementsById, unlandedSimpleDrawKinds } from './landed.ts'
+import { ARRAY_OF_TYPE, ELEMENT_ARRAYS, RefusedError, ValueRefusedError, loadSimpleDraw, parseSimpleDraw, type Removed, type Repair } from './load.ts'
+import { canvasFromView, forwardHeader, headerColours, headerEntries, headerListed, rebuildHeader } from './sections/envelope.ts'
+import { ReportError, elementEntries, exportReport, fileLevelEntries, refusedExportReport, type Listed } from './report/build.ts'
+import { HEADER_ID } from './report/kinds-export.ts'
+import type { Declaration, EntryFacts } from './report/declarations.ts'
+import { formatReport, printable, type Report } from './report/format.ts'
+
+// A file holding kinds this build does not convert yet.
+export class NotConvertedError extends RefusedError {
+  readonly kinds: string[]
+  constructor (kinds: string[]) {
+    super('this version of the converter does not convert every kind in this file yet', [`not yet converted: ${kinds.join(', ')}`])
+    this.kinds = kinds
+  }
+}
+
+// The file written does not read back as the original: a converter bug. Nothing
+// is returned, so nothing can be written.
+export class WriteCheckError extends Error {
+  readonly pointer: string | undefined
+  constructor (message: string, pointer?: string) {
+    super(message)
+    this.pointer = pointer
+  }
+}
+
+// A SimpleDraw file the export did not convert. Nothing is written; the report
+// says why. The message is escaped as the report's text is, since it can hold the
+// file's values.
+export class ConversionRefused extends Error {
+  readonly report: Report
+  readonly reportText: string
+  constructor (message: string, report: Report) {
+    super(printable(message))
+    this.report = report
+    this.reportText = formatReport(report)
+  }
+}
+
+export interface ExportOptions {
+  // Test only: changes the OFP document after it is complete and before it is
+  // serialised, so a test can show the write-time check stops a faulty file.
+  fault?: (doc: JsonObject) => void
+  // Test only: the declarations the report's cross-check reads, so a test can
+  // withdraw one and see the catch-all fill.
+  declarations?: readonly Declaration[]
+  // The input's and output's names, for the report's first line.
+  names?: { input: string, output: string }
+  // Test only: the stair-pattern tolerance every rebuild uses, so a test can show
+  // what the residue absorbs when it is 0.
+  stairPattern?: number
+}
+
+export interface ExportResult {
+  ofp: JsonObject
+  bytes: Uint8Array
+  // The SHA-256 of the bytes the write-time check read back.
+  checkedSha256: string
+  // What the load removes, which the OFP file does not hold.
+  removed: Removed[]
+  attachmentsRemoved: string[]
+  // What the load changed silently, which the forward rules read.
+  repairs: Repair[]
+  report: Report
+  reportText: string
+}
+
+// The data arrays whose rebuilt order differs from the original's, each with the
+// original's ids.
+function orderOf (rebuilt: JsonObject, target: JsonObject): Record<string, Json> {
+  const out: Record<string, Json> = {}
+  const r = rebuilt.data as JsonObject
+  const t = target.data as JsonObject
+  for (const list of ELEMENT_ARRAYS) {
+    const want = Array.isArray(t[list]) ? (t[list] as JsonObject[]).map(el => el.id as string) : []
+    const got = Array.isArray(r[list]) ? (r[list] as JsonObject[]).map(el => el.id) : []
+    if (want.length > 0 && want.some((id, i) => id !== got[i])) out[list] = want
+  }
+  return out
+}
+
+function canonical (v: Json, what: string): string {
+  try {
+    return canonicalJson(v)
+  } catch (e) {
+    if (e instanceof CanonicalError) throw new WriteCheckError(`${what} cannot be compared: ${e.message}`)
+    throw e
+  }
+}
+
+// An import of a file the export wrote must note nothing: whatever it ignored,
+// dropped or repaired is something the file holds and SimpleDraw would not get
+// back, even when the rebuild still equals the original.
+function checkNotes (notes: RebuildNotes, what: string, order: string[] = []): void {
+  const problems = notesProblems(notes, { order })
+  if (problems.length > 0) throw new WriteCheckError(`${what} noted what it could not use: ${problems.join('; ')}`)
+}
+
+// Reads `bytes` back through the import and compares the result with `target`.
+// Returns the SHA-256 of the bytes read.
+// `order` lists the elements the export reported as drawn in another order.
+// `unmarked` lists the openings read back as another tool's, whose lines are expected.
+function writeTimeCheck (bytes: Uint8Array, target: JsonObject, stairPattern: number | undefined, order: string[], unmarked: readonly string[]): string {
+  const checked = sha256Hex(bytes)
+  const back = importOfp(bytes, { stairPattern })
+  if (!back.ok) throw new WriteCheckError(`the file written does not import: ${back.reason}`)
+  checkNotes({ ...back.notes, lines: back.notes.lines.filter(l => l.id === undefined || !unmarked.includes(l.id)) }, 'the import of the file written', order)
+  if (canonical(back.simpledraw, 'the file read back') !== canonical(target, 'the original')) {
+    const at = firstDifference(back.simpledraw, target)
+    throw new WriteCheckError(`the file written does not read back as the original: they differ at ${JSON.stringify(at)}`, at)
+  }
+  const doc = JSON.parse(new TextDecoder().decode(bytes)) as Json
+  const issues = checkOfp(doc)
+  if (!isClean(issues)) {
+    const all = [...issues.schemaErrors.map(e => e.message), ...issues.referenceIssues.map(i => JSON.stringify(i)), ...issues.ringIssues.map(i => JSON.stringify(i))]
+    throw new WriteCheckError(`the file written is not valid OFP: ${all.join('; ')}`)
+  }
+  return checked
+}
+
+// The export as the public API runs it: a file the converter refuses, a file
+// written that fails the write-time check, and something found that the report
+// has no line for each throw a ConversionRefused, which carries a report saying
+// why in the converter's own words.
+export function toOfpWithReport (input: string | Json, options: ExportOptions & { names: { input: string, output: string } }): ExportResult {
+  try {
+    return toOfp(input, options)
+  } catch (thrown) {
+    // A value JSON cannot hold met in any copy the export makes is refused as a
+    // value it cannot carry, like one met in the input.
+    const e = thrown instanceof NotJsonError ? new ValueRefusedError([thrown.message]) : thrown
+    if (e instanceof RefusedError) throw new ConversionRefused(e.message, refusedExportReport({ kind: 'refused', reason: e.message }, options.names))
+    if (e instanceof WriteCheckError) throw new ConversionRefused(e.message, refusedExportReport({ kind: 'write-check' }, options.names))
+    if (e instanceof ReportError) throw new ConversionRefused(e.message, refusedExportReport({ kind: 'report', reason: e.message }, options.names))
+    throw e
+  }
+}
+
+// The SimpleDraw field a core number is computed from, for the numbers arithmetic
+// can take past the largest.
+const SOURCE_FIELD: Readonly<Record<string, Readonly<Record<string, string>>>> = { labels: { size: 'fontSize', rotation: 'angle' }, openings: { inset: 'offset' } }
+
+// Why a core number that is not finite cannot be written, named as the SimpleDraw
+// file holds it.
+function tooLargeToWrite (c: Forward['converted'][number], pointer: string): string {
+  const field = SOURCE_FIELD[c.list]?.[pointer.slice(1).split('/')[0]]
+  return field === undefined ? `${c.core.id as string} holds a value too large to convert` : `${c.core.id as string}'s ${field} is too large to convert`
+}
+
+// The residue of each converted element: the difference between the SimpleDraw
+// elements the import path rebuilds from its core (named by its provenance, no
+// residue applied, in the drawing's context) and the originals, with the
+// fingerprint of the core and what its rebuild reads. An element whose rebuild is
+// exact and that names nothing carries none, unless its own id lacks SimpleDraw's
+// form for its kind (the import keeps such an id only for an element whose residue
+// applies), or it is an opening whose head is above the wall's top (the import
+// lowers the head of any opening whose residue does not apply): either carries its
+// fingerprint alone. Returns the
+// core with each residue in place, and the residue entries for the report. Values
+// the arithmetic cannot carry refuse the file, in the converter's words: a core
+// number that works out to Infinity or NaN, and one too large for the fingerprint
+// to round.
+export function residues (fw: Forward, header: JsonObject, target: JsonObject, view: JsonObject, stairPattern?: number): { lists: Record<string, JsonObject[]>, entries: EntryFacts[], rebuilt: ById, unmarked: string[] } {
+  const originals = byId(target)
+  const unworkable: string[] = []
+  for (const c of fw.converted) {
+    const id = c.core.id as string
+    for (const p of notFinite(c.core)) unworkable.push(tooLargeToWrite(c, p))
+  }
+  if (unworkable.length > 0) throw new ValueRefusedError(unworkable)
+  const lists: Record<string, JsonObject[]> = {}
+  const written = fw.converted.map(c => {
+    const el = clone(c.core)
+    ;(lists[c.list] ??= []).push(el)
+    return el
+  })
+  const bare: JsonObject = { openfloorplan: READ_AS_VERSION, ...clone(header), ...clone(lists) }
+  const bareById = elementsById(bare)
+  const names = new Map(fw.converted.filter(c => c.names !== undefined).map(c => [c.core.id as string, c.names!]))
+  const ctx = openingContext(target)
+  const ictx = itemContext(target)
+  const rebuilt = rebuildElements(readOfp(bare), target, names, { stairPattern })
+  const loaded = byId(view)
+  const listOf = (el: JsonObject): string | undefined => (typeof el.type === 'string' ? ARRAY_OF_TYPE[el.type] : undefined)
+  const drifts = heightDrifts(fw.converted.filter(c => c.list === 'stairs'))
+  // The SimpleDraw ids each core element owns, in the order the rebuild met them.
+  const ownedBy = new Map<string, string[]>()
+  for (const [sd, by] of rebuilt.owners) {
+    for (const core of by) {
+      const ids = ownedBy.get(core)
+      if (ids === undefined) ownedBy.set(core, [sd])
+      else ids.push(sd)
+    }
+  }
+  const walls = new Map<string, JsonObject>()
+  for (const w of lists.walls ?? []) if (!walls.has(w.id as string)) walls.set(w.id as string, w)
+  const drawnOtherwise = (o: JsonObject): boolean => {
+    const wall = walls.get(o.wall as string)
+    const li = Object.hasOwn(rebuilt.elements, o.id as string) ? rebuilt.elements[o.id as string] : undefined
+    return wall !== undefined && li !== undefined && rebuiltOpeningListed(o, li, wall, ctx).length > 0
+  }
+  const entries: EntryFacts[] = []
+  // Openings SimpleDraw draws otherwise whose evidence residue could not be written:
+  // read back, they are another tool's, and reported as such.
+  const unmarked: string[] = []
+  fw.converted.forEach((c, i) => {
+    // A worktop makes no SimpleDraw element: the units it rests on carry what it
+    // does not give back.
+    if (c.list === 'worktops') return
+    const id = c.core.id as string
+    const mine = new Set(c.sdIds)
+    for (const sd of ownedBy.get(id) ?? []) mine.add(sd)
+    const pick = (from: ById): ById => Object.fromEntries([...mine].filter(k => Object.hasOwn(from, k)).map(k => [k, from[k]]))
+    let e
+    try {
+      e = residueEntries(pick(rebuilt.elements), pick(originals))
+    } catch (err) {
+      if (err instanceof ApplyError) throw new WriteCheckError(`the residue of ${id} cannot be written: ${err.message}`)
+      throw err
+    }
+    if (c.carries !== undefined) e = carried(e, c.carries)
+    const defaultOf = (el: JsonObject, path: readonly string[]): Json | undefined =>
+      el.type === 'lineItem' ? openingDefault(el, path, ctx) : el.type === 'item' ? (el.itemType === 'staircase' ? stairDefault(path, ictx.imperial) : itemDefault(el, path, ictx)) : undefined
+    entries.push(...elementEntries({ entries: e, original: originals, loaded, rebuilt: rebuilt.elements, file: target, loadedFile: view, listOf, defaultOf, noWorktop: fw.noWorktop, heightDrifts: drifts }))
+    // A dimension's id is never a SimpleDraw id, so it needs no fingerprint to keep it.
+    // An opening SimpleDraw draws otherwise than its core says keeps one too: it is
+    // the only evidence, read back, that what it draws is SimpleDraw's own.
+    const keep = c.list !== 'dimensions' && ((c.list === 'openings' && coreHeadAboveWall(c.core)) || !(Object.hasOwn(PREFIX_OF, c.list) && hasForm(id, PREFIX_OF[c.list])))
+    const otherwise = !keep && isEmpty(e, c.names) && c.list === 'openings' && drawnOtherwise(c.core)
+    if (isEmpty(e, c.names) && !keep && !otherwise) return
+    let fp: string
+    try {
+      const target = c.list === 'labels' && c.core.attachment === undefined ? attachmentTargetOf({ fp: '', set: e.set }, id) : undefined
+      const stair = target === undefined ? undefined : { target, namesOf: (st: JsonObject) => names.get(st.id as string) ?? [] }
+      fp = fingerprint(ELEMENT_DEFS[c.list] as ElementKind, c.core, readsOf(c.list, c.core, bare, ictx, stair, bareById))
+    } catch (err) {
+      // Kept only as evidence of what SimpleDraw draws: an element too large to
+      // fingerprint goes without, read back as another tool's.
+      if (err instanceof CanonicalError && otherwise) { unmarked.push(id); return }
+      if (err instanceof CanonicalError) throw new ValueRefusedError([`${id} holds a number too large to round to OFP's precision`])
+      throw err
+    }
+    const r: JsonObject = { fp }
+    if (c.names !== undefined) r.ids = [...c.names]
+    if (Object.keys(e.set).length > 0) r.set = e.set
+    if (e.unset.length > 0) r.unset = e.unset
+    written[i].extensions = { simpledraw: r }
+  })
+  return { lists, entries, rebuilt: rebuilt.elements, unmarked }
+}
+
+// The entries of a residue an element carries, where it shares a SimpleDraw element
+// with another.
+function carried (e: Entries, carries: (tokens: readonly string[]) => boolean): Entries {
+  return {
+    set: Object.fromEntries(Object.entries(e.set).filter(([p]) => carries(parsePointer(p)))),
+    unset: e.unset.filter(p => carries(parsePointer(p)))
+  }
+}
+
+export function toOfp (input: string | Json, options: ExportOptions = {}): ExportResult {
+  const original = typeof input === 'string' ? parseSimpleDraw(input) : input
+  const lv = loadSimpleDraw(original)
+  const unlanded = unlandedSimpleDrawKinds(lv.view)
+  if (unlanded.length > 0) throw new NotConvertedError(unlanded)
+
+  const core: JsonObject = { openfloorplan: READ_AS_VERSION, ...forwardHeader(lv.view) }
+  const canvas = canvasFromView(core)
+  // A canvas whose half width or height is too small to be a number other than 0
+  // gives a view with no area.
+  if (canvas === undefined) throw new ValueRefusedError([`a canvas ${String(lv.view.width)} by ${String(lv.view.height)} m is too small to write as a view`])
+  const { set, unset, guard } = headerEntries(lv.target, core, canvas)
+  const fw = forward(lv)
+  const elements: Json[] = fw.held.map(p => clone(p))
+  const withResidues = residues(fw, core, lv.target, lv.view, options.stairPattern)
+  Object.assign(core, withResidues.lists)
+
+  // The import path, run on the core just written with the header's residue and
+  // the elements with no core form, gives the order every array is rebuilt in.
+  // Until `order` is written, its arrays are not in the order the file will give
+  // them, so the drawing order is checked on the bytes written only.
+  const withoutOrder = clone(core)
+  const partial = fileResidue({ set, unset, guard, elements })
+  if (partial) withoutOrder.extensions = { simpledraw: partial }
+  const { file: rebuilt, notes } = rebuild(readOfp(withoutOrder), { stairPattern: options.stairPattern, drawingOrder: false, own: true })
+  checkNotes(notes, 'the export\'s own rebuild')
+  const order = orderOf(rebuilt, lv.target)
+
+  const doc = clone(core)
+  const residue = fileResidue({ set, unset, guard, elements, order })
+  if (residue) doc.extensions = { simpledraw: residue }
+  options.fault?.(doc)
+  const ofp = inSchemaOrder(doc)
+  const bytes = new TextEncoder().encode(JSON.stringify(ofp, null, 2) + '\n')
+  const checkedSha256 = writeTimeCheck(bytes, lv.target, options.stairPattern, [...(fw.listed.get('drawing order') ?? [])], withResidues.unmarked)
+
+  const listed: Listed = new Map()
+  for (const [k, ids] of fw.listed) listed.set(k, new Set(ids))
+  for (const k of headerListed(lv.view)) listed.set(k, new Set([...(listed.get(k) ?? []), HEADER_ID]))
+  const entries = [
+    ...fileLevelEntries({
+      target: lv.target,
+      loaded: lv.view,
+      rebuiltHeader: rebuildHeader(core, canvas),
+      header: { set, unset },
+      elements: elements as JsonObject[],
+      listOf: el => (typeof el.type === 'string' ? ARRAY_OF_TYPE[el.type] : undefined)
+    }),
+    ...withResidues.entries
+  ]
+  const report = exportReport(
+    { original: original as JsonObject, removed: lv.removed, attachmentsRemoved: lv.attachmentsRemoved, listed, entries, headerColours: headerColours(lv.view) },
+    options.names ?? { input: 'input', output: 'input.ofp.json' },
+    options.declarations
+  )
+  return { ofp, bytes, checkedSha256, removed: lv.removed, attachmentsRemoved: lv.attachmentsRemoved, repairs: lv.repairs, report, reportText: formatReport(report) }
+}
+
+// The elements of a SimpleDraw file by id: the first element with each id, in the
+// format's array order.
+export function byId (file: JsonObject): ById {
+  const data = isJsonObject(file.data) ? file.data : {}
+  const out: ById = {}
+  for (const list of ELEMENT_ARRAYS) {
+    for (const el of Array.isArray(data[list]) ? data[list] : []) {
+      if (isJsonObject(el) && typeof el.id === 'string' && !Object.hasOwn(out, el.id)) out[el.id] = el
+    }
+  }
+  return out
+}

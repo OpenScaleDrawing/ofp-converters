@@ -1,0 +1,336 @@
+{
+  "name": "Kitchen",
+  "description": "",
+  "versionDescription": "",
+  "width": 8,
+  "height": 7,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "floorplan",
+  "data": {
+    "points": [
+      {
+        "id": "p-TXTazdpZFU",
+        "type": "point",
+        "x": -3,
+        "y": 2.5,
+        "draft": false
+      },
+      {
+        "id": "p-BrJeTQEchl",
+        "type": "point",
+        "x": 3,
+        "y": 2.5,
+        "draft": false
+      },
+      {
+        "id": "p-TNTWEUBeun",
+        "type": "point",
+        "x": 3,
+        "y": -2.5,
+        "draft": false
+      },
+      {
+        "id": "p-Whs4gTERQ8",
+        "type": "point",
+        "x": -3,
+        "y": -2.5,
+        "draft": false
+      }
+    ],
+    "lines": [
+      {
+        "id": "l-7CiMW7X8ML",
+        "type": "line",
+        "start": "p-TXTazdpZFU",
+        "end": "p-BrJeTQEchl",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.3
+      },
+      {
+        "id": "l-E2Mi5wZLkK",
+        "type": "line",
+        "start": "p-BrJeTQEchl",
+        "end": "p-TNTWEUBeun",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.3
+      },
+      {
+        "id": "l-FoKhS4JUWp",
+        "type": "line",
+        "start": "p-Whs4gTERQ8",
+        "end": "p-TXTazdpZFU",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.3
+      },
+      {
+        "id": "l-VY1XVPXn7p",
+        "type": "line",
+        "start": "p-TNTWEUBeun",
+        "end": "p-Whs4gTERQ8",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.3
+      }
+    ],
+    "items": [
+      {
+        "id": "i-cs6Sm-7z-M",
+        "type": "item",
+        "itemType": "kitchenCabinet",
+        "x": -0.5,
+        "y": -0.5,
+        "angle": 0,
+        "draft": false,
+        "width": 1.2,
+        "length": 0.9,
+        "itemAttributes": {
+          "unitType": "hinged door",
+          "doors": 1,
+          "height": 0.98,
+          "colors3d": {
+            "door": "#333333"
+          }
+        }
+      },
+      {
+        "id": "i-YhOaObBXP2",
+        "type": "item",
+        "itemType": "kitchenSink",
+        "x": -1.4,
+        "y": 2.2,
+        "angle": 0,
+        "draft": false,
+        "width": 0.8,
+        "length": 0.6,
+        "itemAttributes": {
+          "doors": 2
+        }
+      },
+      {
+        "id": "i-D2vlpLvrzk",
+        "type": "item",
+        "itemType": "kitchenCabinet",
+        "x": -2.7,
+        "y": 2.2,
+        "angle": 0,
+        "draft": false,
+        "width": 0.6,
+        "length": 0.6,
+        "itemAttributes": {
+          "unitType": "hinged door",
+          "doors": 1
+        }
+      },
+      {
+        "id": "i-D3frsOvNM8",
+        "type": "item",
+        "itemType": "dishwasher",
+        "x": -0.7,
+        "y": 2.2,
+        "angle": 0,
+        "draft": false,
+        "width": 0.6,
+        "length": 0.6,
+        "itemAttributes": {
+          "applianceId": "text",
+          "text": "DW"
+        }
+      },
+      {
+        "id": "i-Dxda5GVMki",
+        "type": "item",
+        "itemType": "oven",
+        "x": 0.5,
+        "y": 2.2,
+        "angle": 0,
+        "draft": false,
+        "width": 0.6,
+        "length": 0.6,
+        "itemAttributes": {
+          "applianceId": "text",
+          "text": "O"
+        }
+      },
+      {
+        "id": "i-I0YQHMIZEa",
+        "type": "item",
+        "itemType": "stovetop",
+        "x": -0.1,
+        "y": 2.2,
+        "angle": 0,
+        "draft": false,
+        "width": 0.6,
+        "length": 0.6,
+        "itemAttributes": {
+          "rings": 4,
+          "base": 0
+        }
+      },
+      {
+        "id": "i-UwBCbD7Q2B",
+        "type": "item",
+        "itemType": "tumbleDryer",
+        "x": 2.7,
+        "y": -1.5,
+        "angle": -1.5707963267948966,
+        "draft": false,
+        "width": 0.6,
+        "length": 0.6,
+        "itemAttributes": {
+          "applianceId": "text",
+          "text": "D"
+        }
+      },
+      {
+        "id": "i-fGgH_IZzkq",
+        "type": "item",
+        "itemType": "kitchenCabinet",
+        "x": 1.1,
+        "y": 2.2,
+        "angle": 0,
+        "draft": false,
+        "width": 0.6,
+        "length": 0.6,
+        "itemAttributes": {
+          "unitType": "hinged door",
+          "doors": 1,
+          "hinge": "right"
+        }
+      },
+      {
+        "id": "i-m6JOOf46tg",
+        "type": "item",
+        "itemType": "fridgeFreezer",
+        "x": 1.7,
+        "y": 2.2,
+        "angle": 0,
+        "draft": false,
+        "width": 0.6,
+        "length": 0.6,
+        "itemAttributes": {
+          "doors": 2,
+          "doorWidth": 0.6,
+          "applianceId": "none",
+          "text": "F"
+        }
+      },
+      {
+        "id": "i-mGziGgYzxs",
+        "type": "item",
+        "itemType": "kitchenCabinet",
+        "x": -2.1,
+        "y": 2.2,
+        "angle": 0,
+        "draft": false,
+        "width": 0.6,
+        "length": 0.6,
+        "itemAttributes": {
+          "unitType": "hinged door",
+          "doors": 1
+        }
+      },
+      {
+        "id": "i-ooGNEIlNEt",
+        "type": "item",
+        "itemType": "wallCabinet",
+        "x": -2.4,
+        "y": 2.35,
+        "angle": 0,
+        "draft": false,
+        "width": 1.2,
+        "length": 0.3,
+        "itemAttributes": {
+          "doors": 1,
+          "doorType": "hinged",
+          "base": 0
+        }
+      },
+      {
+        "id": "i-qRLPKeTAQ-",
+        "type": "item",
+        "itemType": "extractorHood",
+        "x": -0.1,
+        "y": 2.2,
+        "angle": 0,
+        "draft": false,
+        "width": 0.6,
+        "length": 0.6,
+        "itemAttributes": {
+          "rings": 4,
+          "base": 0
+        }
+      },
+      {
+        "id": "i-sNJTmW_ivy",
+        "type": "item",
+        "itemType": "washingMachine",
+        "x": 2.7,
+        "y": -2.2,
+        "angle": -1.5707963267948966,
+        "draft": false,
+        "width": 0.6,
+        "length": 0.6,
+        "itemAttributes": {
+          "applianceId": "text",
+          "text": "W"
+        }
+      },
+      {
+        "id": "i-GAKVqZA4Nz",
+        "type": "item",
+        "itemType": "wallCabinet",
+        "x": 1.6,
+        "y": 2.35,
+        "angle": 0,
+        "draft": false,
+        "width": 0.6,
+        "length": 0.3,
+        "itemAttributes": {
+          "doors": 1,
+          "doorType": "hinged",
+          "base": 0,
+          "colors3d": {
+            "door": "#8b0000"
+          }
+        }
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

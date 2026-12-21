@@ -1,0 +1,74 @@
+{
+  "name": "Twist reads wall",
+  "description": "",
+  "width": 20,
+  "height": 20,
+  "units": "m",
+  "mode": "floorplan",
+  "data": {
+    "points": [
+      {
+        "id": "p-TrStartA01",
+        "type": "point",
+        "x": -4,
+        "y": 0,
+        "draft": false
+      },
+      {
+        "id": "p-TrCorner01",
+        "type": "point",
+        "x": 0,
+        "y": 0,
+        "draft": false
+      },
+      {
+        "id": "p-QPc5hmVCzy",
+        "type": "point",
+        "x": 0,
+        "y": -4.2,
+        "draft": false
+      }
+    ],
+    "lines": [
+      {
+        "id": "l-TrWallA001",
+        "type": "line",
+        "start": "p-TrStartA01",
+        "end": "p-TrCorner01",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.2
+      },
+      {
+        "id": "l-TrWallB001",
+        "type": "line",
+        "start": "p-QPc5hmVCzy",
+        "end": "p-TrCorner01",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.2,
+        "showPrimaryLength": "always"
+      }
+    ],
+    "lineItems": [
+      {
+        "id": "li-TrDoor001",
+        "type": "lineItem",
+        "itemType": "door",
+        "line": "l-TrWallB001",
+        "position": 1,
+        "anchorPoint": "p-QPc5hmVCzy",
+        "width": 0.8,
+        "draft": false,
+        "itemAttributes": {
+          "width": 0.8,
+          "hinge": "left",
+          "opening": "inward"
+        }
+      }
+    ]
+  },
+  "formatVersion": 4
+}

@@ -1,0 +1,46 @@
+Canvas taken from the file's view-canvas view
+
+Repaired
+  Nothing.
+
+Lost
+  2 levels: names, elevations and heights
+      ground
+      first
+  The view-canvas view's id and other properties (name)
+  5 room uses
+      room-t-uVcTO3hplK
+      room-t-wGzyRdWwR1
+      room-t-NsdpbWJIPX
+      room-t-xWX2mz3sC1
+      room-t-ocFVfsp8V4
+  1 floor opening: its staircase link
+      fo-i-_eYVMU_lBA
+  The file's metadata other than its name and description (generator)
+
+Changed to fit SimpleDraw
+  2 level names added as text
+      ground
+      first
+  3 walls where three or more meet, cut square
+      l--0zUVqpabZ
+      l-OHEIgC8yme
+      l-3e6DYdvAX2
+  4 kitchen units with no worktop in the file, given SimpleDraw's worktop
+      i-D3xUFvZjyy
+      i-ptaBvGMqex
+      i-kfL_1-V_ec
+      i-LrvZ09P8th
+  1 staircase whose top riser SimpleDraw's 3D view does not draw
+      i-CBD4Kkcw9O
+  2 elements drawn in a different order where they overlap
+      l-Z9opD9iEVl
+      i-CBD4Kkcw9O
+  5 rooms written as texts
+      room-t-uVcTO3hplK
+      room-t-wGzyRdWwR1
+      room-t-NsdpbWJIPX
+      room-t-xWX2mz3sC1
+      room-t-ocFVfsp8V4
+  1 floor opening drawn as an outline
+      fo-i-_eYVMU_lBA

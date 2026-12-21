@@ -1,0 +1,95 @@
+{
+  "openfloorplan": "0.0.1",
+  "metadata": {
+    "name": "Drawing",
+    "generator": {
+      "tool": "llm-stage2",
+      "model": "claude-sonnet-5-5"
+    }
+  },
+  "displayUnits": "m",
+  "views": [
+    {
+      "id": "view-main",
+      "name": "Drawing area",
+      "bounds": [
+        [
+          -5,
+          -5
+        ],
+        [
+          5,
+          -5
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          -5,
+          5
+        ]
+      ],
+      "origin": [
+        -5,
+        5
+      ],
+      "extensions": {
+        "simpledraw": {
+          "drawingOrigin": {
+            "anchor": "top-left",
+            "offsetX": 0,
+            "offsetY": 0,
+            "yDirection": "down"
+          }
+        }
+      }
+    }
+  ],
+  "defaultView": "view-main",
+  "extensions": {
+    "simpledraw": {
+      "sourceFormat": "simpledraw drawing file",
+      "formatVersion": 4,
+      "sourceFile": "35-empty-basic.json",
+      "drawing": {
+        "width": 10,
+        "height": 10,
+        "precisionZoomDifference": 1.75,
+        "units": "m",
+        "mode": "basic",
+        "measurementSettings": {
+          "textSize": 0.7,
+          "minDisplayValue": 0.1,
+          "maxContextualItemGap": 2
+        },
+        "gridOpacity": 1,
+        "pointSize": 0.04,
+        "drawingVR": {},
+        "drawingStyle3d": {},
+        "drawingOrigin": {
+          "anchor": "top-left",
+          "offsetX": 0,
+          "offsetY": 0,
+          "yDirection": "down"
+        },
+        "legacyText": false,
+        "formatVersion": 4,
+        "exportSettings": {
+          "sizeMode": "scaleDpi",
+          "pixelWidth": 2000,
+          "dpi": 300,
+          "hairlinePx": 2,
+          "hairlineMm": 0.35,
+          "showGrid": false,
+          "showPoints": false,
+          "transparent": false,
+          "includeCredit": true,
+          "blueprint": false
+        }
+      },
+      "coordinateNote": "SimpleDraw coordinates: metres, y up, origin at the centre of the drawing area; angles in radians, anticlockwise. Core values here are already converted.",
+      "data": {}
+    }
+  }
+}

@@ -1,0 +1,1205 @@
+{
+  "openfloorplan": "0.0.1",
+  "metadata": {
+    "name": "Allotment plot",
+    "generator": {
+      "tool": "llm-stage2",
+      "model": "claude-sonnet-5-5"
+    },
+    "northAngle": 0
+  },
+  "displayUnits": "m",
+  "views": [
+    {
+      "id": "view-main",
+      "name": "Drawing area",
+      "bounds": [
+        [
+          -12.5,
+          -7.5
+        ],
+        [
+          12.5,
+          -7.5
+        ],
+        [
+          12.5,
+          7.5
+        ],
+        [
+          -12.5,
+          7.5
+        ]
+      ],
+      "origin": [
+        -12.5,
+        7.5
+      ],
+      "extensions": {
+        "simpledraw": {
+          "drawingOrigin": {
+            "anchor": "top-left",
+            "offsetX": 0,
+            "offsetY": 0,
+            "yDirection": "down"
+          }
+        }
+      }
+    }
+  ],
+  "defaultView": "view-main",
+  "shapes": [
+    {
+      "id": "l-ocFVfsp8V4",
+      "kind": "polyline",
+      "points": [
+        [
+          -11.5,
+          6.5
+        ],
+        [
+          11.5,
+          6.5
+        ]
+      ],
+      "style": {
+        "width": 0.06
+      },
+      "extensions": {
+        "simpledraw": {
+          "kind": "line",
+          "start": "p-mbwzN8u9Mr",
+          "end": "p-hJ3selpdTG",
+          "draft": false,
+          "lineType": "line",
+          "outsideWidth": 0.03,
+          "insideWidth": 0.03,
+          "displayLayer": "front",
+          "showSecondaryLength": "always",
+          "showSecondaryMeasurement": "length"
+        }
+      }
+    },
+    {
+      "id": "l-1jXo3Q7e_5",
+      "kind": "polyline",
+      "points": [
+        [
+          11.5,
+          6.5
+        ],
+        [
+          11.5,
+          -6.5
+        ]
+      ],
+      "style": {
+        "width": 0.06
+      },
+      "extensions": {
+        "simpledraw": {
+          "kind": "line",
+          "start": "p-hJ3selpdTG",
+          "end": "p-IaE1WVwfFW",
+          "draft": false,
+          "lineType": "line",
+          "outsideWidth": 0.03,
+          "insideWidth": 0.03,
+          "displayLayer": "front",
+          "showSecondaryLength": "always",
+          "showSecondaryMeasurement": "length"
+        }
+      }
+    },
+    {
+      "id": "l-c_Ml_kmogL",
+      "kind": "polyline",
+      "points": [
+        [
+          11.5,
+          -6.5
+        ],
+        [
+          -11.5,
+          -6.5
+        ]
+      ],
+      "style": {
+        "width": 0.06
+      },
+      "extensions": {
+        "simpledraw": {
+          "kind": "line",
+          "start": "p-IaE1WVwfFW",
+          "end": "p-V76Yhckwg7",
+          "draft": false,
+          "lineType": "line",
+          "outsideWidth": 0.03,
+          "insideWidth": 0.03,
+          "displayLayer": "front",
+          "showSecondaryLength": "always",
+          "showSecondaryMeasurement": "length"
+        }
+      }
+    },
+    {
+      "id": "l-UhgXPSR_B_",
+      "kind": "polyline",
+      "points": [
+        [
+          -11.5,
+          -6.5
+        ],
+        [
+          -11.5,
+          6.5
+        ]
+      ],
+      "style": {
+        "width": 0.06
+      },
+      "extensions": {
+        "simpledraw": {
+          "kind": "line",
+          "start": "p-V76Yhckwg7",
+          "end": "p-mbwzN8u9Mr",
+          "draft": false,
+          "lineType": "line",
+          "outsideWidth": 0.03,
+          "insideWidth": 0.03,
+          "displayLayer": "front",
+          "showSecondaryLength": "always",
+          "showSecondaryMeasurement": "length"
+        }
+      }
+    },
+    {
+      "id": "c-TwzuC9QTON",
+      "kind": "curve",
+      "closed": false,
+      "points": [
+        {
+          "at": [
+            3.5,
+            -6.5
+          ],
+          "out": [
+            0,
+            0
+          ]
+        },
+        {
+          "at": [
+            3.5,
+            -1.5
+          ],
+          "in": [
+            -0.7527,
+            -1.3549
+          ],
+          "out": [
+            0.4258,
+            0.7664
+          ]
+        },
+        {
+          "at": [
+            5.5,
+            0.5
+          ],
+          "in": [
+            -0.7664,
+            -0.4258
+          ],
+          "out": [
+            1.3549,
+            0.7527
+          ]
+        },
+        {
+          "at": [
+            10.5,
+            0.5
+          ],
+          "in": [
+            0,
+            0
+          ]
+        }
+      ],
+      "style": {
+        "stroke": "#bbbbbb",
+        "width": 0.6
+      },
+      "extensions": {
+        "simpledraw": {
+          "kind": "curve",
+          "points": [
+            "p-_-en6Qpi4B",
+            "p-Ldu81jsD_N",
+            "p-ImnAk5aBHA",
+            "p-ASuQ1AEt_J"
+          ],
+          "draft": false,
+          "outsideWidth": 0.3,
+          "insideWidth": 0.3,
+          "displayLayer": "front",
+          "handlesNote": "in/out handles are this converter's own choice (chord-parameterised Catmull-Rom, end points duplicated); the SimpleDraw control points are the source"
+        }
+      }
+    },
+    {
+      "id": "i-RvebfZi7sL",
+      "kind": "polygon",
+      "outer": [
+        [
+          -10.1,
+          -5
+        ],
+        [
+          -8.9,
+          -5
+        ],
+        [
+          -8.9,
+          5
+        ],
+        [
+          -10.1,
+          5
+        ]
+      ],
+      "style": {
+        "stroke": "#000000",
+        "width": 0.02,
+        "fill": "#8b6b4a"
+      },
+      "extensions": {
+        "simpledraw": {
+          "kind": "item",
+          "itemType": "oblong",
+          "x": -9.5,
+          "y": 0,
+          "angle": 0,
+          "draft": false,
+          "width": 1.2,
+          "length": 10,
+          "itemAttributes": {
+            "lineWidth": 0.02,
+            "cornerRadius": 0,
+            "strokeColor": "#000000",
+            "strokeStyle": "solid",
+            "fillColor": "#8b6b4a",
+            "fillOpacity": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "i-TxhVlf6P6e",
+      "kind": "polygon",
+      "outer": [
+        [
+          -7.9,
+          -5
+        ],
+        [
+          -6.7,
+          -5
+        ],
+        [
+          -6.7,
+          5
+        ],
+        [
+          -7.9,
+          5
+        ]
+      ],
+      "style": {
+        "stroke": "#000000",
+        "width": 0.02,
+        "fill": "#8b6b4a"
+      },
+      "extensions": {
+        "simpledraw": {
+          "kind": "item",
+          "itemType": "oblong",
+          "x": -7.3,
+          "y": 0,
+          "angle": 0,
+          "draft": false,
+          "width": 1.2,
+          "length": 10,
+          "itemAttributes": {
+            "lineWidth": 0.02,
+            "cornerRadius": 0,
+            "strokeColor": "#000000",
+            "strokeStyle": "solid",
+            "fillColor": "#8b6b4a",
+            "fillOpacity": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "i-KA53m-Un4t",
+      "kind": "polygon",
+      "outer": [
+        [
+          -5.7,
+          -5
+        ],
+        [
+          -4.5,
+          -5
+        ],
+        [
+          -4.5,
+          5
+        ],
+        [
+          -5.7,
+          5
+        ]
+      ],
+      "style": {
+        "stroke": "#000000",
+        "width": 0.02,
+        "fill": "#8b6b4a"
+      },
+      "extensions": {
+        "simpledraw": {
+          "kind": "item",
+          "itemType": "oblong",
+          "x": -5.1,
+          "y": 0,
+          "angle": 0,
+          "draft": false,
+          "width": 1.2,
+          "length": 10,
+          "itemAttributes": {
+            "lineWidth": 0.02,
+            "cornerRadius": 0,
+            "strokeColor": "#000000",
+            "strokeStyle": "solid",
+            "fillColor": "#8b6b4a",
+            "fillOpacity": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "i-IJuTc_RjXV",
+      "kind": "polygon",
+      "outer": [
+        [
+          -3.5,
+          -5
+        ],
+        [
+          -2.3,
+          -5
+        ],
+        [
+          -2.3,
+          5
+        ],
+        [
+          -3.5,
+          5
+        ]
+      ],
+      "style": {
+        "stroke": "#000000",
+        "width": 0.02,
+        "fill": "#8b6b4a"
+      },
+      "extensions": {
+        "simpledraw": {
+          "kind": "item",
+          "itemType": "oblong",
+          "x": -2.9,
+          "y": 0,
+          "angle": 0,
+          "draft": false,
+          "width": 1.2,
+          "length": 10,
+          "itemAttributes": {
+            "lineWidth": 0.02,
+            "cornerRadius": 0,
+            "strokeColor": "#000000",
+            "strokeStyle": "solid",
+            "fillColor": "#8b6b4a",
+            "fillOpacity": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "i-lhoP5hpXzw",
+      "kind": "polygon",
+      "outer": [
+        [
+          -1.3,
+          -5
+        ],
+        [
+          -0.1,
+          -5
+        ],
+        [
+          -0.1,
+          5
+        ],
+        [
+          -1.3,
+          5
+        ]
+      ],
+      "style": {
+        "stroke": "#000000",
+        "width": 0.02,
+        "fill": "#8b6b4a"
+      },
+      "extensions": {
+        "simpledraw": {
+          "kind": "item",
+          "itemType": "oblong",
+          "x": -0.7,
+          "y": 0,
+          "angle": 0,
+          "draft": false,
+          "width": 1.2,
+          "length": 10,
+          "itemAttributes": {
+            "lineWidth": 0.02,
+            "cornerRadius": 0,
+            "strokeColor": "#000000",
+            "strokeStyle": "solid",
+            "fillColor": "#8b6b4a",
+            "fillOpacity": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "i-Da-irwL51_",
+      "kind": "polygon",
+      "outer": [
+        [
+          0.9,
+          -5
+        ],
+        [
+          2.1,
+          -5
+        ],
+        [
+          2.1,
+          5
+        ],
+        [
+          0.9,
+          5
+        ]
+      ],
+      "style": {
+        "stroke": "#000000",
+        "width": 0.02,
+        "fill": "#8b6b4a"
+      },
+      "extensions": {
+        "simpledraw": {
+          "kind": "item",
+          "itemType": "oblong",
+          "x": 1.5,
+          "y": 0,
+          "angle": 0,
+          "draft": false,
+          "width": 1.2,
+          "length": 10,
+          "itemAttributes": {
+            "lineWidth": 0.02,
+            "cornerRadius": 0,
+            "strokeColor": "#000000",
+            "strokeStyle": "solid",
+            "fillColor": "#8b6b4a",
+            "fillOpacity": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "i-o4rtWnqJZr",
+      "kind": "polygon",
+      "outer": [
+        [
+          5,
+          2
+        ],
+        [
+          9,
+          2
+        ],
+        [
+          9,
+          5
+        ],
+        [
+          5,
+          5
+        ]
+      ],
+      "style": {
+        "stroke": "#000000",
+        "width": 0.01,
+        "fill": "#dddddd"
+      },
+      "extensions": {
+        "simpledraw": {
+          "kind": "item",
+          "itemType": "oblong",
+          "x": 7,
+          "y": 3.5,
+          "angle": 0,
+          "draft": false,
+          "width": 4,
+          "length": 3,
+          "itemAttributes": {
+            "lineWidth": 0.01,
+            "cornerRadius": 0,
+            "strokeColor": "#000000",
+            "strokeStyle": "solid",
+            "fillColor": "#dddddd",
+            "fillOpacity": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "i-BwpZvilO7B",
+      "kind": "polygon",
+      "outer": [
+        [
+          5,
+          2
+        ],
+        [
+          9,
+          2
+        ],
+        [
+          9,
+          5
+        ],
+        [
+          5,
+          5
+        ]
+      ],
+      "style": {
+        "stroke": "#999999",
+        "width": 0.01
+      },
+      "extensions": {
+        "simpledraw": {
+          "kind": "item",
+          "itemType": "grid",
+          "x": 7,
+          "y": 3.5,
+          "angle": 0,
+          "draft": false,
+          "width": 4,
+          "length": 3,
+          "itemAttributes": {
+            "columns": 4,
+            "rows": 3,
+            "lineWidth": 0.01,
+            "strokeColor": "#999999",
+            "strokeStyle": "solid",
+            "dashScale": 3,
+            "fillColor": "#888888",
+            "fillOpacity": 0,
+            "differentInnerLines": false
+          }
+        }
+      }
+    },
+    {
+      "id": "i-BwpZvilO7B.v1",
+      "kind": "polyline",
+      "points": [
+        [
+          6,
+          2
+        ],
+        [
+          6,
+          5
+        ]
+      ],
+      "style": {
+        "stroke": "#999999",
+        "width": 0.01
+      },
+      "extensions": {
+        "simpledraw": {
+          "derivedFromGridItem": "i-BwpZvilO7B",
+          "note": "inner line computed by the converter from columns, evenly spaced"
+        }
+      }
+    },
+    {
+      "id": "i-BwpZvilO7B.v2",
+      "kind": "polyline",
+      "points": [
+        [
+          7,
+          2
+        ],
+        [
+          7,
+          5
+        ]
+      ],
+      "style": {
+        "stroke": "#999999",
+        "width": 0.01
+      },
+      "extensions": {
+        "simpledraw": {
+          "derivedFromGridItem": "i-BwpZvilO7B",
+          "note": "inner line computed by the converter from columns, evenly spaced"
+        }
+      }
+    },
+    {
+      "id": "i-BwpZvilO7B.v3",
+      "kind": "polyline",
+      "points": [
+        [
+          8,
+          2
+        ],
+        [
+          8,
+          5
+        ]
+      ],
+      "style": {
+        "stroke": "#999999",
+        "width": 0.01
+      },
+      "extensions": {
+        "simpledraw": {
+          "derivedFromGridItem": "i-BwpZvilO7B",
+          "note": "inner line computed by the converter from columns, evenly spaced"
+        }
+      }
+    },
+    {
+      "id": "i-BwpZvilO7B.h1",
+      "kind": "polyline",
+      "points": [
+        [
+          5,
+          3
+        ],
+        [
+          9,
+          3
+        ]
+      ],
+      "style": {
+        "stroke": "#999999",
+        "width": 0.01
+      },
+      "extensions": {
+        "simpledraw": {
+          "derivedFromGridItem": "i-BwpZvilO7B",
+          "note": "inner line computed by the converter from rows, evenly spaced"
+        }
+      }
+    },
+    {
+      "id": "i-BwpZvilO7B.h2",
+      "kind": "polyline",
+      "points": [
+        [
+          5,
+          4
+        ],
+        [
+          9,
+          4
+        ]
+      ],
+      "style": {
+        "stroke": "#999999",
+        "width": 0.01
+      },
+      "extensions": {
+        "simpledraw": {
+          "derivedFromGridItem": "i-BwpZvilO7B",
+          "note": "inner line computed by the converter from rows, evenly spaced"
+        }
+      }
+    },
+    {
+      "id": "i-Bt27HC43VY",
+      "kind": "polygon",
+      "outer": [
+        [
+          7.25,
+          -5
+        ],
+        [
+          9.75,
+          -5
+        ],
+        [
+          9.75,
+          -3
+        ],
+        [
+          7.25,
+          -3
+        ]
+      ],
+      "style": {
+        "stroke": "#000000",
+        "width": 0.01,
+        "fill": "#a0522d"
+      },
+      "extensions": {
+        "simpledraw": {
+          "kind": "item",
+          "itemType": "oblong",
+          "x": 8.5,
+          "y": -4,
+          "angle": 0,
+          "draft": false,
+          "width": 2.5,
+          "length": 2,
+          "itemAttributes": {
+            "lineWidth": 0.01,
+            "cornerRadius": 0,
+            "strokeColor": "#000000",
+            "strokeStyle": "solid",
+            "fillColor": "#a0522d",
+            "fillOpacity": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "i-zdYYJr9u__",
+      "kind": "ellipse",
+      "center": [
+        4.5,
+        -5
+      ],
+      "radiusX": 0.5,
+      "radiusY": 0.5,
+      "style": {
+        "stroke": "#000000",
+        "width": 0.01,
+        "fill": "#2e8b57"
+      },
+      "extensions": {
+        "simpledraw": {
+          "kind": "item",
+          "itemType": "ellipse",
+          "x": 4.5,
+          "y": -5,
+          "angle": 0,
+          "draft": false,
+          "width": 1,
+          "length": 1,
+          "itemAttributes": {
+            "lineWidth": 0.01,
+            "angleStart": 0,
+            "angleEnd": 360,
+            "strokeColor": "#000000",
+            "strokeStyle": "solid",
+            "fillColor": "#2e8b57",
+            "fillOpacity": 1,
+            "outlinePosition": "inside"
+          }
+        }
+      }
+    },
+    {
+      "id": "i-ltOKeec7-s",
+      "kind": "ellipse",
+      "center": [
+        5.8,
+        -5
+      ],
+      "radiusX": 0.5,
+      "radiusY": 0.5,
+      "style": {
+        "stroke": "#000000",
+        "width": 0.01,
+        "fill": "#2e8b57"
+      },
+      "extensions": {
+        "simpledraw": {
+          "kind": "item",
+          "itemType": "ellipse",
+          "x": 5.8,
+          "y": -5,
+          "angle": 0,
+          "draft": false,
+          "width": 1,
+          "length": 1,
+          "itemAttributes": {
+            "lineWidth": 0.01,
+            "angleStart": 0,
+            "angleEnd": 360,
+            "strokeColor": "#000000",
+            "strokeStyle": "solid",
+            "fillColor": "#2e8b57",
+            "fillOpacity": 1,
+            "outlinePosition": "inside"
+          }
+        }
+      }
+    }
+  ],
+  "labels": [
+    {
+      "id": "t-Y742RuAueB",
+      "text": "Potatoes",
+      "size": 0.3,
+      "position": [
+        -9.5,
+        5.5
+      ],
+      "style": {
+        "fill": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "kind": "text",
+          "draft": false,
+          "fontSize": 0.3,
+          "angle": 0
+        }
+      }
+    },
+    {
+      "id": "t-vOkQuEHkIq",
+      "text": "Onions",
+      "size": 0.3,
+      "position": [
+        -7.3,
+        5.5
+      ],
+      "style": {
+        "fill": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "kind": "text",
+          "draft": false,
+          "fontSize": 0.3,
+          "angle": 0
+        }
+      }
+    },
+    {
+      "id": "t-VgzUXL_HPw",
+      "text": "Beans",
+      "size": 0.3,
+      "position": [
+        -5.1,
+        5.5
+      ],
+      "style": {
+        "fill": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "kind": "text",
+          "draft": false,
+          "fontSize": 0.3,
+          "angle": 0
+        }
+      }
+    },
+    {
+      "id": "t-eFq_qLk1Os",
+      "text": "Brassicas",
+      "size": 0.3,
+      "position": [
+        -2.9,
+        5.5
+      ],
+      "style": {
+        "fill": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "kind": "text",
+          "draft": false,
+          "fontSize": 0.3,
+          "angle": 0
+        }
+      }
+    },
+    {
+      "id": "t-Ixw0LFdcYX",
+      "text": "Carrots",
+      "size": 0.3,
+      "position": [
+        -0.7,
+        5.5
+      ],
+      "style": {
+        "fill": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "kind": "text",
+          "draft": false,
+          "fontSize": 0.3,
+          "angle": 0
+        }
+      }
+    },
+    {
+      "id": "t-aIEaOc-iDL",
+      "text": "Salad",
+      "size": 0.3,
+      "position": [
+        1.5,
+        5.5
+      ],
+      "style": {
+        "fill": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "kind": "text",
+          "draft": false,
+          "fontSize": 0.3,
+          "angle": 0
+        }
+      }
+    },
+    {
+      "id": "t-xJCI4wCcOx",
+      "text": "Greenhouse",
+      "size": 0.35,
+      "position": [
+        7,
+        3.5
+      ],
+      "style": {
+        "fill": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "kind": "text",
+          "draft": false,
+          "fontSize": 0.35,
+          "angle": 0
+        }
+      }
+    },
+    {
+      "id": "t-1zgIj2E1R-",
+      "text": "Shed",
+      "size": 0.35,
+      "position": [
+        8.5,
+        -4
+      ],
+      "style": {
+        "fill": "#ffffff"
+      },
+      "extensions": {
+        "simpledraw": {
+          "kind": "text",
+          "draft": false,
+          "fontSize": 0.35,
+          "angle": 0
+        }
+      }
+    },
+    {
+      "id": "t-XmBIWtNu-E",
+      "text": "Compost",
+      "size": 0.25,
+      "position": [
+        5.1,
+        -5.9
+      ],
+      "style": {
+        "fill": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "kind": "text",
+          "draft": false,
+          "fontSize": 0.25,
+          "angle": 0
+        }
+      }
+    }
+  ],
+  "compasses": [
+    {
+      "id": "i-1K0fTBtsVY",
+      "position": [
+        10.5,
+        5
+      ],
+      "size": 1.6,
+      "extensions": {
+        "simpledraw": {
+          "kind": "item",
+          "itemType": "compassRose",
+          "x": 10.5,
+          "y": 5,
+          "angle": 0,
+          "draft": false,
+          "width": 0.8,
+          "length": 1.6,
+          "itemAttributes": {}
+        }
+      }
+    }
+  ],
+  "scaleBars": [
+    {
+      "id": "i-KjFJH7xME2",
+      "position": [
+        -7.5,
+        -7
+      ],
+      "length": 5,
+      "divisions": 5,
+      "extensions": {
+        "simpledraw": {
+          "kind": "item",
+          "itemType": "scale",
+          "x": -7.5,
+          "y": -7,
+          "angle": 0,
+          "draft": false,
+          "width": 5,
+          "length": 0.25,
+          "itemAttributes": {},
+          "divisionsNote": "divisions read off the exported PNG (one per metre), not stored in the file"
+        }
+      }
+    }
+  ],
+  "extensions": {
+    "simpledraw": {
+      "sourceFormat": "simpledraw drawing file",
+      "formatVersion": 4,
+      "sourceFile": "33-basic-allotment.json",
+      "drawing": {
+        "description": "",
+        "versionDescription": "",
+        "width": 25,
+        "height": 15,
+        "precisionZoomDifference": 1.75,
+        "units": "m",
+        "mode": "basic",
+        "measurementSettings": {
+          "textSize": 0.7,
+          "minDisplayValue": 0.1,
+          "maxContextualItemGap": 2
+        },
+        "gridOpacity": 1,
+        "pointSize": 0.04,
+        "drawingVR": {},
+        "drawingStyle3d": {},
+        "drawingOrigin": {
+          "anchor": "top-left",
+          "offsetX": 0,
+          "offsetY": 0,
+          "yDirection": "down"
+        },
+        "legacyText": false,
+        "formatVersion": 4,
+        "exportSettings": {
+          "sizeMode": "pixels",
+          "pixelWidth": 2000,
+          "dpi": 300,
+          "hairlinePx": 2,
+          "hairlineMm": 0.35,
+          "showGrid": false,
+          "showPoints": false,
+          "transparent": false,
+          "includeCredit": true,
+          "blueprint": false
+        }
+      },
+      "points": [
+        {
+          "id": "p-mbwzN8u9Mr",
+          "type": "point",
+          "x": -11.5,
+          "y": 6.5,
+          "draft": false
+        },
+        {
+          "id": "p-hJ3selpdTG",
+          "type": "point",
+          "x": 11.5,
+          "y": 6.5,
+          "draft": false
+        },
+        {
+          "id": "p-IaE1WVwfFW",
+          "type": "point",
+          "x": 11.5,
+          "y": -6.5,
+          "draft": false
+        },
+        {
+          "id": "p-V76Yhckwg7",
+          "type": "point",
+          "x": -11.5,
+          "y": -6.5,
+          "draft": false
+        },
+        {
+          "id": "p-_-en6Qpi4B",
+          "type": "point",
+          "x": 3.5,
+          "y": -6.5,
+          "draft": false
+        },
+        {
+          "id": "p-Ldu81jsD_N",
+          "type": "point",
+          "x": 3.5,
+          "y": -1.5,
+          "draft": false
+        },
+        {
+          "id": "p-ImnAk5aBHA",
+          "type": "point",
+          "x": 5.5,
+          "y": 0.5,
+          "draft": false
+        },
+        {
+          "id": "p-ASuQ1AEt_J",
+          "type": "point",
+          "x": 10.5,
+          "y": 0.5,
+          "draft": false
+        }
+      ],
+      "coordinateNote": "SimpleDraw coordinates: metres, y up, origin at the centre of the drawing area; angles in radians, anticlockwise. Core values here are already converted."
+    }
+  }
+}

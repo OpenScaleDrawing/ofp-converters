@@ -1,0 +1,74 @@
+{
+  "name": "Stair pattern 005",
+  "description": "",
+  "versionDescription": "",
+  "width": 10,
+  "height": 10,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "floorplan",
+  "data": {
+    "items": [
+      {
+        "id": "i-Sp00500A01",
+        "type": "item",
+        "itemType": "staircase",
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "draft": false,
+        "width": 1,
+        "length": 3,
+        "itemAttributes": {
+          "height": 2.4,
+          "treads": 12
+        }
+      },
+      {
+        "id": "i-Sp00500B01",
+        "type": "item",
+        "itemType": "staircase",
+        "x": 0,
+        "y": 1.65,
+        "angle": 0,
+        "draft": false,
+        "width": 1,
+        "length": 0.3,
+        "itemAttributes": {
+          "height": 0,
+          "treads": 1,
+          "base": 2.4
+        }
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

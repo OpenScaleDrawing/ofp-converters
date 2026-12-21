@@ -1,0 +1,177 @@
+{
+  "name": "Compass, scale bar and drawing origin",
+  "description": "",
+  "versionDescription": "",
+  "width": 10,
+  "height": 8,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "floorplan",
+  "data": {
+    "lines": [
+      {
+        "id": "l-K_z12NH63r",
+        "type": "line",
+        "start": "p-ZEat2-Zepq",
+        "end": "p-7r6qxB6Bzt",
+        "draft": false,
+        "lineType": "externalWall",
+        "outsideWidth": 0.3
+      },
+      {
+        "id": "l-cJj8rDkTt0",
+        "type": "line",
+        "start": "p-7r6qxB6Bzt",
+        "end": "p-IcmdB_2nxR",
+        "draft": false,
+        "lineType": "externalWall",
+        "outsideWidth": 0.3
+      },
+      {
+        "id": "l-UCaHxsW_oK",
+        "type": "line",
+        "start": "p-IcmdB_2nxR",
+        "end": "p-FteoWzlbJ9",
+        "draft": false,
+        "lineType": "externalWall",
+        "outsideWidth": 0.3
+      },
+      {
+        "id": "l-X0m7e_ygLW",
+        "type": "line",
+        "start": "p-FteoWzlbJ9",
+        "end": "p-ZEat2-Zepq",
+        "draft": false,
+        "lineType": "externalWall",
+        "outsideWidth": 0.3
+      }
+    ],
+    "points": [
+      {
+        "id": "p-ZEat2-Zepq",
+        "type": "point",
+        "x": -4,
+        "y": -2.5,
+        "draft": false
+      },
+      {
+        "id": "p-7r6qxB6Bzt",
+        "type": "point",
+        "x": -1,
+        "y": -2.5,
+        "draft": false
+      },
+      {
+        "id": "p-IcmdB_2nxR",
+        "type": "point",
+        "x": -1,
+        "y": -3.5,
+        "draft": false
+      },
+      {
+        "id": "p-FteoWzlbJ9",
+        "type": "point",
+        "x": -4,
+        "y": -3.5,
+        "draft": false
+      }
+    ],
+    "items": [
+      {
+        "id": "i-7APlKitZHr",
+        "type": "item",
+        "itemType": "compassRose",
+        "x": -3,
+        "y": 2,
+        "angle": 0,
+        "draft": false,
+        "width": 0.5,
+        "length": 1,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-T38cO4AHVm",
+        "type": "item",
+        "itemType": "compassRose",
+        "x": -1,
+        "y": 2,
+        "angle": -0.523599,
+        "draft": false,
+        "width": 0.5,
+        "length": 1,
+        "itemAttributes": {
+          "northLabel": "North"
+        }
+      },
+      {
+        "id": "i-H2GIb9L4TQ",
+        "type": "item",
+        "itemType": "compassRose",
+        "x": 1,
+        "y": 2,
+        "angle": 1.570796,
+        "draft": false,
+        "width": 0.5,
+        "length": 1,
+        "itemAttributes": {
+          "northLabel": ""
+        }
+      },
+      {
+        "id": "i-VvPqY7pcR-",
+        "type": "item",
+        "itemType": "scale",
+        "x": -2.5,
+        "y": -1,
+        "angle": 0,
+        "draft": false,
+        "width": 2,
+        "length": 0.1,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-l719JEjVcx",
+        "type": "item",
+        "itemType": "scale",
+        "x": 1.5,
+        "y": -1,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 0.15000000000000002,
+        "itemAttributes": {
+          "scaleSize": 1.5
+        }
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "bottom-left",
+    "offsetX": 1,
+    "offsetY": 0.5,
+    "yDirection": "up"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "pixels",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

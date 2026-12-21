@@ -1,0 +1,88 @@
+{
+  "name": "Arch wider than tall",
+  "description": "",
+  "versionDescription": "",
+  "width": 10,
+  "height": 10,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "floorplan",
+  "data": {
+    "lines": [
+      {
+        "id": "l-AwWall0001",
+        "type": "line",
+        "start": "p-AwStart001",
+        "end": "p-AwEnd00001",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.3
+      }
+    ],
+    "points": [
+      {
+        "id": "p-AwStart001",
+        "type": "point",
+        "x": -3,
+        "y": 0,
+        "draft": false
+      },
+      {
+        "id": "p-AwEnd00001",
+        "type": "point",
+        "x": 3,
+        "y": 0,
+        "draft": false
+      }
+    ],
+    "lineItems": [
+      {
+        "id": "li-AwArch0001",
+        "type": "lineItem",
+        "itemType": "door",
+        "line": "l-AwWall0001",
+        "position": 3,
+        "anchorPoint": "p-AwStart001",
+        "width": 2.2,
+        "draft": false,
+        "itemAttributes": {
+          "width": 2.2,
+          "hinge": "left",
+          "opening": "inward",
+          "offset": 0,
+          "doorKind": "arch"
+        }
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

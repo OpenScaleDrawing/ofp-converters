@@ -1,0 +1,189 @@
+{
+  "repairs": [],
+  "dropped": [],
+  "values": {
+    "p-l3TAQhprrf": {
+      "/type": "point",
+      "/x": -7,
+      "/y": 2,
+      "/draft": false
+    },
+    "p-p6rIkNrcUr": {
+      "/type": "point",
+      "/x": -4,
+      "/y": 2,
+      "/draft": false
+    },
+    "p-zUeeI4WAmY": {
+      "/type": "point",
+      "/x": -4,
+      "/y": -2,
+      "/draft": false
+    },
+    "p-QuT0Shuhsr": {
+      "/type": "point",
+      "/x": -2,
+      "/y": 2,
+      "/draft": false
+    },
+    "p-RIxBIfdXso": {
+      "/type": "point",
+      "/x": 2,
+      "/y": 2,
+      "/draft": false
+    },
+    "p-4RCZZ7_CaY": {
+      "/type": "point",
+      "/x": 0,
+      "/y": 2,
+      "/draft": false
+    },
+    "p-K5S9t-ydq5": {
+      "/type": "point",
+      "/x": 0,
+      "/y": -2,
+      "/draft": false
+    },
+    "p-zRU2xstM10": {
+      "/type": "point",
+      "/x": 5.5,
+      "/y": 0,
+      "/draft": false
+    },
+    "p-wOJFPWefEU": {
+      "/type": "point",
+      "/x": 3.5,
+      "/y": 0,
+      "/draft": false
+    },
+    "p-zbonUHljxb": {
+      "/type": "point",
+      "/x": 7.5,
+      "/y": 0,
+      "/draft": false
+    },
+    "p-_rerhgstSQ": {
+      "/type": "point",
+      "/x": 5.5,
+      "/y": 2,
+      "/draft": false
+    },
+    "p-_yu1_pqIyW": {
+      "/type": "point",
+      "/x": 5.5,
+      "/y": -2,
+      "/draft": false
+    },
+    "l-PzabAUt0y-": {
+      "/type": "line",
+      "/start": "p-l3TAQhprrf",
+      "/end": "p-p6rIkNrcUr",
+      "/draft": false,
+      "/lineType": "internalWall",
+      "/outsideWidth": 0.05,
+      "/insideWidth": 0.05
+    },
+    "l-WYPVHi_sh0": {
+      "/type": "line",
+      "/start": "p-p6rIkNrcUr",
+      "/end": "p-zUeeI4WAmY",
+      "/draft": false,
+      "/lineType": "internalWall",
+      "/outsideWidth": 0.05,
+      "/insideWidth": 0.05
+    },
+    "l-7UG4W_OPl_": {
+      "/type": "line",
+      "/start": "p-QuT0Shuhsr",
+      "/end": "p-RIxBIfdXso",
+      "/draft": false,
+      "/lineType": "internalWall",
+      "/outsideWidth": 0.05,
+      "/insideWidth": 0.05
+    },
+    "l-kWbblU77nZ": {
+      "/type": "line",
+      "/start": "p-4RCZZ7_CaY",
+      "/end": "p-K5S9t-ydq5",
+      "/draft": false,
+      "/lineType": "internalWall",
+      "/outsideWidth": 0.05,
+      "/insideWidth": 0.05
+    },
+    "l-S0u8h4MHO6": {
+      "/type": "line",
+      "/start": "p-zRU2xstM10",
+      "/end": "p-wOJFPWefEU",
+      "/draft": false,
+      "/lineType": "internalWall",
+      "/outsideWidth": 0.05,
+      "/insideWidth": 0.05
+    },
+    "l-o5LCQxfokH": {
+      "/type": "line",
+      "/start": "p-zRU2xstM10",
+      "/end": "p-zbonUHljxb",
+      "/draft": false,
+      "/lineType": "internalWall",
+      "/outsideWidth": 0.05,
+      "/insideWidth": 0.05
+    },
+    "l-C-yzPMq7ae": {
+      "/type": "line",
+      "/start": "p-zRU2xstM10",
+      "/end": "p-_rerhgstSQ",
+      "/draft": false,
+      "/lineType": "internalWall",
+      "/outsideWidth": 0.05,
+      "/insideWidth": 0.05
+    },
+    "l-DK2fUAG_zl": {
+      "/type": "line",
+      "/start": "p-zRU2xstM10",
+      "/end": "p-_yu1_pqIyW",
+      "/draft": false,
+      "/lineType": "internalWall",
+      "/outsideWidth": 0.05,
+      "/insideWidth": 0.05
+    },
+    "t-GIHHxtsWNe": {
+      "/type": "text",
+      "/x": -5.5,
+      "/y": -3,
+      "/draft": false,
+      "/content": "L junction (2 walls share a point)",
+      "/fontSize": 0.15,
+      "/angle": 0,
+      "/color": "#000000"
+    },
+    "t-TymojF6vBp": {
+      "/type": "text",
+      "/x": 0,
+      "/y": -3,
+      "/draft": false,
+      "/content": "T junction (end on another wall)",
+      "/fontSize": 0.15,
+      "/angle": 0,
+      "/color": "#000000"
+    },
+    "t-qf6dCqHJ-Z": {
+      "/type": "text",
+      "/x": 5.5,
+      "/y": -3,
+      "/draft": false,
+      "/content": "X junction (4 walls share a point)",
+      "/fontSize": 0.15,
+      "/angle": 0,
+      "/color": "#000000"
+    }
+  },
+  "move": [
+    0,
+    0
+  ],
+  "canvas": [
+    16,
+    8
+  ],
+  "report": "Canvas taken from the file's simpledraw.canvas view\n\nRepaired\n  Nothing.\n\nLost\n  1 element whose SimpleDraw-only detail could not be restored\n      t-GIHHxtsWNe\n\nChanged to fit SimpleDraw\n  Nothing.\n"
+}

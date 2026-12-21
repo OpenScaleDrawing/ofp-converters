@@ -1,0 +1,27 @@
+{
+  "repairs": [
+    "1 element list written as something other than a list, read as absent"
+  ],
+  "dropped": [],
+  "values": {
+    "t-aNCgP71ARI": {
+      "/type": "text",
+      "/x": 0,
+      "/y": 0,
+      "/draft": false,
+      "/content": "Hall",
+      "/fontSize": 0.1210784912109375,
+      "/angle": 0,
+      "/color": "#000000"
+    }
+  },
+  "move": [
+    -2,
+    -1.5
+  ],
+  "canvas": [
+    2,
+    2
+  ],
+  "report": "\nRepaired\n  1 element list written as something other than a list, read as absent\n      walls\n\nLost\n  Nothing.\n\nChanged to fit SimpleDraw\n  Drawing moved by (-2, -1.5) to centre it on SimpleDraw's canvas\n"
+}

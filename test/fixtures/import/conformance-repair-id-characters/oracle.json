@@ -1,0 +1,34 @@
+{
+  "repairs": [
+    "1 id with characters OFP does not allow, each replaced with _"
+  ],
+  "dropped": [],
+  "values": {
+    "p-42X_MJ2Eka": {
+      "/x": -2,
+      "/y": 0.1
+    },
+    "p-4VUqM88yIT": {
+      "/x": 2,
+      "/y": 0.1
+    },
+    "l-POfL0iE6iH": {
+      "/start": "p-42X_MJ2Eka",
+      "/end": "p-4VUqM88yIT"
+    },
+    "li-DpX8wzlXsz": {
+      "/line": "l-POfL0iE6iH",
+      "/anchorPoint": "p-42X_MJ2Eka",
+      "/position": 0.6
+    }
+  },
+  "move": [
+    -2,
+    0.1
+  ],
+  "canvas": [
+    6,
+    3
+  ],
+  "report": "\nRepaired\n  1 id with characters OFP does not allow, each replaced with _\n      south wall\n\nLost\n  Nothing.\n\nChanged to fit SimpleDraw\n  Drawing moved by (-2, 0.1) to centre it on SimpleDraw's canvas\n"
+}

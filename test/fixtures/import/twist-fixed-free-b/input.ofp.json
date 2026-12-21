@@ -1,0 +1,138 @@
+{
+  "openfloorplan": "0.0.1",
+  "metadata": {
+    "name": "Twist across free walls"
+  },
+  "displayUnits": "m",
+  "views": [
+    {
+      "id": "simpledraw.canvas",
+      "bounds": [
+        [
+          -10,
+          -10
+        ],
+        [
+          10,
+          -10
+        ],
+        [
+          10,
+          10
+        ],
+        [
+          -10,
+          10
+        ]
+      ]
+    }
+  ],
+  "defaultView": "simpledraw.canvas",
+  "walls": [
+    {
+      "id": "l-TfWallB001",
+      "extensions": {
+        "simpledraw": {
+          "fp": "86fa642d2ab13430",
+          "ids": [
+            "p-TfBStart01",
+            "p-TfBEnd0001"
+          ]
+        }
+      },
+      "start": [
+        4,
+        4
+      ],
+      "end": [
+        4,
+        2
+      ],
+      "leftWidth": 0.2,
+      "rightWidth": 0
+    },
+    {
+      "id": "x2",
+      "start": [
+        4,
+        2
+      ],
+      "end": [
+        2,
+        2
+      ],
+      "leftWidth": 0.2,
+      "rightWidth": 0,
+      "connections": [
+        {
+          "at": "start",
+          "to": "l-TfWallB001",
+          "toEnd": "end"
+        }
+      ]
+    },
+    {
+      "id": "x1",
+      "start": [
+        2,
+        0
+      ],
+      "end": [
+        2,
+        2
+      ],
+      "leftWidth": 0.2,
+      "rightWidth": 0,
+      "connections": [
+        {
+          "at": "start",
+          "to": "l-TfWallA001",
+          "toEnd": "end"
+        },
+        {
+          "at": "end",
+          "to": "x2",
+          "toEnd": "end"
+        }
+      ]
+    },
+    {
+      "id": "l-TfWallA001",
+      "extensions": {
+        "simpledraw": {
+          "fp": "8f14b352548da5d2",
+          "ids": [
+            "p-TfAStart01",
+            "p-TfAEnd0001"
+          ]
+        }
+      },
+      "start": [
+        0,
+        0
+      ],
+      "end": [
+        2,
+        0
+      ],
+      "leftWidth": 0.2,
+      "rightWidth": 0
+    }
+  ],
+  "extensions": {
+    "simpledraw": {
+      "unset": [
+        "/versionDescription",
+        "/precisionZoomDifference",
+        "/measurementSettings",
+        "/gridOpacity",
+        "/pointSize",
+        "/drawingVR",
+        "/drawingStyle3d",
+        "/drawingOrigin",
+        "/legacyText",
+        "/exportSettings"
+      ]
+    }
+  }
+}

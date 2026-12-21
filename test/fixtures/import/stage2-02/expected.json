@@ -1,0 +1,113 @@
+{
+  "name": "Rectangular room",
+  "description": "",
+  "versionDescription": "",
+  "width": 9,
+  "height": 8,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "floorplan",
+  "data": {
+    "points": [
+      {
+        "id": "p-m_hIiYpz_o",
+        "type": "point",
+        "x": -3,
+        "y": 2.5,
+        "draft": false
+      },
+      {
+        "id": "p-Opb_ipzf51",
+        "type": "point",
+        "x": 3,
+        "y": 2.5,
+        "draft": false
+      },
+      {
+        "id": "p-mX6cg_aNJO",
+        "type": "point",
+        "x": 3,
+        "y": -2.5,
+        "draft": false
+      },
+      {
+        "id": "p-x6tH6vlnL8",
+        "type": "point",
+        "x": -3,
+        "y": -2.5,
+        "draft": false
+      }
+    ],
+    "lines": [
+      {
+        "id": "l-0LKUYg_dwO",
+        "type": "line",
+        "start": "p-m_hIiYpz_o",
+        "end": "p-Opb_ipzf51",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.3
+      },
+      {
+        "id": "l-QIqASRaNze",
+        "type": "line",
+        "start": "p-Opb_ipzf51",
+        "end": "p-mX6cg_aNJO",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.3
+      },
+      {
+        "id": "l-f9Mh6nAopZ",
+        "type": "line",
+        "start": "p-mX6cg_aNJO",
+        "end": "p-x6tH6vlnL8",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.3
+      },
+      {
+        "id": "l-ksF7FPdzT3",
+        "type": "line",
+        "start": "p-x6tH6vlnL8",
+        "end": "p-m_hIiYpz_o",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.3
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

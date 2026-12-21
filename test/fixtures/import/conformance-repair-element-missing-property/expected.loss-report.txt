@@ -1,0 +1,10 @@
+
+Repaired
+  1 wall missing a required property, or with one of the wrong type, dropped
+      w2
+
+Lost
+  Nothing.
+
+Changed to fit SimpleDraw
+  Drawing moved by (-2, 0.1) to centre it on SimpleDraw's canvas

@@ -1,0 +1,19 @@
+
+Repaired
+  1 staircase starting on something that is not a landing of another staircase, read as starting on the first level
+      stair-left
+
+Lost
+  2 levels: names, elevations and heights
+      ground
+      first
+
+Changed to fit SimpleDraw
+  Drawing moved by (-1.5, -2.1) to centre it on SimpleDraw's canvas
+  1 level name added as text
+      ground
+  1 staircase with no stated rise, given the level height (2.4 m)
+      stair-main
+  2 staircases whose top riser SimpleDraw's 3D view does not draw
+      stair-main
+      stair-left

@@ -1,0 +1,147 @@
+{
+  "repairs": [],
+  "dropped": [],
+  "values": {
+    "p-MeEraGPHyS": {
+      "/x": 4,
+      "/y": 3
+    },
+    "p-Kwhjo_DDPL": {
+      "/x": 4,
+      "/y": -3
+    },
+    "p-Ht6oc9Sldk": {
+      "/x": -4,
+      "/y": -3
+    },
+    "p-2Q5d0vU_px": {
+      "/x": -4,
+      "/y": 3
+    },
+    "l-62sSHPCJlJ": {
+      "/start": "p-MeEraGPHyS",
+      "/end": "p-Kwhjo_DDPL"
+    },
+    "l-GOgrxq6z7D": {
+      "/start": "p-Ht6oc9Sldk",
+      "/end": "p-2Q5d0vU_px"
+    },
+    "l-UwBCbD7Q2B": {
+      "/start": "p-2Q5d0vU_px",
+      "/end": "p-MeEraGPHyS"
+    },
+    "l-synolEqilt": {
+      "/start": "p-Kwhjo_DDPL",
+      "/end": "p-Ht6oc9Sldk"
+    },
+    "i-Qa2sOfEIOM": {
+      "/itemType": "electricalFanCeiling",
+      "/x": -1.1,
+      "/y": -0.4
+    },
+    "i-obLYQnM4Aq": {
+      "/itemType": "electricalLightFlatPanel",
+      "/x": 0.3,
+      "/y": -1.8
+    },
+    "i-1vHHitjMrX": {
+      "/itemType": "electricalLightPendant",
+      "/x": 1.7,
+      "/y": -0.4
+    },
+    "i-4tANPtEc2a": {
+      "/itemType": "electricalLightRecessed",
+      "/x": 3.1,
+      "/y": -0.4
+    },
+    "i-OI5js4-7zI": {
+      "/itemType": "electricalLightVapor",
+      "/x": -1.1,
+      "/y": -1.8
+    },
+    "i-SCt19TONcd": {
+      "/itemType": "electricalLightWall",
+      "/x": 1.6,
+      "/y": 2.875
+    },
+    "i-O7BL-k1Pfa": {
+      "/itemType": "electricalOutletCeiling",
+      "/x": -1.1,
+      "/y": 1
+    },
+    "i-EPGKSiUprV": {
+      "/itemType": "electricalFanCombo",
+      "/x": -2.5,
+      "/y": -0.4
+    },
+    "i-UsBdrj9Xu-": {
+      "/itemType": "electricalFanExhaust",
+      "/x": 3.1,
+      "/y": 1
+    },
+    "i-sjl4J66G0z": {
+      "/itemType": "electricalOutletFloor",
+      "/x": -2.5,
+      "/y": 1
+    },
+    "i-ApQRTsWtz8": {
+      "/itemType": "electricalOutletDuplex",
+      "/x": -3.2,
+      "/y": 2.88
+    },
+    "i-ReE_K025pn": {
+      "/itemType": "electricalLightUnderCabinet",
+      "/x": 2.8,
+      "/y": 2.905
+    },
+    "i-m79e1bkinU": {
+      "/itemType": "electricalOutletEv",
+      "/x": -2,
+      "/y": 2.88
+    },
+    "i-OCPC4QaI5C": {
+      "/itemType": "electricalAlarmSmoke",
+      "/x": 1.7,
+      "/y": 1
+    },
+    "i-yBSTM9gf1U": {
+      "/itemType": "electricalOutletJunction",
+      "/x": 0.3,
+      "/y": 1
+    },
+    "i-wp25BMYupA": {
+      "/itemType": "electricalAlarmCo",
+      "/x": -3.9615,
+      "/y": 0
+    },
+    "i-8GdMzfg-W9": {
+      "/itemType": "electricalLightCeiling",
+      "/x": 0.3,
+      "/y": -0.4
+    },
+    "i-8dvJviuQlW": {
+      "/itemType": "electricalLightDirectional",
+      "/x": -2.5,
+      "/y": -1.8
+    },
+    "i-AiLrPXApFv": {
+      "/itemType": "electricalSwitch",
+      "/x": -0.8,
+      "/y": 2.9
+    },
+    "i-Za_TKsIELx": {
+      "/itemType": "electricalSwitch",
+      "/x": 0.4,
+      "/y": 2.9
+    }
+  },
+  "move": [
+    0,
+    0
+  ],
+  "canvas": [
+    10,
+    8
+  ],
+  "report": "Canvas taken from the file's view-drawing-area view\n\nRepaired\n  Nothing.\n\nLost\n  The view-drawing-area view's id and other properties (name)\n  The file's metadata other than its name and description (generator)\n\nChanged to fit SimpleDraw\n  Nothing.\n"
+}

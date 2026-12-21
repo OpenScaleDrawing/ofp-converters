@@ -1,0 +1,81 @@
+{
+  "openfloorplan": "0.0.1",
+  "metadata": {
+    "name": "30 by 35 ft home plan",
+    "description": "Traced from a CAD image. Scale inferred from the written overall dimensions 35 ft by 30 ft.",
+    "generator": { "tool": "image-to-ofp", "model": "claude-sonnet-5-5" }
+  },
+  "displayUnits": "ftIn",
+  "walls": [
+    { "id": "w-ext-w", "name": "West wall", "start": [0.21, 0.21], "end": [0.21, 8.934], "leftWidth": 0.21, "rightWidth": 0,
+      "connections": [{ "at": "end", "to": "w-ext-n", "toEnd": "start" }] },
+    { "id": "w-ext-n", "name": "North wall", "start": [0.21, 8.934], "end": [10.458, 8.934], "leftWidth": 0.21, "rightWidth": 0,
+      "connections": [{ "at": "end", "to": "w-ext-e", "toEnd": "start" }] },
+    { "id": "w-ext-e", "name": "East wall", "start": [10.458, 8.934], "end": [10.458, 0.21], "leftWidth": 0.21, "rightWidth": 0,
+      "connections": [{ "at": "end", "to": "w-ext-s", "toEnd": "start" }] },
+    { "id": "w-ext-s", "name": "South wall", "start": [10.458, 0.21], "end": [0.21, 0.21], "leftWidth": 0.21, "rightWidth": 0,
+      "connections": [{ "at": "end", "to": "w-ext-w", "toEnd": "start" }] },
+
+    { "id": "w-parking-e", "name": "Parking east wall", "start": [3.04, 8.934], "end": [3.04, 5.18], "leftWidth": 0.1, "rightWidth": 0.1 },
+    { "id": "w-parking-s", "name": "Parking south wall", "start": [0.21, 5.18], "end": [3.04, 5.18], "leftWidth": 0.1, "rightWidth": 0.1 },
+    { "id": "w-small-e", "name": "Small rooms east wall", "start": [3.04, 5.18], "end": [3.04, 3.76], "leftWidth": 0.1, "rightWidth": 0.1 },
+    { "id": "w-partition", "name": "Small rooms partition", "start": [1.31, 5.18], "end": [1.31, 3.06], "leftWidth": 0.03, "rightWidth": 0.03 },
+    { "id": "w-kit-n", "name": "Kitchen north wall", "start": [0.21, 3.06], "end": [2.45, 3.06], "leftWidth": 0.1, "rightWidth": 0.1 },
+    { "id": "w-kit-e", "name": "Kitchen and R3 dividing wall", "start": [2.45, 3.76], "end": [2.45, 0.21], "leftWidth": 0.1, "rightWidth": 0.1 },
+    { "id": "w-r3-n", "name": "R3 north wall", "start": [2.45, 3.76], "end": [6.10, 3.76], "leftWidth": 0.1, "rightWidth": 0.1 },
+    { "id": "w-r3-e", "name": "R3 east wall", "start": [6.10, 3.76], "end": [6.10, 0.21], "leftWidth": 0.1, "rightWidth": 0.1 },
+    { "id": "w-closet-n", "name": "Closet north wall", "start": [6.10, 1.65], "end": [7.32, 1.65], "leftWidth": 0.1, "rightWidth": 0.1 },
+    { "id": "w-r2-w", "name": "R2 west wall", "start": [7.32, 3.95], "end": [7.32, 0.21], "leftWidth": 0.1, "rightWidth": 0.1 },
+    { "id": "w-b-r2", "name": "B and R2 dividing wall", "start": [7.32, 3.95], "end": [10.458, 3.95], "leftWidth": 0.1, "rightWidth": 0.1 },
+    { "id": "w-b-w", "name": "B west wall", "start": [7.92, 5.79], "end": [7.92, 3.95], "leftWidth": 0.1, "rightWidth": 0.1 },
+    { "id": "w-r1-b", "name": "R1 and B dividing wall", "start": [7.32, 5.79], "end": [10.458, 5.79], "leftWidth": 0.1, "rightWidth": 0.1 },
+    { "id": "w-r1-w", "name": "R1 west wall", "start": [7.32, 8.934], "end": [7.32, 5.79], "leftWidth": 0.1, "rightWidth": 0.1 }
+  ],
+  "openings": [
+    { "id": "door-parking", "wall": "w-parking-e", "kind": "door", "position": 3.0, "width": 0.82,
+      "operation": "swing", "hingeEnd": "start", "swingSide": "right" },
+    { "id": "door-small-1", "wall": "w-parking-s", "kind": "door", "position": 0.78, "width": 0.65,
+      "operation": "swing", "hingeEnd": "end", "swingSide": "right" },
+    { "id": "door-small-2", "wall": "w-parking-s", "kind": "door", "position": 2.5, "width": 0.65,
+      "operation": "swing", "hingeEnd": "end", "swingSide": "right" },
+    { "id": "door-kit", "wall": "w-kit-n", "kind": "door", "position": 1.72, "width": 0.65,
+      "operation": "swing", "hingeEnd": "end", "swingSide": "right" },
+    { "id": "door-r3", "wall": "w-r3-n", "kind": "door", "position": 2.88, "width": 0.82,
+      "operation": "swing", "hingeEnd": "end", "swingSide": "right" },
+    { "id": "door-closet", "wall": "w-closet-n", "kind": "door", "position": 0.71, "width": 0.7,
+      "operation": "swing", "hingeEnd": "end", "swingSide": "right" },
+    { "id": "door-r2", "wall": "w-r2-w", "kind": "door", "position": 0.75, "width": 0.83,
+      "operation": "swing", "hingeEnd": "start", "swingSide": "left" },
+    { "id": "door-b", "wall": "w-b-w", "kind": "door", "position": 1.08, "width": 0.8,
+      "operation": "swing", "hingeEnd": "end", "swingSide": "left" },
+    { "id": "door-r1", "wall": "w-r1-w", "kind": "door", "position": 2.37, "width": 0.82,
+      "operation": "swing", "hingeEnd": "end", "swingSide": "left" }
+  ],
+  "rooms": [
+    { "id": "room-parking", "name": "PARKING", "use": "garage", "point": [1.58, 7.1] },
+    { "id": "room-hall", "name": "HALL", "use": "hall", "point": [5.12, 5.55] },
+    { "id": "room-r1", "name": "R1", "use": "bedroom", "point": [8.95, 7.42] },
+    { "id": "room-b", "name": "B", "use": "bathroom", "point": [9.21, 4.88] },
+    { "id": "room-r2", "name": "R2", "use": "bedroom", "point": [8.95, 1.98] },
+    { "id": "room-r3", "name": "R3", "use": "bedroom", "point": [4.27, 1.94] },
+    { "id": "room-kit", "name": "KIT", "use": "kitchen", "point": [1.28, 1.62] },
+    { "id": "room-small-1", "use": "other", "point": [0.75, 4.17] },
+    { "id": "room-small-2", "use": "other", "point": [2.09, 4.48] },
+    { "id": "room-closet", "use": "other", "point": [6.73, 0.82] }
+  ],
+  "stairs": [
+    { "id": "stair-down", "name": "Stair down", "start": [6.59, 8.162], "direction": 270, "width": 1.03, "rise": 2.7,
+      "segments": [ { "type": "flight", "risers": 10, "length": 2.32 } ] }
+  ],
+  "labels": [
+    { "id": "label-dn", "text": "Dn", "size": 0.15, "position": [3.74, 8.49] }
+  ],
+  "dimensions": [
+    { "id": "dim-width", "from": [0, 0], "to": [10.668, 0], "offset": -1.0 },
+    { "id": "dim-depth", "from": [0, 0], "to": [0, 9.144], "offset": 0.6 },
+    { "id": "dim-b1", "from": [0.21, 0.21], "to": [2.344, 0.21], "offset": -0.5 },
+    { "id": "dim-b2", "from": [2.55, 0.21], "to": [6.004, 0.21], "offset": -0.5 },
+    { "id": "dim-b3", "from": [6.21, 0.21], "to": [7.226, 0.21], "offset": -0.5 },
+    { "id": "dim-b4", "from": [7.41, 0.21], "to": [10.458, 0.21], "offset": -0.5 }
+  ]
+}

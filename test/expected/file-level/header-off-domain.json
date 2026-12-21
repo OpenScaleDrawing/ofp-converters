@@ -1,0 +1,14 @@
+{
+  "repairs": [],
+  "dropped": [],
+  "values": {},
+  "move": [
+    0,
+    0
+  ],
+  "canvas": [
+    10,
+    10
+  ],
+  "report": "Canvas taken from the file's simpledraw.canvas view\n\nRepaired\n  Nothing.\n\nLost\n  8 entries in the file's SimpleDraw extension ignored, because SimpleDraw could not use them\n\nChanged to fit SimpleDraw\n  Nothing.\n"
+}

@@ -1,0 +1,12 @@
+
+Repaired
+  The default view names a view that does not exist; read as absent
+
+Lost
+  1 element with tags
+      w1
+  1 view: its rules and bounds
+      view-existing
+
+Changed to fit SimpleDraw
+  Drawing moved by (-2, 0.1) to centre it on SimpleDraw's canvas

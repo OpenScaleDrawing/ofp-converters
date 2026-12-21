@@ -1,0 +1,4386 @@
+{
+  "checks": {
+    "arrange/move-corner/editor": {
+      "from": 13
+    },
+    "arrange/move-corner/slip": {
+      "from": 13
+    },
+    "arrange/move-keeps-relative-values": {
+      "from": 13
+    },
+    "cli/exit-codes": {
+      "from": 14
+    },
+    "cli/images-refused": {
+      "from": 14
+    },
+    "cli/import-drops-exit-0": {
+      "from": 14
+    },
+    "cli/no-overwrite": {
+      "from": 14
+    },
+    "cli/refused-input-report-only": {
+      "from": 14
+    },
+    "cli/reports-beside-outputs": {
+      "from": 14
+    },
+    "cli/round-trip/sample-29": {
+      "from": 14
+    },
+    "cli/round-trip/we7": {
+      "from": 14
+    },
+    "cli/zip-refused": {
+      "from": 14
+    },
+    "control-a/sample-09": {
+      "from": 7
+    },
+    "defaults/oracle": {
+      "from": 2,
+      "min": 21,
+      "files": [
+        "test/expected/ofp-defaults.json"
+      ]
+    },
+    "defaults/oracle-covers-3.3": {
+      "from": 2,
+      "files": [
+        "test/expected/ofp-defaults.json"
+      ]
+    },
+    "defaults/schema": {
+      "from": 2,
+      "min": 21
+    },
+    "export/refuses/app-would-refuse": {
+      "from": 4
+    },
+    "export/refuses/duplicate-id": {
+      "from": 4
+    },
+    "export/refuses/id-characters": {
+      "from": 4
+    },
+    "export/refuses/unlanded-kind": {
+      "from": 4
+    },
+    "export/sha256-of-bytes": {
+      "from": 4
+    },
+    "fault/element/residue-entry-dropped": {
+      "from": 6
+    },
+    "fault/file-level/guarded-unset-dropped": {
+      "from": 4
+    },
+    "fault/file-level/header-set-dropped": {
+      "from": 4
+    },
+    "fault/order/entry-dropped": {
+      "from": 6
+    },
+    "fault/shared-point/entry-dropped": {
+      "from": 6
+    },
+    "file-level/header-domain": {
+      "from": 4,
+      "min": 35
+    },
+    "file-level/header-off-domain": {
+      "from": 5,
+      "files": [
+        "test/expected/file-level/header-off-domain.json"
+      ]
+    },
+    "file-level/migration-proof": {
+      "from": 13
+    },
+    "fingerprint/canonical/absent-in-reads": {
+      "from": 3
+    },
+    "fingerprint/canonical/attachment-offset-zero": {
+      "from": 3
+    },
+    "fingerprint/canonical/connections-empty": {
+      "from": 3
+    },
+    "fingerprint/canonical/connections-reordered": {
+      "from": 3
+    },
+    "fingerprint/canonical/default-in-reads": {
+      "from": 3
+    },
+    "fingerprint/canonical/rounding-boundary": {
+      "from": 3
+    },
+    "fingerprint/canonical/rule-without-reads": {
+      "from": 3
+    },
+    "fingerprint/canonical/stacking-order-zero": {
+      "from": 3
+    },
+    "fingerprint/invariance/angle-270": {
+      "from": 3
+    },
+    "fingerprint/invariance/colour-case": {
+      "from": 3
+    },
+    "fingerprint/invariance/defaults-written-out": {
+      "from": 3,
+      "files": [
+        "test/expected/ofp-defaults.json"
+      ]
+    },
+    "fingerprint/invariance/derived": {
+      "from": 3
+    },
+    "fingerprint/invariance/key-order": {
+      "from": 3
+    },
+    "fingerprint/invariance/other-namespace": {
+      "from": 3
+    },
+    "fingerprint/sensitivity/one-mm": {
+      "from": 3
+    },
+    "fixtures/samples/present": {
+      "from": 1,
+      "min": 38
+    },
+    "fixtures/stage2/present": {
+      "from": 1,
+      "min": 37
+    },
+    "forward/arch-at-2-4/report": {
+      "from": 7,
+      "files": [
+        "test/expected/reports/forward/arch-at-2-4.txt"
+      ]
+    },
+    "forward/arch-at-2-4/round-trip": {
+      "from": 7
+    },
+    "forward/arch-at-2-4/validation": {
+      "from": 7
+    },
+    "forward/arch-wider-than-tall/report": {
+      "from": 7,
+      "files": [
+        "test/expected/reports/forward/arch-wider-than-tall.txt"
+      ]
+    },
+    "forward/arch-wider-than-tall/round-trip": {
+      "from": 7
+    },
+    "forward/arch-wider-than-tall/validation": {
+      "from": 7
+    },
+    "forward/attachment-dropped-on-load/report": {
+      "from": 9,
+      "files": [
+        "test/expected/reports/forward/attachment-dropped-on-load.txt"
+      ]
+    },
+    "forward/attachment-dropped-on-load/round-trip": {
+      "from": 9
+    },
+    "forward/attachment-dropped-on-load/validation": {
+      "from": 9
+    },
+    "forward/chaining-0005/report": {
+      "from": 10,
+      "files": [
+        "test/expected/reports/forward/chaining-0005.txt"
+      ]
+    },
+    "forward/chaining-0005/round-trip": {
+      "from": 10
+    },
+    "forward/chaining-0005/validation": {
+      "from": 10
+    },
+    "forward/chaining-002/report": {
+      "from": 10,
+      "files": [
+        "test/expected/reports/forward/chaining-002.txt"
+      ]
+    },
+    "forward/chaining-002/round-trip": {
+      "from": 10
+    },
+    "forward/chaining-002/validation": {
+      "from": 10
+    },
+    "forward/free-point/report": {
+      "from": 5,
+      "files": [
+        "test/expected/reports/forward/free-point.txt"
+      ]
+    },
+    "forward/free-point/round-trip": {
+      "from": 5
+    },
+    "forward/free-point/validation": {
+      "from": 5
+    },
+    "forward/head-to-head-corner/corner-written": {
+      "from": 6
+    },
+    "forward/head-to-head-corner/reimport": {
+      "from": 13
+    },
+    "forward/head-to-head-corner/report": {
+      "from": 6,
+      "files": [
+        "test/expected/reports/forward/head-to-head-corner.txt"
+      ]
+    },
+    "forward/head-to-head-corner/round-trip": {
+      "from": 6
+    },
+    "forward/head-to-head-corner/validation": {
+      "from": 6
+    },
+    "forward/imperial-door-window-no-height/report": {
+      "from": 7,
+      "files": [
+        "test/expected/reports/forward/imperial-door-window-no-height.txt"
+      ]
+    },
+    "forward/imperial-door-window-no-height/round-trip": {
+      "from": 7
+    },
+    "forward/imperial-door-window-no-height/validation": {
+      "from": 7
+    },
+    "forward/mitre-fallback-both-square/report": {
+      "from": 6,
+      "files": [
+        "test/expected/reports/forward/mitre-fallback-both-square.txt"
+      ]
+    },
+    "forward/mitre-fallback-both-square/round-trip": {
+      "from": 6
+    },
+    "forward/mitre-fallback-both-square/validation": {
+      "from": 6
+    },
+    "forward/mitre-fallback-one-square/report": {
+      "from": 6,
+      "files": [
+        "test/expected/reports/forward/mitre-fallback-one-square.txt"
+      ]
+    },
+    "forward/mitre-fallback-one-square/round-trip": {
+      "from": 6
+    },
+    "forward/mitre-fallback-one-square/validation": {
+      "from": 6
+    },
+    "forward/one-riser-part/report": {
+      "from": 10,
+      "files": [
+        "test/expected/reports/forward/one-riser-part.txt"
+      ]
+    },
+    "forward/one-riser-part/round-trip": {
+      "from": 10
+    },
+    "forward/one-riser-part/validation": {
+      "from": 10
+    },
+    "forward/order-injection-points/report": {
+      "from": 6,
+      "files": [
+        "test/expected/reports/forward/order-injection-points.txt"
+      ]
+    },
+    "forward/order-injection-points/round-trip": {
+      "from": 6
+    },
+    "forward/order-injection-points/validation": {
+      "from": 6
+    },
+    "forward/overhanging-door-undocumented-key/report": {
+      "from": 7,
+      "files": [
+        "test/expected/reports/forward/overhanging-door-undocumented-key.txt"
+      ]
+    },
+    "forward/overhanging-door-undocumented-key/round-trip": {
+      "from": 7
+    },
+    "forward/overhanging-door-undocumented-key/validation": {
+      "from": 7
+    },
+    "forward/overlap-1mm/report": {
+      "from": 11,
+      "files": [
+        "test/expected/reports/forward/overlap-1mm.txt"
+      ]
+    },
+    "forward/overlap-1mm/round-trip": {
+      "from": 11
+    },
+    "forward/overlap-1mm/validation": {
+      "from": 11
+    },
+    "forward/overlap-touching/report": {
+      "from": 11,
+      "files": [
+        "test/expected/reports/forward/overlap-touching.txt"
+      ]
+    },
+    "forward/overlap-touching/round-trip": {
+      "from": 11
+    },
+    "forward/overlap-touching/validation": {
+      "from": 11
+    },
+    "forward/p20-external-016/report": {
+      "from": 6,
+      "files": [
+        "test/expected/reports/forward/p20-external-016.txt"
+      ]
+    },
+    "forward/p20-external-016/round-trip": {
+      "from": 6
+    },
+    "forward/p20-external-016/validation": {
+      "from": 6
+    },
+    "forward/p20-internal-015/report": {
+      "from": 6,
+      "files": [
+        "test/expected/reports/forward/p20-internal-015.txt"
+      ]
+    },
+    "forward/p20-internal-015/round-trip": {
+      "from": 6
+    },
+    "forward/p20-internal-015/validation": {
+      "from": 6
+    },
+    "forward/riser-equality-1e-6/report": {
+      "from": 10,
+      "files": [
+        "test/expected/reports/forward/riser-equality-1e-6.txt"
+      ]
+    },
+    "forward/riser-equality-1e-6/round-trip": {
+      "from": 10
+    },
+    "forward/riser-equality-1e-6/validation": {
+      "from": 10
+    },
+    "forward/sample-12-without-oblong/core-values": {
+      "from": 10,
+      "min": 1,
+      "files": [
+        "test/expected/core-values/forward/sample-12-without-oblong.json"
+      ]
+    },
+    "forward/sample-12-without-oblong/report": {
+      "from": 10,
+      "files": [
+        "test/expected/reports/forward/sample-12-without-oblong.txt"
+      ]
+    },
+    "forward/sample-12-without-oblong/round-trip": {
+      "from": 10
+    },
+    "forward/sample-12-without-oblong/validation": {
+      "from": 10
+    },
+    "forward/sofa-sparkle/report": {
+      "from": 8,
+      "files": [
+        "test/expected/reports/forward/sofa-sparkle.txt"
+      ]
+    },
+    "forward/sofa-sparkle/round-trip": {
+      "from": 8
+    },
+    "forward/sofa-sparkle/validation": {
+      "from": 8
+    },
+    "forward/stair-no-treads/report": {
+      "from": 10,
+      "files": [
+        "test/expected/reports/forward/stair-no-treads.txt"
+      ]
+    },
+    "forward/stair-no-treads/round-trip": {
+      "from": 10
+    },
+    "forward/stair-no-treads/validation": {
+      "from": 10
+    },
+    "forward/stair-pattern-00005/report": {
+      "from": 10,
+      "files": [
+        "test/expected/reports/forward/stair-pattern-00005.txt"
+      ]
+    },
+    "forward/stair-pattern-00005/round-trip": {
+      "from": 10
+    },
+    "forward/stair-pattern-00005/validation": {
+      "from": 10
+    },
+    "forward/stair-pattern-005/report": {
+      "from": 10,
+      "files": [
+        "test/expected/reports/forward/stair-pattern-005.txt"
+      ]
+    },
+    "forward/stair-pattern-005/round-trip": {
+      "from": 10
+    },
+    "forward/stair-pattern-005/validation": {
+      "from": 10
+    },
+    "forward/text-on-stair/fingerprint-reads-stair": {
+      "from": 10
+    },
+    "forward/text-on-stair/no-core-attachment": {
+      "from": 10
+    },
+    "forward/text-on-stair/report": {
+      "from": 10,
+      "files": [
+        "test/expected/reports/forward/text-on-stair.txt"
+      ]
+    },
+    "forward/text-on-stair/round-trip": {
+      "from": 10
+    },
+    "forward/text-on-stair/stair-deleted-reimport": {
+      "from": 13
+    },
+    "forward/text-on-stair/validation": {
+      "from": 10
+    },
+    "forward/texts/entries-declared": {
+      "from": 9
+    },
+    "forward/texts/report": {
+      "from": 9,
+      "files": [
+        "test/expected/reports/forward/texts.txt"
+      ]
+    },
+    "forward/texts/round-trip": {
+      "from": 9
+    },
+    "forward/texts/validation": {
+      "from": 9
+    },
+    "forward/window-head-2-6/fp-extension": {
+      "from": 7
+    },
+    "forward/window-head-2-6/reimport": {
+      "from": 7
+    },
+    "forward/window-head-2-6/report": {
+      "from": 7,
+      "files": [
+        "test/expected/reports/forward/window-head-2-6.txt"
+      ]
+    },
+    "forward/window-head-2-6/round-trip": {
+      "from": 7
+    },
+    "forward/window-head-2-6/validation": {
+      "from": 7
+    },
+    "forward/window-right-face-reversed-external/report": {
+      "from": 7,
+      "files": [
+        "test/expected/reports/forward/window-right-face-reversed-external.txt"
+      ]
+    },
+    "forward/window-right-face-reversed-external/round-trip": {
+      "from": 7
+    },
+    "forward/window-right-face-reversed-external/validation": {
+      "from": 7
+    },
+    "forward/window-right-face-thin-wall/report": {
+      "from": 7,
+      "files": [
+        "test/expected/reports/forward/window-right-face-thin-wall.txt"
+      ]
+    },
+    "forward/window-right-face-thin-wall/round-trip": {
+      "from": 7
+    },
+    "forward/window-right-face-thin-wall/validation": {
+      "from": 7
+    },
+    "forward/worktop-run-0004/report": {
+      "from": 8,
+      "files": [
+        "test/expected/reports/forward/worktop-run-0004.txt"
+      ]
+    },
+    "forward/worktop-run-0004/round-trip": {
+      "from": 8
+    },
+    "forward/worktop-run-0004/validation": {
+      "from": 8
+    },
+    "forward/worktop-run-001/report": {
+      "from": 8,
+      "files": [
+        "test/expected/reports/forward/worktop-run-001.txt"
+      ]
+    },
+    "forward/worktop-run-001/round-trip": {
+      "from": 8
+    },
+    "forward/worktop-run-001/validation": {
+      "from": 8
+    },
+    "forward/zero-length-wall-fresh-points-door/kept-in-elements": {
+      "from": 6
+    },
+    "forward/zero-length-wall-fresh-points-door/report": {
+      "from": 6,
+      "files": [
+        "test/expected/reports/forward/zero-length-wall-fresh-points-door.txt"
+      ]
+    },
+    "forward/zero-length-wall-fresh-points-door/round-trip": {
+      "from": 6
+    },
+    "forward/zero-length-wall-fresh-points-door/validation": {
+      "from": 6
+    },
+    "forward/zero-length-wall-shared-end/end-unconnected": {
+      "from": 6
+    },
+    "forward/zero-length-wall-shared-end/report": {
+      "from": 6,
+      "files": [
+        "test/expected/reports/forward/zero-length-wall-shared-end.txt"
+      ]
+    },
+    "forward/zero-length-wall-shared-end/round-trip": {
+      "from": 6
+    },
+    "forward/zero-length-wall-shared-end/validation": {
+      "from": 6
+    },
+    "harness/baseline/added-from-16": {
+      "from": 1
+    },
+    "harness/baseline/clean-passes": {
+      "from": 1
+    },
+    "harness/baseline/files-path-removed": {
+      "from": 1
+    },
+    "harness/baseline/from-16-no-pattern": {
+      "from": 1
+    },
+    "harness/baseline/from-later-no-deferred": {
+      "from": 1
+    },
+    "harness/baseline/id-removed": {
+      "from": 1
+    },
+    "harness/baseline/input-removed": {
+      "from": 1
+    },
+    "harness/baseline/min-deleted": {
+      "from": 1
+    },
+    "harness/baseline/min-lowered-no-reason": {
+      "from": 1
+    },
+    "harness/baseline/needs-added": {
+      "from": 1
+    },
+    "harness/baseline/pattern-from-12": {
+      "from": 1
+    },
+    "harness/gate/baseline-tree-differs": {
+      "from": 1
+    },
+    "harness/gate/baseline-two-commits": {
+      "from": 1
+    },
+    "harness/gate/build-step-behind": {
+      "from": 1
+    },
+    "harness/gate/by-class-case-folder": {
+      "from": 1
+    },
+    "harness/gate/by-class-import-manifest": {
+      "from": 1
+    },
+    "harness/gate/by-class-mismatch": {
+      "from": 1
+    },
+    "harness/gate/clean-passes": {
+      "from": 1
+    },
+    "harness/gate/deferral-within": {
+      "from": 1
+    },
+    "harness/gate/diarmid-record-unsat": {
+      "from": 1
+    },
+    "harness/gate/failing-case": {
+      "from": 1
+    },
+    "harness/gate/files-path-missing": {
+      "from": 1
+    },
+    "harness/gate/from-moved-beyond": {
+      "from": 1
+    },
+    "harness/gate/id-in-two-lines": {
+      "from": 1
+    },
+    "harness/gate/import-load-stale": {
+      "from": 1
+    },
+    "harness/gate/import-no-load-record": {
+      "from": 1
+    },
+    "harness/gate/import-review-pass-unsat": {
+      "from": 1
+    },
+    "harness/gate/input-missing": {
+      "from": 1
+    },
+    "harness/gate/llm-count-short": {
+      "from": 1
+    },
+    "harness/gate/loaded-record-unsat": {
+      "from": 1
+    },
+    "harness/gate/min-lowered-with-reason": {
+      "from": 1
+    },
+    "harness/gate/no-git": {
+      "from": 1
+    },
+    "harness/gate/pending-no-pattern": {
+      "from": 1
+    },
+    "harness/gate/rejection-not-refused": {
+      "from": 1
+    },
+    "harness/gate/review-hash-mismatch": {
+      "from": 1
+    },
+    "harness/gate/sample-38-no-load": {
+      "from": 1
+    },
+    "harness/gate/slow-exit-1": {
+      "from": 1
+    },
+    "harness/gate/slow-no-summary": {
+      "from": 1
+    },
+    "harness/gate/slow-ran-zero": {
+      "from": 1
+    },
+    "harness/gate/withdrawn-fingerprint": {
+      "from": 1
+    },
+    "harness/runner/awaiting-does-not-fail": {
+      "from": 1
+    },
+    "harness/runner/empty-case-set": {
+      "from": 1
+    },
+    "harness/runner/exit-codes": {
+      "from": 1
+    },
+    "harness/runner/fewer-than-min": {
+      "from": 1
+    },
+    "harness/runner/manifest-file-set": {
+      "from": 1
+    },
+    "harness/runner/manifest-hash-mismatch": {
+      "from": 1
+    },
+    "harness/runner/manifest-input-awaiting": {
+      "from": 1
+    },
+    "harness/runner/manifest-missing": {
+      "from": 1
+    },
+    "harness/runner/min-without-count": {
+      "from": 1
+    },
+    "harness/runner/missing-build-fixture": {
+      "from": 1
+    },
+    "harness/runner/no-entry": {
+      "from": 1
+    },
+    "harness/runner/not-provided": {
+      "from": 1
+    },
+    "harness/runner/nothing-ran": {
+      "from": 1
+    },
+    "harness/runner/output-not-json": {
+      "from": 1
+    },
+    "harness/runner/provided-twice": {
+      "from": 1
+    },
+    "harness/runner/slow-none-in-scope": {
+      "from": 1
+    },
+    "harness/runner/slow-split": {
+      "from": 1
+    },
+    "harness/runner/suite-load-failure": {
+      "from": 1
+    },
+    "harness/runner/thrown-case": {
+      "from": 1
+    },
+    "import/canvas-view-no-bounds/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/canvas-view-no-bounds/oracle.json"
+      ]
+    },
+    "import/canvas-view-no-bounds/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/canvas-view-no-bounds/oracle.json"
+      ]
+    },
+    "import/canvas-view-not-rectangle/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/canvas-view-not-rectangle/oracle.json"
+      ]
+    },
+    "import/canvas-view-not-rectangle/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/canvas-view-not-rectangle/oracle.json"
+      ]
+    },
+    "import/canvas-view-off-centre/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/canvas-view-off-centre/oracle.json"
+      ]
+    },
+    "import/canvas-view-off-centre/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/canvas-view-off-centre/oracle.json"
+      ]
+    },
+    "import/canvas-view-over-5000/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/canvas-view-over-5000/oracle.json"
+      ]
+    },
+    "import/canvas-view-over-5000/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/canvas-view-over-5000/oracle.json"
+      ]
+    },
+    "import/canvas-view-rotated/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/canvas-view-rotated/oracle.json"
+      ]
+    },
+    "import/canvas-view-rotated/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/canvas-view-rotated/oracle.json"
+      ]
+    },
+    "import/canvas-whole-number/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/canvas-whole-number/oracle.json"
+      ]
+    },
+    "import/canvas-whole-number/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/canvas-whole-number/oracle.json"
+      ]
+    },
+    "import/conformance-reject-missing-version/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/conformance-reject-missing-version/oracle.json"
+      ]
+    },
+    "import/conformance-reject-missing-version/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/conformance-reject-missing-version/oracle.json"
+      ]
+    },
+    "import/conformance-repair-dangling-default-view/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/conformance-repair-dangling-default-view/oracle.json"
+      ]
+    },
+    "import/conformance-repair-dangling-default-view/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/conformance-repair-dangling-default-view/oracle.json"
+      ]
+    },
+    "import/conformance-repair-dangling-wall/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/conformance-repair-dangling-wall/oracle.json"
+      ]
+    },
+    "import/conformance-repair-dangling-wall/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/conformance-repair-dangling-wall/oracle.json"
+      ]
+    },
+    "import/conformance-repair-duplicate-id/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/conformance-repair-duplicate-id/oracle.json"
+      ]
+    },
+    "import/conformance-repair-duplicate-id/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/conformance-repair-duplicate-id/oracle.json"
+      ]
+    },
+    "import/conformance-repair-element-missing-property/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/conformance-repair-element-missing-property/oracle.json"
+      ]
+    },
+    "import/conformance-repair-element-missing-property/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/conformance-repair-element-missing-property/oracle.json"
+      ]
+    },
+    "import/conformance-repair-id-characters/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/conformance-repair-id-characters/oracle.json"
+      ]
+    },
+    "import/conformance-repair-id-characters/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/conformance-repair-id-characters/oracle.json"
+      ]
+    },
+    "import/conformance-repair-stair-from-not-landing/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/conformance-repair-stair-from-not-landing/oracle.json"
+      ]
+    },
+    "import/conformance-repair-stair-from-not-landing/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/conformance-repair-stair-from-not-landing/oracle.json"
+      ]
+    },
+    "import/conformance-repair-two-layer-tags/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/conformance-repair-two-layer-tags/oracle.json"
+      ]
+    },
+    "import/conformance-repair-two-layer-tags/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/conformance-repair-two-layer-tags/oracle.json"
+      ]
+    },
+    "import/conformance-repair-two-status-tags/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/conformance-repair-two-status-tags/oracle.json"
+      ]
+    },
+    "import/conformance-repair-two-status-tags/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/conformance-repair-two-status-tags/oracle.json"
+      ]
+    },
+    "import/conformance-repair-unknown-enum/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/conformance-repair-unknown-enum/oracle.json"
+      ]
+    },
+    "import/conformance-repair-unknown-enum/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/conformance-repair-unknown-enum/oracle.json"
+      ]
+    },
+    "import/connection-moved/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/connection-moved/oracle.json"
+      ]
+    },
+    "import/connection-moved/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/connection-moved/oracle.json"
+      ]
+    },
+    "import/copied-element/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/copied-element/oracle.json"
+      ]
+    },
+    "import/copied-element/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/copied-element/oracle.json"
+      ]
+    },
+    "import/corner-015-door-a/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/corner-015-door-a/oracle.json"
+      ]
+    },
+    "import/corner-015-door-a/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/corner-015-door-a/oracle.json"
+      ]
+    },
+    "import/corner-015-door-b/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/corner-015-door-b/oracle.json"
+      ]
+    },
+    "import/corner-015-door-b/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/corner-015-door-b/oracle.json"
+      ]
+    },
+    "import/corner-06-a/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/corner-06-a/oracle.json"
+      ]
+    },
+    "import/corner-06-a/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/corner-06-a/oracle.json"
+      ]
+    },
+    "import/corner-06-b/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/corner-06-b/oracle.json"
+      ]
+    },
+    "import/corner-06-b/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/corner-06-b/oracle.json"
+      ]
+    },
+    "import/elements-bad-text-id/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/elements-bad-text-id/oracle.json"
+      ]
+    },
+    "import/elements-bad-text-id/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/elements-bad-text-id/oracle.json"
+      ]
+    },
+    "import/elements-id-clash/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/elements-id-clash/oracle.json"
+      ]
+    },
+    "import/elements-id-clash/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/elements-id-clash/oracle.json"
+      ]
+    },
+    "import/elements-point-no-x/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/elements-point-no-x/oracle.json"
+      ]
+    },
+    "import/elements-point-no-x/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/elements-point-no-x/oracle.json"
+      ]
+    },
+    "import/far-from-origin/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/far-from-origin/oracle.json"
+      ]
+    },
+    "import/far-from-origin/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/far-from-origin/oracle.json"
+      ]
+    },
+    "import/fault-doorway-with-sill/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/fault-doorway-with-sill/oracle.json"
+      ]
+    },
+    "import/fault-doorway-with-sill/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/fault-doorway-with-sill/oracle.json"
+      ]
+    },
+    "import/fault-duplicate-ids/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/fault-duplicate-ids/oracle.json"
+      ]
+    },
+    "import/fault-duplicate-ids/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/fault-duplicate-ids/oracle.json"
+      ]
+    },
+    "import/fault-empty-file/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/fault-empty-file/oracle.json"
+      ]
+    },
+    "import/fault-empty-file/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/fault-empty-file/oracle.json"
+      ]
+    },
+    "import/fault-fixed-height-item/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/fault-fixed-height-item/oracle.json"
+      ]
+    },
+    "import/fault-fixed-height-item/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/fault-fixed-height-item/oracle.json"
+      ]
+    },
+    "import/fault-id-with-space/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/fault-id-with-space/oracle.json"
+      ]
+    },
+    "import/fault-id-with-space/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/fault-id-with-space/oracle.json"
+      ]
+    },
+    "import/fault-label-missing-target-derived/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/fault-label-missing-target-derived/oracle.json"
+      ]
+    },
+    "import/fault-label-missing-target-derived/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/fault-label-missing-target-derived/oracle.json"
+      ]
+    },
+    "import/fault-label-missing-target-no-derived/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/fault-label-missing-target-no-derived/oracle.json"
+      ]
+    },
+    "import/fault-label-missing-target-no-derived/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/fault-label-missing-target-no-derived/oracle.json"
+      ]
+    },
+    "import/fault-north-angle-no-compass/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/fault-north-angle-no-compass/oracle.json"
+      ]
+    },
+    "import/fault-north-angle-no-compass/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/fault-north-angle-no-compass/oracle.json"
+      ]
+    },
+    "import/fault-opening-on-separator/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/fault-opening-on-separator/oracle.json"
+      ]
+    },
+    "import/fault-opening-on-separator/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/fault-opening-on-separator/oracle.json"
+      ]
+    },
+    "import/fault-ring-repeats-first-point/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/fault-ring-repeats-first-point/oracle.json"
+      ]
+    },
+    "import/fault-ring-repeats-first-point/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/fault-ring-repeats-first-point/oracle.json"
+      ]
+    },
+    "import/fault-thickness-walls/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/fault-thickness-walls/oracle.json"
+      ]
+    },
+    "import/fault-thickness-walls/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/fault-thickness-walls/oracle.json"
+      ]
+    },
+    "import/fault-units-no-worktop/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/fault-units-no-worktop/oracle.json"
+      ]
+    },
+    "import/fault-units-no-worktop/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/fault-units-no-worktop/oracle.json"
+      ]
+    },
+    "import/fault-unknown-opening-kind/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/fault-unknown-opening-kind/oracle.json"
+      ]
+    },
+    "import/fault-unknown-opening-kind/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/fault-unknown-opening-kind/oracle.json"
+      ]
+    },
+    "import/fault-unknown-operation/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/fault-unknown-operation/oracle.json"
+      ]
+    },
+    "import/fault-unknown-operation/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/fault-unknown-operation/oracle.json"
+      ]
+    },
+    "import/fault-unknown-segment-type/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/fault-unknown-segment-type/oracle.json"
+      ]
+    },
+    "import/fault-unknown-segment-type/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/fault-unknown-segment-type/oracle.json"
+      ]
+    },
+    "import/fault-unknown-shape-kind/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/fault-unknown-shape-kind/oracle.json"
+      ]
+    },
+    "import/fault-unknown-shape-kind/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/fault-unknown-shape-kind/oracle.json"
+      ]
+    },
+    "import/fault-window-head-above-wall/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/fault-window-head-above-wall/oracle.json"
+      ]
+    },
+    "import/fault-window-head-above-wall/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/fault-window-head-above-wall/oracle.json"
+      ]
+    },
+    "import/larger-than-5000/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/larger-than-5000/oracle.json"
+      ]
+    },
+    "import/larger-than-5000/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/larger-than-5000/oracle.json"
+      ]
+    },
+    "import/levels-apart/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/levels-apart/oracle.json"
+      ]
+    },
+    "import/levels-apart/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/levels-apart/oracle.json"
+      ]
+    },
+    "import/levels-default-offsets/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/levels-default-offsets/oracle.json"
+      ]
+    },
+    "import/levels-default-offsets/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/levels-default-offsets/oracle.json"
+      ]
+    },
+    "import/levels-out-of-order/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/levels-out-of-order/oracle.json"
+      ]
+    },
+    "import/levels-out-of-order/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/levels-out-of-order/oracle.json"
+      ]
+    },
+    "import/llm-cc-beverley-hills-8-61/compare": {
+      "from": 13,
+      "needs": [
+        "llm-cc-beverley-hills-8-61"
+      ],
+      "files": [
+        "test/fixtures/import/llm-cc-beverley-hills-8-61/oracle.json"
+      ]
+    },
+    "import/llm-cc-beverley-hills-8-61/repairs": {
+      "from": 12,
+      "needs": [
+        "llm-cc-beverley-hills-8-61"
+      ],
+      "files": [
+        "test/fixtures/import/llm-cc-beverley-hills-8-61/oracle.json"
+      ]
+    },
+    "import/llm-cc0-gosschalk-house-sketch/compare": {
+      "from": 13,
+      "needs": [
+        "llm-cc0-gosschalk-house-sketch"
+      ],
+      "files": [
+        "test/fixtures/import/llm-cc0-gosschalk-house-sketch/oracle.json"
+      ]
+    },
+    "import/llm-cc0-gosschalk-house-sketch/repairs": {
+      "from": 12,
+      "needs": [
+        "llm-cc0-gosschalk-house-sketch"
+      ],
+      "files": [
+        "test/fixtures/import/llm-cc0-gosschalk-house-sketch/oracle.json"
+      ]
+    },
+    "import/llm-cc-tva-rum-och-kok-1970/compare": {
+      "from": 13,
+      "needs": [
+        "llm-cc-tva-rum-och-kok-1970"
+      ],
+      "files": [
+        "test/fixtures/import/llm-cc-tva-rum-och-kok-1970/oracle.json"
+      ]
+    },
+    "import/llm-cc-tva-rum-och-kok-1970/repairs": {
+      "from": 12,
+      "needs": [
+        "llm-cc-tva-rum-och-kok-1970"
+      ],
+      "files": [
+        "test/fixtures/import/llm-cc-tva-rum-och-kok-1970/oracle.json"
+      ]
+    },
+    "import/llm-cc0-30by35-home-plan/compare": {
+      "from": 13,
+      "needs": [
+        "llm-cc0-30by35-home-plan"
+      ],
+      "files": [
+        "test/fixtures/import/llm-cc0-30by35-home-plan/oracle.json"
+      ]
+    },
+    "import/llm-cc0-30by35-home-plan/repairs": {
+      "from": 12,
+      "needs": [
+        "llm-cc0-30by35-home-plan"
+      ],
+      "files": [
+        "test/fixtures/import/llm-cc0-30by35-home-plan/oracle.json"
+      ]
+    },
+    "import/llm-own-sketch-2/compare": {
+      "from": 13,
+      "needs": [
+        "llm-own-sketch-2"
+      ],
+      "files": [
+        "test/fixtures/import/llm-own-sketch-2/oracle.json"
+      ]
+    },
+    "import/llm-own-sketch-2/repairs": {
+      "from": 12,
+      "needs": [
+        "llm-own-sketch-2"
+      ],
+      "files": [
+        "test/fixtures/import/llm-own-sketch-2/oracle.json"
+      ]
+    },
+    "import/llm-pd-sample-floorplan/compare": {
+      "from": 13,
+      "needs": [
+        "llm-pd-sample-floorplan"
+      ],
+      "files": [
+        "test/fixtures/import/llm-pd-sample-floorplan/oracle.json"
+      ]
+    },
+    "import/llm-pd-sample-floorplan/repairs": {
+      "from": 12,
+      "needs": [
+        "llm-pd-sample-floorplan"
+      ],
+      "files": [
+        "test/fixtures/import/llm-pd-sample-floorplan/oracle.json"
+      ]
+    },
+    "import/ofp-example-01/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/ofp-example-01/oracle.json"
+      ]
+    },
+    "import/ofp-example-01/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/ofp-example-01/oracle.json"
+      ]
+    },
+    "import/ofp-example-02/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/ofp-example-02/oracle.json"
+      ]
+    },
+    "import/ofp-example-02/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/ofp-example-02/oracle.json"
+      ]
+    },
+    "import/ofp-example-03/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/ofp-example-03/oracle.json"
+      ]
+    },
+    "import/ofp-example-03/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/ofp-example-03/oracle.json"
+      ]
+    },
+    "import/order-bad-key/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/order-bad-key/oracle.json"
+      ]
+    },
+    "import/order-bad-key/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/order-bad-key/oracle.json"
+      ]
+    },
+    "import/point-join-1e-5/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/point-join-1e-5/oracle.json"
+      ]
+    },
+    "import/point-join-1e-5/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/point-join-1e-5/oracle.json"
+      ]
+    },
+    "import/point-share-5e-7/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/point-share-5e-7/oracle.json"
+      ]
+    },
+    "import/point-share-5e-7/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/point-share-5e-7/oracle.json"
+      ]
+    },
+    "import/r25-sample-09-unstripped/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/r25-sample-09-unstripped/oracle.json"
+      ]
+    },
+    "import/r25-sample-09-unstripped/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/r25-sample-09-unstripped/oracle.json"
+      ]
+    },
+    "import/r25-sample-29-no-canvas-view/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/r25-sample-29-no-canvas-view/oracle.json"
+      ]
+    },
+    "import/r25-sample-29-no-canvas-view/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/r25-sample-29-no-canvas-view/oracle.json"
+      ]
+    },
+    "import/r25-sample-29-renamed/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/r25-sample-29-renamed/oracle.json"
+      ]
+    },
+    "import/r25-sample-29-renamed/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/r25-sample-29-renamed/oracle.json"
+      ]
+    },
+    "import/r25-we7-copied-header-and-view/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/r25-we7-copied-header-and-view/oracle.json"
+      ]
+    },
+    "import/r25-we7-copied-header-and-view/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/r25-we7-copied-header-and-view/oracle.json"
+      ]
+    },
+    "import/reject-json-array/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/reject-json-array/oracle.json"
+      ]
+    },
+    "import/reject-json-array/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/reject-json-array/oracle.json"
+      ]
+    },
+    "import/reject-no-version/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/reject-no-version/oracle.json"
+      ]
+    },
+    "import/reject-no-version/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/reject-no-version/oracle.json"
+      ]
+    },
+    "import/reject-not-json/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/reject-not-json/oracle.json"
+      ]
+    },
+    "import/reject-not-json/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/reject-not-json/oracle.json"
+      ]
+    },
+    "import/residue-bad-point-id/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/residue-bad-point-id/oracle.json"
+      ]
+    },
+    "import/residue-bad-point-id/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/residue-bad-point-id/oracle.json"
+      ]
+    },
+    "import/residue-unset-font-size/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/residue-unset-font-size/oracle.json"
+      ]
+    },
+    "import/residue-unset-font-size/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/residue-unset-font-size/oracle.json"
+      ]
+    },
+    "import/separator-at-corner/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/separator-at-corner/oracle.json"
+      ]
+    },
+    "import/separator-at-corner/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/separator-at-corner/oracle.json"
+      ]
+    },
+    "import/stage2-01/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/stage2-01/oracle.json"
+      ]
+    },
+    "import/stage2-01/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/stage2-01/oracle.json"
+      ]
+    },
+    "import/stage2-02/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/stage2-02/oracle.json"
+      ]
+    },
+    "import/stage2-02/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/stage2-02/oracle.json"
+      ]
+    },
+    "import/stage2-03/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/stage2-03/oracle.json"
+      ]
+    },
+    "import/stage2-03/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/stage2-03/oracle.json"
+      ]
+    },
+    "import/stage2-04/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/stage2-04/oracle.json"
+      ]
+    },
+    "import/stage2-04/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/stage2-04/oracle.json"
+      ]
+    },
+    "import/stage2-05/compare": {
+      "from": 16,
+      "files": [
+        "test/fixtures/import/stage2-05/oracle.json"
+      ]
+    },
+    "import/stage2-05/repairs": {
+      "from": 16,
+      "files": [
+        "test/fixtures/import/stage2-05/oracle.json"
+      ]
+    },
+    "import/stage2-06/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/stage2-06/oracle.json"
+      ]
+    },
+    "import/stage2-06/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/stage2-06/oracle.json"
+      ]
+    },
+    "import/stage2-07/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/stage2-07/oracle.json"
+      ]
+    },
+    "import/stage2-07/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/stage2-07/oracle.json"
+      ]
+    },
+    "import/stage2-08/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/stage2-08/oracle.json"
+      ]
+    },
+    "import/stage2-08/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/stage2-08/oracle.json"
+      ]
+    },
+    "import/stage2-09/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/stage2-09/oracle.json"
+      ]
+    },
+    "import/stage2-09/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/stage2-09/oracle.json"
+      ]
+    },
+    "import/stage2-10/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/stage2-10/oracle.json"
+      ]
+    },
+    "import/stage2-10/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/stage2-10/oracle.json"
+      ]
+    },
+    "import/stage2-11/compare": {
+      "from": 18,
+      "files": [
+        "test/fixtures/import/stage2-11/oracle.json"
+      ]
+    },
+    "import/stage2-11/repairs": {
+      "from": 18,
+      "files": [
+        "test/fixtures/import/stage2-11/oracle.json"
+      ]
+    },
+    "import/stage2-12/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/stage2-12/oracle.json"
+      ]
+    },
+    "import/stage2-12/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/stage2-12/oracle.json"
+      ]
+    },
+    "import/stage2-13/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/stage2-13/oracle.json"
+      ]
+    },
+    "import/stage2-13/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/stage2-13/oracle.json"
+      ]
+    },
+    "import/stage2-14/compare": {
+      "from": 18,
+      "files": [
+        "test/fixtures/import/stage2-14/oracle.json"
+      ]
+    },
+    "import/stage2-14/repairs": {
+      "from": 18,
+      "files": [
+        "test/fixtures/import/stage2-14/oracle.json"
+      ]
+    },
+    "import/stage2-15/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/stage2-15/oracle.json"
+      ]
+    },
+    "import/stage2-15/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/stage2-15/oracle.json"
+      ]
+    },
+    "import/stage2-16/compare": {
+      "from": 19,
+      "files": [
+        "test/fixtures/import/stage2-16/oracle.json"
+      ]
+    },
+    "import/stage2-16/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/stage2-16/oracle.json"
+      ]
+    },
+    "import/stage2-17/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/stage2-17/oracle.json"
+      ]
+    },
+    "import/stage2-17/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/stage2-17/oracle.json"
+      ]
+    },
+    "import/stage2-18/compare": {
+      "from": 18,
+      "files": [
+        "test/fixtures/import/stage2-18/oracle.json"
+      ]
+    },
+    "import/stage2-18/repairs": {
+      "from": 18,
+      "files": [
+        "test/fixtures/import/stage2-18/oracle.json"
+      ]
+    },
+    "import/stage2-19/compare": {
+      "from": 18,
+      "files": [
+        "test/fixtures/import/stage2-19/oracle.json"
+      ]
+    },
+    "import/stage2-19/repairs": {
+      "from": 18,
+      "files": [
+        "test/fixtures/import/stage2-19/oracle.json"
+      ]
+    },
+    "import/stage2-20/compare": {
+      "from": 17,
+      "files": [
+        "test/fixtures/import/stage2-20/oracle.json"
+      ]
+    },
+    "import/stage2-20/repairs": {
+      "from": 17,
+      "files": [
+        "test/fixtures/import/stage2-20/oracle.json"
+      ]
+    },
+    "import/stage2-21/compare": {
+      "from": 18,
+      "files": [
+        "test/fixtures/import/stage2-21/oracle.json"
+      ]
+    },
+    "import/stage2-21/repairs": {
+      "from": 18,
+      "files": [
+        "test/fixtures/import/stage2-21/oracle.json"
+      ]
+    },
+    "import/stage2-22/compare": {
+      "from": 18,
+      "files": [
+        "test/fixtures/import/stage2-22/oracle.json"
+      ]
+    },
+    "import/stage2-22/repairs": {
+      "from": 18,
+      "files": [
+        "test/fixtures/import/stage2-22/oracle.json"
+      ]
+    },
+    "import/stage2-23/compare": {
+      "from": 16,
+      "files": [
+        "test/fixtures/import/stage2-23/oracle.json"
+      ]
+    },
+    "import/stage2-23/repairs": {
+      "from": 16,
+      "files": [
+        "test/fixtures/import/stage2-23/oracle.json"
+      ]
+    },
+    "import/stage2-24/compare": {
+      "from": 20,
+      "files": [
+        "test/fixtures/import/stage2-24/oracle.json"
+      ]
+    },
+    "import/stage2-24/repairs": {
+      "from": 20,
+      "files": [
+        "test/fixtures/import/stage2-24/oracle.json"
+      ]
+    },
+    "import/stage2-25/compare": {
+      "from": 19,
+      "files": [
+        "test/fixtures/import/stage2-25/oracle.json"
+      ]
+    },
+    "import/stage2-25/repairs": {
+      "from": 19,
+      "files": [
+        "test/fixtures/import/stage2-25/oracle.json"
+      ]
+    },
+    "import/stage2-26/compare": {
+      "from": 18,
+      "files": [
+        "test/fixtures/import/stage2-26/oracle.json"
+      ]
+    },
+    "import/stage2-26/repairs": {
+      "from": 18,
+      "files": [
+        "test/fixtures/import/stage2-26/oracle.json"
+      ]
+    },
+    "import/stage2-27/compare": {
+      "from": 19,
+      "files": [
+        "test/fixtures/import/stage2-27/oracle.json"
+      ]
+    },
+    "import/stage2-27/repairs": {
+      "from": 19,
+      "files": [
+        "test/fixtures/import/stage2-27/oracle.json"
+      ]
+    },
+    "import/stage2-28/compare": {
+      "from": 16,
+      "files": [
+        "test/fixtures/import/stage2-28/oracle.json"
+      ]
+    },
+    "import/stage2-28/repairs": {
+      "from": 16,
+      "files": [
+        "test/fixtures/import/stage2-28/oracle.json"
+      ]
+    },
+    "import/stage2-29/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/stage2-29/oracle.json"
+      ]
+    },
+    "import/stage2-29/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/stage2-29/oracle.json"
+      ]
+    },
+    "import/stage2-30/compare": {
+      "from": 20,
+      "files": [
+        "test/fixtures/import/stage2-30/oracle.json"
+      ]
+    },
+    "import/stage2-30/repairs": {
+      "from": 20,
+      "files": [
+        "test/fixtures/import/stage2-30/oracle.json"
+      ]
+    },
+    "import/stage2-31/compare": {
+      "from": 19,
+      "files": [
+        "test/fixtures/import/stage2-31/oracle.json"
+      ]
+    },
+    "import/stage2-31/repairs": {
+      "from": 19,
+      "files": [
+        "test/fixtures/import/stage2-31/oracle.json"
+      ]
+    },
+    "import/stage2-32/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/stage2-32/oracle.json"
+      ]
+    },
+    "import/stage2-32/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/stage2-32/oracle.json"
+      ]
+    },
+    "import/stage2-33/compare": {
+      "from": 19,
+      "files": [
+        "test/fixtures/import/stage2-33/oracle.json"
+      ]
+    },
+    "import/stage2-33/repairs": {
+      "from": 19,
+      "files": [
+        "test/fixtures/import/stage2-33/oracle.json"
+      ]
+    },
+    "import/stage2-34/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/stage2-34/oracle.json"
+      ]
+    },
+    "import/stage2-34/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/stage2-34/oracle.json"
+      ]
+    },
+    "import/stage2-35/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/stage2-35/oracle.json"
+      ]
+    },
+    "import/stage2-35/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/stage2-35/oracle.json"
+      ]
+    },
+    "import/stage2-36/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/stage2-36/oracle.json"
+      ]
+    },
+    "import/stage2-36/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/stage2-36/oracle.json"
+      ]
+    },
+    "import/stage2-37/compare": {
+      "from": 20,
+      "files": [
+        "test/fixtures/import/stage2-37/oracle.json"
+      ]
+    },
+    "import/stage2-37/repairs": {
+      "from": 20,
+      "files": [
+        "test/fixtures/import/stage2-37/oracle.json"
+      ]
+    },
+    "import/t-overshoot-005-a/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/t-overshoot-005-a/oracle.json"
+      ]
+    },
+    "import/t-overshoot-005-a/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/t-overshoot-005-a/oracle.json"
+      ]
+    },
+    "import/t-overshoot-005-b/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/t-overshoot-005-b/oracle.json"
+      ]
+    },
+    "import/t-overshoot-005-b/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/t-overshoot-005-b/oracle.json"
+      ]
+    },
+    "import/t-short-005-a/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/t-short-005-a/oracle.json"
+      ]
+    },
+    "import/t-short-005-a/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/t-short-005-a/oracle.json"
+      ]
+    },
+    "import/t-short-005-b/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/t-short-005-b/oracle.json"
+      ]
+    },
+    "import/t-short-005-b/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/t-short-005-b/oracle.json"
+      ]
+    },
+    "import/t-short-06-a/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/t-short-06-a/oracle.json"
+      ]
+    },
+    "import/t-short-06-a/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/t-short-06-a/oracle.json"
+      ]
+    },
+    "import/t-short-06-b/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/t-short-06-b/oracle.json"
+      ]
+    },
+    "import/t-short-06-b/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/t-short-06-b/oracle.json"
+      ]
+    },
+    "import/twist-closed-loop/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/twist-closed-loop/oracle.json"
+      ]
+    },
+    "import/twist-closed-loop/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/twist-closed-loop/oracle.json"
+      ]
+    },
+    "import/twist-fixed-free-a/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/twist-fixed-free-a/oracle.json"
+      ]
+    },
+    "import/twist-fixed-free-a/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/twist-fixed-free-a/oracle.json"
+      ]
+    },
+    "import/twist-fixed-free-b/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/twist-fixed-free-b/oracle.json"
+      ]
+    },
+    "import/twist-fixed-free-b/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/twist-fixed-free-b/oracle.json"
+      ]
+    },
+    "import/twist-open-chain/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/twist-open-chain/oracle.json"
+      ]
+    },
+    "import/twist-open-chain/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/twist-open-chain/oracle.json"
+      ]
+    },
+    "import/twist-residue-reads-wall/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/twist-residue-reads-wall/oracle.json"
+      ]
+    },
+    "import/twist-residue-reads-wall/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/twist-residue-reads-wall/oracle.json"
+      ]
+    },
+    "import/unnamed-area-self-crossing/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/unnamed-area-self-crossing/oracle.json"
+      ]
+    },
+    "import/unnamed-area-self-crossing/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/unnamed-area-self-crossing/oracle.json"
+      ]
+    },
+    "import/unnamed-doorway-with-hinge-end/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/unnamed-doorway-with-hinge-end/oracle.json"
+      ]
+    },
+    "import/unnamed-doorway-with-hinge-end/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/unnamed-doorway-with-hinge-end/oracle.json"
+      ]
+    },
+    "import/unnamed-floor-opening-equal-points/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/unnamed-floor-opening-equal-points/oracle.json"
+      ]
+    },
+    "import/unnamed-floor-opening-equal-points/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/unnamed-floor-opening-equal-points/oracle.json"
+      ]
+    },
+    "import/unnamed-hosted-item-with-level/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/unnamed-hosted-item-with-level/oracle.json"
+      ]
+    },
+    "import/unnamed-hosted-item-with-level/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/unnamed-hosted-item-with-level/oracle.json"
+      ]
+    },
+    "import/unnamed-hosted-item-with-position/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/unnamed-hosted-item-with-position/oracle.json"
+      ]
+    },
+    "import/unnamed-hosted-item-with-position/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/unnamed-hosted-item-with-position/oracle.json"
+      ]
+    },
+    "import/unnamed-label-position-and-attachment/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/unnamed-label-position-and-attachment/oracle.json"
+      ]
+    },
+    "import/unnamed-label-position-and-attachment/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/unnamed-label-position-and-attachment/oracle.json"
+      ]
+    },
+    "import/unnamed-list-null-and-no-id/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/unnamed-list-null-and-no-id/oracle.json"
+      ]
+    },
+    "import/unnamed-list-null-and-no-id/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/unnamed-list-null-and-no-id/oracle.json"
+      ]
+    },
+    "import/unnamed-millimetres/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/unnamed-millimetres/oracle.json"
+      ]
+    },
+    "import/unnamed-millimetres/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/unnamed-millimetres/oracle.json"
+      ]
+    },
+    "import/unnamed-opening-with-level/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/unnamed-opening-with-level/oracle.json"
+      ]
+    },
+    "import/unnamed-opening-with-level/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/unnamed-opening-with-level/oracle.json"
+      ]
+    },
+    "import/unnamed-room-polygon-self-crossing/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/unnamed-room-polygon-self-crossing/oracle.json"
+      ]
+    },
+    "import/unnamed-room-polygon-self-crossing/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/unnamed-room-polygon-self-crossing/oracle.json"
+      ]
+    },
+    "import/unnamed-stair-with-level/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/unnamed-stair-with-level/oracle.json"
+      ]
+    },
+    "import/unnamed-stair-with-level/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/unnamed-stair-with-level/oracle.json"
+      ]
+    },
+    "import/unnamed-status-tags-and-free-tag/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/unnamed-status-tags-and-free-tag/oracle.json"
+      ]
+    },
+    "import/unnamed-status-tags-and-free-tag/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/unnamed-status-tags-and-free-tag/oracle.json"
+      ]
+    },
+    "import/unnamed-wall-level-no-levels/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/unnamed-wall-level-no-levels/oracle.json"
+      ]
+    },
+    "import/unnamed-wall-level-no-levels/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/unnamed-wall-level-no-levels/oracle.json"
+      ]
+    },
+    "import/unnamed-walls-as-object/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/unnamed-walls-as-object/oracle.json"
+      ]
+    },
+    "import/unnamed-walls-as-object/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/unnamed-walls-as-object/oracle.json"
+      ]
+    },
+    "import/unnamed-window-with-leaf-construction/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/unnamed-window-with-leaf-construction/oracle.json"
+      ]
+    },
+    "import/unnamed-window-with-leaf-construction/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/unnamed-window-with-leaf-construction/oracle.json"
+      ]
+    },
+    "import/we7/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/we7/oracle.json"
+      ]
+    },
+    "import/we7/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/we7/oracle.json"
+      ]
+    },
+    "import/zero-length-separator/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/zero-length-separator/oracle.json"
+      ]
+    },
+    "import/zero-length-separator/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/zero-length-separator/oracle.json"
+      ]
+    },
+    "import/zero-length-wall/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/zero-length-wall/oracle.json"
+      ]
+    },
+    "import/zero-length-wall/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/zero-length-wall/oracle.json"
+      ]
+    },
+    "kinds/classified": {
+      "from": 1,
+      "min": 75
+    },
+    "llm/files": {
+      "from": 12,
+      "min": 6,
+      "needs": [
+        "llm-cc-beverley-hills-8-61",
+        "llm-cc0-30by35-home-plan",
+        "llm-cc0-gosschalk-house-sketch",
+        "llm-pd-sample-floorplan",
+        "llm-cc-tva-rum-och-kok-1970",
+        "llm-own-sketch-2"
+      ]
+    },
+    "load-view/36": {
+      "from": 4,
+      "files": [
+        "test/expected/load-view/36.json"
+      ]
+    },
+    "manifest/import": {
+      "from": 1
+    },
+    "manifest/llm": {
+      "from": 1
+    },
+    "manifest/ofp": {
+      "from": 2
+    },
+    "manifest/simpledraw/forward": {
+      "from": 1
+    },
+    "manifest/simpledraw/samples": {
+      "from": 1
+    },
+    "manifest/stage2": {
+      "from": 1
+    },
+    "ofp/compile-at/sub-object": {
+      "from": 2
+    },
+    "ofp/conformance/expected": {
+      "from": 2,
+      "min": 10
+    },
+    "ofp/element-lists/from-checks": {
+      "from": 2
+    },
+    "ofp/examples/valid": {
+      "from": 2,
+      "min": 4
+    },
+    "ofp/per-element/agrees": {
+      "from": 2
+    },
+    "oracle/drawn-geometry/same-encoding": {
+      "from": 15,
+      "min": 1,
+      "files": [
+        "test/expected/drawn-geometry/texts.json"
+      ]
+    },
+    "partial/12/we2-core": {
+      "from": 10
+    },
+    "partial/12/we2-residue": {
+      "from": 10
+    },
+    "partial/29/joins": {
+      "from": 6
+    },
+    "partial/29/stairs": {
+      "from": 10
+    },
+    "partial/29/worktops": {
+      "from": 8
+    },
+    "partial/31/head-to-head-corner": {
+      "from": 6
+    },
+    "partial/texts/no-font-size": {
+      "from": 6,
+      "min": 134
+    },
+    "placement/hosted-item-no-derived": {
+      "from": 13
+    },
+    "placement/label-on-room-no-derived": {
+      "from": 13
+    },
+    "placement/label-on-stair": {
+      "from": 13
+    },
+    "preview/calibration/sample-02": {
+      "from": 15
+    },
+    "registry/baseline/added-from": {
+      "from": 1
+    },
+    "registry/baseline/files-kept": {
+      "from": 1
+    },
+    "registry/baseline/from-deferred": {
+      "from": 1
+    },
+    "registry/baseline/ids-kept": {
+      "from": 1
+    },
+    "registry/baseline/inputs-kept": {
+      "from": 1
+    },
+    "registry/baseline/min-reason": {
+      "from": 1
+    },
+    "registry/baseline/needs-not-added": {
+      "from": 1
+    },
+    "registry/baseline/phase-c-boundary": {
+      "from": 1
+    },
+    "registry/baseline/phase-c-unchanged": {
+      "from": 1
+    },
+    "registry/build-step/valid": {
+      "from": 1
+    },
+    "registry/core-samples/from": {
+      "from": 1
+    },
+    "registry/core-samples/set": {
+      "from": 1
+    },
+    "registry/core-values/empty-samples": {
+      "from": 1
+    },
+    "registry/core-values/empty-samples-files": {
+      "from": 5
+    },
+    "registry/edit-isolation/entries": {
+      "from": 1
+    },
+    "registry/entries/shape": {
+      "from": 1
+    },
+    "registry/forward/fixture-ids": {
+      "from": 1
+    },
+    "registry/generated/files": {
+      "from": 1
+    },
+    "registry/generated/matches": {
+      "from": 1
+    },
+    "registry/import/files": {
+      "from": 1
+    },
+    "registry/import/fixture-ids": {
+      "from": 1
+    },
+    "registry/kind-steps/valid": {
+      "from": 1
+    },
+    "registry/llm/inputs": {
+      "from": 1
+    },
+    "registry/required-inputs/image-hashes": {
+      "from": 1
+    },
+    "registry/stage2-fixtures/in-scope": {
+      "from": 1
+    },
+    "report/format/empty-sections": {
+      "from": 5
+    },
+    "report/format/ids-in-source-order": {
+      "from": 5
+    },
+    "report/format/list-index-id": {
+      "from": 5
+    },
+    "report/format/singular-plural": {
+      "from": 5
+    },
+    "residue/attachment-unresolved": {
+      "from": 12
+    },
+    "residue/diff-apply/arrays": {
+      "from": 3
+    },
+    "residue/diff-apply/nested-objects": {
+      "from": 3
+    },
+    "residue/diff-apply/whole-elements": {
+      "from": 3
+    },
+    "residue/file-opening-plain-line": {
+      "from": 12
+    },
+    "residue/set-under-missing-parent": {
+      "from": 3
+    },
+    "sample/01/core-values": {
+      "from": 6,
+      "files": [
+        "test/expected/core-values/01.json"
+      ],
+      "min": 1
+    },
+    "sample/01/edit-isolation": {
+      "from": 13,
+      "suite": "slow"
+    },
+    "sample/01/report": {
+      "from": 6,
+      "files": [
+        "test/expected/reports/01-single-wall.txt"
+      ]
+    },
+    "sample/01/reserialise": {
+      "from": 6
+    },
+    "sample/01/reserialise-rounded": {
+      "from": 6
+    },
+    "sample/01/round-trip": {
+      "from": 6
+    },
+    "sample/01/stage2-export": {
+      "from": 6,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/01/stage2-import": {
+      "from": 13,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/01/validation": {
+      "from": 6
+    },
+    "sample/02/core-values": {
+      "from": 6,
+      "files": [
+        "test/expected/core-values/02.json"
+      ],
+      "min": 1
+    },
+    "sample/02/edit-isolation": {
+      "from": 13,
+      "suite": "slow"
+    },
+    "sample/02/report": {
+      "from": 6,
+      "files": [
+        "test/expected/reports/02-rectangular-room.txt"
+      ]
+    },
+    "sample/02/reserialise": {
+      "from": 6
+    },
+    "sample/02/reserialise-rounded": {
+      "from": 6
+    },
+    "sample/02/round-trip": {
+      "from": 6
+    },
+    "sample/02/stage2-export": {
+      "from": 6,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/02/stage2-import": {
+      "from": 13,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/02/validation": {
+      "from": 6
+    },
+    "sample/03/core-values": {
+      "from": 6,
+      "files": [
+        "test/expected/core-values/03.json"
+      ],
+      "min": 1
+    },
+    "sample/03/edit-isolation": {
+      "from": 13,
+      "suite": "slow"
+    },
+    "sample/03/edit-wins": {
+      "from": 6
+    },
+    "sample/03/report": {
+      "from": 6,
+      "files": [
+        "test/expected/reports/03-wall-junctions.txt"
+      ]
+    },
+    "sample/03/reserialise": {
+      "from": 6
+    },
+    "sample/03/reserialise-rounded": {
+      "from": 6
+    },
+    "sample/03/round-trip": {
+      "from": 6
+    },
+    "sample/03/stage2-export": {
+      "from": 6,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/03/stage2-import": {
+      "from": 13,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/03/validation": {
+      "from": 6
+    },
+    "sample/04/core-values": {
+      "from": 6,
+      "files": [
+        "test/expected/core-values/04.json"
+      ],
+      "min": 1
+    },
+    "sample/04/edit-isolation": {
+      "from": 13,
+      "suite": "slow"
+    },
+    "sample/04/report": {
+      "from": 6,
+      "files": [
+        "test/expected/reports/04-wall-thicknesses.txt"
+      ]
+    },
+    "sample/04/reserialise": {
+      "from": 6
+    },
+    "sample/04/reserialise-rounded": {
+      "from": 6
+    },
+    "sample/04/round-trip": {
+      "from": 6
+    },
+    "sample/04/stage2-export": {
+      "from": 6,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/04/stage2-import": {
+      "from": 13,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/04/validation": {
+      "from": 6
+    },
+    "sample/05/edit-isolation": {
+      "from": 16,
+      "suite": "slow"
+    },
+    "sample/05/report": {
+      "from": 16,
+      "files": [
+        "test/expected/reports/05-wall-widths-and-separators.txt"
+      ]
+    },
+    "sample/05/reserialise": {
+      "from": 16
+    },
+    "sample/05/reserialise-rounded": {
+      "from": 16
+    },
+    "sample/05/round-trip": {
+      "from": 16
+    },
+    "sample/05/stage2-export": {
+      "from": 16,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/05/stage2-import": {
+      "from": 16,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/05/validation": {
+      "from": 16
+    },
+    "sample/06/core-values": {
+      "from": 7,
+      "files": [
+        "test/expected/core-values/06.json"
+      ],
+      "min": 1
+    },
+    "sample/06/edit-isolation": {
+      "from": 13,
+      "suite": "slow"
+    },
+    "sample/06/report": {
+      "from": 7,
+      "files": [
+        "test/expected/reports/06-door-kinds.txt"
+      ]
+    },
+    "sample/06/reserialise": {
+      "from": 7
+    },
+    "sample/06/reserialise-rounded": {
+      "from": 7
+    },
+    "sample/06/round-trip": {
+      "from": 7
+    },
+    "sample/06/stage2-export": {
+      "from": 7,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/06/stage2-import": {
+      "from": 13,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/06/validation": {
+      "from": 7
+    },
+    "sample/07/core-values": {
+      "from": 7,
+      "files": [
+        "test/expected/core-values/07.json"
+      ],
+      "min": 1
+    },
+    "sample/07/edit-isolation": {
+      "from": 13,
+      "suite": "slow"
+    },
+    "sample/07/report": {
+      "from": 7,
+      "files": [
+        "test/expected/reports/07-door-leaf-counts.txt"
+      ]
+    },
+    "sample/07/reserialise": {
+      "from": 7
+    },
+    "sample/07/reserialise-rounded": {
+      "from": 7
+    },
+    "sample/07/round-trip": {
+      "from": 7
+    },
+    "sample/07/stage2-export": {
+      "from": 7,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/07/stage2-import": {
+      "from": 13,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/07/validation": {
+      "from": 7
+    },
+    "sample/08/core-values": {
+      "from": 7,
+      "files": [
+        "test/expected/core-values/08.json"
+      ],
+      "min": 1
+    },
+    "sample/08/edit-isolation": {
+      "from": 13,
+      "suite": "slow"
+    },
+    "sample/08/report": {
+      "from": 7,
+      "files": [
+        "test/expected/reports/08-door-glazing-and-opening.txt"
+      ]
+    },
+    "sample/08/reserialise": {
+      "from": 7
+    },
+    "sample/08/reserialise-rounded": {
+      "from": 7
+    },
+    "sample/08/round-trip": {
+      "from": 7
+    },
+    "sample/08/stage2-export": {
+      "from": 7,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/08/stage2-import": {
+      "from": 13,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/08/validation": {
+      "from": 7
+    },
+    "sample/09/core-values": {
+      "from": 7,
+      "files": [
+        "test/expected/core-values/09.json"
+      ],
+      "min": 1
+    },
+    "sample/09/edit-isolation": {
+      "from": 13,
+      "suite": "slow"
+    },
+    "sample/09/edit-wins": {
+      "from": 7
+    },
+    "sample/09/report": {
+      "from": 7,
+      "files": [
+        "test/expected/reports/09-door-hinge-swing-offset.txt"
+      ]
+    },
+    "sample/09/reserialise": {
+      "from": 7
+    },
+    "sample/09/reserialise-rounded": {
+      "from": 7
+    },
+    "sample/09/round-trip": {
+      "from": 7
+    },
+    "sample/09/stage2-export": {
+      "from": 7,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/09/stage2-import": {
+      "from": 13,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/09/validation": {
+      "from": 7
+    },
+    "sample/10/core-values": {
+      "from": 7,
+      "files": [
+        "test/expected/core-values/10.json"
+      ],
+      "min": 1
+    },
+    "sample/10/edit-isolation": {
+      "from": 13,
+      "suite": "slow"
+    },
+    "sample/10/report": {
+      "from": 7,
+      "files": [
+        "test/expected/reports/10-windows.txt"
+      ]
+    },
+    "sample/10/reserialise": {
+      "from": 7
+    },
+    "sample/10/reserialise-rounded": {
+      "from": 7
+    },
+    "sample/10/round-trip": {
+      "from": 7
+    },
+    "sample/10/stage2-export": {
+      "from": 7,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/10/stage2-import": {
+      "from": 13,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/10/validation": {
+      "from": 7
+    },
+    "sample/11/edit-isolation": {
+      "from": 18,
+      "suite": "slow"
+    },
+    "sample/11/report": {
+      "from": 18,
+      "files": [
+        "test/expected/reports/11-room-labels.txt"
+      ]
+    },
+    "sample/11/reserialise": {
+      "from": 18
+    },
+    "sample/11/reserialise-rounded": {
+      "from": 18
+    },
+    "sample/11/round-trip": {
+      "from": 18
+    },
+    "sample/11/stage2-export": {
+      "from": 18,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/11/stage2-import": {
+      "from": 18,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/11/validation": {
+      "from": 18
+    },
+    "sample/12/edit-isolation": {
+      "from": 18,
+      "suite": "slow"
+    },
+    "sample/12/report": {
+      "from": 18,
+      "files": [
+        "test/expected/reports/12-staircases.txt"
+      ]
+    },
+    "sample/12/reserialise": {
+      "from": 18
+    },
+    "sample/12/reserialise-rounded": {
+      "from": 18
+    },
+    "sample/12/round-trip": {
+      "from": 18
+    },
+    "sample/12/stage2-export": {
+      "from": 18,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/12/stage2-import": {
+      "from": 18,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/12/validation": {
+      "from": 18
+    },
+    "sample/13/core-values": {
+      "from": 8,
+      "files": [
+        "test/expected/core-values/13.json"
+      ],
+      "min": 1
+    },
+    "sample/13/edit-isolation": {
+      "from": 13,
+      "suite": "slow"
+    },
+    "sample/13/edit-wins": {
+      "from": 8
+    },
+    "sample/13/report": {
+      "from": 8,
+      "files": [
+        "test/expected/reports/13-furniture.txt"
+      ]
+    },
+    "sample/13/reserialise": {
+      "from": 8
+    },
+    "sample/13/reserialise-rounded": {
+      "from": 8
+    },
+    "sample/13/round-trip": {
+      "from": 8
+    },
+    "sample/13/stage2-export": {
+      "from": 8,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/13/stage2-import": {
+      "from": 13,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/13/validation": {
+      "from": 8
+    },
+    "sample/14/edit-isolation": {
+      "from": 18,
+      "suite": "slow"
+    },
+    "sample/14/report": {
+      "from": 18,
+      "files": [
+        "test/expected/reports/14-rotated-and-mirrored-items.txt"
+      ]
+    },
+    "sample/14/reserialise": {
+      "from": 18
+    },
+    "sample/14/reserialise-rounded": {
+      "from": 18
+    },
+    "sample/14/round-trip": {
+      "from": 18
+    },
+    "sample/14/stage2-export": {
+      "from": 18,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/14/stage2-import": {
+      "from": 18,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/14/validation": {
+      "from": 18
+    },
+    "sample/15/core-values": {
+      "from": 8,
+      "files": [
+        "test/expected/core-values/15.json"
+      ],
+      "min": 1
+    },
+    "sample/15/edit-isolation": {
+      "from": 13,
+      "suite": "slow"
+    },
+    "sample/15/no-3d-unset": {
+      "from": 8
+    },
+    "sample/15/report": {
+      "from": 8,
+      "files": [
+        "test/expected/reports/15-kitchen.txt"
+      ]
+    },
+    "sample/15/reserialise": {
+      "from": 8
+    },
+    "sample/15/reserialise-rounded": {
+      "from": 8
+    },
+    "sample/15/round-trip": {
+      "from": 8
+    },
+    "sample/15/stacking": {
+      "from": 11,
+      "min": 1,
+      "files": [
+        "test/expected/stacking.json"
+      ]
+    },
+    "sample/15/stage2-export": {
+      "from": 8,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/15/stage2-import": {
+      "from": 13,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/15/validation": {
+      "from": 8
+    },
+    "sample/15/worktop-runs": {
+      "from": 8
+    },
+    "sample/16/edit-isolation": {
+      "from": 19,
+      "suite": "slow"
+    },
+    "sample/16/report": {
+      "from": 19,
+      "files": [
+        "test/expected/reports/16-electrical.txt"
+      ]
+    },
+    "sample/16/reserialise": {
+      "from": 19
+    },
+    "sample/16/reserialise-rounded": {
+      "from": 19
+    },
+    "sample/16/round-trip": {
+      "from": 19
+    },
+    "sample/16/stage2-export": {
+      "from": 19,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/16/stage2-import": {
+      "from": 19,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/16/validation": {
+      "from": 19
+    },
+    "sample/17/core-values": {
+      "from": 8,
+      "files": [
+        "test/expected/core-values/17.json"
+      ],
+      "min": 1
+    },
+    "sample/17/edit-isolation": {
+      "from": 13,
+      "suite": "slow"
+    },
+    "sample/17/no-3d-unset": {
+      "from": 8
+    },
+    "sample/17/report": {
+      "from": 8,
+      "files": [
+        "test/expected/reports/17-3d-heights-and-colours.txt"
+      ]
+    },
+    "sample/17/reserialise": {
+      "from": 8
+    },
+    "sample/17/reserialise-rounded": {
+      "from": 8
+    },
+    "sample/17/round-trip": {
+      "from": 8
+    },
+    "sample/17/stacking": {
+      "from": 11,
+      "min": 1,
+      "files": [
+        "test/expected/stacking.json"
+      ]
+    },
+    "sample/17/stage2-export": {
+      "from": 8,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/17/stage2-import": {
+      "from": 13,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/17/validation": {
+      "from": 8
+    },
+    "sample/18/edit-isolation": {
+      "from": 18,
+      "suite": "slow"
+    },
+    "sample/18/report": {
+      "from": 18,
+      "files": [
+        "test/expected/reports/18-lines-styles.txt"
+      ]
+    },
+    "sample/18/reserialise": {
+      "from": 18
+    },
+    "sample/18/reserialise-rounded": {
+      "from": 18
+    },
+    "sample/18/round-trip": {
+      "from": 18
+    },
+    "sample/18/stage2-export": {
+      "from": 18,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/18/stage2-import": {
+      "from": 18,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/18/validation": {
+      "from": 18
+    },
+    "sample/19/edit-isolation": {
+      "from": 16,
+      "suite": "slow"
+    },
+    "sample/19/report": {
+      "from": 16,
+      "files": [
+        "test/expected/reports/19-polylines.txt"
+      ]
+    },
+    "sample/19/reserialise": {
+      "from": 16
+    },
+    "sample/19/reserialise-rounded": {
+      "from": 16
+    },
+    "sample/19/round-trip": {
+      "from": 16
+    },
+    "sample/19/stage2-export": {
+      "from": 16,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/19/stage2-import": {
+      "from": 16,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/19/validation": {
+      "from": 16
+    },
+    "sample/20/edit-isolation": {
+      "from": 17,
+      "suite": "slow"
+    },
+    "sample/20/report": {
+      "from": 17,
+      "files": [
+        "test/expected/reports/20-curves.txt"
+      ]
+    },
+    "sample/20/reserialise": {
+      "from": 17
+    },
+    "sample/20/reserialise-rounded": {
+      "from": 17
+    },
+    "sample/20/round-trip": {
+      "from": 17
+    },
+    "sample/20/stage2-export": {
+      "from": 17,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/20/stage2-import": {
+      "from": 17,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/20/validation": {
+      "from": 17
+    },
+    "sample/21/edit-isolation": {
+      "from": 18,
+      "suite": "slow"
+    },
+    "sample/21/report": {
+      "from": 18,
+      "files": [
+        "test/expected/reports/21-shapes-and-fills.txt"
+      ]
+    },
+    "sample/21/reserialise": {
+      "from": 18
+    },
+    "sample/21/reserialise-rounded": {
+      "from": 18
+    },
+    "sample/21/round-trip": {
+      "from": 18
+    },
+    "sample/21/stage2-export": {
+      "from": 18,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/21/stage2-import": {
+      "from": 18,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/21/validation": {
+      "from": 18
+    },
+    "sample/22/edit-isolation": {
+      "from": 18,
+      "suite": "slow"
+    },
+    "sample/22/report": {
+      "from": 18,
+      "files": [
+        "test/expected/reports/22-text-and-placeholders.txt"
+      ]
+    },
+    "sample/22/reserialise": {
+      "from": 18
+    },
+    "sample/22/reserialise-rounded": {
+      "from": 18
+    },
+    "sample/22/round-trip": {
+      "from": 18
+    },
+    "sample/22/stage2-export": {
+      "from": 18,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/22/stage2-import": {
+      "from": 18,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/22/validation": {
+      "from": 18
+    },
+    "sample/23/edit-isolation": {
+      "from": 21,
+      "suite": "slow"
+    },
+    "sample/23/report": {
+      "from": 21,
+      "files": [
+        "test/expected/reports/23-measurements.txt"
+      ]
+    },
+    "sample/23/reserialise": {
+      "from": 21
+    },
+    "sample/23/reserialise-rounded": {
+      "from": 21
+    },
+    "sample/23/round-trip": {
+      "from": 21
+    },
+    "sample/23/stage2-export": {
+      "from": 21,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/23/stage2-import": {
+      "from": 21,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/23/validation": {
+      "from": 21
+    },
+    "sample/24/edit-isolation": {
+      "from": 20,
+      "suite": "slow"
+    },
+    "sample/24/report": {
+      "from": 20,
+      "files": [
+        "test/expected/reports/24-images.txt"
+      ]
+    },
+    "sample/24/reserialise": {
+      "from": 20
+    },
+    "sample/24/reserialise-rounded": {
+      "from": 20
+    },
+    "sample/24/round-trip": {
+      "from": 20
+    },
+    "sample/24/stage2-export": {
+      "from": 20,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/24/stage2-import": {
+      "from": 20,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/24/validation": {
+      "from": 20
+    },
+    "sample/25/edit-isolation": {
+      "from": 19,
+      "suite": "slow"
+    },
+    "sample/25/report": {
+      "from": 19,
+      "files": [
+        "test/expected/reports/25-compass-scale-origin.txt"
+      ]
+    },
+    "sample/25/reserialise": {
+      "from": 19
+    },
+    "sample/25/reserialise-rounded": {
+      "from": 19
+    },
+    "sample/25/round-trip": {
+      "from": 19
+    },
+    "sample/25/stage2-export": {
+      "from": 19,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/25/stage2-import": {
+      "from": 19,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/25/validation": {
+      "from": 19
+    },
+    "sample/26/edit-isolation": {
+      "from": 18,
+      "suite": "slow"
+    },
+    "sample/26/report": {
+      "from": 18,
+      "files": [
+        "test/expected/reports/26-drawing-order.txt"
+      ]
+    },
+    "sample/26/reserialise": {
+      "from": 18
+    },
+    "sample/26/reserialise-rounded": {
+      "from": 18
+    },
+    "sample/26/round-trip": {
+      "from": 18
+    },
+    "sample/26/stacking": {
+      "from": 18,
+      "min": 1,
+      "files": [
+        "test/expected/stacking.json"
+      ]
+    },
+    "sample/26/stage2-export": {
+      "from": 18,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/26/stage2-import": {
+      "from": 18,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/26/validation": {
+      "from": 18
+    },
+    "sample/27/edit-isolation": {
+      "from": 19,
+      "suite": "slow"
+    },
+    "sample/27/report": {
+      "from": 19,
+      "files": [
+        "test/expected/reports/27-basic-garden.txt"
+      ]
+    },
+    "sample/27/reserialise": {
+      "from": 19
+    },
+    "sample/27/reserialise-rounded": {
+      "from": 19
+    },
+    "sample/27/round-trip": {
+      "from": 19
+    },
+    "sample/27/stage2-export": {
+      "from": 19,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/27/stage2-import": {
+      "from": 19,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/27/validation": {
+      "from": 19
+    },
+    "sample/28/edit-isolation": {
+      "from": 16,
+      "suite": "slow"
+    },
+    "sample/28/report": {
+      "from": 16,
+      "files": [
+        "test/expected/reports/28-basic-shed-base-imperial.txt"
+      ]
+    },
+    "sample/28/reserialise": {
+      "from": 16
+    },
+    "sample/28/reserialise-rounded": {
+      "from": 16
+    },
+    "sample/28/round-trip": {
+      "from": 16
+    },
+    "sample/28/stage2-export": {
+      "from": 16,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/28/stage2-import": {
+      "from": 16,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/28/validation": {
+      "from": 16
+    },
+    "sample/29/core-values": {
+      "from": 11,
+      "files": [
+        "test/expected/core-values/29.json"
+      ],
+      "min": 1
+    },
+    "sample/29/edit-isolation": {
+      "from": 13,
+      "suite": "slow"
+    },
+    "sample/29/primary-dimension": {
+      "from": 11
+    },
+    "sample/29/primary-dimension-deleted": {
+      "from": 11
+    },
+    "sample/29/reimport-report": {
+      "from": 11
+    },
+    "sample/29/rename": {
+      "from": 11
+    },
+    "sample/29/report": {
+      "from": 11,
+      "files": [
+        "test/expected/reports/29-gallery-small-ground-floor-plan.txt"
+      ]
+    },
+    "sample/29/reserialise": {
+      "from": 11
+    },
+    "sample/29/reserialise-rounded": {
+      "from": 11
+    },
+    "sample/29/round-trip": {
+      "from": 11
+    },
+    "sample/29/rounding-changed": {
+      "from": 11,
+      "min": 1
+    },
+    "sample/29/stacking": {
+      "from": 11,
+      "min": 1,
+      "files": [
+        "test/expected/stacking.json"
+      ]
+    },
+    "sample/29/stage2-export": {
+      "from": 11,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/29/stage2-import": {
+      "from": 13,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/29/validation": {
+      "from": 11
+    },
+    "sample/29/worktop-recolour": {
+      "from": 11
+    },
+    "sample/29/zero-tolerance": {
+      "from": 11
+    },
+    "sample/30/edit-isolation": {
+      "from": 20,
+      "suite": "slow"
+    },
+    "sample/30/report": {
+      "from": 20,
+      "files": [
+        "test/expected/reports/30-gallery-large-ground-floor-plan.txt"
+      ]
+    },
+    "sample/30/reserialise": {
+      "from": 20
+    },
+    "sample/30/reserialise-rounded": {
+      "from": 20
+    },
+    "sample/30/round-trip": {
+      "from": 20
+    },
+    "sample/30/rounding-changed": {
+      "from": 20,
+      "min": 1
+    },
+    "sample/30/stage2-export": {
+      "from": 20,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/30/stage2-import": {
+      "from": 20,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/30/validation": {
+      "from": 20
+    },
+    "sample/31/edit-isolation": {
+      "from": 19,
+      "suite": "slow"
+    },
+    "sample/31/report": {
+      "from": 19,
+      "files": [
+        "test/expected/reports/31-one-bedroom-flat.txt"
+      ]
+    },
+    "sample/31/reserialise": {
+      "from": 19
+    },
+    "sample/31/reserialise-rounded": {
+      "from": 19
+    },
+    "sample/31/round-trip": {
+      "from": 19
+    },
+    "sample/31/stacking": {
+      "from": 19,
+      "min": 1,
+      "files": [
+        "test/expected/stacking.json"
+      ]
+    },
+    "sample/31/stage2-export": {
+      "from": 19,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/31/stage2-import": {
+      "from": 19,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/31/validation": {
+      "from": 19
+    },
+    "sample/32/core-values": {
+      "from": 10,
+      "files": [
+        "test/expected/core-values/32.json"
+      ],
+      "min": 1
+    },
+    "sample/32/edit-isolation": {
+      "from": 13,
+      "suite": "slow"
+    },
+    "sample/32/report": {
+      "from": 10,
+      "files": [
+        "test/expected/reports/32-two-storey-house.txt"
+      ]
+    },
+    "sample/32/reserialise": {
+      "from": 10
+    },
+    "sample/32/reserialise-rounded": {
+      "from": 10
+    },
+    "sample/32/round-trip": {
+      "from": 10
+    },
+    "sample/32/rounding-changed": {
+      "from": 10,
+      "min": 1
+    },
+    "sample/32/stacking": {
+      "from": 11,
+      "min": 1,
+      "files": [
+        "test/expected/stacking.json"
+      ]
+    },
+    "sample/32/stage2-export": {
+      "from": 10,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/32/stage2-import": {
+      "from": 13,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/32/validation": {
+      "from": 10
+    },
+    "sample/33/edit-isolation": {
+      "from": 19,
+      "suite": "slow"
+    },
+    "sample/33/report": {
+      "from": 19,
+      "files": [
+        "test/expected/reports/33-basic-allotment.txt"
+      ]
+    },
+    "sample/33/reserialise": {
+      "from": 19
+    },
+    "sample/33/reserialise-rounded": {
+      "from": 19
+    },
+    "sample/33/round-trip": {
+      "from": 19
+    },
+    "sample/33/stage2-export": {
+      "from": 19,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/33/stage2-import": {
+      "from": 19,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/33/validation": {
+      "from": 19
+    },
+    "sample/34/core-values": {
+      "from": 5,
+      "files": [
+        "test/expected/core-values/34.json"
+      ]
+    },
+    "sample/34/description-added": {
+      "from": 4
+    },
+    "sample/34/rename": {
+      "from": 4
+    },
+    "sample/34/report": {
+      "from": 5,
+      "files": [
+        "test/expected/reports/34-empty-floorplan.txt"
+      ]
+    },
+    "sample/34/reserialise": {
+      "from": 4
+    },
+    "sample/34/reserialise-rounded": {
+      "from": 4
+    },
+    "sample/34/round-trip": {
+      "from": 4
+    },
+    "sample/34/stage2-export": {
+      "from": 6,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/34/stage2-import": {
+      "from": 13,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/34/validation": {
+      "from": 4
+    },
+    "sample/35/core-values": {
+      "from": 5,
+      "files": [
+        "test/expected/core-values/35.json"
+      ]
+    },
+    "sample/35/rename": {
+      "from": 4
+    },
+    "sample/35/report": {
+      "from": 5,
+      "files": [
+        "test/expected/reports/35-empty-basic.txt"
+      ]
+    },
+    "sample/35/reserialise": {
+      "from": 4
+    },
+    "sample/35/reserialise-rounded": {
+      "from": 4
+    },
+    "sample/35/round-trip": {
+      "from": 4
+    },
+    "sample/35/stage2-export": {
+      "from": 6,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/35/stage2-import": {
+      "from": 13,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/35/validation": {
+      "from": 4
+    },
+    "sample/36/core-values": {
+      "from": 11,
+      "files": [
+        "test/expected/core-values/36.json"
+      ],
+      "min": 1
+    },
+    "sample/36/edit-isolation": {
+      "from": 13,
+      "suite": "slow"
+    },
+    "sample/36/report": {
+      "from": 11,
+      "files": [
+        "test/expected/reports/36-old-format-v0-small-ground-floor-plan.txt"
+      ]
+    },
+    "sample/36/reserialise": {
+      "from": 11
+    },
+    "sample/36/reserialise-rounded": {
+      "from": 11
+    },
+    "sample/36/round-trip": {
+      "from": 11
+    },
+    "sample/36/stacking": {
+      "from": 11,
+      "min": 1,
+      "files": [
+        "test/expected/stacking.json"
+      ]
+    },
+    "sample/36/stage2-export": {
+      "from": 11,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/36/stage2-import": {
+      "from": 13,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/36/validation": {
+      "from": 11
+    },
+    "sample/37/edit-isolation": {
+      "from": 20,
+      "suite": "slow"
+    },
+    "sample/37/report": {
+      "from": 20,
+      "files": [
+        "test/expected/reports/37-old-format-v2-large-ground-floor-plan.txt"
+      ]
+    },
+    "sample/37/reserialise": {
+      "from": 20
+    },
+    "sample/37/reserialise-rounded": {
+      "from": 20
+    },
+    "sample/37/round-trip": {
+      "from": 20
+    },
+    "sample/37/stage2-export": {
+      "from": 20,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/37/stage2-import": {
+      "from": 20,
+      "files": [
+        "test/expected/stage2-differences.json"
+      ]
+    },
+    "sample/37/validation": {
+      "from": 20
+    },
+    "sample/38/core-values": {
+      "from": 10,
+      "files": [
+        "test/expected/core-values/38.json"
+      ],
+      "min": 1
+    },
+    "sample/38/edit-isolation": {
+      "from": 13,
+      "suite": "slow"
+    },
+    "sample/38/loads": {
+      "from": 4
+    },
+    "sample/38/one-stair": {
+      "from": 10
+    },
+    "sample/38/report": {
+      "from": 10,
+      "files": [
+        "test/expected/reports/38-l-stair-parts.txt"
+      ]
+    },
+    "sample/38/reserialise": {
+      "from": 10
+    },
+    "sample/38/reserialise-rounded": {
+      "from": 10
+    },
+    "sample/38/round-trip": {
+      "from": 10
+    },
+    "sample/38/validation": {
+      "from": 10
+    },
+    "stacking/same-colour-different-width": {
+      "from": 11
+    },
+    "sweep/01": {
+      "from": 6
+    },
+    "sweep/02": {
+      "from": 6
+    },
+    "sweep/03": {
+      "from": 6
+    },
+    "sweep/04": {
+      "from": 6
+    },
+    "sweep/05": {
+      "from": 6
+    },
+    "sweep/06": {
+      "from": 6
+    },
+    "sweep/07": {
+      "from": 6
+    },
+    "sweep/08": {
+      "from": 6
+    },
+    "sweep/09": {
+      "from": 6
+    },
+    "sweep/10": {
+      "from": 6
+    },
+    "sweep/11": {
+      "from": 6
+    },
+    "sweep/12": {
+      "from": 6
+    },
+    "sweep/13": {
+      "from": 6
+    },
+    "sweep/14": {
+      "from": 6
+    },
+    "sweep/15": {
+      "from": 6
+    },
+    "sweep/16": {
+      "from": 6
+    },
+    "sweep/17": {
+      "from": 6
+    },
+    "sweep/18": {
+      "from": 6
+    },
+    "sweep/19": {
+      "from": 16
+    },
+    "sweep/20": {
+      "from": 17
+    },
+    "sweep/21": {
+      "from": 6
+    },
+    "sweep/22": {
+      "from": 6
+    },
+    "sweep/23": {
+      "from": 6
+    },
+    "sweep/24": {
+      "from": 6
+    },
+    "sweep/25": {
+      "from": 6
+    },
+    "sweep/26": {
+      "from": 6
+    },
+    "sweep/27": {
+      "from": 6
+    },
+    "sweep/28": {
+      "from": 6
+    },
+    "sweep/29": {
+      "from": 6
+    },
+    "sweep/30": {
+      "from": 6
+    },
+    "sweep/31": {
+      "from": 6
+    },
+    "sweep/32": {
+      "from": 6
+    },
+    "sweep/33": {
+      "from": 6
+    },
+    "sweep/36": {
+      "from": 6
+    },
+    "sweep/37": {
+      "from": 6
+    },
+    "sweep/38": {
+      "from": 6
+    },
+    "sweep/planted-key": {
+      "from": 6
+    },
+    "texts/attached-derived-position": {
+      "from": 9
+    },
+    "texts/attached-item-moved": {
+      "from": 9
+    },
+    "tokens/units/cm": {
+      "from": 9
+    },
+    "tokens/units/ft": {
+      "from": 9
+    },
+    "tokens/units/in": {
+      "from": 9
+    },
+    "tokens/units/m": {
+      "from": 9
+    },
+    "tokens/units/mm": {
+      "from": 9
+    },
+    "tolerance/mitre-fallback/both-square": {
+      "from": 6
+    },
+    "tolerance/mitre-fallback/one-square": {
+      "from": 6
+    },
+    "tolerance/overlap/inside": {
+      "from": 11
+    },
+    "tolerance/overlap/outside": {
+      "from": 11
+    },
+    "tolerance/p20/inside": {
+      "from": 6
+    },
+    "tolerance/p20/outside": {
+      "from": 6
+    },
+    "tolerance/riser-equality/outside": {
+      "from": 10
+    },
+    "tolerance/stair-chaining/inside": {
+      "from": 10
+    },
+    "tolerance/stair-chaining/outside": {
+      "from": 10
+    },
+    "tolerance/stair-pattern/inside": {
+      "from": 10
+    },
+    "tolerance/stair-pattern/outside": {
+      "from": 10
+    },
+    "tolerance/worktop-run/inside": {
+      "from": 8
+    },
+    "tolerance/worktop-run/outside": {
+      "from": 8
+    },
+    "types/current": {
+      "from": 2
+    },
+    "types/named-properties": {
+      "from": 2
+    },
+    "util/jcs/rfc8785-examples": {
+      "from": 3
+    },
+    "util/pointer/rfc6901-escaping": {
+      "from": 3
+    },
+    "util/round/exact-trig-90": {
+      "from": 3
+    },
+    "we/1/core": {
+      "from": 7
+    },
+    "we/1/export-fingerprints": {
+      "from": 7,
+      "files": [
+        "test/expected/fingerprints.json"
+      ]
+    },
+    "we/1/fingerprints": {
+      "from": 3,
+      "files": [
+        "test/expected/fingerprints.json"
+      ]
+    },
+    "we/1/report": {
+      "from": 7
+    },
+    "we/1/residues": {
+      "from": 7
+    },
+    "we/2/fingerprint": {
+      "from": 10,
+      "files": [
+        "test/expected/fingerprints.json"
+      ]
+    }
+  },
+  "inputs": {
+    "llm-cc-beverley-hills-8-61": {
+      "path": "test/fixtures/llm/llm-cc-beverley-hills-8-61.ofp.json",
+      "source": "cc-beverley-hills-8-61",
+      "imageSha256": "232035b2fdb6b02617c2c22a170a2c79ae06478ab21f289b4ae1657a5c763ebb"
+    },
+    "llm-cc0-30by35-home-plan": {
+      "path": "test/fixtures/llm/llm-cc0-30by35-home-plan.ofp.json",
+      "source": "cc0-30by35-home-plan",
+      "imageSha256": "b2fc9e847995f3631282a8d519081c985300a400e27a1c1af3385da0ee7d840d"
+    },
+    "llm-cc0-gosschalk-house-sketch": {
+      "path": "test/fixtures/llm/llm-cc0-gosschalk-house-sketch.ofp.json",
+      "source": "cc0-gosschalk-house-sketch",
+      "imageSha256": "c67ac64aee48e461b72fc521b655829f0e745996cd2b1b1c4f3166f40fd99c4c"
+    },
+    "llm-pd-sample-floorplan": {
+      "path": "test/fixtures/llm/llm-pd-sample-floorplan.ofp.json",
+      "source": "pd-sample-floorplan",
+      "imageSha256": "917a5753feceb65f8401381894bfb0809bd43194879002d2aa2acb74ee80df08"
+    },
+    "llm-cc-tva-rum-och-kok-1970": {
+      "path": "test/fixtures/llm/llm-cc-tva-rum-och-kok-1970.ofp.json",
+      "source": "cc-tva-rum-och-kok-1970",
+      "imageSha256": "f97d8f188bcced8f0a240a7f643e5c57ab66ace63ba644397e3585d2fa9ab138"
+    },
+    "llm-own-sketch-2": {
+      "path": "test/fixtures/llm/llm-own-sketch-2.ofp.json",
+      "source": "own-sketch-2",
+      "imageSha256": "fc2192d0beab010d919ae10f5c52aed5f08e24e57adfaaa8a617472ca1c73e8b"
+    }
+  },
+  "phaseC": [
+    "sample/{05,11,12,14,16,18,19,20,21,22,23,24,25,26,27,28,30,31,33,37}/*",
+    "sweep/{19,20}",
+    "we/{3,4,6}/*",
+    "import/ofp-example-04/*",
+    "import/stage2-{05,11,14,18,19,20,21,22,23,24,25,26,27,28,30,31,33,37}/*",
+    "forward/{door-on-plain-line,bow-tie-chain,two-line-loop,image-no-image-id,v1-circle-no-outline-position,plain-lines-head-to-head}/*",
+    "bundle/*",
+    "package/*",
+    "control-a/sample-24",
+    "import/r25-sample-09-unstripped/assets-name",
+    "import/file-residue-opening-plain-line/*",
+    "import/stage2-16/compare"
+  ]
+}

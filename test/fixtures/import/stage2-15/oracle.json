@@ -1,0 +1,117 @@
+{
+  "repairs": [],
+  "dropped": [],
+  "values": {
+    "p-TXTazdpZFU": {
+      "/x": -3,
+      "/y": 2.5
+    },
+    "p-BrJeTQEchl": {
+      "/x": 3,
+      "/y": 2.5
+    },
+    "p-TNTWEUBeun": {
+      "/x": 3,
+      "/y": -2.5
+    },
+    "p-Whs4gTERQ8": {
+      "/x": -3,
+      "/y": -2.5
+    },
+    "l-7CiMW7X8ML": {
+      "/start": "p-TXTazdpZFU",
+      "/end": "p-BrJeTQEchl"
+    },
+    "l-E2Mi5wZLkK": {
+      "/start": "p-BrJeTQEchl",
+      "/end": "p-TNTWEUBeun"
+    },
+    "l-FoKhS4JUWp": {
+      "/start": "p-Whs4gTERQ8",
+      "/end": "p-TXTazdpZFU"
+    },
+    "l-VY1XVPXn7p": {
+      "/start": "p-TNTWEUBeun",
+      "/end": "p-Whs4gTERQ8"
+    },
+    "i-cs6Sm-7z-M": {
+      "/itemType": "kitchenCabinet",
+      "/x": -0.5,
+      "/y": -0.5
+    },
+    "i-YhOaObBXP2": {
+      "/itemType": "kitchenSink",
+      "/x": -1.4,
+      "/y": 2.2
+    },
+    "i-D2vlpLvrzk": {
+      "/itemType": "kitchenCabinet",
+      "/x": -2.7,
+      "/y": 2.2
+    },
+    "i-D3frsOvNM8": {
+      "/itemType": "dishwasher",
+      "/x": -0.7,
+      "/y": 2.2
+    },
+    "i-Dxda5GVMki": {
+      "/itemType": "oven",
+      "/x": 0.5,
+      "/y": 2.2
+    },
+    "i-I0YQHMIZEa": {
+      "/itemType": "stovetop",
+      "/x": -0.1,
+      "/y": 2.2
+    },
+    "i-UwBCbD7Q2B": {
+      "/itemType": "tumbleDryer",
+      "/x": 2.7,
+      "/y": -1.5
+    },
+    "i-fGgH_IZzkq": {
+      "/itemType": "kitchenCabinet",
+      "/x": 1.1,
+      "/y": 2.2
+    },
+    "i-m6JOOf46tg": {
+      "/itemType": "fridgeFreezer",
+      "/x": 1.7,
+      "/y": 2.2
+    },
+    "i-mGziGgYzxs": {
+      "/itemType": "kitchenCabinet",
+      "/x": -2.1,
+      "/y": 2.2
+    },
+    "i-ooGNEIlNEt": {
+      "/itemType": "wallCabinet",
+      "/x": -2.4,
+      "/y": 2.35
+    },
+    "i-qRLPKeTAQ-": {
+      "/itemType": "extractorHood",
+      "/x": -0.1,
+      "/y": 2.2
+    },
+    "i-sNJTmW_ivy": {
+      "/itemType": "washingMachine",
+      "/x": 2.7,
+      "/y": -2.2
+    },
+    "i-GAKVqZA4Nz": {
+      "/itemType": "wallCabinet",
+      "/x": 1.6,
+      "/y": 2.35
+    }
+  },
+  "move": [
+    0,
+    0
+  ],
+  "canvas": [
+    8,
+    7
+  ],
+  "report": "Canvas taken from the file's view-drawing-area view\n\nRepaired\n  Nothing.\n\nLost\n  The view-drawing-area view's id and other properties (name)\n  The file's metadata other than its name and description (generator)\n\nChanged to fit SimpleDraw\n  5 kitchen units with no worktop in the file, given SimpleDraw's worktop\n      i-D2vlpLvrzk\n      i-mGziGgYzxs\n      i-YhOaObBXP2\n      i-fGgH_IZzkq\n      i-cs6Sm-7z-M\n  3 elements drawn in a different order where they overlap\n      i-D2vlpLvrzk\n      i-mGziGgYzxs\n      i-ooGNEIlNEt\n"
+}

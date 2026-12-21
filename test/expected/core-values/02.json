@@ -1,0 +1,52 @@
+{
+  "elements": {
+    "l-0LKUYg_dwO": {
+      "/start": [
+        -3,
+        3
+      ],
+      "/end": [
+        3,
+        3
+      ],
+      "/leftWidth": 0.3,
+      "/rightWidth": 0
+    },
+    "l-QIqASRaNze": {
+      "/start": [
+        3,
+        3
+      ],
+      "/end": [
+        3,
+        -2
+      ],
+      "/leftWidth": 0.3,
+      "/rightWidth": 0
+    },
+    "l-f9Mh6nAopZ": {
+      "/start": [
+        3,
+        -2
+      ],
+      "/end": [
+        -3,
+        -2
+      ],
+      "/leftWidth": 0.3,
+      "/rightWidth": 0
+    },
+    "l-ksF7FPdzT3": {
+      "/start": [
+        -3,
+        -2
+      ],
+      "/end": [
+        -3,
+        3
+      ],
+      "/leftWidth": 0.3,
+      "/rightWidth": 0
+    }
+  }
+}

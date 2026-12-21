@@ -1,0 +1,1154 @@
+{
+  "openfloorplan": "0.0.1",
+  "metadata": {
+    "name": "Small Floor Plan"
+  },
+  "displayUnits": "m",
+  "dimensions": [
+    {
+      "id": "l-zGSw2PT_qV.primary",
+      "derived": {
+        "from": [
+          -0.65,
+          -0.05
+        ],
+        "to": [
+          4,
+          -0.05
+        ]
+      },
+      "extensions": {
+        "simpledraw": {
+          "fp": "967ba6986936cd7c",
+          "set": {
+            "/l-zGSw2PT_qV/showPrimaryMeasurement": "length"
+          },
+          "unset": [
+            "/l-zGSw2PT_qV/showPrimaryLength",
+            "/l-zGSw2PT_qV/primaryLengthOffset"
+          ]
+        }
+      },
+      "offset": -0.2,
+      "of": {
+        "element": "l-zGSw2PT_qV",
+        "edge": "right"
+      }
+    }
+  ],
+  "walls": [
+    {
+      "id": "l-t3zdwjc5Kr",
+      "extensions": {
+        "simpledraw": {
+          "fp": "91eb9731fa729703",
+          "ids": [
+            "p-s5Nz68nbWQ",
+            "p-Oo_ZgCRDhf"
+          ]
+        }
+      },
+      "start": [
+        -4,
+        4.2
+      ],
+      "end": [
+        4,
+        4.2
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0
+    },
+    {
+      "id": "l-TBGDOlDF3y",
+      "extensions": {
+        "simpledraw": {
+          "fp": "a89d3ad2cb5897cb",
+          "ids": [
+            "p-Oo_ZgCRDhf",
+            "p-q3pU72HXvA"
+          ]
+        }
+      },
+      "start": [
+        4,
+        4.2
+      ],
+      "end": [
+        4,
+        -3.8
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0,
+      "connections": [
+        {
+          "at": "start",
+          "to": "l-t3zdwjc5Kr",
+          "toEnd": "end"
+        }
+      ]
+    },
+    {
+      "id": "l-SfK9v_U9Z0",
+      "extensions": {
+        "simpledraw": {
+          "fp": "c8319aa3748d497e",
+          "ids": [
+            "p-q3pU72HXvA",
+            "p-REHDdo1aBU"
+          ]
+        }
+      },
+      "start": [
+        4,
+        -3.8
+      ],
+      "end": [
+        -4,
+        -3.8
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0,
+      "connections": [
+        {
+          "at": "start",
+          "to": "l-TBGDOlDF3y",
+          "toEnd": "end"
+        }
+      ]
+    },
+    {
+      "id": "l-p53mdckU9V",
+      "extensions": {
+        "simpledraw": {
+          "fp": "2a698dba077f1b1f",
+          "ids": [
+            "p-REHDdo1aBU",
+            "p-s5Nz68nbWQ"
+          ]
+        }
+      },
+      "start": [
+        -4,
+        -3.8
+      ],
+      "end": [
+        -4,
+        4.2
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0,
+      "connections": [
+        {
+          "at": "start",
+          "to": "l-SfK9v_U9Z0",
+          "toEnd": "end"
+        },
+        {
+          "at": "end",
+          "to": "l-t3zdwjc5Kr",
+          "toEnd": "start"
+        }
+      ]
+    },
+    {
+      "id": "l-N0HK0jzgL0",
+      "extensions": {
+        "simpledraw": {
+          "fp": "34f8a0d15f069a97",
+          "ids": [
+            "p-UE-eoziVuF",
+            "p-0OScMMhXWB"
+          ]
+        }
+      },
+      "start": [
+        -0.7000000000000002,
+        4.3
+      ],
+      "end": [
+        -0.7000000000000002,
+        0
+      ],
+      "leftWidth": 0.05,
+      "rightWidth": 0.05,
+      "connections": [
+        {
+          "at": "start",
+          "to": "l-t3zdwjc5Kr"
+        }
+      ]
+    },
+    {
+      "id": "l-zGSw2PT_qV",
+      "extensions": {
+        "simpledraw": {
+          "fp": "6aaaf5508bb7ce0e",
+          "ids": [
+            "p-25RvmCziRO",
+            "p-hUCYAOJpaE"
+          ]
+        }
+      },
+      "start": [
+        -0.7000000000000002,
+        0
+      ],
+      "end": [
+        4.1,
+        0
+      ],
+      "leftWidth": 0.05,
+      "rightWidth": 0.05,
+      "connections": [
+        {
+          "at": "start",
+          "to": "l-E23uHDfVhW"
+        },
+        {
+          "at": "end",
+          "to": "l-TBGDOlDF3y"
+        }
+      ]
+    },
+    {
+      "id": "l-E23uHDfVhW",
+      "extensions": {
+        "simpledraw": {
+          "fp": "2f80fa1211ab2d4d",
+          "ids": [
+            "p-UUnhPAyeht",
+            "p-NLN1gshjbc"
+          ]
+        }
+      },
+      "start": [
+        -0.7000000000000002,
+        0.09999999999999964
+      ],
+      "end": [
+        -0.7000000000000002,
+        -3.8999999999999995
+      ],
+      "leftWidth": 0.05,
+      "rightWidth": 0.05,
+      "connections": [
+        {
+          "at": "end",
+          "to": "l-SfK9v_U9Z0"
+        }
+      ]
+    },
+    {
+      "id": "l-fvSo_UOGi2",
+      "extensions": {
+        "simpledraw": {
+          "fp": "eb48a5139ecb2193",
+          "ids": [
+            "p-O4A5vss27o",
+            "p-LeMfprZDl8"
+          ]
+        }
+      },
+      "start": [
+        -4,
+        0
+      ],
+      "end": [
+        -1.6999999999999997,
+        0
+      ],
+      "leftWidth": 0.05,
+      "rightWidth": 0.05,
+      "connections": [
+        {
+          "at": "start",
+          "to": "l-p53mdckU9V"
+        }
+      ]
+    },
+    {
+      "id": "l-hG112xECXD",
+      "extensions": {
+        "simpledraw": {
+          "fp": "86023769004f66da",
+          "ids": [
+            "p-d3Bb7HQirP",
+            "p-u1lFc7WkM2"
+          ]
+        }
+      },
+      "start": [
+        -1.6999999999999997,
+        0
+      ],
+      "end": [
+        -1.6999999999999997,
+        -1.1000000000000005
+      ],
+      "leftWidth": 0.05,
+      "rightWidth": 0.05,
+      "connections": [
+        {
+          "at": "start",
+          "to": "l-fvSo_UOGi2",
+          "toEnd": "end"
+        }
+      ]
+    },
+    {
+      "id": "l--TPOOenk7V",
+      "extensions": {
+        "simpledraw": {
+          "fp": "ec833d3f5418e66c",
+          "ids": [
+            "p-1PbjFXG43n",
+            "p-ORWBFT03SD"
+          ]
+        }
+      },
+      "start": [
+        -1.6999999999999997,
+        -1.1000000000000005
+      ],
+      "end": [
+        -0.7000000000000002,
+        -1.1000000000000005
+      ],
+      "leftWidth": 0.05,
+      "rightWidth": 0.05,
+      "connections": [
+        {
+          "at": "end",
+          "to": "l-E23uHDfVhW"
+        }
+      ]
+    },
+    {
+      "id": "l-9-_SObm6HJ",
+      "extensions": {
+        "simpledraw": {
+          "fp": "b322ff4a2280f523",
+          "ids": [
+            "p-u1lFc7WkM2",
+            "p-XhD-7nW5DJ"
+          ]
+        }
+      },
+      "start": [
+        -1.6999999999999997,
+        -1.1000000000000005
+      ],
+      "end": [
+        -4,
+        -1.1000000000000005
+      ],
+      "leftWidth": 0.05,
+      "rightWidth": 0.05,
+      "connections": [
+        {
+          "at": "start",
+          "to": "l-hG112xECXD",
+          "toEnd": "end"
+        },
+        {
+          "at": "end",
+          "to": "l-p53mdckU9V"
+        }
+      ]
+    }
+  ],
+  "openings": [
+    {
+      "id": "li-7DdVWxCi96",
+      "extensions": {
+        "simpledraw": {
+          "fp": "89fd735d2324e02a",
+          "unset": [
+            "/li-7DdVWxCi96/itemAttributes/offset"
+          ]
+        }
+      },
+      "wall": "l-t3zdwjc5Kr",
+      "kind": "door",
+      "position": 1.5594245505392665,
+      "width": 0.76,
+      "inset": 0,
+      "insetFace": "right",
+      "hingeEnd": "start",
+      "swingSide": "right",
+      "openAngle": 90
+    },
+    {
+      "id": "li-u8tnDwYaV5",
+      "extensions": {
+        "simpledraw": {
+          "fp": "386af310fd833390",
+          "unset": [
+            "/li-u8tnDwYaV5/itemAttributes/offset"
+          ]
+        }
+      },
+      "wall": "l--TPOOenk7V",
+      "kind": "door",
+      "position": 0.4968286488672389,
+      "width": 0.76,
+      "inset": 0,
+      "insetFace": "right",
+      "hingeEnd": "start",
+      "swingSide": "right",
+      "openAngle": 90
+    },
+    {
+      "id": "li-pFmmsdU8Ji",
+      "extensions": {
+        "simpledraw": {
+          "fp": "7ab1d244c52a9696",
+          "unset": [
+            "/li-pFmmsdU8Ji/itemAttributes/offset"
+          ]
+        }
+      },
+      "wall": "l-E23uHDfVhW",
+      "kind": "door",
+      "position": 0.6566587361554334,
+      "width": 0.76,
+      "inset": 0,
+      "insetFace": "left",
+      "hingeEnd": "start",
+      "swingSide": "left",
+      "openAngle": 90
+    },
+    {
+      "id": "li-D07TM_ODWF",
+      "extensions": {
+        "simpledraw": {
+          "fp": "da1428298ef89e9f",
+          "unset": [
+            "/li-D07TM_ODWF/itemAttributes/offset"
+          ]
+        }
+      },
+      "wall": "l-N0HK0jzgL0",
+      "kind": "door",
+      "position": 2.1088937531036116,
+      "width": 0.76,
+      "inset": 0,
+      "insetFace": "left",
+      "hingeEnd": "start",
+      "swingSide": "left",
+      "openAngle": 90
+    },
+    {
+      "id": "li-7w5uHVqBxt",
+      "extensions": {
+        "simpledraw": {
+          "fp": "dc18a6aaacca7f4c",
+          "set": {
+            "/li-7w5uHVqBxt/itemAttributes/width": 1
+          }
+        }
+      },
+      "wall": "l-p53mdckU9V",
+      "kind": "window",
+      "anchor": "end",
+      "position": 0.6077155829381127,
+      "width": 0.8,
+      "sillHeight": 0.8,
+      "inset": 0.15,
+      "insetFace": "left"
+    },
+    {
+      "id": "li-Bb02rUCUEG",
+      "extensions": {
+        "simpledraw": {
+          "fp": "5b9550418c661b07",
+          "set": {
+            "/li-Bb02rUCUEG/itemAttributes/width": 1
+          }
+        }
+      },
+      "wall": "l-t3zdwjc5Kr",
+      "kind": "window",
+      "anchor": "end",
+      "position": 2.3280265344295294,
+      "width": 2.5,
+      "sillHeight": 0.8,
+      "inset": 0.15,
+      "insetFace": "left",
+      "leaves": 3
+    },
+    {
+      "id": "li-kvxS0bo-3j",
+      "extensions": {
+        "simpledraw": {
+          "fp": "127f7966e5429185",
+          "unset": [
+            "/li-kvxS0bo-3j/itemAttributes/offset"
+          ]
+        }
+      },
+      "wall": "l-hG112xECXD",
+      "kind": "door",
+      "position": 0.5416549618414709,
+      "width": 0.76,
+      "inset": 0,
+      "insetFace": "right",
+      "hingeEnd": "start",
+      "swingSide": "right",
+      "openAngle": 90
+    },
+    {
+      "id": "li-KhiIKqcKYq",
+      "extensions": {
+        "simpledraw": {
+          "fp": "4626e51db55bf424",
+          "unset": [
+            "/li-KhiIKqcKYq/itemAttributes/offset"
+          ]
+        }
+      },
+      "wall": "l-SfK9v_U9Z0",
+      "kind": "door",
+      "anchor": "end",
+      "position": 3.982101859953155,
+      "width": 0.76,
+      "inset": 0,
+      "insetFace": "left",
+      "hingeEnd": "end",
+      "swingSide": "left",
+      "openAngle": 90
+    },
+    {
+      "id": "li-0ZV2QSe15W",
+      "wall": "l-SfK9v_U9Z0",
+      "kind": "window",
+      "position": 1.5786519883704786,
+      "width": 1,
+      "sillHeight": 0.8,
+      "inset": 0.15,
+      "insetFace": "left"
+    },
+    {
+      "id": "li-aj46HVlat2",
+      "wall": "l-SfK9v_U9Z0",
+      "kind": "window",
+      "anchor": "end",
+      "position": 0.8462830873893328,
+      "width": 1,
+      "sillHeight": 0.8,
+      "inset": 0.15,
+      "insetFace": "left"
+    },
+    {
+      "id": "li-e22mrZeKQh",
+      "wall": "l-SfK9v_U9Z0",
+      "kind": "window",
+      "anchor": "end",
+      "position": 2.5180923440513236,
+      "width": 1,
+      "sillHeight": 0.8,
+      "inset": 0.15,
+      "insetFace": "left"
+    }
+  ],
+  "stairs": [
+    {
+      "id": "i-97M1AKtuvd",
+      "stacking": {
+        "band": "items"
+      },
+      "rise": 2.4,
+      "start": [
+        -3.5,
+        2.45
+      ],
+      "direction": 180,
+      "width": 1,
+      "segments": [
+        {
+          "type": "flight",
+          "risers": 12,
+          "length": 2.2917
+        },
+        {
+          "type": "landing",
+          "length": 0.2083
+        }
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "i-zR4AbOf-Wf",
+      "type": "sofa",
+      "vendor": "simpledraw",
+      "catalogId": "sofa",
+      "position": [
+        1.7000000000000002,
+        0.7000000000000002
+      ],
+      "width": 2,
+      "depth": 0.9,
+      "rotation": 180,
+      "finish": {
+        "color": "#8b4513"
+      }
+    },
+    {
+      "id": "i-zXdD_v-hwh",
+      "type": "sofa",
+      "vendor": "simpledraw",
+      "catalogId": "sofa",
+      "position": [
+        3.55,
+        2.7552169387811993
+      ],
+      "width": 2,
+      "depth": 0.9,
+      "rotation": 90,
+      "finish": {
+        "color": "#8b4513"
+      }
+    },
+    {
+      "id": "i-ZwS-EkS7nx",
+      "type": "coffeeTable",
+      "vendor": "simpledraw",
+      "catalogId": "coffeeTable",
+      "position": [
+        1.7000000000000002,
+        2.6
+      ],
+      "width": 1.2,
+      "depth": 0.8,
+      "height": 0.4,
+      "rotation": 90
+    },
+    {
+      "id": "i-Jfo4slGtpA",
+      "type": "toilet",
+      "vendor": "simpledraw",
+      "catalogId": "toilet",
+      "position": [
+        -3.7,
+        -0.5304347654880344
+      ],
+      "width": 0.4,
+      "depth": 0.6,
+      "rotation": 270,
+      "finish": {
+        "color": "#ffffff"
+      }
+    },
+    {
+      "id": "i-dXaCfDR4QA",
+      "type": "basin",
+      "vendor": "simpledraw",
+      "catalogId": "sink",
+      "position": [
+        -2.8844322001281997,
+        -0.9000000000000006
+      ],
+      "width": 0.5,
+      "depth": 0.3,
+      "height": 0.8,
+      "rotation": 180,
+      "finish": {
+        "color": "#ffffff"
+      }
+    },
+    {
+      "id": "i-1UVTBatkkT",
+      "extensions": {
+        "simpledraw": {
+          "fp": "39756b253011754d",
+          "set": {
+            "/i-1UVTBatkkT/itemAttributes/doors": 0
+          }
+        }
+      },
+      "type": "kitchenCabinet",
+      "vendor": "simpledraw",
+      "catalogId": "kitchenCabinet",
+      "position": [
+        3.7,
+        -3.499999999999999
+      ],
+      "width": 0.6,
+      "depth": 0.6,
+      "height": 0.87,
+      "rotation": 90,
+      "finish": {
+        "color": "#808080"
+      }
+    },
+    {
+      "id": "i-obzs4OtmEf",
+      "stacking": {
+        "order": 1
+      },
+      "type": "kitchenCabinet",
+      "vendor": "simpledraw",
+      "catalogId": "kitchenCabinet",
+      "position": [
+        3.7,
+        -2.8999999999999995
+      ],
+      "width": 0.6,
+      "depth": 0.6,
+      "height": 0.87,
+      "rotation": 90,
+      "finish": {
+        "color": "#808080"
+      }
+    },
+    {
+      "id": "i-RGoD5WHonB",
+      "extensions": {
+        "simpledraw": {
+          "fp": "3cc6159f3b55691d",
+          "set": {
+            "/i-RGoD5WHonB/itemAttributes/doors": 0
+          }
+        }
+      },
+      "type": "kitchenCabinet",
+      "vendor": "simpledraw",
+      "catalogId": "kitchenCabinet",
+      "position": [
+        3.1201642307710094,
+        -3.5
+      ],
+      "width": 0.6,
+      "depth": 0.6,
+      "height": 0.87,
+      "rotation": 180,
+      "finish": {
+        "color": "#808080"
+      }
+    },
+    {
+      "id": "i-OcMNQyxZ2A",
+      "type": "kitchenSink",
+      "vendor": "simpledraw",
+      "catalogId": "kitchenSink",
+      "position": [
+        2.4187301720896324,
+        -3.5
+      ],
+      "width": 0.8,
+      "depth": 0.6,
+      "height": 0.87,
+      "rotation": 180,
+      "finish": {
+        "color": "#808080"
+      }
+    },
+    {
+      "id": "i-JkZEZ00x1y",
+      "extensions": {
+        "simpledraw": {
+          "fp": "1d7afc80e13817be",
+          "set": {
+            "/i-JkZEZ00x1y/itemAttributes/chairsPerEnd": 1,
+            "/i-JkZEZ00x1y/itemAttributes/chairsPerSide": 2
+          }
+        }
+      },
+      "type": "diningTable",
+      "vendor": "simpledraw",
+      "catalogId": "table",
+      "position": [
+        1.2000000000000002,
+        -1.4000000000000004
+      ],
+      "width": 0.9,
+      "depth": 1.8,
+      "height": 0.8,
+      "rotation": 270
+    },
+    {
+      "id": "i-nrettIe8M5",
+      "extensions": {
+        "simpledraw": {
+          "fp": "7e4764984827e911",
+          "set": {
+            "/i-nrettIe8M5/itemAttributes/unitType": "drawers"
+          }
+        }
+      },
+      "type": "kitchenCabinet",
+      "vendor": "simpledraw",
+      "catalogId": "kitchenCabinet",
+      "position": [
+        1.0212143994056957,
+        -3.5
+      ],
+      "width": 0.8,
+      "depth": 0.6,
+      "height": 0.87,
+      "rotation": 180,
+      "finish": {
+        "color": "#808080"
+      }
+    },
+    {
+      "id": "i-6ViTLSnevX",
+      "type": "stovetop",
+      "vendor": "simpledraw",
+      "catalogId": "stovetop",
+      "position": [
+        1,
+        -3.500000000000001
+      ],
+      "width": 0.6,
+      "depth": 0.5,
+      "elevation": 0.9,
+      "rotation": 180
+    },
+    {
+      "id": "i-rJMPmYBWLV",
+      "extensions": {
+        "simpledraw": {
+          "fp": "ae2ad91f33e85f90",
+          "set": {
+            "/i-rJMPmYBWLV/itemAttributes/unitType": "drawers"
+          }
+        }
+      },
+      "type": "kitchenCabinet",
+      "vendor": "simpledraw",
+      "catalogId": "kitchenCabinet",
+      "position": [
+        1.7197211239980472,
+        -3.5
+      ],
+      "width": 0.6,
+      "depth": 0.6,
+      "height": 0.87,
+      "rotation": 180,
+      "mirror": true,
+      "finish": {
+        "color": "#808080"
+      }
+    },
+    {
+      "id": "i-tgC7U8oYp1",
+      "extensions": {
+        "simpledraw": {
+          "fp": "aaa17bcadc42b22b",
+          "set": {
+            "/i-tgC7U8oYp1/itemAttributes/applianceId": "icon"
+          }
+        }
+      },
+      "type": "fridgeFreezer",
+      "vendor": "simpledraw",
+      "catalogId": "fridgeFreezer",
+      "position": [
+        3.7,
+        -1.510342758817239
+      ],
+      "width": 1,
+      "depth": 0.6,
+      "height": 1.8,
+      "rotation": 90
+    },
+    {
+      "id": "i-o87UaSez6t",
+      "stacking": {
+        "order": 2
+      },
+      "type": "oven",
+      "vendor": "simpledraw",
+      "catalogId": "oven",
+      "position": [
+        3.7,
+        -2.3044995725051445
+      ],
+      "width": 0.6,
+      "depth": 0.6,
+      "height": 0.9,
+      "rotation": 90
+    },
+    {
+      "id": "i-VEMalGYo51",
+      "stacking": {
+        "order": 3
+      },
+      "type": "washingMachine",
+      "vendor": "simpledraw",
+      "catalogId": "washingMachine",
+      "position": [
+        3.7,
+        -0.34045483500096907
+      ],
+      "width": 0.6,
+      "depth": 0.6,
+      "height": 0.9,
+      "rotation": 90
+    },
+    {
+      "id": "i-ChW7vHl6Nu",
+      "stacking": {
+        "order": 4
+      },
+      "extensions": {
+        "simpledraw": {
+          "fp": "4d0ace2f01334620",
+          "set": {
+            "/i-ChW7vHl6Nu/itemAttributes/unitType": "drawers"
+          }
+        }
+      },
+      "type": "kitchenCabinet",
+      "vendor": "simpledraw",
+      "catalogId": "kitchenCabinet",
+      "position": [
+        3.7,
+        -0.825528641297586
+      ],
+      "width": 0.4,
+      "depth": 0.6,
+      "height": 0.87,
+      "rotation": 90,
+      "finish": {
+        "color": "#808080"
+      }
+    },
+    {
+      "id": "i-0VmBOsgrlx",
+      "type": "sideboard",
+      "vendor": "simpledraw",
+      "catalogId": "sideboard",
+      "position": [
+        3.75,
+        0.8838689220870788
+      ],
+      "width": 1.2,
+      "depth": 0.5,
+      "height": 0.85,
+      "rotation": 90,
+      "finish": {
+        "color": "#d3d3d3"
+      }
+    },
+    {
+      "id": "i-cb5uJFTyCQ",
+      "extensions": {
+        "simpledraw": {
+          "fp": "6f0129860003a5b5",
+          "set": {
+            "/i-cb5uJFTyCQ/itemAttributes/doors": 2,
+            "/i-cb5uJFTyCQ/itemAttributes/doorWidth": 0.5
+          }
+        }
+      },
+      "type": "cupboard",
+      "vendor": "simpledraw",
+      "catalogId": "cupboard",
+      "position": [
+        -0.4500000000000002,
+        3.4371647961002245
+      ],
+      "width": 1.2,
+      "depth": 0.4,
+      "height": 2.15,
+      "rotation": 270,
+      "mirror": true,
+      "finish": {
+        "color": "#d3d3d3"
+      }
+    },
+    {
+      "id": "i-4PxW0Gk9Z7",
+      "type": "bed",
+      "vendor": "simpledraw",
+      "catalogId": "bed",
+      "position": [
+        -3,
+        -2.478260835323895
+      ],
+      "width": 1.4,
+      "depth": 2,
+      "height": 0.6,
+      "rotation": 270,
+      "finish": {
+        "color": "#d8b589"
+      }
+    },
+    {
+      "id": "i-Sy3IXpCPIP",
+      "type": "sideTable",
+      "vendor": "simpledraw",
+      "catalogId": "sideTable",
+      "position": [
+        -3.8,
+        -1.446002770807766
+      ],
+      "width": 0.4,
+      "depth": 0.4,
+      "height": 0.5,
+      "rotation": 270,
+      "finish": {
+        "color": "#d3d3d3"
+      }
+    },
+    {
+      "id": "i-T_VP3FTd4J",
+      "type": "sideTable",
+      "vendor": "simpledraw",
+      "catalogId": "sideTable",
+      "position": [
+        -3.8,
+        -3.5105188998400254
+      ],
+      "width": 0.4,
+      "depth": 0.4,
+      "height": 0.5,
+      "rotation": 270,
+      "finish": {
+        "color": "#d3d3d3"
+      }
+    },
+    {
+      "id": "i-jNKmVQB8KD",
+      "type": "chestOfDrawers",
+      "vendor": "simpledraw",
+      "catalogId": "drawers",
+      "position": [
+        -1.0500000000000003,
+        -3.196353401943812
+      ],
+      "width": 1.2,
+      "depth": 0.6,
+      "height": 0.9,
+      "rotation": 90,
+      "finish": {
+        "color": "#d3d3d3"
+      }
+    },
+    {
+      "id": "i-D6c0JQuxAw",
+      "type": "sideboard",
+      "vendor": "simpledraw",
+      "catalogId": "sideboard",
+      "position": [
+        -1.0000000000000002,
+        3.417665918678113
+      ],
+      "width": 1.2,
+      "depth": 0.5,
+      "height": 0.85,
+      "rotation": 90,
+      "finish": {
+        "color": "#d3d3d3"
+      }
+    }
+  ],
+  "worktops": [
+    {
+      "id": "i-1UVTBatkkT.worktop",
+      "polygon": {
+        "outer": [
+          [
+            0.6212,
+            -3.8
+          ],
+          [
+            4,
+            -3.8
+          ],
+          [
+            4,
+            -2.6
+          ],
+          [
+            3.4,
+            -2.6
+          ],
+          [
+            3.4,
+            -3.2
+          ],
+          [
+            0.6212,
+            -3.2
+          ]
+        ]
+      },
+      "finish": {
+        "color": "#708090"
+      }
+    },
+    {
+      "id": "i-ChW7vHl6Nu.worktop",
+      "polygon": {
+        "outer": [
+          [
+            3.4,
+            -1.0255
+          ],
+          [
+            4,
+            -1.0255
+          ],
+          [
+            4,
+            -0.6255
+          ],
+          [
+            3.4,
+            -0.6255
+          ]
+        ]
+      },
+      "finish": {
+        "color": "#708090"
+      }
+    }
+  ],
+  "extensions": {
+    "simpledraw": {
+      "set": {
+        "/versionDescription": "Auto-save at 12:32:17 PM on 3/11/2026",
+        "/data/saved": true,
+        "/measurementSettings/minDisplayValue": 0.05,
+        "/drawingVR/enabled": true
+      },
+      "unset": [
+        "/measurementSettings/maxContextualItemGap"
+      ],
+      "order": {
+        "items": [
+          "i-97M1AKtuvd",
+          "i-zR4AbOf-Wf",
+          "i-zXdD_v-hwh",
+          "i-ZwS-EkS7nx",
+          "i-Jfo4slGtpA",
+          "i-dXaCfDR4QA",
+          "i-1UVTBatkkT",
+          "i-obzs4OtmEf",
+          "i-RGoD5WHonB",
+          "i-OcMNQyxZ2A",
+          "i-JkZEZ00x1y",
+          "i-nrettIe8M5",
+          "i-6ViTLSnevX",
+          "i-rJMPmYBWLV",
+          "i-tgC7U8oYp1",
+          "i-o87UaSez6t",
+          "i-VEMalGYo51",
+          "i-ChW7vHl6Nu",
+          "i-0VmBOsgrlx",
+          "i-cb5uJFTyCQ",
+          "i-4PxW0Gk9Z7",
+          "i-Sy3IXpCPIP",
+          "i-T_VP3FTd4J",
+          "i-jNKmVQB8KD",
+          "i-D6c0JQuxAw"
+        ]
+      }
+    }
+  }
+}

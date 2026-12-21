@@ -1,0 +1,275 @@
+{
+  "openfloorplan": "0.0.1",
+  "metadata": {
+    "name": "Wall junctions L T X"
+  },
+  "displayUnits": "m",
+  "views": [
+    {
+      "id": "simpledraw.canvas",
+      "bounds": [
+        [
+          -8,
+          -4
+        ],
+        [
+          8,
+          -4
+        ],
+        [
+          8,
+          4
+        ],
+        [
+          -8,
+          4
+        ]
+      ]
+    }
+  ],
+  "defaultView": "simpledraw.canvas",
+  "labels": [
+    {
+      "id": "t-GIHHxtsWNe",
+      "style": {
+        "fill": "#000000"
+      },
+      "text": "L junction (2 walls share a point)",
+      "size": 0.2646975528629128,
+      "position": [
+        -5.5,
+        -3
+      ],
+      "extensions": {
+        "simpledraw": {
+          "fp": "ad25f7c10b6ad586",
+          "unset": [
+            "/t-GIHHxtsWNe/fontSize"
+          ]
+        }
+      }
+    },
+    {
+      "id": "t-TymojF6vBp",
+      "style": {
+        "fill": "#000000"
+      },
+      "text": "T junction (end on another wall)",
+      "size": 0.2645469682953494,
+      "position": [
+        0,
+        -3
+      ]
+    },
+    {
+      "id": "t-qf6dCqHJ-Z",
+      "style": {
+        "fill": "#000000"
+      },
+      "text": "X junction (4 walls share a point)",
+      "size": 0.2646975528629128,
+      "position": [
+        5.5,
+        -3
+      ]
+    }
+  ],
+  "walls": [
+    {
+      "id": "l-PzabAUt0y-",
+      "extensions": {
+        "simpledraw": {
+          "fp": "e0d1bbbda92215c5",
+          "ids": [
+            "p-l3TAQhprrf",
+            "p-p6rIkNrcUr"
+          ]
+        }
+      },
+      "start": [
+        -7,
+        2
+      ],
+      "end": [
+        -4,
+        2
+      ],
+      "leftWidth": 0.05,
+      "rightWidth": 0.05
+    },
+    {
+      "id": "l-WYPVHi_sh0",
+      "extensions": {
+        "simpledraw": {
+          "fp": "57d694c88ce485c6",
+          "ids": [
+            "p-p6rIkNrcUr",
+            "p-zUeeI4WAmY"
+          ]
+        }
+      },
+      "start": [
+        -4,
+        2
+      ],
+      "end": [
+        -4,
+        -2
+      ],
+      "leftWidth": 0.05,
+      "rightWidth": 0.05,
+      "connections": [
+        {
+          "at": "start",
+          "to": "l-PzabAUt0y-",
+          "toEnd": "end"
+        }
+      ]
+    },
+    {
+      "id": "l-7UG4W_OPl_",
+      "extensions": {
+        "simpledraw": {
+          "fp": "3166ec0661dcc1f2",
+          "ids": [
+            "p-QuT0Shuhsr",
+            "p-RIxBIfdXso"
+          ]
+        }
+      },
+      "start": [
+        -2,
+        2
+      ],
+      "end": [
+        2,
+        2
+      ],
+      "leftWidth": 0.05,
+      "rightWidth": 0.05
+    },
+    {
+      "id": "l-kWbblU77nZ",
+      "extensions": {
+        "simpledraw": {
+          "fp": "112bf2aaf90a988a",
+          "ids": [
+            "p-4RCZZ7_CaY",
+            "p-K5S9t-ydq5"
+          ]
+        }
+      },
+      "start": [
+        0,
+        2
+      ],
+      "end": [
+        0,
+        -2
+      ],
+      "leftWidth": 0.05,
+      "rightWidth": 0.05,
+      "connections": [
+        {
+          "at": "start",
+          "to": "l-7UG4W_OPl_"
+        }
+      ]
+    },
+    {
+      "id": "l-S0u8h4MHO6",
+      "extensions": {
+        "simpledraw": {
+          "fp": "4bb8ad9840085dcd",
+          "ids": [
+            "p-zRU2xstM10",
+            "p-wOJFPWefEU"
+          ]
+        }
+      },
+      "start": [
+        5.5,
+        0
+      ],
+      "end": [
+        3.5,
+        0
+      ],
+      "leftWidth": 0.05,
+      "rightWidth": 0.05
+    },
+    {
+      "id": "l-o5LCQxfokH",
+      "extensions": {
+        "simpledraw": {
+          "fp": "7a6ca432cb6a3685",
+          "ids": [
+            "p-zRU2xstM10",
+            "p-zbonUHljxb"
+          ]
+        }
+      },
+      "start": [
+        5.5,
+        0
+      ],
+      "end": [
+        7.5,
+        0
+      ],
+      "leftWidth": 0.05,
+      "rightWidth": 0.05
+    },
+    {
+      "id": "l-C-yzPMq7ae",
+      "extensions": {
+        "simpledraw": {
+          "fp": "1a38b70fd5267485",
+          "ids": [
+            "p-zRU2xstM10",
+            "p-_rerhgstSQ"
+          ]
+        }
+      },
+      "start": [
+        5.5,
+        0
+      ],
+      "end": [
+        5.5,
+        2
+      ],
+      "leftWidth": 0.05,
+      "rightWidth": 0.05
+    },
+    {
+      "id": "l-DK2fUAG_zl",
+      "extensions": {
+        "simpledraw": {
+          "fp": "3992b3e93f642b24",
+          "ids": [
+            "p-zRU2xstM10",
+            "p-_yu1_pqIyW"
+          ]
+        }
+      },
+      "start": [
+        5.5,
+        0
+      ],
+      "end": [
+        5.5,
+        -2
+      ],
+      "leftWidth": 0.05,
+      "rightWidth": 0.05
+    }
+  ],
+  "extensions": {
+    "simpledraw": {
+      "set": {
+        "/exportSettings/sizeMode": "pixels"
+      }
+    }
+  }
+}

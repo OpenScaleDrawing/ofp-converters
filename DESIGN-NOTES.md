@@ -1,0 +1,1207 @@
+# Design notes
+
+Why the code is the way it is, by concept. Each section is kept to what a
+maintainer needs before changing the thing it describes.
+
+## Words used in the code
+
+- **Build step** (or just *step*): the converter is built in numbered steps, 1 to
+  15 for the first release, and `test/build-step.json` says which step the code
+  has reached. Every check names the step from which it must pass (`from`).
+- **Phase C**: the kinds of element the first release does not convert. Their
+  checks are registered with steps 16 to 22 and stay pending; `test/phase-c.json`
+  lists their id patterns.
+- **Stage 2 outputs** (`test/fixtures/stage2/`): OFP files written by an LLM from
+  the sample drawings before this converter existed. They are a second opinion
+  with known errors, compared with the converter's output in both directions.
+- **Review pass**: the review each build step's new or changed oracle and expected
+  files go through before the step is done; it writes the file's hash into
+  `test/review-status.json` (`by: "review-pass"`).
+- **Sitting**: a session in which the project owner loads files in SimpleDraw and
+  reviews the import fixtures and sample 38 by hand. Its records are written with
+  `by` set to the owner's name, and `test/sittings.json` names the commit holding
+  each sitting's records.
+
+## The test runner
+
+`npm test` runs every check registered in `test/scope.json` that is in scope
+(`from` ≤ the step in `test/build-step.json`) and not slow; `npm run test:slow`
+runs the slow ones. Suites live in `test/suites/`; each exports a function
+returning its cases, and the runner matches the cases to the registry by id.
+
+Every check has one of five outcomes:
+
+| Outcome | When |
+|---|---|
+| pass | it ran and held |
+| fail | it ran and did not hold; a suite provides a case with no registry entry; a case id is provided twice; a manifest hash differs; a baseline rule is broken; a case reported awaiting for anything but an absent external input |
+| did not run | in scope but not run: no suite provides it, it threw, it read a missing fixture, its output was not JSON, it covered fewer items than its `min`, it did not finish within its time limit; a suite file that failed to load; the process exited before the runner printed its summary |
+| awaiting input | a `needs` input from outside the build is absent, or a case names external inputs (from `test/required-inputs.json`) that are absent, which the runner verifies |
+| pending | its `from` is later than the build step |
+
+The rule behind the table: a check that did not run is never counted as passed,
+and a run in which nothing ran is itself a failure to run. Only `test:slow` with
+no slow check in scope may exit 0 having run nothing, so CI stays green before the
+slow checks exist. A case fails by throwing `CheckFailed` (or a `node:assert`
+error); any other exception means it did not run, so a crash cannot pass as a
+finding. Awaiting does not affect the exit code, so the runner accepts it only for
+an input from outside the build that really is absent; a missing fixture the build
+writes is did not run.
+
+Lines are printed as each outcome is known, and the summary line comes last. If
+the process exits before the runner prints its summary (a case called
+`process.exit`, or the event loop emptied with a case still waiting), an exit hook
+prints `DIDNOTRUN harness/runner` and a summary of its own and sets exit code 2,
+so a run cut short cannot look clean. An error no case caught (a rejected promise
+nothing awaited, a throw from a timer) is its own `FAIL harness/unhandled` line and
+makes the exit non-zero. The runner yields a few turns before its summary so such
+errors are counted in it; one that surfaces later is printed after the summary,
+which the gate then refuses. After the summary the process ends on its own, so late
+timers still fire. Each case has a time limit (two minutes, a quarter of an hour
+for slow checks), after which it did not run.
+
+Known limits, each needing deliberate code that would show in review: a case can
+still end the process without the exit hook running (`process.reallyExit`, or
+removing the hook first); a case can claim awaiting for any absent external input,
+not only its own; and the time limit cannot interrupt a case that never yields
+(a synchronous loop), which only the gate's limit on each run and CI's job limit stop.
+
+The harness tests itself: `test/suites/harness-*.ts` build throwaway registries in
+a temporary folder, break one rule each, and assert the exact outcome and exit
+code. A rule with no self-test that makes it fail is not trusted.
+
+## The check registry
+
+`test/scope.json` holds one entry per check:
+`{ from, needs?, min?, minReason?, deferred?, suite?, files? }`. `files` names the
+oracle and expected files the check compares against; the gate requires a current
+review record for each.
+
+The sample-level entries (each sample's whole-file checks, the per-kind sweep, and
+the stage 2 import fixtures) are generated by `tools/scope-from-kinds.ts` from the
+kinds each sample holds and `test/kind-steps.json`, the step at which each kind is
+converted. A sample's checks come into scope at the step that converts its last
+kind, but never before the step that builds what the check needs (its floor). The
+kind classifier, `src/simpledraw/kinds.ts`, is the one the build itself uses to
+decide which kinds it converts, so the registry and the build cannot disagree
+about a file. Everything else in the registry is written by hand.
+
+`test/scope.baseline.json` is the registry, the external inputs and the phase C
+patterns as first committed, in a commit of their own, and never edited on the
+branch. Its rules stop a check leaving scope silently: a check the baseline binds
+(baseline `from` ≤ 15) cannot be removed, cannot move later without a `deferred`
+reason, cannot lower its `min` without a `minReason`, cannot gain a `needs` and
+cannot lose a `files` path. Reasons must be complete in themselves, since the
+repo's readers cannot see where the decision was made: at least 20 letters or
+digits, and no reference to something outside the repo (a workspace path, a task
+number, a review finding id). The check is a lint; a reason is still read in review.
+
+`test/phase-c.json` lists the id patterns that belong to the next build. An entry
+has `from` ≥ 16 if and only if it matches one, so a check of this build entered
+with a later step fails at once, and a later build's check cannot be pulled in
+early.
+
+## Fixture manifests
+
+Each fixture root (`test/fixtures/<root>/`) has a `manifest.json` holding the
+SHA-256 of every file under it. A changed file fails its manifest check; a file
+added or removed without updating the manifest did not run. Manifests are
+reviewed like oracle files, so an edited input makes its manifest's review record
+stale, which the gate shows. An external input that has not arrived yet (an
+LLM-written file) makes its root's check awaiting rather than a mismatch.
+`tools/manifest.ts <root>` rewrites a manifest.
+
+The stage 2 outputs, and the one import fixture copied from them, had their
+`metadata.generator.tool` value normalised to `"llm-stage2"` when they were copied
+into this repo, because the original values named private working files. Nothing
+else in them was changed.
+
+Text fixtures are committed with LF line endings (`.gitattributes`), because the
+manifests hash bytes.
+
+## The gate
+
+`npm run gate -- --through <N>` runs both test runs as child processes and checks:
+
+1. the build step is at least N;
+2. across both runs nothing failed or did not run, and every check with `from` ≤ N
+   passed (awaiting counts as not run);
+3. no check the baseline put at or before N is now after it (a deferral within N
+   passes and is printed); 3b: no check in scope has a `min` below its baseline;
+4. every pending check is printed by step, and at the last step of this build each
+   matches a phase C pattern;
+5. every external input in scope is present, and at least `llm/files`' `min` LLM
+   files;
+6. review status (`test/review-status.json`): every `files` path in scope, the four
+   review-pass files and every manifest has a review record equal to its current
+   hash; every import fixture has a load record equal to its current
+   `expected.json` (or `refused`); sample 38 has a load record; and each record's
+   reviewer matches its path's class (the project owner for import case folders
+   and sample 38, the review pass otherwise). Records of the project owner's that
+   no sitting commit (`test/sittings.json`) holds are printed;
+7. both runs exited 0 and printed exactly one summary line, last, agreeing with
+   their check lines, and the slow run ran something and passed;
+8. the baseline has the SHA-256 pinned in `test/baseline.sha256`, the hash recorded
+   when it was reviewed; it was created on this branch and touched by exactly one
+   commit since the branch left main, and the file now has the SHA-256 it had in
+   that commit. The base is main as the remote `origin` reports it
+   (`git ls-remote`), and it must be an ancestor of `HEAD`. It is never an option
+   or a local ref, because a base someone can choose or move (`origin/main`
+   included) could put a commit that edits the baseline outside the range. The pin
+   is the anchor that holds even against a rewritten history: changing the baseline
+   then means changing the pin file too, which shows in review. If the remote
+   cannot be reached or its main has not been fetched, rule 8 did not run, and the
+   gate fails. The gate prints the pin, the base, the baseline commit and the
+   hashes.
+
+A rule that could not be checked is reported as `DIDNOTRUN`, never as a pass; the
+gate exits 1 if any rule failed, 2 if the only problems are rules that did not run.
+
+The gate is not run in CI: rule 6 changes only when the project owner reviews.
+
+## OFP's checks
+
+The converter validates OFP with OpenFloorPlan's own checks, not a copy of them.
+The `openfloorplan-spec` package (the OpenFloorPlan repository, as a git
+dependency pinned to a commit) exports them as `openfloorplan-spec/checks`:
+the schema validator, a validator for any part of the schema by JSON pointer,
+and the identity, reference and ring checks the schema cannot express.
+`src/ofp/checks.ts` wraps them: `checkOfp` for a whole file, `validateElement`
+for one element against its list's definition, `validateAt` for a property or
+sub-object that has no definition of its own (pointers are written without
+`#`). The list order, `ELEMENT_LISTS`, comes from the package, because it
+decides which of two elements with the same id is the first; the converter only
+maps each list to its definition name, and a test checks that map against the
+schema.
+
+The pin moves only by an edit to `package.json`, and every check then runs
+against the new checks. The dependency must be a commit (`#` and 40 hex
+characters), and `ofp/pin` fails unless the lock and the installed tree name
+the same commit. The `ofp` fixture manifest hashes the package's examples,
+conformance cases, schema and checks module, so a pin move that changes any of
+them fails `manifest/ofp` until the manifest is rewritten and reviewed.
+`ofp/issues/kinds` has one case for each kind of problem the checks report that
+the conformance cases do not (wrong references, levels in a file with none,
+stair loops, the three ring problems), and two of the warnings, each from a
+clean OFP example with one edit. A kind is covered through one of its sources
+only; the manifest is what guards the rest of the checks module.
+
+## Generated OFP types
+
+`src/ofp/schema-types.ts` is generated from the pinned schema by
+`npm run gen:types` (`tools/gen-types.ts`) and committed; `types/current` fails
+when it is stale. TypeScript cannot express the schema's conditional keywords,
+and json-schema-to-typescript turns them into types that lose every named
+property (an element type whose `allOf` member has a `oneOf` beside its
+`properties` becomes an index signature; each tag becomes `{…} & string`). So
+the schema goes through a pre-transform first, in memory: every `allOf` member
+with a `contains` or an `if` key is dropped (each member is tested before
+anything is deleted from it), an `allOf` left empty is deleted, then `oneOf`,
+`not`, `if` and `then` are deleted, and `prefixItems` becomes `items` with
+`additionalItems: false`. The types are therefore looser than the schema, and
+only a convenience: validation always runs on the real schema.
+`types/named-properties` fails if a generator or schema change collapses the
+element types again.
+
+## OFP defaults
+
+`src/ofp/defaults.ts` holds OFP's property defaults as functions of the
+element: by path within a kind (`*` for any array index), by the holding
+object's values (a landing's `turn`, a door's `operation`), and by expression
+(`archRise` is half the opening's `width`; a staircase's `treadFinish` is its
+`finish`; a segment's `width` is the staircase's; `stacking.band` is the
+element's own band; a scale bar's `units` are the file's `displayUnits`). An
+empty optional list, such as `tags`, is a default too. The table is keyed by the
+version a file is read as (0.0.1), not the version it declares.
+
+A default that depends on another element is a **context default**: a wall's
+`height` (its level's), a gate's `height` (the lower of 2.0 and its wall's
+height), and a floor plan element's `level` or a staircase's `from` (the file's
+first level). These are listed apart, in `CONTEXT_DEFAULTS`, so that every
+default the specification states is accounted for, and `defaultFor` never
+returns them. The canonical form must not apply them: a fingerprint reads only its
+own element. The cost is one-sided. If another tool omits such a value where
+SimpleDraw wrote it (drops `level` on a wall of the first level, say), the
+element's fingerprint changes, so the element is reported as changed and its
+residue is not applied: a reported loss, never a wrong restore. Applying them would
+make every fingerprint depend on other elements, which a change elsewhere in the
+file could then break.
+
+A scale bar's `units` is the one element-local default that reads the file: its
+default is the file's `displayUnits`. The canonical form is given `displayUnits`
+and removes a `units` equal to it, as the specification's default says. This
+does not make fingerprints depend on the header in practice: the converter never
+writes a scale bar `units`, so the core it fingerprints has none, and a scale bar
+with no `units` has the same fingerprint whatever `displayUnits` is. The header
+matters only when another tool has written `units` out: equal to `displayUnits`
+it is removed (a default written out is not an edit), and different it is kept,
+which changes the fingerprint (SimpleDraw labels a scale bar in the drawing's own
+units, so a different unit is a real loss, and reported). Not passing
+`displayUnits` would make a tool that writes every default out break every scale
+bar's fingerprint and lose its residue for nothing.
+
+Two tests hold the table to sources it was not written from: every `default`
+keyword in the schema, and `test/expected/ofp-defaults.json`, listed from the
+specification's prose tables by someone who had not seen the table. Its context
+defaults are checked against `CONTEXT_DEFAULTS` in both directions, and must have
+no element-local entry. Each expression is also asked with its input absent (no
+default) and with a second input, a default with a condition is checked to be
+absent where the condition does not hold, and a third test requires `[]` for
+every optional array property that may be empty. A default returned from the
+table is always a copy, never the element's own value.
+
+## Fingerprints
+
+A residue applies only while its element's core is still what it was written
+against, and the fingerprint is how the converter tells. It is the first 16 hex
+digits of the SHA-256 of a canonical form, RFC 8785 JSON of
+`{ "core": <element>, "reads": { "<id>": … } }`, where `reads` holds the
+properties of other elements the element's rebuild reads (an opening reads its
+wall's widths), and is left out when it reads none. `ALSO_COVERS` in
+`src/simpledraw/fingerprint.ts` is that table, by relation; resolving a relation
+in a file belongs to the rule for the kind.
+
+The canonical form exists so that rewriting a file without changing it is not
+mistaken for an edit. In order:
+
+- `extensions` and `derived` are dropped, from the element's top level only;
+  deeper, a key of either name is a value like any other.
+- A property whose value is `null` is dropped, at any depth (members of arrays are
+  kept). No OFP property may be null, and OFP reads an optional property of the
+  wrong type as absent; a required one makes the element invalid either way. It is
+  dropped before defaults are asked, so a null cannot decide one. A rebuild must
+  read a null property as absent too, or it would read something the canonical
+  form drops.
+- Orientation angles (`rotation`, `direction`, `startAngle`, `northAngle`, at any
+  depth) are reduced into [0, 360), so -90 and 270 are the same. A `sweep` is not
+  an orientation: 0 and 360 differ.
+- Every number is rounded to four places with `Math.round(x * 1e4) / 1e4`, on the
+  double: `Math.round` sees the double nearest to `x * 1e4`, so a decimal half-way
+  value goes up (towards +infinity) only where that product is exactly `n + 0.5`
+  (0.12345 is 0.1235, and -0.00125 is -0.0012), and may go either way otherwise
+  (0.00015 is 0.0001). -0 is written 0, and an orientation that rounds to 360 is 0.
+- Colours (`stroke`, `fill`, `color`, at any depth) are lower-cased.
+- A wall's or a separator's `connections` are sorted by `at`, `to`, `toEnd` (an
+  absent `toEnd` first), since their order means nothing. Every other array keeps
+  its order.
+- Properties equal to their default are removed, at any depth (`src/ofp/defaults.ts`;
+  an empty optional list is a default too). Each default is asked of the element as
+  it was before anything was removed, so the order of removal cannot matter. Context
+  defaults are never removed (see "OFP defaults").
+- An object property left empty is removed, whether it was emptied by removing
+  defaults (`stacking: { order: 0 }`) or written empty (`style: {}`): neither says
+  anything. Members of arrays are never removed.
+
+In `reads`, each element is put in canonical form by its own kind's defaults, and
+then the properties read are picked from it. A property that is absent, or equal to
+its default, reads as `null`, so writing a default out inside `reads` is not an
+edit either; an element the file does not have reads as `null`. The file's
+`metadata` (a compass reads `northAngle`) is keyed `#metadata`, which cannot be an
+OFP id.
+
+An attached label reads its target's centre, which OFP section 8.1 defines by the
+target's kind: an item's position, a room's point, a shape's or image's bounding
+box. So what is read depends on the kind (`CENTRE_FROM`): the properties the centre
+is computed from, such as an ellipse's centre, radii, rotation and arc angles. Only
+the target's own properties are read, less an item's `position`
+(`NOT_READ_BY_LABEL`): SimpleDraw places a text attached to an item from the item's
+position whenever it loads, so a move by another tool leaves the label's residue
+applying. An opening's centre and a hosted item's also
+depend on their wall, which is not read: the converter never writes a label attached
+to either (SimpleDraw attaches text only to items, and never writes a hosted item),
+so a target that has become one changes what the label reads, which breaks its
+fingerprint. No two kinds read the same list as an item, so a target replaced by
+another kind under the same id changes the label's fingerprint. A target that is
+not an element (a level, the metadata) has no centre: it is passed as absent, and
+asking for its centre throws `CanonicalError`.
+
+The kind is one the defaults table knows (an element kind, `level`, or `metadata`),
+and any other is refused: a misspelt kind would remove no defaults and still give
+the same fingerprint on writing and reading. A value with no canonical form (a lone
+surrogate in a string, or a number too large to round) throws `CanonicalError`, so
+a caller can treat that one element as changed and read on.
+
+An edit smaller than the rounding goes unnoticed; the residue then applies to the
+edited core, which is harmless because a residue holds nothing core holds. A value
+another tool rounds the other way across a boundary breaks the fingerprint, and the
+element is reported as changed: a reported loss, never a wrong restore.
+
+Some rewrites keep the meaning and still break the fingerprint, and are accepted as
+reported losses of that kind: text in another Unicode normalisation form; `tags` in
+another order (the schema makes them a set); a wall's `connections` with a duplicate,
+or with a connection moved to the other wall (OFP applies one stated on either wall
+to both). None restores anything wrongly; each loses that element's residue.
+
+## The residue
+
+An element's residue (`extensions.simpledraw`) is `{ fp, ids, set, unset, drop }`.
+Pointers are RFC 6901 pointers into the SimpleDraw elements rebuilt from the
+element's core, keyed by SimpleDraw id, so one OFP element can carry entries for
+several SimpleDraw elements. An `extensions.simpledraw` without an `fp` string is
+not a residue and is ignored. A residue field of the wrong type (`set` that is not an
+object, an `ids` or `unset` member that is not a string, a `drop` that is not `true`)
+makes the residue malformed: none of it applies, and it is reported as failed. So
+does a wall residue whose `ids` holds a name that is not a point's: one SimpleDraw
+would not load a point under, or an id another element is rebuilt under (an OFP id
+with SimpleDraw's form for its kind, the id of an element whose residue applies, or
+a file-residue element's that is not a point). Keys a residue does not have are
+ignored.
+
+The diff descends into objects and sets arrays whole, as it sets any value whose
+type changed; a whole missing element is one `set`, a whole extra one an `unset`.
+Equality is JSON equality, so 0 and -0 do not differ. Applying is `set` then
+`unset`; a `set` creates the missing objects on its path, and a `set` through a
+value that is not an object cannot be applied. An `unset` of something absent changes
+nothing, and something is absent too when the path to it passes through a value that
+is not an object, so the outcome never depends on which carrier came first. No entry
+may name `__proto__` (assigning it replaces a prototype): the diff refuses an
+original holding that key, so the write-time check names the element on export
+rather than its residue failing on every import.
+
+Residues apply in OFP list order, each carrier's `set`, then its `unset`, then a
+validation the caller gives (the load rules, id prefixes, ids not already placed),
+run on the elements as they stand after that carrier, and given the elements the
+carrier named as they stood before it, so a rule about ids already placed can see what
+the carrier overwrote. Several carriers may restore
+the same thing (a point two walls share restores its own keys from both), but only
+with the same value. Two carriers write the same location when their pointers are
+equal or one lies inside the other: a whole point and its `selected` key, or the
+removal of a point and a write under it. They agree only if what the outer entry
+leaves at the inner pointer equals the inner entry's value. The first carrier in
+order wins, and one that disagrees with it is not applied at all, so nothing of an
+element is half restored. A carrier whose residue is malformed, whose entries cannot
+be applied, or whose result the validation refuses is undone whole: the elements it
+named are put back as they were, in their places, and what it would have written
+binds no later carrier. Each is returned for the report. A generated sibling's
+`drop` (a grid's lines) applies only when its own fingerprint matched and its
+parent's residue applied; a `drop` with no parent, only when its own residue applied.
+A parent whose matched generated sibling has a malformed residue is refused too, so
+a group such as a grid and its lines is restored whole or not at all.
+
+The rebuild is copied once; each carrier then copies only the elements its entries
+name, so that it can be undone, never the whole drawing. An element a refused carrier
+removed and put back would sit at the end of the result, so the order is put right once,
+after the last carrier. The rebuild passed in is
+never changed, and the result shares nothing with it.
+
+A point id a residue names is claimed by the first wall end the rebuild gives it
+to; a later end shares it only within `POINT_ID_DISTANCE` (1e-6 m) of that first
+end, and otherwise gets a new point.
+
+
+## Reading a SimpleDraw file
+
+`src/simpledraw/load.ts` reads a file the way the app loads it, because the
+converter must never convert a file SimpleDraw would not load, and its forward
+rules must see what the app sees.
+
+- **Parsing.** One leading byte order mark is ignored (RFC 8259 lets a parser do
+  so, and some editors write one); a mark anywhere else, or a second one, is not
+  JSON and the file is refused.
+- **Refusals** are the format's list of load failures: no `data`, a width or
+  height at or below 0 or above 5000 (compared as JavaScript converts it to a
+  number, since the load tests no type: `"100"` loads, and is kept as the string;
+  `null`, `""` and `"abc"` do not), and the per-element ones (a point with no id,
+  `x` or `y`, or an id not starting `p-` or `point-`; a line with no id; a door or
+  window with no id or `line`; a text with no id, `x`, `y` or `fontSize`, or an id
+  not starting `t-`; a legacy ellipse with no id, `x`, `y`, or a radius at or below
+  0). Where the format names a number, anything but a JSON number counts as
+  missing, and an element array that is not a list, or an element that is not an
+  object, is refused too. The same rules check every element an import places
+  (`elementRefusal`) and every file it writes (the load check, below).
+- **Ids.** The converter also refuses a file it cannot key a residue by: an element
+  with no id, an id with a character outside `A–Z a–z 0–9 _ -`, or an id used twice
+  anywhere in the file (one id space). The app loads such files; refusing names the
+  ids instead of writing an ambiguous residue.
+- **Other refusals of files the app loads**, each naming what it refuses:
+  - a value the converter cannot carry: a `__proto__` key (no entry can write it
+    as a property), a number JSON cannot hold (JSON.parse reads `1e400` as
+    Infinity), a key or string that is not well-formed Unicode (the comparison's
+    canonical form has none), or a canvas too small for its view to have an area;
+  - a value the arithmetic cannot carry: a core number that works out to Infinity
+    or NaN, or one too large for the fingerprint to round. On import, a rebuilt
+    number that is not finite refuses the file the same way. Each is named as the
+    file the converter was given holds it: by the SimpleDraw field on export
+    (`angle`, `fontSize`), and by the OFP element and property on import;
+  - an element whose `type` is not its array's (a point must be `"point"`), among
+    the elements the load keeps. The export classifies an element by its array and
+    the import places one by its `type`, so the two must agree.
+- **The load view** is a copy with the format's migrations and the load's silent
+  repairs applied; the forward rules read it. The **target** is the original less
+  the elements and text attachments the load removes, and nothing else: it is what
+  an exact round trip gives back, and what the residue is taken against.
+- **Migrations.** Each step after the file's `formatVersion` runs in order (a circle
+  with no `outlinePosition` drawn centred; a line's single older placement copied to
+  the per-kind fields where absent; a plain line hidden on every track gets
+  `measureToLine: false`), then the two that run on every load (a truthy
+  `showDimension` set false, overwriting the older primary fields with a length at
+  `adjacent`; the old editor flags `selected` and `highlighted` removed). A `formatVersion` that is not a non-negative integer
+  (absent, `null`, `"3"`, `2.5`, `-1`) is read as 0, and one of 5 or more runs no
+  step; every value loads, and the stored one comes back through a header entry.
+  After migrating, the view's `formatVersion` is the current one, so loading it
+  again runs nothing. "Hidden on
+  every track" is read as every track's length and intervals being `never`, by the
+  same field precedence the measurement display uses; the format does not spell
+  this out. Version 3 copies the tertiary track's placement to its length only (the
+  tertiary track has no intervals).
+- **Silent repairs.** Drafts and `delete: true` elements are removed (a draft point
+  a committed line uses is kept and no longer a draft); lines whose points are
+  missing go, with the doors and windows on them, and a point only they used; curves
+  lose missing knots and repeated neighbours, and go with fewer than two; a text
+  attachment whose target or any dependency is not an item is removed, and a text
+  attached by a `centerOffset` attachment is put at its target's centre plus
+  `params` (an attachment of any other kind, or none, is kept and does nothing); door values the app
+  does not know are removed and `percentOpen` and `leaves` clamped (leaves only for
+  kinds with a stated range); out-of-range 3D values are removed: a height or base
+  that is not a number or is over 1000 m, a count outside its range (`boards` on
+  shelves, `drawers` on side tables and drawers), and a colour that is neither `#`
+  and 3 to 8 hex digits nor a CSS colour name. Gap settings with "malformed keys" are
+  not repaired: the format does not say what makes a key malformed.
+
+## The file level
+
+A SimpleDraw file's top-level keys are its header. Core holds only what OFP has a
+place for: `metadata.name`, `metadata.description` (omitted when empty),
+`displayUnits` (`ft`, which SimpleDraw prints as feet and inches, is OFP's `ftIn`),
+and the canvas, as the view `simpledraw.canvas`, which is also the default view.
+Its ring is the canvas's corners written as exact halves, never rounded, so the
+box's centre is exactly (0, 0).
+
+The **header rebuild** (`src/simpledraw/sections/envelope.ts`) writes a new
+drawing's header, as the app saves one, with an empty `description` and
+`versionDescription`, and with the name, description, unit and canvas taken from
+core. Everything else comes back through the **file residue**, the top-level
+`extensions.simpledraw` (`src/simpledraw/file-residue.ts`):
+
+- **Header entries** (`set`, `unset`): the difference between the rebuilt header
+  and the original's, where a header is the file less the element arrays that hold
+  elements. They may only touch the **header domain**: any pointer whose first token
+  is not `data`; `/data/<k>` for a `k` that is not an element array; and setting an
+  element array to `[]`. Never the whole file, `data` itself, or inside an element
+  array: elements come back only through residues and `elements`. Each entry must
+  also leave a header the app loads. An entry that breaks either rule is ignored and
+  reported, and the others still apply.
+- **Guards.** An entry on a key the rebuild takes from core (`name`, `description`,
+  `units`, `width`, `height`) applies only while that core property is what the
+  entry was written against. `guard` holds, under the entry's pointer, the
+  fingerprint of that one property, absent counting as a value: the canonical form
+  of `{ guard: <key>, value }`, so another tool rounding the canvas ring does not
+  break it. A rename or a new description then wins over the residue, and nothing
+  else is lost. An entry on such a key without a guard is ignored and reported; one
+  whose guard no longer matches is the edit winning, and is noted as such.
+- **`elements`**: SimpleDraw elements with no core form, whole: points nothing
+  uses (markers in the editor), walls of no length with the points only they use
+  and the doors and windows on them, and texts whose `fontSize` is 0 or less
+  (OFP's label size must be above 0). Each goes in the array its `type` names if
+  the app would load it and its id is not already placed; one that fails either
+  is dropped, and reported as an element SimpleDraw could not use. References (a door's
+  `line`, a line's ends, a curve's knots) are not resolved on the way in: the app's
+  own load runs on the file, and the entries are written as it leaves them. An
+  entry it drops (a line whose point is deleted or not there, a door on a draft
+  line, a curve left with one knot, a point only a dropped line or curve used) is
+  dropped, and a curve whose knots it changes is written with the knots it keeps,
+  each reported. Resolving a line's ends first would hide it from that load, which
+  keeps a draft point for a committed line before it drops the line. Drafts and
+  deleted entries stay as written, since the app removes them itself. A draft point the load keeps for a
+  committed line is written no longer a draft once no committed line using it is
+  left, since the next load would otherwise remove it. An entry the canvas move would carry
+  beyond the largest number is dropped.
+- **`order`**: for each array whose rebuilt order differs from the original's, the
+  original's ids. Listed ids go first, in that order; ids not in the array, ids
+  listed again, and a key for an array the file does not have are skipped and
+  reported, except the ids of entries already reported dropped; the rest follow as
+  rebuilt.
+
+A part of the file residue that is not what that part holds (a `set` that is not an
+object, say), or that the file residue does not have, is ignored on its own and
+reported, as is a guard that is not a string, guards no entry, or guards a key the
+rebuild does not take from core. There is no top-level fingerprint: each part
+applies on its own evidence, so a file that passed through other tools keeps what
+still makes sense.
+
+**What an import does not carry** is reported, each by its JSON pointer: metadata
+other than the name and description (a `generator`, say), a display unit
+SimpleDraw does not have, every view but the one the import treats as its canvas
+(below) and any property of that view but its bounds (its id too, unless it is
+`simpledraw.canvas`, the id every export gives the canvas view), a default view
+that names no view the file has, other tools' extensions, and top-level keys OFP
+does not define. OFP elements of kinds not converted yet are reported by kind.
+
+**The canvas on import** comes from the default view when its bounds give a box of
+some width and height, else from the `simpledraw.canvas` view when its bounds do:
+SimpleDraw opens on its canvas, and a file's default view is what its author meant
+to open on. SimpleDraw's own files name the canvas view as the default, so for them
+the two agree. When neither view gives a canvas, the `simpledraw.canvas` view, if
+there is one, is still the view treated as the canvas: its id and bounds are not
+reported. The canvas guard reads the bounds of the view the canvas is taken from, so
+a default view another tool changed makes a header entry on the width or height
+stale. The canvas is the axis-aligned box of that view's ring, clamped to 5000 m,
+and everything is moved by minus the box's centre (an axis within 0.00005 m of zero
+counts as zero), so a SimpleDraw file comes back unmoved, and an off-centre canvas
+another tool wrote keeps the drawing where it was relative to it. A ring that is not its own box is noted. With no usable view the
+canvas is a new drawing's, 10 by 10 m, and nothing moves. The width and height come
+back as the difference of two corners. If another tool rounds each corner half away
+from zero, they can therefore move by up to 0.0001 m. The 0.00005 m a round trip
+promises for a length holds for values the converter writes, not for values another
+tool rounds.
+
+**Residue validation.** Every element residue that applies is checked as it
+applies: each element it touches must be one the app loads, in the array its
+`type` names, under its own id, and the residue may not take an id another element
+was placed under (`placementValidator`). A point several walls' rebuilds share is
+one claim, held by all of them. A residue that fails is undone whole and reported;
+the element is then rebuilt from core.
+
+**The load check** runs on every file the import writes: the app's refusals, and
+its silent drops (lines missing a point, with their doors and windows; curves left
+with fewer than two points or with knots removed; text attachments that do not
+resolve; drafts and deleted elements other than those the app removes from the
+input's entries as written). Everything that could cause one was ignored, dropped or repaired on the
+way in, so a hit is a converter bug and the import stops rather than write the file. The app's
+value clamps are not checked: a round trip must give back a value the original
+held, whether or not the app clamps it on load.
+
+## Walls and joins
+
+A SimpleDraw wall is a line whose `lineType` is `externalWall` or `internalWall`.
+Its two points' coordinates become the OFP wall's reference line, `outsideWidth`
+(left of start to end) its `leftWidth` and `insideWidth` its `rightWidth`, a width
+that is not a number of 0 or more being read as 0. The rebuild writes a line as
+the wall tools do: external, with a fixed direction, when it is thicker than 0.15 m
+in total, internal otherwise; a width of 0 left out; no `displayLayer` unless the
+wall's band is above `items`. Each wall's residue names its two points in `ids`, so
+the rebuild gives them back, and a point several walls name is one point. A wall
+whose ends are at the same place has no core form (OFP requires the ends to
+differ): it is kept whole in the file residue's `elements`, with the doors and
+windows on it and the points only it uses.
+
+**Joins** (`sections/joins.ts`) are worked out from the file as the app loads it.
+SimpleDraw stores only shared point ids, and counts every line at a point, plain
+lines included, each once (a wall of no length whose ends name one point is one
+line there):
+
+- **Two lines share a point.** Two walls make a corner, stated once, on the later
+  wall in the file. SimpleDraw mitres each side that has width by extending or
+  trimming it to the neighbour's face of the same name. It cuts that end square
+  when, on either side, the whole corner offset (the adjustment along the wall and
+  the face's width across it, as one vector) is longer than 7.5 times the wider of
+  the two faces, or, for a trim only, longer than the wall itself. Each wall's end
+  is judged on its own wall. Both ends square: no connection, as OFP draws free
+  ends. Head to head or tail to tail (SimpleDraw pairs faces by name, so it draws a
+  notch), or only one end square: a corner, and both walls are reported as drawn
+  differently. A wall and a wall of no length: no connection, the wall's end
+  reported. A wall and a plain line: no connection, reported where SimpleDraw's cut
+  is not square at the point.
+- **Three or more lines share a point:** no connection; SimpleDraw cuts every end
+  square.
+- **An end no other line shares** is a T on the nearest wall whose segment's
+  interior it lies within 0.01 m, plus that wall's width on the end's side, of,
+  unless the two are parallel. Against a plain line with width SimpleDraw's T is
+  reported and nothing is written. Otherwise, with exactly one other such wall end
+  at the same place, it is a corner. SimpleDraw's pictures show such a pair, exactly
+  coincident, cut as two ends sharing a point are, so it is reported when the walls
+  run head to head or tail to tail. It is also reported at any angle but a right one,
+  where few pictures show the cut.
+  Several such ends at one place are reported and joined to none.
+
+On import, exactly two wall ends of one level at the same place (within 1e-6 m) that no
+connection names are joined as a stated corner is, and reported: files from other
+tools often leave the connection out, and SimpleDraw then cuts a pair that runs head to
+head on the wrong diagonal. Left as they are: three or more ends at one place, a pair
+whose own residues both apply, parallel walls, and an end SimpleDraw joins to a third
+wall as a T. A pair so sharp that SimpleDraw cuts both ends square shares a point too,
+with no line, since it is drawn as the file draws it.
+
+The arrangement and the rebuild find walls by id. Where a file uses one id for several
+walls, each later one is first given an id of its own in the working copy, so a step
+that pairs two walls finds the two it means. References still name the first, and the
+report and SimpleDraw's ids still use the id in the file.
+
+On import, ends a corner joins share one point when they are within 1e-6 m. An end
+whose residue names a point takes it; an end with no name takes the point of a named
+end it is joined to, or a new one.
+
+## Doors and windows
+
+A door or window (`sections/openings.ts`) becomes an OFP opening on its wall, at its
+position from the wall end its `anchorPoint` names (anything but the start counts as
+the end, as in the app), with its width. Its 3D defaults resolve in the drawing's
+context: the units family (`ft` and `in` are imperial: 80 in doors, 32 in sills,
+48 in windows) and the 3D style's leaf and frame colours.
+
+- **Doors.** `opening` gives the side the leaf swings into (`swingSide`: inward is
+  right of start to end), and `hinge` with `opening` gives the jamb it is hinged on
+  (`hingeEnd`: start for left and inward, or right and outward). Each `doorKind` has
+  its operation; `opening` and `arch` are doorways, which carry no leaf at all, so
+  every leaf key comes back through the residue. `percentOpen` (absent 50) is an
+  open angle of 1.8 per cent for a swinging door, at most 90 when the leaf is set
+  back, else an open fraction. `offset` is the inset from the face the door opens
+  toward, which is exact (a barn door ignores it, so core has none). The leaf count
+  is rounded (halves up), then clamped to the kind's range (1-2; sliding panels 2-3;
+  bifold 2-8); absent, the kind's fewest. A vertical sliding
+  door shows one plain leaf, so core has neither its stored `leaves` nor its
+  `glazed`, which come back through the residue.
+- **Arches.** The head is the height clamped to 0.1-2.4 m: a semicircle while the
+  opening is no wider, else a rise of half the head; at 2.4 m a plain doorway.
+- **Windows.** A window is a frame at its `offset` from the reference line, measured
+  from the outside (left) face when it is no further out than that face, else from
+  the inside (right) face, so the inset is never negative. Its sill is always
+  written (OFP's default is 0.9 m, SimpleDraw's 0.8 m). Its panes are those the plan
+  draws: `segments` rounded up, at most 1000. One with no panes (0 or fewer, or not
+  a number, which the plan draws nothing for) is a doorway with its sill and height.
+- **Colours.** A leaf's or frame's resolved colour is written as its finish whenever
+  the element or the drawing's 3D style sets one, SimpleDraw's own grey or white
+  included. It is left out only when nothing sets it, and an opening with no finish
+  is rebuilt with the drawing's default, so it follows the drawing's style.
+- **Back.** The rebuild writes what the door and window tools write (`width`,
+  `hinge`, `opening`, `offset` for a door; `offset` and `segments` for a window),
+  plus each value that is not the drawing's default. Heights within 0.0001 m of the
+  default (and 1e-9 m for floating-point error) are left out. A percent open is the
+  shortest decimal that gives the angle or fraction back. An offset measured from the
+  other face is what the wall's thickness leaves, less the leaf. An offset worked out
+  by subtraction (a window's always, a door's from the other face) is likewise the
+  shortest decimal, by decimal places, whose inset, at OFP's 0.0001 m, is core's. A
+  doorway with a sill
+  is a window with no panes. A door kind SimpleDraw lacks is drawn as the nearest it
+  has (a double-acting or revolving door as hinged, a roller door as vertical
+  sliding). A gate with no height takes OFP's default for one, the lower of 2.0 m
+  and its wall's height (the wall's own, else its level's; a wall that names no
+  level, or one the file lacks, is on OFP's first level, the lowest).
+- **Listed** as drawn differently: an opening that runs past either end of its wall
+  by any amount (the app's test has no allowance),
+  a door whose leaf the app clamps (set back further than the wall's thickness less
+  the leaf allows, or, but for a hinged door, in a wall thinner than the leaf), an
+  opening whose head is above the wall's 2.4 m top (a window's sill plus height, a
+  door's or doorway's height), which the app draws lowered to it, and an opening
+  shorter than 0.1 m, which the app draws 0.1 m tall; core keeps the stored height
+  of both.
+- An opening whose head is above the wall's top always carries its fingerprint, the
+  one sign a later import has that the head is SimpleDraw's own and not to be
+  lowered. An opening's fingerprint also covers its wall's widths, which its rebuild
+  reads.
+- On import an opening's wall is the first wall with its id, as OFP resolves a
+  reference; when that wall is not converted, neither is the opening, even if a later
+  wall with the same id is.
+- An opening OFP cannot hold (a width of 0 or less, a negative position, a height of
+  0 or less, a negative sill) is kept whole in the file residue's `elements`, as one
+  on a wall of no length is. One at a negative position, which the app draws neither
+  in plan nor as a gap in its wall, is listed under Lost; any other is listed as drawn
+  differently.
+
+## Items
+
+A furniture item (`sections/items.ts`) becomes an OFP item at its centre, with its
+width and length as OFP's width and depth and its angle as a clockwise rotation.
+Its OFP type comes from the type table, and its SimpleDraw type is kept as the
+`catalogId`, with `vendor: "simpledraw"`, so the exact type comes back from core;
+an item of a type the converter does not know is `other`, named by its type. A
+bath sits along a wall, its back at local +x rather than +y, so its width and
+depth swap and its rotation is a quarter turn less.
+
+- **3D values** resolve as the app draws them: the item's own, else the drawing's
+  3D style (`counterHeight`, `wallCabinetBase`, `wallCabinetHeight`, the colour
+  keys), else the app's default for the units family. Types the app draws at a fixed
+  height take it whatever they store; a toilet, sofa or armchair has a fixed height
+  the format does not state, and a hob or hood reads no height at all, only its
+  base, so core has none for them. An extractor hood's underside is drawn no higher
+  than 2.3 m.
+- **Colour.** `finish.color` is the primary slot's resolved colour (the part a
+  person would name: a bed's frame, a wardrobe's carcass, a kitchen unit's door):
+  the item's own, else the 3D style's key for that slot where one feeds it
+  (`sanitarywareColor`, `cabinetDoorColor`), else the app's default. Furniture wood
+  is #D8B589 whatever the style says (`carcassColor` feeds only the kitchen types'
+  carcasses), a hob's surface black, an oven's body black, the other appliances'
+  white and a hood's slategrey.
+- **Kitchen units.** A unit's SimpleDraw height is the top of its worktop slab; an
+  OFP unit's excludes the worktop, so core's height is 0.03 m less, and the rebuild
+  adds it back as the shortest decimal that gives core's height again. A unit
+  always stands on the floor, whatever `base` it stores (the app does not read it),
+  and is drawn at least 0.332 m tall.
+- `hinge: "right"` on a unit with doors is `mirror: true`, and back.
+- **Back.** The rebuild writes what the app's tool places (a wardrobe's two hinged
+  doors, an oven's "O"; a table with no chairs, since another tool's chairs are
+  items of their own; in an imperial drawing, the imperial door width of a
+  cupboard, sideboard or fridge-freezer), plus each 3D value that is not the drawing's: a height or a
+  height off the floor more than 0.0001 m from the default (1e-9 m more for
+  floating-point error), a primary colour other than the default. An OFP type
+  SimpleDraw lacks a counterpart for is drawn as the nearest it has (a desk as a
+  table, a fridge as a fridge-freezer with one door).
+- **Listed:** tables drawn with chairs, appliance marks, units with door or drawer
+  fronts, hobs with burners, items of an unknown type, items drawn differently (a
+  type the app does not know, an empty one or none, which it draws as a magenta
+  cross; a width or length of 0 or less), and 3D detail (a part colour
+  other than the primary and the worktop, drawer and shelf counts, and a kitchen unit
+  with no worktop written over it).
+- **Not listed,** since core holds what the app draws: a stored height on a type the
+  app draws at a fixed height (not read), a hood's base above 2.3 m (drawn at 2.3),
+  a kitchen unit's base (not read), a unit's height under 0.332 m (drawn at 0.332),
+  a unit's height with more than four decimals (core's is rounded), and an item's
+  own primary or worktop colour that names the drawing's default.
+- An item OFP cannot hold (no type to name it by, no centre, or a width or length
+  of 0 or less) is kept whole in the file residue's `elements`.
+- On import, an item hosted on a wall, and one of a type SimpleDraw has no
+  counterpart for, are not converted yet: they are listed, not dropped.
+
+## Worktops
+
+SimpleDraw has no worktop element: in 3D every kitchen cabinet and sink gets a
+0.03 m slab whose top is the unit's height. OFP keeps worktops apart, and a
+worktop's `elevation` is its **top** surface, its underside `elevation` less
+`thickness` (default 0.9 and 0.03), resting on units whose height excludes it
+(`sections/worktops.ts`).
+
+- **Forward.** Units whose footprints meet, at one top (the unit's height, as it
+  stands on the floor) and in one worktop colour, are a run, and each run is one worktop: the
+  outline of its footprints taken together, at their top, in their colour, with
+  OFP's default thickness, which is SimpleDraw's slab. Its id is the run's first
+  unit's in `items`, with `.worktop`. Footprints meet when they are no more than
+  0.005 m apart (or overlapping) and alongside each other for more than that, in one
+  frame (their rotations a whole number of quarter turns apart, within 0.001°):
+  footprints that meet only at a corner make no outline OFP can hold. Units that
+  meet are then split by top and by frame, among themselves alone, so a unit
+  elsewhere in the drawing never decides it: tops spread no wider than 0.0001 m are
+  one top, and frames are one frame when each is within 0.001° of their middle,
+  whatever order the units come in. The outline closes gaps and overlaps by moving
+  nearly equal edges apart onto the ends of their cluster, a lower edge to the least
+  and an upper edge to the greatest. A cluster is never wider than 0.005 m, so units
+  that drift a little from one to the next (hand placed, a millimetre at a time) keep
+  one worktop and each stays inside it, and no edge moves further than the
+  tolerance. Values (edges, tops, frames) are clustered by splitting them, in order,
+  at their widest gap until no part is wider than the tolerance, so two values close
+  together stay together unless the values round them spread wider with no wider
+  gap between.
+- **Back.** A worktop is absorbed into the units it is: of the units under its
+  outline whose top its underside rests on (within 0.0001 m), the ones that meet one
+  another, when they make one run whose outline is the worktop's within 0.005 m:
+  every point of each outline's edges within 0.005 m of the other's, worked out
+  exactly edge by edge, so its cost does not grow with the worktop's size.
+  Each then takes the worktop's colour as its worktop colour, unless that is the
+  drawing's default. A worktop that is no run of units is not converted yet.
+- Every worktop the forward rule writes must be one the backward rule absorbs into
+  exactly its own run, with every unit in the drawing in play: a run whose worktop
+  would not be (its units make no single outline, or lie under another run's) gets
+  one worktop per unit, and a unit whose own would not be gets none.
+- A unit's fingerprint covers the worktop that rests on it (the first whose
+  underside is on the unit's top and whose outline holds its footprint), so not the
+  worktop of a lower unit it stands inside: another tool recolouring or reshaping its
+  own worktop is an edit to the unit, so the unit's residue does not restore the old
+  colour over it.
+- A unit no worktop is written over still gets SimpleDraw's slab in 3D, which core
+  does not hold, so it is listed under 3D detail.
+- A worktop makes no SimpleDraw element, so it carries no residue: what it does not
+  give back, its units carry.
+
+## Staircases
+
+A SimpleDraw staircase is one straight part: `treads` boxes of rise `height /
+treads` and going `length / treads`, the top one level with the floor above, inside
+the footprint. OFP holds exactly that as a flight of `treads` risers over all but
+the last going, then a straight landing one going long (`sections/stairs.ts`).
+
+- **Forward.** A part's direction is its angle in OFP's terms at 0.001°, and its
+  start the centre of its bottom edge, worked out from that direction, so a stair
+  turned by 180° starts where it should, exactly. Its rise is its height (2.4 m, or
+  96 in, when it stores none; a negative height is drawn flat, as 0); a part with
+  no height is a landing, written with no rise. A part with one riser and some height would need a flight of length 0,
+  which OFP refuses, so it is a landing too, a staircase of its own, never merged,
+  and listed as drawn differently. The tread count is rounded (halves up) and
+  clamped as the plan draws it (1 to 1000; 12 when absent; 1, the box with no tread
+  lines, when it is not a number); the stored count comes back through the residue,
+  and a count that differs is listed. A staircase's only colour is its treads'
+  (#D8B589 when it sets none, which the rebuild then leaves out); the app draws no
+  other slot, so another is not read.
+- **Runs.** Parts chain into one staircase when the next one's base is the last
+  one's top (within 1e-9 m), its tread colour is the same (no colour being
+  #D8B589), its risers, if it has
+  any, are within 1e-9 m of every other part's in the run, and it starts where the
+  last one ends. A part with risers runs straight on when every corner of its
+  footprint, as SimpleDraw draws it from the stored angle, is within 0.01 m of the
+  same corner of the footprint the run gives it: starting on the last top edge's
+  centre, the run's way, as wide and long as the part. So a turned part, however
+  narrow, is a staircase of its own direction, not one the run would draw straight
+  on. A landing part is read by its footprint alone, never its stored angle: when
+  it is a 90° turn's outline from the edge it is entered by (every corner within
+  0.01 m) and a part that may join the run starts on one of the outline's two exit
+  edges, it is a left or a right turn; when it is the outline and none does, a
+  straight landing as wide as the entry edge; otherwise, when its footprint is a
+  rectangle centred on the last top edge, the run's way, a straight landing as long
+  as its extent along the run and as wide as its extent across. Runs start from the
+  part with the smallest id that no other part could be followed by; where every
+  part could be (landings that abut, which could follow each other either way), from
+  the part with the smallest id that no other part's run would take next. So where
+  two runs could take one part (two flights arriving at one landing), ids decide
+  which does, not the order parts are stored in. Whether a part could follow another
+  is tested within twice the chaining tolerance: a run places a part after a flat
+  part on the edge the run gives it, not on the flat part's own, and each is within
+  the tolerance of that edge. Each run takes the first part, in `items` order, that
+  chains, and the staircases come out in the order their first parts are stored. The staircase takes the first part's id; its residue's `ids`
+  name the others, in order, and its entries give back what the run's segments do
+  not place exactly: a later part's position, angle or size within the chaining
+  tolerance, and its height or base within what sharing the rise equally can move
+  it, which is the run's own: 1e-9 m for each of its risers, 1e-9 m for each part
+  and once more, and the same again for the staircase whose landing it starts on.
+- **Starting on a landing.** A part that does not join a run, but whose base is
+  another part's top and whose bottom edge lies on that part's top landing (within
+  0.01 m), is a staircase of its own starting `from` that landing, unless that
+  would make the starts a loop; runs are taken in the order ids give them, so ids,
+  not storage order, decide which of a loop does not. Its fingerprint reads the
+  staircase it starts on.
+- **Back.** Each segment gives a part: a flight and a straight landing one going
+  after it (within 0.001 m) one part, its length the decimal whose two segments the
+  export writes are those exactly; a straight landing a flat part; a 90° turn a flat
+  part on the turn's outline, facing the way it is entered, its width the entry
+  edge's and its length the turn's width; a turn that is the first segment is entered
+  from an edge as wide as the turn. The rise is shared equally over the
+  risers, and each part's height and base are cleaned of the arithmetic's last
+  digits. The first part takes the staircase's id, the later ones the residue's
+  names, or new ids hashed from `<id>#2`, `<id>#3`, …; a name another element
+  holds (a part an earlier staircase's residue names, a point, any other element's
+  id) is set aside, with the residue's entries on it, and reported, and the part
+  takes a new id. A flight of more than 1000 risers keeps its count, which the plan
+  draws as 1000, and is reported. A staircase another tool
+  writes that this rebuild would change (a winder, a turn of another angle, a
+  flight of one riser, or one with no landing one going after it, levels, a
+  structure finish, a tread finish with more than a colour, risers with no stated
+  rise, a start on a landing of one that does not convert) is listed as not
+  converted yet, until the report has lines for what each loses.
+- **A text attached to a staircase** has no core attachment, since OFP gives a
+  staircase no centre: it is written where it is drawn, and its attachment comes
+  back through its residue. Its fingerprint reads the staircase whose id, or whose
+  residue's `ids`, names the part it is attached to (of several, the smallest id),
+  keyed by that staircase's id, so a staircase moved or deleted by another tool
+  leaves the text unattached where the label stands.
+
+## Texts
+
+A text with neither an `attachment` nor a `reference` becomes a label at its `x`,
+`y`, with its `content`, its colour as the label's fill and its angle as the
+rotation. The label's `size` is the em height SimpleDraw draws, which depends on the
+longest line `L` (UTF-16 code units, at least 1): `fontSize × (42 / 23.583984375) ×
+1.6L / (1.6L + 0.5)`, written unrounded. Back, `fontSize` is the shortest decimal
+whose drawn size, by the same floating-point expression, is exactly the label's
+size, so a text another tool retypes keeps its drawn size. A rotation comes back
+reduced to one turn in degrees, which is exact, as an angle in (−π, π]; one larger
+than `MAX_ROTATION` is read as 0 and reported. A text whose `fontSize` is 0 or less,
+which the app loads, has no label: it is kept whole in the file residue's
+`elements`, and listed as kept but not shown by other tools.
+
+**Tokens.** A text with a `reference` shows its element's sizes in place of its
+tokens, and OFP labels are literal, so the label's text is the content as
+SimpleDraw shows it now, in the drawing's units, and `L` is counted on that. The
+template and the reference come back through the residue, which applies while the
+label is unchanged: another tool that resizes the item gets the tokens refilled by
+SimpleDraw, and one that retypes the label keeps its own text, with no tokens.
+They come back only where SimpleDraw would then show exactly the tokens as typed
+that the label does, no more and no fewer. Otherwise the text keeps the label's
+text, with no reference, so SimpleDraw shows what the label showed, and the report
+lists it as a label whose sizes are now fixed text. Every token value is
+rounded by one function, `tokenRound`, SimpleDraw's `Math.round` to a fixed step
+(half-way values towards +infinity, never -0), and printed with no trailing zeros:
+metres to the millimetre, centimetres to 0.1, millimetres whole, inches to 0.01,
+and feet and inches with the inches to 0.001. A reference to a wall, a point or
+nothing shows the tokens as typed, with escapes still processed; the load removes
+a reference to a text, or one that is not a string, so that text shows exactly as
+typed. Areas, perimeters and a trapezoid's sides are read from a shape's
+outline and come with the shapes.
+
+**Attachments.** A text with a `centerOffset` attachment to an item with a core
+form is a label attached to that item, its `params` as the offset: an OFP item's
+centre is its position, as SimpleDraw's is, so no correction is needed. The label has no position; where it is
+drawn goes in `derived.position`. The text's own `x`, `y` are a copy the load
+rewrites, so a stale copy is given back by the residue and not listed. Back, an
+attached label is placed at its item's position plus the offset, never at
+`derived.position`, which the fingerprint does not cover and another tool may have
+recomputed. The label's fingerprint does not cover the item's position: SimpleDraw
+places the text from the item whatever it stores, so nothing in the label's residue
+depends on where the item is, and a label whose item another tool moved keeps its
+residue and its template. A text attached to anything without a core
+attachment (an item with no core form, `params` that are not numbers) is placed
+where it is drawn, with its attachment in the residue, and goes to the catch-all;
+one whose attachment is of another kind, or none, which the app keeps but does not
+read, is placed at its stored position and not listed. On import, only labels attached to an item that converts, following its position,
+are converted so far; the others are listed as not converted yet.
+
+## Dimensions
+
+SimpleDraw stores no dimensions, only display settings: three tracks to a line,
+each of which may show its length. A track that shows its length in an export
+becomes one OFP dimension `of` the wall, id `<line id>.primary`, `.secondary` or
+`.tertiary` (`sections/dimensions.ts`).
+
+- **Which face.** The primary track is on the zero-width side, or the right
+  (inside) face when both widths are non-zero; the secondary is the other face; the
+  tertiary is the centre line, written as the reference line with its offset moved
+  by the distance between them. With only an inside width, the zero-width side is
+  the outside, the external face. Which fields decide a track follows the format:
+  the current fields when either is present, else the older field, which the load
+  overwrites with a length shown adjacent wherever `showDimension` is truthy.
+- **Where.** The offset is the track's, or the drawing's `measurementOffset`, positive
+  on the left. `derived.from` and `derived.to` are the measured face's ends as OFP
+  joins the walls (`sections/faces.ts`), so a reader that cannot join faces still
+  places it. At a corner a face meets the other wall's face on the same side of
+  the corner: the face of the same name when one wall runs into the other, of the
+  other name when they run head to head or tail to tail. SimpleDraw pairs faces by
+  name there and draws a notch, so its length can differ.
+- **Residue.** The dimension's residue carries its track's length fields, and the
+  wall's does not: when another tool deletes the dimension, the fields go with it and
+  the track falls back to contextual. A dimension another tool adds on a track whose
+  fields the wall's residue holds wins, and those entries are reported as ignored.
+- **Listed** under "dimensions": an off-centre tertiary track, a span (the
+  measured face's or the line's, end to end) no longer than the track's minimum
+  display value (its own unless `"default"` or 0, else the drawing's unless 0, else
+  0.1 m), and a wall whose end is a T, a corner of ends
+  that share no point, a corner SimpleDraw cuts square at that end, or a head to
+  head or tail to tail corner, where SimpleDraw may measure to another place.
+
+## Drawing order
+
+SimpleDraw draws by layer: back lines (narrower, then darker, then by hue, in
+front), then items, stairs and texts as one layer (smaller `width + length` in
+front), then doors and windows, then front lines (narrower in front, with no colour
+ordering). OFP draws by band, `order`, larger area first, then id. `stacking.ts`
+works out both for every two elements whose drawn outlines share more than
+`OVERLAP_AREA`: walls as joined, footprints, an opening's hole and its leaves'
+swings, a text's drawn box. A wall with a width is cut at its doors and windows,
+so an opening never overlaps its own wall. A wall of no width is a hairline, the
+nearest line in its layer, and overlaps an outline it runs inside.
+
+- **Groups.** Overlapping elements chain into groups. A group in which any pair
+  disagrees has every element corrected, never just the pair, since lifting one
+  element can put it over a third that SimpleDraw draws above it.
+- **One predicate.** A pair disagrees when its two orders differ, except two back
+  lines of one resolved colour, which draw the same pixels either way. The export's
+  groups and the import's report use the same function, so a file the converter
+  wrote reports nothing.
+- **Colours.** SimpleDraw ranks colours from their hex only: a colour name ranks as
+  black with no hue, though it draws in its colour. A wall colour that names nothing
+  ranks as black too, but draws white, so its core stroke is white.
+- **Exact ties** go to the later element, as the rebuild already assumes, except
+  that a text tied with an item is in front of the item's fill.
+- **Staircases.** SimpleDraw ranks each part of a staircase as an item of its own;
+  OFP has one `order` for the staircase. A staircase is compared with another
+  element by the parts that overlap it, and ranked in its group so that each
+  overlapping pair is drawn as SimpleDraw draws it. Where its parts fall on both
+  sides of an element, no `order` holds both: the export lists the staircase and the
+  element, and its write-time check expects the import to report exactly those.
+- **Cost.** Each outline's box is worked out once, and only pairs whose boxes meet,
+  found by sweeping the boxes from left to right, are clipped. A rectangle is
+  clipped as one convex piece. The export's own rebuild does not compare orders;
+  its forward rules and its write-time check do.
+
+## Ids for what an import rebuilds
+
+An element whose residue applies keeps its own id and the names its residue gives.
+Any other element keeps its OFP id when that has SimpleDraw's form for its kind
+(`l-`, `t-` and so on, then 10 characters from `A–Z a–z 0–9 _ -`) and nothing with a
+stronger claim holds it; otherwise its id is the prefix and the first 10 characters
+of the base64url SHA-256 of a name: the OFP id, or for a point the smallest
+`<wall id>:<end>` among the ends it joins, with `#2`, `#3` … added on a clash. Claims
+are taken in order: ids that residues which apply give back, then OFP ids with
+SimpleDraw's form, then the file residue's elements' ids. So that the converter's
+own files keep every id SimpleDraw loads, the export writes a residue for an element
+whose id lacks the form even when its rebuild is exact: its fingerprint alone.
+
+## The write-time check
+
+The export never trusts its own residue: once the OFP file is serialised, it reads
+those bytes back through the real import and compares the result with the target
+(the original less what the load removes) as RFC 8785 text. Any difference stops
+the export with an error naming the first differing JSON pointer (objects walked in
+RFC 8785 key order), and nothing is returned, so nothing can be written. The file
+must also pass OFP's own checks, and the import must note nothing: anything it
+ignored, dropped, repaired, did not convert, did not carry or moved is content the file holds that
+SimpleDraw would not get back, even when what it rebuilt still equals the original.
+The export's own rebuild, which finds the residue, is held to the same, except
+for drawing order: its arrays are not yet in the order `order` will give them, and
+exact ties in drawing order go by that order. The export
+returns the SHA-256 of the bytes the
+check read, so a test can show the check ran on exactly the bytes written. Tests
+make it fail on purpose through an internal option that changes the finished
+document before it is serialised.
+
+The residue is found the same way: the export runs the import's rebuild on the core
+it has written, and stores what that rebuild does not give back. So the residue is
+taken against exactly what an import of an unchanged file makes. The rebuild takes
+OFP's lists in OFP's own order for finding the first of two ids, never the order of
+the file's keys, so an unchanged file rebuilds its arrays in one order however
+another tool has ordered its keys.
+
+OFP output is written with two-space indentation, a final newline, and every
+object's keys in the order the pinned schema lists them (`src/ofp/key-order.ts`).
+SimpleDraw output is written as the app writes it: two-space indentation and no
+final newline.
+
+## The loss report
+
+Every conversion writes a plain-text report beside its output, even when there is
+nothing to report, so a missing report means the conversion did not run. It opens
+with the input's and output's base names and the revision of the SimpleDraw ↔ OFP
+mapping the converter implements; an import whose canvas came from a view names that
+view next. Then the sections, always all of them, an
+empty one saying "Nothing.": for an export "Lost" and "Kept in the file, but other
+tools won't show"; for an import "Repaired", "Lost" and "Changed to fit SimpleDraw".
+A refused conversion's report has one section, "Refused", saying why in the
+converter's own words: never an error's message from elsewhere, such as the
+runtime's JSON parser, which quotes the input and words it by version. Each line is
+a count and a wording, singular or plural by the count, with the ids it counts
+indented beneath, or a line about the file as a whole. An element with no usable id
+(none, not a string, or empty) is named `<list>[<index>]`. An export report puts
+five ids on a line; an import report puts one, because an OFP id may hold a space
+before it is repaired.
+
+**Id order** is the fixed order of the source format's lists, then position within a
+list: SimpleDraw's order of `data`'s arrays (points, lines, curves, lineItems, items,
+texts, ellipses) on export, and OFP's order for keeping the first of two equal ids
+(views, levels, walls, … scaleBars, with `worktops`, which that list leaves out,
+after `items`) on import. Never the order of the file's keys: JSON gives that no
+meaning. A duplicate id
+is two elements, listed twice. An id a note names with its element's place sorts by
+that place; one a note names alone sorts by the first element holding it; one no
+list holds (a SimpleDraw id from the extension) keeps the order it was met in, ahead
+of the rest. Names that are not elements' ids (the lists written as something other
+than a list, and the keys a line names in brackets) are in Unicode code point order;
+the drawing properties another tool changed are named in a fixed order (name,
+description, units, canvas).
+
+**Escaping.** Every value printed from a file (a name, an id, a key, a version) is
+written with each backslash doubled and each character that could break a line, or
+look like one, written as JSON writes it (`\n`, `\u2028`; half a surrogate pair
+too). A value can therefore never start a line or a section. The report object the
+API returns holds the values as found; only its text is escaped, and the message of
+the error a refused export throws, which can quote the same values.
+
+The code is in `src/simpledraw/report/`. `format.ts` writes the text. The kinds are
+data: `kinds-export.ts` and `kinds-import.ts` hold each kind's wording, in the order
+the report lists them. `build.ts` decides what goes on each line.
+
+**Export: the cross-check.** The "Kept" kinds are tests the forward rules run on the
+original elements, each giving the ids it counts. Independently, every residue entry
+(each header entry, each element of the file residue's `elements`, each entry of an
+element's residue) is looked up in `declarations.ts`. Each row there is a matcher and
+a condition, both code, declaring a kind or "not listed" with a reason. A row matches
+only the element types and keys the mapping names for it, so a key on another type
+(`rings` on an oven) is not declared. A row that holds and names a kind claims the
+entry: it is excused only when every kind so named counted its element, and no "not
+listed" row can excuse it instead. An entry no kind's row claims is excused when a row
+that holds says "not listed". Anything else puts its element under the catch-all,
+"other SimpleDraw-only detail", which the expected reports require to be empty for
+every sample. So a key no row declares, or one declared under a kind that did not
+count it, cannot pass silently. A "rounding" row holds only within half of core's
+last place (an item's angle in radians modulo a full turn; an arc's angles in
+degrees modulo a full turn, both ends by the same number of turns, since their
+difference is the sweep); a "same value" row only
+when the value SimpleDraw draws from the stored form equals the one it draws from
+the rebuild's, colours compared as the colour they name (a CSS name as its hex
+value, `#rgb` as `#rrggbb`; an alpha byte kept, so never equal to a colour without
+one); a "same encoding" row on its matcher and the condition the mapping states (a
+point that only an offset plain line ends; a plain line the rebuild reversed;
+content with live tokens), its claim checked by the drawn-geometry oracle in the
+tests. Each row lists the kinds it may name, and a verdict naming any other is a
+converter bug. The header stands as one element,
+`(header)`, for the two kinds that can count it: a stored floor colour (3D detail),
+and an undeclared header entry (the catch-all). The declarations are an internal
+option of the export, so a test can withdraw a row and see the catch-all fill.
+
+**Import.** Each thing the import notes maps to one kind: the version, the canvas and
+the move; content SimpleDraw has no place for (other views, metadata, other tools'
+extensions, properties OFP does not define); guarded header entries whose core
+property another tool changed; entries of the converter's own extension it could not
+use; residues not applied; and, while the converter is built kind by kind, elements
+of kinds it does not convert yet. A default view has no line of its own: it gives the
+canvas, or it is lost with the other views.
+
+**Too large a file is refused.** A file holding more than 50,000 elements (the
+entries of a SimpleDraw drawing's `data` lists, or of an OFP file's top-level
+lists) is refused in either direction as soon as the file is parsed, with a report
+saying how many it holds (`src/simpledraw/limits.ts`). The converter's work grows
+faster than the number of elements, and well past the limit it runs out of memory
+rather than finishing. Likewise an OFP file with a polygon of more than 5,000 points
+(a ring's points, its holes counted with it) is refused, naming the element: OFP's
+own check that a ring does not cross itself compares every edge with every other, so
+its time grows with the square of the points, and the converter runs that check
+rather than its own.
+
+**Nothing found goes unreported.** A note the import report has no line for, a
+counted export kind or a declared kind the report does not have, stops the
+conversion as a converter bug, with a "Refused" report naming it: an import returns
+`ok: false`, an export throws `ConversionRefused`. Within a section, the lines about the file lead, then the element kinds in
+the order of the format's topics, then what OFP holds that SimpleDraw has nowhere to
+put, then what SimpleDraw's own extension could not give back.
+
+The public API (`src/index.ts`) returns each report with its conversion; with no
+source name given, the input is called "input". An import's output is the input's
+name without `.json` and `.ofp`, plus `.json`, or `<name>.simpledraw.json` where that
+would be the input's own name. Every export refusal, including a failed write-time
+check, throws `ConversionRefused` with its report (`toOfpWithReport` in `export.ts`,
+which a test can drive with a fault).
+
+## The command line
+
+`src/cli/` wraps the public API and adds nothing to a conversion. `inputs.ts` reads
+the arguments and the input and recognises its format by content (`openfloorplan`
+present: OFP; an object with `data`: SimpleDraw), never by name, except that a
+`.zip` name or a zip archive's first bytes is refused as a format this version does
+not read. An input neither format is refused with no report, since there is no
+conversion to report on; with `--from` it is converted as that format, and gets a report.
+`outputs.ts` names the output and its report, and checks before converting that
+neither is the input, by the file's identity (device and file number) where it
+exists, so a link to the input or another name for it is caught, and that neither
+exists (unless `--force`, which still refuses a folder or a file it cannot write).
+It writes each file under a temporary name beside it and then puts it in place:
+without `--force` by a link, which fails if a file has appeared meanwhile; with it,
+each file there before is moved aside and removed only once both new files are in
+place. If any step fails, every file there before is put back, and nothing the run
+wrote is left: the converter never destroys a file it found. A temporary name holds
+the process id and random bytes, and a name already taken (a file an interrupted run
+left) is passed over, never replaced or removed. An output that is a symbolic link
+is itself the file found: `--force` moves the link aside and puts a regular file in
+its place, so the file it linked to is never written (a link to the input is refused
+before that, as the input). The command runs synchronously, so a handler for Ctrl+C
+could run only once the whole command had finished, and Ctrl+C would no longer stop
+a long conversion; none is installed. An interruption between
+moving an old file aside and putting the new one in place leaves the old one under
+its hidden `.ofp-convert-*.tmp` name, which the README tells a user to rename back. A refused conversion
+writes its report and never writes or removes an output; if one was there before,
+its report says it was left unchanged, and if the report itself cannot be written,
+the reason for the refusal is still printed. The API's `outputName` makes the
+report's header name the file the command wrote. Every message is the converter's
+own wording, with every value from the command line or the file system escaped as
+the report escapes text, except that a path keeps its backslashes, so it prints as
+it was typed.
+
+`tools/write-outputs.ts` writes every in-scope sample's and forward fixture's OFP
+output for OFP's own validator, and counts the files on disk against the
+registry's in-scope round trips. It removes only the `.ofp.json` files an earlier
+run left in its two folders, and refuses a folder holding anything else.
+
+## Building kind by kind
+
+The converter is built in steps, each converting more kinds. `src/simpledraw/landed.ts`
+lists the SimpleDraw and OFP kinds converted so far, named as `kinds.ts` names them.
+An export of a file holding any other kind, after the load has removed what it
+removes, is refused, naming the kinds; an import notes the OFP elements of other
+kinds as not converted yet and leaves them out. A test holds the list to
+`test/kind-steps.json` at the current build step. The file goes once every kind is
+converted.
+
+An element of a converted kind that OFP's schema refuses, or a wall whose ends are
+at the same place, is listed with the kinds not converted yet: the repairs that
+make such an element usable come later in the build.
+
+**The partial export** (`src/simpledraw/partial.ts`, for tests only) converts the
+elements of the kinds converted so far and skips the rest, reading the whole file
+so that joins count every line. It gives the core and residues of what it
+converted, and nothing else. The per-kind sweep runs every sample through it and
+requires every residue entry of every converted element to be declared, so the
+declarations are checked on samples that are not whole yet.
+
+## Stage 2 comparison
+
+Stage 2's OFP files were written by an LLM from the samples, without this converter.
+`tools/compare-stage2.ts` lists every element-level difference between the
+converter's output and stage 2's (elements matched by id, then by list and position
+within 0.05 m; numbers within 0.0001 m and 0.001°), and
+`test/expected/stage2-differences.json` explains each, citing a mapping rule or a
+stage 2 error. A property one side leaves out reads as its OFP default, so writing a
+default out, or leaving one out, is no difference. A difference with no explanation fails, and so does an explanation
+that no longer matches a difference.

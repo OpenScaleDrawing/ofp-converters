@@ -1,0 +1,14 @@
+
+Repaired
+  1 item of a type OFP 0.0.1 does not define, read as other
+      item-1
+  1 opening with an operation OFP 0.0.1 does not define, drawn closed
+      door-1
+
+Lost
+  Nothing.
+
+Changed to fit SimpleDraw
+  Drawing moved by (-2, -1.1) to centre it on SimpleDraw's canvas
+  1 item with no SimpleDraw type, drawn as a labelled outline
+      item-1

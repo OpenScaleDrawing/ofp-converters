@@ -1,0 +1,9 @@
+
+Repaired
+  Nothing.
+
+Lost
+  Nothing.
+
+Changed to fit SimpleDraw
+  Drawing moved by (-2000, -1500) to centre it on SimpleDraw's canvas

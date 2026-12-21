@@ -1,0 +1,71 @@
+{
+  "openfloorplan": "0.0.1",
+  "metadata": {
+    "name": "Single wall"
+  },
+  "displayUnits": "m",
+  "views": [
+    {
+      "id": "simpledraw.canvas",
+      "bounds": [
+        [
+          -5,
+          -5
+        ],
+        [
+          5,
+          -5
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          -5,
+          5
+        ]
+      ]
+    }
+  ],
+  "defaultView": "simpledraw.canvas",
+  "walls": [
+    {
+      "id": "l-pTo-rrL4t0",
+      "extensions": {
+        "simpledraw": {
+          "fp": "14f58177ef9b1e73",
+          "ids": [
+            "p-vVyMlONy32",
+            "p-HeuXRX63ab"
+          ],
+          "unset": [
+            "/l-pTo-rrL4t0/fixedDirection"
+          ]
+        }
+      },
+      "start": [
+        -3,
+        0
+      ],
+      "end": [
+        3,
+        0
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0
+    }
+  ],
+  "extensions": {
+    "simpledraw": {
+      "elements": [
+        {
+          "id": "p-vVyMlONy32",
+          "type": "point",
+          "x": 4,
+          "y": 4,
+          "draft": false
+        }
+      ]
+    }
+  }
+}

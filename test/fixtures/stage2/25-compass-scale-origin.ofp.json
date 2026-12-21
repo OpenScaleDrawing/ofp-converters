@@ -1,0 +1,372 @@
+{
+  "openfloorplan": "0.0.1",
+  "metadata": {
+    "name": "Compass, scale bar and drawing origin",
+    "generator": {
+      "tool": "llm-stage2"
+    }
+  },
+  "displayUnits": "m",
+  "extensions": {
+    "simpledraw": {
+      "source": "file",
+      "top": {
+        "name": "Compass, scale bar and drawing origin",
+        "description": "",
+        "versionDescription": "",
+        "width": 10,
+        "height": 8,
+        "precisionZoomDifference": 1.75,
+        "units": "m",
+        "mode": "floorplan",
+        "measurementSettings": {
+          "textSize": 0.7,
+          "minDisplayValue": 0.1,
+          "maxContextualItemGap": 2
+        },
+        "gridOpacity": 1,
+        "pointSize": 0.04,
+        "drawingVR": {},
+        "drawingStyle3d": {},
+        "drawingOrigin": {
+          "anchor": "bottom-left",
+          "offsetX": 1,
+          "offsetY": 0.5,
+          "yDirection": "up"
+        },
+        "legacyText": false,
+        "formatVersion": 4,
+        "exportSettings": {
+          "sizeMode": "pixels",
+          "pixelWidth": 2000,
+          "dpi": 300,
+          "hairlinePx": 2,
+          "hairlineMm": 0.35,
+          "showGrid": false,
+          "showPoints": false,
+          "transparent": false,
+          "includeCredit": true,
+          "blueprint": false
+        }
+      }
+    }
+  },
+  "views": [
+    {
+      "id": "view-canvas",
+      "name": "Canvas",
+      "bounds": [
+        [
+          -5,
+          -4
+        ],
+        [
+          5,
+          -4
+        ],
+        [
+          5,
+          4
+        ],
+        [
+          -5,
+          4
+        ]
+      ],
+      "origin": [
+        -4,
+        -3.5
+      ],
+      "extensions": {
+        "simpledraw": {
+          "drawingOrigin": {
+            "anchor": "bottom-left",
+            "offsetX": 1,
+            "offsetY": 0.5,
+            "yDirection": "up"
+          }
+        }
+      }
+    }
+  ],
+  "defaultView": "view-canvas",
+  "compasses": [
+    {
+      "id": "i-7APlKitZHr",
+      "position": [
+        -3,
+        2
+      ],
+      "size": 1,
+      "symbol": "rose",
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "northArrowAngleClockwiseDeg": 0,
+          "native": {
+            "itemType": "compassRose",
+            "x": -3,
+            "y": 2,
+            "angle": 0,
+            "draft": false,
+            "width": 0.5,
+            "length": 1,
+            "itemAttributes": {}
+          }
+        }
+      }
+    },
+    {
+      "id": "i-T38cO4AHVm",
+      "position": [
+        -1,
+        2
+      ],
+      "size": 1,
+      "symbol": "rose",
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "northArrowAngleClockwiseDeg": 30,
+          "native": {
+            "itemType": "compassRose",
+            "x": -1,
+            "y": 2,
+            "angle": -0.523599,
+            "draft": false,
+            "width": 0.5,
+            "length": 1,
+            "itemAttributes": {
+              "northLabel": "North"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "i-H2GIb9L4TQ",
+      "position": [
+        1,
+        2
+      ],
+      "size": 1,
+      "symbol": "rose",
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "northArrowAngleClockwiseDeg": 270,
+          "native": {
+            "itemType": "compassRose",
+            "x": 1,
+            "y": 2,
+            "angle": 1.570796,
+            "draft": false,
+            "width": 0.5,
+            "length": 1,
+            "itemAttributes": {
+              "northLabel": ""
+            }
+          }
+        }
+      }
+    }
+  ],
+  "scaleBars": [
+    {
+      "id": "i-VvPqY7pcR-",
+      "position": [
+        -2.5,
+        -1
+      ],
+      "length": 2,
+      "divisions": 2,
+      "units": "m",
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "divisionsNote": "inferred from labels every 1 m in the PNG",
+          "native": {
+            "itemType": "scale",
+            "x": -2.5,
+            "y": -1,
+            "angle": 0,
+            "draft": false,
+            "width": 2,
+            "length": 0.1,
+            "itemAttributes": {}
+          }
+        }
+      }
+    },
+    {
+      "id": "i-l719JEjVcx",
+      "position": [
+        1.5,
+        -1
+      ],
+      "length": 3,
+      "divisions": 3,
+      "units": "m",
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "divisionsNote": "inferred from labels every 1 m in the PNG",
+          "native": {
+            "itemType": "scale",
+            "x": 1.5,
+            "y": -1,
+            "angle": 0,
+            "draft": false,
+            "width": 3,
+            "length": 0.15000000000000002,
+            "itemAttributes": {
+              "scaleSize": 1.5
+            }
+          }
+        }
+      }
+    }
+  ],
+  "walls": [
+    {
+      "id": "l-K_z12NH63r",
+      "start": [
+        -4,
+        -2.5
+      ],
+      "end": [
+        -1,
+        -2.5
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0,
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "lineType": "externalWall",
+          "pointIds": [
+            "p-ZEat2-Zepq",
+            "p-7r6qxB6Bzt"
+          ],
+          "native": {
+            "draft": false,
+            "lineType": "externalWall",
+            "outsideWidth": 0.3
+          }
+        }
+      },
+      "connections": [
+        {
+          "at": "end",
+          "to": "l-cJj8rDkTt0",
+          "toEnd": "start"
+        }
+      ]
+    },
+    {
+      "id": "l-cJj8rDkTt0",
+      "start": [
+        -1,
+        -2.5
+      ],
+      "end": [
+        -1,
+        -3.5
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0,
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "lineType": "externalWall",
+          "pointIds": [
+            "p-7r6qxB6Bzt",
+            "p-IcmdB_2nxR"
+          ],
+          "native": {
+            "draft": false,
+            "lineType": "externalWall",
+            "outsideWidth": 0.3
+          }
+        }
+      },
+      "connections": [
+        {
+          "at": "end",
+          "to": "l-UCaHxsW_oK",
+          "toEnd": "start"
+        }
+      ]
+    },
+    {
+      "id": "l-UCaHxsW_oK",
+      "start": [
+        -1,
+        -3.5
+      ],
+      "end": [
+        -4,
+        -3.5
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0,
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "lineType": "externalWall",
+          "pointIds": [
+            "p-IcmdB_2nxR",
+            "p-FteoWzlbJ9"
+          ],
+          "native": {
+            "draft": false,
+            "lineType": "externalWall",
+            "outsideWidth": 0.3
+          }
+        }
+      },
+      "connections": [
+        {
+          "at": "end",
+          "to": "l-X0m7e_ygLW",
+          "toEnd": "start"
+        }
+      ]
+    },
+    {
+      "id": "l-X0m7e_ygLW",
+      "start": [
+        -4,
+        -3.5
+      ],
+      "end": [
+        -4,
+        -2.5
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0,
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "lineType": "externalWall",
+          "pointIds": [
+            "p-FteoWzlbJ9",
+            "p-ZEat2-Zepq"
+          ],
+          "native": {
+            "draft": false,
+            "lineType": "externalWall",
+            "outsideWidth": 0.3
+          }
+        }
+      },
+      "connections": [
+        {
+          "at": "end",
+          "to": "l-K_z12NH63r",
+          "toEnd": "start"
+        }
+      ]
+    }
+  ]
+}

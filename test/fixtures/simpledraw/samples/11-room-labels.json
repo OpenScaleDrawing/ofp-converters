@@ -1,0 +1,225 @@
+{
+  "name": "Room names and areas",
+  "description": "",
+  "versionDescription": "",
+  "width": 12,
+  "height": 10,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "floorplan",
+  "data": {
+    "lines": [
+      {
+        "id": "l-xnVEaxlEK4",
+        "type": "line",
+        "start": "p-2WKvhDNJqD",
+        "end": "p-_d7XMIrRYy",
+        "draft": false,
+        "lineType": "externalWall",
+        "outsideWidth": 0.3
+      },
+      {
+        "id": "l-hhTLVwmA0F",
+        "type": "line",
+        "start": "p-_d7XMIrRYy",
+        "end": "p-Ryh6j8iBfa",
+        "draft": false,
+        "lineType": "externalWall",
+        "outsideWidth": 0.3
+      },
+      {
+        "id": "l-pXdum_vZ_V",
+        "type": "line",
+        "start": "p-Ryh6j8iBfa",
+        "end": "p-zhcvVw8ezU",
+        "draft": false,
+        "lineType": "externalWall",
+        "outsideWidth": 0.3
+      },
+      {
+        "id": "l-w7gAcUSNNL",
+        "type": "line",
+        "start": "p-zhcvVw8ezU",
+        "end": "p-2WKvhDNJqD",
+        "draft": false,
+        "lineType": "externalWall",
+        "outsideWidth": 0.3
+      },
+      {
+        "id": "l-eQTr76nldF",
+        "type": "line",
+        "start": "p-GrjuZqsHB6",
+        "end": "p-2yPI82pfQw",
+        "draft": false,
+        "lineType": "internalWall",
+        "outsideWidth": 0.05,
+        "insideWidth": 0.05
+      },
+      {
+        "id": "l-7OPwC1F8Dx",
+        "type": "line",
+        "start": "p-c8AqB2DHiZ",
+        "end": "p-5eT6CRM4HV",
+        "draft": false,
+        "lineType": "internalWall",
+        "outsideWidth": 0.05,
+        "insideWidth": 0.05
+      }
+    ],
+    "points": [
+      {
+        "id": "p-2WKvhDNJqD",
+        "type": "point",
+        "x": -5,
+        "y": 4,
+        "draft": false
+      },
+      {
+        "id": "p-_d7XMIrRYy",
+        "type": "point",
+        "x": 5,
+        "y": 4,
+        "draft": false
+      },
+      {
+        "id": "p-Ryh6j8iBfa",
+        "type": "point",
+        "x": 5,
+        "y": -4,
+        "draft": false
+      },
+      {
+        "id": "p-zhcvVw8ezU",
+        "type": "point",
+        "x": -5,
+        "y": -4,
+        "draft": false
+      },
+      {
+        "id": "p-GrjuZqsHB6",
+        "type": "point",
+        "x": 0,
+        "y": 4,
+        "draft": false
+      },
+      {
+        "id": "p-2yPI82pfQw",
+        "type": "point",
+        "x": 0,
+        "y": -4,
+        "draft": false
+      },
+      {
+        "id": "p-c8AqB2DHiZ",
+        "type": "point",
+        "x": -5,
+        "y": 0,
+        "draft": false
+      },
+      {
+        "id": "p-5eT6CRM4HV",
+        "type": "point",
+        "x": 0,
+        "y": 0,
+        "draft": false
+      }
+    ],
+    "items": [
+      {
+        "id": "i-lKri_Mg5oy",
+        "type": "item",
+        "itemType": "oblong",
+        "x": 2.5,
+        "y": 0,
+        "angle": 0,
+        "draft": false,
+        "width": 4.9,
+        "length": 7.9,
+        "itemAttributes": {
+          "lineWidth": 0,
+          "cornerRadius": 0,
+          "strokeColor": "#000000",
+          "strokeStyle": "solid",
+          "fillColor": "#eeeeee",
+          "fillOpacity": 1
+        }
+      }
+    ],
+    "texts": [
+      {
+        "id": "t-doKD5D3VDB",
+        "type": "text",
+        "x": -2.5,
+        "y": 2,
+        "draft": false,
+        "content": "Bedroom",
+        "fontSize": 0.3,
+        "angle": 0,
+        "color": "#000000"
+      },
+      {
+        "id": "t-xKGK3-MPuR",
+        "type": "text",
+        "x": -2.5,
+        "y": -2,
+        "draft": false,
+        "content": "Bathroom",
+        "fontSize": 0.3,
+        "angle": 0,
+        "color": "#000000"
+      },
+      {
+        "id": "t-ZOQ0zXKJS-",
+        "type": "text",
+        "x": 2.5,
+        "y": 0.4,
+        "draft": false,
+        "content": "Living room",
+        "fontSize": 0.3,
+        "angle": 0,
+        "color": "#000000"
+      },
+      {
+        "id": "t-L8ygFWFIkI",
+        "type": "text",
+        "x": 2.5,
+        "y": -0.3,
+        "draft": false,
+        "content": "Area {a}",
+        "fontSize": 0.2,
+        "angle": 0,
+        "color": "#000000",
+        "reference": "i-lKri_Mg5oy"
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "pixels",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

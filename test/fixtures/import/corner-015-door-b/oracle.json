@@ -1,0 +1,62 @@
+{
+  "repairs": [],
+  "dropped": [],
+  "values": {
+    "p-nmzvxta3i0": {
+      "/type": "point",
+      "/x": -2.1,
+      "/y": -1.4,
+      "/draft": false
+    },
+    "p-egzFOY86_l": {
+      "/type": "point",
+      "/x": 1.9,
+      "/y": -1.4,
+      "/draft": false
+    },
+    "p-05BdtE_hly": {
+      "/type": "point",
+      "/x": 1.9,
+      "/y": 1.6,
+      "/draft": false
+    },
+    "l-oQPhvLZQJJ": {
+      "/type": "line",
+      "/start": "p-nmzvxta3i0",
+      "/end": "p-egzFOY86_l",
+      "/draft": false,
+      "/lineType": "internalWall",
+      "/insideWidth": 0.15
+    },
+    "l-XmeXGXEBBH": {
+      "/type": "line",
+      "/start": "p-egzFOY86_l",
+      "/end": "p-05BdtE_hly",
+      "/draft": false,
+      "/lineType": "internalWall",
+      "/insideWidth": 0.15
+    },
+    "li-i1NjnxUsj8": {
+      "/type": "lineItem",
+      "/itemType": "door",
+      "/line": "l-XmeXGXEBBH",
+      "/position": 0.85,
+      "/anchorPoint": "p-egzFOY86_l",
+      "/width": 0.9,
+      "/draft": false,
+      "/itemAttributes/width": 0.9,
+      "/itemAttributes/hinge": "right",
+      "/itemAttributes/opening": "outward",
+      "/itemAttributes/offset": 0
+    }
+  },
+  "move": [
+    -2.1,
+    -1.4
+  ],
+  "canvas": [
+    7,
+    6
+  ],
+  "report": "\nRepaired\n  Nothing.\n\nLost\n  Nothing.\n\nChanged to fit SimpleDraw\n  Drawing moved by (-2.1, -1.4) to centre it on SimpleDraw's canvas\n  1 wall corner joined by moving its ends\n      wall-a\n"
+}

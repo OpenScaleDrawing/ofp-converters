@@ -1,0 +1,688 @@
+{
+  "test/expected/ofp-defaults.json": {
+    "reviewed": {
+      "sha256": "1c7b870292f2ed9e40d2d16558ee67ccbef0e1b0b9ff129bf057b861bbc16ca4",
+      "by": "review-pass",
+      "date": "2026-12-16"
+    }
+  },
+  "test/expected/fingerprints.json": {
+    "reviewed": {
+      "sha256": "9270539307751113f90cd36549c752d401675aad456ad7223432742e1ce9e0e1",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "i-ZCs9aQKZiu's status moves from unverified to verified: Diarmid confirmed the corrected value f0bd70f2c4b6bab6 on 2026-12-18; nothing else changed since the record at hash b84055087c20"
+    }
+  },
+  "test/fixtures/ofp/manifest.json": {
+    "reviewed": {
+      "sha256": "b8f358d88e28ed78f0d973a37b0c4b5ec867c0939ee8b906c905471fabee9a22",
+      "by": "review-pass",
+      "date": "2026-12-19",
+      "note": "post-handoff review pass at 224f3ef (review-pass-owed-records.md); the code round over d8ae5cb..d243586 converged with its fix pass 224f3ef"
+    }
+  },
+  "test/expected/load-view/36.json": {
+    "reviewed": {
+      "sha256": "063c420476b521c487227f0b6b2335acb4b636df27485452c10e2b1ef15e277f",
+      "by": "review-pass",
+      "date": "2026-12-16"
+    }
+  },
+  "test/expected/core-values/01.json": {
+    "reviewed": {
+      "sha256": "9f27833a4e76ab5cbd89cac330efd4114bb26f3c5b53069a38d3c6d45d41c2a2",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/core-values/02.json": {
+    "reviewed": {
+      "sha256": "bae6d96419bc68b47cba9a3000b68b226df150959051443bab00bde593f437b5",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/core-values/03.json": {
+    "reviewed": {
+      "sha256": "9c0c397d4bab96857aab76e1d72b13dbd80340d956fad3eb6fb29e92908288d6",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d) and step 6 review round 1 (code-review-step-06-correctness.md), hash as listed in both; steps 5 and 6 converged"
+    }
+  },
+  "test/expected/core-values/04.json": {
+    "reviewed": {
+      "sha256": "1eae08799a0897978da14bc06b1ea7caba27295b75866efb6f1c89e64bfe1b1d",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/core-values/06.json": {
+    "reviewed": {
+      "sha256": "45bc2b5f24722e1d1c0afd72d24496b061131b32a8b943272ed7426bd32f0e5d",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/core-values/07.json": {
+    "reviewed": {
+      "sha256": "40593cdb8f394c912d52f909253657b977ab448b6e9445c1a4f8213d959ce337",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/core-values/08.json": {
+    "reviewed": {
+      "sha256": "677b3a5e80e61785039e85c54df1f687fcbb715e87e47d033e811247b3f4ab51",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/core-values/09.json": {
+    "reviewed": {
+      "sha256": "626751f097d86bde833e69d9c3e848dc0769c293b620952e2b4390f5a7ef0a41",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/core-values/10.json": {
+    "reviewed": {
+      "sha256": "a27d5f1095116067349b314bad6c2d701b5ca5841fdb4b6ea450187213641923",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/core-values/13.json": {
+    "reviewed": {
+      "sha256": "f52442901535cdd77bb8e6546372963cc5dc4ebb3d894844aea740deec667667",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/core-values/15.json": {
+    "reviewed": {
+      "sha256": "279ad53e208afe69c8d13d2733655557fc04d170b56181f411c0b3a62debfd8d",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/core-values/17.json": {
+    "reviewed": {
+      "sha256": "c401b06690f8f01a37630ce18f85f932d10f6d727abb5884db710b68d9339dc6",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/core-values/29.json": {
+    "reviewed": {
+      "sha256": "2312dcae24222aa32b2511c5634ec913d810de4c9a95d289b9bf6c62210b1587",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/core-values/32.json": {
+    "reviewed": {
+      "sha256": "3ebbab6962beb77c9874e0d87b07395f3866d4b738c87963de14dd076e306afd",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/core-values/34.json": {
+    "reviewed": {
+      "sha256": "d39525ba526acf6abeb12038aacd743917cf0cc8dc22c2f81c0f2af6621edc66",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/core-values/35.json": {
+    "reviewed": {
+      "sha256": "d39525ba526acf6abeb12038aacd743917cf0cc8dc22c2f81c0f2af6621edc66",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/core-values/36.json": {
+    "reviewed": {
+      "sha256": "2312dcae24222aa32b2511c5634ec913d810de4c9a95d289b9bf6c62210b1587",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/core-values/38.json": {
+    "reviewed": {
+      "sha256": "89fefd5bd99d1cbe1b7cb0623f74e8c9b6aa733781daeb504cfff01360b49ee6",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 review round 1 (code-review-step-05-correctness.md, at f6ddc64), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/core-values/forward/sample-12-without-oblong.json": {
+    "reviewed": {
+      "sha256": "bbbf4fbf7069d5ac1e77c70edfbafce8c3a729cb3b96be74a09cbbb88f7cac9e",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/reports/01-single-wall.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/reports/02-rectangular-room.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/reports/03-wall-junctions.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/reports/04-wall-thicknesses.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/reports/06-door-kinds.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/reports/07-door-leaf-counts.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/reports/08-door-glazing-and-opening.txt": {
+    "reviewed": {
+      "sha256": "19968d22de8ad8dd2d6ef95c6c5f2b63cb98ce3c08bf7a85d31717caa6d85a1e",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/reports/09-door-hinge-swing-offset.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/reports/10-windows.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/reports/13-furniture.txt": {
+    "reviewed": {
+      "sha256": "be2bf12b1f68dde715343a22c3476a1abce27f0f21cab03d6955e5961c46a6a2",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/reports/15-kitchen.txt": {
+    "reviewed": {
+      "sha256": "307e3eeef4b8a8071967ffd89fa98a9f3fd7bad057c348fe046c92c4f5565525",
+      "by": "review-pass",
+      "date": "2026-12-19",
+      "note": "post-handoff review pass at 224f3ef (review-pass-owed-records.md); the code round over d8ae5cb..d243586 converged with its fix pass 224f3ef"
+    }
+  },
+  "test/expected/reports/17-3d-heights-and-colours.txt": {
+    "reviewed": {
+      "sha256": "8ba92bb5e5c604ed76e4d523559d98ef8bfa93963f6b5f0f7e34be6dd8d9fd1c",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/reports/29-gallery-small-ground-floor-plan.txt": {
+    "reviewed": {
+      "sha256": "fea4a54198fbcd023814b7780e2e12e8d9b80d29d8b9f0f730934dff52affe2b",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "re-derived for Diarmid's 2026-12-18 ruling on R5 (a report line's count counts what its noun names): the dimensions line now lists the one dimension, l-zGSw2PT_qV.primary, in place of its wall; otherwise unchanged since the step 5 oracle review (code-review-step-05-oracles.md, hash e5fab13b583a)"
+    }
+  },
+  "test/expected/reports/32-two-storey-house.txt": {
+    "reviewed": {
+      "sha256": "76689408d61d65c89b2785a71e23dc4b5605a9262cb2271bb5317c4ae07c15b5",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/reports/34-empty-floorplan.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/reports/35-empty-basic.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/reports/36-old-format-v0-small-ground-floor-plan.txt": {
+    "reviewed": {
+      "sha256": "fea4a54198fbcd023814b7780e2e12e8d9b80d29d8b9f0f730934dff52affe2b",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "re-derived for Diarmid's 2026-12-18 ruling on R5 (a report line's count counts what its noun names): the dimensions line now lists the one dimension, l-zGSw2PT_qV.primary, in place of its wall; otherwise unchanged since the step 5 oracle review (code-review-step-05-oracles.md, hash e5fab13b583a)"
+    }
+  },
+  "test/expected/reports/38-l-stair-parts.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/reports/forward/arch-at-2-4.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/reports/forward/arch-wider-than-tall.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/reports/forward/attachment-dropped-on-load.txt": {
+    "reviewed": {
+      "sha256": "4a1a9b297eacff856dbade5900835025d561ae567929ee7d50e600ad33d1af0d",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/reports/forward/chaining-0005.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/reports/forward/chaining-002.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/reports/forward/free-point.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/reports/forward/head-to-head-corner.txt": {
+    "reviewed": {
+      "sha256": "8b2013f3485c5a8ff8f0c8574d6442faab0dec4c3c4ccbed55d95e7b64699e8d",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d) and step 6 review round 1 (code-review-step-06-correctness.md), hash as listed in both; steps 5 and 6 converged"
+    }
+  },
+  "test/expected/reports/forward/imperial-door-window-no-height.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/reports/forward/mitre-fallback-both-square.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/reports/forward/mitre-fallback-one-square.txt": {
+    "reviewed": {
+      "sha256": "c2c004ccf0f2ec37133d183d780c839ad0a843514858acab7a6b63ce17f8e7d6",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d) and step 6 review round 1 (code-review-step-06-correctness.md), hash as listed in both; steps 5 and 6 converged"
+    }
+  },
+  "test/expected/reports/forward/one-riser-part.txt": {
+    "reviewed": {
+      "sha256": "d8adceaf8f209e44547beecb9a09f33cc3eb8427e903ae4f145dd7cef0568c11",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/reports/forward/order-injection-points.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/reports/forward/overhanging-door-undocumented-key.txt": {
+    "reviewed": {
+      "sha256": "6765bf4e67ae47478935b920c4d0959792c929746985dbebdb9ff46b365f513f",
+      "by": "review-pass",
+      "date": "2026-12-19",
+      "note": "post-handoff review pass at 224f3ef (review-pass-owed-records.md); the code round over d8ae5cb..d243586 converged with its fix pass 224f3ef"
+    }
+  },
+  "test/expected/reports/forward/overlap-1mm.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/reports/forward/overlap-touching.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/reports/forward/p20-external-016.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/reports/forward/p20-internal-015.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/reports/forward/riser-equality-1e-6.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/reports/forward/sample-12-without-oblong.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/reports/forward/sofa-sparkle.txt": {
+    "reviewed": {
+      "sha256": "4c7736b1f1abd680db42f9332c1d2b7dfaacc10c41be5491377d07a9fa3f8181",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/reports/forward/stair-no-treads.txt": {
+    "reviewed": {
+      "sha256": "b358bebe93dab7de99d50a542207dbe1290bb881e7fb4219df04b3fefdac0b85",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/reports/forward/text-on-stair.txt": {
+    "reviewed": {
+      "sha256": "ea93e845deabf6131cf11e2b6c9f21ab70fe134f1d210d0d461da268b4c41722",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/reports/forward/texts.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/reports/forward/window-head-2-6.txt": {
+    "reviewed": {
+      "sha256": "c8a92f408ee66cd001a9d537919b5229ff4e3948afdca8c558c4a96e9ce45f7c",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/reports/forward/worktop-run-0004.txt": {
+    "reviewed": {
+      "sha256": "def6fa28ef940e64d5e60c476f6215c1369452fe1c51823a94fefdac2f162a7d",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/reports/forward/worktop-run-001.txt": {
+    "reviewed": {
+      "sha256": "619d39e56d27a589c381eb98cb5a4b2b2ac6d31af77243d01ef3bc657628b159",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/reports/forward/zero-length-wall-fresh-points-door.txt": {
+    "reviewed": {
+      "sha256": "ffb2766ec448347656f46cc2f6b43d6bd4dcf33d10567ff2edecb609bab0d466",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/reports/forward/zero-length-wall-shared-end.txt": {
+    "reviewed": {
+      "sha256": "7ee3d344ad369d05a10b25b86a7685bb3872d3ca242b74c42ca154c982aa5809",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d) and step 6 review round 1 (code-review-step-06-correctness.md), hash as listed in both; steps 5 and 6 converged"
+    }
+  },
+  "test/fixtures/file-level/header-off-domain/input.ofp.json": {
+    "reviewed": {
+      "sha256": "c51daadc3e51460d4c60c493d4f22b134c28e829497d600a2a7b11dc84a86eea",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 review round 1 (code-review-step-05-correctness.md, at f6ddc64), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/fixtures/llm/manifest.json": {
+    "reviewed": {
+      "sha256": "c5e25e22ac66d45ca7ecaf146ec54a4aec037b4b18c985042d8e25a3b2f27f17",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/fixtures/simpledraw/samples/manifest.json": {
+    "reviewed": {
+      "sha256": "81be9daad6bb50001f3f3730558ff03f0f5ef919398d078275d69d80eb1c43a1",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/fixtures/stage2/manifest.json": {
+    "reviewed": {
+      "sha256": "a6bbc80b79b073028f095c0c93423ed376142861fc17010284d2668cc3ac6d02",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+    }
+  },
+  "test/expected/reports/forward/window-right-face-thin-wall.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 7 review round 2 (code-review-step-07-round-2.md, 447a4b7..9afb9c0) re-derived it after e92ce05; step 7 converged at round 2"
+    }
+  },
+  "test/expected/reports/forward/window-right-face-reversed-external.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 7 review round 2 (code-review-step-07-round-2.md, 447a4b7..9afb9c0) re-derived it after e92ce05; step 7 converged at round 2"
+    }
+  },
+  "test/expected/file-level/header-off-domain.json": {
+    "reviewed": {
+      "sha256": "dbd2577ced1d1b1aa09ddc907f39535e2258acd2fdaa5868a713370afbe2e4ea",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "step 5 oracle review (code-review-step-05-oracles.md, S5O-4) found it correct once its input guard matched; step 5 review round 1 (code-review-step-05-correctness.md) verified the corrected input; unchanged since; step 5 converged at round 3"
+    }
+  },
+  "test/fixtures/simpledraw/forward/manifest.json": {
+    "reviewed": {
+      "sha256": "e6106b4fa2b52e5f124dbf5efe4a68158aaebe6af1b54b29bfcc8e3ee61263b9",
+      "by": "review-pass",
+      "date": "2026-12-19",
+      "note": "post-handoff review pass at 224f3ef (review-pass-owed-records.md); the code round over d8ae5cb..d243586 converged with its fix pass 224f3ef"
+    }
+  },
+  "test/expected/stacking.json": {
+    "reviewed": {
+      "sha256": "822e22a5b176cfc0f11f7cc2e7182c4ce707a2db4d44e66dc552eba9869127e9",
+      "by": "review-pass",
+      "date": "2026-12-18",
+      "note": "combined review round (code-review-combined-11-answers-correctness.md, with code-review-combined-11-answers-edge.md), at 71fdbae: sample 17's group re-derived by hand from the sample; the other cases unchanged since the step 5 oracle review (code-review-step-05-oracles.md, hash a730eb14f999); unchanged by the combined round's fix pass"
+    }
+  },
+  "test/expected/drawn-geometry/texts.json": {
+    "reviewed": {
+      "sha256": "59302ae9e6ceedace5deb16aa90e96d11a1e3dbb12e51b624c542906392c8a02",
+      "by": "review-pass",
+      "date": "2026-12-19",
+      "note": "post-handoff review pass at 224f3ef (review-pass-owed-records.md); the code round over d8ae5cb..d243586 converged with its fix pass 224f3ef"
+    }
+  },
+  "test/expected/reports/forward/stair-pattern-00005.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-19",
+      "note": "post-handoff review pass at 224f3ef (review-pass-owed-records.md); the code round over d8ae5cb..d243586 converged with its fix pass 224f3ef"
+    }
+  },
+  "test/expected/reports/forward/stair-pattern-005.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-19",
+      "note": "post-handoff review pass at 224f3ef (review-pass-owed-records.md); the code round over d8ae5cb..d243586 converged with its fix pass 224f3ef"
+    }
+  },
+  "test/expected/reports/forward/wall-folded-inside-neighbour.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-19",
+      "note": "post-handoff review pass at 224f3ef (review-pass-owed-records.md); the code round over d8ae5cb..d243586 converged with its fix pass 224f3ef"
+    }
+  },
+  "test/expected/stage2-differences.json": {
+    "reviewed": {
+      "sha256": "2841c84746968002edba772f3eb2e24470e4167167e4e2b3260e458528309c53",
+      "by": "review-pass",
+      "date": "2026-12-19",
+      "note": "post-handoff review pass at 224f3ef (review-pass-owed-records.md); the code round over d8ae5cb..d243586 converged with its fix pass 224f3ef"
+    }
+  },
+  "test/fixtures/file-level/header-off-domain/expected.json": {
+    "reviewed": {
+      "sha256": "f46c2a75c015556cbcd0e2cc9568fd08ece5a324a7d84a1ff0c2b091b83ec662",
+      "by": "review-pass",
+      "date": "2026-12-19",
+      "note": "post-handoff review pass at 224f3ef (review-pass-owed-records.md); the code round over d8ae5cb..d243586 converged with its fix pass 224f3ef"
+    }
+  },
+  "test/fixtures/file-level/header-off-domain/expected.loss-report.txt": {
+    "reviewed": {
+      "sha256": "88600dd2d1bf712ea839fc49d914ea1faf986036d5f5964f203f58eec8225af4",
+      "by": "review-pass",
+      "date": "2026-12-19",
+      "note": "post-handoff review pass at 224f3ef (review-pass-owed-records.md); the code round over d8ae5cb..d243586 converged with its fix pass 224f3ef"
+    }
+  },
+  "test/fixtures/import/manifest.json": {
+    "reviewed": {
+      "sha256": "2bb4ad805135466f8d3215d92a274433e3a1e0874b857330cf286bb233f89223",
+      "by": "review-pass",
+      "date": "2026-12-21",
+      "note": "24 entries changed since the previous record (room text size; corners joined where two wall ends meet with no connection stated); a review pass checked all 422 hashes against their files. The fixtures themselves have not been reviewed by the project owner"
+    }
+  }
+}

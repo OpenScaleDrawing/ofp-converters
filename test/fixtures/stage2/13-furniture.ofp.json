@@ -1,0 +1,771 @@
+{
+  "openfloorplan": "0.0.1",
+  "metadata": {
+    "name": "Furniture",
+    "generator": {
+      "tool": "llm-stage2"
+    }
+  },
+  "displayUnits": "m",
+  "views": [
+    {
+      "id": "view-drawing-area",
+      "name": "Drawing area",
+      "bounds": [
+        [
+          -7,
+          -5
+        ],
+        [
+          7,
+          -5
+        ],
+        [
+          7,
+          5
+        ],
+        [
+          -7,
+          5
+        ]
+      ]
+    }
+  ],
+  "defaultView": "view-drawing-area",
+  "extensions": {
+    "simpledraw": {
+      "note": "Drawing-level SimpleDraw fields, verbatim.",
+      "drawing": {
+        "versionDescription": "",
+        "width": 14,
+        "height": 10,
+        "precisionZoomDifference": 1.75,
+        "units": "m",
+        "mode": "floorplan",
+        "measurementSettings": {
+          "textSize": 0.7,
+          "minDisplayValue": 0.1,
+          "maxContextualItemGap": 2
+        },
+        "gridOpacity": 1,
+        "pointSize": 0.04,
+        "drawingVR": {},
+        "drawingStyle3d": {},
+        "drawingOrigin": {
+          "anchor": "top-left",
+          "offsetX": 0,
+          "offsetY": 0,
+          "yDirection": "down"
+        },
+        "legacyText": false,
+        "formatVersion": 4,
+        "exportSettings": {
+          "sizeMode": "pixels",
+          "pixelWidth": 2000,
+          "dpi": 300,
+          "hairlinePx": 2,
+          "hairlineMm": 0.35,
+          "showGrid": false,
+          "showPoints": false,
+          "transparent": false,
+          "includeCredit": true,
+          "blueprint": false
+        }
+      },
+      "points": []
+    }
+  },
+  "items": [
+    {
+      "id": "i--LEVmcRgb0",
+      "type": "bed",
+      "vendor": "simpledraw",
+      "catalogId": "bed",
+      "position": [
+        -5.5,
+        3.2
+      ],
+      "width": 1.4,
+      "depth": 2,
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "itemType": "bed",
+          "x": -5.5,
+          "y": 3.2,
+          "angle": 0,
+          "width": 1.4,
+          "length": 2,
+          "draft": false,
+          "itemAttributes": {}
+        }
+      }
+    },
+    {
+      "id": "i-MOxdT5H8gW",
+      "type": "sideTable",
+      "vendor": "simpledraw",
+      "catalogId": "sideTable",
+      "position": [
+        -2.8,
+        3.2
+      ],
+      "width": 0.4,
+      "depth": 0.4,
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "itemType": "sideTable",
+          "x": -2.8,
+          "y": 3.2,
+          "angle": 0,
+          "width": 0.4,
+          "length": 0.4,
+          "draft": false,
+          "itemAttributes": {}
+        }
+      }
+    },
+    {
+      "id": "i-66h-re90fS",
+      "type": "wardrobe",
+      "vendor": "simpledraw",
+      "catalogId": "wardrobe",
+      "position": [
+        -0.1,
+        3.2
+      ],
+      "width": 1.5,
+      "depth": 0.65,
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "itemType": "wardrobe",
+          "x": -0.1,
+          "y": 3.2,
+          "angle": 0,
+          "width": 1.5,
+          "length": 0.65,
+          "draft": false,
+          "itemAttributes": {
+            "doors": 2,
+            "doorType": "hinged"
+          }
+        }
+      }
+    },
+    {
+      "id": "i-jlJHS6nrFh",
+      "type": "chestOfDrawers",
+      "vendor": "simpledraw",
+      "catalogId": "drawers",
+      "position": [
+        2.6,
+        3.2
+      ],
+      "width": 1.2,
+      "depth": 0.6,
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "itemType": "drawers",
+          "x": 2.6,
+          "y": 3.2,
+          "angle": 0,
+          "width": 1.2,
+          "length": 0.6,
+          "draft": false,
+          "itemAttributes": {}
+        }
+      }
+    },
+    {
+      "id": "i-9T73QJwPLu",
+      "type": "sofa",
+      "vendor": "simpledraw",
+      "catalogId": "sofa",
+      "position": [
+        5.3,
+        3.2
+      ],
+      "width": 2,
+      "depth": 0.9,
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "itemType": "sofa",
+          "x": 5.3,
+          "y": 3.2,
+          "angle": 0,
+          "width": 2,
+          "length": 0.9,
+          "draft": false,
+          "itemAttributes": {}
+        }
+      }
+    },
+    {
+      "id": "i-zsR6GCFe69",
+      "type": "armchair",
+      "vendor": "simpledraw",
+      "catalogId": "armchair",
+      "position": [
+        -5.5,
+        0.2
+      ],
+      "width": 0.9,
+      "depth": 0.9,
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "itemType": "armchair",
+          "x": -5.5,
+          "y": 0.2,
+          "angle": 0,
+          "width": 0.9,
+          "length": 0.9,
+          "draft": false,
+          "itemAttributes": {}
+        }
+      }
+    },
+    {
+      "id": "i-ck5IZSMxNR",
+      "type": "shelves",
+      "vendor": "simpledraw",
+      "catalogId": "shelves",
+      "position": [
+        -2.8,
+        0.2
+      ],
+      "width": 1,
+      "depth": 0.25,
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "itemType": "shelves",
+          "x": -2.8,
+          "y": 0.2,
+          "angle": 0,
+          "width": 1,
+          "length": 0.25,
+          "draft": false,
+          "itemAttributes": {}
+        }
+      }
+    },
+    {
+      "id": "i-1PnJLVxe7H",
+      "type": "diningTable",
+      "vendor": "simpledraw",
+      "catalogId": "table",
+      "position": [
+        -0.1,
+        0.2
+      ],
+      "width": 0.9,
+      "depth": 1.8,
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "itemType": "table",
+          "x": -0.1,
+          "y": 0.2,
+          "angle": 0,
+          "width": 0.9,
+          "length": 1.8,
+          "draft": false,
+          "itemAttributes": {
+            "chairsPerEnd": 1,
+            "chairsPerSide": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "i-kGs_G_lljD",
+      "type": "coffeeTable",
+      "vendor": "simpledraw",
+      "catalogId": "coffeeTable",
+      "position": [
+        2.6,
+        0.2
+      ],
+      "width": 1.2,
+      "depth": 0.6,
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "itemType": "coffeeTable",
+          "x": 2.6,
+          "y": 0.2,
+          "angle": 0,
+          "width": 1.2,
+          "length": 0.6,
+          "draft": false,
+          "itemAttributes": {}
+        }
+      }
+    },
+    {
+      "id": "i-R2cGIuARIP",
+      "type": "sideboard",
+      "vendor": "simpledraw",
+      "catalogId": "sideboard",
+      "position": [
+        5.3,
+        0.2
+      ],
+      "width": 1.2,
+      "depth": 0.5,
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "itemType": "sideboard",
+          "x": 5.3,
+          "y": 0.2,
+          "angle": 0,
+          "width": 1.2,
+          "length": 0.5,
+          "draft": false,
+          "itemAttributes": {
+            "doors": 3,
+            "doorWidth": 0.35,
+            "doorType": "hinged"
+          }
+        }
+      }
+    },
+    {
+      "id": "i--l3z1o9ht_",
+      "type": "cupboard",
+      "vendor": "simpledraw",
+      "catalogId": "cupboard",
+      "position": [
+        -5.5,
+        -2.8
+      ],
+      "width": 1,
+      "depth": 0.4,
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "itemType": "cupboard",
+          "x": -5.5,
+          "y": -2.8,
+          "angle": 0,
+          "width": 1,
+          "length": 0.4,
+          "draft": false,
+          "itemAttributes": {
+            "doors": 1,
+            "doorWidth": 0.9,
+            "doorType": "hinged"
+          }
+        }
+      }
+    },
+    {
+      "id": "i-joYYR1FgSw",
+      "type": "bath",
+      "vendor": "simpledraw",
+      "catalogId": "bath",
+      "position": [
+        -2.8,
+        -2.8
+      ],
+      "width": 0.8,
+      "depth": 1.7,
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "itemType": "bath",
+          "x": -2.8,
+          "y": -2.8,
+          "angle": 0,
+          "width": 0.8,
+          "length": 1.7,
+          "draft": false,
+          "itemAttributes": {}
+        }
+      }
+    },
+    {
+      "id": "i-P6O-4uqoEL",
+      "type": "shower",
+      "vendor": "simpledraw",
+      "catalogId": "shower",
+      "position": [
+        -0.1,
+        -2.8
+      ],
+      "width": 0.9,
+      "depth": 0.9,
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "itemType": "shower",
+          "x": -0.1,
+          "y": -2.8,
+          "angle": 0,
+          "width": 0.9,
+          "length": 0.9,
+          "draft": false,
+          "itemAttributes": {}
+        }
+      }
+    },
+    {
+      "id": "i-7m_ph90Vgv",
+      "type": "toilet",
+      "vendor": "simpledraw",
+      "catalogId": "toilet",
+      "position": [
+        2.6,
+        -2.8
+      ],
+      "width": 0.4,
+      "depth": 0.6,
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "itemType": "toilet",
+          "x": 2.6,
+          "y": -2.8,
+          "angle": 0,
+          "width": 0.4,
+          "length": 0.6,
+          "draft": false,
+          "itemAttributes": {}
+        }
+      }
+    },
+    {
+      "id": "i-9K5HQ35csc",
+      "type": "basin",
+      "vendor": "simpledraw",
+      "catalogId": "sink",
+      "position": [
+        5.3,
+        -2.8
+      ],
+      "width": 0.5,
+      "depth": 0.3,
+      "extensions": {
+        "simpledraw": {
+          "type": "item",
+          "itemType": "sink",
+          "x": 5.3,
+          "y": -2.8,
+          "angle": 0,
+          "width": 0.5,
+          "length": 0.3,
+          "draft": false,
+          "itemAttributes": {}
+        }
+      }
+    }
+  ],
+  "labels": [
+    {
+      "id": "t-P430tFXBp7",
+      "text": "bed",
+      "size": 0.204,
+      "style": {
+        "fill": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "fontSize": 0.12,
+          "angle": 0,
+          "color": "#000000",
+          "draft": false
+        }
+      },
+      "position": [
+        -5.5,
+        1.9
+      ]
+    },
+    {
+      "id": "t-V2MaVCbaEl",
+      "text": "sideTable",
+      "size": 0.204,
+      "style": {
+        "fill": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "fontSize": 0.12,
+          "angle": 0,
+          "color": "#000000",
+          "draft": false
+        }
+      },
+      "position": [
+        -2.8,
+        1.9
+      ]
+    },
+    {
+      "id": "t-Arr3DVhrye",
+      "text": "wardrobe",
+      "size": 0.204,
+      "style": {
+        "fill": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "fontSize": 0.12,
+          "angle": 0,
+          "color": "#000000",
+          "draft": false
+        }
+      },
+      "position": [
+        -0.1,
+        1.9
+      ]
+    },
+    {
+      "id": "t-UF1TW2V3vn",
+      "text": "drawers",
+      "size": 0.204,
+      "style": {
+        "fill": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "fontSize": 0.12,
+          "angle": 0,
+          "color": "#000000",
+          "draft": false
+        }
+      },
+      "position": [
+        2.6,
+        1.9
+      ]
+    },
+    {
+      "id": "t-rDeSvWrTkB",
+      "text": "sofa",
+      "size": 0.204,
+      "style": {
+        "fill": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "fontSize": 0.12,
+          "angle": 0,
+          "color": "#000000",
+          "draft": false
+        }
+      },
+      "position": [
+        5.3,
+        1.9
+      ]
+    },
+    {
+      "id": "t-T0ouFcIIe9",
+      "text": "armchair",
+      "size": 0.204,
+      "style": {
+        "fill": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "fontSize": 0.12,
+          "angle": 0,
+          "color": "#000000",
+          "draft": false
+        }
+      },
+      "position": [
+        -5.5,
+        -1.1
+      ]
+    },
+    {
+      "id": "t-aMk_9piqwz",
+      "text": "shelves",
+      "size": 0.204,
+      "style": {
+        "fill": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "fontSize": 0.12,
+          "angle": 0,
+          "color": "#000000",
+          "draft": false
+        }
+      },
+      "position": [
+        -2.8,
+        -1.1
+      ]
+    },
+    {
+      "id": "t-bNttlLk_7s",
+      "text": "table",
+      "size": 0.204,
+      "style": {
+        "fill": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "fontSize": 0.12,
+          "angle": 0,
+          "color": "#000000",
+          "draft": false
+        }
+      },
+      "position": [
+        -0.1,
+        -1.1
+      ]
+    },
+    {
+      "id": "t-JX-0UEz-fj",
+      "text": "coffeeTable",
+      "size": 0.204,
+      "style": {
+        "fill": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "fontSize": 0.12,
+          "angle": 0,
+          "color": "#000000",
+          "draft": false
+        }
+      },
+      "position": [
+        2.6,
+        -1.1
+      ]
+    },
+    {
+      "id": "t-NuBS3hSb-D",
+      "text": "sideboard",
+      "size": 0.204,
+      "style": {
+        "fill": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "fontSize": 0.12,
+          "angle": 0,
+          "color": "#000000",
+          "draft": false
+        }
+      },
+      "position": [
+        5.3,
+        -1.1
+      ]
+    },
+    {
+      "id": "t-0zKmmcRAgK",
+      "text": "cupboard",
+      "size": 0.204,
+      "style": {
+        "fill": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "fontSize": 0.12,
+          "angle": 0,
+          "color": "#000000",
+          "draft": false
+        }
+      },
+      "position": [
+        -5.5,
+        -4.1
+      ]
+    },
+    {
+      "id": "t-h-37nLZODl",
+      "text": "bath",
+      "size": 0.204,
+      "style": {
+        "fill": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "fontSize": 0.12,
+          "angle": 0,
+          "color": "#000000",
+          "draft": false
+        }
+      },
+      "position": [
+        -2.8,
+        -4.1
+      ]
+    },
+    {
+      "id": "t-DtIDqPrXPS",
+      "text": "shower",
+      "size": 0.204,
+      "style": {
+        "fill": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "fontSize": 0.12,
+          "angle": 0,
+          "color": "#000000",
+          "draft": false
+        }
+      },
+      "position": [
+        -0.1,
+        -4.1
+      ]
+    },
+    {
+      "id": "t-UKH7VqeGZi",
+      "text": "toilet",
+      "size": 0.204,
+      "style": {
+        "fill": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "fontSize": 0.12,
+          "angle": 0,
+          "color": "#000000",
+          "draft": false
+        }
+      },
+      "position": [
+        2.6,
+        -4.1
+      ]
+    },
+    {
+      "id": "t-4D0vSUrDDD",
+      "text": "sink",
+      "size": 0.204,
+      "style": {
+        "fill": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "fontSize": 0.12,
+          "angle": 0,
+          "color": "#000000",
+          "draft": false
+        }
+      },
+      "position": [
+        5.3,
+        -4.1
+      ]
+    }
+  ]
+}

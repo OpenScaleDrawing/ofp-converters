@@ -1,0 +1,7 @@
+{
+  "refused": "The file has no openfloorplan version string",
+  "repairs": [],
+  "dropped": [],
+  "values": {},
+  "report": "\nRefused\n  The file has no openfloorplan version string; no SimpleDraw file was written\n"
+}

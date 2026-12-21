@@ -1,0 +1,104 @@
+{
+  "name": "",
+  "description": "",
+  "versionDescription": "",
+  "width": 7,
+  "height": 6,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "floorplan",
+  "data": {
+    "points": [
+      {
+        "id": "p-oXh0JIhkE9",
+        "type": "point",
+        "x": -2.2,
+        "y": -1.4,
+        "draft": false
+      },
+      {
+        "id": "p-8DHpWPKlZi",
+        "type": "point",
+        "x": 1.8,
+        "y": -1.4,
+        "draft": false
+      },
+      {
+        "id": "p-3oFcaYtQYF",
+        "type": "point",
+        "x": 1.8,
+        "y": 1.6,
+        "draft": false
+      }
+    ],
+    "lines": [
+      {
+        "id": "l-YMVZD3Lu8p",
+        "type": "line",
+        "start": "p-oXh0JIhkE9",
+        "end": "p-8DHpWPKlZi",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "insideWidth": 0.3
+      },
+      {
+        "id": "l-SO3j6lSYjs",
+        "type": "line",
+        "start": "p-8DHpWPKlZi",
+        "end": "p-3oFcaYtQYF",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "insideWidth": 0.3
+      }
+    ],
+    "lineItems": [
+      {
+        "id": "li-SAitEsD08p",
+        "type": "lineItem",
+        "itemType": "window",
+        "line": "l-YMVZD3Lu8p",
+        "position": 2,
+        "anchorPoint": "p-oXh0JIhkE9",
+        "width": 1.2,
+        "draft": false,
+        "itemAttributes": {
+          "width": 1.2,
+          "offset": 0,
+          "segments": 1,
+          "base": 0.9
+        }
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

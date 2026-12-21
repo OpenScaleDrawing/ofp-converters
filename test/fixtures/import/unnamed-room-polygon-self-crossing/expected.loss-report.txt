@@ -1,0 +1,10 @@
+
+Repaired
+  Nothing.
+
+Lost
+  1 room dropped: still invalid after repair (its outline crosses itself)
+      r1
+
+Changed to fit SimpleDraw
+  Drawing moved by (-2, -1.5) to centre it on SimpleDraw's canvas

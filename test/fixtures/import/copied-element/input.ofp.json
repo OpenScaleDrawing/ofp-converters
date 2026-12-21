@@ -1,0 +1,70 @@
+{
+  "openfloorplan": "0.0.1",
+  "metadata": {
+    "name": "Copied wall"
+  },
+  "walls": [
+    {
+      "id": "w1",
+      "start": [
+        -3,
+        4
+      ],
+      "end": [
+        3,
+        4
+      ],
+      "leftWidth": 0,
+      "rightWidth": 0.2
+    },
+    {
+      "id": "l-pTo-rrL4t0",
+      "extensions": {
+        "simpledraw": {
+          "fp": "14f58177ef9b1e73",
+          "ids": [
+            "p-vVyMlONy32",
+            "p-HeuXRX63ab"
+          ],
+          "unset": [
+            "/l-pTo-rrL4t0/fixedDirection"
+          ]
+        }
+      },
+      "start": [
+        -3,
+        0
+      ],
+      "end": [
+        3,
+        0
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0
+    },
+    {
+      "id": "w2",
+      "start": [
+        3,
+        6
+      ],
+      "end": [
+        -3,
+        6
+      ],
+      "leftWidth": 0.1,
+      "rightWidth": 0.1
+    }
+  ],
+  "openings": [
+    {
+      "id": "win1",
+      "wall": "l-pTo-rrL4t0",
+      "kind": "window",
+      "position": 3,
+      "width": 1,
+      "sillHeight": 1.4,
+      "height": 1.2
+    }
+  ]
+}

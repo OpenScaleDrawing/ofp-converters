@@ -1,0 +1,104 @@
+{
+  "name": "Zero-length wall, shared end",
+  "description": "",
+  "versionDescription": "",
+  "width": 10,
+  "height": 10,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "floorplan",
+  "data": {
+    "lines": [
+      {
+        "id": "l-ZsWall0001",
+        "type": "line",
+        "start": "p-ZsStart001",
+        "end": "p-ZsShared01",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.3
+      },
+      {
+        "id": "l-ZsZero0001",
+        "type": "line",
+        "start": "p-ZsShared01",
+        "end": "p-ZsZeroEnd1",
+        "draft": false,
+        "lineType": "internalWall",
+        "outsideWidth": 0.05,
+        "insideWidth": 0.05
+      }
+    ],
+    "points": [
+      {
+        "id": "p-ZsStart001",
+        "type": "point",
+        "x": -3,
+        "y": 0,
+        "draft": false
+      },
+      {
+        "id": "p-ZsShared01",
+        "type": "point",
+        "x": 0,
+        "y": 0,
+        "draft": false
+      },
+      {
+        "id": "p-ZsZeroEnd1",
+        "type": "point",
+        "x": 0,
+        "y": 0,
+        "draft": false
+      }
+    ],
+    "lineItems": [
+      {
+        "id": "li-ZsDoor0001",
+        "type": "lineItem",
+        "itemType": "door",
+        "line": "l-ZsZero0001",
+        "position": 0,
+        "anchorPoint": "p-ZsShared01",
+        "width": 0.8,
+        "draft": false,
+        "itemAttributes": {
+          "width": 0.8,
+          "hinge": "left",
+          "opening": "inward",
+          "offset": 0
+        }
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

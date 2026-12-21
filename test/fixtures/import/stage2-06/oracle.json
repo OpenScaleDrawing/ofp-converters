@@ -1,0 +1,206 @@
+{
+  "repairs": [],
+  "dropped": [],
+  "values": {
+    "p-dWFmQBI5zw": {
+      "/x": 0.3,
+      "/y": 2.7
+    },
+    "p-aY9W7rHCdV": {
+      "/x": 2.7,
+      "/y": 2.7
+    },
+    "p-sJZTBPdaOL": {
+      "/x": 0.3,
+      "/y": -1.3
+    },
+    "p-1Fnsd5CHjf": {
+      "/x": 2.7,
+      "/y": -1.3
+    },
+    "p-JYu9nWT0kt": {
+      "/x": -5.5,
+      "/y": -1.3
+    },
+    "p-wTSlzZLptS": {
+      "/x": -3.1,
+      "/y": -1.3
+    },
+    "p-YcFNE8HQk7": {
+      "/x": 3.2,
+      "/y": 2.7
+    },
+    "p-xoFouKEABM": {
+      "/x": 5.6,
+      "/y": 2.7
+    },
+    "p-UbO72rfMe0": {
+      "/x": -2.6,
+      "/y": -1.3
+    },
+    "p-1dhp2D_fBG": {
+      "/x": -0.2,
+      "/y": -1.3
+    },
+    "p-TJ1psmhsuZ": {
+      "/x": 3.2,
+      "/y": -1.3
+    },
+    "p-V2fGR5ccEI": {
+      "/x": 5.6,
+      "/y": -1.3
+    },
+    "p-Py1oXSy1uz": {
+      "/x": -2.6,
+      "/y": 2.7
+    },
+    "p-j9H9Z-pWN1": {
+      "/x": -0.2,
+      "/y": 2.7
+    },
+    "p-eNk36J4s6I": {
+      "/x": -5.5,
+      "/y": 2.7
+    },
+    "p-6arfdwv5H3": {
+      "/x": -3.1,
+      "/y": 2.7
+    },
+    "l-5UdYnl9zaM": {
+      "/start": "p-dWFmQBI5zw",
+      "/end": "p-aY9W7rHCdV"
+    },
+    "l-7Ej56S6zrU": {
+      "/start": "p-sJZTBPdaOL",
+      "/end": "p-1Fnsd5CHjf"
+    },
+    "l-7VB2o06bHi": {
+      "/start": "p-JYu9nWT0kt",
+      "/end": "p-wTSlzZLptS"
+    },
+    "l-NX0dBmAj62": {
+      "/start": "p-YcFNE8HQk7",
+      "/end": "p-xoFouKEABM"
+    },
+    "l-OOXn8S_85b": {
+      "/start": "p-UbO72rfMe0",
+      "/end": "p-1dhp2D_fBG"
+    },
+    "l-UCimS6LQfd": {
+      "/start": "p-TJ1psmhsuZ",
+      "/end": "p-V2fGR5ccEI"
+    },
+    "l-nZBHLLHhaV": {
+      "/start": "p-Py1oXSy1uz",
+      "/end": "p-j9H9Z-pWN1"
+    },
+    "l-q5Qj_ZSvNl": {
+      "/start": "p-eNk36J4s6I",
+      "/end": "p-6arfdwv5H3"
+    },
+    "li-AhFXEJl9uS": {
+      "/line": "l-7VB2o06bHi",
+      "/anchorPoint": "p-JYu9nWT0kt",
+      "/position": 1.2,
+      "/itemAttributes/doorKind": "slidingFront"
+    },
+    "li-DEFHaxIqBn": {
+      "/line": "l-7Ej56S6zrU",
+      "/anchorPoint": "p-sJZTBPdaOL",
+      "/position": 1.2,
+      "/itemAttributes/doorKind": "bifold"
+    },
+    "li-N_Mohrneuq": {
+      "/line": "l-5UdYnl9zaM",
+      "/anchorPoint": "p-dWFmQBI5zw",
+      "/position": 1.2,
+      "/itemAttributes/doorKind": "arch"
+    },
+    "li-OqcvrBlzlb": {
+      "/line": "l-q5Qj_ZSvNl",
+      "/anchorPoint": "p-eNk36J4s6I",
+      "/position": 1.2
+    },
+    "li-XyjkVh0nyc": {
+      "/line": "l-NX0dBmAj62",
+      "/anchorPoint": "p-YcFNE8HQk7",
+      "/position": 1.2,
+      "/itemAttributes/doorKind": "pocket"
+    },
+    "li-_9l6vyyDgR": {
+      "/line": "l-nZBHLLHhaV",
+      "/anchorPoint": "p-Py1oXSy1uz",
+      "/position": 1.2,
+      "/itemAttributes/doorKind": "opening"
+    },
+    "li-jFZMcp9lXT": {
+      "/line": "l-OOXn8S_85b",
+      "/anchorPoint": "p-UbO72rfMe0",
+      "/position": 1.2,
+      "/itemAttributes/doorKind": "slidingInOpening"
+    },
+    "li-mE7Qup08La": {
+      "/line": "l-UCimS6LQfd",
+      "/anchorPoint": "p-TJ1psmhsuZ",
+      "/position": 1.2,
+      "/itemAttributes/doorKind": "verticalSliding"
+    },
+    "t-6zoAPa8swS": {
+      "/x": 1.5,
+      "/y": -2.9,
+      "/content": "bifold",
+      "/fontSize": 0.070892333984375
+    },
+    "t-7STKCxHwq6": {
+      "/x": -4.3,
+      "/y": 1.1,
+      "/content": "hinged",
+      "/fontSize": 0.070892333984375
+    },
+    "t-Dprca6obqD": {
+      "/x": 1.5,
+      "/y": 1.1,
+      "/content": "arch",
+      "/fontSize": 0.07264709472656249
+    },
+    "t-eZ9yabLcK3": {
+      "/x": -1.4,
+      "/y": -2.9,
+      "/content": "slidingInOpening",
+      "/fontSize": 0.06869888305664062
+    },
+    "t-gtTxnwfNdC": {
+      "/x": 4.4,
+      "/y": -2.9,
+      "/content": "verticalSliding",
+      "/fontSize": 0.06878662109375
+    },
+    "t-lxQSGX5gOA": {
+      "/x": 4.4,
+      "/y": 1.1,
+      "/content": "pocket",
+      "/fontSize": 0.070892333984375
+    },
+    "t-nFkR8Jknt8": {
+      "/x": -1.4,
+      "/y": 1.1,
+      "/content": "opening",
+      "/fontSize": 0.07039097377232142
+    },
+    "t-qFi2SyrEeO": {
+      "/x": -4.3,
+      "/y": -2.9,
+      "/content": "slidingFront (barn)",
+      "/fontSize": 0.06849108244243421
+    }
+  },
+  "move": [
+    0,
+    -0.3
+  ],
+  "canvas": [
+    14,
+    8
+  ],
+  "report": "\nRepaired\n  Nothing.\n\nLost\n  The file's metadata other than its name and description (generator)\n\nChanged to fit SimpleDraw\n  Drawing moved by (0, -0.3) to centre it on SimpleDraw's canvas\n"
+}

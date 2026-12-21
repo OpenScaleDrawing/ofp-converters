@@ -1,0 +1,166 @@
+{
+  "openfloorplan": "0.0.1",
+  "metadata": {
+    "name": "Rectangular room"
+  },
+  "displayUnits": "m",
+  "views": [
+    {
+      "id": "simpledraw.canvas",
+      "bounds": [
+        [
+          -5,
+          -5
+        ],
+        [
+          5,
+          -5
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          -5,
+          5
+        ]
+      ]
+    }
+  ],
+  "defaultView": "simpledraw.canvas",
+  "walls": [
+    {
+      "id": "l-0LKUYg_dwO",
+      "extensions": {
+        "simpledraw": {
+          "fp": "cbe08aa398671f29",
+          "ids": [
+            "p-b30Ti2sHlF",
+            "p-sZsQYZa8bB"
+          ],
+          "unset": [
+            "/l-0LKUYg_dwO/fixedDirection"
+          ]
+        }
+      },
+      "start": [
+        -3,
+        3
+      ],
+      "end": [
+        3,
+        3
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0,
+      "connections": [
+        {
+          "at": "end",
+          "to": "l-QIqASRaNze",
+          "toEnd": "start"
+        }
+      ]
+    },
+    {
+      "id": "l-QIqASRaNze",
+      "extensions": {
+        "simpledraw": {
+          "fp": "61f68d722bc5ab4e",
+          "ids": [
+            "p-sZsQYZa8bB",
+            "p-i2nsBjcgqS"
+          ],
+          "unset": [
+            "/l-QIqASRaNze/fixedDirection"
+          ]
+        }
+      },
+      "start": [
+        3,
+        3
+      ],
+      "end": [
+        3,
+        -2
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0
+    },
+    {
+      "id": "l-f9Mh6nAopZ",
+      "extensions": {
+        "simpledraw": {
+          "fp": "ca95100735d60059",
+          "ids": [
+            "p-i2nsBjcgqS",
+            "p-zrSy-fMkr3"
+          ],
+          "unset": [
+            "/l-f9Mh6nAopZ/fixedDirection"
+          ]
+        }
+      },
+      "start": [
+        3,
+        -2
+      ],
+      "end": [
+        -3,
+        -2
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0,
+      "connections": [
+        {
+          "at": "start",
+          "to": "l-QIqASRaNze",
+          "toEnd": "end"
+        }
+      ]
+    },
+    {
+      "id": "l-ksF7FPdzT3",
+      "extensions": {
+        "simpledraw": {
+          "fp": "774ae868efd394d9",
+          "ids": [
+            "p-zrSy-fMkr3",
+            "p-b30Ti2sHlF"
+          ],
+          "unset": [
+            "/l-ksF7FPdzT3/fixedDirection"
+          ]
+        }
+      },
+      "start": [
+        -3,
+        -2
+      ],
+      "end": [
+        -3,
+        3
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0,
+      "connections": [
+        {
+          "at": "start",
+          "to": "l-f9Mh6nAopZ",
+          "toEnd": "end"
+        },
+        {
+          "at": "end",
+          "to": "l-0LKUYg_dwO",
+          "toEnd": "start"
+        }
+      ]
+    }
+  ],
+  "extensions": {
+    "simpledraw": {
+      "set": {
+        "/exportSettings/sizeMode": "pixels"
+      }
+    }
+  }
+}

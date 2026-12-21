@@ -1,0 +1,134 @@
+{
+  "openfloorplan": "0.0.1",
+  "levels": [
+    {
+      "id": "g",
+      "name": "Ground",
+      "elevation": 0
+    },
+    {
+      "id": "f",
+      "name": "First",
+      "elevation": 3
+    }
+  ],
+  "walls": [
+    {
+      "id": "l-GroundWal1",
+      "start": [
+        0,
+        0
+      ],
+      "end": [
+        4,
+        0
+      ],
+      "leftWidth": 0.1,
+      "rightWidth": 0.2,
+      "level": "g"
+    },
+    {
+      "id": "l-FirstWall1",
+      "start": [
+        0,
+        0
+      ],
+      "end": [
+        4,
+        0
+      ],
+      "leftWidth": 0.1,
+      "rightWidth": 0.2,
+      "level": "f"
+    }
+  ],
+  "rooms": [
+    {
+      "id": "t-BedroomTx1",
+      "level": "f",
+      "point": [
+        2,
+        1.5
+      ],
+      "name": "Bedroom"
+    }
+  ],
+  "stairs": [
+    {
+      "id": "i-UpStair001",
+      "from": "f",
+      "start": [
+        3,
+        0.5
+      ],
+      "direction": 0,
+      "width": 1,
+      "rise": 2.4,
+      "segments": [
+        {
+          "type": "flight",
+          "risers": 12,
+          "length": 2.75
+        },
+        {
+          "type": "landing",
+          "length": 0.25
+        }
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "i-UpBasin001",
+      "type": "basin",
+      "width": 0.5,
+      "depth": 0.4,
+      "host": {
+        "wall": "l-FirstWall1",
+        "position": 1,
+        "face": "left",
+        "distance": 0.05
+      }
+    }
+  ],
+  "labels": [
+    {
+      "id": "t-OnWallLab1",
+      "text": "Wall",
+      "size": 0.2,
+      "attachment": {
+        "element": "l-FirstWall1",
+        "offset": [
+          0,
+          0.5
+        ]
+      }
+    },
+    {
+      "id": "t-OnRoomLab1",
+      "text": "Room",
+      "size": 0.2,
+      "attachment": {
+        "element": "t-BedroomTx1",
+        "offset": [
+          0,
+          -0.5
+        ]
+      }
+    },
+    {
+      "id": "t-OnStairLb1",
+      "text": "Up",
+      "size": 0.2,
+      "attachment": {
+        "element": "i-UpStair001"
+      },
+      "derived": {
+        "position": [
+          3.2,
+          1.5
+        ]
+      }
+    }
+  ]
+}

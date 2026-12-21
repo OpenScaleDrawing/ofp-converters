@@ -1,0 +1,466 @@
+{
+  "name": "Door kinds",
+  "description": "",
+  "versionDescription": "",
+  "width": 14,
+  "height": 8,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "floorplan",
+  "data": {
+    "points": [
+      {
+        "id": "p-eNk36J4s6I",
+        "type": "point",
+        "x": -5.5,
+        "y": 2.7,
+        "draft": false
+      },
+      {
+        "id": "p-6arfdwv5H3",
+        "type": "point",
+        "x": -3.1,
+        "y": 2.7,
+        "draft": false
+      },
+      {
+        "id": "p-Py1oXSy1uz",
+        "type": "point",
+        "x": -2.6,
+        "y": 2.7,
+        "draft": false
+      },
+      {
+        "id": "p-j9H9Z-pWN1",
+        "type": "point",
+        "x": -0.2,
+        "y": 2.7,
+        "draft": false
+      },
+      {
+        "id": "p-dWFmQBI5zw",
+        "type": "point",
+        "x": 0.3,
+        "y": 2.7,
+        "draft": false
+      },
+      {
+        "id": "p-aY9W7rHCdV",
+        "type": "point",
+        "x": 2.7,
+        "y": 2.7,
+        "draft": false
+      },
+      {
+        "id": "p-YcFNE8HQk7",
+        "type": "point",
+        "x": 3.2,
+        "y": 2.7,
+        "draft": false
+      },
+      {
+        "id": "p-xoFouKEABM",
+        "type": "point",
+        "x": 5.6,
+        "y": 2.7,
+        "draft": false
+      },
+      {
+        "id": "p-JYu9nWT0kt",
+        "type": "point",
+        "x": -5.5,
+        "y": -1.3,
+        "draft": false
+      },
+      {
+        "id": "p-wTSlzZLptS",
+        "type": "point",
+        "x": -3.1,
+        "y": -1.3,
+        "draft": false
+      },
+      {
+        "id": "p-UbO72rfMe0",
+        "type": "point",
+        "x": -2.6,
+        "y": -1.3,
+        "draft": false
+      },
+      {
+        "id": "p-1dhp2D_fBG",
+        "type": "point",
+        "x": -0.2,
+        "y": -1.3,
+        "draft": false
+      },
+      {
+        "id": "p-sJZTBPdaOL",
+        "type": "point",
+        "x": 0.3,
+        "y": -1.3,
+        "draft": false
+      },
+      {
+        "id": "p-1Fnsd5CHjf",
+        "type": "point",
+        "x": 2.7,
+        "y": -1.3,
+        "draft": false
+      },
+      {
+        "id": "p-TJ1psmhsuZ",
+        "type": "point",
+        "x": 3.2,
+        "y": -1.3,
+        "draft": false
+      },
+      {
+        "id": "p-V2fGR5ccEI",
+        "type": "point",
+        "x": 5.6,
+        "y": -1.3,
+        "draft": false
+      }
+    ],
+    "lines": [
+      {
+        "id": "l-5UdYnl9zaM",
+        "type": "line",
+        "start": "p-dWFmQBI5zw",
+        "end": "p-aY9W7rHCdV",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.3
+      },
+      {
+        "id": "l-7Ej56S6zrU",
+        "type": "line",
+        "start": "p-sJZTBPdaOL",
+        "end": "p-1Fnsd5CHjf",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.3
+      },
+      {
+        "id": "l-7VB2o06bHi",
+        "type": "line",
+        "start": "p-JYu9nWT0kt",
+        "end": "p-wTSlzZLptS",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.3
+      },
+      {
+        "id": "l-NX0dBmAj62",
+        "type": "line",
+        "start": "p-YcFNE8HQk7",
+        "end": "p-xoFouKEABM",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.3
+      },
+      {
+        "id": "l-OOXn8S_85b",
+        "type": "line",
+        "start": "p-UbO72rfMe0",
+        "end": "p-1dhp2D_fBG",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.3
+      },
+      {
+        "id": "l-UCimS6LQfd",
+        "type": "line",
+        "start": "p-TJ1psmhsuZ",
+        "end": "p-V2fGR5ccEI",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.3
+      },
+      {
+        "id": "l-nZBHLLHhaV",
+        "type": "line",
+        "start": "p-Py1oXSy1uz",
+        "end": "p-j9H9Z-pWN1",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.3
+      },
+      {
+        "id": "l-q5Qj_ZSvNl",
+        "type": "line",
+        "start": "p-eNk36J4s6I",
+        "end": "p-6arfdwv5H3",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.3
+      }
+    ],
+    "lineItems": [
+      {
+        "id": "li-AhFXEJl9uS",
+        "type": "lineItem",
+        "itemType": "door",
+        "line": "l-7VB2o06bHi",
+        "position": 1.2,
+        "anchorPoint": "p-JYu9nWT0kt",
+        "width": 0.9,
+        "draft": false,
+        "itemAttributes": {
+          "width": 0.9,
+          "hinge": "left",
+          "opening": "inward",
+          "offset": 0,
+          "doorKind": "slidingFront"
+        }
+      },
+      {
+        "id": "li-DEFHaxIqBn",
+        "type": "lineItem",
+        "itemType": "door",
+        "line": "l-7Ej56S6zrU",
+        "position": 1.2,
+        "anchorPoint": "p-sJZTBPdaOL",
+        "width": 0.9,
+        "draft": false,
+        "itemAttributes": {
+          "width": 0.9,
+          "hinge": "left",
+          "opening": "inward",
+          "offset": 0.27,
+          "doorKind": "bifold",
+          "leaves": 2
+        }
+      },
+      {
+        "id": "li-N_Mohrneuq",
+        "type": "lineItem",
+        "itemType": "door",
+        "line": "l-5UdYnl9zaM",
+        "position": 1.2,
+        "anchorPoint": "p-dWFmQBI5zw",
+        "width": 0.9,
+        "draft": false,
+        "itemAttributes": {
+          "width": 0.9,
+          "hinge": "left",
+          "opening": "inward",
+          "offset": 0,
+          "doorKind": "arch"
+        }
+      },
+      {
+        "id": "li-OqcvrBlzlb",
+        "type": "lineItem",
+        "itemType": "door",
+        "line": "l-q5Qj_ZSvNl",
+        "position": 1.2,
+        "anchorPoint": "p-eNk36J4s6I",
+        "width": 0.9,
+        "draft": false,
+        "itemAttributes": {
+          "width": 0.9,
+          "hinge": "left",
+          "opening": "inward",
+          "offset": 0.27
+        }
+      },
+      {
+        "id": "li-XyjkVh0nyc",
+        "type": "lineItem",
+        "itemType": "door",
+        "line": "l-NX0dBmAj62",
+        "position": 1.2,
+        "anchorPoint": "p-YcFNE8HQk7",
+        "width": 0.9,
+        "draft": false,
+        "itemAttributes": {
+          "width": 0.9,
+          "hinge": "left",
+          "opening": "inward",
+          "offset": 0.135,
+          "doorKind": "pocket"
+        }
+      },
+      {
+        "id": "li-_9l6vyyDgR",
+        "type": "lineItem",
+        "itemType": "door",
+        "line": "l-nZBHLLHhaV",
+        "position": 1.2,
+        "anchorPoint": "p-Py1oXSy1uz",
+        "width": 0.9,
+        "draft": false,
+        "itemAttributes": {
+          "width": 0.9,
+          "hinge": "left",
+          "opening": "inward",
+          "offset": 0,
+          "doorKind": "opening"
+        }
+      },
+      {
+        "id": "li-jFZMcp9lXT",
+        "type": "lineItem",
+        "itemType": "door",
+        "line": "l-OOXn8S_85b",
+        "position": 1.2,
+        "anchorPoint": "p-UbO72rfMe0",
+        "width": 0.9,
+        "draft": false,
+        "itemAttributes": {
+          "width": 0.9,
+          "hinge": "left",
+          "opening": "inward",
+          "offset": 0.24,
+          "doorKind": "slidingInOpening",
+          "leaves": 2
+        }
+      },
+      {
+        "id": "li-mE7Qup08La",
+        "type": "lineItem",
+        "itemType": "door",
+        "line": "l-UCimS6LQfd",
+        "position": 1.2,
+        "anchorPoint": "p-TJ1psmhsuZ",
+        "width": 0.9,
+        "draft": false,
+        "itemAttributes": {
+          "width": 0.9,
+          "hinge": "left",
+          "opening": "inward",
+          "offset": 0.27,
+          "doorKind": "verticalSliding"
+        }
+      }
+    ],
+    "texts": [
+      {
+        "id": "t-6zoAPa8swS",
+        "type": "text",
+        "x": 1.5,
+        "y": -2.9,
+        "draft": false,
+        "content": "bifold",
+        "fontSize": 0.070892333984375,
+        "angle": 0,
+        "color": "#000000"
+      },
+      {
+        "id": "t-7STKCxHwq6",
+        "type": "text",
+        "x": -4.3,
+        "y": 1.1,
+        "draft": false,
+        "content": "hinged",
+        "fontSize": 0.070892333984375,
+        "angle": 0,
+        "color": "#000000"
+      },
+      {
+        "id": "t-Dprca6obqD",
+        "type": "text",
+        "x": 1.5,
+        "y": 1.1,
+        "draft": false,
+        "content": "arch",
+        "fontSize": 0.07264709472656249,
+        "angle": 0,
+        "color": "#000000"
+      },
+      {
+        "id": "t-eZ9yabLcK3",
+        "type": "text",
+        "x": -1.4,
+        "y": -2.9,
+        "draft": false,
+        "content": "slidingInOpening",
+        "fontSize": 0.06869888305664062,
+        "angle": 0,
+        "color": "#000000"
+      },
+      {
+        "id": "t-gtTxnwfNdC",
+        "type": "text",
+        "x": 4.4,
+        "y": -2.9,
+        "draft": false,
+        "content": "verticalSliding",
+        "fontSize": 0.06878662109375,
+        "angle": 0,
+        "color": "#000000"
+      },
+      {
+        "id": "t-lxQSGX5gOA",
+        "type": "text",
+        "x": 4.4,
+        "y": 1.1,
+        "draft": false,
+        "content": "pocket",
+        "fontSize": 0.070892333984375,
+        "angle": 0,
+        "color": "#000000"
+      },
+      {
+        "id": "t-nFkR8Jknt8",
+        "type": "text",
+        "x": -1.4,
+        "y": 1.1,
+        "draft": false,
+        "content": "opening",
+        "fontSize": 0.07039097377232142,
+        "angle": 0,
+        "color": "#000000"
+      },
+      {
+        "id": "t-qFi2SyrEeO",
+        "type": "text",
+        "x": -4.3,
+        "y": -2.9,
+        "draft": false,
+        "content": "slidingFront (barn)",
+        "fontSize": 0.06849108244243421,
+        "angle": 0,
+        "color": "#000000"
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

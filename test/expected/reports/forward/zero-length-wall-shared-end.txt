@@ -1,0 +1,11 @@
+
+Lost
+  Nothing.
+
+Kept in the file, but other tools won't show
+  1 wall or line corner drawn differently
+      l-ZsWall0001
+  1 door or window drawn differently
+      li-ZsDoor0001
+  1 element with other SimpleDraw-only detail
+      l-ZsZero0001

@@ -1,0 +1,137 @@
+{
+  "repairs": [],
+  "dropped": [],
+  "values": {
+    "p-qikrd_iTTY": {
+      "/type": "point",
+      "/x": -5,
+      "/y": -1.9,
+      "/draft": false
+    },
+    "p-2e1fhRqE0K": {
+      "/type": "point",
+      "/x": -1,
+      "/y": -1.9,
+      "/draft": false
+    },
+    "p-inQhyeUdWU": {
+      "/type": "point",
+      "/x": 1,
+      "/y": -1.9,
+      "/draft": false
+    },
+    "p-FM4qVKcxzA": {
+      "/type": "point",
+      "/x": 5,
+      "/y": -1.9,
+      "/draft": false
+    },
+    "l-GroundWal1": {
+      "/type": "line",
+      "/start": "p-qikrd_iTTY",
+      "/end": "p-2e1fhRqE0K"
+    },
+    "l-FirstWall1": {
+      "/type": "line",
+      "/start": "p-inQhyeUdWU",
+      "/end": "p-FM4qVKcxzA"
+    },
+    "t-BedroomTx1": {
+      "/type": "text",
+      "/x": 3,
+      "/y": -0.4,
+      "/content": "Bedroom",
+      "/fontSize": {
+        "approx": 0.11731828962053571,
+        "tol": 1e-9
+      }
+    },
+    "i-UpBasin001": {
+      "/type": "item",
+      "/x": 2,
+      "/y": -1.55,
+      "/width": 0.5,
+      "/length": 0.4,
+      "/angle": {
+        "approx": 3.141592653589793,
+        "tol": 1e-09
+      }
+    },
+    "i-UpStair001": {
+      "/type": "item",
+      "/itemType": "staircase",
+      "/x": 4,
+      "/y": 0.1,
+      "/width": 1,
+      "/length": 3,
+      "/angle": 0,
+      "/itemAttributes/height": 2.4,
+      "/itemAttributes/treads": 12,
+      "/itemAttributes/base": {
+        "absent": true
+      }
+    },
+    "t-OnWallLab1": {
+      "/type": "text",
+      "/x": 3,
+      "/y": -1.4,
+      "/content": "Wall",
+      "/attachment": {
+        "absent": true
+      }
+    },
+    "t-OnRoomLab1": {
+      "/type": "text",
+      "/x": 3,
+      "/y": -0.9,
+      "/content": "Room",
+      "/attachment": {
+        "absent": true
+      }
+    },
+    "t-OnStairLb1": {
+      "/type": "text",
+      "/x": {
+        "approx": 4.2,
+        "tol": 5e-05
+      },
+      "/y": {
+        "approx": -0.4,
+        "tol": 5e-05
+      },
+      "/content": "Up",
+      "/attachment/target": "i-UpStair001",
+      "/attachment/params/x": {
+        "approx": 0.2,
+        "tol": 5e-05
+      },
+      "/attachment/params/y": {
+        "approx": -0.5,
+        "tol": 5e-05
+      }
+    },
+    "t-zQqphWFHts": {
+      "/type": "text",
+      "/x": -3,
+      "/y": -1.3,
+      "/content": "Ground",
+      "/fontSize": 0.3
+    },
+    "t-JS8QyDYQ68": {
+      "/type": "text",
+      "/x": 3,
+      "/y": 2.1,
+      "/content": "First",
+      "/fontSize": 0.3
+    }
+  },
+  "move": [
+    -5,
+    -1.9
+  ],
+  "canvas": [
+    12,
+    7
+  ],
+  "report": "\nRepaired\n  Nothing.\n\nLost\n  1 item hosted on a wall: the link to the wall\n      i-UpBasin001\n  2 labels attached to something SimpleDraw cannot attach text to: the attachment\n      t-OnWallLab1\n      t-OnRoomLab1\n  2 levels: names, elevations and heights\n      g\n      f\n\nChanged to fit SimpleDraw\n  Drawing moved by (-5, -1.9) to centre it on SimpleDraw's canvas\n  2 levels placed side by side, because their offsets would draw them on top of each other\n      g\n      f\n  1 room written as a text\n      t-BedroomTx1\n"
+}

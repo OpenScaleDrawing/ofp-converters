@@ -1,0 +1,160 @@
+{
+  "name": "Single bedroom",
+  "description": "One rectangular room, 4.0 m by 3.0 m inside, with a door and a window. Walls are traced along their interior faces, anticlockwise, so the room is on each wall's left. A renovation: the walls and door exist, and the window is new. Openings inherit their wall's status:existing tag; the window's own status:new replaces it. The Existing view hides what is new; the Proposed view hides what is to be demolished and locks what exists.",
+  "versionDescription": "",
+  "width": 7,
+  "height": 6,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "floorplan",
+  "data": {
+    "points": [
+      {
+        "id": "p-VVLK_h1Hgd",
+        "type": "point",
+        "x": -2,
+        "y": -1.5,
+        "draft": false
+      },
+      {
+        "id": "p-iI4bmEXC4w",
+        "type": "point",
+        "x": 2,
+        "y": -1.5,
+        "draft": false
+      },
+      {
+        "id": "p-0965fx0GVS",
+        "type": "point",
+        "x": 2,
+        "y": 1.5,
+        "draft": false
+      },
+      {
+        "id": "p-opZLIPGpdw",
+        "type": "point",
+        "x": -2,
+        "y": 1.5,
+        "draft": false
+      }
+    ],
+    "lines": [
+      {
+        "id": "l-bmnMvxR2Wk",
+        "type": "line",
+        "start": "p-iI4bmEXC4w",
+        "end": "p-0965fx0GVS",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "insideWidth": 0.3
+      },
+      {
+        "id": "l-N4fJj8MSl8",
+        "type": "line",
+        "start": "p-0965fx0GVS",
+        "end": "p-opZLIPGpdw",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "insideWidth": 0.3
+      },
+      {
+        "id": "l-aZEIRiADvs",
+        "type": "line",
+        "start": "p-VVLK_h1Hgd",
+        "end": "p-iI4bmEXC4w",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "insideWidth": 0.3
+      },
+      {
+        "id": "l-QUWUX0ESwT",
+        "type": "line",
+        "start": "p-opZLIPGpdw",
+        "end": "p-VVLK_h1Hgd",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "insideWidth": 0.3
+      }
+    ],
+    "lineItems": [
+      {
+        "id": "li-DpX8wzlXsz",
+        "type": "lineItem",
+        "itemType": "door",
+        "line": "l-aZEIRiADvs",
+        "position": 0.6,
+        "anchorPoint": "p-VVLK_h1Hgd",
+        "width": 0.9,
+        "draft": false,
+        "itemAttributes": {
+          "width": 0.9,
+          "hinge": "right",
+          "opening": "outward",
+          "offset": 0
+        }
+      },
+      {
+        "id": "li-SAitEsD08p",
+        "type": "lineItem",
+        "itemType": "window",
+        "line": "l-N4fJj8MSl8",
+        "position": 2,
+        "anchorPoint": "p-0965fx0GVS",
+        "width": 1.2,
+        "draft": false,
+        "itemAttributes": {
+          "width": 1.2,
+          "offset": -0.2,
+          "segments": 2,
+          "base": 0.9
+        }
+      }
+    ],
+    "texts": [
+      {
+        "id": "t-LLXd9BAVD9",
+        "type": "text",
+        "x": 0,
+        "y": 0,
+        "draft": false,
+        "content": "Bedroom",
+        "fontSize": 0.11731828962053571,
+        "angle": 0,
+        "color": "#000000"
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "repairs": [],
+  "dropped": [],
+  "values": {
+    "p-TrStartA01": {
+      "/type": "point",
+      "/x": -4,
+      "/y": 0,
+      "/draft": false
+    },
+    "p-TrCorner01": {
+      "/type": "point",
+      "/x": 0,
+      "/y": 0,
+      "/draft": false
+    },
+    "p-QPc5hmVCzy": {
+      "/type": "point",
+      "/x": 0,
+      "/y": -4.2,
+      "/draft": false
+    },
+    "l-TrWallA001": {
+      "/type": "line",
+      "/start": "p-TrStartA01",
+      "/end": "p-TrCorner01",
+      "/draft": false,
+      "/lineType": "externalWall",
+      "/outsideWidth": 0.2,
+      "/fixedDirection": true
+    },
+    "l-TrWallB001": {
+      "/type": "line",
+      "/start": "p-QPc5hmVCzy",
+      "/end": "p-TrCorner01",
+      "/draft": false,
+      "/lineType": "externalWall",
+      "/outsideWidth": 0.2,
+      "/fixedDirection": true,
+      "/showPrimaryLength": "always",
+      "/primaryLengthOffset": {
+        "absent": true
+      }
+    },
+    "li-TrDoor001": {
+      "/type": "lineItem",
+      "/itemType": "door",
+      "/line": "l-TrWallB001",
+      "/position": 1,
+      "/anchorPoint": "p-QPc5hmVCzy",
+      "/width": 0.8,
+      "/draft": false,
+      "/itemAttributes/width": 0.8,
+      "/itemAttributes/hinge": "left",
+      "/itemAttributes/opening": "inward"
+    }
+  },
+  "move": [
+    0,
+    0
+  ],
+  "canvas": [
+    20,
+    20
+  ],
+  "report": "Canvas taken from the file's simpledraw.canvas view\n\nRepaired\n  Nothing.\n\nLost\n  1 element changed by another tool: its SimpleDraw-only detail was not restored\n      l-TrWallB001\n\nChanged to fit SimpleDraw\n  1 wall corner joined by moving its ends\n      l-TrWallB001\n  1 wall corner where the walls run head to head or tail to tail, drawn with a notch\n      l-TrWallB001\n"
+}

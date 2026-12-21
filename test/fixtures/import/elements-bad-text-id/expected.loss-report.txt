@@ -1,0 +1,11 @@
+Canvas taken from the file's simpledraw.canvas view
+
+Repaired
+  Nothing.
+
+Lost
+  1 SimpleDraw-only element dropped, because SimpleDraw could not use it
+      q-BadTextId1
+
+Changed to fit SimpleDraw
+  Nothing.

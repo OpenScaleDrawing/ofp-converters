@@ -1,0 +1,87 @@
+{
+  "name": "",
+  "description": "",
+  "versionDescription": "",
+  "width": 6,
+  "height": 3,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "floorplan",
+  "data": {
+    "points": [
+      {
+        "id": "p-42X_MJ2Eka",
+        "type": "point",
+        "x": -2,
+        "y": 0.1,
+        "draft": false
+      },
+      {
+        "id": "p-4VUqM88yIT",
+        "type": "point",
+        "x": 2,
+        "y": 0.1,
+        "draft": false
+      }
+    ],
+    "lines": [
+      {
+        "id": "l-POfL0iE6iH",
+        "type": "line",
+        "start": "p-42X_MJ2Eka",
+        "end": "p-4VUqM88yIT",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "insideWidth": 0.3
+      }
+    ],
+    "lineItems": [
+      {
+        "id": "li-DpX8wzlXsz",
+        "type": "lineItem",
+        "itemType": "door",
+        "line": "l-POfL0iE6iH",
+        "position": 0.6,
+        "anchorPoint": "p-42X_MJ2Eka",
+        "width": 0.8,
+        "draft": false,
+        "itemAttributes": {
+          "width": 0.8,
+          "hinge": "right",
+          "opening": "outward",
+          "offset": 0
+        }
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

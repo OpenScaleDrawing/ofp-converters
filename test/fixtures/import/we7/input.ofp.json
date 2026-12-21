@@ -1,0 +1,165 @@
+{
+  "openfloorplan": "0.1",
+  "metadata": {
+    "name": "Studio flat"
+  },
+  "walls": [
+    {
+      "id": "w1",
+      "start": [
+        0,
+        0
+      ],
+      "end": [
+        5,
+        0
+      ],
+      "leftWidth": 0,
+      "rightWidth": 0.3,
+      "connections": [
+        {
+          "at": "end",
+          "to": "w2",
+          "toEnd": "start"
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "start": [
+        5,
+        0
+      ],
+      "end": [
+        5,
+        4
+      ],
+      "leftWidth": 0,
+      "rightWidth": 0.3,
+      "connections": [
+        {
+          "at": "end",
+          "to": "w3",
+          "toEnd": "start"
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "start": [
+        5,
+        4
+      ],
+      "end": [
+        0,
+        4
+      ],
+      "leftWidth": 0,
+      "rightWidth": 0.3,
+      "connections": [
+        {
+          "at": "end",
+          "to": "w4",
+          "toEnd": "start"
+        }
+      ]
+    },
+    {
+      "id": "w4",
+      "start": [
+        0,
+        4
+      ],
+      "end": [
+        0,
+        0
+      ],
+      "leftWidth": 0,
+      "rightWidth": 0.3,
+      "connections": [
+        {
+          "at": "end",
+          "to": "w1",
+          "toEnd": "start"
+        }
+      ]
+    }
+  ],
+  "openings": [
+    {
+      "id": "d1",
+      "wall": "w1",
+      "kind": "door",
+      "position": 1,
+      "width": 0.9,
+      "hingeEnd": "start",
+      "swingSide": "left"
+    },
+    {
+      "id": "win1",
+      "wall": "w3",
+      "kind": "window",
+      "position": 2.5,
+      "width": 1.2
+    },
+    {
+      "id": "d2",
+      "wall": "w5",
+      "kind": "door",
+      "position": 1,
+      "width": 0.8
+    }
+  ],
+  "rooms": [
+    {
+      "id": "r1",
+      "name": "Studio",
+      "point": [
+        2.5,
+        2
+      ],
+      "use": "living"
+    }
+  ],
+  "stairs": [
+    {
+      "id": "s1",
+      "start": [
+        4.2,
+        0.5
+      ],
+      "direction": 0,
+      "width": 0.9,
+      "segments": [
+        {
+          "type": "flight",
+          "risers": 13,
+          "length": 2.88
+        }
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "sofa-1",
+      "type": "sofa",
+      "position": [
+        1.5,
+        3.2
+      ],
+      "width": 2,
+      "depth": 0.9,
+      "rotation": 180
+    },
+    {
+      "id": "bag-1",
+      "type": "beanBag",
+      "position": [
+        3,
+        1.2
+      ],
+      "width": 0.8,
+      "depth": 0.8
+    }
+  ]
+}

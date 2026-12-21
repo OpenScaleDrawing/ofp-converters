@@ -1,0 +1,181 @@
+{
+  "openfloorplan": "0.0.1",
+  "levels": [
+    {
+      "id": "L1",
+      "name": "First",
+      "elevation": 2.7
+    },
+    {
+      "id": "L0",
+      "name": "Ground",
+      "elevation": 0
+    }
+  ],
+  "walls": [
+    {
+      "id": "w1",
+      "start": [
+        0,
+        0
+      ],
+      "end": [
+        4,
+        0
+      ],
+      "leftWidth": 0,
+      "rightWidth": 0.2,
+      "connections": [
+        {
+          "at": "end",
+          "to": "w2",
+          "toEnd": "start"
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "start": [
+        4,
+        0
+      ],
+      "end": [
+        4,
+        3.3
+      ],
+      "leftWidth": 0,
+      "rightWidth": 0.2,
+      "connections": [
+        {
+          "at": "end",
+          "to": "w3",
+          "toEnd": "start"
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "start": [
+        4,
+        3.3
+      ],
+      "end": [
+        0,
+        3.3
+      ],
+      "leftWidth": 0,
+      "rightWidth": 0.2,
+      "connections": [
+        {
+          "at": "end",
+          "to": "w4",
+          "toEnd": "start"
+        }
+      ]
+    },
+    {
+      "id": "w4",
+      "start": [
+        0,
+        3.3
+      ],
+      "end": [
+        0,
+        0
+      ],
+      "leftWidth": 0,
+      "rightWidth": 0.2,
+      "connections": [
+        {
+          "at": "end",
+          "to": "w1",
+          "toEnd": "start"
+        }
+      ]
+    },
+    {
+      "id": "u1",
+      "start": [
+        0,
+        0
+      ],
+      "end": [
+        4,
+        0
+      ],
+      "leftWidth": 0,
+      "rightWidth": 0.2,
+      "connections": [
+        {
+          "at": "end",
+          "to": "u2",
+          "toEnd": "start"
+        }
+      ],
+      "level": "L1"
+    },
+    {
+      "id": "u2",
+      "start": [
+        4,
+        0
+      ],
+      "end": [
+        4,
+        3.3
+      ],
+      "leftWidth": 0,
+      "rightWidth": 0.2,
+      "connections": [
+        {
+          "at": "end",
+          "to": "u3",
+          "toEnd": "start"
+        }
+      ],
+      "level": "L1"
+    },
+    {
+      "id": "u3",
+      "start": [
+        4,
+        3.3
+      ],
+      "end": [
+        0,
+        3.3
+      ],
+      "leftWidth": 0,
+      "rightWidth": 0.2,
+      "connections": [
+        {
+          "at": "end",
+          "to": "u4",
+          "toEnd": "start"
+        }
+      ],
+      "level": "L1"
+    },
+    {
+      "id": "u4",
+      "start": [
+        0,
+        3.3
+      ],
+      "end": [
+        0,
+        0
+      ],
+      "leftWidth": 0,
+      "rightWidth": 0.2,
+      "connections": [
+        {
+          "at": "end",
+          "to": "u1",
+          "toEnd": "start"
+        }
+      ],
+      "level": "L1"
+    }
+  ]
+}

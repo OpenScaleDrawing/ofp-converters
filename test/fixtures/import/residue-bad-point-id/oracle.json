@@ -1,0 +1,72 @@
+{
+  "repairs": [],
+  "dropped": [],
+  "values": {
+    "p-b30Ti2sHlF": {
+      "/type": "point",
+      "/x": -3,
+      "/y": 3,
+      "/draft": false
+    },
+    "p-sZsQYZa8bB": {
+      "/type": "point",
+      "/x": 3,
+      "/y": 3,
+      "/draft": false
+    },
+    "p-i2nsBjcgqS": {
+      "/type": "point",
+      "/x": 3,
+      "/y": -2,
+      "/draft": false
+    },
+    "p-zrSy-fMkr3": {
+      "/type": "point",
+      "/x": -3,
+      "/y": -2,
+      "/draft": false
+    },
+    "l-0LKUYg_dwO": {
+      "/type": "line",
+      "/start": "p-b30Ti2sHlF",
+      "/end": "p-sZsQYZa8bB",
+      "/draft": false,
+      "/lineType": "externalWall",
+      "/outsideWidth": 0.3,
+      "/fixedDirection": true
+    },
+    "l-QIqASRaNze": {
+      "/type": "line",
+      "/start": "p-sZsQYZa8bB",
+      "/end": "p-i2nsBjcgqS",
+      "/draft": false,
+      "/lineType": "externalWall",
+      "/outsideWidth": 0.3
+    },
+    "l-f9Mh6nAopZ": {
+      "/type": "line",
+      "/start": "p-i2nsBjcgqS",
+      "/end": "p-zrSy-fMkr3",
+      "/draft": false,
+      "/lineType": "externalWall",
+      "/outsideWidth": 0.3
+    },
+    "l-ksF7FPdzT3": {
+      "/type": "line",
+      "/start": "p-zrSy-fMkr3",
+      "/end": "p-b30Ti2sHlF",
+      "/draft": false,
+      "/lineType": "externalWall",
+      "/outsideWidth": 0.3
+    }
+  },
+  "move": [
+    0,
+    0
+  ],
+  "canvas": [
+    10,
+    10
+  ],
+  "report": "Canvas taken from the file's simpledraw.canvas view\n\nRepaired\n  Nothing.\n\nLost\n  1 element whose SimpleDraw-only detail could not be restored\n      l-0LKUYg_dwO\n\nChanged to fit SimpleDraw\n  Nothing.\n"
+}

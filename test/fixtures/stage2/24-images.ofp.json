@@ -1,0 +1,469 @@
+{
+  "openfloorplan": "0.0.1",
+  "metadata": {
+    "name": "Images: traced background and placed image",
+    "generator": {
+      "tool": "llm-stage2",
+      "model": "claude-sonnet-5-5"
+    }
+  },
+  "displayUnits": "m",
+  "views": [
+    {
+      "id": "view-main",
+      "name": "Drawing area",
+      "bounds": [
+        [
+          -6,
+          -4.5
+        ],
+        [
+          6,
+          -4.5
+        ],
+        [
+          6,
+          4.5
+        ],
+        [
+          -6,
+          4.5
+        ]
+      ],
+      "origin": [
+        -6,
+        4.5
+      ],
+      "extensions": {
+        "simpledraw": {
+          "drawingOrigin": {
+            "anchor": "top-left",
+            "offsetX": 0,
+            "offsetY": 0,
+            "yDirection": "down"
+          }
+        }
+      },
+      "rules": [
+        {
+          "tag": "background",
+          "lock": "all"
+        }
+      ]
+    }
+  ],
+  "defaultView": "view-main",
+  "walls": [
+    {
+      "id": "l-pTo-rrL4t0",
+      "start": [
+        -4.92,
+        3.42
+      ],
+      "end": [
+        4.92,
+        3.42
+      ],
+      "leftWidth": 0.08,
+      "rightWidth": 0.08,
+      "extensions": {
+        "simpledraw": {
+          "kind": "line",
+          "start": "p-vVyMlONy32",
+          "end": "p-HeuXRX63ab",
+          "draft": false,
+          "lineType": "internalWall",
+          "outsideWidth": 0.08,
+          "insideWidth": 0.08
+        }
+      },
+      "connections": [
+        {
+          "at": "end",
+          "to": "l-0LKUYg_dwO",
+          "toEnd": "start"
+        }
+      ]
+    },
+    {
+      "id": "l-0LKUYg_dwO",
+      "start": [
+        4.92,
+        3.42
+      ],
+      "end": [
+        4.92,
+        -3.42
+      ],
+      "leftWidth": 0.08,
+      "rightWidth": 0.08,
+      "extensions": {
+        "simpledraw": {
+          "kind": "line",
+          "start": "p-HeuXRX63ab",
+          "end": "p-b30Ti2sHlF",
+          "draft": false,
+          "lineType": "internalWall",
+          "outsideWidth": 0.08,
+          "insideWidth": 0.08
+        }
+      },
+      "connections": [
+        {
+          "at": "end",
+          "to": "l-sZsQYZa8bB",
+          "toEnd": "start"
+        }
+      ]
+    },
+    {
+      "id": "l-sZsQYZa8bB",
+      "start": [
+        4.92,
+        -3.42
+      ],
+      "end": [
+        -4.92,
+        -3.42
+      ],
+      "leftWidth": 0.08,
+      "rightWidth": 0.08,
+      "extensions": {
+        "simpledraw": {
+          "kind": "line",
+          "start": "p-b30Ti2sHlF",
+          "end": "p-QIqASRaNze",
+          "draft": false,
+          "lineType": "internalWall",
+          "outsideWidth": 0.08,
+          "insideWidth": 0.08
+        }
+      },
+      "connections": [
+        {
+          "at": "end",
+          "to": "l-i2nsBjcgqS",
+          "toEnd": "start"
+        }
+      ]
+    },
+    {
+      "id": "l-i2nsBjcgqS",
+      "start": [
+        -4.92,
+        -3.42
+      ],
+      "end": [
+        -4.92,
+        3.42
+      ],
+      "leftWidth": 0.08,
+      "rightWidth": 0.08,
+      "extensions": {
+        "simpledraw": {
+          "kind": "line",
+          "start": "p-QIqASRaNze",
+          "end": "p-vVyMlONy32",
+          "draft": false,
+          "lineType": "internalWall",
+          "outsideWidth": 0.08,
+          "insideWidth": 0.08
+        }
+      },
+      "connections": [
+        {
+          "at": "end",
+          "to": "l-pTo-rrL4t0",
+          "toEnd": "start"
+        }
+      ]
+    },
+    {
+      "id": "l-f9Mh6nAopZ",
+      "start": [
+        0.04,
+        3.42
+      ],
+      "end": [
+        0.04,
+        -3.42
+      ],
+      "leftWidth": 0.04,
+      "rightWidth": 0.04,
+      "extensions": {
+        "simpledraw": {
+          "kind": "line",
+          "start": "p-zrSy-fMkr3",
+          "end": "p-ksF7FPdzT3",
+          "draft": false,
+          "lineType": "internalWall",
+          "outsideWidth": 0.04,
+          "insideWidth": 0.04,
+          "connectionsInferredFromCoordinates": [
+            {
+              "at": "start",
+              "to": "l-pTo-rrL4t0"
+            },
+            {
+              "at": "end",
+              "to": "l-sZsQYZa8bB"
+            }
+          ]
+        }
+      },
+      "connections": [
+        {
+          "at": "start",
+          "to": "l-pTo-rrL4t0"
+        },
+        {
+          "at": "end",
+          "to": "l-sZsQYZa8bB"
+        }
+      ]
+    },
+    {
+      "id": "l-l3TAQhprrf",
+      "start": [
+        0.04,
+        -0.04
+      ],
+      "end": [
+        4.92,
+        -0.04
+      ],
+      "leftWidth": 0.04,
+      "rightWidth": 0.04,
+      "extensions": {
+        "simpledraw": {
+          "kind": "line",
+          "start": "p-p6rIkNrcUr",
+          "end": "p-WYPVHi_sh0",
+          "draft": false,
+          "lineType": "internalWall",
+          "outsideWidth": 0.04,
+          "insideWidth": 0.04,
+          "connectionsInferredFromCoordinates": [
+            {
+              "at": "start",
+              "to": "l-f9Mh6nAopZ"
+            },
+            {
+              "at": "end",
+              "to": "l-0LKUYg_dwO"
+            }
+          ]
+        }
+      },
+      "connections": [
+        {
+          "at": "start",
+          "to": "l-f9Mh6nAopZ"
+        },
+        {
+          "at": "end",
+          "to": "l-0LKUYg_dwO"
+        }
+      ]
+    }
+  ],
+  "openings": [
+    {
+      "id": "li-PzabAUt0y-",
+      "wall": "l-f9Mh6nAopZ",
+      "kind": "door",
+      "anchor": "start",
+      "position": 3.36,
+      "width": 0.8,
+      "operation": "swing",
+      "leaves": 1,
+      "hingeEnd": "start",
+      "swingSide": "right",
+      "openAngle": 90,
+      "extensions": {
+        "simpledraw": {
+          "kind": "lineItem",
+          "itemType": "door",
+          "line": "l-f9Mh6nAopZ",
+          "anchorPoint": "p-zrSy-fMkr3",
+          "position": 3.36,
+          "width": 0.8,
+          "draft": false,
+          "itemAttributes": {
+            "width": 0.8,
+            "hinge": "left",
+            "opening": "inward",
+            "offset": 0
+          }
+        }
+      }
+    }
+  ],
+  "images": [
+    {
+      "id": "i-ziKkTGw_Zr",
+      "src": "images/3aa3d408-37a7-48a0-8316-ff98478dd06d.png",
+      "position": [
+        0,
+        0
+      ],
+      "width": 12,
+      "height": 9,
+      "tags": [
+        "background"
+      ],
+      "extensions": {
+        "simpledraw": {
+          "kind": "item",
+          "itemType": "image",
+          "x": 0,
+          "y": 0,
+          "angle": 0,
+          "width": 12,
+          "length": 9,
+          "itemAttributes": {
+            "imageId": "3aa3d408-37a7-48a0-8316-ff98478dd06d",
+            "background": true,
+            "aspectRatio": 1.3333333333333333,
+            "opacity": 0.5
+          },
+          "imageId": "3aa3d408-37a7-48a0-8316-ff98478dd06d",
+          "imageFile": "3aa3d408-37a7-48a0-8316-ff98478dd06d.png"
+        }
+      }
+    },
+    {
+      "id": "i-dNFfGprivm",
+      "src": "images/529bf518-907a-433e-80b5-3fd88cd43ca1.png",
+      "position": [
+        -3.5,
+        0.2
+      ],
+      "width": 2.25,
+      "height": 2.25,
+      "extensions": {
+        "simpledraw": {
+          "kind": "item",
+          "itemType": "image",
+          "x": -3.5,
+          "y": 0.2,
+          "angle": 0,
+          "draft": false,
+          "width": 3,
+          "length": 2.25,
+          "itemAttributes": {
+            "aspectRatio": 1,
+            "imageId": "529bf518-907a-433e-80b5-3fd88cd43ca1",
+            "fit": "contain"
+          },
+          "imageId": "529bf518-907a-433e-80b5-3fd88cd43ca1",
+          "imageFile": "529bf518-907a-433e-80b5-3fd88cd43ca1.png"
+        }
+      }
+    }
+  ],
+  "extensions": {
+    "simpledraw": {
+      "sourceFormat": "simpledraw drawing file",
+      "formatVersion": 4,
+      "sourceFile": "24-images.json",
+      "drawing": {
+        "description": "",
+        "versionDescription": "",
+        "width": 12,
+        "height": 9,
+        "precisionZoomDifference": 1.75,
+        "units": "m",
+        "mode": "floorplan",
+        "measurementSettings": {
+          "textSize": 0.7,
+          "minDisplayValue": 0.1,
+          "maxContextualItemGap": 2
+        },
+        "gridOpacity": 1,
+        "pointSize": 0.04,
+        "drawingVR": {},
+        "drawingStyle3d": {},
+        "drawingOrigin": {
+          "anchor": "top-left",
+          "offsetX": 0,
+          "offsetY": 0,
+          "yDirection": "down"
+        },
+        "legacyText": false,
+        "formatVersion": 4,
+        "exportSettings": {
+          "sizeMode": "pixels",
+          "pixelWidth": 2000,
+          "dpi": 300,
+          "hairlinePx": 2,
+          "hairlineMm": 0.35,
+          "showGrid": false,
+          "showPoints": false,
+          "transparent": false,
+          "includeCredit": true,
+          "blueprint": false
+        }
+      },
+      "points": [
+        {
+          "id": "p-vVyMlONy32",
+          "type": "point",
+          "x": -4.92,
+          "y": 3.42,
+          "draft": false
+        },
+        {
+          "id": "p-HeuXRX63ab",
+          "type": "point",
+          "x": 4.92,
+          "y": 3.42,
+          "draft": false
+        },
+        {
+          "id": "p-b30Ti2sHlF",
+          "type": "point",
+          "x": 4.92,
+          "y": -3.42,
+          "draft": false
+        },
+        {
+          "id": "p-QIqASRaNze",
+          "type": "point",
+          "x": -4.92,
+          "y": -3.42,
+          "draft": false
+        },
+        {
+          "id": "p-zrSy-fMkr3",
+          "type": "point",
+          "x": 0.04,
+          "y": 3.42,
+          "draft": false
+        },
+        {
+          "id": "p-ksF7FPdzT3",
+          "type": "point",
+          "x": 0.04,
+          "y": -3.42,
+          "draft": false
+        },
+        {
+          "id": "p-p6rIkNrcUr",
+          "type": "point",
+          "x": 0.04,
+          "y": -0.04,
+          "draft": false
+        },
+        {
+          "id": "p-WYPVHi_sh0",
+          "type": "point",
+          "x": 4.92,
+          "y": -0.04,
+          "draft": false
+        }
+      ],
+      "coordinateNote": "SimpleDraw coordinates: metres, y up, origin at the centre of the drawing area; angles in radians, anticlockwise. Core values here are already converted."
+    }
+  }
+}

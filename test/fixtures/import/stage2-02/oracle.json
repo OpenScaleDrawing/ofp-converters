@@ -1,0 +1,47 @@
+{
+  "repairs": [],
+  "dropped": [],
+  "values": {
+    "p-m_hIiYpz_o": {
+      "/x": -3,
+      "/y": 2.5
+    },
+    "p-Opb_ipzf51": {
+      "/x": 3,
+      "/y": 2.5
+    },
+    "p-mX6cg_aNJO": {
+      "/x": 3,
+      "/y": -2.5
+    },
+    "p-x6tH6vlnL8": {
+      "/x": -3,
+      "/y": -2.5
+    },
+    "l-0LKUYg_dwO": {
+      "/start": "p-m_hIiYpz_o",
+      "/end": "p-Opb_ipzf51"
+    },
+    "l-QIqASRaNze": {
+      "/start": "p-Opb_ipzf51",
+      "/end": "p-mX6cg_aNJO"
+    },
+    "l-f9Mh6nAopZ": {
+      "/start": "p-mX6cg_aNJO",
+      "/end": "p-x6tH6vlnL8"
+    },
+    "l-ksF7FPdzT3": {
+      "/start": "p-x6tH6vlnL8",
+      "/end": "p-m_hIiYpz_o"
+    }
+  },
+  "move": [
+    0,
+    -0.5
+  ],
+  "canvas": [
+    9,
+    8
+  ],
+  "report": "\nRepaired\n  Nothing.\n\nLost\n  The file's metadata other than its name and description (generator)\n\nChanged to fit SimpleDraw\n  Drawing moved by (0, -0.5) to centre it on SimpleDraw's canvas\n"
+}

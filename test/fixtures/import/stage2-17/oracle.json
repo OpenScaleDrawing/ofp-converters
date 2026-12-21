@@ -1,0 +1,82 @@
+{
+  "repairs": [],
+  "dropped": [],
+  "values": {
+    "p-eqozURmvzp": {
+      "/x": -4,
+      "/y": 2
+    },
+    "p-XW_mRVl0Q-": {
+      "/x": 4,
+      "/y": 2
+    },
+    "p-hjyrOsKGG0": {
+      "/x": -4,
+      "/y": -2
+    },
+    "p-v4uccxOdKL": {
+      "/x": 4,
+      "/y": -2
+    },
+    "l-Wv403uyI1L": {
+      "/start": "p-eqozURmvzp",
+      "/end": "p-XW_mRVl0Q-"
+    },
+    "l-ZXJ4qAt0-h": {
+      "/start": "p-hjyrOsKGG0",
+      "/end": "p-eqozURmvzp"
+    },
+    "l-sS3l3EbC_K": {
+      "/start": "p-XW_mRVl0Q-",
+      "/end": "p-v4uccxOdKL"
+    },
+    "l-viLFXhC69-": {
+      "/start": "p-v4uccxOdKL",
+      "/end": "p-hjyrOsKGG0"
+    },
+    "li-Z0lTRutfta": {
+      "/line": "l-viLFXhC69-",
+      "/anchorPoint": "p-v4uccxOdKL",
+      "/position": 4
+    },
+    "li-c0HhFka8wP": {
+      "/line": "l-Wv403uyI1L",
+      "/anchorPoint": "p-eqozURmvzp",
+      "/position": 4
+    },
+    "i-QMGoyCBgNh": {
+      "/itemType": "bed",
+      "/x": -2.5,
+      "/y": 0.7
+    },
+    "i-LOiUMASVAf": {
+      "/itemType": "sofa",
+      "/x": 0,
+      "/y": -1.3
+    },
+    "i-1y2aUBJtfE": {
+      "/itemType": "bath",
+      "/x": 3.4,
+      "/y": 0
+    },
+    "i-ZtMp3HimXH": {
+      "/itemType": "drawers",
+      "/x": 1.5,
+      "/y": 1.6
+    },
+    "i-gSgWVcfp8T": {
+      "/itemType": "shelves",
+      "/x": -0.5,
+      "/y": 1.75
+    }
+  },
+  "move": [
+    0,
+    0
+  ],
+  "canvas": [
+    10,
+    6
+  ],
+  "report": "Canvas taken from the file's view-drawing-area view\n\nRepaired\n  Nothing.\n\nLost\n  The view-drawing-area view's id and other properties (name)\n  The file's metadata other than its name and description (generator)\n\nChanged to fit SimpleDraw\n  2 elements drawn in a different order where they overlap\n      li-Z0lTRutfta\n      i-LOiUMASVAf\n"
+}

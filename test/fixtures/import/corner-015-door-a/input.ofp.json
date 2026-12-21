@@ -1,0 +1,50 @@
+{
+  "openfloorplan": "0.0.1",
+  "walls": [
+    {
+      "id": "wall-a",
+      "start": [
+        0,
+        0
+      ],
+      "end": [
+        4,
+        0
+      ],
+      "leftWidth": 0,
+      "rightWidth": 0.15,
+      "connections": [
+        {
+          "at": "end",
+          "to": "wall-b",
+          "toEnd": "start"
+        }
+      ]
+    },
+    {
+      "id": "wall-b",
+      "start": [
+        4,
+        -0.15
+      ],
+      "end": [
+        4,
+        3
+      ],
+      "leftWidth": 0,
+      "rightWidth": 0.15
+    }
+  ],
+  "openings": [
+    {
+      "id": "d1",
+      "wall": "wall-b",
+      "kind": "door",
+      "anchor": "start",
+      "position": 1,
+      "width": 0.9,
+      "hingeEnd": "start",
+      "swingSide": "left"
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "elements": {
+    "l-cD7co_yxYO": {
+      "/start": [
+        -4,
+        3
+      ],
+      "/end": [
+        4,
+        3
+      ],
+      "/leftWidth": 0.3,
+      "/rightWidth": 0
+    },
+    "l-2Ge6DtraAI": {
+      "/start": [
+        4,
+        3
+      ],
+      "/end": [
+        4,
+        -3
+      ],
+      "/leftWidth": 0.3,
+      "/rightWidth": 0
+    },
+    "l-TYbbEC5Fh7": {
+      "/start": [
+        4,
+        -3
+      ],
+      "/end": [
+        -4,
+        -3
+      ],
+      "/leftWidth": 0.3,
+      "/rightWidth": 0
+    },
+    "l-WpfcepiCk4": {
+      "/start": [
+        -4,
+        -3
+      ],
+      "/end": [
+        -4,
+        3
+      ],
+      "/leftWidth": 0.3,
+      "/rightWidth": 0
+    },
+    "l-w3XeJiUeze": {
+      "/start": [
+        0,
+        3
+      ],
+      "/end": [
+        0,
+        -3
+      ],
+      "/leftWidth": 0.05,
+      "/rightWidth": 0.05
+    },
+    "l-J1KAwT5N9Y": {
+      "/start": [
+        -4,
+        0
+      ],
+      "/end": [
+        0,
+        0
+      ],
+      "/leftWidth": 0.1,
+      "/rightWidth": 0.1
+    },
+    "l-z0dvlC8KAY": {
+      "/start": [
+        0,
+        0
+      ],
+      "/end": [
+        4,
+        0
+      ],
+      "/leftWidth": 0.025,
+      "/rightWidth": 0.025
+    }
+  }
+}

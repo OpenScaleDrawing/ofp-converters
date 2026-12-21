@@ -1,0 +1,33 @@
+
+Repaired
+  Nothing.
+
+Lost
+  4 walls with a material or face finishes
+      w-south
+      w-east
+      w-north
+      w-west
+  1 opening with a material, reveal finish or leaf construction
+      window-1
+  1 window that opens (operation), drawn fixed
+      window-1
+  5 elements with tags
+      w-south
+      w-east
+      w-north
+      w-west
+      window-1
+  2 views: their rules and bounds
+      view-existing
+      view-proposed
+  1 room use
+      room-1
+  1 room floor finish
+      room-1
+  The file's metadata other than its name and description (author, created, generator, revision)
+
+Changed to fit SimpleDraw
+  Drawing moved by (-2, -1.5) to centre it on SimpleDraw's canvas
+  1 room written as a text
+      room-1

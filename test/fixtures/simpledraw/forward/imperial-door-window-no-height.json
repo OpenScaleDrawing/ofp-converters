@@ -1,0 +1,102 @@
+{
+  "name": "Imperial door and window, no height",
+  "description": "",
+  "versionDescription": "",
+  "width": 10,
+  "height": 10,
+  "precisionZoomDifference": 1.75,
+  "units": "ft",
+  "mode": "floorplan",
+  "data": {
+    "lines": [
+      {
+        "id": "l-ImWall0001",
+        "type": "line",
+        "start": "p-ImStart001",
+        "end": "p-ImEnd00001",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.3048
+      }
+    ],
+    "points": [
+      {
+        "id": "p-ImStart001",
+        "type": "point",
+        "x": -3,
+        "y": 0,
+        "draft": false
+      },
+      {
+        "id": "p-ImEnd00001",
+        "type": "point",
+        "x": 3,
+        "y": 0,
+        "draft": false
+      }
+    ],
+    "lineItems": [
+      {
+        "id": "li-ImDoor0001",
+        "type": "lineItem",
+        "itemType": "door",
+        "line": "l-ImWall0001",
+        "position": 1.5,
+        "anchorPoint": "p-ImStart001",
+        "width": 0.762,
+        "draft": false,
+        "itemAttributes": {
+          "width": 0.762,
+          "hinge": "left",
+          "opening": "inward",
+          "offset": 0
+        }
+      },
+      {
+        "id": "li-ImWin00001",
+        "type": "lineItem",
+        "itemType": "window",
+        "line": "l-ImWall0001",
+        "position": 4,
+        "anchorPoint": "p-ImStart001",
+        "width": 1.2192,
+        "draft": false,
+        "itemAttributes": {
+          "width": 1.2192,
+          "offset": 0.1524,
+          "segments": 1
+        }
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

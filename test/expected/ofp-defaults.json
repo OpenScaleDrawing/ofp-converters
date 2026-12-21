@@ -1,0 +1,853 @@
+[
+  {
+    "kind": "shape",
+    "path": "/style/dash",
+    "value": "solid",
+    "section": "5.2"
+  },
+  {
+    "kind": "shape",
+    "path": "/confidence",
+    "value": 0,
+    "section": "5.3"
+  },
+  {
+    "kind": "shape",
+    "path": "/stacking/order",
+    "value": 0,
+    "section": "6.3"
+  },
+  {
+    "kind": "shape",
+    "path": "/stacking/band",
+    "expr": "own-band",
+    "section": "6.3",
+    "note": "A shape's own band is `filledShapes` if it is closed (polygon, whole ellipse, closed curve) and has `style.fill`, otherwise `shapes`."
+  },
+  {
+    "kind": "label",
+    "path": "/style/dash",
+    "value": "solid",
+    "section": "5.2",
+    "note": "5.2 says only `fill` has an effect on a label, but the default is stated for `style` generally."
+  },
+  {
+    "kind": "label",
+    "path": "/confidence",
+    "value": 0,
+    "section": "5.3"
+  },
+  {
+    "kind": "label",
+    "path": "/stacking/order",
+    "value": 0,
+    "section": "6.3"
+  },
+  {
+    "kind": "label",
+    "path": "/stacking/band",
+    "expr": "own-band",
+    "section": "6.3"
+  },
+  {
+    "kind": "dimension",
+    "path": "/style/dash",
+    "value": "solid",
+    "section": "5.2"
+  },
+  {
+    "kind": "dimension",
+    "path": "/confidence",
+    "value": 0,
+    "section": "5.3"
+  },
+  {
+    "kind": "dimension",
+    "path": "/stacking/order",
+    "value": 0,
+    "section": "6.3"
+  },
+  {
+    "kind": "dimension",
+    "path": "/stacking/band",
+    "expr": "own-band",
+    "section": "6.3"
+  },
+  {
+    "kind": "image",
+    "path": "/style/dash",
+    "value": "solid",
+    "section": "5.2",
+    "note": "5.2 says `style` sets nothing on an image; the default is stated for `style` generally."
+  },
+  {
+    "kind": "image",
+    "path": "/confidence",
+    "value": 0,
+    "section": "5.3"
+  },
+  {
+    "kind": "image",
+    "path": "/stacking/order",
+    "value": 0,
+    "section": "6.3"
+  },
+  {
+    "kind": "image",
+    "path": "/stacking/band",
+    "expr": "own-band",
+    "section": "6.3"
+  },
+  {
+    "kind": "compass",
+    "path": "/style/dash",
+    "value": "solid",
+    "section": "5.2"
+  },
+  {
+    "kind": "compass",
+    "path": "/confidence",
+    "value": 0,
+    "section": "5.3"
+  },
+  {
+    "kind": "compass",
+    "path": "/stacking/order",
+    "value": 0,
+    "section": "6.3"
+  },
+  {
+    "kind": "compass",
+    "path": "/stacking/band",
+    "expr": "own-band",
+    "section": "6.3"
+  },
+  {
+    "kind": "scaleBar",
+    "path": "/style/dash",
+    "value": "solid",
+    "section": "5.2"
+  },
+  {
+    "kind": "scaleBar",
+    "path": "/confidence",
+    "value": 0,
+    "section": "5.3"
+  },
+  {
+    "kind": "scaleBar",
+    "path": "/stacking/order",
+    "value": 0,
+    "section": "6.3"
+  },
+  {
+    "kind": "scaleBar",
+    "path": "/stacking/band",
+    "expr": "own-band",
+    "section": "6.3"
+  },
+  {
+    "kind": "wall",
+    "path": "/style/dash",
+    "value": "solid",
+    "section": "5.2"
+  },
+  {
+    "kind": "wall",
+    "path": "/confidence",
+    "value": 0,
+    "section": "5.3"
+  },
+  {
+    "kind": "wall",
+    "path": "/stacking/order",
+    "value": 0,
+    "section": "6.3"
+  },
+  {
+    "kind": "wall",
+    "path": "/stacking/band",
+    "expr": "own-band",
+    "section": "6.3"
+  },
+  {
+    "kind": "separator",
+    "path": "/style/dash",
+    "value": "solid",
+    "section": "5.2"
+  },
+  {
+    "kind": "separator",
+    "path": "/confidence",
+    "value": 0,
+    "section": "5.3"
+  },
+  {
+    "kind": "separator",
+    "path": "/stacking/order",
+    "value": 0,
+    "section": "6.3"
+  },
+  {
+    "kind": "separator",
+    "path": "/stacking/band",
+    "expr": "own-band",
+    "section": "6.3"
+  },
+  {
+    "kind": "opening",
+    "path": "/style/dash",
+    "value": "solid",
+    "section": "5.2"
+  },
+  {
+    "kind": "opening",
+    "path": "/confidence",
+    "value": 0,
+    "section": "5.3"
+  },
+  {
+    "kind": "opening",
+    "path": "/stacking/order",
+    "value": 0,
+    "section": "6.3"
+  },
+  {
+    "kind": "opening",
+    "path": "/stacking/band",
+    "expr": "own-band",
+    "section": "6.3"
+  },
+  {
+    "kind": "room",
+    "path": "/style/dash",
+    "value": "solid",
+    "section": "5.2"
+  },
+  {
+    "kind": "room",
+    "path": "/confidence",
+    "value": 0,
+    "section": "5.3"
+  },
+  {
+    "kind": "room",
+    "path": "/stacking/order",
+    "value": 0,
+    "section": "6.3"
+  },
+  {
+    "kind": "room",
+    "path": "/stacking/band",
+    "expr": "own-band",
+    "section": "6.3"
+  },
+  {
+    "kind": "area",
+    "path": "/style/dash",
+    "value": "solid",
+    "section": "5.2"
+  },
+  {
+    "kind": "area",
+    "path": "/confidence",
+    "value": 0,
+    "section": "5.3"
+  },
+  {
+    "kind": "area",
+    "path": "/stacking/order",
+    "value": 0,
+    "section": "6.3"
+  },
+  {
+    "kind": "area",
+    "path": "/stacking/band",
+    "expr": "own-band",
+    "section": "6.3"
+  },
+  {
+    "kind": "stair",
+    "path": "/style/dash",
+    "value": "solid",
+    "section": "5.2"
+  },
+  {
+    "kind": "stair",
+    "path": "/confidence",
+    "value": 0,
+    "section": "5.3"
+  },
+  {
+    "kind": "stair",
+    "path": "/stacking/order",
+    "value": 0,
+    "section": "6.3"
+  },
+  {
+    "kind": "stair",
+    "path": "/stacking/band",
+    "expr": "own-band",
+    "section": "6.3"
+  },
+  {
+    "kind": "floorOpening",
+    "path": "/style/dash",
+    "value": "solid",
+    "section": "5.2"
+  },
+  {
+    "kind": "floorOpening",
+    "path": "/confidence",
+    "value": 0,
+    "section": "5.3"
+  },
+  {
+    "kind": "floorOpening",
+    "path": "/stacking/order",
+    "value": 0,
+    "section": "6.3"
+  },
+  {
+    "kind": "floorOpening",
+    "path": "/stacking/band",
+    "expr": "own-band",
+    "section": "6.3"
+  },
+  {
+    "kind": "item",
+    "path": "/style/dash",
+    "value": "solid",
+    "section": "5.2"
+  },
+  {
+    "kind": "item",
+    "path": "/confidence",
+    "value": 0,
+    "section": "5.3"
+  },
+  {
+    "kind": "item",
+    "path": "/stacking/order",
+    "value": 0,
+    "section": "6.3"
+  },
+  {
+    "kind": "item",
+    "path": "/stacking/band",
+    "expr": "own-band",
+    "section": "6.3"
+  },
+  {
+    "kind": "worktop",
+    "path": "/style/dash",
+    "value": "solid",
+    "section": "5.2"
+  },
+  {
+    "kind": "worktop",
+    "path": "/confidence",
+    "value": 0,
+    "section": "5.3"
+  },
+  {
+    "kind": "worktop",
+    "path": "/stacking/order",
+    "value": 0,
+    "section": "6.3"
+  },
+  {
+    "kind": "worktop",
+    "path": "/stacking/band",
+    "expr": "own-band",
+    "section": "6.3"
+  },
+  {
+    "kind": "wall",
+    "path": "/level",
+    "expr": "first-level",
+    "section": "13.3",
+    "note": "13.3 states what an absent `level` means (the file's first level, when the file has levels), but the value is a reference to another object, not a constant or an expression in 3.3's vocabulary (`first-level` is not one of half-width / own-band / display-units / same-as). Included as the prose reading; whether the fingerprint should treat an explicit first-level id as a default is a decision for the build."
+  },
+  {
+    "kind": "separator",
+    "path": "/level",
+    "expr": "first-level",
+    "section": "13.3",
+    "note": "13.3 states what an absent `level` means (the file's first level, when the file has levels), but the value is a reference to another object, not a constant or an expression in 3.3's vocabulary (`first-level` is not one of half-width / own-band / display-units / same-as). Included as the prose reading; whether the fingerprint should treat an explicit first-level id as a default is a decision for the build."
+  },
+  {
+    "kind": "room",
+    "path": "/level",
+    "expr": "first-level",
+    "section": "13.3",
+    "note": "13.3 states what an absent `level` means (the file's first level, when the file has levels), but the value is a reference to another object, not a constant or an expression in 3.3's vocabulary (`first-level` is not one of half-width / own-band / display-units / same-as). Included as the prose reading; whether the fingerprint should treat an explicit first-level id as a default is a decision for the build."
+  },
+  {
+    "kind": "area",
+    "path": "/level",
+    "expr": "first-level",
+    "section": "13.3",
+    "note": "13.3 states what an absent `level` means (the file's first level, when the file has levels), but the value is a reference to another object, not a constant or an expression in 3.3's vocabulary (`first-level` is not one of half-width / own-band / display-units / same-as). Included as the prose reading; whether the fingerprint should treat an explicit first-level id as a default is a decision for the build."
+  },
+  {
+    "kind": "floorOpening",
+    "path": "/level",
+    "expr": "first-level",
+    "section": "13.3",
+    "note": "13.3 states what an absent `level` means (the file's first level, when the file has levels), but the value is a reference to another object, not a constant or an expression in 3.3's vocabulary (`first-level` is not one of half-width / own-band / display-units / same-as). Included as the prose reading; whether the fingerprint should treat an explicit first-level id as a default is a decision for the build."
+  },
+  {
+    "kind": "item",
+    "path": "/level",
+    "expr": "first-level",
+    "section": "13.3",
+    "note": "13.3 states what an absent `level` means (the file's first level, when the file has levels), but the value is a reference to another object, not a constant or an expression in 3.3's vocabulary (`first-level` is not one of half-width / own-band / display-units / same-as). Included as the prose reading; whether the fingerprint should treat an explicit first-level id as a default is a decision for the build. Applies only to an item with `position`; a hosted item MUST NOT carry `level`."
+  },
+  {
+    "kind": "worktop",
+    "path": "/level",
+    "expr": "first-level",
+    "section": "13.3",
+    "note": "13.3 states what an absent `level` means (the file's first level, when the file has levels), but the value is a reference to another object, not a constant or an expression in 3.3's vocabulary (`first-level` is not one of half-width / own-band / display-units / same-as). Included as the prose reading; whether the fingerprint should treat an explicit first-level id as a default is a decision for the build."
+  },
+  {
+    "kind": "opening",
+    "path": "/inheritTags",
+    "value": true,
+    "section": "6.1, 15.1"
+  },
+  {
+    "kind": "item",
+    "path": "/inheritTags",
+    "value": true,
+    "section": "6.1, 18.3",
+    "note": "Meaningful only for a hosted item (one with `host`); the prose gives no default for an unhosted item, which inherits nothing either way."
+  },
+  {
+    "kind": "shape",
+    "path": "/closed",
+    "when": {
+      "/kind": "curve"
+    },
+    "value": false,
+    "section": "7"
+  },
+  {
+    "kind": "shape",
+    "path": "/rotation",
+    "when": {
+      "/kind": "ellipse"
+    },
+    "value": 0,
+    "section": "7, 7.1",
+    "note": "Silent: 7 lists `rotation` as optional for an ellipse but states no default. 0 is the reading implied by 4.3 (angle 0 = unrotated) and by every other element's `rotation`, but the prose never says it."
+  },
+  {
+    "kind": "shape",
+    "path": "/points/*/in",
+    "value": [
+      0,
+      0
+    ],
+    "section": "7.2",
+    "note": "7.2: 'A missing handle is [0, 0]'. Applies to curve points only (a polyline's points are plain arrays), so there is no condition: a point that is an object is a curve's."
+  },
+  {
+    "kind": "shape",
+    "path": "/points/*/out",
+    "value": [
+      0,
+      0
+    ],
+    "section": "7.2",
+    "note": "As for `in`."
+  },
+  {
+    "kind": "label",
+    "path": "/rotation",
+    "value": 0,
+    "section": "8"
+  },
+  {
+    "kind": "label",
+    "path": "/attachment/offset",
+    "value": [
+      0,
+      0
+    ],
+    "section": "8.1"
+  },
+  {
+    "kind": "label",
+    "path": "/attachment/follows",
+    "value": "position",
+    "section": "8.1"
+  },
+  {
+    "kind": "dimension",
+    "path": "/offset",
+    "value": 0,
+    "section": "9"
+  },
+  {
+    "kind": "dimension",
+    "path": "/of/edge",
+    "value": "reference",
+    "section": "9"
+  },
+  {
+    "kind": "image",
+    "path": "/rotation",
+    "value": 0,
+    "section": "10"
+  },
+  {
+    "kind": "compass",
+    "path": "/symbol",
+    "value": "rose",
+    "section": "11.1"
+  },
+  {
+    "kind": "scaleBar",
+    "path": "/divisions",
+    "value": 4,
+    "section": "11.2"
+  },
+  {
+    "kind": "scaleBar",
+    "path": "/units",
+    "expr": "display-units",
+    "section": "11.2",
+    "note": "If the file has no `displayUnits`, 11.2 leaves the unit to the reader: there is then no default value, so an explicit `units` must not be removed."
+  },
+  {
+    "kind": "level",
+    "path": "/elevation",
+    "value": 0,
+    "section": "13.1, 13.3"
+  },
+  {
+    "kind": "level",
+    "path": "/height",
+    "value": 2.4,
+    "section": "13.1, 13.3"
+  },
+  {
+    "kind": "level",
+    "path": "/cutHeight",
+    "value": 1.2,
+    "section": "13.1, 13.3"
+  },
+  {
+    "kind": "level",
+    "path": "/offset",
+    "value": [
+      0,
+      0
+    ],
+    "section": "13.1"
+  },
+  {
+    "kind": "wall",
+    "path": "/construction",
+    "value": "solid",
+    "section": "14.2"
+  },
+  {
+    "kind": "wall",
+    "path": "/height",
+    "expr": "level-height",
+    "section": "14.2",
+    "note": "14.2: 'Default: the level's `height`' (with no levels, the implied level's 2.4, 13.3). Depends on another object, so outside 3.3's expression vocabulary; 3.3 does not list it."
+  },
+  {
+    "kind": "opening",
+    "path": "/anchor",
+    "value": "start",
+    "section": "15.1"
+  },
+  {
+    "kind": "opening",
+    "path": "/height",
+    "when": {
+      "/kind": "door"
+    },
+    "value": 2,
+    "section": "15.1"
+  },
+  {
+    "kind": "opening",
+    "path": "/height",
+    "when": {
+      "/kind": "doorway"
+    },
+    "value": 2,
+    "section": "15.1"
+  },
+  {
+    "kind": "opening",
+    "path": "/height",
+    "when": {
+      "/kind": "window"
+    },
+    "value": 1.2,
+    "section": "15.1"
+  },
+  {
+    "kind": "opening",
+    "path": "/height",
+    "when": {
+      "/kind": "gate"
+    },
+    "expr": "min-2.0-wall-height",
+    "section": "15.1",
+    "note": "15.1: 'for gates, the lower of 2.0 and the wall's height'. An expression over the host wall (and, through the wall's own default, its level), outside 3.3's expression vocabulary; 3.3 lists opening `height` only as a by-kind default."
+  },
+  {
+    "kind": "opening",
+    "path": "/sillHeight",
+    "when": {
+      "/kind": "door"
+    },
+    "value": 0,
+    "section": "15.1"
+  },
+  {
+    "kind": "opening",
+    "path": "/sillHeight",
+    "when": {
+      "/kind": "gate"
+    },
+    "value": 0,
+    "section": "15.1"
+  },
+  {
+    "kind": "opening",
+    "path": "/sillHeight",
+    "when": {
+      "/kind": "doorway"
+    },
+    "value": 0,
+    "section": "15.1"
+  },
+  {
+    "kind": "opening",
+    "path": "/sillHeight",
+    "when": {
+      "/kind": "window"
+    },
+    "value": 0.9,
+    "section": "15.1"
+  },
+  {
+    "kind": "opening",
+    "path": "/inset",
+    "value": 0,
+    "section": "15.1"
+  },
+  {
+    "kind": "opening",
+    "path": "/insetFace",
+    "value": "left",
+    "section": "15.1"
+  },
+  {
+    "kind": "opening",
+    "path": "/shape",
+    "value": "rectangle",
+    "section": "15.2"
+  },
+  {
+    "kind": "opening",
+    "path": "/archRise",
+    "expr": "half-width",
+    "section": "15.2",
+    "note": "15.2 states it for `shape` \"arched\" only; on a rectangular opening `archRise` has no meaning."
+  },
+  {
+    "kind": "opening",
+    "path": "/operation",
+    "when": {
+      "/kind": "door"
+    },
+    "value": "swing",
+    "section": "15.3"
+  },
+  {
+    "kind": "opening",
+    "path": "/operation",
+    "when": {
+      "/kind": "gate"
+    },
+    "value": "swing",
+    "section": "15.3",
+    "note": "15.3's door table is headed 'Door and gate operations (default \"swing\")'; 15.1 says a gate takes a door's operations."
+  },
+  {
+    "kind": "opening",
+    "path": "/operation",
+    "when": {
+      "/kind": "window"
+    },
+    "value": "fixed",
+    "section": "15.3"
+  },
+  {
+    "kind": "opening",
+    "path": "/leaves",
+    "value": 1,
+    "section": "15.3",
+    "note": "15.3 states the default without naming kinds; a doorway MUST NOT carry this property, so the default applies to doors, gates and windows."
+  },
+  {
+    "kind": "opening",
+    "path": "/glazed",
+    "value": false,
+    "section": "15.3",
+    "note": "15.3 says 'whether a door's leaves are glazed' but does not exclude windows or gates; read as unconditional. 15.3 states the default without naming kinds; a doorway MUST NOT carry this property, so the default applies to doors, gates and windows."
+  },
+  {
+    "kind": "opening",
+    "path": "/leafConstruction",
+    "when": {
+      "/kind": "door"
+    },
+    "value": "solid",
+    "section": "15.3"
+  },
+  {
+    "kind": "opening",
+    "path": "/leafConstruction",
+    "when": {
+      "/kind": "gate"
+    },
+    "value": "open",
+    "section": "15.3"
+  },
+  {
+    "kind": "opening",
+    "path": "/hingeEnd",
+    "value": "start",
+    "section": "15.3",
+    "note": "15.3 states the default without naming kinds; a doorway MUST NOT carry this property, so the default applies to doors, gates and windows."
+  },
+  {
+    "kind": "opening",
+    "path": "/swingSide",
+    "value": "left",
+    "section": "15.3",
+    "note": "15.3 states the default without naming kinds; a doorway MUST NOT carry this property, so the default applies to doors, gates and windows."
+  },
+  {
+    "kind": "opening",
+    "path": "/openAngle",
+    "value": 90,
+    "section": "15.3",
+    "note": "Meaningful only for operations `swing` and `doubleActing`; the default is stated unconditionally. 15.3 states the default without naming kinds; a doorway MUST NOT carry this property, so the default applies to doors, gates and windows."
+  },
+  {
+    "kind": "opening",
+    "path": "/openFraction",
+    "value": 1,
+    "section": "15.3",
+    "note": "Meaningful only for operations other than `swing` and `doubleActing`; the default is stated unconditionally. 15.3 states the default without naming kinds; a doorway MUST NOT carry this property, so the default applies to doors, gates and windows."
+  },
+  {
+    "kind": "stair",
+    "path": "/from",
+    "expr": "first-level",
+    "section": "17.1",
+    "note": "17.1: 'Default: the file's first level.' A reference to another object, outside 3.3's expression vocabulary; 3.3 does not list it. Silent on a file with no levels."
+  },
+  {
+    "kind": "stair",
+    "path": "/baseHeight",
+    "value": 0,
+    "section": "17.1"
+  },
+  {
+    "kind": "stair",
+    "path": "/treadFinish",
+    "expr": "same-as:/finish",
+    "section": "17.1"
+  },
+  {
+    "kind": "stair",
+    "path": "/segments/*/width",
+    "expr": "same-as:/width",
+    "section": "17.1",
+    "note": "17.1: 'a segment without one takes the staircase's `width`'. Not listed in 3.3. The `same-as` pointer is from the element (the staircase), not from the segment."
+  },
+  {
+    "kind": "stair",
+    "path": "/segments/*/turn",
+    "when": {
+      "/type": "landing"
+    },
+    "value": "none",
+    "section": "17.1"
+  },
+  {
+    "kind": "stair",
+    "path": "/segments/*/angle",
+    "when": {
+      "/type": "landing"
+    },
+    "value": 90,
+    "section": "17.1",
+    "note": "17.1 gives the default for turns only: a landing whose `turn` is \"none\" (or absent) ignores `angle`. A single-value `when` cannot say 'turn is not none', so this entry is keyed on landings generally."
+  },
+  {
+    "kind": "stair",
+    "path": "/segments/*/angle",
+    "when": {
+      "/type": "winder"
+    },
+    "value": 90,
+    "section": "17.1"
+  },
+  {
+    "kind": "item",
+    "path": "/elevation",
+    "value": 0,
+    "section": "18.2"
+  },
+  {
+    "kind": "item",
+    "path": "/rotation",
+    "value": 0,
+    "section": "18.2",
+    "note": "18.3: a hosted item's stated `rotation` is ignored, so for a hosted item any value is equivalent to the default."
+  },
+  {
+    "kind": "item",
+    "path": "/mirror",
+    "value": false,
+    "section": "18.2"
+  },
+  {
+    "kind": "item",
+    "path": "/host/anchor",
+    "value": "start",
+    "section": "18.3"
+  },
+  {
+    "kind": "item",
+    "path": "/host/distance",
+    "value": 0,
+    "section": "18.3"
+  },
+  {
+    "kind": "worktop",
+    "path": "/elevation",
+    "value": 0.9,
+    "section": "18.4"
+  },
+  {
+    "kind": "worktop",
+    "path": "/thickness",
+    "value": 0.03,
+    "section": "18.4"
+  }
+]

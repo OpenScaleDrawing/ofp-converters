@@ -1,0 +1,81 @@
+{
+  "repairs": [],
+  "dropped": [],
+  "values": {
+    "p-TfAStart01": {
+      "/type": "point",
+      "/x": 0,
+      "/y": 0,
+      "/draft": false
+    },
+    "p-TfAEnd0001": {
+      "/type": "point",
+      "/x": 2,
+      "/y": 0,
+      "/draft": false
+    },
+    "p-30GACqvnAy": {
+      "/type": "point",
+      "/x": 2,
+      "/y": 2,
+      "/draft": false
+    },
+    "p-TfBEnd0001": {
+      "/type": "point",
+      "/x": 4,
+      "/y": 2,
+      "/draft": false
+    },
+    "p-TfBStart01": {
+      "/type": "point",
+      "/x": 4,
+      "/y": 4,
+      "/draft": false
+    },
+    "l-TfWallA001": {
+      "/type": "line",
+      "/start": "p-TfAStart01",
+      "/end": "p-TfAEnd0001",
+      "/draft": false,
+      "/lineType": "externalWall",
+      "/outsideWidth": 0.2,
+      "/fixedDirection": true
+    },
+    "l-7DFoL95WGR": {
+      "/type": "line",
+      "/start": "p-TfAEnd0001",
+      "/end": "p-30GACqvnAy",
+      "/draft": false,
+      "/lineType": "externalWall",
+      "/outsideWidth": 0.2,
+      "/fixedDirection": true
+    },
+    "l-hE7MCBZOLq": {
+      "/type": "line",
+      "/start": "p-TfBEnd0001",
+      "/end": "p-30GACqvnAy",
+      "/draft": false,
+      "/lineType": "externalWall",
+      "/outsideWidth": 0.2,
+      "/fixedDirection": true
+    },
+    "l-TfWallB001": {
+      "/type": "line",
+      "/start": "p-TfBStart01",
+      "/end": "p-TfBEnd0001",
+      "/draft": false,
+      "/lineType": "externalWall",
+      "/outsideWidth": 0.2,
+      "/fixedDirection": true
+    }
+  },
+  "move": [
+    0,
+    0
+  ],
+  "canvas": [
+    20,
+    20
+  ],
+  "report": "Canvas taken from the file's simpledraw.canvas view\n\nRepaired\n  Nothing.\n\nLost\n  Nothing.\n\nChanged to fit SimpleDraw\n  1 wall corner where the walls run head to head or tail to tail, drawn with a notch\n      x1\n"
+}

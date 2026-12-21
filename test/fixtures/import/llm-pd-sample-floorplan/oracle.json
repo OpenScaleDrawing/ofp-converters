@@ -1,0 +1,2137 @@
+{
+  "repairs": [],
+  "dropped": [],
+  "values": {
+    "t-27O1DlnHMm": {
+      "/content": "Ground floor",
+      "/x": {
+        "approx": -0.7375,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 8.768,
+        "tol": 0.0001
+      },
+      "/fontSize": 0.3,
+      "/color": "#000000"
+    },
+    "p-zHPWPxAfMP": {
+      "/x": {
+        "approx": -12.7,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -8.4,
+        "tol": 0.0001
+      }
+    },
+    "p-VE1DA8_uDe": {
+      "/x": {
+        "approx": -12.7,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 4.965,
+        "tol": 0.0001
+      }
+    },
+    "l-QUWUX0ESwT": {
+      "/start": "p-zHPWPxAfMP",
+      "/end": "p-VE1DA8_uDe",
+      "/lineType": "externalWall",
+      "/outsideWidth": 0.3,
+      "/fixedDirection": true
+    },
+    "p-a9h-WMohNf": {
+      "/x": {
+        "approx": -10.786,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 4.965,
+        "tol": 0.0001
+      }
+    },
+    "l-dCNHr_kuMY": {
+      "/start": "p-VE1DA8_uDe",
+      "/end": "p-a9h-WMohNf",
+      "/lineType": "externalWall",
+      "/outsideWidth": 0.3,
+      "/fixedDirection": true
+    },
+    "p-XoFCYHiWz7": {
+      "/x": {
+        "approx": -10.786,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 6.45,
+        "tol": 0.0001
+      }
+    },
+    "l-3ZUJlEDnfy": {
+      "/start": "p-a9h-WMohNf",
+      "/end": "p-XoFCYHiWz7",
+      "/lineType": "externalWall",
+      "/outsideWidth": 0.3,
+      "/fixedDirection": true
+    },
+    "p-6C_x6ViICa": {
+      "/x": {
+        "approx": -9.301,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 7.968,
+        "tol": 0.0001
+      }
+    },
+    "l-vL3LjErhqI": {
+      "/start": "p-XoFCYHiWz7",
+      "/end": "p-6C_x6ViICa",
+      "/lineType": "externalWall",
+      "/outsideWidth": 0.3,
+      "/fixedDirection": true
+    },
+    "p-aiH2H2pGXo": {
+      "/x": {
+        "approx": -6.529,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 7.968,
+        "tol": 0.0001
+      }
+    },
+    "l-4HEndDzFQK": {
+      "/start": "p-6C_x6ViICa",
+      "/end": "p-aiH2H2pGXo",
+      "/lineType": "externalWall",
+      "/outsideWidth": 0.3,
+      "/fixedDirection": true
+    },
+    "p-K46-TWDUB6": {
+      "/x": {
+        "approx": -4.78,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 6.45,
+        "tol": 0.0001
+      }
+    },
+    "l-6Ot4c_MjWm": {
+      "/start": "p-aiH2H2pGXo",
+      "/end": "p-K46-TWDUB6",
+      "/lineType": "externalWall",
+      "/outsideWidth": 0.3,
+      "/fixedDirection": true
+    },
+    "p-hsHQVB0lf8": {
+      "/x": {
+        "approx": -4.78,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 3.843,
+        "tol": 0.0001
+      }
+    },
+    "l-PeRVqJbtxD": {
+      "/start": "p-K46-TWDUB6",
+      "/end": "p-hsHQVB0lf8",
+      "/lineType": "externalWall",
+      "/outsideWidth": 0.3,
+      "/fixedDirection": true
+    },
+    "p-itEmBFGyD3": {
+      "/x": {
+        "approx": 3.635,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 3.843,
+        "tol": 0.0001
+      }
+    },
+    "l-xwJYdEQJEI": {
+      "/start": "p-hsHQVB0lf8",
+      "/end": "p-itEmBFGyD3",
+      "/lineType": "externalWall",
+      "/outsideWidth": 0.3,
+      "/fixedDirection": true
+    },
+    "p-5SEjRVdtCl": {
+      "/x": {
+        "approx": 3.635,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 4.965,
+        "tol": 0.0001
+      }
+    },
+    "l-m2jE3sC9qT": {
+      "/start": "p-itEmBFGyD3",
+      "/end": "p-5SEjRVdtCl",
+      "/lineType": "externalWall",
+      "/outsideWidth": 0.3,
+      "/fixedDirection": true
+    },
+    "p-iI4bmEXC4w": {
+      "/x": {
+        "approx": 11.225,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 4.965,
+        "tol": 0.0001
+      }
+    },
+    "l-Usc6Z0b4Oj": {
+      "/start": "p-5SEjRVdtCl",
+      "/end": "p-iI4bmEXC4w",
+      "/lineType": "externalWall",
+      "/outsideWidth": 0.3,
+      "/fixedDirection": true
+    },
+    "p-0965fx0GVS": {
+      "/x": {
+        "approx": 11.225,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -8.4,
+        "tol": 0.0001
+      }
+    },
+    "l-bmnMvxR2Wk": {
+      "/start": "p-iI4bmEXC4w",
+      "/end": "p-0965fx0GVS",
+      "/lineType": "externalWall",
+      "/outsideWidth": 0.3,
+      "/fixedDirection": true
+    },
+    "l-aZEIRiADvs": {
+      "/start": "p-0965fx0GVS",
+      "/end": "p-zHPWPxAfMP",
+      "/lineType": "externalWall",
+      "/outsideWidth": 0.3,
+      "/fixedDirection": true
+    },
+    "p-wxejROlzBC": {
+      "/x": {
+        "approx": -12.7,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -0.711,
+        "tol": 0.0001
+      }
+    },
+    "p-aIVZxYu8-Q": {
+      "/x": {
+        "approx": -4.78,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -0.711,
+        "tol": 0.0001
+      }
+    },
+    "l-w6mRDnCdJZ": {
+      "/start": "p-wxejROlzBC",
+      "/end": "p-aIVZxYu8-Q",
+      "/lineType": "internalWall",
+      "/outsideWidth": 0.075,
+      "/insideWidth": 0.075
+    },
+    "p-n7l8HRaJSI": {
+      "/x": {
+        "approx": -4.78,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -4.011,
+        "tol": 0.0001
+      }
+    },
+    "l-_eUehrUsR8": {
+      "/start": "p-aIVZxYu8-Q",
+      "/end": "p-n7l8HRaJSI",
+      "/lineType": "internalWall",
+      "/outsideWidth": 0.075,
+      "/insideWidth": 0.075
+    },
+    "p-Sq0e5vANwE": {
+      "/x": {
+        "approx": -4.78,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -2.757,
+        "tol": 0.0001
+      }
+    },
+    "p-RjHwkNmOp3": {
+      "/x": {
+        "approx": 11.225,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -2.757,
+        "tol": 0.0001
+      }
+    },
+    "l-1WHeBNxUj4": {
+      "/start": "p-Sq0e5vANwE",
+      "/end": "p-RjHwkNmOp3",
+      "/lineType": "internalWall",
+      "/outsideWidth": 0.075,
+      "/insideWidth": 0.075
+    },
+    "p-AJBcFjyb3J": {
+      "/x": {
+        "approx": -12.7,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -2.031,
+        "tol": 0.0001
+      }
+    },
+    "p-eBa9NoxxBM": {
+      "/x": {
+        "approx": -8.41,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -2.031,
+        "tol": 0.0001
+      }
+    },
+    "l-PpIEgKuo7K": {
+      "/start": "p-AJBcFjyb3J",
+      "/end": "p-eBa9NoxxBM",
+      "/lineType": "internalWall",
+      "/outsideWidth": 0.075,
+      "/insideWidth": 0.075
+    },
+    "p-0OlG7VxbJ3": {
+      "/x": {
+        "approx": -8.41,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -0.711,
+        "tol": 0.0001
+      }
+    },
+    "p--8SOiMIkEo": {
+      "/x": {
+        "approx": -8.41,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -5.331,
+        "tol": 0.0001
+      }
+    },
+    "l-XVycXDXW-a": {
+      "/start": "p-0OlG7VxbJ3",
+      "/end": "p--8SOiMIkEo",
+      "/lineType": "internalWall",
+      "/outsideWidth": 0.075,
+      "/insideWidth": 0.075
+    },
+    "p-hVxde3r69b": {
+      "/x": {
+        "approx": -9.004,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -5.331,
+        "tol": 0.0001
+      }
+    },
+    "p-qdVyqw6_w9": {
+      "/x": {
+        "approx": -4.384,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -5.331,
+        "tol": 0.0001
+      }
+    },
+    "l-E5qysbiEHl": {
+      "/start": "p-hVxde3r69b",
+      "/end": "p-qdVyqw6_w9",
+      "/lineType": "internalWall",
+      "/outsideWidth": 0.075,
+      "/insideWidth": 0.075
+    },
+    "p-PdO8mDO47r": {
+      "/x": {
+        "approx": -9.004,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -5.331,
+        "tol": 0.0001
+      }
+    },
+    "p-ngaQGVbkpc": {
+      "/x": {
+        "approx": -9.004,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -8.4,
+        "tol": 0.0001
+      }
+    },
+    "l-6l9gL5hEnt": {
+      "/start": "p-PdO8mDO47r",
+      "/end": "p-ngaQGVbkpc",
+      "/lineType": "internalWall",
+      "/outsideWidth": 0.075,
+      "/insideWidth": 0.075
+    },
+    "p-gaaLSnYCBC": {
+      "/x": {
+        "approx": -4.384,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -5.331,
+        "tol": 0.0001
+      }
+    },
+    "p-yXLMrutjn9": {
+      "/x": {
+        "approx": -4.384,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -8.4,
+        "tol": 0.0001
+      }
+    },
+    "l-4un1TTMpby": {
+      "/start": "p-gaaLSnYCBC",
+      "/end": "p-yXLMrutjn9",
+      "/lineType": "internalWall",
+      "/outsideWidth": 0.075,
+      "/insideWidth": 0.075
+    },
+    "p-kp23bVbOBG": {
+      "/x": {
+        "approx": 3.47,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -2.757,
+        "tol": 0.0001
+      }
+    },
+    "p-VPvkJVq3r0": {
+      "/x": {
+        "approx": 3.47,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -8.4,
+        "tol": 0.0001
+      }
+    },
+    "l-K6eOE_lEOc": {
+      "/start": "p-kp23bVbOBG",
+      "/end": "p-VPvkJVq3r0",
+      "/lineType": "internalWall",
+      "/outsideWidth": 0.075,
+      "/insideWidth": 0.075
+    },
+    "p-3yTJIAsoxk": {
+      "/x": {
+        "approx": -4.78,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 3.843,
+        "tol": 0.0001
+      }
+    },
+    "l-1duIfK5AYd": {
+      "/start": "p-3yTJIAsoxk",
+      "/end": "p-E4K008NIU5",
+      "/lineType": "line",
+      "/strokeStyle": "dashed",
+      "/displayLayer": "back"
+    },
+    "p-E4K008NIU5": {
+      "/x": {
+        "approx": -4.78,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -0.711,
+        "tol": 0.0001
+      }
+    },
+    "li-SAitEsD08p": {
+      "/itemType": "window",
+      "/line": "l-QUWUX0ESwT",
+      "/anchorPoint": "p-zHPWPxAfMP",
+      "/position": 11.418,
+      "/width": 1.2,
+      "/itemAttributes/width": 1.2,
+      "/itemAttributes/offset": {
+        "approx": 0.3,
+        "tol": 0.0001
+      },
+      "/itemAttributes/segments": 1,
+      "/itemAttributes/base": 0.875,
+      "/itemAttributes/height": 1.3
+    },
+    "li-_PcUZYMN4_": {
+      "/itemType": "window",
+      "/line": "l-QUWUX0ESwT",
+      "/anchorPoint": "p-zHPWPxAfMP",
+      "/position": 9.009,
+      "/width": 1.3,
+      "/itemAttributes/width": 1.3,
+      "/itemAttributes/offset": {
+        "approx": 0.3,
+        "tol": 0.0001
+      },
+      "/itemAttributes/segments": 1,
+      "/itemAttributes/base": 0.875,
+      "/itemAttributes/height": 1.3
+    },
+    "li-zknK-7Y7dT": {
+      "/itemType": "window",
+      "/line": "l-QUWUX0ESwT",
+      "/anchorPoint": "p-zHPWPxAfMP",
+      "/position": 3.894,
+      "/width": 1,
+      "/itemAttributes/width": 1,
+      "/itemAttributes/offset": {
+        "approx": 0.3,
+        "tol": 0.0001
+      },
+      "/itemAttributes/segments": 1,
+      "/itemAttributes/base": 0.875,
+      "/itemAttributes/height": 1.3
+    },
+    "li-KWVpS4mPxP": {
+      "/itemType": "window",
+      "/line": "l-QUWUX0ESwT",
+      "/anchorPoint": "p-zHPWPxAfMP",
+      "/position": 1.419,
+      "/width": 1,
+      "/itemAttributes/width": 1,
+      "/itemAttributes/offset": {
+        "approx": 0.3,
+        "tol": 0.0001
+      },
+      "/itemAttributes/segments": 1,
+      "/itemAttributes/base": 0.875,
+      "/itemAttributes/height": 1.3
+    },
+    "li-LSwbfRlWOU": {
+      "/itemType": "window",
+      "/line": "l-aZEIRiADvs",
+      "/anchorPoint": "p-0965fx0GVS",
+      "/position": 21.186,
+      "/width": 1.5,
+      "/itemAttributes/width": 1.5,
+      "/itemAttributes/offset": {
+        "approx": 0.3,
+        "tol": 0.0001
+      },
+      "/itemAttributes/segments": 1,
+      "/itemAttributes/base": 0.875,
+      "/itemAttributes/height": 1.3
+    },
+    "li-OfZg7jqQ8R": {
+      "/itemType": "window",
+      "/line": "l-aZEIRiADvs",
+      "/anchorPoint": "p-0965fx0GVS",
+      "/position": 19.074,
+      "/width": 1.2,
+      "/itemAttributes/width": 1.2,
+      "/itemAttributes/offset": {
+        "approx": 0.3,
+        "tol": 0.0001
+      },
+      "/itemAttributes/segments": 1,
+      "/itemAttributes/base": 0.875,
+      "/itemAttributes/height": 1.3
+    },
+    "li-HiH0HX2ZVR": {
+      "/itemType": "window",
+      "/line": "l-aZEIRiADvs",
+      "/anchorPoint": "p-0965fx0GVS",
+      "/position": 13.992,
+      "/width": 1.1,
+      "/itemAttributes/width": 1.1,
+      "/itemAttributes/offset": {
+        "approx": 0.3,
+        "tol": 0.0001
+      },
+      "/itemAttributes/segments": 1,
+      "/itemAttributes/base": 0.875,
+      "/itemAttributes/height": 1.3
+    },
+    "li-g129AQqEll": {
+      "/itemType": "window",
+      "/line": "l-aZEIRiADvs",
+      "/anchorPoint": "p-0965fx0GVS",
+      "/position": 9.504,
+      "/width": 1.2,
+      "/itemAttributes/width": 1.2,
+      "/itemAttributes/offset": {
+        "approx": 0.3,
+        "tol": 0.0001
+      },
+      "/itemAttributes/segments": 1,
+      "/itemAttributes/base": 0.875,
+      "/itemAttributes/height": 1.3
+    },
+    "li-24_HsegSMs": {
+      "/itemType": "window",
+      "/line": "l-aZEIRiADvs",
+      "/anchorPoint": "p-0965fx0GVS",
+      "/position": 12.474,
+      "/width": 1,
+      "/itemAttributes/width": 1,
+      "/itemAttributes/offset": {
+        "approx": 0.3,
+        "tol": 0.0001
+      },
+      "/itemAttributes/segments": 1,
+      "/itemAttributes/base": 0,
+      "/itemAttributes/height": 2
+    },
+    "li-UruSngn2SA": {
+      "/itemType": "door",
+      "/line": "l-aZEIRiADvs",
+      "/anchorPoint": "p-0965fx0GVS",
+      "/position": 11.286,
+      "/width": 1.2,
+      "/itemAttributes/width": 1.2,
+      "/itemAttributes/hinge": "left",
+      "/itemAttributes/opening": "inward",
+      "/itemAttributes/offset": {
+        "approx": 0.27,
+        "tol": 0.0001
+      },
+      "/itemAttributes/glazed": true,
+      "/itemAttributes/height": 2.1
+    },
+    "li-5MP9d1vcg_": {
+      "/itemType": "window",
+      "/line": "l-bmnMvxR2Wk",
+      "/anchorPoint": "p-iI4bmEXC4w",
+      "/position": 0.99,
+      "/width": 1,
+      "/itemAttributes/width": 1,
+      "/itemAttributes/offset": {
+        "approx": 0.3,
+        "tol": 0.0001
+      },
+      "/itemAttributes/segments": 1,
+      "/itemAttributes/base": 0.875,
+      "/itemAttributes/height": 1.3
+    },
+    "li-ADGGR714Hs": {
+      "/itemType": "window",
+      "/line": "l-bmnMvxR2Wk",
+      "/anchorPoint": "p-iI4bmEXC4w",
+      "/position": 6.567,
+      "/width": 0.9,
+      "/itemAttributes/width": 0.9,
+      "/itemAttributes/offset": {
+        "approx": 0.3,
+        "tol": 0.0001
+      },
+      "/itemAttributes/segments": 1,
+      "/itemAttributes/base": 0.875,
+      "/itemAttributes/height": 1.3
+    },
+    "li-mriOPVXIPr": {
+      "/itemType": "window",
+      "/line": "l-bmnMvxR2Wk",
+      "/anchorPoint": "p-iI4bmEXC4w",
+      "/position": 9.141,
+      "/width": 1,
+      "/itemAttributes/width": 1,
+      "/itemAttributes/offset": {
+        "approx": 0.3,
+        "tol": 0.0001
+      },
+      "/itemAttributes/segments": 1,
+      "/itemAttributes/base": 0.875,
+      "/itemAttributes/height": 1.3
+    },
+    "li-es0CijSKpR": {
+      "/itemType": "window",
+      "/line": "l-bmnMvxR2Wk",
+      "/anchorPoint": "p-iI4bmEXC4w",
+      "/position": 10.956,
+      "/width": 0.9,
+      "/itemAttributes/width": 0.9,
+      "/itemAttributes/offset": {
+        "approx": 0.3,
+        "tol": 0.0001
+      },
+      "/itemAttributes/segments": 1,
+      "/itemAttributes/base": 0.875,
+      "/itemAttributes/height": 1.3
+    },
+    "li-EXw_TSeAUn": {
+      "/itemType": "window",
+      "/line": "l-Usc6Z0b4Oj",
+      "/anchorPoint": "p-5SEjRVdtCl",
+      "/position": 1.056,
+      "/width": 1.15,
+      "/itemAttributes/width": 1.15,
+      "/itemAttributes/offset": {
+        "approx": 0.3,
+        "tol": 0.0001
+      },
+      "/itemAttributes/segments": 1,
+      "/itemAttributes/base": 0.875,
+      "/itemAttributes/height": 1.3
+    },
+    "li-3fiMaOVtvq": {
+      "/itemType": "window",
+      "/line": "l-Usc6Z0b4Oj",
+      "/anchorPoint": "p-5SEjRVdtCl",
+      "/position": 2.97,
+      "/width": 1.15,
+      "/itemAttributes/width": 1.15,
+      "/itemAttributes/offset": {
+        "approx": 0.3,
+        "tol": 0.0001
+      },
+      "/itemAttributes/segments": 1,
+      "/itemAttributes/base": 0.875,
+      "/itemAttributes/height": 1.3
+    },
+    "li-mC1QY6R1-a": {
+      "/itemType": "window",
+      "/line": "l-Usc6Z0b4Oj",
+      "/anchorPoint": "p-5SEjRVdtCl",
+      "/position": 4.752,
+      "/width": 1,
+      "/itemAttributes/width": 1,
+      "/itemAttributes/offset": {
+        "approx": 0.3,
+        "tol": 0.0001
+      },
+      "/itemAttributes/segments": 1,
+      "/itemAttributes/base": 0.875,
+      "/itemAttributes/height": 1.3
+    },
+    "li-0sGEWrVeVh": {
+      "/itemType": "window",
+      "/line": "l-Usc6Z0b4Oj",
+      "/anchorPoint": "p-5SEjRVdtCl",
+      "/position": 6.468,
+      "/width": 1.15,
+      "/itemAttributes/width": 1.15,
+      "/itemAttributes/offset": {
+        "approx": 0.3,
+        "tol": 0.0001
+      },
+      "/itemAttributes/segments": 1,
+      "/itemAttributes/base": 0.875,
+      "/itemAttributes/height": 1.3
+    },
+    "li-fuyFUuZM9B": {
+      "/itemType": "window",
+      "/line": "l-xwJYdEQJEI",
+      "/anchorPoint": "p-hsHQVB0lf8",
+      "/position": 2.211,
+      "/width": 2,
+      "/itemAttributes/width": 2,
+      "/itemAttributes/offset": {
+        "approx": 0.3,
+        "tol": 0.0001
+      },
+      "/itemAttributes/segments": 2,
+      "/itemAttributes/base": 0.875,
+      "/itemAttributes/height": 1.3
+    },
+    "li-akakDgSTwO": {
+      "/itemType": "window",
+      "/line": "l-xwJYdEQJEI",
+      "/anchorPoint": "p-hsHQVB0lf8",
+      "/position": 5.511,
+      "/width": 2,
+      "/itemAttributes/width": 2,
+      "/itemAttributes/offset": {
+        "approx": 0.3,
+        "tol": 0.0001
+      },
+      "/itemAttributes/segments": 2,
+      "/itemAttributes/base": 0.875,
+      "/itemAttributes/height": 1.3
+    },
+    "li-PStgnEtw6X": {
+      "/itemType": "window",
+      "/line": "l-vL3LjErhqI",
+      "/anchorPoint": "p-XoFCYHiWz7",
+      "/position": 1.0618,
+      "/width": 1.2,
+      "/itemAttributes/width": 1.2,
+      "/itemAttributes/offset": {
+        "approx": 0.3,
+        "tol": 0.0001
+      },
+      "/itemAttributes/segments": 1,
+      "/itemAttributes/base": 0.875,
+      "/itemAttributes/height": 1.3
+    },
+    "li-4dQ_fLyUnh": {
+      "/itemType": "window",
+      "/line": "l-4HEndDzFQK",
+      "/anchorPoint": "p-6C_x6ViICa",
+      "/position": 1.386,
+      "/width": 2.3,
+      "/itemAttributes/width": 2.3,
+      "/itemAttributes/offset": {
+        "approx": 0.3,
+        "tol": 0.0001
+      },
+      "/itemAttributes/segments": 2,
+      "/itemAttributes/base": 0.875,
+      "/itemAttributes/height": 1.3
+    },
+    "li-hNLAyKyh_9": {
+      "/itemType": "window",
+      "/line": "l-6Ot4c_MjWm",
+      "/anchorPoint": "p-aiH2H2pGXo",
+      "/position": 0.5349,
+      "/width": 1.2,
+      "/itemAttributes/width": 1.2,
+      "/itemAttributes/offset": {
+        "approx": 0.3,
+        "tol": 0.0001
+      },
+      "/itemAttributes/segments": 1,
+      "/itemAttributes/base": 0.875,
+      "/itemAttributes/height": 1.3
+    },
+    "li-d15g0waR7X": {
+      "/itemType": "door",
+      "/line": "l-XVycXDXW-a",
+      "/anchorPoint": "p-0OlG7VxbJ3",
+      "/position": 0.693,
+      "/width": 0.8,
+      "/itemAttributes/width": 0.8,
+      "/itemAttributes/hinge": "left",
+      "/itemAttributes/opening": "inward",
+      "/itemAttributes/offset": {
+        "approx": 0.12,
+        "tol": 0.0001
+      }
+    },
+    "li-jW-7h9zzac": {
+      "/itemType": "door",
+      "/line": "l-XVycXDXW-a",
+      "/anchorPoint": "p-0OlG7VxbJ3",
+      "/position": 3.795,
+      "/width": 0.8,
+      "/itemAttributes/width": 0.8,
+      "/itemAttributes/hinge": "left",
+      "/itemAttributes/opening": "inward",
+      "/itemAttributes/offset": {
+        "approx": 0.12,
+        "tol": 0.0001
+      }
+    },
+    "li-rhShSXM8EC": {
+      "/itemType": "door",
+      "/line": "l-E5qysbiEHl",
+      "/anchorPoint": "p-hVxde3r69b",
+      "/position": 2.079,
+      "/width": 0.8,
+      "/itemAttributes/width": 0.8,
+      "/itemAttributes/hinge": "left",
+      "/itemAttributes/opening": "inward",
+      "/itemAttributes/offset": {
+        "approx": 0.12,
+        "tol": 0.0001
+      }
+    },
+    "li-7qivlqmAc9": {
+      "/itemType": "door",
+      "/line": "l-w6mRDnCdJZ",
+      "/anchorPoint": "p-wxejROlzBC",
+      "/position": 6.105,
+      "/width": 0.9,
+      "/itemAttributes/width": 0.9,
+      "/itemAttributes/hinge": "right",
+      "/itemAttributes/opening": "outward",
+      "/itemAttributes/offset": {
+        "approx": 0,
+        "tol": 0.0001
+      }
+    },
+    "li-akrKk2PN2T": {
+      "/itemType": "door",
+      "/line": "l-1WHeBNxUj4",
+      "/anchorPoint": "p-Sq0e5vANwE",
+      "/position": 1.485,
+      "/width": 0.9,
+      "/itemAttributes/width": 0.9,
+      "/itemAttributes/hinge": "right",
+      "/itemAttributes/opening": "outward",
+      "/itemAttributes/offset": {
+        "approx": 0,
+        "tol": 0.0001
+      }
+    },
+    "li-oGfuuNrrxB": {
+      "/itemType": "door",
+      "/line": "l-1WHeBNxUj4",
+      "/anchorPoint": "p-Sq0e5vANwE",
+      "/position": 2.904,
+      "/width": 0.9,
+      "/itemAttributes/width": 0.9,
+      "/itemAttributes/hinge": "left",
+      "/itemAttributes/opening": "outward",
+      "/itemAttributes/offset": {
+        "approx": 0,
+        "tol": 0.0001
+      }
+    },
+    "li-FyXOKqst1z": {
+      "/itemType": "door",
+      "/line": "l-1WHeBNxUj4",
+      "/anchorPoint": "p-Sq0e5vANwE",
+      "/position": 10.065,
+      "/width": 1.1,
+      "/itemAttributes/width": 1.1,
+      "/itemAttributes/hinge": "right",
+      "/itemAttributes/opening": "outward",
+      "/itemAttributes/offset": {
+        "approx": 0,
+        "tol": 0.0001
+      }
+    },
+    "t-LLXd9BAVD9": {
+      "/content": "Eat-in Kitchen",
+      "/x": {
+        "approx": -7.09,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 2.259,
+        "tol": 0.0001
+      },
+      "/fontSize": {
+        "approx": 0.11481148856026788,
+        "tol": 1e-9
+      },
+      "/color": "#000000"
+    },
+    "t-bQxycUddo3": {
+      "/content": "Formal Living / Formal Dining",
+      "/x": {
+        "approx": 4.295,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -0.546,
+        "tol": 0.0001
+      },
+      "/fontSize": {
+        "approx": 0.11351486732219829,
+        "tol": 1e-9
+      },
+      "/color": "#000000"
+    },
+    "t-qDwFhJz3ot": {
+      "/content": "Pantry",
+      "/x": {
+        "approx": -10.72,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -1.404,
+        "tol": 0.0001
+      },
+      "/fontSize": {
+        "approx": 0.11815388997395834,
+        "tol": 1e-9
+      },
+      "/color": "#000000"
+    },
+    "t-vr9agITlBj": {
+      "/content": "Laundry Storage",
+      "/x": {
+        "approx": -10.885,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -3.846,
+        "tol": 0.0001
+      },
+      "/fontSize": {
+        "approx": 0.11464436848958333,
+        "tol": 1e-9
+      },
+      "/color": "#000000"
+    },
+    "t-HzdoPEP2vj": {
+      "/content": "1/2 Bath",
+      "/x": {
+        "approx": -6.76,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -6.981,
+        "tol": 0.0001
+      },
+      "/fontSize": {
+        "approx": 0.11669158935546875,
+        "tol": 1e-9
+      },
+      "/color": "#000000"
+    },
+    "t-WYuoWnIwUM": {
+      "/content": "Entrance",
+      "/x": {
+        "approx": -1.645,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -5.661,
+        "tol": 0.0001
+      },
+      "/fontSize": {
+        "approx": 0.11669158935546875,
+        "tol": 1e-9
+      },
+      "/color": "#000000"
+    },
+    "t-M3pYopf1O_": {
+      "/content": "Family",
+      "/x": {
+        "approx": 7.595,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -5.496,
+        "tol": 0.0001
+      },
+      "/fontSize": {
+        "approx": 0.11815388997395834,
+        "tol": 1e-9
+      },
+      "/color": "#000000"
+    },
+    "i-znnN6IViUj": {
+      "/itemType": "staircase",
+      "/x": {
+        "approx": 1.14,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -3.4005,
+        "tol": 0.0001
+      },
+      "/angle": {
+        "approx": -1.5707963267948966,
+        "tol": 1e-9
+      },
+      "/width": 1.2,
+      "/length": {
+        "approx": 1.94,
+        "tol": 0.0001
+      },
+      "/itemAttributes/treads": 7,
+      "/itemAttributes/height": {
+        "approx": 1.2249999999999999,
+        "tol": 1e-9
+      }
+    },
+    "i-OmleMG6QSs": {
+      "/itemType": "staircase",
+      "/x": {
+        "approx": 2.71,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -3.4005,
+        "tol": 0.0001
+      },
+      "/angle": {
+        "approx": -1.5707963267948966,
+        "tol": 1e-9
+      },
+      "/width": 1.2,
+      "/length": {
+        "approx": 1.2,
+        "tol": 0.0001
+      },
+      "/itemAttributes/treads": 1,
+      "/itemAttributes/height": {
+        "approx": 0,
+        "tol": 1e-9
+      },
+      "/itemAttributes/base": {
+        "approx": 1.4,
+        "tol": 1e-9
+      }
+    },
+    "i-oX7Kdt75m9": {
+      "/itemType": "staircase",
+      "/x": {
+        "approx": 2.71,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -4.9705,
+        "tol": 0.0001
+      },
+      "/angle": {
+        "approx": 3.141592653589793,
+        "tol": 1e-9
+      },
+      "/width": 1.2,
+      "/length": {
+        "approx": 1.94,
+        "tol": 0.0001
+      },
+      "/itemAttributes/treads": 7,
+      "/itemAttributes/height": {
+        "approx": 1.2249999999999999,
+        "tol": 1e-9
+      },
+      "/itemAttributes/base": {
+        "approx": 1.4,
+        "tol": 1e-9
+      }
+    },
+    "i-WZCN9QVyUC": {
+      "/itemType": "kitchenCabinet",
+      "/x": {
+        "approx": -12.403,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 1.863,
+        "tol": 0.0001
+      },
+      "/angle": {
+        "approx": -1.5707963267948966,
+        "tol": 1e-9
+      },
+      "/width": 4.1,
+      "/length": 0.6,
+      "/itemAttributes/unitType": "hinged door",
+      "/itemAttributes/doors": 1
+    },
+    "i-d-8ZUfAvki": {
+      "/itemType": "kitchenCabinet",
+      "/x": {
+        "approx": -9.763,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -0.381,
+        "tol": 0.0001
+      },
+      "/angle": {
+        "approx": 0,
+        "tol": 1e-9
+      },
+      "/width": 3.7,
+      "/length": 0.6,
+      "/itemAttributes/unitType": "hinged door",
+      "/itemAttributes/doors": 1
+    },
+    "i-fDd60DIsKo": {
+      "/itemType": "kitchenCabinet",
+      "/x": {
+        "approx": -9.235,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 2.259,
+        "tol": 0.0001
+      },
+      "/angle": {
+        "approx": 0,
+        "tol": 1e-9
+      },
+      "/width": 1,
+      "/length": 2.6,
+      "/itemAttributes/unitType": "hinged door",
+      "/itemAttributes/doors": 1
+    },
+    "i-wsNFe2BlMW": {
+      "/itemType": "table",
+      "/x": {
+        "approx": -7.915,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 5.955,
+        "tol": 0.0001
+      },
+      "/angle": {
+        "approx": 0,
+        "tol": 1e-9
+      },
+      "/width": 1.65,
+      "/length": 1.65,
+      "/itemAttributes/chairsPerEnd": 0,
+      "/itemAttributes/chairsPerSide": 0
+    },
+    "i-_ZyGAyg461": {
+      "/itemAttributes/lineWidth": 0.01,
+      "/itemAttributes/strokeColor": "#000000",
+      "/itemAttributes/strokeStyle": {
+        "absent": true
+      },
+      "/itemAttributes/fillColor": {
+        "absent": true
+      },
+      "/itemAttributes/fillOpacity": 0,
+      "/itemType": "oblong",
+      "/x": {
+        "approx": -9.301,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 5.889,
+        "tol": 0.0001
+      },
+      "/angle": {
+        "approx": 1.5707963267948966,
+        "tol": 1e-9
+      },
+      "/width": 0.5,
+      "/length": 0.5
+    },
+    "t-bZbXvPwvy5": {
+      "/content": "diningChair",
+      "/x": {
+        "approx": -9.301,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 5.889,
+        "tol": 0.0001
+      },
+      "/fontSize": 0.1,
+      "/color": "#000000",
+      "/attachment": {
+        "target": "i-_ZyGAyg461",
+        "kind": "centerOffset",
+        "params": {
+          "x": 0,
+          "y": 0
+        },
+        "deps": [
+          "i-_ZyGAyg461"
+        ]
+      }
+    },
+    "i-A77c6IPAHG": {
+      "/itemAttributes/lineWidth": 0.01,
+      "/itemAttributes/strokeColor": "#000000",
+      "/itemAttributes/strokeStyle": {
+        "absent": true
+      },
+      "/itemAttributes/fillColor": {
+        "absent": true
+      },
+      "/itemAttributes/fillOpacity": 0,
+      "/itemType": "oblong",
+      "/x": {
+        "approx": -6.529,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 5.889,
+        "tol": 0.0001
+      },
+      "/angle": {
+        "approx": -1.5707963267948966,
+        "tol": 1e-9
+      },
+      "/width": 0.5,
+      "/length": 0.5
+    },
+    "t-AZYGEsbJBS": {
+      "/content": "diningChair",
+      "/x": {
+        "approx": -6.529,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 5.889,
+        "tol": 0.0001
+      },
+      "/fontSize": 0.1,
+      "/color": "#000000",
+      "/attachment": {
+        "target": "i-A77c6IPAHG",
+        "kind": "centerOffset",
+        "params": {
+          "x": 0,
+          "y": 0
+        },
+        "deps": [
+          "i-A77c6IPAHG"
+        ]
+      }
+    },
+    "i-3lSeJflhqV": {
+      "/itemAttributes/lineWidth": 0.01,
+      "/itemAttributes/strokeColor": "#000000",
+      "/itemAttributes/strokeStyle": {
+        "absent": true
+      },
+      "/itemAttributes/fillColor": {
+        "absent": true
+      },
+      "/itemAttributes/fillOpacity": 0,
+      "/itemType": "oblong",
+      "/x": {
+        "approx": -8.014,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 4.404,
+        "tol": 0.0001
+      },
+      "/angle": {
+        "approx": 3.141592653589793,
+        "tol": 1e-9
+      },
+      "/width": 0.5,
+      "/length": 0.5
+    },
+    "t-5c-NNcO1bZ": {
+      "/content": "diningChair",
+      "/x": {
+        "approx": -8.014,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 4.404,
+        "tol": 0.0001
+      },
+      "/fontSize": 0.1,
+      "/color": "#000000",
+      "/attachment": {
+        "target": "i-3lSeJflhqV",
+        "kind": "centerOffset",
+        "params": {
+          "x": 0,
+          "y": 0
+        },
+        "deps": [
+          "i-3lSeJflhqV"
+        ]
+      }
+    },
+    "i-GLczhFFqpH": {
+      "/itemAttributes/lineWidth": 0.01,
+      "/itemAttributes/strokeColor": "#000000",
+      "/itemAttributes/strokeStyle": {
+        "absent": true
+      },
+      "/itemAttributes/fillColor": {
+        "absent": true
+      },
+      "/itemAttributes/fillOpacity": 0,
+      "/itemType": "oblong",
+      "/x": {
+        "approx": -8.014,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 7.374,
+        "tol": 0.0001
+      },
+      "/angle": {
+        "approx": 0,
+        "tol": 1e-9
+      },
+      "/width": 0.5,
+      "/length": 0.5
+    },
+    "t-6YVDbt7UIU": {
+      "/content": "diningChair",
+      "/x": {
+        "approx": -8.014,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 7.374,
+        "tol": 0.0001
+      },
+      "/fontSize": 0.1,
+      "/color": "#000000",
+      "/attachment": {
+        "target": "i-GLczhFFqpH",
+        "kind": "centerOffset",
+        "params": {
+          "x": 0,
+          "y": 0
+        },
+        "deps": [
+          "i-GLczhFFqpH"
+        ]
+      }
+    },
+    "i-lH7WUWPUrR": {
+      "/itemType": "table",
+      "/x": {
+        "approx": -1.315,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 0.708,
+        "tol": 0.0001
+      },
+      "/angle": {
+        "approx": 0,
+        "tol": 1e-9
+      },
+      "/width": 3,
+      "/length": 1.65,
+      "/itemAttributes/chairsPerEnd": 0,
+      "/itemAttributes/chairsPerSide": 0
+    },
+    "i-8fL-5atcp6": {
+      "/itemAttributes/lineWidth": 0.01,
+      "/itemAttributes/strokeColor": "#000000",
+      "/itemAttributes/strokeStyle": {
+        "absent": true
+      },
+      "/itemAttributes/fillColor": {
+        "absent": true
+      },
+      "/itemAttributes/fillOpacity": 0,
+      "/itemType": "oblong",
+      "/x": {
+        "approx": -1.81,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 1.83,
+        "tol": 0.0001
+      },
+      "/angle": {
+        "approx": 0,
+        "tol": 1e-9
+      },
+      "/width": 0.5,
+      "/length": 0.5
+    },
+    "t-91-UsPKEJH": {
+      "/content": "diningChair",
+      "/x": {
+        "approx": -1.81,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 1.83,
+        "tol": 0.0001
+      },
+      "/fontSize": 0.1,
+      "/color": "#000000",
+      "/attachment": {
+        "target": "i-8fL-5atcp6",
+        "kind": "centerOffset",
+        "params": {
+          "x": 0,
+          "y": 0
+        },
+        "deps": [
+          "i-8fL-5atcp6"
+        ]
+      }
+    },
+    "i-EqeirwTKuZ": {
+      "/itemAttributes/lineWidth": 0.01,
+      "/itemAttributes/strokeColor": "#000000",
+      "/itemAttributes/strokeStyle": {
+        "absent": true
+      },
+      "/itemAttributes/fillColor": {
+        "absent": true
+      },
+      "/itemAttributes/fillOpacity": 0,
+      "/itemType": "oblong",
+      "/x": {
+        "approx": -0.919,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 1.83,
+        "tol": 0.0001
+      },
+      "/angle": {
+        "approx": 0,
+        "tol": 1e-9
+      },
+      "/width": 0.5,
+      "/length": 0.5
+    },
+    "t-2nZnPLELJ7": {
+      "/content": "diningChair",
+      "/x": {
+        "approx": -0.919,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 1.83,
+        "tol": 0.0001
+      },
+      "/fontSize": 0.1,
+      "/color": "#000000",
+      "/attachment": {
+        "target": "i-EqeirwTKuZ",
+        "kind": "centerOffset",
+        "params": {
+          "x": 0,
+          "y": 0
+        },
+        "deps": [
+          "i-EqeirwTKuZ"
+        ]
+      }
+    },
+    "i-kj6aHAt4it": {
+      "/itemAttributes/lineWidth": 0.01,
+      "/itemAttributes/strokeColor": "#000000",
+      "/itemAttributes/strokeStyle": {
+        "absent": true
+      },
+      "/itemAttributes/fillColor": {
+        "absent": true
+      },
+      "/itemAttributes/fillOpacity": 0,
+      "/itemType": "oblong",
+      "/x": {
+        "approx": -1.81,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -0.447,
+        "tol": 0.0001
+      },
+      "/angle": {
+        "approx": 3.141592653589793,
+        "tol": 1e-9
+      },
+      "/width": 0.5,
+      "/length": 0.5
+    },
+    "t-ovHlDON5Ir": {
+      "/content": "diningChair",
+      "/x": {
+        "approx": -1.81,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -0.447,
+        "tol": 0.0001
+      },
+      "/fontSize": 0.1,
+      "/color": "#000000",
+      "/attachment": {
+        "target": "i-kj6aHAt4it",
+        "kind": "centerOffset",
+        "params": {
+          "x": 0,
+          "y": 0
+        },
+        "deps": [
+          "i-kj6aHAt4it"
+        ]
+      }
+    },
+    "i-UgREBp71-6": {
+      "/itemAttributes/lineWidth": 0.01,
+      "/itemAttributes/strokeColor": "#000000",
+      "/itemAttributes/strokeStyle": {
+        "absent": true
+      },
+      "/itemAttributes/fillColor": {
+        "absent": true
+      },
+      "/itemAttributes/fillOpacity": 0,
+      "/itemType": "oblong",
+      "/x": {
+        "approx": -0.919,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -0.447,
+        "tol": 0.0001
+      },
+      "/angle": {
+        "approx": 3.141592653589793,
+        "tol": 1e-9
+      },
+      "/width": 0.5,
+      "/length": 0.5
+    },
+    "t-W1TYbG4rwp": {
+      "/content": "diningChair",
+      "/x": {
+        "approx": -0.919,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -0.447,
+        "tol": 0.0001
+      },
+      "/fontSize": 0.1,
+      "/color": "#000000",
+      "/attachment": {
+        "target": "i-UgREBp71-6",
+        "kind": "centerOffset",
+        "params": {
+          "x": 0,
+          "y": 0
+        },
+        "deps": [
+          "i-UgREBp71-6"
+        ]
+      }
+    },
+    "i-PezLpLaSKi": {
+      "/itemAttributes/lineWidth": 0.01,
+      "/itemAttributes/strokeColor": "#000000",
+      "/itemAttributes/strokeStyle": {
+        "absent": true
+      },
+      "/itemAttributes/fillColor": {
+        "absent": true
+      },
+      "/itemAttributes/fillOpacity": 0,
+      "/itemType": "oblong",
+      "/x": {
+        "approx": -3.295,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 0.708,
+        "tol": 0.0001
+      },
+      "/angle": {
+        "approx": 1.5707963267948966,
+        "tol": 1e-9
+      },
+      "/width": 0.5,
+      "/length": 0.5
+    },
+    "t-ugqqmSeHeJ": {
+      "/content": "diningChair",
+      "/x": {
+        "approx": -3.295,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 0.708,
+        "tol": 0.0001
+      },
+      "/fontSize": 0.1,
+      "/color": "#000000",
+      "/attachment": {
+        "target": "i-PezLpLaSKi",
+        "kind": "centerOffset",
+        "params": {
+          "x": 0,
+          "y": 0
+        },
+        "deps": [
+          "i-PezLpLaSKi"
+        ]
+      }
+    },
+    "i-KyibqRf9ux": {
+      "/itemAttributes/lineWidth": 0.01,
+      "/itemAttributes/strokeColor": "#000000",
+      "/itemAttributes/strokeStyle": {
+        "absent": true
+      },
+      "/itemAttributes/fillColor": {
+        "absent": true
+      },
+      "/itemAttributes/fillOpacity": 0,
+      "/itemType": "oblong",
+      "/x": {
+        "approx": 0.599,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 0.708,
+        "tol": 0.0001
+      },
+      "/angle": {
+        "approx": -1.5707963267948966,
+        "tol": 1e-9
+      },
+      "/width": 0.5,
+      "/length": 0.5
+    },
+    "t-YOd4ouI4Ny": {
+      "/content": "diningChair",
+      "/x": {
+        "approx": 0.599,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 0.708,
+        "tol": 0.0001
+      },
+      "/fontSize": 0.1,
+      "/color": "#000000",
+      "/attachment": {
+        "target": "i-KyibqRf9ux",
+        "kind": "centerOffset",
+        "params": {
+          "x": 0,
+          "y": 0
+        },
+        "deps": [
+          "i-KyibqRf9ux"
+        ]
+      }
+    },
+    "i-lBysH8e2QQ": {
+      "/itemType": "sofa",
+      "/x": {
+        "approx": 7.199,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 3.975,
+        "tol": 0.0001
+      },
+      "/angle": {
+        "approx": 0,
+        "tol": 1e-9
+      },
+      "/width": 1.9,
+      "/length": 0.85
+    },
+    "i-xHwV5vi2fZ": {
+      "/itemType": "armchair",
+      "/x": {
+        "approx": 5.351,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 3.414,
+        "tol": 0.0001
+      },
+      "/angle": {
+        "approx": 0,
+        "tol": 1e-9
+      },
+      "/width": 0.8,
+      "/length": 0.8
+    },
+    "i-KtgYMXIbem": {
+      "/itemType": "sofa",
+      "/x": {
+        "approx": 5.186,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 1.929,
+        "tol": 0.0001
+      },
+      "/angle": {
+        "approx": 1.5707963267948966,
+        "tol": 1e-9
+      },
+      "/width": 1.7,
+      "/length": 0.8
+    },
+    "i-UGsPDBsa4d": {
+      "/itemType": "coffeeTable",
+      "/x": {
+        "approx": 7.1,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 2.028,
+        "tol": 0.0001
+      },
+      "/angle": {
+        "approx": 0,
+        "tol": 1e-9
+      },
+      "/width": 1.4,
+      "/length": 1.4
+    },
+    "i-xlOtxt-dRP": {
+      "/itemAttributes/lineWidth": 0.01,
+      "/itemAttributes/strokeColor": "#000000",
+      "/itemAttributes/strokeStyle": {
+        "absent": true
+      },
+      "/itemAttributes/fillColor": {
+        "absent": true
+      },
+      "/itemAttributes/fillOpacity": 0,
+      "/itemType": "oblong",
+      "/x": {
+        "approx": 10.631,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 1.434,
+        "tol": 0.0001
+      },
+      "/angle": {
+        "approx": 0,
+        "tol": 1e-9
+      },
+      "/width": 1.2,
+      "/length": 1.4
+    },
+    "t-zEfDmJ1SEu": {
+      "/content": "Fireplace",
+      "/x": {
+        "approx": 10.631,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 1.434,
+        "tol": 0.0001
+      },
+      "/fontSize": 0.1,
+      "/color": "#000000",
+      "/attachment": {
+        "target": "i-xlOtxt-dRP",
+        "kind": "centerOffset",
+        "params": {
+          "x": 0,
+          "y": 0
+        },
+        "deps": [
+          "i-xlOtxt-dRP"
+        ]
+      }
+    },
+    "i-tWu0i43_p2": {
+      "/itemAttributes/lineWidth": 0.01,
+      "/itemAttributes/strokeColor": "#000000",
+      "/itemAttributes/strokeStyle": {
+        "absent": true
+      },
+      "/itemAttributes/fillColor": {
+        "absent": true
+      },
+      "/itemAttributes/fillOpacity": 0,
+      "/itemType": "oblong",
+      "/x": {
+        "approx": 9.014,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -2.361,
+        "tol": 0.0001
+      },
+      "/angle": {
+        "approx": 0,
+        "tol": 1e-9
+      },
+      "/width": 2,
+      "/length": 0.35
+    },
+    "t-ZdkxYWEYZs": {
+      "/content": "Bench",
+      "/x": {
+        "approx": 9.014,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -2.361,
+        "tol": 0.0001
+      },
+      "/fontSize": 0.1,
+      "/color": "#000000",
+      "/attachment": {
+        "target": "i-tWu0i43_p2",
+        "kind": "centerOffset",
+        "params": {
+          "x": 0,
+          "y": 0
+        },
+        "deps": [
+          "i-tWu0i43_p2"
+        ]
+      }
+    },
+    "i-7-_TnU8ZaV": {
+      "/itemType": "armchair",
+      "/x": {
+        "approx": 6.935,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -5.925,
+        "tol": 0.0001
+      },
+      "/angle": {
+        "approx": 1.5707963267948966,
+        "tol": 1e-9
+      },
+      "/width": 0.9,
+      "/length": 0.9
+    },
+    "i-id7BZ-VHgl": {
+      "/itemType": "armchair",
+      "/x": {
+        "approx": 6.935,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -7.542,
+        "tol": 0.0001
+      },
+      "/angle": {
+        "approx": 1.5707963267948966,
+        "tol": 1e-9
+      },
+      "/width": 0.9,
+      "/length": 0.9
+    },
+    "i-g2TE2rA_uk": {
+      "/itemAttributes/lineWidth": 0.01,
+      "/itemAttributes/strokeColor": "#000000",
+      "/itemAttributes/strokeStyle": {
+        "absent": true
+      },
+      "/itemAttributes/fillColor": {
+        "absent": true
+      },
+      "/itemAttributes/fillOpacity": 0,
+      "/itemType": "oblong",
+      "/x": {
+        "approx": 3.833,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -6.486,
+        "tol": 0.0001
+      },
+      "/angle": {
+        "approx": 0,
+        "tol": 1e-9
+      },
+      "/width": 0.6,
+      "/length": 2.6
+    },
+    "t-DwPwGhPBU3": {
+      "/content": "Built-in unit",
+      "/x": {
+        "approx": 3.833,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -6.486,
+        "tol": 0.0001
+      },
+      "/fontSize": 0.1,
+      "/color": "#000000",
+      "/attachment": {
+        "target": "i-g2TE2rA_uk",
+        "kind": "centerOffset",
+        "params": {
+          "x": 0,
+          "y": 0
+        },
+        "deps": [
+          "i-g2TE2rA_uk"
+        ]
+      }
+    },
+    "i-jZHuCvKWOR": {
+      "/itemAttributes/lineWidth": 0.01,
+      "/itemAttributes/strokeColor": "#000000",
+      "/itemAttributes/strokeStyle": {
+        "absent": true
+      },
+      "/itemAttributes/fillColor": {
+        "absent": true
+      },
+      "/itemAttributes/fillOpacity": 0,
+      "/itemType": "oblong",
+      "/x": {
+        "approx": 10.994,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -7.212,
+        "tol": 0.0001
+      },
+      "/angle": {
+        "approx": 0,
+        "tol": 1e-9
+      },
+      "/width": 0.8,
+      "/length": 1.5
+    },
+    "t-j1GMHuLsOl": {
+      "/content": "Built-in bench",
+      "/x": {
+        "approx": 10.994,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -7.212,
+        "tol": 0.0001
+      },
+      "/fontSize": 0.1,
+      "/color": "#000000",
+      "/attachment": {
+        "target": "i-jZHuCvKWOR",
+        "kind": "centerOffset",
+        "params": {
+          "x": 0,
+          "y": 0
+        },
+        "deps": [
+          "i-jZHuCvKWOR"
+        ]
+      }
+    },
+    "i-iJ77XeY3PK": {
+      "/itemType": "toilet",
+      "/x": {
+        "approx": -8.707,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -7.575,
+        "tol": 0.0001
+      },
+      "/angle": {
+        "approx": 1.5707963267948966,
+        "tol": 1e-9
+      },
+      "/width": 0.4,
+      "/length": 0.7
+    },
+    "i-kEaGzwoBay": {
+      "/itemType": "sink",
+      "/x": {
+        "approx": -8.509,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -5.826,
+        "tol": 0.0001
+      },
+      "/angle": {
+        "approx": 0,
+        "tol": 1e-9
+      },
+      "/width": 0.5,
+      "/length": 0.45
+    },
+    "i-wvfhGB0Ir_": {
+      "/itemType": "washingMachine",
+      "/x": {
+        "approx": -4.846,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -6.42,
+        "tol": 0.0001
+      },
+      "/angle": {
+        "approx": 1.5707963267948966,
+        "tol": 1e-9
+      },
+      "/width": 0.6,
+      "/length": 0.6,
+      "/itemAttributes/applianceId": "text",
+      "/itemAttributes/text": "W"
+    },
+    "i-KE3i4d0SXt": {
+      "/itemType": "tumbleDryer",
+      "/x": {
+        "approx": -4.846,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -7.476,
+        "tol": 0.0001
+      },
+      "/angle": {
+        "approx": 1.5707963267948966,
+        "tol": 1e-9
+      },
+      "/width": 0.6,
+      "/length": 0.6,
+      "/itemAttributes/applianceId": "text",
+      "/itemAttributes/text": "D"
+    },
+    "t-lefTCm2DxI": {
+      "/content": "16 Stg. 17.5/27.7",
+      "/x": {
+        "approx": 1.424,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": -4.836,
+        "tol": 0.0001
+      },
+      "/fontSize": {
+        "approx": 0.17155366785386028,
+        "tol": 1e-9
+      },
+      "/color": "#000000",
+      "/angle": {
+        "approx": 1.5707963267948966,
+        "tol": 1e-9
+      }
+    },
+    "i-_bMFMlXq_W": {
+      "/itemType": "compassRose",
+      "/x": {
+        "approx": 12.545,
+        "tol": 0.0001
+      },
+      "/y": {
+        "approx": 6.879,
+        "tol": 0.0001
+      },
+      "/angle": {
+        "approx": 0,
+        "tol": 1e-9
+      },
+      "/length": 1.6,
+      "/width": 0.8
+    }
+  },
+  "move": [
+    -12.7,
+    -8.4
+  ],
+  "canvas": [
+    28,
+    20
+  ],
+  "report": "\nRepaired\n  Nothing.\n\nLost\n  21 walls with a height other than 2.4 m\n      w-west\n      w-kitchen-top\n      w-bay-w\n      w-bay-nw\n      w-bay-n\n      w-bay-ne\n      w-bay-e\n      w-living-n\n      w-step\n      w-ne-n\n      w-east\n      w-south\n      w-kitchen-s\n      w-mid\n      w-hall-n\n      w-pantry-s\n      w-store-e\n      w-bath-n\n      w-bath-w\n      w-bath-e\n      w-family-w\n  1 opening past an end of its wall, which SimpleDraw does not draw\n      window-23\n  6 windows that open (operation), drawn fixed\n      window-11\n      window-12\n      window-13\n      window-14\n      window-19\n      window-20\n  1 compass symbol\n      compass-1\n  2 levels: names, elevations and heights\n      ground\n      first\n  7 room uses\n      room-1\n      room-2\n      room-3\n      room-4\n      room-5\n      room-6\n      room-7\n  The file's metadata other than its name and description (generator)\n\nChanged to fit SimpleDraw\n  Drawing moved by (-12.7, -8.4) to centre it on SimpleDraw's canvas\n  1 level name added as text\n      ground\n  2 T-junctions SimpleDraw draws unjoined\n      w-bath-w\n      w-bath-e\n  14 items with no SimpleDraw type, drawn as labelled outlines\n      item-5\n      item-6\n      item-7\n      item-8\n      item-10\n      item-11\n      item-12\n      item-13\n      item-14\n      item-15\n      item-20\n      item-21\n      item-24\n      item-25\n  3 kitchen units with no worktop in the file, given SimpleDraw's worktop\n      item-1\n      item-2\n      item-3\n  1 staircase whose top riser SimpleDraw's 3D view does not draw\n      stair-1\n  5 elements drawn in a different order where they overlap\n      w-hall-n\n      window-1\n      window-2\n      stair-1\n      item-1\n  1 separator drawn as a dashed line\n      sep-kitchen\n  7 rooms written as texts\n      room-1\n      room-2\n      room-3\n      room-4\n      room-5\n      room-6\n      room-7\n"
+}

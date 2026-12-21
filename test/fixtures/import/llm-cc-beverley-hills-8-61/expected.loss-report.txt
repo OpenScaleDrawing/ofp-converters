@@ -1,0 +1,61 @@
+
+Repaired
+  Nothing.
+
+Lost
+  1 worktop that does not match a run of kitchen units
+      worktop-1
+  9 room uses
+      room-living
+      room-study
+      room-sitting
+      room-dining
+      room-kitchen
+      room-bath
+      room-wc
+      room-ent
+      room-bed
+  The file's metadata other than its name and description (generator)
+
+Changed to fit SimpleDraw
+  Drawing moved by (-5.6, -10.5) to centre it on SimpleDraw's canvas
+  22 wall corners joined, where two wall ends meet and the file states no connection
+      w-st-west
+      w-bay2
+      w-bay3
+      w-bay4
+      w-bay5
+      w-bay6
+      w-bay7
+      w-bay8
+      w-bay9
+      w-bay10
+      w-bay11
+      w-bay12
+      w-bay13
+      w-west
+      w-k-east
+      w-bath-s
+      w-b-v1
+      w-bed-top1
+      w-bed-top2
+      w-bed-s
+  1 kitchen unit with no matching worktop, given SimpleDraw's own in 3D
+      sink
+  6 separators drawn as dashed lines
+      sep-study
+      sep-liv1
+      sep-liv2
+      sep-sit
+      sep-kit
+      sep-ent
+  9 rooms written as texts
+      room-living
+      room-study
+      room-sitting
+      room-dining
+      room-kitchen
+      room-bath
+      room-wc
+      room-ent
+      room-bed

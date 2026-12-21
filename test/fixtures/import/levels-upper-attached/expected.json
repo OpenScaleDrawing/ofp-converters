@@ -1,0 +1,203 @@
+{
+  "name": "",
+  "description": "",
+  "versionDescription": "",
+  "width": 12,
+  "height": 7,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "floorplan",
+  "data": {
+    "points": [
+      {
+        "id": "p-qikrd_iTTY",
+        "type": "point",
+        "x": -5,
+        "y": -1.9,
+        "draft": false
+      },
+      {
+        "id": "p-2e1fhRqE0K",
+        "type": "point",
+        "x": -1,
+        "y": -1.9,
+        "draft": false
+      },
+      {
+        "id": "p-inQhyeUdWU",
+        "type": "point",
+        "x": 1,
+        "y": -1.9,
+        "draft": false
+      },
+      {
+        "id": "p-FM4qVKcxzA",
+        "type": "point",
+        "x": 5,
+        "y": -1.9,
+        "draft": false
+      }
+    ],
+    "lines": [
+      {
+        "id": "l-FirstWall1",
+        "type": "line",
+        "start": "p-inQhyeUdWU",
+        "end": "p-FM4qVKcxzA",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.1,
+        "insideWidth": 0.2
+      },
+      {
+        "id": "l-GroundWal1",
+        "type": "line",
+        "start": "p-qikrd_iTTY",
+        "end": "p-2e1fhRqE0K",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.1,
+        "insideWidth": 0.2
+      }
+    ],
+    "items": [
+      {
+        "id": "i-UpStair001",
+        "type": "item",
+        "itemType": "staircase",
+        "x": 4,
+        "y": 0.1,
+        "angle": 0,
+        "draft": false,
+        "width": 1,
+        "length": 3,
+        "itemAttributes": {
+          "height": 2.4,
+          "treads": 12
+        }
+      },
+      {
+        "id": "i-UpBasin001",
+        "type": "item",
+        "itemType": "sink",
+        "x": 2,
+        "y": -1.55,
+        "angle": 3.141592653589793,
+        "draft": false,
+        "width": 0.5,
+        "length": 0.4,
+        "itemAttributes": {}
+      }
+    ],
+    "texts": [
+      {
+        "id": "t-BedroomTx1",
+        "type": "text",
+        "x": 3,
+        "y": -0.4,
+        "draft": false,
+        "content": "Bedroom",
+        "fontSize": 0.11731828962053571,
+        "angle": 0,
+        "color": "#000000"
+      },
+      {
+        "id": "t-OnRoomLab1",
+        "type": "text",
+        "x": 3,
+        "y": -0.9,
+        "draft": false,
+        "content": "Room",
+        "fontSize": 0.1210784912109375,
+        "angle": 0,
+        "color": "#000000"
+      },
+      {
+        "id": "t-OnStairLb1",
+        "type": "text",
+        "x": 4.199999999999999,
+        "y": -0.4,
+        "draft": false,
+        "content": "Up",
+        "fontSize": 0.129852294921875,
+        "angle": 0,
+        "color": "#000000",
+        "attachment": {
+          "target": "i-UpStair001",
+          "kind": "centerOffset",
+          "params": {
+            "x": 0.1999999999999993,
+            "y": -0.5
+          },
+          "deps": [
+            "i-UpStair001"
+          ]
+        }
+      },
+      {
+        "id": "t-OnWallLab1",
+        "type": "text",
+        "x": 3,
+        "y": -1.4,
+        "draft": false,
+        "content": "Wall",
+        "fontSize": 0.1210784912109375,
+        "angle": 0,
+        "color": "#000000"
+      },
+      {
+        "id": "t-zQqphWFHts",
+        "type": "text",
+        "x": -3,
+        "y": -1.3,
+        "draft": false,
+        "content": "Ground",
+        "fontSize": 0.3,
+        "angle": 0,
+        "color": "#000000"
+      },
+      {
+        "id": "t-JS8QyDYQ68",
+        "type": "text",
+        "x": 3,
+        "y": 2.1,
+        "draft": false,
+        "content": "First",
+        "fontSize": 0.3,
+        "angle": 0,
+        "color": "#000000"
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

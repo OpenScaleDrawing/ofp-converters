@@ -1,0 +1,113 @@
+{
+  "name": "",
+  "description": "",
+  "versionDescription": "",
+  "width": 10,
+  "height": 9,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "floorplan",
+  "data": {
+    "points": [
+      {
+        "id": "p-oXh0JIhkE9",
+        "type": "point",
+        "x": -2,
+        "y": -1.5,
+        "draft": false
+      },
+      {
+        "id": "p-8DHpWPKlZi",
+        "type": "point",
+        "x": 2,
+        "y": -1.5,
+        "draft": false
+      },
+      {
+        "id": "p-GgSNzZoCRI",
+        "type": "point",
+        "x": 2,
+        "y": 1.5,
+        "draft": false
+      },
+      {
+        "id": "p-WVubWW7Upr",
+        "type": "point",
+        "x": -2,
+        "y": 1.5,
+        "draft": false
+      }
+    ],
+    "lines": [
+      {
+        "id": "l-YMVZD3Lu8p",
+        "type": "line",
+        "start": "p-oXh0JIhkE9",
+        "end": "p-8DHpWPKlZi",
+        "draft": false,
+        "lineType": "externalWall",
+        "insideWidth": 0.2,
+        "fixedDirection": true
+      },
+      {
+        "id": "l-Bvj66jtfaX",
+        "type": "line",
+        "start": "p-8DHpWPKlZi",
+        "end": "p-GgSNzZoCRI",
+        "draft": false,
+        "lineType": "externalWall",
+        "insideWidth": 0.2,
+        "fixedDirection": true
+      },
+      {
+        "id": "l-VerlC3Xisp",
+        "type": "line",
+        "start": "p-GgSNzZoCRI",
+        "end": "p-WVubWW7Upr",
+        "draft": false,
+        "lineType": "externalWall",
+        "insideWidth": 0.2,
+        "fixedDirection": true
+      },
+      {
+        "id": "l-h5zGeoRrVw",
+        "type": "line",
+        "start": "p-WVubWW7Upr",
+        "end": "p-oXh0JIhkE9",
+        "draft": false,
+        "lineType": "externalWall",
+        "insideWidth": 0.2,
+        "fixedDirection": true
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

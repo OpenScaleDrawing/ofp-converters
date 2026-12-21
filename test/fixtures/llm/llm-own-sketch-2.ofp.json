@@ -1,0 +1,363 @@
+{
+ "openfloorplan": "0.0.1",
+ "metadata": {
+  "name": "Hand sketch 2",
+  "description": "Sketch with dimensions in mm, read as metres. Not drawn to scale; written dimensions used.",
+  "generator": {
+   "tool": "llm-conversion",
+   "model": "claude-sonnet-5-5"
+  }
+ },
+ "displayUnits": "mm",
+ "walls": [
+  {
+   "id": "w1",
+   "start": [
+    0,
+    2.5
+   ],
+   "end": [
+    0,
+    3
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0,
+   "connections": [
+    {
+     "at": "end",
+     "to": "w2",
+     "toEnd": "start"
+    }
+   ]
+  },
+  {
+   "id": "w2",
+   "start": [
+    0,
+    3
+   ],
+   "end": [
+    1.5,
+    3
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0,
+   "connections": [
+    {
+     "at": "end",
+     "to": "w3",
+     "toEnd": "start"
+    }
+   ]
+  },
+  {
+   "id": "w3",
+   "start": [
+    1.5,
+    3
+   ],
+   "end": [
+    1.5,
+    2.85
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0,
+   "connections": [
+    {
+     "at": "end",
+     "to": "w4",
+     "toEnd": "start"
+    }
+   ]
+  },
+  {
+   "id": "w4",
+   "start": [
+    1.5,
+    2.85
+   ],
+   "end": [
+    1.8,
+    2.85
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0,
+   "connections": [
+    {
+     "at": "end",
+     "to": "w5",
+     "toEnd": "start"
+    }
+   ]
+  },
+  {
+   "id": "w5",
+   "start": [
+    1.8,
+    2.85
+   ],
+   "end": [
+    1.8,
+    3
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0,
+   "connections": [
+    {
+     "at": "end",
+     "to": "w6",
+     "toEnd": "start"
+    }
+   ]
+  },
+  {
+   "id": "w6",
+   "start": [
+    1.8,
+    3
+   ],
+   "end": [
+    3.8,
+    3
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0,
+   "connections": [
+    {
+     "at": "end",
+     "to": "w7",
+     "toEnd": "start"
+    }
+   ]
+  },
+  {
+   "id": "w7",
+   "start": [
+    3.8,
+    3
+   ],
+   "end": [
+    3.8,
+    0
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0,
+   "connections": [
+    {
+     "at": "end",
+     "to": "w8",
+     "toEnd": "start"
+    }
+   ]
+  },
+  {
+   "id": "w8",
+   "start": [
+    3.8,
+    0
+   ],
+   "end": [
+    2.2,
+    0
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0,
+   "connections": [
+    {
+     "at": "end",
+     "to": "w9",
+     "toEnd": "start"
+    }
+   ]
+  },
+  {
+   "id": "w9",
+   "start": [
+    2.2,
+    0
+   ],
+   "end": [
+    2.2,
+    0.5
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0,
+   "connections": [
+    {
+     "at": "end",
+     "to": "w10",
+     "toEnd": "start"
+    }
+   ]
+  },
+  {
+   "id": "w10",
+   "start": [
+    2.2,
+    0.5
+   ],
+   "end": [
+    1.6,
+    0.5
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0,
+   "connections": [
+    {
+     "at": "end",
+     "to": "w11",
+     "toEnd": "start"
+    }
+   ]
+  },
+  {
+   "id": "w11",
+   "start": [
+    1.6,
+    0.5
+   ],
+   "end": [
+    1.6,
+    0
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0,
+   "connections": [
+    {
+     "at": "end",
+     "to": "w12",
+     "toEnd": "start"
+    }
+   ]
+  },
+  {
+   "id": "w12",
+   "start": [
+    1.6,
+    0
+   ],
+   "end": [
+    0,
+    0
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0,
+   "connections": [
+    {
+     "at": "end",
+     "to": "w13",
+     "toEnd": "start"
+    }
+   ]
+  },
+  {
+   "id": "w13",
+   "start": [
+    0,
+    0
+   ],
+   "end": [
+    0,
+    0.5
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0
+  }
+ ],
+ "separators": [
+  {
+   "id": "sep-1",
+   "start": [
+    0,
+    0.5
+   ],
+   "end": [
+    0,
+    2.5
+   ]
+  }
+ ],
+ "rooms": [
+  {
+   "id": "room-1",
+   "point": [
+    2.5,
+    1.5
+   ]
+  }
+ ],
+ "dimensions": [
+  {
+   "id": "dim-1",
+   "from": [
+    0,
+    3
+   ],
+   "to": [
+    1.5,
+    3
+   ],
+   "offset": 0.3
+  },
+  {
+   "id": "dim-2",
+   "from": [
+    1.8,
+    3
+   ],
+   "to": [
+    3.8,
+    3
+   ],
+   "offset": 0.3
+  },
+  {
+   "id": "dim-3",
+   "from": [
+    1.5,
+    2.85
+   ],
+   "to": [
+    1.5,
+    3
+   ],
+   "offset": 0.2
+  },
+  {
+   "id": "dim-4",
+   "from": [
+    1.5,
+    2.85
+   ],
+   "to": [
+    1.8,
+    2.85
+   ],
+   "offset": -0.1
+  },
+  {
+   "id": "dim-5",
+   "from": [
+    3.8,
+    3
+   ],
+   "to": [
+    3.8,
+    0
+   ],
+   "offset": -0.3
+  },
+  {
+   "id": "dim-6",
+   "from": [
+    0,
+    0.5
+   ],
+   "to": [
+    0,
+    2.5
+   ],
+   "offset": -0.3
+  }
+ ]
+}

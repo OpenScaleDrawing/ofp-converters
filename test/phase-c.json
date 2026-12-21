@@ -1,0 +1,14 @@
+[
+  "sample/{05,11,12,14,16,18,19,20,21,22,23,24,25,26,27,28,30,31,33,37}/*",
+  "sweep/{19,20}",
+  "we/{3,4,6}/*",
+  "import/ofp-example-04/*",
+  "import/stage2-{05,11,14,18,19,20,21,22,23,24,25,26,27,28,30,31,33,37}/*",
+  "forward/{door-on-plain-line,bow-tie-chain,two-line-loop,image-no-image-id,v1-circle-no-outline-position,plain-lines-head-to-head}/*",
+  "bundle/*",
+  "package/*",
+  "control-a/sample-24",
+  "import/r25-sample-09-unstripped/assets-name",
+  "import/file-residue-opening-plain-line/*",
+  "import/stage2-16/compare"
+]

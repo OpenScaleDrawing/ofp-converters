@@ -1,0 +1,663 @@
+{
+  "openfloorplan": "0.0.1",
+  "metadata": {
+    "name": "Windows",
+    "generator": {
+      "tool": "llm-stage2"
+    }
+  },
+  "displayUnits": "m",
+  "extensions": {
+    "simpledraw": {
+      "name": "Windows",
+      "description": "",
+      "versionDescription": "",
+      "width": 12,
+      "height": 9,
+      "precisionZoomDifference": 1.75,
+      "units": "m",
+      "mode": "floorplan",
+      "measurementSettings": {
+        "textSize": 0.7,
+        "minDisplayValue": 0.1,
+        "maxContextualItemGap": 2
+      },
+      "gridOpacity": 1,
+      "pointSize": 0.04,
+      "drawingVR": {},
+      "drawingStyle3d": {},
+      "drawingOrigin": {
+        "anchor": "top-left",
+        "offsetX": 0,
+        "offsetY": 0,
+        "yDirection": "down"
+      },
+      "legacyText": false,
+      "formatVersion": 4,
+      "exportSettings": {
+        "sizeMode": "pixels",
+        "pixelWidth": 2000,
+        "dpi": 300,
+        "hairlinePx": 2,
+        "hairlineMm": 0.35,
+        "showGrid": false,
+        "showPoints": false,
+        "transparent": false,
+        "includeCredit": true,
+        "blueprint": false
+      },
+      "coordinateMapping": "x and y copied unchanged; stored y is up (checked against PNG), so no flip",
+      "dataKeys": [
+        "lines",
+        "points",
+        "lineItems",
+        "texts"
+      ]
+    }
+  },
+  "walls": [
+    {
+      "id": "l-7pBzfXgX1c",
+      "start": [
+        -5.5,
+        3
+      ],
+      "end": [
+        -3.1,
+        3
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0,
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "draft": false,
+          "lineType": "externalWall",
+          "outsideWidth": 0.3,
+          "startPoint": "p-qFz2pngQ55",
+          "endPoint": "p-DYVXGnYGzp"
+        }
+      }
+    },
+    {
+      "id": "l-Ox372gFs8_",
+      "start": [
+        -2.6,
+        3
+      ],
+      "end": [
+        -0.2,
+        3
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0,
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "draft": false,
+          "lineType": "externalWall",
+          "outsideWidth": 0.3,
+          "startPoint": "p-3JlGfVl4Qu",
+          "endPoint": "p-96IoPjEIsr"
+        }
+      }
+    },
+    {
+      "id": "l-dhahP3N1Ct",
+      "start": [
+        0.3,
+        3
+      ],
+      "end": [
+        2.7,
+        3
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0,
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "draft": false,
+          "lineType": "externalWall",
+          "outsideWidth": 0.3,
+          "startPoint": "p-8p2kscytBf",
+          "endPoint": "p-6Fce0SrwrW"
+        }
+      }
+    },
+    {
+      "id": "l-KxUXeteeLk",
+      "start": [
+        3.2,
+        3
+      ],
+      "end": [
+        5.6,
+        3
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0,
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "draft": false,
+          "lineType": "externalWall",
+          "outsideWidth": 0.3,
+          "startPoint": "p-BRR4iM9G6W",
+          "endPoint": "p-CwnRJ61RH7"
+        }
+      }
+    },
+    {
+      "id": "l-b9xv98qX3h",
+      "start": [
+        -5.5,
+        -1
+      ],
+      "end": [
+        -3.1,
+        -1
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0,
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "draft": false,
+          "lineType": "externalWall",
+          "outsideWidth": 0.3,
+          "startPoint": "p-hQAb_BH3qy",
+          "endPoint": "p-_J9Gj5QMgK"
+        }
+      }
+    },
+    {
+      "id": "l-hqQ4-J30VY",
+      "start": [
+        -2.6,
+        -1
+      ],
+      "end": [
+        -0.2,
+        -1
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0,
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "draft": false,
+          "lineType": "externalWall",
+          "outsideWidth": 0.3,
+          "startPoint": "p-2o0gpCxIbH",
+          "endPoint": "p-q_jpNonrr7"
+        }
+      }
+    },
+    {
+      "id": "l-zymoAG_Laf",
+      "start": [
+        0.3,
+        -1
+      ],
+      "end": [
+        2.7,
+        -1
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0,
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "draft": false,
+          "lineType": "externalWall",
+          "outsideWidth": 0.3,
+          "startPoint": "p-REBbRY9Ala",
+          "endPoint": "p-8S7AcQcnED"
+        }
+      }
+    },
+    {
+      "id": "l-e3BhYG_Qk_",
+      "start": [
+        3.2,
+        -1
+      ],
+      "end": [
+        5.6,
+        -1
+      ],
+      "leftWidth": 0.3,
+      "rightWidth": 0,
+      "extensions": {
+        "simpledraw": {
+          "type": "line",
+          "draft": false,
+          "lineType": "externalWall",
+          "outsideWidth": 0.3,
+          "startPoint": "p-KYFas0Gk04",
+          "endPoint": "p-pfo-PZ8u36"
+        }
+      }
+    }
+  ],
+  "openings": [
+    {
+      "id": "li-d_3RXc9iQb",
+      "wall": "l-7pBzfXgX1c",
+      "anchor": "start",
+      "position": 1.2,
+      "width": 1.2,
+      "kind": "window",
+      "leaves": 1,
+      "inset": 0.15,
+      "insetFace": "right",
+      "extensions": {
+        "simpledraw": {
+          "type": "lineItem",
+          "itemType": "window",
+          "line": "l-7pBzfXgX1c",
+          "position": 1.2,
+          "anchorPoint": "p-qFz2pngQ55",
+          "width": 1.2,
+          "draft": false,
+          "itemAttributes": {
+            "width": 1.2,
+            "offset": 0.15,
+            "segments": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "li-XRbgeqSR49",
+      "wall": "l-Ox372gFs8_",
+      "anchor": "start",
+      "position": 1.2,
+      "width": 1.2,
+      "kind": "window",
+      "leaves": 2,
+      "inset": 0.15,
+      "insetFace": "right",
+      "extensions": {
+        "simpledraw": {
+          "type": "lineItem",
+          "itemType": "window",
+          "line": "l-Ox372gFs8_",
+          "position": 1.2,
+          "anchorPoint": "p-3JlGfVl4Qu",
+          "width": 1.2,
+          "draft": false,
+          "itemAttributes": {
+            "width": 1.2,
+            "offset": 0.15,
+            "segments": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "li-7Eyy-DT9tD",
+      "wall": "l-dhahP3N1Ct",
+      "anchor": "start",
+      "position": 1.2,
+      "width": 1.2,
+      "kind": "window",
+      "leaves": 3,
+      "inset": 0.15,
+      "insetFace": "right",
+      "extensions": {
+        "simpledraw": {
+          "type": "lineItem",
+          "itemType": "window",
+          "line": "l-dhahP3N1Ct",
+          "position": 1.2,
+          "anchorPoint": "p-8p2kscytBf",
+          "width": 1.2,
+          "draft": false,
+          "itemAttributes": {
+            "width": 1.2,
+            "offset": 0.15,
+            "segments": 3
+          }
+        }
+      }
+    },
+    {
+      "id": "li-46_AOqm4Bo",
+      "wall": "l-KxUXeteeLk",
+      "anchor": "start",
+      "position": 1.2,
+      "width": 1.2,
+      "kind": "doorway",
+      "inset": 0.15,
+      "insetFace": "right",
+      "extensions": {
+        "simpledraw": {
+          "type": "lineItem",
+          "itemType": "window",
+          "line": "l-KxUXeteeLk",
+          "position": 1.2,
+          "anchorPoint": "p-BRR4iM9G6W",
+          "width": 1.2,
+          "draft": false,
+          "itemAttributes": {
+            "width": 1.2,
+            "offset": 0.15,
+            "segments": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "li-M-2wozS9il",
+      "wall": "l-b9xv98qX3h",
+      "anchor": "start",
+      "position": 1.2,
+      "width": 1.2,
+      "kind": "window",
+      "leaves": 1,
+      "extensions": {
+        "simpledraw": {
+          "type": "lineItem",
+          "itemType": "window",
+          "line": "l-b9xv98qX3h",
+          "position": 1.2,
+          "anchorPoint": "p-hQAb_BH3qy",
+          "width": 1.2,
+          "draft": false,
+          "itemAttributes": {
+            "width": 1.2,
+            "offset": 0,
+            "segments": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "li-lforkPJvZ5",
+      "wall": "l-hqQ4-J30VY",
+      "anchor": "start",
+      "position": 1.2,
+      "width": 1.2,
+      "kind": "window",
+      "leaves": 1,
+      "inset": 0.25,
+      "insetFace": "right",
+      "extensions": {
+        "simpledraw": {
+          "type": "lineItem",
+          "itemType": "window",
+          "line": "l-hqQ4-J30VY",
+          "position": 1.2,
+          "anchorPoint": "p-2o0gpCxIbH",
+          "width": 1.2,
+          "draft": false,
+          "itemAttributes": {
+            "width": 1.2,
+            "offset": 0.25,
+            "segments": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "li-uAotZkKgUe",
+      "wall": "l-zymoAG_Laf",
+      "anchor": "start",
+      "position": 1.2,
+      "width": 1.2,
+      "kind": "window",
+      "leaves": 1,
+      "inset": 0.15,
+      "insetFace": "right",
+      "sillHeight": 1,
+      "height": 1,
+      "extensions": {
+        "simpledraw": {
+          "type": "lineItem",
+          "itemType": "window",
+          "line": "l-zymoAG_Laf",
+          "position": 1.2,
+          "anchorPoint": "p-REBbRY9Ala",
+          "width": 1.2,
+          "draft": false,
+          "itemAttributes": {
+            "width": 1.2,
+            "offset": 0.15,
+            "segments": 1,
+            "base": 1,
+            "height": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "li-XYgeT2YeL-",
+      "wall": "l-e3BhYG_Qk_",
+      "anchor": "start",
+      "position": 1.2,
+      "width": 1.2,
+      "kind": "window",
+      "leaves": 1,
+      "inset": 0.15,
+      "insetFace": "right",
+      "finish": {
+        "color": "#2f4f4f"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "lineItem",
+          "itemType": "window",
+          "line": "l-e3BhYG_Qk_",
+          "position": 1.2,
+          "anchorPoint": "p-KYFas0Gk04",
+          "width": 1.2,
+          "draft": false,
+          "itemAttributes": {
+            "width": 1.2,
+            "offset": 0.15,
+            "segments": 1,
+            "colors3d": {
+              "frame": "#2f4f4f"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "labels": [
+    {
+      "id": "t-jx_wC60fXM",
+      "text": "1 pane (default)",
+      "size": 0.12,
+      "position": [
+        -4.3,
+        1.4
+      ],
+      "style": {
+        "fill": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "text",
+          "x": -4.3,
+          "y": 1.4,
+          "draft": false,
+          "content": "1 pane (default)",
+          "fontSize": 0.12,
+          "angle": 0,
+          "color": "#000000"
+        }
+      }
+    },
+    {
+      "id": "t-qYZXoB96Xp",
+      "text": "2 panes",
+      "size": 0.12,
+      "position": [
+        -1.4,
+        1.4
+      ],
+      "style": {
+        "fill": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "text",
+          "x": -1.4,
+          "y": 1.4,
+          "draft": false,
+          "content": "2 panes",
+          "fontSize": 0.12,
+          "angle": 0,
+          "color": "#000000"
+        }
+      }
+    },
+    {
+      "id": "t-qKXvkLYWZl",
+      "text": "3 panes",
+      "size": 0.12,
+      "position": [
+        1.5,
+        1.4
+      ],
+      "style": {
+        "fill": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "text",
+          "x": 1.5,
+          "y": 1.4,
+          "draft": false,
+          "content": "3 panes",
+          "fontSize": 0.12,
+          "angle": 0,
+          "color": "#000000"
+        }
+      }
+    },
+    {
+      "id": "t-9z83CQiIrI",
+      "text": "0 panes (bare opening)",
+      "size": 0.12,
+      "position": [
+        4.4,
+        1.4
+      ],
+      "style": {
+        "fill": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "text",
+          "x": 4.4,
+          "y": 1.4,
+          "draft": false,
+          "content": "0 panes (bare opening)",
+          "fontSize": 0.12,
+          "angle": 0,
+          "color": "#000000"
+        }
+      }
+    },
+    {
+      "id": "t-Q9k9OwrhFd",
+      "text": "offset 0 (on wall line)",
+      "size": 0.12,
+      "position": [
+        -4.3,
+        -2.6
+      ],
+      "style": {
+        "fill": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "text",
+          "x": -4.3,
+          "y": -2.6,
+          "draft": false,
+          "content": "offset 0 (on wall line)",
+          "fontSize": 0.12,
+          "angle": 0,
+          "color": "#000000"
+        }
+      }
+    },
+    {
+      "id": "t-VinmafMcKl",
+      "text": "offset 0.25",
+      "size": 0.12,
+      "position": [
+        -1.4,
+        -2.6
+      ],
+      "style": {
+        "fill": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "text",
+          "x": -1.4,
+          "y": -2.6,
+          "draft": false,
+          "content": "offset 0.25",
+          "fontSize": 0.12,
+          "angle": 0,
+          "color": "#000000"
+        }
+      }
+    },
+    {
+      "id": "t-FvEuRalAgi",
+      "text": "sill 1.0, height 1.0",
+      "size": 0.12,
+      "position": [
+        1.5,
+        -2.6
+      ],
+      "style": {
+        "fill": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "text",
+          "x": 1.5,
+          "y": -2.6,
+          "draft": false,
+          "content": "sill 1.0, height 1.0",
+          "fontSize": 0.12,
+          "angle": 0,
+          "color": "#000000"
+        }
+      }
+    },
+    {
+      "id": "t-hrhwFrLprg",
+      "text": "frame colour (3D)",
+      "size": 0.12,
+      "position": [
+        4.4,
+        -2.6
+      ],
+      "style": {
+        "fill": "#000000"
+      },
+      "extensions": {
+        "simpledraw": {
+          "type": "text",
+          "x": 4.4,
+          "y": -2.6,
+          "draft": false,
+          "content": "frame colour (3D)",
+          "fontSize": 0.12,
+          "angle": 0,
+          "color": "#000000"
+        }
+      }
+    }
+  ]
+}

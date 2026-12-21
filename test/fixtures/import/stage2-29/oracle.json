@@ -1,0 +1,295 @@
+{
+  "repairs": [],
+  "dropped": [],
+  "values": {
+    "p-JH5zoQk8lz": {
+      "/x": -1.7,
+      "/y": -1.1
+    },
+    "p-LVw0KQASlJ": {
+      "/x": -0.7,
+      "/y": -1.1
+    },
+    "p-K26_O27A25": {
+      "/x": -4,
+      "/y": -1.1
+    },
+    "p-x58m7nHd5d": {
+      "/x": -0.7,
+      "/y": 0.1
+    },
+    "p-1j3AgLL2BY": {
+      "/x": -0.7,
+      "/y": -3.9
+    },
+    "p-tj-Wb2Yxq5": {
+      "/x": -0.7,
+      "/y": 4.3
+    },
+    "p-wbDhVlVCQP": {
+      "/x": -0.7,
+      "/y": 0
+    },
+    "p-S02FsT9Wdh": {
+      "/x": 4,
+      "/y": -3.8
+    },
+    "p-W5fMq_Pxki": {
+      "/x": -4,
+      "/y": -3.8
+    },
+    "p-_c32neGns8": {
+      "/x": 4,
+      "/y": 4.2
+    },
+    "p-Sm2dYkDD4p": {
+      "/x": -4,
+      "/y": 0
+    },
+    "p-LuVFZ44vL7": {
+      "/x": -1.7,
+      "/y": 0
+    },
+    "p-od9Bc7G58r": {
+      "/x": -4,
+      "/y": 4.2
+    },
+    "p-2V7hOcoh1k": {
+      "/x": 4.1,
+      "/y": 0
+    },
+    "l--TPOOenk7V": {
+      "/start": "p-JH5zoQk8lz",
+      "/end": "p-LVw0KQASlJ"
+    },
+    "l-9-_SObm6HJ": {
+      "/start": "p-JH5zoQk8lz",
+      "/end": "p-K26_O27A25"
+    },
+    "l-E23uHDfVhW": {
+      "/start": "p-x58m7nHd5d",
+      "/end": "p-1j3AgLL2BY"
+    },
+    "l-N0HK0jzgL0": {
+      "/start": "p-tj-Wb2Yxq5",
+      "/end": "p-wbDhVlVCQP"
+    },
+    "l-SfK9v_U9Z0": {
+      "/start": "p-S02FsT9Wdh",
+      "/end": "p-W5fMq_Pxki"
+    },
+    "l-TBGDOlDF3y": {
+      "/start": "p-_c32neGns8",
+      "/end": "p-S02FsT9Wdh"
+    },
+    "l-fvSo_UOGi2": {
+      "/start": "p-Sm2dYkDD4p",
+      "/end": "p-LuVFZ44vL7"
+    },
+    "l-hG112xECXD": {
+      "/start": "p-LuVFZ44vL7",
+      "/end": "p-JH5zoQk8lz"
+    },
+    "l-p53mdckU9V": {
+      "/start": "p-W5fMq_Pxki",
+      "/end": "p-od9Bc7G58r"
+    },
+    "l-t3zdwjc5Kr": {
+      "/start": "p-od9Bc7G58r",
+      "/end": "p-_c32neGns8"
+    },
+    "l-zGSw2PT_qV": {
+      "/start": "p-wbDhVlVCQP",
+      "/end": "p-2V7hOcoh1k"
+    },
+    "li-0ZV2QSe15W": {
+      "/line": "l-SfK9v_U9Z0",
+      "/anchorPoint": "p-S02FsT9Wdh",
+      "/position": 1.5787
+    },
+    "li-7DdVWxCi96": {
+      "/line": "l-t3zdwjc5Kr",
+      "/anchorPoint": "p-od9Bc7G58r",
+      "/position": 1.5594
+    },
+    "li-7w5uHVqBxt": {
+      "/line": "l-p53mdckU9V",
+      "/anchorPoint": "p-od9Bc7G58r",
+      "/position": 0.6077
+    },
+    "li-Bb02rUCUEG": {
+      "/line": "l-t3zdwjc5Kr",
+      "/anchorPoint": "p-_c32neGns8",
+      "/position": 2.328
+    },
+    "li-D07TM_ODWF": {
+      "/line": "l-N0HK0jzgL0",
+      "/anchorPoint": "p-tj-Wb2Yxq5",
+      "/position": 2.1089
+    },
+    "li-KhiIKqcKYq": {
+      "/line": "l-SfK9v_U9Z0",
+      "/anchorPoint": "p-W5fMq_Pxki",
+      "/position": 3.9821
+    },
+    "li-aj46HVlat2": {
+      "/line": "l-SfK9v_U9Z0",
+      "/anchorPoint": "p-W5fMq_Pxki",
+      "/position": 0.8463
+    },
+    "li-e22mrZeKQh": {
+      "/line": "l-SfK9v_U9Z0",
+      "/anchorPoint": "p-W5fMq_Pxki",
+      "/position": 2.5181
+    },
+    "li-kvxS0bo-3j": {
+      "/line": "l-hG112xECXD",
+      "/anchorPoint": "p-LuVFZ44vL7",
+      "/position": 0.5417
+    },
+    "li-pFmmsdU8Ji": {
+      "/line": "l-E23uHDfVhW",
+      "/anchorPoint": "p-x58m7nHd5d",
+      "/position": 0.6567
+    },
+    "li-u8tnDwYaV5": {
+      "/line": "l--TPOOenk7V",
+      "/anchorPoint": "p-JH5zoQk8lz",
+      "/position": 0.4968
+    },
+    "i-97M1AKtuvd": {
+      "/itemType": "staircase",
+      "/x": -3.5,
+      "/y": 1.2000000000000002
+    },
+    "i-4PxW0Gk9Z7": {
+      "/itemType": "bed",
+      "/x": -3,
+      "/y": -2.4783
+    },
+    "i-zR4AbOf-Wf": {
+      "/itemType": "sofa",
+      "/x": 1.7,
+      "/y": 0.7
+    },
+    "i-zXdD_v-hwh": {
+      "/itemType": "sofa",
+      "/x": 3.55,
+      "/y": 2.7552
+    },
+    "i-JkZEZ00x1y": {
+      "/itemType": "table",
+      "/x": 1.2,
+      "/y": -1.4
+    },
+    "i-ZwS-EkS7nx": {
+      "/itemType": "coffeeTable",
+      "/x": 1.7,
+      "/y": 2.6
+    },
+    "i-jNKmVQB8KD": {
+      "/itemType": "drawers",
+      "/x": -1.05,
+      "/y": -3.1964
+    },
+    "i-0VmBOsgrlx": {
+      "/itemType": "sideboard",
+      "/x": 3.75,
+      "/y": 0.8839
+    },
+    "i-D6c0JQuxAw": {
+      "/itemType": "sideboard",
+      "/x": -1,
+      "/y": 3.4177
+    },
+    "i-tgC7U8oYp1": {
+      "/itemType": "fridgeFreezer",
+      "/x": 3.7,
+      "/y": -1.5103
+    },
+    "i-OcMNQyxZ2A": {
+      "/itemType": "kitchenSink",
+      "/x": 2.4187,
+      "/y": -3.5
+    },
+    "i-cb5uJFTyCQ": {
+      "/itemType": "cupboard",
+      "/x": -0.45,
+      "/y": 3.4372
+    },
+    "i-nrettIe8M5": {
+      "/itemType": "kitchenCabinet",
+      "/x": 1.0212,
+      "/y": -3.5
+    },
+    "i-1UVTBatkkT": {
+      "/itemType": "kitchenCabinet",
+      "/x": 3.7,
+      "/y": -3.5
+    },
+    "i-RGoD5WHonB": {
+      "/itemType": "kitchenCabinet",
+      "/x": 3.1202,
+      "/y": -3.5
+    },
+    "i-VEMalGYo51": {
+      "/itemType": "washingMachine",
+      "/x": 3.7,
+      "/y": -0.3405
+    },
+    "i-o87UaSez6t": {
+      "/itemType": "oven",
+      "/x": 3.7,
+      "/y": -2.3045
+    },
+    "i-obzs4OtmEf": {
+      "/itemType": "kitchenCabinet",
+      "/x": 3.7,
+      "/y": -2.9
+    },
+    "i-rJMPmYBWLV": {
+      "/itemType": "kitchenCabinet",
+      "/x": 1.7197,
+      "/y": -3.5
+    },
+    "i-6ViTLSnevX": {
+      "/itemType": "stovetop",
+      "/x": 1,
+      "/y": -3.5
+    },
+    "i-ChW7vHl6Nu": {
+      "/itemType": "kitchenCabinet",
+      "/x": 3.7,
+      "/y": -0.8255
+    },
+    "i-Jfo4slGtpA": {
+      "/itemType": "toilet",
+      "/x": -3.7,
+      "/y": -0.5304
+    },
+    "i-Sy3IXpCPIP": {
+      "/itemType": "sideTable",
+      "/x": -3.8,
+      "/y": -1.446
+    },
+    "i-T_VP3FTd4J": {
+      "/itemType": "sideTable",
+      "/x": -3.8,
+      "/y": -3.5105
+    },
+    "i-dXaCfDR4QA": {
+      "/itemType": "sink",
+      "/x": -2.8844,
+      "/y": -0.9
+    }
+  },
+  "move": [
+    0,
+    0
+  ],
+  "canvas": [
+    10,
+    10
+  ],
+  "report": "Canvas taken from the file's view-canvas view\n\nRepaired\n  Nothing.\n\nLost\n  The view-canvas view's id and other properties (name)\n  The file's metadata other than its name and description (generator)\n\nChanged to fit SimpleDraw\n  3 walls where three or more meet, cut square\n      l-hG112xECXD\n      l--TPOOenk7V\n      l-9-_SObm6HJ\n  7 kitchen units with no worktop in the file, given SimpleDraw's worktop\n      i-1UVTBatkkT\n      i-obzs4OtmEf\n      i-RGoD5WHonB\n      i-OcMNQyxZ2A\n      i-nrettIe8M5\n      i-rJMPmYBWLV\n      i-ChW7vHl6Nu\n  1 staircase whose top riser SimpleDraw's 3D view does not draw\n      i-97M1AKtuvd\n  2 elements drawn in a different order where they overlap\n      l-fvSo_UOGi2\n      i-97M1AKtuvd\n"
+}

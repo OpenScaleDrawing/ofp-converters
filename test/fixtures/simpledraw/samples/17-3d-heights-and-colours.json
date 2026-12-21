@@ -1,0 +1,233 @@
+{
+  "name": "3D heights and colours",
+  "description": "",
+  "versionDescription": "",
+  "width": 10,
+  "height": 6,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "floorplan",
+  "data": {
+    "lines": [
+      {
+        "id": "l-Wv403uyI1L",
+        "type": "line",
+        "start": "p-znLI4hPc8D",
+        "end": "p-2E6uAsXdBf",
+        "draft": false,
+        "lineType": "externalWall",
+        "outsideWidth": 0.3
+      },
+      {
+        "id": "l-sS3l3EbC_K",
+        "type": "line",
+        "start": "p-2E6uAsXdBf",
+        "end": "p-rpcEObpuZ_",
+        "draft": false,
+        "lineType": "externalWall",
+        "outsideWidth": 0.3
+      },
+      {
+        "id": "l-viLFXhC69-",
+        "type": "line",
+        "start": "p-rpcEObpuZ_",
+        "end": "p-UV8jsQMYYC",
+        "draft": false,
+        "lineType": "externalWall",
+        "outsideWidth": 0.3
+      },
+      {
+        "id": "l-ZXJ4qAt0-h",
+        "type": "line",
+        "start": "p-UV8jsQMYYC",
+        "end": "p-znLI4hPc8D",
+        "draft": false,
+        "lineType": "externalWall",
+        "outsideWidth": 0.3
+      }
+    ],
+    "points": [
+      {
+        "id": "p-znLI4hPc8D",
+        "type": "point",
+        "x": -4,
+        "y": 2,
+        "draft": false
+      },
+      {
+        "id": "p-2E6uAsXdBf",
+        "type": "point",
+        "x": 4,
+        "y": 2,
+        "draft": false
+      },
+      {
+        "id": "p-rpcEObpuZ_",
+        "type": "point",
+        "x": 4,
+        "y": -2,
+        "draft": false
+      },
+      {
+        "id": "p-UV8jsQMYYC",
+        "type": "point",
+        "x": -4,
+        "y": -2,
+        "draft": false
+      }
+    ],
+    "items": [
+      {
+        "id": "i-QMGoyCBgNh",
+        "type": "item",
+        "itemType": "bed",
+        "x": -2.5,
+        "y": 0.7,
+        "angle": 0,
+        "draft": false,
+        "width": 1.4,
+        "length": 2,
+        "itemAttributes": {
+          "colors3d": {
+            "frame": "#654321",
+            "mattress": "#add8e6"
+          },
+          "height": 0.5
+        }
+      },
+      {
+        "id": "i-gSgWVcfp8T",
+        "type": "item",
+        "itemType": "shelves",
+        "x": -0.5,
+        "y": 1.75,
+        "angle": 0,
+        "draft": false,
+        "width": 1,
+        "length": 0.25,
+        "itemAttributes": {
+          "boards": 5,
+          "height": 1.8,
+          "colors3d": {
+            "carcass": "#ffffff"
+          }
+        }
+      },
+      {
+        "id": "i-ZtMp3HimXH",
+        "type": "item",
+        "itemType": "drawers",
+        "x": 1.5,
+        "y": 1.6,
+        "angle": 0,
+        "draft": false,
+        "width": 1.2,
+        "length": 0.6,
+        "itemAttributes": {
+          "drawers": 6,
+          "height": 1.2
+        }
+      },
+      {
+        "id": "i-LOiUMASVAf",
+        "type": "item",
+        "itemType": "sofa",
+        "x": 0,
+        "y": -1.3,
+        "angle": 3.141593,
+        "draft": false,
+        "width": 2,
+        "length": 0.9,
+        "itemAttributes": {
+          "colors3d": {
+            "upholstery": "#4169e1"
+          }
+        }
+      },
+      {
+        "id": "i-1y2aUBJtfE",
+        "type": "item",
+        "itemType": "bath",
+        "x": 3.4,
+        "y": 0,
+        "angle": 0,
+        "draft": false,
+        "width": 0.8,
+        "length": 1.7,
+        "itemAttributes": {
+          "height": 0.6
+        }
+      }
+    ],
+    "lineItems": [
+      {
+        "id": "li-c0HhFka8wP",
+        "type": "lineItem",
+        "itemType": "window",
+        "line": "l-Wv403uyI1L",
+        "position": 4,
+        "anchorPoint": "p-znLI4hPc8D",
+        "width": 1.5,
+        "draft": false,
+        "itemAttributes": {
+          "width": 1.5,
+          "offset": 0.15,
+          "segments": 1
+        }
+      },
+      {
+        "id": "li-Z0lTRutfta",
+        "type": "lineItem",
+        "itemType": "door",
+        "line": "l-viLFXhC69-",
+        "position": 4,
+        "anchorPoint": "p-rpcEObpuZ_",
+        "width": 0.9,
+        "draft": false,
+        "itemAttributes": {
+          "width": 0.9,
+          "hinge": "left",
+          "opening": "inward",
+          "offset": 0,
+          "colors3d": {
+            "leaf": "#006400"
+          }
+        }
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {
+    "sanitarywareColor": "#f5f5dc",
+    "floorColor": "#deb887",
+    "doorLeafColor": "#8b4513",
+    "windowColor": "#333333"
+  },
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "pixels",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

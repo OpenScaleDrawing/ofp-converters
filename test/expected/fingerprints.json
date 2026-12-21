@@ -1,0 +1,18 @@
+{
+  "li-_xw1Ktv2i-": {
+    "fp": "a9ebe59f10ed2430",
+    "status": "verified",
+    "source": "worked example 1: sample 09's doors"
+  },
+  "li-0LADu_FskN": {
+    "fp": "3e2349d006eea36b",
+    "status": "verified",
+    "source": "worked example 1: sample 09's doors"
+  },
+  "i-ZCs9aQKZiu": {
+    "fp": "f0bd70f2c4b6bab6",
+    "status": "verified",
+    "source": "worked example 2: sample 12's stairs",
+    "correction": "2026-12-18: the value first published, 85fdd49fea8914b6, hashes the core without its { \"core\": ... } wrapper; with the wrapper the canonical form requires, the same core gives f0bd70f2c4b6bab6"
+  }
+}

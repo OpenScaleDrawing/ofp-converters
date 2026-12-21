@@ -1,0 +1,926 @@
+{
+ "openfloorplan": "0.0.1",
+ "metadata": {
+  "name": "Apartment 8/61",
+  "generator": {
+   "tool": "llm-image-conversion",
+   "model": "Sonnet 5.5"
+  }
+ },
+ "displayUnits": "m",
+ "walls": [
+  {
+   "id": "w-east",
+   "start": [
+    11.01,
+    20.98
+   ],
+   "end": [
+    11.01,
+    0.42
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0.1
+  },
+  {
+   "id": "w-st-top",
+   "start": [
+    8.63,
+    20.88
+   ],
+   "end": [
+    11.01,
+    20.88
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0.1
+  },
+  {
+   "id": "w-st-west",
+   "start": [
+    8.63,
+    20.88
+   ],
+   "end": [
+    8.63,
+    18.0
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0.1
+  },
+  {
+   "id": "w-st-bot1",
+   "start": [
+    7.58,
+    18.0
+   ],
+   "end": [
+    8.96,
+    18.0
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0.1
+  },
+  {
+   "id": "w-st-bot2",
+   "start": [
+    10.13,
+    18.0
+   ],
+   "end": [
+    11.01,
+    18.0
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0.1
+  },
+  {
+   "id": "w-bay1",
+   "start": [
+    7.66,
+    18.0
+   ],
+   "end": [
+    7.66,
+    18.75
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0.1
+  },
+  {
+   "id": "w-bay2",
+   "start": [
+    7.66,
+    18.75
+   ],
+   "end": [
+    6.58,
+    19.82
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0.1
+  },
+  {
+   "id": "w-bay3",
+   "start": [
+    6.58,
+    19.82
+   ],
+   "end": [
+    4.23,
+    19.82
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0.1
+  },
+  {
+   "id": "w-bay4",
+   "start": [
+    4.23,
+    19.82
+   ],
+   "end": [
+    3.26,
+    18.85
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0.1
+  },
+  {
+   "id": "w-bay5",
+   "start": [
+    3.26,
+    18.85
+   ],
+   "end": [
+    3.26,
+    18.25
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0.1
+  },
+  {
+   "id": "w-bay6",
+   "start": [
+    3.26,
+    18.25
+   ],
+   "end": [
+    2.75,
+    18.25
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0.1
+  },
+  {
+   "id": "w-bay7",
+   "start": [
+    2.75,
+    18.25
+   ],
+   "end": [
+    2.75,
+    17.72
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0.1
+  },
+  {
+   "id": "w-bay8",
+   "start": [
+    2.75,
+    17.72
+   ],
+   "end": [
+    2.13,
+    17.72
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0.1
+  },
+  {
+   "id": "w-bay9",
+   "start": [
+    2.13,
+    17.72
+   ],
+   "end": [
+    1.13,
+    16.7
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0.1
+  },
+  {
+   "id": "w-bay10",
+   "start": [
+    1.13,
+    16.7
+   ],
+   "end": [
+    1.13,
+    14.35
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0.1
+  },
+  {
+   "id": "w-bay11",
+   "start": [
+    1.13,
+    14.35
+   ],
+   "end": [
+    2.13,
+    13.35
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0.1
+  },
+  {
+   "id": "w-bay12",
+   "start": [
+    2.13,
+    13.35
+   ],
+   "end": [
+    2.78,
+    13.35
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0.1
+  },
+  {
+   "id": "w-bay13",
+   "start": [
+    2.78,
+    13.35
+   ],
+   "end": [
+    2.78,
+    11.9
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0.1
+  },
+  {
+   "id": "w-mid1",
+   "start": [
+    2.78,
+    12.17
+   ],
+   "end": [
+    4.3,
+    12.17
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0.1
+  },
+  {
+   "id": "w-mid2",
+   "start": [
+    6.45,
+    12.17
+   ],
+   "end": [
+    7.48,
+    12.17
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0.1
+  },
+  {
+   "id": "w-mid3",
+   "start": [
+    9.85,
+    12.17
+   ],
+   "end": [
+    11.01,
+    12.17
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0.1
+  },
+  {
+   "id": "w-sit-top",
+   "start": [
+    0.1,
+    12.17
+   ],
+   "end": [
+    2.78,
+    12.17
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0.1
+  },
+  {
+   "id": "w-west",
+   "start": [
+    0.1,
+    12.17
+   ],
+   "end": [
+    0.1,
+    0.1
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0.1
+  },
+  {
+   "id": "w-k-top",
+   "start": [
+    0.1,
+    8.0
+   ],
+   "end": [
+    2.78,
+    8.0
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0.1
+  },
+  {
+   "id": "w-k-stub",
+   "start": [
+    2.78,
+    8.55
+   ],
+   "end": [
+    2.78,
+    8.0
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0.1
+  },
+  {
+   "id": "w-k-diag1",
+   "start": [
+    2.78,
+    8.0
+   ],
+   "end": [
+    3.38,
+    7.45
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0.1
+  },
+  {
+   "id": "w-k-diag2",
+   "start": [
+    4.43,
+    6.35
+   ],
+   "end": [
+    5.01,
+    5.8
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0.1
+  },
+  {
+   "id": "w-k-east",
+   "start": [
+    5.01,
+    5.8
+   ],
+   "end": [
+    5.01,
+    1.82
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0.1
+  },
+  {
+   "id": "w-kb",
+   "start": [
+    0.1,
+    4.05
+   ],
+   "end": [
+    5.01,
+    4.05
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0.1
+  },
+  {
+   "id": "w-ent-s",
+   "start": [
+    5.01,
+    1.82
+   ],
+   "end": [
+    6.98,
+    1.82
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0.1
+  },
+  {
+   "id": "w-bath-e",
+   "start": [
+    5.01,
+    1.82
+   ],
+   "end": [
+    5.01,
+    0.1
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0.1
+  },
+  {
+   "id": "w-bath-s",
+   "start": [
+    0.1,
+    0.1
+   ],
+   "end": [
+    5.01,
+    0.1
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0.1
+  },
+  {
+   "id": "w-b-t",
+   "start": [
+    1.58,
+    1.5
+   ],
+   "end": [
+    3.66,
+    1.5
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0.1
+  },
+  {
+   "id": "w-b-v1",
+   "start": [
+    1.58,
+    1.5
+   ],
+   "end": [
+    1.58,
+    0.1
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0.1
+  },
+  {
+   "id": "w-b-v2",
+   "start": [
+    2.48,
+    1.5
+   ],
+   "end": [
+    2.48,
+    0.1
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0.1
+  },
+  {
+   "id": "w-bed-w",
+   "start": [
+    6.98,
+    5.7
+   ],
+   "end": [
+    6.98,
+    0.42
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0.1
+  },
+  {
+   "id": "w-bed-top1",
+   "start": [
+    6.98,
+    5.7
+   ],
+   "end": [
+    7.68,
+    6.55
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0.1
+  },
+  {
+   "id": "w-bed-top2",
+   "start": [
+    7.68,
+    6.55
+   ],
+   "end": [
+    11.01,
+    6.55
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0.1
+  },
+  {
+   "id": "w-bed-s",
+   "start": [
+    6.98,
+    0.42
+   ],
+   "end": [
+    11.01,
+    0.42
+   ],
+   "leftWidth": 0.1,
+   "rightWidth": 0.1
+  }
+ ],
+ "separators": [
+  {
+   "id": "sep-study",
+   "start": [
+    8.96,
+    18.0
+   ],
+   "end": [
+    10.13,
+    18.0
+   ]
+  },
+  {
+   "id": "sep-liv1",
+   "start": [
+    4.3,
+    12.17
+   ],
+   "end": [
+    6.45,
+    12.17
+   ]
+  },
+  {
+   "id": "sep-liv2",
+   "start": [
+    7.48,
+    12.17
+   ],
+   "end": [
+    9.85,
+    12.17
+   ]
+  },
+  {
+   "id": "sep-sit",
+   "start": [
+    2.78,
+    11.9
+   ],
+   "end": [
+    2.78,
+    8.55
+   ]
+  },
+  {
+   "id": "sep-kit",
+   "start": [
+    3.38,
+    7.45
+   ],
+   "end": [
+    4.43,
+    6.35
+   ]
+  },
+  {
+   "id": "sep-ent",
+   "start": [
+    5.01,
+    4.05
+   ],
+   "end": [
+    6.98,
+    4.05
+   ]
+  }
+ ],
+ "openings": [
+  {
+   "id": "win-st-top",
+   "wall": "w-st-top",
+   "kind": "window",
+   "position": 1.22,
+   "width": 1.65
+  },
+  {
+   "id": "win-st-west",
+   "wall": "w-st-west",
+   "kind": "window",
+   "position": 1.4,
+   "width": 2.45,
+   "leaves": 3
+  },
+  {
+   "id": "win-bay2",
+   "wall": "w-bay2",
+   "kind": "window",
+   "position": 0.7849,
+   "width": 1.2
+  },
+  {
+   "id": "win-bay3",
+   "wall": "w-bay3",
+   "kind": "window",
+   "position": 1.15,
+   "width": 2.1
+  },
+  {
+   "id": "win-bay4",
+   "wall": "w-bay4",
+   "kind": "window",
+   "position": 0.6505,
+   "width": 1.02
+  },
+  {
+   "id": "win-bay9",
+   "wall": "w-bay9",
+   "kind": "window",
+   "position": 0.7071,
+   "width": 1.15
+  },
+  {
+   "id": "win-bay10",
+   "wall": "w-bay10",
+   "kind": "window",
+   "position": 1.17,
+   "width": 2.15
+  },
+  {
+   "id": "win-bay11",
+   "wall": "w-bay11",
+   "kind": "window",
+   "position": 0.7071,
+   "width": 1.13
+  },
+  {
+   "id": "win-sit-top",
+   "wall": "w-sit-top",
+   "kind": "window",
+   "position": 1.34,
+   "width": 1.53
+  },
+  {
+   "id": "win-west-sit",
+   "wall": "w-west",
+   "kind": "window",
+   "position": 2.07,
+   "width": 3.8,
+   "leaves": 4
+  },
+  {
+   "id": "win-west-kit",
+   "wall": "w-west",
+   "kind": "window",
+   "position": 6.32,
+   "width": 3.3,
+   "leaves": 2
+  },
+  {
+   "id": "win-west-bath",
+   "wall": "w-west",
+   "kind": "window",
+   "position": 10.19,
+   "width": 2.55
+  },
+  {
+   "id": "win-bed-s",
+   "wall": "w-bed-s",
+   "kind": "window",
+   "position": 1.95,
+   "width": 2.6,
+   "leaves": 2
+  },
+  {
+   "id": "door-entry",
+   "wall": "w-ent-s",
+   "kind": "door",
+   "position": 0.89,
+   "width": 0.82,
+   "operation": "swing",
+   "hingeEnd": "end",
+   "swingSide": "left"
+  },
+  {
+   "id": "door-bath",
+   "wall": "w-k-east",
+   "kind": "door",
+   "position": 3.02,
+   "width": 0.85,
+   "operation": "swing",
+   "hingeEnd": "start",
+   "swingSide": "right"
+  },
+  {
+   "id": "door-bed",
+   "wall": "w-bed-w",
+   "kind": "door",
+   "position": 1.95,
+   "width": 0.9,
+   "operation": "swing",
+   "hingeEnd": "start",
+   "swingSide": "left"
+  }
+ ],
+ "rooms": [
+  {
+   "id": "room-living",
+   "name": "Living",
+   "use": "living",
+   "point": [
+    6.43,
+    15.1
+   ]
+  },
+  {
+   "id": "room-study",
+   "name": "Study",
+   "use": "study",
+   "point": [
+    9.83,
+    19.5
+   ]
+  },
+  {
+   "id": "room-sitting",
+   "name": "Sitting",
+   "use": "living",
+   "point": [
+    1.63,
+    9.6
+   ]
+  },
+  {
+   "id": "room-dining",
+   "name": "Dining",
+   "use": "dining",
+   "point": [
+    7.23,
+    9.6
+   ]
+  },
+  {
+   "id": "room-kitchen",
+   "name": "Kitchen",
+   "use": "kitchen",
+   "point": [
+    2.63,
+    6.1
+   ]
+  },
+  {
+   "id": "room-bath",
+   "name": "Bath/L'dry",
+   "use": "bathroom",
+   "point": [
+    2.63,
+    2.8
+   ]
+  },
+  {
+   "id": "room-wc",
+   "name": "WC",
+   "use": "toilet",
+   "point": [
+    2.03,
+    0.8
+   ]
+  },
+  {
+   "id": "room-ent",
+   "name": "Ent",
+   "use": "hall",
+   "point": [
+    5.93,
+    3.0
+   ]
+  },
+  {
+   "id": "room-bed",
+   "name": "Bed",
+   "use": "bedroom",
+   "point": [
+    9.03,
+    3.1
+   ]
+  }
+ ],
+ "items": [
+  {
+   "id": "sink",
+   "type": "kitchenSink",
+   "position": [
+    0.64,
+    6.37
+   ],
+   "width": 1.17,
+   "depth": 0.53,
+   "rotation": 90
+  },
+  {
+   "id": "hob",
+   "type": "stovetop",
+   "position": [
+    2.11,
+    4.47
+   ],
+   "width": 0.67,
+   "depth": 0.6
+  },
+  {
+   "id": "bath",
+   "type": "bath",
+   "position": [
+    0.89,
+    1.68
+   ],
+   "width": 2.35,
+   "depth": 0.92,
+   "rotation": 90
+  },
+  {
+   "id": "wc",
+   "type": "toilet",
+   "position": [
+    2.93,
+    0.9
+   ],
+   "width": 0.4,
+   "depth": 0.7,
+   "rotation": 270
+  },
+  {
+   "id": "basin",
+   "type": "basin",
+   "position": [
+    3.03,
+    2.0
+   ],
+   "width": 0.5,
+   "depth": 0.4
+  },
+  {
+   "id": "wash",
+   "type": "washingMachine",
+   "position": [
+    1.63,
+    3.45
+   ],
+   "width": 0.6,
+   "depth": 0.6
+  },
+  {
+   "id": "bir",
+   "type": "wardrobe",
+   "position": [
+    9.0,
+    6.05
+   ],
+   "width": 3.83,
+   "depth": 0.9,
+   "name": "BIR"
+  }
+ ],
+ "worktops": [
+  {
+   "id": "worktop-1",
+   "polygon": {
+    "outer": [
+     [
+      0.21,
+      7.95
+     ],
+     [
+      2.88,
+      7.95
+     ],
+     [
+      2.88,
+      7.03
+     ],
+     [
+      1.06,
+      7.03
+     ],
+     [
+      1.06,
+      4.92
+     ],
+     [
+      3.61,
+      4.92
+     ],
+     [
+      3.61,
+      4.1
+     ],
+     [
+      0.21,
+      4.1
+     ]
+    ]
+   }
+  }
+ ],
+ "labels": [
+  {
+   "id": "title",
+   "text": "Apartment 8/61",
+   "size": 0.5,
+   "position": [
+    0.73,
+    21.0
+   ]
+  }
+ ]
+}

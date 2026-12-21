@@ -1,0 +1,168 @@
+{
+  "name": "Drawing order",
+  "description": "",
+  "versionDescription": "",
+  "width": 8,
+  "height": 6,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "basic",
+  "data": {
+    "lines": [
+      {
+        "id": "l-iEK7rTW_GI",
+        "type": "line",
+        "start": "p-LiyIgUhxU1",
+        "end": "p-1V9JNYPt4E",
+        "draft": false,
+        "lineType": "line",
+        "outsideWidth": 0.05,
+        "insideWidth": 0.05,
+        "displayLayer": "front"
+      },
+      {
+        "id": "l-SMJFHVbPrW",
+        "type": "line",
+        "start": "p-0J4UkAAkP8",
+        "end": "p-XFcXQQujf6",
+        "draft": false,
+        "lineType": "line",
+        "outsideWidth": 0.05,
+        "insideWidth": 0.05
+      }
+    ],
+    "points": [
+      {
+        "id": "p-LiyIgUhxU1",
+        "type": "point",
+        "x": -3,
+        "y": 1,
+        "draft": false
+      },
+      {
+        "id": "p-1V9JNYPt4E",
+        "type": "point",
+        "x": 3,
+        "y": 1,
+        "draft": false
+      },
+      {
+        "id": "p-0J4UkAAkP8",
+        "type": "point",
+        "x": -3,
+        "y": -1.5,
+        "draft": false
+      },
+      {
+        "id": "p-XFcXQQujf6",
+        "type": "point",
+        "x": 3,
+        "y": -1.5,
+        "draft": false
+      }
+    ],
+    "items": [
+      {
+        "id": "i-fj6hDdjSH9",
+        "type": "item",
+        "itemType": "oblong",
+        "x": -1,
+        "y": 0,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2,
+        "itemAttributes": {
+          "lineWidth": 0.01,
+          "cornerRadius": 0,
+          "strokeColor": "#000000",
+          "strokeStyle": "solid",
+          "fillColor": "#ff9999",
+          "fillOpacity": 1
+        }
+      },
+      {
+        "id": "i-I_hSNtIcvX",
+        "type": "item",
+        "itemType": "oblong",
+        "x": 0,
+        "y": -0.5,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2,
+        "itemAttributes": {
+          "lineWidth": 0.01,
+          "cornerRadius": 0,
+          "strokeColor": "#000000",
+          "strokeStyle": "solid",
+          "fillColor": "#9999ff",
+          "fillOpacity": 1
+        }
+      },
+      {
+        "id": "i-qOD6fBp8-N",
+        "type": "item",
+        "itemType": "ellipse",
+        "x": 1,
+        "y": -1,
+        "angle": 0,
+        "draft": false,
+        "width": 1.5,
+        "length": 1.5,
+        "itemAttributes": {
+          "lineWidth": 0.01,
+          "angleStart": 0,
+          "angleEnd": 360,
+          "strokeColor": "#000000",
+          "strokeStyle": "solid",
+          "fillColor": "#99ff99",
+          "fillOpacity": 1,
+          "outlinePosition": "inside"
+        }
+      }
+    ],
+    "texts": [
+      {
+        "id": "t-Xy0FMogdWp",
+        "type": "text",
+        "x": 0,
+        "y": -2.4,
+        "draft": false,
+        "content": "items overlap in file order; top line front, bottom line back",
+        "fontSize": 0.12,
+        "angle": 0,
+        "color": "#000000"
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "pixels",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

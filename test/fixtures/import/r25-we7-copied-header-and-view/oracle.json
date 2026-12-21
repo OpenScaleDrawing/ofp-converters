@@ -1,0 +1,190 @@
+{
+  "repairs": [
+    "File says OFP version 0.1, which this converter does not know; read as 0.0.1",
+    "1 opening whose wall does not exist, dropped",
+    "1 item of a type OFP 0.0.1 does not define, read as other"
+  ],
+  "dropped": [
+    {
+      "id": "d2",
+      "reason": "its wall does not exist"
+    }
+  ],
+  "values": {
+    "p-oXh0JIhkE9": {
+      "/type": "point",
+      "/x": 0,
+      "/y": 0,
+      "/draft": false
+    },
+    "p-8DHpWPKlZi": {
+      "/type": "point",
+      "/x": 5,
+      "/y": 0,
+      "/draft": false
+    },
+    "p-GgSNzZoCRI": {
+      "/type": "point",
+      "/x": 5,
+      "/y": 4,
+      "/draft": false
+    },
+    "p-WVubWW7Upr": {
+      "/type": "point",
+      "/x": 0,
+      "/y": 4,
+      "/draft": false
+    },
+    "l-YMVZD3Lu8p": {
+      "/type": "line",
+      "/start": "p-oXh0JIhkE9",
+      "/end": "p-8DHpWPKlZi",
+      "/draft": false,
+      "/lineType": "externalWall",
+      "/insideWidth": 0.3,
+      "/fixedDirection": true
+    },
+    "l-Bvj66jtfaX": {
+      "/type": "line",
+      "/start": "p-8DHpWPKlZi",
+      "/end": "p-GgSNzZoCRI",
+      "/draft": false,
+      "/lineType": "externalWall",
+      "/insideWidth": 0.3,
+      "/fixedDirection": true
+    },
+    "l-VerlC3Xisp": {
+      "/type": "line",
+      "/start": "p-GgSNzZoCRI",
+      "/end": "p-WVubWW7Upr",
+      "/draft": false,
+      "/lineType": "externalWall",
+      "/insideWidth": 0.3,
+      "/fixedDirection": true
+    },
+    "l-h5zGeoRrVw": {
+      "/type": "line",
+      "/start": "p-WVubWW7Upr",
+      "/end": "p-oXh0JIhkE9",
+      "/draft": false,
+      "/lineType": "externalWall",
+      "/insideWidth": 0.3,
+      "/fixedDirection": true
+    },
+    "li-i1NjnxUsj8": {
+      "/type": "lineItem",
+      "/itemType": "door",
+      "/line": "l-YMVZD3Lu8p",
+      "/position": 1,
+      "/anchorPoint": "p-oXh0JIhkE9",
+      "/width": 0.9,
+      "/draft": false,
+      "/itemAttributes/width": 0.9,
+      "/itemAttributes/hinge": "right",
+      "/itemAttributes/opening": "outward",
+      "/itemAttributes/offset": 0
+    },
+    "li-9Z3bMCeWKh": {
+      "/type": "lineItem",
+      "/itemType": "window",
+      "/line": "l-VerlC3Xisp",
+      "/position": 2.5,
+      "/anchorPoint": "p-GgSNzZoCRI",
+      "/width": 1.2,
+      "/draft": false,
+      "/itemAttributes/width": 1.2,
+      "/itemAttributes/offset": 0,
+      "/itemAttributes/segments": 1,
+      "/itemAttributes/base": 0.9
+    },
+    "i-6LwWPILu4Y": {
+      "/type": "item",
+      "/itemType": "staircase",
+      "/x": {
+        "approx": 4.2,
+        "tol": 1e-9
+      },
+      "/y": {
+        "approx": 1.94,
+        "tol": 1e-9
+      },
+      "/angle": 0,
+      "/draft": false,
+      "/width": 0.9,
+      "/length": 2.88,
+      "/itemAttributes/height": 2.215384615384615,
+      "/itemAttributes/treads": 12
+    },
+    "i-EFVM-uQFfd": {
+      "/type": "item",
+      "/itemType": "sofa",
+      "/x": 1.5,
+      "/y": 3.2,
+      "/angle": {
+        "approx": 3.141592653589793,
+        "tol": 1e-9
+      },
+      "/draft": false,
+      "/width": 2,
+      "/length": 0.9
+    },
+    "i-mxZJQuC0BY": {
+      "/type": "item",
+      "/itemType": "oblong",
+      "/x": 3,
+      "/y": 1.2,
+      "/angle": 0,
+      "/draft": false,
+      "/width": 0.8,
+      "/length": 0.8,
+      "/itemAttributes/lineWidth": 0.01,
+      "/itemAttributes/strokeColor": "#000000",
+      "/itemAttributes/strokeStyle": {
+        "absent": true
+      },
+      "/itemAttributes/fillColor": {
+        "absent": true
+      },
+      "/itemAttributes/fillOpacity": 0
+    },
+    "t-vPJVIdz5m_": {
+      "/type": "text",
+      "/x": 3,
+      "/y": 1.2,
+      "/draft": false,
+      "/content": "beanBag",
+      "/fontSize": 0.1,
+      "/angle": 0,
+      "/color": "#000000",
+      "/attachment/target": "i-mxZJQuC0BY",
+      "/attachment/kind": "centerOffset",
+      "/attachment/params/x": 0,
+      "/attachment/params/y": 0,
+      "/attachment/deps": [
+        "i-mxZJQuC0BY"
+      ]
+    },
+    "t-gvPpxpXca4": {
+      "/type": "text",
+      "/x": 2.5,
+      "/y": 2,
+      "/draft": false,
+      "/content": "Studio",
+      "/fontSize": {
+        "approx": 0.11815388997395834,
+        "tol": 1e-9
+      },
+      "/angle": 0,
+      "/color": "#000000"
+    }
+  },
+  "move": [
+    0,
+    0
+  ],
+  "canvas": [
+    10,
+    10
+  ],
+  "report": "Canvas taken from the file's simpledraw.canvas view\n\nRepaired\n  File says OFP version 0.1, which this converter does not know; read as 0.0.1\n  1 opening whose wall does not exist, dropped\n      d2\n  1 item of a type OFP 0.0.1 does not define, read as other\n      bag-1\n\nLost\n  1 room use\n      r1\n  1 entry in the file's SimpleDraw extension ignored, because SimpleDraw could not use it\n\nChanged to fit SimpleDraw\n  1 item with no SimpleDraw type, drawn as a labelled outline\n      bag-1\n  1 staircase with no stated rise, given the level height (2.4 m)\n      s1\n  1 staircase whose top riser SimpleDraw's 3D view does not draw\n      s1\n  1 room written as a text\n      r1\n"
+}

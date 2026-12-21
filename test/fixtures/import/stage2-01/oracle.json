@@ -1,0 +1,27 @@
+{
+  "repairs": [],
+  "dropped": [],
+  "values": {
+    "p-QBEexWRZJA": {
+      "/x": -3,
+      "/y": -0.2
+    },
+    "p-SFLw1H8n3U": {
+      "/x": 3,
+      "/y": -0.2
+    },
+    "l-pTo-rrL4t0": {
+      "/start": "p-QBEexWRZJA",
+      "/end": "p-SFLw1H8n3U"
+    }
+  },
+  "move": [
+    0,
+    -0.2
+  ],
+  "canvas": [
+    8,
+    3
+  ],
+  "report": "\nRepaired\n  Nothing.\n\nLost\n  The file's metadata other than its name and description (generator)\n\nChanged to fit SimpleDraw\n  Drawing moved by (0, -0.2) to centre it on SimpleDraw's canvas\n"
+}

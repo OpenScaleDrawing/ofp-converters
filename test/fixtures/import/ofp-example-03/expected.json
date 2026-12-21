@@ -1,0 +1,410 @@
+{
+  "name": "Two-level house fragment",
+  "description": "A 5.0 m by 4.0 m hall on the ground floor and a landing above, joined by a straight stair along the west wall. Coordinates on each level are measured from that level's origin; the first floor is laid out beside the ground floor on the sheet. Each wall stores the levels whose plans show it as derived.levels, a hint for simple readers.",
+  "versionDescription": "",
+  "width": 15,
+  "height": 8,
+  "precisionZoomDifference": 1.75,
+  "units": "ft",
+  "mode": "floorplan",
+  "data": {
+    "points": [
+      {
+        "id": "p-kyKeqbcIPh",
+        "type": "point",
+        "x": -6,
+        "y": -2.3,
+        "draft": false
+      },
+      {
+        "id": "p-tnRUS3Sexc",
+        "type": "point",
+        "x": -1,
+        "y": -2.3,
+        "draft": false
+      },
+      {
+        "id": "p-Z_ZoMyyuDd",
+        "type": "point",
+        "x": -1,
+        "y": 1.7,
+        "draft": false
+      },
+      {
+        "id": "p-gzKEtn6TVu",
+        "type": "point",
+        "x": -6,
+        "y": 1.7,
+        "draft": false
+      },
+      {
+        "id": "p-q3Sy6p1CIm",
+        "type": "point",
+        "x": 1,
+        "y": -2.3,
+        "draft": false
+      },
+      {
+        "id": "p-YdDNWKRYrG",
+        "type": "point",
+        "x": 6,
+        "y": -2.3,
+        "draft": false
+      },
+      {
+        "id": "p--B7bBTkfz9",
+        "type": "point",
+        "x": 6,
+        "y": 1.7,
+        "draft": false
+      },
+      {
+        "id": "p-ZjWjJ2QIWv",
+        "type": "point",
+        "x": 1,
+        "y": 1.7,
+        "draft": false
+      },
+      {
+        "id": "p-QPCZ8QGR7H",
+        "type": "point",
+        "x": 1.925,
+        "y": -1.3,
+        "draft": false
+      },
+      {
+        "id": "p-U5xJdO30O_",
+        "type": "point",
+        "x": 1.925,
+        "y": 1.15,
+        "draft": false
+      },
+      {
+        "id": "p-4lNLbLg6js",
+        "type": "point",
+        "x": 1,
+        "y": -1.3,
+        "draft": false
+      },
+      {
+        "id": "p-ssTeMj7NK1",
+        "type": "point",
+        "x": 1,
+        "y": -1.3,
+        "draft": false
+      },
+      {
+        "id": "p-Ku3diDT1FF",
+        "type": "point",
+        "x": 1.9,
+        "y": -1.3,
+        "draft": false
+      },
+      {
+        "id": "p-0A2E4ic_p8",
+        "type": "point",
+        "x": 1.9,
+        "y": 1.15,
+        "draft": false
+      },
+      {
+        "id": "p-fTcXa3nSeV",
+        "type": "point",
+        "x": 1,
+        "y": 1.15,
+        "draft": false
+      }
+    ],
+    "lines": [
+      {
+        "id": "l-46jCkktAWr",
+        "type": "line",
+        "start": "p-ssTeMj7NK1",
+        "end": "p-Ku3diDT1FF",
+        "draft": false,
+        "lineType": "line",
+        "displayLayer": "back"
+      },
+      {
+        "id": "l-YFNOsmQP0t",
+        "type": "line",
+        "start": "p-Ku3diDT1FF",
+        "end": "p-0A2E4ic_p8",
+        "draft": false,
+        "lineType": "line",
+        "displayLayer": "back"
+      },
+      {
+        "id": "l-X6qhMH3Imn",
+        "type": "line",
+        "start": "p-0A2E4ic_p8",
+        "end": "p-fTcXa3nSeV",
+        "draft": false,
+        "lineType": "line",
+        "displayLayer": "back"
+      },
+      {
+        "id": "l-yQ3WkLzK5H",
+        "type": "line",
+        "start": "p-fTcXa3nSeV",
+        "end": "p-ssTeMj7NK1",
+        "draft": false,
+        "lineType": "line",
+        "displayLayer": "back"
+      },
+      {
+        "id": "l-m6w-tMTjzo",
+        "type": "line",
+        "start": "p-QPCZ8QGR7H",
+        "end": "p-U5xJdO30O_",
+        "draft": false,
+        "lineType": "internalWall",
+        "outsideWidth": 0.025,
+        "insideWidth": 0.025
+      },
+      {
+        "id": "l-Wilnq1csQH",
+        "type": "line",
+        "start": "p-4lNLbLg6js",
+        "end": "p-QPCZ8QGR7H",
+        "draft": false,
+        "lineType": "internalWall",
+        "outsideWidth": 0.025,
+        "insideWidth": 0.025
+      },
+      {
+        "id": "l-JcxQPAUYPw",
+        "type": "line",
+        "start": "p-q3Sy6p1CIm",
+        "end": "p-YdDNWKRYrG",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "insideWidth": 0.3
+      },
+      {
+        "id": "l-SvoI84Okzk",
+        "type": "line",
+        "start": "p-YdDNWKRYrG",
+        "end": "p--B7bBTkfz9",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "insideWidth": 0.3
+      },
+      {
+        "id": "l-66AJMhgqGb",
+        "type": "line",
+        "start": "p--B7bBTkfz9",
+        "end": "p-ZjWjJ2QIWv",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "insideWidth": 0.3
+      },
+      {
+        "id": "l-Lek4gE3Hpk",
+        "type": "line",
+        "start": "p-ZjWjJ2QIWv",
+        "end": "p-q3Sy6p1CIm",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "insideWidth": 0.3
+      },
+      {
+        "id": "l-yq_TCi74_y",
+        "type": "line",
+        "start": "p-kyKeqbcIPh",
+        "end": "p-tnRUS3Sexc",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "insideWidth": 0.3
+      },
+      {
+        "id": "l-njEok3Vs1R",
+        "type": "line",
+        "start": "p-tnRUS3Sexc",
+        "end": "p-Z_ZoMyyuDd",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "insideWidth": 0.3
+      },
+      {
+        "id": "l-5K2jlyPzfR",
+        "type": "line",
+        "start": "p-Z_ZoMyyuDd",
+        "end": "p-gzKEtn6TVu",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "insideWidth": 0.3
+      },
+      {
+        "id": "l-Tn6gJm9QTF",
+        "type": "line",
+        "start": "p-gzKEtn6TVu",
+        "end": "p-kyKeqbcIPh",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "insideWidth": 0.3
+      }
+    ],
+    "lineItems": [
+      {
+        "id": "li-Q1gfPTTnpn",
+        "type": "lineItem",
+        "itemType": "window",
+        "line": "l-66AJMhgqGb",
+        "position": 2.5,
+        "anchorPoint": "p--B7bBTkfz9",
+        "width": 1,
+        "draft": false,
+        "itemAttributes": {
+          "width": 1,
+          "offset": 0,
+          "segments": 1,
+          "base": 0.9,
+          "height": 1.1
+        }
+      },
+      {
+        "id": "li-ljqrdVzqsn",
+        "type": "lineItem",
+        "itemType": "door",
+        "line": "l-njEok3Vs1R",
+        "position": 2,
+        "anchorPoint": "p-tnRUS3Sexc",
+        "width": 1,
+        "draft": false,
+        "itemAttributes": {
+          "width": 1,
+          "hinge": "left",
+          "opening": "inward",
+          "offset": 0,
+          "doorKind": "arch",
+          "height": 2.3
+        }
+      },
+      {
+        "id": "li-2QCLclslJF",
+        "type": "lineItem",
+        "itemType": "door",
+        "line": "l-yq_TCi74_y",
+        "position": 2.5,
+        "anchorPoint": "p-kyKeqbcIPh",
+        "width": 1,
+        "draft": false,
+        "itemAttributes": {
+          "width": 1,
+          "hinge": "left",
+          "opening": "outward",
+          "offset": 0,
+          "glazed": true,
+          "height": 2.1,
+          "colors3d": {
+            "leaf": "#3b4a5a"
+          }
+        }
+      }
+    ],
+    "items": [
+      {
+        "id": "i-znnN6IViUj",
+        "type": "item",
+        "itemType": "staircase",
+        "x": -5.55,
+        "y": -0.475,
+        "angle": 0,
+        "draft": false,
+        "width": 0.9,
+        "length": 3.25,
+        "itemAttributes": {
+          "height": 2.460714285714285,
+          "treads": 13,
+          "colors3d": {
+            "treads": "#6b6f73"
+          }
+        }
+      }
+    ],
+    "texts": [
+      {
+        "id": "t-_xRtJDHv4I",
+        "type": "text",
+        "x": 4,
+        "y": -0.3,
+        "draft": false,
+        "content": "Landing",
+        "fontSize": 0.11731828962053571,
+        "angle": 0,
+        "color": "#000000"
+      },
+      {
+        "id": "t-UvhtKgzeht",
+        "type": "text",
+        "x": -3.5,
+        "y": -0.3,
+        "draft": false,
+        "content": "Hall",
+        "fontSize": 0.1210784912109375,
+        "angle": 0,
+        "color": "#000000"
+      },
+      {
+        "id": "t-27O1DlnHMm",
+        "type": "text",
+        "x": -3.5,
+        "y": 2.5,
+        "draft": false,
+        "content": "Ground floor",
+        "fontSize": 0.3,
+        "angle": 0,
+        "color": "#000000"
+      },
+      {
+        "id": "t-p5N7ZLjKpY",
+        "type": "text",
+        "x": 3.5,
+        "y": 2.5,
+        "draft": false,
+        "content": "First floor",
+        "fontSize": 0.3,
+        "angle": 0,
+        "color": "#000000"
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

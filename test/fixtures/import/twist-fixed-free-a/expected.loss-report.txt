@@ -1,0 +1,11 @@
+Canvas taken from the file's simpledraw.canvas view
+
+Repaired
+  Nothing.
+
+Lost
+  Nothing.
+
+Changed to fit SimpleDraw
+  1 wall corner where the walls run head to head or tail to tail, drawn with a notch
+      x1

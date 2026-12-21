@@ -1,0 +1,89 @@
+{
+  "repairs": [],
+  "dropped": [],
+  "values": {
+    "p-LrH5q-NujI": {
+      "/x": 5,
+      "/y": -3.5
+    },
+    "p-dk1G3_h-2S": {
+      "/x": -5,
+      "/y": -3.5
+    },
+    "p-PDM815q8y0": {
+      "/x": 5,
+      "/y": 3.5
+    },
+    "p-YlOiTcjaQe": {
+      "/x": -5,
+      "/y": 3.5
+    },
+    "l-2VPyImH8eX": {
+      "/start": "p-LrH5q-NujI",
+      "/end": "p-dk1G3_h-2S"
+    },
+    "l-5hL0K9X5UJ": {
+      "/start": "p-PDM815q8y0",
+      "/end": "p-LrH5q-NujI"
+    },
+    "l-OXJYD7mANL": {
+      "/start": "p-dk1G3_h-2S",
+      "/end": "p-YlOiTcjaQe"
+    },
+    "l-SUgz6O0p5v": {
+      "/start": "p-YlOiTcjaQe",
+      "/end": "p-PDM815q8y0"
+    },
+    "i-M9qqZwY3u4": {
+      "/itemType": "staircase",
+      "/x": 2.5,
+      "/y": 1.5
+    },
+    "i-Tfm4WfeDV0": {
+      "/itemType": "staircase",
+      "/x": -4,
+      "/y": 0
+    },
+    "i-ZCs9aQKZiu": {
+      "/itemType": "staircase",
+      "/x": -1,
+      "/y": 0
+    },
+    "i-y1qQaccQCn": {
+      "/itemType": "staircase",
+      "/x": 2,
+      "/y": -2
+    },
+    "i-UohcBwKtUm": {
+      "/itemType": "staircase",
+      "/x": {
+        "approx": 3.35,
+        "tol": 0.00005
+      },
+      "/y": -2
+    },
+    "i-EMKOSxgEon": {
+      "/itemType": "staircase",
+      "/x": {
+        "approx": 3.35,
+        "tol": 0.00005
+      },
+      "/y": -0.65
+    },
+    "t--LEVmcRgb0": {
+      "/x": 2.3,
+      "/y": -3,
+      "/content": "L stair: 2 flights + a rectangle as landing",
+      "/fontSize": 0.09615272699400436
+    }
+  },
+  "move": [
+    0,
+    0
+  ],
+  "canvas": [
+    12,
+    9
+  ],
+  "report": "Canvas taken from the file's view-drawing-area view\n\nRepaired\n  Nothing.\n\nLost\n  The view-drawing-area view's id and other properties (name)\n  The file's metadata other than its name and description (generator)\n\nChanged to fit SimpleDraw\n  4 staircases whose top riser SimpleDraw's 3D view does not draw\n      i-Tfm4WfeDV0\n      i-ZCs9aQKZiu\n      i-M9qqZwY3u4\n      i-y1qQaccQCn\n"
+}

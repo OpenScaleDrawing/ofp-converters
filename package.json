@@ -1,0 +1,48 @@
+{
+  "name": "@open-scale-drawing/ofp-converters",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Converters between OpenFloorPlan (OFP) files and other floor plan formats, starting with SimpleDraw.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OpenScaleDrawing/ofp-converters.git"
+  },
+  "bugs": {
+    "url": "https://github.com/OpenScaleDrawing/ofp-converters/issues"
+  },
+  "homepage": "https://github.com/OpenScaleDrawing/ofp-converters#readme",
+  "bin": {
+    "ofp-convert": "dist/cli/main.js"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "npm run build",
+    "test": "node test/run.ts",
+    "test:slow": "node test/run.ts --slow",
+    "gate": "node test/gate.ts",
+    "test:core": "node test/gate.ts --through 15",
+    "scope": "node tools/scope-from-kinds.ts",
+    "manifest": "node tools/manifest.ts",
+    "write-outputs": "node tools/write-outputs.ts",
+    "gen:types": "node tools/gen-types.ts",
+    "prepare": "node packages/svg-renderer/tools/build-all.mjs",
+    "preview": "node tools/preview.ts",
+    "freeze": "node tools/freeze.ts"
+  },
+  "devDependencies": {
+    "@open-scale-drawing/plan-geometry": "file:packages/plan-geometry",
+    "@open-scale-drawing/svg-renderer": "file:packages/svg-renderer",
+    "@types/node": "^22",
+    "json-schema-to-typescript": "^15.0.4",
+    "typescript": "^5.9"
+  },
+  "dependencies": {
+    "openfloorplan-spec": "git+https://github.com/OpenScaleDrawing/OpenFloorPlan.git#3926ec80d669bcca6c58cf85aa697c2566f03022"
+  }
+}

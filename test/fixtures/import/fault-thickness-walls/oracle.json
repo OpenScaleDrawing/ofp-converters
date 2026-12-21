@@ -1,0 +1,38 @@
+{
+  "repairs": [
+    "4 walls missing a required property, or with one of the wrong type, dropped",
+    "1 opening whose wall does not exist, dropped"
+  ],
+  "dropped": [
+    {
+      "id": "w1",
+      "reason": "missing a required property (leftWidth, rightWidth)"
+    },
+    {
+      "id": "w2",
+      "reason": "missing a required property (leftWidth, rightWidth)"
+    },
+    {
+      "id": "w3",
+      "reason": "missing a required property (leftWidth, rightWidth)"
+    },
+    {
+      "id": "w4",
+      "reason": "missing a required property (leftWidth, rightWidth)"
+    },
+    {
+      "id": "d1",
+      "reason": "its wall does not exist"
+    }
+  ],
+  "values": {},
+  "move": [
+    0,
+    0
+  ],
+  "canvas": [
+    10,
+    10
+  ],
+  "report": "\nRepaired\n  4 walls missing a required property, or with one of the wrong type, dropped\n      w1\n      w2\n      w3\n      w4\n  1 opening whose wall does not exist, dropped\n      d1\n\nLost\n  Nothing.\n\nChanged to fit SimpleDraw\n  Nothing.\n"
+}
