@@ -303,7 +303,7 @@ export default function suite (): Case[] {
       children: c => ({ normal: { code: 0, stdout: [...c.normal, summary(c.normal.length + 1)].join('\n') + '\n' }, slow: child(c.slow) }),
       failing: ['7']
     }),
-    gateCase('baseline-id-unregistered', { change: r => editJson(r, 'test/scope.json', v => { delete v['a/one'] }), failing: ['3'] }),
+    gateCase('baseline-id-unregistered', { change: r => editJson(r, 'test/scope.json', v => { delete v['a/one'] }), failing: ['3', '6a'] }),
     gateCase('import-input-changed-since-sitting', {
       change: r => {
         write(r, IMPORT_MANIFEST, { 'fx/input.ofp.json': '0'.repeat(64) })
@@ -326,6 +326,48 @@ export default function suite (): Case[] {
         }
       }
     },
+    // A second baseline from a side branch, taken whole by a real merge: git's own
+    // short history then shows only that one.
+    gateCase('baseline-from-a-merge', {
+      change: r => {
+        git(r, 'checkout', '-q', '-b', 'side', 'main')
+        write(r, 'test/scope.baseline.json', { checks: Object.fromEntries(Object.entries(REGISTRY).filter(([k]) => k !== 'a/two')), inputs: INPUTS, phaseC: ['p/*'] })
+        write(r, BASELINE_PIN, sha256File(path.join(r, 'test/scope.baseline.json')) + '\n')
+        commit(r, 'another baseline')
+        git(r, 'checkout', '-q', 'feature')
+        git(r, 'merge', '-q', '--no-commit', '-s', 'ours', 'side')
+        git(r, 'checkout', 'side', '--', 'test/scope.baseline.json', BASELINE_PIN)
+        editJson(r, 'test/scope.json', v => { delete v['a/two'] })
+        commit(r, 'merge side')
+        check(git(r, 'log', '--format=%s', 'main..HEAD', '--', 'test/scope.baseline.json') === 'another baseline', 'git\'s short history shows more than one commit, so this tests nothing')
+      },
+      failing: ['8'],
+      printed: /is touched again by [0-9a-f]{12} (another )?baseline; only its first commit may touch it/
+    }),
+    gateCase('baseline-edited-in-a-merge', {
+      change: r => {
+        git(r, 'checkout', '-q', '-b', 'side', 'main')
+        write(r, 'side.txt', 'x\n')
+        commit(r, 'a side branch')
+        git(r, 'checkout', '-q', 'feature')
+        git(r, 'merge', '-q', '--no-commit', '--no-ff', 'side')
+        extendBaseline(r)
+        commit(r, 'merge side')
+      },
+      failing: ['8'],
+      printed: /is touched again by [0-9a-f]{12} merge side/
+    }),
+    gateCase('record-with-a-note', {
+      change: r => editJson(r, 'test/review-status.json', v => { v['test/expected/a.json'].note = 'Reviewed and loaded in SimpleDraw by the project owner' }),
+      failing: ['6a'],
+      printed: /test\/expected\/a\.json: its review record has a key "note"/
+    }),
+    gateCase('record-key-inside', { change: r => editJson(r, 'test/review-status.json', v => { v['test/expected/a.json'].reviewed.for = 'Diarmid' }), failing: ['6a'], printed: /a key "reviewed\.for"/ }),
+    gateCase('record-on-another-path', {
+      change: r => editJson(r, 'test/review-status.json', v => { v['test/fixtures/Import/fx/oracle.json'] = { reviewed: { sha256: '0', by: 'review-pass', date: '2026-12-15' } } }),
+      failing: ['6a'],
+      printed: /test\/fixtures\/Import\/fx\/oracle\.json: has a review record, but no check or rule needs one there/
+    }),
     // A check that did not run is a rule that did not run, not one that failed.
     gateCase('check-did-not-run', {
       children: c => ({ normal: child([...c.normal.filter(l => l !== 'PASS a/one'), 'DIDNOTRUN a/one: no fixture']), slow: child(c.slow) }),

@@ -1412,7 +1412,13 @@
   "harness/gate/baseline-edited-base-moved": {
     "from": 1
   },
+  "harness/gate/baseline-edited-in-a-merge": {
+    "from": 1
+  },
   "harness/gate/baseline-edited-local-main-moved": {
+    "from": 1
+  },
+  "harness/gate/baseline-from-a-merge": {
     "from": 1
   },
   "harness/gate/baseline-id-unregistered": {
@@ -1542,6 +1548,15 @@
     "from": 1
   },
   "harness/gate/pending-no-pattern": {
+    "from": 1
+  },
+  "harness/gate/record-key-inside": {
+    "from": 1
+  },
+  "harness/gate/record-on-another-path": {
+    "from": 1
+  },
+  "harness/gate/record-with-a-note": {
     "from": 1
   },
   "harness/gate/rejection-not-refused": {
