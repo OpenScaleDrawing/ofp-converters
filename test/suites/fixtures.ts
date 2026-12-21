@@ -8,7 +8,7 @@ import { ofpKinds, simpledrawKinds, type ClassifiedElement } from '../../src/sim
 import { SAMPLES_DIR, STAGE2_DIR, loadKindSteps } from '../../tools/scope-from-kinds.ts'
 import { coreValueProblems } from '../lib/core-values.ts'
 import { againstOracle } from './arrange.ts'
-import { importOfp } from '../../src/simpledraw/import/index.ts'
+import { importOfp, type ImportResult } from '../../src/simpledraw/import/index.ts'
 import { OracleFormError, holds, readOracleValue } from '../lib/oracle-values.ts'
 import { isJsonObject, type Json, type JsonObject } from '../../src/util/json.ts'
 
@@ -130,7 +130,7 @@ export default function suite (s: SuiteContext): Case[] {
           check(!ok || n === 1, `${what}: counted ${n}`)
           c.count(1)
         }
-        for (const bad of [el({ '/name': { absent: false } }), el({ '/name': { absent: true, tol: 1 } }), el({ '/name': { approx: 1 } }), { files: {} }, { file: [] }, { elements: [] }] as JsonObject[]) {
+        for (const bad of [el({ '/name': { absent: false } }), el({ '/name': { absent: true, tol: 1 } }), el({ '/name': { approx: 1 } }), { files: {} }, { file: [] }, { elements: [] }, {}, { elements: {} }, { file: {} }, el({}), el({ '/nmae': { absent: true } }), { file: { '/metadata/northAngel': { absent: true } } }] as JsonObject[]) {
           let refused = false
           try { coreValueProblems(ofp, bad) } catch (e) { refused = e instanceof OracleFormError }
           check(refused, `${JSON.stringify(bad)} was read`)
@@ -141,6 +141,25 @@ export default function suite (s: SuiteContext): Case[] {
         check(absent('/primaryLengthOffset').length === 0, `an import with no such property: ${JSON.stringify(absent('/primaryLengthOffset'))}`)
         check(absent('/lineType').length === 1, 'an import oracle\'s absent form held for a property that is there')
         c.count(2)
+        // An oracle that would hold for any import is a problem; one listed as having
+        // no values is not, unless the import made something.
+        const none = importOfp({ openfloorplan: '0.0.1' })
+        const empty: [string, JsonObject, ImportResult, boolean, boolean][] = [
+          ['no values', {}, r, false, false],
+          ['empty values', { values: {} }, r, false, false],
+          ['an element with no pointers', { values: { 'l-AbsentWall': {} } }, r, false, false],
+          ['a misspelt key', { vaules: {}, values: { 'l-AbsentWall': { '/lineType': 'internalWall' } } }, r, false, false],
+          ['a misspelt pointer, absent', { values: { 'l-AbsentWall': { '/lineTpye': { absent: true } } } }, r, false, false],
+          ['listed as having none', {}, none, true, true],
+          ['listed as having none, and the import made some', {}, r, true, false],
+          ['listed as having none, and stating some', { values: { x: { '/x': 1 } } }, none, true, false],
+          ['a value stated', { values: { 'l-AbsentWall': { '/type': 'line' } } }, r, false, true]
+        ]
+        for (const [what, oracle, result, noValues, ok] of empty) {
+          const problems = againstOracle(oracle, result, [], noValues)
+          check((problems.length === 0) === ok, `${what}: ${JSON.stringify(problems)}`)
+          c.count(1)
+        }
       }
     },
     {

@@ -444,7 +444,7 @@
   },
   "fixtures/core-values/forms": {
     "from": 1,
-    "min": 23
+    "min": 38
   },
   "fixtures/import/oracle-values": {
     "from": 11,

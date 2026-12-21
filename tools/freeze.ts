@@ -29,6 +29,7 @@ import { parseArgs } from 'node:util'
 import { fileURLToPath } from 'node:url'
 import { makeCaseContext } from '../test/lib/case.ts'
 import { IMPORT_FIXTURES } from '../test/lib/fixture-ids.ts'
+import { NO_VALUES } from '../test/lib/oracle-form.ts'
 import { loadBuildStep, loadRegistry } from '../test/lib/registry.ts'
 import { againstOracle, landingLater, reportBody, type Oracle } from '../test/suites/arrange.ts'
 import { fixtureInput, fixtureNames } from '../test/suites/import-repairs.ts'
@@ -52,7 +53,7 @@ export function judge (root: string, id: string, importer: typeof importOfp = im
   const later = landingLater(c, s, id)
   if (later.length > 0) return { id, outcome: 'skip', reason: `its oracle describes ${later.length} element${later.length === 1 ? '' : 's'} of kinds this build does not convert yet` }
   const r = importer(fixtureInput(c, root, id), { names: fixtureNames(root, id) })
-  const problems = againstOracle(oracle, r, later)
+  const problems = againstOracle(oracle, r, later, Object.hasOwn(NO_VALUES, id))
   if (r.ok) {
     if (r.notes.problems.length > 0) problems.push(`OFP's checks still find ${JSON.stringify(r.notes.problems)}`)
     const load = loadCheckProblems(r.simpledraw)
