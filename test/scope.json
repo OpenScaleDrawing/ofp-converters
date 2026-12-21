@@ -153,18 +153,6 @@
     "from": 13,
     "suite": "slow"
   },
-  "best-effort/default-refuses": {
-    "from": 15
-  },
-  "best-effort/every-sample": {
-    "from": 15
-  },
-  "best-effort/include-by-id": {
-    "from": 15
-  },
-  "best-effort/joins-dropped": {
-    "from": 15
-  },
   "best-effort/joins-kept": {
     "from": 15
   },
@@ -172,9 +160,6 @@
     "from": 15
   },
   "best-effort/one-line-per-id": {
-    "from": 15
-  },
-  "best-effort/round-trip": {
     "from": 15
   },
   "browser/no-zip-code": {
@@ -6254,9 +6239,6 @@
     "from": 10
   },
   "stairs/no-core-form": {
-    "from": 10
-  },
-  "stairs/not-converted-yet": {
     "from": 10
   },
   "stairs/one-riser-converted-or-named": {

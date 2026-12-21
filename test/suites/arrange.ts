@@ -1201,24 +1201,26 @@ function others (): Case[] {
       }
     },
     {
-      // LANDS_LATER leaves the move out, since an element a later build converts
-      // widens the bounds the oracle centres. An oracle whose move is 8 m off the
-      // import's in each axis, with a wall's point stated where that move puts it,
-      // agrees once the staircase with a winder (converted later) is left out; with nothing left out,
-      // the move differs.
+      // Nothing is converted by a later build now, so the compare leaves nothing out: an
+      // oracle whose move is 8 m off the import's in each axis, with a wall's point stated
+      // where that move puts it, is caught, and one with the import's own move agrees. The
+      // far staircase with a winder converts, and widens the bounds the move centres.
       id: 'arrange/lands-later-move',
       run (c) {
         const r = importOfp(box({ walls: [wall('w-a', [0, 0], [4, 0])], stairs: [{ id: 'g-far', segments: [{ type: 'flight', length: 1, risers: 4 }, { type: 'winder', turn: 'left', risers: 3 }, { type: 'flight', length: 1, risers: 4 }], start: [20, 20], direction: 0, width: 1, rise: 2.4 }] }))
         if (!r.ok) fail(`the import failed: ${r.reason}`)
+        check(r.notes.notConverted.length === 0, `not converted: ${show(r.notes.notConverted)}`)
         const [mx, my] = r.notes.canvas.move
-        const move: [number, number] = [mx - 8, my - 8]
         const p = [...elementsOf(r.simpledraw).values()].find(e => e.type === 'point')!
-        const report = reportBody(r.reportText).split('\n').map(l => (MOVE_LINE.test(l) ? `  Drawing moved by (${move[0]}, ${move[1]}) to centre it on SimpleDraw's canvas` : l)).join('\n')
-        const oracle: Oracle = { move, values: { [p.id as string]: { '/x': (p.x as number) - 8, '/y': (p.y as number) - 8 } }, report }
-        const left = againstOracle(oracle, r, ['g-far'])
-        check(left.length === 0, `with the staircase left out: ${left.join('; ')}`)
-        const whole = againstOracle(oracle, r, [])
-        check(whole.some(x => x.startsWith('move ')), `with nothing left out, no move problem: ${whole.join('; ')}`)
+        const oracleAt = (dx: number): Oracle => {
+          const report = reportBody(r.reportText).split('\n').map(l => (MOVE_LINE.test(l) ? `  Drawing moved by (${mx - dx}, ${my - dx}) to centre it on SimpleDraw's canvas` : l)).join('\n')
+          const typed = Object.fromEntries([...elementsOf(r.simpledraw).values()].map(e => [e.id as string, { '/type': e.type as string }]))
+          return { move: [mx - dx, my - dx], values: { ...typed, [p.id as string]: { '/x': (p.x as number) - dx, '/y': (p.y as number) - dx } }, report }
+        }
+        const right = againstOracle(oracleAt(0), r, [])
+        check(right.length === 0, `with the import's own move: ${right.join('; ')}`)
+        const off = againstOracle(oracleAt(8), r, [])
+        check(off.some(x => x.startsWith('move ')), `with a move 8 m off, no move problem: ${off.join('; ')}`)
         c.count(2)
       }
     },

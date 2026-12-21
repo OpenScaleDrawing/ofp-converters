@@ -99,6 +99,38 @@ const RUN = ['i-1UVTBatkkT', 'i-obzs4OtmEf', 'i-nrettIe8M5', 'i-rJMPmYBWLV', 'i-
 export default function suite (s: SuiteContext): Case[] {
   return [
     {
+      // A dimension of a separator, among walls with dimensions of their own and a wall
+      // sharing a separator's id, which a reference finds first: it is a plain line along
+      // the separator, from its start to its end whatever edge it names, showing its length
+      // at minus its offset, and named in the report; else, at least named.
+      id: 'dimensions/separator-converted-or-named',
+      run (c) {
+        const doc = ofpFile(
+          [{ id: 'wall-a', start: [0, 0], end: [6, 0], leftWidth: 0.1, rightWidth: 0.1 }, { id: 'shared', start: [0, 4], end: [6, 4], leftWidth: 0.1, rightWidth: 0.1 }],
+          [
+            { id: 'dim-wall', of: { element: 'wall-a', edge: 'left' }, offset: 0.3 },
+            { id: 'dim-across', of: { element: 'sep-across' }, offset: 0.4 },
+            { id: 'dim-slanting', of: { element: 'sep-slanting', edge: 'left' } },
+            { id: 'dim-shared', of: { element: 'shared', edge: 'right' }, offset: -0.2 }
+          ])
+        doc.separators = [{ id: 'sep-across', start: [0, 2], end: [6, 2] }, { id: 'sep-slanting', start: [1, 1], end: [4, 3] }, { id: 'shared', start: [0, 3], end: [2, 3] }]
+        const back = importing(doc, 'dimensions of separators')
+        const sd = back.simpledraw
+        const free = new Set(back.notes.lines.filter(l => l.key === 'dimension-free').map(l => l.id))
+        const points = new Map(list(sd.data as JsonObject, 'points').map(p => [p.id, [p.x, p.y]]))
+        const shown = list(sd.data as JsonObject, 'lines').filter(l => l.showPrimaryLength === 'always' && l.lineType === 'line')
+        const along = (from: number[], to: number[]): JsonObject | undefined => shown.find(l => show(points.get(l.start as string)) === show(from) && show(points.get(l.end as string)) === show(to))
+        for (const [id, from, to, offset] of [['dim-across', [0, 2], [6, 2], -0.4], ['dim-slanting', [1, 1], [4, 3], 0]] as [string, number[], number[], number][]) {
+          const line = along(from, to)
+          check(line !== undefined && line.primaryLengthOffset === offset, `${id}: no line from ${show(from)} to ${show(to)} at ${offset}: ${show(shown)}`)
+          check(free.has(id), `${id}: not named in the report`)
+          c.count(1)
+        }
+        check(!free.has('dim-shared') && !free.has('dim-wall'), `a wall's dimension written as a line: ${show([...free])}`)
+        check(back.notes.notConverted.length === 0, `not converted: ${show(back.notes.notConverted)}`)
+      }
+    },
+    {
       // l-zGSw2PT_qV's older measurement field gives one dimension of its right
       // (inside) face, 0.2 m below it, between the ends the T-junctions give that
       // face; its residue carries the track's fields; both its ends are Ts, so the

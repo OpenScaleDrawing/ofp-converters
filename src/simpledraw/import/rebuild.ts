@@ -348,7 +348,21 @@ function settleGroups (sources: readonly Source[]): string[] {
 export const NO_WORKTOP_KEY = '#worktop'
 
 // The risers of a staircase's flights.
-const flightRisers = (stair: JsonObject): number => (stair.segments as Json[]).filter(isJsonObject).reduce((n, g) => n + (g.type === 'flight' ? (g.risers as number) : 0), 0)
+// The risers of a staircase's parts would cover all its flights' of two risers or more,
+// and its winders', with nothing left out.
+const partRisers = (stair: JsonObject): number => (stair.segments as Json[]).filter(isJsonObject)
+  .reduce((n, g) => n + ((g.type === 'flight' && (g.risers as number) >= 2) || g.type === 'winder' ? (g.risers as number) : 0), 0)
+
+// What a staircase's segments lose in SimpleDraw's parts, by report key: a flight of one
+// riser, a landing that turns by other than 90°, a winder's tapered steps.
+function stairSegmentLines (stair: JsonObject): string[] {
+  const segments = (stair.segments as Json[]).filter(isJsonObject)
+  return [
+    ...(segments.some(g => g.type === 'flight' && (g.risers as number) < 2) ? ['stair-one-riser'] : []),
+    ...(segments.some(g => g.type === 'landing' && g.turn !== undefined && g.turn !== 'none' && typeof g.angle === 'number' && g.angle !== 90) ? ['stair-landing-angle'] : []),
+    ...(segments.some(g => g.type === 'winder') ? ['stair-winder'] : [])
+  ]
+}
 
 const stairsOf = (doc: JsonObject): JsonObject[] => (Array.isArray(doc.stairs) ? doc.stairs : []).filter(isJsonObject)
 
@@ -1175,7 +1189,7 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
     } else if (s.list === 'stairs') {
       // Each part the staircase gives back, the first under the staircase's id, the
       // later ones under its residue's names or new ids.
-      const parts = stairParts(s.el, options.stairPattern)!
+      const parts = stairParts(s.el, options.stairPattern)
       const all = risersOf(s.el)
       const rise = typeof s.el.rise === 'number' ? s.el.rise : 0
       const colour = isJsonObject(s.el.treadFinish) ? ofpColour(s.el.treadFinish.color) : undefined
@@ -1184,7 +1198,8 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
       if (parts.some(p => p.treads > MAX_TREADS)) treadsClamped.push({ list: s.list, index: s.index, id: s.id })
       // A flight with no landing one going after it is a part of one riser fewer: its
       // top riser, at the flight's top edge, SimpleDraw's 3D view does not draw.
-      if (foreign(s) && parts.reduce((n, p) => n + p.rises, 0) < flightRisers(s.el)) lines.push({ key: 'stair-top-riser', ...placeOf(s) })
+      if (foreign(s) && parts.reduce((n, p) => n + p.rises, 0) < partRisers(s.el)) lines.push({ key: 'stair-top-riser', ...placeOf(s) })
+      for (const key of stairSegmentLines(s.el)) lines.push({ key, ...placeOf(s) })
       parts.forEach((p, k) => {
         const name = k === 0 ? undefined : s.names?.[k - 1]
         const partId = k === 0
@@ -1316,11 +1331,13 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
   // sets that track on the line of the first wall with its id. SimpleDraw shows one
   // length per track, so each later one is written as a plain line along the edge
   // it measures, as OFP joins that wall, showing its length: reported, and its
-  // residue, which would set the track, not applied.
+  // residue, which would set the track, not applied. A separator has no tracks: one of
+  // it is such a line from its start to its end, whatever edge it names.
   const tracks = new Set<string>()
   const offTrack = new Set<Source>()
   const setsTrack = new Map<Source, { line: string, edge: Edge }>()
   let joined: Map<string, JoinedWall> | undefined
+  let inDocById: ElementsById | undefined
   // A dimension written as a plain line showing its length.
   const asLine = (s: Source, ends: readonly [Vec, Vec], names: readonly [string, string], from: readonly [string, string]): Discarded => {
     const lineId = ids.own(s.id, 'l', s.by, s.id)
@@ -1351,7 +1368,13 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
       continue
     }
     const of = s.el.of
-    const host = hosts.get(of.element as string)!
+    const host = hosts.get(of.element as string)
+    if (host === undefined) {
+      inDocById ??= elementsById(read.doc)
+      const separator = inDocById.inList('separators', of.element)!.el
+      asLine(s, [separator.start as [number, number], separator.end as [number, number]], ['from', 'to'], ['of', 'of'])
+      continue
+    }
     const edge = (isString(of.edge) ? of.edge : 'reference') as Edge
     const track = `${of.element as string}\u0000${trackOf(edge, widthOf(host.wall.leftWidth), widthOf(host.wall.rightWidth))}`
     if (!tracks.has(track)) {

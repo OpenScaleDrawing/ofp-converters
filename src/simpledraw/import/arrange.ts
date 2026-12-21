@@ -765,8 +765,7 @@ function drawnPoints (doc: JsonObject, list: string, el: JsonObject): Vec[] {
       return [[c[0] + off[0], c[1] + off[1]]]
     }
     case 'stairs': {
-      const parts = stairParts(el)
-      return parts === undefined ? [] : parts.flatMap(p => rect(p.centre, along(p.d), p.w, p.l))
+      return stairParts(el).flatMap(p => rect(p.centre, along(p.d), p.w, p.l))
     }
     default: return []
   }

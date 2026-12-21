@@ -1,0 +1,143 @@
+{
+  "name": "Dimensions of separators",
+  "description": "",
+  "versionDescription": "",
+  "width": 10,
+  "height": 8,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "floorplan",
+  "data": {
+    "points": [
+      {
+        "id": "p-SPl8QEhpM7",
+        "type": "point",
+        "x": -3,
+        "y": 1,
+        "draft": false
+      },
+      {
+        "id": "p-T9W5wYfxpy",
+        "type": "point",
+        "x": 1,
+        "y": 1,
+        "draft": false
+      },
+      {
+        "id": "p-uqYk6_3JPo",
+        "type": "point",
+        "x": -3,
+        "y": -2,
+        "draft": false
+      },
+      {
+        "id": "p-D7dzZqNcn2",
+        "type": "point",
+        "x": 0,
+        "y": -1,
+        "draft": false
+      },
+      {
+        "id": "p-UGyYIAmoDP",
+        "type": "point",
+        "x": -3,
+        "y": 1,
+        "draft": false
+      },
+      {
+        "id": "p-0efeFCmWYd",
+        "type": "point",
+        "x": 1,
+        "y": 1,
+        "draft": false
+      },
+      {
+        "id": "p-mEWqxwBFPS",
+        "type": "point",
+        "x": -3,
+        "y": -2,
+        "draft": false
+      },
+      {
+        "id": "p-eidJSB6C5k",
+        "type": "point",
+        "x": 0,
+        "y": -1,
+        "draft": false
+      }
+    ],
+    "lines": [
+      {
+        "id": "l-XHHNpaM6R_",
+        "type": "line",
+        "start": "p-SPl8QEhpM7",
+        "end": "p-T9W5wYfxpy",
+        "draft": false,
+        "lineType": "line",
+        "strokeStyle": "dashed",
+        "displayLayer": "back"
+      },
+      {
+        "id": "l-kS5vhUIqBm",
+        "type": "line",
+        "start": "p-uqYk6_3JPo",
+        "end": "p-D7dzZqNcn2",
+        "draft": false,
+        "lineType": "line",
+        "strokeStyle": "dashed",
+        "displayLayer": "back"
+      },
+      {
+        "id": "l-0zUIYkBvlK",
+        "type": "line",
+        "start": "p-UGyYIAmoDP",
+        "end": "p-0efeFCmWYd",
+        "draft": false,
+        "lineType": "line",
+        "displayLayer": "front",
+        "showPrimaryLength": "always",
+        "primaryLengthOffset": -0.4
+      },
+      {
+        "id": "l-7a3D8h7e4D",
+        "type": "line",
+        "start": "p-mEWqxwBFPS",
+        "end": "p-eidJSB6C5k",
+        "draft": false,
+        "lineType": "line",
+        "displayLayer": "front",
+        "showPrimaryLength": "always",
+        "primaryLengthOffset": 0
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

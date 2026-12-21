@@ -7,7 +7,6 @@
 import { validateElement } from '../ofp/checks.ts'
 import { isJsonObject, type Json, type JsonObject } from '../util/json.ts'
 import { ofpKinds, simpledrawKinds } from './kinds.ts'
-import { stairParts } from './sections/stairs.ts'
 import { isZeroLength } from './sections/walls.ts'
 
 export const LANDED_SIMPLEDRAW: ReadonlySet<string> = new Set(['point', 'wall', 'text', 'opening-on-zero-length-wall', 'door', 'window', 'item', 'text-attached', 'text-reference', 'staircase', 'wall-dimension', 'line', 'line-dimension', 'opening-on-line', 'curve', 'shape', 'compass', 'scale-bar', 'electrical', 'image', 'legacy-ellipse', 'wall-intervals', 'line-intervals', 'item-measurements'])
@@ -30,14 +29,13 @@ const isPoint = (v: Json | undefined): v is [number, number] =>
   Array.isArray(v) && v.length === 2 && v.every(x => typeof x === 'number')
 
 // Why an element of a landed kind is not converted yet: the repairs that make an
-// invalid element valid, the rule for a wall of no length, the placing of an item
-// hosted on a wall, and the report's lines for what a staircase loses, come later in the build.
-// Until then such an element is listed with those of kinds not converted.
+// invalid element valid, the rule for a wall of no length and the placing of an item
+// hosted on a wall come later in the build. Until then such an element is listed with
+// those of kinds not converted.
 function notYet (list: string, el: Json): boolean {
   if (validateElement(list, arrangedOpening(list, el)).length > 0) return true
   if (list === 'walls' && isJsonObject(el) && isPoint(el.start) && isPoint(el.end)) return isZeroLength(el.start, el.end)
   if (list === 'items' && isJsonObject(el)) return !isPoint(el.position)
-  if (list === 'stairs' && isJsonObject(el)) return !stairConvertsNow(el)
   return false
 }
 
@@ -49,15 +47,6 @@ function notYet (list: string, el: Json): boolean {
 function arrangedOpening (list: string, el: Json): Json {
   if (list !== 'openings' || !isJsonObject(el) || typeof el.position !== 'number' || el.position >= 0) return el
   return { ...el, position: 0 }
-}
-
-// A staircase this build converts: one whose every segment gives back a part (a
-// flight, with or without the landing one going after it, a straight landing, a
-// 90° turn), and, if it starts on another staircase's landing, a landing of one
-// this build converts. Its levels, its rise and its finishes are the import's to
-// arrange and report.
-function stairConvertsNow (stair: JsonObject): boolean {
-  return stairParts(stair) !== undefined
 }
 
 // The order OFP's reader takes lists in to find the first of two elements, levels
@@ -177,10 +166,13 @@ export function unlandedOfpElements (doc: unknown): OfpElementRef[] {
     const wall = ((doc as Record<string, Json[]>).openings[o.index] as Record<string, Json>).wall
     if (typeof wall !== 'string' || walls.get(wall) !== true) out.push(o)
   }
-  // A dimension converts only on a wall that is, the first wall with its id.
+  // A dimension converts only on a wall that is, the first wall with its id, or on a
+  // separator, where no wall has its id.
+  const separators = new Set(((doc as Record<string, Json[]>).separators ?? []).filter(isJsonObject).map(s => s.id))
   for (const d of dimensions) {
     const of = ((doc as Record<string, Json[]>).dimensions[d.index] as JsonObject).of as JsonObject
-    if (walls.get(of.element as string) !== true) out.push(d)
+    const on = of.element as string
+    if (walls.has(on) ? walls.get(on) !== true : !separators.has(on)) out.push(d)
   }
   // A staircase that starts on another's landing converts only when the other is
   // the first staircase with its id, converts, and has a landing at that segment,

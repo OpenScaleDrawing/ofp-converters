@@ -683,31 +683,16 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
-      // What a staircase loses that the report has no line for yet: listed as not
-      // converted. A winder; a turn of 45°; a flight of one riser; levels; a
-      // structure finish; a tread finish with a material; risers with no stated
-      // rise; a start on a missing staircase, on a flight, or in a loop. A flight with
-      // no landing one going after it converts, its top riser reported.
-      id: 'stairs/not-converted-yet',
+      // Levels, finishes and a missing rise: each staircase converts, with the line for
+      // what it loses. A start on a missing staircase, on a flight, or in a loop is
+      // repaired and reported. A flight with no landing one going after it converts, its
+      // top riser reported.
+      id: 'stairs/repaired-starts',
       run (c) {
         const flight = (extra: JsonObject = {}, segments?: JsonObject[]): JsonObject => ({
           id: 'stair-1', start: [0, 0], direction: 0, width: 1, rise: 2.4,
           segments: segments ?? [{ type: 'flight', risers: 12, length: 2.75 }, { type: 'landing', length: 0.25 }], ...extra
         })
-        const cases: [string, JsonObject[]][] = [
-          ['a winder', [flight({}, [{ type: 'winder', turn: 'left', risers: 3 }])]],
-          ['a 45° turn', [flight({}, [{ type: 'flight', risers: 12, length: 2.75 }, { type: 'landing', length: 0.25 }, { type: 'landing', turn: 'left', angle: 45 }])]],
-          ['a flight of one riser', [flight({}, [{ type: 'flight', risers: 1, length: 0.3 }])]]
-        ]
-        for (const [what, stairs] of cases) {
-          const doc = ofpFile(stairs.map(st => JSON.parse(JSON.stringify(st)) as JsonObject))
-          doc.levels = [{ id: 'ground' }, { id: 'first', elevation: 2.7 }]
-          const back = importing(doc, what)
-          const listed = back.notes.notConverted.filter(n => n.list === 'stairs').map(n => n.id)
-          const want = stairs.map(st => st.id as string)
-          check(show(listed) === show(want), `${what}: listed ${show(listed)}, expected ${show(want)}`)
-          c.count(1)
-        }
         // Levels, finishes and a missing rise no longer hold a staircase back: each
         // converts, with the line for what it loses. Its rise is its `to` level's
         // elevation less its starting height (2.7 m here), else its `rise`, else its
@@ -759,6 +744,51 @@ export default function suite (s: SuiteContext): Case[] {
         c.count(1)
       }
     },
+    ...(['winder', 'other-turn', 'one-riser'] as const).map((which): Case => ({
+      // Segments SimpleDraw has no part for, among walls, a sofa, a label on the staircase
+      // and another staircase that starts on its landing: each staircase is either
+      // converted to its parts or named in the report, and here both, under its own line.
+      // A winder is a part of its risers on the rectangle round its turn; a landing that
+      // turns by other than 90° a flat part on that rectangle; a flight of one riser no
+      // part at all. The label on one left with no part is listed.
+      id: `stairs/${which}-converted-or-named`,
+      run (c) {
+        const cases: Record<typeof which, [string, JsonObject[], number, string][]> = {
+          winder: [
+            ['a right winder after a flight', [{ type: 'flight', risers: 4, length: 0.9 }, { type: 'winder', turn: 'right', risers: 3 }, { type: 'flight', risers: 5, length: 1.2 }, { type: 'landing', length: 0.3 }], 3, 'stair-winder'],
+            ['a left winder of 60° first', [{ type: 'winder', turn: 'left', angle: 60, risers: 2 }, { type: 'flight', risers: 6, length: 1.5 }], 2, 'stair-winder']
+          ],
+          'other-turn': [
+            ['a left landing of 45°', [{ type: 'flight', risers: 6, length: 1.5 }, { type: 'landing', turn: 'left', angle: 45 }, { type: 'flight', risers: 6, length: 1.5 }], 3, 'stair-landing-angle'],
+            ['a right landing of 30° first', [{ type: 'landing', turn: 'right', angle: 30 }, { type: 'flight', risers: 6, length: 1.5 }, { type: 'landing', length: 0.3 }], 2, 'stair-landing-angle']
+          ],
+          'one-riser': [
+            ['a step up to a landing', [{ type: 'flight', risers: 1, length: 0.3 }, { type: 'landing', length: 1 }, { type: 'flight', risers: 6, length: 1.5 }], 2, 'stair-one-riser'],
+            ['one step and nothing else', [{ type: 'flight', risers: 1, length: 0.3 }], 0, 'stair-one-riser']
+          ]
+        }
+        for (const [what, segments, parts, key] of cases[which]) {
+          const landing = segments.findIndex(g => g.type === 'landing' && (g.turn === undefined || g.turn === 'none'))
+          const doc = ofpFile([
+            { id: 'stair-odd', start: [0, 0], direction: 0, width: 1, rise: 2.4, segments },
+            ...(landing >= 0 ? [{ id: 'stair-on', from: { stair: 'stair-odd', segment: landing }, start: [5, 5], direction: 90, width: 0.9, rise: 0.6, segments: [{ type: 'flight', risers: 3, length: 0.6 }] }] : [])
+          ])
+          doc.walls = [{ id: 'wall-a', start: [-3, -1], end: [3, -1], leftWidth: 0.1, rightWidth: 0.1 }]
+          doc.items = [{ id: 'sofa', type: 'sofa', position: [-2, 3], width: 2, depth: 0.9 }]
+          doc.labels = [{ id: 'label-on-stair', text: 'Up', size: 0.2, attachment: { element: 'stair-odd', offset: [0.5, 0] } }]
+          const back = importing(doc, what)
+          const items = ((back.simpledraw.data as JsonObject).items ?? []) as JsonObject[]
+          const own = items.filter(it => it.itemType === 'staircase').length - (landing >= 0 ? 1 : 0)
+          const named = back.notes.lines.filter(l => l.list === 'stairs' && l.id === 'stair-odd').map(l => l.key)
+          check(own === parts, `${what}: ${own} parts, not ${parts}`)
+          check(named.includes(key), `${what}: the staircase is listed under ${show(named)}, not ${key}`)
+          const label = back.notes.lines.filter(l => l.id === 'label-on-stair').map(l => l.key)
+          check(parts > 0 || label.length > 0, `${what}: the label on it is not listed`)
+          check(back.notes.notConverted.length === 0, `${what}: not converted ${show(back.notes.notConverted)}`)
+          c.count(1)
+        }
+      }
+    })),
     {
       // Straight on is by footprint: each corner of the part as SimpleDraw draws it
       // within 0.01 m of the same corner of the footprint the run gives it. A is 1 m

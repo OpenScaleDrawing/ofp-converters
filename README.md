@@ -20,12 +20,14 @@ openings, rooms, areas, floor openings, items, worktops, labels, staircases, sha
 (polylines, polygons, ellipses and curves), compasses, scale bars, images, and
 dimensions of a wall or separator or between two points.
 
-Not yet converted, in either direction: the measurements other than lengths shown
-along walls, lines and items. A SimpleDraw drawing holding any of these is refused,
-with a report naming the kinds. An OFP file holding them converts the rest, and its
-report lists each such element as "of a kind this version of the converter does
-not convert yet". Nothing is dropped silently. A program can ask for a drawing to be
-converted as far as this version goes instead of refused (`bestEffort`, below).
+Figures OFP has no form for, the intervals along walls and lines and an item's own sizes
+and gaps, stay in SimpleDraw's extension and are listed. So are a line of a type this
+converter does not know, kept whole with the doors and windows on it, and anything on a
+line that is neither a door nor a window. An OFP file's winders and turns of other angles
+become SimpleDraw's straight parts, a flight of one riser none, and a dimension of a
+separator a line showing its length, each listed. An OFP element this version still
+cannot place is listed as "of a kind this version of the converter does not convert
+yet". Nothing is dropped silently.
 
 Every conversion, either way, comes with a loss report: what the other format does
 not hold, what it holds but other tools won't show, and, for an import, what was

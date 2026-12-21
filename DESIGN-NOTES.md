@@ -1055,19 +1055,18 @@ the last going, then a straight landing one going long (`sections/stairs.ts`).
   export writes are those exactly; a straight landing a flat part; a 90° turn a flat
   part on the turn's outline, facing the way it is entered, its width the entry
   edge's and its length the turn's width; a turn that is the first segment is entered
-  from an edge as wide as the turn. The rise is shared equally over the
+  from an edge as wide as the turn. A turn of another angle is a flat part on the
+  rectangle round its outline, along the way it is entered; a winder a part of its risers
+  on the same rectangle. A flight of one riser gives no part, but the heights climb through
+  it; the first segment that makes a part takes the staircase's id. Each is reported by its
+  own line. The rise is shared equally over the
   risers, and each part's height and base are cleaned of the arithmetic's last
   digits. The first part takes the staircase's id, the later ones the residue's
   names, or new ids hashed from `<id>#2`, `<id>#3`, …; a name another element
   holds (a part an earlier staircase's residue names, a point, any other element's
   id) is set aside, with the residue's entries on it, and reported, and the part
   takes a new id. A flight of more than 1000 risers keeps its count, which the plan
-  draws as 1000, and is reported. A staircase another tool
-  writes that this rebuild would change (a winder, a turn of another angle, a
-  flight of one riser, or one with no landing one going after it, levels, a
-  structure finish, a tread finish with more than a colour, risers with no stated
-  rise, a start on a landing of one that does not convert) is listed as not
-  converted yet, until the report has lines for what each loses.
+  draws as 1000, and is reported.
 - **A text attached to a staircase** has no core attachment, since OFP gives a
   staircase no centre: it is written where it is drawn, and its attachment comes
   back through its residue. Its fingerprint reads the staircase whose id, or whose
@@ -1217,6 +1216,11 @@ becomes one OFP dimension `of` the wall, id `<line id>.primary`, `.secondary` or
   reads the shape because a chain's later lines have their ids only in that shape's residue: any edit
   to the shape leaves the dimension where it was drawn, reported, and never on a line that
   may not be the one it measured.
+- **A separator's** has no track to set: it is a thin line from the separator's start to
+  its end, whatever edge it names, showing its length, as a dimension between two points is.
+- **Figures OFP has no form for**: intervals, and an item's own sizes and gaps shown in an
+  export, are listed under "measurement figures". A gap counts only where its key names a
+  line or item of the file; a compass, scale bar or symbol has no measurements.
 - **Too short.** The import reports a dimension no longer than the drawing's minimum,
   whose figure SimpleDraw hides. The export gives such a dimension a fingerprint even with
   nothing else to carry, so that its own file does not report it.

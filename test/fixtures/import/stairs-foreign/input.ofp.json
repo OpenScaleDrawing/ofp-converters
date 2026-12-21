@@ -1,0 +1,175 @@
+{
+  "openfloorplan": "0.0.1",
+  "metadata": {
+    "name": "Staircases from another tool"
+  },
+  "displayUnits": "m",
+  "views": [
+    {
+      "id": "sheet",
+      "bounds": [
+        [
+          -12,
+          -7
+        ],
+        [
+          12,
+          -7
+        ],
+        [
+          12,
+          7
+        ],
+        [
+          -12,
+          7
+        ]
+      ]
+    }
+  ],
+  "defaultView": "sheet",
+  "stairs": [
+    {
+      "id": "winder",
+      "start": [
+        -9,
+        -3
+      ],
+      "direction": 0,
+      "width": 1,
+      "rise": 1.6,
+      "segments": [
+        {
+          "type": "flight",
+          "risers": 3,
+          "length": 0.6
+        },
+        {
+          "type": "winder",
+          "turn": "right",
+          "risers": 3
+        },
+        {
+          "type": "landing",
+          "length": 1
+        },
+        {
+          "type": "flight",
+          "risers": 2,
+          "length": 0.4
+        }
+      ]
+    },
+    {
+      "id": "landing-45",
+      "start": [
+        0,
+        -3
+      ],
+      "direction": 0,
+      "width": 1,
+      "rise": 1.6,
+      "segments": [
+        {
+          "type": "flight",
+          "risers": 4,
+          "length": 0.9
+        },
+        {
+          "type": "landing",
+          "turn": "left",
+          "angle": 45
+        },
+        {
+          "type": "flight",
+          "risers": 4,
+          "length": 0.9
+        }
+      ]
+    },
+    {
+      "id": "one-riser",
+      "start": [
+        6,
+        -3
+      ],
+      "direction": 0,
+      "width": 1,
+      "rise": 0.2,
+      "segments": [
+        {
+          "type": "flight",
+          "risers": 1,
+          "length": 0.3
+        },
+        {
+          "type": "landing",
+          "length": 1
+        }
+      ]
+    },
+    {
+      "id": "from-winder",
+      "from": {
+        "stair": "winder",
+        "segment": 2
+      },
+      "start": [
+        -7.5,
+        -4
+      ],
+      "direction": 180,
+      "width": 0.9,
+      "rise": 0.8,
+      "segments": [
+        {
+          "type": "flight",
+          "risers": 4,
+          "length": 0.9
+        }
+      ]
+    },
+    {
+      "id": "from-45",
+      "from": {
+        "stair": "landing-45",
+        "segment": 1
+      },
+      "start": [
+        2,
+        -1
+      ],
+      "direction": 90,
+      "width": 0.9,
+      "rise": 0.6,
+      "segments": [
+        {
+          "type": "flight",
+          "risers": 3,
+          "length": 0.6
+        }
+      ]
+    },
+    {
+      "id": "from-one",
+      "from": {
+        "stair": "one-riser",
+        "segment": 1
+      },
+      "start": [
+        8,
+        -2
+      ],
+      "direction": 90,
+      "width": 0.9,
+      "rise": 0.6,
+      "segments": [
+        {
+          "type": "flight",
+          "risers": 3,
+          "length": 0.6
+        }
+      ]
+    }
+  ]
+}

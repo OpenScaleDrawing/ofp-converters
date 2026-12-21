@@ -1,0 +1,25 @@
+Canvas taken from the file's sheet view
+
+Repaired
+  Nothing.
+
+Lost
+  1 staircase with a flight of one riser, which SimpleDraw cannot draw
+      one-riser
+  3 staircases starting on another's landing: the link between them
+      from-winder
+      from-45
+      from-one
+  The sheet view's id
+
+Changed to fit SimpleDraw
+  5 staircases whose top riser SimpleDraw's 3D view does not draw
+      winder
+      landing-45
+      from-winder
+      from-45
+      from-one
+  1 staircase with a landing that turns by other than 90°, drawn as a flat part
+      landing-45
+  1 staircase with winders, written as straight parts
+      winder
