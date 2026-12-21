@@ -5,7 +5,7 @@
 // something found that the report has no line for) stops it. Either way the result carries its loss report.
 
 import { isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
-import { notFinite, parsePointer } from '../../util/pointer.ts'
+import { getAt, notFinite, parsePointer } from '../../util/pointer.ts'
 import { ReportError, importReport, ofpRef, refusedImportReport } from '../report/build.ts'
 import { NOUNS } from '../report/kinds-import.ts'
 import { formatReport, printable, type Report } from '../report/format.ts'
@@ -36,6 +36,16 @@ export function importOfp (input: string | Uint8Array | JsonObject, options: Imp
   let read
   try {
     read = readOfp(input)
+    const file = read.asRead
+    // Parsed data may hold numbers JSON has no form for. Checked here and not in
+    // `readOfp`, which the export also reads its own rebuild through: a number its
+    // arithmetic took too far is refused there in its own words. Text is not checked:
+    // JSON allows a number too large to read, and the repairs treat it as any other
+    // wrong value.
+    if (typeof input !== 'string' && !(input instanceof Uint8Array)) {
+      const reasons = notFinite(file).map(p => `${p} is ${String(getAt(file, p))}, which JSON cannot hold`)
+      if (reasons.length > 0) throw new OfpRefusedError(`the file holds a value the converter cannot carry: ${reasons.join('; ')}`, { kind: 'value', reason: reasons.join('; ') })
+    }
   } catch (e) {
     if (e instanceof OfpRefusedError) {
       const report = refusedImportReport(e.refusal, names)

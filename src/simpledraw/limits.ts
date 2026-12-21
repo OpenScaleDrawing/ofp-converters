@@ -17,6 +17,27 @@ export function elementCount (lists: Json | undefined): number {
   return n
 }
 
+// How deeply the converter reads nested values. Its walks of a file are recursive,
+// and the deepest a floor plan needs is a handful; far deeper, a walk would run out
+// of stack, so such a file is refused, in either direction, before any is made. Data
+// given as an object that holds itself nests without end, and is refused by the same
+// test.
+export const MAX_DEPTH = 256
+export const TOO_DEEP = `values nested more than ${MAX_DEPTH} deep`
+
+// Whether a value nests more than MAX_DEPTH deep, counting 1 for a value that holds
+// no other. Stops at the first that does.
+export function tooDeep (v: Json): boolean {
+  const stack: [Json, number][] = [[v, 1]]
+  while (stack.length > 0) {
+    const [x, d] = stack.pop()!
+    if (d > MAX_DEPTH) return true
+    if (Array.isArray(x)) for (const y of x) stack.push([y, d + 1])
+    else if (isJsonObject(x)) for (const y of Object.values(x)) stack.push([y, d + 1])
+  }
+  return false
+}
+
 export const tooLarge = (n: number): string => `it holds ${n} elements, and the converter reads up to ${MAX_ELEMENTS}`
 
 export const MAX_POLYGON_POINTS = 5_000

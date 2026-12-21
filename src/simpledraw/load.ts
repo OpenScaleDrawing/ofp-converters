@@ -8,7 +8,7 @@ import { hasLoneSurrogate } from '../util/jcs.ts'
 import { NotJsonError, clone, isJsonObject, isTruthy, type Json, type JsonObject } from '../util/json.ts'
 import { formatPointer } from '../util/pointer.ts'
 import { CSS_COLOURS } from './css-colours.ts'
-import { MAX_ELEMENTS, elementCount, tooLarge } from './limits.ts'
+import { MAX_ELEMENTS, TOO_DEEP, elementCount, tooDeep, tooLarge } from './limits.ts'
 
 // The element arrays of `data`, in the order the format lists them.
 export const ELEMENT_ARRAYS = ['points', 'lines', 'curves', 'lineItems', 'items', 'texts', 'ellipses'] as const
@@ -81,7 +81,7 @@ export class TypeRefusedError extends RefusedError {
 
 // The file holds a value the converter cannot carry: a key that cannot be written
 // as a property, a number JSON cannot hold, a string that is not well-formed
-// Unicode, or a canvas too small to write.
+// Unicode, values nested too deeply to read, or a canvas too small to write.
 export class ValueRefusedError extends RefusedError {
   constructor (reasons: string[]) { super('the file holds values the converter cannot carry', reasons) }
 }
@@ -330,7 +330,9 @@ function copyOf (input: Json): Json {
 // residue, or an element whose type is not its array's. Types are checked on
 // the target, so an element the load removes is never refused for its type.
 export function loadSimpleDraw (input: string | Json): LoadView {
-  const original = typeof input === 'string' ? parseSimpleDraw(input) : copyOf(input)
+  const given = typeof input === 'string' ? parseSimpleDraw(input) : input
+  if (tooDeep(given)) throw new ValueRefusedError([TOO_DEEP])
+  const original = typeof input === 'string' ? given : copyOf(given)
   const count = isJsonObject(original) ? elementCount(original.data) : 0
   if (count > MAX_ELEMENTS) throw new SizeRefusedError(count)
   const refused = refusals(original)
