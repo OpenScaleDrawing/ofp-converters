@@ -103,14 +103,14 @@ export const FORWARD_FIXTURES: Record<number, string[]> = {
   17: ['curve-knots', 'curve-uneven-sides'],
   18: [
     'v1-circle-no-outline-position', 'outline-collapses', 'texts-on-shapes', 'arc-whole-turns', 'shape-tokens',
-    'order-shapes', 'grid-no-inner-lines'
+    'shape-tokens-imperial', 'order-shapes', 'grid-no-inner-lines'
   ],
   19: ['annotation-defaults', 'scale-bar-units'],
   20: ['image-no-image-id', 'image-fits', 'image-odd-id', 'legacy-ellipses'],
   21: ['older-measurement-fields', 'item-gaps', 'unknown-kinds']
 }
 
-export const FORWARD_FIXTURE_COUNT = 60
+export const FORWARD_FIXTURE_COUNT = 61
 
 // Every sample, with the step at which the build converts it whole (before
 // per-check floors).

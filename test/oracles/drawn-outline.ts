@@ -15,3 +15,14 @@ export interface DrawnOutline { strokes: Stroke[], areas: Vec[][] }
 // An element whose source does not settle how it is drawn. It did not run; it is
 // never a pass.
 export class NotDrawn extends Error {}
+
+// How far apart the two halves' drawings of one element may be, in metres.
+// - 0.0001, the precision an OFP file is written to; 0.0002 for a curve.
+// - An ellipse that is not a circle: 0.001. SimpleDraw's outline there has not quite
+//   an even width, and one line of even width stands for it.
+// - Where a corner or a filled arc of radius r is drawn in 11.25° pieces, the depth of
+//   one piece's chord besides.
+export function outlineTolerance (kind: 'straight' | 'curve' | 'ellipse', piecesRadius = 0): number {
+  const base = { straight: 0.0001, curve: 0.0002, ellipse: 0.001 }[kind]
+  return base + piecesRadius * (1 - Math.cos(Math.PI / 32))
+}

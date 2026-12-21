@@ -442,6 +442,10 @@
   "fingerprint/sensitivity/one-mm": {
     "from": 3
   },
+  "fixtures/core-values/forms": {
+    "from": 1,
+    "min": 23
+  },
   "fixtures/import/oracle-values": {
     "from": 11,
     "min": 1
@@ -960,6 +964,18 @@
   },
   "forward/scale-bar-units/validation": {
     "from": 19
+  },
+  "forward/shape-tokens-imperial/report": {
+    "from": 18,
+    "files": [
+      "test/expected/reports/forward/shape-tokens-imperial.txt"
+    ]
+  },
+  "forward/shape-tokens-imperial/round-trip": {
+    "from": 18
+  },
+  "forward/shape-tokens-imperial/validation": {
+    "from": 18
   },
   "forward/shape-tokens/report": {
     "from": 18,
@@ -2290,6 +2306,9 @@
       "test/fixtures/import/fault-window-head-above-wall/oracle.json"
     ]
   },
+  "import/file-residue-opening-plain-line": {
+    "from": 16
+  },
   "import/free-dimensions-and-polylines/compare": {
     "from": 16,
     "files": [
@@ -2576,6 +2595,9 @@
     "files": [
       "test/fixtures/import/point-share-5e-7/oracle.json"
     ]
+  },
+  "import/r25-sample-09-unstripped/assets-name": {
+    "from": 20
   },
   "import/r25-sample-09-unstripped/compare": {
     "from": 13,
@@ -6115,6 +6137,15 @@
     "files": [
       "test/expected/fingerprints.json"
     ]
+  },
+  "we/3": {
+    "from": 16
+  },
+  "we/4": {
+    "from": 20
+  },
+  "we/6": {
+    "from": 17
   },
   "worktops/drift": {
     "from": 8

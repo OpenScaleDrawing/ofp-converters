@@ -6,8 +6,11 @@ import path from 'node:path'
 import { check, fail, type Case, type SuiteContext } from '../lib/case.ts'
 import { ofpKinds, simpledrawKinds, type ClassifiedElement } from '../../src/simpledraw/kinds.ts'
 import { SAMPLES_DIR, STAGE2_DIR, loadKindSteps } from '../../tools/scope-from-kinds.ts'
+import { coreValueProblems } from '../lib/core-values.ts'
+import { againstOracle } from './arrange.ts'
+import { importOfp } from '../../src/simpledraw/import/index.ts'
 import { OracleFormError, holds, readOracleValue } from '../lib/oracle-values.ts'
-import { isJsonObject, type Json } from '../../src/util/json.ts'
+import { isJsonObject, type Json, type JsonObject } from '../../src/util/json.ts'
 
 const SAMPLE_COUNT = 38
 const STAGE2_COUNT = 37
@@ -93,6 +96,51 @@ export default function suite (s: SuiteContext): Case[] {
           try { readOracleValue(p, bad) } catch (e) { refused = e instanceof OracleFormError }
           check(refused, `${p} ${JSON.stringify(bad)} was read`)
         }
+      }
+    },
+    {
+      // Each form an expected core-values file can state holds for what it should and
+      // for nothing else, on an element and on the file; and an import oracle's
+      // absent form, in the check that reads it.
+      id: 'fixtures/core-values/forms',
+      run (c) {
+        const ofp: JsonObject = { openfloorplan: '0.0.1', metadata: { northAngle: 340 }, shapes: [{ id: 's', points: [[0, 0], [1, 0]], style: { width: 0.1 } }] }
+        const el = (values: JsonObject): JsonObject => ({ elements: { s: values } })
+        const cases: [string, JsonObject, boolean][] = [
+          ['a property absent', el({ '/name': { absent: true } }), true],
+          ['one there, stated absent', el({ '/style': { absent: true } }), false],
+          ['at most two points', el({ '/points/2': { absent: true } }), true],
+          ['at most one point', el({ '/points/1': { absent: true } }), false],
+          ['absent in what is absent', el({ '/finish/color': { absent: true } }), true],
+          ['an exact object', el({ '/style': { width: 0.1 } }), true],
+          ['another object', el({ '/style': { width: 0.2 } }), false],
+          ['within its tolerance', el({ '/style/width': { approx: 0.1004, tol: 0.0005 } }), true],
+          ['outside it', el({ '/style/width': { approx: 0.1006, tol: 0.0005 } }), false],
+          ['a missing property', el({ '/name': 'x' }), false],
+          ['an element that is not there', { elements: { t: { '/name': { absent: true } } } }, false],
+          ['a value of the file', { file: { '/metadata/northAngle': 340 } }, true],
+          ['another value of the file', { file: { '/metadata/northAngle': 341 } }, false],
+          ['a property of the file absent', { file: { '/displayUnits': { absent: true } } }, true],
+          ['one of the file there, stated absent', { file: { '/metadata/northAngle': { absent: true } } }, false]
+        ]
+        for (const [what, want, ok] of cases) {
+          let n = 0
+          const problems = coreValueProblems(ofp, want, k => { n += k })
+          check((problems.length === 0) === ok, `${what}: ${JSON.stringify(problems)}`)
+          check(!ok || n === 1, `${what}: counted ${n}`)
+          c.count(1)
+        }
+        for (const bad of [el({ '/name': { absent: false } }), el({ '/name': { absent: true, tol: 1 } }), el({ '/name': { approx: 1 } }), { files: {} }, { file: [] }, { elements: [] }] as JsonObject[]) {
+          let refused = false
+          try { coreValueProblems(ofp, bad) } catch (e) { refused = e instanceof OracleFormError }
+          check(refused, `${JSON.stringify(bad)} was read`)
+          c.count(1)
+        }
+        const r = importOfp({ openfloorplan: '0.0.1', walls: [{ id: 'l-AbsentWall', start: [0, 0], end: [4, 0], leftWidth: 0.1, rightWidth: 0.1 }] })
+        const absent = (pointer: string): string[] => againstOracle({ values: { 'l-AbsentWall': { [pointer]: { absent: true } } } }, r, [])
+        check(absent('/primaryLengthOffset').length === 0, `an import with no such property: ${JSON.stringify(absent('/primaryLengthOffset'))}`)
+        check(absent('/lineType').length === 1, 'an import oracle\'s absent form held for a property that is there')
+        c.count(2)
       }
     },
     {

@@ -9,6 +9,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { check, fail, type Case, type CaseContext, type SuiteContext } from '../lib/case.ts'
 import { exporting, importing, notesProblems, samplePaths } from '../lib/convert.ts'
+import { coreValueProblems } from '../lib/core-values.ts'
 import { FORWARD_FIXTURES } from '../lib/fixture-ids.ts'
 import { ConversionRefused, simpledraw } from '../../src/index.ts'
 import { ELEMENT_DEFS, checkOfp, isClean } from '../../src/ofp/checks.ts'
@@ -63,27 +64,8 @@ const bodyOf = (text: string): string => reportBody(text)
 
 // Each value an expected core-values file states, in the OFP file written.
 function coreValues (c: CaseContext, what: string, ofp: JsonObject, rel: string): void {
-  const want = c.readJson(rel) as { elements?: Record<string, Record<string, Json>>, noElements?: boolean }
-  const byId = new Map<string, JsonObject>()
-  for (const v of Object.values(ofp)) {
-    if (!Array.isArray(v)) continue
-    for (const el of v) if (isJsonObject(el) && typeof el.id === 'string' && !byId.has(el.id)) byId.set(el.id, el)
-  }
-  if (want.noElements === true) {
-    const lists = Object.entries(ofp).filter(([k, v]) => Array.isArray(v) && k !== 'views' && v.length > 0).map(([k]) => k)
-    check(lists.length === 0, `${what} has no elements, but its OFP holds ${lists.join(', ')}`)
-  }
-  for (const [id, values] of Object.entries(want.elements ?? {})) {
-    const el = byId.get(id)
-    if (el === undefined) fail(`${what}: no OFP element ${id}`)
-    for (const [pointer, expected] of Object.entries(values)) {
-      const got = getAt(el, pointer)
-      if (isJsonObject(expected) && typeof expected.approx === 'number' && typeof expected.tol === 'number') {
-        if (typeof got !== 'number' || Math.abs(got - expected.approx) > expected.tol + 1e-12) fail(`${what}: ${id}${pointer} is ${show(got)}, not within ${expected.tol} of ${expected.approx}`)
-      } else if (!jsonEqual(got, expected)) fail(`${what}: ${id}${pointer} is ${show(got)}, expected ${show(expected)}`)
-    }
-    c.count(1)
-  }
+  const problems = coreValueProblems(ofp, c.readJson(rel) as Json, n => c.count(n))
+  if (problems.length > 0) fail(`${what}: ${problems.join('; ')}`)
 }
 
 // What an import notes when nothing is wrong, for the import report's unit cases.
@@ -215,13 +197,16 @@ export default function suite (s: SuiteContext): Case[] {
       }
     )
   }
-  cases.push({
-    id: 'forward/sample-12-without-oblong/core-values',
-    run (c) {
-      const r = exporting(c.readText(`${FORWARD}/sample-12-without-oblong.json`), 'forward fixture sample-12-without-oblong')
-      coreValues(c, 'forward fixture sample-12-without-oblong', r.ofp, `${CORE_VALUES}/forward/sample-12-without-oblong.json`)
-    }
-  })
+  // Forward fixtures with expected core values, besides their reports.
+  for (const id of ['sample-12-without-oblong', 'plain-line-dimensions', 'wall-endings', 'order-shapes']) {
+    cases.push({
+      id: `forward/${id}/core-values`,
+      run (c) {
+        const r = exporting(c.readText(`${FORWARD}/${id}.json`), `forward fixture ${id}`)
+        coreValues(c, `forward fixture ${id}`, r.ofp, `${CORE_VALUES}/forward/${id}.json`)
+      }
+    })
+  }
 
   // ---- The header-entry domain, imported ----------------------------------------------
   cases.push({
