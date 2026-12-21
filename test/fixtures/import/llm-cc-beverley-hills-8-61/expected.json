@@ -10,17 +10,17 @@
   "data": {
     "points": [
       {
-        "id": "p-0965fx0GVS",
-        "type": "point",
-        "x": 5.41,
-        "y": 10.48,
-        "draft": false
-      },
-      {
         "id": "p-kUE3iB7fX2",
         "type": "point",
         "x": 5.41,
         "y": -10.08,
+        "draft": false
+      },
+      {
+        "id": "p-0965fx0GVS",
+        "type": "point",
+        "x": 5.41,
+        "y": 10.48,
         "draft": false
       },
       {

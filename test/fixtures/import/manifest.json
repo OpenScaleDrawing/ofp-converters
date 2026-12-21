@@ -179,7 +179,7 @@
   "levels-upper-attached/expected.loss-report.txt": "051d6344bff3412abfa31c8d10976ca82ae3b499d0e89091b7a9086b1b2650cc",
   "levels-upper-attached/input.ofp.json": "386736deb6bda98b9ef7842730ec23214550e2ed023d8779322501232bd82a0d",
   "levels-upper-attached/oracle.json": "87012917c5fd7de706c8d7adc1a42a47534b1ff1c229df20a014d56425063b71",
-  "llm-cc-beverley-hills-8-61/expected.json": "0fa8dcbc90c140ddbb25aec7a2da2d6538d2cdd0763a6a8c6d14ee13e9c68466",
+  "llm-cc-beverley-hills-8-61/expected.json": "fea5e8c17e131e288630222a807689a42efa370f3297d9b286915fd7c8521bdc",
   "llm-cc-beverley-hills-8-61/expected.loss-report.txt": "29a9a7e6b4fa7939c68aa88ca893bc985f04b22244b32eb858d9f26ceeee55e9",
   "llm-cc-beverley-hills-8-61/oracle.json": "85f108881237eb71a8857c03d06d8036a4db10c8c08126024375b70b6721768b",
   "llm-cc-tva-rum-och-kok-1970/oracle.json": "0cc9430e211dd4ae549772d56f2005a4ecb0fe4e1ea5583ab68bfb95606f310a",
