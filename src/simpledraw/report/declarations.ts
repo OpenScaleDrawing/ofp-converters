@@ -18,6 +18,7 @@
 import { valueAt } from '../../util/diff.ts'
 import { isJsonObject, jsonEqual, type Json, type JsonObject } from '../../util/json.ts'
 import { lineTracks } from '../kinds.ts'
+import { otherDashLength } from '../sections/lines.ts'
 import { colourFunction, colourKey } from '../colour.ts'
 import { roundAngle } from '../../util/round.ts'
 import { isElementArray } from '../load.ts'
@@ -206,22 +207,16 @@ const hasEnding = (e: EntryFacts): boolean =>
     return v !== undefined && v !== 'none'
   })
 
-const strokeIsDashed = (e: EntryFacts): boolean => {
-  const s = attrOf(e.loaded, 'strokeStyle')
-  return s !== undefined && s !== 'solid'
-}
-
 // A plain line whose two sides differ in width: core draws it as a centred stroke
 // on a line offset from the stored one.
 const isOffset = (line: JsonObject): boolean => !jsonEqual(attrOf(line, 'outsideWidth'), attrOf(line, 'insideWidth'))
 
-// Whether a point, as SimpleDraw loads the file, ends only plain lines, one of them
-// offset: its stored coordinates are then the offset chain's, which core holds as
-// the offset line's.
-function inOffsetChainOnly (loadedFile: JsonObject | undefined, id: string): boolean {
+// Whether a point, as SimpleDraw loads the file, ends a plain line that is offset: its
+// stored coordinates are then the offset chain's, which core holds as the offset line's.
+function inOffsetChain (loadedFile: JsonObject | undefined, id: string): boolean {
   const data = loadedFile !== undefined && isJsonObject(loadedFile.data) ? loadedFile.data : {}
   const lines = (Array.isArray(data.lines) ? data.lines : []).filter((l): l is JsonObject => isJsonObject(l) && (l.start === id || l.end === id))
-  return lines.length > 0 && lines.every(l => lineTypeOf(l) === 'line') && lines.some(isOffset)
+  return lines.some(l => lineTypeOf(l) === 'line' && isOffset(l))
 }
 
 // A plain line the rebuild wrote the other way round.
@@ -454,7 +449,7 @@ export const DECLARATIONS: readonly Declaration[] = [
   row('element/load-reads-as-rebuilt', when(e => e.where === 'element' && e.path.length > 0, e => (loadReadsAsRebuilt(e) ? notListed(SAME_VALUE) : undefined))),
 
   // Points and lines.
-  row('chain/offset', when(e => (e.list === 'points' && ['x', 'y'].includes(e.path[0]) && inOffsetChainOnly(e.loadedFile, e.id)) ||
+  row('chain/offset', when(e => (e.list === 'points' && ['x', 'y'].includes(e.path[0]) && inOffsetChain(e.loadedFile, e.id)) ||
     (isPlainLine(e) && keyIs(e, 'outsideWidth', 'insideWidth') && isOffset(e.loaded)), notListed(SAME_ENCODING))),
   row('wall/editor', when(e => isWall(e) && keyIs(e, 'lineType', 'fixedDirection'), notListed(EDITOR))),
   row('wall/not-read', when(e => isWall(e) && keyIs(e, 'strokeStyle', 'dashScale'), notListed(NOT_READ))),
@@ -469,7 +464,13 @@ export const DECLARATIONS: readonly Declaration[] = [
   row('line/reversed', when(e => isPlainLine(e) && keyIs(e, 'start', 'end') && isReversed(e), notListed(SAME_ENCODING))),
   // An absent `dashScale` is 3, the default length.
   row('dash-scale', when(e => (isPlainLine(e) || isCurve(e) || isShape(e)) && keyIs(e, 'dashScale'), e =>
-    strokeIsDashed(e) && (attrOf(e.loaded, 'dashScale') ?? 3) !== 3 ? kind('dash lengths') : notListed(SAME_VALUE)), 'dash lengths'),
+    otherDashLength(attrOf(e.loaded, 'strokeStyle'), attrOf(e.loaded, 'dashScale')) ? kind('dash lengths') : notListed(SAME_VALUE)), 'dash lengths'),
+  // A side with no width, and a solid stroke, written out.
+  row('stroke/same-value', when(e => (isPlainLine(e) || isCurve(e)) && keyIs(e, 'outsideWidth', 'insideWidth', 'strokeStyle'), e =>
+    sameValue(e, { outsideWidth: 0, insideWidth: 0, strokeStyle: 'solid' }) ? notListed(SAME_VALUE) : undefined)),
+  // A colour that names the rebuilt one in another case or form.
+  row('colour/same-value', when(e => (isPlainLine(e) || isCurve(e) || isShape(e)) && keyIs(e, 'color', 'strokeColor', 'fillColor'), e =>
+    sameValue(e) ? notListed(SAME_VALUE) : undefined)),
   row('line-ends', when(e => (isPlainLine(e) || isCurve(e)) && keyIs(e, 'startEnding', 'endEnding', 'endingSize', 'endingAspect'), e =>
     hasEnding(e) ? kind('line ends') : notListed(NOT_READ)), 'line ends'),
   row('line/measure-to-line', when(e => isPlainLine(e) && keyIs(e, 'measureToLine'), notListed('it changes only interval and gap figures, which the measurement figures kind tests'))),

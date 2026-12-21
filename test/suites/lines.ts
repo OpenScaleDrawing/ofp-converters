@@ -258,6 +258,34 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
+      // What core holds in another form, or says by leaving it out, is not other detail:
+      // where an uneven chain's end was, also at the end of a wall, one of no length
+      // included; a side's width of 0 and a solid stroke written out; a colour in another
+      // form. An unknown stroke style is, and is drawn solid.
+      id: 'lines/same-value-not-listed',
+      run (c) {
+        const file = drawing({
+          points: [point('p-SamePt000a', 0, 0), point('p-SamePt000b', 4, 0), point('p-SamePt000c', 4, 3), point('p-SamePt000d', 8, 0), point('p-SamePt000e', 12, 0), point('p-SamePt000f', 12, 0), point('p-SamePt000g', 0, 8), point('p-SamePt000h', 4, 8), point('p-SamePt000i', 4, 9)],
+          lines: [
+            plain('l-SameUneven', 'p-SamePt000a', 'p-SamePt000b', 0.2, 0),
+            { id: 'l-SameWall01', type: 'line', start: 'p-SamePt000b', end: 'p-SamePt000c', draft: false, lineType: 'internalWall', outsideWidth: 0.05, insideWidth: 0.05 },
+            plain('l-SameUnevn2', 'p-SamePt000d', 'p-SamePt000e', 0.2, 0),
+            { id: 'l-SameNoLeng', type: 'line', start: 'p-SamePt000e', end: 'p-SamePt000f', draft: false, lineType: 'internalWall', outsideWidth: 0.05, insideWidth: 0.05 },
+            plain('l-SameZeros1', 'p-SamePt000g', 'p-SamePt000h', 0, 0, { outsideWidth: 0, insideWidth: 0, strokeStyle: 'solid', color: '#F00' }),
+            plain('l-SameWaves1', 'p-SamePt000g', 'p-SamePt000i', 0, 0, { strokeStyle: 'waves', dashScale: 5 })
+          ],
+          curves: [{ id: 'c-SameCurve1', type: 'curve', points: ['p-SamePt000g', 'p-SamePt000i', 'p-SamePt000h'], draft: false, displayLayer: 'front', outsideWidth: 0.01, insideWidth: 0.01, strokeStyle: 'solid', color: 'Red' }]
+        })
+        const r = exporting(file, 'values written out')
+        sameFile('values written out', importing(r.bytes, 'values written out').simpledraw, file)
+        const lines = r.report.sections[1].lines
+        const listed = (part: string): string => show(lines.filter(l => l.text.includes(part)).flatMap(l => l.ids ?? []))
+        check(listed('other SimpleDraw-only detail') === show(['l-SameNoLeng', 'l-SameWaves1']), `other detail: ${listed('other SimpleDraw-only detail')}`)
+        check(listed('dash length') === '[]', `dash lengths: ${listed('dash length')}`)
+        c.count(1)
+      }
+    },
+    {
       // A separator that has a wall's id: its own connections name its own ends, so the
       // wall's corner the file does not state is still joined; one that names the wall by
       // its `to` names the wall's end, which is then not joined.

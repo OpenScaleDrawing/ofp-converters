@@ -685,7 +685,7 @@ export default function suite (s: SuiteContext): Case[] {
       const fileOf = (lines: JsonObject[]): JsonObject => header({ data: { points: [p1, p2], lines } })
       const pointEntry = (file: JsonObject, loadedFile = file): EntryFacts => elementEntry('points', p1, ['x'], { rebuilt: { ...p1, x: 0.05 }, file, loadedFile })
       yes('a point only an offset plain line ends', pointEntry(fileOf([offsetLine])))
-      no('a point an offset plain line and a wall end', pointEntry(fileOf([offsetLine, wall])))
+      yes('a point an offset plain line and a wall end', pointEntry(fileOf([offsetLine, wall])))
       no('a point only an even plain line ends', pointEntry(fileOf([evenLine])))
       no('a point whose offset line the load drops', pointEntry(fileOf([{ ...offsetLine, draft: true }]), fileOf([])))
       yes('the widths of an offset plain line', elementEntry('lines', offsetLine, ['insideWidth'], { rebuilt: { ...offsetLine, insideWidth: 0.05 } }))

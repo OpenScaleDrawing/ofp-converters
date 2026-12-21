@@ -23,6 +23,13 @@ import { inFront, widthOf } from './walls.ts'
 const DASHES: readonly string[] = ['dotted', 'dashed', 'longDash', 'dashDot', 'dashDotDot', 'sparseDotted', 'longDashShortDash']
 const DEFAULT_DASH_SCALE = 3
 
+// A stroke's dash as the app draws it: a style it does not know is solid.
+export const dashOf = (v: Json | undefined): string => (typeof v === 'string' && DASHES.includes(v) ? v : 'solid')
+
+// Whether an outline is drawn with dashes of another length than OFP's.
+export const otherDashLength = (style: Json | undefined, dashScale: Json | undefined): boolean =>
+  dashOf(style) !== 'solid' && (dashScale ?? DEFAULT_DASH_SCALE) !== DEFAULT_DASH_SCALE
+
 const ending = (v: Json | undefined): boolean => v !== undefined && v !== 'none'
 
 // OFP's style for a line or curve of this whole width: no stroke for a colour OFP
@@ -32,7 +39,7 @@ export function strokeStyle (line: JsonObject, width: number): JsonObject | unde
   const stroke = ofpColour(line.color)
   if (stroke !== undefined) style.stroke = stroke
   if (width > 0) style.width = width
-  if (typeof line.strokeStyle === 'string' && DASHES.includes(line.strokeStyle)) style.dash = line.strokeStyle
+  if (dashOf(line.strokeStyle) !== 'solid') style.dash = dashOf(line.strokeStyle)
   return Object.keys(style).length > 0 ? style : undefined
 }
 
@@ -47,7 +54,7 @@ export function wholeWidth (left: number, right: number): number {
 export function strokeListed (line: JsonObject): string[] {
   const out: string[] = []
   if (ending(line.startEnding) || ending(line.endEnding)) out.push('line ends')
-  if (line.strokeStyle !== undefined && line.strokeStyle !== 'solid' && (line.dashScale ?? DEFAULT_DASH_SCALE) !== DEFAULT_DASH_SCALE) out.push('dash lengths')
+  if (otherDashLength(line.strokeStyle, line.dashScale)) out.push('dash lengths')
   return out
 }
 
@@ -78,7 +85,7 @@ const outward = (l: Line, e: End): Vec => (e === 'start' ? l.dir! : scale(l.dir!
 
 // What must be the same along a chain, besides its widths, each as it is drawn.
 function drawnStyle (line: JsonObject): string {
-  const dash = line.strokeStyle ?? 'solid'
+  const dash = dashOf(line.strokeStyle)
   return JSON.stringify([
     line.color === undefined ? '#000000' : ofpColour(line.color) ?? [line.color],
     dash,
@@ -270,7 +277,7 @@ export function rebuildPlainLine (shape: JsonObject, id: string, startId: string
 export function rebuildStroke (line: JsonObject, style: JsonObject): void {
   const stroke = ofpColour(style.stroke)
   if (stroke !== undefined) line.color = stroke
-  if (typeof style.dash === 'string' && DASHES.includes(style.dash)) line.strokeStyle = style.dash
+  if (dashOf(style.dash) !== 'solid') line.strokeStyle = dashOf(style.dash)
 }
 
 // Whether an outline is one only a chain of lines gives back. A triangle, a corner

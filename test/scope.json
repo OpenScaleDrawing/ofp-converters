@@ -3684,6 +3684,9 @@
   "lines/residue-names": {
     "from": 16
   },
+  "lines/same-value-not-listed": {
+    "from": 17
+  },
   "llm/files": {
     "from": 12,
     "min": 6,
