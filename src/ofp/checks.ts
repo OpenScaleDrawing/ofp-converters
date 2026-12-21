@@ -4,10 +4,8 @@
 // express. Nothing here re-implements a check: a change to the pinned package
 // changes what these functions report. See DESIGN-NOTES.md, "OFP's checks".
 
-import {
-  ELEMENT_LISTS, compileAt, compileElement, compileSchema, referenceIssues, ringIssues, warnings,
-  type Issue
-} from 'openfloorplan-spec/checks'
+import { ELEMENT_LISTS, createChecks, referenceIssues, ringIssues, warnings, type Checks, type Issue } from 'openfloorplan-spec/checks-core'
+import schema from 'openfloorplan-spec/schema' with { type: 'json' }
 
 import type { JsonObject } from '../util/json.ts'
 
@@ -48,7 +46,12 @@ export interface OfpCheckResult {
   warnings: string[]
 }
 
-type Validator = ReturnType<typeof compileAt>
+// The pinned schema, compiled on first use and then shared. It is imported as data
+// rather than read from disk, so the checks run in a browser as well as on Node.
+let compiled: Checks | undefined
+const checks = (): Checks => (compiled ??= createChecks(schema))
+
+type Validator = ReturnType<Checks['compileAt']>
 
 function errorsOf (validate: Validator, value: unknown): SchemaError[] {
   if (validate(value)) return []
@@ -64,7 +67,7 @@ const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
 // The whole-file check. The checks beyond the schema run only on a JSON object:
 // they read the file's lists, and a file that is not an object has none.
 export function checkOfp (doc: unknown): OfpCheckResult {
-  const schemaErrors = errorsOf(compileSchema().validate, doc)
+  const schemaErrors = errorsOf(checks().validate, doc)
   if (!isObject(doc)) return { schemaErrors, referenceIssues: [], ringIssues: [], warnings: [] }
   return {
     schemaErrors,
@@ -81,7 +84,7 @@ export function isClean (r: OfpCheckResult): boolean {
 // The schema itself, as the pinned package compiled it: the import reads which
 // properties each kind requires, and where each property's own schema is, from it.
 export function ofpSchema (): JsonObject {
-  return compileSchema().validate.schema as unknown as JsonObject
+  return checks().validate.schema as unknown as JsonObject
 }
 
 // One element on its own, against its list's definition. Throws for a list
@@ -89,12 +92,12 @@ export function ofpSchema (): JsonObject {
 export function validateElement (list: string, element: unknown): SchemaError[] {
   const def = ELEMENT_DEFS[list]
   if (def === undefined) throw new Error(`"${list}" is not an OFP element list`)
-  return errorsOf(compileElement(def), element)
+  return errorsOf(checks().compileElement(def), element)
 }
 
 // Any value against the part of the schema at a JSON pointer, written without
 // "#": "/$defs/label/allOf/1/properties/attachment". Throws if the schema has
 // nothing there.
 export function validateAt (pointer: string, value: unknown): SchemaError[] {
-  return errorsOf(compileAt(pointer), value)
+  return errorsOf(checks().compileAt(pointer), value)
 }

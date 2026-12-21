@@ -8,7 +8,7 @@
 // the ids of the file residue's elements; names are then given in OFP list order,
 // each element before the points made for it.
 
-import crypto from 'node:crypto'
+import { sha256Base64url } from '../../util/sha256.ts'
 
 export type Prefix = 'p' | 'l' | 'c' | 'li' | 'i' | 't'
 
@@ -19,7 +19,7 @@ export const hasForm = (id: string, prefix: Prefix): boolean => new RegExp(`^${p
 export const PREFIX_OF: Readonly<Record<string, Prefix>> = { walls: 'l', separators: 'l', floorOpenings: 'l', openings: 'li', labels: 't', rooms: 't', items: 'i', stairs: 'i' }
 
 const hashed = (prefix: Prefix, name: string): string =>
-  `${prefix}-${crypto.createHash('sha256').update(name, 'utf8').digest('base64url').slice(0, 10)}`
+  `${prefix}-${sha256Base64url(name).slice(0, 10)}`
 
 export class Ids {
   // Every id claimed so far, by whom: a residue's carrier, an OFP element's own

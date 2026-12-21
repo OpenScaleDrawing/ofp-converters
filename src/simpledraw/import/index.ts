@@ -6,7 +6,7 @@
 
 import { isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
 import { getAt, notFinite, parsePointer } from '../../util/pointer.ts'
-import { ReportError, importReport, ofpRef, refusedImportReport } from '../report/build.ts'
+import { ReportError, importReport, ofpRef, refusedImportReport, type ImportRefusal } from '../report/build.ts'
 import { NOUNS } from '../report/kinds-import.ts'
 import { formatReport, printable, type Report } from '../report/format.ts'
 import { loadCheckProblems } from './loadcheck.ts'
@@ -16,7 +16,7 @@ import { RepairsUnsettledError, type RepairOptions } from './repair.ts'
 
 export type ImportResult =
   | { ok: true, simpledraw: JsonObject, text: string, notes: RebuildNotes, report: Report, reportText: string }
-  | { ok: false, reason: string, notes?: RebuildNotes, report: Report, reportText: string }
+  | { ok: false, kind: ImportRefusal['kind'], reason: string, notes?: RebuildNotes, report: Report, reportText: string }
 
 export interface ImportOptions {
   // The input's and output's names, for the report's first line.
@@ -42,14 +42,14 @@ export function importOfp (input: string | Uint8Array | JsonObject, options: Imp
     // arithmetic took too far is refused there in its own words. Text is not checked:
     // JSON allows a number too large to read, and the repairs treat it as any other
     // wrong value.
-    if (typeof input !== 'string' && !(input instanceof Uint8Array)) {
+    if (typeof input !== 'string' && !ArrayBuffer.isView(input)) {
       const reasons = notFinite(file).map(p => `${p} is ${String(getAt(file, p))}, which JSON cannot hold`)
       if (reasons.length > 0) throw new OfpRefusedError(`the file holds a value the converter cannot carry: ${reasons.join('; ')}`, { kind: 'value', reason: reasons.join('; ') })
     }
   } catch (e) {
     if (e instanceof OfpRefusedError) {
       const report = refusedImportReport(e.refusal, names)
-      return { ok: false, reason: printable(e.message), report, reportText: formatReport(report) }
+      return { ok: false, kind: e.refusal.kind, reason: printable(e.message), report, reportText: formatReport(report) }
     }
     throw e
   }
@@ -59,11 +59,11 @@ export function importOfp (input: string | Uint8Array | JsonObject, options: Imp
   } catch (e) {
     if (e instanceof OfpRefusedError) {
       const report = refusedImportReport(e.refusal, names)
-      return { ok: false, reason: printable(e.message), report, reportText: formatReport(report) }
+      return { ok: false, kind: e.refusal.kind, reason: printable(e.message), report, reportText: formatReport(report) }
     }
     if (!(e instanceof RepairsUnsettledError)) throw e
     const report = refusedImportReport({ kind: 'unsettled', reason: e.message }, names)
-    return { ok: false, reason: printable(`converter bug: ${e.message}`), report, reportText: formatReport(report) }
+    return { ok: false, kind: 'unsettled', reason: printable(`converter bug: ${e.message}`), report, reportText: formatReport(report) }
   }
   const { file, notes, asWritten, madeFrom } = rebuilt
   options.fault?.(file, notes)
@@ -74,13 +74,13 @@ export function importOfp (input: string | Uint8Array | JsonObject, options: Imp
   if (unworkable.length > 0) {
     const reason = unworkable.join('; ')
     const report = refusedImportReport({ kind: 'value', reason }, names)
-    return { ok: false, reason: printable(reason), notes, report, reportText: formatReport(report) }
+    return { ok: false, kind: 'value', reason: printable(reason), notes, report, reportText: formatReport(report) }
   }
   const problems = loadCheckProblems(file, asWritten)
   if (problems.length > 0) {
     const reason = printable(`converter bug: ${problems.join('; ')}`)
     const report = refusedImportReport({ kind: 'converter-bug', reason: problems.join('; ') }, names)
-    return { ok: false, reason, notes, report, reportText: formatReport(report) }
+    return { ok: false, kind: 'converter-bug', reason, notes, report, reportText: formatReport(report) }
   }
   let report: Report
   try {
@@ -88,7 +88,7 @@ export function importOfp (input: string | Uint8Array | JsonObject, options: Imp
   } catch (e) {
     if (!(e instanceof ReportError)) throw e
     const refused = refusedImportReport({ kind: 'report', reason: e.message }, names)
-    return { ok: false, reason: printable(`converter bug: ${e.message}`), notes, report: refused, reportText: formatReport(refused) }
+    return { ok: false, kind: 'report', reason: printable(`converter bug: ${e.message}`), notes, report: refused, reportText: formatReport(refused) }
   }
   // SimpleDraw writes its files with two-space indentation.
   return { ok: true, simpledraw: file, text: JSON.stringify(file, null, 2), notes, report, reportText: formatReport(report) }

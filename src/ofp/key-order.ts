@@ -3,17 +3,12 @@
 // Readers ignore key order; writing it fixed makes the converter's output stable
 // and easy to read.
 
-import fs from 'node:fs'
-import { fileURLToPath } from 'node:url'
+import schema from 'openfloorplan-spec/schema' with { type: 'json' }
 import { isJsonObject, type Json, type JsonObject } from '../util/json.ts'
 
 type Schema = { [k: string]: unknown }
 
-let schema: Schema | undefined
-function rootSchema (): Schema {
-  if (!schema) schema = JSON.parse(fs.readFileSync(fileURLToPath(import.meta.resolve('openfloorplan-spec/schema')), 'utf8')) as Schema
-  return schema
-}
+const rootSchema = (): Schema => schema as Schema
 
 const isSchema = (v: unknown): v is Schema => typeof v === 'object' && v !== null && !Array.isArray(v)
 

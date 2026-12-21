@@ -23,11 +23,63 @@ scale bars, electrical symbols, images, free dimensions, and measurements shown
 along walls, lines and items. A SimpleDraw drawing holding any of these is refused,
 with a report naming the kinds. An OFP file holding them converts the rest, and its
 report lists each such element as "of a kind this version of the converter does
-not convert yet". Nothing is dropped silently.
+not convert yet". Nothing is dropped silently. A program can ask for a drawing to be
+converted as far as this version goes instead of refused (`bestEffort`, below).
 
 Every conversion, either way, comes with a loss report: what the other format does
 not hold, what it holds but other tools won't show, and, for an import, what was
 repaired or changed to fit SimpleDraw.
+
+## From code
+
+The API is `src/index.ts` (`dist/index.js` once built). It runs in a browser as well
+as in Node: nothing it imports is a Node module, and it reads OFP's schema and checks
+as data. OFP's checks compile the schema with ajv on first use, which generates code
+at run time, so a page's Content Security Policy must allow `'unsafe-eval'`.
+
+```ts
+import { simpledraw, ConversionRefused } from './src/index.ts'
+
+const out = simpledraw.toOfp(text, { sourceName: 'kitchen.json' })
+// { ofp, bytes, report, reportText, checkedSha256 }
+
+const back = simpledraw.fromOfp(textOrBytes, { sourceName: 'kitchen.ofp.json' })
+// { ok: true, simpledraw, text, report, reportText }
+// or { ok: false, kind, reason, report, reportText }
+```
+
+`toOfp` throws `ConversionRefused`, with its report, for a drawing it does not
+convert. Its `kind` is `refused`, `write-check` (the file written did not read back as
+the drawing) or `report` (something found that the report has no line for); the last
+two are bugs in the converter. A refusal also has a `cause`: `load` (SimpleDraw would
+not load the file), `size` (more than 50,000 elements), `ids`, `types` or `values`
+(ids, element types or values the converter cannot carry), or `not-converted` (kinds
+this version does not convert yet).
+
+`fromOfp`'s `kind`, when it returns `ok: false`, is `not-json`, `not-an-object`,
+`no-version`, `too-large` or `too-many-points` (files OFP's reader rules or this
+version's limits refuse), `value` (a value the converter cannot carry), or
+`converter-bug`, `report` or `unsettled` (bugs in the converter).
+
+**`bestEffort: true`** (SimpleDraw to OFP; off by default): a drawing holding kinds
+this version does not convert is converted as far as it goes instead of refused.
+Those elements, and what depends on them, are kept whole in the file's SimpleDraw
+extension, so SimpleDraw gets them back, and the report lists each once ("… kept
+whole for SimpleDraw: this converter does not convert … yet"). That holds for the file as written:
+if another tool changes a converted wall next to one kept whole, the import can drop
+the kept wall, or join the edited wall to another it touches. The report says so. A wall joined to a
+wall kept whole has that join left out of the OFP file, so where that changes how its
+end is drawn the report lists the wall, and any dimension of it that then measures a
+different length, in a section of their own ("Changed where a join to a wall kept
+whole is left out"), there only when it lists something. A file written that does not read back is still refused, as a
+`write-check`.
+
+**Keys.** Each section of a report has `keys`, one for each line, in order, naming the
+line's kind: an export's from `src/simpledraw/report/kinds-export.ts` and
+`kinds-best-effort.ts`, an import's from `kinds-import.ts`, and a refusal's
+`refused/<kind>`. A program can tell lines apart by them without reading the wording.
+An export section also has `fileLevel`, one for each line: true where the line counts
+the drawing's header as well as the items it lists ("… and the floor colour").
 
 ## Command line
 

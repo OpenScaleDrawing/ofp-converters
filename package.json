@@ -20,7 +20,7 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.browser.json",
     "build": "tsc -p tsconfig.build.json",
     "prepack": "npm run build",
     "test": "node test/run.ts",
@@ -40,6 +40,7 @@
     "@open-scale-drawing/plan-geometry": "file:packages/plan-geometry",
     "@open-scale-drawing/svg-renderer": "file:packages/svg-renderer",
     "@types/node": "^22",
+    "esbuild": "0.28.2",
     "fflate": "^0.8.4",
     "json-schema-to-typescript": "^15.0.4",
     "typescript": "^5.9"

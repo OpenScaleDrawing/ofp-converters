@@ -94,8 +94,11 @@ function copyOf (input: JsonObject): JsonObject {
 // JSON object or has no `openfloorplan` version string; and, as the converter's
 // own limit, when it nests values too deeply to read.
 export function readOfp (input: string | Uint8Array | JsonObject): ReadOfp {
-  if (!(typeof input === 'string' || input instanceof Uint8Array)) checkDepth(input)
-  const asRead = typeof input === 'string' || input instanceof Uint8Array ? parseOfp(input) : copyOf(input)
+  // Bytes are told by what they are, not by `instanceof`, which fails for bytes
+  // made in another realm (another frame, a worker's transfer, a vm context).
+  const raw = typeof input === 'string' || ArrayBuffer.isView(input)
+  if (!raw) checkDepth(input)
+  const asRead = raw ? parseOfp(input as string | Uint8Array) : copyOf(input as JsonObject)
   const count = elementCount(asRead)
   if (count > MAX_ELEMENTS) throw new OfpRefusedError(`the file is too large for this version of the converter: ${tooLarge(count)}`, { kind: 'too-large', count })
   const polygon = overlargePolygon(asRead)

@@ -2,6 +2,12 @@
   "annotations/scale-divisions": {
     "from": 19
   },
+  "api/line-keys": {
+    "from": 15
+  },
+  "api/refusal-kinds": {
+    "from": 15
+  },
   "arrange/corner-too-short": {
     "from": 13
   },
@@ -101,6 +107,36 @@
   "arrange/whole-import-scaling": {
     "from": 13,
     "suite": "slow"
+  },
+  "best-effort/compass-kept": {
+    "from": 15
+  },
+  "best-effort/default-refuses": {
+    "from": 15
+  },
+  "best-effort/every-sample": {
+    "from": 15
+  },
+  "best-effort/include-by-id": {
+    "from": 15
+  },
+  "best-effort/joins-dropped": {
+    "from": 15
+  },
+  "best-effort/joins-kept": {
+    "from": 15
+  },
+  "best-effort/landed-unchanged": {
+    "from": 15
+  },
+  "best-effort/one-line-per-id": {
+    "from": 15
+  },
+  "best-effort/round-trip": {
+    "from": 15
+  },
+  "browser/runs-without-node": {
+    "from": 15
   },
   "bundle/account-never-read": {
     "from": 20
@@ -3855,6 +3891,9 @@
   "registry/stage2-fixtures/in-scope": {
     "from": 1
   },
+  "repeatable/outputs": {
+    "from": 15
+  },
   "report/api/names": {
     "from": 5
   },
@@ -6034,6 +6073,9 @@
   },
   "util/round/shortest-decimal": {
     "from": 7
+  },
+  "util/sha256-node-parity": {
+    "from": 15
   },
   "walls/front-band": {
     "from": 6

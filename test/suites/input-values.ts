@@ -134,6 +134,12 @@ export default function suite (_s: SuiteContext): Case[] {
         }
         const text = importOfp('{"openfloorplan":"0.0.1","metadata":{"note":1e999}}')
         check(text.ok, `import of text with 1e999: ${text.ok ? '' : text.reason}`)
+        // The same text as bytes, this realm's or another's, is text all the same.
+        const bytes = new TextEncoder().encode('{"openfloorplan":"0.0.1","metadata":{"note":1e999}}')
+        for (const [what, b] of [['bytes', bytes], ['bytes made in another realm', vm.runInNewContext('Uint8Array.from(xs)', { xs: [...bytes] }) as Uint8Array]] as const) {
+          const got = importOfp(b)
+          check(got.ok, `import of ${what} with 1e999: ${got.ok ? '' : got.reason}`)
+        }
       }
     }
   ]

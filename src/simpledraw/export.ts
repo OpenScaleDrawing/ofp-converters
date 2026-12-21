@@ -23,14 +23,15 @@ import { coreHeadAboveWall, openingContext, openingDefault, rebuiltOpeningListed
 import { itemContext, itemDefault } from './sections/items.ts'
 import { heightDrifts, stairDefault } from './sections/stairs.ts'
 import { ELEMENT_DEFS } from '../ofp/checks.ts'
+import { bestEffortHeld, landedOnly } from './best-effort.ts'
 import { fingerprint, type ElementKind } from './fingerprint.ts'
 import { forward, type Forward } from './forward.ts'
 import { isEmpty, residueEntries, type ById } from './residue.ts'
 import { ApplyError, type Entries } from '../util/diff.ts'
 import { elementsById, unlandedSimpleDrawKinds } from './landed.ts'
-import { ARRAY_OF_TYPE, ELEMENT_ARRAYS, RefusedError, ValueRefusedError, loadSimpleDraw, parseSimpleDraw, type Removed, type Repair } from './load.ts'
+import { ARRAY_OF_TYPE, ELEMENT_ARRAYS, IdRefusedError, LoadRefusedError, RefusedError, SizeRefusedError, TypeRefusedError, ValueRefusedError, loadSimpleDraw, parseSimpleDraw, type Removed, type Repair } from './load.ts'
 import { canvasFromView, forwardHeader, headerColours, headerEntries, headerListed, rebuildHeader } from './sections/envelope.ts'
-import { ReportError, elementEntries, exportReport, fileLevelEntries, refusedExportReport, type Listed } from './report/build.ts'
+import { ReportError, elementEntries, exportReport, fileLevelEntries, refusedExportReport, type ExportRefusal, type Listed } from './report/build.ts'
 import { HEADER_ID } from './report/kinds-export.ts'
 import type { Declaration, EntryFacts } from './report/declarations.ts'
 import { formatReport, printable, type Report } from './report/format.ts'
@@ -54,17 +55,40 @@ export class WriteCheckError extends Error {
   }
 }
 
+// Why a file was refused, for a caller that acts on the reason without reading
+// the report's wording: SimpleDraw would not load it, it is too large, its ids,
+// element types or values cannot be carried, or it holds kinds this version does
+// not convert.
+export type RefusalCause = 'load' | 'size' | 'ids' | 'types' | 'values' | 'not-converted'
+
 // A SimpleDraw file the export did not convert. Nothing is written; the report
 // says why. The message is escaped as the report's text is, since it can hold the
-// file's values.
+// file's values. `kind` says which: a file the converter refuses (with its
+// `cause`), a file written that failed the write-time check, or something found
+// that the report has no line for; the last two are converter bugs.
 export class ConversionRefused extends Error {
   readonly report: Report
   readonly reportText: string
-  constructor (message: string, report: Report) {
+  readonly kind: ExportRefusal['kind']
+  readonly cause?: RefusalCause
+  constructor (message: string, report: Report, kind: ExportRefusal['kind'], cause?: RefusalCause) {
     super(printable(message))
     this.report = report
     this.reportText = formatReport(report)
+    this.kind = kind
+    if (cause !== undefined) this.cause = cause
   }
+}
+
+// The cause of a refusal, by the error that refused the file.
+function causeOf (e: RefusedError): RefusalCause | undefined {
+  if (e instanceof NotConvertedError) return 'not-converted'
+  if (e instanceof LoadRefusedError) return 'load'
+  if (e instanceof SizeRefusedError) return 'size'
+  if (e instanceof IdRefusedError) return 'ids'
+  if (e instanceof TypeRefusedError) return 'types'
+  if (e instanceof ValueRefusedError) return 'values'
+  return undefined
 }
 
 export interface ExportOptions {
@@ -79,6 +103,10 @@ export interface ExportOptions {
   // Test only: the stair-pattern tolerance every rebuild uses, so a test can show
   // what the residue absorbs when it is 0.
   stairPattern?: number
+  // Convert the kinds this version converts and keep every other element whole for
+  // SimpleDraw, rather than refuse a file holding a kind it does not convert yet.
+  // Off by default. See DESIGN-NOTES.md, "Best-effort export".
+  bestEffort?: boolean
 }
 
 export interface ExportResult {
@@ -159,9 +187,9 @@ export function toOfpWithReport (input: string | Json, options: ExportOptions & 
     // A value JSON cannot hold met in any copy the export makes is refused as a
     // value it cannot carry, like one met in the input.
     const e = thrown instanceof NotJsonError ? new ValueRefusedError([thrown.message]) : thrown
-    if (e instanceof RefusedError) throw new ConversionRefused(e.message, refusedExportReport({ kind: 'refused', reason: e.message }, options.names))
-    if (e instanceof WriteCheckError) throw new ConversionRefused(e.message, refusedExportReport({ kind: 'write-check' }, options.names))
-    if (e instanceof ReportError) throw new ConversionRefused(e.message, refusedExportReport({ kind: 'report', reason: e.message }, options.names))
+    if (e instanceof RefusedError) throw new ConversionRefused(e.message, refusedExportReport({ kind: 'refused', reason: e.message }, options.names), 'refused', causeOf(e))
+    if (e instanceof WriteCheckError) throw new ConversionRefused(e.message, refusedExportReport({ kind: 'write-check' }, options.names), 'write-check')
+    if (e instanceof ReportError) throw new ConversionRefused(e.message, refusedExportReport({ kind: 'report', reason: e.message }, options.names), 'report')
     throw e
   }
 }
@@ -291,8 +319,9 @@ function carried (e: Entries, carries: (tokens: readonly string[]) => boolean): 
 export function toOfp (input: string | Json, options: ExportOptions = {}): ExportResult {
   const original = typeof input === 'string' ? parseSimpleDraw(input) : input
   const lv = loadSimpleDraw(original)
+  const bestEffort = options.bestEffort === true
   const unlanded = unlandedSimpleDrawKinds(lv.view)
-  if (unlanded.length > 0) throw new NotConvertedError(unlanded)
+  if (unlanded.length > 0 && !bestEffort) throw new NotConvertedError(unlanded)
 
   const core: JsonObject = { openfloorplan: READ_AS_VERSION, ...forwardHeader(lv.view) }
   const canvas = canvasFromView(core)
@@ -300,8 +329,12 @@ export function toOfp (input: string | Json, options: ExportOptions = {}): Expor
   // gives a view with no area.
   if (canvas === undefined) throw new ValueRefusedError([`a canvas ${String(lv.view.width)} by ${String(lv.view.height)} m is too small to write as a view`])
   const { set, unset, guard } = headerEntries(lv.target, core, canvas)
-  const fw = forward(lv)
-  const elements: Json[] = fw.held.map(p => clone(p))
+  // Best effort converts only the landed kinds; what it does not convert is held
+  // whole with what the forward rules hold, and counted apart from them.
+  const only = bestEffort ? landedOnly(lv) : undefined
+  const fw = only === undefined ? forward(lv) : forward(lv, only.include, { bestEffort: true })
+  const held = only === undefined ? undefined : bestEffortHeld(lv, fw, only)
+  const elements: Json[] = (held?.elements ?? fw.held).map(p => clone(p))
   const withResidues = residues(fw, core, lv.target, lv.view, options.stairPattern)
   Object.assign(core, withResidues.lists)
 
@@ -326,6 +359,7 @@ export function toOfp (input: string | Json, options: ExportOptions = {}): Expor
 
   const listed: Listed = new Map()
   for (const [k, ids] of fw.listed) listed.set(k, new Set(ids))
+  for (const [k, ids] of held?.listed ?? []) listed.set(k, new Set([...(listed.get(k) ?? []), ...ids]))
   for (const k of headerListed(lv.view)) listed.set(k, new Set([...(listed.get(k) ?? []), HEADER_ID]))
   const entries = [
     ...fileLevelEntries({
@@ -333,13 +367,14 @@ export function toOfp (input: string | Json, options: ExportOptions = {}): Expor
       loaded: lv.view,
       rebuiltHeader: rebuildHeader(core, canvas),
       header: { set, unset },
-      elements: elements as JsonObject[],
+      // What best effort holds is counted by kind, never by its residue entries.
+      elements: fw.held.map(p => clone(p)),
       listOf: el => (typeof el.type === 'string' ? ARRAY_OF_TYPE[el.type] : undefined)
     }),
     ...withResidues.entries
   ]
   const report = exportReport(
-    { original: original as JsonObject, removed: lv.removed, attachmentsRemoved: lv.attachmentsRemoved, listed, entries, headerColours: headerColours(lv.view) },
+    { original: original as JsonObject, removed: lv.removed, attachmentsRemoved: lv.attachmentsRemoved, listed, entries, headerColours: headerColours(lv.view), bestEffort },
     options.names ?? { input: 'input', output: 'input.ofp.json' },
     options.declarations
   )
