@@ -21,6 +21,18 @@
     { "ids": ["l-zGSw2PT_qV", "l-TBGDOlDF3y"], "expect": "no correction" },
     { "ids": ["l-E23uHDfVhW", "l-SfK9v_U9Z0"], "expect": "no correction" }
   ],
+  "31-one-bedroom-flat": [
+    { "ids": ["li-yRrW52OiEd", "i-fxhKUNiO6U"],
+      "expect": {"li-yRrW52OiEd": {"band": "items", "order": 1}, "i-fxhKUNiO6U": {}} },
+    { "ids": ["li-zWV99B_dWI", "t-smT-4ljyMb"],
+      "expect": {"li-zWV99B_dWI": {"band": "items", "order": 1}, "t-smT-4ljyMb": {"band": "items"}} },
+    { "ids": ["i-HPBrBBFe-Z", "i-SuhEuWM_Kl", "t-MbyTKZnahD"],
+      "expect": {"i-HPBrBBFe-Z": {"order": 1}, "i-SuhEuWM_Kl": {"order": 2}, "t-MbyTKZnahD": {"band": "items"}} },
+    { "ids": ["i-QwkFpJXenK", "i-J0w8kLrKJd", "i-Nb6MkkPbWE", "i-IEDTs5zkmX", "i-s8s2pPAfA3"],
+      "expect": "no correction" },
+    { "ids": ["li-jq6tJiICJj", "i-jV4bXLyn_b", "t-kAWw8SRS3k", "t-0DYRwEyzNw"],
+      "expect": "no correction" }
+  ],
   "32-two-storey-house": [
     { "ids": ["l-Z9opD9iEVl", "i-CBD4Kkcw9O"],
       "expect": { "l-Z9opD9iEVl": {}, "i-CBD4Kkcw9O": { "band": "items" } } },

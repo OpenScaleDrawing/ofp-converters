@@ -243,7 +243,8 @@ function missingAsPlaced (input: JsonObject, built: Built, reportText: string): 
       (Number.isNaN(turn) || Math.abs(((b.turn - on + turn) % 360 + 540) % 360 - 180) <= 0.01)
   })
   // A ring drawn as one shape, or side by side as lines. The line a shape is drawn
-  // with lies inside its edge, and core's is its middle, so each corner may be off by it.
+  // with lies inside its edge, and core's is its middle, so each corner may be off by it. A
+  // rounded corner strays from its two sides by up to (1 - √½) of its radius.
   const ringDrawn = (ring: Vec[], style: JsonObject): string | undefined => {
     const edge = 0.02 + num(style.width, 0)
     const centre = boxOf(ring)

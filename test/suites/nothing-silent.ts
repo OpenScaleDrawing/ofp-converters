@@ -175,7 +175,7 @@ export default function suite (s: SuiteContext): Case[] {
         const thick = silent(d => { for (const l of d.lines) if (/Wall$/.test(l.lineType as string)) l.outsideWidth = 2 * ((l.outsideWidth as number | undefined) ?? 0) })
         check(thick.includes('walls a') && thick.includes('walls b'), `walls drawn thicker: found "${thick}"`)
         c.count(1)
-        // The compass gives an item, or is named until its kind is converted; and a line
+        // The compass gives an item; and a line
         // that says only how something is drawn excuses nothing.
         const unsaid = silent(d => { d.items = d.items.filter(x => x.itemType !== 'compassRose') }, r.reportText.split('\n').filter(l => l.trim() !== 'c').join('\n'))
         check(unsaid === 'compasses c', `the compass, not there and not named: found "${unsaid}"`)

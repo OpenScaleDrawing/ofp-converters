@@ -1,0 +1,383 @@
+{
+  "name": "Electrical and lighting symbols",
+  "description": "",
+  "versionDescription": "",
+  "width": 10,
+  "height": 8,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "floorplan",
+  "data": {
+    "points": [
+      {
+        "id": "p-2Q5d0vU_px",
+        "type": "point",
+        "x": -4,
+        "y": 3,
+        "draft": false
+      },
+      {
+        "id": "p-MeEraGPHyS",
+        "type": "point",
+        "x": 4,
+        "y": 3,
+        "draft": false
+      },
+      {
+        "id": "p-Kwhjo_DDPL",
+        "type": "point",
+        "x": 4,
+        "y": -3,
+        "draft": false
+      },
+      {
+        "id": "p-Ht6oc9Sldk",
+        "type": "point",
+        "x": -4,
+        "y": -3,
+        "draft": false
+      }
+    ],
+    "lines": [
+      {
+        "id": "l-62sSHPCJlJ",
+        "type": "line",
+        "start": "p-MeEraGPHyS",
+        "end": "p-Kwhjo_DDPL",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.3
+      },
+      {
+        "id": "l-GOgrxq6z7D",
+        "type": "line",
+        "start": "p-Ht6oc9Sldk",
+        "end": "p-2Q5d0vU_px",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.3
+      },
+      {
+        "id": "l-UwBCbD7Q2B",
+        "type": "line",
+        "start": "p-2Q5d0vU_px",
+        "end": "p-MeEraGPHyS",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.3
+      },
+      {
+        "id": "l-synolEqilt",
+        "type": "line",
+        "start": "p-Kwhjo_DDPL",
+        "end": "p-Ht6oc9Sldk",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.3
+      }
+    ],
+    "items": [
+      {
+        "id": "i-Qa2sOfEIOM",
+        "type": "item",
+        "itemType": "electricalFanCeiling",
+        "x": -1.1,
+        "y": -0.4,
+        "angle": 0,
+        "draft": false,
+        "width": 0.76,
+        "length": 0.76,
+        "name": "Electrical fan ceiling",
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-obLYQnM4Aq",
+        "type": "item",
+        "itemType": "electricalLightFlatPanel",
+        "x": 0.3,
+        "y": -1.8,
+        "angle": 0,
+        "draft": false,
+        "width": 0.6,
+        "length": 0.21,
+        "name": "Electrical light flat panel",
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-1vHHitjMrX",
+        "type": "item",
+        "itemType": "electricalLightPendant",
+        "x": 1.7,
+        "y": -0.4,
+        "angle": 0,
+        "draft": false,
+        "width": 0.25,
+        "length": 0.25,
+        "name": "Electrical light pendant",
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-4tANPtEc2a",
+        "type": "item",
+        "itemType": "electricalLightRecessed",
+        "x": 3.1,
+        "y": -0.4,
+        "angle": 0,
+        "draft": false,
+        "width": 0.25,
+        "length": 0.25,
+        "name": "Electrical light recessed",
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-OI5js4-7zI",
+        "type": "item",
+        "itemType": "electricalLightVapor",
+        "x": -1.1,
+        "y": -1.8,
+        "angle": 0,
+        "draft": false,
+        "width": 0.25,
+        "length": 0.25,
+        "name": "Electrical light vapor",
+        "itemAttributes": {
+          "text": "*VP"
+        }
+      },
+      {
+        "id": "i-SCt19TONcd",
+        "type": "item",
+        "itemType": "electricalLightWall",
+        "x": 1.6,
+        "y": 2.875,
+        "angle": 0,
+        "draft": false,
+        "width": 0.25,
+        "length": 0.25,
+        "name": "Electrical light wall",
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-O7BL-k1Pfa",
+        "type": "item",
+        "itemType": "electricalOutletCeiling",
+        "x": -1.1,
+        "y": 1,
+        "angle": 0,
+        "draft": false,
+        "width": 0.24,
+        "length": 0.24,
+        "name": "Electrical outlet ceiling",
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-EPGKSiUprV",
+        "type": "item",
+        "itemType": "electricalFanCombo",
+        "x": -2.5,
+        "y": -0.4,
+        "angle": 0,
+        "draft": false,
+        "width": 0.23,
+        "length": 0.23,
+        "name": "Electrical fan combo",
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-UsBdrj9Xu-",
+        "type": "item",
+        "itemType": "electricalFanExhaust",
+        "x": 3.1,
+        "y": 1,
+        "angle": 0,
+        "draft": false,
+        "width": 0.23,
+        "length": 0.23,
+        "name": "Electrical fan exhaust",
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-sjl4J66G0z",
+        "type": "item",
+        "itemType": "electricalOutletFloor",
+        "x": -2.5,
+        "y": 1,
+        "angle": 0,
+        "draft": false,
+        "width": 0.22,
+        "length": 0.22,
+        "name": "Electrical outlet floor",
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-ApQRTsWtz8",
+        "type": "item",
+        "itemType": "electricalOutletDuplex",
+        "x": -3.2,
+        "y": 2.88,
+        "angle": 0,
+        "draft": false,
+        "width": 0.177,
+        "length": 0.24,
+        "name": "Electrical outlet duplex",
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-ReE_K025pn",
+        "type": "item",
+        "itemType": "electricalLightUnderCabinet",
+        "x": 2.8,
+        "y": 2.905,
+        "angle": 0,
+        "draft": false,
+        "width": 0.19,
+        "length": 0.19,
+        "name": "Electrical light under cabinet",
+        "itemAttributes": {
+          "text": "*UC"
+        }
+      },
+      {
+        "id": "i-m79e1bkinU",
+        "type": "item",
+        "itemType": "electricalOutletEv",
+        "x": -2,
+        "y": 2.88,
+        "angle": 0,
+        "draft": false,
+        "width": 0.142,
+        "length": 0.24,
+        "name": "Electrical outlet ev",
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-OCPC4QaI5C",
+        "type": "item",
+        "itemType": "electricalAlarmSmoke",
+        "x": 1.7,
+        "y": 1,
+        "angle": 0,
+        "draft": false,
+        "width": 0.15,
+        "length": 0.15,
+        "name": "Electrical alarm smoke",
+        "itemAttributes": {
+          "text": "*SD"
+        }
+      },
+      {
+        "id": "i-yBSTM9gf1U",
+        "type": "item",
+        "itemType": "electricalOutletJunction",
+        "x": 0.3,
+        "y": 1,
+        "angle": 0,
+        "draft": false,
+        "width": 0.15,
+        "length": 0.15,
+        "name": "Electrical outlet junction",
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-wp25BMYupA",
+        "type": "item",
+        "itemType": "electricalAlarmCo",
+        "x": -3.9615,
+        "y": 0,
+        "angle": -1.5707963267948966,
+        "draft": false,
+        "width": 0.23,
+        "length": 0.077,
+        "name": "Electrical alarm co",
+        "itemAttributes": {
+          "text": "*CM"
+        }
+      },
+      {
+        "id": "i-8GdMzfg-W9",
+        "type": "item",
+        "itemType": "electricalLightCeiling",
+        "x": 0.3,
+        "y": -0.4,
+        "angle": 0,
+        "draft": false,
+        "width": 0.13,
+        "length": 0.13,
+        "name": "Electrical light ceiling",
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-8dvJviuQlW",
+        "type": "item",
+        "itemType": "electricalLightDirectional",
+        "x": -2.5,
+        "y": -1.8,
+        "angle": 0,
+        "draft": false,
+        "width": 0.13,
+        "length": 0.13,
+        "name": "Electrical light directional",
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-AiLrPXApFv",
+        "type": "item",
+        "itemType": "electricalSwitch",
+        "x": -0.8,
+        "y": 2.9,
+        "angle": 0,
+        "draft": false,
+        "width": 0.057,
+        "length": 0.2,
+        "name": "Electrical switch",
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-Za_TKsIELx",
+        "type": "item",
+        "itemType": "electricalSwitch",
+        "x": 0.4,
+        "y": 2.9,
+        "angle": 0,
+        "draft": false,
+        "width": 0.057,
+        "length": 0.2,
+        "name": "Electrical switch",
+        "itemAttributes": {}
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

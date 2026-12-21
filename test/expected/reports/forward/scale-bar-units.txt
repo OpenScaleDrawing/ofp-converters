@@ -1,0 +1,7 @@
+
+Lost
+  Nothing.
+
+Kept in the file, but other tools won't show
+  4 scale bars (SimpleDraw's ticks, labels and thickness)
+      i-bar7feet01 i-bar1foot01 i-bar7inches i-bar2andHlf

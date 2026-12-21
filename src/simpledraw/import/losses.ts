@@ -5,6 +5,9 @@
 
 import { isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
 import { heightNotDrawn, mirrors, sdTypeOf, UNIT_MIN_HEIGHT, UNIT_TYPES, unitHeightBack } from '../sections/items.ts'
+import { divisionsOf } from '../sections/annotations.ts'
+import { electricalSymbol } from '../sections/electrical.ts'
+import { unitsFrom } from '../sections/envelope.ts'
 import { drawnElsewhere } from '../sections/curves.ts'
 import { wallHeight } from './repair.ts'
 
@@ -61,6 +64,7 @@ function item (el: JsonObject): string[] {
   const out: string[] = []
   const t = sdTypeOf(el)?.itemType
   if (el.mirror === true && (t === undefined || !mirrors(t))) out.push('item-mirror')
+  if (t !== undefined && electricalSymbol(t) !== undefined) return [...out, ...styled(el)]
   if (t !== undefined && isNumber(el.height) && NO_HEIGHT.has(t)) out.push('item-height-dropped')
   else if (t !== undefined && isNumber(el.height) && heightNotDrawn(t, el.height)) out.push('item-fixed-height')
   if (t !== undefined && UNIT_TYPES.has(t)) {
@@ -96,10 +100,20 @@ function area (el: JsonObject): string[] {
   return [...(isJsonObject(el.floorFinish) ? ['area-finish'] : []), ...(holes ? ['shape-holes'] : [])]
 }
 
+// A compass is drawn as SimpleDraw's, whatever its symbol; a scale bar with the divisions
+// SimpleDraw works out, in the drawing's units.
+const compass = (el: JsonObject): string[] => [...(el.symbol !== undefined && el.symbol !== 'rose' ? ['compass-symbol'] : []), ...styled(el)]
+function scaleBar (el: JsonObject, units: Json | undefined): string[] {
+  const own = el.units !== undefined && unitsFrom(el.units) !== units
+  const divided = el.divisions !== undefined && el.divisions !== divisionsOf(el.length as number, units)
+  return [...(divided ? ['scale-divisions'] : []), ...(own ? ['scale-units'] : []), ...styled(el)]
+}
+
 // The keys of the lines an element of a list converted by the rebuild is
 // reported on, for what it loses beyond what its rebuild names itself. `asShape` says that
-// a shape or area comes back as one of SimpleDraw's.
-export function lossesOf (list: string, el: JsonObject, doc: JsonObject, asShape = false): string[] {
+// a shape or area comes back as one of SimpleDraw's; `units` are the drawing's in
+// SimpleDraw.
+export function lossesOf (list: string, el: JsonObject, doc: JsonObject, asShape = false, units?: Json): string[] {
   const own = list === 'walls'
     ? wall(el, doc)
     : list === 'openings'
@@ -119,6 +133,6 @@ export function lossesOf (list: string, el: JsonObject, doc: JsonObject, asShape
                 : list === 'shapes'
                   ? shape(el, asShape)
                   // A dimension's name and style go whether it sets a track or is a line.
-                  : list === 'dimensions' ? [...named(el), ...styled(el)] : list === 'rooms' ? styled(el) : list === 'areas' ? area(el) : []
+                  : list === 'dimensions' ? [...named(el), ...styled(el)] : list === 'rooms' ? styled(el) : list === 'areas' ? area(el) : list === 'compasses' ? compass(el) : list === 'scaleBars' ? scaleBar(el, units) : []
   return [...own, ...common(el)]
 }

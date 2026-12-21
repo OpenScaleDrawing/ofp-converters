@@ -212,11 +212,6 @@ export default function suite (s: SuiteContext): Case[] {
     {
       id: 'export/refuses/unlanded-kind',
       run (c) {
-        // Sample 25's compass and scale bar are converted late in the build.
-        const rel = samplePaths(s.root).get('25')
-        if (!rel) fail('there is no sample 25')
-        const e = refusedWith(NotConvertedError, c.readText(rel), 'sample 25')
-        check(show(e.kinds) === show(['compass', 'scale-bar']), `sample 25 refused naming ${show(e.kinds)}, not compass and scale-bar`)
         const odd = refusedWith(NotConvertedError, header({ data: { points: [point('p-1', 0, 0), point('p-2', 1, 0)], lines: [{ id: 'l-1', type: 'line', start: 'p-1', end: 'p-2', lineType: 'fence' }] } }), 'a fence')
         check(show(odd.kinds) === show(['unknown:lineType-fence']), `the fence refused naming ${show(odd.kinds)}`)
         // A wall the load removes is not converted, so it does not stop the export.
@@ -354,7 +349,7 @@ export default function suite (s: SuiteContext): Case[] {
         }
         const view = { id: 'v-2', bounds: [[0, 0], [1, 0], [1, 1], [0, 1]] }
         const faults: [string, (d: JsonObject) => void, string, string][] = [
-          ['a compass added', d => { d.compasses = [{ id: 'c-x', position: [0, 0], size: 1 }] }, 'notConverted', 'c-x'],
+          ['an image added', d => { d.images = [{ id: 'g-x', src: 'assets/x.png', position: [0, 0], width: 1, height: 1 }] }, 'notConverted', 'g-x'],
           ['an order for walls', d => { simpledrawOf(d).order = { walls: ['x'] } }, 'ignored', 'walls'],
           ['an entry the import drops', d => { simpledrawOf(d).elements = [{ id: 'p-b', type: 'point', x: 'no', y: 0 }] }, 'dropped', 'p-b'],
           ['an order for an array the file lacks', d => { simpledrawOf(d).order = { lines: ['l-x'] } }, 'ignored', 'the file has no lines'],

@@ -684,22 +684,6 @@ export default function suite (_s: SuiteContext): Case[] {
       }
     },
     {
-      // Sample 25's compass roses are kept whole and listed; OFP gets none.
-      id: 'best-effort/compass-kept',
-      run (c) {
-        const s25 = samples(c).find(x => x.n === '25')
-        if (s25 === undefined) fail('there is no sample 25')
-        const compasses = (((JSON.parse(s25.text) as JsonObject).data as JsonObject).items as JsonObject[]).filter(i => i.itemType === 'compassRose').map(i => i.id as string)
-        check(compasses.length > 0, 'sample 25 holds no compass rose')
-        const r = bestEffort(s25.text, 'sample 25')
-        const listed = keptByKey(r).get('kept whole: compass') ?? []
-        check(show(listed) === show(compasses), `the compass line lists ${show(listed)}, not ${show(compasses)}`)
-        const ofp = r.ofp.compasses
-        check(ofp === undefined || (Array.isArray(ofp) && ofp.length === 0), `the OFP file has compasses ${show(ofp)}`)
-        c.count(compasses.length)
-      }
-    },
-    {
       // Without the option, the same samples are refused, naming the kinds.
       id: 'best-effort/default-refuses',
       run (c) {

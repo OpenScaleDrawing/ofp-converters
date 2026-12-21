@@ -1,0 +1,485 @@
+{
+ "elements": {
+  "i-ApQRTsWtz8": {
+   "/type": "other",
+   "/name": "Duplex Outlet",
+   "/vendor": "simpledraw",
+   "/catalogId": "electricalOutletDuplex",
+   "/position": [
+    -3.2,
+    2.88
+   ],
+   "/width": 0.177,
+   "/depth": 0.24,
+   "/rotation": {
+    "absent": true
+   },
+   "/host": {
+    "absent": true
+   },
+   "/mirror": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  },
+  "i-m79e1bkinU": {
+   "/type": "other",
+   "/name": "EV Charger Outlet",
+   "/vendor": "simpledraw",
+   "/catalogId": "electricalOutletEv",
+   "/position": [
+    -2,
+    2.88
+   ],
+   "/width": 0.142,
+   "/depth": 0.24,
+   "/rotation": {
+    "absent": true
+   },
+   "/host": {
+    "absent": true
+   },
+   "/mirror": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  },
+  "i-AiLrPXApFv": {
+   "/type": "other",
+   "/name": "Switch",
+   "/vendor": "simpledraw",
+   "/catalogId": "electricalSwitch",
+   "/position": [
+    -0.8,
+    2.9
+   ],
+   "/width": 0.057,
+   "/depth": 0.2,
+   "/rotation": {
+    "absent": true
+   },
+   "/host": {
+    "absent": true
+   },
+   "/mirror": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  },
+  "i-Za_TKsIELx": {
+   "/type": "other",
+   "/name": "Switch",
+   "/vendor": "simpledraw",
+   "/catalogId": "electricalSwitch",
+   "/position": [
+    0.4,
+    2.9
+   ],
+   "/width": 0.057,
+   "/depth": 0.2,
+   "/rotation": {
+    "absent": true
+   },
+   "/host": {
+    "absent": true
+   },
+   "/mirror": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  },
+  "i-SCt19TONcd": {
+   "/type": "other",
+   "/name": "Wall Mounted Light",
+   "/vendor": "simpledraw",
+   "/catalogId": "electricalLightWall",
+   "/position": [
+    1.6,
+    2.875
+   ],
+   "/width": 0.25,
+   "/depth": 0.25,
+   "/rotation": {
+    "absent": true
+   },
+   "/host": {
+    "absent": true
+   },
+   "/mirror": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  },
+  "i-ReE_K025pn": {
+   "/type": "other",
+   "/name": "Under-cabinet Light",
+   "/vendor": "simpledraw",
+   "/catalogId": "electricalLightUnderCabinet",
+   "/position": [
+    2.8,
+    2.905
+   ],
+   "/width": 0.19,
+   "/depth": 0.19,
+   "/rotation": {
+    "absent": true
+   },
+   "/host": {
+    "absent": true
+   },
+   "/mirror": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  },
+  "i-wp25BMYupA": {
+   "/type": "other",
+   "/name": "Carbon Monoxide Alarm",
+   "/vendor": "simpledraw",
+   "/catalogId": "electricalAlarmCo",
+   "/position": [
+    -3.9615,
+    0
+   ],
+   "/width": 0.23,
+   "/depth": 0.077,
+   "/rotation": {
+    "approx": 270,
+    "tol": 0.001
+   },
+   "/host": {
+    "absent": true
+   },
+   "/mirror": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  },
+  "i-sjl4J66G0z": {
+   "/type": "other",
+   "/name": "Floor Outlet",
+   "/vendor": "simpledraw",
+   "/catalogId": "electricalOutletFloor",
+   "/position": [
+    -2.5,
+    1
+   ],
+   "/width": 0.22,
+   "/depth": 0.22,
+   "/rotation": {
+    "absent": true
+   },
+   "/host": {
+    "absent": true
+   },
+   "/mirror": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  },
+  "i-O7BL-k1Pfa": {
+   "/type": "other",
+   "/name": "Ceiling Outlet",
+   "/vendor": "simpledraw",
+   "/catalogId": "electricalOutletCeiling",
+   "/position": [
+    -1.1,
+    1
+   ],
+   "/width": 0.24,
+   "/depth": 0.24,
+   "/rotation": {
+    "absent": true
+   },
+   "/host": {
+    "absent": true
+   },
+   "/mirror": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  },
+  "i-yBSTM9gf1U": {
+   "/type": "other",
+   "/name": "Junction Box",
+   "/vendor": "simpledraw",
+   "/catalogId": "electricalOutletJunction",
+   "/position": [
+    0.3,
+    1
+   ],
+   "/width": 0.15,
+   "/depth": 0.15,
+   "/rotation": {
+    "absent": true
+   },
+   "/host": {
+    "absent": true
+   },
+   "/mirror": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  },
+  "i-OCPC4QaI5C": {
+   "/type": "other",
+   "/name": "Smoke Detector",
+   "/vendor": "simpledraw",
+   "/catalogId": "electricalAlarmSmoke",
+   "/position": [
+    1.7,
+    1
+   ],
+   "/width": 0.15,
+   "/depth": 0.15,
+   "/rotation": {
+    "absent": true
+   },
+   "/host": {
+    "absent": true
+   },
+   "/mirror": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  },
+  "i-UsBdrj9Xu-": {
+   "/type": "other",
+   "/name": "Exhaust Fan",
+   "/vendor": "simpledraw",
+   "/catalogId": "electricalFanExhaust",
+   "/position": [
+    3.1,
+    1
+   ],
+   "/width": 0.23,
+   "/depth": 0.23,
+   "/rotation": {
+    "absent": true
+   },
+   "/host": {
+    "absent": true
+   },
+   "/mirror": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  },
+  "i-EPGKSiUprV": {
+   "/type": "other",
+   "/name": "Fan + Light Combo",
+   "/vendor": "simpledraw",
+   "/catalogId": "electricalFanCombo",
+   "/position": [
+    -2.5,
+    -0.4
+   ],
+   "/width": 0.23,
+   "/depth": 0.23,
+   "/rotation": {
+    "absent": true
+   },
+   "/host": {
+    "absent": true
+   },
+   "/mirror": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  },
+  "i-Qa2sOfEIOM": {
+   "/type": "other",
+   "/name": "Ceiling Fan",
+   "/vendor": "simpledraw",
+   "/catalogId": "electricalFanCeiling",
+   "/position": [
+    -1.1,
+    -0.4
+   ],
+   "/width": 0.76,
+   "/depth": 0.76,
+   "/rotation": {
+    "absent": true
+   },
+   "/host": {
+    "absent": true
+   },
+   "/mirror": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  },
+  "i-8GdMzfg-W9": {
+   "/type": "other",
+   "/name": "Ceiling Mounted Light",
+   "/vendor": "simpledraw",
+   "/catalogId": "electricalLightCeiling",
+   "/position": [
+    0.3,
+    -0.4
+   ],
+   "/width": 0.13,
+   "/depth": 0.13,
+   "/rotation": {
+    "absent": true
+   },
+   "/host": {
+    "absent": true
+   },
+   "/mirror": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  },
+  "i-1vHHitjMrX": {
+   "/type": "other",
+   "/name": "Pendant Ceiling Light",
+   "/vendor": "simpledraw",
+   "/catalogId": "electricalLightPendant",
+   "/position": [
+    1.7,
+    -0.4
+   ],
+   "/width": 0.25,
+   "/depth": 0.25,
+   "/rotation": {
+    "absent": true
+   },
+   "/host": {
+    "absent": true
+   },
+   "/mirror": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  },
+  "i-4tANPtEc2a": {
+   "/type": "other",
+   "/name": "Recessed Ceiling Light",
+   "/vendor": "simpledraw",
+   "/catalogId": "electricalLightRecessed",
+   "/position": [
+    3.1,
+    -0.4
+   ],
+   "/width": 0.25,
+   "/depth": 0.25,
+   "/rotation": {
+    "absent": true
+   },
+   "/host": {
+    "absent": true
+   },
+   "/mirror": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  },
+  "i-8dvJviuQlW": {
+   "/type": "other",
+   "/name": "Recessed Directional Light",
+   "/vendor": "simpledraw",
+   "/catalogId": "electricalLightDirectional",
+   "/position": [
+    -2.5,
+    -1.8
+   ],
+   "/width": 0.13,
+   "/depth": 0.13,
+   "/rotation": {
+    "absent": true
+   },
+   "/host": {
+    "absent": true
+   },
+   "/mirror": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  },
+  "i-OI5js4-7zI": {
+   "/type": "other",
+   "/name": "Vapor Proof Light",
+   "/vendor": "simpledraw",
+   "/catalogId": "electricalLightVapor",
+   "/position": [
+    -1.1,
+    -1.8
+   ],
+   "/width": 0.25,
+   "/depth": 0.25,
+   "/rotation": {
+    "absent": true
+   },
+   "/host": {
+    "absent": true
+   },
+   "/mirror": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  },
+  "i-obLYQnM4Aq": {
+   "/type": "other",
+   "/name": "Surface Mounted Flat Panel",
+   "/vendor": "simpledraw",
+   "/catalogId": "electricalLightFlatPanel",
+   "/position": [
+    0.3,
+    -1.8
+   ],
+   "/width": 0.6,
+   "/depth": 0.21,
+   "/rotation": {
+    "absent": true
+   },
+   "/host": {
+    "absent": true
+   },
+   "/mirror": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  }
+ }
+}

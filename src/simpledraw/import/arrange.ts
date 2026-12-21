@@ -14,6 +14,8 @@ import { ANGLE_EPSILON, JOIN_LIMIT, LENGTH_EPSILON, LEVEL_GAP, LEVEL_LABEL_SIZE,
 import { MAX_CANVAS } from '../load.ts'
 import { landedOfpElements } from '../landed.ts'
 import { Grid, tDistance, tReach, type THost } from '../sections/joins.ts'
+import { thicknessOf } from '../sections/annotations.ts'
+import { unitsFrom } from '../sections/envelope.ts'
 import { shapeCentre, shapeExtremes, shapeItem } from '../sections/shapes.ts'
 import { clean, landingHeight, stairParts } from '../sections/stairs.ts'
 import { widthOf } from '../sections/walls.ts'
@@ -585,6 +587,9 @@ function target (doc: JsonObject, id: Json | undefined): { list: string, el: Jso
   return undefined
 }
 
+// The lists whose every element becomes one SimpleDraw item, at its position.
+const ITEM_LISTS: ReadonlySet<string> = new Set(['items', 'compasses', 'scaleBars'])
+
 // Labels attached to what SimpleDraw cannot attach text to. To an element OFP gives
 // a centre: placed at that centre plus the offset, the attachment lost. To a
 // staircase: placed at `derived.position`, then attached to the staircase's first
@@ -602,7 +607,7 @@ function placeLabels (doc: JsonObject, becomesItem: (list: string, el: JsonObjec
       lines.push({ key: 'label-turns', list: 'labels', index: i })
       delete a.follows
     }
-    if (t.list === 'items' || becomesItem(t.list, t.el)) return
+    if (ITEM_LISTS.has(t.list) || becomesItem(t.list, t.el)) return
     const off: [number, number] = isPoint(a.offset) ? [a.offset[0], a.offset[1]] : [0, 0]
     const c = centreOf(doc, t.list, t.el)
     const derived = isJsonObject(l.derived) && isPoint(l.derived.position) ? l.derived.position : undefined
@@ -738,11 +743,18 @@ function drawnPoints (doc: JsonObject, list: string, el: JsonObject): Vec[] {
       if (!isPoint(el.position) || !isNumber(el.width) || !isNumber(el.depth)) return []
       return rect(el.position, along(isNumber(el.rotation) ? el.rotation : 0), el.width, el.depth)
     }
+    // As SimpleDraw's: a compass half as wide as it is long, turned with north; a scale
+    // bar as thick as SimpleDraw makes it.
+    case 'compasses': {
+      const north = isJsonObject(doc.metadata) && isNumber(doc.metadata.northAngle) ? doc.metadata.northAngle : 0
+      return isPoint(el.position) && isNumber(el.size) ? rect(el.position, along(north), el.size / 2, el.size) : []
+    }
+    case 'scaleBars': return isPoint(el.position) && isNumber(el.length) ? rect(el.position, along(0), el.length, thicknessOf(el.length, unitsFrom(doc.displayUnits))) : []
     case 'labels': {
       if (isPoint(el.position)) return [el.position]
       const a = el.attachment
       const t = isJsonObject(a) ? target(doc, a.element) : undefined
-      const c = t === undefined ? undefined : t.list === 'items' ? t.el.position : centreOf(doc, t.list, t.el)
+      const c = t === undefined ? undefined : ITEM_LISTS.has(t.list) ? t.el.position : centreOf(doc, t.list, t.el)
       if (!isPoint(c)) return []
       const off = isJsonObject(a) && isPoint(a.offset) ? a.offset : [0, 0]
       return [[c[0] + off[0], c[1] + off[1]]]

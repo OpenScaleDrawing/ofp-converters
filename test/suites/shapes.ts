@@ -235,6 +235,27 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
+      // An area's name is at the centre of its box where that is inside it. In an L the
+      // centre is outside, so the name goes to the middle of the area level with it; with a
+      // hole there, to the middle of the wider side; a U's two arms, the wider.
+      id: 'shapes/area-name-inside',
+      run (c) {
+        const cases: [string, JsonObject, [number, number]][] = [
+          ['a rectangle', { outer: [[0, 0], [4, 0], [4, 2], [0, 2]] }, [2, 1]],
+          ['an L', { outer: [[0, 0], [4, 0], [4, 1], [1, 1], [1, 4], [0, 4]] }, [0.5, 2]],
+          ['a hole at the centre', { outer: [[0, 0], [10, 0], [10, 4], [0, 4]], holes: [[[3, 1], [6, 1], [6, 3], [3, 3]]] }, [8, 2]],
+          ['a hole beside it', { outer: [[0, 0], [10, 0], [10, 4], [0, 4]], holes: [[[1, 1], [3, 1], [3, 3], [1, 3]]] }, [5, 2]],
+          ['a U', { outer: [[0, 0], [8, 0], [8, 4], [7, 4], [7, 1], [3, 1], [3, 4], [0, 4]] }, [1.5, 2]]
+        ]
+        for (const [what, area, want] of cases) {
+          const r = importOfp({ openfloorplan: '0.0.1', views: [{ id: 'simpledraw.canvas', bounds: [[-20, -20], [20, -20], [20, 20], [-20, 20]] }], defaultView: 'simpledraw.canvas', areas: [{ id: 'a', name: 'Terrace', polygon: area }] })
+          const t = dataOf(fileOf(r), 'texts')
+          check(t.length === 1 && t[0].content === 'Terrace' && show([t[0].x, t[0].y]) === show(want), `${what}: the name is at ${show(t.map(q => [q.x, q.y]))}, not ${show(want)}`)
+          c.count(1)
+        }
+      }
+    },
+    {
       // SimpleDraw takes a filled half circle of 2 by 2 m to be of size 2, half of 4: it is in
       // front of a table of size 3 that comes later. Unfilled, it is of size 4, behind it.
       id: 'shapes/filled-arc-size',

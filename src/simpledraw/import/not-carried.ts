@@ -37,6 +37,8 @@ export function notCarried (doc: Json): NotCarried[] {
         for (const [m, mv] of Object.entries(v)) {
           if (m === 'name' || m === 'description') {
             if (typeof mv !== 'string') note([k, m], 'it is not a string')
+          } else if (m === 'northAngle' && Array.isArray(doc.compasses) && doc.compasses.length > 0) {
+            // Every compass takes it.
           } else note([k, m], 'the import does not carry it')
         }
         break

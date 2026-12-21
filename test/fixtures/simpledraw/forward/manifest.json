@@ -1,4 +1,5 @@
 {
+  "annotation-defaults.json": "6607107f0cb289f5aca83186707dee663e1e214e8482942b45e9dd8060f94f43",
   "arc-whole-turns.json": "9f29a7a0d6867ad1a9fd65c183af3cb438cd9feb1342232f98caa6429665867d",
   "arch-at-2-4.json": "3ccd02b482a3dd1b23cb5121ab12c4a8d75d03d28d4fdac3efdcb8ea1d2aa423",
   "arch-wider-than-tall.json": "4cc49906e8997d813441297fdf884c645192ec6811563849c9c691536b74b848",
@@ -31,6 +32,7 @@
   "plain-lines-head-to-head.json": "749c843e98b4361178c7260e3a1c366c1cc131609c88c989026df7e5b34a3855",
   "riser-equality-1e-6.json": "882c8b7a9511c24047b4b47e20e9d8ecc39b3715634a84023484f72037a7635a",
   "sample-12-without-oblong.json": "131a1a75bc264d3d7cb1ad2bda8acb5cdd65d8c273c83964df48d96c484b351d",
+  "scale-bar-units.json": "4426acd85084f45b73b9749fa3f51751b3fcc5937db1600feaee39b3e07a6012",
   "shape-tokens-imperial.json": "abf2888e1d2a2b30b47d6cf7f64dc175d9ad8aebb5453d93f5b96b01df35f840",
   "shape-tokens.json": "e3d276eaac0177e5dd26ff464aa6ab755428c0e8c0311278d9b8c7b3943bbc1d",
   "sofa-sparkle.json": "9e70bbe53661b72bfdba5e1d6e1338dd6767c44a1f43d28b3622fd3db85b002f",
