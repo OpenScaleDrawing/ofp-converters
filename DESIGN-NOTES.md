@@ -102,6 +102,19 @@ has `from` ≥ 23 if and only if it matches one, so a check of this build entere
 with a later step fails at once, and a later build's check cannot be pulled in
 early. The list is empty while no next build is planned.
 
+## Checks over every kind
+
+Two checks do not depend on anyone having thought of a case:
+
+- `import/nothing-silent`: for every import input in the repo, and one built file for
+  each kind of element OFP's schema allows (`test/lib/ofp-variants.ts`), every element
+  gives a SimpleDraw element, or changes one, or is named in the report. The kinds are
+  read from the schema, so one OFP adds fails the check until a file holds it.
+- `sample/<n>/edit-isolation`: for each sample's OFP output, each element deleted, and
+  each moved, changes nothing else without saying so. An edit that changed neither the
+  file nor the report proves nothing, so it fails too, and
+  `edit-isolation/moves-every-kind` shows that the move moves every kind.
+
 ## Fixture manifests
 
 Each fixture root (`test/fixtures/<root>/`) has a `manifest.json` holding the

@@ -7,11 +7,16 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import zlib from 'node:zlib'
-import { check, DidNotRun, type Case, type CaseContext, type SuiteContext } from '../lib/case.ts'
+import { strToU8, unzipSync, zipSync } from 'fflate'
+import { check, DidNotRun, makeCaseContext, type Case, type CaseContext, type SuiteContext } from '../lib/case.ts'
 import { samplePaths } from '../lib/convert.ts'
 import { readPng } from '../lib/png.ts'
-import { freeze, type Verdict } from '../../tools/freeze.ts'
+import { reportBody } from './arrange.ts'
+import { fixtureDocument, fixtureInput, fixtureNames } from './import-repairs.ts'
+import { freeze, judge, type Verdict } from '../../tools/freeze.ts'
 import { overlay, previewInput } from '../../tools/preview.ts'
+import { importOfp } from '../../src/simpledraw/import/index.ts'
+import { jsonEqual, type JsonObject } from '../../src/util/json.ts'
 
 const show = (v: unknown): string => JSON.stringify(v)
 
@@ -95,6 +100,50 @@ export default function suite (s: SuiteContext): Case[] {
         if (r.error || r.status === null) throw new DidNotRun(`tools/freeze.ts did not finish: ${r.error?.message ?? `signal ${String(r.signal)}`}`)
         check(r.status === 1 && r.stdout.startsWith('SKIP   reject-not-json:'), `freeze reject-not-json: exit ${r.status}; ${show(r.stdout)}`)
         c.count(cases.length + 1)
+      }
+    },
+    {
+      // A fixture whose input is a package: the import and the freeze tool are given
+      // the zip's own bytes, under its name, and what reads the file in it gets its
+      // plan.json. Two inputs, or a zip with no plan.json, do not run.
+      id: 'tools/freeze/zipped-input',
+      run (c) {
+        const doc: JsonObject = { openfloorplan: '0.0.1', walls: [{ id: 'l-ZipWall001', start: [0, 0], end: [4, 0], leftWidth: 0.1, rightWidth: 0.1 }] }
+        const plan = strToU8(JSON.stringify(doc))
+        const id = 'images-foreign'
+        inTemp(root => {
+          const dir = `test/fixtures/import/${id}`
+          const put = (rel: string, content: string | Uint8Array): void => {
+            fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true })
+            fs.writeFileSync(path.join(root, rel), content)
+          }
+          const zip = zipSync({ 'plan.json': plan, 'assets/a.png': new Uint8Array([1, 2, 3]) })
+          put(`${dir}/input.ofp.zip`, zip)
+          const ctx = makeCaseContext(root)
+          check(Buffer.from(fixtureInput(ctx, root, id)).equals(Buffer.from(zip)), 'the import is not given the zip itself')
+          check(show(fixtureNames(root, id)) === show({ input: `${id}.ofp.zip`, output: `${id}.json` }), `named ${show(fixtureNames(root, id))}`)
+          check(jsonEqual(fixtureDocument(ctx, root, id), doc), 'its document is not plan.json')
+
+          // The freeze tool, with an importer that reads the package.
+          put('test/build-step.json', '{ "step": 20 }')
+          put('test/scope.json', show({ [`import/${id}/compare`]: { from: 20 } }))
+          const unzipped = importOfp(plan)
+          put(`${dir}/oracle.json`, show({ report: reportBody(unzipped.reportText) }))
+          let given: string | undefined
+          const v = judge(root, id, (input, options) => {
+            given = options?.names?.input
+            return importOfp(unzipSync(input as Uint8Array)['plan.json'], options)
+          })
+          check(v.outcome === 'freeze' && given === `${id}.ofp.zip`, `the freeze tool: ${show(v)}, given ${show(given)}`)
+
+          put(`${dir}/input.ofp.zip`, zipSync({ 'other.json': plan }))
+          check(/has no plan\.json/.test(throws(() => fixtureDocument(ctx, root, id)) ?? ''), 'a zip with no plan.json was read')
+          put(`${dir}/input.ofp.zip`, 'not a zip')
+          check(/is not a zip/.test(throws(() => fixtureDocument(ctx, root, id)) ?? ''), 'a file that is no zip was read')
+          put(`${dir}/input.ofp.json`, plan)
+          check(/has two inputs/.test(throws(() => fixtureInput(ctx, root, id)) ?? ''), 'a fixture with two inputs was read')
+        })
+        c.count(1)
       }
     },
     {

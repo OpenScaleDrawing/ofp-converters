@@ -31,7 +31,7 @@ import { makeCaseContext } from '../test/lib/case.ts'
 import { IMPORT_FIXTURES } from '../test/lib/fixture-ids.ts'
 import { loadBuildStep, loadRegistry } from '../test/lib/registry.ts'
 import { againstOracle, landingLater, reportBody, type Oracle } from '../test/suites/arrange.ts'
-import { fixtureInput } from '../test/suites/import-repairs.ts'
+import { fixtureInput, fixtureNames } from '../test/suites/import-repairs.ts'
 import { importOfp } from '../src/simpledraw/import/index.ts'
 import { loadCheckProblems } from '../src/simpledraw/import/loadcheck.ts'
 
@@ -41,7 +41,8 @@ export type Verdict =
   | { id: string, outcome: 'freeze', file: string, report: string }
   | { id: string, outcome: 'skip' | 'disagrees', reason: string }
 
-export function judge (root: string, id: string): Verdict {
+// `importer` is the converter's import; a test gives another.
+export function judge (root: string, id: string, importer: typeof importOfp = importOfp): Verdict {
   const c = makeCaseContext(root)
   const s = { root, buildStep: loadBuildStep(root) }
   const oracle = c.readJson(`${DIR}/${id}/oracle.json`) as Oracle
@@ -50,7 +51,7 @@ export function judge (root: string, id: string): Verdict {
   if (oracle.refused !== undefined) return { id, outcome: 'skip', reason: 'its oracle says the input is refused, so there is no file to freeze' }
   const later = landingLater(c, s, id)
   if (later.length > 0) return { id, outcome: 'skip', reason: `its oracle describes ${later.length} element${later.length === 1 ? '' : 's'} of kinds this build does not convert yet` }
-  const r = importOfp(fixtureInput(c, root, id), { names: { input: `${id}.ofp.json`, output: `${id}.json` } })
+  const r = importer(fixtureInput(c, root, id), { names: fixtureNames(root, id) })
   const problems = againstOracle(oracle, r, later)
   if (r.ok) {
     if (r.notes.problems.length > 0) problems.push(`OFP's checks still find ${JSON.stringify(r.notes.problems)}`)

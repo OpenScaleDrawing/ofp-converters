@@ -13,7 +13,7 @@ import { check, fail, type Case, type CaseContext, type SuiteContext } from '../
 import { exporting, importing } from '../lib/convert.ts'
 import { IMPORT_FIXTURES } from '../lib/fixture-ids.ts'
 import { holds, readOracleValue } from '../lib/oracle-values.ts'
-import { fixtureInput } from './import-repairs.ts'
+import { fixtureDocument, fixtureInput, fixtureNames } from './import-repairs.ts'
 import { importOfp, type ImportResult } from '../../src/simpledraw/import/index.ts'
 import { loadCheckProblems } from '../../src/simpledraw/import/loadcheck.ts'
 import { readOfp } from '../../src/simpledraw/import/read.ts'
@@ -72,7 +72,7 @@ const at = (el: JsonObject, pointer: string): Json | undefined => {
 }
 
 function imported (c: CaseContext, s: SuiteContext, id: string): ImportResult {
-  return importOfp(fixtureInput(c, s.root, id), { names: { input: `${id}.ofp.json`, output: `${id}.json` } })
+  return importOfp(fixtureInput(c, s.root, id), { names: fixtureNames(s.root, id) })
 }
 
 // What a later build converts, so this build compares the LLM-written fixtures
@@ -97,7 +97,7 @@ export const LANDS_LATER = {
 // The ids of the elements of the fixture's input that LANDS_LATER leaves out.
 export function landingLater (c: CaseContext, s: SuiteContext, id: string): string[] {
   if (!(LANDS_LATER.fixtures as readonly string[]).includes(id)) return []
-  const doc = JSON.parse(new TextDecoder().decode(fixtureInput(c, s.root, id))) as JsonObject
+  const doc = fixtureDocument(c, s.root, id) as JsonObject
   const out: string[] = []
   for (const k of LANDS_LATER.kinds) {
     for (const el of Array.isArray(doc[k.list]) ? doc[k.list] as Json[] : []) if (isJsonObject(el) && typeof el.id === 'string' && k.is(el)) out.push(el.id)

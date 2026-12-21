@@ -234,6 +234,10 @@
   "dimensions/track-fields-travel": {
     "from": 11
   },
+  "edit-isolation/moves-every-kind": {
+    "from": 1,
+    "min": 164
+  },
   "export/chain-lookups-scaling": {
     "from": 16
   },
@@ -2423,6 +2427,14 @@
   },
   "import/load-check": {
     "from": 4
+  },
+  "import/nothing-silent": {
+    "from": 15,
+    "min": 372
+  },
+  "import/nothing-silent-finds": {
+    "from": 1,
+    "min": 4
   },
   "import/ofp-example-01/compare": {
     "from": 13,
@@ -5949,6 +5961,9 @@
   },
   "tools/freeze/exit-codes": {
     "from": 15
+  },
+  "tools/freeze/zipped-input": {
+    "from": 1
   },
   "tools/png/cut-short": {
     "from": 15
