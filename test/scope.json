@@ -387,6 +387,10 @@
     "from": 16,
     "min": 2
   },
+  "export/walls-at-one-point-scaling": {
+    "from": 20,
+    "min": 1
+  },
   "export/refuses/app-would-refuse": {
     "from": 4
   },
