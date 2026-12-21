@@ -10,16 +10,17 @@ This version converts a floor plan's core, both ways.
 **SimpleDraw → OFP:** the drawing's name, description, display unit and canvas
 (the rest of its header kept in SimpleDraw's extension); walls and how they join;
 doors and windows; furniture, fixtures and appliances, kitchen units included;
-texts, attached to an item or filling in its sizes or not; staircases; and the
-lengths a wall shows, as dimensions of the wall.
+texts, attached to an item or filling in its sizes or not; staircases; plain lines,
+those joined end to end as one shape; curves; shapes, grids and fills; and the lengths a
+wall or a plain line shows, as dimensions.
 
 **OFP → SimpleDraw:** views, levels (laid out side by side), walls, separators,
-openings, rooms, floor openings, items, worktops, labels, staircases and
-dimensions of a wall or separator.
+openings, rooms, areas, floor openings, items, worktops, labels, staircases, shapes
+(polylines, polygons, ellipses and curves), and dimensions of a wall or between two
+points.
 
-Not yet converted, in either direction: plain lines and the lengths they show,
-curves, shapes (OFP polylines, polygons and ellipses) and areas, compass roses and
-scale bars, electrical symbols, images, free dimensions, and measurements shown
+Not yet converted, in either direction: compass roses and scale bars, electrical
+symbols, images, dimensions of a separator, and the measurements other than lengths shown
 along walls, lines and items. A SimpleDraw drawing holding any of these is refused,
 with a report naming the kinds. An OFP file holding them converts the rest, and its
 report lists each such element as "of a kind this version of the converter does

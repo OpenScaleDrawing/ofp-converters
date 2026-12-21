@@ -17,7 +17,7 @@ import { namesAView } from '../import/not-carried.ts'
 import { canvasViewOf } from '../sections/envelope.ts'
 import { DECLARATIONS, chairsOf, type Declaration, type EntryFacts } from './declarations.ts'
 import { BEST_EFFORT_SECTION, EXPORT_SECTIONS, IMPORT_SECTIONS, REFUSED_SECTION, baseName, counted, type Report, type ReportLine } from './format.ts'
-import { CATCH_ALL, HEADER_ID, KEPT_KEYS, KEPT_KINDS, LOST_ATTACHMENTS, LOST_DROPPED, LOST_UNDRAWN } from './kinds-export.ts'
+import { CATCH_ALL, HEADER_ID, KEPT_KEYS, KEPT_KINDS, LOST_ATTACHMENTS, LOST_DROPPED, LOST_KNOTS, LOST_UNDRAWN } from './kinds-export.ts'
 import { BEST_EFFORT_CHANGED_KEYS, BEST_EFFORT_KEYS, BEST_EFFORT_KINDS } from './kinds-best-effort.ts'
 import { IMPORT_KIND, IMPORT_KINDS, NOUNS, type ImportKind } from './kinds-import.ts'
 import { tooLarge, tooManyPoints } from '../limits.ts'
@@ -131,7 +131,7 @@ export function crossCheck (entries: readonly EntryFacts[], listed: Listed, decl
 }
 
 export function exportReport (facts: ExportFacts, names: { input: string, output: string }, declarations: readonly Declaration[] = DECLARATIONS): Report {
-  for (const k of facts.listed.keys()) if ((!KEPT_KEYS.has(k) && !BEST_EFFORT_KEYS.has(k) && k !== LOST_UNDRAWN.key)) throw new ReportError(`a forward rule counted elements under ${k}, which the report does not have`)
+  for (const k of facts.listed.keys()) if ((!KEPT_KEYS.has(k) && !BEST_EFFORT_KEYS.has(k) && k !== LOST_UNDRAWN.key && k !== LOST_KNOTS.key)) throw new ReportError(`a forward rule counted elements under ${k}, which the report does not have`)
   const data = isJsonObject(facts.original.data) ? facts.original.data : {}
   const sorted = sortBy(ranks(data, ELEMENT_ARRAYS))
   const order = (ids: Iterable<string>): string[] => sorted([...new Set(ids)].map(id => ({ id })))
@@ -148,11 +148,11 @@ export function exportReport (facts: ExportFacts, names: { input: string, output
     lost.push({ text: counted(ids.length, LOST_ATTACHMENTS.one, LOST_ATTACHMENTS.many), ids })
     lostKeys.push(LOST_ATTACHMENTS.key)
   }
-  const undrawn = facts.listed.get(LOST_UNDRAWN.key)
-  if (undrawn !== undefined && undrawn.size > 0) {
-    const ids = order(undrawn)
-    lost.push({ text: counted(ids.length, LOST_UNDRAWN.one, LOST_UNDRAWN.many), ids })
-    lostKeys.push(LOST_UNDRAWN.key)
+  for (const k of [LOST_KNOTS, LOST_UNDRAWN]) {
+    const ids = order(facts.listed.get(k.key) ?? [])
+    if (ids.length === 0) continue
+    lost.push({ text: counted(ids.length, k.one, k.many), ids })
+    lostKeys.push(k.key)
   }
 
   const catchAll = crossCheck(facts.entries, facts.listed, declarations)

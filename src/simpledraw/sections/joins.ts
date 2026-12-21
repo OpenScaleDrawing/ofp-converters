@@ -71,6 +71,8 @@ export interface LineTable {
   lines: Line[]
   // The other line at this end's point, and its end there, when exactly two lines share it.
   partner: (l: Line, e: End) => { line: Line, end: End } | undefined
+  // Whether three or more lines share this end's point.
+  crowded: (l: Line, e: End) => boolean
 }
 
 export interface Joins {
@@ -154,7 +156,7 @@ export function lineTable (file: JsonObject): LineTable & { byPoint: Map<string,
   const linesAt = (pointId: string): number => new Set(byPoint.get(pointId)!.map(x => x.line)).size
   const partner = (l: Line, e: End): { line: Line, end: End } | undefined =>
     linesAt(l.pointId[e]) === 2 ? byPoint.get(l.pointId[e])!.find(x => x.line !== l) : undefined
-  return { lines, byPoint, linesAt, partner }
+  return { lines, byPoint, linesAt, partner, crowded: (l, e) => linesAt(l.pointId[e]) > 2 }
 }
 
 function linesOf (file: JsonObject): Line[] {
@@ -228,7 +230,7 @@ export function cut (w: Line, we: End, n: Line, ne: End, across = false): { squa
 }
 
 // Whether SimpleDraw leaves that end square: no face with width moves.
-const staysSquare = (w: Line, we: End, n: Line, ne: End): boolean => {
+export const staysSquare = (w: Line, we: End, n: Line, ne: End): boolean => {
   const c = cut(w, we, n, ne)
   return c.square || !c.adjustments.some(t => Math.abs(t) > LENGTH_EPSILON)
 }
@@ -302,7 +304,7 @@ export function tReach (h: { start: Vec, end: Vec, left: number, right: number }
 }
 
 export function wallJoins (file: JsonObject): Joins {
-  const { lines, byPoint, linesAt, partner } = lineTable(file)
+  const { lines, byPoint, linesAt, partner, crowded } = lineTable(file)
   const connections = new ReadCounted<Connection[]>()
   const corners = new Set<string>()
   const unlike = new Set<string>()
@@ -474,5 +476,5 @@ export function wallJoins (file: JsonObject): Joins {
     }
     return { start: w.start, end: w.end, left: w.left, right: w.right, corners: [corner('start', 'left'), corner('end', 'left'), corner('end', 'right'), corner('start', 'right')] }
   }
-  return { table: { lines, partner }, met, connections, corners, unlike, body }
+  return { table: { lines, partner, crowded }, met, connections, corners, unlike, body }
 }

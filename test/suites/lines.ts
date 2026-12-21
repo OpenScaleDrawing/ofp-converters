@@ -239,6 +239,205 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
+      // A loop something else keeps open at the corner where its chain starts and ends:
+      // that point is both ends of the chain. With uneven sides the two lie at different
+      // places in core.
+      id: 'lines/loop-kept-open',
+      run (c) {
+        const corners: [number, number][] = [[0, 0], [4, 0], [4, 3], [0, 3]]
+        const points = [...corners, [-2, -1]].map(([x, y], k) => point(`p-LoopPt000${k}`, x, y))
+        const loop = (outside: number, inside: number, extra: JsonObject = {}): JsonObject[] => corners.map((_, k) => plain(`l-LoopLine0${k}`, `p-LoopPt000${k}`, `p-LoopPt000${(k + 1) % 4}`, outside, inside, k === 0 ? extra : {}))
+        const cases: [string, JsonObject[], number][] = [
+          ['a leader line', [...loop(0.05, 0.05), plain('l-LoopExtra1', 'p-LoopPt0000', 'p-LoopPt0004', 0, 0)], 2],
+          ['a leader line of another colour', [...loop(0.05, 0.05), plain('l-LoopExtra1', 'p-LoopPt0000', 'p-LoopPt0004', 0, 0, { color: '#ff0000' })], 2],
+          ['a wall', [...loop(0.05, 0.05), { id: 'l-LoopWall01', type: 'line', start: 'p-LoopPt0000', end: 'p-LoopPt0004', draft: false, lineType: 'internalWall', outsideWidth: 0.05, insideWidth: 0.05 }], 1],
+          ['an arrowhead', loop(0.05, 0.05, { startEnding: 'closedArrow' }), 1],
+          ['uneven sides and a leader line', [...loop(0.3, 0.01), plain('l-LoopExtra1', 'p-LoopPt0000', 'p-LoopPt0004', 0, 0)], 2],
+          ['one side and a leader line', [...loop(0, 0.2), plain('l-LoopExtra1', 'p-LoopPt0000', 'p-LoopPt0004', 0, 0)], 2]
+        ]
+        for (const [what, lines, shapes] of cases) {
+          const file = drawing({ points: points.filter(p => lines.some(l => l.start === p.id || l.end === p.id)), lines })
+          const r = exporting(file, what)
+          const back = importing(r.bytes, what)
+          sameFile(what, back.simpledraw, file)
+          check(notesProblems(back.notes).length === 0, `${what}: ${notesProblems(back.notes).join('; ')}`)
+          check(listIn(r.ofp, 'shapes').length === shapes, `${what}: ${listIn(r.ofp, 'shapes').length} shapes, not ${shapes}`)
+          c.count(1)
+        }
+      }
+    },
+    {
+      // Where a chain of two lines breaks, and where it does not: the shapes written.
+      id: 'lines/where-chains-break',
+      run (c) {
+        const two = (a: JsonObject, b: JsonObject, to: [number, number] = [3, 3]): number => {
+          const file = drawing({
+            points: [point('p-BreakPt00a', 0, 0), point('p-BreakPt00b', 3, 0), point('p-BreakPt00c', ...to)],
+            lines: [plain('l-BreakLineA', 'p-BreakPt00a', 'p-BreakPt00b', 0.05, 0.05, a), plain('l-BreakLineB', 'p-BreakPt00b', 'p-BreakPt00c', 0.05, 0.05, b)]
+          })
+          return listIn(exporting(file, 'two lines').ofp, 'shapes').length
+        }
+        const onLeft = { outsideWidth: 0.2, insideWidth: 0 }
+        const cases: [string, number, number][] = [
+          ['one style', two({}, {}), 1],
+          ['values written out that draw the same', two({ color: '#000000', strokeStyle: 'solid', dashScale: 5 }, {}), 1],
+          ['another colour', two({}, { color: '#ff0000' }), 2],
+          ['another width', two({}, { outsideWidth: 0.1 }), 2],
+          ['another split', two({ outsideWidth: 0.02, insideWidth: 0.08 }, {}), 2],
+          ['another layer', two({}, { displayLayer: 'back' }), 2],
+          ['dashes', two({}, { strokeStyle: 'dashed' }), 2],
+          ['another dash length', two({ strokeStyle: 'dashed' }, { strokeStyle: 'dashed', dashScale: 5 }), 2],
+          ['a cap at the corner', two({ endEnding: 'stub' }, {}), 2],
+          ['a cap away from it', two({ startEnding: 'stub' }, {}), 1],
+          // At 3.8 degrees the mitre is some thirty times the width a side: both ends square.
+          ['a corner too sharp to mitre', two({}, {}, [0, 0.2]), 2],
+          ['hairlines at the same corner', two({ outsideWidth: 0, insideWidth: 0 }, { outsideWidth: 0, insideWidth: 0 }, [0, 0.2]), 1],
+          ['uneven lines straight back', two(onLeft, onLeft, [1, 0]), 2],
+          ['even lines straight back', two({}, {}, [1, 0]), 1]
+        ]
+        for (const [what, got, want] of cases) check(got === want, `${what}: ${got} shapes, not ${want}`)
+        c.count(cases.length)
+      }
+    },
+    {
+      // A closed chain that is no polygon is written with two square ends where it closes,
+      // which SimpleDraw mitres: both lines there are listed, unless they are hairlines or
+      // run there and back. One of more points than the import reads in a polygon is
+      // written so too.
+      id: 'lines/loop-not-a-polygon',
+      run (c) {
+        const loop = (at: [number, number][], side: number): JsonObject => drawing({
+          points: at.map(([x, y], k) => point(`p-${String(k).padStart(10, '0')}`, x, y)),
+          lines: at.map((_, k) => plain(`l-${String(k).padStart(10, '0')}`, `p-${String(k).padStart(10, '0')}`, `p-${String((k + 1) % at.length).padStart(10, '0')}`, side, side))
+        })
+        const listed = (file: JsonObject): [Json, string[]] => {
+          const r = exporting(file, 'a loop')
+          const at = r.report.sections[1].keys?.indexOf('wall corners') ?? -1
+          return [listIn(r.ofp, 'shapes')[0].kind, at < 0 ? [] : r.report.sections[1].lines[at].ids ?? []]
+        }
+        const bowTie: [number, number][] = [[0, 0], [4, 0], [0, 4], [4, 4]]
+        const first = 'l-0000000000'
+        check(show(listed(loop(bowTie, 0.15))) === show(['polyline', [first, 'l-0000000003']]), `a bow-tie: ${show(listed(loop(bowTie, 0.15)))}`)
+        check(show(listed(loop(bowTie, 0))) === show(['polyline', []]), 'a bow-tie of hairlines')
+        check(show(listed(loop([[0, 0], [4, 0]], 0.05))) === show(['polyline', []]), 'two lines there and back')
+        const ring = (n: number): [number, number][] => Array.from({ length: n }, (_, k) => [25 * Math.cos(2 * Math.PI * k / n), 25 * Math.sin(2 * Math.PI * k / n)])
+        const big = listed(loop(ring(5001), 0.005))
+        check(show(big) === show(['polyline', [first, 'l-0000005000']]), `5,001 lines: ${show(big)}`)
+        c.count(4)
+      }
+    },
+    {
+      // Of three lines at a point, drawn square, another tool deletes, moves or rewrites
+      // one: SimpleDraw will cut the two left by each other. Each end it cuts is listed.
+      // Our own file, with all three or with two of its own, says nothing.
+      id: 'lines/left-at-a-point',
+      run (c) {
+        const at = [point('p-LeftPt000o', 0, 0), point('p-LeftPt000a', 3, 0), point('p-LeftPt000b', 0, 3), point('p-LeftPt000c', -3, 0)]
+        const asWall = (l: JsonObject): JsonObject => { const { displayLayer: _, ...w } = l; return { ...w, lineType: 'externalWall', fixedDirection: true } }
+        const to = (id: string, end: string, extra: JsonObject = {}): JsonObject => plain(id, 'p-LeftPt000o', end, 0.1, 0.1, extra)
+        const [A, B, C] = ['l-LeftLine0a', 'l-LeftLine0b', 'l-LeftLine0c']
+        const [a, b, d] = [to(A, 'p-LeftPt000a'), to(B, 'p-LeftPt000b'), to(C, 'p-LeftPt000c')]
+        const red = { color: '#ff0000' }
+        const gone = (list: string) => (o: JsonObject): void => { o[list] = listIn(o, list).filter(x => x.id !== C) }
+        const moved = (o: JsonObject): void => { for (const s of listIn(o, 'shapes')) if (s.id === C) s.points = [[0, -5], [-3, -5]] }
+        const cases: [string, JsonObject[], (o: JsonObject) => void, Record<string, string[]>][] = [
+          ['a plain line deleted', [a, b, d], gone('shapes'), { 'line-end-met': [A, B] }],
+          ['a plain line moved', [a, b, d], moved, { 'line-end-met': [A, B], 'changed-by-another-tool': [C] }],
+          ['its extension taken off', [a, b, d], o => { for (const s of listIn(o, 'shapes')) if (s.id === C) delete s.extensions }, { 'line-end-met': [A, B, C] }],
+          ['with two colours left', [a, { ...b, ...red }, d], gone('shapes'), { 'line-end-met': [A, B] }],
+          ['with a wall and a line left', [asWall(a), b, d], gone('shapes'), { 'wall-end-line': [A], 'line-end-met': [B] }],
+          ['with two walls left, a line deleted', [asWall(a), asWall(b), d], gone('shapes'), { 'corner-unstated': [B], 'twist-kept': [B] }],
+          ['with two walls left, a wall deleted', [asWall(a), asWall(b), asWall(d)], gone('walls'), { 'corner-unstated': [B], 'twist-kept': [B] }],
+          ['with two hairlines left', [{ ...a, outsideWidth: undefined, insideWidth: undefined }, { ...b, outsideWidth: undefined, insideWidth: undefined }, d].map(l => JSON.parse(JSON.stringify(l)) as JsonObject), gone('shapes'), {}],
+          ['nothing changed', [a, { ...b, ...red }, d], () => {}, {}]
+        ]
+        for (const [what, lines, change, want] of cases) {
+          const o = clone(exporting(drawing({ points: at, lines }), what).ofp)
+          change(o)
+          const got = reported(importOfp(o))
+          check(canonicalJson(got) === canonicalJson(want), `${what}: ${show(got)}, not ${show(want)}`)
+          c.count(1)
+        }
+        const own = importing(exporting(drawing({ points: at.slice(0, 3), lines: [a, { ...b, ...red }] }), 'two of two colours').bytes, 'two of two colours')
+        check(notesProblems(own.notes).length === 0, `two of two colours: ${notesProblems(own.notes).join('; ')}`)
+      }
+    },
+    {
+      // Where two elements tie, SimpleDraw is taken to draw the later in front, and a chain
+      // is as late as its earliest line, not as its first in chain order: the chain below
+      // starts with the last line stored. The red line is later than the chain's earliest,
+      // so in front, where OFP's ids would put the chain.
+      id: 'lines/chain-place',
+      run (c) {
+        const file = drawing({
+          points: [point('p-PlacePt00a', -3, 3), point('p-PlacePt00b', 0, 0), point('p-PlacePt00c', 4, 0), point('p-PlacePt00d', 2, -1), point('p-PlacePt00e', 2, 1)],
+          lines: [plain('l-ZPlaceMid1', 'p-PlacePt00b', 'p-PlacePt00c', 0.05, 0.05), plain('l-APlaceRed1', 'p-PlacePt00d', 'p-PlacePt00e', 0.05, 0.05, { color: '#ff0000' }), plain('l-ZPlaceTop1', 'p-PlacePt00a', 'p-PlacePt00b', 0.05, 0.05)]
+        })
+        const r = exporting(file, 'a tie')
+        check(show(listIn(r.ofp, 'shapes').map(x => [x.id, x.stacking ?? null]).sort()) === show([['l-APlaceRed1', { order: 1 }], ['l-ZPlaceTop1', null]]), show(listIn(r.ofp, 'shapes').map(x => [x.id, x.stacking])))
+        const back = importing(r.bytes, 'a tie')
+        check(notesProblems(back.notes).length === 0, notesProblems(back.notes).join('; '))
+        c.count(1)
+      }
+    },
+    {
+      // An outline that ends where it starts, on two points of its own: its residue names
+      // both, and both come back. And a point of a line with uneven sides, finer than OFP's
+      // precision, that a wall shares: a tool that rounds the file does not part them.
+      id: 'lines/named-points',
+      run (c) {
+        const apart = drawing({
+          points: [point('p-NamedPt00a', 0, 0), point('p-NamedPt00b', 3, 0), point('p-NamedPt00c', 3, 2), point('p-NamedPt00d', 0, 0)],
+          lines: [plain('l-NamedLine1', 'p-NamedPt00a', 'p-NamedPt00b', 0, 0), plain('l-NamedLine2', 'p-NamedPt00b', 'p-NamedPt00c', 0, 0), plain('l-NamedLine3', 'p-NamedPt00c', 'p-NamedPt00d', 0, 0)]
+        })
+        sameFile('two points at one place', importing(exporting(apart, 'two points at one place').bytes, 'two points at one place').simpledraw, apart)
+        const fine = drawing({
+          points: [point('p-NamedPt00a', -4, 0), point('p-NamedPt00b', 0.00003, 0.00003), point('p-NamedPt00c', 4, 0)],
+          lines: [{ id: 'l-NamedWall1', type: 'line', start: 'p-NamedPt00a', end: 'p-NamedPt00b', draft: false, lineType: 'internalWall', outsideWidth: 0.05, insideWidth: 0.05 }, plain('l-NamedLine1', 'p-NamedPt00b', 'p-NamedPt00c', 0.2, 0)]
+        })
+        const o = clone(exporting(fine, 'a fine place').ofp)
+        const w = listIn(o, 'walls')[0]
+        w.end = (w.end as number[]).map(v => Math.round(v * 1e4) / 1e4)
+        const back = importing(o, 'a fine place, rounded')
+        check(lineOf(back.simpledraw, 'l-NamedWall1').end === 'p-NamedPt00b' && lineOf(back.simpledraw, 'l-NamedLine1').start === 'p-NamedPt00b' && dataOf(back.simpledraw, 'points').length === 3, show(dataOf(back.simpledraw, 'lines')))
+        c.count(2)
+      }
+    },
+    {
+      // A dimension of a face that meets a line of no length, whose way of joining nobody
+      // has said, is listed.
+      id: 'dimensions/beside-no-length',
+      run (c) {
+        const file = drawing({
+          points: [point('p-NoLenPt00a', 0, 0), point('p-NoLenPt00b', 3, 0), point('p-NoLenPt00c', 3, 0)],
+          lines: [plain('l-NoLenLine1', 'p-NoLenPt00a', 'p-NoLenPt00b', 0.05, 0.05, { showPrimaryLength: 'always', showTertiaryLength: 'always' }), plain('l-NoLenLine2', 'p-NoLenPt00b', 'p-NoLenPt00c', 0.05, 0.05)]
+        })
+        const r = exporting(file, 'beside a line of no length')
+        const ids = r.report.sections[1].lines[r.report.sections[1].keys?.indexOf('dimensions') ?? -1]?.ids
+        check(show(ids) === show(['l-NoLenLine1.primary']), `listed: ${show(ids)}`)
+        c.count(1)
+      }
+    },
+    {
+      // Three wall ends at one place, one of which a wall's own residue gives a cap: it is
+      // square and not counted, so the other two are joined. And an outline on an upper
+      // level moves with it, and loses its holes with a line for them.
+      id: 'arrange/capped-end-not-counted',
+      run (c) {
+        const core = wall('l-CappedWal1', [-4, 0], [0, 0])
+        const capped = { ...core, extensions: { simpledraw: { fp: fingerprint('wall', core), ids: ['p-CappedPt01', 'p-CappedPt02'], set: { '/l-CappedWal1/endEnding': 'stub' } } } }
+        const got = reported(importOfp({ openfloorplan: '0.0.1', walls: [capped, wall('b', [0, 0], [0, 4]), wall('c', [3, 0], [0, 0])] }))
+        check(show(got['corner-unstated']) === show(['c']), show(got))
+        const ring: Json = [[0, 0], [6, 0], [7, 3], [3, 5], [-1, 3]]
+        const outline = (id: string, level: string): JsonObject => ({ id, kind: 'polygon', level, outer: clone(ring), holes: [[[1, 1], [2, 1], [2, 2]]] })
+        const r = importOfp({ openfloorplan: '0.0.1', levels: [{ id: 'g', elevation: 0 }, { id: 'f', elevation: 3 }], shapes: [outline('low', 'g'), outline('high', 'f')] })
+        const xs = dataOf(fileOf(r), 'points').map(p => p.x as number)
+        check(Math.max(...xs) - Math.min(...xs) === 18, `the two outlines, 8 m wide and 2 m apart, span ${Math.max(...xs) - Math.min(...xs)} m`)
+        check(show(reported(r)['shape-holes']) === show(['high', 'low']), show(reported(r)))
+        c.count(2)
+      }
+    },
+    {
       // Two shapes whose residues name one line: the first has it, the second's is not
       // applied. And two dimensions with one id, the first SimpleDraw's own: its line gets
       // its track back, and the other is a line of its own, reported.

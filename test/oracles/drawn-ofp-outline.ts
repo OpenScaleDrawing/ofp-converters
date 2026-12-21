@@ -1,4 +1,4 @@
-// Oracle O4, OFP half: how an OFP 0.0.1 file draws the named shapes and images.
+// How an OFP 0.0.1 file draws the named shapes and images.
 // Worked from the OFP specification and schema alone; the section behind each rule is given.
 // What the specification does not settle throws NotDrawn (see notes/unsettled.md).
 import { NotDrawn } from './drawn-outline.ts'

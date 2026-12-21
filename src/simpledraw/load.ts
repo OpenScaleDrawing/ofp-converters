@@ -260,8 +260,8 @@ export interface Repair {
 export interface LoadView {
   // The file as the app holds it once loaded.
   view: JsonObject
-  // The original, less the elements and text attachments the load removes: what
-  // an exact round trip gives back.
+  // The original, less the elements, text attachments and points of curves the load
+  // removes: what an exact round trip gives back.
   target: JsonObject
   // Elements the load removes, in source order (arrays as the format lists them).
   removed: Removed[]
@@ -482,6 +482,9 @@ export function loadView (file: JsonObject): LoadView {
     const t = tdata[list]
     if (Array.isArray(t)) tdata[list] = (t as JsonObject[]).filter(el => !gone.has(el.id as string))
   }
+  const repaired = new Set(repairs.filter(r => r.what === KNOT_REPAIR).map(r => r.id))
+  const kept = new Map(live('curves').map(c => [c.id, c.points]))
+  for (const c of Array.isArray(tdata.curves) ? tdata.curves as JsonObject[] : []) if (repaired.has(c.id as string)) c.points = clone(kept.get(c.id)!)
   const dropped = new Set(attachmentsRemoved)
   for (const t of (Array.isArray(tdata.texts) ? tdata.texts as JsonObject[] : [])) {
     if (dropped.has(t.id as string)) delete t.attachment

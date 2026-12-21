@@ -202,12 +202,14 @@ export default function suite (s: SuiteContext): Case[] {
         same('an attached text', byId(lv, 'texts', 't-1')!, { ...(original.data as { texts: JsonObject[] }).texts[0], x: 1.5, y: 0.75 })
         same('a text attached to a door', byId(lv, 'texts', 't-2')!, { id: 't-2', type: 'text', x: 3, y: 3, fontSize: 0.1 })
         same('the 3D style', lv.view.drawingStyle3d as Json, { worktopColor: 'slategrey' })
-        // The target is the original less what the load removes, and nothing else.
+        // The target is the original less what the load removes, a curve's points
+        // included, and nothing else.
         const want = clone(original)
         const d = want.data as Record<string, JsonObject[]>
         const gone = new Set(lv.removed.map(r => r.id))
         for (const k of Object.keys(d)) d[k] = d[k].filter(e => !gone.has(e.id as string))
         for (const t of d.texts) if (t.id !== 't-1') delete t.attachment
+        d.curves[0].points = ['p-2', 'p-4']
         same('the target', lv.target, want)
       }
     },

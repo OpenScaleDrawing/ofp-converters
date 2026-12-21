@@ -80,6 +80,8 @@ export interface Drawn {
   part?: number
   // A wall or plain line of no width: the hairlines SimpleDraw draws it as.
   hairlines?: [Vec, Vec][]
+  // OFP's plan area, once asked for.
+  area?: number
 }
 
 // The input for one OFP element: its list, index and core, and the SimpleDraw
@@ -333,6 +335,7 @@ export function drawnOf (sources: readonly DrawnSource[], walls: readonly Json[]
 // ---- Overlap ---------------------------------------------------------------------------
 
 function area (p: readonly Vec[]): number {
+  areaPoints.points += p.length
   let a = 0
   for (let i = 0; i < p.length; i++) a += cross(p[i], p[(i + 1) % p.length])
   return a / 2
@@ -477,9 +480,8 @@ const depth = (size: number): number => SIZE_DEPTH * size / (size + 1)
 
 // Whether SimpleDraw draws part `pa` of `a` in front of part `pb` of `b`. An item's
 // fill sits FILL_DEPTH behind the item, so a text tied with it, or a little larger, is
-// still in front;
-// any other exact tie goes to the later element (TIE_LATER_IN_FRONT). Front lines
-// have no colour ordering.
+// still in front; any other exact tie goes to the later element (TIE_LATER_IN_FRONT).
+// Front lines have no colour ordering.
 function partInFront (a: Drawn, pa: DrawnPart, b: Drawn, pb: DrawnPart): boolean {
   if (a.layer !== b.layer) return a.layer > b.layer
   if (a.layer === ITEMS && (a.list === 'labels') !== (b.list === 'labels')) {
@@ -553,9 +555,16 @@ function ofpArea (x: { list: string, core: JsonObject }): number {
   return 0
 }
 
+// An element with its area, worked out when first asked for: sorting asks many times.
+export interface Ranked { list: string, core: JsonObject, area?: number }
+const areaOf = (x: Ranked): number => (x.area ??= ofpArea(x))
+// Test only: how many points of outlines areas have been worked out from since a test
+// last set it to 0.
+export const areaPoints = { points: 0 }
+
 // OFP's drawing order of two core elements of any lists (OFP §6.3): negative when
 // `a` is drawn first. An element's band is its `stacking.band`, else its own list's.
-export function ofpDrawnFirst (a: { list: string, core: JsonObject }, b: { list: string, core: JsonObject }): number {
+export function ofpDrawnFirst (a: Ranked, b: Ranked): number {
   const band = (x: { list: string, core: JsonObject }): number => {
     const st = x.core.stacking
     return BANDS.indexOf(isJsonObject(st) && typeof st.band === 'string' && BANDS.includes(st.band) ? st.band : ownBand(x))
@@ -565,14 +574,14 @@ export function ofpDrawnFirst (a: { list: string, core: JsonObject }, b: { list:
     return isJsonObject(st) && isNumber(st.order) ? st.order : 0
   }
   const [x, y] = [String(a.core.id), String(b.core.id)]
-  return band(a) - band(b) || order(a) - order(b) || ofpArea(b) - ofpArea(a) || (x < y ? -1 : x > y ? 1 : 0)
+  return band(a) - band(b) || order(a) - order(b) || areaOf(b) - areaOf(a) || (x < y ? -1 : x > y ? 1 : 0)
 }
 
 // Whether OFP draws `a` in front of `b`.
 export function ofpInFront (a: Drawn, b: Drawn): boolean {
   if (bandOf(a) !== bandOf(b)) return bandOf(a) > bandOf(b)
   if (orderOf(a) !== orderOf(b)) return orderOf(a) > orderOf(b)
-  if (ofpArea(a) !== ofpArea(b)) return ofpArea(a) < ofpArea(b)
+  if (areaOf(a) !== areaOf(b)) return areaOf(a) < areaOf(b)
   const x = a.core.id as string
   const y = b.core.id as string
   return x > y

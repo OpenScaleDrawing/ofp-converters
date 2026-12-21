@@ -717,8 +717,8 @@ function rect (c: Vec, d: Vec, w: number, l: number): Vec[] {
 
 // What an element draws, as points whose box is its bounds: a wall's body, a
 // separator's ends, a room's text, an outline's ring, an item's footprint, a
-// label's position, a staircase's parts, a shape's extremes, the ends of a dimension between two points. Openings, and dimensions of a wall, are drawn on
-// their walls.
+// label's position, a staircase's parts, a shape's extremes, the ends of a dimension
+// between two points. Openings, and dimensions of a wall, are drawn on their walls.
 function drawnPoints (doc: JsonObject, list: string, el: JsonObject): Vec[] {
   switch (list) {
     case 'walls': {
@@ -767,7 +767,6 @@ function translate (el: JsonObject, o: Vec): void {
   const ring = (r: Json | undefined): Json | undefined => (Array.isArray(r) ? r.map(at) as Json : r)
   for (const k of ['start', 'end', 'point', 'position', 'from', 'to', 'center']) if (isPoint(el[k])) el[k] = at(el[k])!
   for (const k of ['points', 'outer']) if (Array.isArray(el[k])) el[k] = ring(el[k])!
-  if (Array.isArray(el.holes)) el.holes = el.holes.map(ring) as Json
   if (isJsonObject(el.polygon)) {
     el.polygon.outer = ring(el.polygon.outer)!
     if (Array.isArray(el.polygon.holes)) el.polygon.holes = el.polygon.holes.map(ring) as Json

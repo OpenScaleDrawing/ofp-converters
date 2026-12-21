@@ -8,6 +8,9 @@
   "api/refusal-kinds": {
     "from": 15
   },
+  "arrange/capped-end-not-counted": {
+    "from": 16
+  },
   "arrange/corner-too-short": {
     "from": 13
   },
@@ -222,10 +225,16 @@
   "curves/drawing-order": {
     "from": 17
   },
+  "curves/least-width-and-losses": {
+    "from": 17
+  },
   "curves/on-a-level": {
     "from": 17
   },
   "curves/points-on-a-circle": {
+    "from": 17
+  },
+  "curves/points-taken-out": {
     "from": 17
   },
   "curves/shared-points": {
@@ -251,6 +260,9 @@
   "defaults/schema": {
     "from": 2,
     "min": 21
+  },
+  "dimensions/beside-no-length": {
+    "from": 16
   },
   "dimensions/core-wins-only-where-residue-applies": {
     "from": 11
@@ -303,6 +315,9 @@
   },
   "export/join-lookups-scaling": {
     "from": 15
+  },
+  "export/one-chain-scaling": {
+    "from": 16
   },
   "export/refuses/app-would-refuse": {
     "from": 4
@@ -3675,10 +3690,28 @@
   "limits/polygon-points": {
     "from": 15
   },
+  "lines/chain-place": {
+    "from": 16
+  },
   "lines/claimed-twice": {
     "from": 16
   },
+  "lines/left-at-a-point": {
+    "from": 16
+  },
+  "lines/loop-kept-open": {
+    "from": 16
+  },
+  "lines/loop-not-a-polygon": {
+    "from": 16
+  },
+  "lines/named-points": {
+    "from": 16
+  },
   "lines/offset-points-without-neighbour": {
+    "from": 16
+  },
+  "lines/random-drawings": {
     "from": 16
   },
   "lines/residue-names": {
@@ -3686,6 +3719,9 @@
   },
   "lines/same-value-not-listed": {
     "from": 17
+  },
+  "lines/where-chains-break": {
+    "from": 16
   },
   "llm/files": {
     "from": 12,

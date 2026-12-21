@@ -8,7 +8,7 @@
 import { distance, type Vec } from '../util/geometry.ts'
 import { isJsonObject, type Json, type JsonObject } from '../util/json.ts'
 import { LENGTH_EPSILON } from './constants.ts'
-import { ELEMENT_ARRAYS, type LoadView } from './load.ts'
+import { ELEMENT_ARRAYS, KNOT_REPAIR, type LoadView } from './load.ts'
 import { simpledrawKinds } from './kinds.ts'
 import { wallJoins } from './sections/joins.ts'
 import { freePoints } from './sections/points.ts'
@@ -25,7 +25,7 @@ import { forwardStairs, partOf, stairHasCoreForm, stairListed, type Part } from 
 import { forwardDimensions, forwardLineDimensions, measuredLength, measurementContext, trackLengthKeys, type Edge } from './sections/dimensions.ts'
 import { joinedWalls } from './sections/faces.ts'
 import { corrections, disagreeing, drawnOf, outlinesOverFills, overlappingPairs, placesOf, type DrawnSource } from './stacking.ts'
-import { CATCH_ALL, LOST_UNDRAWN } from './report/kinds-export.ts'
+import { CATCH_ALL, LOST_KNOTS, LOST_UNDRAWN } from './report/kinds-export.ts'
 import { BEST_EFFORT_JOIN, BEST_EFFORT_JOIN_DIMENSION } from './report/kinds-best-effort.ts'
 
 export interface Converted {
@@ -47,6 +47,8 @@ export interface Converted {
   siblings?: string[]
   // For one of those: its place in the group, back to front, and the shape it is part of.
   part?: { place: number, of: string }
+  // For a chain of lines: the points it ends at that three or more lines share.
+  crowded?: string[]
   // Carries its fingerprint even with nothing else to: the evidence, read back, that
   // what the import would otherwise report is SimpleDraw's own.
   evidence?: boolean
@@ -106,6 +108,7 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
   }
   // So are curves of no length.
   const pointCurves = new Map<string, readonly string[]>()
+  for (const r of lv.repairs) if (r.what === KNOT_REPAIR) count(LOST_KNOTS.key, r.id)
   for (const c of arr(view, 'curves')) {
     const knots = knotsAt(c, id => coordsOf(points.get(id)))
     if (knots !== undefined && isPointCurve(knots) && include('curves', c)) pointCurves.set(c.id as string, knots.ids)
@@ -200,7 +203,8 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
   const chains = lineChains(joins.table, linesById, l => include('lines', linesById.get(l.id)!))
   for (const chain of chains.chains) {
     const names = [...chain.members.map(m => m.line.id), ...chain.pointIds]
-    const shape: Converted = { list: 'shapes', core: chain.core, sdIds: names, names }
+    const crowded = chain.closed ? [] : [...new Set(chain.members.flatMap(m => (['start', 'end'] as const).filter(e => joins.table.crowded(m.line, e)).map(e => m.line.pointId[e])))]
+    const shape: Converted = { list: 'shapes', core: chain.core, sdIds: names, names, ...(crowded.length > 0 ? { crowded } : {}) }
     converted.push(shape)
     const onDimensions = new Map<string, Set<string>>()
     for (const { line } of chain.members) {

@@ -17,6 +17,9 @@ export interface Residue {
   unset?: string[]
   // Discard this element's whole rebuild (an element the forward rule added).
   drop?: true
+  // The points a chain of plain lines ends at that three or more lines shared, where
+  // SimpleDraw drew every end square.
+  crowded?: string[]
 }
 
 // A residue with an `fp` whose other fields are not what a residue holds. It is
@@ -42,6 +45,10 @@ export function asResidue (ext: Json | undefined): ReadResidue | undefined {
   if (Object.hasOwn(ext, 'ids')) {
     if (isStrings(ext.ids)) r.ids = ext.ids
     else bad.push('ids is not a list of strings')
+  }
+  if (Object.hasOwn(ext, 'crowded')) {
+    if (isStrings(ext.crowded)) r.crowded = ext.crowded
+    else bad.push('crowded is not a list of strings')
   }
   if (Object.hasOwn(ext, 'set')) {
     if (isJsonObject(ext.set)) r.set = ext.set

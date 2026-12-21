@@ -6,7 +6,10 @@
 import { check, type Case, type SuiteContext } from '../lib/case.ts'
 import { toOfp } from '../../src/simpledraw/export.ts'
 import { forward } from '../../src/simpledraw/forward.ts'
+import { fingerprinted } from '../../src/simpledraw/fingerprint.ts'
+import { importOfp } from '../../src/simpledraw/import/index.ts'
 import { idLookups } from '../../src/simpledraw/landed.ts'
+import { areaPoints } from '../../src/simpledraw/stacking.ts'
 import { joinReads } from '../../src/simpledraw/sections/joins.ts'
 import { loadSimpleDraw } from '../../src/simpledraw/load.ts'
 import type { JsonObject } from '../../src/util/json.ts'
@@ -64,6 +67,30 @@ export default function suite (_s: SuiteContext): Case[] {
         const large = measure(600)
         check(large < 6 * small, `150 walls: ${small} elements gone through; 600 walls: ${large}`)
         c.count(1)
+      }
+    },
+    {
+      // One closed chain, every line of it showing its length: for four times the lines, the
+      // text fingerprints are taken of, and the points areas are worked out from, exported
+      // and imported, are each under six times as many. A dimension that read its whole
+      // shape, or a sort that worked an area out at each comparison, would give sixteen.
+      id: 'export/one-chain-scaling',
+      run (c) {
+        const measure = (n: number): [number, number] => {
+          const id = (prefix: string, i: number): string => `${prefix}-${String(i).padStart(10, '0')}`
+          const at = (i: number): [number, number] => [100 * Math.cos(2 * Math.PI * i / n), 100 * Math.sin(2 * Math.PI * i / n)]
+          const points = Array.from({ length: n }, (_, i) => ({ id: id('p', i), type: 'point', x: at(i)[0], y: at(i)[1], draft: false }))
+          const lines = Array.from({ length: n }, (_, i) => ({ id: id('l', i), type: 'line', start: id('p', i), end: id('p', (i + 1) % n), draft: false, lineType: 'line', displayLayer: 'front', outsideWidth: 0.05, insideWidth: 0.05, showPrimaryLength: 'always' }))
+          fingerprinted.characters = 0
+          areaPoints.points = 0
+          const r = toOfp({ name: 'Ring', width: 300, height: 300, units: 'm', mode: 'floorplan', formatVersion: 4, data: { points, lines } })
+          check(importOfp(r.bytes).ok && (r.ofp.shapes as JsonObject[]).length === 1 && (r.ofp.dimensions as JsonObject[]).length === n, `${n} lines: not one shape with ${n} dimensions`)
+          check(fingerprinted.characters > 0 && areaPoints.points > 0, `${n} lines: nothing was counted`)
+          return [fingerprinted.characters, areaPoints.points]
+        }
+        const [small, large] = [measure(100), measure(400)]
+        check(large[0] < 6 * small[0] && large[1] < 6 * small[1], `100 lines: ${small[0]} characters and ${small[1]} points; 400 lines: ${large[0]} and ${large[1]}`)
+        c.count(2)
       }
     },
     {

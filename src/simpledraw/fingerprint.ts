@@ -40,12 +40,16 @@ export interface ReadElement {
   // The element as the file holds it, or undefined if the file has none.
   element: JsonObject | undefined
   read: Read
+  // Its own fingerprint, where the caller has it already.
+  own?: string
 }
 
 // The properties read; "core" for the whole core; "centre" for those its centre
 // is computed from, which depend on its kind (CENTRE_FROM); "label-centre" for
-// those less what an attached label does not read of it (NOT_READ_BY_LABEL).
-export type Read = readonly string[] | 'core' | 'centre' | 'label-centre'
+// those less what an attached label does not read of it (NOT_READ_BY_LABEL);
+// "fingerprint" for its own fingerprint, which stands for its whole core at a fixed
+// length, so that many elements can read one large one.
+export type Read = readonly string[] | 'core' | 'centre' | 'label-centre' | 'fingerprint'
 
 // The `reads` key of the file's metadata. `#` cannot occur in an OFP id.
 export const METADATA_KEY = '#metadata'
@@ -74,7 +78,7 @@ export interface AlsoCovers {
 export const ALSO_COVERS: readonly AlsoCovers[] = [
   { kind: 'opening', relation: 'host-wall', read: ['leftWidth', 'rightWidth'] },
   { kind: 'dimension', relation: 'measured-wall', read: ['leftWidth', 'rightWidth'] },
-  { kind: 'dimension', relation: 'measured-line', read: 'core' },
+  { kind: 'dimension', relation: 'measured-line', read: 'fingerprint' },
   { kind: 'label', relation: 'attachment-target', read: 'label-centre' },
   { kind: 'label', relation: 'attached-stair', read: 'core' },
   { kind: 'stair', relation: 'from-stair', read: 'core' },
@@ -211,6 +215,7 @@ function readsOf (reads: readonly ReadElement[], ctx: FingerprintContext): JsonO
   for (const r of reads) {
     if (Object.hasOwn(out, r.id)) throw new Error(`reads names ${r.id} twice`)
     if (r.element === undefined) { out[r.id] = null; continue }
+    if (r.read === 'fingerprint') { out[r.id] = r.own ?? fingerprint(r.kind, r.element, [], ctx); continue }
     const c = canonicalElement(r.kind, r.element, ctx)
     const read = r.read === 'centre' ? centreFrom(r.kind) : r.read === 'label-centre' ? labelCentreFrom(r.kind) : r.read
     if (read === 'core') { out[r.id] = c; continue }
@@ -231,5 +236,11 @@ export function canonicalForm (kind: FingerprintKind, core: JsonObject, reads: r
 }
 
 export function fingerprint (kind: FingerprintKind, core: JsonObject, reads: readonly ReadElement[] = [], ctx: FingerprintContext = {}): string {
-  return sha256Hex(canonicalForm(kind, core, reads, ctx)).slice(0, FINGERPRINT_HEX_DIGITS)
+  const form = canonicalForm(kind, core, reads, ctx)
+  fingerprinted.characters += form.length
+  return sha256Hex(form).slice(0, FINGERPRINT_HEX_DIGITS)
 }
+
+// Test only: how much text fingerprints have been taken of since a test last set it to
+// 0, so a test can show that it grows with a file and not with its square.
+export const fingerprinted = { characters: 0 }

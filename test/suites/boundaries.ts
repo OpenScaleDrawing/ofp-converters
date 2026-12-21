@@ -359,7 +359,7 @@ export default function suite (): Case[] {
       }
     },
     {
-      // Through the partial export, since plain lines are converted later: a wall
+      // Which lines "wall corners" lists, as the partial export counts them: a wall
       // meeting a plain line is reported where SimpleDraw's cut is not square. A
       // perpendicular plain line with width moves the wall's faces (one trimmed,
       // one extended), so it is reported, as a perpendicular hairline is not; a

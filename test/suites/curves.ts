@@ -118,6 +118,40 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
+      // A curve whose list names a point twice running, or one that is not there: read and
+      // given back with the points SimpleDraw keeps on load, and listed.
+      id: 'curves/points-taken-out',
+      run (c) {
+        const file = (points: string[]): JsonObject => drawing({ points: [point('p-TakenPt00a', 0, 0), point('p-TakenPt00b', 2, 1), point('p-TakenPt00c', 4, 0)], curves: [curve('c-TakenCrv01', points)] })
+        const [a, b, d] = ['p-TakenPt00a', 'p-TakenPt00b', 'p-TakenPt00c']
+        for (const [what, points] of [['one twice', [a, a, b, d]], ['one missing', [a, b, 'p-NotThere01', d]]] as [string, string[]][]) {
+          const r = exporting(file(points), what)
+          sameFile(what, importing(r.bytes, what).simpledraw, file([a, b, d]))
+          const lost = r.report.sections[0].lines
+          check(show(lost) === show([{ text: '1 curve with a missing or repeated point, taken out as SimpleDraw takes it out on load', ids: ['c-TakenCrv01'] }]), `${what}: ${show(lost)}`)
+          c.count(1)
+        }
+        check(exporting(file([a, b, d]), 'none').report.sections[0].lines.length === 0, 'a curve with nothing taken out is listed')
+      }
+    },
+    {
+      // A curve with no widths, or less than 0.1 mm of them, is 0.1 mm wide in core; and on
+      // import, handles that run on past the end and back are drawn elsewhere, and a fill on
+      // an open curve, which OFP does not draw, is no loss.
+      id: 'curves/least-width-and-losses',
+      run (c) {
+        const points = [point('p-LeastPt00a', 0, 0), point('p-LeastPt00b', 2, 1), point('p-LeastPt00c', 4, 0)]
+        for (const widths of [{ outsideWidth: 0, insideWidth: 0 }, { outsideWidth: 0.00002, insideWidth: 0.00002 }]) {
+          const ofp = roundTrip('a thin curve', drawing({ points, curves: [curve('c-LeastCrv01', points.map(p => p.id as string), widths)] }))
+          check((shapeOf(ofp, 'c-LeastCrv01').style as JsonObject).width === 0.0001, show(shapeOf(ofp, 'c-LeastCrv01').style))
+        }
+        const r = importOfp({ openfloorplan: '0.0.1', shapes: [{ id: 'past', kind: 'curve', points: [{ at: [0, 0], out: [3, 0] }, { at: [2, 0], in: [1, 0] }], style: { fill: '#ff0000' } }] })
+        if (!r.ok) fail(r.reason)
+        check(show(r.notes.lines.map(l => l.key)) === show(['curve-handles']), show(r.notes.lines))
+        c.count(3)
+      }
+    },
+    {
       // A curve is ordered by where its stroke runs, not by its box: one that bows round a
       // sofa does not touch it. A back curve over one goes under it, in the walls' band.
       id: 'curves/drawing-order',

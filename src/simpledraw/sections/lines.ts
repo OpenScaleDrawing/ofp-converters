@@ -15,7 +15,8 @@ import { isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
 import { roundLength } from '../../util/round.ts'
 import { ofpColour } from '../colour.ts'
 import { ANGLE_EPSILON, LENGTH_EPSILON, POINT_SHARING } from '../constants.ts'
-import { cut, type End, type Line, type LineTable } from './joins.ts'
+import { cut, staysSquare, type End, type Line, type LineTable } from './joins.ts'
+import { MAX_POLYGON_POINTS } from '../limits.ts'
 import { inFront, widthOf } from './walls.ts'
 
 // ---- Style, as a plain line or curve is drawn -------------------------------------
@@ -71,8 +72,9 @@ export interface Chain {
 
 export interface Chains {
   chains: Chain[]
-  // The lines at a corner inside a chain that SimpleDraw draws otherwise than OFP's
-  // mitre, and every line of a chain that cannot be offset.
+  // The lines at a corner inside a chain that SimpleDraw draws otherwise than OFP does:
+  // than its mitre, or, where a closed chain is no polygon, than its two square ends; and
+  // every line of a chain that cannot be offset.
   corners: Set<string>
   // The ends (`<line id>:<end>`) at a corner where SimpleDraw draws a notch, the lines
   // running head to head or tail to tail.
@@ -95,10 +97,10 @@ function drawnStyle (line: JsonObject): string {
 }
 
 // Whether a chain breaks at the point two plain lines share: their styles differ;
-// either has an ending there; SimpleDraw squares both ends, its mitre being too long;
+// SimpleDraw squares both ends, its mitre being too long or either having an ending there;
 // or uneven lines fold straight back, so that their offset lines never meet.
 function breaks (a: Line, ae: End, b: Line, be: End, style: (l: Line) => string): boolean {
-  if (a.ending[ae] || b.ending[be] || style(a) !== style(b)) return true
+  if (style(a) !== style(b)) return true
   const [left, right] = ae !== be ? [b.left, b.right] : [b.right, b.left]
   if (Math.abs(a.left - left) > LENGTH_EPSILON || Math.abs(a.right - right) > LENGTH_EPSILON) return true
   if (cut(a, ae, b, be).square && cut(b, be, a, ae).square) return true
@@ -163,7 +165,13 @@ export function lineChains (table: LineTable, raw: ReadonlyMap<string, JsonObjec
       if (notched) for (const [x, e] of [[m, me], [n, ne]] as const) out.notched.add(`${x.line.id}:${e}`)
       if (notched || cut(m.line, me, n.line, ne).square !== cut(n.line, ne, m.line, me).square) for (const x of [m, n]) out.corners.add(x.line.id)
     }
-    out.chains.push(chainOf(members, closed, points, raw))
+    const chain = chainOf(members, closed, points, raw)
+    out.chains.push(chain)
+    if (closed && chain.core.kind !== 'polygon') {
+      const [m, n] = [last(members), members[0]]
+      const [me, ne]: [End, End] = [m.reversed ? 'start' : 'end', n.reversed ? 'end' : 'start']
+      if (!staysSquare(m.line, me, n.line, ne) || !staysSquare(n.line, ne, m.line, me)) for (const x of [m, n]) out.corners.add(x.line.id)
+    }
   }
   return out
 }
@@ -182,6 +190,24 @@ export function squaredInChains (table: LineTable): { line: Line, by: Line[] }[]
     }
   }
   return out
+}
+
+// The ends SimpleDraw cuts at an angle where just two lines are left of the three or more
+// that shared a point: of each line at a point `crowded` gives for it, and of the line
+// left with it.
+export function leftAt (table: LineTable, crowded: (l: Line) => readonly string[]): Line[] {
+  const out = new Map<string, Line>()
+  for (const l of table.lines) {
+    const points = l.wall || l.formless ? [] : crowded(l)
+    if (points.length === 0) continue
+    for (const e of ['start', 'end'] as const) {
+      const other = points.includes(l.pointId[e]) ? table.partner(l, e) : undefined
+      if (other === undefined || other.line.formless) continue
+      if (!staysSquare(l, e, other.line, other.end)) out.set(`${l.id}:${e}`, l)
+      if (!staysSquare(other.line, other.end, l, e)) out.set(`${other.line.id}:${other.end}`, other.line)
+    }
+  }
+  return [...out.values()]
 }
 
 // The points along the middle of a chain's body, a closed chain's first once: the
@@ -210,7 +236,8 @@ function middleLine (members: Chain['members'], closed: boolean, first: Line): V
   return members.length === 1 ? middle : undefined
 }
 
-// The shape a chain becomes: a polygon when it closes on a ring OFP allows, else a
+// The shape a chain becomes: a polygon when it closes on a ring OFP allows, and the
+// import reads one of as many points, else a
 // polyline, one that closes repeating its first point. Named by its first member.
 function chainOf (members: Chain['members'], closed: boolean, points: Vec[], raw: ReadonlyMap<string, JsonObject>): Chain {
   const first = members[0].line
@@ -221,7 +248,7 @@ function chainOf (members: Chain['members'], closed: boolean, points: Vec[], raw
   if (style !== undefined) core.style = style
   const ring = points.map((p): Json => [p[0], p[1]])
   const polygon: JsonObject = { ...core, kind: 'polygon', outer: ring }
-  const valid = closed && validateElement('shapes', polygon).length === 0 && ringIssues({ shapes: [polygon] }).length === 0
+  const valid = closed && points.length <= MAX_POLYGON_POINTS && validateElement('shapes', polygon).length === 0 && ringIssues({ shapes: [polygon] }).length === 0
   return {
     members,
     pointIds: [...members.map(m => m.line.pointId[m.reversed ? 'end' : 'start']), ...(closed ? [] : [last(members).line.pointId[last(members).reversed ? 'start' : 'end']])],
@@ -251,11 +278,17 @@ export function outlineOf (shape: JsonObject, names?: readonly string[]): Outlin
   return { at: closed ? at.slice(0, -1) : at, closed, lines }
 }
 
-// Why a shape's residue `ids` cannot name its lines and points, or undefined.
-export function chainNamesProblem (shape: JsonObject, ids: readonly string[]): string | undefined {
+// Why a shape's residue `ids` cannot name its lines and points, or undefined. Only an
+// open outline's first and last points can be one, where they are at one place or the
+// residue puts the point at its own (`placed`): a loop with something else at the corner
+// where it starts.
+export function chainNamesProblem (shape: JsonObject, ids: readonly string[], placed: (id: string) => boolean): string | undefined {
   const { at, lines } = outlineOf(shape, ids)
   if (ids.length !== lines + at.length) return `ids names ${ids.length} lines and points, and the outline has ${lines} and ${at.length}`
-  const twice = ids.find((n, i) => ids.indexOf(n) !== i)
+  const ends = lines > 1 && ids[ids.length - 1] === ids[lines] && at.length > lines && (distance(at[0], at[lines]) <= POINT_SHARING || placed(ids[lines]))
+  const once = ends ? ids.slice(0, -1) : ids
+  const seen = new Set<string>()
+  const twice = once.find(n => seen.size === seen.add(n).size)
   return twice === undefined ? undefined : `ids names ${JSON.stringify(twice)} twice`
 }
 

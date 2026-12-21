@@ -1,7 +1,7 @@
 // Dimensions: the lengths SimpleDraw shows along a line's measurement tracks, and
-// OFP dimensions `of` a wall or between two points. SimpleDraw stores only display settings, three tracks
-// to a line; a track that shows its length in an export becomes one OFP dimension
-// of the face it measures, `<line id>.<track>`. Its residue carries the track's
+// OFP dimensions `of` a wall or between two points. SimpleDraw stores only display
+// settings, three tracks to a line; a track that shows its length in an export becomes
+// one OFP dimension of the face it measures, `<line id>.<track>`. Its residue carries the track's
 // length fields, so that they go with it when another tool deletes it. Backward, a
 // dimension sets its track to show its length always, at its offset. An OFP dimension
 // cannot be `of` a plain line, so that line's is a dimension between the two points

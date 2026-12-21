@@ -702,6 +702,16 @@ when it closes on a ring OFP allows. A curve through the point does not count.
   SimpleDraw squares both ends or uneven lines fold straight back, so that one shape would
   draw something else. The mitre SimpleDraw draws where only the style changes is lost,
   and not reported.
+- **Loops.** A loop with anything else at one corner is open there: its chain starts and
+  ends on one point, whose id its residue then gives twice. A loop that is no ring OFP
+  allows, crossing itself or of more points than the import reads in a polygon, is a
+  polyline that repeats its first point; OFP then draws two square ends where SimpleDraw
+  mitres, and both lines there are reported.
+- **Lines left at a point.** Three or more lines at a point are square in both programs. If
+  another tool takes some away and two are left, SimpleDraw cuts them by each other. A
+  chain's residue names such points at its ends (`crowded`), and the import reports the ends
+  cut. Two walls need no such note: our own file states every corner SimpleDraw draws, so
+  one it draws and the file does not state is new.
 - **Uneven sides.** An OFP stroke is centred on its line, so a chain whose sides differ is
   written along the middle of its body. Every point's stored place is in its residue,
   also of a point a wall or another chain gives back, so that it survives that other
@@ -734,6 +744,8 @@ the import drops them: SimpleDraw draws its own curve through the points.
 - **Widths.** A stroke's two sides cannot differ in OFP, nor a curve be moved to its
   middle exactly, so one with uneven sides is written centred, and reported. A curve is
   never drawn narrower than 0.1 mm.
+- **Points the load takes out.** A list that names a missing point, or one twice running,
+  comes back as SimpleDraw's load leaves it, and is reported.
 - **Points at one place** stay points of their own: SimpleDraw's tangents there depend on
   them. A curve all of whose points are at one place is kept whole in the file residue.
 - **Box and body.** A label's place and an import's bounds use the curve's own box, from
@@ -1106,8 +1118,9 @@ becomes one OFP dimension `of` the wall, id `<line id>.primary`, `.secondary` or
   chain the line is in: mitred with the one other line at a point, of any kind or colour,
   else square. OFP cannot say which line it measures, so from core alone it is a thin line
   showing its length. SimpleDraw's own carries `drop`, which discards that line, and the
-  track's fields for the original one. Its fingerprint reads the whole shape the line is
-  in, because a chain's later lines have their ids only in that shape's residue: any edit
+  track's fields for the original one. Its fingerprint reads the fingerprint of the shape
+  the line is in, so that many dimensions of one long chain cost no more than its length. It
+  reads the shape because a chain's later lines have their ids only in that shape's residue: any edit
   to the shape leaves the dimension where it was drawn, reported, and never on a line that
   may not be the one it measured.
 - **Too short.** The import reports a dimension no longer than the drawing's minimum,

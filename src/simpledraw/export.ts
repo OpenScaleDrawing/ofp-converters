@@ -324,6 +324,7 @@ export function residues (fw: Forward, header: JsonObject, target: JsonObject, v
     const r: JsonObject = { fp }
     if (c.measures !== undefined) r.drop = true
     if (c.names !== undefined) r.ids = [...c.names]
+    if (c.crowded !== undefined) r.crowded = c.crowded
     if (Object.keys(e.set).length > 0) r.set = e.set
     if (e.unset.length > 0) r.unset = e.unset
     written[i].extensions = { simpledraw: r }

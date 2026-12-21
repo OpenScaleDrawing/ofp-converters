@@ -25,6 +25,13 @@ export const LOST_ATTACHMENTS: ExportKind = {
   many: 'text attachments to something that is not an item, dropped as SimpleDraw drops them on load'
 }
 
+// A curve whose list names a point that is not there, or one twice running.
+export const LOST_KNOTS: ExportKind = {
+  key: 'curve points',
+  one: 'curve with a missing or repeated point, taken out as SimpleDraw takes it out on load',
+  many: 'curves with missing or repeated points, taken out as SimpleDraw takes them out on load'
+}
+
 // A door or window the app keeps but never draws, nor cuts its wall for: one at a
 // negative position, which OFP cannot hold, or one running past an end of its wall,
 // which OFP holds and other tools draw.
