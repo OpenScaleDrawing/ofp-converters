@@ -143,13 +143,19 @@
       "/x": -3.5,
       "/y": -0.3,
       "/content": "Hall",
-      "/fontSize": 0.3
+      "/fontSize": {
+        "approx": 0.1210784912109375,
+        "tol": 1e-9
+      }
     },
     "t-_xRtJDHv4I": {
       "/x": 4,
       "/y": -0.3,
       "/content": "Landing",
-      "/fontSize": 0.3
+      "/fontSize": {
+        "approx": 0.11731828962053571,
+        "tol": 1e-9
+      }
     },
     "t-27O1DlnHMm": {
       "/x": -3.5,

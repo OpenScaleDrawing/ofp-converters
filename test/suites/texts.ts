@@ -19,6 +19,7 @@ import { firstDifference } from '../../src/util/diff.ts'
 import { canonicalJson } from '../../src/util/jcs.ts'
 import { clone, isJsonObject, jsonEqual, type Json, type JsonObject } from '../../src/util/json.ts'
 import { formatPointer } from '../../src/util/pointer.ts'
+import { ROOM_NAME_SIZE } from '../../packages/svg-renderer/src/draw/text.ts'
 
 const show = (v: unknown): string => JSON.stringify(v)
 const FORWARD = 'test/fixtures/simpledraw/forward'
@@ -652,6 +653,42 @@ function entriesDeclared (): Case {
 
 export default function suite (_s: SuiteContext): Case[] {
   return [
+    {
+      // A room's text is drawn at an em of 0.2 m whatever its length, the size the
+      // renderer draws a room's name at: its `fontSize`, put through answer 1's rule
+      // with its longest line, draws at 0.2, and the export's label has that `size`.
+      // A name, a use standing in for one, and a name of two lines. A level's name
+      // keeps its own `fontSize`.
+      id: 'texts/room-name-size',
+      run (c) {
+        check(ROOM_NAME_SIZE === 0.2, `the renderer draws a room's name at ${ROOM_NAME_SIZE}`)
+        const rooms: [string, JsonObject, string][] = [
+          ['one letter', { name: 'B' }, 'B'],
+          ['a short name', { name: 'Hall' }, 'Hall'],
+          ['a long name', { name: 'Kitchen and dining room' }, 'Kitchen and dining room'],
+          ['two lines', { name: 'Bed\nroom 2' }, 'Bed\nroom 2'],
+          ['a use', { use: 'bathroom' }, 'bathroom']
+        ]
+        const file: JsonObject = {
+          openfloorplan: '0.0.1',
+          levels: [{ id: 'g', name: 'Ground', elevation: 0 }, { id: 'f', name: 'First', elevation: 3 }],
+          walls: [{ id: 'w1', level: 'g', start: [0, 0], end: [6, 0], leftWidth: 0.1, rightWidth: 0.1 }, { id: 'w2', level: 'f', start: [0, 0], end: [6, 0], leftWidth: 0.1, rightWidth: 0.1 }],
+          rooms: rooms.map(([, r], i) => ({ id: `r${i}`, level: 'g', point: [i + 0.5, 2], ...r }))
+        }
+        const sd = importing(file, 'rooms').simpledraw
+        const back = exporting(sd, 'the imported rooms')
+        for (const [what, , content] of rooms) {
+          const t = textsOf(sd).find(x => x.content === content)
+          if (t === undefined) fail(`${what}: no text ${show(content)}`)
+          const em = drawn(t.fontSize as number, content)
+          check(Math.abs(em - 0.2) < 1e-12, `${what}: fontSize ${show(t.fontSize)} draws at ${em}`)
+          const label = labelOf(back, t.id as string)
+          check(Math.abs((label.size as number) - 0.2) < 1e-12, `${what}: exported with size ${show(label.size)}`)
+          c.count(1)
+        }
+        for (const name of ['Ground', 'First']) check(textsOf(sd).find(x => x.content === name)?.fontSize === 0.3, `level ${name}: ${show(textsOf(sd).find(x => x.content === name))}`)
+      }
+    },
     ...['m', 'cm', 'mm', 'in', 'ft'].map(tokenCase),
     attachedDerivedPosition(),
     attachedItemMoved(),

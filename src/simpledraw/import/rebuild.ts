@@ -19,7 +19,7 @@ import { ANGLE_EPSILON, POINT_SHARING } from '../constants.ts'
 import { add, cross, distance, dot, scale, sub, unit, type Vec } from '../../util/geometry.ts'
 import { rebuildPoint, rebuildSeparator, rebuildWall, widthOf } from '../sections/walls.ts'
 import { wallJoins, type WallBody } from '../sections/joins.ts'
-import { angleOf, rebuildText, rotationTooLarge } from '../sections/text.ts'
+import { angleOf, fontSizeFor, longestLine, rebuildText, rotationTooLarge } from '../sections/text.ts'
 import { hasReference, isShape, referenced, shownContent, tokenContext, tokensShownAsTyped } from '../sections/tokens.ts'
 import { openingContext, rebuildOpening, rebuiltOpeningListed, type RebuiltHost } from '../sections/openings.ts'
 import { itemContext, rebuildItem, retyped, sdTypeOf, type ItemContext } from '../sections/items.ts'
@@ -44,7 +44,7 @@ import type { ReadOfp } from './read.ts'
 import { repairOfp, wallHeight, type DroppedElement, type RepairFound, type RepairOptions } from './repair.ts'
 import { lossesOf } from './losses.ts'
 import { arrange, beyond, contentCanvas, wallEndLookups, type Arranged } from './arrange.ts'
-import { LEVEL_LABEL_SIZE } from '../constants.ts'
+import { LEVEL_LABEL_SIZE, ROOM_NAME_EM } from '../constants.ts'
 
 export type { IgnoredEntry }
 
@@ -164,8 +164,6 @@ export function placementValidator (owners: Map<string, Set<string>>): Validate 
 
 const isString = (v: Json | undefined): v is string => typeof v === 'string'
 
-// The size of a room's name: there is no OFP property to take it from.
-const ROOM_FONT_SIZE = 0.3
 // The size of the text naming an item drawn as an outline.
 const OUTLINE_LABEL_SIZE = 0.1
 // Outlines drawn as an ellipse rather than a rectangle.
@@ -902,7 +900,7 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
       if (content === undefined) { lines.push({ key: 'room-unnamed', ...placeOf(s) }); continue }
       const textId = usable(s) ? ids.take(s.id) : ids.own(s.id, PREFIX_OF.rooms, s.by, s.id)
       const [x, y] = s.el.point as [number, number]
-      elements[textId] = { id: textId, type: 'text', x, y, draft: false, content, fontSize: ROOM_FONT_SIZE, angle: 0, color: '#000000' }
+      elements[textId] = { id: textId, type: 'text', x, y, draft: false, content, fontSize: fontSizeFor(ROOM_NAME_EM, longestLine(content)), angle: 0, color: '#000000' }
       own(textId, s.id)
       made(textId, s, { x: 'point', y: 'point' })
       lines.push({ key: 'room-text', ...placeOf(s) })

@@ -624,7 +624,10 @@
         "approx": 2.5,
         "tol": 0.0001
       },
-      "/fontSize": 0.3,
+      "/fontSize": {
+        "approx": 0.11731828962053571,
+        "tol": 1e-9
+      },
       "/color": "#000000"
     },
     "t-kwVlF1Jpej": {
@@ -637,7 +640,10 @@
         "approx": 0.95,
         "tol": 0.0001
       },
-      "/fontSize": 0.3,
+      "/fontSize": {
+        "approx": 0.1210784912109375,
+        "tol": 1e-9
+      },
       "/color": "#000000"
     },
     "t-qBZ9TvMo8N": {
@@ -650,7 +656,10 @@
         "approx": 2.82,
         "tol": 0.0001
       },
-      "/fontSize": 0.3,
+      "/fontSize": {
+        "approx": 0.129852294921875,
+        "tol": 1e-9
+      },
       "/color": "#000000"
     },
     "t--EuWhQnsid": {
@@ -663,7 +672,10 @@
         "approx": 0.28,
         "tol": 0.0001
       },
-      "/fontSize": 0.3,
+      "/fontSize": {
+        "approx": 0.14739990234375,
+        "tol": 1e-9
+      },
       "/color": "#000000"
     },
     "t-ORwXYj8dBc": {
@@ -676,7 +688,10 @@
         "approx": -2.62,
         "tol": 0.0001
       },
-      "/fontSize": 0.3,
+      "/fontSize": {
+        "approx": 0.129852294921875,
+        "tol": 1e-9
+      },
       "/color": "#000000"
     },
     "t-QrR5qC_v3z": {
@@ -689,7 +704,10 @@
         "approx": -2.66,
         "tol": 0.0001
       },
-      "/fontSize": 0.3,
+      "/fontSize": {
+        "approx": 0.129852294921875,
+        "tol": 1e-9
+      },
       "/color": "#000000"
     },
     "t-2hW6HRkzis": {
@@ -702,7 +720,10 @@
         "approx": -2.98,
         "tol": 0.0001
       },
-      "/fontSize": 0.3,
+      "/fontSize": {
+        "approx": 0.12400309244791669,
+        "tol": 1e-9
+      },
       "/color": "#000000"
     },
     "t-aOoAZDdfJY": {
@@ -715,7 +736,10 @@
         "approx": -0.43,
         "tol": 0.0001
       },
-      "/fontSize": 0.3,
+      "/fontSize": {
+        "approx": 0.11932373046875001,
+        "tol": 1e-9
+      },
       "/color": "#000000"
     },
     "t-WJJjeo3sKU": {
@@ -728,7 +752,10 @@
         "approx": -0.12,
         "tol": 0.0001
       },
-      "/fontSize": 0.3,
+      "/fontSize": {
+        "approx": 0.11932373046875001,
+        "tol": 1e-9
+      },
       "/color": "#000000"
     },
     "t-bLF2izn9bj": {
@@ -741,7 +768,10 @@
         "approx": -3.78,
         "tol": 0.0001
       },
-      "/fontSize": 0.3,
+      "/fontSize": {
+        "approx": 0.11932373046875001,
+        "tol": 1e-9
+      },
       "/color": "#000000"
     },
     "i-53txAHt3o2": {

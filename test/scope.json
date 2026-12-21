@@ -4976,6 +4976,9 @@
   "texts/attached-item-moved": {
     "from": 9
   },
+  "texts/room-name-size": {
+    "from": 15
+  },
   "tokens/units/cm": {
     "from": 9
   },

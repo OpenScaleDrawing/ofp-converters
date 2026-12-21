@@ -257,7 +257,10 @@
         "approx": 0,
         "tol": 0.0001
       },
-      "/fontSize": 0.3,
+      "/fontSize": {
+        "approx": 0.11620415581597224,
+        "tol": 1e-9
+      },
       "/color": "#000000"
     },
     "t-VIIllR2K4_": {
@@ -270,7 +273,10 @@
         "approx": 0,
         "tol": 0.0001
       },
-      "/fontSize": 0.3,
+      "/fontSize": {
+        "approx": 0.115814208984375,
+        "tol": 1e-9
+      },
       "/color": "#000000"
     },
     "i-znnN6IViUj": {

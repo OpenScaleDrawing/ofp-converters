@@ -1490,7 +1490,10 @@
         "approx": 4.6,
         "tol": 0.0001
       },
-      "/fontSize": 0.3,
+      "/fontSize": {
+        "approx": 0.11815388997395834,
+        "tol": 1e-9
+      },
       "/color": "#000000"
     },
     "t-jR_mTFhzRV": {
@@ -1503,7 +1506,10 @@
         "approx": 9,
         "tol": 0.0001
       },
-      "/fontSize": 0.3,
+      "/fontSize": {
+        "approx": 0.11932373046875001,
+        "tol": 1e-9
+      },
       "/color": "#000000"
     },
     "t-QKaCtTfAlI": {
@@ -1516,7 +1522,10 @@
         "approx": -0.9,
         "tol": 0.0001
       },
-      "/fontSize": 0.3,
+      "/fontSize": {
+        "approx": 0.11731828962053571,
+        "tol": 1e-9
+      },
       "/color": "#000000"
     },
     "t-wmVdM3gF1-": {
@@ -1529,7 +1538,10 @@
         "approx": -0.9,
         "tol": 0.0001
       },
-      "/fontSize": 0.3,
+      "/fontSize": {
+        "approx": 0.11815388997395834,
+        "tol": 1e-9
+      },
       "/color": "#000000"
     },
     "t-1lG8UUECE8": {
@@ -1542,7 +1554,10 @@
         "approx": -4.4,
         "tol": 0.0001
       },
-      "/fontSize": 0.3,
+      "/fontSize": {
+        "approx": 0.11731828962053571,
+        "tol": 1e-9
+      },
       "/color": "#000000"
     },
     "t-mxTZ0GFTAu": {
@@ -1555,7 +1570,10 @@
         "approx": -7.7,
         "tol": 0.0001
       },
-      "/fontSize": 0.3,
+      "/fontSize": {
+        "approx": 0.115814208984375,
+        "tol": 1e-9
+      },
       "/color": "#000000"
     },
     "t-auq2wHt2NC": {
@@ -1568,7 +1586,10 @@
         "approx": -9.7,
         "tol": 0.0001
       },
-      "/fontSize": 0.3,
+      "/fontSize": {
+        "approx": 0.129852294921875,
+        "tol": 1e-9
+      },
       "/color": "#000000"
     },
     "t-AANcUgzeV8": {
@@ -1581,7 +1602,10 @@
         "approx": -7.5,
         "tol": 0.0001
       },
-      "/fontSize": 0.3,
+      "/fontSize": {
+        "approx": 0.12400309244791669,
+        "tol": 1e-9
+      },
       "/color": "#000000"
     },
     "t-CptOUFzwu3": {
@@ -1594,7 +1618,10 @@
         "approx": -7.4,
         "tol": 0.0001
       },
-      "/fontSize": 0.3,
+      "/fontSize": {
+        "approx": 0.12400309244791669,
+        "tol": 1e-9
+      },
       "/color": "#000000"
     },
     "i-GXi68sFT_T": {

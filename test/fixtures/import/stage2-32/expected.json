@@ -751,7 +751,7 @@
         "y": 1.8,
         "draft": false,
         "content": "Bedroom 1",
-        "fontSize": 0.3,
+        "fontSize": 0.11620415581597224,
         "angle": 0,
         "color": "#000000"
       },
@@ -762,7 +762,7 @@
         "y": 0.8,
         "draft": false,
         "content": "Bathroom",
-        "fontSize": 0.3,
+        "fontSize": 0.11669158935546875,
         "angle": 0,
         "color": "#000000"
       },
@@ -773,7 +773,7 @@
         "y": 4.2,
         "draft": false,
         "content": "Living / dining",
-        "fontSize": 0.3,
+        "fontSize": 0.11464436848958333,
         "angle": 0,
         "color": "#000000"
       },
@@ -784,7 +784,7 @@
         "y": 0,
         "draft": false,
         "content": "Kitchen",
-        "fontSize": 0.3,
+        "fontSize": 0.11731828962053571,
         "angle": 0,
         "color": "#000000"
       },
@@ -795,7 +795,7 @@
         "y": 0,
         "draft": false,
         "content": "Bedroom 2",
-        "fontSize": 0.3,
+        "fontSize": 0.11620415581597224,
         "angle": 0,
         "color": "#000000"
       },
