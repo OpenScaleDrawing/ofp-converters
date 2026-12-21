@@ -1,5 +1,6 @@
 // Arranging another tool's file for SimpleDraw, on the repaired OFP document and
-// before the rebuild: twists removed, corners and T-junctions joined, items hosted
+// before the rebuild: corners the file does not state added, twists removed, corners
+// and T-junctions joined, items hosted
 // on walls placed, labels attached to what SimpleDraw cannot attach text to placed,
 // each staircase given its rise, levels laid out on one sheet, and the bounds of
 // everything drawn found, from which the import centres the drawing and sizes the
@@ -12,14 +13,16 @@ import { roundLength, roundTo } from '../../util/round.ts'
 import { ANGLE_EPSILON, JOIN_LIMIT, LENGTH_EPSILON, LEVEL_GAP, LEVEL_LABEL_SIZE, POINT_SHARING, T_TOLERANCE } from '../constants.ts'
 import { MAX_CANVAS } from '../load.ts'
 import { landedOfpElements } from '../landed.ts'
+import { Grid, tDistance, tReach, type THost } from '../sections/joins.ts'
 import { clean, landingHeight, stairParts } from '../sections/stairs.ts'
 import { widthOf } from '../sections/walls.ts'
 
 type End = 'start' | 'end'
 type Box = [number, number, number, number]
 
-// A report line the arrangement adds, on an element of the repaired document.
-export interface ArrangeLine { key: string, list: string, index: number, detail?: string }
+// A report line the arrangement adds, on an element of the repaired document;
+// `count`, how many things it counts there, when not one.
+export interface ArrangeLine { key: string, list: string, index: number, detail?: string, count?: number }
 
 // A text naming a level, centred above where the level is drawn.
 export interface LevelText { id: string, content: string, at: [number, number] }
@@ -73,13 +76,78 @@ function firstOf (doc: JsonObject, list: string, id: Json | undefined): { el: Js
 // Test only: how many wall ends, and elements on or referring to a wall, the import's
 // lookups by wall have handed over since a test last set it to 0, so a test can show
 // that they grow with the walls and not with walls × walls. The rebuild's lookups of
-// a wall's ends and of a group's ends count here, as do the lookups below of what
-// refers to a wall being flipped and of what sits on a wall whose end moves.
+// a wall's ends and of a group's ends count here, as do the lookups below of the ends
+// and walls near an end, of what refers to a wall being flipped and of what sits on a
+// wall whose end moves.
 export const wallEndLookups = { ends: 0 }
 const handedOver = <T>(found: T[] | undefined): T[] => {
   const out = found ?? []
   wallEndLookups.ends += out.length
   return out
+}
+
+// ---- Corners the file does not state ------------------------------------------------
+
+// Where exactly two wall ends of one level are at one place and no connection names
+// either, states a corner between them, on the later wall, so that every later step
+// treats the pair as any other corner. Not where both walls' own residues apply
+// (`applies`), which put back what SimpleDraw stored; nor for parallel walls, which
+// meet flush without one; nor where SimpleDraw joins either end to a third wall as a
+// T, which a shared point would undo. Separators are not counted: their points are
+// always their own.
+function stateCorners (doc: JsonObject, lines: ArrangeLine[], applies: (index: number) => boolean, levelOf: (w: JsonObject) => JsonObject | undefined): void {
+  interface PlacedEnd { index: number, e: End, at: Vec }
+  interface Placed { host: THost, end: Vec, level: JsonObject | undefined }
+  const connected = new Set<string>()
+  for (const list of ['walls', 'separators']) {
+    for (const w of listOf(doc, list)) {
+      for (const c of Array.isArray(w.connections) ? w.connections : []) {
+        if (!isJsonObject(c)) continue
+        connected.add(`${w.id as string}:${c.at as string}`)
+        if (c.toEnd !== undefined) connected.add(`${c.to as string}:${c.toEnd as string}`)
+      }
+    }
+  }
+  const walls = listOf(doc, 'walls')
+  const placed = new Map<number, Placed>()
+  const ends = new Grid<PlacedEnd>()
+  const hosts = new Grid<number>()
+  walls.forEach((w, index) => {
+    const dir = dirOf(w)
+    if (dir === undefined) return
+    const [start, end] = [endAt(w, 'start'), endAt(w, 'end')]
+    const host: THost = { start, dir, length: distance(start, end), left: widthOf(w.leftWidth), right: widthOf(w.rightWidth) }
+    placed.set(index, { host, end, level: levelOf(w) })
+    for (const [e, at] of [['start', start], ['end', end]] as const) ends.add({ index, e, at }, at[0], at[1], at[0], at[1])
+    hosts.add(index, ...tReach({ ...host, end }))
+  })
+  const othersAt = (index: number, at: Vec): PlacedEnd[] => {
+    const level = placed.get(index)!.level
+    return handedOver(ends.near(at, true)).filter(o => o.index !== index && placed.get(o.index)!.level === level && distance(o.at, at) <= POINT_SHARING)
+  }
+  const isT = (index: number, at: Vec): boolean => {
+    const { host: own, level } = placed.get(index)!
+    return handedOver(hosts.near(at)).some(h => h !== index && placed.get(h)!.level === level && tDistance(at, own.dir, placed.get(h)!.host) !== undefined)
+  }
+  const free = (index: number, e: End): boolean => !connected.has(`${walls[index].id as string}:${e}`)
+  walls.forEach((w, index) => {
+    if (!placed.has(index)) return
+    let count = 0
+    for (const e of ['start', 'end'] as const) {
+      const at = endAt(w, e)
+      if (!free(index, e)) continue
+      const there = othersAt(index, at)
+      if (there.length !== 1) continue
+      const o = there[0]
+      if (o.index > index || !free(o.index, o.e) || othersAt(o.index, o.at).length !== 1) continue
+      if (applies(index) && applies(o.index)) continue
+      if (Math.abs(cross(placed.get(index)!.host.dir, placed.get(o.index)!.host.dir)) <= ANGLE_EPSILON) continue
+      if (isT(index, at) || isT(o.index, o.at)) continue
+      w.connections = [...(Array.isArray(w.connections) ? w.connections : []), { at: e, to: walls[o.index].id as string, toEnd: o.e }]
+      count++
+    }
+    if (count > 0) lines.push({ key: 'corner-unstated', list: 'walls', index, count })
+  })
 }
 
 // ---- Twists ----------------------------------------------------------------------
@@ -671,8 +739,9 @@ function translate (el: JsonObject, o: Vec): void {
 // ---- The whole arrangement -----------------------------------------------------------
 
 // `mayFlip(i)`: whether the wall at index i of `walls` may be flipped (no residue of
-// its own applies, nor one that reads it). `dropped` collects labels with no place.
-export function arrange (doc: JsonObject, mayFlip: (index: number) => boolean, dropped: Set<JsonObject>): Arranged {
+// its own applies, nor one that reads it); `applies(i)`: whether a residue of its own
+// applies. `dropped` collects labels with no place.
+export function arrange (doc: JsonObject, mayFlip: (index: number) => boolean, applies: (index: number) => boolean, dropped: Set<JsonObject>): Arranged {
   firstIndex = new WeakMap()
   const lines: ArrangeLine[] = []
   const stairLabels = new Map<JsonObject, JsonObject>()
@@ -706,6 +775,7 @@ export function arrange (doc: JsonObject, mayFlip: (index: number) => boolean, d
   if (levels.length > 0) for (const list of LEVELLED) for (const el of listOf(doc, list)) if (isJsonObject(el)) levelAt.set(el, levelRead(list, el))
   const levelOf = (list: string, el: JsonObject): JsonObject | undefined => (levelAt.has(el) ? levelAt.get(el) : levelRead(list, el))
 
+  stateCorners(doc, lines, applies, w => levelOf('walls', w))
   removeTwists(doc, mayFlip)
   const tooShort = joinWalls(doc, lines)
   placeLabels(doc, lines, dropped, stairLabels)

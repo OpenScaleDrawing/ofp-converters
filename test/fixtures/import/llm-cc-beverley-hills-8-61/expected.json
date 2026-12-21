@@ -10,14 +10,14 @@
   "data": {
     "points": [
       {
-        "id": "p-iI4bmEXC4w",
+        "id": "p-0965fx0GVS",
         "type": "point",
         "x": 5.41,
         "y": 10.48,
         "draft": false
       },
       {
-        "id": "p-0965fx0GVS",
+        "id": "p-kUE3iB7fX2",
         "type": "point",
         "x": 5.41,
         "y": -10.08,
@@ -39,13 +39,6 @@
       },
       {
         "id": "p-NBTAkFLlpH",
-        "type": "point",
-        "x": 3.03,
-        "y": 10.38,
-        "draft": false
-      },
-      {
-        "id": "p-2SOqTL7LxS",
         "type": "point",
         "x": 3.03,
         "y": 7.5,
@@ -94,21 +87,7 @@
         "draft": false
       },
       {
-        "id": "p-jzJ41pmK2V",
-        "type": "point",
-        "x": 2.06,
-        "y": 8.25,
-        "draft": false
-      },
-      {
         "id": "p-BgKcTDjIF7",
-        "type": "point",
-        "x": 0.98,
-        "y": 9.32,
-        "draft": false
-      },
-      {
-        "id": "p-3TSBX4Zoh1",
         "type": "point",
         "x": 0.98,
         "y": 9.32,
@@ -122,21 +101,7 @@
         "draft": false
       },
       {
-        "id": "p-X3LVtmUyMr",
-        "type": "point",
-        "x": -1.37,
-        "y": 9.32,
-        "draft": false
-      },
-      {
         "id": "p-CEWz4dalrj",
-        "type": "point",
-        "x": -2.34,
-        "y": 8.35,
-        "draft": false
-      },
-      {
-        "id": "p-U3fkJ4DDH-",
         "type": "point",
         "x": -2.34,
         "y": 8.35,
@@ -150,21 +115,7 @@
         "draft": false
       },
       {
-        "id": "p-oMh5g-m88z",
-        "type": "point",
-        "x": -2.34,
-        "y": 7.75,
-        "draft": false
-      },
-      {
         "id": "p-NmrQzvJRTa",
-        "type": "point",
-        "x": -2.85,
-        "y": 7.75,
-        "draft": false
-      },
-      {
-        "id": "p--GWNH1v_jU",
         "type": "point",
         "x": -2.85,
         "y": 7.75,
@@ -178,31 +129,10 @@
         "draft": false
       },
       {
-        "id": "p-WiZ1qYWDcf",
-        "type": "point",
-        "x": -2.85,
-        "y": 7.22,
-        "draft": false
-      },
-      {
         "id": "p-HmRbO4uTAZ",
         "type": "point",
         "x": -3.47,
         "y": 7.22,
-        "draft": false
-      },
-      {
-        "id": "p-zBjVrE7QPj",
-        "type": "point",
-        "x": -3.47,
-        "y": 7.22,
-        "draft": false
-      },
-      {
-        "id": "p-7Y7GQL5WGC",
-        "type": "point",
-        "x": -4.47,
-        "y": 6.2,
         "draft": false
       },
       {
@@ -220,13 +150,6 @@
         "draft": false
       },
       {
-        "id": "p-HDIkcenzAC",
-        "type": "point",
-        "x": -4.47,
-        "y": 3.85,
-        "draft": false
-      },
-      {
         "id": "p-blsVLf8zRl",
         "type": "point",
         "x": -3.47,
@@ -234,21 +157,7 @@
         "draft": false
       },
       {
-        "id": "p-dQ0-hUdu_4",
-        "type": "point",
-        "x": -3.47,
-        "y": 2.85,
-        "draft": false
-      },
-      {
         "id": "p-0vH0M9Wwak",
-        "type": "point",
-        "x": -2.82,
-        "y": 2.85,
-        "draft": false
-      },
-      {
-        "id": "p-bao8xORQ21",
         "type": "point",
         "x": -2.82,
         "y": 2.85,
@@ -318,14 +227,7 @@
         "draft": false
       },
       {
-        "id": "p---yvaQRGXp",
-        "type": "point",
-        "x": -5.5,
-        "y": 1.67,
-        "draft": false
-      },
-      {
-        "id": "p-VyWDRrIUBO",
+        "id": "p-q1wpIXPhZO",
         "type": "point",
         "x": -5.5,
         "y": -10.4,
@@ -388,13 +290,6 @@
         "draft": false
       },
       {
-        "id": "p-uFbVuh_u3z",
-        "type": "point",
-        "x": -0.59,
-        "y": -4.7,
-        "draft": false
-      },
-      {
         "id": "p--Pp-LnvTvg",
         "type": "point",
         "x": -0.59,
@@ -444,20 +339,6 @@
         "draft": false
       },
       {
-        "id": "p-_xo8QTuxy9",
-        "type": "point",
-        "x": -5.5,
-        "y": -10.4,
-        "draft": false
-      },
-      {
-        "id": "p-q1wpIXPhZO",
-        "type": "point",
-        "x": -0.59,
-        "y": -10.4,
-        "draft": false
-      },
-      {
         "id": "p-YTZSpwVqz8",
         "type": "point",
         "x": -4.02,
@@ -473,13 +354,6 @@
       },
       {
         "id": "p-spPuVozfWv",
-        "type": "point",
-        "x": -4.02,
-        "y": -9,
-        "draft": false
-      },
-      {
-        "id": "p-FIeIVuG_QJ",
         "type": "point",
         "x": -4.02,
         "y": -10.4,
@@ -500,45 +374,10 @@
         "draft": false
       },
       {
-        "id": "p-AMQLmOOdhE",
-        "type": "point",
-        "x": 1.38,
-        "y": -4.8,
-        "draft": false
-      },
-      {
-        "id": "p-J66aYTGpER",
-        "type": "point",
-        "x": 1.38,
-        "y": -10.08,
-        "draft": false
-      },
-      {
-        "id": "p-Pt7ydApE7w",
-        "type": "point",
-        "x": 1.38,
-        "y": -4.8,
-        "draft": false
-      },
-      {
         "id": "p-ni5cP5yiq3",
         "type": "point",
-        "x": 2.08,
-        "y": -3.95,
-        "draft": false
-      },
-      {
-        "id": "p-q88Ij-JPzK",
-        "type": "point",
-        "x": 2.08,
-        "y": -3.95,
-        "draft": false
-      },
-      {
-        "id": "p-2V5SOmrTzc",
-        "type": "point",
-        "x": 5.41,
-        "y": -3.95,
+        "x": 1.38,
+        "y": -4.8,
         "draft": false
       },
       {
@@ -549,10 +388,17 @@
         "draft": false
       },
       {
-        "id": "p-kUE3iB7fX2",
+        "id": "p-Pt7ydApE7w",
+        "type": "point",
+        "x": 2.08,
+        "y": -3.95,
+        "draft": false
+      },
+      {
+        "id": "p-q88Ij-JPzK",
         "type": "point",
         "x": 5.41,
-        "y": -10.08,
+        "y": -3.95,
         "draft": false
       },
       {
@@ -656,7 +502,7 @@
         "id": "l-oF8kMwkvNq",
         "type": "line",
         "start": "p-spPuVozfWv",
-        "end": "p-FIeIVuG_QJ",
+        "end": "p-YTZSpwVqz8",
         "draft": false,
         "lineType": "externalWall",
         "fixedDirection": true,
@@ -688,7 +534,7 @@
       {
         "id": "l-bbt2kWr14r",
         "type": "line",
-        "start": "p-_xo8QTuxy9",
+        "start": "p-yXLMrutjn9",
         "end": "p-q1wpIXPhZO",
         "draft": false,
         "lineType": "externalWall",
@@ -721,7 +567,7 @@
       {
         "id": "l-ZZPHY_H4Qx",
         "type": "line",
-        "start": "p-HDIkcenzAC",
+        "start": "p-yc3jN2ZpvM",
         "end": "p-blsVLf8zRl",
         "draft": false,
         "lineType": "externalWall",
@@ -732,7 +578,7 @@
       {
         "id": "l-aPd7PIXMTL",
         "type": "line",
-        "start": "p-dQ0-hUdu_4",
+        "start": "p-blsVLf8zRl",
         "end": "p-0vH0M9Wwak",
         "draft": false,
         "lineType": "externalWall",
@@ -743,7 +589,7 @@
       {
         "id": "l-qTI2i82wrv",
         "type": "line",
-        "start": "p-bao8xORQ21",
+        "start": "p-0vH0M9Wwak",
         "end": "p-eOWhmBotpp",
         "draft": false,
         "lineType": "externalWall",
@@ -754,7 +600,7 @@
       {
         "id": "l-zLAkxcncB4",
         "type": "line",
-        "start": "p-jzJ41pmK2V",
+        "start": "p-NGRLSWQJcB",
         "end": "p-BgKcTDjIF7",
         "draft": false,
         "lineType": "externalWall",
@@ -765,7 +611,7 @@
       {
         "id": "l-h8qLrwRh3K",
         "type": "line",
-        "start": "p-3TSBX4Zoh1",
+        "start": "p-BgKcTDjIF7",
         "end": "p-a2JnfQ3NV4",
         "draft": false,
         "lineType": "externalWall",
@@ -776,7 +622,7 @@
       {
         "id": "l-_eJseRYAH8",
         "type": "line",
-        "start": "p-X3LVtmUyMr",
+        "start": "p-a2JnfQ3NV4",
         "end": "p-CEWz4dalrj",
         "draft": false,
         "lineType": "externalWall",
@@ -787,7 +633,7 @@
       {
         "id": "l-YoLueTneRX",
         "type": "line",
-        "start": "p-U3fkJ4DDH-",
+        "start": "p-CEWz4dalrj",
         "end": "p-sOQT7UihXW",
         "draft": false,
         "lineType": "externalWall",
@@ -798,7 +644,7 @@
       {
         "id": "l-UkeAwTNAUR",
         "type": "line",
-        "start": "p-oMh5g-m88z",
+        "start": "p-sOQT7UihXW",
         "end": "p-NmrQzvJRTa",
         "draft": false,
         "lineType": "externalWall",
@@ -809,7 +655,7 @@
       {
         "id": "l-WdZJhISFlR",
         "type": "line",
-        "start": "p--GWNH1v_jU",
+        "start": "p-NmrQzvJRTa",
         "end": "p-J_T7-qBTRv",
         "draft": false,
         "lineType": "externalWall",
@@ -820,7 +666,7 @@
       {
         "id": "l-QwSilNFYkE",
         "type": "line",
-        "start": "p-WiZ1qYWDcf",
+        "start": "p-J_T7-qBTRv",
         "end": "p-HmRbO4uTAZ",
         "draft": false,
         "lineType": "externalWall",
@@ -831,8 +677,8 @@
       {
         "id": "l-Dd43XvQHC8",
         "type": "line",
-        "start": "p-zBjVrE7QPj",
-        "end": "p-7Y7GQL5WGC",
+        "start": "p-HmRbO4uTAZ",
+        "end": "p-kUmxxfKDmh",
         "draft": false,
         "lineType": "externalWall",
         "fixedDirection": true,
@@ -865,7 +711,7 @@
         "id": "l-Rj-BQp1FOJ",
         "type": "line",
         "start": "p-q88Ij-JPzK",
-        "end": "p-2V5SOmrTzc",
+        "end": "p-Pt7ydApE7w",
         "draft": false,
         "lineType": "externalWall",
         "fixedDirection": true,
@@ -875,8 +721,8 @@
       {
         "id": "l-fS1Ug4EIUy",
         "type": "line",
-        "start": "p-AMQLmOOdhE",
-        "end": "p-J66aYTGpER",
+        "start": "p-ni5cP5yiq3",
+        "end": "p-GxjYKp1mkf",
         "draft": false,
         "lineType": "externalWall",
         "fixedDirection": true,
@@ -886,7 +732,7 @@
       {
         "id": "l-bmnMvxR2Wk",
         "type": "line",
-        "start": "p-iI4bmEXC4w",
+        "start": "p-kUE3iB7fX2",
         "end": "p-0965fx0GVS",
         "draft": false,
         "lineType": "externalWall",
@@ -930,7 +776,7 @@
       {
         "id": "l-eo4GpL9Cr4",
         "type": "line",
-        "start": "p-uFbVuh_u3z",
+        "start": "p-bjAzscuDuT",
         "end": "p--Pp-LnvTvg",
         "draft": false,
         "lineType": "externalWall",
@@ -1052,7 +898,7 @@
         "id": "l-dEQDvNWAhN",
         "type": "line",
         "start": "p-NBTAkFLlpH",
-        "end": "p-2SOqTL7LxS",
+        "end": "p-UE0daYB9Uo",
         "draft": false,
         "lineType": "externalWall",
         "fixedDirection": true,
@@ -1062,8 +908,8 @@
       {
         "id": "l-QUWUX0ESwT",
         "type": "line",
-        "start": "p---yvaQRGXp",
-        "end": "p-VyWDRrIUBO",
+        "start": "p-q1wpIXPhZO",
+        "end": "p-blc9t6IBtX",
         "draft": false,
         "lineType": "externalWall",
         "fixedDirection": true,
@@ -1138,7 +984,7 @@
         "itemType": "door",
         "line": "l-eo4GpL9Cr4",
         "position": 3.02,
-        "anchorPoint": "p-uFbVuh_u3z",
+        "anchorPoint": "p-bjAzscuDuT",
         "width": 0.85,
         "draft": false,
         "itemAttributes": {
@@ -1154,7 +1000,7 @@
         "itemType": "door",
         "line": "l-fS1Ug4EIUy",
         "position": 1.95,
-        "anchorPoint": "p-AMQLmOOdhE",
+        "anchorPoint": "p-ni5cP5yiq3",
         "width": 0.9,
         "draft": false,
         "itemAttributes": {
@@ -1202,7 +1048,7 @@
         "itemType": "window",
         "line": "l-ZZPHY_H4Qx",
         "position": 0.7071,
-        "anchorPoint": "p-HDIkcenzAC",
+        "anchorPoint": "p-yc3jN2ZpvM",
         "width": 1.13,
         "draft": false,
         "itemAttributes": {
@@ -1218,7 +1064,7 @@
         "itemType": "window",
         "line": "l-zLAkxcncB4",
         "position": 0.7849,
-        "anchorPoint": "p-jzJ41pmK2V",
+        "anchorPoint": "p-NGRLSWQJcB",
         "width": 1.2,
         "draft": false,
         "itemAttributes": {
@@ -1234,7 +1080,7 @@
         "itemType": "window",
         "line": "l-h8qLrwRh3K",
         "position": 1.15,
-        "anchorPoint": "p-3TSBX4Zoh1",
+        "anchorPoint": "p-BgKcTDjIF7",
         "width": 2.1,
         "draft": false,
         "itemAttributes": {
@@ -1250,7 +1096,7 @@
         "itemType": "window",
         "line": "l-_eJseRYAH8",
         "position": 0.6505,
-        "anchorPoint": "p-X3LVtmUyMr",
+        "anchorPoint": "p-a2JnfQ3NV4",
         "width": 1.02,
         "draft": false,
         "itemAttributes": {
@@ -1266,7 +1112,7 @@
         "itemType": "window",
         "line": "l-Dd43XvQHC8",
         "position": 0.7071,
-        "anchorPoint": "p-zBjVrE7QPj",
+        "anchorPoint": "p-HmRbO4uTAZ",
         "width": 1.15,
         "draft": false,
         "itemAttributes": {
@@ -1330,12 +1176,12 @@
         "itemType": "window",
         "line": "l-dEQDvNWAhN",
         "position": 1.4,
-        "anchorPoint": "p-NBTAkFLlpH",
+        "anchorPoint": "p-UE0daYB9Uo",
         "width": 2.45,
         "draft": false,
         "itemAttributes": {
           "width": 2.45,
-          "offset": 0.1,
+          "offset": -0.1,
           "segments": 3,
           "base": 0.9
         }
@@ -1346,12 +1192,12 @@
         "itemType": "window",
         "line": "l-QUWUX0ESwT",
         "position": 10.19,
-        "anchorPoint": "p---yvaQRGXp",
+        "anchorPoint": "p-blc9t6IBtX",
         "width": 2.55,
         "draft": false,
         "itemAttributes": {
           "width": 2.55,
-          "offset": 0.1,
+          "offset": -0.1,
           "segments": 1,
           "base": 0.9
         }
@@ -1362,12 +1208,12 @@
         "itemType": "window",
         "line": "l-QUWUX0ESwT",
         "position": 6.32,
-        "anchorPoint": "p---yvaQRGXp",
+        "anchorPoint": "p-blc9t6IBtX",
         "width": 3.3,
         "draft": false,
         "itemAttributes": {
           "width": 3.3,
-          "offset": 0.1,
+          "offset": -0.1,
           "segments": 2,
           "base": 0.9
         }
@@ -1378,12 +1224,12 @@
         "itemType": "window",
         "line": "l-QUWUX0ESwT",
         "position": 2.07,
-        "anchorPoint": "p---yvaQRGXp",
+        "anchorPoint": "p-blc9t6IBtX",
         "width": 3.8,
         "draft": false,
         "itemAttributes": {
           "width": 3.8,
-          "offset": 0.1,
+          "offset": -0.1,
           "segments": 4,
           "base": 0.9
         }

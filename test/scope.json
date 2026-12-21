@@ -71,6 +71,15 @@
   "arrange/t-too-short": {
     "from": 13
   },
+  "arrange/unstated-corner-of-simpledraw": {
+    "from": 15
+  },
+  "arrange/unstated-corners": {
+    "from": 15
+  },
+  "arrange/unstated-corners-scaling": {
+    "from": 15
+  },
   "arrange/whole-import-scaling": {
     "from": 13,
     "suite": "slow"

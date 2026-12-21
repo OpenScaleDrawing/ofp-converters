@@ -186,7 +186,7 @@ function cut (w: Line, we: End, n: Line, ne: End): { square: boolean, adjustment
 // box covers more than MAX_CELLS cells is kept aside and always offered.
 const CELL = 1
 const MAX_CELLS = 4096
-class Grid<T> {
+export class Grid<T> {
   private readonly cells = new Map<string, T[]>()
   private readonly wide: T[] = []
   private readonly order = new Map<T, number>()
@@ -211,6 +211,29 @@ class Grid<T> {
     } else for (const list of this.cells.values()) for (const x of list) found.add(x)
     return [...found].sort((a, b) => this.order.get(a)! - this.order.get(b)!)
   }
+}
+
+// A wall as the T test reads it: its reference line and its width on each side.
+export interface THost { start: Vec, dir: Vec, length: number, left: number, right: number }
+
+// How far a wall end at `p`, of a wall running along `d`, lies from a host's
+// reference line, when SimpleDraw would join it to the host as a T: beside the
+// interior of the host's segment, not at its own ends, within the T tolerance of the
+// host's width on that side, and the two not parallel. Undefined otherwise.
+export function tDistance (p: Vec, d: Vec, h: THost): number | undefined {
+  if (parallel(d, h.dir)) return undefined
+  const rel = sub(p, h.start)
+  const u = dot(rel, h.dir)
+  if (!(u > POINT_SHARING && u < h.length - POINT_SHARING)) return undefined
+  const off = cross(h.dir, rel)
+  const tolerance = T_TOLERANCE + (off >= 0 ? h.left : h.right)
+  return Math.abs(off) <= tolerance + LENGTH_EPSILON ? Math.abs(off) : undefined
+}
+
+// The box within which a point may be a T on this host.
+export function tReach (h: { start: Vec, end: Vec, left: number, right: number }): [number, number, number, number] {
+  const m = Math.max(h.left, h.right) + T_TOLERANCE + LENGTH_EPSILON
+  return [Math.min(h.start[0], h.end[0]) - m, Math.min(h.start[1], h.end[1]) - m, Math.max(h.start[0], h.end[0]) + m, Math.max(h.start[1], h.end[1]) + m]
 }
 
 export function wallJoins (file: JsonObject): Joins {
@@ -271,26 +294,14 @@ export function wallJoins (file: JsonObject): Joins {
   // Unshared ends: a T first. Each wall, and each plain line with width, is found
   // from the cells its segment's box covers, widened by its wider side and the T
   // tolerance.
-  const reach = (h: Line): [number, number, number, number] => {
-    const m = Math.max(h.left, h.right) + T_TOLERANCE + LENGTH_EPSILON
-    return [Math.min(h.start[0], h.end[0]) - m, Math.min(h.start[1], h.end[1]) - m, Math.max(h.start[0], h.end[0]) + m, Math.max(h.start[1], h.end[1]) + m]
-  }
   const wallGrid = new Grid<Line>()
-  for (const h of walls) wallGrid.add(h, ...reach(h))
+  for (const h of walls) wallGrid.add(h, ...tReach(h))
   const lineGrid = new Grid<Line>()
-  for (const h of lines) if (!h.wall && (h.left > 0 || h.right > 0)) lineGrid.add(h, ...reach(h))
+  for (const h of lines) if (!h.wall && (h.left > 0 || h.right > 0)) lineGrid.add(h, ...tReach(h))
   const taken = new Set<string>()
   for (const { w, e } of unshared) {
     const p = at(w, e)
-    const within = (h: Line): number | undefined => {
-      if (h === w || h.zero || parallel(w.dir!, h.dir!)) return undefined
-      const rel = sub(p, h.start)
-      const u = dot(rel, h.dir!)
-      if (!(u > POINT_SHARING && u < h.length - POINT_SHARING)) return undefined
-      const d = cross(h.dir!, rel)
-      const tolerance = T_TOLERANCE + (d >= 0 ? h.left : h.right)
-      return Math.abs(d) <= tolerance + LENGTH_EPSILON ? Math.abs(d) : undefined
-    }
+    const within = (h: Line): number | undefined => (h === w || h.dir === undefined ? undefined : tDistance(p, w.dir!, { ...h, dir: h.dir }))
     let host: Line | undefined
     let best = Infinity
     for (const h of wallGrid.near(p)) {

@@ -1021,7 +1021,7 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
     if ((l.key === 'stair-no-rise' || l.key === 'stair-to-not-above-rise' || l.key === 'item-host') && !converted.has((read.doc[l.list] as JsonObject[])[l.index])) continue
     const index = read.origin?.get(l.list)?.[l.index] ?? l.index
     const raw = (read.asRead[l.list] as Json[])[index]
-    lines.push({ key: l.key, list: l.list, index, ...(isJsonObject(raw) && isString(raw.id) && raw.id !== '' ? { id: raw.id } : {}), ...(l.detail !== undefined ? { detail: l.detail } : {}) })
+    lines.push({ key: l.key, list: l.list, index, ...(isJsonObject(raw) && isString(raw.id) && raw.id !== '' ? { id: raw.id } : {}), ...(l.detail !== undefined ? { detail: l.detail } : {}), ...(l.count !== undefined ? { count: l.count } : {}) })
   }
   for (const t of levelTexts) {
     elements[t.sdId] = { id: t.sdId, type: 'text', x: t.at[0], y: t.at[1], draft: false, content: t.content, fontSize: LEVEL_LABEL_SIZE, angle: 0, color: '#000000' }
@@ -1457,7 +1457,7 @@ export function rebuild (read: ReadOfp, options: RebuildOptions = {}): { file: J
   const placeholder: RebuildNotes['ignored'] = []
   const ctx = itemContext(header(read, canvas, { ignored: placeholder, staleGuarded: [] } as unknown as RebuildNotes))
   const unplaced = new Set<JsonObject>()
-  const arranged = arrange(read.doc, flippable(read, ctx), unplaced)
+  const arranged = arrange(read.doc, flippable(read, ctx), i => appliesAt(read, 'walls', i, ctx), unplaced)
   if (repairedId === undefined && arranged.bounds !== undefined) {
     const c = contentCanvas(arranged.bounds)
     Object.assign(canvas, { width: c.width, height: c.height, move: c.move, clamped: c.clamped })

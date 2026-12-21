@@ -601,6 +601,13 @@ line there):
   at the same place, it is a corner, reported unless the walls are at right angles.
   Several such ends at one place are reported and joined to none.
 
+On import, exactly two wall ends of one level at the same place (within 1e-6 m) that no
+connection names are joined as a stated corner is, and reported: files from other
+tools often leave the connection out, and SimpleDraw then cuts a pair that runs head to
+head on the wrong diagonal. Left as they are: three or more ends at one place, a pair
+whose own residues both apply, parallel walls, and an end SimpleDraw joins to a third
+wall as a T.
+
 On import, ends a corner joins share one point when they are within 1e-6 m. An end
 whose residue names a point takes it; an end with no name takes the point of a named
 end it is joined to, or a new one.

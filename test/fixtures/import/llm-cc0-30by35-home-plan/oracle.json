@@ -247,17 +247,7 @@
       "/fixedDirection": true,
       "/name": "Kitchen and R3 dividing wall"
     },
-    "p-blNmVCZYFG": {
-      "/x": {
-        "approx": -2.85,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -0.84,
-        "tol": 0.0001
-      }
-    },
-    "p--frGctAdNG": {
+    "p-oSgiFCkMO_": {
       "/x": {
         "approx": 0.8,
         "tol": 0.0001
@@ -268,8 +258,8 @@
       }
     },
     "l-zDi1ERpVED": {
-      "/start": "p-blNmVCZYFG",
-      "/end": "p--frGctAdNG",
+      "/start": "p-oSgiFCkMO_",
+      "/end": "p-TaUqPAGZOo",
       "/lineType": "externalWall",
       "/outsideWidth": 0.1,
       "/insideWidth": 0.1,
@@ -277,16 +267,6 @@
       "/name": "R3 north wall"
     },
     "p-9mrhOIZlhd": {
-      "/x": {
-        "approx": 0.8,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -0.84,
-        "tol": 0.0001
-      }
-    },
-    "p-oSgiFCkMO_": {
       "/x": {
         "approx": 0.8,
         "tol": 0.0001
@@ -334,7 +314,7 @@
       "/fixedDirection": true,
       "/name": "Closet north wall"
     },
-    "p-Xq8B1_uA5g": {
+    "p-VU3l1WbXUD": {
       "/x": {
         "approx": 2.02,
         "tol": 0.0001
@@ -344,7 +324,7 @@
         "tol": 0.0001
       }
     },
-    "p-Gad19gEIs3": {
+    "p-Xq8B1_uA5g": {
       "/x": {
         "approx": 2.02,
         "tol": 0.0001
@@ -356,22 +336,12 @@
     },
     "l-wAhFZx3Dzd": {
       "/start": "p-Xq8B1_uA5g",
-      "/end": "p-Gad19gEIs3",
+      "/end": "p-VU3l1WbXUD",
       "/lineType": "externalWall",
       "/outsideWidth": 0.1,
       "/insideWidth": 0.1,
       "/fixedDirection": true,
       "/name": "R2 west wall"
-    },
-    "p-VU3l1WbXUD": {
-      "/x": {
-        "approx": 2.02,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -0.65,
-        "tol": 0.0001
-      }
     },
     "p-G8TW3g8lSU": {
       "/x": {
@@ -460,19 +430,9 @@
         "tol": 0.0001
       }
     },
-    "p-niIb-bZq8i": {
-      "/x": {
-        "approx": 2.02,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": 1.19,
-        "tol": 0.0001
-      }
-    },
     "l-9nfZ_vSVuZ": {
       "/start": "p-bq_uUFlC_i",
-      "/end": "p-niIb-bZq8i",
+      "/end": "p-wpXdFP6C7g",
       "/lineType": "externalWall",
       "/outsideWidth": 0.1,
       "/insideWidth": 0.1,
@@ -542,12 +502,12 @@
     "li-azJcB747md": {
       "/itemType": "door",
       "/line": "l-zDi1ERpVED",
-      "/anchorPoint": "p-blNmVCZYFG",
+      "/anchorPoint": "p-TaUqPAGZOo",
       "/position": 2.88,
       "/width": 0.82,
       "/itemAttributes/width": 0.82,
       "/itemAttributes/hinge": "right",
-      "/itemAttributes/opening": "inward",
+      "/itemAttributes/opening": "outward",
       "/itemAttributes/offset": {
         "approx": 0.17,
         "tol": 0.0001
@@ -572,12 +532,12 @@
     "li-RYOx0UH1KB": {
       "/itemType": "door",
       "/line": "l-wAhFZx3Dzd",
-      "/anchorPoint": "p-Xq8B1_uA5g",
+      "/anchorPoint": "p-VU3l1WbXUD",
       "/position": 0.75,
       "/width": 0.83,
       "/itemAttributes/width": 0.83,
       "/itemAttributes/hinge": "right",
-      "/itemAttributes/opening": "outward",
+      "/itemAttributes/opening": "inward",
       "/itemAttributes/offset": {
         "approx": 0,
         "tol": 0.0001
@@ -992,5 +952,5 @@
     13,
     12
   ],
-  "report": "\nRepaired\n  Nothing.\n\nLost\n  10 room uses\n      room-parking\n      room-hall\n      room-r1\n      room-b\n      room-r2\n      room-r3\n      room-kit\n      room-small-1\n      room-small-2\n      room-closet\n  The file's metadata other than its name and description (generator)\n\nChanged to fit SimpleDraw\n  Drawing moved by (-5.3, -4.6) to centre it on SimpleDraw's canvas\n  1 staircase whose top riser SimpleDraw's 3D view does not draw\n      stair-down\n  6 dimensions written as lines with their length shown\n      dim-width\n      dim-depth\n      dim-b1\n      dim-b2\n      dim-b3\n      dim-b4\n  10 rooms written as texts\n      room-parking\n      room-hall\n      room-r1\n      room-b\n      room-r2\n      room-r3\n      room-kit\n      room-small-1\n      room-small-2\n      room-closet\n"
+  "report": "\nRepaired\n  Nothing.\n\nLost\n  10 room uses\n      room-parking\n      room-hall\n      room-r1\n      room-b\n      room-r2\n      room-r3\n      room-kit\n      room-small-1\n      room-small-2\n      room-closet\n  The file's metadata other than its name and description (generator)\n\nChanged to fit SimpleDraw\n  Drawing moved by (-5.3, -4.6) to centre it on SimpleDraw's canvas\n  4 wall corners joined, where two wall ends meet and the file states no connection\n      w-r3-n\n      w-r3-e\n      w-b-r2\n      w-r1-w\n  1 staircase whose top riser SimpleDraw's 3D view does not draw\n      stair-down\n  6 dimensions written as lines with their length shown\n      dim-width\n      dim-depth\n      dim-b1\n      dim-b2\n      dim-b3\n      dim-b4\n  10 rooms written as texts\n      room-parking\n      room-hall\n      room-r1\n      room-b\n      room-r2\n      room-r3\n      room-kit\n      room-small-1\n      room-small-2\n      room-closet\n"
 }
