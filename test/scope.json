@@ -2601,11 +2601,11 @@
   },
   "import/nothing-silent": {
     "from": 15,
-    "min": 372
+    "min": 373
   },
   "import/nothing-silent-finds": {
     "from": 1,
-    "min": 4
+    "min": 17
   },
   "import/ofp-example-01/compare": {
     "from": 13,

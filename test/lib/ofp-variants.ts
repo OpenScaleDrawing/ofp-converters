@@ -96,6 +96,7 @@ export function variants (): Variant[] {
 
   add('wall', 'walls', { start: [0, 2], end: [4, 2], leftWidth: 0.05, rightWidth: 0.05 })
   add('wall of no width', 'walls', { start: [0, 2], end: [4, 2], leftWidth: 0, rightWidth: 0 })
+  add('wall at a corner', 'walls', { start: [6, 0], end: [6, 3], leftWidth: 0.1, rightWidth: 0.1, connections: [{ at: 'start', to: 'a-wall', toEnd: 'end' }] })
   add('separator', 'separators', { start: [0, 2], end: [4, 2] })
   add('room', 'rooms', { point: [2, 2], name: 'Study' })
   add('room with no name', 'rooms', { point: [2, 2] })
