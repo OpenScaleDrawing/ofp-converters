@@ -56,12 +56,14 @@ export default function suite (_s: SuiteContext): Case[] {
       run (c) {
         const tsc = fileURLToPath(import.meta.resolve('typescript/lib/tsc.js'))
         const config = path.join(c.root, 'tsconfig.browser.json')
-        const r = spawnSync(process.execPath, [tsc, '-p', config, '--listFilesOnly'], { cwd: c.root, encoding: 'utf8' })
-        const files = r.stdout?.split('\n').filter(f => /\/src\/(?!.*node_modules)/.test(f.replaceAll('\\', '/')) && !f.includes('node_modules')) ?? []
-        if (r.status !== 0 || files.length === 0) throw new DidNotRun(`tsc lists no source files for ${path.basename(config)}: ${r.stdout}${r.stderr}`)
-        const t = spawnSync(process.execPath, [tsc, '-p', config], { cwd: c.root, encoding: 'utf8' })
+        // Checked and listed in one go; the files are listed whether or not it compiles.
+        const t = spawnSync(process.execPath, [tsc, '-p', config, '--listFiles', '--pretty', 'false'], { cwd: c.root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
         if (t.error || t.status === null) throw new DidNotRun(`tsc did not finish: ${t.error?.message ?? String(t.signal)}`)
-        check(t.status === 0, `tsc -p ${path.basename(config)}: ${t.stdout.trim()}`)
+        const lines = t.stdout.split('\n').map(l => l.trim().replaceAll('\\', '/')).filter(Boolean)
+        const listed = lines.filter(l => /^([A-Za-z]:)?\/.*\.ts$/.test(l))
+        const files = listed.filter(f => /\/src\//.test(f) && !f.includes('/node_modules/'))
+        if (files.length === 0) throw new DidNotRun(`tsc lists no source files for ${path.basename(config)}: ${t.stdout.slice(0, 500)}${t.stderr}`)
+        check(t.status === 0, `tsc -p ${path.basename(config)}: ${lines.filter(l => !listed.includes(l)).join('; ')}`)
         c.count(files.length)
       }
     }

@@ -13,6 +13,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { check, DidNotRun, fail, type Case, type CaseContext, type SuiteContext } from '../lib/case.ts'
 import { samplePaths } from '../lib/convert.ts'
+import { sharedOut } from '../lib/shared-out.ts'
 import { loadBuildStep, loadRegistry } from '../lib/registry.ts'
 import { keyed } from './arrange.ts'
 import { simpledraw } from '../../src/index.ts'
@@ -94,7 +95,8 @@ const DUPLICATE_IDS = JSON.stringify({
 export default function suite (s: SuiteContext): Case[] {
   const cli = (cwd: string, ...args: string[]): Ran => runIn(s.root, MAIN, cwd, args)
 
-  return [
+  // Each starts the command line, some many times over, in a folder of its own.
+  return sharedOut(import.meta.url, [
     {
       // Sample 29 to OFP and back, through files: the drawing comes back as it was,
       // and the OFP file written is the one the API gives.
@@ -659,5 +661,5 @@ export default function suite (s: SuiteContext): Case[] {
         })
       }
     }
-  ]
+  ])
 }

@@ -1526,6 +1526,9 @@
     "from": 1,
     "suite": "slow"
   },
+  "harness/gate/asks-git-once": {
+    "from": 1
+  },
   "harness/gate/base-not-ancestor": {
     "from": 1
   },
@@ -1703,6 +1706,9 @@
   "harness/gate/review-status-unreadable": {
     "from": 1
   },
+  "harness/gate/runs-side-by-side": {
+    "from": 1
+  },
   "harness/gate/sample-38-no-load": {
     "from": 1
   },
@@ -1794,6 +1800,9 @@
     "from": 1
   },
   "harness/runner/provided-twice": {
+    "from": 1
+  },
+  "harness/runner/shared-out": {
     "from": 1
   },
   "harness/runner/slow-none-in-scope": {
