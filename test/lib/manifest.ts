@@ -8,7 +8,7 @@ import path from 'node:path'
 import { Awaiting, CheckFailed, DidNotRun } from './case.ts'
 import type { RequiredInputs } from './registry.ts'
 
-export const MANIFEST_ROOTS = ['simpledraw/samples', 'simpledraw/forward', 'import', 'stage2', 'llm', 'ofp'] as const
+export const MANIFEST_ROOTS = ['simpledraw/samples', 'simpledraw/forward', 'import', 'stage2', 'llm', 'ofp', 'packages'] as const
 export type ManifestRoot = typeof MANIFEST_ROOTS[number]
 
 export function manifestPath (root: ManifestRoot): string {

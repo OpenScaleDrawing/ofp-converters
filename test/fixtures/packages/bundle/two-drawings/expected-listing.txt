@@ -1,0 +1,7 @@
+two-drawings-ofp/Garden (5e6f7a8b).ofp.json
+two-drawings-ofp/Garden (5e6f7a8b).ofp.loss-report.txt
+two-drawings-ofp/Kitchen plan (1a2b3c4d).ofp.loss-report.txt
+two-drawings-ofp/Kitchen plan (1a2b3c4d).ofp.zip
+  plan.json
+  assets/c0ffee00-1234-4abc-9def-0123456789ab.png
+two-drawings-ofp/summary.txt

@@ -7,7 +7,7 @@ import { checkManifest, type ManifestRoot } from '../lib/manifest.ts'
 import { inOfpManifest, ofpPackageRoot } from '../lib/ofp-package.ts'
 import { loadRequiredInputs } from '../lib/registry.ts'
 
-const LOCAL_ROOTS: ManifestRoot[] = ['simpledraw/samples', 'simpledraw/forward', 'import', 'stage2', 'llm']
+const LOCAL_ROOTS: ManifestRoot[] = ['simpledraw/samples', 'simpledraw/forward', 'import', 'stage2', 'llm', 'packages']
 
 export default function suite (s: SuiteContext): Case[] {
   return [

@@ -1,0 +1,509 @@
+// OFP packages and SimpleDraw's data downloads, through the command line's own entry: each
+// case's files and what they must give were written by someone who had not seen the
+// converter (`test/fixtures/packages`). Beyond them, archives made to do harm: names that
+// climb out of a folder, entries that share bytes or are not what they say, links, and
+// archives cut short at every length.
+
+import { spawnSync } from 'node:child_process'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { build } from 'esbuild'
+import { unzipSync, zipSync } from 'fflate'
+import { check, fail, type Case, type CaseContext, type SuiteContext } from '../lib/case.ts'
+import { samplePaths, samplePicture } from '../lib/convert.ts'
+import { listFiles } from '../lib/manifest.ts'
+import { rawZip, type RawEntry } from '../lib/raw-zip.ts'
+import { DRAWINGS, drawingsIn, safeName } from '../../src/cli/download.ts'
+import { run } from '../../src/cli/main.ts'
+import { DOWNLOAD_LIMITS, MIB, ZipFile, ZipRefused } from '../../src/cli/zip.ts'
+import { checkOfp, isClean } from '../../src/ofp/checks.ts'
+import { reportBody } from '../../src/simpledraw/report/format.ts'
+import { canonicalJson } from '../../src/util/jcs.ts'
+import type { Json, JsonObject } from '../../src/util/json.ts'
+
+const DIR = 'test/fixtures/packages'
+const PLACED = '529bf518-907a-433e-80b5-3fd88cd43ca1'
+const BACKGROUND = '3aa3d408-37a7-48a0-8316-ff98478dd06d'
+const NOT_OURS = '  1 image from the file\'s assets, which SimpleDraw shows only if its own image store holds it'
+const show = (v: unknown): string => JSON.stringify(v)
+
+function inTemp<T> (use: (dir: string) => T): T {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ofp-packages-'))
+  try { return use(dir) } finally { fs.rmSync(dir, { recursive: true, force: true }) }
+}
+
+interface Ran { status: number, stdout: string, stderr: string }
+function cli (dir: string, input: string, ...args: string[]): Ran {
+  const stdout: string[] = []
+  const stderr: string[] = []
+  const status = run([path.join(dir, input), ...args], { stdout: l => { stdout.push(l) }, stderr: l => { stderr.push(l) } })
+  return { status, stdout: stdout.join('\n'), stderr: stderr.join('\n') }
+}
+
+const read = (dir: string, f: string): string => fs.readFileSync(path.join(dir, f), 'utf8')
+const entriesOf = (file: string): Record<string, Uint8Array> => unzipSync(fs.readFileSync(file))
+const lines = (text: string): string[] => text.split('\n').filter(l => l !== '')
+
+// Every file under a folder but the inputs, each zip followed by its entries in their
+// order, indented: the form the expected listings have.
+function listing (dir: string, inputs: readonly string[]): string[] {
+  return listFiles(dir).filter(f => !inputs.includes(f)).flatMap(f => (f.endsWith('.zip') ? [f, ...Object.keys(entriesOf(path.join(dir, f))).map(e => `  ${e}`)] : [f]))
+}
+// Whether two listings name the same files, in any order, with the same entries in each zip
+// in the same order.
+function sameListing (what: string, got: readonly string[], want: readonly string[]): void {
+  const blocks = (ls: readonly string[]): string[] => ls.reduce<string[]>((b, l) => { if (l.startsWith('  ')) b[b.length - 1] += `\n${l}`; else b.push(l); return b }, []).sort()
+  check(show(blocks(got)) === show(blocks(want)), `${what}: wrote ${show(got)}, not ${show(want)}`)
+}
+
+// A folder's files zipped under their names, at a fixed date.
+function zipFolder (abs: string, change: (name: string, data: Uint8Array) => Uint8Array = (_, d) => d): Uint8Array {
+  return zipSync(Object.fromEntries(listFiles(abs).map(f => [f, change(f, fs.readFileSync(path.join(abs, f)))])), { mtime: new Date(1980, 0, 1) })
+}
+const padded = (data: Uint8Array, length: number, fill = 0): Uint8Array => { const out = new Uint8Array(length).fill(fill); out.set(data); return out }
+
+// The report's lines, less the names and the revision it opens with.
+const body = (dir: string, f: string): string => reportBody(read(dir, f))
+// The one line of a refusal's report.
+function refusedAs (dir: string, f: string): string {
+  const ls = lines(body(dir, f))
+  check(ls[0] === 'Refused' && ls.length === 2, `${f} is not a refusal's report: ${show(ls)}`)
+  return ls[1]
+}
+const BACK = 'Canvas taken from the file\'s simpledraw.canvas view\n\nRepaired\n  Nothing.\n\nLost\n  Nothing.\n\nChanged to fit SimpleDraw\n'
+const NOTHING = `${BACK}  Nothing.\n`
+
+export default function suite (s: SuiteContext): Case[] {
+  const fixture = (rel: string): string => path.join(s.root, DIR, rel)
+  const expected = (c: CaseContext, id: string): string[] => lines(c.readText(`${DIR}/${id}/expected-listing.txt`))
+  const INPUTS_24 = ['24-images.json', `images/${BACKGROUND}.png`, `images/${PLACED}.png`]
+  // Sample 24 with its pictures, made a package in `dir`.
+  function packaged (dir: string): string {
+    fs.cpSync(fixture('package/round-trip/input'), dir, { recursive: true })
+    const r = cli(dir, '24-images.json', '--images', path.join(dir, 'images'))
+    check(r.status === 0 && r.stderr === '', `to a package: ${show(r)}`)
+    return path.join(dir, '24-images.ofp.zip')
+  }
+
+  // A download: its files zipped and converted, against its expected listing and summary.
+  const download = (id: string, exit: number, options: { make?: () => Uint8Array, more?: (c: CaseContext, dir: string, r: Ran) => void, convert?: typeof cli } = {}): Case => ({
+    id: `bundle/${id}`,
+    run (c) {
+      const make = options.make ?? (() => zipFolder(fixture(`bundle/${id}/input`)))
+      inTemp(dir => {
+        fs.writeFileSync(path.join(dir, `${id}.zip`), make())
+        const r = (options.convert ?? cli)(dir, `${id}.zip`)
+        check(r.status === exit, `${id}: ${show(r)}`)
+        const got = listing(dir, [`${id}.zip`])
+        sameListing(id, got, expected(c, `bundle/${id}`))
+        c.count(got.length)
+        const unrevised = (t: string): string => t.replace(/^Mapping revision \d+$/m, 'Mapping revision')
+        const [summary, want] = [read(dir, `${id}-ofp/summary.txt`), c.readText(`${DIR}/bundle/${id}/expected-summary.txt`)]
+        check(unrevised(summary) === unrevised(want), `${id}: the summary is\n${summary}\nnot\n${want}`)
+        for (const f of got.filter(f => /\.ofp\.(json|zip)$/.test(f))) {
+          const file = path.join(dir, f)
+          const doc = JSON.parse(f.endsWith('.zip') ? Buffer.from(entriesOf(file)['plan.json']).toString() : fs.readFileSync(file, 'utf8')) as Json
+          check(isClean(checkOfp(doc)), `${id}: ${f} is not valid OFP`)
+        }
+        options.more?.(c, dir, r)
+      })
+    }
+  })
+
+  return [
+    {
+      // Sample 24 with its pictures becomes a package holding them as they were, and comes
+      // back exactly with nothing to report; the same input gives the same bytes.
+      id: 'package/round-trip',
+      run (c) {
+        inTemp(dir => {
+          const zip = packaged(dir)
+          sameListing('round-trip', listing(dir, INPUTS_24), expected(c, 'package/round-trip'))
+          const entries = entriesOf(zip)
+          for (const id of [BACKGROUND, PLACED]) {
+            check(Buffer.from(entries[`assets/${id}.png`]).equals(fs.readFileSync(path.join(dir, 'images', `${id}.png`))), `${id} is not the picture given`)
+            c.count(1)
+          }
+          check(body(dir, '24-images.ofp.loss-report.txt') === c.readText('test/expected/reports/24-images.txt'), 'the report is not that of a drawing with its pictures')
+          const bytes = fs.readFileSync(zip)
+          const back = cli(dir, '24-images.ofp.zip', '--out', path.join(dir, 'back.json'))
+          check(back.status === 0, `back: ${show(back)}`)
+          check(canonicalJson(JSON.parse(read(dir, 'back.json')) as Json) === canonicalJson(JSON.parse(read(dir, '24-images.json')) as Json), 'the drawing did not come back as it was')
+          check(body(dir, 'back.loss-report.txt') === NOTHING, `back: ${body(dir, 'back.loss-report.txt')}`)
+          const again = cli(dir, '24-images.json', '--images', path.join(dir, 'images'), '--force')
+          check(again.status === 0 && fs.readFileSync(zip).equals(bytes), 'the same drawing gave other bytes')
+        })
+      }
+    },
+    {
+      id: 'package/damaged',
+      run (c) {
+        inTemp(dir => {
+          const zip = zipFolder(fixture('package/damaged/input'))
+          fs.writeFileSync(path.join(dir, 'damaged.zip'), zip.subarray(0, Math.floor(zip.length / 2)))
+          const r = cli(dir, 'damaged.zip')
+          check(r.status === 1 && r.stdout === '', show(r))
+          const got = listing(dir, ['damaged.zip'])
+          sameListing('damaged', got, expected(c, 'package/damaged'))
+          c.count(got.length)
+          const why = refusedAs(dir, 'damaged.loss-report.txt')
+          check(why === '  The zip cannot be converted: it is damaged, or not a zip at all; no SimpleDraw file was written', why)
+        })
+      }
+    },
+    {
+      // A picture put in the place of the one the export wrote is named, alone, and its
+      // image comes back with its id and its frame.
+      id: 'package/picture-replaced',
+      run (c) {
+        inTemp(dir => {
+          const entries = entriesOf(packaged(dir))
+          entries[`assets/${PLACED}.png`] = c.readFixture(`${DIR}/package/picture-replaced/input/assets/${PLACED}.png`)
+          const apart = path.join(dir, 'apart')
+          fs.mkdirSync(apart)
+          fs.writeFileSync(path.join(apart, '24-images.ofp.zip'), zipSync(entries))
+          const r = cli(apart, '24-images.ofp.zip')
+          check(r.status === 0, show(r))
+          sameListing('picture-replaced', listing(apart, ['24-images.ofp.zip']), expected(c, 'package/picture-replaced'))
+          const report = body(apart, '24-images.loss-report.txt')
+          check(report === `${BACK}${NOT_OURS}\n      i-dNFfGprivm\n`, report)
+          check(canonicalJson(JSON.parse(read(apart, '24-images.json')) as Json) === canonicalJson(JSON.parse(read(dir, '24-images.json')) as Json), 'the drawing did not come back as it was')
+          c.count(2)
+        })
+      }
+    },
+    {
+      // Each limit, by one byte or one entry where it can be: four refuse the package, and a
+      // picture over its own is only named.
+      id: 'package/too-large',
+      run (c) {
+        inTemp(dir => {
+          const input = fixture('package/too-large/input')
+          const plan = fs.readFileSync(path.join(input, 'plan.json'))
+          const photo = fs.readFileSync(path.join(input, 'assets/photo.png'))
+          const put = (name: string, entries: RawEntry[]): void => { fs.writeFileSync(path.join(dir, name), rawZip(entries)) }
+          const grown = (zip: string, change: (name: string, data: Uint8Array) => Uint8Array): RawEntry[] => Object.entries(entriesOf(zip)).map(([name, data]) => ({ name, data: change(name, data) }))
+          put('archive.zip', [{ name: 'plan.json', data: plan }, { name: 'assets/photo.png', data: photo }, { name: 'filler.bin', data: new Uint8Array(256 * MIB), stored: true }])
+          put('entries.zip', [{ name: 'plan.json', data: plan }, ...Array.from({ length: 1000 }, (_, i): RawEntry => ({ name: `assets/x${String(i + 1).padStart(4, '0')}.png`, data: photo }))])
+          put('plan.zip', [{ name: 'plan.json', data: padded(plan, 50 * MIB + 1, 0x20) }, { name: 'assets/photo.png', data: photo }])
+          inTemp(sources => {
+            const pictures = path.join(sources, 'images')
+            fs.mkdirSync(pictures)
+            fs.copyFileSync(path.join(input, 'many/21-pictures.json'), path.join(sources, 'many.json'))
+            const drawing = JSON.parse(read(sources, 'many.json')) as { data: { items: { itemAttributes: { imageId: string } }[] } }
+            for (const it of drawing.data.items) fs.copyFileSync(path.join(input, 'many/picture.png'), path.join(pictures, `${it.itemAttributes.imageId}.png`))
+            check(cli(sources, 'many.json', '--images', pictures).status === 0, 'the drawing of 21 pictures did not convert')
+            const many = grown(path.join(sources, 'many.ofp.zip'), (name, d) => (name === 'plan.json' ? d : padded(d, 10_000_000)))
+            check(many.length === 22, `${many.length - 1} pictures, not 21`)
+            put('total.zip', many)
+          })
+          inTemp(sources => {
+            put('image.zip', grown(packaged(sources), (name, d) => (name === `assets/${PLACED}.png` ? padded(d, 10 * MIB + 1) : d)))
+          })
+
+          const why: Record<string, RegExp> = { archive: /over 256 MiB/, entries: /over 1000 entries/, plan: /plan\.json is over 50 MiB/, total: /come to over 200 MiB/ }
+          const inputs = [...Object.keys(why), 'image']
+          for (const f of inputs) {
+            const r = cli(dir, `${f}.zip`)
+            check(r.status === (f === 'image' ? 0 : 1), `${f}: ${show(r)}`)
+            if (f !== 'image') check(why[f].test(refusedAs(dir, `${f}.loss-report.txt`)), `${f}: ${refusedAs(dir, `${f}.loss-report.txt`)}`)
+            c.count(1)
+          }
+          sameListing('too-large', listFiles(dir).filter(f => !f.endsWith('.zip')), expected(c, 'package/too-large'))
+          const report = body(dir, 'image.loss-report.txt')
+          check(report === `${BACK}${NOT_OURS}\n      i-dNFfGprivm\n`, report)
+        })
+      }
+    },
+    {
+      // Archives that lie: each is refused in the converter's own words, and nothing is
+      // written but the report beside the input. Names that climb, name a drive or a device,
+      // or clash are only names, and nothing is written under them.
+      id: 'package/hostile',
+      run (c) {
+        const plan = JSON.stringify({ openfloorplan: '0.0.1' })
+        const good: RawEntry = { name: 'plan.json', data: plan }
+        const elsewhere = ['x/plan.json', 'PLAN.JSON', '../plan.json', '/plan.json', 'C:\\plan.json'].map((name): RawEntry => ({ name, data: plan }))
+        const refused: [string, Buffer, RegExp][] = [
+          ['two of one name', rawZip([good, { name: 'plan.json', data: '{}' }]), /two entries of one name/],
+          ['entries that share bytes', rawZip([good, { name: 'assets/a.png', data: plan, sameAs: 0 }]), /: it is damaged, or not a zip/],
+          ['a plan over what it says', rawZip([{ ...good, size: 3 }]), /plan\.json is damaged/],
+          ['a wrong checksum', rawZip([{ ...good, crc: 1 }]), /plan\.json is damaged/],
+          ['another name beside the data', rawZip([{ ...good, localName: 'plan.jsoN' }]), /plan\.json is damaged/],
+          ['a link', rawZip([{ name: 'plan.json', data: 'C:/Windows/win.ini', mode: 0o120777 }]), /plan\.json is damaged/],
+          ['encrypted', rawZip([{ ...good, flags: 0x801 }]), /plan\.json is damaged/],
+          ['another packing', rawZip([{ ...good, method: 14 }]), /plan\.json is damaged/],
+          ['data not packed as it says', rawZip([{ ...good, stored: true, method: 8 }]), /plan\.json is damaged/],
+          ['more entries than it says', rawZip([good, { name: 'x', data: '' }], { count: 1 }), /: it is damaged, or not a zip/],
+          ['fewer entries than it says', rawZip([good], { count: 2 }), /: it is damaged, or not a zip/],
+          ['zip64', rawZip([good], { count: 0xffff }), /zip64/],
+          ['a part of several', rawZip([good], { disk: 1 }), /one part/],
+          ['a directory that is not there', rawZip([good], { start: 5 }), /: it is damaged, or not a zip/],
+          ['a plan anywhere but at the root', rawZip(elsewhere), /neither an OFP package/],
+          ['nothing in it', rawZip([]), /neither an OFP package/]
+        ]
+        inTemp(outer => {
+          const dir = path.join(outer, 'a/b')
+          fs.mkdirSync(dir, { recursive: true })
+          const convert = (zip: Uint8Array): { r: Ran, wrote: string[] } => {
+            fs.writeFileSync(path.join(dir, 'x.zip'), zip)
+            const r = cli(dir, 'x.zip', '--force')
+            return { r, wrote: listFiles(outer).filter(f => f !== 'a/b/x.zip') }
+          }
+          for (const [what, zip, why] of refused) {
+            const { r, wrote } = convert(zip)
+            check(r.status === 1 && show(wrote) === show(['a/b/x.loss-report.txt']), `${what}: ${show(r)}, wrote ${show(wrote)}`)
+            check(why.test(refusedAs(dir, 'x.loss-report.txt')) && why.test(r.stderr), `${what}: ${refusedAs(dir, 'x.loss-report.txt')}`)
+            c.count(1)
+          }
+          const names = ['../../up.txt', '/root.txt', 'C:\\drive.txt', 'C:/drive.txt', '..\\..\\up2.txt', 'CON', 'assets/a.png', 'ASSETS/A.PNG', 'a\u0000b', 'dir/']
+          for (const zip of [
+            rawZip([good, ...names.map((name): RawEntry => ({ name, data: 'x' }))]),
+            // A comment that looks like an end record is a comment.
+            rawZip([good], { comment: 'PK\u0005\u0006 and more, longer than an end record is' })
+          ]) {
+            const { r, wrote } = convert(zip)
+            check(r.status === 0 && show(wrote) === show(['a/b/x.json', 'a/b/x.loss-report.txt']), `${show(r)}, wrote ${show(wrote)}`)
+            c.count(1)
+          }
+        })
+      }
+    },
+    {
+      // An archive cut short at every length, and with every byte changed: what is read out
+      // of it is what was put in, or it is refused, and nothing else is thrown. And however
+      // much an entry unpacks to, reading stops soon after the limit.
+      id: 'package/cut-and-changed',
+      run (c) {
+        const plan = JSON.stringify({ openfloorplan: '0.0.1' })
+        inTemp(dir => {
+          const file = path.join(dir, 'x.zip')
+          const attempt = (bytes: Uint8Array): void => {
+            fs.writeFileSync(file, bytes)
+            let zip: ZipFile | undefined
+            try {
+              zip = new ZipFile(file, DOWNLOAD_LIMITS)
+              for (const n of zip.names) {
+                const got = zip.entry(n, 1000)
+                if (typeof got !== 'string' && !['x', plan].includes(Buffer.from(got).toString())) fail(`read ${show(Buffer.from(got).toString())} as ${show(n)}`)
+              }
+            } catch (e) {
+              if (!(e instanceof ZipRefused)) throw e
+            } finally { zip?.close() }
+            c.count(1)
+          }
+          const whole = rawZip([{ name: 'plan.json', data: plan }, { name: 'assets/a.png', data: 'x' }])
+          for (let n = 0; n < whole.length; n++) {
+            attempt(whole.subarray(0, n))
+            for (const v of [0, 0xff, whole[n] ^ 1]) {
+              const b = Buffer.from(whole)
+              b[n] = v
+              attempt(b)
+            }
+          }
+          fs.writeFileSync(file, rawZip([{ name: 'bomb', data: new Uint8Array(300 * MIB), size: 10 }]))
+          const zip = new ZipFile(file, DOWNLOAD_LIMITS)
+          try {
+            check(zip.bytes < 400_000 && zip.entry('bomb', MIB) === 'too large' && zip.read < 20 * MIB, `a bomb of ${zip.bytes} bytes was read to ${zip.read}`)
+          } finally { zip.close() }
+          c.count(1)
+        })
+      }
+    },
+    download('two-drawings', 0, {
+      more (c, dir) {
+        const zip = entriesOf(path.join(dir, 'two-drawings-ofp/Kitchen plan (1a2b3c4d).ofp.zip'))
+        const id = 'c0ffee00-1234-4abc-9def-0123456789ab'
+        check(Buffer.from(zip[`assets/${id}.png`]).equals(c.readFixture(`${DIR}/bundle/two-drawings/input/images/${id}.png`)), 'the picture is not the one in the download')
+      }
+    }),
+    download('no-images-folder', 0, {
+      more (_c, dir) {
+        check(/1 image linked from SimpleDraw's image store: [^\n]*\n {6}i-photo00001\n/.test(read(dir, 'no-images-folder-ofp/Hallway (0badcafe).ofp.loss-report.txt')), 'the image is not listed as linked')
+      }
+    }),
+    download('hostile-names', 0, {
+      make () {
+        const entries = JSON.parse(fs.readFileSync(fixture('bundle/hostile-names/input/entries.json'), 'utf8')) as { entry: string, file: string }[]
+        return rawZip(entries.map(e => ({ name: e.entry, data: fs.readFileSync(fixture(`bundle/hostile-names/input/${e.file}`)) })))
+      }
+    }),
+    download('one-fails', 1, {
+      more (_c, dir) {
+        const why = refusedAs(dir, 'one-fails-ofp/Broken (99999999).ofp.loss-report.txt')
+        check(/JSON/.test(why), why)
+      }
+    }),
+    download('too-large', 1, {
+      make: () => zipFolder(fixture('bundle/too-large/input'), (name, d) => (name.includes('Mansion') ? padded(d, 50 * MIB + 1, 0x20) : d)),
+      more (_c, dir) {
+        const why = refusedAs(dir, 'too-large-ofp/Mansion (77777777).ofp.loss-report.txt')
+        check(why === '  The drawing is over 50 MiB, the most this converter reads; no OFP file was written', why)
+      }
+    }),
+    download('account-never-read', 0, {
+      // Through the command itself, so that both its streams are seen whole.
+      convert (dir, input) {
+        const p = spawnSync(process.execPath, ['--no-warnings', path.join(s.root, 'src/cli/main.ts'), path.join(dir, input)], { encoding: 'utf8' })
+        return { status: p.status ?? -1, stdout: p.stdout, stderr: p.stderr }
+      },
+      more (c, dir, r) {
+        const MARKER = 'marker-never-read-7q2x'
+        const holds = (b: Uint8Array | string): boolean => Buffer.from(b).toString('latin1').toLowerCase().includes(MARKER)
+        for (const f of ['account.json', 'contents.txt']) check(holds(c.readFixture(`${DIR}/bundle/account-never-read/input/${f}`)), `the search does not find the text that is in ${f}`)
+        const out = path.join(dir, 'account-never-read-ofp')
+        for (const f of listFiles(out)) {
+          const bytes = fs.readFileSync(path.join(out, f))
+          const inside = f.endsWith('.zip') ? Object.entries(entriesOf(path.join(out, f))) : []
+          check(!holds(f) && !holds(bytes) && !inside.some(([n, d]) => holds(n) || holds(d)), `${f} holds the text`)
+        }
+        for (const stream of [r.stdout, r.stderr]) {
+          check(!holds(stream) && !/account|contents/.test(stream.replaceAll('account-never-read', '')), `printed ${show(stream)}`)
+          c.count(1)
+        }
+      }
+    }),
+    {
+      // The account's files are not read even to find that they are damaged: it stops nothing,
+      // and is not mentioned.
+      id: 'bundle/account-damaged',
+      run (c) {
+        const drawing = fs.readFileSync(fixture('bundle/account-never-read/input/drawings/Studio (ccccdddd)/Studio latest (v1).json'))
+        inTemp(dir => {
+          fs.writeFileSync(path.join(dir, 'a.zip'), rawZip([{ name: 'account.json', data: 'x', crc: 5, method: 99 }, { name: 'contents.txt', data: 'y', localName: 'contents.tx!' }, { name: 'drawings/S (1)/S latest (v1).json', data: drawing }]))
+          const r = cli(dir, 'a.zip')
+          check(r.status === 0 && r.stderr === '' && !/account|contents/.test(r.stdout + read(dir, 'a-ofp/summary.txt')), show(r))
+        })
+        c.count(1)
+      }
+    },
+    {
+      // How a download's files are told apart: the highest version is the latest, a folder
+      // without one is named, and so is a drawing in no folder of its own. And the names made
+      // from a folder's, which Windows must take.
+      id: 'bundle/which-drawings',
+      run (c) {
+        const d = DRAWINGS
+        const got = drawingsIn([d, `${d}A (1)/`, `${d}A (1)/A latest (v9).json`, `${d}A (1)/A latest (v10).json`, `${d}A (1)/A v2 2026-01-01.json`, `${d}A (1)/note.txt`, `${d}B/B v1.json`, `${d}C/`, `${d}loose latest (v1).json`, `${d}D/deep/D latest (v1).json`, 'account.json', 'images/x.png', `other/${d}E/E latest (v1).json`])
+        const want = {
+          latest: [{ entry: `${d}A (1)/A latest (v10).json`, name: 'A (1)' }],
+          older: [`${d}A (1)/A latest (v9).json`, `${d}A (1)/A v2 2026-01-01.json`, `${d}B/B v1.json`],
+          noLatest: [`${d}B/`, `${d}C/`, `${d}D/`],
+          misplaced: [`${d}D/deep/D latest (v1).json`, `${d}loose latest (v1).json`]
+        }
+        check(show(got) === show(want), show(got))
+        c.count(1)
+        const names: [string, string][] = [
+          ['con', 'con_'], ['CON.', 'CON_'], ['nul.tar.gz', 'nul_.tar.gz'], ['COM1 .x', 'COM1 _.x'], ['COM10', 'COM10'], ['console', 'console'],
+          ['', '_'], ['. .', '_'], ['..', '_'], ['a/b\\c:d', 'a_b_c_d'], ['x\u0000\n\u0085y', 'x___y'], ['ends. . ', 'ends']
+        ]
+        for (const [from, to] of names) {
+          check(safeName(from) === to, `${show(from)} became ${show(safeName(from))}, not ${show(to)}`)
+          c.count(1)
+        }
+        const clash = drawingsIn(['P', 'p', 'P (2)', 'P.'].map((f, i) => `${d}${f}/x latest (v${i}).json`)).latest.map(l => l.name.toLowerCase())
+        check(clash.length === 4 && new Set(clash).size === 4, `names that clash: ${show(clash)}`)
+        c.count(1)
+      }
+    },
+    {
+      // A small archive cannot unpack without end: drawings that all show one picture are
+      // converted until it has unpacked to 100 times its size, and the rest are named.
+      id: 'bundle/growth',
+      run (c) {
+        const id = 'c0ffee00-1234-4abc-9def-0123456789ab'
+        const drawing = fs.readFileSync(fixture('bundle/two-drawings/input/drawings/Kitchen plan (1a2b3c4d)/Kitchen plan latest (v3).json'))
+        const picture = padded(fs.readFileSync(fixture(`bundle/two-drawings/input/images/${id}.png`)), 10 * MIB)
+        const N = 24
+        inTemp(dir => {
+          fs.writeFileSync(path.join(dir, 'g.zip'), rawZip([{ name: `images/${id}.png`, data: picture }, ...Array.from({ length: N }, (_, i): RawEntry => ({ name: `drawings/K (${String(i).padStart(2, '0')})/K latest (v1).json`, data: drawing }))]))
+          const r = cli(dir, 'g.zip')
+          // 200 MiB is read whatever the archive's size: 20 pictures of 10 MiB, with a drawing each.
+          const packages = listFiles(path.join(dir, 'g-ofp')).filter(f => f.endsWith('.zip')).length
+          check(r.status === 1 && packages === 20, `${packages} converted: ${r.stderr.slice(0, 300)}`)
+          const why = refusedAs(dir, 'g-ofp/K (23).ofp.loss-report.txt')
+          check(why === '  The drawing was not read: the zip unpacks to over 100 times its size; no OFP file was written', why)
+          check(read(dir, 'g-ofp/summary.txt').includes('  drawings/K (23)/K latest (v1).json: see K (23).ofp.loss-report.txt\n'), 'the summary does not name the last drawing')
+        })
+        c.count(1)
+      }
+    },
+    {
+      // An output folder that is there is left alone without `--force`; a link of its name is
+      // never written through; and a drawing whose output cannot be written is named and the
+      // rest go on.
+      id: 'bundle/output-folder',
+      run (c) {
+        inTemp(dir => {
+          const zip = zipFolder(fixture('bundle/two-drawings/input'))
+          const at = (f: string): string => path.join(dir, f)
+          fs.writeFileSync(at('z.zip'), zip)
+          fs.mkdirSync(at('z-ofp'))
+          fs.writeFileSync(at('z-ofp/mine.txt'), 'mine')
+          const kept = cli(dir, 'z.zip')
+          check(kept.status === 1 && /already exists/.test(kept.stderr) && show(listFiles(at('z-ofp'))) === show(['mine.txt']), show(kept))
+          const forced = cli(dir, 'z.zip', '--force')
+          check(forced.status === 0 && read(dir, 'z-ofp/mine.txt') === 'mine' && fs.existsSync(at('z-ofp/summary.txt')), show(forced))
+          c.count(2)
+          fs.mkdirSync(at('elsewhere'))
+          fs.symlinkSync(at('elsewhere'), at('y-ofp'), 'junction')
+          fs.writeFileSync(at('y.zip'), zip)
+          const through = cli(dir, 'y.zip', '--force')
+          check(through.status === 1 && /is not a folder/.test(through.stderr) && fs.readdirSync(at('elsewhere')).length === 0, show(through))
+          c.count(1)
+          const garden = fs.readFileSync(fixture('bundle/two-drawings/input/drawings/Garden (5e6f7a8b)/Garden latest (v1).json'))
+          fs.writeFileSync(at('w.zip'), rawZip([{ name: `drawings/${'n'.repeat(400)}/a latest (v1).json`, data: garden }, { name: 'drawings/ok/a latest (v1).json', data: garden }]))
+          const long = cli(dir, 'w.zip')
+          check(long.status === 1 && show(listFiles(at('w-ofp'))) === show(['ok.ofp.json', 'ok.ofp.loss-report.txt', 'summary.txt']) && read(dir, 'w-ofp/summary.txt').includes(': its output could not be written\n'), show(long))
+          c.count(1)
+        })
+      }
+    },
+    {
+      // The API as a browser gets it holds neither the zip library nor any of the command
+      // line; the command line, built the same way, is found to hold both.
+      id: 'browser/no-zip-code',
+      async run (c) {
+        const holds = async (entry: string, platform: 'browser' | 'node'): Promise<string[]> => {
+          const r = await build({ entryPoints: [path.join(s.root, entry)], bundle: true, platform, format: 'esm', write: false, metafile: true, logLevel: 'silent' })
+          const inputs = Object.keys(r.metafile.inputs)
+          return ['fflate', 'src/cli/'].filter(x => inputs.some(f => f.includes(x)))
+        }
+        check(show(await holds('src/index.ts', 'browser')) === show([]), `the browser build holds ${show(await holds('src/index.ts', 'browser'))}`)
+        check(show(await holds('src/cli/main.ts', 'node')) === show(['fflate', 'src/cli/']), 'the search does not find what the command line holds')
+        c.count(1)
+      }
+    },
+    {
+      // Example 4: sample 24's two images as the example gives them, with their pictures and
+      // without, and back.
+      id: 'we/4',
+      run (c) {
+        const rel = samplePaths(s.root).get('24') ?? fail('there is no sample 24')
+        const text = c.readText(rel)
+        inTemp(dir => {
+          fs.writeFileSync(path.join(dir, 'a.json'), text)
+          for (const id of [BACKGROUND, PLACED]) fs.writeFileSync(path.join(dir, `${id}.png`), samplePicture(s.root)(id) ?? fail(`no picture ${id}`))
+          const want = (src: (id: string) => string): JsonObject[] => [
+            { id: 'i-ziKkTGw_Zr', src: src(BACKGROUND), position: [0, 0], width: 12, height: 9, stacking: { band: 'back' } },
+            { id: 'i-dNFfGprivm', src: src(PLACED), position: [-3.5, 0.2], width: 2.25, height: 2.25 }
+          ]
+          const same = (what: string, doc: string, w: JsonObject[]): void => {
+            const got = ((JSON.parse(doc) as JsonObject).images as JsonObject[]).map(({ extensions: _, ...el }) => el)
+            check(canonicalJson(got) === canonicalJson(w), `${what}: ${show(got)}, not ${show(w)}`)
+          }
+          check(cli(dir, 'a.json', '--images', dir).status === 0, 'sample 24 did not convert with its pictures')
+          same('with its pictures', Buffer.from(entriesOf(path.join(dir, 'a.ofp.zip'))['plan.json']).toString(), want(id => `assets/${id}.png`))
+          check(cli(dir, 'a.json', '--force').status === 0, 'sample 24 did not convert without its pictures')
+          same('without them', read(dir, 'a.ofp.json'), want(id => `https://services.simpledraw.app/images/${id}`))
+          for (const f of ['a.ofp.zip', 'a.ofp.json']) {
+            const r = cli(dir, f, '--out', path.join(dir, 'back.json'), '--force')
+            check(r.status === 0 && canonicalJson(JSON.parse(read(dir, 'back.json')) as Json) === canonicalJson(JSON.parse(text) as Json) && body(dir, 'back.loss-report.txt') === NOTHING, `${f} back: ${show(r)}`)
+            c.count(1)
+          }
+        })
+      }
+    }
+  ]
+}

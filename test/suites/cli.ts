@@ -356,29 +356,45 @@ export default function suite (s: SuiteContext): Case[] {
           // A zip holding a file starts with that file's header.
           fs.writeFileSync(path.join(dir, 'held.json'), Buffer.concat([Buffer.from([0x50, 0x4b, 0x03, 0x04]), Buffer.alloc(26), Buffer.from('a.json')]))
           const before = listing(dir)
-          for (const args of [['bundle.zip'], ['zipped.json'], ['drawing.zip'], ['held.json'], ['bundle.zip', '--from', 'ofp']]) {
-            const r = cli(dir, ...args)
-            check(r.status === 1 && r.stdout === '', `${args.join(' ')}: ${show(r)}`)
-            check(r.stderr === `ofp-convert: "${args[0]}" is a .zip file; this version of the converter does not read .zip files ("Download all my data" bundles or OFP packages) yet, only SimpleDraw drawings and OFP files saved as .json\n`, `${args.join(' ')}: ${JSON.stringify(r.stderr)}`)
+          const NEITHER = 'it is neither an OFP package (plan.json at its root) nor a SimpleDraw data download (a drawings folder at its root)'
+          const DAMAGED = 'it is damaged, or not a zip at all'
+          const reports: string[] = []
+          for (const [input, report, why, ...args] of [
+            ['bundle.zip', 'bundle.loss-report.txt', NEITHER], ['zipped.json', 'zipped.simpledraw.loss-report.txt', NEITHER], ['drawing.zip', 'drawing.loss-report.txt', DAMAGED],
+            ['held.json', 'held.simpledraw.loss-report.txt', DAMAGED], ['bundle.zip', 'bundle.loss-report.txt', NEITHER, '--from', 'ofp', '--force']
+          ]) {
+            const r = cli(dir, input, ...args)
+            check(r.status === 1 && r.stdout === '', `${input}: ${show(r)}`)
+            check(r.stderr === `ofp-convert: "${input}" was not converted: ${why}. Report: ${report}\n`, `${input}: ${JSON.stringify(r.stderr)}`)
+            check(section(read(dir, report), 'Refused')[0] === `  The zip cannot be converted: ${why}; no SimpleDraw file was written`, `${input}: ${read(dir, report)}`)
+            reports.push(report)
           }
-          check(JSON.stringify(listing(dir)) === JSON.stringify(before), `a .zip input wrote ${JSON.stringify(listing(dir))}`)
+          check(JSON.stringify(listing(dir)) === JSON.stringify([...new Set([...before, ...reports])].sort()), `a .zip input wrote ${JSON.stringify(listing(dir))}`)
         })
         c.count(1)
       }
     },
     {
-      // --images is refused, exit 1, with nothing written, even for a drawing
-      // that would convert.
+      // --images is refused, exit 1, with nothing written, for a folder that is not there,
+      // a file in its place, and an input that is an OFP file or a zip.
       id: 'cli/images-refused',
       async run (c) {
         const original = sample29(c, s.root)
         await inTemp(dir => {
           fs.writeFileSync(path.join(dir, 'a.json'), original)
+          fs.writeFileSync(path.join(dir, 'b.ofp.json'), simpledraw.toOfp(original).bytes)
+          fs.writeFileSync(path.join(dir, 'c.zip'), EMPTY_ZIP)
           fs.mkdirSync(path.join(dir, 'images'))
           const before = listing(dir)
-          const r = cli(dir, 'a.json', '--images', 'images')
-          check(r.status === 1 && r.stdout === '', `--images: ${show(r)}`)
-          check(r.stderr === 'ofp-convert: this version of the converter does not read images, so --images is not available yet; nothing was converted\n', `--images: ${JSON.stringify(r.stderr)}`)
+          const DRAWING_ONLY = '--images goes with a SimpleDraw drawing saved as .json, whose pictures are in a folder beside it; nothing was converted'
+          for (const [input, folder, why] of [
+            ['a.json', 'none', 'the images folder "none" does not exist; nothing was converted'], ['a.json', 'c.zip', 'the images folder "c.zip" is not a folder; nothing was converted'],
+            ['b.ofp.json', 'images', DRAWING_ONLY], ['c.zip', 'images', DRAWING_ONLY]
+          ]) {
+            const r = cli(dir, input, '--images', folder)
+            check(r.status === 1 && r.stdout === '', `--images: ${show(r)}`)
+            check(r.stderr === `ofp-convert: ${why}\n`, `--images: ${JSON.stringify(r.stderr)}`)
+          }
           check(JSON.stringify(listing(dir)) === JSON.stringify(before), `--images wrote ${JSON.stringify(listing(dir))}`)
         })
         c.count(1)

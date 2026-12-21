@@ -1,5 +1,8 @@
 #!/usr/bin/env node
-// ofp-convert: SimpleDraw drawings to OFP files and back, from the command line.
+// ofp-convert: SimpleDraw drawings to OFP files and back, from the command line. The input
+// may also be an OFP package, or SimpleDraw's "Download all my data", whose drawings are all
+// converted into a folder. `--images` gives a drawing's pictures, and it then becomes a
+// package.
 //
 //   ofp-convert <input> [--out <path>] [--images <dir>] [--from simpledraw|ofp] [--force] [--help]
 //
@@ -12,23 +15,17 @@
 
 import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { ConversionRefused, exportOutputName, importOutputName, simpledraw } from '../index.ts'
-import { REFUSED_SECTION, baseName, formatReport, printable, printablePath, type Report } from '../simpledraw/report/format.ts'
-import { InputRefused, USAGE, UsageError, decode, isZip, parseCommandLine, readInput, recognise, type Args, type Format } from './inputs.ts'
-import { WriteRefused, checkTargets, exists, outputPath, reportPath, writeFiles } from './outputs.ts'
+import { ConversionRefused, exportOutputName, importOutputName, packageOutputName, simpledraw } from '../index.ts'
+import { printablePath } from '../simpledraw/report/format.ts'
+import { DRAWINGS, convertDownload } from './download.ts'
+import { InputRefused, USAGE, UsageError, decode, isZip, parseCommandLine, readInput, reading, recognise, type Args, type Format } from './inputs.ts'
+import { WriteRefused, checkTargets, outputPath, reportPath } from './outputs.ts'
+import { PLAN, fromPackage, outputBytes } from './package.ts'
+import { folderPictures } from './pictures.ts'
+import { PROGRAM, converted, quoted, refusal, refused, write, type Io } from './results.ts'
+import { DOWNLOAD_LIMITS, ZipFile, ZipRefused } from './zip.ts'
 
-export interface Io {
-  stdout (line: string): void
-  stderr (line: string): void
-}
-
-const PROGRAM = 'ofp-convert'
-const quoted = (s: string): string => `"${printablePath(s)}"`
-
-// The report's sections and how many lines each holds.
-export function sectionCounts (report: Report): string {
-  return report.sections.map(s => `${printable(s.title)} ${s.lines.length}`).join('; ')
-}
+export type { Io } from './results.ts'
 
 export function run (argv: string[], io: Io): 0 | 1 | 2 {
   let args: Args
@@ -57,71 +54,82 @@ export function run (argv: string[], io: Io): 0 | 1 | 2 {
 }
 
 function convert (args: Args, io: Io): 0 | 1 {
-  if (args.images !== undefined) {
-    throw new InputRefused('this version of the converter does not read images, so --images is not available yet; nothing was converted')
-  }
+  if (reading(args.input, () => isZip(args.input))) return convertZip(args, io)
   const bytes = readInput(args.input)
-  if (isZip(args.input, bytes)) {
-    throw new InputRefused(`${quoted(args.input)} is a .zip file; this version of the converter does not read .zip files ("Download all my data" bundles or OFP packages) yet, only SimpleDraw drawings and OFP files saved as .json`)
-  }
   const text = decode(bytes)
   const format: Format | undefined = args.from ?? recognise(text)
   if (format === undefined) {
     throw new InputRefused(`${quoted(args.input)} is neither a SimpleDraw drawing nor an OFP file; nothing was converted. If it is one of them, say which with --from simpledraw or --from ofp`)
   }
-  const defaultName = format === 'simpledraw' ? exportOutputName(args.input) : importOutputName(args.input)
-  const output = outputPath(args.input, defaultName, args.out)
-  const report = reportPath(output)
-  checkTargets(args.input, [output, report], args.force)
-  const names = { sourceName: args.input, outputName: output }
-
-  if (format === 'simpledraw') {
-    let r
-    try {
-      r = simpledraw.toOfp(text, names)
-    } catch (e) {
-      if (!(e instanceof ConversionRefused)) throw e
-      return refused(args.input, e.message, output, report, e.report, e.reportText, args.force, io)
-    }
-    write([{ file: output, data: r.bytes }, { file: report, data: r.reportText }], args.force, io)
-    io.stdout(converted(args.input, output, report, r.report))
-    return 0
+  if (format === 'ofp') {
+    if (args.images !== undefined) throw new InputRefused(NO_IMAGES)
+    const { output, report } = targets(args, importOutputName(args.input))
+    return imported(args, output, report, simpledraw.fromOfp(bytes, { sourceName: args.input, outputName: output }), io)
   }
-  const r = simpledraw.fromOfp(bytes, names)
-  if (!r.ok) return refused(args.input, r.reason, output, report, r.report, r.reportText, args.force, io)
-  write([{ file: output, data: r.text }, { file: report, data: r.reportText }], args.force, io)
-  io.stdout(converted(args.input, output, report, r.report))
+  const images = args.images === undefined ? undefined : folderPictures(args.images)
+  // The report's name is the same whether the output is a file or a package.
+  const { output, report } = targets(args, exportOutputName(args.input))
+  const packaged = images === undefined ? output : outputPath(args.input, packageOutputName(args.input), args.out)
+  if (packaged !== output) checkTargets(args.input, [packaged, report], args.force)
+  let r
+  try {
+    r = simpledraw.toOfp(text, { sourceName: args.input, outputName: output, packageName: packaged, images })
+  } catch (e) {
+    if (!(e instanceof ConversionRefused)) throw e
+    refused(quoted(args.input), e.message, output, report, e.report, args.force, io)
+    return 1
+  }
+  const written = r.assets.length > 0 ? packaged : output
+  write([{ file: written, data: outputBytes(r) }, { file: report, data: r.reportText }], args.force, io)
+  io.stdout(converted(printablePath(args.input), written, report, r.report))
   return 0
 }
 
-function write (files: { file: string, data: Uint8Array | string }[], force: boolean, io: Io): void {
-  for (const left of writeFiles(files, force)) io.stderr(`${PROGRAM}: could not remove ${quoted(left)}, which holds the file that was replaced`)
+const NO_IMAGES = '--images goes with a SimpleDraw drawing saved as .json, whose pictures are in a folder beside it; nothing was converted'
+
+// The output's and its report's paths, once it is known that they may be written.
+function targets (args: Args, defaultName: string): { output: string, report: string } {
+  const output = outputPath(args.input, defaultName, args.out)
+  const report = reportPath(output)
+  checkTargets(args.input, [output, report], args.force)
+  return { output, report }
 }
 
-function converted (input: string, output: string, report: string, r: Report): string {
-  return `${printablePath(input)} -> ${printablePath(output)}, report ${printablePath(report)}: ${sectionCounts(r)}`
-}
-
-// A refused conversion writes its report and no output, and never removes one that
-// was there before: its report says so. `reason` comes escaped. If the report
-// cannot be written, the reason is still printed.
-function refused (input: string, reason: string, output: string, report: string, r: Report, reportText: string, force: boolean, io: Io): 1 {
-  const text = exists(output) ? formatReport(withLine(r, `The file already at ${baseName(output)} was left unchanged; it is not this conversion's output`)) : reportText
-  const why = `${PROGRAM}: ${quoted(input)} was not converted: ${reason}.`
-  try {
-    write([{ file: report, data: text }], force, io)
-  } catch (e) {
-    if (!(e instanceof WriteRefused)) throw e
-    io.stderr(`${why} No report was written: ${e.message}`)
+function imported (args: Args, output: string, report: string, r: ReturnType<typeof simpledraw.fromOfp>, io: Io): 0 | 1 {
+  if (!r.ok) {
+    refused(quoted(args.input), r.reason, output, report, r.report, args.force, io)
     return 1
   }
-  io.stderr(`${why} Report: ${printablePath(report)}`)
-  return 1
+  write([{ file: output, data: r.text }, { file: report, data: r.reportText }], args.force, io)
+  io.stdout(converted(printablePath(args.input), output, report, r.report))
+  return 0
 }
 
-// The report with one more line in its "Refused" section.
-function withLine (r: Report, text: string): Report {
-  return { ...r, sections: r.sections.map(s => (s.title === REFUSED_SECTION ? { ...s, lines: [...s.lines, { text }] } : s)) }
+// A zip is an OFP package, or everything SimpleDraw holds for an account; any other is
+// refused, as is one that cannot be read safely.
+function convertZip (args: Args, io: Io): 0 | 1 {
+  if (args.images !== undefined) throw new InputRefused(NO_IMAGES)
+  let zip: ZipFile | undefined
+  try {
+    zip = reading(args.input, () => new ZipFile(args.input, DOWNLOAD_LIMITS))
+    if (zip.has(PLAN)) {
+      if (args.from === 'simpledraw') throw new InputRefused(`${quoted(args.input)} is an OFP package, not a SimpleDraw drawing; nothing was converted`)
+      const { output, report } = targets(args, importOutputName(args.input))
+      return imported(args, output, report, fromPackage(zip, { sourceName: args.input, outputName: output }), io)
+    }
+    if (zip.names.some(n => n.startsWith(DRAWINGS))) {
+      if (args.from === 'ofp') throw new InputRefused(`${quoted(args.input)} is a SimpleDraw data download, not an OFP file; nothing was converted`)
+      return convertDownload(zip, args.input, args.out, args.force, io)
+    }
+    throw new ZipRefused(`it is neither an OFP package (${PLAN} at its root) nor a SimpleDraw data download (a drawings folder at its root)`)
+  } catch (e) {
+    if (!(e instanceof ZipRefused)) throw e
+    const { output, report } = targets(args, importOutputName(args.input))
+    refused(quoted(args.input), e.message, output, report, refusal('import', 'zip', `The zip cannot be converted: ${e.message}`, args.input, output), args.force, io)
+    return 1
+  } finally {
+    zip?.close()
+  }
 }
 
 const isMain = (): boolean => {
