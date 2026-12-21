@@ -9,12 +9,12 @@ import { distance, type Vec } from '../util/geometry.ts'
 import { isJsonObject, type Json, type JsonObject } from '../util/json.ts'
 import { LENGTH_EPSILON } from './constants.ts'
 import { ELEMENT_ARRAYS, KNOT_REPAIR, type LoadView } from './load.ts'
-import { simpledrawKinds } from './kinds.ts'
+import { lineTracks, simpledrawKinds } from './kinds.ts'
 import { wallJoins } from './sections/joins.ts'
 import { freePoints } from './sections/points.ts'
 import { coreAttachment, forwardText } from './sections/text.ts'
 import { referenced, showsUnsettled, tokenContext } from './sections/tokens.ts'
-import { arrowsOff, atNegativePosition, belowLeastHeight, forwardOpening, hasCoreForm, headAboveWall, hostOf, leafClamped, openingContext, overhangs } from './sections/openings.ts'
+import { arrowsOff, atNegativePosition, belowLeastHeight, forwardOpening, hasCoreForm, headAboveWall, hostOf, isOpening, leafClamped, openingContext, overhangs } from './sections/openings.ts'
 import { coordsOf, forwardWall, isPlainLine, isWallLine, lineIsZeroLength, pointsById } from './sections/walls.ts'
 import { lineChains, outlineOf, strokeListed } from './sections/lines.ts'
 import { forwardCurve, isPointCurve, knotsAt, widthsDiffer } from './sections/curves.ts'
@@ -24,7 +24,7 @@ import { centreOff, forwardShape, isOvalArc, isShape, type ShapeForm } from './s
 import { UNIT_TYPES, drawnDifferently, forwardItem, hasCoreForm as itemHasCoreForm, itemContext, itemListed } from './sections/items.ts'
 import { forwardWorktops } from './sections/worktops.ts'
 import { forwardStairs, partOf, stairHasCoreForm, stairListed, type Part } from './sections/stairs.ts'
-import { forwardDimensions, forwardLineDimensions, measuredLength, measurementContext, trackLengthKeys, type Edge } from './sections/dimensions.ts'
+import { forwardDimensions, forwardLineDimensions, gapTargets, itemFiguresShown, measuredLength, measurementContext, trackLengthKeys, type Edge } from './sections/dimensions.ts'
 import { joinedWalls } from './sections/faces.ts'
 import { corrections, disagreeing, drawnOf, outlinesOverFills, overlappingPairs, placesOf, type DrawnSource } from './stacking.ts'
 import { CATCH_ALL, LOST_KNOTS, LOST_UNDRAWN } from './report/kinds-export.ts'
@@ -102,15 +102,18 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
     else ids.add(id)
   }
 
-  // Lines of no length, and the points only they use, are kept whole with their
-  // doors and windows.
+  // Lines of no length, and lines of a type SimpleDraw does not know, and the points only
+  // they use, are kept whole with their doors and windows.
   const zeroLength = new Set<string>()
+  const unknownType = new Set<string>()
   const usedElsewhere = new Set<string>()
   for (const l of arr(view, 'lines')) {
-    const zero = (isWallLine(l) || isPlainLine(l)) && lineIsZeroLength(l, points)
-    if (zero && include('lines', l)) zeroLength.add(l.id as string)
+    const known = isWallLine(l) || isPlainLine(l)
+    if (!known && include('lines', l)) unknownType.add(l.id as string)
+    else if (known && lineIsZeroLength(l, points) && include('lines', l)) zeroLength.add(l.id as string)
     else for (const k of ['start', 'end']) if (typeof l[k] === 'string') usedElsewhere.add(l[k] as string)
   }
+  const keptWhole = (id: Json | undefined): boolean => typeof id === 'string' && (zeroLength.has(id) || unknownType.has(id))
   // So are curves of no length.
   const pointCurves = new Map<string, readonly string[]>()
   for (const r of lv.repairs) if (r.what === KNOT_REPAIR) count(LOST_KNOTS.key, r.id)
@@ -248,7 +251,7 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
   for (const li of arr(view, 'lineItems')) {
     const id = li.id as string
     const line = typeof li.line === 'string' ? wallsConverted.get(li.line) : undefined
-    if (line === undefined || !include('lineItems', li)) continue
+    if (line === undefined || !isOpening(li) || !include('lineItems', li)) continue
     if (!hasCoreForm(li, ctx)) {
       noForm.add(id)
       continue
@@ -416,6 +419,12 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
   })
   for (const s of forwardStairs(parts)) converted.push({ list: 'stairs', core: s.core, sdIds: s.sdIds, ...(s.names !== undefined ? { names: s.names } : {}) })
 
+  // Figures OFP has no form for: intervals a line shows, and an item's own sizes and gaps.
+  const convertedIds = new Set(converted.flatMap(c => c.sdIds))
+  const targets = gapTargets(view)
+  for (const l of arr(view, 'lines')) if (convertedIds.has(l.id as string) && lineTracks(l).intervals) count('measurement figures', l.id as string)
+  for (const it of arr(view, 'items')) if (convertedIds.has(it.id as string) && itemFiguresShown(it, targets)) count('measurement figures', it.id as string)
+
   const { split, through } = stack(converted, view)
   for (const id of split) count('drawing order', id)
   for (const [behind, front] of through) {
@@ -424,26 +433,28 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
     for (const c of converted) if (c.list === 'shapes' && (c.core.id === behind || c.core.id === front)) c.evidence = true
   }
 
-  // Held whole: points no line or curve uses, lines and curves of no length, the points only
-  // they use, the doors and windows on them and on plain lines (an OFP opening is in a
-  // wall), doors and windows with no core form, texts of no size, and items with no core
-  // form; as the file holds them. So are legacy ellipses, which the app stores and does not draw.
+  // Held whole: points no line or curve uses, lines and curves of no length, lines of an
+  // unknown type, the points only they use, the doors and windows on them and on plain
+  // lines (an OFP opening is in a wall), doors and windows with no core form, line items of
+  // an unknown type, texts of no size, and items with no core form; as the file holds them.
+  // So are legacy ellipses, which the app stores and does not draw.
   const onPlain = new Set(arr(view, 'lineItems').filter(li => typeof li.line === 'string' && plain.has(li.line) && include('lineItems', li)).map(li => li.id as string))
   const freeIds = new Set(freePoints(lv.target).map(p => p.id))
   const held: JsonObject[] = []
   for (const list of ELEMENT_ARRAYS) {
     for (const el of arr(lv.target, list)) {
       const id = el.id as string
-      const keep = (list === 'points' && ((freeIds.has(id) && include('points', el)) || (!usedElsewhere.has(id) && include('points', el) && inPointCurves.has(id)) || (!usedElsewhere.has(id) && arr(view, 'lines').some(l => zeroLength.has(l.id as string) && (l.start === id || l.end === id))))) ||
-        (list === 'lines' && zeroLength.has(id)) ||
+      const keep = (list === 'points' && ((freeIds.has(id) && include('points', el)) || (!usedElsewhere.has(id) && include('points', el) && inPointCurves.has(id)) || (!usedElsewhere.has(id) && arr(view, 'lines').some(l => keptWhole(l.id) && (l.start === id || l.end === id))))) ||
+        (list === 'lines' && keptWhole(id)) ||
         (list === 'curves' && pointCurves.has(id)) ||
-        (list === 'lineItems' && ((typeof el.line === 'string' && zeroLength.has(el.line)) || onPlain.has(id) || noForm.has(id))) ||
+        (list === 'lineItems' && (keptWhole(el.line) || onPlain.has(id) || noForm.has(id) || (!isOpening(el) && include('lineItems', el)))) ||
         (list === 'texts' && noSize.has(id)) ||
         (list === 'ellipses' && include('ellipses', el)) ||
         (list === 'items' && noItemForm.has(id))
       if (!keep) continue
       held.push(el)
-      if (list === 'lineItems') count(atNegativePosition(el) ? LOST_UNDRAWN.key : 'openings', id)
+      if (list === 'lines' && unknownType.has(id)) count(CATCH_ALL, id)
+      if (list === 'lineItems') count(!isOpening(el) ? CATCH_ALL : atNegativePosition(el) ? LOST_UNDRAWN.key : 'openings', id)
     }
   }
   return { converted, held, listed, noWorktop, needs }

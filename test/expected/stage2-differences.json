@@ -11856,5 +11856,292 @@
     "element": "i-ofM3ytwaMv",
     "field": "(only in stage 2's)",
     "reason": "mapping 15 (only the image store's URL and assets/<id> name a picture SimpleDraw can show); stage 2 wrote images/<id>, where the data download keeps the file, so the import has no image for it"
+  },
+  {
+    "sample": "23",
+    "direction": "export",
+    "element": "l-qZFNRVyNiV",
+    "field": "connections",
+    "reason": "mapping 5.3 (a corner of two walls is stated once, on the later wall in lines, and a T-junction on the wall that ends there); stage 2 stated corners on the earlier wall of each pair"
+  },
+  {
+    "sample": "23",
+    "direction": "export",
+    "element": "l-Cp5vry-DEg",
+    "field": "connections",
+    "reason": "mapping 5.3 (a corner of two walls is stated once, on the later wall in lines, and a T-junction on the wall that ends there); stage 2 stated corners on the earlier wall of each pair"
+  },
+  {
+    "sample": "23",
+    "direction": "export",
+    "element": "l-0c7cBTBcRd",
+    "field": "connections",
+    "reason": "mapping 5.3 (a corner of two walls is stated once, on the later wall in lines, and a T-junction on the wall that ends there); stage 2 stated corners on the earlier wall of each pair"
+  },
+  {
+    "sample": "23",
+    "direction": "export",
+    "element": "l-lTTOBLoowI",
+    "field": "connections",
+    "reason": "mapping 5.3 (a corner of two walls is stated once, on the later wall in lines, and a T-junction on the wall that ends there); stage 2 stated corners on the earlier wall of each pair"
+  },
+  {
+    "sample": "23",
+    "direction": "export",
+    "element": "l-F8CLn8x_lK",
+    "field": "connections",
+    "reason": "mapping 5.3 (its start ends on l-lTTOBLoowI's line, a T-junction, stated on the wall that ends there); stage 2 left out the T"
+  },
+  {
+    "sample": "23",
+    "direction": "export",
+    "element": "li-e4T5YsiB7M",
+    "field": "insetFace",
+    "reason": "mapping 7.2 (inset = offset, measured from the face the door opens toward, so insetFace = swingSide: right for an inward door); stage 2 left inset and insetFace out at an offset of 0, which reads as 0 from the left (outside) face"
+  },
+  {
+    "sample": "23",
+    "direction": "export",
+    "element": "li-7RFww5oA06",
+    "field": "sillHeight",
+    "reason": "mapping 7.3 (base gives sillHeight, the resolved value always written: 0.8 m with no base, since OFP's default is 0.9); stage 2 left it out, which reads as 0.9, scorecard row 54"
+  },
+  {
+    "sample": "23",
+    "direction": "export",
+    "element": "li-7RFww5oA06",
+    "field": "inset",
+    "reason": "mapping 7.3 (a window whose offset is no further out than outsideWidth is measured from the left face: inset = outsideWidth - offset = 0.3 - 0.15); stage 2 wrote no inset, which reads as 0 from the left (outside) face, scorecard section 2 (window offset to OFP inset)"
+  },
+  {
+    "sample": "23",
+    "direction": "export",
+    "element": "i-2QCTKbsSI1",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "23",
+    "direction": "export",
+    "element": "i-2QCTKbsSI1",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "23",
+    "direction": "export",
+    "element": "i-2QCTKbsSI1",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height: the item's own, else the drawing's 3D style, else FR 11.9's default, here 0.6 m for a bed); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "23",
+    "direction": "export",
+    "element": "i-2QCTKbsSI1",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour, the frame: the bed frame's default #D8B589, FR 11.9); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "23",
+    "direction": "export",
+    "element": "i-5B2fBNS4nP",
+    "field": "vendor",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "23",
+    "direction": "export",
+    "element": "i-5B2fBNS4nP",
+    "field": "catalogId",
+    "reason": "mapping 10.1 (every item gets vendor simpledraw and catalogId = its SimpleDraw itemType, so the exact type comes back); stage 2 wrote neither"
+  },
+  {
+    "sample": "23",
+    "direction": "export",
+    "element": "i-5B2fBNS4nP",
+    "field": "height",
+    "reason": "mapping 10.3 (height is the resolved 3D height: the item's own, else the drawing's 3D style, else FR 11.9's default, here 0.8 (fixed) m for a table); stage 2 wrote no height, which leaves it to the reader"
+  },
+  {
+    "sample": "23",
+    "direction": "export",
+    "element": "i-5B2fBNS4nP",
+    "field": "finish",
+    "reason": "mapping 10.3 (finish.color is the primary slot's resolved colour for a table, FR 11.9: #D8B589); stage 2 wrote a finish only where the item stored a colour"
+  },
+  {
+    "sample": "23",
+    "direction": "export",
+    "element": "t-WWMS39cZKz",
+    "field": "style",
+    "reason": "mapping 9 (the text's colour is the label's fill: #000000); stage 2 wrote no style, which leaves the colour to the reader"
+  },
+  {
+    "sample": "23",
+    "direction": "export",
+    "element": "t-WWMS39cZKz",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "23",
+    "direction": "export",
+    "element": "t-A7QWMguQqL",
+    "field": "style",
+    "reason": "mapping 9 (the text's colour is the label's fill: #000000); stage 2 wrote no style, which leaves the colour to the reader"
+  },
+  {
+    "sample": "23",
+    "direction": "export",
+    "element": "t-A7QWMguQqL",
+    "field": "size",
+    "reason": "mapping 9 (a label's size is the drawn em height, fontSize x 1.78087 x 1.6L / (1.6L + 0.5)); stage 2 copied fontSize as the size, scorecard row 97 (Wrong)"
+  },
+  {
+    "sample": "23",
+    "direction": "export",
+    "element": "l-qZFNRVyNiV.primary",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 17 and 0 (a track that shows its length always is a dimension of the joined right face, named l-qZFNRVyNiV.primary, its residue carrying the track's fields); stage 2 named it dim-l-qZFNRVyNiV-primary"
+  },
+  {
+    "sample": "23",
+    "direction": "export",
+    "element": "l-qZFNRVyNiV.secondary",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 17 and 0 (a track that shows its length always is a dimension of the joined left face, named l-qZFNRVyNiV.secondary, its residue carrying the track's fields); stage 2 named it dim-l-qZFNRVyNiV-secondary"
+  },
+  {
+    "sample": "23",
+    "direction": "export",
+    "element": "l-Cp5vry-DEg.secondary",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 17 and 0 (a track that shows its length always is a dimension of the joined left face, at the drawing's offset of 0.25 m; stage 2's 3.4 m offset is not in the file, named l-Cp5vry-DEg.secondary, its residue carrying the track's fields); stage 2 named it dim-l-Cp5vry-DEg-secondary"
+  },
+  {
+    "sample": "23",
+    "direction": "export",
+    "element": "l-lTTOBLoowI.secondary",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 17 and 0 (a track that shows its length always is a dimension of the joined left face, named l-lTTOBLoowI.secondary, its residue carrying the track's fields); stage 2 named it dim-l-lTTOBLoowI-secondary"
+  },
+  {
+    "sample": "23",
+    "direction": "export",
+    "element": "l-F8CLn8x_lK.primary",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 17 and 0 (a track that shows its length always is a dimension of the joined right face, named l-F8CLn8x_lK.primary, its residue carrying the track's fields); stage 2 named it dim-l-F8CLn8x_lK-primary"
+  },
+  {
+    "sample": "23",
+    "direction": "export",
+    "element": "l-F8CLn8x_lK.secondary",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 17 and 0 (a track that shows its length always is a dimension of the joined left face, named l-F8CLn8x_lK.secondary, its residue carrying the track's fields); stage 2 named it dim-l-F8CLn8x_lK-secondary"
+  },
+  {
+    "sample": "23",
+    "direction": "export",
+    "element": "l-F8CLn8x_lK.tertiary",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 17 and 0 (a track that shows its length always is a dimension of the reference line, its offset 0 left out (section 1), named l-F8CLn8x_lK.tertiary, its residue carrying the track's fields); stage 2 named it dim-l-F8CLn8x_lK-tertiary"
+  },
+  {
+    "sample": "23",
+    "direction": "export",
+    "element": "l-BVA8MuL_pP.primary",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 17 (each track of a plain line that shows its length is a dimension between the two ends of the face it measures, named <line id>.primary); stage 2 wrote the same dimension as dim-l-BVA8MuL_pP-primary"
+  },
+  {
+    "sample": "23",
+    "direction": "export",
+    "element": "dim-l-qZFNRVyNiV-secondary",
+    "field": "(only in stage 2's)",
+    "reason": "mapping 17 and 0 (a generated dimension's id is <line id>.<track>: here l-qZFNRVyNiV.secondary); stage 2 named it dim-l-qZFNRVyNiV-secondary"
+  },
+  {
+    "sample": "23",
+    "direction": "export",
+    "element": "dim-l-qZFNRVyNiV-primary",
+    "field": "(only in stage 2's)",
+    "reason": "mapping 17 and 0 (a generated dimension's id is <line id>.<track>: here l-qZFNRVyNiV.primary); stage 2 named it dim-l-qZFNRVyNiV-primary"
+  },
+  {
+    "sample": "23",
+    "direction": "export",
+    "element": "dim-l-Cp5vry-DEg-secondary",
+    "field": "(only in stage 2's)",
+    "reason": "mapping 17 and 0 (a generated dimension's id is <line id>.<track>: here l-Cp5vry-DEg.secondary); stage 2 named it dim-l-Cp5vry-DEg-secondary"
+  },
+  {
+    "sample": "23",
+    "direction": "export",
+    "element": "dim-l-lTTOBLoowI-secondary",
+    "field": "(only in stage 2's)",
+    "reason": "mapping 17 and 0 (a generated dimension's id is <line id>.<track>: here l-lTTOBLoowI.secondary); stage 2 named it dim-l-lTTOBLoowI-secondary"
+  },
+  {
+    "sample": "23",
+    "direction": "export",
+    "element": "dim-l-F8CLn8x_lK-primary",
+    "field": "(only in stage 2's)",
+    "reason": "mapping 17 and 0 (a generated dimension's id is <line id>.<track>: here l-F8CLn8x_lK.primary); stage 2 named it dim-l-F8CLn8x_lK-primary"
+  },
+  {
+    "sample": "23",
+    "direction": "export",
+    "element": "dim-l-F8CLn8x_lK-secondary",
+    "field": "(only in stage 2's)",
+    "reason": "mapping 17 and 0 (a generated dimension's id is <line id>.<track>: here l-F8CLn8x_lK.secondary); stage 2 named it dim-l-F8CLn8x_lK-secondary"
+  },
+  {
+    "sample": "23",
+    "direction": "export",
+    "element": "dim-l-F8CLn8x_lK-tertiary",
+    "field": "(only in stage 2's)",
+    "reason": "mapping 17 and 0 (a generated dimension's id is <line id>.<track>: here l-F8CLn8x_lK.tertiary); stage 2 named it dim-l-F8CLn8x_lK-tertiary"
+  },
+  {
+    "sample": "23",
+    "direction": "export",
+    "element": "dim-l-BVA8MuL_pP-primary",
+    "field": "(only in stage 2's)",
+    "reason": "mapping 17 and 0 (a generated dimension's id is <line id>.<track>: here l-BVA8MuL_pP.primary); stage 2 named it dim-l-BVA8MuL_pP-primary"
+  },
+  {
+    "sample": "23",
+    "direction": "import",
+    "element": "p-u_5PWUtlnH",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 17 (a free dimension comes back as a plain hairline showing its length, with points of its own); stage 2's extension, stripped, held the original line l-BVA8MuL_pP, so its dimension reads back as a second line"
+  },
+  {
+    "sample": "23",
+    "direction": "import",
+    "element": "p-g9bbaFFhQZ",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 17 (a free dimension comes back as a plain hairline showing its length, with points of its own); stage 2's extension, stripped, held the original line l-BVA8MuL_pP, so its dimension reads back as a second line"
+  },
+  {
+    "sample": "23",
+    "direction": "import",
+    "element": "l-Y2eJKJagoB",
+    "field": "(only in the converter's output)",
+    "reason": "mapping 17 (a free dimension comes back as a plain hairline showing its length, primaryLengthOffset minus its offset); stage 2's extension, stripped, held the original line l-BVA8MuL_pP, so its dimension reads back as a second line"
+  },
+  {
+    "sample": "23",
+    "direction": "import",
+    "element": "t-A7QWMguQqL",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
+  },
+  {
+    "sample": "23",
+    "direction": "import",
+    "element": "t-WWMS39cZKz",
+    "field": "fontSize",
+    "reason": "mapping 9 (fontSize is the shortest decimal whose drawn em equals the label size); stage 2 wrote the text fontSize as the size, scorecard row 97 (Wrong), so the size reads back as another fontSize"
   }
 ]

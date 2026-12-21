@@ -1,0 +1,188 @@
+{
+  "name": "Kinds the converter does not know",
+  "description": "",
+  "versionDescription": "",
+  "width": 40,
+  "height": 40,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "basic",
+  "data": {
+    "lines": [
+      {
+        "id": "l-fenceLine1",
+        "type": "line",
+        "start": "p-pt00000001",
+        "end": "p-pt00000002",
+        "draft": false,
+        "lineType": "fence",
+        "outsideWidth": 0.05,
+        "insideWidth": 0.05
+      },
+      {
+        "id": "l-thickMeets",
+        "type": "line",
+        "start": "p-pt00000002",
+        "end": "p-pt00000003",
+        "draft": false,
+        "lineType": "line",
+        "outsideWidth": 0.05,
+        "insideWidth": 0.05,
+        "displayLayer": "front"
+      },
+      {
+        "id": "l-wallMeets1",
+        "type": "line",
+        "start": "p-pt00000001",
+        "end": "p-pt00000004",
+        "draft": false,
+        "lineType": "internalWall",
+        "outsideWidth": 0.05,
+        "insideWidth": 0.05
+      },
+      {
+        "id": "l-wallHost01",
+        "type": "line",
+        "start": "p-pt00000005",
+        "end": "p-pt00000006",
+        "draft": false,
+        "lineType": "internalWall",
+        "outsideWidth": 0.05,
+        "insideWidth": 0.05
+      }
+    ],
+    "points": [
+      {
+        "id": "p-pt00000001",
+        "type": "point",
+        "x": -8,
+        "y": 3,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000002",
+        "type": "point",
+        "x": -3,
+        "y": 3,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000003",
+        "type": "point",
+        "x": -3,
+        "y": 0,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000004",
+        "type": "point",
+        "x": -8,
+        "y": 0,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000005",
+        "type": "point",
+        "x": 2,
+        "y": 3,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000006",
+        "type": "point",
+        "x": 7,
+        "y": 3,
+        "draft": false
+      }
+    ],
+    "lineItems": [
+      {
+        "id": "li-doorOnFenc",
+        "type": "lineItem",
+        "itemType": "door",
+        "line": "l-fenceLine1",
+        "position": 1.5,
+        "anchorPoint": "p-pt00000001",
+        "width": 0.8,
+        "draft": false,
+        "itemAttributes": {
+          "width": 0.8,
+          "hinge": "left",
+          "opening": "inward",
+          "offset": 0
+        }
+      },
+      {
+        "id": "li-windwOnFen",
+        "type": "lineItem",
+        "itemType": "window",
+        "line": "l-fenceLine1",
+        "position": 3.5,
+        "anchorPoint": "p-pt00000001",
+        "width": 1,
+        "draft": false,
+        "itemAttributes": {
+          "width": 1,
+          "offset": 0,
+          "segments": 1
+        }
+      },
+      {
+        "id": "li-hatchInWal",
+        "type": "lineItem",
+        "itemType": "hatch",
+        "line": "l-wallHost01",
+        "position": 2.5,
+        "anchorPoint": "p-pt00000005",
+        "width": 0.8,
+        "draft": false,
+        "itemAttributes": {
+          "width": 0.8
+        }
+      }
+    ],
+    "items": [
+      {
+        "id": "i-hotTub0001",
+        "type": "item",
+        "itemType": "hotTub",
+        "x": 4,
+        "y": -2,
+        "angle": 0,
+        "draft": false,
+        "width": 2,
+        "length": 2,
+        "itemAttributes": {}
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

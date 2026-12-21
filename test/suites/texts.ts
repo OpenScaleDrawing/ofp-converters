@@ -379,11 +379,11 @@ function attachedDerivedPosition (): Case {
       sameJson('items drawn differently', r.report.sections[1].lines.filter(l => l.text === '1 item drawn differently').flatMap(l => l.ids ?? []), ['i-AtFlat0001'])
       // The stale copy is not read by the app, so it is not listed.
       check(!other.includes('t-AtStale001'), 'the stale position is listed')
-      // While items that show their measurements are not converted, the partial export skips
-      // a text attached to one, needing it, as it skips a door whose wall it skips.
+      // An item that shows its measurements converts, so the partial export skips no text
+      // attached to one.
       const measured = { ...bed('i-AtMeasure1', 5, 5), measurements: {} }
       const partial = partialExport(drawing({ items: [measured], texts: [text('t-AtOnMeasur', 5, 6, 'Bed', { attachment: attach('i-AtMeasure1', 0, 1) })] }))
-      sameJson('the text on an item that shows its measurements, in the partial export', partial.skipped, [{ id: 't-AtOnMeasur', needs: 'i-AtMeasure1' }])
+      sameJson('the text on an item that shows its measurements, in the partial export', partial.skipped, [])
       // Its reference comes back through the residue.
       check(residueOf(labelOf(r, 't-AtLabel001'))?.set?.['/t-AtLabel001/reference'] === 'i-AtBed00001', `t-AtLabel001's residue does not hold its reference: ${show(residueOf(labelOf(r, 't-AtLabel001')))}`)
 

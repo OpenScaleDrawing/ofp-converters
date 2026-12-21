@@ -1,0 +1,11 @@
+
+Lost
+  Nothing.
+
+Kept in the file, but other tools won't show
+  3 lines and items with measurement figures other tools won't show (intervals, item sizes, gaps)
+      l-wallIntrvl l-wallBothOf l-lineIntrvl
+  1 plain line with width, which SimpleDraw raises in 3D
+      l-lineTertUn
+  1 dimension that may show a different length or be drawn differently
+      l-wallTertUn.tertiary

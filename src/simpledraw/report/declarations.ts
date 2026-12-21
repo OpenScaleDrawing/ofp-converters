@@ -28,6 +28,7 @@ import { roundAngle } from '../../util/round.ts'
 import { isElementArray } from '../load.ts'
 import { atNegativePosition, minLeaves, windowInset } from '../sections/openings.ts'
 import { widthOf } from '../sections/walls.ts'
+import { gapTargets, itemFiguresShown } from '../sections/dimensions.ts'
 import { curveWidth, widthsDiffer } from '../sections/curves.ts'
 import { HOOD_MAX_BASE, PRIMARY_SLOT, UNIT_MIN_HEIGHT, chairsOf, drawnAtFixedHeight, drawnDifferently, isUnknownType, mayBeSlot, unitCoreHeight } from '../sections/items.ts'
 import { ITEM_DEFAULT_TOLERANCE, LENGTH_EPSILON } from '../constants.ts'
@@ -246,11 +247,6 @@ const lineIn = (file: JsonObject, id: Json | undefined): JsonObject | undefined 
 const lineOf = (e: EntryFacts): JsonObject | undefined => lineIn(e.file, e.original.line)
 // The line as SimpleDraw loads it, whose widths the forward rule reads.
 const loadedLineOf = (e: EntryFacts): JsonObject | undefined => lineIn(e.loadedFile ?? e.file, e.loaded.line)
-
-// Whether an item's measurement settings show any of its own dimensions or gaps
-// in an export: a setting of `always` anywhere in them.
-const showsAlways = (v: Json | undefined): boolean =>
-  v === 'always' || (Array.isArray(v) ? v.some(showsAlways) : isJsonObject(v) && Object.values(v).some(showsAlways))
 
 // A staircase of one riser with some height, which core holds as a landing.
 const oneRiser = (el: JsonObject): boolean => {
@@ -534,8 +530,10 @@ export const DECLARATIONS: readonly Declaration[] = [
   row('item/near-default', when(e => isItem(e) && keyIs(e, 'height', 'base') && nearDefault(e), notListed(ROUNDING))),
 
   // Items.
+  // An item's own sizes and gaps shown in an export; what one that has no measurements
+  // stores, and a gap to nothing, are not read.
   row('item/measurements', when(e => isItem(e) && keyIs(e, 'measurements'), e =>
-    showsAlways(attrOf(e.loaded, 'measurements')) ? kind('measurement figures') : notListed(EDITOR)), 'measurement figures'),
+    itemFiguresShown(e.loaded, gapTargets(e.loadedFile ?? e.file)) ? kind('measurement figures') : notListed(`${EDITOR}; or ${NOT_READ}`)), 'measurement figures'),
   row('rounding', when(e => (isItem(e) || isText(e)) && keyIs(e, 'x', 'y', 'angle', 'width', 'length', 'angleStart', 'angleEnd'), e =>
     withinRounding(e) ? notListed(ROUNDING) : undefined)),
   row('text/same-encoding', when(e => isText(e) && (keyIs(e, 'fontSize', 'reference') || (keyIs(e, 'content') && hasTokens(e)) ||

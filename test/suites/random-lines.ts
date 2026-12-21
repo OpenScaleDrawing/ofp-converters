@@ -79,6 +79,7 @@ export function drawing (seed: number, withItems = false): JsonObject {
     return { id: id('c', k), type: 'curve', points: next() < 0.3 ? [...knots, knots[0]] : knots, draft: false, ...pick(widths), displayLayer: 'front', ...some(0.3, { smoothing: pick([0, 1]) }) } as JsonObject
   })
   const { items, texts } = withItems ? itemsAndTexts(seed, place, points) : { items: [], texts: [] }
+  if (withItems) measuredAndUnknown(seed, points, lines, lineItems, items)
   return {
     name: `Random ${seed}`, description: '', width: 40, height: 40, units: 'm', mode: 'floorplan', formatVersion: 4,
     data: { points, lines, ...(lineItems.length > 0 ? { lineItems } : {}), ...(curves.length > 0 ? { curves } : {}), ...(items.length > 0 ? { items } : {}), ...(texts.length > 0 ? { texts } : {}) }
@@ -120,6 +121,31 @@ function itemsAndTexts (seed: number, place: () => number, points: readonly Json
   return { items, texts }
 }
 
+// Figures OFP has no form for, and kinds SimpleDraw does not know, from numbers of their
+// own: intervals and the older fields on lines; items' own sizes and gaps, to a line, an
+// item or nothing; a line of an unknown type, from a point of its own, to one of its own or
+// to one other lines share, and a line item of an unknown type.
+function measuredAndUnknown (seed: number, points: JsonObject[], lines: JsonObject[], lineItems: JsonObject[], items: JsonObject[]): void {
+  const next = numbers(seed + 2_000_003)
+  const pick = <T>(xs: readonly T[]): T => xs[Math.floor(next() * xs.length)]
+  for (const l of lines) {
+    if (next() < 0.1) l.showPrimaryIntervals = 'always'
+    else if (next() < 0.1) l.showSecondaryMeasurement = pick(['length', 'intervals', 'length + intervals', 'never'])
+  }
+  if (next() < 0.3) {
+    points.push({ id: 'p-RandomFence1', type: 'point', x: Math.floor(next() * 9) - 4, y: Math.floor(next() * 9) - 4.5, draft: false })
+    const end = next() < 0.5 && points.length > 1 ? pick(points.slice(0, -1)) : { id: 'p-RandomFence2', type: 'point', x: 4.5, y: 4.5, draft: false }
+    if (end.id === 'p-RandomFence2') points.push(end)
+    lines.push({ id: 'l-RandomFence', type: 'line', start: 'p-RandomFence1', end: end.id as string, draft: false, lineType: 'fence', outsideWidth: 0.05 })
+  }
+  for (const it of items) {
+    if (next() >= 0.25) continue
+    const to = pick([...lines.map(l => l.id as string), ...items.map(i => i.id as string), 'l-Gone000001'])
+    it.measurements = pick<JsonObject>([{ length: 'always' }, { width: 'contextual' }, { gaps: { [to]: { visibility: pick(['always', 'contextual']) } } }])
+  }
+  if (lines.length > 0 && next() < 0.1) lineItems.push({ id: 'li-RandomHatch', type: 'lineItem', itemType: 'hatch', line: pick(lines).id as string, position: 0.5, width: 0.4, draft: false, itemAttributes: {} })
+}
+
 export default function suite (): Case[] {
   const tried = (id: string, first: number, count: number, withItems: boolean): Case => (
     {
@@ -127,7 +153,7 @@ export default function suite (): Case[] {
       run (c) {
         const problems: string[] = []
         const seen = { walls: 0, polygon: 0, polyline: 0, curve: 0, openings: 0, dimensions: 0, kept: 0, shared: 0 }
-        const seenItems = { ellipse: 0, items: 0, symbols: 0, compasses: 0, scaleBars: 0, images: 0, worktops: 0, stairs: 0, labels: 0, attached: 0 }
+        const seenItems = { ellipse: 0, items: 0, symbols: 0, compasses: 0, scaleBars: 0, images: 0, worktops: 0, stairs: 0, labels: 0, attached: 0, figures: 0, unknownKinds: 0 }
         for (let seed = first; seed < first + count; seed++) {
           const file = drawing(seed, withItems)
           try {
@@ -153,6 +179,11 @@ export default function suite (): Case[] {
             for (const k of ['items', 'images', 'compasses', 'scaleBars', 'worktops', 'stairs', 'labels'] as const) seenItems[k] += ((r.ofp[k] ?? []) as Json[]).length
             seenItems.symbols += ((r.ofp.items ?? []) as JsonObject[]).filter(i => String(i.catalogId).startsWith('electrical')).length
             seenItems.attached += ((r.ofp.labels ?? []) as JsonObject[]).filter(l => l.attachment !== undefined).length
+            for (const l of r.report.sections[1].lines) {
+              const key = r.report.sections[1].keys![r.report.sections[1].lines.indexOf(l)]
+              if (key === 'measurement figures') seenItems.figures += (l.ids ?? []).length
+            }
+            seenItems.unknownKinds += ((file.data as JsonObject).lines as JsonObject[]).filter(l => l.lineType === 'fence').length + (((file.data as JsonObject).lineItems ?? []) as JsonObject[]).filter(li => li.itemType === 'hatch').length
             seen.openings += ((r.ofp.openings ?? []) as Json[]).length
             seen.dimensions += ((r.ofp.dimensions ?? []) as Json[]).length
             seen.kept += (((r.ofp.extensions as JsonObject | undefined)?.simpledraw as JsonObject | undefined)?.elements as Json[] | undefined ?? []).length

@@ -1,0 +1,7 @@
+
+Lost
+  Nothing.
+
+Kept in the file, but other tools won't show
+  2 lines and items with measurement figures other tools won't show (intervals, item sizes, gaps)
+      i-sofaToWall i-chairToSof

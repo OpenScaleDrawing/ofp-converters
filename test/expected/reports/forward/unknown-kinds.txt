@@ -1,0 +1,15 @@
+
+Lost
+  Nothing.
+
+Kept in the file, but other tools won't show
+  1 item of a type this converter does not know
+      i-hotTub0001
+  1 item drawn differently
+      i-hotTub0001
+  2 wall and line corners drawn differently
+      l-thickMeets l-wallMeets1
+  2 doors and windows drawn differently
+      li-doorOnFenc li-windwOnFen
+  2 elements with other SimpleDraw-only detail
+      l-fenceLine1 li-hatchInWal

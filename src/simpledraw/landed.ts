@@ -10,14 +10,17 @@ import { ofpKinds, simpledrawKinds } from './kinds.ts'
 import { stairParts } from './sections/stairs.ts'
 import { isZeroLength } from './sections/walls.ts'
 
-export const LANDED_SIMPLEDRAW: ReadonlySet<string> = new Set(['point', 'wall', 'text', 'opening-on-zero-length-wall', 'door', 'window', 'item', 'text-attached', 'text-reference', 'staircase', 'wall-dimension', 'line', 'line-dimension', 'opening-on-line', 'curve', 'shape', 'compass', 'scale-bar', 'electrical', 'image', 'legacy-ellipse'])
+export const LANDED_SIMPLEDRAW: ReadonlySet<string> = new Set(['point', 'wall', 'text', 'opening-on-zero-length-wall', 'door', 'window', 'item', 'text-attached', 'text-reference', 'staircase', 'wall-dimension', 'line', 'line-dimension', 'opening-on-line', 'curve', 'shape', 'compass', 'scale-bar', 'electrical', 'image', 'legacy-ellipse', 'wall-intervals', 'line-intervals', 'item-measurements'])
 export const LANDED_OFP: ReadonlySet<string> = new Set(['view', 'level', 'wall', 'opening', 'label', 'item', 'worktop', 'label-attached', 'stair', 'dimension-of', 'dimension-free', 'separator', 'room', 'floor-opening', 'shape-polyline', 'shape-curve', 'shape-polygon', 'shape-ellipse', 'area', 'compass', 'scale-bar', 'image'])
+
+// A line or line item of a type SimpleDraw does not know is kept whole and listed.
+const KEPT_UNKNOWN = /^unknown:(lineType|lineItem)-/
 
 // The SimpleDraw kinds in a file that this build does not convert, each once, in
 // the order first met.
 export function unlandedSimpleDrawKinds (file: unknown): string[] {
   const out = new Set<string>()
-  for (const el of simpledrawKinds(file)) for (const k of el.kinds) if (!LANDED_SIMPLEDRAW.has(k)) out.add(k)
+  for (const el of simpledrawKinds(file)) for (const k of el.kinds) if (!LANDED_SIMPLEDRAW.has(k) && !KEPT_UNKNOWN.test(k)) out.add(k)
   return [...out]
 }
 

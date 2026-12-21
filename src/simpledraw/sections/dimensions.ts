@@ -229,3 +229,28 @@ export function freeDimensionLine (id: string, startId: string, endId: string, d
     primaryLengthOffset: trackOffsetFrom('primary', number(dimension.offset) ?? 0, 0, 0)
   }
 }
+
+// ---- Measurement figures OFP has no form for ---------------------------------------------
+
+// An item's own dimensions, a trapezoid's sides among them.
+const OWN_DIMENSIONS = ['length', 'width', 'leftSide', 'rightSide']
+// Items that have no measurements: what one stores is not read.
+const MEASURELESS = /^(compassRose|scale|electrical)/
+
+// Whether an item shows figures in an export that OFP cannot hold: an own dimension shown
+// always, or a gap shown always to a line or item of the file (`ids`); SimpleDraw ignores
+// a gap to anything else.
+export function itemFiguresShown (it: JsonObject, ids: ReadonlySet<string>): boolean {
+  const m = it.measurements
+  if (!isJsonObject(m) || (typeof it.itemType === 'string' && MEASURELESS.test(it.itemType))) return false
+  if (OWN_DIMENSIONS.some(k => m[k] === 'always')) return true
+  const gaps = isJsonObject(m.gaps) ? m.gaps : {}
+  return Object.entries(gaps).some(([to, g]) => ids.has(to) && isJsonObject(g) && g.visibility === 'always')
+}
+
+// The ids of a file's lines and items, which a gap may name.
+export function gapTargets (file: JsonObject): Set<string> {
+  const data = isJsonObject(file.data) ? file.data : {}
+  const ids = (list: string): string[] => (Array.isArray(data[list]) ? data[list] : []).filter(isJsonObject).map(e => e.id).filter((id): id is string => typeof id === 'string')
+  return new Set([...ids('lines'), ...ids('items')])
+}

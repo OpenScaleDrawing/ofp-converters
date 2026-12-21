@@ -11,7 +11,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { check, fail, type Case, type SuiteContext } from '../lib/case.ts'
 import { exporting, importing, notesProblems, samplePaths } from '../lib/convert.ts'
-import { NotConvertedError, toOfp, WriteCheckError } from '../../src/simpledraw/export.ts'
+import { toOfp, WriteCheckError } from '../../src/simpledraw/export.ts'
 import { importOfp } from '../../src/simpledraw/import/index.ts'
 import { loadCheckProblems } from '../../src/simpledraw/import/loadcheck.ts'
 import { readOfp } from '../../src/simpledraw/import/read.ts'
@@ -24,6 +24,7 @@ import {
   CANVAS_VIEW_ID, GUARDED_KEYS, canvasFromView, entryKey, forwardHeader, guardFingerprint, headerEntries, outsideHeaderDomain
 } from '../../src/simpledraw/sections/envelope.ts'
 import { sha256Hex } from '../../src/util/hash.ts'
+import { canonicalJson } from '../../src/util/jcs.ts'
 import { clone, isJsonObject, jsonEqual, type Json, type JsonObject } from '../../src/util/json.ts'
 
 const show = (v: unknown): string => JSON.stringify(v)
@@ -210,10 +211,16 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
+      // A line of a type SimpleDraw does not know is not refused: it is kept whole, with
+      // its points, and listed. An entry of a list that is not an object still is, by the load.
       id: 'export/refuses/unlanded-kind',
       run (c) {
-        const odd = refusedWith(NotConvertedError, header({ data: { points: [point('p-1', 0, 0), point('p-2', 1, 0)], lines: [{ id: 'l-1', type: 'line', start: 'p-1', end: 'p-2', lineType: 'fence' }] } }), 'a fence')
-        check(show(odd.kinds) === show(['unknown:lineType-fence']), `the fence refused naming ${show(odd.kinds)}`)
+        const fence = header({ data: { points: [point('p-1', 0, 0), point('p-2', 1, 0)], lines: [{ id: 'l-1', type: 'line', start: 'p-1', end: 'p-2', lineType: 'fence' }] } })
+        const kept = exporting(fence, 'a fence')
+        const listed = kept.report.sections[1].lines.filter(l => l.text.includes('other SimpleDraw-only detail')).flatMap(l => [...(l.ids ?? [])])
+        check(show(listed) === show(['l-1']), `the fence is listed as ${show(listed)}`)
+        check(canonicalJson(importing(kept.bytes, 'a fence').simpledraw) === canonicalJson(fence), 'the fence does not come back')
+        refusedWith(LoadRefusedError, header({ data: { points: [], lines: [42] } }), 'a line that is a number')
         // A wall the load removes is not converted, so it does not stop the export.
         const draft = header({ data: { points: [point('p-1', 0, 0), point('p-2', 1, 0)], lines: [{ id: 'l-1', type: 'line', start: 'p-1', end: 'p-2', lineType: 'externalWall', draft: true }] } })
         const r = exporting(draft, 'a draft wall')
@@ -349,7 +356,7 @@ export default function suite (s: SuiteContext): Case[] {
         }
         const view = { id: 'v-2', bounds: [[0, 0], [1, 0], [1, 1], [0, 1]] }
         const faults: [string, (d: JsonObject) => void, string, string][] = [
-          ['a staircase with a winder added', d => { d.stairs = [{ id: 'g-x', segments: [{ type: 'flight', length: 1, risers: 4 }, { type: 'winder', turn: 'left', risers: 3 }, { type: 'flight', length: 1, risers: 4 }], start: [20, 20], direction: 0, width: 1, rise: 2.4 }] }, 'notConverted', 'g-x'],
+          ['a staircase with a winder added', d => { d.stairs = [{ id: 'g-x', segments: [{ type: 'flight', length: 1, risers: 4 }, { type: 'winder', turn: 'left', risers: 3 }, { type: 'flight', length: 1, risers: 4 }], start: [20, 20], direction: 0, width: 1, rise: 2.4 }] }, 'lines', 'g-x'],
           ['an order for walls', d => { simpledrawOf(d).order = { walls: ['x'] } }, 'ignored', 'walls'],
           ['an entry the import drops', d => { simpledrawOf(d).elements = [{ id: 'p-b', type: 'point', x: 'no', y: 0 }] }, 'dropped', 'p-b'],
           ['an order for an array the file lacks', d => { simpledrawOf(d).order = { lines: ['l-x'] } }, 'ignored', 'the file has no lines'],
