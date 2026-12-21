@@ -119,6 +119,7 @@ export const IMPORT_KINDS: readonly ImportKind[] = [
   element('window-operation', L, 'window that opens (operation), drawn fixed', 'windows that open (operation), drawn fixed'),
   element('item-mirror', L, 'mirrored item of a type SimpleDraw does not mirror', 'mirrored items of a type SimpleDraw does not mirror'),
   element('item-height-dropped', L, 'hob or extractor hood with a height, which SimpleDraw does not keep', 'hobs and extractor hoods with a height, which SimpleDraw does not keep'),
+  element('symbol-3d-dropped', L, 'electrical symbol with a height, elevation or finish, which SimpleDraw does not keep', 'electrical symbols with a height, elevation or finish, which SimpleDraw does not keep'),
   element('item-host', L, 'item hosted on a wall: the link to the wall', 'items hosted on a wall: the link to the wall'),
   element('label-turns', L, 'label that turns with what it is attached to: the turning', 'labels that turn with what they are attached to: the turning'),
   element('label-attachment', L, 'label attached to something SimpleDraw cannot attach text to: the attachment', 'labels attached to something SimpleDraw cannot attach text to: the attachment'),

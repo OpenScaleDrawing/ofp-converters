@@ -128,7 +128,9 @@ these is refused.
 This version does not convert a file of
 more than 50,000 elements, either way, or an OFP file with a polygon of more than
 5,000 points, or a file whose values nest more than 256 deep: it is refused, with a
-report saying so.
+report saying so. Elements are counted as the OFP file holds them: a SimpleDraw grid is
+one OFP shape for its outline and one for each inner line, so a drawing of a few hundred
+large grids can pass that limit.
 
 ## Development
 

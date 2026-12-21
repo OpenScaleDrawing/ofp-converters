@@ -1139,7 +1139,8 @@ give back.
 
 - **Back to a shape.** An OFP polygon is tried as a rectangle, a rounded rectangle, a
   triangle and a shape with two parallel sides, each corner within `SHAPE_FIT` of that
-  shape's. Any other comes back as plain lines, without its fill. So does a polygon whose
+  shape's: a millimetre, so that files other tools round to the millimetre keep their
+  shapes and fills. Any other comes back as plain lines, without its fill. So does a polygon whose
   residue names lines: that is a closed chain, whatever its outline. An area goes the same
   way, and its name becomes a text at the centre of its box or, where that is outside it or
   in a hole, in the middle of its widest stretch at that height, where svg-renderer draws it.
@@ -1152,6 +1153,8 @@ give back.
 - **An ellipse's outline** in SimpleDraw is a band of even width, whose middle is not an
   ellipse unless it is a circle. Core's stroke stands for it up to 1 mm off; beyond that,
   and for an arc of an ellipse that is not a circle, the shape is listed as other detail.
+  The distance to core's ellipse is worked out at each whole degree by halving towards a
+  root, not searched for, so an oval costs about what a circle does.
 - **No core form.** An outline as wide as its shape, a width or form that cannot be read,
   or a ring OFP does not allow: the shape is kept whole in the file residue.
 - **Listed directly.** A value the shape leaves out can leave nothing in its residue either
@@ -1265,7 +1268,10 @@ nearest line in its layer, and overlaps an outline it runs inside.
   ranks as black too, but draws white, so its core stroke is white.
 - **Exact ties** go to the later element, as the rebuild already assumes, except
   that a text tied with an item, or so little larger that SimpleDraw's depths differ by
-  less than the fill lies behind the item, is in front of the item's fill.
+  less than the fill lies behind the item, is in front of the item's fill. The same holds
+  for any item, compass, scale bar, staircase part or image against a filled shape. Such an
+  item then lies between the shape's fill and its outline, which no order can say: where
+  the outline crosses it, the pair is listed as a staircase split by an element is.
 - **Plain lines.** Back ones go to the walls' band in a corrected group; front ones stay
   in `shapes`, above the items and below the figures of dimensions, except beside a front
   wall, which only `front` puts over the items.
@@ -1288,7 +1294,9 @@ nearest line in its layer, and overlaps an outline it runs inside.
 - **Cost.** Each outline's box is worked out once, and only pairs whose boxes meet,
   found by sweeping the boxes from left to right, are clipped. A rectangle is
   clipped as one convex piece. The export's own rebuild does not compare orders;
-  its forward rules and its write-time check do.
+  its forward rules and its write-time check do. Elements that all overlap one another
+  still cost the square of their number: 400 shapes in one pile take tens of seconds to
+  export. Nobody draws that; drawings at the element limit spread out do not.
 
 ## Ids for what an import rebuilds
 

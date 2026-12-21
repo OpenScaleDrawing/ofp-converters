@@ -64,7 +64,11 @@ function item (el: JsonObject): string[] {
   const out: string[] = []
   const t = sdTypeOf(el)?.itemType
   if (el.mirror === true && (t === undefined || !mirrors(t))) out.push('item-mirror')
-  if (t !== undefined && electricalSymbol(t) !== undefined) return [...out, ...styled(el)]
+  // A symbol has no 3D: a height, an elevation off the floor or a finish says what it cannot keep.
+  if (t !== undefined && electricalSymbol(t) !== undefined) {
+    const raised = isNumber(el.height) || (isNumber(el.elevation) && el.elevation !== 0) || el.finish !== undefined
+    return [...out, ...(raised ? ['symbol-3d-dropped'] : []), ...styled(el)]
+  }
   if (t !== undefined && isNumber(el.height) && NO_HEIGHT.has(t)) out.push('item-height-dropped')
   else if (t !== undefined && isNumber(el.height) && heightNotDrawn(t, el.height)) out.push('item-fixed-height')
   if (t !== undefined && UNIT_TYPES.has(t)) {
@@ -103,10 +107,11 @@ function area (el: JsonObject): string[] {
 // A compass is drawn as SimpleDraw's, whatever its symbol; a scale bar with the divisions
 // SimpleDraw works out, in the drawing's units.
 const compass = (el: JsonObject): string[] => [...(el.symbol !== undefined && el.symbol !== 'rose' ? ['compass-symbol'] : []), ...styled(el)]
+// Whether a bar states other divisions than SimpleDraw works out in the drawing's units.
+export const dividedOtherwise = (el: JsonObject, units: Json | undefined): boolean => el.divisions !== undefined && el.divisions !== divisionsOf(el.length as number, units)
 function scaleBar (el: JsonObject, units: Json | undefined): string[] {
   const own = el.units !== undefined && unitsFrom(el.units) !== units
-  const divided = el.divisions !== undefined && el.divisions !== divisionsOf(el.length as number, units)
-  return [...(divided ? ['scale-divisions'] : []), ...(own ? ['scale-units'] : []), ...styled(el)]
+  return [...(dividedOtherwise(el, units) ? ['scale-divisions'] : []), ...(own ? ['scale-units'] : []), ...styled(el)]
 }
 
 // The keys of the lines an element of a list converted by the rebuild is

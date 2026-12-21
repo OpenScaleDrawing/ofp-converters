@@ -48,7 +48,7 @@ import type { IgnoredEntry } from '../file-residue.ts'
 import { notCarried, type NotCarried } from './not-carried.ts'
 import type { ReadOfp } from './read.ts'
 import { repairOfp, wallHeight, type DroppedElement, type RepairFound, type RepairOptions } from './repair.ts'
-import { lossesOf } from './losses.ts'
+import { dividedOtherwise, lossesOf } from './losses.ts'
 import { arrange, beyond, contentCanvas, ownWallIds, wallEndLookups, type Arranged } from './arrange.ts'
 import { LEVEL_LABEL_SIZE, ROOM_NAME_EM } from '../constants.ts'
 
@@ -1419,9 +1419,13 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
   }
 
   // What each element loses beyond what its own rebuild reports. An element whose
-  // residue applies is SimpleDraw's own, and loses nothing.
+  // residue applies is SimpleDraw's own, and loses nothing, but that SimpleDraw works out a
+  // scale bar's divisions in the drawing's units, which another tool may have changed.
   for (const s of sources) {
-    if (usable(s) && s.residue !== undefined) continue
+    if (usable(s) && s.residue !== undefined) {
+      if (s.list === 'scaleBars' && dividedOtherwise(s.el, header.units)) lines.push({ key: 'scale-divisions', ...placeOf(s) })
+      continue
+    }
     const lost = lossesOf(s.list, s.el, read.doc, itemIds.has(s.by), header.units).map(key => ({ key, ...placeOf(s) }))
     lines.push(...lost)
     if (s.partOf !== undefined) discarded.get(s.id)!.lines.push(...lost)

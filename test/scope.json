@@ -15,9 +15,17 @@
     "from": 19,
     "min": 2
   },
+  "annotations/scale-bar-units-changed": {
+    "from": 19,
+    "min": 3
+  },
   "annotations/scale-divisions": {
     "from": 19,
     "min": 14
+  },
+  "annotations/symbol-3d-listed": {
+    "from": 19,
+    "min": 4
   },
   "annotations/symbols": {
     "from": 19,
@@ -6134,6 +6142,10 @@
     "from": 18,
     "min": 5
   },
+  "shapes/dash-lengths-drawn": {
+    "from": 18,
+    "min": 6
+  },
   "shapes/ellipse-band": {
     "from": 18,
     "min": 4
@@ -6142,9 +6154,17 @@
     "from": 18,
     "min": 2
   },
+  "shapes/fits-from-other-tools": {
+    "from": 18,
+    "min": 4
+  },
   "shapes/group-edits": {
     "from": 18,
     "min": 9
+  },
+  "shapes/item-over-fill": {
+    "from": 18,
+    "min": 8
   },
   "shapes/label-sizes-fixed": {
     "from": 18,
@@ -6152,7 +6172,7 @@
   },
   "shapes/odd-values-listed": {
     "from": 18,
-    "min": 26
+    "min": 30
   },
   "shapes/outline-through-fill": {
     "from": 18,
@@ -6160,11 +6180,19 @@
   },
   "shapes/polygons-back": {
     "from": 18,
-    "min": 18
+    "min": 22
   },
   "shapes/rounded-rectangle-comes-back": {
     "from": 18,
     "min": 1
+  },
+  "shapes/rounded-to-the-millimetre": {
+    "from": 18,
+    "min": 300
+  },
+  "shapes/stored-values-read": {
+    "from": 18,
+    "min": 5
   },
   "stacking/back-line-colours": {
     "from": 11

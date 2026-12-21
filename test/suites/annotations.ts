@@ -113,6 +113,27 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
+      // A bar's divisions are counted in the drawing's units, on export and on import. A 7 ft
+      // bar in a drawing in feet is 7 blocks; its 2.1336 m in metres are no whole number. A
+      // 5 m bar exported, whose drawing another tool turns to feet and inches, is drawn by
+      // SimpleDraw in blocks of 10 ft, not the 5 the file states: listed, though its residue
+      // applies.
+      id: 'annotations/scale-bar-units-changed',
+      run (c) {
+        const ft = exporting(drawing({ items: [item('i-UnitBarFt1', 'scale', 0, 0, 7 * 0.3048, 0.05 * 5 * 0.3048)] }, { units: 'ft' }), 'a 7 ft bar').ofp
+        check(listIn(ft, 'scaleBars')[0].divisions === 7, `a 7 ft bar: ${show(listIn(ft, 'scaleBars')[0])}`)
+        c.count(1)
+        const file = drawing({ items: [item('i-UnitBarM01', 'scale', 0, 0, 5, 0.3, { scaleSize: 1.2 })] })
+        const { ofp } = roundTrip('a 5 m bar', file)
+        check(listIn(ofp, 'scaleBars')[0].divisions === 5, `a 5 m bar: ${show(listIn(ofp, 'scaleBars')[0])}`)
+        check(reported(importOfp(ofp))['scale-divisions'] === undefined, `a 5 m bar, unchanged: ${show(reported(importOfp(ofp)))}`)
+        const feet = clone(ofp)
+        feet.displayUnits = 'ftIn'
+        check(show(reported(importOfp(feet))['scale-divisions']) === show(['i-UnitBarM01']), `a 5 m bar, the drawing in feet: ${show(reported(importOfp(feet)))}`)
+        c.count(2)
+      }
+    },
+    {
       // A label on each of the three keeps its attachment, its template and its residue when
       // another tool moves what it is on, and goes with it. North turned by another tool
       // turns every compass, each listed as changed.
@@ -166,6 +187,22 @@ export default function suite (s: SuiteContext): Case[] {
         ] })).kept
         check(show(kept) === show({ 'electrical symbols': ['i-SymHigh001', 'i-SymNoTxt01'], 'unknown items': ['i-SymUnkn001'], items: ['i-SymFlat001', 'i-SymUnkn001'] }), `odd symbols: ${show(kept)}`)
         c.count(1)
+      }
+    },
+    {
+      // A symbol has no 3D in SimpleDraw: a height, an elevation other than OFP's 0, or a
+      // finish another tool gives one is lost, and listed; so is a style. An elevation of 0
+      // written out says nothing.
+      id: 'annotations/symbol-3d-listed',
+      run (c) {
+        const symbol = (id: string, extra: JsonObject): JsonObject => ({ id, type: 'other', vendor: 'simpledraw', catalogId: 'electricalSwitch', position: [0, 0], width: 0.057, depth: 0.2, ...extra })
+        const says = reported(importOfp({ openfloorplan: '0.0.1', items: [
+          symbol('i-Sym3dHigh1', { height: 0.1 }), symbol('i-Sym3dElev1', { elevation: 1.2 }), symbol('i-Sym3dFin01', { finish: { color: '#ff0000' } }),
+          symbol('i-Sym3dZero1', { elevation: 0 }), symbol('i-Sym3dStyl1', { style: { stroke: '#ff0000' } }), symbol('i-Sym3dNone1', {})
+        ] }))
+        check(show(says['symbol-3d-dropped']) === show(['i-Sym3dElev1', 'i-Sym3dFin01', 'i-Sym3dHigh1']), `3D: ${show(says)}`)
+        check(show(says['element-style']) === show(['i-Sym3dStyl1']), `style: ${show(says)}`)
+        c.count(4)
       }
     },
     {
