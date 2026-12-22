@@ -478,6 +478,15 @@ export default function suite (s: SuiteContext): Case[] {
         check(why === '  The drawing is over 50 MiB, the most this converter reads; no OFP file was written', why)
       }
     }),
+    // Parts of a download SimpleDraw split into parts: each says so, and words what is
+    // missing as probably in another part.
+    download('part-first', 1, {
+      more (_c, _dir, r) {
+        check(/drawings\/Garden \(5e6f7a8b\)\/ has no latest version in this part; it is probably in another part of this download/.test(r.stderr), `printed ${show(r.stderr)}`)
+      }
+    }),
+    download('part-pictures-only', 0),
+    download('part-no-account', 0),
     download('account-never-read', 0, {
       // Through the command itself, so that both its streams are seen whole.
       async convert (dir, input) {

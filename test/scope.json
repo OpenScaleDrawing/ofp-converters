@@ -210,6 +210,18 @@
     "from": 20,
     "min": 4
   },
+  "bundle/part-first": {
+    "from": 21,
+    "min": 3
+  },
+  "bundle/part-no-account": {
+    "from": 21,
+    "min": 3
+  },
+  "bundle/part-pictures-only": {
+    "from": 21,
+    "min": 1
+  },
   "bundle/over-limit-says-which": {
     "from": 20,
     "min": 1

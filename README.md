@@ -137,8 +137,10 @@ says it is not a file. A drawing that fails does not stop the rest, and the exit
 files about your account are never opened. A backslash in a name in a zip is read as `/`, as
 Windows' own zip tools write it, so a zip holding two names that differ only so is refused. A zip that is damaged, too large or neither of these is refused.
 A download over 2 GiB or 20,000 entries is refused whole. SimpleDraw splits a large download into
-parts of about 250 MB: convert each part on its own. Or save a drawing from SimpleDraw as a
-`.json` file and convert that, without `--images` to leave its pictures out.
+parts of about 250 MB: convert each part on its own. A part's `summary.txt` says it is one, and
+names a drawing whose latest version, or a picture, is probably in another part; a part that
+holds only pictures has nothing to convert. Parts are not joined. Or save a drawing from
+SimpleDraw as a `.json` file and convert that, without `--images` to leave its pictures out.
 What one run writes from a download is limited to 2 GiB too, since a picture many drawings show
 is packed into each one's output: past it, the remaining drawings are not converted, and their
 reports say so.

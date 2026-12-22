@@ -39,7 +39,8 @@ export type Stopped = { kind: 'stopped', why: 'memory' | 'time' | 'internal' }
 
 export type Answer = (
   | { kind: 'read', format: Format | undefined }
-  | { kind: 'exported', bytes: Uint8Array, assets: Asset[], report: Report, reportText: string }
+  // `missing`: of a drawing in a download, the pictures it shows that the zip does not hold.
+  | { kind: 'exported', bytes: Uint8Array, assets: Asset[], report: Report, reportText: string, missing?: string[] }
   | { kind: 'refused', message: string, report: Report }
   | { kind: 'imported', result: ReturnType<typeof simpledraw.fromOfp> }
   | { kind: 'entry', problem: 'too large' | 'damaged' }

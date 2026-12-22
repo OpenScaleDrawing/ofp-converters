@@ -85,12 +85,17 @@ function perform (job: Job): Answer {
       }
       const bytes = entry(job.entry, MAX_DRAWING_BYTES)
       if (typeof bytes === 'string') return { kind: 'entry', problem: bytes, read: [...unpacked] }
-      const source: PictureSource = id => firstPicture(pictures.get(id) ?? [], at => {
-        const got = entry(at, MAX_PICTURE_BYTES)
-        return typeof got === 'string' ? undefined : got
-      })
+      const missing = new Set<string>()
+      const source: PictureSource = id => {
+        const files = pictures.get(id)
+        if (files === undefined) { missing.add(id); return undefined }
+        return firstPicture(files, at => {
+          const got = entry(at, MAX_PICTURE_BYTES)
+          return typeof got === 'string' ? undefined : got
+        })
+      }
       const answer = exported(() => simpledraw.toOfp(decode(bytes), { ...job.names, images: packedOnly(source) }))
-      return { ...answer, read: [...unpacked] }
+      return { ...answer, ...(answer.kind === 'exported' ? { missing: [...missing].sort() } : {}), read: [...unpacked] }
     }
   }
 }

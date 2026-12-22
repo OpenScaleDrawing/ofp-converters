@@ -1,0 +1,12 @@
+Data download: part-pictures-only.zip -> part-pictures-only-ofp
+Mapping revision 44
+Part 2 of a download SimpleDraw split into parts (part-2.txt): a drawing's versions and pictures can be in another part, so convert each part.
+
+Converted
+  Nothing.
+
+Not converted
+  Nothing.
+
+Older versions, skipped
+  Nothing.

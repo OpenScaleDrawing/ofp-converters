@@ -4,6 +4,11 @@
 // summary of them all. Each drawing is converted apart, within a limit on its memory and its
 // time, so one that cannot be converted stops nothing else. The files about the account are
 // never opened, and nothing written or printed mentions them.
+//
+// SimpleDraw splits a large download into parts, each a zip of its own. Every part but the
+// last has a `part-{n}.txt` at its root, and only the last has the account's files; one
+// drawing's versions, and its pictures, can be in different parts. A part is converted as a
+// download is, and its summary says what may be in another part. Parts are never joined.
 
 import path from 'node:path'
 import { MAPPING_REVISION } from '../index.ts'
@@ -25,6 +30,16 @@ export const MAX_WRITTEN_BYTES = DOWNLOAD_LIMITS.bytes
 // own; one that unpacks to far more than itself is stopped.
 const MAX_GROWTH = 100
 const LATEST = / latest \(v(\d+)\)\.json$/i
+const PART_FILE = /^part-(\d+)\.txt$/i
+
+// Whether a zip is a part of a split download, and its part file if it has one: a part file
+// at its root, or drawings with neither of the account's files, which only the last part has.
+export function partOf (names: readonly string[]): { file?: string } | undefined {
+  const file = names.find(n => PART_FILE.test(n))
+  if (file !== undefined) return { file }
+  const drawings = names.some(n => n.startsWith(DRAWINGS))
+  return drawings && !names.includes('account.json') && !names.includes('contents.txt') ? {} : undefined
+}
 
 const inOrder = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0)
 
@@ -128,6 +143,7 @@ const MAX_NAMED = 20
 
 export async function convertDownload (zip: ZipFile, input: string, out: string | undefined, force: boolean, io: Io, worker: Isolated): Promise<0 | 1> {
   const drawings = drawingsIn(zip.names)
+  const part = partOf(zip.names)
   const folder = outputPath(input, `${baseName(input).replace(/\.zip$/i, '')}-ofp`, out)
   checkFolderEnding(folder)
   makeFolder(folder, force)
@@ -197,14 +213,16 @@ export async function convertDownload (zip: ZipFile, input: string, out: string 
       continue
     }
     io.stdout(converted(label, output, report, r.report))
-    done.push(`${shown(entry)} -> ${printable(baseName(output))}`)
+    const elsewhere = part === undefined || r.missing === undefined || r.missing.length === 0 ? '' : `; ${r.missing.length} picture${r.missing.length === 1 ? '' : 's'} not in this part: probably in another part of this download, or not in it, so linked from SimpleDraw's image store`
+    done.push(`${shown(entry)} -> ${printable(baseName(output))}${elsewhere}`)
   }
   const named = (what: string[], line: (p: string) => string): void => {
     for (const p of what.slice(0, MAX_NAMED)) io.stderr(`ofp-convert: ${printablePath(input)}: ${line(shown(p))}`)
     if (what.length > MAX_NAMED) io.stderr(`ofp-convert: ${printablePath(input)}: and ${what.length - MAX_NAMED} more, named in ${printablePath(summary)}`)
   }
-  for (const p of drawings.noLatest) failed.push({ path: p, line: `${shown(p)}: it has no latest version` })
-  named(drawings.noLatest, p => `${p} has no latest version`)
+  const noLatest = part === undefined ? 'it has no latest version' : 'its latest version is probably in another part of this download; convert that part too'
+  for (const p of drawings.noLatest) failed.push({ path: p, line: `${shown(p)}: ${noLatest}` })
+  named(drawings.noLatest, p => (part === undefined ? `${p} has no latest version` : `${p} has no latest version in this part; it is probably in another part of this download`))
   for (const p of drawings.misplaced) failed.push({ path: p, line: `${shown(p)}: it is not in a folder of its own` })
   named(drawings.misplaced, p => `${p} is not in a folder of its own, so it was not converted`)
   failed.sort((a, b) => inOrder(a.path, b.path))
@@ -213,6 +231,11 @@ export async function convertDownload (zip: ZipFile, input: string, out: string 
   const text = [
     `Data download: ${shown(baseName(input))} -> ${shown(baseName(folder))}`,
     `Mapping revision ${MAPPING_REVISION}`,
+    ...(part === undefined
+      ? []
+      : [part.file !== undefined
+          ? `Part ${Number(PART_FILE.exec(part.file)![1])} of a download SimpleDraw split into parts (${shown(part.file)}): a drawing's versions and pictures can be in another part, so convert each part.`
+          : 'This looks like a part of a download SimpleDraw split into parts (it has neither account.json nor contents.txt): a drawing\'s versions and pictures can be in another part, so convert each part.']),
     ...section('Converted', done),
     ...section('Not converted', failed.map(f => f.line)),
     ...section('Older versions, skipped', drawings.older.map(shown))

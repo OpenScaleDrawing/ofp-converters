@@ -1584,8 +1584,15 @@ A zip may come from anyone. `zip.ts` is the only code that reads one, and it wri
 - The advice given past a download's limits (`DOWNLOAD_ADVICE`) is what can be done: the
   download takes no choice of drawings, but SimpleDraw splits a large one into parts of about
   250 MB, each a zip of its own, and saves a single drawing as a `.json`, which converts without
-  `--images` to leave its pictures out. A part is converted as a download; nothing yet tells it
-  from a whole one.
+  `--images` to leave its pictures out.
+- **A part of a split download** is one with a `part-{n}.txt` at its root, which every part
+  but the last has, or one with drawings and neither of the account's files, which only the
+  last part has; the last part itself cannot be told from a whole download. A part is
+  converted as a download is, and its summary says it is a part. What it lacks is worded as
+  probably in another part: a drawing with no latest version, and a picture a converted
+  drawing shows that the zip does not hold, which the drawing then links. A part with a part
+  file and no drawings has nothing to convert, and succeeds. Parts are never joined: each
+  writes its own folder.
 
 Pictures given with `--images` are looked up among the names the folder has, so an id from a
 drawing is never made into a path, and a file there that is a link is not read: the folder may
