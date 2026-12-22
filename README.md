@@ -24,10 +24,10 @@ Figures OFP has no form for, the intervals along walls and lines and an item's o
 and gaps, stay in SimpleDraw's extension and are listed. So are a line of a type this
 converter does not know, kept whole with the doors and windows on it, and anything on a
 line that is neither a door nor a window. An OFP file's winders and turns of other angles
-become SimpleDraw's straight parts, a flight of one riser none, and a dimension of a
-separator a line showing its length, each listed. An OFP element this version still
-cannot place is listed as "of a kind this version of the converter does not convert
-yet". Nothing is dropped silently.
+become SimpleDraw's straight parts and a flight of one riser none, each listed; a
+dimension of a separator shows its length on the separator's dashed line. An OFP element
+this version still cannot place is listed as "of a kind this version of the converter does
+not convert yet". Nothing is dropped silently.
 
 Every conversion, either way, comes with a loss report: what the other format does
 not hold, what it holds but other tools won't show, and, for an import, what was
@@ -57,7 +57,9 @@ the drawing) or `report` (something found that the report has no line for); the 
 two are bugs in the converter. A refusal also has a `cause`: `load` (SimpleDraw would
 not load the file), `size` (more than 50,000 elements), `ids`, `types` or `values`
 (ids, element types or values the converter cannot carry), or `not-converted` (kinds
-this version does not convert yet).
+this version does not convert). Every kind of element SimpleDraw writes converts now, so
+no such drawing is refused as `not-converted`; the cause is kept so that a program that
+checks for it need not change.
 
 `fromOfp`'s `kind`, when it returns `ok: false`, is `not-json`, `not-an-object`,
 `no-version`, `too-large` or `too-many-points` (files OFP's reader rules or this
@@ -65,8 +67,10 @@ version's limits refuse), `value` (a value the converter cannot carry), or
 `converter-bug`, `report` or `unsettled` (bugs in the converter).
 
 **`bestEffort: true`** (SimpleDraw to OFP; off by default): a drawing holding kinds
-this version does not convert is converted as far as it goes instead of refused.
-Those elements, and what depends on them, are kept whole in the file's SimpleDraw
+this version does not convert is converted as far as it goes instead of refused. Every kind
+of element SimpleDraw writes converts now, so no drawing SimpleDraw writes holds such a kind,
+and the option changes nothing for one; it is kept so that a program that passes it need not
+change. Where it applies, those elements, and what depends on them, are kept whole in the file's SimpleDraw
 extension, so SimpleDraw gets them back, and the report lists each once ("… kept
 whole for SimpleDraw: this converter does not convert … yet"). That holds for the file as written:
 if another tool changes a converted wall next to one kept whole, the import can drop
