@@ -387,8 +387,9 @@ export default function suite (s: SuiteContext): Case[] {
       // - #00ff80 and #ff0080 are equally dark (127.67); hues 150.1° and 329.9°
       //   (-30.1° wrapped into 0–360), so the green is in front.
       // - #f00 is #ff0000: mean 85, hue 0°; #fe0100 also has mean 85, hue 0.236°.
-      // - #404040 (mean 64) is darker than #ff000080, whose alpha does not count
-      //   (mean 85).
+      // - #ff000080 ranks as black (mean 0, no hue), darker than #404040 (64): the
+      //   key reads only #rgb and #rrggbb, not the first six digits of one with an
+      //   alpha.
       // - 0.2 m on the outside only is narrower than 0.3 m on the inside only.
       id: 'stacking/back-line-colours',
       run (c) {
@@ -396,7 +397,7 @@ export default function suite (s: SuiteContext): Case[] {
           ['mean darkness', { id: 'l-E16ARed001', color: '#ff0000' }, { id: 'l-E16ZGry001', color: '#606060' }],
           ['hue wrapped', { id: 'l-E17AGrn001', color: '#00ff80' }, { id: 'l-E17ZPnk001', color: '#ff0080' }],
           ['#rgb', { id: 'l-E18AShort1', color: '#f00' }, { id: 'l-E18ZLong01', color: '#fe0100' }],
-          ['alpha', { id: 'l-E19AGry001', color: '#404040' }, { id: 'l-E19ZRed001', color: '#ff000080' }],
+          ['alpha', { id: 'l-E19ARed001', color: '#ff000080' }, { id: 'l-E19ZGry001', color: '#404040' }],
           ['both widths', { id: 'l-E29AThin01', outsideWidth: 0.2, insideWidth: 0 }, { id: 'l-E29ZWide01', outsideWidth: 0, insideWidth: 0.3, color: '#ff0000' }]
         ]
         for (const [what, a, b] of pairs) {

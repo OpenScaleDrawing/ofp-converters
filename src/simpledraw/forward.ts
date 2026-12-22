@@ -16,7 +16,7 @@ import { freePoints } from './sections/points.ts'
 import { coreAttachment, forwardText } from './sections/text.ts'
 import { referenced, showsUnsettled, tokenContext } from './sections/tokens.ts'
 import { arrowsOff, atNegativePosition, belowLeastHeight, forwardOpening, hasCoreForm, headAboveWall, hostOf, isOpening, leafClamped, openingContext, overhangs } from './sections/openings.ts'
-import { coordsOf, forwardWall, isPlainLine, isWallLine, lineIsZeroLength, pointsById } from './sections/walls.ts'
+import { colourStopsDrawing, coordsOf, forwardWall, isPlainLine, isWallLine, lineIsZeroLength, pointsById } from './sections/walls.ts'
 import { lineChains, outlineOf, strokeListed } from './sections/lines.ts'
 import { forwardCurve, isPointCurve, knotsAt, widthsDiffer } from './sections/curves.ts'
 import { compassesDisagree, forwardCompass, forwardScaleBar, hasOwnLabel, hasOwnProportion } from './sections/annotations.ts'
@@ -146,8 +146,8 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
     const names = [l.start as string, l.end as string]
     converted.push({ list: 'walls', core, sdIds: [id, ...names], names })
     if (joins.corners.has(id)) count('wall corners', id)
-    // A number is no colour the app reads; it may not draw the wall at all.
-    if (typeof l.color === 'number') count('wall colours', id)
+    // A colour that is not text stops the app's render pass at the wall.
+    if (colourStopsDrawing(l)) count('wall colours', id)
   }
   // The dimensions of the walls converted: one per track that shows its length.
   // Each carries its track's length fields, which its wall then does not.

@@ -5,9 +5,9 @@
 // differ), and is kept whole in the file residue. Backward, a wall is rebuilt as
 // the wall tools write one. Joins are in joins.ts.
 
-import { isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
+import { isJsonObject, isTruthy, type Json, type JsonObject } from '../../util/json.ts'
 import { distance, type Vec } from '../../util/geometry.ts'
-import { functionalColour, ofpColour } from '../colour.ts'
+import { functionalColour, ofpColour, styleStringColour } from '../colour.ts'
 import { INTERNAL_WALL_MAX_THICKNESS, LENGTH_EPSILON, POINT_SHARING } from '../constants.ts'
 
 export const WALL_LINE_TYPES: readonly string[] = ['externalWall', 'internalWall']
@@ -50,17 +50,25 @@ export function lineIsZeroLength (line: JsonObject, points: ReadonlyMap<string, 
 
 // ---- Forward --------------------------------------------------------------------
 
-// The colour a wall is drawn in, which the app's flat shader reads as a CSS colour:
-// a hex colour of three or six digits, a colour name, an `rgb()` or `hsl()` colour
-// (see functionalColour; the alpha dropped). A hex colour with an alpha, a form it
-// cannot read, or a number is drawn white, the shader's start colour. Undefined, the
-// default, when it stores none; a stored `null` is none.
+// The colour a wall is drawn in, which the app's flat shader reads as a CSS colour,
+// by way of a style string (styleStringColour): a hex colour of three or six digits, a
+// colour name, an `rgb()` or `hsl()` colour (see functionalColour; the alpha dropped).
+// A hex colour with an alpha, a form it cannot read, or a value that is not text is
+// drawn white, the shader's start colour. Undefined, the default, when it stores none;
+// a stored `null` is none. A plain line with width is drawn by the same shader.
 export function wallColour (line: JsonObject): string | undefined {
   const c = line.color
   if (c === undefined || c === null) return undefined
-  if (typeof c === 'string' && /^#[0-9a-fA-F]{4}$|^#[0-9a-fA-F]{8}$/.test(c)) return '#ffffff'
-  return functionalColour(c) ?? ofpColour(c) ?? '#ffffff'
+  const read = typeof c === 'string' ? styleStringColour(c).value : undefined
+  if (read === undefined || /^#[0-9a-fA-F]{4}$|^#[0-9a-fA-F]{8}$/.test(read)) return '#ffffff'
+  return functionalColour(read) ?? ofpColour(read) ?? '#ffffff'
 }
+
+// Whether a wall's colour stops SimpleDraw's render pass: the drawing order's key reads
+// a colour that is truthy and not text, and throws, unless the wall is in front, where
+// the key does not read it.
+export const colourStopsDrawing = (line: JsonObject): boolean =>
+  isTruthy(line.color) && typeof line.color !== 'string' && line.displayLayer !== 'front'
 
 // A wall's core, without its connections (joins.ts): the reference line from start
 // to end, the widths (outside is left of start to end), its colour and its name.

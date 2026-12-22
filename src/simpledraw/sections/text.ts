@@ -9,7 +9,7 @@
 
 import { isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
 import { mod360, roundAngle, roundLength } from '../../util/round.ts'
-import { ofpColour } from '../colour.ts'
+import { drawnColour, ofpColour } from '../colour.ts'
 import { MAX_ROTATION } from '../constants.ts'
 import { shownContent, type TokenContext } from './tokens.ts'
 
@@ -71,7 +71,7 @@ export function forwardText (t: JsonObject, ctx: TokenContext, attach?: CoreAtta
   const text = shownContent(t, ctx)
   const label: JsonObject = { id: t.id as string }
   if (typeof t.name === 'string') label.name = t.name
-  const fill = ofpColour(t.color)
+  const fill = drawnColour(t.color)
   if (fill !== undefined) label.style = { fill }
   label.text = text
   label.size = drawnSize(t.fontSize as number, longestLine(text))

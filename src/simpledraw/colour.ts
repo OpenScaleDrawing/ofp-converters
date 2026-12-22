@@ -28,6 +28,28 @@ export function ofpColour (v: Json | undefined): string | undefined {
   return undefined
 }
 
+// A 2D colour as SimpleDraw draws it: as `ofpColour`, but a hex colour with an alpha
+// is white, since three reads only three or six hex digits and every 2D colour starts
+// from white. A 3D colour keeps `ofpColour`'s reading, the alpha dropped.
+export function drawnColour (v: Json | undefined): string | undefined {
+  if (typeof v === 'string' && /^#([0-9a-f]{4}|[0-9a-f]{8})$/i.test(v)) return '#ffffff'
+  return ofpColour(v)
+}
+
+// A wall's colour as the app's style string reads it (`color: <value>;`): the text
+// before the first `;`, trimmed, and of a functional form what runs to its first `)`.
+// `traced` is false where text follows the `;`, which nobody has traced; `value` is
+// undefined where that text holds a `:`, so starts another property, and nothing can
+// be said of what is drawn.
+export function styleStringColour (v: string): { value: string | undefined, traced: boolean } {
+  const semi = v.indexOf(';')
+  const after = semi < 0 ? '' : v.slice(semi + 1)
+  if (after.includes(':')) return { value: undefined, traced: false }
+  const read = (semi < 0 ? v : v.slice(0, semi)).trim()
+  const fn = /^(\w+)\(([^)]*)\)/.exec(read)
+  return { value: fn !== null ? fn[0] : read, traced: after.trim() === '' }
+}
+
 const hex2 = (n: number): string => n.toString(16).padStart(2, '0')
 const hexOf = (r: number, g: number, b: number): string => `#${hex2(r)}${hex2(g)}${hex2(b)}`
 

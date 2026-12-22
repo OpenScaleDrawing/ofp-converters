@@ -597,56 +597,121 @@ export default function suite (): Case[] {
       }
     },
     {
+      // A hex colour with an alpha is drawn white wherever a 2D colour is: a plain line
+      // with width and a hairline, a text, a shape's outline and fill. A 3D colour drops
+      // the alpha. A plain line with width draws its colour as a wall does, so an
+      // `rgb()` there is its colour; on a hairline, which another shader draws, it is
+      // not read, as before.
+      id: 'colour/alpha-drawn-white',
+      run (c) {
+        const line = (id: string, y: number, color: string, width: number): JsonObject =>
+          ({ id, type: 'line', start: `p-${id.slice(2)}S`, end: `p-${id.slice(2)}E`, draft: false, lineType: 'line', color, ...(width > 0 ? { outsideWidth: width } : {}) })
+        const lines: [string, string, number, string | undefined][] = [
+          ['l-AwWide0001', '#ff000080', 0.1, '#ffffff'],
+          ['l-AwHair0001', '#ff000080', 0, '#ffffff'],
+          ['l-AwWide0002', '#f008', 0.1, '#ffffff'],
+          ['l-AwWide0003', 'rgb(255,0,0)', 0.1, '#ff0000'],
+          ['l-AwHair0003', 'rgb(255,0,0)', 0, undefined],
+          ['l-AwWide0004', '#ff0000', 0.1, '#ff0000']
+        ]
+        const r = exporting(drawing({
+          points: lines.flatMap(([id], i) => [point(`p-${id.slice(2)}S`, 0, i), point(`p-${id.slice(2)}E`, 3, i)]),
+          lines: lines.map(([id, color, width], i) => line(id, i, color, width)),
+          texts: [text('t-AwText0001', { color: '#ff000080' })],
+          items: [{ id: 'i-AwShape001', type: 'item', itemType: 'oblong', x: 6, y: 6, angle: 0, width: 2, length: 1, draft: false, itemAttributes: { lineWidth: 0.02, strokeColor: '#00ff0080', fillColor: '#0000ff80', fillOpacity: 1 } },
+            { id: 'i-AwUnit0001', type: 'item', itemType: 'kitchenCabinet', x: -6, y: -6, angle: 0, width: 0.6, length: 0.6, draft: false, itemAttributes: { doors: 1, colors3d: { door: '#ff000080' } } }]
+        }), 'colours with an alpha')
+        const shapes = (r.ofp.shapes ?? []) as JsonObject[]
+        for (const [id, , , want] of lines) {
+          // Each line is a chain of one, whose shape has the line's id.
+          const style = shapes.find(x => x.id === id)?.style as JsonObject | undefined
+          check(style?.stroke === want, `${id}: the stroke is ${show(style?.stroke)}, not ${show(want)}`)
+          c.count(1)
+        }
+        const label = ((r.ofp.labels ?? []) as JsonObject[])[0]
+        check((label?.style as JsonObject | undefined)?.fill === '#ffffff', `the text: ${show(label)}`)
+        const box = shapes.find(x => x.id === 'i-AwShape001')
+        const boxStyle = box?.style as JsonObject | undefined
+        check(boxStyle?.stroke === '#ffffff' && boxStyle.fill === '#ffffff', `the shape: ${show(box)}`)
+        const unit = ((r.ofp.items ?? []) as JsonObject[]).find(x => x.id === 'i-AwUnit0001')
+        check((unit?.finish as JsonObject | undefined)?.color === '#ff0000', `the unit's 3D colour: ${show(unit)}`)
+        c.count(3)
+      }
+    },
+    {
       // A wall's colour as the app draws its body: a hex colour of three or six digits,
       // a name, a comma-separated `rgb()` or `rgba()` of integers or integer
       // percentages, and `hsl()` or `hsla()` give that colour (alpha dropped, each
       // channel rounded to the nearest, halves up, a component above its range
       // limited to it); a space-separated or decimal form, mixed units, a hex colour
       // with an alpha, and a number draw white; null is no colour, drawn black as an
-      // absent one is. A number is listed, as a wall SimpleDraw may not draw. A form
-      // core carries exactly (a hex, a name, `rgb()` and `hsl()` with no alpha, null)
-      // is not listed as other SimpleDraw-only detail; one with an alpha, or drawn
-      // white because the app cannot read it, is. A half is a real half: three of the
-      // HSL forms have a channel that floating point puts just below it.
+      // absent one is. The value is read as the app's style string reads it: the text
+      // before the first `;`, trimmed, and of a functional form what runs to its first
+      // `)`. Text after a `;` was not traced: holding a `:`, it is white, and without one
+      // the text before is read; either way it is listed.
+      // A colour that is truthy and not a string stops SimpleDraw's render pass, and is
+      // listed under wall colours, unless the wall is in front, where the drawing order
+      // does not read it; 0 and false do not stop it, and are other detail. A form
+      // core carries exactly (a hex, a name, `rgb()` and `hsl()` with no alpha, null,
+      // with spaces round them) is not listed as other SimpleDraw-only detail; one with
+      // an alpha, or drawn white because the app cannot read it, is. A half is a real
+      // half: three of the HSL forms have a channel that floating point puts just below
+      // it.
       id: 'colour/wall-forms',
       run (c) {
-        const forms: [string, Json, string | undefined, boolean][] = [
-          ['a six-digit hex', '#1A2B3C', '#1a2b3c', false],
-          ['a three-digit hex', '#F00', '#ff0000', false],
-          ['a name, in any case', 'Red', '#ff0000', false],
-          ['rgb of integers', 'rgb(255,0,0)', '#ff0000', false],
-          ['rgb with spaces round the commas', 'rgb( 0 , 128 , 255 )', '#0080ff', false],
-          ['rgba, alpha dropped', 'rgba(0,128,255,0.5)', '#0080ff', true],
-          ['rgb above 255', 'rgb(300,0,0)', '#ff0000', false],
-          ['rgb of percentages', 'rgb(10%,20%,30%)', '#1a334d', false],
-          ['rgb of percentages, a half rounded up', 'rgb(100%,0%,50%)', '#ff0080', false],
-          ['rgb above 100%', 'rgb(150%,0%,0%)', '#ff0000', false],
-          ['rgb split by spaces', 'rgb(255 0 0)', '#ffffff', true],
-          ['rgb of decimals', 'rgb(1.5,0,0)', '#ffffff', true],
-          ['rgb mixing units', 'rgb(10%,20,30)', '#ffffff', true],
-          ['rgb of two components', 'rgb(1,2)', '#ffffff', true],
-          ['hsl red', 'hsl(0,100%,50%)', '#ff0000', false],
-          ['hsl blue', 'hsl(240,100%,50%)', '#0000ff', false],
-          ['hsl dark green, a half rounded up', 'hsl(120,100%,25%)', '#008000', false],
-          ['hsl grey, a half rounded up', 'hsl(0,0%,50%)', '#808080', false],
-          ['hsl with a hue past 360', 'hsl(480,100%,50%)', '#00ff00', false],
-          ['hsl with a hue of three turns', 'hsl(1080,100%,50%)', '#ff0000', false],
-          ['hsl lighter than half, fully saturated', 'hsl(0,100%,70%)', '#ff6666', false],
-          ['hsl lighter than half, a channel rounded down', 'hsl(0,50%,75%)', '#df9f9f', false],
-          ['hsl darker than half, a channel rounded up', 'hsl(0,50%,25%)', '#602020', false],
-          ['hsl with a channel exactly a half, rounded up', 'hsl(30,100%,50%)', '#ff8000', false],
-          ['hsl darker than half, each channel exactly a half', 'hsl(0,50%,20%)', '#4d1a1a', false],
-          ['hsl lighter than half, two channels exactly a half', 'hsl(0,100%,95%)', '#ffe6e6', false],
-          ['hsla, alpha dropped', 'hsla(0,100%,50%,0.3)', '#ff0000', true],
-          ['hsl split by spaces', 'hsl(0 100% 50%)', '#ffffff', true],
-          ['hsl without percentages', 'hsl(0,100,50)', '#ffffff', true],
-          ['hex with an alpha', '#ff000080', '#ffffff', true],
-          ['short hex with an alpha', '#f008', '#ffffff', true],
-          ['a name that is no colour', 'notacolour', '#ffffff', true],
-          ['null', null, undefined, false],
-          ['a number', 255, '#ffffff', false]
+        const forms: [string, Json, string | undefined, 'none' | 'other' | 'colours', JsonObject?][] = [
+          ['a six-digit hex', '#1A2B3C', '#1a2b3c', 'none'],
+          ['a three-digit hex', '#F00', '#ff0000', 'none'],
+          ['a name, in any case', 'Red', '#ff0000', 'none'],
+          ['rgb of integers', 'rgb(255,0,0)', '#ff0000', 'none'],
+          ['rgb with spaces round the commas', 'rgb( 0 , 128 , 255 )', '#0080ff', 'none'],
+          ['rgba, alpha dropped', 'rgba(0,128,255,0.5)', '#0080ff', 'other'],
+          ['rgb above 255', 'rgb(300,0,0)', '#ff0000', 'none'],
+          ['rgb of percentages', 'rgb(10%,20%,30%)', '#1a334d', 'none'],
+          ['rgb of percentages, a half rounded up', 'rgb(100%,0%,50%)', '#ff0080', 'none'],
+          ['rgb above 100%', 'rgb(150%,0%,0%)', '#ff0000', 'none'],
+          ['rgb split by spaces', 'rgb(255 0 0)', '#ffffff', 'other'],
+          ['rgb of decimals', 'rgb(1.5,0,0)', '#ffffff', 'other'],
+          ['rgb mixing units', 'rgb(10%,20,30)', '#ffffff', 'other'],
+          ['rgb of two components', 'rgb(1,2)', '#ffffff', 'other'],
+          ['hsl red', 'hsl(0,100%,50%)', '#ff0000', 'none'],
+          ['hsl blue', 'hsl(240,100%,50%)', '#0000ff', 'none'],
+          ['hsl dark green, a half rounded up', 'hsl(120,100%,25%)', '#008000', 'none'],
+          ['hsl grey, a half rounded up', 'hsl(0,0%,50%)', '#808080', 'none'],
+          ['hsl with a hue past 360', 'hsl(480,100%,50%)', '#00ff00', 'none'],
+          ['hsl with a hue of three turns', 'hsl(1080,100%,50%)', '#ff0000', 'none'],
+          ['hsl lighter than half, fully saturated', 'hsl(0,100%,70%)', '#ff6666', 'none'],
+          ['hsl lighter than half, a channel rounded down', 'hsl(0,50%,75%)', '#df9f9f', 'none'],
+          ['hsl darker than half, a channel rounded up', 'hsl(0,50%,25%)', '#602020', 'none'],
+          ['hsl with a channel exactly a half, rounded up', 'hsl(30,100%,50%)', '#ff8000', 'none'],
+          ['hsl darker than half, each channel exactly a half', 'hsl(0,50%,20%)', '#4d1a1a', 'none'],
+          ['hsl lighter than half, two channels exactly a half', 'hsl(0,100%,95%)', '#ffe6e6', 'none'],
+          ['hsla, alpha dropped', 'hsla(0,100%,50%,0.3)', '#ff0000', 'other'],
+          ['hsl split by spaces', 'hsl(0 100% 50%)', '#ffffff', 'other'],
+          ['hsl without percentages', 'hsl(0,100,50)', '#ffffff', 'other'],
+          ['hex with an alpha', '#ff000080', '#ffffff', 'other'],
+          ['short hex with an alpha', '#f008', '#ffffff', 'other'],
+          ['a name that is no colour', 'notacolour', '#ffffff', 'other'],
+          ['null', null, undefined, 'none'],
+          ['a number', 255, '#ffffff', 'colours'],
+          ['rgb with a space after it', 'rgb(255,0,0) ', '#ff0000', 'none'],
+          ['rgb with a semicolon after it', 'rgb(255,0,0);', '#ff0000', 'none'],
+          ['rgb with spaces before it', '  rgb(255,0,0)', '#ff0000', 'none'],
+          ['rgb with a word after it', 'rgb(255,0,0) foo', '#ff0000', 'none'],
+          ['a name with a space before it', ' red', '#ff0000', 'none'],
+          ['a hex with a space after it', '#ff0000 ', '#ff0000', 'none'],
+          ['a name, then a semicolon and more with no colon', 'red; x', '#ff0000', 'other'],
+          ['a name, then a semicolon and a property', 'red; opacity: 0.5', '#ffffff', 'other'],
+          ['true', true, '#ffffff', 'colours'],
+          ['an empty list', [], '#ffffff', 'colours'],
+          ['an object', {}, '#ffffff', 'colours'],
+          ['a list of a name', ['red'], '#ffffff', 'colours'],
+          ['the number 0', 0, '#ffffff', 'other'],
+          ['false', false, '#ffffff', 'other'],
+          ['a number on a wall in front', 255, '#ffffff', 'other', { displayLayer: 'front' }],
+          ['true on a wall in front', true, '#ffffff', 'other', { displayLayer: 'front' }]
         ]
-        const lines = forms.map(([, color], i) => externalWall(`l-WfWall${String(i).padStart(4, '0')}`, `p-WfS${String(i).padStart(5, '0')}`, `p-WfE${String(i).padStart(5, '0')}`, { color }))
+        const lines = forms.map(([, color, , , extra], i) => externalWall(`l-WfWall${String(i).padStart(4, '0')}`, `p-WfS${String(i).padStart(5, '0')}`, `p-WfE${String(i).padStart(5, '0')}`, { color, ...extra }))
         const r = exporting(drawing({
           points: forms.flatMap((_, i) => [point(`p-WfS${String(i).padStart(5, '0')}`, 0, i * 2), point(`p-WfE${String(i).padStart(5, '0')}`, 3, i * 2)]),
           lines
@@ -659,16 +724,18 @@ export default function suite (): Case[] {
           const line = linesOf(back.simpledraw).find(l => l.id === `l-WfWall${String(i).padStart(4, '0')}`)
           check(line !== undefined && show(line.color ?? null) === show(stored), `${what}: comes back as ${show(line?.color)}, not ${show(stored)}`)
         })
-        const listed = r.report.sections[1].lines.filter(l => l.text.includes('number for its colour')).flatMap(l => l.ids ?? [])
-        check(show(listed) === show([`l-WfWall${String(forms.length - 1).padStart(4, '0')}`]), `walls listed for a number colour: ${show(listed)}`)
+        const listed = r.report.sections[1].lines.filter(l => l.text.includes('with a colour that is not text')).flatMap(l => l.ids ?? [])
         const other = r.report.sections[1].lines.filter(l => l.text.includes('other SimpleDraw-only detail')).flatMap(l => l.ids ?? [])
-        check(!other.includes(`l-WfWall${String(forms.length - 1).padStart(4, '0')}`), `the number colour is also under other detail: ${show(other)}`)
-        check(r.report.sections[1].lines.some(l => l.text === '1 wall with a number for its colour, drawn white by other tools; SimpleDraw may not draw it at all'), `the line: ${show(r.report.sections[1].lines.map(l => l.text))}`)
-        forms.forEach(([what, , , listedAsOther], i) => {
+        const n = forms.filter(f => f[3] === 'colours').length
+        check(r.report.sections[1].lines.some(l => l.text === `${n} walls with a colour that is not text, drawn white by other tools; SimpleDraw stops drawing at the first of them, and leaves out that wall and much of what comes after it`), `the line: ${show(r.report.sections[1].lines.map(l => l.text))}`)
+        forms.forEach(([what, , , where], i) => {
           const id = `l-WfWall${String(i).padStart(4, '0')}`
-          check(other.includes(id) === listedAsOther, `${what}: ${listedAsOther ? 'not ' : ''}listed as other SimpleDraw-only detail`)
+          check(other.includes(id) === (where === 'other'), `${what}: ${where === 'other' ? 'not ' : ''}listed as other SimpleDraw-only detail`)
+          check(listed.includes(id) === (where === 'colours'), `${what}: ${where === 'colours' ? 'not ' : ''}listed under wall colours`)
         })
-        c.count(forms.length)
+        const one = exporting(drawing({ points: [point('p-WfOneS0001', 0, 0), point('p-WfOneE0001', 3, 0)], lines: [externalWall('l-WfOne00001', 'p-WfOneS0001', 'p-WfOneE0001', { color: true })] }), 'one wall whose colour is true')
+        check(one.report.sections[1].lines.some(l => l.text === '1 wall with a colour that is not text, drawn white by other tools; SimpleDraw stops drawing there, and leaves out this wall and much of what comes after it'), `one: the line: ${show(one.report.sections[1].lines.map(l => l.text))}`)
+        c.count(forms.length + 1)
       }
     },
     {

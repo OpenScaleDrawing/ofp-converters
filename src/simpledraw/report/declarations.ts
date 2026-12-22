@@ -23,11 +23,11 @@ import { compassesDisagree, hasOwnLabel, hasOwnProportion } from '../sections/an
 import { electricalSymbol } from '../sections/electrical.ts'
 import { imageIdOf, isCropped, isFaded, isKnownFit } from '../sections/images.ts'
 import { SHAPE_TYPES, arcOf, gridInnerDashes, isFilled } from '../sections/shapes.ts'
-import { colourFunction, colourKey, ofpColour } from '../colour.ts'
+import { colourFunction, colourKey, ofpColour, styleStringColour } from '../colour.ts'
 import { roundAngle } from '../../util/round.ts'
 import { isElementArray } from '../load.ts'
 import { atNegativePosition, minLeaves, windowInset } from '../sections/openings.ts'
-import { widthOf } from '../sections/walls.ts'
+import { colourStopsDrawing, widthOf } from '../sections/walls.ts'
 import { gapTargets, itemFiguresShown } from '../sections/dimensions.ts'
 import { curveWidth, widthsDiffer } from '../sections/curves.ts'
 import { HOOD_MAX_BASE, PRIMARY_SLOT, UNIT_MIN_HEIGHT, chairsOf, drawnAtFixedHeight, drawnDifferently, isUnknownType, mayBeSlot, unitCoreHeight } from '../sections/items.ts'
@@ -157,8 +157,14 @@ function wallColourCarried (e: EntryFacts): boolean {
   if (e.path.length !== 1) return false
   const v = stored(e)
   if (v === null) return rebuiltAt(e) === undefined
-  const read = colourFunction(v)
-  return read !== undefined && !read.alpha && read.colour === colourKey(rebuiltAt(e))
+  if (typeof v !== 'string') return false
+  // As the style string reads it: spaces round it, a `;` after it with nothing more, or
+  // text after a functional form's `)`, are the same colour.
+  const { value, traced } = styleStringColour(v)
+  if (value === undefined || !traced) return false
+  const read = colourFunction(value)
+  if (read !== undefined) return !read.alpha && read.colour === colourKey(rebuiltAt(e))
+  return value !== v && ofpColour(value) !== undefined && colourKey(value) === colourKey(ofpColour(value)) && colourKey(value) === colourKey(rebuiltAt(e))
 }
 
 // Lengths within half a unit of core's last place (m). An item's `angle` is in

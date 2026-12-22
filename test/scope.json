@@ -329,6 +329,10 @@
   "colour/defaults-and-alpha": {
     "from": 6
   },
+  "colour/alpha-drawn-white": {
+    "from": 21,
+    "min": 9
+  },
   "colour/wall-forms": {
     "from": 6
   },

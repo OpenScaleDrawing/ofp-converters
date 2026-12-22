@@ -72,8 +72,8 @@ export const KEPT_KINDS: readonly ExportKind[] = [
   { key: 'scale bars', one: 'scale bar (SimpleDraw\'s ticks, labels and thickness)', many: 'scale bars (SimpleDraw\'s ticks, labels and thickness)' },
   {
     key: 'wall colours',
-    one: 'wall with a number for its colour, drawn white by other tools; SimpleDraw may not draw it at all',
-    many: 'walls with a number for their colour, drawn white by other tools; SimpleDraw may not draw them at all'
+    one: 'wall with a colour that is not text, drawn white by other tools; SimpleDraw stops drawing there, and leaves out this wall and much of what comes after it',
+    many: 'walls with a colour that is not text, drawn white by other tools; SimpleDraw stops drawing at the first of them, and leaves out that wall and much of what comes after it'
   },
   { key: 'wall corners', one: 'wall or line corner drawn differently', many: 'wall and line corners drawn differently' },
   { key: 'thick lines in 3D', one: 'plain line with width, which SimpleDraw raises in 3D', many: 'plain lines with width, which SimpleDraw raises in 3D' },

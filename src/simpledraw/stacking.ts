@@ -19,7 +19,7 @@ import { ANGLE_EPSILON, ARC_STEP, CURVE_FLATNESS, FILL_DEPTH, LENGTH_EPSILON, MI
 import { joinedWalls, type JoinedWall } from './sections/faces.ts'
 import { longestLine } from './sections/text.ts'
 import { wallColour, widthOf } from './sections/walls.ts'
-import { ofpColour } from './colour.ts'
+import { drawnColour } from './colour.ts'
 import { curveWidth, flattened } from './sections/curves.ts'
 import { ellipsePath, forwardShape, isArc, isFilled, isShape, shapeSize } from './sections/shapes.ts'
 import { isBackground } from './sections/images.ts'
@@ -239,13 +239,14 @@ function shapePieces (core: JsonObject): { pieces: Vec[][], outline: Vec[][] } {
 
 // ---- Colours, as SimpleDraw ranks them ------------------------------------------------
 
-// The red, green and blue of a stored hex colour; anything else, a colour name
-// included, ranks as black with no hue.
+// The red, green and blue of a stored hex colour of three or six digits; anything
+// else, a colour name and a hex colour with an alpha included, ranks as black with no
+// hue.
 function rgbOf (v: Json | undefined): [number, number, number] | undefined {
   if (typeof v !== 'string') return undefined
   const s = v.toLowerCase()
-  const six = /^#([0-9a-f]{6})([0-9a-f]{2})?$/.exec(s)
-  const three = /^#([0-9a-f]{3})([0-9a-f])?$/.exec(s)
+  const six = /^#([0-9a-f]{6})$/.exec(s)
+  const three = /^#([0-9a-f]{3})$/.exec(s)
   const hex = six !== null ? six[1] : three !== null ? [...three[1]].map(c => c + c).join('') : undefined
   if (hex === undefined) return undefined
   return [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16)) as [number, number, number]
@@ -312,7 +313,7 @@ export function drawnOf (sources: readonly DrawnSource[], walls: readonly Json[]
       const { points, closed } = strokePath(s.list === 'areas' ? { kind: 'polygon', outer: (s.core.polygon as JsonObject).outer } : s.core)
       const { dark, hue } = rank(sd.color)
       const size = sd.type === 'curve' ? curveWidth(sd) : widthOf(sd.outsideWidth) + widthOf(sd.insideWidth)
-      const line = { ...base, layer: sd.displayLayer === 'front' ? FRONT : BACK, size, dark, hue, colour: ofpColour(sd.color) ?? '#000000' }
+      const line = { ...base, layer: sd.displayLayer === 'front' ? FRONT : BACK, size, dark, hue, colour: drawnColour(sd.color) ?? '#000000' }
       const segments = points.map((p, k): [Vec, Vec] => [p, points[(k + 1) % points.length]]).slice(0, closed ? undefined : -1)
       if (size > 0) out.push({ ...line, pieces: strokePieces(points, closed, size) })
       else out.push({ ...line, pieces: segments.map(([p, q]) => [p, q]), hairlines: segments })

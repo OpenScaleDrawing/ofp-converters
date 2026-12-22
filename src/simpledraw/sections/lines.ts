@@ -13,11 +13,11 @@ import { ringIssues, validateElement } from '../../ofp/checks.ts'
 import { add, cross, distance, dot, leftOf, scale, sub, type Vec } from '../../util/geometry.ts'
 import { isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
 import { roundLength } from '../../util/round.ts'
-import { ofpColour } from '../colour.ts'
+import { drawnColour, ofpColour } from '../colour.ts'
 import { ANGLE_EPSILON, LENGTH_EPSILON, POINT_SHARING } from '../constants.ts'
 import { cut, staysSquare, type End, type Line, type LineTable } from './joins.ts'
 import { MAX_POLYGON_POINTS } from '../limits.ts'
-import { inFront, widthOf } from './walls.ts'
+import { inFront, wallColour, widthOf } from './walls.ts'
 
 // ---- Style, as a plain line or curve is drawn -------------------------------------
 
@@ -34,10 +34,11 @@ export const otherDashLength = (style: Json | undefined, dashScale: Json | undef
 const ending = (v: Json | undefined): boolean => v !== undefined && v !== 'none'
 
 // OFP's style for a line or curve of this whole width: no stroke for a colour OFP
-// cannot hold, no width for a hairline.
-export function strokeStyle (line: JsonObject, width: number): JsonObject | undefined {
+// cannot hold, no width for a hairline. A plain line with width (`asWall`) is drawn by
+// the shader that draws a wall's body, so its colour is read as a wall's.
+export function strokeStyle (line: JsonObject, width: number, asWall = false): JsonObject | undefined {
   const style: JsonObject = {}
-  const stroke = ofpColour(line.color)
+  const stroke = asWall && width > 0 ? wallColour(line) : drawnColour(line.color)
   if (stroke !== undefined) style.stroke = stroke
   if (width > 0) style.width = width
   if (dashOf(line.strokeStyle) !== 'solid') style.dash = dashOf(line.strokeStyle)
@@ -89,7 +90,7 @@ const outward = (l: Line, e: End): Vec => (e === 'start' ? l.dir! : scale(l.dir!
 function drawnStyle (line: JsonObject): string {
   const dash = dashOf(line.strokeStyle)
   return JSON.stringify([
-    line.color === undefined ? '#000000' : ofpColour(line.color) ?? [line.color],
+    line.color === undefined ? '#000000' : (widthOf(line.outsideWidth) + widthOf(line.insideWidth) > 0 ? wallColour(line) : drawnColour(line.color)) ?? [line.color],
     dash,
     dash === 'solid' ? DEFAULT_DASH_SCALE : line.dashScale ?? DEFAULT_DASH_SCALE,
     line.displayLayer === 'front'
@@ -244,7 +245,7 @@ function chainOf (members: Chain['members'], closed: boolean, points: Vec[], raw
   const line = raw.get(first.id)!
   const core: JsonObject = { id: first.id }
   if (typeof line.name === 'string') core.name = line.name
-  const style = strokeStyle(line, wholeWidth(first.left, first.right))
+  const style = strokeStyle(line, wholeWidth(first.left, first.right), true)
   if (style !== undefined) core.style = style
   const ring = points.map((p): Json => [p[0], p[1]])
   const polygon: JsonObject = { ...core, kind: 'polygon', outer: ring }

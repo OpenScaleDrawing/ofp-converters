@@ -708,6 +708,14 @@ whose ends are at the same place has no core form (OFP requires the ends to
 differ): it is kept whole in the file residue's `elements`, with the doors and
 windows on it and the points only it uses.
 
+**A wall's colour** reaches the app's shader through a style string, `color: <value>;`, so
+it is read as that string is: the text before the first `;`, trimmed, and of an `rgb()` or
+`hsl()` form what runs to its first `)`. Text after a `;` has not been traced: holding a
+`:`, which would start another property, it is taken as drawing white, and either way the
+value is listed. A colour that is not text, and is truthy, stops SimpleDraw's render pass
+where its drawing order reads it, so the wall and much after it are not drawn; such a wall
+is listed under wall colours, unless it is in front, where that key is not read.
+
 **Joins** (`sections/joins.ts`) are worked out from the file as the app loads it.
 SimpleDraw stores only shared point ids, and counts every line at a point, plain
 lines included, each once (a wall of no length whose ends name one point is one
@@ -811,6 +819,10 @@ when it closes on a ring OFP allows. A curve through the point does not count.
   it has three points or more, and points at one place are one.
 - **No core form.** A line of no length, and a door or window on a plain line (OFP's
   openings are in walls), are kept whole in the file residue.
+- **Colour.** A 2D colour is read as SimpleDraw draws it: a hex with an alpha draws white,
+  since its renderer reads only three or six hex digits and starts every 2D colour from
+  white. A plain line with width is drawn by the shader that draws a wall's body, so its
+  colour is read as a wall's ("Walls and joins"); a hairline's is not. A 3D colour drops the alpha.
 
 ## Curves
 
@@ -1291,9 +1303,10 @@ nearest line in its layer, and overlaps an outline it runs inside.
   or windows, which SimpleDraw gives no order among. The export's
   groups and the import's report use the same function, so a file the converter
   wrote reports nothing.
-- **Colours.** SimpleDraw ranks colours from their hex only: a colour name ranks as
-  black with no hue, though it draws in its colour. A wall colour that names nothing
-  ranks as black too, but draws white, so its core stroke is white.
+- **Colours.** SimpleDraw ranks colours from a hex of three or six digits only: a colour
+  name ranks as black with no hue, though it draws in its colour, and so does a hex with
+  an alpha, though it draws white. A wall colour that names nothing ranks as black too,
+  but draws white, so its core stroke is white.
 - **Exact ties** go to the later element, as the rebuild already assumes, except
   that a text tied with an item, or so little larger that SimpleDraw's depths differ by
   less than the fill lies behind the item, is in front of the item's fill. The same holds

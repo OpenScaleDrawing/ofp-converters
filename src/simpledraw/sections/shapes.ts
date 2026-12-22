@@ -11,7 +11,7 @@ import { ringIssues, validateElement } from '../../ofp/checks.ts'
 import { add, cross, distance, dot, leftOf, scale, sub, unit, type Vec } from '../../util/geometry.ts'
 import { isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
 import { cosDeg, cosRad, mod360, roundAngle, roundLength, sinDeg, sinRad } from '../../util/round.ts'
-import { ofpColour } from '../colour.ts'
+import { drawnColour, ofpColour } from '../colour.ts'
 import { ARC_STEP, CIRCLE_TOLERANCE, ELLIPSE_BAND_TOLERANCE, LENGTH_EPSILON, OUTLINE_LINE_WIDTH, SHAPE_FIT } from '../constants.ts'
 import { curveExtremes } from './curves.ts'
 import { attrsOf } from './items.ts'
@@ -90,7 +90,7 @@ const cells = (v: Json | undefined): number => (isNumber(v) ? Math.min(MOST_CELL
 function styleOf (o: OutlineStyle, fill?: string): JsonObject {
   const style: JsonObject = {}
   if (o.width > 0) {
-    const stroke = ofpColour(o.stroke)
+    const stroke = drawnColour(o.stroke)
     if (stroke !== undefined) style.stroke = stroke
     style.width = o.width
     if (o.dash !== 'solid') style.dash = o.dash
@@ -109,7 +109,7 @@ export function forwardShape (it: JsonObject): ShapeForm | undefined {
   const lineWidth = a.lineWidth === undefined ? OUTLINE_LINE_WIDTH : a.lineWidth
   if (!isNumber(lineWidth) || lineWidth < 0) return undefined
   const outline: OutlineStyle = { width: lineWidth, stroke: a.strokeColor, dash: dashOf(a.strokeStyle), dashScale: a.dashScale }
-  const fill = isFilled(it) ? ofpColour(a.fillColor ?? DEFAULT_FILL) : undefined
+  const fill = isFilled(it) ? drawnColour(a.fillColor ?? DEFAULT_FILL) : undefined
   const out: ShapeForm = { core: { id, ...(typeof it.name === 'string' ? { name: it.name } : {}) }, siblings: [], listed: [], undeclared: false }
   if (lineWidth === 0) out.listed.push('no outline')
   let otherDashes = lineWidth > 0 && otherDashLength(a.strokeStyle, a.dashScale)
