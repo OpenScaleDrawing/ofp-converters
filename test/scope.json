@@ -210,26 +210,6 @@
     "from": 20,
     "min": 4
   },
-  "bundle/part-first": {
-    "from": 21,
-    "min": 3
-  },
-  "bundle/part-no-account": {
-    "from": 21,
-    "min": 3
-  },
-  "bundle/part-pictures-only": {
-    "from": 21,
-    "min": 1
-  },
-  "bundle/part-edges": {
-    "from": 21,
-    "min": 9
-  },
-  "bundle/over-limit-says-which": {
-    "from": 20,
-    "min": 1
-  },
   "bundle/out-names-a-folder": {
     "from": 21,
     "min": 7
@@ -241,6 +221,26 @@
   "bundle/output-folder": {
     "from": 20,
     "min": 5
+  },
+  "bundle/over-limit-says-which": {
+    "from": 20,
+    "min": 1
+  },
+  "bundle/part-edges": {
+    "from": 21,
+    "min": 9
+  },
+  "bundle/part-first": {
+    "from": 21,
+    "min": 3
+  },
+  "bundle/part-no-account": {
+    "from": 21,
+    "min": 3
+  },
+  "bundle/part-pictures-only": {
+    "from": 21,
+    "min": 1
   },
   "bundle/picture-by-its-bytes": {
     "from": 21,
@@ -264,22 +264,22 @@
     "from": 20,
     "min": 7
   },
+  "bundle/which-drawings": {
+    "from": 20,
+    "min": 19
+  },
   "bundle/written-limit": {
     "from": 21,
     "min": 2
-  },
-  "bundle/written-limit-refusals": {
-    "from": 21,
-    "min": 12
   },
   "bundle/written-limit-honest": {
     "from": 21,
     "min": 110,
     "suite": "slow"
   },
-  "bundle/which-drawings": {
-    "from": 20,
-    "min": 19
+  "bundle/written-limit-refusals": {
+    "from": 21,
+    "min": 12
   },
   "cli/both-keys-read-as-ofp": {
     "from": 14
@@ -350,19 +350,19 @@
   "cli/zip-refused": {
     "from": 14
   },
-  "colour/defaults-and-alpha": {
-    "from": 6
-  },
   "colour/alpha-drawn-white": {
     "from": 21,
     "min": 9
   },
-  "colour/wall-forms": {
+  "colour/defaults-and-alpha": {
     "from": 6
   },
   "colour/lines-stop-drawing": {
     "from": 21,
     "min": 22
+  },
+  "colour/wall-forms": {
+    "from": 6
   },
   "control-a/sample-09": {
     "from": 7
@@ -441,12 +441,12 @@
     "from": 21,
     "min": 6
   },
+  "dimensions/joined-ends": {
+    "from": 11
+  },
   "dimensions/placed-elsewhere-listed": {
     "from": 21,
     "min": 27
-  },
-  "dimensions/joined-ends": {
-    "from": 11
   },
   "dimensions/plain-line-edits": {
     "from": 16,
@@ -504,10 +504,6 @@
     "from": 16,
     "min": 2
   },
-  "export/walls-at-one-point-scaling": {
-    "from": 20,
-    "min": 1
-  },
   "export/refuses/app-would-refuse": {
     "from": 4
   },
@@ -537,6 +533,10 @@
   },
   "export/too-large-once-written": {
     "from": 16,
+    "min": 1
+  },
+  "export/walls-at-one-point-scaling": {
+    "from": 20,
     "min": 1
   },
   "face-ends/empty-face-not-written": {
@@ -585,12 +585,12 @@
   "file-level/import/format-version": {
     "from": 4
   },
-  "file-level/import/header-entries": {
-    "from": 4
-  },
   "file-level/import/header-base": {
     "from": 21,
     "min": 8
+  },
+  "file-level/import/header-entries": {
+    "from": 4
   },
   "file-level/import/not-carried": {
     "from": 4
@@ -1714,15 +1714,15 @@
     "from": 1,
     "suite": "slow"
   },
+  "harness/gate-step/reason-with-no-loss": {
+    "from": 1,
+    "suite": "slow"
+  },
   "harness/gate-step/reasons-on-two-lines-of-work-keeps-both": {
     "from": 1,
     "suite": "slow"
   },
   "harness/gate-step/reasons-on-two-lines-of-work-takes-one-side": {
-    "from": 1,
-    "suite": "slow"
-  },
-  "harness/gate-step/reason-with-no-loss": {
     "from": 1,
     "suite": "slow"
   },
@@ -4048,12 +4048,12 @@
   "input/too-deep-refused": {
     "from": 15
   },
-  "items/default-heights": {
-    "from": 8
-  },
   "items/cabinet-with-no-unit-type": {
     "from": 21,
     "min": 6
+  },
+  "items/default-heights": {
+    "from": 8
   },
   "items/forward-rules": {
     "from": 8
@@ -4090,10 +4090,6 @@
     "from": 21,
     "min": 5
   },
-  "joins/partner-nearer-end": {
-    "from": 21,
-    "min": 4
-  },
   "joins/end-within-reach": {
     "from": 21,
     "min": 11
@@ -4104,6 +4100,10 @@
   },
   "joins/head-to-head-both-square": {
     "from": 6
+  },
+  "joins/partner-nearer-end": {
+    "from": 21,
+    "min": 4
   },
   "joins/plain-line-ends": {
     "from": 6
@@ -4296,13 +4296,13 @@
       "test/expected/drawn-geometry/texts.json"
     ]
   },
-  "oracle/tokens/area-and-perimeter": {
-    "from": 21,
-    "min": 95,
-    "files": [
-      "test/expected/tokens/area-and-perimeter.json",
-      "test/expected/tokens/area-and-perimeter-answer-105.json"
-    ]
+  "oracle/face-ends/every-track": {
+    "from": 15,
+    "min": 319
+  },
+  "oracle/face-ends/plan-geometry": {
+    "from": 15,
+    "min": 2
   },
   "oracle/tokens/answer-105": {
     "from": 21,
@@ -4311,13 +4311,13 @@
       "test/expected/tokens/area-and-perimeter-answer-105.json"
     ]
   },
-  "oracle/face-ends/every-track": {
-    "from": 15,
-    "min": 319
-  },
-  "oracle/face-ends/plan-geometry": {
-    "from": 15,
-    "min": 2
+  "oracle/tokens/area-and-perimeter": {
+    "from": 21,
+    "min": 95,
+    "files": [
+      "test/expected/tokens/area-and-perimeter.json",
+      "test/expected/tokens/area-and-perimeter-answer-105.json"
+    ]
   },
   "package/cut-and-changed": {
     "from": 20,
@@ -4385,20 +4385,20 @@
   "rebuild/corner-apart": {
     "from": 6
   },
-  "rebuild/ends-within-reach-unstated": {
-    "from": 21,
-    "min": 4
-  },
   "rebuild/ends-judged-as-written": {
     "from": 21,
     "min": 3
   },
-  "rebuild/joins-as-written": {
+  "rebuild/ends-within-reach-unstated": {
     "from": 21,
-    "min": 3
+    "min": 4
   },
   "rebuild/id-claims": {
     "from": 6
+  },
+  "rebuild/joins-as-written": {
+    "from": 21,
+    "min": 3
   },
   "rebuild/point-ids": {
     "from": 6
@@ -6318,10 +6318,6 @@
     "from": 18,
     "min": 4
   },
-  "shapes/grid-inner-widths": {
-    "from": 21,
-    "min": 8
-  },
   "shapes/filled-arc-size": {
     "from": 18,
     "min": 2
@@ -6329,6 +6325,10 @@
   "shapes/fits-from-other-tools": {
     "from": 18,
     "min": 4
+  },
+  "shapes/grid-inner-widths": {
+    "from": 21,
+    "min": 8
   },
   "shapes/group-edits": {
     "from": 18,
@@ -6369,16 +6369,16 @@
   "stacking/back-line-colours": {
     "from": 11
   },
-  "stacking/filled-arc-share": {
-    "from": 21,
-    "min": 8
-  },
   "stacking/door-swings": {
     "from": 11
   },
   "stacking/exact-tie-picture": {
     "from": 18,
     "min": 1
+  },
+  "stacking/filled-arc-share": {
+    "from": 21,
+    "min": 8
   },
   "stacking/forward-rules": {
     "from": 11
@@ -6392,10 +6392,6 @@
   },
   "stacking/same-colour-different-width": {
     "from": 11
-  },
-  "stacking/thick-line-colour-as-wall": {
-    "from": 21,
-    "min": 3
   },
   "stacking/shape-pairs-scaling": {
     "from": 18,
@@ -6413,6 +6409,10 @@
   "stacking/text-near-tie": {
     "from": 16,
     "min": 2
+  },
+  "stacking/thick-line-colour-as-wall": {
+    "from": 21,
+    "min": 3
   },
   "stairs/attached-stair-tie": {
     "from": 10
@@ -6605,12 +6605,12 @@
   "texts/room-name-size": {
     "from": 15
   },
-  "tokens/units/cm": {
-    "from": 9
-  },
   "tokens/area-and-perimeter": {
     "from": 21,
     "min": 31
+  },
+  "tokens/units/cm": {
+    "from": 9
   },
   "tokens/units/ft": {
     "from": 9
@@ -6792,6 +6792,10 @@
   "types/named-properties": {
     "from": 2
   },
+  "util/bounded/cut-text": {
+    "from": 21,
+    "min": 9
+  },
   "util/jcs/rfc8785-examples": {
     "from": 3,
     "min": 24
@@ -6807,10 +6811,6 @@
   },
   "util/round/shortest-decimal": {
     "from": 7
-  },
-  "util/bounded/cut-text": {
-    "from": 21,
-    "min": 9
   },
   "util/sha256-node-parity": {
     "from": 15
