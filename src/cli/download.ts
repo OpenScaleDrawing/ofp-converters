@@ -73,18 +73,27 @@ interface Drawings {
 export function drawingsIn (names: readonly string[]): Drawings {
   const folders = new Map<string, string[]>()
   const misplaced: string[] = []
+  // Folders listed by an entry of their own, and folders holding something deeper.
+  const listed = new Set<string>()
+  const deep = new Set<string>()
   for (const name of names) {
     if (!name.startsWith(DRAWINGS) || name === DRAWINGS) continue
     const [folder, file, ...deeper] = name.slice(DRAWINGS.length).split('/')
+    if (file === '' && deeper.length === 0) {
+      listed.add(folder)
+      continue
+    }
     if (file === undefined || deeper.length > 0) {
       if (/\.json$/i.test(name)) misplaced.push(name)
-      // A folder holding only what is deeper holds no drawing of its own.
+      deep.add(folder)
       continue
     }
     const files = folders.get(folder) ?? []
     folders.set(folder, files)
     if (/\.json$/i.test(file)) files.push(name)
   }
+  // A folder holding only what is deeper holds no drawing of its own; an empty one is named.
+  for (const folder of listed) if (!folders.has(folder) && !deep.has(folder)) folders.set(folder, [])
   const latest: { entry: string, folder: string }[] = []
   const older: string[] = []
   const noLatest: string[] = []

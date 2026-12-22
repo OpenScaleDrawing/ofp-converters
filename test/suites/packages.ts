@@ -537,6 +537,13 @@ export default function suite (s: SuiteContext): Case[] {
           check(show(one) === show({ latest: [], older: [], noLatest: [], misplaced: [deep] }), `${deep}: ${show(one)}`)
           c.count(1)
         }
+        // So also where the zip lists its folders as entries of their own, as Info-ZIP's
+        // `zip -r` does, before or after what is in them; an empty folder is still named.
+        for (const names of [[`${d}A/`, `${d}A/B/`, `${d}A/B/x.json`, `${d}C/`], [`${d}A/B/x.json`, `${d}A/B/`, `${d}A/`, `${d}C/`]]) {
+          const listed = drawingsIn(names)
+          check(show(listed) === show({ latest: [], older: [], noLatest: [`${d}C/`], misplaced: [`${d}A/B/x.json`] }), `${show(names)}: ${show(listed)}`)
+          c.count(1)
+        }
         // A latest version whose ending is in capitals is the latest, as its ending makes it
         // a drawing.
         const upper = drawingsIn([`${d}C (3)/C latest (v2).JSON`, `${d}C (3)/C latest (v1).json`])

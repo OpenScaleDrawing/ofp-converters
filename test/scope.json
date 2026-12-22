@@ -251,7 +251,7 @@
   },
   "bundle/which-drawings": {
     "from": 20,
-    "min": 17
+    "min": 19
   },
   "cli/both-keys-read-as-ofp": {
     "from": 14
