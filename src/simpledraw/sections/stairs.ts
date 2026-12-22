@@ -441,6 +441,8 @@ export interface RebuiltPart {
 
 const segWidth = (s: JsonObject, stair: JsonObject): number => (isNumber(s.width) ? s.width : stair.width as number)
 const isStraightLanding = (s: JsonObject): boolean => s.type === 'landing' && (s.turn === undefined || s.turn === 'none')
+// A turning landing or a winder (OFP §17.1).
+const isTurn = (s: JsonObject): boolean => s.type === 'winder' || (s.type === 'landing' && !isStraightLanding(s))
 
 // The length of a part that is a flight and the landing after it: the decimal
 // whose two segments, as the export writes them, are these exactly, else their sum.
@@ -492,7 +494,7 @@ export function stairParts (stair: JsonObject, tolerance = STAIR_PATTERN): Rebui
   // The bottom edge: as wide as the staircase, or, when the first segment is a turn,
   // as wide as the turn, as OFP draws it.
   const first = segments[0]
-  const w0 = first !== undefined && first.type === 'landing' && !isStraightLanding(first) ? segWidth(first, stair) : stair.width as number
+  const w0 = first !== undefined && isTurn(first) ? segWidth(first, stair) : stair.width as number
   let e: Edge = { m: stair.start as Vec, d: mod360(stair.direction as number), w: w0 }
   let below = 0
   for (let i = 0; i < segments.length; i++) {

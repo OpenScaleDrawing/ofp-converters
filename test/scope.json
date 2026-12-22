@@ -6275,6 +6275,10 @@
   "stairs/by-parts": {
     "from": 10
   },
+  "stairs/first-turn-entered-as-wide-as-the-turn": {
+    "from": 21,
+    "min": 13
+  },
   "stairs/flat-parts-by-footprint": {
     "from": 10
   },

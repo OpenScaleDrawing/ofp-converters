@@ -790,6 +790,39 @@ export default function suite (s: SuiteContext): Case[] {
       }
     })),
     {
+      // A turn that is a staircase's first segment is entered from a bottom edge as wide
+      // as the turn, centred on `start` (OFP §17.1), a winder as much as a turning
+      // landing. Worked by hand: a staircase 1 m wide from (0, 0) facing north, whose first
+      // segment turns left 90° and is 2 m wide, is entered from x −1 to 1; the turn is
+      // the 2 × 2 m square centred at (0, 1), and its exit edge faces west, centred at
+      // (−1, 1). A 1 m flight of 4 risers after it is a part centred 0.5 m further west.
+      id: 'stairs/first-turn-entered-as-wide-as-the-turn',
+      run (c) {
+        const stair = (first: JsonObject): JsonObject => ({
+          id: 's', start: [0, 0], direction: 0, width: 1, rise: 2.4,
+          segments: [first, { type: 'flight', risers: 4, length: 1, width: 2 }]
+        })
+        const box = (p: { centre: number[], w: number, l: number }): string => show([...p.centre.map(v => Math.round(v * 1e9) / 1e9), p.w, p.l].map(v => Object.is(v, -0) ? 0 : v))
+        const winder = stairParts(stair({ type: 'winder', turn: 'left', risers: 3, width: 2 }))
+        check(winder.length === 2, `a first winder of 2 m: ${winder.length} parts`)
+        check(box(winder[0]) === show([0, 1, 2, 2]) && winder[0].treads === 3, `a first winder of 2 m: its part is ${box(winder[0])}, ${winder[0].treads} treads, expected ${show([0, 1, 2, 2])}, 3 treads`)
+        check(box(winder[1]) === show([-1.5, 1, 2, 1]), `a first winder of 2 m: the flight after it is ${box(winder[1])}, expected ${show([-1.5, 1, 2, 1])}`)
+        c.count(1)
+        // The same turn as a winder and as a turning landing covers the same rectangle,
+        // and every later part lies in the same place, at 90° and at other angles, wider
+        // and narrower than the staircase.
+        for (const angle of [90, 60, 45, 30]) {
+          for (const width of [2, 1.5, 0.6]) {
+            const turn = { turn: 'right', angle, width }
+            const w = stairParts(stair({ type: 'winder', risers: 3, ...turn }))
+            const l = stairParts(stair({ type: 'landing', ...turn }))
+            check(show(w.map(box)) === show(l.map(box)), `a first turn of ${angle}°, ${width} m: as a winder ${show(w.map(box))}, as a landing ${show(l.map(box))}`)
+            c.count(1)
+          }
+        }
+      }
+    },
+    {
       // Straight on is by footprint: each corner of the part as SimpleDraw draws it
       // within 0.01 m of the same corner of the footprint the run gives it. A is 1 m
       // wide and 1.8 m long, from y -0.9 to 0.9. Each B below has its bottom edge
