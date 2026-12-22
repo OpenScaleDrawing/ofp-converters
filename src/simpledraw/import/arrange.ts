@@ -10,7 +10,7 @@
 import { isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
 import { add, cross, distance, dot, leftOf, scale, sub, unit, type Vec } from '../../util/geometry.ts'
 import { roundLength, roundTo } from '../../util/round.ts'
-import { ANGLE_EPSILON, JOIN_LIMIT, LENGTH_EPSILON, LEVEL_GAP, LEVEL_LABEL_SIZE, POINT_SHARING, T_TOLERANCE } from '../constants.ts'
+import { ANGLE_EPSILON, JOIN_LIMIT, LENGTH_EPSILON, LEVEL_GAP, LEVEL_LABEL_SIZE, NEAR_END, POINT_SHARING, T_TOLERANCE } from '../constants.ts'
 import { MAX_CANVAS } from '../load.ts'
 import { landedOfpElements } from '../landed.ts'
 import { Grid, tDistance, tReach, type THost } from '../sections/joins.ts'
@@ -408,9 +408,11 @@ const keepsDirection = (e: End, to: Vec, from: Vec, d: Vec): boolean => dot(sub(
 // end for end or shrink it to nothing, with both its ends' moves, is not made: at
 // a corner or a T-junction, that wall is listed as too short to join. Every corner is worked out
 // from the walls as read, and every T from the walls once the corners are joined,
-// before any move is made, so the result does not depend on the walls' order.
+// before any move is made, so the result does not depend on the walls' order. A corner
+// of two walls whose own residues both apply (`applies`), with ends closer than
+// NEAR_END, is SimpleDraw's own, which it mitres as it is: its ends stay.
 // Returns the wall ends at corners and T-junctions left unjoined as too short.
-function joinWalls (doc: JsonObject, lines: ArrangeLine[]): Set<string> {
+function joinWalls (doc: JsonObject, lines: ArrangeLine[], applies: (index: number) => boolean): Set<string> {
   const walls = listOf(doc, 'walls')
   const on = onWalls(doc)
   const first = new Map<string, { el: JsonObject, index: number }>()
@@ -478,7 +480,7 @@ function joinWalls (doc: JsonObject, lines: ArrangeLine[]): Set<string> {
     if (cornerEnds.get(key(a, ae)) !== 1 || cornerEnds.get(key(b, be)) !== 1) continue
     const p = endAt(a, ae)
     const q = endAt(b, be)
-    if (distance(p, q) <= POINT_SHARING) continue
+    if (distance(p, q) <= POINT_SHARING || (distance(p, q) < NEAR_END && applies(place.get(a)!) && applies(place.get(b)!))) continue
     const da = dirs.get(a)
     const db = dirs.get(b)
     if (da === undefined || db === undefined) continue
@@ -848,7 +850,7 @@ export function arrange (doc: JsonObject, mayFlip: (index: number) => boolean, a
 
   const unstated = stateCorners(doc, applies, capped, w => levelOf('walls', w))
   removeTwists(doc, mayFlip)
-  const tooShort = joinWalls(doc, lines)
+  const tooShort = joinWalls(doc, lines, applies)
   placeLabels(doc, (list, el) => chains?.has(el) !== true && shapeItem(list, el, '') !== undefined, lines, dropped, stairLabels)
   stairRises(doc, lines, levelOf)
   placeHosted(doc, lines)

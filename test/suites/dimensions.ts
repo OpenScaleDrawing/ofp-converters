@@ -90,7 +90,7 @@ const SAMPLE_29_DIMENSION: JsonObject = {
   id: 'l-zGSw2PT_qV.primary',
   of: { element: 'l-zGSw2PT_qV', edge: 'right' },
   offset: -0.2,
-  derived: { from: [-0.65, -0.05], to: [4, -0.05] }
+  derived: { from: [-0.75, -0.05], to: [4, -0.05] }
 }
 
 // The units of sample 29's first worktop run, as the whole-plan worked example lists them.
@@ -252,9 +252,11 @@ export default function suite (s: SuiteContext): Case[] {
     },
     {
       // l-zGSw2PT_qV's older measurement field gives one dimension of its right
-      // (inside) face, 0.2 m below it, between the ends the T-junctions give that
-      // face; its residue carries the track's fields; both its ends are Ts, so the
-      // report lists it.
+      // (inside) face, 0.2 m below it, between the ends OFP's joins give that face: the
+      // mitre with l-N0HK0jzgL0's end, 0 m away on another point, at x = -0.75, as
+      // SimpleDraw's own label of 4.85 m has it, and the T at its end, at the host's
+      // face; its residue carries the track's fields; its end is a T, which SimpleDraw
+      // measures to the wall's own end, so the report lists it.
       id: 'sample/29/primary-dimension',
       run (c) {
         const r = exporting(sample(c, s.root, '29'), 'sample 29')

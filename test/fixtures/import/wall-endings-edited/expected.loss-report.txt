@@ -10,7 +10,5 @@ Lost
       l-hostWall03
 
 Changed to fit SimpleDraw
-  1 wall or line end that meets another line, which SimpleDraw may cut or extend
-      l-stubOnWal3
   1 wall corner drawn square, because SimpleDraw keeps a cap or arrowhead on a wall's end
       l-headToHdB2

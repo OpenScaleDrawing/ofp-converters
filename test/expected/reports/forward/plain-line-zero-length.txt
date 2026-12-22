@@ -3,8 +3,6 @@ Lost
   Nothing.
 
 Kept in the file, but other tools won't show
-  3 wall and line corners drawn differently
-      l-neighbour1 l-neighbour2 l-neighbour4
   3 plain lines with width, which SimpleDraw raises in 3D
       l-neighbour1 l-neighbour2 l-neighbour4
   4 elements with other SimpleDraw-only detail

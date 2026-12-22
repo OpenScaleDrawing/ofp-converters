@@ -329,7 +329,9 @@ export default function suite (s: SuiteContext): Case[] {
     {
       // Of three lines at a point, drawn square, another tool deletes, moves or rewrites
       // one: SimpleDraw will cut the two left by each other. Each end it cuts is listed.
-      // Our own file, with all three or with two of its own, says nothing.
+      // A line left on a point of its own there is cut against the first line in the
+      // file with an end there, the line running the other way, so square and not
+      // listed. Our own file, with all three or with two of its own, says nothing.
       id: 'lines/left-at-a-point',
       run (c) {
         const at = [point('p-LeftPt000o', 0, 0), point('p-LeftPt000a', 3, 0), point('p-LeftPt000b', 0, 3), point('p-LeftPt000c', -3, 0)]
@@ -343,7 +345,7 @@ export default function suite (s: SuiteContext): Case[] {
         const cases: [string, JsonObject[], (o: JsonObject) => void, Record<string, string[]>][] = [
           ['a plain line deleted', [a, b, d], gone('shapes'), { 'line-end-met': [A, B] }],
           ['a plain line moved', [a, b, d], moved, { 'line-end-met': [A, B], 'changed-by-another-tool': [C] }],
-          ['its extension taken off', [a, b, d], o => { for (const s of listIn(o, 'shapes')) if (s.id === C) delete s.extensions }, { 'line-end-met': [A, B, C] }],
+          ['its extension taken off', [a, b, d], o => { for (const s of listIn(o, 'shapes')) if (s.id === C) delete s.extensions }, { 'line-end-met': [A, B] }],
           ['with two colours left', [a, { ...b, ...red }, d], gone('shapes'), { 'line-end-met': [A, B] }],
           ['with a wall and a line left', [asWall(a), b, d], gone('shapes'), { 'wall-end-line': [A], 'line-end-met': [B] }],
           ['with two walls left, a line deleted', [asWall(a), asWall(b), d], gone('shapes'), { 'corner-unstated': [B], 'twist-kept': [B] }],
@@ -409,18 +411,24 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
-      // A dimension of a face that meets a line of no length, whose way of joining nobody
-      // has said, is listed.
+      // A dimension of a face that meets a line of no length is not listed: SimpleDraw cuts
+      // the end square against it, as OFP draws it. One that meets a line of a type
+      // SimpleDraw does not know, whose way of joining nobody has said, is.
       id: 'dimensions/beside-no-length',
       run (c) {
-        const file = drawing({
-          points: [point('p-NoLenPt00a', 0, 0), point('p-NoLenPt00b', 3, 0), point('p-NoLenPt00c', 3, 0)],
-          lines: [plain('l-NoLenLine1', 'p-NoLenPt00a', 'p-NoLenPt00b', 0.05, 0.05, { showPrimaryLength: 'always', showTertiaryLength: 'always' }), plain('l-NoLenLine2', 'p-NoLenPt00b', 'p-NoLenPt00c', 0.05, 0.05)]
+        const file = (other: JsonObject): JsonObject => drawing({
+          points: [point('p-NoLenPt00a', 0, 0), point('p-NoLenPt00b', 3, 0), point('p-NoLenPt00c', 3, 0), point('p-NoLenPt00d', 5, 0)],
+          lines: [plain('l-NoLenLine1', 'p-NoLenPt00a', 'p-NoLenPt00b', 0.05, 0.05, { showPrimaryLength: 'always', showTertiaryLength: 'always' }), other]
         })
-        const r = exporting(file, 'beside a line of no length')
-        const ids = r.report.sections[1].lines[r.report.sections[1].keys?.indexOf('dimensions') ?? -1]?.ids
-        check(show(ids) === show(['l-NoLenLine1.primary']), `listed: ${show(ids)}`)
-        c.count(1)
+        for (const [what, other, want] of [
+          ['beside a line of no length', plain('l-NoLenLine2', 'p-NoLenPt00b', 'p-NoLenPt00c', 0.05, 0.05), undefined],
+          ['beside a line of an unknown type', { ...plain('l-NoLenLine2', 'p-NoLenPt00b', 'p-NoLenPt00d', 0.05, 0.05), lineType: 'fence' }, ['l-NoLenLine1.primary']]
+        ] as [string, JsonObject, string[] | undefined][]) {
+          const r = exporting(file(other), what)
+          const ids = r.report.sections[1].lines[r.report.sections[1].keys?.indexOf('dimensions') ?? -1]?.ids
+          check(show(ids) === show(want), `${what}: listed ${show(ids)}`)
+          c.count(1)
+        }
       }
     },
     {

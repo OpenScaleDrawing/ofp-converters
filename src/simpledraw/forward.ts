@@ -10,7 +10,8 @@ import { isJsonObject, type Json, type JsonObject } from '../util/json.ts'
 import { LENGTH_EPSILON } from './constants.ts'
 import { ELEMENT_ARRAYS, KNOT_REPAIR, type LoadView } from './load.ts'
 import { lineTracks, simpledrawKinds } from './kinds.ts'
-import { wallJoins } from './sections/joins.ts'
+import { lengthless, wallJoins, type Line } from './sections/joins.ts'
+
 import { freePoints } from './sections/points.ts'
 import { coreAttachment, forwardText } from './sections/text.ts'
 import { referenced, showsUnsettled, tokenContext } from './sections/tokens.ts'
@@ -29,6 +30,10 @@ import { joinedWalls } from './sections/faces.ts'
 import { corrections, disagreeing, drawnOf, outlinesOverFills, overlappingPairs, placesOf, type DrawnSource } from './stacking.ts'
 import { CATCH_ALL, LOST_KNOTS, LOST_UNDRAWN } from './report/kinds-export.ts'
 import { BEST_EFFORT_JOIN, BEST_EFFORT_JOIN_DIMENSION } from './report/kinds-best-effort.ts'
+
+// A partner with no core form whose join with an end is not known: not one of no length,
+// which SimpleDraw cuts the end square against.
+const isFormlessJoin = (l: Line | undefined): boolean => l !== undefined && l.formless && !lengthless(l)
 
 export interface Converted {
   list: 'walls' | 'labels' | 'openings' | 'items' | 'worktops' | 'stairs' | 'shapes' | 'dimensions' | 'images' | 'compasses' | 'scaleBars'
@@ -222,7 +227,7 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
       for (const k of strokeListed(l)) count(k, id)
       if (view.mode === 'floorplan' && (line.left > 0 || line.right > 0)) count('thick lines in 3D', id)
       if (joins.corners.has(id) || chains.corners.has(id)) count('wall corners', id)
-      const unsure = (['start', 'end'] as const).some(e => metEnds.has(`${id}:${e}`) || chains.notched.has(`${id}:${e}`) || joins.table.partner(line, e)?.line.formless === true)
+      const unsure = (['start', 'end'] as const).some(e => metEnds.has(`${id}:${e}`) || chains.notched.has(`${id}:${e}`) || isFormlessJoin(joins.table.partner(line, e)?.line))
       for (const d of forwardLineDimensions(l, joins.body(id)!, mctx, unsure)) {
         if (d.listed || !d.written) count('dimensions', d.core.id as string)
         if (!d.written) continue

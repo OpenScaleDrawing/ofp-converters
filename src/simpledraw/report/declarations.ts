@@ -462,12 +462,11 @@ export const DECLARATIONS: readonly Declaration[] = [
     (isPlainLine(e) && keyIs(e, 'outsideWidth', 'insideWidth') && isOffset(e.loaded)), notListed(SAME_ENCODING))),
   row('wall/editor', when(e => isWall(e) && keyIs(e, 'lineType', 'fixedDirection'), notListed(EDITOR))),
   row('wall/not-read', when(e => isWall(e) && keyIs(e, 'strokeStyle', 'dashScale'), notListed(NOT_READ))),
-  // A cap squares the wall's end, which core draws by stating no connection there.
-  // Whether the app draws any other ending on a wall is not known.
-  row('wall/endings', when(e => isWall(e) && keyIs(e, 'startEnding', 'endEnding', 'endingSize', 'endingAspect'), e =>
-    ['startEnding', 'endEnding'].every(k => [undefined, 'none', 'stub'].includes(attrOf(e.loaded, k) as string | undefined)) ? notListed(SAME_ENCODING) : undefined)),
+  // Any ending squares the wall's end, which core draws by stating no connection there;
+  // a wall draws no marker, and reads neither the ending's size nor its aspect.
+  row('wall/endings', when(e => isWall(e) && keyIs(e, 'startEnding', 'endEnding', 'endingSize', 'endingAspect'), notListed(SAME_ENCODING))),
   // A width of 0 written out, and a colour naming the rebuilt one in another form.
-  row('wall/colour-number', when(e => isWall(e) && keyIs(e, 'color') && typeof stored(e) === 'number', kind('wall colours')), 'wall colours'),
+  row('wall/colour-number', when(e => isWall(e) && keyIs(e, 'color') && e.path.length === 1 && colourStopsDrawing(e.loaded), kind('wall colours')), 'wall colours'),
   row('wall/same-value', when(e => isWall(e) && keyIs(e, 'outsideWidth', 'insideWidth', 'color'), e => (sameValue(e, { outsideWidth: 0, insideWidth: 0 }) || wallColourCarried(e) ? notListed(SAME_VALUE) : undefined))),
   row('line/line-type', when(e => isPlainLine(e) && keyIs(e, 'lineType'), e => (stored(e) === undefined && rebuiltAt(e) === 'line' ? notListed(SAME_VALUE) : undefined))),
   row('line/reversed', when(e => isPlainLine(e) && keyIs(e, 'start', 'end') && isReversed(e), notListed(SAME_ENCODING))),

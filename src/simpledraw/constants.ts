@@ -128,6 +128,9 @@ export const MITRE_FALLBACK_RATIO = 7.5
 // An unshared wall end abuts another wall's segment (a T) when it is within this
 // (m), plus that wall's width on the end's side, of the segment.
 export const T_TOLERANCE = 0.01
+// An end no other line shares is mitred with another line's start or end strictly
+// closer than this (m), as if the two shared a point, before any T is looked for.
+export const NEAR_END = 0.01
 // Two directions whose cross product is at most this are parallel; two whose dot
 // product is at most this are at right angles.
 export const ANGLE_EPSILON = 1e-9

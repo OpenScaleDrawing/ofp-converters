@@ -1,4 +1,20 @@
 {
+  "test/expected/core-values/29.json": {
+    "sha256": "3050e867e03b8d79cd27a157ba7f16d6b09e5c7b0d5ba4c6f157fd56d27b0ae7",
+    "mapping": [
+      "5.3",
+      "17"
+    ],
+    "reason": "SimpleDraw's maker says an end no other line shares is mitred with another line's end within 0.01 m before any T, so l-zGSw2PT_qV's start is a corner with l-N0HK0jzgL0's end, no longer a T on l-E23uHDfVhW, and its right face starts at the mitre, x = -0.75, where SimpleDraw's own 4.85 m label also starts it."
+  },
+  "test/expected/core-values/36.json": {
+    "sha256": "3050e867e03b8d79cd27a157ba7f16d6b09e5c7b0d5ba4c6f157fd56d27b0ae7",
+    "mapping": [
+      "5.3",
+      "17"
+    ],
+    "reason": "SimpleDraw's maker says an end no other line shares is mitred with another line's end within 0.01 m before any T, so l-zGSw2PT_qV's start is a corner with l-N0HK0jzgL0's end, no longer a T on l-E23uHDfVhW, and its right face starts at the mitre, x = -0.75, where SimpleDraw's own 4.85 m label also starts it."
+  },
   "test/expected/reports/23-measurements.txt": {
     "sha256": "783e224ea66e6c613c8d6a99474f441b0dca24c08283617d2f05b5557d899046",
     "mapping": [
@@ -13,6 +29,20 @@
     ],
     "reason": "The outline of the rectangle behind shows through the fill of the one of its size in front, as the picture shows, so it is listed. The first version said nothing of it."
   },
+  "test/expected/reports/29-gallery-small-ground-floor-plan.txt": {
+    "sha256": "8762ca1bdfcfe39e5192cd9e534620d1d3319fe7c77638c13b08be95a1e557e6",
+    "mapping": [
+      "5.3"
+    ],
+    "reason": "SimpleDraw's maker says an end no other line shares is mitred with the first other line's end within 0.01 m, before any T. l--TPOOenk7V's start is mitred with l-hG112xECXD's end, which that wall shares with l-9-_SObm6HJ, so OFP cannot state it and the wall is listed. The first version said nothing of it."
+  },
+  "test/expected/reports/36-old-format-v0-small-ground-floor-plan.txt": {
+    "sha256": "8762ca1bdfcfe39e5192cd9e534620d1d3319fe7c77638c13b08be95a1e557e6",
+    "mapping": [
+      "5.3"
+    ],
+    "reason": "SimpleDraw's maker says an end no other line shares is mitred with the first other line's end within 0.01 m, before any T. l--TPOOenk7V's start is mitred with l-hG112xECXD's end, which that wall shares with l-9-_SObm6HJ, so OFP cannot state it and the wall is listed. The first version said nothing of it."
+  },
   "test/expected/reports/forward/bow-tie-chain.txt": {
     "sha256": "4860a7d0d70b9c10912dfc38214105336b2089867944cf14347abb8fdd0e4ddf",
     "mapping": [
@@ -26,6 +56,30 @@
       "17"
     ],
     "reason": "A length shown at edges, here by the older field, is listed under dimensions until SimpleDraw's maker says where edges puts a length; the export writes it at the track's offset. The first version said nothing of it."
+  },
+  "test/expected/reports/forward/plain-line-zero-length.txt": {
+    "sha256": "aaaa58b5066536a15f32ca9786c5d0b4f8ec101292bc0c552a0524bc4d224483",
+    "mapping": [
+      "5.2",
+      "5.3"
+    ],
+    "reason": "SimpleDraw's maker says a line meeting a line of no length is cut square there, as OFP draws it, so its neighbours are no longer listed."
+  },
+  "test/expected/reports/forward/wall-endings.txt": {
+    "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+    "mapping": [
+      "5.1",
+      "5.3"
+    ],
+    "reason": "SimpleDraw's maker says a wall end with any ending is square at its own end, on another line's body too, and that a wall draws no marker for any ending, so neither the wall on a body, its dimension, nor the arrowhead wall is listed."
+  },
+  "test/expected/reports/forward/zero-length-wall-shared-end.txt": {
+    "sha256": "649e510bc6f97c421a28c4e7289fba473b241da083922550a255685c211092ef",
+    "mapping": [
+      "5.2",
+      "5.3"
+    ],
+    "reason": "SimpleDraw's maker says a line meeting a line of no length is cut square there, as OFP draws it, so its neighbours are no longer listed."
   },
   "test/fixtures/import/annotations-foreign/expected.json": {
     "sha256": "4b032f7273680405cdba2e90e5797443e8366c9bc1f2dadbd07d17b38a37061a",
@@ -404,6 +458,22 @@
     ],
     "reason": "A drawing made from OFP now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
+  "test/fixtures/import/free-dimensions-and-polylines/expected.loss-report.txt": {
+    "sha256": "30ed84b5e8c5b03c5ad8ca46ef150361a8d364593439302087196916ca40b04d",
+    "mapping": [
+      "5.3",
+      "17"
+    ],
+    "reason": "SimpleDraw's maker says a plain line's end on a body at a right angle is square at its own point, as OFP draws it, so into-wall is no longer listed; and a new drawing's minimum display value is 0.05 m, so the 0.08 m dim-short is no longer too short to show."
+  },
+  "test/fixtures/import/free-dimensions-and-polylines/oracle.json": {
+    "sha256": "8ba3794864f0e9dd2078c8acca71f79b40454dd27f1d1ea193b5d3747f0f9c09",
+    "mapping": [
+      "5.3",
+      "17"
+    ],
+    "reason": "SimpleDraw's maker says a plain line's end on a body at a right angle is square at its own point, as OFP draws it, so into-wall is no longer listed; and a new drawing's minimum display value is 0.05 m, so the 0.08 m dim-short is no longer too short to show."
+  },
   "test/fixtures/import/images-foreign/expected.json": {
     "sha256": "91edfb05ac278f02afb1bf8629e90cb72122715858541ae06fef485e14a49e92",
     "mapping": [
@@ -459,6 +529,20 @@
       "17"
     ],
     "reason": "A drawing made from OFP now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+  },
+  "test/fixtures/import/llm-cc-beverley-hills-8-61/expected.loss-report.txt": {
+    "sha256": "4da02708a852feffc5af25c7b55c1a0ec3e0bee774ff3b23911ea66d071aa8bf",
+    "mapping": [
+      "5.3"
+    ],
+    "reason": "SimpleDraw's maker says an end no other line shares is mitred with the first other line's end within 0.01 m. A wall end here is on a point of its own beside two walls' shared point, and is mitred with the first of them, which the file does not state, so it is listed."
+  },
+  "test/fixtures/import/llm-cc-beverley-hills-8-61/oracle.json": {
+    "sha256": "98e7b7f3b1d02916a6e19cec86d776b03b5ac675157f46dfae3b45c7621e4711",
+    "mapping": [
+      "5.3"
+    ],
+    "reason": "SimpleDraw's maker says an end no other line shares is mitred with the first other line's end within 0.01 m. A wall end here is on a point of its own beside two walls' shared point, and is mitred with the first of them, which the file does not state, so it is listed."
   },
   "test/fixtures/import/llm-cc-tva-rum-och-kok-1970/expected.json": {
     "sha256": "aaa5cd94a925426313eca65cd91ac0c6ec26d7022eaf1d60045e13e728e6d4cf",
@@ -1198,6 +1282,20 @@
       "17"
     ],
     "reason": "A drawing made from OFP now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+  },
+  "test/fixtures/import/wall-endings-edited/expected.loss-report.txt": {
+    "sha256": "3482e4948125cd23ac75b19c2bd48a1eb1b8660937fc496a7a9b317f1e09be27",
+    "mapping": [
+      "5.3"
+    ],
+    "reason": "SimpleDraw's maker says a wall end with an ending is square at its own end on another wall's body too, as OFP draws it, so l-stubOnWal3 is no longer listed."
+  },
+  "test/fixtures/import/wall-endings-edited/oracle.json": {
+    "sha256": "12fe52580e2037576a2621d082f0eff5a83dbbcf69f49294be61b15f4ef8d6ca",
+    "mapping": [
+      "5.3"
+    ],
+    "reason": "SimpleDraw's maker says a wall end with an ending is square at its own end on another wall's body too, as OFP draws it, so l-stubOnWal3 is no longer listed."
   },
   "test/fixtures/import/we7/expected.json": {
     "sha256": "1e38610dc80dcaeda3aeb8c1126134d1f2ec7222a8b9e32e1bc64b9bce29a0de",

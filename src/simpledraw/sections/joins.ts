@@ -12,22 +12,26 @@
 //   back to a square end when the corner offset is too long), when there is none.
 //   Reported when the walls run head to head or tail to tail (SimpleDraw pairs
 //   faces by name, and draws a notch) or when only one end is cut square;
-// - a wall and a line of no length: no connection, the wall's end reported;
+// - a wall and a line of no length: no connection; SimpleDraw cuts the wall's end square,
+//   as OFP draws it (a line of an unknown type: the wall's end reported);
 // - a wall and a plain line: no connection (OFP joins walls only), each reported where
 //   SimpleDraw's end of it is not square;
 // - two plain lines: a chain (lines.ts).
 // An end with a cap or arrowhead is square, and so is its neighbour's at that point.
 // At a point three or more lines share, no connection: SimpleDraw cuts every end
-// square, as OFP draws free ends. A wall end no other line shares is, in order: a
-// T on the nearest wall whose segment's interior it lies within SimpleDraw's T
-// tolerance of, unless the two are parallel (against a plain line with width,
-// SimpleDraw's T is reported and nothing is written); else a corner with the one
-// other unshared wall end at the same place, which SimpleDraw's pictures show cut as
-// a shared point's two ends are: reported when the walls run head to head or tail to
-// tail, and at any angle but a right one, where few pictures show the cut (several
-// such ends at one place are all reported, and none is joined); else free. A wall end
-// with a cap or arrowhead joins nothing, and is reported where it lies on another
-// line's body, since which of the two decides there is not known.
+// square, as OFP draws free ends. An end no other line shares, of a wall or of a plain
+// line with width, is, in order:
+// - with a cap or arrowhead: square, joining nothing, as OFP's free end is;
+// - mitred, as if the two shared a point, with the first end of another line, in the
+//   file's order, strictly within NEAR_END of it, of any type, shared or not. Two walls'
+//   ends that are each other's first, neither shared, are a corner: reported as a
+//   shared point's corner is, and at any angle but a right one. Any other match has no
+//   OFP form, and the end is reported where SimpleDraw's cut is not square;
+// - a T on the nearest wall whose segment's interior it lies within SimpleDraw's T
+//   tolerance of, unless the two are parallel. SimpleDraw only turns the end's cut
+//   parallel to that line, about its own point, so on a plain line with width it is
+//   reported at any angle but a right one, and nothing is written;
+// - else free.
 //
 // An end no other line shares can also meet a plain line, or be one's: such ends are
 // `met`, for the export's report and the import's. No OFP connection holds them.
@@ -37,7 +41,7 @@
 
 import { isJsonObject, type JsonObject } from '../../util/json.ts'
 import { add, cross, distance, dot, leftOf, scale, sub, unit, type Vec } from '../../util/geometry.ts'
-import { ANGLE_EPSILON, LENGTH_EPSILON, MITRE_FALLBACK_RATIO, POINT_SHARING, T_TOLERANCE } from '../constants.ts'
+import { ANGLE_EPSILON, LENGTH_EPSILON, MITRE_FALLBACK_RATIO, NEAR_END, POINT_SHARING, T_TOLERANCE } from '../constants.ts'
 import { coordsOf, isPlainLine, isWallLine, isZeroLength, pointsById, widthOf } from './walls.ts'
 
 export type End = 'start' | 'end'
@@ -91,9 +95,9 @@ export interface Joins {
   // A wall or plain line as SimpleDraw draws it, by id: its reference ends and widths,
   // and its body's four corners (start left, end left, end right, start right), each end
   // cut square or mitred to the one other line sharing its point. Undefined for a
-  // formless line. With `apart`, an end at a corner of two
-  // ends that share no point is cut as a shared point's is, which is how SimpleDraw's
-  // pictures show it; without it, such an end is square.
+  // formless line. With `apart`, an unshared end is also cut
+  // against the end within NEAR_END that SimpleDraw mitres it with, as a shared point's
+  // is; without it, such an end is square.
   body: (id: string, options?: { apart?: boolean }) => WallBody | undefined
 }
 
@@ -189,6 +193,11 @@ function linesOf (file: JsonObject): Line[] {
 }
 
 const parallel = (a: Vec, b: Vec): boolean => Math.abs(cross(a, b)) <= ANGLE_EPSILON
+const square = (a: Vec, b: Vec): boolean => Math.abs(dot(a, b)) <= ANGLE_EPSILON
+
+// A line of no length, which runs in no direction: SimpleDraw cuts an end it meets
+// square. Not a line of a type it does not know, whose joins are not known.
+export const lengthless = (l: Line): boolean => l.formless && (l.pointId.start === l.pointId.end || isZeroLength(l.start, l.end))
 
 // How SimpleDraw cuts end `we` of line `w` against the one other line `n` at that
 // point, whose end there is `ne`: each side with width has its face extended or
@@ -325,7 +334,7 @@ export function wallJoins (file: JsonObject): Joins {
 
   // Ends shared with exactly one other line, and ends no other line shares.
   const pairs = new Set<string>()
-  // The other end of each corner of two ends that share no point, by `<wall id>:<end>`.
+  // The end each unshared end is mitred with, by `<line id>:<end>`.
   const apart = new Map<string, { line: Line, end: End }>()
   const unshared: { w: Line, e: End }[] = []
   for (const w of walls) {
@@ -336,7 +345,7 @@ export function wallJoins (file: JsonObject): Joins {
       if (count !== 2) continue
       const other = here.find(x => x.line !== w)!
       const n = other.line
-      if (n.formless) { otherwise(w, e); continue }
+      if (n.formless) { if (!lengthless(n)) otherwise(w, e); continue }
       if (!n.wall) {
         if (!staysSquare(w, e, n, other.end)) otherwise(w, e)
         continue
@@ -358,19 +367,46 @@ export function wallJoins (file: JsonObject): Joins {
     for (const e of ENDS) {
       const other = partner(l, e)
       if (other === undefined) continue
-      if (other.line.formless ? hasWidth(l) : other.line.wall && !staysSquare(l, e, other.line, other.end)) otherwise(l, e)
+      if (other.line.formless ? hasWidth(l) && !lengthless(other.line) : other.line.wall && !staysSquare(l, e, other.line, other.end)) otherwise(l, e)
     }
   }
 
-  // Unshared ends: a T first. Each wall, and each plain line with width, is found
-  // from the cells its segment's box covers, widened by its wider side and the T
-  // tolerance.
+  // Every line's ends, so that an unshared end finds the first within NEAR_END, in the
+  // file's order of lines, a line's start before its end.
+  const allEnds = new Grid<{ l: Line, e: End }>()
+  for (const l of lines) for (const e of ENDS) { const q = at(l, e); allEnds.add({ l, e }, q[0], q[1], q[0], q[1]) }
+  const nearEnd = (l: Line, e: End): { line: Line, end: End } | undefined => {
+    const p = at(l, e)
+    const o = allEnds.near(p, true).find(o => o.l !== l && (at(o.l, o.e)[0] - p[0]) ** 2 + (at(o.l, o.e)[1] - p[1]) ** 2 < NEAR_END ** 2)
+    return o === undefined ? undefined : { line: o.l, end: o.e }
+  }
+  // An end mitred with another line's end, where OFP has no form for it: listed where
+  // SimpleDraw's cut is not square.
+  const mitredApart = (l: Line, e: End, m: { line: Line, end: End }): void => {
+    if (m.line.formless ? lengthless(m.line) : staysSquare(l, e, m.line, m.end)) return
+    otherwise(l, e)
+    met.push({ line: l, end: e, why: 'end', by: [m.line] })
+  }
+
+  // Each wall and plain line with width, found from the cells its segment's box covers,
+  // widened by its wider side and the T tolerance, for the T.
   const wallGrid = new Grid<Line>()
   for (const h of walls) wallGrid.add(h, ...tReach(h))
   const lineGrid = new Grid<Line>()
   for (const h of lines) if (!h.wall && hasWidth(h)) lineGrid.add(h, ...tReach(h))
-  const taken = new Set<string>()
+
+  // Unshared wall ends: an ending, then an end within NEAR_END, then a T.
+  const nearOf = new Map<string, { line: Line, end: End }>()
+  const matched: { w: Line, e: End, m: { line: Line, end: End } }[] = []
   for (const { w, e } of unshared) {
+    if (w.ending[e]) continue
+    const m = nearEnd(w, e)
+    if (m !== undefined) {
+      nearOf.set(`${w.id}:${e}`, m)
+      matched.push({ w, e, m })
+      apart.set(`${w.id}:${e}`, m)
+      continue
+    }
     const p = at(w, e)
     const within = (h: Line): number | undefined => (h === w ? undefined : onBody(p, w, h))
     let host: Line | undefined
@@ -379,84 +415,59 @@ export function wallJoins (file: JsonObject): Joins {
       const d = within(h)
       if (d !== undefined && Math.abs(d) < best) { best = Math.abs(d); host = h }
     }
-    const onLines = lineGrid.near(p).filter(h => within(h) !== undefined)
-    if (w.ending[e]) {
-      taken.add(`${w.id}:${e}`)
-      if (host === undefined && onLines.length === 0) continue
-      otherwise(w, e)
-      met.push({ line: w, end: e, why: 'body', by: [...(host === undefined ? [] : [host]), ...onLines] })
-      continue
-    }
     if (host !== undefined) {
       state(w, { at: e, to: host.id })
-      taken.add(`${w.id}:${e}`)
       continue
     }
-    if (onLines.length > 0) {
+    const angled = lineGrid.near(p).filter(h => within(h) !== undefined && !square(w.dir!, h.dir!))
+    if (angled.length > 0) {
       otherwise(w, e)
-      met.push({ line: w, end: e, why: 'body', by: onLines })
-      taken.add(`${w.id}:${e}`)
+      met.push({ line: w, end: e, why: 'body', by: angled })
     }
   }
-
-  // Then two unshared ends at the same place: a corner when each is the only
-  // other such end, not parallel to it, that the other can pair with. Where an
-  // end could pair with more than one, which SimpleDraw draws is not known: every
-  // end there is reported, and none is joined.
-  const ends = lines.flatMap(l => (l.wall ? ENDS.filter(e => shared(l, e) === 1 && !l.ending[e]).map(e => ({ l, e })) : []))
-  const endGrid = new Grid<{ l: Line, e: End }>()
-  for (const o of ends) { const q = at(o.l, o.e); endGrid.add(o, q[0], q[1], q[0], q[1]) }
-  const free = (o: { l: Line, e: End }): boolean => !taken.has(`${o.l.id}:${o.e}`)
-  const partners = (w: Line, e: End): { l: Line, e: End }[] => endGrid.near(at(w, e), true).filter(o => o.l !== w && free(o) && distance(at(o.l, o.e), at(w, e)) <= POINT_SHARING &&
-    (o.l.formless || !parallel(w.dir!, o.l.dir!)))
-  for (const { w, e } of unshared) {
-    if (taken.has(`${w.id}:${e}`)) continue
-    const others = partners(w, e)
-    if (others.length === 0) continue
-    const o = others[0]
-    if (others.length > 1 || o.l.formless || partners(o.l, o.e).length > 1) { otherwise(w, e); continue }
-    const key = [`${w.id}:${e}`, `${o.l.id}:${o.e}`].sort().join('|')
+  // Two walls' ends that are each other's first match make a corner, cut as a shared
+  // point's: none where SimpleDraw squares both, reported where it squares one, where
+  // the walls run head to head or tail to tail, and at any angle but a right one.
+  for (const { w, e, m } of matched) {
+    const { line: n, end: ne } = m
+    const back = nearOf.get(`${n.id}:${ne}`)
+    if (!(n.wall && back?.line === w && back.end === e)) { mitredApart(w, e, m); continue }
+    if (parallel(w.dir!, n.dir!)) continue
+    const key = [`${w.id}:${e}`, `${n.id}:${ne}`].sort().join('|')
     if (pairs.has(key)) continue
     pairs.add(key)
-    corner(w, e, o.l, o.e)
-    apart.set(`${w.id}:${e}`, { line: o.l, end: o.e })
-    apart.set(`${o.l.id}:${o.e}`, { line: w, end: e })
-    if (e === o.e || Math.abs(dot(w.dir!, o.l.dir!)) > ANGLE_EPSILON) { corners.add(w.id); corners.add(o.l.id) }
+    const sw = cut(w, e, n, ne).square
+    const sn = cut(n, ne, w, e).square
+    if (sw && sn) continue
+    corner(w, e, n, ne)
+    if (e === ne || sw !== sn || !square(w.dir!, n.dir!)) { corners.add(w.id); corners.add(n.id) }
+    if (e === ne || sw) unlike.add(`${w.id}:${e}`)
+    if (e === ne || sn) unlike.add(`${n.id}:${ne}`)
   }
 
-  // An unshared end of a plain line with width, on or beside a line's body: drawn to
-  // its own end inside the body of a plain line; what SimpleDraw does short of one, or
-  // in or beside a wall, is not known.
+  // An unshared end of a plain line with width: mitred with the first end within
+  // NEAR_END; else, on or beside a line's body, its cut turned parallel to that line about
+  // its own point. That is square at a right angle, and inside a plain line's body it is
+  // hidden; anything else is reported.
   const inside = (off: number, h: Line): boolean => Math.abs(off) <= (off >= 0 ? h.left : h.right) + LENGTH_EPSILON
   for (const l of plain) {
     if (!hasWidth(l)) continue
     for (const e of ENDS) {
-      if (shared(l, e) !== 1) continue
+      if (shared(l, e) !== 1 || l.ending[e]) continue
+      const m = nearEnd(l, e)
+      if (m !== undefined) {
+        apart.set(`${l.id}:${e}`, m)
+        mitredApart(l, e, m)
+        continue
+      }
       const p = at(l, e)
       const by = [...wallGrid.near(p), ...lineGrid.near(p)].filter(h => {
         const off = h === l ? undefined : onBody(p, l, h)
-        return off !== undefined && (h.wall || !inside(off, h))
+        return off !== undefined && !square(l.dir!, h.dir!) && (h.wall || !inside(off, h))
       })
       if (by.length === 0) continue
       otherwise(l, e)
       met.push({ line: l, end: e, why: 'body', by })
-    }
-  }
-
-  // An unshared end at the place of another line's end, on another point, the two not
-  // both walls: SimpleDraw is taken to cut it as it would on a shared point.
-  const allEnds = new Grid<{ l: Line, e: End }>()
-  for (const l of lines) for (const e of ENDS) { const q = at(l, e); allEnds.add({ l, e }, q[0], q[1], q[0], q[1]) }
-  for (const l of [...walls, ...plain]) {
-    if (!hasWidth(l)) continue
-    for (const e of ENDS) {
-      if (shared(l, e) !== 1 || l.ending[e]) continue
-      const there = allEnds.near(at(l, e), true).filter(o => o.l !== l && distance(at(o.l, o.e), at(l, e)) <= POINT_SHARING)
-      if (l.wall && there.every(o => o.l.wall)) continue
-      const by = there.filter(o => o.l.formless || !staysSquare(l, e, o.l, o.e)).map(o => o.l)
-      if (by.length === 0) continue
-      otherwise(l, e)
-      met.push({ line: l, end: e, why: 'end', by: [...new Set(by)] })
     }
   }
 

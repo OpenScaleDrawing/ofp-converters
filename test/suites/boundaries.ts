@@ -61,7 +61,8 @@ export default function suite (): Case[] {
     {
       // A wall whose two ends name one point counts once among the lines there
       // (FR answer 4 counts lines, not ends): the wall that ends at that point meets
-      // a wall of no length, so it gets no connection and its end is reported.
+      // a wall of no length, so it gets no connection. SimpleDraw cuts its end square,
+      // a line of no length running in no direction, as OFP draws it: nothing listed.
       id: 'joins/zero-length-both-ends',
       run (c) {
         const r = exporting(drawing({
@@ -70,17 +71,17 @@ export default function suite (): Case[] {
             { id: 'l-ZbZero0001', type: 'line', start: 'p-ZbShared01', end: 'p-ZbShared01', draft: false, lineType: 'internalWall', outsideWidth: 0.05, insideWidth: 0.05 }]
         }), 'a wall ending where a wall of no length names one point twice')
         check(walls(r.ofp).length === 1 && connections(walls(r.ofp)[0]).length === 0, `walls: ${show(walls(r.ofp))}`)
-        check(show(corners(r)) === show(['l-ZbWall0001']), `wall corners counted ${show(corners(r))}`)
+        check(show(corners(r)) === show([]), `wall corners counted ${show(corners(r))}`)
         // The same wall of no length, with the wall's end unshared at the same place:
-        // each of the two ends of no length is a line's only end at its point, so the
-        // wall's end could pair with either, and is reported.
+        // the wall's end is mitred with the first end there, of no length, so it is
+        // square, and nothing is listed either.
         const apart = exporting(drawing({
           points: [point('p-ZbStart001', -3, 0), point('p-ZbEnd00001', 0, 0), point('p-ZbShared01', 0, 0)],
           lines: [externalWall('l-ZbWall0001', 'p-ZbStart001', 'p-ZbEnd00001'),
             { id: 'l-ZbZero0001', type: 'line', start: 'p-ZbShared01', end: 'p-ZbShared01', draft: false, lineType: 'internalWall', outsideWidth: 0.05, insideWidth: 0.05 }]
         }), 'an unshared wall end where a wall of no length names one point twice')
         check(walls(apart.ofp).length === 1 && connections(walls(apart.ofp)[0]).length === 0, `unshared: walls ${show(walls(apart.ofp))}`)
-        check(show(corners(apart)) === show(['l-ZbWall0001']), `unshared: wall corners counted ${show(corners(apart))}`)
+        check(show(corners(apart)) === show([]), `unshared: wall corners counted ${show(corners(apart))}`)
         c.count(2)
       }
     },
@@ -310,19 +311,146 @@ export default function suite (): Case[] {
       }
     },
     {
-      // Two unshared wall ends join when they are within 1e-6 m (POINT_SHARING):
-      // 1e-6 m apart, a corner; 2e-6 m apart, no connection.
+      // Two unshared wall ends join when they are strictly within 0.01 m (NEAR_END),
+      // as SimpleDraw mitres them: 1e-6 m and 0.0099 m apart, a corner; 0.01 m and
+      // 0.0101 m apart, no connection. The corner at a right angle, head to tail, lists
+      // nothing.
       id: 'tolerance/ends-meet',
       run (c) {
         const apart = (gap: number): ExportResult => exporting(drawing({
           points: [point('p-EmStartA01', -4, 0), point('p-EmEndA0001', 0, 0), point('p-EmStartB01', gap, 0), point('p-EmEndB0001', gap, 4)],
           lines: [externalWall('l-EmWallA001', 'p-EmStartA01', 'p-EmEndA0001'), externalWall('l-EmWallB001', 'p-EmStartB01', 'p-EmEndB0001')]
         }), `two ends ${gap} m apart`)
-        const near = apart(1e-6)
-        check(show(connections(wall(near.ofp, 'l-EmWallB001'))) === show([{ at: 'start', to: 'l-EmWallA001', toEnd: 'end' }]), `1e-6 m: ${show(allConnections(near))}`)
-        const far = apart(2e-6)
-        check(walls(far.ofp).every(w => connections(w).length === 0), `2e-6 m: ${show(allConnections(far))}`)
-        c.count(2)
+        for (const gap of [1e-6, 0.01 - 1e-4]) {
+          const near = apart(gap)
+          check(show(connections(wall(near.ofp, 'l-EmWallB001'))) === show([{ at: 'start', to: 'l-EmWallA001', toEnd: 'end' }]) && corners(near).length === 0, `${gap} m: ${show(allConnections(near))}, corners ${show(corners(near))}`)
+          c.count(1)
+        }
+        for (const gap of [0.01, 0.01 + 1e-4]) {
+          const far = apart(gap)
+          check(walls(far.ofp).every(w => connections(w).length === 0), `${gap} m: ${show(allConnections(far))}`)
+          c.count(1)
+        }
+      }
+    },
+    {
+      // An unshared end is mitred with the first end of another line, in the file's
+      // order (a line's start before its end), strictly within 0.01 m, of any type,
+      // shared or not, and that wins over a T. OFP has a corner only for two walls'
+      // ends that are each other's first, neither shared; any other match is listed
+      // where SimpleDraw's cut is not square. Each layout is listed with the
+      // connections every wall states, and the lines under wall corners.
+      id: 'joins/end-within-reach',
+      run (c) {
+        const inner = (id: string, start: string, end: string, extra: JsonObject = {}): JsonObject =>
+          ({ id, type: 'line', start, end, draft: false, lineType: 'internalWall', outsideWidth: 0.05, insideWidth: 0.05, ...extra })
+        const W = inner('l-NrWall0001', 'p-NrWStart01', 'p-NrWEnd0001')
+        const wPoints = [point('p-NrWStart01', -4, 0), point('p-NrWEnd0001', 0, 0)]
+        const north = (id: string, x: number, y: number, extra: JsonObject = {}): [JsonObject[], JsonObject] =>
+          [[point(`p-${id.slice(4)}S`, x, y), point(`p-${id.slice(4)}N`, x, y + 3)], inner(id, `p-${id.slice(4)}S`, `p-${id.slice(4)}N`, extra)]
+        const [xPoints, X] = north('l-NrNorthX01', 0.005, 0)
+        const [yPoints, Y] = north('l-NrNorthY01', 0, -0.005)
+        const layouts: [string, JsonObject, Record<string, JsonObject[]>, string[]][] = [
+          ['a right-angle T on a wall whose end is 0.005 m from a third wall\'s start: a corner, no T',
+            drawing({ points: [...wPoints, ...xPoints, point('p-NrHostS001', 0, -2), point('p-NrHostN001', 0, 2)], lines: [W, inner('l-NrHost0001', 'p-NrHostS001', 'p-NrHostN001'), X] }),
+            { 'l-NrWall0001': [], 'l-NrHost0001': [], 'l-NrNorthX01': [{ at: 'start', to: 'l-NrWall0001', toEnd: 'end' }] }, []],
+          ['an end at a shared corner\'s point, on a point of its own: mitred with the first line there, which OFP cannot state',
+            drawing({ points: [...wPoints, point('p-NrPNorth01', 0, 3), point('p-NrQWest001', 3, 0), point('p-NrOwn00001', 0, 0)],
+              lines: [inner('l-NrPWall001', 'p-NrPNorth01', 'p-NrOwn00001'), inner('l-NrQWall001', 'p-NrOwn00001', 'p-NrQWest001'), W] }),
+            { 'l-NrPWall001': [], 'l-NrQWall001': [{ at: 'start', to: 'l-NrPWall001', toEnd: 'end' }], 'l-NrWall0001': [] }, ['l-NrWall0001']],
+          ['two ends within reach, the earlier in the file first: W with X, and Y listed',
+            drawing({ points: [...wPoints, ...xPoints, ...yPoints], lines: [W, X, Y] }),
+            { 'l-NrWall0001': [], 'l-NrNorthX01': [{ at: 'start', to: 'l-NrWall0001', toEnd: 'end' }], 'l-NrNorthY01': [] }, ['l-NrNorthY01']],
+          ['the same in the other order: W with Y, and X listed',
+            drawing({ points: [...wPoints, ...xPoints, ...yPoints], lines: [W, Y, X] }),
+            { 'l-NrWall0001': [], 'l-NrNorthY01': [{ at: 'start', to: 'l-NrWall0001', toEnd: 'end' }], 'l-NrNorthX01': [] }, ['l-NrNorthX01']],
+          ['the other end has an ending: both square, nothing',
+            drawing({ points: [...wPoints, ...xPoints], lines: [W, { ...X, startEnding: 'stub' }] }),
+            { 'l-NrWall0001': [], 'l-NrNorthX01': [] }, []],
+          ['collinear, 0.005 m apart end to end: square, nothing',
+            drawing({ points: [...wPoints, point('p-NrEast0001', 0.005, 0), point('p-NrEast0002', 4, 0)], lines: [W, inner('l-NrEast0001', 'p-NrEast0001', 'p-NrEast0002')] }),
+            { 'l-NrWall0001': [], 'l-NrEast0001': [] }, []],
+          ['a plain line with width 0.005 m away: no connection, both listed',
+            drawing({ points: [...wPoints, ...xPoints], lines: [W, { ...X, lineType: 'line', outsideWidth: 0.1, insideWidth: 0 }] }),
+            { 'l-NrWall0001': [] }, ['l-NrWall0001', 'l-NrNorthX01']],
+          ['a perpendicular hairline 0.005 m away: square against it, nothing',
+            drawing({ points: [...wPoints, ...xPoints], lines: [W, { ...X, lineType: 'line', outsideWidth: 0, insideWidth: 0 }] }),
+            { 'l-NrWall0001': [] }, []],
+          ['a skew hairline 0.005 m away: the wall listed, the hairline not',
+            drawing({ points: [...wPoints, point('p-NrSkew0001', 0.005, 0), point('p-NrSkew0002', 3, 3)], lines: [W, { id: 'l-NrSkew0001', type: 'line', start: 'p-NrSkew0001', end: 'p-NrSkew0002', draft: false, lineType: 'line' }] }),
+            { 'l-NrWall0001': [] }, ['l-NrWall0001']],
+          ['a wall of no length 0.005 m away: square, nothing',
+            drawing({ points: [...wPoints, point('p-NrZero0001', 0.005, 0)], lines: [W, inner('l-NrZero0001', 'p-NrZero0001', 'p-NrZero0001')] }),
+            { 'l-NrWall0001': [] }, []]
+        ]
+        for (const [what, f, want, listed] of layouts) {
+          const r = exporting(f, what)
+          check(show(allConnections(r)) === show(want), `${what}: connections ${show(allConnections(r))}`)
+          check(show(corners(r)) === show(listed), `${what}: wall corners ${show(corners(r))}`)
+          c.count(1)
+        }
+        // A corner whose ends are 0.005 m apart comes back with each end where it was,
+        // on a point of its own, and nothing joined or listed.
+        const f = layouts[0][1]
+        const back = importOfp(exporting(f, 'a corner 0.005 m apart').bytes)
+        if (!back.ok) fail(`a corner 0.005 m apart, back: the import failed: ${back.reason}`)
+        const byId = new Map(((data(back.simpledraw).points ?? []) as JsonObject[]).map(p => [p.id, [p.x, p.y]]))
+        check(show(byId.get('p-NrWEnd0001')) === show([0, 0]) && show(byId.get('p-NorthX01S')) === show([0.005, 0]), `back: points ${show([...byId])}`)
+        check(!back.reportText.includes('joined'), `back: the report says ${back.reportText}`)
+        c.count(1)
+      }
+    },
+    {
+      // An unshared end on or beside a line's body, none within 0.01 m: SimpleDraw only
+      // turns its cut parallel to that line, about its own point, so at a right angle it
+      // is square where OFP's free end is, and is not listed; at 60° it is, except a
+      // plain line's end inside a plain line's body, which hides the cut. A wall on a
+      // wall is a T at any angle.
+      id: 'joins/end-on-a-body',
+      run (c) {
+        const at = (degrees: number): [number, number] => [-4 * Math.cos(degrees * Math.PI / 180), -4 * Math.sin(degrees * Math.PI / 180)]
+        const meeting = (host: JsonObject, end: JsonObject, degrees: number): JsonObject => drawing({
+          points: [point('p-ObHostS001', 0, -3), point('p-ObHostN001', 0, 3), point('p-ObFar00001', ...at(degrees)), point('p-ObEnd00001', 0, 0)],
+          lines: [{ id: 'l-ObHost0001', type: 'line', start: 'p-ObHostS001', end: 'p-ObHostN001', draft: false, ...host }, { id: 'l-ObEnd00001', type: 'line', start: 'p-ObFar00001', end: 'p-ObEnd00001', draft: false, ...end }]
+        })
+        const wallFields = { lineType: 'internalWall', outsideWidth: 0.1, insideWidth: 0.1 }
+        const lineFields = { lineType: 'line', outsideWidth: 0.1, insideWidth: 0.1 }
+        for (const [what, host, end, degrees, listed] of [
+          ['a wall at a right angle on a plain line', lineFields, wallFields, 0, []],
+          ['a wall at 60° on a plain line', lineFields, wallFields, 60, ['l-ObEnd00001']],
+          ['a plain line at a right angle on a wall', wallFields, lineFields, 0, []],
+          ['a plain line at 60° on a wall', wallFields, lineFields, 60, ['l-ObEnd00001']],
+          ['a plain line at 60° inside a plain line', lineFields, lineFields, 60, []]
+        ] as [string, JsonObject, JsonObject, number, string[]][]) {
+          const r = exporting(meeting(host, end, degrees), what)
+          check(show(corners(r)) === show(listed), `${what}: wall corners ${show(corners(r))}`)
+          c.count(1)
+        }
+      }
+    },
+    {
+      // A wall end with an ending is square at its own end, on another wall's body or a
+      // plain line's as anywhere, which is what OFP draws with no connection: neither the
+      // wall nor its dimension is listed. A wall draws no marker for any of the five
+      // endings and reads no size or aspect for one, so none of them is listed either.
+      // (A plain line with width is listed as raised in 3D, which is not about the end.)
+      id: 'joins/ending-on-a-body',
+      run (c) {
+        const listed = (f: JsonObject): Record<string, string[]> => Object.fromEntries([...partialExport(f).listed].filter(([k]) => k !== 'thick lines in 3D').map(([k, ids]) => [k, [...ids]]))
+        const onBody = (host: JsonObject, ending: string): JsonObject => drawing({
+          points: [point('p-EbHostS001', 0, -3), point('p-EbHostN001', 0, 3), point('p-EbFar00001', -4, 0), point('p-EbEnd00001', 0, 0)],
+          lines: [{ id: 'l-EbHost0001', type: 'line', start: 'p-EbHostS001', end: 'p-EbHostN001', draft: false, ...host },
+            { id: 'l-EbWall0001', type: 'line', start: 'p-EbFar00001', end: 'p-EbEnd00001', draft: false, lineType: 'internalWall', outsideWidth: 0.1, insideWidth: 0.1, endEnding: ending, endingSize: 2, endingAspect: 0.5, showPrimaryLength: 'always' }]
+        })
+        for (const ending of ['stub', 'closedArrow', 'hollowArrow', 'openArrow', 'radiused']) {
+          for (const [what, host] of [['a wall', { lineType: 'internalWall', outsideWidth: 0.1, insideWidth: 0.1 }], ['a plain line', { lineType: 'line', outsideWidth: 0.1, insideWidth: 0.1 }]] as [string, JsonObject][]) {
+            const got = listed(onBody(host, ending))
+            check(show(got) === show({}), `${ending} on ${what}'s body: listed ${show(got)}`)
+            const other = exporting(onBody(host, ending), `${ending} on ${what}'s body`).report.sections[1].lines.filter(l => l.text.includes('other SimpleDraw-only detail')).flatMap(l => l.ids ?? [])
+            check(!other.includes('l-EbWall0001'), `${ending} on ${what}'s body: listed as other detail`)
+            c.count(1)
+          }
+        }
       }
     },
     {
@@ -563,9 +691,11 @@ export default function suite (): Case[] {
       // apart are joined, each moving along its own wall to where the walls' lines
       // cross, when neither moves more than the 0.5 m join limit (0.3 m, 2e-6 m), so
       // they too come back on three points; ends 0.6 m apart stay apart, on four.
+      // Ends closer than 0.01 m are joined too, since no residue of SimpleDraw's says
+      // they were its own corner.
       id: 'rebuild/corner-apart',
       run (c) {
-        for (const [gap, want] of [[0.6, 4], [0.3, 3], [2e-6, 3], [5e-7, 3]] as const) {
+        for (const [gap, want] of [[0.6, 4], [0.3, 3], [0.01 - 1e-4, 3], [2e-6, 3], [5e-7, 3]] as const) {
           const back = importing(JSON.stringify({
             openfloorplan: '0.0.1',
             walls: [

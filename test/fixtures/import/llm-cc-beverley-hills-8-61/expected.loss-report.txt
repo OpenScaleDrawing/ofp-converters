@@ -40,6 +40,8 @@ Changed to fit SimpleDraw
       w-bed-top1
       w-bed-top2
       w-bed-s
+  1 wall end where another line ends, which SimpleDraw may cut at an angle
+      w-k-diag1
   1 kitchen unit with no matching worktop, given SimpleDraw's own in 3D
       sink
   6 separators drawn as dashed lines

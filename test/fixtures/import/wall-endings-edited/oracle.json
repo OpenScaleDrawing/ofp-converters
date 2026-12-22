@@ -305,5 +305,5 @@
     100,
     20
   ],
-  "report": "Canvas taken from the file's simpledraw.canvas view\n\nRepaired\n  Nothing.\n\nLost\n  3 elements changed by another tool: their SimpleDraw-only detail was not restored\n      l-cornerB001\n      l-headToHdB2\n      l-hostWall03\n\nChanged to fit SimpleDraw\n  1 wall or line end that meets another line, which SimpleDraw may cut or extend\n      l-stubOnWal3\n  1 wall corner drawn square, because SimpleDraw keeps a cap or arrowhead on a wall's end\n      l-headToHdB2\n"
+  "report": "Canvas taken from the file's simpledraw.canvas view\n\nRepaired\n  Nothing.\n\nLost\n  3 elements changed by another tool: their SimpleDraw-only detail was not restored\n      l-cornerB001\n      l-headToHdB2\n      l-hostWall03\n\nChanged to fit SimpleDraw\n  1 wall corner drawn square, because SimpleDraw keeps a cap or arrowhead on a wall's end\n      l-headToHdB2\n"
 }

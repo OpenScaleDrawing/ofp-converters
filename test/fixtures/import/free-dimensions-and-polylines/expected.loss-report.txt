@@ -15,15 +15,12 @@ Changed to fit SimpleDraw
   Drawing moved by (0, -0.5) to centre it on SimpleDraw's canvas
   1 wall end where another line ends, which SimpleDraw may cut at an angle
       wall-free
-  5 wall or line ends that meet another line, which SimpleDraw may cut or extend
+  4 wall or line ends that meet another line, which SimpleDraw may cut or extend
       sharp
       thick-a
       thick-b
-      into-wall
   4 dimensions written as lines with their length shown
       dim-plus
       dim-minus
       dim-plain
-      dim-short
-  1 dimension too short for SimpleDraw to show its figure
       dim-short

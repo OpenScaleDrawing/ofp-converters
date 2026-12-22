@@ -722,30 +722,36 @@ line there):
   is judged on its own wall. Both ends square: no connection, as OFP draws free
   ends. Head to head or tail to tail (SimpleDraw pairs faces by name, so it draws a
   notch), or only one end square: a corner, and both walls are reported as drawn
-  differently. A wall and a wall of no length: no connection, the wall's end
-  reported. A wall and a plain line: no connection, each reported where SimpleDraw's
-  cut of it is not square at the point.
+  differently. A wall and a line of no length: no connection, and nothing reported,
+  since SimpleDraw cuts the wall's end square against a line that runs in no direction
+  (one of a type SimpleDraw does not know is reported). A wall and a plain line: no
+  connection, each reported where SimpleDraw's cut of it is not square at the point.
 - **A cap or arrowhead** on either line's end at a point squares both ends there, so two
-  walls get no connection: OFP draws unconnected ends square. A wall end with one joins
-  nothing, and is reported where it lies on another line's body, since nobody has said
-  which of the two decides there.
+  walls get no connection: OFP draws unconnected ends square. A wall end with one is
+  square at its own end wherever it lies, as OFP's free end is, and is not reported. A
+  wall draws no marker for any ending and reads no ending size, so none is listed.
 - **Three or more lines share a point:** no connection; SimpleDraw cuts every end
   square.
-- **An end no other line shares** is a T on the nearest wall whose segment's
-  interior it lies within 0.01 m, plus that wall's width on the end's side, of,
-  unless the two are parallel. Against a plain line with width SimpleDraw's T is
-  reported and nothing is written. Otherwise, with exactly one other such wall end
-  at the same place, it is a corner. SimpleDraw's pictures show such a pair, exactly
-  coincident, cut as two ends sharing a point are, so it is reported when the walls
-  run head to head or tail to tail. It is also reported at any angle but a right one,
-  where few pictures show the cut.
-  Several such ends at one place are reported and joined to none.
-- **An end no other line shares that meets a plain line, or is one's.** At another
-  line's end on another point, SimpleDraw is taken to cut it as on a shared point, and it
-  is reported where that is not square. A thick plain line's end inside another's body is
-  drawn to its own end, as sample 28's picture shows, and not reported; short of one, or
-  in or beside a wall, it is. These are `met` in `wallJoins`; the import reports them too,
-  over the drawing as rebuilt, unless the residues of all the elements concerned apply.
+- **An end no other line shares** is first mitred, as on a shared point, with the first
+  start or end of another line, in the file's order, strictly within 0.01 m
+  (`NEAR_END`): any type or width, its point shared or not. SimpleDraw does this before
+  it looks for a T, so the T is then not made. OFP states it as a corner only between two
+  walls whose unshared ends are each other's first match, reported as a shared point's
+  corner is, and also at any angle but a right one. OFP cannot say that one end mitres
+  with a second that mitres with a third, nor join a wall to a plain line, so any other
+  match is no connection, and the end is reported where SimpleDraw's cut of it is not
+  square. Otherwise the end is a T on the nearest wall whose segment's interior it lies
+  within 0.01 m, plus that wall's width on the end's side, of, unless the two are
+  parallel. SimpleDraw never extends or trims such an end: it turns the end's cut parallel
+  to the other line about the end's own point. So against a plain line with width the end
+  is reported only at an angle; at a right angle it is square where its point is, as OFP's
+  free end is. On a wall, OFP's T trims to the near face, which draws the same outline and
+  measures differently, so the wall's dimension is reported.
+- **A thick plain line's end no other line shares** follows the same order: mitred with
+  the first end within 0.01 m, reported where that is not square; else on a line's body,
+  reported at an angle, unless it lies inside a plain line's body, which hides the cut.
+  These are `met` in `wallJoins`; the import reports them too, over the drawing as
+  rebuilt, unless the residues of all the elements concerned apply.
 
 On import, exactly two wall ends of one level at the same place (within 1e-6 m) that no
 connection names are joined as a stated corner is, and reported: files from other
@@ -762,9 +768,11 @@ walls, each later one is first given an id of its own in the working copy, so a 
 that pairs two walls finds the two it means. References still name the first, and the
 report and SimpleDraw's ids still use the id in the file.
 
-On import, ends a corner joins share one point when they are within 1e-6 m. An end
-whose residue names a point takes it; an end with no name takes the point of a named
-end it is joined to, or a new one.
+On import, ends a corner joins share one point when they are within 1e-6 m. Ends
+closer than 0.01 m of a corner whose two walls' residues both apply stay where they are,
+each on its own point: SimpleDraw's own corner, which it mitres as it is. An end whose
+residue names a point takes it; an end with no name takes the point of a named end it is
+joined to, or a new one.
 
 ## Plain lines
 
@@ -1202,7 +1210,10 @@ becomes one OFP dimension `of` the wall, id `<line id>.primary`, `.secondary` or
   name there and draws a notch, so its length can differ.
 - **Residue.** The dimension's residue carries its track's length fields, and the
   wall's does not: when another tool deletes the dimension, the fields go with it and
-  the track falls back to contextual. A dimension another tool adds on a track whose
+  the track falls back to contextual.
+- **At a T** SimpleDraw's track runs to the wall's own end, never to the host's face, where
+  OFP's joined face stops, so such a dimension always differs where the end is not on that
+  face, and is listed. A dimension another tool adds on a track whose
   fields the wall's residue holds wins, and those entries are reported as ignored.
 - **Listed** under "dimensions": an off-centre tertiary track, a span (the
   measured face's or the line's, end to end) no longer than the track's minimum

@@ -4042,6 +4042,18 @@
   "joins/connections-sorted": {
     "from": 6
   },
+  "joins/end-on-a-body": {
+    "from": 21,
+    "min": 5
+  },
+  "joins/end-within-reach": {
+    "from": 21,
+    "min": 11
+  },
+  "joins/ending-on-a-body": {
+    "from": 21,
+    "min": 10
+  },
   "joins/head-to-head-both-square": {
     "from": 6
   },

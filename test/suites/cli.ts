@@ -29,8 +29,8 @@ const NOT_JSON = 'test/fixtures/import/reject-not-json'
 const S29 = '29-gallery-small-ground-floor-plan'
 const USAGE_LINE = 'usage: ofp-convert <input> [--out <path>] [--images <dir>] [--from simpledraw|ofp] [--force] [--help]'
 // test/expected/reports/29-gallery-small-ground-floor-plan.txt: "Lost" says
-// "Nothing."; "Kept in the file, but other tools won't show" has five lines.
-const S29_COUNTS = 'Lost 0; Kept in the file, but other tools won\'t show 5'
+// "Nothing."; "Kept in the file, but other tools won't show" has six lines.
+const S29_COUNTS = 'Lost 0; Kept in the file, but other tools won\'t show 6'
 // An empty zip archive: the end of its central directory, and nothing else.
 const EMPTY_ZIP = Buffer.from([0x50, 0x4b, 0x05, 0x06, ...new Array(18).fill(0)])
 
