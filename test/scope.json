@@ -6354,6 +6354,10 @@
   "stacking/same-colour-different-width": {
     "from": 11
   },
+  "stacking/thick-line-colour-as-wall": {
+    "from": 21,
+    "min": 3
+  },
   "stacking/shape-pairs-scaling": {
     "from": 18,
     "min": 2

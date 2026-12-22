@@ -195,6 +195,27 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
+      // A plain line with width is drawn by a wall's shader, so its colour is read as a
+      // wall's when two lines' colours are compared: a plain line 0.3 m wide and a wall 0.1 m
+      // wide crossing it, in the order in which SimpleDraw and OFP draw different colours
+      // differently, both `rgb(255,0,0)` (or `" red"`, which a wall reads with its space
+      // trimmed), are of one colour, and neither takes stacking; `rgb(0,0,255)` on the wall
+      // differs, and does, so the check can fail.
+      id: 'stacking/thick-line-colour-as-wall',
+      run (c) {
+        for (const [what, wallColour, lineColour, differ] of [
+          ['rgb(255,0,0) on both', 'rgb(255,0,0)', 'rgb(255,0,0)', false],
+          ['" red" on the line, red on the wall', 'red', ' red', false],
+          ['rgb(0,0,255) on the wall', 'rgb(0,0,255)', 'rgb(255,0,0)', true]
+        ] as [string, string, string, boolean][]) {
+          const r = exporting(crossing({ id: 'l-SameWide01', width: 0.3, extra: { lineType: 'line', color: lineColour } }, { id: 'l-SameNarr01', width: 0.1, extra: { color: wallColour } }), what)
+          const stacked = stackingOf(r.ofp, 'l-SameWide01') !== undefined || stackingOf(r.ofp, 'l-SameNarr01') !== undefined
+          check(stacked === differ, `${what}: ${stacked ? '' : 'no '}stacking`)
+          c.count(1)
+        }
+      }
+    },
+    {
       // Sharing just under the threshold, 1e-6 m², is touching: no group. The
       // two coffee tables of `overlap-touching`, turned 0.0001° and touching, are
       // not one group either.

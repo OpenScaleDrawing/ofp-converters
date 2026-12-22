@@ -1319,7 +1319,10 @@ nearest line in its layer, and overlaps an outline it runs inside.
 - **Colours.** SimpleDraw ranks colours from a hex of three or six digits only: a colour
   name ranks as black with no hue, though it draws in its colour, and so does a hex with
   an alpha, though it draws white. A wall colour that names nothing ranks as black too,
-  but draws white, so its core stroke is white.
+  but draws white, so its core stroke is white. Whether two lines are of one colour is
+  judged on the colour each is drawn in, read as the export writes it: a plain line with
+  width is drawn by a wall's shader, so its colour is read as a wall's (`rgb(255,0,0)` and
+  `" red"` are red), not as a hairline's.
 - **Exact ties** go to the later element, as the rebuild already assumes, except
   that a text tied with an item, or so little larger that SimpleDraw's depths differ by
   less than the fill lies behind the item, is in front of the item's fill. The same holds

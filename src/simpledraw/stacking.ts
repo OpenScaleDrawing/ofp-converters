@@ -313,7 +313,10 @@ export function drawnOf (sources: readonly DrawnSource[], walls: readonly Json[]
       const { points, closed } = strokePath(s.list === 'areas' ? { kind: 'polygon', outer: (s.core.polygon as JsonObject).outer } : s.core)
       const { dark, hue } = rank(sd.color)
       const size = sd.type === 'curve' ? curveWidth(sd) : widthOf(sd.outsideWidth) + widthOf(sd.insideWidth)
-      const line = { ...base, layer: sd.displayLayer === 'front' ? FRONT : BACK, size, dark, hue, colour: drawnColour(sd.color) ?? '#000000' }
+      // A plain line with width is drawn by a wall's shader, so its colour is read as a wall's,
+      // as the export writes it.
+      const drawn = sd.type !== 'curve' && size > 0 ? wallColour(sd) : drawnColour(sd.color)
+      const line = { ...base, layer: sd.displayLayer === 'front' ? FRONT : BACK, size, dark, hue, colour: drawn ?? '#000000' }
       const segments = points.map((p, k): [Vec, Vec] => [p, points[(k + 1) % points.length]]).slice(0, closed ? undefined : -1)
       if (size > 0) out.push({ ...line, pieces: strokePieces(points, closed, size) })
       else out.push({ ...line, pieces: segments.map(([p, q]) => [p, q]), hairlines: segments })
