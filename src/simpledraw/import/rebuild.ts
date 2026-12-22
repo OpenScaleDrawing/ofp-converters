@@ -44,7 +44,7 @@ import {
 } from '../sections/envelope.ts'
 import { FIRST_ID_ORDER, elementsById, landedOfpElements, unlandedOfpElements, type ElementsById } from '../landed.ts'
 import { disagreeing, drawnOf, outlinesOverFills, overlappingPairs, ofpDrawnFirst, placesOf, type DrawnSource, type Ranked } from '../stacking.ts'
-import type { IgnoredEntry } from '../file-residue.ts'
+import { carriesElementResidue, type IgnoredEntry } from '../file-residue.ts'
 import { notCarried, type NotCarried } from './not-carried.ts'
 import type { ReadOfp } from './read.ts'
 import { repairOfp, wallHeight, type DroppedElement, type RepairFound, type RepairOptions } from './repair.ts'
@@ -226,11 +226,11 @@ function canvasOf (doc: JsonObject): { canvas: Canvas, fromView: string | undefi
 // The header, with the file residue's header entries that apply: each inside the
 // header domain, each on a guarded key only with a guard that matched, and each
 // leaving a header the load accepts. An entry that fails is ignored and noted. A file
-// residue's header entries are the difference from the residue's base, so a file that
-// has one starts from it; any other is a drawing made from OFP, which gets a new
-// drawing's header.
+// from SimpleDraw's export, with a file residue or an element's residue, starts from the
+// header residue's base, which its header entries are the difference from; any other is a
+// drawing made from OFP, which gets a new drawing's header.
 function header (read: ReadOfp, canvas: Canvas, notes: RebuildNotes): JsonObject {
-  const h = rebuildHeader(read.doc, canvas, read.fileResidue !== undefined ? 'residue' : 'new')
+  const h = rebuildHeader(read.doc, canvas, read.fileResidue !== undefined || carriesElementResidue(read.doc) ? 'residue' : 'new')
   const r = read.fileResidue
   if (!r) return h
   const entries: { op: 'set' | 'unset', pointer: string, value?: Json }[] = [

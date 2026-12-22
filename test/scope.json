@@ -586,7 +586,7 @@
   },
   "file-level/import/header-base": {
     "from": 21,
-    "min": 6
+    "min": 8
   },
   "file-level/import/not-carried": {
     "from": 4

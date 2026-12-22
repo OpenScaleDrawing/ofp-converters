@@ -254,14 +254,6 @@
     ],
     "reason": "The outline that stands for an item keeps the item's name. The first version, written from the converter, left it off. A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
-  "test/fixtures/import/copied-element/expected.json": {
-    "sha256": "683aeeefbb1c0ea1dcf451430fe9d674ffa567ea8bf9d95fe97385a2b4c0f570",
-    "mapping": [
-      "2",
-      "17"
-    ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
-  },
   "test/fixtures/import/corner-015-door-a/expected.json": {
     "sha256": "973c7e3a1cbd03bcaaea3fd6bfa987ca5a40698292b073ab95609e01428e3e08",
     "mapping": [

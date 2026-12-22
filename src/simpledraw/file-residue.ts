@@ -83,6 +83,14 @@ export function readFileResidue (doc: JsonObject): { residue: FileResidue, ignor
   return { residue, ignored, ignoredGuards }
 }
 
+// Whether any element of a document carries a residue the export wrote, which always has a
+// fingerprint: then the file came from SimpleDraw's export, whose header is rebuilt from the
+// header residue's base, file residue or not. Another `simpledraw` extension (a hand-written
+// template, say) is not one.
+export function carriesElementResidue (doc: JsonObject): boolean {
+  return Object.values(doc).some(list => Array.isArray(list) && list.some(el => isJsonObject(el) && isJsonObject(el.extensions) && isJsonObject(el.extensions.simpledraw) && typeof el.extensions.simpledraw.fp === 'string'))
+}
+
 // The file residue as written: only the parts that hold something, in a fixed
 // order; undefined when it holds nothing.
 export function fileResidue (r: FileResidue): JsonObject | undefined {

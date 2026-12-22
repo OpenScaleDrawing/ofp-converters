@@ -63,7 +63,7 @@
   "connection-moved/expected.loss-report.txt": "2e66f87338a2105a5caf227e2dad6fa6ec3777b02d5d0656b9a57d93c018b2ce",
   "connection-moved/input.ofp.json": "893b3ae08b7f5733b9fc108c667f71088620d52cc7fd42f61f482494ee11cdd8",
   "connection-moved/oracle.json": "9c8c4df956fe21c4a4c4f8dae8857515fef9ed97ead2b4bbdb6d4427f6aefd7d",
-  "copied-element/expected.json": "683aeeefbb1c0ea1dcf451430fe9d674ffa567ea8bf9d95fe97385a2b4c0f570",
+  "copied-element/expected.json": "16a1bc5f43fc9053dbd2161c5ae48bb7e298d58c93c2bcb693344d6b6be05b1e",
   "copied-element/expected.loss-report.txt": "e700d674e819aee725ad5ff580a43480a0c7e4e2333c68cb0488e9678fefed2b",
   "copied-element/input.ofp.json": "98935afc80161d41faa1412f20c123dd3c2c3b160c6cab18343c720ffd840303",
   "copied-element/oracle.json": "3aa012b0e6ed9d48fd1e0f15a38571da7c10988d90015bebf15637a930da8e95",

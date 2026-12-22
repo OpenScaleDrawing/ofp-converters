@@ -461,11 +461,12 @@ export default function suite (s: SuiteContext): Case[] {
     },
     {
       // The header residue is the difference from one header that never changes, so that an
-      // export reads back as it was written by whichever version wrote it: a file with a file
-      // residue starts from it, with the measurement settings the converter first gave a new
-      // drawing, and header entries written against it keep their meaning. A drawing made
-      // from OFP, with no file residue, gets a new drawing's settings as SimpleDraw saves them.
-      // A drawing at either comes back at it.
+      // export reads back as it was written by whichever version wrote it: a file from the
+      // export, with a file residue or an element's residue, starts from it, with the
+      // measurement settings the converter first gave a new drawing, and header entries
+      // written against it keep their meaning. A drawing made from OFP, with neither, gets a
+      // new drawing's settings as SimpleDraw saves them. A drawing at either comes back at
+      // it, an empty one too, whose export then states its settings to carry a residue.
       id: 'file-level/import/header-base',
       run (c) {
         const settings = (doc: JsonObject, what: string): Json => imported(doc, what).simpledraw.measurementSettings ?? null
@@ -474,7 +475,9 @@ export default function suite (s: SuiteContext): Case[] {
         for (const [what, doc, want] of [
           ['no file residue', ofpWith({}), NEW],
           ['a file residue with no header entries', ofpWith({ order: {} }), BASE],
-          ['a file residue setting the minimum only', ofpWith({ set: { '/measurementSettings/minDisplayValue': 0.05 } }), { ...BASE, minDisplayValue: 0.05 }]
+          ['a file residue setting the minimum only', ofpWith({ set: { '/measurementSettings/minDisplayValue': 0.05 } }), { ...BASE, minDisplayValue: 0.05 }],
+          ['no file residue, an element\'s residue', ofpWith({}, { labels: [{ id: 't-HbText0001', text: 'A', size: 0.2, position: [0, 0], extensions: { simpledraw: { fp: 'x' } } }] }), BASE],
+          ['no file residue, an element\'s extension with no fingerprint', ofpWith({}, { labels: [{ id: 't-HbText0001', text: 'A', size: 0.2, position: [0, 0], extensions: { simpledraw: { template: '{w}' } } }] }), NEW]
         ] as [string, JsonObject, JsonObject][]) {
           check(show(settings(doc, what)) === show(want), `${what}: ${show(settings(doc, what))}`)
           c.count(1)
@@ -483,6 +486,13 @@ export default function suite (s: SuiteContext): Case[] {
           const sd = { name: 'Drawing', description: '', width: 10, height: 10, units: 'm', mode: 'floorplan', formatVersion: 4, measurementSettings: ms, data: { points: [{ id: 'p-HbA0000001', type: 'point', x: 0, y: 0, draft: false }, { id: 'p-HbB0000001', type: 'point', x: 2, y: 0, draft: false }], lines: [{ id: 'l-HbWall0001', type: 'line', start: 'p-HbA0000001', end: 'p-HbB0000001', draft: false, lineType: 'externalWall', outsideWidth: 0.2 }] } }
           const back = importing(exporting(sd, what).bytes, what).simpledraw
           check(show(back.measurementSettings) === show(ms), `${what}, back: ${show(back.measurementSettings)}`)
+          // Empty, and with every other header key as a new drawing saves it (mapping section 2),
+          // so that at the base there is nothing else to carry a residue.
+          const plainHeader = { ...sd, versionDescription: '', precisionZoomDifference: 1.75, data: {}, gridOpacity: 1, pointSize: 0.04, drawingVR: {}, drawingStyle3d: {}, drawingOrigin: { anchor: 'top-left', offsetX: 0, offsetY: 0, yDirection: 'down' }, legacyText: false, exportSettings: { sizeMode: 'scaleDpi', pixelWidth: 2000, dpi: 300, hairlinePx: 2, hairlineMm: 0.35, showGrid: false, showPoints: false, transparent: false, includeCredit: true, blueprint: false } }
+          const out = exporting(plainHeader, `${what}, empty`)
+          const empty = importing(out.bytes, `${what}, empty`).simpledraw
+          check(show(empty.measurementSettings) === show(ms), `${what}, empty, back: ${show(empty.measurementSettings)}`)
+          if (what === 'the base') check(isJsonObject(out.ofp.extensions), `${what}, empty: no file residue to read it by`)
           c.count(1)
         }
       }

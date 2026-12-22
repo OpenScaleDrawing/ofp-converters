@@ -13,7 +13,7 @@ import { sha256Hex } from '../util/hash.ts'
 import { CanonicalError, canonicalJson } from '../util/jcs.ts'
 import { NotJsonError, clone, isJsonObject, type Json, type JsonObject } from '../util/json.ts'
 import { notFinite, parsePointer } from '../util/pointer.ts'
-import { fileResidue } from './file-residue.ts'
+import { carriesElementResidue, fileResidue } from './file-residue.ts'
 import { hasForm, prefixOf } from './import/ids.ts'
 import { importOfp } from './import/index.ts'
 import { notesProblems } from './import/notes.ts'
@@ -403,6 +403,12 @@ export function toOfp (input: string | Json, options: ExportOptions = {}): Expor
   if (count > MAX_ELEMENTS) throw new SizeRefusedError(count, 'its OFP file would hold')
   const withResidues = residues(fw, core, lv.target, lv.view, options.stairPattern)
   Object.assign(core, withResidues.lists)
+  // A file with no residue of SimpleDraw's at all is read as a drawing made from OFP, with a
+  // new drawing's header, which is not the header residue's base this header equals: its
+  // measurement settings, where the two differ, are then stated, so that it carries one.
+  if (Object.keys(set).length === 0 && unset.length === 0 && elements.length === 0 && !carriesElementResidue(core) && isJsonObject(lv.target.measurementSettings)) {
+    set['/measurementSettings'] = clone(lv.target.measurementSettings)
+  }
 
   // The import path, run on the core just written with the header's residue and
   // the elements with no core form, gives the order every array is rebuilt in.
