@@ -42,15 +42,15 @@ export function showsLength (line: JsonObject, t: Track): boolean {
   return older === 'length' || older === 'length + intervals'
 }
 
-// Whether a track's length is drawn beside its line, `adjacent`, the placement when none
-// is stored. The current field decides when the track has current fields, else the older
-// one. Where SimpleDraw draws a length at `edges` (or `adjacent + edges`, `edges only`)
-// is not known; the export writes it at the track's offset, and lists it.
+// The stored placements that draw a length elsewhere than beside its line: SimpleDraw puts
+// it on a rail at the edge of the export frame, where the export does not, so it is listed.
+const ELSEWHERE: readonly Json[] = ['edges', 'adjacent + edges', 'edges only']
+
+// Whether a track's length is drawn beside its line, `adjacent`: for any stored placement
+// but those three, or none. Only the current field is read, as loaded; the older one reaches
+// it through the load's step 3, below format version 3, and is otherwise ignored.
 export function lengthAdjacent (line: JsonObject, t: Track): boolean {
-  const T = title(t)
-  const current = line[`show${T}Length`] !== undefined || line[`show${T}Intervals`] !== undefined
-  const at = line[`show${T}LengthAt`] ?? (current ? undefined : line[`show${T}MeasurementAt`])
-  return at === undefined || at === 'adjacent'
+  return !ELSEWHERE.includes(line[`show${title(t)}LengthAt`])
 }
 
 // The primary track is on the zero-width side, or the inside (right) face when both

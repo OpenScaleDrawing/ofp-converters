@@ -165,14 +165,14 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
-      // A length shown at a placement other than `adjacent`. FR §7.4 names `edges`,
-      // `adjacent + edges` and `edges only` and says no more, and sample 23's picture draws
-      // its length at `edges` well clear of the wall, where the export writes it at the
-      // track's offset. Until SimpleDraw's maker says where such a length goes, its
-      // dimension is listed. The placement is the current field's when the track has
-      // current fields, else the older one's (FR §17.1, step 3 copies it across). Intervals
-      // at another placement do not list the length's dimension: they are listed under
-      // measurement figures, as OFP has none.
+      // A length shown at a placement other than `adjacent`: SimpleDraw draws it on a rail at
+      // the edge of the export frame (sample 23's picture), where the export writes it at the
+      // track's offset, so its dimension is listed. Only the stored values `edges`,
+      // `adjacent + edges` and `edges only` place it there; anything else reads as
+      // `adjacent`. The older placement field is read only below format version 3, where
+      // step 3 copies it across when it is `adjacent` or `edges`; a later file ignores it.
+      // Intervals at another placement do not list the length's dimension: they are listed
+      // under measurement figures, as OFP has none.
       id: 'dimensions/placed-elsewhere-listed',
       run (c) {
         const wall = (fields: JsonObject, version = 4): JsonObject =>
@@ -188,8 +188,13 @@ export default function suite (s: SuiteContext): Case[] {
           ['a primary length at edges', wall({ showPrimaryLength: 'always', showPrimaryLengthAt: 'edges' }), ['l-w.primary']],
           ['a centre-line length at edges', wall({ showTertiaryLength: 'always', showTertiaryLengthAt: 'edges' }), ['l-w.tertiary']],
           ['one track at edges and one adjacent', wall({ showPrimaryLength: 'always', showSecondaryLength: 'always', showSecondaryLengthAt: 'edges' }), ['l-w.secondary']],
-          ['an older length at edges', wall({ showSecondaryMeasurement: 'length', showSecondaryMeasurementAt: 'edges' }), ['l-w.secondary']],
+          ['an older length at edges, which format version 4 ignores', wall({ showSecondaryMeasurement: 'length', showSecondaryMeasurementAt: 'edges' }), []],
           ['an older length and intervals at edges, before format version 3', wall({ showSecondaryMeasurement: 'length + intervals', showSecondaryMeasurementAt: 'edges' }, 2), ['l-w.secondary']],
+          ['an older length at edges only, before format version 3, which step 3 does not copy', wall({ showSecondaryMeasurement: 'length', showSecondaryMeasurementAt: 'edges only' }, 0), []],
+          ['an older length adjacent and at edges, before format version 3, which step 3 does not copy', wall({ showSecondaryMeasurement: 'length', showSecondaryMeasurementAt: 'adjacent + edges' }, 2), []],
+          ['an older length at an unknown placement, before format version 3', wall({ showSecondaryMeasurement: 'length', showSecondaryMeasurementAt: 'sideways' }, 0), []],
+          ...([['Adjacent'], [''], [5], [{}], [['edges']], ['edges '], ['Edges'], ['sideways'], [null]] as Json[][]).map(([at]): [string, JsonObject, string[]] =>
+            [`a length at ${show(at)}, read as adjacent`, wall({ showPrimaryLength: 'always', showPrimaryLengthAt: at }), []]),
           ['an older length adjacent', wall({ showSecondaryMeasurement: 'length', showSecondaryMeasurementAt: 'adjacent' }), []],
           ['a current length beside a stale older placement', wall({ showSecondaryLength: 'always', showSecondaryMeasurementAt: 'edges' }), []],
           ['intervals at edges, the length adjacent', wall({ showSecondaryLength: 'always', showSecondaryIntervals: 'always', showSecondaryIntervalsAt: 'edges' }), []],

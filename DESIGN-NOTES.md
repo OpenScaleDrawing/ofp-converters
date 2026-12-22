@@ -563,7 +563,8 @@ rules must see what the app sees.
   an exact round trip gives back, and what the residue is taken against.
 - **Migrations.** Each step after the file's `formatVersion` runs in order (a circle
   with no `outlinePosition` drawn centred; a line's single older placement copied to
-  the per-kind fields where absent; a plain line hidden on every track gets
+  the per-kind fields where absent, when it is `adjacent` or `edges`, the only two the app
+  copies; a plain line hidden on every track gets
   `measureToLine: false`), then the two that run on every load (a truthy
   `showDimension` set false, overwriting the older primary fields with a length at
   `adjacent`; the old editor flags `selected` and `highlighted` removed). A `formatVersion` that is not a non-negative integer
@@ -1209,7 +1210,11 @@ becomes one OFP dimension `of` the wall, id `<line id>.primary`, `.secondary` or
   0.1 m), and a wall whose end is a T, a corner of ends
   that share no point, a corner SimpleDraw cuts square at that end, a head to
   head or tail to tail corner, or any other end reported under "wall corners", where
-  SimpleDraw may measure to another place.
+  SimpleDraw may measure to another place. Also a length placed `edges`, `adjacent + edges`
+  or `edges only`, the only values that move it: SimpleDraw draws it on a rail at the edge of
+  the export frame, and the export keeps the track's offset. Any other value reads as
+  `adjacent`. The older placement field counts only through the version 3 step; a later
+  file's is ignored.
 - **A plain line's** measures the line's own faces as SimpleDraw joins them, whatever
   chain the line is in: mitred with the one other line at a point, of any kind or colour,
   else square. OFP cannot say which line it measures, so from core alone it is a thin line

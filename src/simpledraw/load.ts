@@ -541,8 +541,9 @@ function migrate (view: JsonObject, repairs: Repair[]): string[] {
       } else if (to === 3) {
         for (const l of lines) {
           for (const t of TRACKS) {
+            // Only these two are copied; any other value reads as adjacent.
             const at = l[`show${t}MeasurementAt`]
-            if (at === undefined) continue
+            if (at !== 'adjacent' && at !== 'edges') continue
             // The tertiary track has a length but no intervals.
             const kinds = t === 'Tertiary' ? ['Length'] : ['Length', 'Intervals']
             for (const k of kinds.map(kind => `show${t}${kind}At`)) {
