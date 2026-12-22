@@ -726,7 +726,11 @@ it is read as that string is: the text before the first `;`, trimmed, and of an 
 `:`, which would start another property, it is taken as drawing white, and either way the
 value is listed. A colour that is not text, and is truthy, stops SimpleDraw's render pass
 where its drawing order reads it, so the wall and much after it are not drawn; such a wall
-is listed under wall colours, unless it is in front, where that key is not read.
+is listed, unless it is in front, where that key is not read. The key is worked out for
+every line before it is drawn, whatever its type or width, so a plain line or a hairline
+with such a colour is listed on the same line, and so is a curve, which calls the same key
+(its maker infers it; listing is the safe side). The report no longer says such an element
+is drawn white by other tools: a hairline or a curve writes no stroke for it.
 
 **Joins** (`sections/joins.ts`) are worked out from the file as the app loads it.
 SimpleDraw stores only shared point ids, and counts every line at a point, plain

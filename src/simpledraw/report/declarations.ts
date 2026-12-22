@@ -473,7 +473,7 @@ export const DECLARATIONS: readonly Declaration[] = [
   // a wall draws no marker, and reads neither the ending's size nor its aspect.
   row('wall/endings', when(e => isWall(e) && keyIs(e, 'startEnding', 'endEnding', 'endingSize', 'endingAspect'), notListed(SAME_ENCODING))),
   // A width of 0 written out, and a colour naming the rebuilt one in another form.
-  row('wall/colour-number', when(e => isWall(e) && keyIs(e, 'color') && e.path.length === 1 && colourStopsDrawing(e.loaded), kind('wall colours')), 'wall colours'),
+  row('line/colour-stops-drawing', when(e => (e.list === 'lines' || isCurve(e)) && keyIs(e, 'color') && e.path.length === 1 && colourStopsDrawing(e.loaded), kind('line colours')), 'line colours'),
   row('wall/same-value', when(e => isWall(e) && keyIs(e, 'outsideWidth', 'insideWidth', 'color'), e => (sameValue(e, { outsideWidth: 0, insideWidth: 0 }) || wallColourCarried(e) ? notListed(SAME_VALUE) : undefined))),
   row('line/line-type', when(e => isPlainLine(e) && keyIs(e, 'lineType'), e => (stored(e) === undefined && rebuiltAt(e) === 'line' ? notListed(SAME_VALUE) : undefined))),
   row('line/reversed', when(e => isPlainLine(e) && keyIs(e, 'start', 'end') && isReversed(e), notListed(SAME_ENCODING))),

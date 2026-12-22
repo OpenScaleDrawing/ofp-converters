@@ -14,6 +14,9 @@ import { importOfp } from '../../src/simpledraw/import/index.ts'
 import { clone, isJsonObject, type Json, type JsonObject } from '../../src/util/json.ts'
 
 const show = (v: unknown): string => JSON.stringify(v)
+// The report's line for walls, lines and curves whose colour stops SimpleDraw's render pass.
+const STOPS_ONE = 'wall, line or curve with a colour that is not text; SimpleDraw stops drawing there, and leaves out this one and much of what comes after it'
+const STOPS_MANY = 'walls, lines and curves with a colour that is not text; SimpleDraw stops drawing at the first of them, and leaves out that one and much of what comes after it'
 const hash = (prefix: string, name: string): string => `${prefix}-${crypto.createHash('sha256').update(name, 'utf8').digest('base64url').slice(0, 10)}`
 
 const drawing = (data: JsonObject): JsonObject => ({
@@ -651,7 +654,7 @@ export default function suite (): Case[] {
       // `)`. Text after a `;` was not traced: holding a `:`, it is white, and without one
       // the text before is read; either way it is listed.
       // A colour that is truthy and not a string stops SimpleDraw's render pass, and is
-      // listed under wall colours, unless the wall is in front, where the drawing order
+      // listed under line colours, unless the wall is in front, where the drawing order
       // does not read it; 0 and false do not stop it, and are other detail. A form
       // core carries exactly (a hex, a name, `rgb()` and `hsl()` with no alpha, null,
       // with spaces round them) is not listed as other SimpleDraw-only detail; one with
@@ -728,15 +731,73 @@ export default function suite (): Case[] {
         const listed = r.report.sections[1].lines.filter(l => l.text.includes('with a colour that is not text')).flatMap(l => l.ids ?? [])
         const other = r.report.sections[1].lines.filter(l => l.text.includes('other SimpleDraw-only detail')).flatMap(l => l.ids ?? [])
         const n = forms.filter(f => f[3] === 'colours').length
-        check(r.report.sections[1].lines.some(l => l.text === `${n} walls with a colour that is not text, drawn white by other tools; SimpleDraw stops drawing at the first of them, and leaves out that wall and much of what comes after it`), `the line: ${show(r.report.sections[1].lines.map(l => l.text))}`)
+        check(r.report.sections[1].lines.some(l => l.text === `${n} ${STOPS_MANY}`), `the line: ${show(r.report.sections[1].lines.map(l => l.text))}`)
         forms.forEach(([what, , , where], i) => {
           const id = `l-WfWall${String(i).padStart(4, '0')}`
           check(other.includes(id) === (where === 'other'), `${what}: ${where === 'other' ? 'not ' : ''}listed as other SimpleDraw-only detail`)
-          check(listed.includes(id) === (where === 'colours'), `${what}: ${where === 'colours' ? 'not ' : ''}listed under wall colours`)
+          check(listed.includes(id) === (where === 'colours'), `${what}: ${where === 'colours' ? 'not ' : ''}listed under line colours`)
         })
         const one = exporting(drawing({ points: [point('p-WfOneS0001', 0, 0), point('p-WfOneE0001', 3, 0)], lines: [externalWall('l-WfOne00001', 'p-WfOneS0001', 'p-WfOneE0001', { color: true })] }), 'one wall whose colour is true')
-        check(one.report.sections[1].lines.some(l => l.text === '1 wall with a colour that is not text, drawn white by other tools; SimpleDraw stops drawing there, and leaves out this wall and much of what comes after it'), `one: the line: ${show(one.report.sections[1].lines.map(l => l.text))}`)
+        check(one.report.sections[1].lines.some(l => l.text === `1 ${STOPS_ONE}`), `one: the line: ${show(one.report.sections[1].lines.map(l => l.text))}`)
         c.count(forms.length + 1)
+      }
+    },
+    {
+      // The drawing order's key is worked out for every line before it is drawn, whatever
+      // its type, and for every curve (inferred by SimpleDraw's maker, listed as the safe
+      // side): a colour that is truthy and not text stops the render pass at a plain line
+      // with width, a hairline, a line of no length or of a type SimpleDraw does not know,
+      // and a curve, as at a wall, and each is listed on the same line, unless in front.
+      // 0 and false do not stop it.
+      id: 'colour/lines-stop-drawing',
+      run (c) {
+        const plain = (extra: JsonObject): JsonObject => ({ lineType: 'line', ...extra })
+        const thick = (extra: JsonObject): JsonObject => plain({ outsideWidth: 0.1, insideWidth: 0.1, ...extra })
+        const forms: [string, 'line' | 'curve', JsonObject, boolean, number?][] = [
+          ['a wall, a number', 'line', { lineType: 'externalWall', outsideWidth: 0.3, color: 255 }, true],
+          ['a plain line with width, true', 'line', thick({ color: true }), true],
+          ['a plain line with width, a number', 'line', thick({ color: 7 }), true],
+          ['a plain line with width, a list', 'line', thick({ color: [] }), true],
+          ['a plain line with width, an object', 'line', thick({ color: {} }), true],
+          ['a plain line with width, at the back', 'line', thick({ color: true, displayLayer: 'back' }), true],
+          ['a plain line with width, in front', 'line', thick({ color: true, displayLayer: 'front' }), false],
+          ['a hairline, true', 'line', plain({ color: true }), true],
+          ['a hairline, a number', 'line', plain({ color: 255 }), true],
+          ['a hairline, 0', 'line', plain({ color: 0 }), false],
+          ['a hairline, false', 'line', plain({ color: false }), false],
+          ['a hairline, text', 'line', plain({ color: '#ff0000' }), false],
+          ['a hairline, in front', 'line', plain({ color: 255, displayLayer: 'front' }), false],
+          ['a plain line of no length', 'line', thick({ color: true }), true, 0],
+          ['a line of a type SimpleDraw does not know', 'line', { lineType: 'fence', color: true }, true],
+          ['a curve, a number', 'curve', { color: 255 }, true],
+          ['a curve, a list', 'curve', { color: ['red'], displayLayer: 'back' }, true],
+          ['a curve, text', 'curve', { color: '#00ff00' }, false],
+          ['a curve, in front', 'curve', { color: true, displayLayer: 'front' }, false]
+        ]
+        const pad = (i: number): string => String(i).padStart(4, '0')
+        const points = forms.flatMap(([, , , , len], i) => [point(`p-LsS${pad(i)}00`, 0, i * 2), point(`p-LsE${pad(i)}00`, len ?? 3, i * 2)])
+        const id = (kind: string, i: number): string => `${kind === 'curve' ? 'c' : 'l'}-Ls${pad(i)}000`
+        const lines = forms.flatMap(([, kind, extra], i) => (kind === 'line' ? [{ id: id(kind, i), type: 'line', start: `p-LsS${pad(i)}00`, end: `p-LsE${pad(i)}00`, draft: false, ...extra }] : []))
+        const curves = forms.flatMap(([, kind, extra], i) => (kind === 'curve' ? [{ id: id(kind, i), type: 'curve', points: [`p-LsS${pad(i)}00`, `p-LsE${pad(i)}00`], draft: false, ...extra }] : []))
+        const r = exporting(drawing({ points, lines, curves }), 'a line or curve in each colour')
+        const kept = r.report.sections[1].lines
+        const listed = kept.filter(l => l.text.includes('with a colour that is not text')).flatMap(l => l.ids ?? [])
+        const other = kept.filter(l => l.text.includes('other SimpleDraw-only detail')).flatMap(l => l.ids ?? [])
+        const n = forms.filter(f => f[3]).length
+        check(kept.some(l => l.text === `${n} ${STOPS_MANY}`), `the line: ${show(kept.map(l => l.text))}`)
+        forms.forEach(([what, kind, , stops], i) => {
+          check(listed.includes(id(kind, i)) === stops, `${what}: ${stops ? 'not ' : ''}listed as stopping SimpleDraw's drawing`)
+          // Listed there, a converted line is not other detail as well; one held whole is.
+          if (stops && !what.includes('does not know') && !what.includes('no length')) check(!other.includes(id(kind, i)), `${what}: also listed as other SimpleDraw-only detail`)
+        })
+        for (const [what, el] of [
+          ['one hairline', { id: 'l-LsOne00001', type: 'line', start: 'p-LsOneS0001', end: 'p-LsOneE0001', draft: false, lineType: 'line', color: true }],
+          ['one curve', { id: 'c-LsOne00001', type: 'curve', points: ['p-LsOneS0001', 'p-LsOneE0001'], draft: false, color: 3 }]
+        ] as [string, JsonObject][]) {
+          const one = exporting(drawing({ points: [point('p-LsOneS0001', 0, 0), point('p-LsOneE0001', 3, 0)], ...(el.type === 'curve' ? { curves: [el] } : { lines: [el] }) }), what)
+          check(one.report.sections[1].lines.some(l => l.text === `1 ${STOPS_ONE}` && show(l.ids) === show([el.id])), `${what}: the line: ${show(one.report.sections[1].lines)}`)
+        }
+        c.count(forms.length + 2)
       }
     },
     {

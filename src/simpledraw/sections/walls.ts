@@ -64,9 +64,10 @@ export function wallColour (line: JsonObject): string | undefined {
   return functionalColour(read) ?? ofpColour(read) ?? '#ffffff'
 }
 
-// Whether a wall's colour stops SimpleDraw's render pass: the drawing order's key reads
-// a colour that is truthy and not text, and throws, unless the wall is in front, where
-// the key does not read it.
+// Whether a line's or curve's colour stops SimpleDraw's render pass: the drawing order's
+// key, worked out for every line and curve before it is drawn, reads a colour that is
+// truthy and not text, and throws, unless the element is in front, where the key does not
+// read it.
 export const colourStopsDrawing = (line: JsonObject): boolean =>
   isTruthy(line.color) && typeof line.color !== 'string' && line.displayLayer !== 'front'
 

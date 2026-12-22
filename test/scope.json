@@ -360,6 +360,10 @@
   "colour/wall-forms": {
     "from": 6
   },
+  "colour/lines-stop-drawing": {
+    "from": 21,
+    "min": 21
+  },
   "control-a/sample-09": {
     "from": 7
   },

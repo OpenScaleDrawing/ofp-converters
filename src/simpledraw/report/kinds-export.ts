@@ -71,9 +71,9 @@ export const KEPT_KINDS: readonly ExportKind[] = [
   { key: 'compass directions', one: 'compass pointing a different way; other tools point them all up', many: 'compasses pointing different ways; other tools point them all up' },
   { key: 'scale bars', one: 'scale bar (SimpleDraw\'s ticks, labels and thickness)', many: 'scale bars (SimpleDraw\'s ticks, labels and thickness)' },
   {
-    key: 'wall colours',
-    one: 'wall with a colour that is not text, drawn white by other tools; SimpleDraw stops drawing there, and leaves out this wall and much of what comes after it',
-    many: 'walls with a colour that is not text, drawn white by other tools; SimpleDraw stops drawing at the first of them, and leaves out that wall and much of what comes after it'
+    key: 'line colours',
+    one: 'wall, line or curve with a colour that is not text; SimpleDraw stops drawing there, and leaves out this one and much of what comes after it',
+    many: 'walls, lines and curves with a colour that is not text; SimpleDraw stops drawing at the first of them, and leaves out that one and much of what comes after it'
   },
   { key: 'wall corners', one: 'wall or line corner drawn differently', many: 'wall and line corners drawn differently' },
   { key: 'thick lines in 3D', one: 'plain line with width, which SimpleDraw raises in 3D', many: 'plain lines with width, which SimpleDraw raises in 3D' },

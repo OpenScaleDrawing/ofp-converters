@@ -128,6 +128,11 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
     else for (const k of Array.isArray(c.points) ? c.points : []) if (typeof k === 'string') usedElsewhere.add(k)
   }
   const inPointCurves = new Set([...pointCurves.values()].flat())
+  // A colour that is not text stops the app's render pass at any line, of whatever type
+  // or length, and at any curve, converted or held whole.
+  for (const list of ['lines', 'curves']) {
+    for (const el of arr(view, list)) if (include(list, el) && colourStopsDrawing(el)) count('line colours', el.id as string)
+  }
 
   // The walls that convert, known before any is converted: a T is stated on the
   // wall that ends there, and its host can come later in the file.
@@ -146,8 +151,6 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
     const names = [l.start as string, l.end as string]
     converted.push({ list: 'walls', core, sdIds: [id, ...names], names })
     if (joins.corners.has(id)) count('wall corners', id)
-    // A colour that is not text stops the app's render pass at the wall.
-    if (colourStopsDrawing(l)) count('wall colours', id)
   }
   // The dimensions of the walls converted: one per track that shows its length.
   // Each carries its track's length fields, which its wall then does not.
