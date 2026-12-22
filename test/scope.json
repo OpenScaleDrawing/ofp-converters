@@ -384,6 +384,10 @@
   "dimensions/forward-rules": {
     "from": 11
   },
+  "dimensions/intervals-on-faces-only": {
+    "from": 21,
+    "min": 6
+  },
   "dimensions/joined-ends": {
     "from": 11
   },

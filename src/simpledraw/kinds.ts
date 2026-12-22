@@ -37,6 +37,7 @@ function str (v: Json | undefined): string | undefined {
 // Whether a line's measurement tracks show a length or intervals in an export,
 // by the format's rule for which fields decide a track: the current fields when
 // either is present, else a truthy `showDimension` (primary only), else the older field.
+// The tertiary track, the centre line, has a length but no intervals.
 export function lineTracks (line: Obj): { length: boolean, intervals: boolean } {
   let length = false
   let intervals = false
@@ -45,7 +46,7 @@ export function lineTracks (line: Obj): { length: boolean, intervals: boolean } 
     const intervalsKey = `show${t}Intervals`
     if (line[lengthKey] !== undefined || line[intervalsKey] !== undefined) {
       if (line[lengthKey] === 'always') length = true
-      if (line[intervalsKey] === 'always') intervals = true
+      if (line[intervalsKey] === 'always' && t !== 'Tertiary') intervals = true
       continue
     }
     if (t === 'Primary' && isTruthy(line.showDimension)) {
@@ -54,7 +55,7 @@ export function lineTracks (line: Obj): { length: boolean, intervals: boolean } 
     }
     const older = line[`show${t}Measurement`]
     if (older === 'length' || older === 'length + intervals') length = true
-    if (older === 'intervals' || older === 'length + intervals') intervals = true
+    if ((older === 'intervals' || older === 'length + intervals') && t !== 'Tertiary') intervals = true
   }
   return { length, intervals }
 }

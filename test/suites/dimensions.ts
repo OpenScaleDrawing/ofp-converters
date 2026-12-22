@@ -99,6 +99,28 @@ const RUN = ['i-1UVTBatkkT', 'i-obzs4OtmEf', 'i-nrettIe8M5', 'i-rJMPmYBWLV', 'i-
 export default function suite (s: SuiteContext): Case[] {
   return [
     {
+      // Intervals are shown on a line's faces only: the tertiary track, the centre line, has
+      // a length but no intervals (FR §7.4). So a wall showing intervals on it alone, by the
+      // current field or the older one, shows no figure OFP lacks, and is not listed under
+      // measurement figures; one showing them on either face is.
+      id: 'dimensions/intervals-on-faces-only',
+      run (c) {
+        for (const [what, fields, listed] of [
+          ['tertiary intervals', { showTertiaryIntervals: 'always' }, false],
+          ['tertiary intervals by the older field', { showTertiaryMeasurement: 'intervals' }, false],
+          ['tertiary length and intervals by the older field', { showTertiaryMeasurement: 'length + intervals' }, false],
+          ['primary intervals', { showPrimaryIntervals: 'always' }, true],
+          ['secondary intervals', { showSecondaryIntervals: 'always' }, true],
+          ['secondary intervals by the older field', { showSecondaryMeasurement: 'intervals' }, true]
+        ] as const) {
+          const r = exporting(drawing({ points: [point('p-a', 0, 0), point('p-b', 4, 0)], lines: [wallLine('l-w', 'p-a', 'p-b', 0.3, 0.1, { ...fields })] }), what)
+          const figures = listedUnder(r, 'measurement figures')
+          check(show(figures) === show(listed ? ['l-w'] : []), `${what}: listed under measurement figures ${show(figures)}`)
+          c.count(1)
+        }
+      }
+    },
+    {
       // A dimension of a separator, among walls with dimensions of their own and a wall
       // sharing a separator's id, which a reference finds first. The first of a separator
       // shows its length on the separator's own dashed line, which has a primary track as
