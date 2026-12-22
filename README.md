@@ -134,7 +134,7 @@ the package an OFP file, and the other is left as it was.
 latest version of every drawing into a folder, `<name>-ofp`, with a report for each and a
 `summary.txt`. A drawing that fails does not stop the rest, and the exit code is then 1. The
 files about your account are never opened. A backslash in a name in a zip is read as `/`, as
-Windows' own zip tools write it. A zip that is damaged, too large or neither of these is refused.
+Windows' own zip tools write it, so a zip holding two names that differ only so is refused. A zip that is damaged, too large or neither of these is refused.
 A download over 2 GiB or 20,000 entries is refused whole: download fewer drawings at a time.
 What one run writes from a download is limited to 2 GiB too, since a picture many drawings show
 is packed into each one's output: past it, the remaining drawings are not converted, and their

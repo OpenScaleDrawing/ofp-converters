@@ -1499,8 +1499,10 @@ A zip may come from anyone. `zip.ts` is the only code that reads one, and it wri
   archive could otherwise list one entry thousands of times). Zip64, several-part archives
   and anything malformed are refused.
 - A name is read with each `\` as `/`, as Windows' own zip tools write it, before any check
-  on it, so every check holds for both: two names that differ only so are one name, refused,
-  and a climb out of a folder written with backslashes is one.
+  on it, so every check holds for both: two names that differ only so are one name, refused
+  with a message that says so, and a climb out of a folder written with backslashes is one.
+  SimpleDraw never writes a backslash in a download's names, so such a pair comes from another
+  tool adding to the zip, and which copy is the later one cannot be told.
 - An entry is read only when asked for by its exact name, a small piece at a time, against a
   limit counted on what comes out. The sizes an archive states are never relied on, only
   compared afterwards, with the checksum. A link, an encrypted entry, or one packed in another

@@ -162,7 +162,13 @@ export class ZipFile {
       // Windows' own zip tools write a backslash where the format says /. A name is read as if
       // each were /, before any check on it, so that every check holds for both.
       const name = nameOf(rawName).replaceAll('\\', '/')
-      if (out.has(name)) throw new ZipRefused('it holds two entries of one name')
+      const other = out.get(name)
+      if (other !== undefined) {
+        // A tool that writes \ adding to a zip whose names have /: neither copy can be taken
+        // for the later one, so the two are named for what they are.
+        if (nameOf(other.rawName) !== nameOf(rawName)) throw new ZipRefused('it holds two entries whose names differ only in slashes and backslashes, which are read as one name')
+        throw new ZipRefused('it holds two entries of one name')
+      }
       out.set(name, entry)
       p = next
     }

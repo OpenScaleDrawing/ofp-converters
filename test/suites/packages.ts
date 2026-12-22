@@ -78,6 +78,8 @@ function refusedAs (dir: string, f: string): string {
 }
 const BACK = 'Canvas taken from the file\'s simpledraw.canvas view\n\nRepaired\n  Nothing.\n\nLost\n  Nothing.\n\nChanged to fit SimpleDraw\n'
 const NOTHING = `${BACK}  Nothing.\n`
+// Two entries whose names differ only in / and \, which are read as one name.
+const BOTH_SLASHES = /: it holds two entries whose names differ only in slashes and backslashes, which are read as one name/
 // The refusal of a drawing past the limit on what one run writes, of `mib` MiB.
 const WRITTEN_LIMIT = (mib: number): string => `The drawing was not converted: the files written from this download would come to over ${mib} MiB, the most this converter writes from one download. Convert fewer drawings at a time, or convert a drawing's latest .json on its own without --images, which leaves its pictures out`
 
@@ -288,6 +290,18 @@ export default function suite (s: SuiteContext): Case[] {
             check(q.status === 1 && /neither an OFP package/.test(q.stderr), `a plan named ${show(name)}: ${show(q)}`)
             c.count(1)
           }
+
+          // A download updated by a tool that writes \, beside the / names it had: refused
+          // whole, saying the two names differ only so.
+          const updated = path.join(dir, 'u')
+          fs.mkdirSync(updated)
+          fs.writeFileSync(path.join(updated, 'u.zip'), rawZip([
+            { name: 'drawings/K (1)/K latest (v1).json', data: drawing }, { name: `images/${id}.png`, data: png },
+            { name: 'drawings\\K (1)\\K latest (v1).json', data: drawing }
+          ]))
+          const u = await cli(updated, 'u.zip')
+          check(u.status === 1 && BOTH_SLASHES.test(u.stderr) && !fs.existsSync(path.join(updated, 'u-ofp')), `a download updated with \\ names: ${show(u)}`)
+          c.count(1)
         })
       }
     },
@@ -345,8 +359,8 @@ export default function suite (s: SuiteContext): Case[] {
         const elsewhere = ['x/plan.json', 'PLAN.JSON', '../plan.json', '/plan.json', 'C:\\plan.json'].map((name): RawEntry => ({ name, data: plan }))
         const refused: [string, Buffer, RegExp][] = [
           ['two of one name', rawZip([good, { name: 'plan.json', data: '{}' }]), /two entries of one name/],
-          ['two of one name, one written with a backslash', rawZip([good, { name: 'C:\\drive.txt', data: 'x' }, { name: 'C:/drive.txt', data: 'y' }]), /two entries of one name/],
-          ['two of one name, the second written with a backslash', rawZip([good, { name: 'C:/drive.txt', data: 'y' }, { name: 'C:\\drive.txt', data: 'x' }]), /two entries of one name/],
+          ['two of one name, one written with a backslash', rawZip([good, { name: 'C:\\drive.txt', data: 'x' }, { name: 'C:/drive.txt', data: 'y' }]), BOTH_SLASHES],
+          ['two of one name, the second written with a backslash', rawZip([good, { name: 'C:/drive.txt', data: 'y' }, { name: 'C:\\drive.txt', data: 'x' }]), BOTH_SLASHES],
           ['a plan reached by a traversal written with backslashes', rawZip([{ name: 'x\\..\\plan.json', data: plan }]), /neither an OFP package/],
           ['entries that share bytes', rawZip([good, { name: 'assets/a.png', data: plan, sameAs: 0 }]), /: it is damaged, or not a zip/],
           ['a plan over what it says', rawZip([{ ...good, size: 3 }]), /plan\.json is damaged/],
