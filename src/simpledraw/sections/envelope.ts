@@ -189,9 +189,9 @@ function canvasOfView (view: JsonObject): Canvas | undefined {
 
 // ---- Backward ---------------------------------------------------------------------
 
-// The header the header residue is the difference from, which never changes, so that an
-// export reads back as it was written by whichever version wrote it: a new drawing's as the
-// converter first rebuilt it, before SimpleDraw's maker said what a new drawing saves.
+// The header the header residue is the difference from, which never changes: a new
+// drawing's as the converter first rebuilt it, before SimpleDraw's maker said what a new
+// drawing saves.
 const RESIDUE_BASE: JsonObject = { ...NEW_DRAWING, measurementSettings: { textSize: 0.7, minDisplayValue: 0.1, maxContextualItemGap: 2 } }
 
 // The header rebuilt from core, with the name, description and display unit from core and
