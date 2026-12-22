@@ -449,6 +449,7 @@ function found (notes: RebuildNotes, asRead: JsonObject): Found[] {
   const onLoad = notes.dropped.filter(d => d.byLoad)
   const unusableElements = notes.dropped.filter(d => !d.byLoad)
   if (onLoad.length > 0) add({ key: 'residue-elements-dropped', ids: onLoad.map(d => met(d.id ?? `elements[${d.index}]`)) })
+  if (notes.keptOnChanged.length > 0) add({ key: 'residue-elements-host-changed', ids: notes.keptOnChanged.map(id => ({ id })) })
   if (unusableElements.length > 0) add({ key: 'residue-elements-unusable', ids: unusableElements.map(d => met(d.id ?? `elements[${d.index}]`)) })
   if (notes.attachmentsRemoved.length > 0) add({ key: 'attachments-dropped', ids: notes.attachmentsRemoved.map(met) })
   if (notes.textsMoved.length > 0) add({ key: 'attachment-dropped-moved', ids: notes.textsMoved.map(id => ({ id })) })

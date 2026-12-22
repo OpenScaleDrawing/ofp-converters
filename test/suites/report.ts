@@ -85,6 +85,7 @@ const quietNotes = (): RebuildNotes => ({
   attachmentsRemoved: [],
   textsMoved: [],
   sizesFixed: [],
+  keptOnChanged: [],
   notConverted: [],
   rotationsTooLarge: [],
   treadsClamped: [],
@@ -503,7 +504,7 @@ export default function suite (s: SuiteContext): Case[] {
           '  1 label whose sizes are now fixed text, because the element it read was changed or removed',
           '      t-2',
           '  The drawing\'s name and canvas were changed by another tool; their original form was not restored',
-          '  1 SimpleDraw-only element dropped, because another tool removed what it was on',
+          '  1 SimpleDraw-only element dropped, because another tool changed or removed what it was on',
           '      l-on',
           '  1 SimpleDraw-only element dropped, because SimpleDraw could not use it',
           '      elements[1]',
@@ -979,7 +980,7 @@ export default function suite (s: SuiteContext): Case[] {
       const r = importOfp(JSON.stringify(doc))
       if (!r.ok) fail(`the file did not import: ${r.reason}`)
       const lost = sectionOf(r.reportText, 'Lost')
-      const at = lost.indexOf('  2 SimpleDraw-only elements dropped, because another tool removed what they were on')
+      const at = lost.indexOf('  2 SimpleDraw-only elements dropped, because another tool changed or removed what they were on')
       check(at >= 0 && lost[at + 1] === '      p-a' && lost[at + 2] === '      l-1', `the load's drops:\n${r.reportText}`)
       // Entries SimpleDraw could not use (one not an object, one of no known type)
       // are dropped on a line of their own, with their ids; nothing is ignored.

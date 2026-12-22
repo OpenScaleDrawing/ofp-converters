@@ -4487,6 +4487,10 @@
   "residue/ids/point-distance": {
     "from": 3
   },
+  "residue/kept-whole-on-a-changed-line": {
+    "from": 21,
+    "min": 4
+  },
   "residue/malformed": {
     "from": 3
   },

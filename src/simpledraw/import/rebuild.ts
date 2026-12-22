@@ -96,6 +96,9 @@ export interface RebuildNotes {
   // Labels whose template did not come back, because SimpleDraw would then show
   // other tokens as typed than the label does: their sizes are now fixed text.
   sizesFixed: string[]
+  // Doors, windows and other line items kept whole on a line rebuilt from what another tool
+  // wrote, whose points they hang on: they may now lie elsewhere along it. SimpleDraw's ids.
+  keptOnChanged: string[]
   // OFP elements of kinds this build does not convert yet.
   notConverted: { list: string, index: number, id: string | undefined, kind: string }[]
   // Labels whose rotation is too large to reduce to one turn, read as 0.
@@ -1834,6 +1837,7 @@ export function rebuild (read: ReadOfp, options: RebuildOptions = {}): { file: J
     attachmentsRemoved: [],
     textsMoved: [],
     sizesFixed: [],
+    keptOnChanged: [],
     notConverted: [],
     rotationsTooLarge: [],
     treadsClamped: [],
@@ -1879,6 +1883,12 @@ export function rebuild (read: ReadOfp, options: RebuildOptions = {}): { file: J
   for (const [id, el] of Object.entries(applied.elements)) placed[id] = el
 
   const kept = placeEntries(read.fileResidue?.elements ?? [], placed, canvas.move, notes)
+  // A line item kept whole hangs on its line's points, which a line rebuilt from what
+  // another tool wrote does not keep: it is kept as it was, and listed.
+  for (const k of kept) {
+    const host = k.list === 'lineItems' && isString(k.el.line) ? rebuilt.madeFrom.get(k.el.line) : undefined
+    if (host !== undefined && !applied.applied.has(host.id)) notes.keptOnChanged.push(k.el.id as string)
+  }
   const hadList = new Set<string>(ELEMENT_ARRAYS.filter(list => Array.isArray(data[list])))
   const byList = new Map<ElementArray, Json[]>()
   for (const el of inOfpDrawingOrder(Object.values(placed), rebuilt.madeFrom, read.doc)) {

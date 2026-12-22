@@ -10,14 +10,65 @@ import { readsOf, residueNamesOf } from '../../src/simpledraw/import/rebuild.ts'
 import { fingerprint } from '../../src/simpledraw/fingerprint.ts'
 import { itemContext } from '../../src/simpledraw/sections/items.ts'
 import { isJsonObject, type JsonObject } from '../../src/util/json.ts'
+import { toOfp } from '../../src/simpledraw/export.ts'
 
 const show = (v: unknown): string => JSON.stringify(v)
 const canvas = { id: 'simpledraw.canvas', bounds: [[-5, -5], [5, -5], [5, 5], [-5, 5]] }
 
 const textsOf = (f: JsonObject): JsonObject[] => ((f.data as JsonObject).texts ?? []) as JsonObject[]
 
+const pointAt = (id: string, x: number, y: number): JsonObject => ({ id, type: 'point', x, y, draft: false })
+const lineOn = (id: string, start: string, end: string, lineType: string): JsonObject => ({ id, type: 'line', start, end, draft: false, lineType, outsideWidth: 0.05, insideWidth: 0.05 })
+const doorOn = (id: string, line: string, anchorPoint: string, itemType: string, width: number): JsonObject => ({ id, type: 'lineItem', itemType, line, position: 1.5, anchorPoint, width, draft: false, itemAttributes: { width } })
+const sdFile = (points: JsonObject[], lines: JsonObject[], lineItems: JsonObject[]): JsonObject => ({ name: 'Kept whole', description: '', width: 30, height: 30, units: 'm', mode: 'floorplan', formatVersion: 4, data: { points, lines, lineItems } })
+const listedAs = (text: string, line: string, ids: string[]): boolean => text.includes(`  ${line}\n${ids.map(id => `      ${id}`).join('\n')}\n`)
+
 export default function suite (): Case[] {
   return [
+    {
+      // Doors, windows and other line items kept whole on a wall that converts (one of an
+      // unknown kind, and a door of no width) hang on the wall's points. When another tool
+      // changes the wall, it is rebuilt from what that tool wrote, and they may lie
+      // elsewhere along it, or past its end: each is kept, and listed. When the wall is
+      // unchanged, nothing is listed; when it is gone, they are dropped, as before.
+      id: 'residue/kept-whole-on-a-changed-line',
+      run (c) {
+        const sd = sdFile([pointAt('p-pt00000005', 2, 3), pointAt('p-pt00000006', 7, 3)], [lineOn('l-wallHost01', 'p-pt00000005', 'p-pt00000006', 'internalWall')], [doorOn('li-hatchInWal', 'l-wallHost01', 'p-pt00000005', 'hatch', 0.8), doorOn('li-zeroWidth1', 'l-wallHost01', 'p-pt00000005', 'door', 0)])
+        const ofp = toOfp(JSON.stringify(sd)).ofp as JsonObject
+        const KEPT = '2 SimpleDraw-only elements kept on lines another tool changed, where they may now lie elsewhere'
+        for (const [what, edit, kept, listed] of [
+          ['unchanged', (_w: JsonObject[]) => {}, true, false],
+          ['the wall shortened to 1 m', (w: JsonObject[]) => { w[0].end = [3, 3] }, true, true],
+          ['the wall moved along', (w: JsonObject[]) => { w[0].start = [1, 3]; w[0].end = [6, 3] }, true, true]
+        ] as const) {
+          const doc = JSON.parse(JSON.stringify(ofp)) as JsonObject
+          edit(doc.walls as JsonObject[])
+          const r = importOfp(doc)
+          if (!r.ok) fail(`${what}: the import stopped: ${r.reason}`)
+          const items = ((r.simpledraw.data as JsonObject).lineItems ?? []) as JsonObject[]
+          check(kept === (items.length === 2), `${what}: ${items.length} line items written`)
+          check(listed === listedAs(r.reportText, KEPT, ['li-hatchInWal', 'li-zeroWidth1']) && (listed || !r.reportText.includes('kept on line')), `${what}: the report:\n${r.reportText}`)
+          c.count(1)
+        }
+        // Another tool moves a wall that shares a point with a line of an unknown kind kept
+        // whole: the line, and the door on it, are dropped with the point they were on, and
+        // the report does not say the wall was removed.
+        const fence = sdFile(
+          [pointAt('p-1', -5, 0), pointAt('p-2', 0, 0), pointAt('p-3', 5, 0), pointAt('p-4', 5, 5)],
+          [lineOn('l-1', 'p-1', 'p-2', 'internalWall'), lineOn('l-3', 'p-3', 'p-4', 'internalWall'), lineOn('l-u', 'p-2', 'p-3', 'fence')],
+          [doorOn('li-1', 'l-u', 'p-2', 'door', 0.8)])
+        const moved = JSON.parse(JSON.stringify(toOfp(JSON.stringify(fence)).ofp)) as JsonObject
+        const wall = (moved.walls as JsonObject[]).find(w => w.id === 'l-1')!
+        wall.start = [-6, 0]
+        wall.end = [0.5, 0]
+        delete wall.extensions
+        const r = importOfp(moved)
+        if (!r.ok) fail(`a neighbour moved: the import stopped: ${r.reason}`)
+        check(listedAs(r.reportText, '2 SimpleDraw-only elements dropped, because another tool changed or removed what they were on', ['l-u', 'li-1']), `a neighbour moved: the report:\n${r.reportText}`)
+        check(!r.reportText.includes('another tool removed what'), `a neighbour moved: the report says it was removed:\n${r.reportText}`)
+        c.count(1)
+      }
+    },
     {
       // A label whose residue attaches its text to a staircase part. Its
       // fingerprint matches the file as read, so the residue applies; but no
@@ -71,7 +122,7 @@ export default function suite (): Case[] {
         if (!gone.ok) fail(`without its line: ${gone.reason}`)
         check(!(((gone.simpledraw.data as JsonObject).lineItems ?? []) as JsonObject[]).some(x => x.id === 'li-FoDoor001'), 'without its line, the door was written')
         check(show(gone.notes.dropped.map(d => [d.id, d.byLoad])) === show([['li-FoDoor001', true]]), `without its line: ${show(gone.notes.dropped)}`)
-        check(gone.reportText.includes('  1 SimpleDraw-only element dropped, because another tool removed what it was on\n      li-FoDoor001'), `the report:\n${gone.reportText}`)
+        check(gone.reportText.includes('  1 SimpleDraw-only element dropped, because another tool changed or removed what it was on\n      li-FoDoor001'), `the report:\n${gone.reportText}`)
         check(loadCheckProblems(gone.simpledraw).length === 0, 'the load check found a problem')
         c.count(2)
       }
