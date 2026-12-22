@@ -136,6 +136,9 @@ latest version of every drawing into a folder, `<name>-ofp`, with a report for e
 files about your account are never opened. A backslash in a name in a zip is read as `/`, as
 Windows' own zip tools write it. A zip that is damaged, too large or neither of these is refused.
 A download over 2 GiB or 20,000 entries is refused whole: download fewer drawings at a time.
+What one run writes from a download is limited to 2 GiB too, since a picture many drawings show
+is packed into each one's output: past it, the remaining drawings are not converted, and their
+reports say so.
 
 **Limits.** Each conversion, and each drawing of a download, may use up to 2,048 MiB of memory
 and take up to 15 minutes. One that needs more is stopped, and its report says which limit it

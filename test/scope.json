@@ -240,6 +240,15 @@
     "from": 20,
     "min": 7
   },
+  "bundle/written-limit": {
+    "from": 21,
+    "min": 2
+  },
+  "bundle/written-limit-honest": {
+    "from": 21,
+    "min": 110,
+    "suite": "slow"
+  },
   "bundle/which-drawings": {
     "from": 20,
     "min": 17

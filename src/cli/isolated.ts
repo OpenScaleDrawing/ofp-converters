@@ -16,6 +16,9 @@ export interface Limits {
   memoryMiB: number
   // The longest a conversion may take, in seconds.
   seconds: number
+  // The most one run may write from a data download, its outputs and their reports, in
+  // bytes; absent, `MAX_WRITTEN_BYTES` (`download.ts`). Given only by tests, to meet it sooner.
+  downloadWrittenBytes?: number
 }
 
 // An honest drawing of 50,000 elements, the most the converter reads, converts in half this

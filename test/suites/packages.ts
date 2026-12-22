@@ -14,7 +14,8 @@ import { check, fail, type Case, type CaseContext, type SuiteContext } from '../
 import { samplePaths, samplePicture } from '../lib/convert.ts'
 import { listFiles } from '../lib/manifest.ts'
 import { rawZip, type RawEntry } from '../lib/raw-zip.ts'
-import { DRAWINGS, drawingsIn, safeName } from '../../src/cli/download.ts'
+import { DRAWINGS, MAX_WRITTEN_BYTES, drawingsIn, safeName } from '../../src/cli/download.ts'
+import { CONVERSION_LIMITS, type Limits } from '../../src/cli/isolated.ts'
 import { run } from '../../src/cli/main.ts'
 import { DOWNLOAD_LIMITS, MIB, ZipFile, ZipRefused } from '../../src/cli/zip.ts'
 import { checkOfp, isClean } from '../../src/ofp/checks.ts'
@@ -35,9 +36,13 @@ async function inTemp<T> (use: (dir: string) => T | Promise<T>): Promise<T> {
 
 interface Ran { status: number, stdout: string, stderr: string }
 async function cli (dir: string, input: string, ...args: string[]): Promise<Ran> {
+  return await limited(undefined, dir, input, ...args)
+}
+// The same, within limits lowered for a test.
+async function limited (limits: Limits | undefined, dir: string, input: string, ...args: string[]): Promise<Ran> {
   const stdout: string[] = []
   const stderr: string[] = []
-  const status = await run([path.join(dir, input), ...args], { stdout: l => { stdout.push(l) }, stderr: l => { stderr.push(l) } })
+  const status = await run([path.join(dir, input), ...args], { stdout: l => { stdout.push(l) }, stderr: l => { stderr.push(l) } }, limits)
   return { status, stdout: stdout.join('\n'), stderr: stderr.join('\n') }
 }
 
@@ -73,6 +78,8 @@ function refusedAs (dir: string, f: string): string {
 }
 const BACK = 'Canvas taken from the file\'s simpledraw.canvas view\n\nRepaired\n  Nothing.\n\nLost\n  Nothing.\n\nChanged to fit SimpleDraw\n'
 const NOTHING = `${BACK}  Nothing.\n`
+// The refusal of a drawing past the limit on what one run writes, of `mib` MiB.
+const WRITTEN_LIMIT = (mib: number): string => `The drawing was not converted: the files written from this download would come to over ${mib} MiB, the most this converter writes from one download. Convert fewer drawings at a time, or convert a drawing's latest .json on its own without --images, which leaves its pictures out`
 
 export default function suite (s: SuiteContext): Case[] {
   const fixture = (rel: string): string => path.join(s.root, DIR, rel)
@@ -618,6 +625,63 @@ export default function suite (s: SuiteContext): Case[] {
             check(Buffer.from(entriesOf(path.join(dir, 'g-ofp', f))[`assets/${id}.png`] ?? []).equals(picture), `${f} does not hold the picture`)
             c.count(1)
           }
+        })
+      }
+    },
+    {
+      // What one run writes from a download is limited, as what it reads is: a small zip
+      // whose 40 drawings all show one picture would otherwise write the picture 40 times.
+      // With the limit lowered to 50 MiB, the drawings whose packages fit are converted; the
+      // rest are not, even one small enough to fit, and each one's report says which limit it
+      // met and what to do.
+      id: 'bundle/written-limit',
+      async run (c) {
+        const id = 'c0ffee00-1234-4abc-9def-0123456789ab'
+        const drawing = fs.readFileSync(fixture('bundle/two-drawings/input/drawings/Kitchen plan (1a2b3c4d)/Kitchen plan latest (v3).json'))
+        const picture = padded(fs.readFileSync(fixture(`bundle/two-drawings/input/images/${id}.png`)), 10 * MIB)
+        const N = 40
+        await inTemp(async dir => {
+          // Last, a drawing whose picture is not in the zip, so small that it would fit.
+          const small: RawEntry = { name: 'drawings/Z/Z latest (v1).json', data: drawing.toString().replaceAll(id, 'c0ffee00-0000-4abc-9def-0123456789ab') }
+          fs.writeFileSync(path.join(dir, 'w.zip'), rawZip([{ name: `images/${id}.png`, data: picture }, ...Array.from({ length: N }, (_, i): RawEntry => ({ name: `drawings/K (${String(i).padStart(2, '0')})/K latest (v1).json`, data: drawing })), small]))
+          check(fs.statSync(path.join(dir, 'w.zip')).size < 100_000, 'the zip is not small')
+          const r = await limited({ ...CONVERSION_LIMITS, downloadWrittenBytes: 50 * MIB }, dir, 'w.zip')
+          const out = path.join(dir, 'w-ofp')
+          const packages = listFiles(out).filter(f => f.endsWith('.zip'))
+          const bytes = listFiles(out).reduce((n, f) => n + fs.statSync(path.join(out, f)).size, 0)
+          check(r.status === 1 && packages.length === 4, `${packages.length} converted: ${r.stderr.slice(0, 300)}`)
+          check(bytes <= 50 * MIB + 64 * 1024, `${bytes} bytes written`)
+          const why = refusedAs(dir, 'w-ofp/K (39).ofp.loss-report.txt')
+          check(why === `  ${WRITTEN_LIMIT(50)}; no OFP file was written`, why)
+          check(refusedAs(dir, 'w-ofp/K (04).ofp.loss-report.txt') === why, 'the first drawing past the limit says otherwise')
+          check(refusedAs(dir, 'w-ofp/Z.ofp.loss-report.txt') === why, 'a small drawing after the limit was met says otherwise')
+          check(/Converted 4; Not converted 37$/.test(r.stdout), r.stdout.slice(-200))
+          c.count(1)
+        })
+        // The limit is the read limit's figure, 2 GiB.
+        check(MAX_WRITTEN_BYTES === DOWNLOAD_LIMITS.bytes && MAX_WRITTEN_BYTES === 2048 * MIB, `the limit is ${MAX_WRITTEN_BYTES}`)
+        c.count(1)
+      }
+    },
+    {
+      // An honest download whose 110 drawings all show one picture of 8 MiB writes about
+      // 880 MiB, under the limit on what one run writes, and every drawing converts.
+      id: 'bundle/written-limit-honest',
+      async run (c) {
+        const id = 'c0ffee00-1234-4abc-9def-0123456789ab'
+        const drawing = fs.readFileSync(fixture('bundle/two-drawings/input/drawings/Kitchen plan (1a2b3c4d)/Kitchen plan latest (v3).json'))
+        // Bytes that do not pack, after the picture's own.
+        const png = fs.readFileSync(fixture(`bundle/two-drawings/input/images/${id}.png`))
+        const picture = padded(png, 8 * MIB)
+        let x = 0x2545f491
+        for (let i = png.length; i < picture.length; i++) { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; picture[i] = x & 0xff }
+        const N = 110
+        await inTemp(async dir => {
+          fs.writeFileSync(path.join(dir, 'h.zip'), rawZip([{ name: `images/${id}.png`, data: picture, stored: true }, ...Array.from({ length: N }, (_, i): RawEntry => ({ name: `drawings/K (${String(i).padStart(3, '0')})/K latest (v1).json`, data: drawing }))]))
+          const r = await cli(dir, 'h.zip')
+          const packages = listFiles(path.join(dir, 'h-ofp')).filter(f => f.endsWith('.zip'))
+          check(r.status === 0 && packages.length === N, `${packages.length} converted: ${r.stderr.slice(0, 300)}`)
+          c.count(packages.length)
         })
       }
     },

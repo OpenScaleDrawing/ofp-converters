@@ -12,11 +12,15 @@ import { INTERNAL, overLimit, type Isolated } from './isolated.ts'
 import { WriteRefused, checkTargets, makeFolder, outputPath, reportPath, sameFile } from './outputs.ts'
 import { outputBytes } from './package.ts'
 import { converted, quoted, refusal, refused, write, type Io } from './results.ts'
-import { MAX_READ_BYTES, MIB, type ZipFile } from './zip.ts'
+import { DOWNLOAD_LIMITS, MAX_READ_BYTES, MIB, type ZipFile } from './zip.ts'
 
 export const DRAWINGS = 'drawings/'
 export const IMAGES = 'images/'
 export const MAX_DRAWING_BYTES = 50 * MIB
+// The most one run writes from a download, its outputs and their reports: as much as it may
+// read of one. A picture many drawings show is read once but packed into each drawing's
+// output, so what a small download writes is limited here, not by what it unpacks to.
+export const MAX_WRITTEN_BYTES = DOWNLOAD_LIMITS.bytes
 // A download is read a drawing at a time, so what it unpacks to in all has no limit of its
 // own; one that unpacks to far more than itself is stopped.
 const MAX_GROWTH = 100
@@ -108,6 +112,7 @@ export function drawingsIn (names: readonly string[]): Drawings {
 }
 
 const refusedDrawing = (reason: string): string => `The drawing ${reason}`
+const overWritten = (limit: number): string => `was not converted: the files written from this download would come to over ${limit / MIB} MiB, the most this converter writes from one download. Convert fewer drawings at a time, or convert a drawing's latest .json on its own without --images, which leaves its pictures out`
 // Of the folders with no latest version and the drawings in no folder of their own, how many
 // are named on stderr; summary.txt names them all.
 const MAX_NAMED = 20
@@ -126,6 +131,11 @@ export async function convertDownload (zip: ZipFile, input: string, out: string 
   // file it is.
   let read = 0
   const counted = new Map<string, number>()
+  // What the outputs and reports written so far come to. Once the next would take it past
+  // the limit, no more drawings are converted.
+  const limit = worker.limits.downloadWrittenBytes ?? MAX_WRITTEN_BYTES
+  let written = 0
+  let full = false
   for (const { entry, name } of drawings.latest) {
     const plain = path.join(folder, `${name}.ofp.json`)
     const report = reportPath(plain)
@@ -144,6 +154,7 @@ export async function convertDownload (zip: ZipFile, input: string, out: string 
     }
     const failWith = (key: string, reason: string): void => fail(reason, refusal('export', key, refusedDrawing(reason), entry, plain), `the drawing ${reason}`)
 
+    if (full) { failWith('write-limit', overWritten(limit)); continue }
     if (read > Math.max(MAX_READ_BYTES, MAX_GROWTH * zip.bytes)) { failWith('zip-growth', `was not read: the zip unpacks to over ${MAX_GROWTH} times its size`); continue }
     const r = await worker.do({ kind: 'drawing', zip: input, entry, names: { sourceName: entry, outputName: plain, packageName: `${name}.ofp.zip` } })
     for (const [name, bytes] of r.read ?? []) {
@@ -158,9 +169,17 @@ export async function convertDownload (zip: ZipFile, input: string, out: string 
     if (r.kind === 'stopped' && r.why !== 'internal') { failWith(`${r.why}-limit`, overLimit(r.why, worker.limits)); continue }
     if (r.kind !== 'exported') { failWith('internal', `was not converted: ${INTERNAL}`); continue }
     const output = path.join(folder, `${name}.ofp.${r.assets.length > 0 ? 'zip' : 'json'}`)
+    const data = outputBytes(r)
+    const size = data.length + Buffer.byteLength(r.reportText)
+    if (written + size > limit) {
+      full = true
+      failWith('write-limit', overWritten(limit))
+      continue
+    }
     try {
       checkTargets(input, [output, report], force)
-      write([{ file: output, data: outputBytes(r) }, { file: report, data: r.reportText }], force, io)
+      write([{ file: output, data }, { file: report, data: r.reportText }], force, io)
+      written += size
     } catch (e) {
       if (!(e instanceof WriteRefused)) { failWith('internal', `was not converted: ${INTERNAL}`); continue }
       io.stderr(`ofp-convert: ${label} was not converted: ${e.message}`)

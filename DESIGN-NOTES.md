@@ -1516,6 +1516,15 @@ A zip may come from anyone. `zip.ts` is the only code that reads one, and it wri
   MiB and 100 times its own size is stopped there. Each entry counts once, by its name, however
   many drawings read it: a picture many drawings show is one file. Reading it again for each
   drawing is bounded by each drawing's time limit, not by this count.
+- What a download writes is limited apart from what it reads, because the two differ: a
+  picture read once is packed into the output of every drawing that shows it, so a zip of a
+  few kilobytes, of many drawings showing one large picture, would write that picture once per
+  drawing. The outputs and reports one run writes may come to 2 GiB, the figure of the read
+  limit (`MAX_WRITTEN_BYTES`). A drawing whose output would pass it is not written, and neither
+  it nor any after it is converted; each one's report names the limit and suggests converting
+  fewer drawings at a time, or a drawing's `.json` on its own without `--images`. A limit on
+  the ratio of written to read bytes could not tell such a zip from an honest download of
+  many drawings traced over one plan, which writes the picture as often by design.
 - A download also holds files about the account. Nothing reads them, not even to check them,
   and nothing written or printed names them.
 - Messages about a zip are fixed sentences, with no name or value from it but a drawing's path,
