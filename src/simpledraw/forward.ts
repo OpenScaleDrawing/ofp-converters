@@ -129,9 +129,10 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
   }
   const inPointCurves = new Set([...pointCurves.values()].flat())
   // A colour that is not text stops the app's render pass at any line, of whatever type
-  // or length, and at any curve, converted or held whole.
+  // or length, and at any curve, converted or held whole: whichever the export converts,
+  // the drawing it comes from is the one SimpleDraw draws.
   for (const list of ['lines', 'curves']) {
-    for (const el of arr(view, list)) if (include(list, el) && colourStopsDrawing(el)) count('line colours', el.id as string)
+    for (const el of arr(view, list)) if (colourStopsDrawing(el)) count('line colours', el.id as string)
   }
 
   // The walls that convert, known before any is converted: a T is stated on the

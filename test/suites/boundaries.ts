@@ -819,6 +819,11 @@ export default function suite (): Case[] {
           // Listed there, a converted line is not other detail as well; one held whole is.
           if (stops && !what.includes('does not know') && !what.includes('no length')) check(!other.includes(id(kind, i)), `${what}: also listed as other SimpleDraw-only detail`)
         })
+        // A best-effort export lists the same, though it holds whole, without converting, a
+        // line of a type this converter does not convert.
+        const best = exporting(drawing({ points, lines, curves }), 'the same, best effort', { bestEffort: true })
+        const bestListed = best.report.sections.flatMap(s => s.lines).filter(l => l.text.includes('with a colour that is not text')).flatMap(l => l.ids ?? [])
+        check(show([...bestListed].sort()) === show([...listed].sort()), `best effort lists ${show(bestListed)}, the whole-file export ${show(listed)}`)
         for (const [what, el] of [
           ['one hairline', { id: 'l-LsOne00001', type: 'line', start: 'p-LsOneS0001', end: 'p-LsOneE0001', draft: false, lineType: 'line', color: true }],
           ['one curve', { id: 'c-LsOne00001', type: 'curve', points: ['p-LsOneS0001', 'p-LsOneE0001'], draft: false, color: 3 }]
@@ -826,7 +831,7 @@ export default function suite (): Case[] {
           const one = exporting(drawing({ points: [point('p-LsOneS0001', 0, 0), point('p-LsOneE0001', 3, 0)], ...(el.type === 'curve' ? { curves: [el] } : { lines: [el] }) }), what)
           check(one.report.sections[1].lines.some(l => l.text === `1 ${STOPS_ONE}` && show(l.ids) === show([el.id])), `${what}: the line: ${show(one.report.sections[1].lines)}`)
         }
-        c.count(forms.length + 2)
+        c.count(forms.length + 3)
       }
     },
     {
