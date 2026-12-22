@@ -43,7 +43,7 @@ export type Answer = (
   | { kind: 'input-refused', message: string }
   | { kind: 'zip-refused', message: string }
   | Stopped
-) & { read?: number }
+) & { read?: [string, number][] }
 
 // Why a conversion was stopped at a limit, to follow its subject: "the drawing needs more
 // memory than…".

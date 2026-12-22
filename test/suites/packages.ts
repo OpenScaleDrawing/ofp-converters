@@ -408,16 +408,22 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
-      // A small archive cannot unpack without end: drawings that all show one picture are
-      // converted until it has unpacked to 100 times its size, and the rest are named.
+      // A small archive cannot unpack without end: drawings that each show a picture of their
+      // own are converted until the archive has unpacked to 100 times its size, and the rest
+      // are named.
       id: 'bundle/growth',
       async run (c) {
         const id = 'c0ffee00-1234-4abc-9def-0123456789ab'
-        const drawing = fs.readFileSync(fixture('bundle/two-drawings/input/drawings/Kitchen plan (1a2b3c4d)/Kitchen plan latest (v3).json'))
+        const drawing = fs.readFileSync(fixture('bundle/two-drawings/input/drawings/Kitchen plan (1a2b3c4d)/Kitchen plan latest (v3).json'), 'utf8')
         const picture = padded(fs.readFileSync(fixture(`bundle/two-drawings/input/images/${id}.png`)), 10 * MIB)
         const N = 24
+        // The picture's id with its last two digits the drawing's number.
+        const idOf = (i: number): string => id.slice(0, -2) + String(i).padStart(2, '0')
         await inTemp(async dir => {
-          fs.writeFileSync(path.join(dir, 'g.zip'), rawZip([{ name: `images/${id}.png`, data: picture }, ...Array.from({ length: N }, (_, i): RawEntry => ({ name: `drawings/K (${String(i).padStart(2, '0')})/K latest (v1).json`, data: drawing }))]))
+          fs.writeFileSync(path.join(dir, 'g.zip'), rawZip(Array.from({ length: N }, (_, i): RawEntry[] => [
+            { name: `images/${idOf(i)}.png`, data: picture },
+            { name: `drawings/K (${String(i).padStart(2, '0')})/K latest (v1).json`, data: drawing.replaceAll(id, idOf(i)) }
+          ]).flat()))
           const r = await cli(dir, 'g.zip')
           // 200 MiB is read whatever the archive's size: 20 pictures of 10 MiB, with a drawing each.
           const packages = listFiles(path.join(dir, 'g-ofp')).filter(f => f.endsWith('.zip')).length
@@ -427,6 +433,28 @@ export default function suite (s: SuiteContext): Case[] {
           check(read(dir, 'g-ofp/summary.txt').includes('  drawings/K (23)/K latest (v1).json: see K (23).ofp.loss-report.txt\n'), 'the summary does not name the last drawing')
         })
         c.count(1)
+      }
+    },
+    {
+      // A picture many drawings show is counted once towards what the archive unpacks to,
+      // whichever drawings read it: 24 drawings showing one picture of 10 MiB unpack to
+      // about 10 MiB, not 240, and all of them convert, each a package holding the picture.
+      id: 'bundle/shared-picture-counted-once',
+      async run (c) {
+        const id = 'c0ffee00-1234-4abc-9def-0123456789ab'
+        const drawing = fs.readFileSync(fixture('bundle/two-drawings/input/drawings/Kitchen plan (1a2b3c4d)/Kitchen plan latest (v3).json'))
+        const picture = padded(fs.readFileSync(fixture(`bundle/two-drawings/input/images/${id}.png`)), 10 * MIB)
+        const N = 24
+        await inTemp(async dir => {
+          fs.writeFileSync(path.join(dir, 'g.zip'), rawZip([{ name: `images/${id}.png`, data: picture }, ...Array.from({ length: N }, (_, i): RawEntry => ({ name: `drawings/K (${String(i).padStart(2, '0')})/K latest (v1).json`, data: drawing }))]))
+          const r = await cli(dir, 'g.zip')
+          const packages = listFiles(path.join(dir, 'g-ofp')).filter(f => f.endsWith('.zip'))
+          check(r.status === 0 && packages.length === N, `${packages.length} converted: ${r.stderr.slice(0, 300)}`)
+          for (const f of packages) {
+            check(Buffer.from(entriesOf(path.join(dir, 'g-ofp', f))[`assets/${id}.png`] ?? []).equals(picture), `${f} does not hold the picture`)
+            c.count(1)
+          }
+        })
       }
     },
     {

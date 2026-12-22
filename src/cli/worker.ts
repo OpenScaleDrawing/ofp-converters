@@ -74,17 +74,25 @@ function perform (job: Job): Answer {
     }
     case 'drawing': {
       const { zip, pictures } = zipAt(job.zip)
-      const before = zip.read
-      const bytes = zip.entry(job.entry, MAX_DRAWING_BYTES)
-      if (typeof bytes === 'string') return { kind: 'entry', problem: bytes, read: zip.read - before }
+      // What each entry read unpacked to, by its name. A name from the archive is never a
+      // key of an object.
+      const unpacked = new Map<string, number>()
+      const entry = (name: string, limit: number): ReturnType<ZipFile['entry']> => {
+        const before = zip.read
+        const got = zip.entry(name, limit)
+        unpacked.set(name, Math.max(unpacked.get(name) ?? 0, zip.read - before))
+        return got
+      }
+      const bytes = entry(job.entry, MAX_DRAWING_BYTES)
+      if (typeof bytes === 'string') return { kind: 'entry', problem: bytes, read: [...unpacked] }
       const source: PictureSource = id => {
         const at = pictures.get(id)
         if (at === undefined) return undefined
-        const got = zip.entry(at, MAX_PICTURE_BYTES)
+        const got = entry(at, MAX_PICTURE_BYTES)
         return typeof got === 'string' ? undefined : got
       }
       const answer = exported(() => simpledraw.toOfp(decode(bytes), { ...job.names, images: packedOnly(source) }))
-      return { ...answer, read: zip.read - before }
+      return { ...answer, read: [...unpacked] }
     }
   }
 }

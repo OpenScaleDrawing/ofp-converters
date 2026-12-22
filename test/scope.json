@@ -223,6 +223,11 @@
     "min": 1,
     "suite": "slow"
   },
+  "bundle/shared-picture-counted-once": {
+    "from": 21,
+    "min": 24,
+    "suite": "slow"
+  },
   "bundle/too-large": {
     "from": 20,
     "min": 4

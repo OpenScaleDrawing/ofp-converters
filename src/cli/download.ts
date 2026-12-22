@@ -120,8 +120,11 @@ export async function convertDownload (zip: ZipFile, input: string, out: string 
 
   const done: string[] = []
   const failed: { path: string, line: string }[] = []
-  // What the drawings read so far have unpacked to, with their pictures.
+  // What the drawings read so far have unpacked to, with their pictures: each entry once,
+  // however many drawings read it, so that a picture many drawings show counts as the one
+  // file it is.
   let read = 0
+  const counted = new Map<string, number>()
   for (const { entry, name } of drawings.latest) {
     const plain = path.join(folder, `${name}.ofp.json`)
     const report = reportPath(plain)
@@ -142,7 +145,13 @@ export async function convertDownload (zip: ZipFile, input: string, out: string 
 
     if (read > Math.max(MAX_READ_BYTES, MAX_GROWTH * zip.bytes)) { failWith('zip-growth', `was not read: the zip unpacks to over ${MAX_GROWTH} times its size`); continue }
     const r = await worker.do({ kind: 'drawing', zip: input, entry, names: { sourceName: entry, outputName: plain, packageName: `${name}.ofp.zip` } })
-    read += r.read ?? 0
+    for (const [name, bytes] of r.read ?? []) {
+      const before = counted.get(name) ?? 0
+      if (bytes > before) {
+        read += bytes - before
+        counted.set(name, bytes)
+      }
+    }
     if (r.kind === 'entry') { failWith('zip-entry', r.problem === 'too large' ? `is over ${MAX_DRAWING_BYTES / MIB} MiB, the most this converter reads` : 'is damaged in the zip'); continue }
     if (r.kind === 'refused') { fail(r.message, r.report, r.message); continue }
     if (r.kind === 'stopped' && r.why !== 'internal') { failWith(`${r.why}-limit`, overLimit(r.why, worker.limits)); continue }
