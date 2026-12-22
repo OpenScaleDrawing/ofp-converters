@@ -81,10 +81,8 @@
   },
   "measurementSettings": {
     "textSize": 0.7,
-    "minDisplayValue": 0.05,
-    "omitUnitsOnMeasurements": false,
-    "rotateMeasurementTextToFit": true,
-    "omitUnitsToFit": false
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
   },
   "gridOpacity": 1,
   "pointSize": 0.04,

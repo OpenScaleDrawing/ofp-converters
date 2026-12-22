@@ -608,7 +608,16 @@ core. Everything else comes back through the **file residue**, the top-level
 
 - **Header entries** (`set`, `unset`): the difference between the rebuilt header
   and the original's, where a header is the file less the element arrays that hold
-  elements. They may only touch the **header domain**: any pointer whose first token
+  elements. **The header they are the difference from never changes**: it is the
+  header the converter first rebuilt, whose measurement settings are `{ textSize: 0.7,
+  minDisplayValue: 0.1, maxContextualItemGap: 2 }`, not a new drawing's as SimpleDraw
+  now saves it (`RESIDUE_BASE`). An import starts from it whenever the file has a file
+  residue, and from a new drawing's header otherwise. So a file exported by any version
+  reads back as it was written: had the base followed the new drawing, every earlier
+  export's entries would have been read against a header they were not written against.
+  The one file it cannot tell is an export with no file residue at all, an empty
+  drawing whose header is that base exactly, which reads back with a new drawing's
+  settings. They may only touch the **header domain**: any pointer whose first token
   is not `data`; `/data/<k>` for a `k` that is not an element array; and setting an
   element array to `[]`. Never the whole file, `data` itself, or inside an element
   array: elements come back only through residues and `elements`. Each entry must

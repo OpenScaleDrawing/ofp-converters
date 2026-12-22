@@ -460,9 +460,38 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
+      // The header residue is the difference from one header that never changes, so that an
+      // export reads back as it was written by whichever version wrote it: a file with a file
+      // residue starts from it, with the measurement settings the converter first gave a new
+      // drawing, and header entries written against it keep their meaning. A drawing made
+      // from OFP, with no file residue, gets a new drawing's settings as SimpleDraw saves them.
+      // A drawing at either comes back at it.
+      id: 'file-level/import/header-base',
+      run (c) {
+        const settings = (doc: JsonObject, what: string): Json => imported(doc, what).simpledraw.measurementSettings ?? null
+        const NEW = { textSize: 0.7, minDisplayValue: 0.05, omitUnitsOnMeasurements: false, rotateMeasurementTextToFit: true, omitUnitsToFit: false }
+        const BASE = { textSize: 0.7, minDisplayValue: 0.1, maxContextualItemGap: 2 }
+        for (const [what, doc, want] of [
+          ['no file residue', ofpWith({}), NEW],
+          ['a file residue with no header entries', ofpWith({ order: {} }), BASE],
+          ['a file residue setting the minimum only', ofpWith({ set: { '/measurementSettings/minDisplayValue': 0.05 } }), { ...BASE, minDisplayValue: 0.05 }]
+        ] as [string, JsonObject, JsonObject][]) {
+          check(show(settings(doc, what)) === show(want), `${what}: ${show(settings(doc, what))}`)
+          c.count(1)
+        }
+        for (const [what, ms] of [['the base', BASE], ['a new drawing\'s', NEW], ['others', { textSize: 1, minDisplayValue: 0.2 }]] as [string, JsonObject][]) {
+          const sd = { name: 'Drawing', description: '', width: 10, height: 10, units: 'm', mode: 'floorplan', formatVersion: 4, measurementSettings: ms, data: { points: [{ id: 'p-HbA0000001', type: 'point', x: 0, y: 0, draft: false }, { id: 'p-HbB0000001', type: 'point', x: 2, y: 0, draft: false }], lines: [{ id: 'l-HbWall0001', type: 'line', start: 'p-HbA0000001', end: 'p-HbB0000001', draft: false, lineType: 'externalWall', outsideWidth: 0.2 }] } }
+          const back = importing(exporting(sd, what).bytes, what).simpledraw
+          check(show(back.measurementSettings) === show(ms), `${what}, back: ${show(back.measurementSettings)}`)
+          c.count(1)
+        }
+      }
+    },
+    {
       id: 'file-level/import/header-entries',
       run () {
-        const plain = imported(ofpWith({}), 'no entries').simpledraw
+        // Header entries apply to the residue's base, which a file with a file residue starts from.
+        const plain = imported(ofpWith({ order: {} }), 'no entries').simpledraw
         const fpOf = (k: string, doc: JsonObject): string => guardFingerprint(k, doc)
         const base = ofpWith({})
         const doc = ofpWith({

@@ -584,6 +584,10 @@
   "file-level/import/header-entries": {
     "from": 4
   },
+  "file-level/import/header-base": {
+    "from": 21,
+    "min": 6
+  },
   "file-level/import/not-carried": {
     "from": 4
   },

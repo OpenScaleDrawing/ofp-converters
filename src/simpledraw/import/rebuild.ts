@@ -225,9 +225,12 @@ function canvasOf (doc: JsonObject): { canvas: Canvas, fromView: string | undefi
 
 // The header, with the file residue's header entries that apply: each inside the
 // header domain, each on a guarded key only with a guard that matched, and each
-// leaving a header the load accepts. An entry that fails is ignored and noted.
+// leaving a header the load accepts. An entry that fails is ignored and noted. A file
+// residue's header entries are the difference from the residue's base, so a file that
+// has one starts from it; any other is a drawing made from OFP, which gets a new
+// drawing's header.
 function header (read: ReadOfp, canvas: Canvas, notes: RebuildNotes): JsonObject {
-  const h = rebuildHeader(read.doc, canvas)
+  const h = rebuildHeader(read.doc, canvas, read.fileResidue !== undefined ? 'residue' : 'new')
   const r = read.fileResidue
   if (!r) return h
   const entries: { op: 'set' | 'unset', pointer: string, value?: Json }[] = [

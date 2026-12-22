@@ -189,10 +189,17 @@ function canvasOfView (view: JsonObject): Canvas | undefined {
 
 // ---- Backward ---------------------------------------------------------------------
 
-// The header rebuilt from core: a new drawing's, with the name, description and
-// display unit from core and the canvas given. It never holds an element array.
-export function rebuildHeader (doc: JsonObject, canvas: { width: number, height: number }): JsonObject {
-  const h = clone(NEW_DRAWING)
+// The header the header residue is the difference from, which never changes, so that an
+// export reads back as it was written by whichever version wrote it: a new drawing's as the
+// converter first rebuilt it, before SimpleDraw's maker said what a new drawing saves.
+const RESIDUE_BASE: JsonObject = { ...NEW_DRAWING, measurementSettings: { textSize: 0.7, minDisplayValue: 0.1, maxContextualItemGap: 2 } }
+
+// The header rebuilt from core, with the name, description and display unit from core and
+// the canvas given: a new drawing's (`new`), as a drawing made from OFP gets, or the header
+// residue's base (`residue`), which the export diffs against and the import of a file
+// carrying SimpleDraw's residue starts from. It never holds an element array.
+export function rebuildHeader (doc: JsonObject, canvas: { width: number, height: number }, from: 'new' | 'residue'): JsonObject {
+  const h = clone(from === 'new' ? NEW_DRAWING : RESIDUE_BASE)
   const metadata = isJsonObject(doc.metadata) ? doc.metadata : {}
   if (typeof metadata.name === 'string') h.name = metadata.name
   if (typeof metadata.description === 'string') h.description = metadata.description
@@ -274,7 +281,7 @@ export interface HeaderEntries extends Entries {
 // The header entries that turn the header rebuilt from `core` into `target`'s,
 // each on a guarded key with its guard.
 export function headerEntries (target: JsonObject, core: JsonObject, canvas: { width: number, height: number }): HeaderEntries {
-  const e = diff(headerOf(rebuildHeader(core, canvas)), headerOf(target))
+  const e = diff(headerOf(rebuildHeader(core, canvas, 'residue')), headerOf(target))
   const guard: Record<string, string> = {}
   for (const p of [...Object.keys(e.set), ...e.unset]) {
     const k = entryKey(p)

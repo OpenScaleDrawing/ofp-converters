@@ -436,7 +436,7 @@ export function toOfp (input: string | Json, options: ExportOptions = {}): Expor
     ...fileLevelEntries({
       target: lv.target,
       loaded: lv.view,
-      rebuiltHeader: rebuildHeader(core, canvas),
+      rebuiltHeader: rebuildHeader(core, canvas, 'residue'),
       header: { set, unset },
       // What best effort holds is counted by kind, never by its residue entries.
       elements: fw.held.map(p => clone(p)),
