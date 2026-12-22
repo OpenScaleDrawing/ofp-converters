@@ -1647,10 +1647,13 @@ A zip may come from anyone. `zip.ts` is the only code that reads one, and it wri
   drawing shows that the zip does not hold, which the drawing then links. A drawing whose
   latest version is in another part is no failure of this part: it is listed, and the run
   still succeeds. A part with a part file and no drawings has nothing to convert, and
-  succeeds; so does a zip with the account's files and no drawings, which is how the last
-  part can look. A part file beside the account's files is in no part SimpleDraw writes: the
-  zip is taken as a whole download, as its account's files say. Parts are never joined: each
-  writes its own folder.
+  succeeds; so does a zip with the account's files and pictures and no drawings, which is
+  how the last part can look; each says it holds no drawings. The account's files with
+  nothing else are refused as a zip of neither kind: `contents.txt` is a common name, and
+  such a zip may be anything. A part file beside the account's files is in no part
+  SimpleDraw writes: the zip is taken as a whole download, as its account's files say. A
+  part's number is printed only from a single part file whose number is a whole one, since
+  the name is the zip's to choose. Parts are never joined: each writes its own folder.
 
 Pictures given with `--images` are looked up among the names the folder has, so an id from a
 drawing is never made into a path, and a file there that is a link is not read: the folder may

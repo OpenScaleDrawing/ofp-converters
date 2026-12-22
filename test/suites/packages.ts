@@ -489,31 +489,44 @@ export default function suite (s: SuiteContext): Case[] {
     download('part-pictures-only', 0),
     download('part-no-account', 0),
     {
-      // The last part of a split download has the account's files and may have no drawings:
-      // it is a download with nothing to convert, not a zip of another kind, and the run
-      // succeeds. A part file beside the account's files is in no part SimpleDraw writes, so
-      // that zip is a whole download: no part line, and a folder with no latest version is a
-      // failure, worded as a whole download's is. In a part, the same folder is no failure.
+      // The last part of a split download has the account's files and pictures, and may have
+      // no drawings: it is a download with nothing to convert, not a zip of another kind, and the
+      // run succeeds, saying the zip holds no drawings, as a part with no drawings does too. The
+      // account's files alone, with no pictures, drawings or part file, are a zip of neither kind,
+      // refused, since contents.txt is a common name. A part file beside the account's files is
+      // in no part SimpleDraw writes, so that zip is a whole download: no part line, and a folder
+      // with no latest version is a failure, worded as a whole download's is. In a part, the same
+      // folder is no failure. A part's number is printed only from one part file whose number is
+      // a whole one.
       id: 'bundle/part-edges',
       async run (c) {
         const png = fs.readFileSync(fixture('bundle/two-drawings/input/images/c0ffee00-1234-4abc-9def-0123456789ab.png'))
         const older = fs.readFileSync(fixture('bundle/two-drawings/input/drawings/Kitchen plan (1a2b3c4d)/Kitchen plan latest (v3).json'))
-        const empty = (name: string): string => `Data download: ${name}.zip -> ${name}-ofp\nMapping revision\n\nConverted\n  Nothing.\n\nNot converted\n  Nothing.\n\nOlder versions, skipped\n  Nothing.\n`
+        const sections = 'Converted\n  Nothing.\n\nNot converted\n  Nothing.\n\nOlder versions, skipped\n  Nothing.\n'
         const unrevised = (t: string): string => t.replace(/^Mapping revision \d+$/m, 'Mapping revision')
+        const LOOKS = 'This looks like a part of a download SimpleDraw split into parts (it has neither account.json nor contents.txt): a drawing\'s versions and pictures can be in another part, so convert each part.'
+        const NONE = '; it holds no drawings'
         await inTemp(async dir => {
-          for (const [name, entries, exit, summary] of [
-            ['last-part', [{ name: 'account.json', data: '{}' }, { name: 'contents.txt', data: 'x' }, { name: 'images/c0ffee00-1234-4abc-9def-0123456789ab.png', data: png }], 0, empty('last-part')],
-            ['account-only', [{ name: 'account.json', data: '{}' }], 0, empty('account-only')],
-            ['contents-only', [{ name: 'contents.txt', data: 'x' }], 0, empty('contents-only')],
+          for (const [name, entries, exit, summary, stdoutEnd] of [
+            ['last-part', [{ name: 'account.json', data: '{}' }, { name: 'contents.txt', data: 'x' }, { name: 'images/c0ffee00-1234-4abc-9def-0123456789ab.png', data: png }], 0,
+              `Data download: last-part.zip -> last-part-ofp\nMapping revision\nThis zip holds no drawings. If it is the last part of a download SimpleDraw split into parts, that is expected: convert each part.\n\n${sections}`, NONE],
+            ['account-only', [{ name: 'account.json', data: '{}' }], 1, '(none)', ''],
+            ['contents-only', [{ name: 'contents.txt', data: 'x' }], 1, '(none)', ''],
+            ['both-account-files', [{ name: 'account.json', data: '{}' }, { name: 'contents.txt', data: 'x' }, { name: 'images/', data: '' }], 1, '(none)', ''],
+            ['part-only', [{ name: 'part-3.txt', data: 'x' }], 0,
+              `Data download: part-only.zip -> part-only-ofp\nMapping revision\nPart 3 of a download SimpleDraw split into parts (part-3.txt): a drawing's versions and pictures can be in another part, so convert each part.\nThis zip holds no drawings.\n\n${sections}`, NONE],
+            ['part-huge-number', [{ name: 'part-99999999999999999999999.txt', data: 'x' }], 0, `Data download: part-huge-number.zip -> part-huge-number-ofp\nMapping revision\n${LOOKS}\nThis zip holds no drawings.\n\n${sections}`, NONE],
+            ['two-part-files', [{ name: 'part-2.txt', data: 'x' }, { name: 'part-1.txt', data: 'x' }], 0, `Data download: two-part-files.zip -> two-part-files-ofp\nMapping revision\n${LOOKS}\nThis zip holds no drawings.\n\n${sections}`, NONE],
             ['forged-part', [{ name: 'account.json', data: '{}' }, { name: 'contents.txt', data: 'x' }, { name: 'part-3.txt', data: 'x' }, { name: 'drawings/A (12345678)/A v1 2026-01-01.json', data: older }], 1,
-              'Data download: forged-part.zip -> forged-part-ofp\nMapping revision\n\nConverted\n  Nothing.\n\nNot converted\n  drawings/A (12345678)/: it has no latest version\n\nOlder versions, skipped\n  drawings/A (12345678)/A v1 2026-01-01.json\n'],
+              'Data download: forged-part.zip -> forged-part-ofp\nMapping revision\n\nConverted\n  Nothing.\n\nNot converted\n  drawings/A (12345678)/: it has no latest version\n\nOlder versions, skipped\n  drawings/A (12345678)/A v1 2026-01-01.json\n', 'Not converted 1'],
             ['part-no-latest', [{ name: 'part-2.txt', data: 'x' }, { name: 'drawings/A (12345678)/A v1 2026-01-01.json', data: older }], 0,
-              'Data download: part-no-latest.zip -> part-no-latest-ofp\nMapping revision\nPart 2 of a download SimpleDraw split into parts (part-2.txt): a drawing\'s versions and pictures can be in another part, so convert each part.\n\nConverted\n  Nothing.\n\nNot converted\n  drawings/A (12345678)/: its latest version is probably in another part of this download; convert that part too\n\nOlder versions, skipped\n  drawings/A (12345678)/A v1 2026-01-01.json\n']
-          ] as [string, RawEntry[], number, string][]) {
+              'Data download: part-no-latest.zip -> part-no-latest-ofp\nMapping revision\nPart 2 of a download SimpleDraw split into parts (part-2.txt): a drawing\'s versions and pictures can be in another part, so convert each part.\n\nConverted\n  Nothing.\n\nNot converted\n  drawings/A (12345678)/: its latest version is probably in another part of this download; convert that part too\n\nOlder versions, skipped\n  drawings/A (12345678)/A v1 2026-01-01.json\n', 'Not converted 1']
+          ] as [string, RawEntry[], number, string, string][]) {
             fs.writeFileSync(path.join(dir, `${name}.zip`), rawZip(entries))
             const r = await cli(dir, `${name}.zip`)
             const got = fs.existsSync(path.join(dir, `${name}-ofp/summary.txt`)) ? unrevised(read(dir, `${name}-ofp/summary.txt`)) : '(none)'
-            check(r.status === exit && got === summary, `${name}: exit ${r.status}, summary\n${got}\n${show(r.stderr)}`)
+            check(r.status === exit && got === summary && r.stdout.trimEnd().endsWith(stdoutEnd), `${name}: exit ${r.status}, summary\n${got}\n${show(r.stdout)}\n${show(r.stderr)}`)
+            if (exit === 1 && summary === '(none)') check(/neither an OFP package/.test(r.stderr), `${name}: ${show(r.stderr)}`)
             c.count(1)
           }
         })

@@ -35,16 +35,28 @@ const PART_FILE = /^part-(\d+)\.txt$/i
 
 // The account's files, which only a whole download, or the last of its parts, has at its root.
 const ACCOUNT_FILES = ['account.json', 'contents.txt']
-export const hasAccountFiles = (names: readonly string[]): boolean => ACCOUNT_FILES.some(f => names.includes(f))
+const hasAccountFiles = (names: readonly string[]): boolean => ACCOUNT_FILES.some(f => names.includes(f))
 
-// Whether a zip is a part of a split download, and its part file if it has one: a part file
-// at its root, or drawings, with neither of the account's files, which only the last part
-// has. A part file beside the account's files is in no part SimpleDraw writes: the zip is
-// taken as the whole download its account's files say it is.
-export function partOf (names: readonly string[]): { file?: string } | undefined {
+// Whether a zip is a download: drawings or a part file at its root, or the account's files
+// with pictures, as the last part of a split download can be with no drawings. The account's
+// files alone are not enough: `contents.txt` is a common name.
+export function isDownload (names: readonly string[]): boolean {
+  return names.some(n => n.startsWith(DRAWINGS) || PART_FILE.test(n)) ||
+    (hasAccountFiles(names) && names.some(n => n.startsWith(IMAGES) && !n.endsWith('/')))
+}
+
+// Whether a zip is a part of a split download, and its part file and number where it has
+// one part file and the number is a whole one: a part file at its root, or drawings, with
+// neither of the account's files, which only the last part has. A part file beside the
+// account's files is in no part SimpleDraw writes: the zip is taken as the whole download
+// its account's files say it is.
+export function partOf (names: readonly string[]): { file?: string, number?: number } | undefined {
   if (hasAccountFiles(names)) return undefined
-  const file = names.find(n => PART_FILE.test(n))
-  if (file !== undefined) return { file }
+  const files = names.filter(n => PART_FILE.test(n))
+  if (files.length > 0) {
+    const n = Number(PART_FILE.exec(files[0])![1])
+    return files.length === 1 && Number.isSafeInteger(n) ? { file: files[0], number: n } : {}
+  }
   return names.some(n => n.startsWith(DRAWINGS)) ? {} : undefined
 }
 
@@ -247,20 +259,22 @@ export async function convertDownload (zip: ZipFile, input: string, out: string 
   named(drawings.misplaced, p => `${p} is not in a folder of its own, so it was not converted`)
   failed.sort((a, b) => inOrder(a.path, b.path))
 
+  const none = drawings.latest.length + drawings.older.length + drawings.noLatest.length + drawings.misplaced.length === 0
   const section = (title: string, lines: string[]): string[] => ['', title, ...(lines.length > 0 ? lines : ['Nothing.']).map(l => `  ${l}`)]
   const text = [
     `Data download: ${shown(baseName(input))} -> ${shown(baseName(folder))}`,
     `Mapping revision ${MAPPING_REVISION}`,
     ...(part === undefined
       ? []
-      : [part.file !== undefined
-          ? `Part ${Number(PART_FILE.exec(part.file)![1])} of a download SimpleDraw split into parts (${shown(part.file)}): a drawing's versions and pictures can be in another part, so convert each part.`
+      : [part.file !== undefined && part.number !== undefined
+          ? `Part ${part.number} of a download SimpleDraw split into parts (${shown(part.file)}): a drawing's versions and pictures can be in another part, so convert each part.`
           : 'This looks like a part of a download SimpleDraw split into parts (it has neither account.json nor contents.txt): a drawing\'s versions and pictures can be in another part, so convert each part.']),
+    ...(none ? [`This zip holds no drawings.${part === undefined ? ' If it is the last part of a download SimpleDraw split into parts, that is expected: convert each part.' : ''}`] : []),
     ...section('Converted', done),
     ...section('Not converted', failed.map(f => f.line)),
     ...section('Older versions, skipped', drawings.older.map(shown))
   ].join('\n') + '\n'
   write([{ file: summary, data: text }], force, io)
-  io.stdout(`${printablePath(input)} -> ${printablePath(folder)}, summary ${printablePath(summary)}: Converted ${done.length}; Not converted ${failed.length}`)
+  io.stdout(`${printablePath(input)} -> ${printablePath(folder)}, summary ${printablePath(summary)}: Converted ${done.length}; Not converted ${failed.length}${none ? '; it holds no drawings' : ''}`)
   return failed.length > elsewhere ? 1 : 0
 }

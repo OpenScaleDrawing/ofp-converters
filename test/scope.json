@@ -224,7 +224,7 @@
   },
   "bundle/part-edges": {
     "from": 21,
-    "min": 5
+    "min": 9
   },
   "bundle/over-limit-says-which": {
     "from": 20,

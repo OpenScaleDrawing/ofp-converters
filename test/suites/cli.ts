@@ -358,7 +358,7 @@ export default function suite (s: SuiteContext): Case[] {
           // A zip holding a file starts with that file's header.
           fs.writeFileSync(path.join(dir, 'held.json'), Buffer.concat([Buffer.from([0x50, 0x4b, 0x03, 0x04]), Buffer.alloc(26), Buffer.from('a.json')]))
           const before = listing(dir)
-          const NEITHER = 'it is neither an OFP package (plan.json at its root) nor a SimpleDraw data download (a drawings folder, account.json or contents.txt at its root)'
+          const NEITHER = 'it is neither an OFP package (plan.json at its root) nor a SimpleDraw data download (a drawings folder or a part file at its root, or account.json or contents.txt with pictures)'
           const DAMAGED = 'it is damaged, or not a zip at all'
           const reports: string[] = []
           for (const [input, report, why, ...args] of [
