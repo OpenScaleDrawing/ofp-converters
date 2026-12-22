@@ -12,6 +12,10 @@ export class WriteRefused extends Error {}
 
 const quoted = (s: string): string => `"${printablePath(s)}"`
 
+// A path as the platform resolves it: `a.json/.` is `a.json`. The tests of a name's ending
+// read this, so that a trailing `.` segment hides nothing.
+const resolved = (p: string): string => path.normalize(p)
+
 // The output's path: beside the input under its default name, or `--out`. An `--out`
 // that is an existing folder, or ends with a path separator, names the folder the
 // output goes in under its default name; otherwise it names the output itself. A name
@@ -19,7 +23,7 @@ const quoted = (s: string): string => `"${printablePath(s)}"`
 // folder written could not be opened or removed by name with its own tools.
 export function outputPath (input: string, defaultName: string, out: string | undefined): string {
   if (out === undefined) return path.join(path.dirname(input), defaultName)
-  const last = path.basename(out)
+  const last = path.basename(resolved(out))
   if (last !== '.' && last !== '..' && /[. ]$/.test(last)) throw new WriteRefused(`${quoted(out)} ends in a dot or a space, which Windows drops from a name; nothing was written. Give --out a name without it`)
   if (/[\\/]$/.test(out) || isFolder(out)) return path.join(out, defaultName)
   return out
@@ -45,7 +49,7 @@ export function checkEnding (output: string, packaged: boolean, why = ''): void 
 // A data download's output is a folder, whose name, by the same rule, ends neither as a
 // package's nor as a file's.
 export function checkFolderEnding (folder: string): void {
-  const ending = /\.(zip|json)$/i.exec(folder)?.[0]
+  const ending = /\.(zip|json)$/i.exec(resolved(folder))?.[0]
   if (ending !== undefined) throw new WriteRefused(`the output is a folder, and ${quoted(folder)} ends ${ending}, as a file's name does; nothing was written. Give --out a name without that ending`)
 }
 

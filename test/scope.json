@@ -232,11 +232,11 @@
   },
   "bundle/out-names-a-folder": {
     "from": 21,
-    "min": 5
+    "min": 7
   },
   "bundle/out-trailing-dot-or-space": {
     "from": 21,
-    "min": 7
+    "min": 8
   },
   "bundle/output-folder": {
     "from": 20,

@@ -528,9 +528,10 @@ export default function suite (s: SuiteContext): Case[] {
         await inTemp(async dir => {
           fs.writeFileSync(path.join(dir, 'z.zip'), zipFolder(fixture('bundle/two-drawings/input')))
           fs.copyFileSync(fixture('bundle/two-drawings/input/drawings/Kitchen plan (1a2b3c4d)/Kitchen plan latest (v3).json'), path.join(dir, 'k.json'))
-          for (const [input, out] of [['z.zip', 'y.json.'], ['z.zip', 'z.zip '], ['z.zip', 'folder.'], ['z.zip', 'folder. /'], ['k.json', 'k.ofp.json.'], ['k.json', 'k.ofp.json ']]) {
-            const r = await cli(dir, input, '--out', path.join(dir, out))
-            const want = `ofp-convert: "${path.join(dir, out)}" ends in a dot or a space, which Windows drops from a name; nothing was written. Give --out a name without it`
+          for (const [input, out] of [['z.zip', 'y.json.'], ['z.zip', 'z.zip '], ['z.zip', 'folder.'], ['z.zip', 'folder. /'], ['z.zip', `folder.${path.sep}.`], ['k.json', 'k.ofp.json.'], ['k.json', 'k.ofp.json ']]) {
+            const given = `${dir}${path.sep}${out}`
+            const r = await cli(dir, input, '--out', given)
+            const want = `ofp-convert: "${given}" ends in a dot or a space, which Windows drops from a name; nothing was written. Give --out a name without it`
             check(r.status === 1 && r.stderr === want && show(fs.readdirSync(dir).sort()) === show(['k.json', 'z.zip']), `${input} --out ${show(out)}: ${show(r)}, ${show(fs.readdirSync(dir))}`)
             c.count(1)
           }
@@ -815,15 +816,17 @@ export default function suite (s: SuiteContext): Case[] {
     },
     {
       // A download's output is a folder, and a name says what it holds: an --out ending .zip
-      // or .json, in any case, is refused and nothing is written. A folder already there of
-      // such a name takes the output inside it, as for a single file.
+      // or .json, in any case, is refused and nothing is written, as is one that names such a
+      // folder with a trailing "." segment. A folder already there of such a name takes the
+      // output inside it, as for a single file.
       id: 'bundle/out-names-a-folder',
       async run (c) {
         await inTemp(async dir => {
           fs.writeFileSync(path.join(dir, 'z.zip'), zipFolder(fixture('bundle/two-drawings/input')))
-          for (const [out, ending] of [['dl.zip', '.zip'], ['DL.Zip', '.Zip'], ['dl.json', '.json'], ['dl.ofp.JSON', '.JSON']]) {
-            const r = await cli(dir, 'z.zip', '--out', path.join(dir, out))
-            const want = `the output is a folder, and "${path.join(dir, out)}" ends ${ending}, as a file's name does; nothing was written. Give --out a name without that ending`
+          for (const [out, ending] of [['dl.zip', '.zip'], ['DL.Zip', '.Zip'], ['dl.json', '.json'], ['dl.ofp.JSON', '.JSON'], [`dl.json${path.sep}.`, '.json'], ['dl.zip/.', '.zip']]) {
+            const given = `${dir}${path.sep}${out}`
+            const r = await cli(dir, 'z.zip', '--out', given)
+            const want = `the output is a folder, and "${given}" ends ${ending}, as a file's name does; nothing was written. Give --out a name without that ending`
             check(r.status === 1 && r.stderr === `ofp-convert: ${want}` && show(fs.readdirSync(dir)) === show(['z.zip']), `--out ${out}: ${show(r)}`)
             c.count(1)
           }
