@@ -460,6 +460,16 @@ export function loadView (file: JsonObject): LoadView {
     }
   }
 
+  // A gap keyed by the item's own id is removed, from the residue too, as the app removes it.
+  const selfGaps = new Set<string>()
+  for (const it of live('items')) {
+    const gaps = isJsonObject(it.measurements) ? it.measurements.gaps : undefined
+    if (!isJsonObject(gaps) || !isString(it.id) || !Object.hasOwn(gaps, it.id)) continue
+    delete gaps[it.id]
+    selfGaps.add(it.id)
+    repairs.push({ id: it.id, what: 'gap to the item itself, removed' })
+  }
+
   // A text's `reference` that is not a string, or names a text, is removed: the text
   // then shows as typed.
   const textIds = new Set(live('texts').map(t => t.id as string))
@@ -485,6 +495,10 @@ export function loadView (file: JsonObject): LoadView {
   const repaired = new Set(repairs.filter(r => r.what === KNOT_REPAIR).map(r => r.id))
   const kept = new Map(live('curves').map(c => [c.id, c.points]))
   for (const c of Array.isArray(tdata.curves) ? tdata.curves as JsonObject[] : []) if (repaired.has(c.id as string)) c.points = clone(kept.get(c.id)!)
+  for (const it of Array.isArray(tdata.items) ? tdata.items as JsonObject[] : []) {
+    if (!selfGaps.has(it.id as string)) continue
+    delete ((it.measurements as JsonObject).gaps as JsonObject)[it.id as string]
+  }
   const dropped = new Set(attachmentsRemoved)
   for (const t of (Array.isArray(tdata.texts) ? tdata.texts as JsonObject[] : [])) {
     if (dropped.has(t.id as string)) delete t.attachment

@@ -586,8 +586,9 @@ rules must see what the app sees.
   kinds with a stated range); out-of-range 3D values are removed: a height or base
   that is not a number or is over 1000 m, a count outside its range (`boards` on
   shelves, `drawers` on side tables and drawers), and a colour that is neither `#`
-  and 3 to 8 hex digits nor a CSS colour name. Gap settings with "malformed keys" are
-  not repaired: the format does not say what makes a key malformed.
+  and 3 to 8 hex digits nor a CSS colour name. A gap keyed by the item's own id is removed,
+  as the app's load removes it, and not kept for the way back. Gap settings with "malformed
+  keys" are not repaired: the format does not say what makes a key malformed.
 
 ## The file level
 
@@ -1225,7 +1226,9 @@ becomes one OFP dimension `of` the wall, id `<line id>.primary`, `.secondary` or
   separator is a thin line from its start to its end, showing its length.
 - **Figures OFP has no form for**: intervals, and an item's own sizes and gaps shown in an
   export, are listed under "measurement figures". A gap counts only where its key names a
-  line or item of the file; a compass, scale bar or symbol has no measurements.
+  line or item of the file that SimpleDraw measures to: not a line other than a wall whose
+  `measureToLine` is `false` as loaded, after the migrations, since the app's gap search skips
+  it (walls ignore the field). A compass, scale bar or symbol has no measurements.
 - **Too short.** The import reports a dimension no longer than the drawing's minimum,
   whose figure SimpleDraw hides. The export gives such a dimension a fingerprint even with
   nothing else to carry, so that its own file does not report it.

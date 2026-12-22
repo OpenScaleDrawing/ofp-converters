@@ -397,6 +397,10 @@
   "dimensions/forward-rules": {
     "from": 11
   },
+  "dimensions/gaps-that-draw-nothing": {
+    "from": 21,
+    "min": 11
+  },
   "dimensions/intervals-on-faces-only": {
     "from": 21,
     "min": 6

@@ -258,9 +258,11 @@ export function itemFiguresShown (it: JsonObject, ids: ReadonlySet<string>): boo
   return Object.entries(gaps).some(([to, g]) => ids.has(to) && isJsonObject(g) && g.visibility === 'always')
 }
 
-// The ids of a file's lines and items, which a gap may name.
+// The ids of a file's lines and items, as loaded, which a gap may name and measure to: not a
+// line other than a wall that is not measured to, which SimpleDraw's gap search skips.
 export function gapTargets (file: JsonObject): Set<string> {
   const data = isJsonObject(file.data) ? file.data : {}
-  const ids = (list: string): string[] => (Array.isArray(data[list]) ? data[list] : []).filter(isJsonObject).map(e => e.id).filter((id): id is string => typeof id === 'string')
-  return new Set([...ids('lines'), ...ids('items')])
+  const measured = (e: JsonObject): boolean => e.measureToLine !== false || e.lineType === 'externalWall' || e.lineType === 'internalWall'
+  const ids = (list: string, keep: (e: JsonObject) => boolean = () => true): string[] => (Array.isArray(data[list]) ? data[list] : []).filter(isJsonObject).filter(keep).map(e => e.id).filter((id): id is string => typeof id === 'string')
+  return new Set([...ids('lines', measured), ...ids('items')])
 }

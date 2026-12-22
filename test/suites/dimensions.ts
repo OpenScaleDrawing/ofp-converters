@@ -121,6 +121,50 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
+      // A gap is a measurement figure only where SimpleDraw draws one. A gap to a line other
+      // than a wall that is not measured to draws nothing, `measureToLine` read as the load
+      // leaves it (its step 4 sets it on plain lines with every track hidden in a file before
+      // format version 4); walls ignore it. A gap keyed by the item's own id is removed by
+      // the load, so it is neither listed nor kept: the export is the same, report and all,
+      // as of the file without it.
+      id: 'dimensions/gaps-that-draw-nothing',
+      run (c) {
+        const item = (gaps: JsonObject): JsonObject => ({ id: 'i-gapper', type: 'item', itemType: 'bed', x: 2, y: 2, angle: 0, draft: false, width: 1, length: 2, itemAttributes: {}, measurements: { gaps } })
+        const always = { visibility: 'always' }
+        const file = (gaps: JsonObject, to: JsonObject, version = 4): JsonObject =>
+          drawing({ points: [point('p-a', 0, 0), point('p-b', 4, 0)], lines: [{ id: 'l-to', type: 'line', start: 'p-a', end: 'p-b', draft: false, ...to }], items: [item(gaps)] }, { formatVersion: version })
+        const hidden = { showPrimaryLength: 'never', showPrimaryIntervals: 'never' }
+        for (const [what, f, listed] of [
+          ['a gap to a plain line', file({ 'l-to': always }, { lineType: 'line' }), true],
+          ['a gap to a plain line not measured to', file({ 'l-to': always }, { lineType: 'line', measureToLine: false }), false],
+          ['a gap to a separator not measured to', file({ 'l-to': always }, { lineType: 'separator', measureToLine: false }), false],
+          ['a gap to a wall marked not measured to', file({ 'l-to': always }, { ...wallLine('l-to', 'p-a', 'p-b', 0.1, 0.1), measureToLine: false }), true],
+          ['a gap to a hidden plain line before format version 4', file({ 'l-to': always }, { lineType: 'line', ...hidden }, 3), false],
+          ['a gap to a hidden plain line of format version 4', file({ 'l-to': always }, { lineType: 'line', ...hidden }), true],
+          ['a gap to a shown plain line before format version 4', file({ 'l-to': always }, { lineType: 'line', showPrimaryLength: 'always' }, 3), true],
+          ['a gap to the item itself', file({ 'i-gapper': always }, { lineType: 'line' }), false],
+          ['a gap to the item itself beside one to a line', file({ 'i-gapper': always, 'l-to': always }, { lineType: 'line' }), true]
+        ] as [string, JsonObject, boolean][]) {
+          const r = exporting(f, what)
+          const figures = listedUnder(r, 'measurement figures')
+          check(show(figures) === show(listed ? ['i-gapper'] : []), `${what}: listed under measurement figures ${show(figures)}`)
+          c.count(1)
+        }
+        for (const [what, gaps, without] of [
+          ['alone', { 'i-gapper': always }, {}],
+          ['beside one to a line', { 'i-gapper': always, 'l-to': always }, { 'l-to': always }]
+        ] as [string, JsonObject, JsonObject][]) {
+          const self = exporting(file(gaps, { lineType: 'line' }), `a gap to the item itself, ${what}`)
+          const plain = exporting(file(without, { lineType: 'line' }), `the same without it, ${what}`)
+          check(Buffer.from(self.bytes).equals(Buffer.from(plain.bytes)) && self.reportText === plain.reportText, `a gap to the item itself, ${what}: the export differs from the file's without it`)
+          const back = importing(self.bytes, `a gap to the item itself, ${what}, back`)
+          const it = list(back.simpledraw.data as JsonObject, 'items')[0]
+          sameJson(`a gap to the item itself, ${what}, back`, it?.measurements as Json, { gaps: without })
+          c.count(1)
+        }
+      }
+    },
+    {
       // A length shown at a placement other than `adjacent`. FR §7.4 names `edges`,
       // `adjacent + edges` and `edges only` and says no more, and sample 23's picture draws
       // its length at `edges` well clear of the wall, where the export writes it at the
