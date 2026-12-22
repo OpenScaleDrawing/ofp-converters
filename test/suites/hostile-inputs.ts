@@ -261,14 +261,15 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
-      // A zip with more entries than are read says which limit it is over, and that a
-      // SimpleDraw data download can be made of fewer drawings.
+      // A zip with more entries than are read says which limit it is over, and what can be
+      // done with a SimpleDraw data download, which takes no choice of drawings: convert each
+      // of its parts, or a drawing saved on its own.
       id: 'bundle/over-limit-says-which',
       async run (c) {
         await inTemp(async dir => {
           fs.writeFileSync(path.join(dir, 'd.zip'), rawZip([{ name: 'drawings/y/y latest (v1).json', data: fixture(GARDEN) }], { count: 20_001 }))
           const r = await cli(undefined, path.join(dir, 'd.zip'))
-          check(r.status === 1 && r.stderr.length === 1 && r.stderr[0].includes('it holds over 20000 entries, the most this converter reads in one zip. If it is a SimpleDraw data download, export fewer drawings at a time and convert each download.'), show(r))
+          check(r.status === 1 && r.stderr.length === 1 && r.stderr[0].includes('it holds over 20000 entries, the most this converter reads in one zip. If it is a SimpleDraw data download, convert each part of it on its own (SimpleDraw splits a large download into parts of about 250 MB), or save a drawing from SimpleDraw as a .json file and convert it on its own, without --images to leave its pictures out.'), show(r))
         })
         c.count(1)
       }

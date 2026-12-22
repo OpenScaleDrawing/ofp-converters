@@ -81,7 +81,7 @@ const NOTHING = `${BACK}  Nothing.\n`
 // Two entries whose names differ only in / and \, which are read as one name.
 const BOTH_SLASHES = /: it holds two entries whose names differ only in slashes and backslashes, which are read as one name/
 // The refusal of a drawing past the limit on what one run writes, of `mib` MiB.
-const WRITTEN_LIMIT = (mib: number): string => `The drawing was not converted: the files written from this download would come to over ${mib} MiB, the most this converter writes from one download. Convert fewer drawings at a time, or convert a drawing's latest .json on its own without --images, which leaves its pictures out`
+const WRITTEN_LIMIT = (mib: number): string => `The drawing was not converted: the files written from this download would come to over ${mib} MiB, the most this converter writes from one download. Convert each part of the download on its own (SimpleDraw splits a large download into parts of about 250 MB), or save a drawing from SimpleDraw as a .json file and convert it on its own, without --images to leave its pictures out`
 
 export default function suite (s: SuiteContext): Case[] {
   const fixture = (rel: string): string => path.join(s.root, DIR, rel)

@@ -12,7 +12,7 @@ import { INTERNAL, overLimit, type Isolated } from './isolated.ts'
 import { WriteRefused, checkFolderEnding, checkTargets, makeFolder, outputPath, reportPath, sameFile } from './outputs.ts'
 import { outputBytes } from './package.ts'
 import { converted, quoted, refusal, refused, write, type Io } from './results.ts'
-import { DOWNLOAD_LIMITS, MAX_READ_BYTES, MIB, type ZipFile } from './zip.ts'
+import { DOWNLOAD_ADVICE, DOWNLOAD_LIMITS, MAX_READ_BYTES, MIB, type ZipFile } from './zip.ts'
 
 export const DRAWINGS = 'drawings/'
 export const IMAGES = 'images/'
@@ -121,7 +121,7 @@ export function drawingsIn (names: readonly string[]): Drawings {
 }
 
 const refusedDrawing = (reason: string): string => `The drawing ${reason}`
-const overWritten = (limit: number): string => `was not converted: the files written from this download would come to over ${limit / MIB} MiB, the most this converter writes from one download. Convert fewer drawings at a time, or convert a drawing's latest .json on its own without --images, which leaves its pictures out`
+const overWritten = (limit: number): string => `was not converted: the files written from this download would come to over ${limit / MIB} MiB, the most this converter writes from one download. ${DOWNLOAD_ADVICE.replace('convert each part of it', 'Convert each part of the download')}`
 // Of the folders with no latest version and the drawings in no folder of their own, how many
 // are named on stderr; summary.txt names them all.
 const MAX_NAMED = 20

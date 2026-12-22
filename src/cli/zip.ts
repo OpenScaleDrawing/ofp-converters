@@ -16,9 +16,12 @@ export const MIB = 1024 * 1024
 // `advice`, where given, follows a refusal for being over either limit.
 export interface ArchiveLimits { bytes: number, entries: number, advice?: string }
 export const PACKAGE_LIMITS: ArchiveLimits = { bytes: 256 * MIB, entries: 1_000 }
+// What can be done with a SimpleDraw data download over a limit. The download takes no choice
+// of drawings, but SimpleDraw splits a large one into parts, and a drawing can be saved alone.
+export const DOWNLOAD_ADVICE = 'convert each part of it on its own (SimpleDraw splits a large download into parts of about 250 MB), or save a drawing from SimpleDraw as a .json file and convert it on its own, without --images to leave its pictures out'
 // A SimpleDraw data download holds every version of every drawing, and every picture, so an
 // honest one may be over these.
-export const DOWNLOAD_LIMITS: ArchiveLimits = { bytes: 2048 * MIB, entries: 20_000, advice: '. If it is a SimpleDraw data download, export fewer drawings at a time and convert each download' }
+export const DOWNLOAD_LIMITS: ArchiveLimits = { bytes: 2048 * MIB, entries: 20_000, advice: `. If it is a SimpleDraw data download, ${DOWNLOAD_ADVICE}` }
 // The most a package's files may come to when read, or one drawing's in a download with
 // its pictures.
 export const MAX_READ_BYTES = 200 * MIB

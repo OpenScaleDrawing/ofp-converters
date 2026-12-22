@@ -1523,8 +1523,7 @@ A zip may come from anyone. `zip.ts` is the only code that reads one, and it wri
   few kilobytes, of many drawings showing one large picture, would write that picture once per
   drawing. The outputs and reports one run writes may come to 2 GiB, the figure of the read
   limit (`MAX_WRITTEN_BYTES`). A drawing whose output would pass it is not written, and neither
-  it nor any after it is converted; each one's report names the limit and suggests converting
-  fewer drawings at a time, or a drawing's `.json` on its own without `--images`. A limit on
+  it nor any after it is converted; each one's report names the limit. A limit on
   the ratio of written to read bytes could not tell such a zip from an honest download of
   many drawings traced over one plan, which writes the picture as often by design.
 - A download also holds files about the account. Nothing reads them, not even to check them,
@@ -1536,8 +1535,12 @@ A zip may come from anyone. `zip.ts` is the only code that reads one, and it wri
 - In a download, a picture the export will not pack (past the package's 150 MiB or 999
   pictures) is not kept, so a drawing with its pictures never comes to more than 50 + 150 MiB,
   and the 200 MiB limit for one drawing is never what fails it. The whole download's limits (2
-  GiB, 20,000 entries) stay; the refusal names the limit and suggests downloading fewer
-  drawings at a time.
+  GiB, 20,000 entries) stay; the refusal names the limit.
+- The advice given past a download's limits (`DOWNLOAD_ADVICE`) is what can be done: the
+  download takes no choice of drawings, but SimpleDraw splits a large one into parts of about
+  250 MB, each a zip of its own, and saves a single drawing as a `.json`, which converts without
+  `--images` to leave its pictures out. A part is converted as a download; nothing yet tells it
+  from a whole one.
 
 Pictures given with `--images` are looked up among the names the folder has, so an id from a
 drawing is never made into a path, and a file there that is a link is not read: the folder may
