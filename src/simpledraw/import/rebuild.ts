@@ -886,7 +886,7 @@ interface Discarded { elements: string[], lines: ElementLine[] }
 // `assets` gives the files of the package the document came in.
 export interface RebuildOptions { stairPattern?: number, drawingOrder?: boolean, own?: boolean, repairs?: RepairOptions, arranged?: Arranged, unplaced?: ReadonlySet<JsonObject>, assets?: AssetSource }
 
-export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Names, options: RebuildOptions = {}): Rebuilt & { changed: string[], rotationsTooLarge: RebuildNotes['rotationsTooLarge'], treadsClamped: RebuildNotes['treadsClamped'], madeFrom: Map<string, MadeFrom>, worktopsUnmatched: Source[], namesSetAside: IgnoredEntry[], lines: ElementLine[], unapplied: { carrier: string, reason: string }[], ownPoints: Map<string, ById>, discarded: Map<string, Discarded>, asDrawn: (elements: ById, applied: ReadonlySet<string>) => ElementLine[] } {
+export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Names, options: RebuildOptions = {}): Rebuilt & { changed: string[], rotationsTooLarge: RebuildNotes['rotationsTooLarge'], treadsClamped: RebuildNotes['treadsClamped'], madeFrom: Map<string, MadeFrom>, worktopsUnmatched: Source[], namesSetAside: IgnoredEntry[], lines: ElementLine[], unapplied: { carrier: string, reason: string }[], ownPoints: Map<string, ById>, discarded: Map<string, Discarded>, asDrawn: (elements: ById, applied: ReadonlySet<string>, what: 'joins' | 'dimensions') => ElementLine[] } {
   const ctx = openingContext(header)
   const ictx = itemContext(header)
   const found = sourcesOf(read, names, ictx)
@@ -1409,14 +1409,27 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
     asLine(s, ends, ['from', 'to'], ['of', 'of'])
   }
 
-  // The report lines that depend on how SimpleDraw joins and measures the lines as they
-  // finally stand: `now`, every residue that applies (`applied`, by OFP id) in it, and
-  // what they discard out of it.
-  const asDrawn = (now: ById, applied: ReadonlySet<string>): ElementLine[] => {
+  // The report lines that depend on how SimpleDraw joins (`joins`) or measures
+  // (`dimensions`) the lines as they finally stand: `now`, every residue that applies
+  // (`applied`, by OFP id) in it, and what they discard out of it.
+  const asDrawn = (now: ById, applied: ReadonlySet<string>, what: 'joins' | 'dimensions'): ElementLine[] => {
     const all = Object.values(now)
     const joins = wallJoins({ data: { points: all.filter(e => e.type === 'point'), lines: all.filter(e => e.type === 'line') } })
+    const placed = (out: [string, Source, number?][]): ElementLine[] => out.map(([key, s, count]) => ({ key, ...placeOf(s), ...(count !== undefined ? { count } : {}) }))
     // SimpleDraw's own, whose export listed what it does there.
     const restored = (s: Source | undefined): boolean => s !== undefined && !foreign(s) && (options.own === true || applied.has(s.id))
+    // A dimension whose figure SimpleDraw hides, being too short.
+    if (what === 'dimensions') {
+      const out: [string, Source][] = []
+      const { minDisplay } = measurementContext(header)
+      for (const s of sources) {
+        if (s.list !== 'dimensions' || restored(s)) continue
+        const on = setsTrack.get(s)
+        const body = joins.body(on?.line ?? lineOf.get(s)!, { apart: true })
+        if (body !== undefined && measuredLength(on?.edge ?? 'reference', body) <= minDisplay) out.push(['dimension-short', s])
+      }
+      return placed(out)
+    }
     const out = connectionLines(sources, joins, lineOf, ends, foreign, restored, options.arranged?.tooShort ?? new Set(), options.arranged?.unstated ?? new Set())
     const sourceOf = new Map(sources.map(s => [`${s.list}[${s.index}]`, s]))
     const from = (id: string): Source | undefined => { const m = madeFrom.get(id); return m === undefined ? undefined : sourceOf.get(`${m.list}[${m.index}]`) }
@@ -1454,15 +1467,7 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
         if (c.at === c.toEnd) out.push(['twist-kept', s])
       }
     }
-    // A dimension whose figure SimpleDraw hides, being too short.
-    const { minDisplay } = measurementContext(header)
-    for (const s of sources) {
-      if (s.list !== 'dimensions' || restored(s)) continue
-      const on = setsTrack.get(s)
-      const body = joins.body(on?.line ?? lineOf.get(s)!, { apart: true })
-      if (body !== undefined && measuredLength(on?.edge ?? 'reference', body) <= minDisplay) out.push(['dimension-short', s])
-    }
-    return out.map(([key, s, count]) => ({ key, ...placeOf(s), ...(count !== undefined ? { count } : {}) }))
+    return placed(out)
   }
 
   // What each element loses beyond what its own rebuild reports. An element whose
@@ -1929,15 +1934,22 @@ export function rebuild (read: ReadOfp, options: RebuildOptions = {}): { file: J
   checkAttachments(file, notes, rebuilt.elements, rebuilt.madeFrom)
   checkReferences(file, rebuilt.elements, rebuilt.madeFrom, notes)
   if (read.fileResidue?.order) applyOrder(data, read.fileResidue.order, notes)
+  if (options.drawingOrder !== false) notes.order = drawnInAnotherOrder(read.doc, file, rebuilt.madeFrom, applied.applied)
   // Which end SimpleDraw mitres an end with depends on the order of the lines, so its joins
   // are worked out on them in the order they are written, each wall by the id of its own
-  // that the arrangement named the corners it added by.
-  if (options.own !== true) {
+  // that the arrangement named the corners it added by; and on the coordinates written,
+  // which the move has rounded, since an end about 0.01 m from another can be within reach
+  // on one side of the rounding and not on the other. A dimension's length is judged before
+  // the move, whose floating point would put one exactly at the shortest shown either side.
+  const fileIds = read.fileIds
+  const written = (what: 'joins' | 'dimensions'): ElementLine[] => {
     for (const [w, id] of ownIds) w.id = id
-    notes.lines.push(...rebuilt.asDrawn(inWrittenOrder(data, applied.elements), applied.applied))
-    for (const [w, id] of read.fileIds) w.id = id
+    const lines = rebuilt.asDrawn(inWrittenOrder(data, applied.elements), applied.applied, what)
+    for (const [w, id] of fileIds) w.id = id
+    return lines
   }
-  if (options.drawingOrder !== false) notes.order = drawnInAnotherOrder(read.doc, file, rebuilt.madeFrom, applied.applied)
+  const short = options.own === true ? [] : written('dimensions')
   applyMove(data, canvas.move)
+  if (options.own !== true) notes.lines.push(...written('joins'), ...short)
   return { file, notes, asWritten, madeFrom: rebuilt.madeFrom }
 }

@@ -11,6 +11,7 @@ import { residue as residueOf } from '../lib/residues.ts'
 import { partialExport } from '../../src/simpledraw/partial.ts'
 import type { ExportResult } from '../../src/simpledraw/export.ts'
 import { importOfp } from '../../src/simpledraw/import/index.ts'
+import { wallJoins } from '../../src/simpledraw/sections/joins.ts'
 import { clone, isJsonObject, type Json, type JsonObject } from '../../src/util/json.ts'
 
 const show = (v: unknown): string => JSON.stringify(v)
@@ -862,6 +863,29 @@ export default function suite (): Case[] {
           check(show(got) === show(want), `${what}: ${show(got)}`)
           const points = (data(r.simpledraw).points ?? []) as JsonObject[]
           check(points.length === walls.length * 2, `${what}: ${points.length} points, so an end moved`)
+          c.count(1)
+        }
+      }
+    },
+    {
+      // SimpleDraw tests 0.01 m on the coordinates the file holds, which the canvas move has
+      // rounded to 0.0001 m, so ends about 0.01 m apart are judged as written: a pair under it
+      // in OFP and at it once moved is not joined, and the reverse is. Each report's corners
+      // agree with the joins worked out on the file written.
+      id: 'rebuild/ends-judged-as-written',
+      run (c) {
+        const ofpWall = (id: string, start: [number, number], end: [number, number]): JsonObject => ({ id, start, end, leftWidth: 0.1, rightWidth: 0.1 })
+        const cases: [string, JsonObject[], string[]][] = [
+          ['0.01 m apart in OFP, under it once moved', [ofpWall('w0', [-2.3, 6.51], [0.7, 6.51]), ofpWall('w1', [0.71, 6.51], [0.71, 9.51]), ofpWall('w2', [9.7, 13.51], [10.2, 13.51])], ['w1']],
+          ['under 0.01 m in OFP, 0.01 m once moved', [ofpWall('wa', [5.41, 3.42], [8.41, 3.42]), ofpWall('wb', [8.42, 3.42], [8.42, 6.42])], []],
+          ['under 0.01 m by 2e-6 m in OFP, 0.01 m once rounded', [ofpWall('A', [0, 0.01], [3, 0.01]), ofpWall('B', [0, 3], [0, 0.000002])], []]
+        ]
+        for (const [what, ws, want] of cases) {
+          const r = importing(JSON.stringify({ openfloorplan: '0.0.1', walls: ws }), what)
+          const got = r.notes.lines.filter(l => l.key === 'corner-unstated').map(l => l.id ?? '?')
+          const joins = wallJoins(r.simpledraw)
+          const drawn = [...joins.connections].flatMap(([id, cs]) => cs.filter(x => x.toEnd !== undefined).map(x => [`${id}:${x.at}`, `${x.to}:${x.toEnd}`].sort().join('|')))
+          check(show(got) === show(want) && new Set(drawn).size === want.length, `${what}: listed ${show(got)}, the file written joins ${show([...new Set(drawn)])}`)
           c.count(1)
         }
       }

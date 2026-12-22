@@ -4385,6 +4385,10 @@
     "from": 21,
     "min": 4
   },
+  "rebuild/ends-judged-as-written": {
+    "from": 21,
+    "min": 3
+  },
   "rebuild/joins-as-written": {
     "from": 21,
     "min": 3

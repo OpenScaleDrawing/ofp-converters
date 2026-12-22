@@ -780,8 +780,11 @@ line there):
   These are `met` in `wallJoins`; the import reports them too, over the drawing as
   rebuilt, unless the residues of all the elements concerned apply.
 - **On import, the same search runs over the drawing as rebuilt, in the order its lines
-  are written** (OFP's drawing order, then the residue's `order`): the first end within
-  0.01 m depends on the order, and another tool may list the walls in any. Two wall ends on
+  are written** (OFP's drawing order, then the residue's `order`), **on the coordinates
+  written**, after the canvas move has rounded them to 0.0001 m: the first end within
+  0.01 m depends on the order, and another tool may list the walls in any; and ends about
+  0.01 m apart can be within reach on one side of the rounding and not on the other. A
+  dimension too short to show its figure is judged before the move, as it always was. Two wall ends on
   points of their own that are each other's first are a corner SimpleDraw draws: one the
   file does not state is reported as a corner joined where none is stated, as two ends at
   one place are, unless both walls are SimpleDraw's own, whose export reported it. A T the
