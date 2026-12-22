@@ -1511,7 +1511,9 @@ neither is the input, by the file's identity (device and file number) where it
 exists, so a link to the input or another name for it is caught, and that neither
 exists (unless `--force`, which still refuses a folder or a file it cannot write).
 An output's name must say what it holds: a package's ends `.zip`, and an OFP or
-SimpleDraw file's does not, or nothing is written. With `--images`, whether the output is a
+SimpleDraw file's does not, or nothing is written. An `--out` whose name ends in a dot or a
+space is refused too (`.` and `..` aside): Windows drops such an ending, so what was written
+under it could not be opened or removed by name with Windows' own tools. With `--images`, whether the output is a
 package is known only once the drawing is converted, so only the report is checked before
 it, and only the file written after: an OFP file of the drawing does not stop its package
 being written, nor the package the OFP file.
@@ -1598,8 +1600,12 @@ A zip may come from anyone. `zip.ts` is the only code that reads one, and it wri
   last part has; the last part itself cannot be told from a whole download. A part is
   converted as a download is, and its summary says it is a part. What it lacks is worded as
   probably in another part: a drawing with no latest version, and a picture a converted
-  drawing shows that the zip does not hold, which the drawing then links. A part with a part
-  file and no drawings has nothing to convert, and succeeds. Parts are never joined: each
+  drawing shows that the zip does not hold, which the drawing then links. A drawing whose
+  latest version is in another part is no failure of this part: it is listed, and the run
+  still succeeds. A part with a part file and no drawings has nothing to convert, and
+  succeeds; so does a zip with the account's files and no drawings, which is how the last
+  part can look. A part file beside the account's files is in no part SimpleDraw writes: the
+  zip is taken as a whole download, as its account's files say. Parts are never joined: each
   writes its own folder.
 
 Pictures given with `--images` are looked up among the names the folder has, so an id from a

@@ -33,13 +33,19 @@ const MAX_GROWTH = 100
 const LATEST = / latest \(v(\d+)\)\.json$/i
 const PART_FILE = /^part-(\d+)\.txt$/i
 
+// The account's files, which only a whole download, or the last of its parts, has at its root.
+const ACCOUNT_FILES = ['account.json', 'contents.txt']
+export const hasAccountFiles = (names: readonly string[]): boolean => ACCOUNT_FILES.some(f => names.includes(f))
+
 // Whether a zip is a part of a split download, and its part file if it has one: a part file
-// at its root, or drawings with neither of the account's files, which only the last part has.
+// at its root, or drawings, with neither of the account's files, which only the last part
+// has. A part file beside the account's files is in no part SimpleDraw writes: the zip is
+// taken as the whole download its account's files say it is.
 export function partOf (names: readonly string[]): { file?: string } | undefined {
+  if (hasAccountFiles(names)) return undefined
   const file = names.find(n => PART_FILE.test(n))
   if (file !== undefined) return { file }
-  const drawings = names.some(n => n.startsWith(DRAWINGS))
-  return drawings && !names.includes('account.json') && !names.includes('contents.txt') ? {} : undefined
+  return names.some(n => n.startsWith(DRAWINGS)) ? {} : undefined
 }
 
 const inOrder = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0)
@@ -231,7 +237,10 @@ export async function convertDownload (zip: ZipFile, input: string, out: string 
     for (const p of what.slice(0, MAX_NAMED)) io.stderr(`ofp-convert: ${printablePath(input)}: ${line(shown(p))}`)
     if (what.length > MAX_NAMED) io.stderr(`ofp-convert: ${printablePath(input)}: and ${what.length - MAX_NAMED} more, named in ${printablePath(summary)}`)
   }
+  // In a part, a drawing whose latest version is in another part is no failure: the line says
+  // what to do, and the exit code does not change for it.
   const noLatest = part === undefined ? 'it has no latest version' : 'its latest version is probably in another part of this download; convert that part too'
+  const elsewhere = part === undefined ? 0 : drawings.noLatest.length
   for (const p of drawings.noLatest) failed.push({ path: p, line: `${shown(p)}: ${noLatest}` })
   named(drawings.noLatest, p => (part === undefined ? `${p} has no latest version` : `${p} has no latest version in this part; it is probably in another part of this download`))
   for (const p of drawings.misplaced) failed.push({ path: p, line: `${shown(p)}: it is not in a folder of its own` })
@@ -253,5 +262,5 @@ export async function convertDownload (zip: ZipFile, input: string, out: string 
   ].join('\n') + '\n'
   write([{ file: summary, data: text }], force, io)
   io.stdout(`${printablePath(input)} -> ${printablePath(folder)}, summary ${printablePath(summary)}: Converted ${done.length}; Not converted ${failed.length}`)
-  return failed.length > 0 ? 1 : 0
+  return failed.length > elsewhere ? 1 : 0
 }

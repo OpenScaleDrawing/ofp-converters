@@ -14,9 +14,13 @@ const quoted = (s: string): string => `"${printablePath(s)}"`
 
 // The output's path: beside the input under its default name, or `--out`. An `--out`
 // that is an existing folder, or ends with a path separator, names the folder the
-// output goes in under its default name; otherwise it names the output itself.
+// output goes in under its default name; otherwise it names the output itself. A name
+// ending in a dot or a space is refused: Windows drops such an ending, so the file or
+// folder written could not be opened or removed by name with its own tools.
 export function outputPath (input: string, defaultName: string, out: string | undefined): string {
   if (out === undefined) return path.join(path.dirname(input), defaultName)
+  const last = path.basename(out)
+  if (last !== '.' && last !== '..' && /[. ]$/.test(last)) throw new WriteRefused(`${quoted(out)} ends in a dot or a space, which Windows drops from a name; nothing was written. Give --out a name without it`)
   if (/[\\/]$/.test(out) || isFolder(out)) return path.join(out, defaultName)
   return out
 }

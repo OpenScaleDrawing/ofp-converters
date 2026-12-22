@@ -479,14 +479,69 @@ export default function suite (s: SuiteContext): Case[] {
       }
     }),
     // Parts of a download SimpleDraw split into parts: each says so, and words what is
-    // missing as probably in another part.
-    download('part-first', 1, {
+    // missing as probably in another part. A drawing whose latest version is in another part
+    // is no failure of this one, so the run succeeds.
+    download('part-first', 0, {
       more (_c, _dir, r) {
         check(/drawings\/Garden \(5e6f7a8b\)\/ has no latest version in this part; it is probably in another part of this download/.test(r.stderr), `printed ${show(r.stderr)}`)
       }
     }),
     download('part-pictures-only', 0),
     download('part-no-account', 0),
+    {
+      // The last part of a split download has the account's files and may have no drawings:
+      // it is a download with nothing to convert, not a zip of another kind, and the run
+      // succeeds. A part file beside the account's files is in no part SimpleDraw writes, so
+      // that zip is a whole download: no part line, and a folder with no latest version is a
+      // failure, worded as a whole download's is. In a part, the same folder is no failure.
+      id: 'bundle/part-edges',
+      async run (c) {
+        const png = fs.readFileSync(fixture('bundle/two-drawings/input/images/c0ffee00-1234-4abc-9def-0123456789ab.png'))
+        const older = fs.readFileSync(fixture('bundle/two-drawings/input/drawings/Kitchen plan (1a2b3c4d)/Kitchen plan latest (v3).json'))
+        const empty = (name: string): string => `Data download: ${name}.zip -> ${name}-ofp\nMapping revision\n\nConverted\n  Nothing.\n\nNot converted\n  Nothing.\n\nOlder versions, skipped\n  Nothing.\n`
+        const unrevised = (t: string): string => t.replace(/^Mapping revision \d+$/m, 'Mapping revision')
+        await inTemp(async dir => {
+          for (const [name, entries, exit, summary] of [
+            ['last-part', [{ name: 'account.json', data: '{}' }, { name: 'contents.txt', data: 'x' }, { name: 'images/c0ffee00-1234-4abc-9def-0123456789ab.png', data: png }], 0, empty('last-part')],
+            ['account-only', [{ name: 'account.json', data: '{}' }], 0, empty('account-only')],
+            ['contents-only', [{ name: 'contents.txt', data: 'x' }], 0, empty('contents-only')],
+            ['forged-part', [{ name: 'account.json', data: '{}' }, { name: 'contents.txt', data: 'x' }, { name: 'part-3.txt', data: 'x' }, { name: 'drawings/A (12345678)/A v1 2026-01-01.json', data: older }], 1,
+              'Data download: forged-part.zip -> forged-part-ofp\nMapping revision\n\nConverted\n  Nothing.\n\nNot converted\n  drawings/A (12345678)/: it has no latest version\n\nOlder versions, skipped\n  drawings/A (12345678)/A v1 2026-01-01.json\n'],
+            ['part-no-latest', [{ name: 'part-2.txt', data: 'x' }, { name: 'drawings/A (12345678)/A v1 2026-01-01.json', data: older }], 0,
+              'Data download: part-no-latest.zip -> part-no-latest-ofp\nMapping revision\nPart 2 of a download SimpleDraw split into parts (part-2.txt): a drawing\'s versions and pictures can be in another part, so convert each part.\n\nConverted\n  Nothing.\n\nNot converted\n  drawings/A (12345678)/: its latest version is probably in another part of this download; convert that part too\n\nOlder versions, skipped\n  drawings/A (12345678)/A v1 2026-01-01.json\n']
+          ] as [string, RawEntry[], number, string][]) {
+            fs.writeFileSync(path.join(dir, `${name}.zip`), rawZip(entries))
+            const r = await cli(dir, `${name}.zip`)
+            const got = fs.existsSync(path.join(dir, `${name}-ofp/summary.txt`)) ? unrevised(read(dir, `${name}-ofp/summary.txt`)) : '(none)'
+            check(r.status === exit && got === summary, `${name}: exit ${r.status}, summary\n${got}\n${show(r.stderr)}`)
+            c.count(1)
+          }
+        })
+      }
+    },
+    {
+      // An --out whose name ends in a dot or a space, which Windows drops from a name, is
+      // refused and nothing is written: a download's folder, or a single drawing's output.
+      // "." and ".." still name folders.
+      id: 'bundle/out-trailing-dot-or-space',
+      async run (c) {
+        await inTemp(async dir => {
+          fs.writeFileSync(path.join(dir, 'z.zip'), zipFolder(fixture('bundle/two-drawings/input')))
+          fs.copyFileSync(fixture('bundle/two-drawings/input/drawings/Kitchen plan (1a2b3c4d)/Kitchen plan latest (v3).json'), path.join(dir, 'k.json'))
+          for (const [input, out] of [['z.zip', 'y.json.'], ['z.zip', 'z.zip '], ['z.zip', 'folder.'], ['z.zip', 'folder. /'], ['k.json', 'k.ofp.json.'], ['k.json', 'k.ofp.json ']]) {
+            const r = await cli(dir, input, '--out', path.join(dir, out))
+            const want = `ofp-convert: "${path.join(dir, out)}" ends in a dot or a space, which Windows drops from a name; nothing was written. Give --out a name without it`
+            check(r.status === 1 && r.stderr === want && show(fs.readdirSync(dir).sort()) === show(['k.json', 'z.zip']), `${input} --out ${show(out)}: ${show(r)}, ${show(fs.readdirSync(dir))}`)
+            c.count(1)
+          }
+          fs.mkdirSync(path.join(dir, 'in'))
+          fs.copyFileSync(path.join(dir, 'z.zip'), path.join(dir, 'in', 'z.zip'))
+          const here = await limited(undefined, path.join(dir, 'in'), 'z.zip', '--out', `${path.join(dir, 'in')}${path.sep}.`)
+          check(here.status === 0 && fs.existsSync(path.join(dir, 'in', 'z-ofp', 'summary.txt')), `--out <folder>/.: ${show(here)}`)
+          c.count(1)
+        })
+      }
+    },
     download('account-never-read', 0, {
       // Through the command itself, so that both its streams are seen whole.
       async convert (dir, input) {

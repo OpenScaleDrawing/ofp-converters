@@ -18,7 +18,7 @@ import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { exportOutputName, importOutputName, packageOutputName, type simpledraw } from '../index.ts'
 import { printablePath } from '../simpledraw/report/format.ts'
-import { DRAWINGS, convertDownload, partOf } from './download.ts'
+import { DRAWINGS, convertDownload, hasAccountFiles, partOf } from './download.ts'
 import { InputRefused, USAGE, UsageError, isZip, parseCommandLine, reading, type Args } from './inputs.ts'
 import { CONVERSION_LIMITS, INTERNAL, Isolated, overLimit, type Answer, type Limits } from './isolated.ts'
 import { WriteRefused, checkEnding, checkTargets, outputPath, reportPath } from './outputs.ts'
@@ -159,11 +159,13 @@ async function convertZip (args: Args, io: Io, worker: Isolated): Promise<0 | 1>
       const { output, report } = targets(args, importOutputName(args.input), true)
       return imported(args, output, report, await worker.do({ kind: 'package', zip: args.input, names: { sourceName: args.input, outputName: output } }), worker, io)
     }
-    if (zip.names.some(n => n.startsWith(DRAWINGS)) || partOf(zip.names) !== undefined) {
+    // The last part of a split download, holding only the account's files and pictures, is
+    // still a download, with nothing to convert.
+    if (zip.names.some(n => n.startsWith(DRAWINGS)) || partOf(zip.names) !== undefined || hasAccountFiles(zip.names)) {
       if (args.from === 'ofp') throw new InputRefused(`${quoted(args.input)} is a SimpleDraw data download, not an OFP file; nothing was converted`)
       return await convertDownload(zip, args.input, args.out, args.force, io, worker)
     }
-    throw new ZipRefused(`it is neither an OFP package (${PLAN} at its root) nor a SimpleDraw data download (a drawings folder at its root)`)
+    throw new ZipRefused(`it is neither an OFP package (${PLAN} at its root) nor a SimpleDraw data download (a drawings folder, account.json or contents.txt at its root)`)
   } catch (e) {
     if (!(e instanceof ZipRefused)) throw e
     const { output, report } = targets(args, importOutputName(args.input))

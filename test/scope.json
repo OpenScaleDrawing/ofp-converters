@@ -222,6 +222,10 @@
     "from": 21,
     "min": 1
   },
+  "bundle/part-edges": {
+    "from": 21,
+    "min": 5
+  },
   "bundle/over-limit-says-which": {
     "from": 20,
     "min": 1
@@ -229,6 +233,10 @@
   "bundle/out-names-a-folder": {
     "from": 21,
     "min": 5
+  },
+  "bundle/out-trailing-dot-or-space": {
+    "from": 21,
+    "min": 7
   },
   "bundle/output-folder": {
     "from": 20,
