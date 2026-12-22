@@ -70,8 +70,8 @@ version's limits refuse), `value` (a value the converter cannot carry), or
 this version does not convert is converted as far as it goes instead of refused. Every kind
 of element SimpleDraw writes converts now, so no drawing SimpleDraw writes holds such a kind,
 and the option changes nothing for one; it is kept so that a program that passes it need not
-change. Where it applies, those elements, and what depends on them, are kept whole in the file's SimpleDraw
-extension, so SimpleDraw gets them back, and the report lists each once ("… kept
+change. Where it applies, those elements, and what depends on them, are kept whole in the
+file's SimpleDraw extension, so SimpleDraw gets them back, and the report lists each once ("… kept
 whole for SimpleDraw: this converter does not convert … yet"). That holds for the file as written:
 if another tool changes a converted wall next to one kept whole, the import can drop
 the kept wall, or join the edited wall to another it touches. The report says so. A wall joined to a

@@ -829,7 +829,9 @@ the import drops them: SimpleDraw draws its own curve through the points.
 
 A door or window (`sections/openings.ts`) becomes an OFP opening on its wall, at its
 position from the wall end its `anchorPoint` names (anything but the start counts as
-the end, as in the app), with its width. Its 3D defaults resolve in the drawing's
+the end, as in the app), with its width. One kept whole hangs on its line's points, which a
+line another tool changed is rebuilt without: the import writes it as it was, and lists it,
+rather than move it to a place it would have to guess. Its 3D defaults resolve in the drawing's
 context: the units family (`ft` and `in` are imperial: 80 in doors, 32 in sills,
 48 in windows) and the 3D style's leaf and frame colours.
 
@@ -1216,8 +1218,11 @@ becomes one OFP dimension `of` the wall, id `<line id>.primary`, `.secondary` or
   reads the shape because a chain's later lines have their ids only in that shape's residue: any edit
   to the shape leaves the dimension where it was drawn, reported, and never on a line that
   may not be the one it measured.
-- **A separator's** has no track to set: it is a thin line from the separator's start to
-  its end, whatever edge it names, showing its length, as a dimension between two points is.
+- **A separator's** first sets the primary track of the separator's own dashed line,
+  whatever edge it names, as a dimension between two points sets its line's: every line has
+  the tracks, and a line of no width has its primary on its right. A second line over the
+  separator would be a solid front stroke hiding the dashes. A later dimension of the same
+  separator is a thin line from its start to its end, showing its length.
 - **Figures OFP has no form for**: intervals, and an item's own sizes and gaps shown in an
   export, are listed under "measurement figures". A gap counts only where its key names a
   line or item of the file; a compass, scale bar or symbol has no measurements.
@@ -1460,6 +1465,11 @@ conversion to report on; with `--from` it is converted as that format, and gets 
 neither is the input, by the file's identity (device and file number) where it
 exists, so a link to the input or another name for it is caught, and that neither
 exists (unless `--force`, which still refuses a folder or a file it cannot write).
+An output's name must say what it holds: a package's ends `.zip`, and an OFP or
+SimpleDraw file's does not, or nothing is written. With `--images`, whether the output is a
+package is known only once the drawing is converted, so only the report is checked before
+it, and only the file written after: an OFP file of the drawing does not stop its package
+being written, nor the package the OFP file.
 It writes each file under a temporary name beside it and then puts it in place:
 without `--force` by a link, which fails if a file has appeared meanwhile; with it,
 each file there before is moved aside and removed only once both new files are in
@@ -1488,6 +1498,9 @@ A zip may come from anyone. `zip.ts` is the only code that reads one, and it wri
   many entries there are, that none has another's name, and that no two share bytes (a small
   archive could otherwise list one entry thousands of times). Zip64, several-part archives
   and anything malformed are refused.
+- A name is read with each `\` as `/`, as Windows' own zip tools write it, before any check
+  on it, so every check holds for both: two names that differ only so are one name, refused,
+  and a climb out of a folder written with backslashes is one.
 - An entry is read only when asked for by its exact name, a small piece at a time, against a
   limit counted on what comes out. The sizes an archive states are never relied on, only
   compared afterwards, with the checksum. A link, an encrypted entry, or one packed in another
@@ -1500,7 +1513,9 @@ A zip may come from anyone. `zip.ts` is the only code that reads one, and it wri
 - `package.ts` reads `plan.json`, and a picture only to compare its hash. `download.ts`
   converts each drawing's latest version, one at a time, with its own report, and goes on past
   one that fails. A download has no limit on what it unpacks to in all, so one that passes 200
-  MiB and 100 times its own size is stopped there.
+  MiB and 100 times its own size is stopped there. Each entry counts once, by its name, however
+  many drawings read it: a picture many drawings show is one file. Reading it again for each
+  drawing is bounded by each drawing's time limit, not by this count.
 - A download also holds files about the account. Nothing reads them, not even to check them,
   and nothing written or printed names them.
 - Messages about a zip are fixed sentences, with no name or value from it but a drawing's path,
