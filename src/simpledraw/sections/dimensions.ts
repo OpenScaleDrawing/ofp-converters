@@ -211,23 +211,22 @@ export function measuredLength (edge: Edge, body: WallBody): number {
   return edge === 'left' ? distance(startLeft, endLeft) : edge === 'right' ? distance(startRight, endRight) : distance(body.start, body.end)
 }
 
+// Sets on a line of no width, along what a dimension measures and in its direction, the
+// primary track to show the dimension's length at its offset. The offset keeps its side:
+// a line of no width has its primary track on the right.
+export function showLengthOn (line: JsonObject, dimension: JsonObject): void {
+  line.showPrimaryLength = 'always'
+  line.primaryLengthOffset = trackOffsetFrom('primary', number(dimension.offset) ?? 0, 0, 0)
+}
+
 // A dimension SimpleDraw shows on no wall's track: one between two points, or one of a
 // wall whose track an earlier one already sets. A plain line from `startId` to `endId`,
 // the ends of what it measures, showing its length at its offset, as SimpleDraw draws a
-// free dimension. The line runs in the wall's direction, so the offset keeps its
-// side; a line of no width has its primary track on the right.
+// free dimension.
 export function freeDimensionLine (id: string, startId: string, endId: string, dimension: JsonObject): JsonObject {
-  return {
-    id,
-    type: 'line',
-    start: startId,
-    end: endId,
-    draft: false,
-    lineType: 'line',
-    displayLayer: 'front',
-    showPrimaryLength: 'always',
-    primaryLengthOffset: trackOffsetFrom('primary', number(dimension.offset) ?? 0, 0, 0)
-  }
+  const line: JsonObject = { id, type: 'line', start: startId, end: endId, draft: false, lineType: 'line', displayLayer: 'front' }
+  showLengthOn(line, dimension)
+  return line
 }
 
 // ---- Measurement figures OFP has no form for ---------------------------------------------

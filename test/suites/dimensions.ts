@@ -100,9 +100,12 @@ export default function suite (s: SuiteContext): Case[] {
   return [
     {
       // A dimension of a separator, among walls with dimensions of their own and a wall
-      // sharing a separator's id, which a reference finds first: it is a plain line along
-      // the separator, from its start to its end whatever edge it names, showing its length
-      // at minus its offset, and named in the report; else, at least named.
+      // sharing a separator's id, which a reference finds first. The first of a separator
+      // shows its length on the separator's own dashed line, which has a primary track as
+      // every line has (on its right, as a line of no width does), at minus its offset,
+      // whatever edge it names, and is not named; so the separator still shows dashed. A
+      // second of the same separator is a plain line along it, from its start to its end,
+      // showing its length at minus its offset, and named in the report.
       id: 'dimensions/separator-converted-or-named',
       run (c) {
         const doc = ofpFile(
@@ -111,21 +114,27 @@ export default function suite (s: SuiteContext): Case[] {
             { id: 'dim-wall', of: { element: 'wall-a', edge: 'left' }, offset: 0.3 },
             { id: 'dim-across', of: { element: 'sep-across' }, offset: 0.4 },
             { id: 'dim-slanting', of: { element: 'sep-slanting', edge: 'left' } },
-            { id: 'dim-shared', of: { element: 'shared', edge: 'right' }, offset: -0.2 }
+            { id: 'dim-shared', of: { element: 'shared', edge: 'right' }, offset: -0.2 },
+            { id: 'dim-across-again', of: { element: 'sep-across', edge: 'right' }, offset: 0.5 }
           ])
         doc.separators = [{ id: 'sep-across', start: [0, 2], end: [6, 2] }, { id: 'sep-slanting', start: [1, 1], end: [4, 3] }, { id: 'shared', start: [0, 3], end: [2, 3] }]
         const back = importing(doc, 'dimensions of separators')
         const sd = back.simpledraw
         const free = new Set(back.notes.lines.filter(l => l.key === 'dimension-free').map(l => l.id))
         const points = new Map(list(sd.data as JsonObject, 'points').map(p => [p.id, [p.x, p.y]]))
-        const shown = list(sd.data as JsonObject, 'lines').filter(l => l.showPrimaryLength === 'always' && l.lineType === 'line')
-        const along = (from: number[], to: number[]): JsonObject | undefined => shown.find(l => show(points.get(l.start as string)) === show(from) && show(points.get(l.end as string)) === show(to))
+        const plain = list(sd.data as JsonObject, 'lines').filter(l => l.lineType === 'line')
+        const along = (from: number[], to: number[]): JsonObject[] => plain.filter(l => show(points.get(l.start as string)) === show(from) && show(points.get(l.end as string)) === show(to))
         for (const [id, from, to, offset] of [['dim-across', [0, 2], [6, 2], -0.4], ['dim-slanting', [1, 1], [4, 3], 0]] as [string, number[], number[], number][]) {
-          const line = along(from, to)
-          check(line !== undefined && line.primaryLengthOffset === offset, `${id}: no line from ${show(from)} to ${show(to)} at ${offset}: ${show(shown)}`)
-          check(free.has(id), `${id}: not named in the report`)
+          const dashed = along(from, to).filter(l => l.strokeStyle === 'dashed')
+          check(dashed.length === 1 && dashed[0].showPrimaryLength === 'always' && dashed[0].primaryLengthOffset === offset, `${id}: the separator's line from ${show(from)} to ${show(to)} does not show its length at ${offset}: ${show(along(from, to))}`)
+          check(!free.has(id), `${id}: named as a line of its own`)
           c.count(1)
         }
+        const solid = along([1, 1], [4, 3]).filter(l => l.strokeStyle !== 'dashed')
+        check(solid.length === 0, `a line over the slanting separator: ${show(solid)}`)
+        const again = along([0, 2], [6, 2]).filter(l => l.strokeStyle !== 'dashed')
+        check(again.length === 1 && again[0].showPrimaryLength === 'always' && again[0].primaryLengthOffset === -0.5 && free.has('dim-across-again'), `a second dimension of a separator: ${show(again)}, named ${show([...free])}`)
+        c.count(1)
         check(!free.has('dim-shared') && !free.has('dim-wall'), `a wall's dimension written as a line: ${show([...free])}`)
         check(back.notes.notConverted.length === 0, `not converted: ${show(back.notes.notConverted)}`)
       }

@@ -31,7 +31,7 @@ import { openingContext, rebuildOpening, rebuiltOpeningListed, type RebuiltHost 
 import { hasCoreForm, itemContext, rebuildItem, retyped, sdTypeOf, type ItemContext } from '../sections/items.ts'
 import { absorbedColour, OFP_THICKNESS, ofpUnit, worktopOver, worktopRuns, type OfpUnit } from '../sections/worktops.ts'
 import { forwardStairs, landingHeight, MAX_TREADS, partOf, rebuildStairPart, risersOf, stairParts } from '../sections/stairs.ts'
-import { freeDimensionLine, measured, measuredLength, measurementContext, rebuildDimension, trackLengthKeys, trackOf, type Edge } from '../sections/dimensions.ts'
+import { freeDimensionLine, measured, showLengthOn, measuredLength, measurementContext, rebuildDimension, trackLengthKeys, trackOf, type Edge } from '../sections/dimensions.ts'
 import { joinedWalls, type JoinedWall } from '../sections/faces.ts'
 import { ofpColour } from '../colour.ts'
 import { Ids, PREFIX_OF, hasForm, prefixOf } from './ids.ts'
@@ -1331,8 +1331,9 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
   // sets that track on the line of the first wall with its id. SimpleDraw shows one
   // length per track, so each later one is written as a plain line along the edge
   // it measures, as OFP joins that wall, showing its length: reported, and its
-  // residue, which would set the track, not applied. A separator has no tracks: one of
-  // it is such a line from its start to its end, whatever edge it names.
+  // residue, which would set the track, not applied. A separator's dashed line has a
+  // track as any line has: the first dimension of a separator shows its length there,
+  // whatever edge it names, and a later one is such a line from its start to its end.
   const tracks = new Set<string>()
   const offTrack = new Set<Source>()
   const setsTrack = new Map<Source, { line: string, edge: Edge }>()
@@ -1372,6 +1373,16 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
     if (host === undefined) {
       inDocById ??= elementsById(read.doc)
       const separator = inDocById.inList('separators', of.element)!.el
+      const first = sources.find(x => x.list === 'separators' && x.el === separator)
+      const line = first === undefined ? undefined : lineOf.get(first)
+      const track = `${of.element as string}\u0000separator`
+      if (line !== undefined && !tracks.has(track)) {
+        tracks.add(track)
+        showLengthOn(elements[line], s.el)
+        setsTrack.set(s, { line, edge: 'reference' })
+        own(line, s.id)
+        continue
+      }
       asLine(s, [separator.start as [number, number], separator.end as [number, number]], ['from', 'to'], ['of', 'of'])
       continue
     }

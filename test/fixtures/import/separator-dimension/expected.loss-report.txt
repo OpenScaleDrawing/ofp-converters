@@ -7,9 +7,6 @@ Lost
   The sheet view's id
 
 Changed to fit SimpleDraw
-  2 dimensions written as lines with their length shown
-      dim-offset
-      dim-plain
   2 separators drawn as dashed lines
       sep-across
       sep-slanting
