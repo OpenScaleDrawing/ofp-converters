@@ -8,21 +8,21 @@ import { MAX_PACKAGE_PICTURES, MAX_PACKAGE_PICTURE_BYTES, MAX_PICTURE_BYTES, pic
 import { InputRefused, decode, readInput, recognise, type Format } from './inputs.ts'
 import { fromPackage } from './package.ts'
 import { IMAGES, MAX_DRAWING_BYTES } from './download.ts'
-import { byPictureId, folderPictures } from './pictures.ts'
+import { byPictureId, firstPicture, folderPictures } from './pictures.ts'
 import { DOWNLOAD_LIMITS, ZipFile, ZipRefused } from './zip.ts'
 import type { Job, Answer } from './isolated.ts'
 
 // The input file last read, for the conversion asked for next.
 let kept: { bytes: Uint8Array, text: string } | undefined
 // The zip last opened, with its pictures by id.
-let open: { file: string, zip: ZipFile, pictures: Map<string, string> } | undefined
+let open: { file: string, zip: ZipFile, pictures: Map<string, string[]> } | undefined
 
-function zipAt (file: string): { zip: ZipFile, pictures: Map<string, string> } {
+function zipAt (file: string): { zip: ZipFile, pictures: Map<string, string[]> } {
   if (open?.file !== file) {
     open?.zip.close()
     open = undefined
     const zip = new ZipFile(file, DOWNLOAD_LIMITS)
-    const pictures = new Map([...byPictureId(zip.names.filter(n => n.startsWith(IMAGES)).map(n => n.slice(IMAGES.length)))].map(([id, name]) => [id, IMAGES + name]))
+    const pictures = new Map([...byPictureId(zip.names.filter(n => n.startsWith(IMAGES)).map(n => n.slice(IMAGES.length)))].map(([id, names]) => [id, names.map(n => IMAGES + n)]))
     open = { file, zip, pictures }
   }
   return open
@@ -85,12 +85,10 @@ function perform (job: Job): Answer {
       }
       const bytes = entry(job.entry, MAX_DRAWING_BYTES)
       if (typeof bytes === 'string') return { kind: 'entry', problem: bytes, read: [...unpacked] }
-      const source: PictureSource = id => {
-        const at = pictures.get(id)
-        if (at === undefined) return undefined
+      const source: PictureSource = id => firstPicture(pictures.get(id) ?? [], at => {
         const got = entry(at, MAX_PICTURE_BYTES)
         return typeof got === 'string' ? undefined : got
-      }
+      })
       const answer = exported(() => simpledraw.toOfp(decode(bytes), { ...job.names, images: packedOnly(source) }))
       return { ...answer, read: [...unpacked] }
     }

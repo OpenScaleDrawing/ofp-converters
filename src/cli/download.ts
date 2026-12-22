@@ -20,7 +20,7 @@ export const MAX_DRAWING_BYTES = 50 * MIB
 // A download is read a drawing at a time, so what it unpacks to in all has no limit of its
 // own; one that unpacks to far more than itself is stopped.
 const MAX_GROWTH = 100
-const LATEST = / latest \(v(\d+)\)\.json$/
+const LATEST = / latest \(v(\d+)\)\.json$/i
 
 const inOrder = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0)
 
@@ -74,11 +74,12 @@ export function drawingsIn (names: readonly string[]): Drawings {
     const [folder, file, ...deeper] = name.slice(DRAWINGS.length).split('/')
     if (file === undefined || deeper.length > 0) {
       if (/\.json$/i.test(name)) misplaced.push(name)
-      if (file === undefined) continue
+      // A folder holding only what is deeper holds no drawing of its own.
+      continue
     }
     const files = folders.get(folder) ?? []
     folders.set(folder, files)
-    if (deeper.length === 0 && /\.json$/i.test(file)) files.push(name)
+    if (/\.json$/i.test(file)) files.push(name)
   }
   const latest: { entry: string, folder: string }[] = []
   const older: string[] = []

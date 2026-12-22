@@ -389,10 +389,22 @@ export default function suite (s: SuiteContext): Case[] {
         const want = {
           latest: [{ entry: `${d}A (1)/A latest (v10).json`, name: 'A (1)' }],
           older: [`${d}A (1)/A latest (v9).json`, `${d}A (1)/A v2 2026-01-01.json`, `${d}B/B v1.json`],
-          noLatest: [`${d}B/`, `${d}C/`, `${d}D/`],
+          noLatest: [`${d}B/`, `${d}C/`],
           misplaced: [`${d}D/deep/D latest (v1).json`, `${d}loose latest (v1).json`]
         }
         check(show(got) === show(want), show(got))
+        c.count(1)
+        // A drawing one folder too deep is named once, as not in a folder of its own; the
+        // folder it is in holds no drawing, and is not named as having no latest version.
+        for (const deep of [`${d}../evil (12345678)/x latest (v1).json`, `${d}A/B/x.json`]) {
+          const one = drawingsIn([deep])
+          check(show(one) === show({ latest: [], older: [], noLatest: [], misplaced: [deep] }), `${deep}: ${show(one)}`)
+          c.count(1)
+        }
+        // A latest version whose ending is in capitals is the latest, as its ending makes it
+        // a drawing.
+        const upper = drawingsIn([`${d}C (3)/C latest (v2).JSON`, `${d}C (3)/C latest (v1).json`])
+        check(show(upper) === show({ latest: [{ entry: `${d}C (3)/C latest (v2).JSON`, name: 'C (3)' }], older: [`${d}C (3)/C latest (v1).json`], noLatest: [], misplaced: [] }), show(upper))
         c.count(1)
         const names: [string, string][] = [
           ['con', 'con_'], ['CON.', 'CON_'], ['nul.tar.gz', 'nul_.tar.gz'], ['COM1 .x', 'COM1 _.x'], ['COM10', 'COM10'], ['console', 'console'],
@@ -433,6 +445,43 @@ export default function suite (s: SuiteContext): Case[] {
           check(read(dir, 'g-ofp/summary.txt').includes('  drawings/K (23)/K latest (v1).json: see K (23).ofp.loss-report.txt\n'), 'the summary does not name the last drawing')
         })
         c.count(1)
+      }
+    },
+    {
+      // Of two files for one picture's id, in a download's images or in the folder --images
+      // names, the first by name whose bytes are a picture is taken: a .jpg that is not one
+      // does not hide the .png beside it. Where none is a picture, the image links to
+      // SimpleDraw's store, as before.
+      id: 'bundle/picture-by-its-bytes',
+      async run (c) {
+        const id = 'c0ffee00-1234-4abc-9def-0123456789ab'
+        const drawing = fs.readFileSync(fixture('bundle/two-drawings/input/drawings/Kitchen plan (1a2b3c4d)/Kitchen plan latest (v3).json'))
+        const png = fs.readFileSync(fixture(`bundle/two-drawings/input/images/${id}.png`))
+        const notAPicture = Buffer.from('notajpg')
+        await inTemp(async dir => {
+          for (const [what, files, packed] of [
+            ['a .jpg that is not a picture before a .png', { [`${id}.jpg`]: notAPicture, [`${id}.png`]: png }, png],
+            ['a .png before a .webp that is not a picture', { [`${id}.png`]: png, [`${id}.webp`]: notAPicture }, png],
+            ['neither a picture', { [`${id}.jpg`]: notAPicture, [`${id}.png`]: notAPicture }, undefined]
+          ] as const) {
+            const zipped = `${dir}/dl.zip`
+            fs.writeFileSync(zipped, rawZip([...Object.entries(files).map(([name, data]): RawEntry => ({ name: `images/${name}`, data })), { name: 'drawings/K (1)/K latest (v1).json', data: drawing }]))
+            const r = await cli(dir, 'dl.zip', '--force')
+            const out = path.join(dir, 'dl-ofp', `K (1).ofp.${packed === undefined ? 'json' : 'zip'}`)
+            check(r.status === 0 && fs.existsSync(out), `${what}, in a download: ${show(r)}`)
+            if (packed !== undefined) check(Buffer.from(entriesOf(out)[`assets/${id}.png`] ?? []).equals(packed), `${what}, in a download: the picture packed is not the .png`)
+            fs.rmSync(path.join(dir, 'dl-ofp'), { recursive: true })
+            fs.mkdirSync(path.join(dir, 'images'))
+            for (const [name, data] of Object.entries(files)) fs.writeFileSync(path.join(dir, 'images', name), data)
+            fs.writeFileSync(path.join(dir, 'k.json'), drawing)
+            const f = await cli(dir, 'k.json', '--images', path.join(dir, 'images'))
+            const file = path.join(dir, `k.ofp.${packed === undefined ? 'json' : 'zip'}`)
+            check(f.status === 0 && fs.existsSync(file), `${what}, with --images: ${show(f)}`)
+            if (packed !== undefined) check(Buffer.from(entriesOf(file)[`assets/${id}.png`] ?? []).equals(packed), `${what}, with --images: the picture packed is not the .png`)
+            for (const x of fs.readdirSync(dir)) fs.rmSync(path.join(dir, x), { recursive: true })
+            c.count(2)
+          }
+        })
       }
     },
     {

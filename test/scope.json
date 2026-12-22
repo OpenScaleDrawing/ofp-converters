@@ -218,6 +218,10 @@
     "from": 20,
     "min": 5
   },
+  "bundle/picture-by-its-bytes": {
+    "from": 21,
+    "min": 6
+  },
   "bundle/pictures-not-packed-not-counted": {
     "from": 20,
     "min": 1,
@@ -238,7 +242,7 @@
   },
   "bundle/which-drawings": {
     "from": 20,
-    "min": 14
+    "min": 17
   },
   "cli/both-keys-read-as-ofp": {
     "from": 14
