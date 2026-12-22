@@ -3,16 +3,16 @@ Mapping revision 42
 
 Converted
   drawings/.. (a1a1a1a1)/.. latest (v1).json -> .. (a1a1a1a1).ofp.json
-  drawings/..\\..\\evil (b2b2b2b2)/..\\..\\evil latest (v1).json -> .._.._evil (b2b2b2b2).ofp.json
   drawings/Attic (d4d4d4d4)./Attic latest (v1).json -> Attic (d4d4d4d4).ofp.json
   drawings/CON (e5e5e5e5)/CON latest (v1).json -> CON (e5e5e5e5).ofp.json
   drawings/Ground: floor (c3c3c3c3)/Ground: floor latest (v1).json -> Ground_ floor (c3c3c3c3).ofp.json
+  drawings/Loft (b9b9b9b9)/Loft latest (v1).json -> Loft (b9b9b9b9).ofp.json
   drawings/Plan* (f6f6f6f6)/Plan latest (v1).json -> Plan_ (f6f6f6f6).ofp.json
   drawings/Plan? (f6f6f6f6)/Plan latest (v1).json -> Plan_ (f6f6f6f6) (2).ofp.json
   drawings/con.plan (a7a7a7a7)/con.plan latest (v1).json -> con_.plan (a7a7a7a7).ofp.json
 
 Not converted
-  Nothing.
+  drawings/../../evil (b2b2b2b2)/../../evil latest (v1).json: it is not in a folder of its own
 
 Older versions, skipped
   Nothing.

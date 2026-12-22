@@ -174,6 +174,54 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
+      // A zip whose names use `\` where the format says `/`, as Windows' own zip tools write
+      // them, is read as if they were `/`: a download made so converts, with its picture,
+      // and a package made so has a picture put in the place of its own named, and its own
+      // unchanged picture not. Every check on a name then holds as it does for `/`: a
+      // package's plan.json one folder down, written with `\`, is not at its root.
+      id: 'zip/backslash-names',
+      async run (c) {
+        const id = 'c0ffee00-1234-4abc-9def-0123456789ab'
+        const drawing = fs.readFileSync(fixture('bundle/two-drawings/input/drawings/Kitchen plan (1a2b3c4d)/Kitchen plan latest (v3).json'))
+        const png = fs.readFileSync(fixture(`bundle/two-drawings/input/images/${id}.png`))
+        await inTemp(async dir => {
+          fs.writeFileSync(path.join(dir, 'dl.zip'), rawZip([{ name: 'drawings\\K (1)\\', data: '' }, { name: 'drawings\\K (1)\\K latest (v1).json', data: drawing }, { name: `images\\${id}.png`, data: png }]))
+          const r = await cli(dir, 'dl.zip')
+          const out = path.join(dir, 'dl-ofp', 'K (1).ofp.zip')
+          check(r.status === 0 && fs.existsSync(out), `a download: ${show(r)}`)
+          check(Buffer.from(entriesOf(out)[`assets/${id}.png`] ?? []).equals(png), 'a download: its picture is not packed')
+          c.count(1)
+
+          const entries = entriesOf(await packaged(dir))
+          for (const [what, replaced, want] of [
+            ['its own picture', false, NOTHING],
+            ['a picture in the place of its own', true, `${BACK}${NOT_OURS}\n      i-dNFfGprivm\n`]
+          ] as const) {
+            const apart = fs.mkdtempSync(path.join(dir, 'p-'))
+            const raw = Object.entries(entries).map(([name, data]): RawEntry => ({
+              name: name.replaceAll('/', '\\'),
+              data: replaced && name === `assets/${PLACED}.png` ? c.readFixture(`${DIR}/package/picture-replaced/input/assets/${PLACED}.png`) : Buffer.from(data)
+            }))
+            fs.writeFileSync(path.join(apart, 'p.zip'), rawZip(raw))
+            const back = await cli(apart, 'p.zip')
+            check(back.status === 0, `a package with ${what}: ${show(back)}`)
+            const report = body(apart, 'p.loss-report.txt')
+            check(report === want, `a package with ${what}: ${report}`)
+            c.count(1)
+          }
+
+          const plan = JSON.stringify({ openfloorplan: '0.0.1' })
+          for (const name of ['x\\plan.json', '..\\plan.json', '\\plan.json']) {
+            const apart = fs.mkdtempSync(path.join(dir, 'q-'))
+            fs.writeFileSync(path.join(apart, 'q.zip'), rawZip([{ name, data: plan }]))
+            const q = await cli(apart, 'q.zip')
+            check(q.status === 1 && /neither an OFP package/.test(q.stderr), `a plan named ${show(name)}: ${show(q)}`)
+            c.count(1)
+          }
+        })
+      }
+    },
+    {
       // Each limit, by one byte or one entry where it can be: four refuse the package, and a
       // picture over its own is only named.
       id: 'package/too-large',
@@ -227,6 +275,9 @@ export default function suite (s: SuiteContext): Case[] {
         const elsewhere = ['x/plan.json', 'PLAN.JSON', '../plan.json', '/plan.json', 'C:\\plan.json'].map((name): RawEntry => ({ name, data: plan }))
         const refused: [string, Buffer, RegExp][] = [
           ['two of one name', rawZip([good, { name: 'plan.json', data: '{}' }]), /two entries of one name/],
+          ['two of one name, one written with a backslash', rawZip([good, { name: 'C:\\drive.txt', data: 'x' }, { name: 'C:/drive.txt', data: 'y' }]), /two entries of one name/],
+          ['two of one name, the second written with a backslash', rawZip([good, { name: 'C:/drive.txt', data: 'y' }, { name: 'C:\\drive.txt', data: 'x' }]), /two entries of one name/],
+          ['a plan reached by a traversal written with backslashes', rawZip([{ name: 'x\\..\\plan.json', data: plan }]), /neither an OFP package/],
           ['entries that share bytes', rawZip([good, { name: 'assets/a.png', data: plan, sameAs: 0 }]), /: it is damaged, or not a zip/],
           ['a plan over what it says', rawZip([{ ...good, size: 3 }]), /plan\.json is damaged/],
           ['a wrong checksum', rawZip([{ ...good, crc: 1 }]), /plan\.json is damaged/],
@@ -257,7 +308,8 @@ export default function suite (s: SuiteContext): Case[] {
             check(why.test(refusedAs(dir, 'x.loss-report.txt')) && why.test(r.stderr), `${what}: ${refusedAs(dir, 'x.loss-report.txt')}`)
             c.count(1)
           }
-          const names = ['../../up.txt', '/root.txt', 'C:\\drive.txt', 'C:/drive.txt', '..\\..\\up2.txt', 'CON', 'assets/a.png', 'ASSETS/A.PNG', 'a\u0000b', 'dir/']
+          // A backslash is read as /, so C:\drive.txt is C:/drive.txt, and the two are one name.
+          const names = ['../../up.txt', '/root.txt', 'C:\\drive.txt', '..\\..\\up2.txt', 'CON', 'assets/a.png', 'ASSETS/A.PNG', 'a\u0000b', 'dir/']
           for (const zip of [
             rawZip([good, ...names.map((name): RawEntry => ({ name, data: 'x' }))]),
             // A comment that looks like an end record is a comment.
@@ -323,7 +375,7 @@ export default function suite (s: SuiteContext): Case[] {
         check(/1 image linked from SimpleDraw's image store: [^\n]*\n {6}i-photo00001\n/.test(read(dir, 'no-images-folder-ofp/Hallway (0badcafe).ofp.loss-report.txt')), 'the image is not listed as linked')
       }
     }),
-    download('hostile-names', 0, {
+    download('hostile-names', 1, {
       make () {
         const entries = JSON.parse(fs.readFileSync(fixture('bundle/hostile-names/input/entries.json'), 'utf8')) as { entry: string, file: string }[]
         return rawZip(entries.map(e => ({ name: e.entry, data: fs.readFileSync(fixture(`bundle/hostile-names/input/${e.file}`)) })))

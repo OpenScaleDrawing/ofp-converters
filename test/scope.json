@@ -6745,5 +6745,9 @@
   },
   "write-outputs/keeps-other-files": {
     "from": 14
+  },
+  "zip/backslash-names": {
+    "from": 21,
+    "min": 6
   }
 }

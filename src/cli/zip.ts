@@ -159,7 +159,9 @@ export class ZipFile {
         at: dir.readUInt32LE(p + 42),
         before: start
       }
-      const name = nameOf(rawName)
+      // Windows' own zip tools write a backslash where the format says /. A name is read as if
+      // each were /, before any check on it, so that every check holds for both.
+      const name = nameOf(rawName).replaceAll('\\', '/')
       if (out.has(name)) throw new ZipRefused('it holds two entries of one name')
       out.set(name, entry)
       p = next
