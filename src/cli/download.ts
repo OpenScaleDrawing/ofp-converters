@@ -9,7 +9,7 @@ import path from 'node:path'
 import { MAPPING_REVISION } from '../index.ts'
 import { baseName, printable, printablePath, type Report } from '../simpledraw/report/format.ts'
 import { INTERNAL, overLimit, type Isolated } from './isolated.ts'
-import { WriteRefused, checkTargets, makeFolder, outputPath, reportPath, sameFile } from './outputs.ts'
+import { WriteRefused, checkFolderEnding, checkTargets, makeFolder, outputPath, reportPath, sameFile } from './outputs.ts'
 import { outputBytes } from './package.ts'
 import { converted, quoted, refusal, refused, write, type Io } from './results.ts'
 import { DOWNLOAD_LIMITS, MAX_READ_BYTES, MIB, type ZipFile } from './zip.ts'
@@ -129,6 +129,7 @@ const MAX_NAMED = 20
 export async function convertDownload (zip: ZipFile, input: string, out: string | undefined, force: boolean, io: Io, worker: Isolated): Promise<0 | 1> {
   const drawings = drawingsIn(zip.names)
   const folder = outputPath(input, `${baseName(input).replace(/\.zip$/i, '')}-ofp`, out)
+  checkFolderEnding(folder)
   makeFolder(folder, force)
   const summary = path.join(folder, 'summary.txt')
   if (sameFile(summary, input)) throw new WriteRefused(`${quoted(summary)} is the input; give --out another path`)

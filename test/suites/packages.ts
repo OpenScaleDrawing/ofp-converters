@@ -707,6 +707,27 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
+      // A download's output is a folder, and a name says what it holds: an --out ending .zip
+      // or .json, in any case, is refused and nothing is written. A folder already there of
+      // such a name takes the output inside it, as for a single file.
+      id: 'bundle/out-names-a-folder',
+      async run (c) {
+        await inTemp(async dir => {
+          fs.writeFileSync(path.join(dir, 'z.zip'), zipFolder(fixture('bundle/two-drawings/input')))
+          for (const [out, ending] of [['dl.zip', '.zip'], ['DL.Zip', '.Zip'], ['dl.json', '.json'], ['dl.ofp.JSON', '.JSON']]) {
+            const r = await cli(dir, 'z.zip', '--out', path.join(dir, out))
+            const want = `the output is a folder, and "${path.join(dir, out)}" ends ${ending}, as a file's name does; nothing was written. Give --out a name without that ending`
+            check(r.status === 1 && r.stderr === `ofp-convert: ${want}` && show(fs.readdirSync(dir)) === show(['z.zip']), `--out ${out}: ${show(r)}`)
+            c.count(1)
+          }
+          fs.mkdirSync(path.join(dir, 'there.zip'))
+          const inside = await cli(dir, 'z.zip', '--out', path.join(dir, 'there.zip'))
+          check(inside.status === 0 && fs.existsSync(path.join(dir, 'there.zip', 'z-ofp', 'summary.txt')), `--out a folder named there.zip: ${show(inside)}`)
+          c.count(1)
+        })
+      }
+    },
+    {
       // An output folder that is there is left alone without `--force`; a link of its name is
       // never written through; and a drawing whose output cannot be written is named and the
       // rest go on.

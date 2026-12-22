@@ -132,7 +132,8 @@ the package an OFP file, and the other is left as it was.
 
 **Zips.** An OFP package converts as the file in it does. "Download all my data" converts the
 latest version of every drawing into a folder, `<name>-ofp`, with a report for each and a
-`summary.txt`. A drawing that fails does not stop the rest, and the exit code is then 1. The
+`summary.txt`. An `--out` for it ending `.zip` or `.json` is refused, since a folder's name
+says it is not a file. A drawing that fails does not stop the rest, and the exit code is then 1. The
 files about your account are never opened. A backslash in a name in a zip is read as `/`, as
 Windows' own zip tools write it, so a zip holding two names that differ only so is refused. A zip that is damaged, too large or neither of these is refused.
 A download over 2 GiB or 20,000 entries is refused whole: download fewer drawings at a time.

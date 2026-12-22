@@ -214,6 +214,10 @@
     "from": 20,
     "min": 1
   },
+  "bundle/out-names-a-folder": {
+    "from": 21,
+    "min": 5
+  },
   "bundle/output-folder": {
     "from": 20,
     "min": 5

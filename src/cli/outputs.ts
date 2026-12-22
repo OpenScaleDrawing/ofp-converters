@@ -38,6 +38,13 @@ export function checkEnding (output: string, packaged: boolean, why = ''): void 
   if (!packaged && zip) throw new WriteRefused(`the output is a JSON file${why}, and ${quoted(output)} ends .zip, as a package's name does; nothing was written. Give --out a name ending .json`)
 }
 
+// A data download's output is a folder, whose name, by the same rule, ends neither as a
+// package's nor as a file's.
+export function checkFolderEnding (folder: string): void {
+  const ending = /\.(zip|json)$/i.exec(folder)?.[0]
+  if (ending !== undefined) throw new WriteRefused(`the output is a folder, and ${quoted(folder)} ends ${ending}, as a file's name does; nothing was written. Give --out a name without that ending`)
+}
+
 // The report sits beside the output: the output's name with its `.json` or `.zip`
 // replaced by `.loss-report.txt`, or with `.loss-report.txt` added when it has
 // neither.
