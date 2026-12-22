@@ -411,7 +411,11 @@ stairs, items, compasses and scale bars. These are its readings:
   point, in the labels band. A room is filled only when its style gives a
   fill and it has a `derived.polygon`.
 - **Areas, floor openings and worktops** are outlines (holes even-odd),
-  filled only by their style.
+  filled only by their style. An area's name is drawn like a room's. The spec
+  gives an area no point for it, so it goes at the centre of the area's box
+  or, where that is outside the outline or in a hole, in the middle of the
+  widest stretch of the area level with the centre. A floor opening's or
+  worktop's name is not drawn: the spec asks for rooms' and areas' only.
 - **Shapes.** An arc's ends come from the spec's formula; OFP's clockwise
   sweep is SVG's `sweep-flag` 0 in the flipped group, its rotation an
   x-axis-rotation of −rotation. A sweep over 180° is drawn as two equal arcs,
@@ -420,7 +424,7 @@ stairs, items, compasses and scale bars. These are its readings:
 - **Text** is one `<text>` per line, with `direction`, `unicode-bidi:
   plaintext` and `xml:space="preserve"`, in a group carrying the generic
   `sans-serif` family, the size and the colour. Text the renderer adds is in
-  the labels band, order 0, area 0: room names 0.2 m, item labels 0.1 m (not
+  the labels band, order 0, area 0: room and area names 0.2 m, item labels 0.1 m (not
   turned with the item), level names 0.35 m, centred 0.5 m above each plan's
   extent when more than one level is drawn. A type or use is shown in
   lower-case words ("kitchen cabinet"); a few that read badly have their own

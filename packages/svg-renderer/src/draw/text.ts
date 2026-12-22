@@ -1,7 +1,7 @@
-// Text on the drawing: labels, and the text the renderer adds (room names,
-// item labels, level names). One <text> per line, laid out by src/text.ts,
-// counter-flipped so it reads the right way up, and rotated about its
-// position.
+// Text on the drawing: labels, and the text the renderer adds (room and area
+// names, item labels, level names). One <text> per line, laid out by
+// src/text.ts, counter-flipped so it reads the right way up, and rotated about
+// its position.
 
 import { add, boxOf, rotateCw, type Box, type Vec2 } from '../geometry.ts'
 import { placementUnflipped, el, text as textNode, type SvgNode } from '../svg.ts'

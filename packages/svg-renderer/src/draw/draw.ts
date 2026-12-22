@@ -15,7 +15,7 @@ import { Pictures, type Assets } from '../images.ts'
 import { DrawContext, INK } from './context.ts'
 import { drawDimension } from './dimensions.ts'
 import { drawImage } from './images.ts'
-import { drawOutlined, drawRoom } from './polygons.ts'
+import { drawArea, drawOutlined, drawRoom } from './polygons.ts'
 import { drawLabel, drawShape } from './shapes.ts'
 import { LEVEL_NAME_SIZE, textBlock } from './text.ts'
 import { drawnWallRings, drawSeparator, drawWall } from './walls.ts'
@@ -98,7 +98,8 @@ function drawElement (
     case 'stairs': drawStair(ctx, target, me); break
     case 'items': drawItem(ctx, target, me); break
     case 'rooms': drawRoom(ctx, target, me); break
-    case 'areas': case 'floorOpenings': case 'worktops': drawOutlined(ctx, target, me); break
+    case 'areas': drawArea(ctx, target, me); break
+    case 'floorOpenings': case 'worktops': drawOutlined(ctx, target, me); break
     case 'shapes': drawShape(ctx, target, me); break
     case 'labels': drawLabel(ctx, target, me); break
     case 'dimensions': drawDimension(ctx, target, me); break
