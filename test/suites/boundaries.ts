@@ -314,16 +314,17 @@ export default function suite (): Case[] {
       // Two unshared wall ends join when they are strictly within 0.01 m (NEAR_END),
       // as SimpleDraw mitres them: 1e-6 m and 0.0099 m apart, a corner; 0.01 m and
       // 0.0101 m apart, no connection. The corner at a right angle, head to tail, lists
-      // nothing.
+      // nothing at 1e-6 m, where the ends are one place; at 0.0099 m each wall mitres from
+      // its own point, two mitres apart where OFP draws one, so both walls are listed.
       id: 'tolerance/ends-meet',
       run (c) {
         const apart = (gap: number): ExportResult => exporting(drawing({
           points: [point('p-EmStartA01', -4, 0), point('p-EmEndA0001', 0, 0), point('p-EmStartB01', gap, 0), point('p-EmEndB0001', gap, 4)],
           lines: [externalWall('l-EmWallA001', 'p-EmStartA01', 'p-EmEndA0001'), externalWall('l-EmWallB001', 'p-EmStartB01', 'p-EmEndB0001')]
         }), `two ends ${gap} m apart`)
-        for (const gap of [1e-6, 0.01 - 1e-4]) {
+        for (const [gap, listed] of [[1e-6, []], [0.01 - 1e-4, ['l-EmWallA001', 'l-EmWallB001']]] as const) {
           const near = apart(gap)
-          check(show(connections(wall(near.ofp, 'l-EmWallB001'))) === show([{ at: 'start', to: 'l-EmWallA001', toEnd: 'end' }]) && corners(near).length === 0, `${gap} m: ${show(allConnections(near))}, corners ${show(corners(near))}`)
+          check(show(connections(wall(near.ofp, 'l-EmWallB001'))) === show([{ at: 'start', to: 'l-EmWallA001', toEnd: 'end' }]) && show(corners(near)) === show(listed), `${gap} m: ${show(allConnections(near))}, corners ${show(corners(near))}`)
           c.count(1)
         }
         for (const gap of [0.01, 0.01 + 1e-4]) {
@@ -351,19 +352,19 @@ export default function suite (): Case[] {
         const [xPoints, X] = north('l-NrNorthX01', 0.005, 0)
         const [yPoints, Y] = north('l-NrNorthY01', 0, -0.005)
         const layouts: [string, JsonObject, Record<string, JsonObject[]>, string[]][] = [
-          ['a right-angle T on a wall whose end is 0.005 m from a third wall\'s start: a corner, no T',
+          ['a right-angle T on a wall whose end is 0.005 m from a third wall\'s start: a corner, no T, its two mitres 0.005 m apart listed',
             drawing({ points: [...wPoints, ...xPoints, point('p-NrHostS001', 0, -2), point('p-NrHostN001', 0, 2)], lines: [W, inner('l-NrHost0001', 'p-NrHostS001', 'p-NrHostN001'), X] }),
-            { 'l-NrWall0001': [], 'l-NrHost0001': [], 'l-NrNorthX01': [{ at: 'start', to: 'l-NrWall0001', toEnd: 'end' }] }, []],
+            { 'l-NrWall0001': [], 'l-NrHost0001': [], 'l-NrNorthX01': [{ at: 'start', to: 'l-NrWall0001', toEnd: 'end' }] }, ['l-NrWall0001', 'l-NrNorthX01']],
           ['an end at a shared corner\'s point, on a point of its own: mitred with the first line there, which OFP cannot state',
             drawing({ points: [...wPoints, point('p-NrPNorth01', 0, 3), point('p-NrQWest001', 3, 0), point('p-NrOwn00001', 0, 0)],
               lines: [inner('l-NrPWall001', 'p-NrPNorth01', 'p-NrOwn00001'), inner('l-NrQWall001', 'p-NrOwn00001', 'p-NrQWest001'), W] }),
             { 'l-NrPWall001': [], 'l-NrQWall001': [{ at: 'start', to: 'l-NrPWall001', toEnd: 'end' }], 'l-NrWall0001': [] }, ['l-NrWall0001']],
-          ['two ends within reach, the earlier in the file first: W with X, and Y listed',
+          ['two ends within reach, the earlier in the file first: W with X, its mitres apart listed, and Y listed',
             drawing({ points: [...wPoints, ...xPoints, ...yPoints], lines: [W, X, Y] }),
-            { 'l-NrWall0001': [], 'l-NrNorthX01': [{ at: 'start', to: 'l-NrWall0001', toEnd: 'end' }], 'l-NrNorthY01': [] }, ['l-NrNorthY01']],
-          ['the same in the other order: W with Y, and X listed',
+            { 'l-NrWall0001': [], 'l-NrNorthX01': [{ at: 'start', to: 'l-NrWall0001', toEnd: 'end' }], 'l-NrNorthY01': [] }, ['l-NrWall0001', 'l-NrNorthX01', 'l-NrNorthY01']],
+          ['the same in the other order: W with Y, its mitres apart listed, and X listed',
             drawing({ points: [...wPoints, ...xPoints, ...yPoints], lines: [W, Y, X] }),
-            { 'l-NrWall0001': [], 'l-NrNorthY01': [{ at: 'start', to: 'l-NrWall0001', toEnd: 'end' }], 'l-NrNorthX01': [] }, ['l-NrNorthX01']],
+            { 'l-NrWall0001': [], 'l-NrNorthY01': [{ at: 'start', to: 'l-NrWall0001', toEnd: 'end' }], 'l-NrNorthX01': [] }, ['l-NrWall0001', 'l-NrNorthY01', 'l-NrNorthX01']],
           ['the other end has an ending: both square, nothing',
             drawing({ points: [...wPoints, ...xPoints], lines: [W, { ...X, startEnding: 'stub' }] }),
             { 'l-NrWall0001': [], 'l-NrNorthX01': [] }, []],

@@ -427,7 +427,9 @@ export function wallJoins (file: JsonObject): Joins {
   }
   // Two walls' ends that are each other's first match make a corner, cut as a shared
   // point's: none where SimpleDraw squares both, reported where it squares one, where
-  // the walls run head to head or tail to tail, and at any angle but a right one.
+  // the walls run head to head or tail to tail, and at any angle but a right one. Each
+  // wall mitres from its own point, so ends on two points apart give two mitres apart
+  // where OFP draws one solid corner: reported at any angle.
   for (const { w, e, m } of matched) {
     const { line: n, end: ne } = m
     const back = nearOf.get(`${n.id}:${ne}`)
@@ -440,9 +442,10 @@ export function wallJoins (file: JsonObject): Joins {
     const sn = cut(n, ne, w, e).square
     if (sw && sn) continue
     corner(w, e, n, ne)
-    if (e === ne || sw !== sn || !square(w.dir!, n.dir!)) { corners.add(w.id); corners.add(n.id) }
-    if (e === ne || sw) unlike.add(`${w.id}:${e}`)
-    if (e === ne || sn) unlike.add(`${n.id}:${ne}`)
+    const offset = distance(at(w, e), at(n, ne)) > POINT_SHARING
+    if (e === ne || sw !== sn || !square(w.dir!, n.dir!) || offset) { corners.add(w.id); corners.add(n.id) }
+    if (e === ne || sw || offset) unlike.add(`${w.id}:${e}`)
+    if (e === ne || sn || offset) unlike.add(`${n.id}:${ne}`)
   }
 
   // An unshared end of a plain line with width: mitred with the first end within
