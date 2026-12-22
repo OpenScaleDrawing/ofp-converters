@@ -654,6 +654,46 @@ function entriesDeclared (): Case {
 export default function suite (_s: SuiteContext): Case[] {
   return [
     {
+      // Area and perimeter tokens as SimpleDraw shows them. The area's unit is the
+      // largest of the drawing's family in which it is at least 0.1 (metric) or 1
+      // (imperial), else the smallest; its decimals are judged in that unit. A rounded
+      // rectangle, a grid, a whole ellipse (Ramanujan's second approximation for its
+      // perimeter, not its true length) and a partial one
+      // (Simpson's arc; filled, the segment and its chord; unfilled, no area and the arc
+      // alone) are all settled, and start and end the same show both as typed. Only a
+      // sweep below 0 or above 360 is still listed.
+      id: 'tokens/area-and-perimeter',
+      run (c) {
+        const shape = (type: string, width: number, length: number, attrs: JsonObject = {}): JsonObject =>
+          ({ id: 'i-ApShape001', type: 'item', itemType: type, x: 0, y: 0, angle: 0, draft: false, width, length, itemAttributes: { lineWidth: 0.01, strokeColor: '#000000', fillOpacity: 0, ...attrs } })
+        for (const [what, units, el, want, listed] of [
+          ['mm²', 'm', shape('oblong', 0.0031, 0.0031), 'A 9.61 mm² P 0.012 m', false],
+          ['cm², just in', 'm', shape('oblong', 0.01, 0.01), 'A 1.00 cm² P 0.04 m', false],
+          ['cm²', 'm', shape('oblong', 0.1, 0.5), 'A 500 cm² P 1.2 m', false],
+          ['m², just in', 'm', shape('oblong', 0.5, 0.2), 'A 0.10 m² P 1.4 m', false],
+          ['m², large', 'm', shape('oblong', 200, 400), 'A 80000 m² P 1200 m', false],
+          ['km²', 'm', shape('oblong', 300, 400), 'A 0.12 km² P 1400 m', false],
+          ['in²', 'ft', shape('oblong', 0.032258, 1), `A 50.0 in² P 6'-9.28"`, false],
+          ['ft²', 'ft', shape('oblong', 0.09290304, 20), `A 20.0 ft² P 131'-10.118"`, false],
+          ['mi²', 'in', shape('oblong', 2589988.110336, 2), 'A 2.00 mi² P 203936229.16"', false],
+          ['a rounded rectangle', 'm', shape('oblong', 2, 1, { cornerRadius: 0.25 }), 'A 1.95 m² P 5.571 m', false],
+          ['a grid', 'm', shape('grid', 2, 1, { columns: 2, rows: 2 }), 'A 2.00 m² P 6 m', false],
+          ['a whole ellipse', 'm', shape('ellipse', 2, 1), 'A 1.57 m² P 4.844 m', false],
+          // So flat that Ramanujan's approximation is 1.6 m short of the true length, 4,000 m.
+          ['a whole ellipse, very flat', 'm', shape('ellipse', 2000, 0.002), 'A 3.14 m² P 3998.391 m', false],
+          ['half a circle, unfilled', 'm', shape('ellipse', 2, 2, { angleStart: 0, angleEnd: 180 }), 'A {a} P 3.142 m', false],
+          ['half a circle, filled', 'm', shape('ellipse', 2, 2, { angleStart: 0, angleEnd: 180, fillOpacity: 1 }), 'A 1.57 m² P 5.142 m', false],
+          ['start and end the same', 'm', shape('ellipse', 2, 2, { angleStart: 90, angleEnd: 90 }), 'A {a} P {p}', false],
+          ['a sweep below 0', 'm', shape('ellipse', 2, 2, { angleStart: 0, angleEnd: -180, fillOpacity: 1 }), 'A 1.57 m² P 5.142 m', true]
+        ] as [string, string, JsonObject, string, boolean][]) {
+          const r = exporting(drawing({ items: [el], texts: [text('t-ApText0001', 5, 5, 'A {a} P {p}', { reference: 'i-ApShape001' })] }, { units }), what)
+          check(labelOf(r, 't-ApText0001').text === want, `${what}: ${show(labelOf(r, 't-ApText0001').text)}, not ${show(want)}`)
+          check(catchAll(r).includes('t-ApText0001') === listed, `${what}: ${listed ? 'not ' : ''}listed as other detail`)
+          c.count(1)
+        }
+      }
+    },
+    {
       // A room's text is drawn at an em of 0.2 m whatever its length, the size the
       // renderer draws a room's name at: its `fontSize`, put through SimpleDraw's
       // text size rule with its longest line, draws at 0.2, and the export's label has that `size`.

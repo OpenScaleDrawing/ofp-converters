@@ -13,8 +13,6 @@ Lost
   The sheet view's id
 
 Changed to fit SimpleDraw
-  1 arc of an ellipse, which SimpleDraw may draw at other angles
-      ellipse-arc
   2 elements drawn in a different order where they overlap
       pair-a
       pair-b

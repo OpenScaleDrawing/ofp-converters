@@ -1409,5 +1409,5 @@
     20,
     16
   ],
-  "report": "Canvas taken from the file's sheet view\n\nRepaired\n  Nothing.\n\nLost\n  1 label attached to something SimpleDraw cannot attach text to: the attachment\n      on-l\n  1 filled outline written as lines, without its fill\n      l-shape\n  1 shape with holes: the holes\n      with-hole\n  The sheet view's id\n\nChanged to fit SimpleDraw\n  1 arc of an ellipse, which SimpleDraw may draw at other angles\n      ellipse-arc\n  2 elements drawn in a different order where they overlap\n      pair-a\n      pair-b\n"
+  "report": "Canvas taken from the file's sheet view\n\nRepaired\n  Nothing.\n\nLost\n  1 label attached to something SimpleDraw cannot attach text to: the attachment\n      on-l\n  1 filled outline written as lines, without its fill\n      l-shape\n  1 shape with holes: the holes\n      with-hole\n  The sheet view's id\n\nChanged to fit SimpleDraw\n  2 elements drawn in a different order where they overlap\n      pair-a\n      pair-b\n"
 }

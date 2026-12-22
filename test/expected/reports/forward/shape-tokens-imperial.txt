@@ -3,8 +3,4 @@ Lost
   Nothing.
 
 Kept in the file, but other tools won't show
-  18 elements with other SimpleDraw-only detail
-      t-oblngArea1 t-oblngArea2 t-oblngArea3 t-griddArea1 t-griddPerm1
-      t-griddArea2 t-griddPerm2 t-griddArea3 t-griddPerm3 t-ellipArea1
-      t-ellipPerm1 t-ellipArea2 t-ellipPerm2 t-ellipArea3 t-ellipPerm3
-      t-trapeArea1 t-trapeArea2 t-trapeArea3
+  Nothing.

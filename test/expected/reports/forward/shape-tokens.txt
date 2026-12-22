@@ -3,6 +3,4 @@ Lost
   Nothing.
 
 Kept in the file, but other tools won't show
-  9 elements with other SimpleDraw-only detail
-      t-gridTokPer t-ellipsePer t-partArcAre t-partArcPer t-roundedAre
-      t-roundedPer t-tiny___Are t-atLimitAre t-beyond_Are
+  Nothing.

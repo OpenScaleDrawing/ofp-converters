@@ -249,14 +249,28 @@ const OWN_DIMENSIONS = ['length', 'width', 'leftSide', 'rightSide']
 const MEASURELESS = /^(compassRose|scale|electrical)/
 
 // Whether an item shows figures in an export that OFP cannot hold: an own dimension shown
-// always, or a gap shown always to a line or item of the file (`ids`); SimpleDraw ignores
-// a gap to anything else.
+// always, or a gap shown always to a line or item of the file (`ids`) that SimpleDraw's
+// load keeps; SimpleDraw ignores a gap to anything else.
 export function itemFiguresShown (it: JsonObject, ids: ReadonlySet<string>): boolean {
   const m = it.measurements
   if (!isJsonObject(m) || (typeof it.itemType === 'string' && MEASURELESS.test(it.itemType))) return false
   if (OWN_DIMENSIONS.some(k => m[k] === 'always')) return true
   const gaps = isJsonObject(m.gaps) ? m.gaps : {}
-  return Object.entries(gaps).some(([to, g]) => ids.has(to) && isJsonObject(g) && g.visibility === 'always')
+  return Object.entries(gaps).some(([to, g]) => ids.has(to) && gapKept(to, g) && isJsonObject(g) && g.visibility === 'always')
+}
+
+const GAP_KEYS = new Set(['visibility', 'offsets', 'faces'])
+const GAP_PREFIXES = ['l-', 'i-', 'line-', 'point-']
+
+// Whether SimpleDraw's load keeps a gap entry, as far as its key and the shape of its value
+// go: a key with one of its prefixes, and a value of only a visibility it knows, offsets
+// that are numbers, and faces. Offsets that are not an object of values are not settled,
+// and are taken as kept, so that such a gap is still listed.
+function gapKept (to: string, g: Json): boolean {
+  if (!GAP_PREFIXES.some(p => to.startsWith(p)) || !isJsonObject(g)) return false
+  if (Object.keys(g).some(k => !GAP_KEYS.has(k))) return false
+  if (g.visibility !== undefined && !['contextual', 'always', 'never'].includes(g.visibility as string)) return false
+  return !isJsonObject(g.offsets) || Object.values(g.offsets).every(v => typeof v === 'number' && Number.isFinite(v))
 }
 
 // The ids of a file's lines and items, as loaded, which a gap may name and measure to: not a

@@ -46,9 +46,10 @@ async function loadDrawSd (): Promise<DrawSd> {
   return mod.drawSdText as DrawSd
 }
 
-// The texts of the forward fixtures `shape-tokens` and `shape-tokens-imperial` that show an
-// area or a perimeter nobody has said how SimpleDraw works out: 9 and 18, by their reports.
-const UNSETTLED_TEXTS = 27
+// The texts that show an area or a perimeter nobody has said how SimpleDraw works out,
+// which the oracle does not draw: none since SimpleDraw's maker gave every figure, the
+// sweeps outside 0 to 360 degrees aside, which no fixture's text shows.
+const UNSETTLED_TEXTS = 0
 
 // The texts of one SimpleDraw file the export gives a "same encoding" residue
 // entry, with the number of entries each.
@@ -133,7 +134,8 @@ const UNDRAWN: ReadonlySet<string> = new Set([
   'plain-lines-head-to-head#l-endsTFrst1', 'plain-lines-head-to-head#l-strtTSuth2', 'chain-uneven-sides#l-oneSided01', 'chain-uneven-sides#l-revrsUnv01', 'plain-line-dimensions#l-chainFirst',
   // Two lines over one another, which it gives as neither one band nor two.
   'two-line-loop#l-loopTAtoB1',
-  // Lines that meet a line of no length, whose way of joining nobody has said.
+  // Lines that meet a line of no length, which the outline oracle does not draw; SimpleDraw
+  // cuts them square there.
   'plain-line-zero-length#l-neighbour1', 'plain-line-zero-length#l-neighbour2', 'plain-line-zero-length#l-neighbour4',
   // A side with no width beside one that has some; an arrowhead, under which nobody has
   // said where the line stops; lines one of which is cut square where they meet; and a
@@ -142,7 +144,8 @@ const UNDRAWN: ReadonlySet<string> = new Set([
   // Curves with uneven sides, which core draws centred, as the report lists; and one with
   // no width stored.
   'curve-uneven-sides#c-unevenOpen', 'curve-uneven-sides#c-leftOnly01', 'curve-uneven-sides#c-unevenClsd', 'curve-uneven-sides#c-noWidths01',
-  // Arcs of an ellipse that is not a circle, whose angles nobody has said how SimpleDraw takes.
+  // Arcs of an ellipse that is not a circle, which the outline oracle does not draw; SimpleDraw
+  // takes their angles as OFP does, the ellipse's own parameter.
   'arc-whole-turns#i-ovalArc001', 'arc-whole-turns#i-ovalArcFil',
   // Grids whose inner lines have no width, leave out what they are drawn with, or have
   // another width than the outline's, whose spacing the pictures do not settle.

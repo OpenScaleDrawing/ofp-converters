@@ -24,7 +24,7 @@ import { curveKnots, rebuildCurve } from '../sections/curves.ts'
 import { chainNamesProblem, outlineOf, leftAt, rebuildPlainLine, squaredInChains } from '../sections/lines.ts'
 import { rebuildCompass, rebuildScaleBar } from '../sections/annotations.ts'
 import { imageIdFrom, isAssetSrc, rebuildImage, type AssetSource } from '../sections/images.ts'
-import { centreOff, forwardShape, namePlace, isOvalArc, isShape, shapeItem } from '../sections/shapes.ts'
+import { centreOff, forwardShape, namePlace, isShape, shapeItem } from '../sections/shapes.ts'
 import { angleOf, fontSizeFor, longestLine, rebuildText, rotationTooLarge } from '../sections/text.ts'
 import { hasReference, referenced, shownContent, tokenContext, tokensShownAsTyped } from '../sections/tokens.ts'
 import { openingContext, rebuildOpening, rebuiltOpeningListed, type RebuiltHost } from '../sections/openings.ts'
@@ -1098,7 +1098,6 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
         const place = area ? 'polygon' : s.el.kind === 'ellipse' ? 'center' : 'outer'
         made(itemId, s, { x: place, y: place, width: s.el.kind === 'ellipse' ? 'radiusX' : place, length: s.el.kind === 'ellipse' ? 'radiusY' : place })
         if (area) lines.push({ key: 'area-shape', ...placeOf(s) })
-        if (foreign(s) && isOvalArc(s.el)) lines.push({ key: 'arc-angles', ...placeOf(s) })
         said()
         continue
       }

@@ -43,12 +43,26 @@
     ],
     "reason": "SimpleDraw's maker says an end no other line shares is mitred with the first other line's end within 0.01 m, before any T. l--TPOOenk7V's start is mitred with l-hG112xECXD's end, which that wall shares with l-9-_SObm6HJ, so OFP cannot state it and the wall is listed. The first version said nothing of it."
   },
+  "test/expected/reports/forward/arc-whole-turns.txt": {
+    "sha256": "c38c47afd9ed252a1fe00fb671e6867bc48b247a5cb3c65b454bdd5e602f8771",
+    "mapping": [
+      "12"
+    ],
+    "reason": "SimpleDraw's maker says an arc's angles are the ellipse's own parameter, as OFP's are, so an arc of an ellipse that is not a circle is the same arc in both and is no longer listed."
+  },
   "test/expected/reports/forward/bow-tie-chain.txt": {
     "sha256": "4860a7d0d70b9c10912dfc38214105336b2089867944cf14347abb8fdd0e4ddf",
     "mapping": [
       "5.2"
     ],
     "reason": "A loop that crosses itself is written as a polyline that repeats its first point, so OFP draws two square ends where it closes and SimpleDraw a mitre: both lines there are listed. The first version said nothing of it."
+  },
+  "test/expected/reports/forward/grid-no-inner-lines.txt": {
+    "sha256": "8b3a8c6105ad4fd4e611e879af6aeb633a3e4e956c9a9458a4d182a239191017",
+    "mapping": [
+      "12"
+    ],
+    "reason": "SimpleDraw's maker says inner lines of no width are not drawn, as OFP draws none, and that an absent inner width is the outline's, so those three grids are no longer listed; an absent inner colour or style is still not answered."
   },
   "test/expected/reports/forward/older-measurement-fields.txt": {
     "sha256": "724acd8a26cec9731cc496ba211b7b988fdf8f879c445f294633272c013ecad0",
@@ -64,6 +78,20 @@
       "5.3"
     ],
     "reason": "SimpleDraw's maker says a line meeting a line of no length is cut square there, as OFP draws it, so its neighbours are no longer listed."
+  },
+  "test/expected/reports/forward/shape-tokens-imperial.txt": {
+    "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+    "mapping": [
+      "9.1"
+    ],
+    "reason": "SimpleDraw's maker gave the area's unit ladder and every area and perimeter formula, so no figure in this fixture is unsettled any more, and its texts are no longer listed."
+  },
+  "test/expected/reports/forward/shape-tokens.txt": {
+    "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+    "mapping": [
+      "9.1"
+    ],
+    "reason": "SimpleDraw's maker gave the area's unit ladder and every area and perimeter formula, so no figure in this fixture is unsettled any more, and its texts are no longer listed."
   },
   "test/expected/reports/forward/wall-endings.txt": {
     "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
@@ -763,6 +791,20 @@
       "17"
     ],
     "reason": "A drawing made from OFP now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+  },
+  "test/fixtures/import/shapes-foreign/expected.loss-report.txt": {
+    "sha256": "3b1adf8c85fd34f99a13fb370973f6b3d98190eb09005c5f13f5265916c17416",
+    "mapping": [
+      "12"
+    ],
+    "reason": "SimpleDraw's maker says an arc's angles are the ellipse's own parameter, as OFP's are, so an arc of an ellipse that is not a circle is the same arc in both, and the line saying SimpleDraw may draw it at other angles is gone."
+  },
+  "test/fixtures/import/shapes-foreign/oracle.json": {
+    "sha256": "469ae47babda032105ace35480d9676931831e6d40664bab1e4699af838d7461",
+    "mapping": [
+      "12"
+    ],
+    "reason": "SimpleDraw's maker says an arc's angles are the ellipse's own parameter, as OFP's are, so an arc of an ellipse that is not a circle is the same arc in both, and the line saying SimpleDraw may draw it at other angles is gone."
   },
   "test/fixtures/import/stage2-01/expected.json": {
     "sha256": "6fd699e94fd1f8446c4f68fd01446664ac3e1cef8ba4c729becb1e3fb2a820b1",

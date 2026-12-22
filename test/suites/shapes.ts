@@ -49,6 +49,35 @@ export default function suite (s: SuiteContext): Case[] {
   }
   return [
     {
+      // A grid's inner lines: their own width is read only while `differentInnerLines` is
+      // on, and one absent or not a number is the outline's; a width of 0 draws none in
+      // SimpleDraw as in OFP, and an outline of no width still has its inner lines. None
+      // of these is listed. An absent inner colour or style, whose fallback nobody has
+      // said, still is.
+      id: 'shapes/grid-inner-widths',
+      run (c) {
+        const grid = (attrs: JsonObject): JsonObject => shape('i-GiGrid0001', 'grid', 0, 0, 3, 3, { columns: 3, rows: 3, lineWidth: 0.01, differentInnerLines: true, innerStrokeColor: '#888888', innerStrokeStyle: 'solid', ...attrs })
+        for (const [what, attrs, lines, width, listed] of [
+          ['no outline, the flag off', { lineWidth: 0, differentInnerLines: false }, 0, undefined, false],
+          ['inner lines of no width', { innerLineWidth: 0 }, 0, undefined, false],
+          ['inner lines of a negative width', { innerLineWidth: -0.01 }, 0, undefined, false],
+          ['no inner width', {}, 4, 0.01, false],
+          ['an inner width that is text', { innerLineWidth: '0.005' }, 4, 0.01, false],
+          ['an inner width, the flag off', { innerLineWidth: 0.005, differentInnerLines: false }, 4, 0.01, false],
+          ['no outline, inner lines of their own', { lineWidth: 0, innerLineWidth: 0.005 }, 4, 0.005, false],
+          ['no inner colour', { innerLineWidth: 0.005, innerStrokeColor: undefined }, 4, 0.005, true]
+        ] as [string, JsonObject, number, number | undefined, boolean][]) {
+          const r = exporting(drawing({ items: [JSON.parse(JSON.stringify(grid(attrs))) as JsonObject] }), what)
+          const inner = listIn(r.ofp, 'shapes').filter(x => typeof x.id === 'string' && /^i-GiGrid0001\.[cr]\d$/.test(x.id))
+          check(inner.length === lines, `${what}: ${inner.length} inner lines, not ${lines}`)
+          check(inner.every(x => (x.style as JsonObject | undefined)?.width === width), `${what}: inner widths ${show(inner.map(x => (x.style as JsonObject | undefined)?.width))}`)
+          const other = r.report.sections[1].lines.filter(l => l.text.includes('other SimpleDraw-only detail')).flatMap(l => l.ids ?? [])
+          check(other.includes('i-GiGrid0001') === listed, `${what}: ${listed ? 'not ' : ''}listed as other detail: ${show(other)}`)
+          c.count(1)
+        }
+      }
+    },
+    {
       // Sample 21's rectangle with rounded corners, its extension taken off, is still one:
       // 1.5 by 1 m, its corners' radius 0.2 m.
       id: 'shapes/rounded-rectangle-comes-back',
@@ -347,7 +376,8 @@ export default function suite (s: SuiteContext): Case[] {
       // A dash length is listed only where a dashed line is drawn: on an outline with a
       // width, and on a grid's own inner lines where it has some, of a width, with room for
       // them. Where nothing is drawn the key is not read, and nothing else is listed for
-      // it. A grid whose lines have no width, or no room, is listed in the catch-all.
+      // it. A grid whose inner lines have no width draws none in SimpleDraw, as in OFP, and
+      // is not listed; one with no room for them is listed in the catch-all.
       id: 'shapes/dash-lengths-drawn',
       run (c) {
         const dashed = { strokeStyle: 'dashed', dashScale: 5 }
@@ -358,7 +388,7 @@ export default function suite (s: SuiteContext): Case[] {
           ['a dashed outline', oblong('i-DashDrawn1', 0, 0, 2, 1, dashed), true, false, 0],
           ['a grid of one cell, its own inner lines dashed', grid('i-DashDrawn1', 2, own({ columns: 1, rows: 1 })), false, false, 0],
           ['a grid of four cells, its own inner lines dashed', grid('i-DashDrawn1', 2, own({})), true, false, 2],
-          ['the same, its inner lines of no width', grid('i-DashDrawn1', 2, own({ innerLineWidth: 0 })), false, true, 0],
+          ['the same, its inner lines of no width', grid('i-DashDrawn1', 2, own({ innerLineWidth: 0 })), false, false, 0],
           ['a grid with no room for its lines', grid('i-DashDrawn1', 0.03, own({})), false, true, 0]
         ]
         for (const [what, it, dash, other, lines] of cases) {

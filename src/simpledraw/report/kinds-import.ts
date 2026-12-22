@@ -229,7 +229,6 @@ export const IMPORT_KINDS: readonly ImportKind[] = [
   element('stair-top-riser', C, 'staircase whose top riser SimpleDraw\'s 3D view does not draw', 'staircases whose top riser SimpleDraw\'s 3D view does not draw'),
   element('stair-landing-angle', C, 'staircase with a landing that turns by other than 90°, drawn as a flat part', 'staircases with a landing that turns by other than 90°, drawn as a flat part'),
   element('stair-winder', C, 'staircase with winders, written as straight parts', 'staircases with winders, written as straight parts'),
-  element('arc-angles', C, 'arc of an ellipse, which SimpleDraw may draw at other angles', 'arcs of ellipses, which SimpleDraw may draw at other angles'),
   element('image-assets', C, 'image from the file\'s assets, which SimpleDraw shows only if its own image store holds it', 'images from the file\'s assets, which SimpleDraw shows only if its own image store holds them'),
   element('dimension-free', C, 'dimension written as a line with its length shown', 'dimensions written as lines with their length shown'),
   element('dimension-short', C, 'dimension too short for SimpleDraw to show its figure', 'dimensions too short for SimpleDraw to show their figures'),

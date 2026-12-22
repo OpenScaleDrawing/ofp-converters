@@ -426,7 +426,9 @@ export function itemListed (it: JsonObject): string[] {
   const out: string[] = []
   if (t === 'table' && chairsOf(it) > 0) out.push('chairs')
   if (APPLIANCES.has(t) && (a.applianceId === 'icon' || (a.applianceId === 'text' && typeof a.text === 'string' && a.text !== ''))) out.push('appliance marks')
-  if (FRONT_TYPES.has(t) && (a.unitType === 'drawers' || (isNumber(a.doors) && a.doors >= 1))) out.push('unit fronts')
+  // A kitchen cabinet with no unit type it knows draws drawers, whatever its doors.
+  const drawers = a.unitType === 'drawers' || (t === 'kitchenCabinet' && a.unitType !== 'hinged door')
+  if (FRONT_TYPES.has(t) && (drawers || (isNumber(a.doors) && a.doors >= 1))) out.push('unit fronts')
   if (t === 'stovetop' && [2, 4, 5].includes(a.rings as number)) out.push('hob burners')
   if (isUnknownType(t)) out.push('unknown items')
   if (electricalSymbol(t) !== undefined) return ['electrical symbols']

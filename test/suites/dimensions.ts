@@ -121,6 +121,32 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
+      // A gap is a measurement figure only where SimpleDraw's load keeps it: its key has
+      // one of the prefixes `l-`, `i-`, `line-`, `point-`, and its value holds only a
+      // visibility it knows, offsets that are numbers, and faces. Every gap here is shown
+      // always and names an element of the file.
+      id: 'dimensions/gaps-the-load-keeps',
+      run (c) {
+        const item = (id: string, gaps: JsonObject): JsonObject => ({ id, type: 'item', itemType: 'bed', x: 2, y: 2, angle: 0, draft: false, width: 1, length: 2, itemAttributes: {}, measurements: { gaps } })
+        const file = (toId: string, gap: JsonObject): JsonObject =>
+          drawing({ points: [point('p-a', 0, 0), point('p-b', 4, 0)], lines: [{ id: toId, type: 'line', start: 'p-a', end: 'p-b', draft: false, lineType: 'line' }], items: [item('i-gapper', { [toId]: gap })] })
+        const always = { visibility: 'always' }
+        for (const [what, f, listed] of [
+          ['a key l-', file('l-to', always), true],
+          ['a key line-', file('line-to', always), true],
+          ['a key with no known prefix', file('wall-to', always), false],
+          ['offsets of numbers and faces', file('l-to', { ...always, offsets: { center: 0.2 }, faces: { f: true } }), true],
+          ['an offset that is text', file('l-to', { ...always, offsets: { center: '0.2' } }), false],
+          ['a key the value should not hold', file('l-to', { ...always, colour: 'red' }), false],
+          ['offsets that are a number', file('l-to', { ...always, offsets: 0.2 }), true]
+        ] as [string, JsonObject, boolean][]) {
+          const figures = listedUnder(exporting(f, what), 'measurement figures')
+          check(show(figures) === show(listed ? ['i-gapper'] : []), `${what}: listed under measurement figures ${show(figures)}`)
+          c.count(1)
+        }
+      }
+    },
+    {
       // A gap is a measurement figure only where SimpleDraw draws one. A gap to a line other
       // than a wall that is not measured to draws nothing, `measureToLine` read as the load
       // leaves it (its step 4 sets it on plain lines with every track hidden in a file before

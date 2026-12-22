@@ -405,6 +405,10 @@
     "from": 21,
     "min": 11
   },
+  "dimensions/gaps-the-load-keeps": {
+    "from": 21,
+    "min": 7
+  },
   "dimensions/intervals-on-faces-only": {
     "from": 21,
     "min": 6
@@ -4015,6 +4019,10 @@
   "items/default-heights": {
     "from": 8
   },
+  "items/cabinet-with-no-unit-type": {
+    "from": 21,
+    "min": 6
+  },
   "items/forward-rules": {
     "from": 8
   },
@@ -6247,6 +6255,10 @@
     "from": 18,
     "min": 4
   },
+  "shapes/grid-inner-widths": {
+    "from": 21,
+    "min": 8
+  },
   "shapes/filled-arc-size": {
     "from": 18,
     "min": 2
@@ -6293,6 +6305,10 @@
   },
   "stacking/back-line-colours": {
     "from": 11
+  },
+  "stacking/filled-arc-share": {
+    "from": 21,
+    "min": 8
   },
   "stacking/door-swings": {
     "from": 11
@@ -6524,6 +6540,10 @@
   },
   "tokens/units/cm": {
     "from": 9
+  },
+  "tokens/area-and-perimeter": {
+    "from": 21,
+    "min": 17
   },
   "tokens/units/ft": {
     "from": 9

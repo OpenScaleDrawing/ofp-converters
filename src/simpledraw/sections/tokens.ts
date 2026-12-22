@@ -7,7 +7,7 @@ import { isJsonObject, isTruthy, type Json, type JsonObject } from '../../util/j
 import { roundTo } from '../../util/round.ts'
 import { OPENING_MIN_HEIGHT, WALL_TOP } from '../constants.ts'
 import { ELEMENT_ARRAYS } from '../load.ts'
-import { arcOf, cornerRadius, isShape, trapezoidTop } from './shapes.ts'
+import { arcOf, cornerRadius, isFilled, isShape, trapezoidTop } from './shapes.ts'
 import { doorHeight, openingContext, type OpeningContext } from './openings.ts'
 
 const isNumber = (v: Json | undefined): v is number => typeof v === 'number' && Number.isFinite(v)
@@ -77,21 +77,34 @@ export function formatLength (metres: number, units: string): string {
 // this is the plain geometric one.
 interface Figure { value: number, area?: boolean, unsettled?: boolean }
 
-const SQUARE_FOOT = 0.09290304
-// The areas (m²) SimpleDraw is known to show in m²: from the first up to the second.
-const SETTLED_AREAS = [1, 10_000]
+// Each family's area units, largest first, in m², and the least a value in the unit
+// must be for the unit to be used; below every unit, the last is.
+const AREA_UNITS = {
+  metric: { threshold: 0.1, units: [['km', 1e6], ['m', 1], ['cm', 1e-4], ['mm', 1e-6]] },
+  imperial: { threshold: 1, units: [['mi', 2589988.110336], ['ft', 0.09290304], ['in', 0.00064516]] }
+} as const
 
-// An area as a token shows it: with trailing zeros, fewer decimals the larger it is.
+// An area as a token shows it: in the largest unit of the drawing's family (inches or
+// feet are imperial, anything else metric) in which it is at least the family's
+// threshold, with trailing zeros, fewer decimals the larger it is in that unit.
 function formatArea (metres: number, ctx: TokenContext): string {
-  const imperial = ctx.units === 'ft' || ctx.units === 'in'
-  const a = imperial ? metres / SQUARE_FOOT : metres
-  return `${a.toFixed(a < 10 ? 2 : a < 100 ? 1 : 0)} ${imperial ? 'ft' : 'm'}${ctx.legacyText ? '2' : '²'}`
+  const family = ctx.units === 'ft' || ctx.units === 'in' ? AREA_UNITS.imperial : AREA_UNITS.metric
+  const [name, size] = family.units.find(([, u]) => metres / u >= family.threshold) ?? family.units[family.units.length - 1]
+  const a = metres / size
+  return `${a.toFixed(a < 10 ? 2 : a < 100 ? 1 : 0)} ${name}${ctx.legacyText ? '2' : '²'}`
+}
+
+// A whole ellipse's perimeter, by Ramanujan's second approximation.
+function ellipsePerimeter (a: number, b: number): number {
+  if (a + b === 0) return 0
+  const h = ((a - b) / (a + b)) ** 2
+  return Math.PI * (a + b) * (1 + 3 * h / (10 + Math.sqrt(4 - 3 * h)))
 }
 
 // The length of an ellipse from one angle of its own parameter to another (degrees), by
-// Simpson's rule.
+// Simpson's rule in 1024 steps.
 function ellipseLength (a: number, b: number, sweep: number, start: number): number {
-  const n = 2000
+  const n = 1024
   const speed = (k: number): number => { const t = (start + sweep * k / n) * Math.PI / 180; return Math.hypot(a * Math.sin(t), b * Math.cos(t)) }
   let sum = speed(0) + speed(n)
   for (let k = 1; k < n; k++) sum += speed(k) * (k % 2 === 1 ? 4 : 2)
@@ -122,16 +135,25 @@ function shapeFigure (token: string, it: JsonObject): Figure | undefined {
   const area = token === 'a'
   if (it.itemType === 'ellipse') {
     const [a, b, arc] = [w / 2, l / 2, arcOf(it)]
-    if (arc === undefined) return area ? { value: Math.PI * a * b, area } : { value: ellipseLength(a, b, 360, 0), unsettled: true }
-    // The part of the ellipse its chord cuts off.
+    const at = isJsonObject(it.itemAttributes) ? it.itemAttributes : {}
+    const [start, end] = [isNumber(at.angleStart) ? at.angleStart : 0, isNumber(at.angleEnd) ? at.angleEnd : 360]
+    // Start and end the same: both tokens as typed, though the whole ellipse is drawn.
+    if (start === end) return undefined
+    // A sweep outside 0 to 360 degrees: nobody has said; the plain figure is written.
+    const unsettled = end - start < 0 || end - start > 360
+    if (arc === undefined) return area ? { value: Math.PI * a * b, area, unsettled } : { value: ellipsePerimeter(a, b), unsettled }
+    // An arc with no fill has no area, and its perimeter is the arc alone; with one, it
+    // is the part of the ellipse its chord cuts off.
+    const filled = isFilled(it)
+    if (area && !filled && !unsettled) return undefined
     const sweep = Math.abs(arc.sweep) * Math.PI / 180
     const [from, to] = [arc.start, arc.start + arc.sweep].map(d => d * Math.PI / 180)
     const chord = Math.hypot(a * (Math.cos(to) - Math.cos(from)), b * (Math.sin(to) - Math.sin(from)))
-    return { value: area ? a * b * (sweep - Math.sin(sweep)) / 2 : ellipseLength(a, b, arc.sweep, arc.start) + chord, area, unsettled: true }
+    return { value: area ? a * b * (sweep - Math.sin(sweep)) / 2 : ellipseLength(a, b, arc.sweep, arc.start) + (filled || unsettled ? chord : 0), area, unsettled }
   }
   const r = cornerRadius(it)
   const value = area ? w * l - (4 - Math.PI) * r * r : 2 * (w + l) - (8 - 2 * Math.PI) * r
-  return { value, area, unsettled: r > 0 || (!area && it.itemType === 'grid') }
+  return { value, area }
 }
 
 // What a door's `{h}` shows, whatever its kind: its own height, else the
@@ -151,9 +173,7 @@ function tokenValue (token: string, el: JsonObject, ctx: TokenContext): Figure |
     const v = token === 'w' ? el.width : token === 'l' || token === 'h' ? el.length : undefined
     if (isNumber(v)) return { value: v }
     if (['w', 'l', 'h'].includes(token) || !isShape(el)) return undefined
-    const f = shapeFigure(token, el)
-    const known = f?.area !== true || (!['ft', 'in'].includes(ctx.units) && f.value >= SETTLED_AREAS[0] && f.value < SETTLED_AREAS[1])
-    return f === undefined || known ? f : { ...f, unsettled: true }
+    return shapeFigure(token, el)
   }
   if (el.type === 'lineItem' && (el.itemType === 'door' || el.itemType === 'window')) {
     if (token === 'w') return length(isNumber(el.width) ? el.width : undefined)

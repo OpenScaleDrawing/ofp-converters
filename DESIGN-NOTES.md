@@ -955,7 +955,8 @@ depth swap and its rotation is a quarter turn less.
   SimpleDraw lacks a counterpart for is drawn as the nearest it has (a desk as a
   table, a fridge as a fridge-freezer with one door).
 - **Listed:** tables drawn with chairs, appliance marks, units with door or drawer
-  fronts, hobs with burners, items of an unknown type, items drawn differently (a
+  fronts (a kitchen cabinet with no unit type it knows among them, which draws drawers
+  whatever its doors), hobs with burners, items of an unknown type, items drawn differently (a
   type the app does not know, an empty one or none, which it draws as a magenta
   cross; a width or length of 0 or less), and 3D detail (a part colour
   other than the primary and the worktop, drawer and shelf counts, and a kitchen unit
@@ -1128,10 +1129,14 @@ metres to the millimetre, centimetres to 0.1, millimetres whole, inches to 0.01,
 and feet and inches with the inches to 0.001. A reference to a wall, a point or
 nothing shows the tokens as typed, with escapes still processed; the load removes
 a reference to a text, or one that is not a string, so that text shows exactly as
-typed. A shape's area, perimeter and sides are worked out from its sizes. Where nobody has
-said how SimpleDraw does it (an area outside 1 to 10,000 m², any area in an imperial
-drawing, the perimeter of a grid), the plain geometric figure is written and the text
-listed as other detail.
+typed. A shape's area, perimeter and sides are worked out from its sizes, as SimpleDraw
+does: an area in the largest unit of the drawing's family in which it is at least 0.1
+(metric) or 1 (imperial); a rounded rectangle's corners taken off; a grid's plain box; a
+whole ellipse's perimeter by Ramanujan's second approximation, and an arc's by Simpson's
+rule in 1,024 steps; an unfilled arc has no area and its perimeter is the arc alone, a
+filled one is the segment its chord closes, and start and end the same show both as typed.
+Only an ellipse whose stored sweep is below 0 or above 360 degrees, which nobody has said,
+has the plain figure written and the text listed as other detail.
 
 **Attachments.** A text with a `centerOffset` attachment to an item with a core
 form is a label attached to that item, its `params` as the offset: an OFP item's
@@ -1175,7 +1180,11 @@ give back.
   residue gives back, so nothing lists them.
 - **An ellipse's outline** in SimpleDraw is a band of even width, whose middle is not an
   ellipse unless it is a circle. Core's stroke stands for it up to 1 mm off; beyond that,
-  and for an arc of an ellipse that is not a circle, the shape is listed as other detail.
+  the shape is listed as other detail. An arc's angles are the ellipse's own parameter in
+  both, so an arc of an ellipse that is not a circle is the same arc, and is not listed.
+- **A grid's inner lines** take their own width only while `differentInnerLines` is on, and
+  the outline's where that width is absent or not a number. A width of 0 or less draws
+  none, in SimpleDraw as in OFP.
   The distance to core's ellipse is worked out at each whole degree by halving towards a
   root, not searched for, so an oval costs about what a circle does.
 - **No core form.** An outline as wide as its shape, a width or form that cannot be read,
@@ -1256,9 +1265,13 @@ becomes one OFP dimension `of` the wall, id `<line id>.primary`, `.secondary` or
   export, are listed under "measurement figures". A gap counts only where its key names a
   line or item of the file that SimpleDraw measures to: not a line other than a wall whose
   `measureToLine` is `false` as loaded, after the migrations, since the app's gap search skips
-  it (walls ignore the field). A compass, scale bar or symbol has no measurements.
+  it (walls ignore the field), and only an entry the app's load keeps: a key starting `l-`,
+  `i-`, `line-` or `point-`, and a value of only a visibility it knows, offsets that are
+  numbers, and faces. A compass, scale bar or symbol has no measurements.
 - **Too short.** The import reports a dimension no longer than the drawing's minimum,
-  whose figure SimpleDraw hides. The export gives such a dimension a fingerprint even with
+  whose figure SimpleDraw hides: 0.05 m in the new drawing it writes, whose measurement
+  settings are those SimpleDraw saves for a new blank drawing. A drawing with none, or with
+  falsy ones, gets the load's 0.05 m too. The export gives such a dimension a fingerprint even with
   nothing else to carry, so that its own file does not report it.
 
 ## Images

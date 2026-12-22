@@ -67,8 +67,19 @@ export function trapezoidTop (it: JsonObject): { top: number, offset: number } |
 // How big SimpleDraw takes a shape to be, for what it draws in front of what: a filled
 // arc counts for the part of the ellipse it sweeps.
 export function shapeSize (it: JsonObject): number {
-  const arc = it.itemType === 'ellipse' && isFilled(it) ? arcOf(it) : undefined
-  return ((it.width as number) + (it.length as number)) * (arc === undefined ? 1 : Math.abs(arc.sweep) / 360)
+  return ((it.width as number) + (it.length as number)) * (it.itemType === 'ellipse' && isFilled(it) ? sweepShare(it) : 1)
+}
+
+// The share of a whole turn a filled ellipse's size is scaled by in the drawing order:
+// the stored sweep taken round the circle, (end − start) mod 360, made positive, with 0
+// counting as a whole turn. It is not the drawn sweep, which is clamped to ±360 and not
+// taken round: 0 → −90 is drawn a quarter and ranks as three quarters.
+function sweepShare (it: JsonObject): number {
+  const a = attrsOf(it)
+  const start = isNumber(a.angleStart) ? a.angleStart : 0
+  const end = isNumber(a.angleEnd) ? a.angleEnd : 360
+  const turn = ((end - start) % 360 + 360) % 360
+  return turn === 0 ? 1 : turn / 360
 }
 
 interface OutlineStyle { width: number, stroke: Json | undefined, dash: string, dashScale: Json | undefined }
@@ -121,7 +132,7 @@ export function forwardShape (it: JsonObject): ShapeForm | undefined {
     if (e === undefined) return undefined
     Object.assign(out.core, e, withStyle({}, styleOf(outline, e.startAngle === undefined ? fill : undefined)))
     if (validateElement('shapes', out.core).length > 0) return undefined
-    out.undeclared = isOvalArc(e) || offBand(it, lineWidth, e.radiusX as number, e.radiusY as number)
+    out.undeclared = offBand(it, lineWidth, e.radiusX as number, e.radiusY as number)
     if (e.startAngle !== undefined && fill !== undefined) {
       const outer = arcPoints(it, e, arcOf(it)!)
       if (!validRing(outer)) return undefined
@@ -144,7 +155,7 @@ export function forwardShape (it: JsonObject): ShapeForm | undefined {
       const lines = gridLines(it, lineWidth, outline)
       // What the grid leaves out leaves nothing in its residue either.
       const left = (keys: string[]): boolean => keys.some(k => a[k] === undefined)
-      out.undeclared = lines.undrawn || left(['columns', 'rows']) || (a.differentInnerLines === true && left(['innerLineWidth', 'innerStrokeColor', 'innerStrokeStyle']))
+      out.undeclared = lines.undrawn || left(['columns', 'rows']) || (a.differentInnerLines === true && left(['innerStrokeColor', 'innerStrokeStyle']))
       otherDashes ||= lines.otherDashes
       for (const l of lines.lines) sibling(l.suffix, withStyle({ kind: 'polyline', points: l.at.map(place) }, styleOf(lines.style)))
     }
@@ -209,19 +220,23 @@ function roundedCorners (box: readonly Vec[], radius: number): Vec[] {
 }
 
 // A grid's inner lines in its own frame, which divide the middle of its outline evenly
-// and stop at the outline's inner edge.
+// and stop at the outline's inner edge. Their own width is read only while
+// `differentInnerLines` is on, and one that is absent or not a number is the outline's;
+// a width of 0 or less draws none, as OFP then does.
 function gridLines (it: JsonObject, lineWidth: number, outline: OutlineStyle): { lines: { suffix: string, at: [Vec, Vec] }[], style: OutlineStyle, undrawn: boolean, otherDashes: boolean } {
   const a = attrsOf(it)
   const own = a.differentInnerLines === true
-  const width = own ? a.innerLineWidth ?? lineWidth : lineWidth
+  const width = own && isNumber(a.innerLineWidth) ? a.innerLineWidth : lineWidth
   const style: OutlineStyle = own
-    ? { width: isNumber(width) ? width : 0, stroke: a.innerStrokeColor ?? outline.stroke, dash: dashOf(a.innerStrokeStyle ?? a.strokeStyle), dashScale: a.innerDashScale }
+    ? { width, stroke: a.innerStrokeColor ?? outline.stroke, dash: dashOf(a.innerStrokeStyle ?? a.strokeStyle), dashScale: a.innerDashScale }
     : outline
   const [columns, rows] = [cells(a.columns), cells(a.rows)]
   const [w, l] = [(it.width as number) - lineWidth, (it.length as number) - lineWidth]
   const some = columns > 1 || rows > 1
-  // Lines of no width, or in an outline whose two sides meet, are not drawn.
-  if (style.width <= 0 || w <= lineWidth || l <= lineWidth) return { lines: [], style, undrawn: some, otherDashes: false }
+  // Lines of no width are drawn by neither; in an outline whose two sides meet, SimpleDraw
+  // draws one box in the outline's colour.
+  if (style.width <= 0) return { lines: [], style, undrawn: false, otherDashes: false }
+  if (w <= lineWidth || l <= lineWidth) return { lines: [], style, undrawn: some, otherDashes: false }
   const [x, y] = [(w - lineWidth) / 2, (l - lineWidth) / 2]
   const lines = [
     ...Array.from({ length: columns - 1 }, (_, k): { suffix: string, at: [Vec, Vec] } => { const at = -w / 2 + (k + 1) * w / columns; return { suffix: `c${k + 1}`, at: [[at, -y], [at, y]] } }),
@@ -442,11 +457,6 @@ export function shapeItem (list: string, el: JsonObject, id: string): JsonObject
   if (list !== 'areas' || !isJsonObject(el.polygon) || !Array.isArray(el.polygon.outer)) return undefined
   return rebuildShape('polygon', el.style === undefined ? {} : { style: el.style }, el.polygon.outer, id)
 }
-
-// Whether an OFP ellipse is an arc of one that is not a circle, whose angles SimpleDraw
-// may measure otherwise.
-export const isOvalArc = (core: JsonObject): boolean =>
-  core.kind === 'ellipse' && isArc(core) && Math.abs((core.radiusX as number) - (core.radiusY as number)) > CIRCLE_TOLERANCE
 
 const near = (a: readonly Vec[], b: readonly Vec[]): boolean => a.length === b.length && a.every((p, k) => distance(p, b[k]) <= SHAPE_FIT + LENGTH_EPSILON)
 const inDrawing = (centre: Vec, along: Vec) => (p: Vec): Vec => add(centre, add(scale(along, p[0]), scale(leftOf(along), p[1])))

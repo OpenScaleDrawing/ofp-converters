@@ -12,6 +12,7 @@ import { loadSimpleDraw } from '../../src/simpledraw/load.ts'
 import { importOfp } from '../../src/simpledraw/import/index.ts'
 import { disagree, drawnOf, groupsOf, overlappingPairs, overlaps, placesOf, sdInFront, sharedArea, type Drawn, type DrawnSource } from '../../src/simpledraw/stacking.ts'
 import { joinedWalls } from '../../src/simpledraw/sections/faces.ts'
+import { shapeSize } from '../../src/simpledraw/sections/shapes.ts'
 import { STACKING_SAMPLES } from '../../tools/scope-from-kinds.ts'
 import { canonicalJson } from '../../src/util/jcs.ts'
 import { firstDifference } from '../../src/util/diff.ts'
@@ -145,6 +146,30 @@ export default function suite (s: SuiteContext): Case[] {
     })
   }
   cases.push(
+    {
+      // A filled ellipse's size in the drawing order is scaled by its stored sweep taken
+      // round the circle, (end − start) mod 360 made positive, 0 counting as a whole turn,
+      // and absent angles 0 and 360; not by the drawn sweep. An unfilled one keeps its
+      // whole size. Each is a 2 × 1 ellipse, of size 3.
+      id: 'stacking/filled-arc-share',
+      run (c) {
+        const ellipse = (attrs: JsonObject): JsonObject => ({ id: 'i-ArcShare01', type: 'item', itemType: 'ellipse', x: 0, y: 0, angle: 0, width: 2, length: 1, draft: false, itemAttributes: { fillOpacity: 1, ...attrs } })
+        for (const [what, attrs, want] of [
+          ['a quarter', { angleStart: 0, angleEnd: 90 }, 0.75],
+          ['a quarter drawn the other way', { angleStart: 0, angleEnd: -90 }, 2.25],
+          ['a turn and a quarter', { angleStart: 0, angleEnd: 450 }, 0.75],
+          ['two whole turns', { angleStart: 0, angleEnd: 720 }, 3],
+          ['start and end the same', { angleStart: 90, angleEnd: 90 }, 3],
+          ['no angles', {}, 3],
+          ['no end', { angleStart: 270 }, 0.75],
+          ['a quarter drawn the other way, unfilled', { angleStart: 0, angleEnd: -90, fillOpacity: 0 }, 3]
+        ] as [string, JsonObject, number][]) {
+          const got = shapeSize(ellipse(attrs))
+          check(Math.abs(got - want) < 1e-12, `${what}: size ${got}, not ${want}`)
+          c.count(1)
+        }
+      }
+    },
     {
       // Two overlapping walls of one colour, 0.3 m and 0.1 m, no connection, their
       // ids in the order that makes OFP draw the wider on top: no stacking forward,

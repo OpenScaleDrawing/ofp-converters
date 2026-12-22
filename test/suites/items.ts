@@ -124,6 +124,27 @@ function absorbed (doc: JsonObject, what: string): boolean {
 export default function suite (s: SuiteContext): Case[] {
   return [
     {
+      // A kitchen cabinet with no unit type draws as drawers, one drawer front, whatever
+      // its doors, so it is listed under unit fronts; so is one with a unit type it does
+      // not know. One of hinged doors with no doors draws a plain box. Other unit types
+      // with neither key are not answered, and are left as they were.
+      id: 'items/cabinet-with-no-unit-type',
+      run (c) {
+        for (const [what, type, attrs, listed] of [
+          ['a cabinet with neither key', 'kitchenCabinet', {}, true],
+          ['a cabinet with no doors and no unit type', 'kitchenCabinet', { doors: 0 }, true],
+          ['a cabinet of an unknown unit type', 'kitchenCabinet', { unitType: 'shelves', doors: 0 }, true],
+          ['a cabinet of hinged doors with none', 'kitchenCabinet', { unitType: 'hinged door', doors: 0 }, false],
+          ['a cabinet of hinged doors with one', 'kitchenCabinet', { unitType: 'hinged door', doors: 1 }, true],
+          ['a cupboard with neither key', 'cupboard', {}, false]
+        ] as [string, string, JsonObject, boolean][]) {
+          const r = exporting(drawing([{ ...item('i-NuUnit0001', type, 0, 0, 0.6, 0.6), itemAttributes: attrs }]), what)
+          check(show(kept(r, 'door or drawer fronts')) === show(listed ? ['i-NuUnit0001'] : []), `${what}: unit fronts ${show(kept(r, 'door or drawer fronts'))}`)
+          c.count(1)
+        }
+      }
+    },
+    {
       // A kitchen unit too narrow for a worktop, stored just as the import would write it:
       // it converts, and comes back with nothing said, alone or beside a unit that has one.
       // The widths are about the least OFP's precision tells from none.

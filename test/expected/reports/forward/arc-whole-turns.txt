@@ -5,5 +5,3 @@ Lost
 Kept in the file, but other tools won't show
   1 shape with no outline, drawn by other tools with a thin one
       i-filledNoLn
-  2 elements with other SimpleDraw-only detail
-      i-ovalArc001 i-ovalArcFil

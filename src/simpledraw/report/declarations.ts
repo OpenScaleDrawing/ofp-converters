@@ -395,14 +395,15 @@ const atLeastZero = (v: Json | undefined): boolean => v === undefined || (typeof
 const carriedColour = (v: Json | undefined): boolean => v === undefined || ofpColour(v) === colourKey(v)
 
 // Whether a grid's key is one its lines in core are drawn from, with a value the app is
-// known to read. While it has inner lines of its own, what they leave out is taken from
-// the outline, which nobody has said.
+// known to read. While it has inner lines of its own, their width is any value (0 or less
+// draws none, and one that is not a number is the outline's); what their colour and style
+// leave out is taken from the outline, which nobody has said.
 function gridKeyDrawn (e: EntryFacts): boolean {
   const v = attrOf(e.loaded, attr(e)[0])
   if (keyIs(e, 'columns', 'rows')) return typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 100
   if (keyIs(e, 'differentInnerLines')) return v === undefined || typeof v === 'boolean'
   if (attrOf(e.loaded, 'differentInnerLines') !== true) return false
-  if (keyIs(e, 'innerLineWidth')) return typeof v === 'number' && v >= 0
+  if (keyIs(e, 'innerLineWidth')) return true
   if (keyIs(e, 'innerStrokeColor')) return v !== undefined && carriedColour(v)
   return keyIs(e, 'innerStrokeStyle') && (v === 'solid' || (typeof v === 'string' && dashOf(v) === v))
 }
@@ -570,9 +571,11 @@ export const DECLARATIONS: readonly Declaration[] = [
   row('item/counts-3d', when(e => isItem(e, ...Object.keys(COUNT_TYPES)) && keyIs(e, 'drawers', 'boards'), e =>
     keyIs(e, COUNT_TYPES[itemType(e) ?? '']) ? kind('3D detail') : notListed(NOT_READ)), '3D detail'),
   row('unit/hinge-left', when(e => isItem(e, ...HINGED_UNITS) && keyIs(e, 'hinge'), e => (stored(e) === 'left' && rebuiltAt(e) === undefined ? notListed(SAME_VALUE) : undefined))),
+  // A kitchen cabinet with no unit type it knows draws drawers, whatever its doors.
   row('unit/fronts', when(e => isItem(e, ...FRONT_TYPES) && keyIs(e, 'doors', 'doorWidth', 'doorType', 'unitType'), e =>
     attrOf(e.loaded, 'doors') === undefined && attrOf(e.loaded, 'unitType') === undefined ? undefined
-      : (attrOf(e.loaded, 'unitType') === 'drawers' || (typeof attrOf(e.loaded, 'doors') === 'number' && (attrOf(e.loaded, 'doors') as number) >= 1)) ? kind('unit fronts') : notListed(SAME_VALUE)), 'unit fronts'),
+      : (attrOf(e.loaded, 'unitType') === 'drawers' || (isItem(e, 'kitchenCabinet') && attrOf(e.loaded, 'unitType') !== 'hinged door') ||
+        (typeof attrOf(e.loaded, 'doors') === 'number' && (attrOf(e.loaded, 'doors') as number) >= 1)) ? kind('unit fronts') : notListed(SAME_VALUE)), 'unit fronts'),
   row('table/chairs', when(e => isItem(e, 'table') && keyIs(e, 'chairsPerEnd', 'chairsPerSide'), e =>
     chairsOf(e.loaded) > 0 ? kind('chairs') : notListed(SAME_VALUE)), 'chairs'),
   row('hob/rings', when(e => isItem(e, 'stovetop', 'extractorHood') && keyIs(e, 'rings'), e =>
