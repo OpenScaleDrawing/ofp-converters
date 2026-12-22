@@ -4,6 +4,7 @@
 // that do not settle, a file the load check finds SimpleDraw would not load, or
 // something found that the report has no line for) stops it. Either way the result carries its loss report.
 
+import { boundedList } from '../../util/bounded.ts'
 import { isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
 import { getAt, notFinite, parsePointer } from '../../util/pointer.ts'
 import { ReportError, importReport, ofpRef, refusedImportReport, type ImportRefusal } from '../report/build.ts'
@@ -47,7 +48,7 @@ export function importOfp (input: string | Uint8Array | JsonObject, options: Imp
     // wrong value.
     if (typeof input !== 'string' && !ArrayBuffer.isView(input)) {
       const reasons = notFinite(file).map(p => `${p} is ${String(getAt(file, p))}, which JSON cannot hold`)
-      if (reasons.length > 0) throw new OfpRefusedError(`the file holds a value the converter cannot carry: ${reasons.join('; ')}`, { kind: 'value', reason: reasons.join('; ') })
+      if (reasons.length > 0) throw new OfpRefusedError(`the file holds a value the converter cannot carry: ${boundedList(reasons)}`, { kind: 'value', reason: boundedList(reasons) })
     }
   } catch (e) {
     if (e instanceof OfpRefusedError) {
@@ -75,14 +76,14 @@ export function importOfp (input: string | Uint8Array | JsonObject, options: Imp
   // the OFP file holds it.
   const unworkable = [...new Set(notFinite(file).map(p => tooLarge(file, p, madeFrom)))]
   if (unworkable.length > 0) {
-    const reason = unworkable.join('; ')
+    const reason = boundedList(unworkable)
     const report = refusedImportReport({ kind: 'value', reason }, names)
     return { ok: false, kind: 'value', reason: printable(reason), notes, report, reportText: formatReport(report) }
   }
   const problems = loadCheckProblems(file, asWritten)
   if (problems.length > 0) {
-    const reason = printable(`converter bug: ${problems.join('; ')}`)
-    const report = refusedImportReport({ kind: 'converter-bug', reason: problems.join('; ') }, names)
+    const reason = printable(`converter bug: ${boundedList(problems)}`)
+    const report = refusedImportReport({ kind: 'converter-bug', reason: boundedList(problems) }, names)
     return { ok: false, kind: 'converter-bug', reason, notes, report, reportText: formatReport(report) }
   }
   let report: Report

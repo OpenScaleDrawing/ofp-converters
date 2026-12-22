@@ -694,6 +694,49 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
+      // Every report a run writes counts towards what it may write, a refusal's as much as a
+      // converted drawing's, and a refusal names at most 20 problems, each cut short. Ten
+      // drawings, each with 2,000 points SimpleDraw would not load, give ten refusals of
+      // about 1.5 KB each, not 150 KB; with the limit lowered to 6,000 bytes the first
+      // four reports are written and the rest are not, the summary saying why. Every line
+      // on stderr stays short.
+      id: 'bundle/written-limit-refusals',
+      async run (c) {
+        const N = 2000
+        const bad = JSON.stringify({
+          name: 'Bad', description: '', width: 20, height: 20, units: 'm', mode: 'floorplan', formatVersion: 4,
+          data: { points: Array.from({ length: N }, (_, i) => ({ id: `x${i}`, type: 'point', x: i / 100, y: 0, draft: false })) }
+        })
+        await inTemp(async dir => {
+          fs.writeFileSync(path.join(dir, 'r.zip'), rawZip([{ name: 'account.json', data: '{}' }, ...Array.from({ length: 10 }, (_, i): RawEntry => ({ name: `drawings/D${i} (0000000${i})/D${i} latest (v1).json`, data: bad }))]))
+          const all = await cli(dir, 'r.zip')
+          const out = path.join(dir, 'r-ofp')
+          const reports = listFiles(out).filter(f => f.endsWith('.loss-report.txt'))
+          check(all.status === 1 && reports.length === 10, `without a lower limit: ${reports.length} reports, ${all.stdout.slice(-200)}`)
+          for (const f of reports) {
+            const why = refusedAs(out, f)
+            check(why.length < 2000 && why.includes(`; and ${N - 20} more; no OFP file was written`), `${f}: ${why.length} characters: ${why.slice(0, 200)}...${why.slice(-200)}`)
+            c.count(1)
+          }
+          fs.rmSync(out, { recursive: true })
+          const r = await limited({ ...CONVERSION_LIMITS, downloadWrittenBytes: 6000 }, dir, 'r.zip')
+          const written = listFiles(out).filter(f => f !== 'summary.txt')
+          const bytes = written.reduce((n, f) => n + fs.statSync(path.join(out, f)).size, 0)
+          check(r.status === 1 && written.length === 4 && bytes <= 6000, `with a limit of 6000 bytes: wrote ${show(written)}, ${bytes} bytes`)
+          const notWritten = lines(read(dir, 'r-ofp/summary.txt')).filter(l => l.endsWith(': its report was not written: the files written from this download came to the most this converter writes from one download'))
+          check(notWritten.length === 6, `the summary names ${notWritten.length} drawings whose report was not written: ${read(dir, 'r-ofp/summary.txt')}`)
+          check(r.stderr.split('\n').every(l => l.length < 2500) && r.stderr.split('\n').length === 10, `stderr: ${r.stderr.split('\n').map(l => l.length).join(', ')} characters a line`)
+          c.count(1)
+          // One problem naming an id of 50,000 characters, in a drawing on its own: cut short.
+          fs.writeFileSync(path.join(dir, 'long.json'), JSON.stringify({ ...JSON.parse(bad), data: { points: [{ id: 'x'.repeat(50000), type: 'point', x: 0, y: 0, draft: false }] } }))
+          const long = await cli(dir, 'long.json')
+          const why = refusedAs(dir, 'long.ofp.loss-report.txt')
+          check(long.status === 1 && why.length < 1000 && /\.\.\. \(\d+ more characters\)/.test(why) && long.stderr.length < 1500, `one long id: ${why.length} characters in the report, ${long.stderr.length} on stderr`)
+          c.count(1)
+        })
+      }
+    },
+    {
       // An honest download whose 110 drawings all show one picture of 8 MiB writes about
       // 880 MiB, under the limit on what one run writes, and every drawing converts.
       id: 'bundle/written-limit-honest',

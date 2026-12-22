@@ -1567,14 +1567,22 @@ A zip may come from anyone. `zip.ts` is the only code that reads one, and it wri
   picture read once is packed into the output of every drawing that shows it, so a zip of a
   few kilobytes, of many drawings showing one large picture, would write that picture once per
   drawing. The outputs and reports one run writes may come to 2 GiB, the figure of the read
-  limit (`MAX_WRITTEN_BYTES`). A drawing whose output would pass it is not written, and neither
-  it nor any after it is converted; each one's report names the limit. A limit on
+  limit (`MAX_WRITTEN_BYTES`). Every report counts, a refusal's too: refusals are written for
+  every drawing that is not converted, and without this a download of drawings that are all
+  refused would write without limit. A drawing whose output would pass it is not written, and
+  neither it nor any after it is converted; each one's report names the limit. A refusal's
+  report that would itself pass it is not written, and `summary.txt` says so on that
+  drawing's line. `summary.txt` is written last and not counted: it holds a short line per
+  entry, so it is bounded by the archive's 20,000 entries. A limit on
   the ratio of written to read bytes could not tell such a zip from an honest download of
   many drawings traced over one plan, which writes the picture as often by design.
 - A download also holds files about the account. Nothing reads them, not even to check them,
   and nothing written or printed names them.
 - Messages about a zip are fixed sentences, with no name or value from it but a drawing's path,
-  printed escaped and cut at 300 characters. Stderr names the first 20 folders with no latest
+  printed escaped and cut at 300 characters. A refusal of a drawing names at most 20 of its
+  problems, each cut at 300 characters, then how many more (`src/util/bounded.ts`), in its
+  report and on stderr: a drawing of a million bad ids would otherwise write and print a
+  message the size of the drawing, once for the report and once for stderr. Stderr names the first 20 folders with no latest
   version, and the first 20 misplaced drawings; `summary.txt` names them all.
 - A name not marked as UTF-8 that is not UTF-8 is read as code page 437, as the format says.
 - In a download, a picture the export will not pack (past the package's 150 MiB or 999

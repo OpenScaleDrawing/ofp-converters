@@ -260,6 +260,10 @@
     "from": 21,
     "min": 2
   },
+  "bundle/written-limit-refusals": {
+    "from": 21,
+    "min": 12
+  },
   "bundle/written-limit-honest": {
     "from": 21,
     "min": 110,

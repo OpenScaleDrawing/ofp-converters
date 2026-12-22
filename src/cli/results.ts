@@ -32,11 +32,16 @@ export function refusal (direction: Report['direction'], key: string, reason: st
   return { direction, input: baseName(input), output: baseName(output), opening: [], sections: [{ title: REFUSED_SECTION, lines: [{ text: `${reason}; no ${what} file was written` }], keys: [`refused/${key}`], ...(direction === 'export' ? { fileLevel: [false] } : {}) }] }
 }
 
-// A refused conversion writes its report and no output, and never removes one that
-// was there before: its report says so. `input` and `reason` come escaped. If the report
-// cannot be written, the reason is still printed, and it returns false.
-export function refused (input: string, reason: string, output: string, report: string, r: Report, force: boolean, io: Io): boolean {
-  const text = formatReport(exists(output) ? withLine(r, `The file already at ${baseName(output)} was left unchanged; it is not this conversion's output`) : r)
+// The text of a refused conversion's report: it writes no output, and never removes one
+// that was there before, and the report then says so.
+export function refusalText (r: Report, output: string): string {
+  return formatReport(exists(output) ? withLine(r, `The file already at ${baseName(output)} was left unchanged; it is not this conversion's output`) : r)
+}
+
+// A refused conversion writes its report (`text`, by default `refusalText`'s) and no
+// output. `input` and `reason` come escaped. If the report cannot be written, the reason is
+// still printed, and it returns false.
+export function refused (input: string, reason: string, output: string, report: string, r: Report, force: boolean, io: Io, text = refusalText(r, output)): boolean {
   const why = `${PROGRAM}: ${input} was not converted: ${reason}.`
   try {
     write([{ file: report, data: text }], force, io)

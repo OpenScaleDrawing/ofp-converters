@@ -4,6 +4,7 @@
 // the residue is taken against the original, less what the load removes. See
 // DESIGN-NOTES.md, "Reading a SimpleDraw file".
 
+import { boundedList } from '../util/bounded.ts'
 import { hasLoneSurrogate } from '../util/jcs.ts'
 import { NotJsonError, clone, isJsonObject, isTruthy, type Json, type JsonObject } from '../util/json.ts'
 import { formatPointer } from '../util/pointer.ts'
@@ -49,11 +50,12 @@ export const MAX_CANVAS = 5000
 // SimpleDraw's id characters.
 export const ID_CHARACTERS = /^[A-Za-z0-9_-]+$/
 
-// A SimpleDraw file the converter does not convert, with the reasons.
+// A SimpleDraw file the converter does not convert, with the reasons. The message names
+// only the first few, each cut short, so that it does not grow with the file.
 export class RefusedError extends Error {
   readonly reasons: string[]
   constructor (message: string, reasons: string[]) {
-    super(`${message}: ${reasons.join('; ')}`)
+    super(`${message}: ${boundedList(reasons)}`)
     this.reasons = reasons
   }
 }

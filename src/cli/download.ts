@@ -16,15 +16,16 @@ import { baseName, printable, printablePath, type Report } from '../simpledraw/r
 import { INTERNAL, overLimit, type Isolated } from './isolated.ts'
 import { WriteRefused, checkFolderEnding, checkTargets, makeFolder, outputPath, reportPath, sameFile } from './outputs.ts'
 import { outputBytes } from './package.ts'
-import { converted, quoted, refusal, refused, write, type Io } from './results.ts'
+import { converted, quoted, refusal, refusalText, refused, write, type Io } from './results.ts'
 import { DOWNLOAD_ADVICE, DOWNLOAD_LIMITS, MAX_READ_BYTES, MIB, type ZipFile } from './zip.ts'
 
 export const DRAWINGS = 'drawings/'
 export const IMAGES = 'images/'
 export const MAX_DRAWING_BYTES = 50 * MIB
-// The most one run writes from a download, its outputs and their reports: as much as it may
-// read of one. A picture many drawings show is read once but packed into each drawing's
-// output, so what a small download writes is limited here, not by what it unpacks to.
+// The most one run writes from a download, its outputs and every report, refusals' too: as
+// much as it may read of one. A picture many drawings show is read once but packed into each
+// drawing's output, so what a small download writes is limited here, not by what it unpacks
+// to. `summary.txt`, written last, is not limited: it holds one short line per entry.
 export const MAX_WRITTEN_BYTES = DOWNLOAD_LIMITS.bytes
 // A download is read a drawing at a time, so what it unpacks to in all has no limit of its
 // own; one that unpacks to far more than itself is stopped.
@@ -137,6 +138,7 @@ export function drawingsIn (names: readonly string[]): Drawings {
 
 const refusedDrawing = (reason: string): string => `The drawing ${reason}`
 const overWritten = (limit: number): string => `was not converted: the files written from this download would come to over ${limit / MIB} MiB, the most this converter writes from one download. ${DOWNLOAD_ADVICE.replace('convert each part of it', 'Convert each part of the download')}`
+const NO_ROOM = 'its report was not written: the files written from this download came to the most this converter writes from one download'
 // Of the folders with no latest version and the drawings in no folder of their own, how many
 // are named on stderr; summary.txt names them all.
 const MAX_NAMED = 20
@@ -157,8 +159,9 @@ export async function convertDownload (zip: ZipFile, input: string, out: string 
   // file it is.
   let read = 0
   const counted = new Map<string, number>()
-  // What the outputs and reports written so far come to. Once the next would take it past
-  // the limit, no more drawings are converted.
+  // What the outputs and reports written so far come to. Once the next output would take it
+  // past the limit, no more drawings are converted; a refusal's report that would is not
+  // written, and the summary says so.
   const limit = worker.limits.downloadWrittenBytes ?? MAX_WRITTEN_BYTES
   let written = 0
   let full = false
@@ -170,7 +173,15 @@ export async function convertDownload (zip: ZipFile, input: string, out: string 
       let why = `see ${printable(baseName(report))}`
       try {
         checkTargets(input, [plain, report], force)
-        if (!refused(label, message, plain, report, r, force, io)) why = 'its report could not be written'
+        const text = refusalText(r, plain)
+        const size = Buffer.byteLength(text)
+        if (written + size > limit) {
+          io.stderr(`ofp-convert: ${label} was not converted: ${message}. No report was written: the files written from this download came to the most this converter writes from one download`)
+          failed.push({ path: entry, line: `${shown(entry)}: ${NO_ROOM}` })
+          return
+        }
+        if (refused(label, message, plain, report, r, force, io, text)) written += size
+        else why = 'its report could not be written'
       } catch (e) {
         if (!(e instanceof WriteRefused)) throw e
         io.stderr(`ofp-convert: ${label} was not converted: ${message}. No report was written: ${e.message}`)
