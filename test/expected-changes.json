@@ -115,7 +115,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/areas-foreign/expected.json": {
     "sha256": "3b204d4236285c36e5cd8363f6c005ca23bc15db593e49b87797dfa001ded86a",
@@ -124,7 +124,7 @@
       "2",
       "17"
     ],
-    "reason": "The centre of the lawn's box is a corner of its L, on the outline and not inside it, so its name goes to the middle of the area level with it. The rule came after the first version, so that our renderer and SimpleDraw show the name in one place. A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "The centre of the lawn's box is a corner of its L, on the outline and not inside it, so its name goes to the middle of the area level with it. The rule came after the first version, so that our renderer and SimpleDraw show the name in one place. A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/areas-foreign/oracle.json": {
     "sha256": "5cb53536ef413eacd08be92e3c84ea90fa6cf74beab015420c347589c475c0bd",
@@ -139,7 +139,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/canvas-view-not-rectangle/expected.json": {
     "sha256": "5d8f243de8b72d3c6d79c0b2d022e155908df76cf7e0fec7abd06e7778239813",
@@ -147,7 +147,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/canvas-view-off-centre/expected.json": {
     "sha256": "3f86c5e13610705c97000c54ae9bc3a64aea240202ef213ef783fafc08001081",
@@ -155,7 +155,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/canvas-view-over-5000/expected.json": {
     "sha256": "a729b479916dbf1c0c113933bcbea624013e44df65ee580bd97954ab43d7e75e",
@@ -163,7 +163,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/canvas-view-rotated/expected.json": {
     "sha256": "8dc9af3f6acbdc6316798952549774f5d817ba4a723ccfa065d5c0e9b79b13f1",
@@ -171,7 +171,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/canvas-whole-number/expected.json": {
     "sha256": "736b60acbf6143fce8930659b65558e99e7d2b851e483710fe815d022134ba6f",
@@ -179,7 +179,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/conformance-repair-dangling-default-view/expected.json": {
     "sha256": "33f293921b585d65c786a97d5e2bea792fcd460ac93998a331a52b6b153c5de6",
@@ -187,7 +187,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/conformance-repair-dangling-wall/expected.json": {
     "sha256": "d4ad32df27afcaa53067466017636559590f7dec2a16d91641d48da7b9c04292",
@@ -195,7 +195,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/conformance-repair-duplicate-id/expected.json": {
     "sha256": "49401d7a599a42b6a57daceb350db7ead09a853da47855cf15427ca37f37cbd1",
@@ -203,7 +203,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/conformance-repair-element-missing-property/expected.json": {
     "sha256": "33f293921b585d65c786a97d5e2bea792fcd460ac93998a331a52b6b153c5de6",
@@ -211,7 +211,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/conformance-repair-id-characters/expected.json": {
     "sha256": "083d37ad3bdef8b6334319078c8500fcf22a044cc868c722fa279f30bd3497a2",
@@ -219,7 +219,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/conformance-repair-stair-from-not-landing/expected.json": {
     "sha256": "4a17132f838c09ba78afa637629664e09b993e5ed9a59ae608aaabf09b86f2d2",
@@ -227,7 +227,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/conformance-repair-two-layer-tags/expected.json": {
     "sha256": "33f293921b585d65c786a97d5e2bea792fcd460ac93998a331a52b6b153c5de6",
@@ -235,7 +235,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/conformance-repair-two-status-tags/expected.json": {
     "sha256": "33f293921b585d65c786a97d5e2bea792fcd460ac93998a331a52b6b153c5de6",
@@ -243,7 +243,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/conformance-repair-unknown-enum/expected.json": {
     "sha256": "c7febd70f777dbefd7351cf7576ac3880fb05775cc8f695c4e719802a4237ea5",
@@ -252,7 +252,7 @@
       "2",
       "17"
     ],
-    "reason": "The outline that stands for an item keeps the item's name. The first version, written from the converter, left it off. A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "The outline that stands for an item keeps the item's name. The first version, written from the converter, left it off. A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/corner-015-door-a/expected.json": {
     "sha256": "973c7e3a1cbd03bcaaea3fd6bfa987ca5a40698292b073ab95609e01428e3e08",
@@ -260,7 +260,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/corner-015-door-b/expected.json": {
     "sha256": "973c7e3a1cbd03bcaaea3fd6bfa987ca5a40698292b073ab95609e01428e3e08",
@@ -268,7 +268,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/corner-06-a/expected.json": {
     "sha256": "9a41a982f4b10fcbadd3ae78b0a32d24e424066f7e6a2e726da8b7aa8fa54121",
@@ -276,7 +276,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/corner-06-b/expected.json": {
     "sha256": "9a41a982f4b10fcbadd3ae78b0a32d24e424066f7e6a2e726da8b7aa8fa54121",
@@ -284,7 +284,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/curves-foreign/expected.json": {
     "sha256": "650408bb4e37804458c606653e8a26593f097bb0bb3ef0f9c385b622a5ee232e",
@@ -292,7 +292,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/far-from-origin/expected.json": {
     "sha256": "1e2d49a2024d883fe683abd8f5491399fcff9e4c6bfde07e93b8c60a9ebf827f",
@@ -300,7 +300,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/fault-doorway-with-sill/expected.json": {
     "sha256": "3385e080092b52fc5ad6dbb4126e45c21b3def949cd78e6aa5fe58675846a94c",
@@ -308,7 +308,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/fault-duplicate-ids/expected.json": {
     "sha256": "23ce2e87f48db35eaa76b34eecc8bc9dda5182a1011a1358e1a2e8a5e3daf824",
@@ -316,7 +316,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/fault-empty-file/expected.json": {
     "sha256": "99c06e83c69c35a0cce960eecf322dbac49fb0d3b100793b185199c9ec46a80d",
@@ -324,7 +324,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/fault-fixed-height-item/expected.json": {
     "sha256": "0aad928d29a166c9382d5c855c37d949e8f08a8f0371b75b8ba54426b3ae2915",
@@ -332,7 +332,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/fault-id-with-space/expected.json": {
     "sha256": "e307efb64d4c7689f0eba2655013bee6cc3e9475cf384015b9470a4b93dd55dc",
@@ -340,7 +340,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/fault-label-missing-target-derived/expected.json": {
     "sha256": "e10e230b53c408524c78a47632e9a7435a207f6ccae3f5e12fe0f0da82b816f7",
@@ -348,7 +348,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/fault-label-missing-target-no-derived/expected.json": {
     "sha256": "1e2d49a2024d883fe683abd8f5491399fcff9e4c6bfde07e93b8c60a9ebf827f",
@@ -356,7 +356,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/fault-north-angle-no-compass/expected.json": {
     "sha256": "1e2d49a2024d883fe683abd8f5491399fcff9e4c6bfde07e93b8c60a9ebf827f",
@@ -364,7 +364,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/fault-opening-on-separator/expected.json": {
     "sha256": "6fbc03332c3db62c2ac9365b09a701cd9c870d8029f791241511117b73aa3e27",
@@ -372,7 +372,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/fault-ring-repeats-first-point/expected.json": {
     "sha256": "0567604f26fe6d73473b84466eb6bcca34cb2328f062e0dbcf4a33b270a2c48f",
@@ -380,7 +380,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/fault-thickness-walls/expected.json": {
     "sha256": "99c06e83c69c35a0cce960eecf322dbac49fb0d3b100793b185199c9ec46a80d",
@@ -388,7 +388,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/fault-units-no-worktop/expected.json": {
     "sha256": "7351a27a8535eae657d2b4b7abfa50f671521c0e6061e3871b674e1e160fcfda",
@@ -396,7 +396,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/fault-unknown-opening-kind/expected.json": {
     "sha256": "36aa2ae7e5675c5bcfe11712478e0214996f65d451f40bc6665093a7557eb50c",
@@ -404,7 +404,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/fault-unknown-operation/expected.json": {
     "sha256": "c630a971f1cfa7374cdc7d2e9760d120c64b2a27aee1aad9e035bd5dc33b7266",
@@ -412,7 +412,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/fault-unknown-segment-type/expected.json": {
     "sha256": "f96a9749bf90f7ad11bb2a773f125cea542a5086b1c294749790720561fa54a0",
@@ -420,7 +420,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/fault-unknown-shape-kind/expected.json": {
     "sha256": "1e2d49a2024d883fe683abd8f5491399fcff9e4c6bfde07e93b8c60a9ebf827f",
@@ -428,7 +428,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/fault-window-head-above-wall/expected.json": {
     "sha256": "9c7115357c29dabc11c28fd2ce15f55995d57db353824043164339346a0128ad",
@@ -436,7 +436,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/free-dimensions-and-polylines/expected.json": {
     "sha256": "cc948a0f950264a49d1a7652bbbbdb96ce239215cf5112a942864e1944ee50f0",
@@ -444,7 +444,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/free-dimensions-and-polylines/expected.loss-report.txt": {
     "sha256": "30ed84b5e8c5b03c5ad8ca46ef150361a8d364593439302087196916ca40b04d",
@@ -468,7 +468,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/larger-than-5000/expected.json": {
     "sha256": "59fc275096eec2387f685990140e464b9156d699ab1059cb1a99c269fe294f6e",
@@ -476,7 +476,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/levels-apart/expected.json": {
     "sha256": "aa0f85bccf481aa041df68236dc6db5698ac9ed7af0911ef89f49bc8c5e8d556",
@@ -484,7 +484,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/levels-default-offsets/expected.json": {
     "sha256": "3af4b222395a59400c3670da4e75dc2a817aee537c5eece264f27bdb3d8ce929",
@@ -492,7 +492,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/levels-out-of-order/expected.json": {
     "sha256": "3af4b222395a59400c3670da4e75dc2a817aee537c5eece264f27bdb3d8ce929",
@@ -500,7 +500,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/levels-upper-attached/expected.json": {
     "sha256": "8371e76f534b9420335613986cc58c4d5db58d839d64f426f210412719ad0020",
@@ -508,7 +508,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/llm-cc-beverley-hills-8-61/expected.json": {
     "sha256": "9d497fbd51c69d6b6ea6939843d136950c9d9e1a83d04095c41fdca4ba1d90b2",
@@ -516,7 +516,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/llm-cc-beverley-hills-8-61/expected.loss-report.txt": {
     "sha256": "2325504383b6e211a89c8f8ab3bf1302fa45d9512da678bb465454be125ec6f1",
@@ -538,7 +538,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/llm-cc-tva-rum-och-kok-1970/oracle.json": {
     "sha256": "2a17b06ef594a9b2150b46f943a8204e05fe0f27a6ad86e1bf5e1334d3219ab0",
@@ -555,7 +555,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/llm-cc0-30by35-home-plan/oracle.json": {
     "sha256": "48c9fc92667f89bd98c7ba53952883977d01008611c0153f9e9e187aedf00cd5",
@@ -571,7 +571,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/llm-cc0-gosschalk-house-sketch/oracle.json": {
     "sha256": "e38a73f63513f58a15d0009755d91ea8e829d73894ed5a956de0696b53678fc9",
@@ -586,7 +586,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/llm-own-sketch-2/oracle.json": {
     "sha256": "da649309af628d51db7358720fbc5d9de0591652d416067ab64e5dffc17c891d",
@@ -601,7 +601,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/llm-pd-sample-floorplan/oracle.json": {
     "sha256": "f6d1f032004c644976755ae5a602d9153645db1642b558543888121863a9db67",
@@ -618,7 +618,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/ofp-example-02/expected.json": {
     "sha256": "327899e50aea6384a7889748e179d40c01fdc8f9f4c82eb1e44d18a01c80ff2b",
@@ -626,7 +626,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/ofp-example-03/expected.json": {
     "sha256": "c5ad145c7ee740233d5107c0814b2d80300715f840f33c3595546c2d7c984e7b",
@@ -634,7 +634,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/ofp-example-04/expected.json": {
     "sha256": "fe950b958c4a5d0543fece1256deae3b5b19936ab1b6142ee103675dfb9cd4c0",
@@ -642,7 +642,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/point-join-1e-5/expected.json": {
     "sha256": "c9afb8d66e2d6c94512c2120dbf19ed39484220b972e3bd79c94613287083208",
@@ -650,7 +650,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/point-share-5e-7/expected.json": {
     "sha256": "c9afb8d66e2d6c94512c2120dbf19ed39484220b972e3bd79c94613287083208",
@@ -658,7 +658,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/r25-sample-09-unstripped/expected.json": {
     "sha256": "a80525e76e798f4a2349c44f7c4ebe1664070a4da12077db90b578f250e6a243",
@@ -666,7 +666,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/separator-at-corner/expected.json": {
     "sha256": "4f53d2cd20c1ff6fa3f96e065076594adbccb66d63c601e2609096d5055f5d5d",
@@ -674,7 +674,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/separator-dimension/expected.json": {
     "sha256": "ed3c05614ab66c649c7522ceb19e6c89249f8ce71874000f07f016a7e43d228d",
@@ -682,7 +682,7 @@
       "17",
       "2"
     ],
-    "reason": "A separator's dashed line has a primary track as every line has, so the first dimension of a separator shows its length there, and the separator still shows dashed. The first version wrote a solid line of its own over the separator, which hid its dashes. A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A separator's dashed line has a primary track as every line has, so the first dimension of a separator shows its length there, and the separator still shows dashed. The first version wrote a solid line of its own over the separator, which hid its dashes. A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/separator-dimension/expected.loss-report.txt": {
     "sha256": "19b78f7d6a97d69264c7e3581bf4f3a29ed275257bad2cb912de4daa268d0650",
@@ -704,7 +704,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/shapes-foreign/expected.loss-report.txt": {
     "sha256": "3b1adf8c85fd34f99a13fb370973f6b3d98190eb09005c5f13f5265916c17416",
@@ -726,7 +726,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/stage2-02/expected.json": {
     "sha256": "168ef2d153d8c4a8b8fda7b524d3937936ea6eea54c6b89400d6a903bbba64aa",
@@ -734,7 +734,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/stage2-03/expected.json": {
     "sha256": "7ed092926b7f1d3cc35e607876d2a7d3f0421496d048d0df030fc60e1845f2ad",
@@ -742,7 +742,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/stage2-04/expected.json": {
     "sha256": "e8c04e02f1886a2ee3652a1bb4101468573065990fe84c868fc138d7ae521403",
@@ -750,7 +750,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/stage2-05/expected.json": {
     "sha256": "32f850aab022e95397056ef637203787d8d2079608844a7eac07ab66f315fbcd",
@@ -758,7 +758,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/stage2-06/expected.json": {
     "sha256": "bac85d09a3b149e453e3ccb173fb54b4deea77e9341efc8a007184f684c0f1f6",
@@ -766,7 +766,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/stage2-07/expected.json": {
     "sha256": "5e3b686126b014e35e48ecd4351a5f61cf2c7bd44abf4e91519f84b98da86126",
@@ -774,7 +774,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/stage2-08/expected.json": {
     "sha256": "d051daeea9e5ec9dea357e2ad07cb1d769e3e915d50b00e9781487f6b9ff3190",
@@ -782,7 +782,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/stage2-09/expected.json": {
     "sha256": "a80525e76e798f4a2349c44f7c4ebe1664070a4da12077db90b578f250e6a243",
@@ -790,7 +790,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/stage2-10/expected.json": {
     "sha256": "527a7e8d6b5e8e590632ee80b42c78ee52c72cd26fa46fdf22e567a171b0bcbe",
@@ -798,7 +798,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/stage2-11/expected.json": {
     "sha256": "a2aedea51feeec73baf887986aa459c9d3fc7737a608cb3475cc85f2245dbb92",
@@ -806,7 +806,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/stage2-12/expected.json": {
     "sha256": "d63a4f3b64493c79d17cf1f768a0b485ad2ad1e2b38911a75d66af87381e3360",
@@ -814,7 +814,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/stage2-13/expected.json": {
     "sha256": "9b314566682a62ca171f1e4b6213d16bacd305b650b5ef192434dceb86b350bc",
@@ -822,7 +822,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/stage2-14/expected.json": {
     "sha256": "dcb064c87eee0055839d5537ad5ffd3f0cc31a9905aae407d858c30326ef13f6",
@@ -830,7 +830,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/stage2-15/expected.json": {
     "sha256": "9007996e94360eaf83d538626e2f3dfd6046017c95de670c6efbd0de88175494",
@@ -838,7 +838,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/stage2-16/expected.json": {
     "sha256": "ced047a1f4511ad68b73e019ba1f260c0a803323911070a26d4b4ae82ec609ab",
@@ -846,7 +846,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/stage2-16/oracle.json": {
     "sha256": "39c10a7a97944b2fa049dab9b6d416c90a310ecf1c1498fcd39652797b42e8d1",
@@ -861,7 +861,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/stage2-18/expected.json": {
     "sha256": "b0777062828996f4d8078f06b90ae4ddef5ed985331bac108961019ecf1fbfdf",
@@ -869,7 +869,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/stage2-19/expected.json": {
     "sha256": "47e8bf7d54c66f936dfc649726f02d92472b1f1bfbc0ed50843e735f93427046",
@@ -877,7 +877,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/stage2-20/expected.json": {
     "sha256": "faa3d3fd6793562ab326a27996efc71f359d453f3adeba1e971058cab0c6f123",
@@ -885,7 +885,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/stage2-21/expected.json": {
     "sha256": "4d4171f915b92387347fae699e4293916da209a98d001953bc170f1f059dd853",
@@ -893,7 +893,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/stage2-22/expected.json": {
     "sha256": "c6d38a23cef3185a342a920651fce49bba30d1bc38abdb45d9a88e11fa958921",
@@ -901,7 +901,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/stage2-23/expected.json": {
     "sha256": "1873cf8b229f1a53c7870a689ec18d5ffaa424f5e63b796a17873d6a15c7615d",
@@ -909,7 +909,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/stage2-24/expected.json": {
     "sha256": "fb50ea47a24da60a180ac5b15a597b7206f701149493c3fb8eaed5c1c951f494",
@@ -917,7 +917,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/stage2-25/expected.json": {
     "sha256": "58f4e0ff0244dae38077c3b6984650babb5f85723977454c3d77a737100f29c0",
@@ -925,7 +925,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/stage2-26/expected.json": {
     "sha256": "085d4a7f2886b92b2e30aa98e6db12862c0b300e4159e55e0d4af3069b35ddd4",
@@ -933,7 +933,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/stage2-27/expected.json": {
     "sha256": "5b368f3de5d133d7072bf5791ef4b50aa26f0f34dfa4a9355a96708ced5abe84",
@@ -941,7 +941,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/stage2-28/expected.json": {
     "sha256": "e3128138f56f33fa3abae1dbea275f85c2e2242c73e0ffa5144cd49b7246230a",
@@ -949,7 +949,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/stage2-29/expected.json": {
     "sha256": "bad41dadc3630bd7cc67eb8087c9d6d376a821664cea41ba2db771bf6644775d",
@@ -957,7 +957,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/stage2-30/expected.json": {
     "sha256": "c05385ee59ef1b1ef1710e39f4e6638f733470f117e2126a4cc5090d585805c3",
@@ -965,7 +965,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/stage2-31/expected.json": {
     "sha256": "db8f12adb801f8052c6c2bf3b671032e377523378a55cdec12d72e89c46d1d52",
@@ -973,7 +973,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/stage2-32/expected.json": {
     "sha256": "f65a0e5daa24734bfb26f47faa59159847470f3037820a3801ff349920eff61f",
@@ -981,7 +981,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/stage2-33/expected.json": {
     "sha256": "eb489551839289f74a7ff38257bd82293b2a3f1484857be8fd1d0023b5f079f3",
@@ -989,7 +989,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/stage2-34/expected.json": {
     "sha256": "c922b1d117a060e378efa9f4ec44a7009201d6e1436da210a9f198b00fa2b1b3",
@@ -997,7 +997,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/stage2-35/expected.json": {
     "sha256": "c922b1d117a060e378efa9f4ec44a7009201d6e1436da210a9f198b00fa2b1b3",
@@ -1005,7 +1005,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/stage2-36/expected.json": {
     "sha256": "bad41dadc3630bd7cc67eb8087c9d6d376a821664cea41ba2db771bf6644775d",
@@ -1013,7 +1013,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/stage2-37/expected.json": {
     "sha256": "c05385ee59ef1b1ef1710e39f4e6638f733470f117e2126a4cc5090d585805c3",
@@ -1021,7 +1021,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/stair-pattern-00005/expected.json": {
     "sha256": "b04a801e4e4808003e3c6b0780e2554792dd3336d30b5c5a7ffbc02dfb086f2d",
@@ -1029,7 +1029,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/stair-pattern-005/expected.json": {
     "sha256": "d2059bded3e065029c5e00b662e6801a682cb71b6abbb5fe92f235067e471a52",
@@ -1037,7 +1037,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/stairs-foreign/expected.json": {
     "sha256": "08ca510679de2a583b9fd6cebe2fed30319b6081addf4d074768d5a3a5441830",
@@ -1045,7 +1045,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/t-overshoot-005-a/expected.json": {
     "sha256": "dbedd691e0d4fca8b609b14f216eaefac3d4ce8997278aa7bdd6a8a89bd8b8a0",
@@ -1053,7 +1053,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/t-overshoot-005-b/expected.json": {
     "sha256": "dbedd691e0d4fca8b609b14f216eaefac3d4ce8997278aa7bdd6a8a89bd8b8a0",
@@ -1061,7 +1061,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/t-short-005-a/expected.json": {
     "sha256": "dbedd691e0d4fca8b609b14f216eaefac3d4ce8997278aa7bdd6a8a89bd8b8a0",
@@ -1069,7 +1069,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/t-short-005-b/expected.json": {
     "sha256": "dbedd691e0d4fca8b609b14f216eaefac3d4ce8997278aa7bdd6a8a89bd8b8a0",
@@ -1077,7 +1077,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/t-short-06-a/expected.json": {
     "sha256": "4148097149bf7b2edd70acf41d17a7ec8603d4e480c74d23190ec28183733f49",
@@ -1085,7 +1085,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/t-short-06-b/expected.json": {
     "sha256": "4148097149bf7b2edd70acf41d17a7ec8603d4e480c74d23190ec28183733f49",
@@ -1093,7 +1093,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/twist-closed-loop/expected.json": {
     "sha256": "1e2d49a2024d883fe683abd8f5491399fcff9e4c6bfde07e93b8c60a9ebf827f",
@@ -1101,7 +1101,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/twist-open-chain/expected.json": {
     "sha256": "6e4b10006522606e97b257ff9f6ec169030431c38c46e23f3c6b439868160eaf",
@@ -1109,7 +1109,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/unnamed-area-self-crossing/expected.json": {
     "sha256": "1e2d49a2024d883fe683abd8f5491399fcff9e4c6bfde07e93b8c60a9ebf827f",
@@ -1117,7 +1117,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/unnamed-doorway-with-hinge-end/expected.json": {
     "sha256": "1e2d49a2024d883fe683abd8f5491399fcff9e4c6bfde07e93b8c60a9ebf827f",
@@ -1125,7 +1125,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/unnamed-floor-opening-equal-points/expected.json": {
     "sha256": "1e2d49a2024d883fe683abd8f5491399fcff9e4c6bfde07e93b8c60a9ebf827f",
@@ -1133,7 +1133,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/unnamed-hosted-item-with-level/expected.json": {
     "sha256": "1e2d49a2024d883fe683abd8f5491399fcff9e4c6bfde07e93b8c60a9ebf827f",
@@ -1141,7 +1141,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/unnamed-hosted-item-with-position/expected.json": {
     "sha256": "1e2d49a2024d883fe683abd8f5491399fcff9e4c6bfde07e93b8c60a9ebf827f",
@@ -1149,7 +1149,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/unnamed-label-position-and-attachment/expected.json": {
     "sha256": "46717025d836eeb1130fec120e4923de9ed247523ae48206ad89d0ccd9b5eb8a",
@@ -1157,7 +1157,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/unnamed-list-null-and-no-id/expected.json": {
     "sha256": "1f2dfbf1d39ab643540185dc4b8c6ea8c0dcacee403d695eea1e47fcfa6f096e",
@@ -1165,7 +1165,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/unnamed-millimetres/expected.json": {
     "sha256": "9b2070377280bf1ed47883de4b9a5a99c97064fe4fa23dc80904525ba80ebbfd",
@@ -1173,7 +1173,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/unnamed-opening-with-level/expected.json": {
     "sha256": "1e2d49a2024d883fe683abd8f5491399fcff9e4c6bfde07e93b8c60a9ebf827f",
@@ -1181,7 +1181,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/unnamed-room-polygon-self-crossing/expected.json": {
     "sha256": "1e2d49a2024d883fe683abd8f5491399fcff9e4c6bfde07e93b8c60a9ebf827f",
@@ -1189,7 +1189,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/unnamed-stair-with-level/expected.json": {
     "sha256": "1e2d49a2024d883fe683abd8f5491399fcff9e4c6bfde07e93b8c60a9ebf827f",
@@ -1197,7 +1197,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/unnamed-status-tags-and-free-tag/expected.json": {
     "sha256": "1e2d49a2024d883fe683abd8f5491399fcff9e4c6bfde07e93b8c60a9ebf827f",
@@ -1205,7 +1205,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/unnamed-wall-level-no-levels/expected.json": {
     "sha256": "1e2d49a2024d883fe683abd8f5491399fcff9e4c6bfde07e93b8c60a9ebf827f",
@@ -1213,7 +1213,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/unnamed-walls-as-object/expected.json": {
     "sha256": "251ee03a868d53623a96b15055aa76ff25a8bdb7ee9db0c8ae823f0920041516",
@@ -1221,7 +1221,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/unnamed-window-with-leaf-construction/expected.json": {
     "sha256": "1e2d49a2024d883fe683abd8f5491399fcff9e4c6bfde07e93b8c60a9ebf827f",
@@ -1229,7 +1229,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/wall-endings-edited/expected.loss-report.txt": {
     "sha256": "3482e4948125cd23ac75b19c2bd48a1eb1b8660937fc496a7a9b317f1e09be27",
@@ -1251,7 +1251,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/zero-length-separator/expected.json": {
     "sha256": "1e2d49a2024d883fe683abd8f5491399fcff9e4c6bfde07e93b8c60a9ebf827f",
@@ -1259,7 +1259,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/zero-length-wall/expected.json": {
     "sha256": "1e2d49a2024d883fe683abd8f5491399fcff9e4c6bfde07e93b8c60a9ebf827f",
@@ -1267,7 +1267,7 @@
       "2",
       "17"
     ],
-    "reason": "A drawing made from OFP, a file with no file residue of SimpleDraw's, now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+    "reason": "A drawing made from OFP, a file with no residue of SimpleDraw's (neither the file's nor an element's), now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/llm-cc0-30by35-home-plan/expected.loss-report.txt": {
     "sha256": "2143e45fe3665b9b62529de8c2b21ffd3c53e946ea71a91e7abc76151f1cad7a",
