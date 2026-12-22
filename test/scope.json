@@ -6628,7 +6628,8 @@
     "from": 7
   },
   "tolerance/ends-meet": {
-    "from": 6
+    "from": 6,
+    "min": 7
   },
   "tolerance/item-height-default/inside": {
     "from": 8

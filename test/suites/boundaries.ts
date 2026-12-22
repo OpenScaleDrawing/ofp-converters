@@ -318,15 +318,16 @@ export default function suite (): Case[] {
       // Two unshared wall ends join when they are strictly within 0.01 m (NEAR_END),
       // as SimpleDraw mitres them: 1e-6 m and 0.0099 m apart, a corner; 0.01 m and
       // 0.0101 m apart, no connection. The corner at a right angle, head to tail, lists
-      // nothing at 1e-6 m, where the ends are one place; at 0.0099 m each wall mitres from
-      // its own point, two mitres apart where OFP draws one, so both walls are listed.
+      // nothing at 1e-6 m, where the ends are one place, nor at 2e-6 m or 0.00005 m, where
+      // their two mitres are closer than OFP's 0.0001 m; from 0.0001 m to 0.0099 m each wall
+      // mitres from its own point, two mitres apart where OFP draws one, so both walls are listed.
       id: 'tolerance/ends-meet',
       run (c) {
         const apart = (gap: number): ExportResult => exporting(drawing({
           points: [point('p-EmStartA01', -4, 0), point('p-EmEndA0001', 0, 0), point('p-EmStartB01', gap, 0), point('p-EmEndB0001', gap, 4)],
           lines: [externalWall('l-EmWallA001', 'p-EmStartA01', 'p-EmEndA0001'), externalWall('l-EmWallB001', 'p-EmStartB01', 'p-EmEndB0001')]
         }), `two ends ${gap} m apart`)
-        for (const [gap, listed] of [[1e-6, []], [0.01 - 1e-4, ['l-EmWallA001', 'l-EmWallB001']]] as const) {
+        for (const [gap, listed] of [[1e-6, []], [2e-6, []], [0.00005, []], [0.0001, ['l-EmWallA001', 'l-EmWallB001']], [0.01 - 1e-4, ['l-EmWallA001', 'l-EmWallB001']]] as const) {
           const near = apart(gap)
           check(show(connections(wall(near.ofp, 'l-EmWallB001'))) === show([{ at: 'start', to: 'l-EmWallA001', toEnd: 'end' }]) && show(corners(near)) === show(listed), `${gap} m: ${show(allConnections(near))}, corners ${show(corners(near))}`)
           c.count(1)

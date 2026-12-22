@@ -131,6 +131,9 @@ export const T_TOLERANCE = 0.01
 // An end no other line shares is mitred with another line's start or end strictly
 // closer than this (m), as if the two shared a point, before any T is looked for.
 export const NEAR_END = 0.01
+// Two walls' ends mitred as a corner from points this far apart or more (m), OFP's
+// length precision, have two mitres where OFP draws one; closer, the two are not told apart.
+export const CORNER_APART = 0.0001
 // Two directions whose cross product is at most this are parallel; two whose dot
 // product is at most this are at right angles.
 export const ANGLE_EPSILON = 1e-9

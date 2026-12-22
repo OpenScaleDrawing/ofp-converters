@@ -41,7 +41,7 @@
 
 import { isJsonObject, type JsonObject } from '../../util/json.ts'
 import { add, cross, distance, dot, leftOf, scale, sub, unit, type Vec } from '../../util/geometry.ts'
-import { ANGLE_EPSILON, LENGTH_EPSILON, MITRE_FALLBACK_RATIO, NEAR_END, POINT_SHARING, T_TOLERANCE } from '../constants.ts'
+import { ANGLE_EPSILON, CORNER_APART, LENGTH_EPSILON, MITRE_FALLBACK_RATIO, NEAR_END, POINT_SHARING, T_TOLERANCE } from '../constants.ts'
 import { coordsOf, isPlainLine, isWallLine, isZeroLength, pointsById, widthOf } from './walls.ts'
 
 export type End = 'start' | 'end'
@@ -445,7 +445,7 @@ export function wallJoins (file: JsonObject): Joins {
     const sn = cut(n, ne, w, e).square
     if (sw && sn) continue
     corner(w, e, n, ne)
-    const offset = distance(at(w, e), at(n, ne)) > POINT_SHARING
+    const offset = distance(at(w, e), at(n, ne)) >= CORNER_APART - LENGTH_EPSILON
     if (e === ne || sw !== sn || !square(w.dir!, n.dir!) || offset) { corners.add(w.id); corners.add(n.id) }
     if (e === ne || sw || offset) unlike.add(`${w.id}:${e}`)
     if (e === ne || sn || offset) unlike.add(`${n.id}:${ne}`)

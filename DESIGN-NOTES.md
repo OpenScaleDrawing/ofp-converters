@@ -764,9 +764,9 @@ line there):
   it looks for a T, so the T is then not made. OFP states it as a corner only between two
   walls whose unshared ends are each other's first match, reported as a shared point's
   corner is, and also at any angle but a right one, and at any angle when the two ends are
-  not one place (more than 1e-6 m apart): SimpleDraw mitres each wall from its own point,
-  so its two mitres lie as far apart as the ends do, where OFP mitres the faces into one
-  solid corner. OFP cannot say that one end mitres
+  not one place (0.0001 m or more apart, OFP's length precision, `CORNER_APART`): SimpleDraw
+  mitres each wall from its own point, so its two mitres lie as far apart as the ends do,
+  where OFP mitres the faces into one solid corner; closer, the two are not told apart. OFP cannot say that one end mitres
   with a second that mitres with a third, nor join a wall to a plain line, so any other
   match is no connection, and the end is reported where SimpleDraw's cut of it is not
   square. Otherwise the end is a T on the nearest wall whose segment's interior it lies
