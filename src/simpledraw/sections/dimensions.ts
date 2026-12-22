@@ -96,7 +96,8 @@ export interface MeasurementContext { offset: number, minDisplay: number }
 export function measurementContext (header: JsonObject): MeasurementContext {
   const stored = header.measurementSettings
   const ms = isJsonObject(stored) ? stored : {}
-  const absent = stored === undefined || stored === null
+  // The load installs its own settings for a missing or falsy one.
+  const absent = !isTruthy(stored)
   const fallback = absent ? LOADED_MIN_DISPLAY_VALUE : DEFAULT_MIN_DISPLAY_VALUE
   return { offset: number(ms.measurementOffset) ?? DEFAULT_MEASUREMENT_OFFSET, minDisplay: number(ms.minDisplayValue) ?? fallback }
 }

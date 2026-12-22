@@ -506,16 +506,19 @@ export default function suite (s: SuiteContext): Case[] {
     },
     {
       // A dimension whose figure SimpleDraw hides, being no longer than a new drawing's
-      // 0.1 m: of a wall, and between two points. An export's own is not listed, though
-      // its drawing hides it too.
+      // 0.05 m: of a wall, and between two points; 0.07 m is shown, as a new drawing
+      // saves its settings. An export's own is not listed, though its drawing hides it
+      // too.
       id: 'dimensions/too-short',
       run (c) {
         const r = importOfp({
           openfloorplan: '0.0.1',
-          walls: [wall('stub', [0, 0], [0.1, 0]), wall('long', [0, 3], [0.11, 3])],
-          dimensions: [{ id: 'd-stub', of: { element: 'stub', edge: 'left' } }, { id: 'd-long', of: { element: 'long', edge: 'left' } }, { id: 'd-free', from: [2, 0], to: [2, 0.1] }, { id: 'd-more', from: [3, 0], to: [3, 0.11] }]
+          walls: [wall('stub', [0, 0], [0.05, 0]), wall('long', [0, 3], [0.07, 3])],
+          dimensions: [{ id: 'd-stub', of: { element: 'stub', edge: 'left' } }, { id: 'd-long', of: { element: 'long', edge: 'left' } }, { id: 'd-free', from: [2, 0], to: [2, 0.05] }, { id: 'd-more', from: [3, 0], to: [3, 0.07] }]
         })
         check(show(reported(r)['dimension-short']) === show(['d-free', 'd-stub']), show(reported(r)))
+        check(r.ok && show(r.simpledraw.measurementSettings) === show({ textSize: 0.7, minDisplayValue: 0.05, omitUnitsOnMeasurements: false, rotateMeasurementTextToFit: true, omitUnitsToFit: false }),
+          `a new drawing's measurement settings: ${show(r.ok ? r.simpledraw.measurementSettings : r.reason)}`)
         const own = drawing({
           points: [point('p-ShortPt00a', 0, 0), point('p-ShortPt00b', 0.04, 0)],
           lines: [{ id: 'l-ShortWall1', type: 'line', start: 'p-ShortPt00a', end: 'p-ShortPt00b', draft: false, lineType: 'internalWall', outsideWidth: 0.05, insideWidth: 0.05, showPrimaryLength: 'always', primaryLengthOffset: 0.2 }]

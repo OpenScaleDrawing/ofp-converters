@@ -37,7 +37,8 @@ const NEW_DRAWING: JsonObject = {
   units: 'm',
   mode: 'floorplan',
   data: {},
-  measurementSettings: { textSize: 0.7, minDisplayValue: 0.1, maxContextualItemGap: 2 },
+  // As a new blank drawing saves it, its three toggles as on a first visit.
+  measurementSettings: { textSize: 0.7, minDisplayValue: 0.05, omitUnitsOnMeasurements: false, rotateMeasurementTextToFit: true, omitUnitsToFit: false },
   gridOpacity: 1,
   pointSize: 0.04,
   drawingVR: {},

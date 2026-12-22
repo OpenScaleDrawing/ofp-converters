@@ -92,7 +92,7 @@ export const DEFAULT_MEASUREMENT_OFFSET = 0.2
 // than 0 and the drawing's measurement settings state none.
 export const DEFAULT_MIN_DISPLAY_VALUE = 0.1
 // The drawing's minimum (m) the load installs when the file has no measurement
-// settings at all.
+// settings, or falsy ones; a new drawing saves the same.
 export const LOADED_MIN_DISPLAY_VALUE = 0.05
 
 // ---- Reading other tools' files (provisional) ----------------------------------------
