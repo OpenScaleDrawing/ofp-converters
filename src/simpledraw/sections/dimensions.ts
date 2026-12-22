@@ -42,6 +42,17 @@ export function showsLength (line: JsonObject, t: Track): boolean {
   return older === 'length' || older === 'length + intervals'
 }
 
+// Whether a track's length is drawn beside its line, `adjacent`, the placement when none
+// is stored. The current field decides when the track has current fields, else the older
+// one. Where SimpleDraw draws a length at `edges` (or `adjacent + edges`, `edges only`)
+// is not known; the export writes it at the track's offset, and lists it.
+export function lengthAdjacent (line: JsonObject, t: Track): boolean {
+  const T = title(t)
+  const current = line[`show${T}Length`] !== undefined || line[`show${T}Intervals`] !== undefined
+  const at = line[`show${T}LengthAt`] ?? (current ? undefined : line[`show${T}MeasurementAt`])
+  return at === undefined || at === 'adjacent'
+}
+
 // The primary track is on the zero-width side, or the inside (right) face when both
 // widths are non-zero, or when neither is.
 const primaryOnLeft = (left: number, right: number): boolean => left === 0 && right > 0
@@ -120,8 +131,8 @@ export interface ForwardDimension {
   track: Track
   core: JsonObject
   // Listed under "dimensions" (always, when it is not written): a centre line that is not the reference line, a
-  // length the app hides (its span no longer than the track's minimum), or an end
-  // the app may measure differently.
+  // length the app hides (its span no longer than the track's minimum), an end
+  // the app may measure differently, or a length drawn other than beside its line.
   listed: boolean
   // Whether it is written: a dimension on a face with no extent is not.
   written: boolean
@@ -156,7 +167,7 @@ export function forwardDimensions (line: JsonObject, wall: JsonObject, joined: J
     core.derived = { from: rounded(from), to: rounded(to) }
     const min = minimum(line[`${t}MeasurementMinDisplayValue`]) ?? ctx.minDisplay
     const offCentre = t === 'tertiary' && left !== right
-    out.push({ track: t, core, listed: offCentre || distance(from, to) <= min || unsureEnd, written: !noExtent })
+    out.push({ track: t, core, listed: offCentre || distance(from, to) <= min || unsureEnd || !lengthAdjacent(line, t), written: !noExtent })
   }
   return out
 }
@@ -183,7 +194,7 @@ export function forwardLineDimensions (line: JsonObject, body: WallBody, ctx: Me
     if (offset !== 0) core.offset = offset
     const min = minimum(line[`${t}MeasurementMinDisplayValue`]) ?? ctx.minDisplay
     const length = dot(sub(to, from), dir)
-    out.push({ track: t, core, listed: length <= min || (t !== 'tertiary' && unsureEnd), written: dot(sub(core.to as [number, number], core.from as [number, number]), dir) > 0 })
+    out.push({ track: t, core, listed: length <= min || (t !== 'tertiary' && unsureEnd) || !lengthAdjacent(line, t), written: dot(sub(core.to as [number, number], core.from as [number, number]), dir) > 0 })
   }
   return out
 }

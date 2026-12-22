@@ -1,4 +1,11 @@
 {
+  "test/expected/reports/23-measurements.txt": {
+    "sha256": "783e224ea66e6c613c8d6a99474f441b0dca24c08283617d2f05b5557d899046",
+    "mapping": [
+      "17"
+    ],
+    "reason": "A length shown at edges is listed under dimensions until SimpleDraw's maker says where edges puts a length: the export writes it at the track's offset, and SimpleDraw's picture of the sample draws it well clear of the wall. The first version said nothing of it."
+  },
   "test/expected/reports/26-drawing-order.txt": {
     "sha256": "4e755fc0704dcd259c3091fbd9209a2d5d88e2849ebf3ee2486899ff1332404c",
     "mapping": [
@@ -12,6 +19,13 @@
       "5.2"
     ],
     "reason": "A loop that crosses itself is written as a polyline that repeats its first point, so OFP draws two square ends where it closes and SimpleDraw a mitre: both lines there are listed. The first version said nothing of it."
+  },
+  "test/expected/reports/forward/older-measurement-fields.txt": {
+    "sha256": "724acd8a26cec9731cc496ba211b7b988fdf8f879c445f294633272c013ecad0",
+    "mapping": [
+      "17"
+    ],
+    "reason": "A length shown at edges, here by the older field, is listed under dimensions until SimpleDraw's maker says where edges puts a length; the export writes it at the track's offset. The first version said nothing of it."
   },
   "test/fixtures/import/areas-foreign/expected.json": {
     "sha256": "e15ad9f1db60c934dc9873dabe60d37a4ee902a5667376054e2c6792426172fd",

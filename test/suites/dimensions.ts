@@ -121,6 +121,46 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
+      // A length shown at a placement other than `adjacent`. FR §7.4 names `edges`,
+      // `adjacent + edges` and `edges only` and says no more, and sample 23's picture draws
+      // its length at `edges` well clear of the wall, where the export writes it at the
+      // track's offset. Until SimpleDraw's maker says where such a length goes, its
+      // dimension is listed. The placement is the current field's when the track has
+      // current fields, else the older one's (FR §17.1, step 3 copies it across). Intervals
+      // at another placement do not list the length's dimension: they are listed under
+      // measurement figures, as OFP has none.
+      id: 'dimensions/placed-elsewhere-listed',
+      run (c) {
+        const wall = (fields: JsonObject, version = 4): JsonObject =>
+          drawing({ points: [point('p-a', 0, 0), point('p-b', 4, 0)], lines: [wallLine('l-w', 'p-a', 'p-b', 0.15, 0.15, fields)] }, { formatVersion: version })
+        const plain = (fields: JsonObject): JsonObject =>
+          drawing({ points: [point('p-a', 0, 0), point('p-b', 4, 0)], lines: [{ id: 'l-p', type: 'line', start: 'p-a', end: 'p-b', draft: false, lineType: 'line', ...fields }] })
+        for (const [what, file, listed] of [
+          ['a length with no placement', wall({ showSecondaryLength: 'always' }), []],
+          ['a length adjacent', wall({ showSecondaryLength: 'always', showSecondaryLengthAt: 'adjacent' }), []],
+          ['a length at edges', wall({ showSecondaryLength: 'always', showSecondaryLengthAt: 'edges' }), ['l-w.secondary']],
+          ['a length adjacent and at edges', wall({ showSecondaryLength: 'always', showSecondaryLengthAt: 'adjacent + edges' }), ['l-w.secondary']],
+          ['a length at edges only', wall({ showSecondaryLength: 'always', showSecondaryLengthAt: 'edges only' }), ['l-w.secondary']],
+          ['a primary length at edges', wall({ showPrimaryLength: 'always', showPrimaryLengthAt: 'edges' }), ['l-w.primary']],
+          ['a centre-line length at edges', wall({ showTertiaryLength: 'always', showTertiaryLengthAt: 'edges' }), ['l-w.tertiary']],
+          ['one track at edges and one adjacent', wall({ showPrimaryLength: 'always', showSecondaryLength: 'always', showSecondaryLengthAt: 'edges' }), ['l-w.secondary']],
+          ['an older length at edges', wall({ showSecondaryMeasurement: 'length', showSecondaryMeasurementAt: 'edges' }), ['l-w.secondary']],
+          ['an older length and intervals at edges, before format version 3', wall({ showSecondaryMeasurement: 'length + intervals', showSecondaryMeasurementAt: 'edges' }, 2), ['l-w.secondary']],
+          ['an older length adjacent', wall({ showSecondaryMeasurement: 'length', showSecondaryMeasurementAt: 'adjacent' }), []],
+          ['a current length beside a stale older placement', wall({ showSecondaryLength: 'always', showSecondaryMeasurementAt: 'edges' }), []],
+          ['intervals at edges, the length adjacent', wall({ showSecondaryLength: 'always', showSecondaryIntervals: 'always', showSecondaryIntervalsAt: 'edges' }), []],
+          ['a plain line\'s length at edges', plain({ showPrimaryLength: 'always', showPrimaryLengthAt: 'edges' }), ['l-p.primary']],
+          ['a plain line\'s length adjacent', plain({ showPrimaryLength: 'always', showPrimaryLengthAt: 'adjacent' }), []]
+        ] as [string, JsonObject, string[]][]) {
+          const r = exporting(file, what)
+          const written = list(r.ofp, 'dimensions').map(d => d.id as string)
+          for (const id of listed) check(written.includes(id), `${what}: ${id} is not written: ${show(written)}`)
+          check(show(listedDimensions(r).sort()) === show(listed), `${what}: listed under dimensions ${show(listedDimensions(r))}, not ${show(listed)}`)
+          c.count(1)
+        }
+      }
+    },
+    {
       // A dimension of a separator, among walls with dimensions of their own and a wall
       // sharing a separator's id, which a reference finds first. The first of a separator
       // shows its length on the separator's own dashed line, which has a primary track as

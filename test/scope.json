@@ -388,6 +388,10 @@
     "from": 21,
     "min": 6
   },
+  "dimensions/placed-elsewhere-listed": {
+    "from": 21,
+    "min": 15
+  },
   "dimensions/joined-ends": {
     "from": 11
   },
