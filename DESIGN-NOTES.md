@@ -763,6 +763,16 @@ line there):
   reported at an angle, unless it lies inside a plain line's body, which hides the cut.
   These are `met` in `wallJoins`; the import reports them too, over the drawing as
   rebuilt, unless the residues of all the elements concerned apply.
+- **On import, the same search runs over the drawing as rebuilt, in the order its lines
+  are written** (OFP's drawing order, then the residue's `order`): the first end within
+  0.01 m depends on the order, and another tool may list the walls in any. Two wall ends on
+  points of their own that are each other's first are a corner SimpleDraw draws: one the
+  file does not state is reported as a corner joined where none is stated, as two ends at
+  one place are, unless both walls are SimpleDraw's own, whose export reported it. A T the
+  file states is judged with its end cut as SimpleDraw cuts it, against such an end, so a
+  T that SimpleDraw replaces with a mitre is reported as drawn unjoined. Nothing is moved
+  for either: which ends another tool meant to meet is not known, and listing is the side
+  that loses nothing.
 
 On import, exactly two wall ends of one level at the same place (within 1e-6 m) that no
 connection names are joined as a stated corner is, and reported: files from other

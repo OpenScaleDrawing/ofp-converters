@@ -458,19 +458,22 @@ function joins (): Case[] {
         joined('a loop', loop, [B, C, D], 4)
         check(loop.reportText.includes('\n  4 wall corners joined, where two wall ends meet and the file states no connection\n      l-UnstatedB0\n      l-UnstatedC0\n      l-UnstatedD0\n'), loop.reportText)
 
-        // Within 1e-6 m, and not beyond.
+        // Within 1e-6 m, and not beyond. Beyond, nothing moves, but the two ends are still
+        // each other's first end within 0.01 m, which SimpleDraw mitres as a corner: listed.
+        // So is every case below where two wall ends at one place are left apart and nothing
+        // else is nearer either: SimpleDraw joins them whatever OFP's rules leave free.
         joined('0.9e-6 m apart', importOfp(box({ walls: [a, wall(B, [4.0000009, 0], [4, 3])] })), [B])
         const off = importOfp(box({ walls: [a, wall(B, [4.000002, 0], [4, 3])] }))
-        joined('2e-6 m apart', off, [])
+        joined('2e-6 m apart', off, [B])
         check(!meets(off, A, 'end', B, 'start'), '2e-6 m apart: one point')
 
         // Three ends at one place, one pair of them stated or none.
         // Three each within 1e-6 m of the next, but not all of each other, are three too.
         const third = wall(C, [4, 0], [7, -2])
-        joined('three in a row', importOfp(box({ walls: [a, wall(B, [4.0000008, 0], [4, 3]), wall(C, [4.0000016, 0], [7, -2])] })), [])
-        for (const [what, walls] of [['three ends', [a, b, third]], ['three ends, two stated', [a, { ...b, connections: [{ at: 'start', to: A, toEnd: 'end' }] }, third]]] as [string, JsonObject[]][]) {
+        joined('three in a row', importOfp(box({ walls: [a, wall(B, [4.0000008, 0], [4, 3]), wall(C, [4.0000016, 0], [7, -2])] })), [B])
+        for (const [what, walls, listed] of [['three ends', [a, b, third], [B]], ['three ends, two stated', [a, { ...b, connections: [{ at: 'start', to: A, toEnd: 'end' }] }, third], []]] as [string, JsonObject[], string[]][]) {
           const r = importOfp(box({ walls }))
-          joined(what, r, [])
+          joined(what, r, listed)
           check(!meets(r, A, 'end', C, 'start') && !meets(r, B, 'start', C, 'start'), `${what}: c shares a point`)
         }
 
@@ -479,28 +482,30 @@ function joins (): Case[] {
         joined('collinear', flush, [])
         check(!meets(flush, A, 'end', B, 'start'), 'collinear: one point')
 
-        // Both ends lie on a third wall's line, which SimpleDraw joins each to as a T;
-        // one end, where the third wall is parallel to the other.
+        // Both ends lie on a third wall's line, which SimpleDraw would join each to as a T;
+        // one end, where the third wall is parallel to the other. Each end is the other's
+        // first within 0.01 m, which comes first: a corner.
         for (const [what, second, host] of [
           ['two Ts', wall(B, [4, 0], [6, 2]), wall(C, [4, -3], [4, 3])],
           ['one T, of b', wall(B, [4, 0], [4, 3]), wall(C, [2, 0.05], [6, 0.05])],
           ['one T, of a', wall(B, [4, 0], [4, 3]), wall(C, [4.05, -2], [4.05, 2])]
         ] as [string, JsonObject, JsonObject][]) {
           const r = importOfp(box({ walls: [a, second, host] }))
-          joined(what, r, [])
+          joined(what, r, [B])
           check(!meets(r, A, 'end', B, 'start'), `${what}: one point`)
         }
         // The third wall 0.2 m away is no T: its side there is 0.1 m, the tolerance 0.01.
         joined('a wall near by', importOfp(box({ walls: [a, b, wall(C, [4.2, -3], [4.2, 3])] })), [B])
 
-        // Either end already connected: a T, a corner elsewhere, or a separator.
+        // Either end already connected: a T, a corner elsewhere, or a separator. Not joined;
+        // where both ends stay at the place, SimpleDraw mitres them as a corner all the same.
         const far = wall(C, [4.3, 0.3], [8, 3])
-        for (const [what, doc] of [
-          ['a T stated', { walls: [a, { ...b, connections: [{ at: 'start', to: C }] }, wall(C, [4.1, -3], [4.1, 3])] }],
-          ['a T stated on the first wall', { walls: [{ ...a, connections: [{ at: 'end', to: C }] }, b, wall(C, [4.3, -3], [4.3, 3])] }],
-          ['a corner stated by another wall', { walls: [a, b, { ...far, connections: [{ at: 'start', to: B, toEnd: 'start' }] }] }],
-          ['a separator', { walls: [a, b], separators: [{ id: 's1', start: [4, 0], end: [6, -2], connections: [{ at: 'start', to: B, toEnd: 'start' }] }] }]
-        ] as [string, JsonObject][]) joined(what, importOfp(box(doc)), [])
+        for (const [what, doc, listed] of [
+          ['a T stated', { walls: [a, { ...b, connections: [{ at: 'start', to: C }] }, wall(C, [4.1, -3], [4.1, 3])] }, [B]],
+          ['a T stated on the first wall', { walls: [{ ...a, connections: [{ at: 'end', to: C }] }, b, wall(C, [4.3, -3], [4.3, 3])] }, []],
+          ['a corner stated by another wall', { walls: [a, b, { ...far, connections: [{ at: 'start', to: B, toEnd: 'start' }] }] }, []],
+          ['a separator', { walls: [a, b], separators: [{ id: 's1', start: [4, 0], end: [6, -2], connections: [{ at: 'start', to: B, toEnd: 'start' }] }] }, [B]]
+        ] as [string, JsonObject, string[]][]) joined(what, importOfp(box(doc)), listed)
         // The other end of either being connected changes nothing.
         joined('the far end connected', importOfp(box({ walls: [a, b, wall(C, [4, 3], [0, 3], { connections: [{ at: 'start', to: B, toEnd: 'end' }] })] })), [B])
         // A connection to a wall the file does not have is dropped first.

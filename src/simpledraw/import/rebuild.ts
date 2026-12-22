@@ -715,7 +715,7 @@ interface WallEnd { s: Source, end: End, at: [number, number], name?: string, po
 // square, the walls are drawn as the file draws them, and there is no line. A corner at
 // an end that a wall's own residue gives a cap or arrowhead is drawn square, which has
 // its own line.
-function connectionLines (sources: readonly Source[], joins: Joins, lineOf: ReadonlyMap<Source, string>, ends: readonly WallEnd[], foreign: (s: Source) => boolean, tooShort: ReadonlySet<string>, unstated: ReadonlySet<JsonObject>): [string, Source, number?][] {
+function connectionLines (sources: readonly Source[], joins: Joins, lineOf: ReadonlyMap<Source, string>, ends: readonly WallEnd[], foreign: (s: Source) => boolean, own: (s: Source) => boolean, tooShort: ReadonlySet<string>, unstated: ReadonlySet<JsonObject>): [string, Source, number?][] {
   const walls = sources.filter(s => s.list === 'walls')
   // With no connection stated, there is nothing to compare.
   if (!walls.some(s => Array.isArray(s.el.connections) && s.el.connections.length > 0)) return []
@@ -772,7 +772,10 @@ function connectionLines (sources: readonly Source[], joins: Joins, lineOf: Read
         if (seen.has(key)) continue
         seen.add(key)
         if (tooShort.has(`${s.index}:${c.at}`)) continue
-        if (!drawn.has(key) && !outlineKept(joins.body(a), joins.body(b), c.at)) out.push(['t-unjoined', s])
+        // As SimpleDraw cuts the end: against an end within 0.01 m it mitres it with, if any,
+        // unless both walls are its own, whose export listed what it draws there.
+        const cut = own(s) && own(other) ? {} : { apart: true }
+        if (!drawn.has(key) && !outlineKept(joins.body(a, cut), joins.body(b, cut), c.at)) out.push(['t-unjoined', s])
         continue
       }
       const key = corner(a, c.at, b, c.toEnd)
@@ -1409,11 +1412,11 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
   const asDrawn = (now: ById, applied: ReadonlySet<string>): ElementLine[] => {
     const all = Object.values(now)
     const joins = wallJoins({ data: { points: all.filter(e => e.type === 'point'), lines: all.filter(e => e.type === 'line') } })
-    const out = connectionLines(sources, joins, lineOf, ends, foreign, options.arranged?.tooShort ?? new Set(), options.arranged?.unstated ?? new Set())
-    const sourceOf = new Map(sources.map(s => [`${s.list}[${s.index}]`, s]))
-    const from = (id: string): Source | undefined => { const m = madeFrom.get(id); return m === undefined ? undefined : sourceOf.get(`${m.list}[${m.index}]`) }
     // SimpleDraw's own, whose export listed what it does there.
     const restored = (s: Source | undefined): boolean => s !== undefined && !foreign(s) && (options.own === true || applied.has(s.id))
+    const out = connectionLines(sources, joins, lineOf, ends, foreign, restored, options.arranged?.tooShort ?? new Set(), options.arranged?.unstated ?? new Set())
+    const sourceOf = new Map(sources.map(s => [`${s.list}[${s.index}]`, s]))
+    const from = (id: string): Source | undefined => { const m = madeFrom.get(id); return m === undefined ? undefined : sourceOf.get(`${m.list}[${m.index}]`) }
     const counted = new Map<string, Map<Source, number>>()
     // A point a line kept whole still ends at has as many lines as it had, or is one no
     // rule here reads.
@@ -1435,10 +1438,15 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
     const wallNamed = new Map<Json, Source>()
     for (const s of sources) if (s.list === 'walls' && !wallNamed.has(s.el.id)) wallNamed.set(s.el.id, s)
     for (const s of wallNamed.values()) for (const c of Array.isArray(s.el.connections) ? s.el.connections : []) if (isJsonObject(c) && wallNamed.has(c.to)) stated.add(joinedAt(lineOf.get(s)!, c.at, lineOf.get(wallNamed.get(c.to)!)!, c.toEnd ?? null))
+    // Two wall ends on points of their own, each the other's first end within 0.01 m: SimpleDraw
+    // joins them as a corner the file does not state, unless both walls are its own, whose
+    // export listed what it draws there.
     for (const [id, cs] of joins.connections) {
       for (const c of cs) {
         const s = from(id)
-        if (c.toEnd === undefined || s === undefined || now[id][c.at] !== now[c.to][c.toEnd] || heldAt.has(now[id][c.at]) || stated.has(joinedAt(id, c.at, c.to, c.toEnd)) || !restored(s) || !restored(from(c.to))) continue
+        if (c.toEnd === undefined || s === undefined || stated.has(joinedAt(id, c.at, c.to, c.toEnd))) continue
+        const apart = now[id][c.at] !== now[c.to][c.toEnd]
+        if (apart ? restored(s) && restored(from(c.to)) : heldAt.has(now[id][c.at]) || !restored(s) || !restored(from(c.to))) continue
         out.push(['corner-unstated', s])
         if (c.at === c.toEnd) out.push(['twist-kept', s])
       }
@@ -1653,6 +1661,15 @@ function applyOrder (data: JsonObject, order: Record<string, Json>, notes: Rebui
     if (again.length > 0) ignore(`it lists ${again.join(', ')} more than once`)
     data[key] = [...first, ...arr.filter(el => !taken.has(el))]
   }
+}
+
+// The elements, in the order the file's arrays hold them; any not in them after.
+function inWrittenOrder (data: JsonObject, elements: ById): ById {
+  const ours = new Set(Object.values(elements))
+  const out: ById = {}
+  for (const list of ELEMENT_ARRAYS) for (const el of Array.isArray(data[list]) ? data[list] : []) if (isJsonObject(el) && ours.has(el)) out[el.id as string] = el
+  for (const [id, el] of Object.entries(elements)) if (!Object.hasOwn(out, id)) out[id] = el
+  return out
 }
 
 // The rebuilt elements in OFP's drawing order (M§3), so that where SimpleDraw ties
@@ -1872,9 +1889,9 @@ export function rebuild (read: ReadOfp, options: RebuildOptions = {}): { file: J
   for (const d of discarded) for (const id of d.elements) delete applied.elements[id]
   const unsaid = new Set(discarded.flatMap(d => d.lines))
   notes.lines.push(...rebuilt.lines.filter(l => !unsaid.has(l)))
-  if (options.own !== true) notes.lines.push(...rebuilt.asDrawn(applied.elements, applied.applied))
   // The joins are made: each wall takes back the id the file gives it, by which OFP's
   // drawing order ranks it and the notes name it.
+  const ownIds = [...read.fileIds.keys()].map(w => [w, w.id] as const)
   for (const [w, id] of read.fileIds) w.id = id
   notes.conflicts = applied.conflicts
   notes.failed = [...applied.failed, ...rebuilt.unapplied]
@@ -1909,6 +1926,14 @@ export function rebuild (read: ReadOfp, options: RebuildOptions = {}): { file: J
   checkAttachments(file, notes, rebuilt.elements, rebuilt.madeFrom)
   checkReferences(file, rebuilt.elements, rebuilt.madeFrom, notes)
   if (read.fileResidue?.order) applyOrder(data, read.fileResidue.order, notes)
+  // Which end SimpleDraw mitres an end with depends on the order of the lines, so its joins
+  // are worked out on them in the order they are written, each wall by the id of its own
+  // that the arrangement named the corners it added by.
+  if (options.own !== true) {
+    for (const [w, id] of ownIds) w.id = id
+    notes.lines.push(...rebuilt.asDrawn(inWrittenOrder(data, applied.elements), applied.applied))
+    for (const [w, id] of read.fileIds) w.id = id
+  }
   if (options.drawingOrder !== false) notes.order = drawnInAnotherOrder(read.doc, file, rebuilt.madeFrom, applied.applied)
   applyMove(data, canvas.move)
   return { file, notes, asWritten, madeFrom: rebuilt.madeFrom }

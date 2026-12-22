@@ -500,7 +500,9 @@ export default function suite (s: SuiteContext): Case[] {
     {
       // A separator that has a wall's id: its own connections name its own ends, so the
       // wall's corner the file does not state is still joined; one that names the wall by
-      // its `to` names the wall's end, which is then not joined.
+      // its `to` names the wall's end, which is then not joined, nor moved. The two walls'
+      // ends, at one place on two points, are still each other's first end within 0.01 m,
+      // which SimpleDraw mitres as a corner: it is listed, on the later wall as written.
       id: 'arrange/separator-shares-wall-id',
       run (c) {
         const walls = [wall('w', [0, 0], [4, 0]), wall('v', [4, 0], [4, 3])]
@@ -508,7 +510,7 @@ export default function suite (s: SuiteContext): Case[] {
         const own = run([{ id: 'w', start: [8, 0], end: [8, 3], connections: [{ at: 'end', to: 'x', toEnd: 'start' }] }, { id: 'x', start: [8, 3], end: [10, 3] }])
         check(show(own['corner-unstated']) === show(['v']), `its own end: ${show(own)}`)
         const to = run([{ id: 'x', start: [4, 0], end: [8, 0], connections: [{ at: 'start', to: 'w', toEnd: 'end' }] }])
-        check(to['corner-unstated'] === undefined, `the wall's end named: ${show(to)}`)
+        check(show(to['corner-unstated']) === show(['w']) && (to.moved ?? []).length === 0, `the wall's end named: ${show(to)}`)
         c.count(2)
       }
     },

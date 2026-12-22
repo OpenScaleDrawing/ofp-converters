@@ -4365,6 +4365,14 @@
   "rebuild/corner-apart": {
     "from": 6
   },
+  "rebuild/ends-within-reach-unstated": {
+    "from": 21,
+    "min": 4
+  },
+  "rebuild/joins-as-written": {
+    "from": 21,
+    "min": 3
+  },
   "rebuild/id-claims": {
     "from": 6
   },

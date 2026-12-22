@@ -778,6 +778,57 @@ export default function suite (): Case[] {
       }
     },
     {
+      // Another tool's walls whose ends lie within 0.01 m with no connection, or with a T
+      // beside a third wall's end: SimpleDraw mitres each end with the first end within
+      // 0.01 m, before any T, so it draws a corner the file does not state, and drops the
+      // T. Nothing moves; the corner is listed on the later wall, and the T as one
+      // SimpleDraw draws unjoined where the end, cut as SimpleDraw cuts it, leaves the
+      // host's outline. Ends 0.0101 m apart are free in both.
+      id: 'rebuild/ends-within-reach-unstated',
+      run (c) {
+        const ofpWall = (id: string, start: [number, number], end: [number, number], extra: JsonObject = {}): JsonObject => ({ id, start, end, leftWidth: 0.1, rightWidth: 0.1, ...extra })
+        const lines = (r: { notes: { lines: { key: string, id?: string }[] } }, key: string): string[] => r.notes.lines.filter(l => l.key === key).map(l => l.id ?? '?')
+        const cases: [string, JsonObject[], Record<string, string[]>][] = [
+          ['two ends 0.006 m apart at a right angle', [ofpWall('wd', [0, 5], [4, 5]), ofpWall('we', [4.006, 5], [4.006, 8])], { 'corner-unstated': ['we'] }],
+          ['two ends 0.005 m apart at a slant', [ofpWall('wa', [0, 0], [4, 0]), ofpWall('wb', [4.005, 0.002], [6, 3])], { 'corner-unstated': ['wb'] }],
+          ['two ends 0.0101 m apart', [ofpWall('wd', [0, 5], [4, 5]), ofpWall('we', [4.0101, 5], [4.0101, 8])], {}],
+          ['a T beside a third wall\'s end, 0.005 m away', [ofpWall('h', [0, 0], [4, 0]), ofpWall('t', [2, 0], [2, 3], { connections: [{ at: 'start', to: 'h' }] }), ofpWall('x', [2.005, 0], [5, -3])],
+            { 'corner-unstated': ['x'], 't-unjoined': ['t'], 'twist-kept': ['x'] }]
+        ]
+        for (const [what, walls, want] of cases) {
+          const r = importing(JSON.stringify({ openfloorplan: '0.0.1', walls }), what)
+          const got = Object.fromEntries(['corner-unstated', 't-unjoined', 'twist-kept', 'corner-joined', 'corner-too-far'].map(k => [k, lines(r, k)]).filter(([, ids]) => ids.length > 0))
+          check(show(got) === show(want), `${what}: ${show(got)}`)
+          const points = (data(r.simpledraw).points ?? []) as JsonObject[]
+          check(points.length === walls.length * 2, `${what}: ${points.length} points, so an end moved`)
+          c.count(1)
+        }
+      }
+    },
+    {
+      // SimpleDraw takes the first end within 0.01 m in the order the lines are written,
+      // so the import works its joins out in that order: SimpleDraw's own drawing of three
+      // ends within reach comes back in its own order, whatever order another tool put the
+      // walls in, and nothing is listed for joins that are as the export wrote them.
+      id: 'rebuild/joins-as-written',
+      run (c) {
+        const r = exporting(drawing({
+          points: [point('p-JwA0', -3, 0), point('p-JwA1', 0, 0), point('p-JwB0', 0.006, 0), point('p-JwB1', 0.006, -3), point('p-JwC0', 0.003, 0.004), point('p-JwC1', 0.003, 3)],
+          lines: [externalWall('l-JwWallA01', 'p-JwA0', 'p-JwA1', { outsideWidth: 0.2 }), externalWall('l-JwWallB01', 'p-JwB0', 'p-JwB1', { outsideWidth: 0.2 }),
+            { id: 'l-JwWallC01', type: 'line', start: 'p-JwC0', end: 'p-JwC1', draft: false, lineType: 'internalWall', outsideWidth: 0.05, insideWidth: 0.05 }]
+        }), 'three ends within reach')
+        for (const [what, order] of [['as exported', [0, 1, 2]], ['the walls reordered', [2, 0, 1]], ['the walls reversed', [2, 1, 0]]] as const) {
+          const doc = clone(r.ofp)
+          doc.walls = order.map(i => walls(r.ofp)[i])
+          const back = importing(JSON.stringify(doc), what)
+          check(show(linesOf(back.simpledraw).map(l => l.id)) === show(['l-JwWallA01', 'l-JwWallB01', 'l-JwWallC01']), `${what}: lines ${show(linesOf(back.simpledraw).map(l => l.id))}`)
+          const joins = back.notes.lines.filter(l => /corner|wall-end|t-/.test(l.key))
+          check(joins.length === 0, `${what}: ${show(joins)}`)
+          c.count(1)
+        }
+      }
+    },
+    {
       // Claims on ids (the import's id rule): an id a residue that applies gives
       // back is that residue's, so another tool's label with that id gets a new
       // one; and a new id is clear of every claim, so a hashed id that another

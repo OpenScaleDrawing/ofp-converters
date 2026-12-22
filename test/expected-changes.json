@@ -559,18 +559,18 @@
     "reason": "A drawing made from OFP now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/llm-cc-beverley-hills-8-61/expected.loss-report.txt": {
-    "sha256": "4da02708a852feffc5af25c7b55c1a0ec3e0bee774ff3b23911ea66d071aa8bf",
+    "sha256": "2325504383b6e211a89c8f8ab3bf1302fa45d9512da678bb465454be125ec6f1",
     "mapping": [
       "5.3"
     ],
-    "reason": "SimpleDraw's maker says an end no other line shares is mitred with the first other line's end within 0.01 m. A wall end here is on a point of its own beside two walls' shared point, and is mitred with the first of them, which the file does not state, so it is listed."
+    "reason": "SimpleDraw's maker says an end no other line shares is mitred with the first other line's end within 0.01 m, in the order the lines are written, and that two such ends that are each other's first are a corner. Where three walls' ends meet at one place, each on a point of its own, the import now works this out on the lines as written: two of them are a corner the file does not state, listed, and the third end is mitred with one of them, listed; at the entrance, two of three ends meet head to head, also listed with its notch. No end is moved."
   },
   "test/fixtures/import/llm-cc-beverley-hills-8-61/oracle.json": {
-    "sha256": "98e7b7f3b1d02916a6e19cec86d776b03b5ac675157f46dfae3b45c7621e4711",
+    "sha256": "9068a0e5fc02ebf5e27074c8a0614cd60812e73acce888fe2b6f7dd875b8dbed",
     "mapping": [
       "5.3"
     ],
-    "reason": "SimpleDraw's maker says an end no other line shares is mitred with the first other line's end within 0.01 m. A wall end here is on a point of its own beside two walls' shared point, and is mitred with the first of them, which the file does not state, so it is listed."
+    "reason": "SimpleDraw's maker says an end no other line shares is mitred with the first other line's end within 0.01 m, in the order the lines are written, and that two such ends that are each other's first are a corner. Where three walls' ends meet at one place, each on a point of its own, the import now works this out on the lines as written: two of them are a corner the file does not state, listed, and the third end is mitred with one of them, listed; at the entrance, two of three ends meet head to head, also listed with its notch. No end is moved."
   },
   "test/fixtures/import/llm-cc-tva-rum-och-kok-1970/expected.json": {
     "sha256": "aaa5cd94a925426313eca65cd91ac0c6ec26d7022eaf1d60045e13e728e6d4cf",
@@ -598,11 +598,12 @@
     "reason": "A drawing made from OFP now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/llm-cc0-30by35-home-plan/oracle.json": {
-    "sha256": "5c7db5dacdadf465cc3c72904449eb87df1fbe2e0a5e54489b860b6dcddaf2a8",
+    "sha256": "48c9fc92667f89bd98c7ba53952883977d01008611c0153f9e9e187aedf00cd5",
     "mapping": [
+      "5.3",
       "17"
     ],
-    "reason": "A dimension between two points comes back with its offset negated: SimpleDraw puts the figure of a line of no width on its right, and OFP counts an offset as positive to the left. The first version had the sign the other way."
+    "reason": "A dimension between two points comes back with its offset negated: SimpleDraw puts the figure of a line of no width on its right, and OFP counts an offset as positive to the left. The first version had the sign the other way. Also, SimpleDraw's maker says two wall ends no other line shares that are each other's first end within 0.01 m are mitred as a corner: at one place where three walls' ends meet, each on a point of its own, two run head to head, so a corner the file does not state is listed, with its notch. No end is moved."
   },
   "test/fixtures/import/llm-cc0-gosschalk-house-sketch/expected.json": {
     "sha256": "47415089b4a99e5367fd4cf1bd57aea48442b77fa234271dcd0ffd7b90032ab6",
@@ -643,12 +644,13 @@
     "reason": "A drawing made from OFP now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
   },
   "test/fixtures/import/llm-pd-sample-floorplan/oracle.json": {
-    "sha256": "110c9a6bd4350ef558cc6452ecd8fdd0e94205d131ce3515560505035ec6c527",
+    "sha256": "f6d1f032004c644976755ae5a602d9153645db1642b558543888121863a9db67",
     "mapping": [
+      "5.3",
       "9",
       "13"
     ],
-    "reason": "No value changed. The first version was made before compasses and electrical symbols converted; this one, by the same rules, states every key of what it already named, a label's attachment key by key, and the keys that must be absent."
+    "reason": "No value changed. The first version was made before compasses and electrical symbols converted; this one, by the same rules, states every key of what it already named, a label's attachment key by key, and the keys that must be absent. Its report changes: SimpleDraw's maker says an end no other line shares is mitred with another line's end within 0.01 m before any T. Two bathroom walls the file joins as Ts start exactly at the ends of the wall they meet: SimpleDraw mitres each with that wall's end instead, two corners the file does not state, one head to head, so they are listed, with its notch. No end is moved."
   },
   "test/fixtures/import/ofp-example-01/expected.json": {
     "sha256": "0d6f39322af9fa7a31a0833db405f1dc05d9812eb731a75b47b9a613a85262e4",
@@ -1362,5 +1364,19 @@
       "17"
     ],
     "reason": "A drawing made from OFP now gets the measurement settings SimpleDraw's maker says a new blank drawing saves: a minimum display value of 0.05 m, the three display toggles at their first-visit values, and no maxContextualItemGap. The first version wrote the app's initial default instead, with a minimum of 0.1 m."
+  },
+  "test/fixtures/import/llm-cc0-30by35-home-plan/expected.loss-report.txt": {
+    "sha256": "2143e45fe3665b9b62529de8c2b21ffd3c53e946ea71a91e7abc76151f1cad7a",
+    "mapping": [
+      "5.3"
+    ],
+    "reason": "SimpleDraw's maker says two wall ends no other line shares that are each other's first end within 0.01 m are mitred as a corner: at one place where three walls' ends meet, each on a point of its own, two run head to head, so a corner the file does not state is listed, with its notch. No end is moved."
+  },
+  "test/fixtures/import/llm-pd-sample-floorplan/expected.loss-report.txt": {
+    "sha256": "87ecc860cb785a7c903a5a5d27311331f541b031d36863c05034d265a8fb0bde",
+    "mapping": [
+      "5.3"
+    ],
+    "reason": "SimpleDraw's maker says an end no other line shares is mitred with another line's end within 0.01 m before any T. Two bathroom walls the file joins as Ts start exactly at the ends of the wall they meet: SimpleDraw mitres each with that wall's end instead, two corners the file does not state, one head to head, so they are listed, with its notch. No end is moved."
   }
 }

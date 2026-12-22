@@ -53,9 +53,14 @@ Changed to fit SimpleDraw
   Drawing moved by (-12.7, -8.4) to centre it on SimpleDraw's canvas
   1 level name added as text
       ground
+  2 wall corners joined, where two wall ends meet and the file states no connection
+      w-bath-n
+      w-bath-w
   2 T-junctions SimpleDraw draws unjoined
       w-bath-w
       w-bath-e
+  1 wall corner where the walls run head to head or tail to tail, drawn with a notch
+      w-bath-w
   14 items with no SimpleDraw type, drawn as labelled outlines
       item-5
       item-6
