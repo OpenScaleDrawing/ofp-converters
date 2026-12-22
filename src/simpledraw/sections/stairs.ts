@@ -531,6 +531,12 @@ export function stairParts (stair: JsonObject, tolerance = STAIR_PATTERN): Rebui
   return out
 }
 
+// A part is at least as wide as the smallest length OFP's writer keeps, and as long as
+// that for each tread, so that the flight and the landing of one going its export writes
+// each keep a length. A turn of a tiny angle, whose rectangle has almost no length, is
+// then a part the export converts again.
+const SMALLEST_SIZE = 0.0001
+
 // The SimpleDraw staircase a rebuilt part gives, with the id given: `start` is the
 // staircase's starting height and `rise` its total rise over `all` risers.
 export function rebuildStairPart (p: RebuiltPart, id: string, start: number, rise: number, all: number, colour: string | undefined): JsonObject {
@@ -548,8 +554,8 @@ export function rebuildStairPart (p: RebuiltPart, id: string, start: number, ris
     y: p.centre[1],
     angle: angleOf(p.d),
     draft: false,
-    width: p.w,
-    length: p.l,
+    width: Math.max(p.w, SMALLEST_SIZE),
+    length: Math.max(p.l, p.treads * SMALLEST_SIZE),
     itemAttributes: a
   }
 }

@@ -6318,6 +6318,10 @@
   "stairs/straight-on-footprint": {
     "from": 10
   },
+  "stairs/tiny-turn-comes-back": {
+    "from": 21,
+    "min": 12
+  },
   "stairs/turn-needs-a-part-that-joins": {
     "from": 10
   },

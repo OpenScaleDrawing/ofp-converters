@@ -823,6 +823,29 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
+      // A turn so small that the rectangle round it has almost no length still gives a
+      // part OFP's writer can hold, 0.0001 m long at the least, so that the export of what
+      // the import wrote converts it, and does not keep it back as SimpleDraw-only detail.
+      id: 'stairs/tiny-turn-comes-back',
+      run (c) {
+        for (const type of ['winder', 'landing'] as const) {
+          for (const angle of [1e-9, 1e-6, 1e-4]) {
+            for (const turn of ['left', 'right']) {
+              const what = `a ${type} turning ${turn} by ${angle}°`
+              const turning: JsonObject = { type, turn, angle, ...(type === 'winder' ? { risers: 3 } : {}) }
+              const back = importing(ofpFile([{ id: 'stair-t', start: [0, 0], direction: 0, width: 1, rise: 2.4, segments: [{ type: 'flight', risers: 5, length: 1.25 }, turning, { type: 'flight', risers: 5, length: 1.25 }] }]), what)
+              const parts = ((back.simpledraw.data as JsonObject).items as JsonObject[]).filter(it => it.itemType === 'staircase')
+              check(parts.length === 3 && parts.every(p => (p.length as number) >= 0.0001 && (p.width as number) >= 0.0001), `${what}: parts ${show(parts.map(p => [p.width, p.length]))}`)
+              const again = exporting(back.simpledraw, what)
+              const held = kept(again, 'other SimpleDraw-only detail')
+              check(held.length === 0, `${what}: the export of the import keeps back ${show(held)}`)
+              c.count(1)
+            }
+          }
+        }
+      }
+    },
+    {
       // Straight on is by footprint: each corner of the part as SimpleDraw draws it
       // within 0.01 m of the same corner of the footprint the run gives it. A is 1 m
       // wide and 1.8 m long, from y -0.9 to 0.9. Each B below has its bottom edge
