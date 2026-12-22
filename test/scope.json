@@ -4284,6 +4284,13 @@
       "test/expected/drawn-geometry/texts.json"
     ]
   },
+  "oracle/tokens/area-and-perimeter": {
+    "from": 21,
+    "min": 95,
+    "files": [
+      "test/expected/tokens/area-and-perimeter.json"
+    ]
+  },
   "oracle/face-ends/every-track": {
     "from": 15,
     "min": 319
@@ -6571,7 +6578,7 @@
   },
   "tokens/area-and-perimeter": {
     "from": 21,
-    "min": 17
+    "min": 26
   },
   "tokens/units/ft": {
     "from": 9

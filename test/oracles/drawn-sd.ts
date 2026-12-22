@@ -73,9 +73,15 @@ function formatArea (squareMetres: number, units: string, legacyText: boolean): 
     ? [['mi', 1609.344 ** 2], ['ft', 0.3048 ** 2], ['in', 0.0254 ** 2]]
     : [['km', 1e6], ['m', 1], ['cm', 1e-4], ['mm', 1e-6]]
   const threshold = imperial ? 1 : 0.1
+  // Question 105, unanswered: (a) whether an imperial unit has a space before it, and
+  // (e) which side of 100,000 m² the unit falls when the arithmetic decides.
+  if (imperial) throw new NotDrawn('whether an imperial area has a space before its unit is not settled (question 105(a))')
+  if (Math.abs(squareMetres / 1e5 - 1) < 1e-9) throw new NotDrawn('an area at 100,000 m² is not settled between m² and km² (question 105(e))')
   const [unit, size] = ladder.find(([, u]) => squareMetres / u >= threshold) ?? ladder[ladder.length - 1]
   const v = squareMetres / size
   const digits = v < 10 ? 2 : v < 100 ? 1 : 0
+  // (b): whether "under 10" and "under 100" are judged before or after rounding.
+  if ((digits === 2 && Number(v.toFixed(2)) >= 10) || (digits === 1 && Number(v.toFixed(1)) >= 100)) throw new NotDrawn('an area whose decimals turn on the rounding is not settled (question 105(b))')
   return `${v.toFixed(digits)} ${unit}${legacyText ? '2' : '²'}`
 }
 
@@ -147,6 +153,8 @@ function tokenValue (name: string, ref: Found, units: string, legacyText: boolea
     if (start === end) return undefined
     const sweep = end - start
     if (sweep < 0 || sweep > 360) throw new NotDrawn('a sweep outside 0 to 360 degrees is not settled')
+    // Question 105(d): whether a whole turn from another start is whole or partial.
+    if (sweep === 360 && start !== 0) throw new NotDrawn('a whole turn from a start other than 0 is not settled (question 105(d))')
     const [a, b] = [width / 2, length / 2]
     if (sweep === 360) {
       if (name === 'a') return formatArea(Math.PI * a * b, units, legacyText)

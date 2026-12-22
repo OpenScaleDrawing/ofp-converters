@@ -1,0 +1,3819 @@
+[
+  {
+    "id": "01-oblong-1x1-area",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 1,
+      "length": 1,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0,
+        "cornerRadius": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "1.00 m²",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\" answer 81(b): \"Rectangle with cornerRadius: r is clamped to [0, min(w, l)/2]. Area is w·l − (4 − π)r². Perimeter is 2(w + l) − 8r + 2πr.\""
+  },
+  {
+    "id": "02-oblong-1x1-perimeter",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 1,
+      "length": 1,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0,
+        "cornerRadius": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "4 m",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"{p} is an ordinary length in the drawing's unit.\" answer 41: \"Values are rounded with Math.round to a fixed step, then printed as a JS number, so there are never trailing zeros. Metric puts one space before the unit.\" Steps: m 1 mm, cm 0.1 cm, mm whole, in 0.01 in with \" and no space, ft inches to 0.001 (3'-0\", 0'-6.5\"). answer 47: \"Math.round rounds halves towards +∞ … 1.2345 m shows 1.235 m; 0.0015 m in cm shows 0.2 cm; a whole cm value shows 60 cm.\" answer 81(b): \"The outline's width is never read.\" answer 81(b): \"Rectangle with cornerRadius: r is clamped to [0, min(w, l)/2]. Area is w·l − (4 − π)r². Perimeter is 2(w + l) − 8r + 2πr.\""
+  },
+  {
+    "id": "03-oblong-trailing-zero",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 1,
+      "length": 2.5,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "2.50 m²",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\" answer 81(b): \"Rectangle with cornerRadius: r is clamped to [0, min(w, l)/2]. Area is w·l − (4 − π)r². Perimeter is 2(w + l) − 8r + 2πr.\""
+  },
+  {
+    "id": "04-oblong-area-2dp-rounds-down",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 1,
+      "length": 2.494,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "2.49 m²",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\" answer 81(b): \"Rectangle with cornerRadius: r is clamped to [0, min(w, l)/2]. Area is w·l − (4 − π)r². Perimeter is 2(w + l) − 8r + 2πr.\""
+  },
+  {
+    "id": "05-oblong-area-2dp-rounds-up",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 1,
+      "length": 2.496,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "2.50 m²",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\" answer 81(b): \"Rectangle with cornerRadius: r is clamped to [0, min(w, l)/2]. Area is w·l − (4 − π)r². Perimeter is 2(w + l) − 8r + 2πr.\""
+  },
+  {
+    "id": "06-oblong-area-just-under-10",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 1,
+      "length": 9.99,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "9.99 m²",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\" answer 81(b): \"Rectangle with cornerRadius: r is clamped to [0, min(w, l)/2]. Area is w·l − (4 − π)r². Perimeter is 2(w + l) − 8r + 2πr.\""
+  },
+  {
+    "id": "07-oblong-area-rounds-up-to-10",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 1,
+      "length": 9.996,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": null,
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\" answer 81(b): \"Rectangle with cornerRadius: r is clamped to [0, min(w, l)/2]. Area is w·l − (4 − π)r². Perimeter is 2(w + l) − 8r + 2πr.\"",
+    "unsettled": "answer 41 says \"2 decimals under 10, 1 under 100\"; it does not say whether \"under 10\" is tested on the value before or after rounding. 9.996 is under 10, so toFixed(2) gives \"10.00 m²\"; tested after rounding it would be \"10.0 m²\". (Under the plain reading the text would be \"10.00 m²\".)"
+  },
+  {
+    "id": "08-oblong-area-exactly-10",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 2,
+      "length": 5,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "10.0 m²",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\" answer 81(b): \"Rectangle with cornerRadius: r is clamped to [0, min(w, l)/2]. Area is w·l − (4 − π)r². Perimeter is 2(w + l) − 8r + 2πr.\""
+  },
+  {
+    "id": "09-oblong-area-1dp-rounds-down",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 1,
+      "length": 12.34,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "12.3 m²",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\" answer 81(b): \"Rectangle with cornerRadius: r is clamped to [0, min(w, l)/2]. Area is w·l − (4 − π)r². Perimeter is 2(w + l) − 8r + 2πr.\""
+  },
+  {
+    "id": "10-oblong-area-1dp-rounds-up",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 1,
+      "length": 12.36,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "12.4 m²",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\" answer 81(b): \"Rectangle with cornerRadius: r is clamped to [0, min(w, l)/2]. Area is w·l − (4 − π)r². Perimeter is 2(w + l) − 8r + 2πr.\""
+  },
+  {
+    "id": "11-oblong-area-just-under-100",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 10,
+      "length": 9.99,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "99.9 m²",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\" answer 81(b): \"Rectangle with cornerRadius: r is clamped to [0, min(w, l)/2]. Area is w·l − (4 − π)r². Perimeter is 2(w + l) − 8r + 2πr.\""
+  },
+  {
+    "id": "12-oblong-area-rounds-up-to-100",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 1,
+      "length": 99.96,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": null,
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\" answer 81(b): \"Rectangle with cornerRadius: r is clamped to [0, min(w, l)/2]. Area is w·l − (4 − π)r². Perimeter is 2(w + l) − 8r + 2πr.\"",
+    "unsettled": "answer 41 does not say whether \"under 100\" is tested before or after rounding: 99.96 gives \"100.0 m²\" by toFixed(1) on the raw value, \"100 m²\" if tested after rounding. (Under the plain reading the text would be \"100.0 m²\".)"
+  },
+  {
+    "id": "13-oblong-area-exactly-100",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 10,
+      "length": 10,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "100 m²",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\" answer 81(b): \"Rectangle with cornerRadius: r is clamped to [0, min(w, l)/2]. Area is w·l − (4 − π)r². Perimeter is 2(w + l) − 8r + 2πr.\""
+  },
+  {
+    "id": "14-oblong-area-0dp-rounds-down",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 1,
+      "length": 123.4,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "123 m²",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\" answer 81(b): \"Rectangle with cornerRadius: r is clamped to [0, min(w, l)/2]. Area is w·l − (4 − π)r². Perimeter is 2(w + l) − 8r + 2πr.\""
+  },
+  {
+    "id": "15-oblong-area-0dp-rounds-up",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 1,
+      "length": 123.6,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "124 m²",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\" answer 81(b): \"Rectangle with cornerRadius: r is clamped to [0, min(w, l)/2]. Area is w·l − (4 − π)r². Perimeter is 2(w + l) − 8r + 2πr.\""
+  },
+  {
+    "id": "16-oblong-perimeter-rounds-down",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 0.1,
+      "length": 0.2172,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "0.634 m",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"{p} is an ordinary length in the drawing's unit.\" answer 41: \"Values are rounded with Math.round to a fixed step, then printed as a JS number, so there are never trailing zeros. Metric puts one space before the unit.\" Steps: m 1 mm, cm 0.1 cm, mm whole, in 0.01 in with \" and no space, ft inches to 0.001 (3'-0\", 0'-6.5\"). answer 47: \"Math.round rounds halves towards +∞ … 1.2345 m shows 1.235 m; 0.0015 m in cm shows 0.2 cm; a whole cm value shows 60 cm.\" answer 81(b): \"The outline's width is never read.\" answer 81(b): \"Rectangle with cornerRadius: r is clamped to [0, min(w, l)/2]. Area is w·l − (4 − π)r². Perimeter is 2(w + l) − 8r + 2πr.\""
+  },
+  {
+    "id": "17-oblong-perimeter-rounds-up",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 0.1,
+      "length": 0.2173,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "0.635 m",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"{p} is an ordinary length in the drawing's unit.\" answer 41: \"Values are rounded with Math.round to a fixed step, then printed as a JS number, so there are never trailing zeros. Metric puts one space before the unit.\" Steps: m 1 mm, cm 0.1 cm, mm whole, in 0.01 in with \" and no space, ft inches to 0.001 (3'-0\", 0'-6.5\"). answer 47: \"Math.round rounds halves towards +∞ … 1.2345 m shows 1.235 m; 0.0015 m in cm shows 0.2 cm; a whole cm value shows 60 cm.\" answer 81(b): \"The outline's width is never read.\" answer 81(b): \"Rectangle with cornerRadius: r is clamped to [0, min(w, l)/2]. Area is w·l − (4 − π)r². Perimeter is 2(w + l) − 8r + 2πr.\""
+  },
+  {
+    "id": "18-oblong-corner-radius-area",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 2,
+      "length": 1,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0,
+        "cornerRadius": 0.2
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "1.97 m²",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\" answer 81(b): \"Rectangle with cornerRadius: r is clamped to [0, min(w, l)/2]. Area is w·l − (4 − π)r². Perimeter is 2(w + l) − 8r + 2πr.\""
+  },
+  {
+    "id": "19-oblong-corner-radius-perimeter",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 2,
+      "length": 1,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0,
+        "cornerRadius": 0.2
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "5.657 m",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"{p} is an ordinary length in the drawing's unit.\" answer 41: \"Values are rounded with Math.round to a fixed step, then printed as a JS number, so there are never trailing zeros. Metric puts one space before the unit.\" Steps: m 1 mm, cm 0.1 cm, mm whole, in 0.01 in with \" and no space, ft inches to 0.001 (3'-0\", 0'-6.5\"). answer 47: \"Math.round rounds halves towards +∞ … 1.2345 m shows 1.235 m; 0.0015 m in cm shows 0.2 cm; a whole cm value shows 60 cm.\" answer 81(b): \"The outline's width is never read.\" answer 81(b): \"Rectangle with cornerRadius: r is clamped to [0, min(w, l)/2]. Area is w·l − (4 − π)r². Perimeter is 2(w + l) − 8r + 2πr.\""
+  },
+  {
+    "id": "20-oblong-corner-radius-clamped-area",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 2,
+      "length": 1,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0,
+        "cornerRadius": 5
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "1.79 m²",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\" answer 81(b): \"Rectangle with cornerRadius: r is clamped to [0, min(w, l)/2]. Area is w·l − (4 − π)r². Perimeter is 2(w + l) − 8r + 2πr.\" format-reference §11.5: \"cornerRadius, m, clamped to half the shorter side.\""
+  },
+  {
+    "id": "21-oblong-corner-radius-clamped-perimeter",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 2,
+      "length": 1,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0,
+        "cornerRadius": 5
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "5.142 m",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"{p} is an ordinary length in the drawing's unit.\" answer 41: \"Values are rounded with Math.round to a fixed step, then printed as a JS number, so there are never trailing zeros. Metric puts one space before the unit.\" Steps: m 1 mm, cm 0.1 cm, mm whole, in 0.01 in with \" and no space, ft inches to 0.001 (3'-0\", 0'-6.5\"). answer 47: \"Math.round rounds halves towards +∞ … 1.2345 m shows 1.235 m; 0.0015 m in cm shows 0.2 cm; a whole cm value shows 60 cm.\" answer 81(b): \"The outline's width is never read.\" answer 81(b): \"Rectangle with cornerRadius: r is clamped to [0, min(w, l)/2]. Area is w·l − (4 − π)r². Perimeter is 2(w + l) − 8r + 2πr.\" format-reference §11.5: \"cornerRadius, m, clamped to half the shorter side.\""
+  },
+  {
+    "id": "22-oblong-negative-radius-clamped-to-0",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 2,
+      "length": 1,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0,
+        "cornerRadius": -0.3
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a} / {p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "2.00 m² / 6 m",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\" format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"{p} is an ordinary length in the drawing's unit.\" answer 41: \"Values are rounded with Math.round to a fixed step, then printed as a JS number, so there are never trailing zeros. Metric puts one space before the unit.\" Steps: m 1 mm, cm 0.1 cm, mm whole, in 0.01 in with \" and no space, ft inches to 0.001 (3'-0\", 0'-6.5\"). answer 47: \"Math.round rounds halves towards +∞ … 1.2345 m shows 1.235 m; 0.0015 m in cm shows 0.2 cm; a whole cm value shows 60 cm.\" answer 81(b): \"The outline's width is never read.\" answer 81(b): \"Rectangle with cornerRadius: r is clamped to [0, min(w, l)/2]. Area is w·l − (4 − π)r². Perimeter is 2(w + l) − 8r + 2πr.\""
+  },
+  {
+    "id": "23-oblong-thick-outline-ignored",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 1,
+      "length": 1,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.2,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a} {p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "1.00 m² 4 m",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\" format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"{p} is an ordinary length in the drawing's unit.\" answer 41: \"Values are rounded with Math.round to a fixed step, then printed as a JS number, so there are never trailing zeros. Metric puts one space before the unit.\" Steps: m 1 mm, cm 0.1 cm, mm whole, in 0.01 in with \" and no space, ft inches to 0.001 (3'-0\", 0'-6.5\"). answer 47: \"Math.round rounds halves towards +∞ … 1.2345 m shows 1.235 m; 0.0015 m in cm shows 0.2 cm; a whole cm value shows 60 cm.\" answer 81(b): \"The outline's width is never read.\" answer 81(b): \"The outline's width is never read.\""
+  },
+  {
+    "id": "24-grid-area",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "grid",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 3,
+      "length": 2,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0,
+        "columns": 4,
+        "rows": 5
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "6.00 m²",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\" answer 81(b): \"Grid: the plain box, w·l and 2(w + l).\""
+  },
+  {
+    "id": "25-grid-perimeter",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "grid",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 3,
+      "length": 2,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0,
+        "columns": 4,
+        "rows": 5
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "10 m",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"{p} is an ordinary length in the drawing's unit.\" answer 41: \"Values are rounded with Math.round to a fixed step, then printed as a JS number, so there are never trailing zeros. Metric puts one space before the unit.\" Steps: m 1 mm, cm 0.1 cm, mm whole, in 0.01 in with \" and no space, ft inches to 0.001 (3'-0\", 0'-6.5\"). answer 47: \"Math.round rounds halves towards +∞ … 1.2345 m shows 1.235 m; 0.0015 m in cm shows 0.2 cm; a whole cm value shows 60 cm.\" answer 81(b): \"The outline's width is never read.\" answer 81(b): \"Grid: the plain box, w·l and 2(w + l).\""
+  },
+  {
+    "id": "26-circle-whole-area",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "ellipse",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 1,
+      "length": 1,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0,
+        "angleStart": 0,
+        "angleEnd": 360,
+        "outlinePosition": "inside"
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "0.79 m²",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\" answer 81(b): \"Whole ellipse, not a circle: area πab. Perimeter is Ramanujan's second approximation.\" format-reference §11.5: \"ellipse (\\\"Circle\\\"): an ellipse with semi-axes width/2 and length/2.\""
+  },
+  {
+    "id": "27-circle-whole-perimeter",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "ellipse",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 1,
+      "length": 1,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0,
+        "angleStart": 0,
+        "angleEnd": 360,
+        "outlinePosition": "inside"
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "3.142 m",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"{p} is an ordinary length in the drawing's unit.\" answer 41: \"Values are rounded with Math.round to a fixed step, then printed as a JS number, so there are never trailing zeros. Metric puts one space before the unit.\" Steps: m 1 mm, cm 0.1 cm, mm whole, in 0.01 in with \" and no space, ft inches to 0.001 (3'-0\", 0'-6.5\"). answer 47: \"Math.round rounds halves towards +∞ … 1.2345 m shows 1.235 m; 0.0015 m in cm shows 0.2 cm; a whole cm value shows 60 cm.\" answer 81(b): \"The outline's width is never read.\" answer 81(b): \"Whole ellipse, not a circle: area πab. Perimeter is Ramanujan's second approximation.\" format-reference §11.5: \"ellipse (\\\"Circle\\\"): an ellipse with semi-axes width/2 and length/2.\""
+  },
+  {
+    "id": "28-ellipse-whole-area",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "ellipse",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 2,
+      "length": 1,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0,
+        "angleStart": 0,
+        "angleEnd": 360,
+        "outlinePosition": "inside"
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "1.57 m²",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\" answer 81(b): \"Whole ellipse, not a circle: area πab. Perimeter is Ramanujan's second approximation.\" format-reference §11.5: \"ellipse (\\\"Circle\\\"): an ellipse with semi-axes width/2 and length/2.\""
+  },
+  {
+    "id": "29-ellipse-whole-perimeter-ramanujan",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "ellipse",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 2,
+      "length": 1,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0,
+        "angleStart": 0,
+        "angleEnd": 360,
+        "outlinePosition": "inside"
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "4.844 m",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"{p} is an ordinary length in the drawing's unit.\" answer 41: \"Values are rounded with Math.round to a fixed step, then printed as a JS number, so there are never trailing zeros. Metric puts one space before the unit.\" Steps: m 1 mm, cm 0.1 cm, mm whole, in 0.01 in with \" and no space, ft inches to 0.001 (3'-0\", 0'-6.5\"). answer 47: \"Math.round rounds halves towards +∞ … 1.2345 m shows 1.235 m; 0.0015 m in cm shows 0.2 cm; a whole cm value shows 60 cm.\" answer 81(b): \"The outline's width is never read.\" answer 81(b): \"Whole ellipse, not a circle: area πab. Perimeter is Ramanujan's second approximation.\" format-reference §11.5: \"ellipse (\\\"Circle\\\"): an ellipse with semi-axes width/2 and length/2.\""
+  },
+  {
+    "id": "30-ellipse-whole-filled-thin-perimeter",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "ellipse",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 3,
+      "length": 0.2,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 1,
+        "angleStart": 0,
+        "angleEnd": 360,
+        "outlinePosition": "inside"
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "6.048 m",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"{p} is an ordinary length in the drawing's unit.\" answer 41: \"Values are rounded with Math.round to a fixed step, then printed as a JS number, so there are never trailing zeros. Metric puts one space before the unit.\" Steps: m 1 mm, cm 0.1 cm, mm whole, in 0.01 in with \" and no space, ft inches to 0.001 (3'-0\", 0'-6.5\"). answer 47: \"Math.round rounds halves towards +∞ … 1.2345 m shows 1.235 m; 0.0015 m in cm shows 0.2 cm; a whole cm value shows 60 cm.\" answer 81(b): \"The outline's width is never read.\" answer 81(b): \"Whole ellipse, not a circle: area πab. Perimeter is Ramanujan's second approximation.\" format-reference §11.5: \"ellipse (\\\"Circle\\\"): an ellipse with semi-axes width/2 and length/2.\""
+  },
+  {
+    "id": "31-circle-angles-absent-area",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "ellipse",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 2,
+      "length": 2,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0,
+        "outlinePosition": "inside"
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "3.14 m²",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\" answer 81(b): \"Whole ellipse, not a circle: area πab. Perimeter is Ramanujan's second approximation.\" format-reference §11.5: \"ellipse (\\\"Circle\\\"): an ellipse with semi-axes width/2 and length/2.\""
+  },
+  {
+    "id": "32-half-circle-filled-area",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "ellipse",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 2,
+      "length": 2,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 1,
+        "angleStart": 0,
+        "angleEnd": 180,
+        "outlinePosition": "inside"
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "1.57 m²",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\" answer 81(b): \"Partial circle or ellipse: the angles are parametric (see 91). The arc length uses Simpson's rule with 1024 steps. With no fill (fillOpacity absent or 0): there is no area, so {a} prints as typed. {p} is the arc alone. With a fill: area is (ab/2)(δ − sin δ), the segment closed by a chord. {p} is the arc plus the chord.\" answer 91: \"The stored degrees become radians and go straight to the sampler, which places points at (a·cos t, b·sin t) … {a} and {p} use the same parameter (answer 81).\""
+  },
+  {
+    "id": "33-half-circle-filled-perimeter",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "ellipse",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 2,
+      "length": 2,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 1,
+        "angleStart": 0,
+        "angleEnd": 180,
+        "outlinePosition": "inside"
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "5.142 m",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"{p} is an ordinary length in the drawing's unit.\" answer 41: \"Values are rounded with Math.round to a fixed step, then printed as a JS number, so there are never trailing zeros. Metric puts one space before the unit.\" Steps: m 1 mm, cm 0.1 cm, mm whole, in 0.01 in with \" and no space, ft inches to 0.001 (3'-0\", 0'-6.5\"). answer 47: \"Math.round rounds halves towards +∞ … 1.2345 m shows 1.235 m; 0.0015 m in cm shows 0.2 cm; a whole cm value shows 60 cm.\" answer 81(b): \"The outline's width is never read.\" answer 81(b): \"Partial circle or ellipse: the angles are parametric (see 91). The arc length uses Simpson's rule with 1024 steps. With no fill (fillOpacity absent or 0): there is no area, so {a} prints as typed. {p} is the arc alone. With a fill: area is (ab/2)(δ − sin δ), the segment closed by a chord. {p} is the arc plus the chord.\" answer 91: \"The stored degrees become radians and go straight to the sampler, which places points at (a·cos t, b·sin t) … {a} and {p} use the same parameter (answer 81).\""
+  },
+  {
+    "id": "34-quarter-circle-unfilled-area",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "ellipse",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 2,
+      "length": 2,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0,
+        "angleStart": 0,
+        "angleEnd": 90,
+        "outlinePosition": "inside"
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "{a}",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(b): \"Partial circle or ellipse: the angles are parametric (see 91). The arc length uses Simpson's rule with 1024 steps. With no fill (fillOpacity absent or 0): there is no area, so {a} prints as typed. {p} is the arc alone. With a fill: area is (ab/2)(δ − sin δ), the segment closed by a chord. {p} is the arc plus the chord.\""
+  },
+  {
+    "id": "35-quarter-circle-unfilled-perimeter",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "ellipse",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 2,
+      "length": 2,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0,
+        "angleStart": 0,
+        "angleEnd": 90,
+        "outlinePosition": "inside"
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "1.571 m",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"{p} is an ordinary length in the drawing's unit.\" answer 41: \"Values are rounded with Math.round to a fixed step, then printed as a JS number, so there are never trailing zeros. Metric puts one space before the unit.\" Steps: m 1 mm, cm 0.1 cm, mm whole, in 0.01 in with \" and no space, ft inches to 0.001 (3'-0\", 0'-6.5\"). answer 47: \"Math.round rounds halves towards +∞ … 1.2345 m shows 1.235 m; 0.0015 m in cm shows 0.2 cm; a whole cm value shows 60 cm.\" answer 81(b): \"The outline's width is never read.\" answer 81(b): \"Partial circle or ellipse: the angles are parametric (see 91). The arc length uses Simpson's rule with 1024 steps. With no fill (fillOpacity absent or 0): there is no area, so {a} prints as typed. {p} is the arc alone. With a fill: area is (ab/2)(δ − sin δ), the segment closed by a chord. {p} is the arc plus the chord.\""
+  },
+  {
+    "id": "36-quarter-circle-fill-absent-area",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "ellipse",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 2,
+      "length": 2,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "angleStart": 0,
+        "angleEnd": 90
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "{a}",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(b): \"Partial circle or ellipse: the angles are parametric (see 91). The arc length uses Simpson's rule with 1024 steps. With no fill (fillOpacity absent or 0): there is no area, so {a} prints as typed. {p} is the arc alone. With a fill: area is (ab/2)(δ − sin δ), the segment closed by a chord. {p} is the arc plus the chord.\""
+  },
+  {
+    "id": "37-quarter-circle-filled-area",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "ellipse",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 2,
+      "length": 2,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 1,
+        "angleStart": 0,
+        "angleEnd": 90,
+        "outlinePosition": "inside"
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "0.29 m²",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\" answer 81(b): \"Partial circle or ellipse: the angles are parametric (see 91). The arc length uses Simpson's rule with 1024 steps. With no fill (fillOpacity absent or 0): there is no area, so {a} prints as typed. {p} is the arc alone. With a fill: area is (ab/2)(δ − sin δ), the segment closed by a chord. {p} is the arc plus the chord.\""
+  },
+  {
+    "id": "38-quarter-circle-filled-perimeter",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "ellipse",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 2,
+      "length": 2,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 1,
+        "angleStart": 0,
+        "angleEnd": 90,
+        "outlinePosition": "inside"
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "2.985 m",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"{p} is an ordinary length in the drawing's unit.\" answer 41: \"Values are rounded with Math.round to a fixed step, then printed as a JS number, so there are never trailing zeros. Metric puts one space before the unit.\" Steps: m 1 mm, cm 0.1 cm, mm whole, in 0.01 in with \" and no space, ft inches to 0.001 (3'-0\", 0'-6.5\"). answer 47: \"Math.round rounds halves towards +∞ … 1.2345 m shows 1.235 m; 0.0015 m in cm shows 0.2 cm; a whole cm value shows 60 cm.\" answer 81(b): \"The outline's width is never read.\" answer 81(b): \"Partial circle or ellipse: the angles are parametric (see 91). The arc length uses Simpson's rule with 1024 steps. With no fill (fillOpacity absent or 0): there is no area, so {a} prints as typed. {p} is the arc alone. With a fill: area is (ab/2)(δ − sin δ), the segment closed by a chord. {p} is the arc plus the chord.\""
+  },
+  {
+    "id": "39-quarter-ellipse-filled-area",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "ellipse",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 4,
+      "length": 2,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 1,
+        "angleStart": 0,
+        "angleEnd": 90,
+        "outlinePosition": "inside"
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "0.57 m²",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\" answer 81(b): \"Partial circle or ellipse: the angles are parametric (see 91). The arc length uses Simpson's rule with 1024 steps. With no fill (fillOpacity absent or 0): there is no area, so {a} prints as typed. {p} is the arc alone. With a fill: area is (ab/2)(δ − sin δ), the segment closed by a chord. {p} is the arc plus the chord.\" answer 91: \"The stored degrees become radians and go straight to the sampler, which places points at (a·cos t, b·sin t) … {a} and {p} use the same parameter (answer 81).\""
+  },
+  {
+    "id": "40-quarter-ellipse-filled-perimeter",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "ellipse",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 4,
+      "length": 2,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 1,
+        "angleStart": 0,
+        "angleEnd": 90,
+        "outlinePosition": "inside"
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "4.658 m",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"{p} is an ordinary length in the drawing's unit.\" answer 41: \"Values are rounded with Math.round to a fixed step, then printed as a JS number, so there are never trailing zeros. Metric puts one space before the unit.\" Steps: m 1 mm, cm 0.1 cm, mm whole, in 0.01 in with \" and no space, ft inches to 0.001 (3'-0\", 0'-6.5\"). answer 47: \"Math.round rounds halves towards +∞ … 1.2345 m shows 1.235 m; 0.0015 m in cm shows 0.2 cm; a whole cm value shows 60 cm.\" answer 81(b): \"The outline's width is never read.\" answer 81(b): \"Partial circle or ellipse: the angles are parametric (see 91). The arc length uses Simpson's rule with 1024 steps. With no fill (fillOpacity absent or 0): there is no area, so {a} prints as typed. {p} is the arc alone. With a fill: area is (ab/2)(δ − sin δ), the segment closed by a chord. {p} is the arc plus the chord.\" answer 91: \"The stored degrees become radians and go straight to the sampler, which places points at (a·cos t, b·sin t) … {a} and {p} use the same parameter (answer 81).\""
+  },
+  {
+    "id": "41-ellipse-45-to-135-parametric-perimeter",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "ellipse",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 4,
+      "length": 2,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 1,
+        "angleStart": 45,
+        "angleEnd": 135,
+        "outlinePosition": "inside"
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "5.741 m",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"{p} is an ordinary length in the drawing's unit.\" answer 41: \"Values are rounded with Math.round to a fixed step, then printed as a JS number, so there are never trailing zeros. Metric puts one space before the unit.\" Steps: m 1 mm, cm 0.1 cm, mm whole, in 0.01 in with \" and no space, ft inches to 0.001 (3'-0\", 0'-6.5\"). answer 47: \"Math.round rounds halves towards +∞ … 1.2345 m shows 1.235 m; 0.0015 m in cm shows 0.2 cm; a whole cm value shows 60 cm.\" answer 81(b): \"The outline's width is never read.\" answer 81(b): \"Partial circle or ellipse: the angles are parametric (see 91). The arc length uses Simpson's rule with 1024 steps. With no fill (fillOpacity absent or 0): there is no area, so {a} prints as typed. {p} is the arc alone. With a fill: area is (ab/2)(δ − sin δ), the segment closed by a chord. {p} is the arc plus the chord.\" answer 91: \"The stored degrees become radians and go straight to the sampler, which places points at (a·cos t, b·sin t) … {a} and {p} use the same parameter (answer 81).\""
+  },
+  {
+    "id": "42-ellipse-45-to-135-unfilled-perimeter",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "ellipse",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 4,
+      "length": 2,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0,
+        "angleStart": 45,
+        "angleEnd": 135,
+        "outlinePosition": "inside"
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "2.913 m",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"{p} is an ordinary length in the drawing's unit.\" answer 41: \"Values are rounded with Math.round to a fixed step, then printed as a JS number, so there are never trailing zeros. Metric puts one space before the unit.\" Steps: m 1 mm, cm 0.1 cm, mm whole, in 0.01 in with \" and no space, ft inches to 0.001 (3'-0\", 0'-6.5\"). answer 47: \"Math.round rounds halves towards +∞ … 1.2345 m shows 1.235 m; 0.0015 m in cm shows 0.2 cm; a whole cm value shows 60 cm.\" answer 81(b): \"The outline's width is never read.\" answer 81(b): \"Partial circle or ellipse: the angles are parametric (see 91). The arc length uses Simpson's rule with 1024 steps. With no fill (fillOpacity absent or 0): there is no area, so {a} prints as typed. {p} is the arc alone. With a fill: area is (ab/2)(δ − sin δ), the segment closed by a chord. {p} is the arc plus the chord.\" answer 91: \"The stored degrees become radians and go straight to the sampler, which places points at (a·cos t, b·sin t) … {a} and {p} use the same parameter (answer 81).\""
+  },
+  {
+    "id": "43-circle-270-filled-area",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "ellipse",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 1,
+      "length": 1,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 1,
+        "angleStart": 0,
+        "angleEnd": 270,
+        "outlinePosition": "inside"
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "0.71 m²",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\" answer 81(b): \"Partial circle or ellipse: the angles are parametric (see 91). The arc length uses Simpson's rule with 1024 steps. With no fill (fillOpacity absent or 0): there is no area, so {a} prints as typed. {p} is the arc alone. With a fill: area is (ab/2)(δ − sin δ), the segment closed by a chord. {p} is the arc plus the chord.\""
+  },
+  {
+    "id": "44-partial-start-equals-end-filled",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "ellipse",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 2,
+      "length": 2,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 1,
+        "angleStart": 90,
+        "angleEnd": 90,
+        "outlinePosition": "inside"
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a} {p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "{a} {p}",
+    "source": "answer 81(b): \"angleStart === angleEnd: both tokens print as typed.\""
+  },
+  {
+    "id": "45-partial-start-equals-end-unfilled",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "ellipse",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 2,
+      "length": 2,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0,
+        "angleStart": 0,
+        "angleEnd": 0,
+        "outlinePosition": "inside"
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "Area {a}, edge {p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "Area {a}, edge {p}",
+    "source": "answer 81(b): \"angleStart === angleEnd: both tokens print as typed.\""
+  },
+  {
+    "id": "46-partial-negative-sweep-filled-area",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "ellipse",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 2,
+      "length": 2,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 1,
+        "angleStart": 0,
+        "angleEnd": -90,
+        "outlinePosition": "inside"
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": null,
+    "source": "answer 81(b): \"Partial circle or ellipse: the angles are parametric (see 91). The arc length uses Simpson's rule with 1024 steps. With no fill (fillOpacity absent or 0): there is no area, so {a} prints as typed. {p} is the arc alone. With a fill: area is (ab/2)(δ − sin δ), the segment closed by a chord. {p} is the arc plus the chord.\" format-reference §11.5: \"a negative sweep runs clockwise.\"",
+    "unsettled": "negative sweep: answer 81 gives (ab/2)(δ − sin δ) and an arc length by Simpson, but not the sign of δ, nor whether the area or length is made positive."
+  },
+  {
+    "id": "47-partial-negative-sweep-unfilled-perimeter",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "ellipse",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 2,
+      "length": 2,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0,
+        "angleStart": 0,
+        "angleEnd": -90,
+        "outlinePosition": "inside"
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": null,
+    "source": "answer 81(b): \"Partial circle or ellipse: the angles are parametric (see 91). The arc length uses Simpson's rule with 1024 steps. With no fill (fillOpacity absent or 0): there is no area, so {a} prints as typed. {p} is the arc alone. With a fill: area is (ab/2)(δ − sin δ), the segment closed by a chord. {p} is the arc plus the chord.\" format-reference §11.5: \"a negative sweep runs clockwise.\"",
+    "unsettled": "negative sweep: answer 81 gives (ab/2)(δ − sin δ) and an arc length by Simpson, but not the sign of δ, nor whether the area or length is made positive."
+  },
+  {
+    "id": "48-sweep-90-to-450-unfilled-area",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "ellipse",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 2,
+      "length": 2,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0,
+        "angleStart": 90,
+        "angleEnd": 450,
+        "outlinePosition": "inside"
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": null,
+    "source": "answer 81(b): \"Partial circle or ellipse: the angles are parametric (see 91). The arc length uses Simpson's rule with 1024 steps. With no fill (fillOpacity absent or 0): there is no area, so {a} prints as typed. {p} is the arc alone. With a fill: area is (ab/2)(δ − sin δ), the segment closed by a chord. {p} is the arc plus the chord.\" format-reference §11.5: \"The sweep is angleEnd − angleStart, clamped to ±360.\"",
+    "unsettled": "sweep of 360° or more other than 0 → 360: the sources do not say whether such a shape is \"whole\" (πab, Ramanujan) or \"partial\" (no area when unfilled; Simpson arc), nor whether the ±360 clamp of §11.5 applies to the tokens."
+  },
+  {
+    "id": "49-trapezoid-default-area",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "trapezoid",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 1,
+      "length": 0.433,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0,
+        "form": "trapezoid",
+        "topWidth": 0.5,
+        "topOffset": 0,
+        "symmetric": true
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "0.32 m²",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\" format-reference §11.5: \"width is the base, at the bottom (local −y). length is the height. topWidth is the top edge's length. topOffset is the middle of the top minus the middle of the base … symmetric forces topOffset to 0. On read, a triangle's top is 0 and a parallelogram's top equals its base, whatever is stored.\""
+  },
+  {
+    "id": "50-trapezoid-default-perimeter",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "trapezoid",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 1,
+      "length": 0.433,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0,
+        "form": "trapezoid",
+        "topWidth": 0.5,
+        "topOffset": 0,
+        "symmetric": true
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "2.5 m",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"{p} is an ordinary length in the drawing's unit.\" answer 41: \"Values are rounded with Math.round to a fixed step, then printed as a JS number, so there are never trailing zeros. Metric puts one space before the unit.\" Steps: m 1 mm, cm 0.1 cm, mm whole, in 0.01 in with \" and no space, ft inches to 0.001 (3'-0\", 0'-6.5\"). answer 47: \"Math.round rounds halves towards +∞ … 1.2345 m shows 1.235 m; 0.0015 m in cm shows 0.2 cm; a whole cm value shows 60 cm.\" answer 81(b): \"The outline's width is never read.\" format-reference §11.5: \"width is the base, at the bottom (local −y). length is the height. topWidth is the top edge's length. topOffset is the middle of the top minus the middle of the base … symmetric forces topOffset to 0. On read, a triangle's top is 0 and a parallelogram's top equals its base, whatever is stored.\""
+  },
+  {
+    "id": "51-triangle-stored-top-ignored-area",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "trapezoid",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 1,
+      "length": 0.866,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0,
+        "form": "triangle",
+        "topWidth": 0.5,
+        "topOffset": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "0.43 m²",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\" format-reference §11.5: \"width is the base, at the bottom (local −y). length is the height. topWidth is the top edge's length. topOffset is the middle of the top minus the middle of the base … symmetric forces topOffset to 0. On read, a triangle's top is 0 and a parallelogram's top equals its base, whatever is stored.\""
+  },
+  {
+    "id": "52-triangle-perimeter",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "trapezoid",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 1,
+      "length": 0.866,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0,
+        "form": "triangle",
+        "topWidth": 0,
+        "topOffset": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "3 m",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"{p} is an ordinary length in the drawing's unit.\" answer 41: \"Values are rounded with Math.round to a fixed step, then printed as a JS number, so there are never trailing zeros. Metric puts one space before the unit.\" Steps: m 1 mm, cm 0.1 cm, mm whole, in 0.01 in with \" and no space, ft inches to 0.001 (3'-0\", 0'-6.5\"). answer 47: \"Math.round rounds halves towards +∞ … 1.2345 m shows 1.235 m; 0.0015 m in cm shows 0.2 cm; a whole cm value shows 60 cm.\" answer 81(b): \"The outline's width is never read.\" format-reference §11.5: \"width is the base, at the bottom (local −y). length is the height. topWidth is the top edge's length. topOffset is the middle of the top minus the middle of the base … symmetric forces topOffset to 0. On read, a triangle's top is 0 and a parallelogram's top equals its base, whatever is stored.\""
+  },
+  {
+    "id": "53-parallelogram-stored-top-ignored-area",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "trapezoid",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 1,
+      "length": 0.866,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0,
+        "form": "parallelogram",
+        "topWidth": 0.3,
+        "topOffset": 0.5
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "0.87 m²",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\" format-reference §11.5: \"width is the base, at the bottom (local −y). length is the height. topWidth is the top edge's length. topOffset is the middle of the top minus the middle of the base … symmetric forces topOffset to 0. On read, a triangle's top is 0 and a parallelogram's top equals its base, whatever is stored.\""
+  },
+  {
+    "id": "54-parallelogram-perimeter",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "trapezoid",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 1,
+      "length": 0.866,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0,
+        "form": "parallelogram",
+        "topWidth": 1,
+        "topOffset": 0.5
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "4 m",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"{p} is an ordinary length in the drawing's unit.\" answer 41: \"Values are rounded with Math.round to a fixed step, then printed as a JS number, so there are never trailing zeros. Metric puts one space before the unit.\" Steps: m 1 mm, cm 0.1 cm, mm whole, in 0.01 in with \" and no space, ft inches to 0.001 (3'-0\", 0'-6.5\"). answer 47: \"Math.round rounds halves towards +∞ … 1.2345 m shows 1.235 m; 0.0015 m in cm shows 0.2 cm; a whole cm value shows 60 cm.\" answer 81(b): \"The outline's width is never read.\" format-reference §11.5: \"width is the base, at the bottom (local −y). length is the height. topWidth is the top edge's length. topOffset is the middle of the top minus the middle of the base … symmetric forces topOffset to 0. On read, a triangle's top is 0 and a parallelogram's top equals its base, whatever is stored.\""
+  },
+  {
+    "id": "55-trapezoid-offset-area",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "trapezoid",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 2,
+      "length": 1,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0,
+        "form": "trapezoid",
+        "topWidth": 1,
+        "topOffset": 0.5,
+        "symmetric": false
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "1.50 m²",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\" format-reference §11.5: \"width is the base, at the bottom (local −y). length is the height. topWidth is the top edge's length. topOffset is the middle of the top minus the middle of the base … symmetric forces topOffset to 0. On read, a triangle's top is 0 and a parallelogram's top equals its base, whatever is stored.\""
+  },
+  {
+    "id": "56-trapezoid-offset-perimeter",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "trapezoid",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 2,
+      "length": 1,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0,
+        "form": "trapezoid",
+        "topWidth": 1,
+        "topOffset": 0.5,
+        "symmetric": false
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "5.414 m",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"{p} is an ordinary length in the drawing's unit.\" answer 41: \"Values are rounded with Math.round to a fixed step, then printed as a JS number, so there are never trailing zeros. Metric puts one space before the unit.\" Steps: m 1 mm, cm 0.1 cm, mm whole, in 0.01 in with \" and no space, ft inches to 0.001 (3'-0\", 0'-6.5\"). answer 47: \"Math.round rounds halves towards +∞ … 1.2345 m shows 1.235 m; 0.0015 m in cm shows 0.2 cm; a whole cm value shows 60 cm.\" answer 81(b): \"The outline's width is never read.\" format-reference §11.5: \"width is the base, at the bottom (local −y). length is the height. topWidth is the top edge's length. topOffset is the middle of the top minus the middle of the base … symmetric forces topOffset to 0. On read, a triangle's top is 0 and a parallelogram's top equals its base, whatever is stored.\""
+  },
+  {
+    "id": "57-trapezoid-symmetric-forces-offset-0",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "trapezoid",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 2,
+      "length": 1,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0,
+        "form": "trapezoid",
+        "topWidth": 1,
+        "topOffset": 0.5,
+        "symmetric": true
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "5.236 m",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"{p} is an ordinary length in the drawing's unit.\" answer 41: \"Values are rounded with Math.round to a fixed step, then printed as a JS number, so there are never trailing zeros. Metric puts one space before the unit.\" Steps: m 1 mm, cm 0.1 cm, mm whole, in 0.01 in with \" and no space, ft inches to 0.001 (3'-0\", 0'-6.5\"). answer 47: \"Math.round rounds halves towards +∞ … 1.2345 m shows 1.235 m; 0.0015 m in cm shows 0.2 cm; a whole cm value shows 60 cm.\" answer 81(b): \"The outline's width is never read.\" format-reference §11.5: \"width is the base, at the bottom (local −y). length is the height. topWidth is the top edge's length. topOffset is the middle of the top minus the middle of the base … symmetric forces topOffset to 0. On read, a triangle's top is 0 and a parallelogram's top equals its base, whatever is stored.\""
+  },
+  {
+    "id": "58-area-mm2-tiny",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 0.001,
+      "length": 0.001,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "1.00 mm²",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\""
+  },
+  {
+    "id": "59-area-mm2-below-cm2",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 0.002,
+      "length": 0.004,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "8.00 mm²",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\""
+  },
+  {
+    "id": "60-area-at-mm2-cm2-boundary",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 0.001,
+      "length": 0.01,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "0.10 cm²",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\""
+  },
+  {
+    "id": "61-area-cm2-just-above",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 0.003,
+      "length": 0.004,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "0.12 cm²",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\""
+  },
+  {
+    "id": "62-area-cm2-editor-minimum",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 0.01,
+      "length": 0.01,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "1.00 cm²",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\""
+  },
+  {
+    "id": "63-area-cm2-below-m2",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 0.3,
+      "length": 0.3,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "900 cm²",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\""
+  },
+  {
+    "id": "64-area-cm2-rounds-to-1000",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 0.09999,
+      "length": 1,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "1000 cm²",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\""
+  },
+  {
+    "id": "65-area-m2-at-0.1",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 0.1,
+      "length": 1,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "0.10 m²",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\""
+  },
+  {
+    "id": "66-area-m2-below-km2",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 1000,
+      "length": 99.99,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "99990 m²",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\""
+  },
+  {
+    "id": "67-area-at-m2-km2-boundary",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 1000,
+      "length": 100,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": null,
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\"",
+    "unsettled": "the stated rule gives different text under different plausible implementations (order of operations, unit-factor form, feet/inch split): \"0.10 km²\" vs \"100000 m²\"."
+  },
+  {
+    "id": "68-area-km2-just-above",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 1000,
+      "length": 101,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "0.10 km²",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\""
+  },
+  {
+    "id": "69-area-km2-largest-canvas",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 5000,
+      "length": 5000,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "25.0 km²",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\""
+  },
+  {
+    "id": "70-zero-width-oblong",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 0,
+      "length": 1,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a} {p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "0.00 mm² 2 m",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\" format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"{p} is an ordinary length in the drawing's unit.\" answer 41: \"Values are rounded with Math.round to a fixed step, then printed as a JS number, so there are never trailing zeros. Metric puts one space before the unit.\" Steps: m 1 mm, cm 0.1 cm, mm whole, in 0.01 in with \" and no space, ft inches to 0.001 (3'-0\", 0'-6.5\"). answer 47: \"Math.round rounds halves towards +∞ … 1.2345 m shows 1.235 m; 0.0015 m in cm shows 0.2 cm; a whole cm value shows 60 cm.\" answer 81(b): \"The outline's width is never read.\""
+  },
+  {
+    "id": "71-cm-perimeter",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 0.3,
+      "length": 0.3,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "cm",
+      "legacyText": false
+    },
+    "expected": "120 cm",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"{p} is an ordinary length in the drawing's unit.\" answer 41: \"Values are rounded with Math.round to a fixed step, then printed as a JS number, so there are never trailing zeros. Metric puts one space before the unit.\" Steps: m 1 mm, cm 0.1 cm, mm whole, in 0.01 in with \" and no space, ft inches to 0.001 (3'-0\", 0'-6.5\"). answer 47: \"Math.round rounds halves towards +∞ … 1.2345 m shows 1.235 m; 0.0015 m in cm shows 0.2 cm; a whole cm value shows 60 cm.\" answer 81(b): \"The outline's width is never read.\" format-reference §2: units is \"the units that placeholder tokens print in\"; absent = \"m\"."
+  },
+  {
+    "id": "72-cm-perimeter-rounds-half-up",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 0.00025,
+      "length": 0.0005,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "cm",
+      "legacyText": false
+    },
+    "expected": "0.2 cm",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"{p} is an ordinary length in the drawing's unit.\" answer 41: \"Values are rounded with Math.round to a fixed step, then printed as a JS number, so there are never trailing zeros. Metric puts one space before the unit.\" Steps: m 1 mm, cm 0.1 cm, mm whole, in 0.01 in with \" and no space, ft inches to 0.001 (3'-0\", 0'-6.5\"). answer 47: \"Math.round rounds halves towards +∞ … 1.2345 m shows 1.235 m; 0.0015 m in cm shows 0.2 cm; a whole cm value shows 60 cm.\" answer 81(b): \"The outline's width is never read.\" format-reference §2: units is \"the units that placeholder tokens print in\"; absent = \"m\"."
+  },
+  {
+    "id": "73-cm-area-unit-chosen-by-size",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 1,
+      "length": 1,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "cm",
+      "legacyText": false
+    },
+    "expected": "1.00 m²",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\" format-reference §2: units is \"the units that placeholder tokens print in\"; absent = \"m\"."
+  },
+  {
+    "id": "74-mm-perimeter",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 0.6,
+      "length": 0.6,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "mm",
+      "legacyText": false
+    },
+    "expected": "2400 mm",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"{p} is an ordinary length in the drawing's unit.\" answer 41: \"Values are rounded with Math.round to a fixed step, then printed as a JS number, so there are never trailing zeros. Metric puts one space before the unit.\" Steps: m 1 mm, cm 0.1 cm, mm whole, in 0.01 in with \" and no space, ft inches to 0.001 (3'-0\", 0'-6.5\"). answer 47: \"Math.round rounds halves towards +∞ … 1.2345 m shows 1.235 m; 0.0015 m in cm shows 0.2 cm; a whole cm value shows 60 cm.\" answer 81(b): \"The outline's width is never read.\" format-reference §2: units is \"the units that placeholder tokens print in\"; absent = \"m\"."
+  },
+  {
+    "id": "75-mm-area",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 0.6,
+      "length": 0.6,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "mm",
+      "legacyText": false
+    },
+    "expected": "0.36 m²",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\" format-reference §2: units is \"the units that placeholder tokens print in\"; absent = \"m\"."
+  },
+  {
+    "id": "76-units-absent-reads-as-m",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 1,
+      "length": 1,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "legacyText": false
+    },
+    "expected": "4 m",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"{p} is an ordinary length in the drawing's unit.\" answer 41: \"Values are rounded with Math.round to a fixed step, then printed as a JS number, so there are never trailing zeros. Metric puts one space before the unit.\" Steps: m 1 mm, cm 0.1 cm, mm whole, in 0.01 in with \" and no space, ft inches to 0.001 (3'-0\", 0'-6.5\"). answer 47: \"Math.round rounds halves towards +∞ … 1.2345 m shows 1.235 m; 0.0015 m in cm shows 0.2 cm; a whole cm value shows 60 cm.\" answer 81(b): \"The outline's width is never read.\" format-reference §2: units is \"the units that placeholder tokens print in\"; absent = \"m\"."
+  },
+  {
+    "id": "77-in-perimeter",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 0.9144,
+      "length": 0.9144,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "in",
+      "legacyText": false
+    },
+    "expected": "144\"",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"{p} is an ordinary length in the drawing's unit.\" answer 41: \"Values are rounded with Math.round to a fixed step, then printed as a JS number, so there are never trailing zeros. Metric puts one space before the unit.\" Steps: m 1 mm, cm 0.1 cm, mm whole, in 0.01 in with \" and no space, ft inches to 0.001 (3'-0\", 0'-6.5\"). answer 47: \"Math.round rounds halves towards +∞ … 1.2345 m shows 1.235 m; 0.0015 m in cm shows 0.2 cm; a whole cm value shows 60 cm.\" answer 81(b): \"The outline's width is never read.\" format-reference §2: units is \"the units that placeholder tokens print in\"; absent = \"m\"."
+  },
+  {
+    "id": "78-in-perimeter-rounds-down",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 0.25,
+      "length": 0.25,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "in",
+      "legacyText": false
+    },
+    "expected": "39.37\"",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"{p} is an ordinary length in the drawing's unit.\" answer 41: \"Values are rounded with Math.round to a fixed step, then printed as a JS number, so there are never trailing zeros. Metric puts one space before the unit.\" Steps: m 1 mm, cm 0.1 cm, mm whole, in 0.01 in with \" and no space, ft inches to 0.001 (3'-0\", 0'-6.5\"). answer 47: \"Math.round rounds halves towards +∞ … 1.2345 m shows 1.235 m; 0.0015 m in cm shows 0.2 cm; a whole cm value shows 60 cm.\" answer 81(b): \"The outline's width is never read.\" format-reference §2: units is \"the units that placeholder tokens print in\"; absent = \"m\"."
+  },
+  {
+    "id": "79-in-perimeter-rounds-up",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 0.1,
+      "length": 0.1,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "in",
+      "legacyText": false
+    },
+    "expected": "15.75\"",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"{p} is an ordinary length in the drawing's unit.\" answer 41: \"Values are rounded with Math.round to a fixed step, then printed as a JS number, so there are never trailing zeros. Metric puts one space before the unit.\" Steps: m 1 mm, cm 0.1 cm, mm whole, in 0.01 in with \" and no space, ft inches to 0.001 (3'-0\", 0'-6.5\"). answer 47: \"Math.round rounds halves towards +∞ … 1.2345 m shows 1.235 m; 0.0015 m in cm shows 0.2 cm; a whole cm value shows 60 cm.\" answer 81(b): \"The outline's width is never read.\" format-reference §2: units is \"the units that placeholder tokens print in\"; absent = \"m\"."
+  },
+  {
+    "id": "80-in-perimeter-circle",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "ellipse",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 0.3048,
+      "length": 0.3048,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0,
+        "angleStart": 0,
+        "angleEnd": 360,
+        "outlinePosition": "inside"
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "in",
+      "legacyText": false
+    },
+    "expected": "37.7\"",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"{p} is an ordinary length in the drawing's unit.\" answer 41: \"Values are rounded with Math.round to a fixed step, then printed as a JS number, so there are never trailing zeros. Metric puts one space before the unit.\" Steps: m 1 mm, cm 0.1 cm, mm whole, in 0.01 in with \" and no space, ft inches to 0.001 (3'-0\", 0'-6.5\"). answer 47: \"Math.round rounds halves towards +∞ … 1.2345 m shows 1.235 m; 0.0015 m in cm shows 0.2 cm; a whole cm value shows 60 cm.\" answer 81(b): \"The outline's width is never read.\" format-reference §2: units is \"the units that placeholder tokens print in\"; absent = \"m\". answer 81(b): \"Whole ellipse, not a circle: area πab. Perimeter is Ramanujan's second approximation.\" format-reference §11.5: \"ellipse (\\\"Circle\\\"): an ellipse with semi-axes width/2 and length/2.\""
+  },
+  {
+    "id": "81-ft-perimeter-whole-feet",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 0.3048,
+      "length": 0.3048,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "ft",
+      "legacyText": false
+    },
+    "expected": "4'-0\"",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"{p} is an ordinary length in the drawing's unit.\" answer 41: \"Values are rounded with Math.round to a fixed step, then printed as a JS number, so there are never trailing zeros. Metric puts one space before the unit.\" Steps: m 1 mm, cm 0.1 cm, mm whole, in 0.01 in with \" and no space, ft inches to 0.001 (3'-0\", 0'-6.5\"). answer 47: \"Math.round rounds halves towards +∞ … 1.2345 m shows 1.235 m; 0.0015 m in cm shows 0.2 cm; a whole cm value shows 60 cm.\" answer 81(b): \"The outline's width is never read.\" format-reference §2: units is \"the units that placeholder tokens print in\"; absent = \"m\"."
+  },
+  {
+    "id": "82-ft-perimeter-feet-and-inches",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 0.9144,
+      "length": 0.0127,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "ft",
+      "legacyText": false
+    },
+    "expected": "6'-1\"",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"{p} is an ordinary length in the drawing's unit.\" answer 41: \"Values are rounded with Math.round to a fixed step, then printed as a JS number, so there are never trailing zeros. Metric puts one space before the unit.\" Steps: m 1 mm, cm 0.1 cm, mm whole, in 0.01 in with \" and no space, ft inches to 0.001 (3'-0\", 0'-6.5\"). answer 47: \"Math.round rounds halves towards +∞ … 1.2345 m shows 1.235 m; 0.0015 m in cm shows 0.2 cm; a whole cm value shows 60 cm.\" answer 81(b): \"The outline's width is never read.\" format-reference §2: units is \"the units that placeholder tokens print in\"; absent = \"m\"."
+  },
+  {
+    "id": "83-ft-perimeter-under-a-foot",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 0.0254,
+      "length": 0.1016,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "ft",
+      "legacyText": false
+    },
+    "expected": "0'-10\"",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"{p} is an ordinary length in the drawing's unit.\" answer 41: \"Values are rounded with Math.round to a fixed step, then printed as a JS number, so there are never trailing zeros. Metric puts one space before the unit.\" Steps: m 1 mm, cm 0.1 cm, mm whole, in 0.01 in with \" and no space, ft inches to 0.001 (3'-0\", 0'-6.5\"). answer 47: \"Math.round rounds halves towards +∞ … 1.2345 m shows 1.235 m; 0.0015 m in cm shows 0.2 cm; a whole cm value shows 60 cm.\" answer 81(b): \"The outline's width is never read.\" format-reference §2: units is \"the units that placeholder tokens print in\"; absent = \"m\"."
+  },
+  {
+    "id": "84-ft-perimeter-circle",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "ellipse",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 1,
+      "length": 1,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0,
+        "angleStart": 0,
+        "angleEnd": 360,
+        "outlinePosition": "inside"
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "ft",
+      "legacyText": false
+    },
+    "expected": "10'-3.685\"",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"{p} is an ordinary length in the drawing's unit.\" answer 41: \"Values are rounded with Math.round to a fixed step, then printed as a JS number, so there are never trailing zeros. Metric puts one space before the unit.\" Steps: m 1 mm, cm 0.1 cm, mm whole, in 0.01 in with \" and no space, ft inches to 0.001 (3'-0\", 0'-6.5\"). answer 47: \"Math.round rounds halves towards +∞ … 1.2345 m shows 1.235 m; 0.0015 m in cm shows 0.2 cm; a whole cm value shows 60 cm.\" answer 81(b): \"The outline's width is never read.\" format-reference §2: units is \"the units that placeholder tokens print in\"; absent = \"m\". answer 81(b): \"Whole ellipse, not a circle: area πab. Perimeter is Ramanujan's second approximation.\" format-reference §11.5: \"ellipse (\\\"Circle\\\"): an ellipse with semi-axes width/2 and length/2.\""
+  },
+  {
+    "id": "85-in-area-in2",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 0.1524,
+      "length": 0.1524,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "in",
+      "legacyText": false
+    },
+    "expected": null,
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\"",
+    "unsettled": "imperial area: the number is 36.0 in², but the sources give the spacing between number and unit only for metric (\"Metric puts one space before the unit\", answer 41); whether SimpleDraw prints \"36.0 in²\" or \"36.0in²\" is not stated."
+  },
+  {
+    "id": "86-ft-area-ft2",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 0.9144,
+      "length": 0.9144,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "ft",
+      "legacyText": false
+    },
+    "expected": null,
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\"",
+    "unsettled": "imperial area: the number is 9.00 ft², but the sources give the spacing between number and unit only for metric (\"Metric puts one space before the unit\", answer 41); whether SimpleDraw prints \"9.00 ft²\" or \"9.00ft²\" is not stated."
+  },
+  {
+    "id": "87-in-area-just-below-ft2",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 0.3,
+      "length": 0.3,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "in",
+      "legacyText": false
+    },
+    "expected": null,
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\"",
+    "unsettled": "imperial area: the number is 140 in², but the sources give the spacing between number and unit only for metric (\"Metric puts one space before the unit\", answer 41); whether SimpleDraw prints \"140 in²\" or \"140in²\" is not stated."
+  },
+  {
+    "id": "88-ft-area-just-above-ft2",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 0.31,
+      "length": 0.31,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "ft",
+      "legacyText": false
+    },
+    "expected": null,
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\"",
+    "unsettled": "imperial area: the number is 1.03 ft², but the sources give the spacing between number and unit only for metric (\"Metric puts one space before the unit\", answer 41); whether SimpleDraw prints \"1.03 ft²\" or \"1.03ft²\" is not stated."
+  },
+  {
+    "id": "89-ft-area-just-below-mi2",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 1600,
+      "length": 1600,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "ft",
+      "legacyText": false
+    },
+    "expected": null,
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\"",
+    "unsettled": "imperial area: the number is 27555611 ft², but the sources give the spacing between number and unit only for metric (\"Metric puts one space before the unit\", answer 41); whether SimpleDraw prints \"27555611 ft²\" or \"27555611ft²\" is not stated."
+  },
+  {
+    "id": "90-ft-area-mi2",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 1609.344,
+      "length": 1609.344,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "ft",
+      "legacyText": false
+    },
+    "expected": null,
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\"",
+    "unsettled": "imperial area: the number is 1.00 mi², but the sources give the spacing between number and unit only for metric (\"Metric puts one space before the unit\", answer 41); whether SimpleDraw prints \"1.00 mi²\" or \"1.00mi²\" is not stated."
+  },
+  {
+    "id": "91-legacy-text-area",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 1,
+      "length": 2.5,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": true
+    },
+    "expected": "2.50 m2",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\" format-reference §13: \"legacyText writes 2 for ².\""
+  },
+  {
+    "id": "92-legacy-text-cm2",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 0.01,
+      "length": 0.01,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "cm",
+      "legacyText": true
+    },
+    "expected": "1.00 cm2",
+    "source": "format-reference §13: \"{a} area, for oblong, grid, ellipse and trapezoid only; else as typed\"; \"{p} perimeter, same types\". answer 81(a): \"The family comes from the drawing's units: in or ft is imperial, anything else metric. The unit is the largest one on the ladder for which value ÷ unit ≥ threshold. The threshold is 0.1 for metric and 1 for imperial.\" mm² below 1e-5 m²; cm² 1e-5 to <0.1 m²; m² 0.1 to <1e5 m²; km² from 1e5 m²; in² below 1 ft²; ft² 1 ft² to <1 mi²; mi² from 1 mi². answer 41: \"Areas use toFixed: 2 decimals under 10, 1 under 100, none at 100 or more. So areas do keep trailing zeros, for example 2.50 m².\" answer 81(b): \"The outline's width is never read.\" format-reference §13: \"legacyText writes 2 for ².\""
+  },
+  {
+    "id": "93-bed-area-as-typed",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "bed",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 1.4,
+      "length": 2,
+      "draft": false,
+      "itemAttributes": {}
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "{a}",
+    "source": "format-reference §13: {a}/{p} on any other item type: \"else as typed\"."
+  },
+  {
+    "id": "94-bed-perimeter-as-typed",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "bed",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 1.4,
+      "length": 2,
+      "draft": false,
+      "itemAttributes": {}
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "{p}",
+    "source": "format-reference §13: {a}/{p} on any other item type: \"else as typed\"."
+  },
+  {
+    "id": "95-no-reference-as-typed",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 1,
+      "length": 1,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a} {p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "{a} {p}",
+    "source": "format-reference §13: \"Tokens are live only when the text has a reference. Without one, the content shows exactly as typed.\""
+  }
+]

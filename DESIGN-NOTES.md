@@ -1135,8 +1135,13 @@ does: an area in the largest unit of the drawing's family in which it is at leas
 whole ellipse's perimeter by Ramanujan's second approximation, and an arc's by Simpson's
 rule in 1,024 steps; an unfilled arc has no area and its perimeter is the arc alone, a
 filled one is the segment its chord closes, and start and end the same show both as typed.
-Only an ellipse whose stored sweep is below 0 or above 360 degrees, which nobody has said,
-has the plain figure written and the text listed as other detail.
+Where nobody has said what SimpleDraw shows, the plain reading is written and the text is
+listed as other detail: any imperial area (whether a space comes before the unit), an area
+whose decimals turn on the rounding (9.996 is `10.00` read on the value, `10.0` read after
+rounding), an area within floating-point reach of 100,000 m² (m² or km²), and an ellipse
+whose stored sweep is below 0, or 360 degrees or more other than from 0 to 360. The
+drawn-text oracle does not draw these texts, and the check that compares it with the
+export names exactly which fixture texts it leaves undrawn.
 
 **Attachments.** A text with a `centerOffset` attachment to an item with a core
 form is a label attached to that item, its `params` as the offset: an OFP item's

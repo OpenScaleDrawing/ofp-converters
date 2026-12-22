@@ -87,12 +87,27 @@ const AREA_UNITS = {
 // An area as a token shows it: in the largest unit of the drawing's family (inches or
 // feet are imperial, anything else metric) in which it is at least the family's
 // threshold, with trailing zeros, fewer decimals the larger it is in that unit.
-function formatArea (metres: number, ctx: TokenContext): string {
-  const family = ctx.units === 'ft' || ctx.units === 'in' ? AREA_UNITS.imperial : AREA_UNITS.metric
+// `unsettled` where SimpleDraw's maker has not said what it shows, and this is the plain
+// reading: any imperial area (is there a space before the unit?); decimals chosen on the
+// value where the printed figure rounds up to the next step (9.996 is `10.00`, not
+// `10.0`); and an area so close to 100,000 m² that the arithmetic decides between m² and
+// km².
+function formatArea (metres: number, ctx: TokenContext): Figured {
+  const imperial = ctx.units === 'ft' || ctx.units === 'in'
+  const family = imperial ? AREA_UNITS.imperial : AREA_UNITS.metric
   const [name, size] = family.units.find(([, u]) => metres / u >= family.threshold) ?? family.units[family.units.length - 1]
   const a = metres / size
-  return `${a.toFixed(a < 10 ? 2 : a < 100 ? 1 : 0)} ${name}${ctx.legacyText ? '2' : '²'}`
+  const places = a < 10 ? 2 : a < 100 ? 1 : 0
+  const shown = a.toFixed(places)
+  const roundsUp = (places === 2 && Number(shown) >= 10) || (places === 1 && Number(shown) >= 100)
+  const nearKm = !imperial && Math.abs(metres / KM_STEP - 1) < 1e-9
+  return { text: `${shown} ${name}${ctx.legacyText ? '2' : '²'}`, unsettled: imperial || roundsUp || nearKm }
 }
+
+// Where metric areas change from m² to km².
+const KM_STEP = 1e5
+
+interface Figured { text: string, unsettled: boolean }
 
 // A whole ellipse's perimeter, by Ramanujan's second approximation.
 function ellipsePerimeter (a: number, b: number): number {
@@ -139,8 +154,9 @@ function shapeFigure (token: string, it: JsonObject): Figure | undefined {
     const [start, end] = [isNumber(at.angleStart) ? at.angleStart : 0, isNumber(at.angleEnd) ? at.angleEnd : 360]
     // Start and end the same: both tokens as typed, though the whole ellipse is drawn.
     if (start === end) return undefined
-    // A sweep outside 0 to 360 degrees: nobody has said; the plain figure is written.
-    const unsettled = end - start < 0 || end - start > 360
+    // A sweep below 0, or of 360 or more other than from 0 to 360: nobody has said; the
+    // plain figure is written, of what SimpleDraw draws.
+    const unsettled = end - start < 0 || end - start > 360 || (end - start === 360 && start !== 0)
     if (arc === undefined) return area ? { value: Math.PI * a * b, area, unsettled } : { value: ellipsePerimeter(a, b), unsettled }
     // An arc with no fill has no area, and its perimeter is the arc alone; with one, it
     // is the part of the ellipse its chord cuts off.
@@ -215,8 +231,9 @@ function shown (t: JsonObject, ctx: TokenContext): { text: string, unsettled: bo
       const m = TOKEN.exec(content.slice(i))
       const v = m === null ? undefined : tokenValue(m[1], el, ctx)
       if (m !== null && v !== undefined) {
-        out += v.area === true ? formatArea(v.value, ctx) : formatLength(v.value, ctx.units)
-        unsettled ||= v.unsettled === true
+        const area = v.area === true ? formatArea(v.value, ctx) : undefined
+        out += area !== undefined ? area.text : formatLength(v.value, ctx.units)
+        unsettled ||= v.unsettled === true || area?.unsettled === true
         i += m[0].length
         continue
       }

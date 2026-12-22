@@ -20,6 +20,8 @@ import { canonicalJson } from '../../src/util/jcs.ts'
 import { clone, isJsonObject, jsonEqual, type Json, type JsonObject } from '../../src/util/json.ts'
 import { formatPointer } from '../../src/util/pointer.ts'
 import { ROOM_NAME_SIZE } from '../../packages/svg-renderer/src/draw/text.ts'
+import { drawSdText } from '../oracles/drawn-sd.ts'
+import { NotDrawn } from '../oracles/drawn-text.ts'
 
 const show = (v: unknown): string => JSON.stringify(v)
 const FORWARD = 'test/fixtures/simpledraw/forward'
@@ -660,22 +662,34 @@ export default function suite (_s: SuiteContext): Case[] {
       // rectangle, a grid, a whole ellipse (Ramanujan's second approximation for its
       // perimeter, not its true length) and a partial one
       // (Simpson's arc; filled, the segment and its chord; unfilled, no area and the arc
-      // alone) are all settled, and start and end the same show both as typed. Only a
-      // sweep below 0 or above 360 is still listed.
+      // alone) are all settled, and start and end the same show both as typed. What
+      // question 105 leaves open is listed, its plain reading written: any imperial area
+      // (a space before the unit or not), decimals that turn on the rounding (9.996 m²,
+      // 99.96 m²), an area at 100,000 m², a sweep below 0, and a whole turn from a start
+      // other than 0.
       id: 'tokens/area-and-perimeter',
       run (c) {
         const shape = (type: string, width: number, length: number, attrs: JsonObject = {}): JsonObject =>
           ({ id: 'i-ApShape001', type: 'item', itemType: type, x: 0, y: 0, angle: 0, draft: false, width, length, itemAttributes: { lineWidth: 0.01, strokeColor: '#000000', fillOpacity: 0, ...attrs } })
-        for (const [what, units, el, want, listed] of [
+        for (const [what, units, el, want, listed, typed] of [
           ['mm²', 'm', shape('oblong', 0.0031, 0.0031), 'A 9.61 mm² P 0.012 m', false],
           ['cm², just in', 'm', shape('oblong', 0.01, 0.01), 'A 1.00 cm² P 0.04 m', false],
           ['cm²', 'm', shape('oblong', 0.1, 0.5), 'A 500 cm² P 1.2 m', false],
           ['m², just in', 'm', shape('oblong', 0.5, 0.2), 'A 0.10 m² P 1.4 m', false],
           ['m², large', 'm', shape('oblong', 200, 400), 'A 80000 m² P 1200 m', false],
           ['km²', 'm', shape('oblong', 300, 400), 'A 0.12 km² P 1400 m', false],
-          ['in²', 'ft', shape('oblong', 0.032258, 1), `A 50.0 in² P 6'-9.28"`, false],
-          ['ft²', 'ft', shape('oblong', 0.09290304, 20), `A 20.0 ft² P 131'-10.118"`, false],
-          ['mi²', 'in', shape('oblong', 2589988.110336, 2), 'A 2.00 mi² P 203936229.16"', false],
+          ['in²', 'ft', shape('oblong', 0.032258, 1), `A 50.0 in² P 6'-9.28"`, true],
+          ['ft²', 'ft', shape('oblong', 0.09290304, 20), `A 20.0 ft² P 131'-10.118"`, true],
+          ['mi²', 'in', shape('oblong', 2589988.110336, 2), 'A 2.00 mi² P 203936229.16"', true],
+          ['an imperial perimeter alone', 'ft', shape('oblong', 0.09290304, 20), `P 131'-10.118"`, false, 'P {p}'],
+          ['9.996 m², 2 decimals rounding up to 10', 'm', shape('oblong', 1, 9.996), 'A 10.00 m² P 21.992 m', true],
+          ['9.994 m², 2 decimals', 'm', shape('oblong', 1, 9.994), 'A 9.99 m² P 21.988 m', false],
+          ['99.96 m², 1 decimal rounding up to 100', 'm', shape('oblong', 1, 99.96), 'A 100.0 m² P 201.92 m', true],
+          ['99.94 m², 1 decimal', 'm', shape('oblong', 1, 99.94), 'A 99.9 m² P 201.88 m', false],
+          ['100,000 m²', 'm', shape('oblong', 1000, 100), 'A 0.10 km² P 2200 m', true],
+          ['101,000 m²', 'm', shape('oblong', 1000, 101), 'A 0.10 km² P 2202 m', false],
+          ['a whole turn from 10° to 370°', 'm', shape('ellipse', 2, 2, { angleStart: 10, angleEnd: 370 }), 'A 3.14 m² P 6.283 m', true],
+          ['a whole turn from 0° to 360°', 'm', shape('ellipse', 2, 2, { angleStart: 0, angleEnd: 360 }), 'A 3.14 m² P 6.283 m', false],
           ['a rounded rectangle', 'm', shape('oblong', 2, 1, { cornerRadius: 0.25 }), 'A 1.95 m² P 5.571 m', false],
           ['a grid', 'm', shape('grid', 2, 1, { columns: 2, rows: 2 }), 'A 2.00 m² P 6 m', false],
           ['a whole ellipse', 'm', shape('ellipse', 2, 1), 'A 1.57 m² P 4.844 m', false],
@@ -685,8 +699,8 @@ export default function suite (_s: SuiteContext): Case[] {
           ['half a circle, filled', 'm', shape('ellipse', 2, 2, { angleStart: 0, angleEnd: 180, fillOpacity: 1 }), 'A 1.57 m² P 5.142 m', false],
           ['start and end the same', 'm', shape('ellipse', 2, 2, { angleStart: 90, angleEnd: 90 }), 'A {a} P {p}', false],
           ['a sweep below 0', 'm', shape('ellipse', 2, 2, { angleStart: 0, angleEnd: -180, fillOpacity: 1 }), 'A 1.57 m² P 5.142 m', true]
-        ] as [string, string, JsonObject, string, boolean][]) {
-          const r = exporting(drawing({ items: [el], texts: [text('t-ApText0001', 5, 5, 'A {a} P {p}', { reference: 'i-ApShape001' })] }, { units }), what)
+        ] as [string, string, JsonObject, string, boolean, string?][]) {
+          const r = exporting(drawing({ items: [el], texts: [text('t-ApText0001', 5, 5, typed ?? 'A {a} P {p}', { reference: 'i-ApShape001' })] }, { units }), what)
           check(labelOf(r, 't-ApText0001').text === want, `${what}: ${show(labelOf(r, 't-ApText0001').text)}, not ${show(want)}`)
           check(catchAll(r).includes('t-ApText0001') === listed, `${what}: ${listed ? 'not ' : ''}listed as other detail`)
           c.count(1)
@@ -727,6 +741,44 @@ export default function suite (_s: SuiteContext): Case[] {
           c.count(1)
         }
         for (const name of ['Ground', 'First']) check(textsOf(sd).find(x => x.content === name)?.fontSize === 0.3, `level ${name}: ${show(textsOf(sd).find(x => x.content === name))}`)
+      }
+    },
+    {
+      // Area and perimeter tokens against an oracle written from answer 81 and the format
+      // reference alone (test/expected/tokens/area-and-perimeter.json, copied in as its
+      // author wrote it): each case one shape and one text naming it. Where the oracle
+      // gives the text shown, the export writes exactly it and does not list the text, and
+      // the drawn-text oracle draws it too. Where it leaves the figure open (`expected`
+      // null), the export lists the text under other SimpleDraw-only detail and the
+      // drawn-text oracle does not draw it.
+      id: 'oracle/tokens/area-and-perimeter',
+      run (c) {
+        const cases = c.readJson('test/expected/tokens/area-and-perimeter.json') as { id: string, shape: JsonObject, text: JsonObject, units?: JsonObject, expected: string | null }[]
+        check(Array.isArray(cases) && cases.length === 95, `the oracle holds ${Array.isArray(cases) ? cases.length : 'no list of'} cases, not 95`)
+        let settled = 0
+        for (const k of cases) {
+          const file = drawing({ items: [clone(k.shape)], texts: [clone(k.text)] })
+          delete file.units
+          if (k.units?.units !== undefined) file.units = k.units.units
+          if (k.units?.legacyText !== undefined) file.legacyText = k.units.legacyText
+          const id = k.text.id as string
+          const r = exporting(clone(file), k.id)
+          const shown = labelOf(r, id).text
+          const listed = catchAll(r).includes(id)
+          let drawn: string | undefined
+          try { drawn = drawSdText(clone(file), id).lines.join('\n') } catch (e) { if (!(e instanceof NotDrawn)) throw e }
+          if (k.expected === null) {
+            check(listed, `${k.id}: open, but the export does not list it (it writes ${show(shown)})`)
+            check(drawn === undefined, `${k.id}: open, but the drawn-text oracle draws ${show(drawn)}`)
+          } else {
+            check(shown === k.expected, `${k.id}: the export writes ${show(shown)}, the oracle ${show(k.expected)}`)
+            check(!listed, `${k.id}: settled, but the export lists it`)
+            check(drawn === k.expected, `${k.id}: the drawn-text oracle draws ${show(drawn)}, the oracle ${show(k.expected)}`)
+            settled++
+          }
+          c.count(1)
+        }
+        check(settled === 83, `${settled} cases settled, not 83`)
       }
     },
     ...['m', 'cm', 'mm', 'in', 'ft'].map(tokenCase),

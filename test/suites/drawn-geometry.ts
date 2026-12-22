@@ -47,9 +47,11 @@ async function loadDrawSd (): Promise<DrawSd> {
 }
 
 // The texts that show an area or a perimeter nobody has said how SimpleDraw works out,
-// which the oracle does not draw: none since SimpleDraw's maker gave every figure, the
-// sweeps outside 0 to 360 degrees aside, which no fixture's text shows.
-const UNSETTLED_TEXTS = 0
+// which the oracle does not draw, by fixture and id: exactly these, each listed by the
+// export. Question 105 leaves open whether an imperial area has a space before its unit,
+// so every area in the imperial token fixture.
+const UNSETTLED_TEXTS: ReadonlySet<string> = new Set(['ellip', 'gridd', 'oblng', 'trape'].flatMap(shape =>
+  [1, 2, 3].map(k => `test/fixtures/simpledraw/forward/shape-tokens-imperial.json#t-${shape}Area${k}`)))
 
 // The texts of one SimpleDraw file the export gives a "same encoding" residue
 // entry, with the number of entries each.
@@ -88,7 +90,7 @@ function sameEncoding (): Case {
       let entryCount = 0
       let textsFixtureEntries = 0
       let attachedDrawn = 0
-      let undrawn = 0
+      const undrawn: string[] = []
       const drawn = new Set<string>()
       for (const p of planned) {
         const what = path.relative(c.root, p.input).split(path.sep).join('/')
@@ -104,12 +106,12 @@ function sameEncoding (): Case {
             od = drawOfpLabel(ofp, id)
           } catch (e) {
             // A figure whose way of being worked out nobody has said: the report lists it.
-            if (e instanceof NotDrawn && other.has(id)) { undrawn++; continue }
+            if (e instanceof NotDrawn && other.has(id)) { undrawn.push(`${what}#${id}`); continue }
             if (e instanceof NotDrawn) throw new DidNotRun(`${what}: ${id}: ${e.message}`)
             throw e
           }
           // The same where the two work an unsettled figure out in different ways.
-          if (other.has(id) && show(sd.lines) !== show(od.lines)) { undrawn++; continue }
+          if (other.has(id) && show(sd.lines) !== show(od.lines)) { undrawn.push(`${what}#${id}`); continue }
           const d = textDifferences(sd, od)
           if (d.length > 0) differences.push(`${what}: ${id}: SimpleDraw and OFP draw it with ${d.join('; ')}`)
           drawn.add(`${what}#${id}`)
@@ -120,7 +122,7 @@ function sameEncoding (): Case {
       }
       if (differences.length > 0) fail(differences.join('; '))
       check(textsFixtureEntries >= oracle.sameEncoding, `the texts fixture gives ${textsFixtureEntries} same-encoding entries; texts.json states at least ${oracle.sameEncoding}`)
-      check(undrawn <= UNSETTLED_TEXTS, `${undrawn} texts were not drawn, more than the ${UNSETTLED_TEXTS} whose figures nobody has settled`)
+      check(show(undrawn.sort()) === show([...UNSETTLED_TEXTS].sort()), `the texts not drawn are ${show(undrawn.sort())}, not the ${UNSETTLED_TEXTS.size} whose figures nobody has settled`)
       check(attachedDrawn >= 1, `no attached text was drawn (${show([...drawn])})`)
       c.count(entryCount)
     }
