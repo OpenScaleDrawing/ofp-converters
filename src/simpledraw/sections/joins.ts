@@ -371,14 +371,17 @@ export function wallJoins (file: JsonObject): Joins {
     }
   }
 
-  // Every line's ends, so that an unshared end finds the first within NEAR_END, in the
-  // file's order of lines, a line's start before its end.
+  // Every line's ends, so that an unshared end finds the first line, in the file's order,
+  // with an end within NEAR_END; of that line, the nearer end, its start on a tie, is the
+  // one whose ending SimpleDraw reads. Both are within reach only on a line under twice
+  // NEAR_END long.
   const allEnds = new Grid<{ l: Line, e: End }>()
   for (const l of lines) for (const e of ENDS) { const q = at(l, e); allEnds.add({ l, e }, q[0], q[1], q[0], q[1]) }
   const nearEnd = (l: Line, e: End): { line: Line, end: End } | undefined => {
     const p = at(l, e)
-    const o = allEnds.near(p, true).find(o => o.l !== l && (at(o.l, o.e)[0] - p[0]) ** 2 + (at(o.l, o.e)[1] - p[1]) ** 2 < NEAR_END ** 2)
-    return o === undefined ? undefined : { line: o.l, end: o.e }
+    const sq = (o: Line, oe: End): number => (at(o, oe)[0] - p[0]) ** 2 + (at(o, oe)[1] - p[1]) ** 2
+    const o = allEnds.near(p, true).find(o => o.l !== l && sq(o.l, o.e) < NEAR_END ** 2)
+    return o === undefined ? undefined : { line: o.l, end: sq(o.l, 'start') <= sq(o.l, 'end') ? 'start' : 'end' }
   }
   // An end mitred with another line's end, where OFP has no form for it: listed where
   // SimpleDraw's cut is not square.

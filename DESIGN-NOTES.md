@@ -757,8 +757,10 @@ line there):
 - **Three or more lines share a point:** no connection; SimpleDraw cuts every end
   square.
 - **An end no other line shares** is first mitred, as on a shared point, with the first
-  start or end of another line, in the file's order, strictly within 0.01 m
-  (`NEAR_END`): any type or width, its point shared or not. SimpleDraw does this before
+  line, in the file's order, that has a start or end strictly within 0.01 m
+  (`NEAR_END`): any type or width, its point shared or not; of that line's ends, the
+  nearer, and its start on a tie, is the one whose ending is read, which differs from the
+  first found only on a line under 0.02 m long. SimpleDraw does this before
   it looks for a T, so the T is then not made. OFP states it as a corner only between two
   walls whose unshared ends are each other's first match, reported as a shared point's
   corner is, and also at any angle but a right one, and at any angle when the two ends are

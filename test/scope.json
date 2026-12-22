@@ -4090,6 +4090,10 @@
     "from": 21,
     "min": 5
   },
+  "joins/partner-nearer-end": {
+    "from": 21,
+    "min": 4
+  },
   "joins/end-within-reach": {
     "from": 21,
     "min": 11

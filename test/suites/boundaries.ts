@@ -406,6 +406,33 @@ export default function suite (): Case[] {
       }
     },
     {
+      // Of the first line with an end within 0.01 m, SimpleDraw reads the ending at the nearer
+      // of its two ends, and its start on an exact tie. Only a line under 0.02 m long can have
+      // both within reach: here P, 0.0072 m long, its start 0.009 m from W's end and its end
+      // 0.005 m. A cap on P's nearer end squares W's end there, so no corner; a cap on its
+      // farther end leaves the nearer free, and the two make a corner. With P's ends 0.006 m
+      // from W's end each, its start is the one read.
+      id: 'joins/partner-nearer-end',
+      run (c) {
+        const W = externalWall('l-PnWall0001', 'p-PnWStart01', 'p-PnWEnd0001', { outsideWidth: 0.1 })
+        const P = (extra: JsonObject): JsonObject => externalWall('l-PnShort001', 'p-PnPStart01', 'p-PnPEnd0001', { outsideWidth: 0.1, ...extra })
+        const f = (p: JsonObject, tie: boolean): JsonObject => drawing({
+          points: [point('p-PnWStart01', -4, 0), point('p-PnWEnd0001', 0, 0), point('p-PnPStart01', tie ? 0.006 : 0.009, 0), point('p-PnPEnd0001', tie ? 0 : 0.003, tie ? 0.006 : 0.004)],
+          lines: [W, p]
+        })
+        const corner = (at: string): JsonObject => ({ 'l-PnWall0001': [], 'l-PnShort001': [{ at, to: 'l-PnWall0001', toEnd: 'end' }] })
+        const none = { 'l-PnWall0001': [], 'l-PnShort001': [] }
+        for (const [what, extra, tie, want] of [
+          ['a cap on the nearer end', { endEnding: 'stub' }, false, none], ['a cap on the farther end', { startEnding: 'stub' }, false, corner('end')],
+          ['a tie, a cap on the start', { startEnding: 'stub' }, true, none], ['a tie, a cap on the end', { endEnding: 'stub' }, true, corner('start')]
+        ] as const) {
+          const r = exporting(f(P(extra), tie), what)
+          check(show(allConnections(r)) === show(want), `${what}: ${show(allConnections(r))}`)
+          c.count(1)
+        }
+      }
+    },
+    {
       // An unshared end on or beside a line's body, none within 0.01 m: SimpleDraw only
       // turns its cut parallel to that line, about its own point, so at a right angle it
       // is square where OFP's free end is, and is not listed; at 60° it is, except a
