@@ -278,8 +278,16 @@
   "cli/no-overwrite": {
     "from": 14
   },
+  "cli/out-ending-matches-output": {
+    "from": 21,
+    "min": 6
+  },
   "cli/output-aliases-input": {
     "from": 14
+  },
+  "cli/package-and-file-apart": {
+    "from": 21,
+    "min": 2
   },
   "cli/refused-input-report-only": {
     "from": 14

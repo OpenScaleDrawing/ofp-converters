@@ -119,14 +119,19 @@ its report says what); 1 refused or failed; 2 a mistake in the command.
 
 **Pictures.** `--images <dir>` gives the pictures of a drawing's images, each file named by its
 id, as in the `images` folder of SimpleDraw's "Download all my data". The output is then an
-OFP package, `<name>.ofp.zip`, unless no picture was used.
+OFP package, `<name>.ofp.zip`, unless no picture was used. An output's name says what it holds: a
+package's ends `.zip`, and an OFP or SimpleDraw file's does not. An `--out` naming a file with
+the other ending is refused, saying which ending is expected, and nothing is written; with
+`--images` that is known only once the drawing is converted. `--force` is needed only to replace
+the file the run writes: an OFP file of the drawing does not stop its package being written, nor
+the package an OFP file, and the other is left as it was.
 
 **Zips.** An OFP package converts as the file in it does. "Download all my data" converts the
 latest version of every drawing into a folder, `<name>-ofp`, with a report for each and a
 `summary.txt`. A drawing that fails does not stop the rest, and the exit code is then 1. The
 files about your account are never opened. A backslash in a name in a zip is read as `/`, as
-Windows' own zip tools write it. A zip that is damaged, too large or neither of these is refused. A download over 2 GiB or 20,000 entries is refused whole: download fewer
-drawings at a time.
+Windows' own zip tools write it. A zip that is damaged, too large or neither of these is refused.
+A download over 2 GiB or 20,000 entries is refused whole: download fewer drawings at a time.
 
 **Limits.** Each conversion, and each drawing of a download, may use up to 2,048 MiB of memory
 and take up to 15 minutes. One that needs more is stopped, and its report says which limit it

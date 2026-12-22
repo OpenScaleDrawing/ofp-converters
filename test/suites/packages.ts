@@ -137,6 +137,69 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
+      // An output's name says what it holds: a package's ends .zip, and an OFP or SimpleDraw
+      // file's does not. An --out that names a file of the other ending is refused, saying
+      // which ending is expected, and nothing is written, not even the report. With --images,
+      // what is written is known only once the drawing is converted, so it is refused then.
+      id: 'cli/out-ending-matches-output',
+      async run (c) {
+        await inTemp(async dir => {
+          fs.cpSync(fixture('package/round-trip/input'), dir, { recursive: true })
+          fs.mkdirSync(path.join(dir, 'none'))
+          const plain = (await cli(dir, '24-images.json', '--out', path.join(dir, 'plain.ofp.json'))).status
+          check(plain === 0, 'the drawing did not convert to an OFP file')
+          const before = listFiles(dir)
+          const PACKAGE = 'the output is an OFP package, whose name ends .zip'
+          const JSON_FILE = 'the output is a JSON file'
+          for (const [what, args, says] of [
+            ['a package named .json', ['24-images.json', '--images', path.join(dir, 'images'), '--out', path.join(dir, 'named.ofp.json')], PACKAGE],
+            ['a package named with no ending', ['24-images.json', '--images', path.join(dir, 'images'), '--out', path.join(dir, 'named')], PACKAGE],
+            ['an OFP file named .zip, no picture used', ['24-images.json', '--images', path.join(dir, 'none'), '--out', path.join(dir, 'r2.ofp.zip')], JSON_FILE],
+            ['an OFP file named .zip', ['24-images.json', '--out', path.join(dir, 'r3.ofp.ZIP')], JSON_FILE],
+            ['a SimpleDraw file named .zip', ['plain.ofp.json', '--out', path.join(dir, 'back.zip')], JSON_FILE]
+          ] as const) {
+            const [input, ...rest] = args
+            const r = await cli(dir, input, ...rest, '--force')
+            check(r.status === 1 && r.stdout === '' && r.stderr.includes(says) && r.stderr.includes('nothing was written'), `${what}: ${show(r)}`)
+            check(show(listFiles(dir)) === show(before), `${what}: wrote ${show(listFiles(dir).filter(f => !before.includes(f)))}`)
+            c.count(1)
+          }
+          // The ending the output has is taken.
+          const zipped = await cli(dir, '24-images.json', '--images', path.join(dir, 'images'), '--out', path.join(dir, 'named.zip'))
+          check(zipped.status === 0 && Object.keys(entriesOf(path.join(dir, 'named.zip'))).includes('plan.json') && fs.existsSync(path.join(dir, 'named.loss-report.txt')), `a package named .zip: ${show(zipped)}`)
+          c.count(1)
+        })
+      }
+    },
+    {
+      // A package and an OFP file of one drawing have different names, so neither stops the
+      // other being written: an OFP file there already does not stop the package, nor a
+      // package the OFP file. Neither is removed, and the report beside them is the last
+      // run's. --force is needed only for a file the run would write.
+      id: 'cli/package-and-file-apart',
+      async run (c) {
+        await inTemp(async dir => {
+          fs.cpSync(fixture('package/round-trip/input'), dir, { recursive: true })
+          const json = path.join(dir, '24-images.ofp.json')
+          const zip = path.join(dir, '24-images.ofp.zip')
+          const report = path.join(dir, '24-images.ofp.loss-report.txt')
+          fs.writeFileSync(json, 'an earlier conversion')
+          fs.writeFileSync(report, 'an earlier report')
+          const refused = await cli(dir, '24-images.json', '--images', path.join(dir, 'images'))
+          check(refused.status === 1 && refused.stderr.includes(`"${report}" already exists`) && !fs.existsSync(zip), `the report there: ${show(refused)}`)
+          fs.rmSync(report)
+          const packaged = await cli(dir, '24-images.json', '--images', path.join(dir, 'images'))
+          check(packaged.status === 0 && fs.existsSync(zip) && read(dir, '24-images.ofp.json') === 'an earlier conversion', `an OFP file there: ${show(packaged)}`)
+          c.count(1)
+          fs.rmSync(json)
+          fs.rmSync(report)
+          const plain = await cli(dir, '24-images.json')
+          check(plain.status === 0 && fs.existsSync(json) && Object.keys(entriesOf(zip)).includes('plan.json'), `a package there: ${show(plain)}`)
+          c.count(1)
+        })
+      }
+    },
+    {
       id: 'package/damaged',
       async run (c) {
         await inTemp(async dir => {

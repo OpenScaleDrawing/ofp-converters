@@ -21,7 +21,7 @@ import { printablePath } from '../simpledraw/report/format.ts'
 import { DRAWINGS, convertDownload } from './download.ts'
 import { InputRefused, USAGE, UsageError, isZip, parseCommandLine, reading, type Args } from './inputs.ts'
 import { CONVERSION_LIMITS, INTERNAL, Isolated, overLimit, type Answer, type Limits } from './isolated.ts'
-import { WriteRefused, checkTargets, outputPath, reportPath } from './outputs.ts'
+import { WriteRefused, checkEnding, checkTargets, outputPath, reportPath } from './outputs.ts'
 import { PLAN, outputBytes } from './package.ts'
 import { folderPictures } from './pictures.ts'
 import { PROGRAM, converted, quoted, refusal, refused, write, type Io } from './results.ts'
@@ -76,15 +76,22 @@ async function convert (args: Args, io: Io, worker: Isolated): Promise<0 | 1> {
   }
   if (format === 'ofp') {
     if (args.images !== undefined) throw new InputRefused(NO_IMAGES)
-    const { output, report } = targets(args, importOutputName(args.input))
+    const { output, report } = targets(args, importOutputName(args.input), true)
     return imported(args, output, report, await worker.do({ kind: 'import', names: { sourceName: args.input, outputName: output } }), worker, io)
   }
   // Only to refuse a folder that is not there before anything else is done.
   if (args.images !== undefined) folderPictures(args.images)
-  // The report's name is the same whether the output is a file or a package.
-  const { output, report } = targets(args, exportOutputName(args.input))
+  // The report's name is the same whether the output is a file or a package. With
+  // --images, which of the two is written is known once the drawing is converted, so only
+  // the report is checked before, and only the one written after: an OFP file there does not
+  // stop a package being written, nor a package an OFP file.
+  const output = outputPath(args.input, exportOutputName(args.input), args.out)
+  const report = reportPath(output)
   const packaged = args.images === undefined ? output : outputPath(args.input, packageOutputName(args.input), args.out)
-  if (packaged !== output) checkTargets(args.input, [packaged, report], args.force)
+  if (args.images === undefined) {
+    checkEnding(output, false)
+    checkTargets(args.input, [output, report], args.force)
+  } else checkTargets(args.input, [report], args.force)
   const r = await worker.do({ kind: 'export', names: { sourceName: args.input, outputName: output, packageName: packaged }, images: args.images })
   if (r.kind === 'input-refused') throw new InputRefused(r.message)
   if (r.kind === 'refused') {
@@ -94,6 +101,10 @@ async function convert (args: Args, io: Io, worker: Isolated): Promise<0 | 1> {
   if (r.kind === 'stopped') return stopped(args, 'export', r.why, output, report, worker, io)
   if (r.kind !== 'exported') throw new Error(`unexpected answer ${r.kind}`)
   const written = r.assets.length > 0 ? packaged : output
+  if (args.images !== undefined) {
+    checkEnding(written, r.assets.length > 0, ', since no picture was used')
+    checkTargets(args.input, [written, report], args.force)
+  }
   write([{ file: written, data: outputBytes(r) }, { file: report, data: r.reportText }], args.force, io)
   io.stdout(converted(printablePath(args.input), written, report, r.report))
   return 0
@@ -101,10 +112,13 @@ async function convert (args: Args, io: Io, worker: Isolated): Promise<0 | 1> {
 
 const NO_IMAGES = '--images goes with a SimpleDraw drawing saved as .json, whose pictures are in a folder beside it; nothing was converted'
 
-// The output's and its report's paths, once it is known that they may be written.
-function targets (args: Args, defaultName: string): { output: string, report: string } {
+// The output's and its report's paths, once it is known that they may be written: a
+// SimpleDraw file's, whose name must not end .zip, when `written`, else those of a refusal,
+// which writes the report alone.
+function targets (args: Args, defaultName: string, written = false): { output: string, report: string } {
   const output = outputPath(args.input, defaultName, args.out)
   const report = reportPath(output)
+  if (written) checkEnding(output, false)
   checkTargets(args.input, [output, report], args.force)
   return { output, report }
 }
@@ -142,7 +156,7 @@ async function convertZip (args: Args, io: Io, worker: Isolated): Promise<0 | 1>
     zip = reading(args.input, () => new ZipFile(args.input, DOWNLOAD_LIMITS))
     if (zip.has(PLAN)) {
       if (args.from === 'simpledraw') throw new InputRefused(`${quoted(args.input)} is an OFP package, not a SimpleDraw drawing; nothing was converted`)
-      const { output, report } = targets(args, importOutputName(args.input))
+      const { output, report } = targets(args, importOutputName(args.input), true)
       return imported(args, output, report, await worker.do({ kind: 'package', zip: args.input, names: { sourceName: args.input, outputName: output } }), worker, io)
     }
     if (zip.names.some(n => n.startsWith(DRAWINGS))) {

@@ -29,6 +29,15 @@ function isFolder (p: string): boolean {
   }
 }
 
+// An output's name says what it holds: a package's ends `.zip`, and an OFP or SimpleDraw
+// file's does not, so that a reader that goes by the name opens it as what it is. `why`
+// says why the output is not a package, where that may not be plain.
+export function checkEnding (output: string, packaged: boolean, why = ''): void {
+  const zip = /\.zip$/i.test(output)
+  if (packaged && !zip) throw new WriteRefused(`the output is an OFP package, whose name ends .zip, and ${quoted(output)} does not; nothing was written. Give --out a name ending .zip`)
+  if (!packaged && zip) throw new WriteRefused(`the output is a JSON file${why}, and ${quoted(output)} ends .zip, as a package's name does; nothing was written. Give --out a name ending .json`)
+}
+
 // The report sits beside the output: the output's name with its `.json` or `.zip`
 // replaced by `.loss-report.txt`, or with `.loss-report.txt` added when it has
 // neither.
@@ -63,14 +72,14 @@ export function sameFile (a: string, b: string): boolean {
   return samePath(a, b)
 }
 
-// Before anything is converted: the output and its report must not be the input,
+// Before anything is written: the output and its report must not be the input,
 // nor exist already unless `--force` says they may be replaced; and what `--force`
-// would replace must be a file that can be written.
-export function checkTargets (input: string, targets: string[], force: boolean): void {
+// would replace must be a file that can be written. Given the report alone, it alone.
+export function checkTargets (input: string, targets: [string, string] | [string], force: boolean): void {
   for (const t of targets) {
     if (sameFile(t, input)) throw new WriteRefused(`${quoted(t)} is the input; give --out another path`)
   }
-  if (sameFile(targets[0], targets[1])) throw new WriteRefused(`the output and its loss report would both be ${quoted(targets[0])}`)
+  if (targets.length === 2 && sameFile(targets[0], targets[1])) throw new WriteRefused(`the output and its loss report would both be ${quoted(targets[0])}`)
   for (const t of targets) {
     let st: fs.Stats
     try {
