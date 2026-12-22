@@ -5,11 +5,19 @@
 export const MAX_LISTED = 20
 export const MAX_ITEM = 300
 
-// The first `n` code units of `s`, less half a pair, and how many were left out.
+// The first `n` characters of `s`, counted as code points and never parted from the
+// accents that follow one, and how many were left out; or the whole of `s` where what
+// would be left out is no longer than the note that says so.
 export function cutText (s: string, n = MAX_ITEM): string {
-  if (s.length <= n) return s
-  const end = /[\uD800-\uDBFF]/.test(s[n - 1] ?? '') ? n - 1 : n
-  return `${s.slice(0, end)}... (${s.length - end} more characters)`
+  const head = [...s.slice(0, 2 * n + 2)]
+  if (head.length <= n) return s
+  let end = n
+  while (end > 0 && /^\p{M}$/u.test(head[end])) end--
+  const kept = head.slice(0, end).join('')
+  let more = 0
+  for (const _ of s.slice(kept.length)) more++
+  const note = `... (${more} more characters)`
+  return more <= note.length ? s : kept + note
 }
 
 // The problems joined with "; ": the first MAX_LISTED, each cut short, then how many more.

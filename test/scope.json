@@ -6808,6 +6808,10 @@
   "util/round/shortest-decimal": {
     "from": 7
   },
+  "util/bounded/cut-text": {
+    "from": 21,
+    "min": 9
+  },
   "util/sha256-node-parity": {
     "from": 15
   },
