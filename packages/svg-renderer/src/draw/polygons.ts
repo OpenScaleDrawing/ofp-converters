@@ -1,9 +1,9 @@
 // Rooms, areas, floor openings and worktops. Areas, floor openings and
-// worktops are outlines, filled only by their style; a room is its name (or
-// use) at its point, and a fill only when its style gives one and it has a
-// derived polygon to fill.
+// worktops are outlines, filled only by their style, and an area shows its name
+// inside its outline; a room is its name (or use) at its point, and a fill only
+// when its style gives one and it has a derived polygon to fill.
 
-import type { Vec2 } from '../geometry.ts'
+import { boxCentre, type Vec2 } from '../geometry.ts'
 import type { Target } from '../drawing.ts'
 import type { ModelElement } from '../model/model.ts'
 import { addedTextKey, orderKey } from '../order.ts'
@@ -22,7 +22,7 @@ export function polygonRings (poly: unknown): Vec2[][] {
   return rings.filter(Array.isArray).map(r => (r as unknown[]).filter(isPoint)).filter(r => r.length >= 3)
 }
 
-/** An area, floor opening or worktop: its outline, holes included, filled only by its style. */
+/** The outline of an area, floor opening or worktop: drawn, holes included, filled only by its style. */
 export function drawOutlined (ctx: DrawContext, target: Target, me: ModelElement): void {
   const rings = polygonRings(me.el.polygon)
   if (rings.length === 0) return
@@ -36,6 +36,40 @@ export function drawOutlined (ctx: DrawContext, target: Target, me: ModelElement
   ctx.add(target, orderKey(me.list, me.el, ctx.model.styleOn), node, boxOfAll(rings))
 }
 
+/** An area: its outline, and its name, if it has one, inside it in the labels band. */
+export function drawArea (ctx: DrawContext, target: Target, me: ModelElement): void {
+  drawOutlined(ctx, target, me)
+  const rings = polygonRings(me.el.polygon)
+  if (rings.length === 0 || typeof me.el.name !== 'string') return
+  drawName(ctx, target, me, me.el.name, namePoint(rings))
+}
+
+/**
+ * Where an area's name goes: the centre of its box, or, where that is outside
+ * the outline or in a hole, the middle of the widest stretch of the area level
+ * with it.
+ */
+function namePoint (rings: Vec2[][]): Vec2 {
+  const [x, y] = boxCentre(boxOfAll(rings))
+  const crossings = rings.flatMap(ring => ring.flatMap((a, i) => {
+    const b = ring[(i + 1) % ring.length]
+    return (a[1] > y) === (b[1] > y) ? [] : [a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1])]
+  })).sort((p, q) => p - q)
+  let widest: [number, number] | undefined
+  for (let i = 0; i + 1 < crossings.length; i += 2) {
+    const [from, to] = [crossings[i], crossings[i + 1]]
+    if (from < x && x < to) return [x, y]
+    if (!widest || to - from > widest[1] - widest[0]) widest = [from, to]
+  }
+  return widest ? [(widest[0] + widest[1]) / 2, y] : [x, y]
+}
+
+/** A room's or area's name, centred on a point. */
+function drawName (ctx: DrawContext, target: Target, me: ModelElement, name: string, at: Vec2): void {
+  const t = textBlock(name, ROOM_NAME_SIZE, INK, at, 0)
+  if (t) ctx.add(target, addedTextKey(me.id), elementGroup(me.id, [t.node], [['data-ofp-text', 'name']]), t.box)
+}
+
 /** A room: its fill if styled, and its name (or use) at its point in the labels band. */
 export function drawRoom (ctx: DrawContext, target: Target, me: ModelElement): void {
   const style = ctx.style(me)
@@ -47,6 +81,5 @@ export function drawRoom (ctx: DrawContext, target: Target, me: ModelElement): v
   }
   const name = typeof me.el.name === 'string' ? me.el.name : typeof me.el.use === 'string' ? typeWords(me.el.use) : undefined
   if (name === undefined || !isPoint(me.el.point)) return
-  const t = textBlock(name, ROOM_NAME_SIZE, INK, me.el.point, 0)
-  if (t) ctx.add(target, addedTextKey(me.id), elementGroup(me.id, [t.node], [['data-ofp-text', 'name']]), t.box)
+  drawName(ctx, target, me, name, me.el.point)
 }

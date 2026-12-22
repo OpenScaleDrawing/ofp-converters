@@ -40,6 +40,35 @@ test('example 01: "Bedroom" at the room\'s point, 0.2 m text, in the labels band
   assert.ok(band(svg, 'labels')?.includes('Bedroom'))
 })
 
+const areaOf = (polygon: object, rest: object = {}): string => svgOf({ openfloorplan: '0.0.1', areas: [{ id: 'a', name: 'Terrace', polygon, ...rest }] })
+const nameAt = (svg: string): string | undefined => /data-ofp-text="name"><g transform="translate\(([^)]*)\)/.exec(svg)?.[1]
+
+test('an area shows its name at its centre, 0.2 m text, in the labels band', () => {
+  const svg = areaOf({ outer: [[0, 0], [6, 0], [6, 2], [0, 2]] })
+  assert.equal(nameAt(svg), '3,1')
+  const [outline, name] = groups(svg, 'a')
+  assert.deepEqual(ds(outline), ['M0 0L6 0L6 2L0 2Z'])
+  assert.match(name, /font-size="0\.2"/)
+  assert.deepEqual(texts(name), ['Terrace'])
+  assert.ok(band(svg, 'labels')?.includes('Terrace'))
+})
+
+test('an area\'s name stays inside an L-shaped outline and out of a hole', () => {
+  // The L's box is 0..6 by 0..4, centre (3, 2), outside it: level with y 2 the area runs 0..1, middle 0.5.
+  assert.equal(nameAt(areaOf({ outer: [[0, 0], [6, 0], [6, 1], [1, 1], [1, 4], [0, 4]] })), '0.5,2')
+  // The hole 2..5 covers the centre (3, 2): of the stretches 0..2 and 5..6 the wider is 0..2, middle 1.
+  assert.equal(nameAt(areaOf({ outer: [[0, 0], [6, 0], [6, 4], [0, 4]], holes: [[[2, 1], [5, 1], [5, 3], [2, 3]]] })), '1,2')
+})
+
+test('an area with no name shows none, and nor does a named floor opening or worktop', () => {
+  const polygon = { outer: [[0, 0], [2, 0], [2, 2], [0, 2]] }
+  assert.deepEqual(texts(areaOf(polygon, { name: undefined })), [])
+  const svg = svgOf({ openfloorplan: '0.0.1', floorOpenings: [{ id: 'f', name: 'Void', polygon }], worktops: [{ id: 'w', name: 'Island', polygon }] })
+  assert.equal(groups(svg, 'f').length, 1)
+  assert.equal(groups(svg, 'w').length, 1)
+  assert.deepEqual(texts(svg), [])
+})
+
 test('text is written in hundredths of a metre inside scale(0.01), so a text caret is a hairline, not a metre-wide block', () => {
   // The raw SVG, not read back into metres: "Bedroom" is 0.2 m, so font-size 20 under a group ending in scale(0.01).
   const raw = svgOf(ex01)

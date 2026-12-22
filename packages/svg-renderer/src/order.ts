@@ -83,7 +83,7 @@ export function orderKey (list: string, el: Obj, styleOn: boolean): OrderKey {
   }
 }
 
-/** The key for text the renderer adds for an element (a room's name, an item's label): `labels`, order 0, area 0. */
+/** The key for text the renderer adds for an element (a room's or area's name, an item's label): `labels`, order 0, area 0. */
 export function addedTextKey (id: string): OrderKey {
   return { band: 'labels', order: 0, area: 0, id }
 }
