@@ -1164,13 +1164,15 @@ does: an area in the largest unit of the drawing's family in which it is at leas
 whole ellipse's perimeter by Ramanujan's second approximation, and an arc's by Simpson's
 rule in 1,024 steps; an unfilled arc has no area and its perimeter is the arc alone, a
 filled one is the segment its chord closes, and start and end the same show both as typed.
-Where nobody has said what SimpleDraw shows, the plain reading is written and the text is
-listed as other detail: any imperial area (whether a space comes before the unit), an area
-whose decimals turn on the rounding (9.996 is `10.00` read on the value, `10.0` read after
-rounding), an area within floating-point reach of 100,000 m² (m² or km²), and an ellipse
-whose stored sweep is below 0, or 360 degrees or more other than from 0 to 360. The
-drawn-text oracle does not draw these texts, and the check that compares it with the
-export names exactly which fixture texts it leaves undrawn.
+An area has a space before its unit in both families, and its decimals are chosen after
+rounding at the precision each would print, so 9.996 m² is `10.0 m²`. An ellipse's sweep
+for its tokens is the stored end less the start. A whole number of turns, from any start,
+is the whole ellipse. Otherwise the arc swept is that sweep's size, capped at one turn,
+walked from the start the way the angles go, and its figures are positive. So a sweep
+past a turn that is not a whole number of turns is a partial ellipse of one turn: SimpleDraw
+draws the whole ellipse, but its tokens go down the arc's path, so unfilled it shows no
+area, and its perimeter is the arc by Simpson's rule with a chord of 0. None of these
+texts is listed.
 
 **Attachments.** A text with a `centerOffset` attachment to an item with a core
 form is a label attached to that item, its `params` as the offset: an OFP item's

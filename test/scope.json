@@ -4296,7 +4296,15 @@
     "from": 21,
     "min": 95,
     "files": [
-      "test/expected/tokens/area-and-perimeter.json"
+      "test/expected/tokens/area-and-perimeter.json",
+      "test/expected/tokens/area-and-perimeter-answer-105.json"
+    ]
+  },
+  "oracle/tokens/answer-105": {
+    "from": 21,
+    "min": 27,
+    "files": [
+      "test/expected/tokens/area-and-perimeter-answer-105.json"
     ]
   },
   "oracle/face-ends/every-track": {
@@ -6594,7 +6602,7 @@
   },
   "tokens/area-and-perimeter": {
     "from": 21,
-    "min": 26
+    "min": 31
   },
   "tokens/units/ft": {
     "from": 9

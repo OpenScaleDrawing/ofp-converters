@@ -14,7 +14,7 @@ import { lengthless, wallJoins, type Line } from './sections/joins.ts'
 
 import { freePoints } from './sections/points.ts'
 import { coreAttachment, forwardText } from './sections/text.ts'
-import { referenced, showsUnsettled, tokenContext } from './sections/tokens.ts'
+import { referenced, tokenContext } from './sections/tokens.ts'
 import { arrowsOff, atNegativePosition, belowLeastHeight, forwardOpening, hasCoreForm, headAboveWall, hostOf, isOpening, leafClamped, openingContext, overhangs } from './sections/openings.ts'
 import { colourStopsDrawing, coordsOf, forwardWall, isPlainLine, isWallLine, lineIsZeroLength, pointsById } from './sections/walls.ts'
 import { lineChains, outlineOf, strokeListed } from './sections/lines.ts'
@@ -317,7 +317,6 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
     const item = target !== undefined ? withCore.get(target.id as string) : undefined
     const shape = item !== undefined ? shapes.get(item.id as string) : undefined
     const attach = coreAttachment(t, item, shape !== undefined ? centreOff(item!, shape.core) : undefined)
-    if (showsUnsettled(t, tctx)) count(CATCH_ALL, id)
     converted.push({ list: 'labels', core: forwardText(t, tctx, attach), sdIds: [id] })
   })
 

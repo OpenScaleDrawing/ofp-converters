@@ -48,10 +48,8 @@ async function loadDrawSd (): Promise<DrawSd> {
 
 // The texts that show an area or a perimeter nobody has said how SimpleDraw works out,
 // which the oracle does not draw, by fixture and id: exactly these, each listed by the
-// export. Question 105 leaves open whether an imperial area has a space before its unit,
-// so every area in the imperial token fixture.
-const UNSETTLED_TEXTS: ReadonlySet<string> = new Set(['ellip', 'gridd', 'oblng', 'trape'].flatMap(shape =>
-  [1, 2, 3].map(k => `test/fixtures/simpledraw/forward/shape-tokens-imperial.json#t-${shape}Area${k}`)))
+// export. None, since SimpleDraw's maker has settled every figure a fixture's text shows.
+const UNSETTLED_TEXTS: ReadonlySet<string> = new Set()
 
 // The texts of one SimpleDraw file the export gives a "same encoding" residue
 // entry, with the number of entries each.

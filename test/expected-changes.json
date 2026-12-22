@@ -80,11 +80,11 @@
     "reason": "SimpleDraw's maker says a line meeting a line of no length is cut square there, as OFP draws it, so its neighbours are no longer listed."
   },
   "test/expected/reports/forward/shape-tokens-imperial.txt": {
-    "sha256": "6b57cb713b20587befe8298cf9862a2b84f65942f18ae16ce66f907424875f38",
+    "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
     "mapping": [
       "9.1"
     ],
-    "reason": "SimpleDraw's maker has not said whether an imperial area has a space before its unit (question 105), so every area text in this imperial fixture is listed under other SimpleDraw-only detail, with the plain reading written. The perimeters, which answer 81 settles, are not listed. The first version listed them too."
+    "reason": "SimpleDraw's maker says an imperial area has a space before its unit, as metric has, and gave every other figure this fixture shows, so no text in it is listed any more. The first version listed them, when nobody had said how SimpleDraw works the figures out."
   },
   "test/expected/reports/forward/shape-tokens.txt": {
     "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
