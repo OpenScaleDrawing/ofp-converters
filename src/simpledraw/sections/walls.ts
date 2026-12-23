@@ -7,6 +7,7 @@
 
 import { isJsonObject, isTruthy, type Json, type JsonObject } from '../../util/json.ts'
 import { distance, type Vec } from '../../util/geometry.ts'
+import { BANDS } from '../../ofp/bands.ts'
 import { functionalColour, ofpColour, styleStringColour } from '../colour.ts'
 import { INTERNAL_WALL_MAX_THICKNESS, LENGTH_EPSILON, POINT_SHARING } from '../constants.ts'
 
@@ -64,10 +65,9 @@ export function wallColour (line: JsonObject): string | undefined {
   return functionalColour(read) ?? ofpColour(read) ?? '#ffffff'
 }
 
-// Whether a line's or curve's colour stops SimpleDraw's render pass: the drawing order's
-// key, worked out for every line and curve before it is drawn, reads a colour that is
-// truthy and not text, and throws, unless the element is in front, where the key does not
-// read it.
+// Whether a line's or curve's colour stops SimpleDraw's render pass. The key SimpleDraw
+// orders lines and curves by, worked out for each before it is drawn, throws on a colour
+// that is truthy and not text. The key of one in front does not read the colour.
 export const colourStopsDrawing = (line: JsonObject): boolean =>
   isTruthy(line.color) && typeof line.color !== 'string' && line.displayLayer !== 'front'
 
@@ -87,12 +87,8 @@ export function forwardWall (line: JsonObject, start: Vec, end: Vec): JsonObject
 
 // ---- Backward ---------------------------------------------------------------------
 
-// The bands OFP draws in, in order. A line in a band above `items`, stated or else
-// its list's own, is drawn in front of items, as SimpleDraw draws a line whose
-// `displayLayer` is `front`.
-const BANDS = ['back', 'images', 'areas', 'rooms', 'filledShapes', 'floorOpenings', 'stairs', 'walls', 'separators', 'openings',
-  'items', 'worktops', 'shapes', 'dimensions', 'compasses', 'scaleBars', 'labels', 'front']
-
+// Whether OFP draws a line in front of items, as SimpleDraw draws one whose `displayLayer`
+// is `front`: its band, stated or else its list's (`own`), is above `items`.
 export function inFront (el: JsonObject, own: string): boolean {
   const stated = isJsonObject(el.stacking) ? el.stacking.band : undefined
   const band = typeof stated === 'string' ? stated : own

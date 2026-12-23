@@ -1,17 +1,15 @@
-// The forward rules of every kind this build converts, run over a file as the app
-// loads it: the OFP core of each element, with its provenance (the SimpleDraw
-// elements it absorbs, and the names its residue's `ids` give back), the
-// SimpleDraw elements with no core form, kept whole for the file residue, and
-// the elements each Listed kind counts. Joins are worked out over the whole file,
-// every line counting, whichever lines are converted.
+// The forward rules, run over a file as the app loads it. They give the OFP core of each
+// element, with its provenance (the SimpleDraw elements it absorbs, and the names its
+// residue's `ids` give back); the SimpleDraw elements with no core form, kept whole for the
+// file residue; and the elements each kind of the loss report counts. Joins are worked out
+// over the whole file, every line counting, whichever lines are converted.
 
 import { distance, type Vec } from '../util/geometry.ts'
 import { isJsonObject, type Json, type JsonObject } from '../util/json.ts'
 import { LENGTH_EPSILON } from './constants.ts'
 import { ELEMENT_ARRAYS, KNOT_REPAIR, type LoadView } from './load.ts'
 import { lineTracks, simpledrawKinds } from './kinds.ts'
-import { lengthless, wallJoins, type Line } from './sections/joins.ts'
-
+import { lengthless, wallJoins, type Joins, type Line } from './sections/joins.ts'
 import { freePoints } from './sections/points.ts'
 import { coreAttachment, forwardText } from './sections/text.ts'
 import { referenced, tokenContext } from './sections/tokens.ts'
@@ -21,7 +19,7 @@ import { lineChains, outlineOf, strokeListed } from './sections/lines.ts'
 import { forwardCurve, isPointCurve, knotsAt, widthsDiffer } from './sections/curves.ts'
 import { compassesDisagree, forwardCompass, forwardScaleBar, hasOwnLabel, hasOwnProportion } from './sections/annotations.ts'
 import { forwardImage, imageHasCoreForm, imageIdOf, isCropped, isFaded, type Picture } from './sections/images.ts'
-import { centreOff, forwardShape, isShape, sharpOutline, type ShapeForm } from './sections/shapes.ts'
+import { centreOff, forwardShape, sharpOutline, type ShapeForm } from './sections/shapes.ts'
 import { UNIT_TYPES, drawnDifferently, forwardItem, hasCoreForm as itemHasCoreForm, itemContext, itemListed } from './sections/items.ts'
 import { forwardWorktops } from './sections/worktops.ts'
 import { forwardStairs, partOf, stairHasCoreForm, stairListed, type Part } from './sections/stairs.ts'
@@ -31,8 +29,8 @@ import { corrections, disagreeing, drawnOf, outlinesOverFills, overlappingPairs,
 import { CATCH_ALL, LOST_KNOTS, LOST_UNDRAWN } from './report/kinds-export.ts'
 import { BEST_EFFORT_JOIN, BEST_EFFORT_JOIN_DIMENSION } from './report/kinds-best-effort.ts'
 
-// A partner with no core form whose join with an end is not known: not one of no length,
-// which SimpleDraw cuts the end square against.
+// Whether how SimpleDraw joins an end to this line is not known: it has no core form, and is
+// not of no length, against which SimpleDraw cuts the end square.
 const isFormlessJoin = (l: Line | undefined): boolean => l !== undefined && l.formless && !lengthless(l)
 
 export interface Converted {
@@ -56,8 +54,8 @@ export interface Converted {
   part?: { place: number, of: string }
   // For a chain of lines: the points it ends at that three or more lines share.
   crowded?: string[]
-  // Carries its fingerprint even with nothing else to: the evidence, read back, that
-  // what the import would otherwise report is SimpleDraw's own.
+  // Carries its fingerprint even with nothing else to carry. Read back, that is the evidence
+  // that what the import would otherwise report is SimpleDraw's own.
   evidence?: boolean
   // For an image whose picture was given: the picture, which goes in the package.
   picture?: Picture
@@ -65,8 +63,11 @@ export interface Converted {
 
 // The SimpleDraw elements a converted element stands for, besides the points it uses:
 // every part of a staircase, every line of a chain.
-export const standsFor = (c: Converted): string[] =>
-  c.list === 'stairs' ? c.sdIds : c.list === 'shapes' && c.names !== undefined && c.core.kind !== 'curve' ? c.sdIds.slice(0, outlineOf(c.core, c.names).lines) : c.sdIds.slice(0, 1)
+export function standsFor (c: Converted): string[] {
+  if (c.list === 'stairs') return c.sdIds
+  const isChain = c.list === 'shapes' && c.names !== undefined && c.core.kind !== 'curve'
+  return c.sdIds.slice(0, isChain ? outlineOf(c.core, c.names).lines : 1)
+}
 
 export interface Forward {
   converted: Converted[]
@@ -89,6 +90,23 @@ const arr = (file: JsonObject, list: string): JsonObject[] => {
   return (Array.isArray(data[list]) ? data[list] : []).filter(isJsonObject)
 }
 
+// The corners other walls state onto each wall end (`<wall id>:<end>`), each as the wall that
+// states it and that wall's own end there. Built once, rather than scanning every wall's
+// joins for each end, so that the export stays linear in the walls.
+function cornersByEnd (joins: Joins): Map<string, { other: string, at: string }[]> {
+  const out = new Map<string, { other: string, at: string }[]>()
+  for (const [other, list] of joins.connections) {
+    for (const x of list) {
+      if (x.toEnd === undefined) continue
+      const key = `${x.to}:${x.toEnd}`
+      const at = out.get(key)
+      if (at === undefined) out.set(key, [{ other, at: x.at }])
+      else at.push({ other, at: x.at })
+    }
+  }
+  return out
+}
+
 // `include` says whether an element (by its array and the element as loaded) is
 // one to convert; the whole-file export converts every element, the partial and the
 // best-effort exports only those of converted kinds. Under `bestEffort` a wall's joins
@@ -107,8 +125,8 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
     else ids.add(id)
   }
 
-  // Lines of no length, and lines of a type SimpleDraw does not know, and the points only
-  // they use, are kept whole with their doors and windows.
+  // Lines of no length or of a type SimpleDraw does not know are kept whole, with their doors
+  // and windows and the points only they use.
   const zeroLength = new Set<string>()
   const unknownType = new Set<string>()
   const usedElsewhere = new Set<string>()
@@ -128,9 +146,8 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
     else for (const k of Array.isArray(c.points) ? c.points : []) if (typeof k === 'string') usedElsewhere.add(k)
   }
   const inPointCurves = new Set([...pointCurves.values()].flat())
-  // A colour that is not text stops the app's render pass at any line, of whatever type
-  // or length, and at any curve, converted or held whole: whichever the export converts,
-  // the drawing it comes from is the one SimpleDraw draws.
+  // A colour that is not text stops the app's render pass, on a line of any type or length
+  // and on a curve, whether the element converts or is kept whole.
   for (const list of ['lines', 'curves']) {
     for (const el of arr(view, list)) if (colourStopsDrawing(el)) count('line colours', el.id as string)
   }
@@ -153,38 +170,26 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
     converted.push({ list: 'walls', core, sdIds: [id, ...names], names })
     if (joins.corners.has(id)) count('wall corners', id)
   }
-  // The dimensions of the walls converted: one per track that shows its length.
-  // Each carries its track's length fields, which its wall then does not.
   const joined = joinedWalls(converted.filter(c => c.list === 'walls').map(c => c.core))
-  // Under best effort: the ends of converted walls joined to a wall that does not
-  // convert, where SimpleDraw's outline as the converter models it (`joins.body`, `apart`)
-  // and OFP's differ.
+  // Under best effort, the walls a join to a wall kept whole changes.
   const moved = options.bestEffort === true ? endsMovedAtHeld(converted, converting, joins, joined) : new Map<string, { outline: boolean, faces: Set<string> }>()
   for (const [id, m] of moved) {
     if (!m.outline) continue
     count(BEST_EFFORT_JOIN.key, id)
     listed.get('wall corners')?.delete(id)
   }
+  // The dimensions of the walls converted: one for each track that shows its length. Each
+  // carries its track's length fields, which its wall then does not.
   const mctx = measurementContext(view)
   const linesById = new Map(arr(view, 'lines').map(l => [l.id as string, l]))
   const pointIdOf = (id: string, end: string): Json | undefined => linesById.get(id)?.[end]
-  // The corners other walls state onto each wall end (`<wall id>:<end>`), each as
-  // the stating wall and its own end there, built once: looking them up per end,
-  // rather than scanning every wall's joins, keeps the export linear in the walls.
-  const cornersOnto = new Map<string, { other: string, at: string }[]>()
-  for (const [other, list] of joins.connections) {
-    for (const x of list) {
-      if (x.toEnd === undefined) continue
-      const key = `${x.to}:${x.toEnd}`
-      const at = cornersOnto.get(key)
-      if (at === undefined) cornersOnto.set(key, [{ other, at: x.at }])
-      else at.push({ other, at: x.at })
-    }
-  }
+  const cornersOnto = cornersByEnd(joins)
   for (const c of [...converted]) {
     if (c.list !== 'walls') continue
     const id = c.core.id as string
     const line = wallsConverted.get(id)!
+    // Whether SimpleDraw may measure to another place than OFP at either end: a T, an end it
+    // cuts otherwise, or a corner of ends on two points.
     const unsure = (['start', 'end'] as const).some(e => {
       const own = joins.connections.get(id) ?? []
       if (own.some(x => x.at === e && x.toEnd === undefined) || joins.unlike.has(`${id}:${e}`)) return true
@@ -273,37 +278,46 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
     if (arrowsOff(li)) count('slide arrows', id)
   }
 
+  // The items of any of these kinds that are to convert.
+  const classified = simpledrawKinds(view)
+  const itemKinds = new Map(classified.filter(k => k.list === 'items').map(k => [k.index, k.kinds]))
+  const itemsOf = (...wanted: string[]): { it: JsonObject, id: string, index: number, kinds: readonly string[] }[] =>
+    arr(view, 'items')
+      .map((it, index) => ({ it, id: it.id as string, index, kinds: itemKinds.get(index) ?? [] }))
+      .filter(x => wanted.some(k => x.kinds.includes(k)) && include('items', x.it))
+  // An item with no core form is kept whole, and listed where the app draws it otherwise
+  // than an item.
+  const noItemForm = new Set<string>()
+  const keepItemWhole = (it: JsonObject): void => {
+    noItemForm.add(it.id as string)
+    if (drawnDifferently(it)) count('items', it.id as string)
+  }
+
   // A text whose `fontSize` is 0 or less has no core form (OFP's label size is
   // above 0): it is kept whole. A text attached to an item converted with a core
   // form is a label attached to it; one attached to anything else is placed where
   // it is drawn, its attachment left to the residue. A text is not converted when
   // an element it needs is not: the item it moves with, or the item whose sizes fill
-  // its tokens. A text that shows a figure nobody has said how SimpleDraw works out is
-  // listed as other detail.
+  // its tokens.
   const noSize = new Set<string>()
   const needs = new Map<string, string>()
   const tctx = tokenContext(view)
-  const itemKinds = new Map(simpledrawKinds(view).filter(k => k.list === 'items').map(k => [k.index, k.kinds]))
   const withCore = new Map<string, JsonObject>()
   const shapes = new Map<string, ShapeForm>()
-  arr(view, 'items').forEach((it, i) => {
-    const kinds = itemKinds.get(i) ?? []
-    if (!include('items', it) || !itemHasCoreForm(it)) return
-    if (kinds.includes('image') && imageHasCoreForm(it)) withCore.set(it.id as string, it)
-    if (['item', 'electrical', 'compass', 'scale-bar'].some(k => kinds.includes(k))) withCore.set(it.id as string, it)
+  for (const { it, id, kinds } of itemsOf('item', 'electrical', 'compass', 'scale-bar', 'image', 'shape')) {
+    if (!itemHasCoreForm(it)) continue
     const shape = kinds.includes('shape') ? forwardShape(it) : undefined
-    if (shape === undefined) return
-    shapes.set(it.id as string, shape)
-    withCore.set(it.id as string, it)
-  })
-  const kinds = new Map(simpledrawKinds(view).filter(k => k.list === 'texts').map(k => [k.index, k.kinds]))
+    if (shape !== undefined) shapes.set(id, shape)
+    if (kinds.includes('shape') ? shape !== undefined : !kinds.includes('image') || imageHasCoreForm(it)) withCore.set(id, it)
+  }
+  const textKinds = new Map(classified.filter(k => k.list === 'texts').map(k => [k.index, k.kinds]))
   const listOf = (el: JsonObject): string | undefined => ELEMENT_ARRAYS.find(list => arr(view, list).includes(el))
   const notIncluded = (el: JsonObject | undefined): boolean => {
     const list = el === undefined ? undefined : listOf(el)
     return el !== undefined && list !== undefined && !include(list, el)
   }
   arr(view, 'texts').forEach((t, i) => {
-    const k = kinds.get(i) ?? []
+    const k = textKinds.get(i) ?? []
     if (!['text', 'text-attached', 'text-reference'].some(x => k.includes(x)) || !include('texts', t)) return
     const id = t.id as string
     const target = isJsonObject(t.attachment) && typeof t.attachment.target === 'string' ? tctx.elements.get(t.attachment.target) : undefined
@@ -326,23 +340,16 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
   // kept whole. A kitchen unit no worktop is written over is counted under 3D
   // detail: SimpleDraw draws a worktop slab on it, and core has none.
   const ictx = itemContext(view)
-  const noItemForm = new Set<string>()
   const itemCores = new Map<string, JsonObject>()
   const items: JsonObject[] = []
-  arr(view, 'items').forEach((it, i) => {
-    if (!['item', 'electrical'].some(k => (itemKinds.get(i) ?? []).includes(k)) || !include('items', it)) return
-    const id = it.id as string
-    if (!itemHasCoreForm(it)) {
-      noItemForm.add(id)
-      if (drawnDifferently(it)) count('items', id)
-      return
-    }
+  for (const { it, id } of itemsOf('item', 'electrical')) {
+    if (!itemHasCoreForm(it)) { keepItemWhole(it); continue }
     const core = forwardItem(it, ictx)
     converted.push({ list: 'items', core, sdIds: [id] })
     itemCores.set(id, core)
     items.push(it)
     for (const k of itemListed(it)) count(k, id)
-  })
+  }
   const { worktops, covered } = forwardWorktops(items, ictx, itemCores)
   for (const w of worktops) converted.push({ list: 'worktops', core: w, sdIds: [] })
   const noWorktop = new Set<string>()
@@ -352,20 +359,13 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
     noWorktop.add(id)
     count('3D detail', id)
   }
-  // Read back, SimpleDraw's own slab on one of those is no news.
+  // Read back, SimpleDraw's own slab on one of those is not to be reported.
   for (const c of converted) if (c.list === 'items' && noWorktop.has(c.core.id as string)) c.evidence = true
 
-  // Shapes, each with its grid's lines or its arc's fill after it. One OFP cannot hold is
-  // kept whole.
-  arr(view, 'items').forEach((it, i) => {
-    if (!(itemKinds.get(i) ?? []).includes('shape') || !include('items', it)) return
-    const id = it.id as string
+  // Shapes, each with its grid's lines or its arc's fill after it.
+  for (const { it, id } of itemsOf('shape')) {
     const form = shapes.get(id)
-    if (form === undefined) {
-      noItemForm.add(id)
-      if (drawnDifferently(it)) count('items', id)
-      return
-    }
+    if (form === undefined) { keepItemWhole(it); continue }
     const siblings = form.siblings.map(s => s.core.id as string)
     // Read back, a corner this sharp is listed on a shape another tool wrote, not on SimpleDraw's own.
     const sharp = form.core.kind === 'polygon' && sharpOutline(form.core.outer, form.core.style)
@@ -373,37 +373,30 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
     form.siblings.forEach((s, k) => converted.push({ list: 'shapes', core: s.core, sdIds: [], part: { place: s.behind ? -1 : k + 1, of: id } }))
     for (const k of form.listed) count(k, id)
     if (form.undeclared) count(CATCH_ALL, id)
-  })
+  }
 
   // Compasses and scale bars. A compass's own label and proportions, and a scale bar's look,
   // have no place in core; nor has a compass that points another way than the first.
   const turned = compassesDisagree(view)
-  arr(view, 'items').forEach((it, i) => {
-    const kinds = itemKinds.get(i) ?? []
-    const compass = kinds.includes('compass')
-    if ((!compass && !kinds.includes('scale-bar')) || !include('items', it)) return
-    const id = it.id as string
-    if (!itemHasCoreForm(it)) {
-      noItemForm.add(id)
-      if (drawnDifferently(it)) count('items', id)
-      return
+  for (const { it, id, kinds } of itemsOf('compass', 'scale-bar')) {
+    if (!itemHasCoreForm(it)) { keepItemWhole(it); continue }
+    if (kinds.includes('compass')) {
+      converted.push({ list: 'compasses', core: forwardCompass(it), sdIds: [id] })
+      if (hasOwnLabel(it) || hasOwnProportion(it)) count('compass details', id)
+      if (turned) count('compass directions', id)
+    } else {
+      converted.push({ list: 'scaleBars', core: forwardScaleBar(it, view.units), sdIds: [id] })
+      count('scale bars', id)
     }
-    converted.push(compass ? { list: 'compasses', core: forwardCompass(it), sdIds: [id] } : { list: 'scaleBars', core: forwardScaleBar(it, view.units), sdIds: [id] })
-    if (!compass) count('scale bars', id)
-    else if (hasOwnLabel(it) || hasOwnProportion(it)) count('compass details', id)
-    if (compass && turned) count('compass directions', id)
-  })
+  }
 
   // Images. One that names no picture is drawn as an empty frame, and one with no size not
   // at all: each is kept whole.
-  arr(view, 'items').forEach((it, i) => {
-    if (!(itemKinds.get(i) ?? []).includes('image') || !include('items', it)) return
-    const id = it.id as string
+  for (const { it, id } of itemsOf('image')) {
     if (!imageHasCoreForm(it)) {
-      noItemForm.add(id)
       if (imageIdOf(it) === undefined) count('image placeholders', id)
-      if (drawnDifferently(it)) count('items', id)
-      return
+      keepItemWhole(it)
+      continue
     }
     const picture = options.pictures?.get(imageIdOf(it)!)
     const core = forwardImage(it, picture)
@@ -411,22 +404,17 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
     if (picture === undefined) count('linked images', id)
     if (isFaded(it)) count('faded images', id)
     if (isCropped(it)) count('cropped images', id)
-  })
+  }
 
   // Staircases: each run of parts that chain is one staircase. One with no core
   // form (no numeric centre, no size, a negative height, a tread count or angle
   // that is not a number) is kept whole.
   const parts: Part[] = []
-  arr(view, 'items').forEach((it, i) => {
-    if (!(itemKinds.get(i) ?? []).includes('staircase') || !include('items', it)) return
-    const id = it.id as string
-    if (!stairHasCoreForm(it, ictx.imperial)) {
-      noItemForm.add(id)
-      return
-    }
-    parts.push(partOf(it, i, ictx.imperial))
+  for (const { it, id, index } of itemsOf('staircase')) {
+    if (!stairHasCoreForm(it, ictx.imperial)) { noItemForm.add(id); continue }
+    parts.push(partOf(it, index, ictx.imperial))
     for (const k of stairListed(it, ictx.imperial)) count(k, id)
-  })
+  }
   for (const s of forwardStairs(parts)) converted.push({ list: 'stairs', core: s.core, sdIds: s.sdIds, ...(s.names !== undefined ? { names: s.names } : {}) })
 
   // Figures OFP has no form for: intervals a line shows, and an item's own sizes and gaps.
@@ -443,25 +431,36 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
     for (const c of converted) if (c.list === 'shapes' && (c.core.id === behind || c.core.id === front)) c.evidence = true
   }
 
-  // Held whole: points no line or curve uses, lines and curves of no length, lines of an
-  // unknown type, the points only they use, the doors and windows on them and on plain
-  // lines (an OFP opening is in a wall), doors and windows with no core form, line items of
-  // an unknown type, texts of no size, and items with no core form; as the file holds them.
-  // So are legacy ellipses, which the app stores and does not draw.
-  const onPlain = new Set(arr(view, 'lineItems').filter(li => typeof li.line === 'string' && plain.has(li.line) && include('lineItems', li)).map(li => li.id as string))
+  // What is kept whole, as the file holds it.
   const freeIds = new Set(freePoints(lv.target).map(p => p.id))
+  const linesKept = arr(view, 'lines').filter(l => keptWhole(l.id))
+  const onLinesKept = new Set(linesKept.flatMap(l => [l.start, l.end]))
+  const onPlain = new Set(arr(view, 'lineItems').filter(li => typeof li.line === 'string' && plain.has(li.line) && include('lineItems', li)).map(li => li.id as string))
+  const isKept = (list: string, el: JsonObject): boolean => {
+    const id = el.id as string
+    switch (list) {
+      // Points nothing uses, and those only a line or curve kept whole does.
+      case 'points':
+        return (freeIds.has(id) && include('points', el)) ||
+          (!usedElsewhere.has(id) && ((inPointCurves.has(id) && include('points', el)) || onLinesKept.has(id)))
+      case 'lines': return keptWhole(id)
+      case 'curves': return pointCurves.has(id)
+      // Those on a line kept whole or on a plain line (an OFP opening is in a wall), those
+      // with no core form, and those that are neither door nor window.
+      case 'lineItems':
+        return keptWhole(el.line) || onPlain.has(id) || noForm.has(id) || (!isOpening(el) && include('lineItems', el))
+      case 'texts': return noSize.has(id)
+      case 'items': return noItemForm.has(id)
+      // The app stores a legacy ellipse and does not draw it.
+      case 'ellipses': return include('ellipses', el)
+      default: return false
+    }
+  }
   const held: JsonObject[] = []
   for (const list of ELEMENT_ARRAYS) {
     for (const el of arr(lv.target, list)) {
+      if (!isKept(list, el)) continue
       const id = el.id as string
-      const keep = (list === 'points' && ((freeIds.has(id) && include('points', el)) || (!usedElsewhere.has(id) && include('points', el) && inPointCurves.has(id)) || (!usedElsewhere.has(id) && arr(view, 'lines').some(l => keptWhole(l.id) && (l.start === id || l.end === id))))) ||
-        (list === 'lines' && keptWhole(id)) ||
-        (list === 'curves' && pointCurves.has(id)) ||
-        (list === 'lineItems' && (keptWhole(el.line) || onPlain.has(id) || noForm.has(id) || (!isOpening(el) && include('lineItems', el)))) ||
-        (list === 'texts' && noSize.has(id)) ||
-        (list === 'ellipses' && include('ellipses', el)) ||
-        (list === 'items' && noItemForm.has(id))
-      if (!keep) continue
       held.push(el)
       if (list === 'lines' && unknownType.has(id)) count(CATCH_ALL, id)
       if (list === 'lineItems') count(!isOpening(el) ? CATCH_ALL : atNegativePosition(el) ? LOST_UNDRAWN.key : 'openings', id)
@@ -473,10 +472,10 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
 // The converted walls joined to a wall that does not convert (a corner or a T,
 // stated on either wall) at an end where SimpleDraw's outline of the whole file as
 // the converter models it (`joins.body`, `apart`) and OFP's of the walls converted differ by
-// more than LENGTH_EPSILON:
-// by wall id, whether the outline's corners there differ, and which faces ('left',
-// 'right') a dimension measures to a different end. The centre line never moves.
-function endsMovedAtHeld (converted: readonly Converted[], converting: ReadonlySet<string>, joins: ReturnType<typeof wallJoins>, joined: ReturnType<typeof joinedWalls>): Map<string, { outline: boolean, faces: Set<string> }> {
+// more than LENGTH_EPSILON. By wall id: whether the outline's corners there differ, and
+// which faces ('left', 'right') a dimension measures to a different end. The centre line
+// never moves.
+function endsMovedAtHeld (converted: readonly Converted[], converting: ReadonlySet<string>, joins: Joins, joined: ReturnType<typeof joinedWalls>): Map<string, { outline: boolean, faces: Set<string> }> {
   const out = new Map<string, { outline: boolean, faces: Set<string> }>()
   const heldAt = new Set<string>()
   for (const [id, list] of joins.connections) {
@@ -506,12 +505,11 @@ function endsMovedAtHeld (converted: readonly Converted[], converting: ReadonlyS
   return out
 }
 
-// Writes the drawing order SimpleDraw draws, as `stacking`, on every element of a
-// group of overlapping elements whose two orders disagree. Returns the ids of the
-// elements OFP still draws in another order with that written: a staircase whose
-// parts SimpleDraw draws on both sides of an element, and that element (`split`); and the
-// pairs of shapes where the outline of the one behind, named first, shows through the fill
-// of the one in front.
+// Writes the drawing order SimpleDraw draws, as `stacking`, on every element of a group of
+// overlapping elements whose two orders disagree. Returns what that does not put right: the
+// elements OFP still draws in another order (`split`), where SimpleDraw draws one between two
+// parts of the other; and the pairs of shapes where the outline of the one behind, named
+// first, shows through the fill of the one in front (`through`).
 function stack (converted: Converted[], view: JsonObject): { split: string[], through: [string, string][] } {
   const places = placesOf(view)
   const sources: DrawnSource[] = []
@@ -520,7 +518,10 @@ function stack (converted: Converted[], view: JsonObject): { split: string[], th
     const sd = c.sdIds.filter(id => places.has(id)).map(id => places.get(id)!)
     // A grid's line or an arc's fill has its shape's place, and a chain of lines that of
     // whichever of its members comes first.
-    const own = c.part !== undefined ? places.get(c.part.of) : c.list === 'shapes' ? sd.filter(p => p.el.type !== 'point').reduce((a, b) => (b.place < a.place ? b : a)) : places.get(c.core.id as string) ?? sd[0]
+    let own
+    if (c.part !== undefined) own = places.get(c.part.of)
+    else if (c.list === 'shapes') own = sd.filter(p => p.el.type !== 'point').reduce((a, b) => (b.place < a.place ? b : a))
+    else own = places.get(c.core.id as string) ?? sd[0]
     if (own === undefined) return
     const parts = c.list === 'stairs' ? sd.filter(p => p.el.type === 'item') : [own]
     sources.push({ list: c.list, index, core: c.core, sd: parts.map(p => p.el), place: own.place, places: parts.map(p => p.place), ...(c.part !== undefined ? { part: c.part.place } : {}) })

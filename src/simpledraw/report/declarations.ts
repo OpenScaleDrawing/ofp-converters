@@ -83,7 +83,6 @@ export interface Declaration {
 
 // ---- Reasons --------------------------------------------------------------------
 
-const NAME = 'name: an id, a point name or a key order; draws nothing'
 const EDITOR = 'editor: editor state or an app setting, not drawn in the plan or an export'
 const NOT_READ = 'not read: the app stores it but does not draw from it'
 const SAME_ENCODING = 'same encoding: core draws the same thing in another form'
@@ -396,8 +395,8 @@ const carriedColour = (v: Json | undefined): boolean => v === undefined || ofpCo
 
 // Whether a grid's key is one its lines in core are drawn from, with a value the app is
 // known to read. While it has inner lines of its own, their width is any value (0 or less
-// draws none, and one that is not a number is the outline's); what their colour and style
-// leave out is taken from the outline, which nobody has said.
+// draws none, and one that is not a number is the outline's). A colour or style they leave
+// out is taken from the outline, which SimpleDraw is not known to do.
 function gridKeyDrawn (e: EntryFacts): boolean {
   const v = attrOf(e.loaded, attr(e)[0])
   if (keyIs(e, 'columns', 'rows')) return typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 100

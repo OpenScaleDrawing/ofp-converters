@@ -65,7 +65,6 @@ export function imageIdOf (it: JsonObject): string | undefined {
 }
 
 export const isAssetSrc = (src: Json | undefined): boolean => typeof src === 'string' && src.startsWith('assets/')
-export const isLinked = (image: JsonObject): boolean => typeof image.src === 'string' && image.src.startsWith(STORE)
 
 // The id an OFP image's `src` gives back; undefined for a picture from anywhere else.
 export function imageIdFrom (src: Json | undefined): string | undefined {

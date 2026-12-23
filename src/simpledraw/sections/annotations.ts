@@ -13,8 +13,7 @@ import { angleOf } from './text.ts'
 
 const isNumber = (v: Json | undefined): v is number => typeof v === 'number' && Number.isFinite(v)
 
-export const isCompass = (it: JsonObject): boolean => it.itemType === 'compassRose'
-export const isScaleBar = (it: JsonObject): boolean => it.itemType === 'scale'
+const isCompass = (it: JsonObject): boolean => it.itemType === 'compassRose'
 
 const annotation = (it: JsonObject, core: JsonObject): JsonObject =>
   ({ id: it.id as string, ...(typeof it.name === 'string' ? { name: it.name } : {}), position: [it.x as number, it.y as number], ...core })

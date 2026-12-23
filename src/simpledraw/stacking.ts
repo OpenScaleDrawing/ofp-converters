@@ -14,6 +14,7 @@
 
 import { isJsonObject, type Json, type JsonObject } from '../util/json.ts'
 import { add, cross, leftOf, scale, sub, unit, type Vec } from '../util/geometry.ts'
+import { BANDS } from '../ofp/bands.ts'
 import { cosDeg, cosRad, roundTo, sinDeg, sinRad } from '../util/round.ts'
 import { ANGLE_EPSILON, ARC_STEP, CURVE_FLATNESS, FILL_DEPTH, LENGTH_EPSILON, MITRE_FALLBACK_RATIO, OVERLAP_AREA, SIZE_DEPTH, SWING_ARC_STEPS, TEXT_WIDTH_EM } from './constants.ts'
 import { joinedWalls, type JoinedWall } from './sections/faces.ts'
@@ -21,13 +22,9 @@ import { longestLine } from './sections/text.ts'
 import { wallColour, widthOf } from './sections/walls.ts'
 import { drawnColour } from './colour.ts'
 import { curveWidth, flattened } from './sections/curves.ts'
-import { ellipsePath, forwardShape, isArc, isFilled, isShape, shapeSize } from './sections/shapes.ts'
+import { ellipsePath, forwardShape, isArc, isShape, shapeSize } from './sections/shapes.ts'
 import { isBackground } from './sections/images.ts'
 import { ELEMENT_ARRAYS } from './load.ts'
-
-// OFP's bands, back to front.
-export const BANDS: readonly string[] = ['back', 'images', 'areas', 'rooms', 'filledShapes', 'floorOpenings', 'stairs', 'walls', 'separators', 'openings',
-  'items', 'worktops', 'shapes', 'dimensions', 'compasses', 'scaleBars', 'labels', 'front']
 
 // Whether OFP fills an element's outline: a closed one with a fill.
 const fills = (core: JsonObject): boolean => isJsonObject(core.style) && core.style.fill !== undefined
@@ -37,8 +34,8 @@ const isClosed = (core: JsonObject): boolean => core.kind === 'polygon' || (core
 // is filled.
 const ownBand = (x: { list: string, core: JsonObject }): string => (x.list === 'shapes' && isClosed(x.core) && fills(x.core) ? 'filledShapes' : x.list)
 
-// SimpleDraw's layers, back to front: background images, back lines, then items, stairs and texts,
-// then doors and windows, then front lines.
+// SimpleDraw's layers, back to front: background images; back lines; items, stairs and
+// texts; doors and windows; front lines.
 const BACKGROUND = 1
 const BACK = 3
 const ITEMS = 4
@@ -61,10 +58,10 @@ export interface Drawn {
   core: JsonObject
   pieces: Vec[][]
   layer: number
-  // Layer 4: width + length (a text's drawn width + height). Layers 3 and 6: the
-  // line's width.
+  // Among the items: width + length (a text's drawn width + height). Of a line, back or
+  // front: its width.
   size: number
-  // Layer 3: darkness and hue as SimpleDraw ranks them (a colour name, or a value
+  // Of a back line: darkness and hue as SimpleDraw ranks them (a colour name, or a value
   // that names no colour, ranks as black with no hue), and the colour it draws in,
   // resolved (white for a value that names no colour).
   dark: number
@@ -215,6 +212,9 @@ export function strokePieces (points: readonly Vec[], closed: boolean, width: nu
   return pieces
 }
 
+// The degrees of a drawn piece of an ellipse.
+const ELLIPSE_STEP = ARC_STEP / 2
+
 // The line a shape's stroke runs along, a curve or an ellipse as straight pieces; a
 // polyline that ends where it starts is joined there only when it is closed.
 function strokePath (core: JsonObject): { points: Vec[], closed: boolean } {
@@ -223,9 +223,6 @@ function strokePath (core: JsonObject): { points: Vec[], closed: boolean } {
   const points = ((core.kind === 'polygon' ? core.outer : core.points) as Json[] | undefined ?? []).filter(isPoint)
   return { points, closed: core.kind === 'polygon' }
 }
-
-// The degrees of a drawn piece of an ellipse.
-const ELLIPSE_STEP = ARC_STEP / 2
 
 // One of SimpleDraw's shapes, or a line or fill beside it: its stroke, and with a fill the
 // whole of its body, out to the stroke's outer edge.
@@ -356,9 +353,8 @@ function area (p: readonly Vec[]): number {
 const anticlockwise = (p: Vec[]): Vec[] => (area(p) < 0 ? [...p].reverse() : p)
 
 // The part of `subject` inside the convex polygon `c`, anticlockwise
-// (Sutherland-Hodgman).
-// The arithmetic is written out, as `cross(sub(b, a), sub(p, a))` and
-// `add(p, scale(sub(q, p), t))` would compute it, because this runs for every
+// (Sutherland-Hodgman). The arithmetic is written out, as `cross(sub(b, a), sub(p, a))`
+// and `add(p, scale(sub(q, p), t))` would compute it, because this runs for every
 // overlapping pair of pieces.
 function clipTo (subject: Vec[], c: Vec[]): Vec[] {
   let out = subject
@@ -493,27 +489,25 @@ const partsOf = (d: Drawn): DrawnPart[] => d.parts ?? [{ pieces: d.pieces, size:
 // How far back SimpleDraw puts something of this size in the layer of items.
 const depth = (size: number): number => SIZE_DEPTH * size / (size + 1)
 
-// Whether `a`, of layer 4, is compared with the fill of `b` rather than with `b` itself: a
-// text with any item or shape, and any other element that is not a shape with a filled
-// shape. A fill sits FILL_DEPTH behind its own element.
+// Whether `a`, among the items, is compared with the fill of `b` rather than with `b`
+// itself. A text is, with any item or shape; so is anything else that is not a shape, with a
+// filled shape. A fill sits FILL_DEPTH behind its own element.
 const againstFill = (a: Drawn, b: Drawn): boolean =>
   a.list === 'labels' ? b.list !== 'labels' : a.shape === undefined && b.list !== 'labels' && b.shape?.filled === true
 
-// Whether SimpleDraw draws a layer 4 part of size `sa` in front of one of size `sb`, as
-// SimpleDraw ranks them; `later` says whether the first is the later in the array.
+// Whether SimpleDraw ranks a part of size `sa`, among the items, in front of one of size
+// `sb`; `later` says whether the first is the later in the file.
 const nearer = (sa: number, sb: number, later: boolean): boolean => (sa !== sb ? sa < sb : later)
 
-// Whether SimpleDraw draws part `pa` of `a` in front of part `pb` of `b`. A fill sits
-// FILL_DEPTH behind its element, so a text, or an item against a filled shape, tied with
-// it, or a little larger, is still in front; any other exact tie goes to the later element
-// (TIE_LATER_IN_FRONT). Front lines have no colour ordering.
+// Whether SimpleDraw draws part `pa` of `a` in front of part `pb` of `b`. What is compared
+// with a fill is in front of it even when tied with the fill's element or a little larger,
+// since the fill lies FILL_DEPTH behind. Any other exact tie goes to the later element.
+// Colour orders back lines only.
 function partInFront (a: Drawn, pa: DrawnPart, b: Drawn, pb: DrawnPart): boolean {
   if (a.layer !== b.layer) return a.layer > b.layer
   if (a.layer === ITEMS && againstFill(a, b)) return depth(pa.size) - depth(pb.size) < FILL_DEPTH
   if (a.layer === ITEMS && againstFill(b, a)) return depth(pb.size) - depth(pa.size) >= FILL_DEPTH
-  if (a.layer !== OPENINGS) {
-    if (pa.size !== pb.size) return pa.size < pb.size
-  }
+  if (a.layer !== OPENINGS && pa.size !== pb.size) return pa.size < pb.size
   if (a.layer === BACK) {
     if (a.dark !== b.dark) return a.dark < b.dark
     if (a.hue !== b.hue) return a.hue < b.hue
@@ -560,22 +554,26 @@ export function split (a: Drawn, b: Drawn): boolean {
   return v.some(x => x !== v[0]) || betweenFillAndOutline(a, b) || betweenFillAndOutline(b, a)
 }
 
-const bandOf = (d: Drawn): number => {
-  const st = d.core.stacking
-  const b = isJsonObject(st) && typeof st.band === 'string' && BANDS.includes(st.band) ? st.band : ownBand(d)
+// The place of an element's band among OFP's: its `stacking.band`, else its own.
+const bandOf = (x: { list: string, core: JsonObject }): number => {
+  const st = x.core.stacking
+  const b = isJsonObject(st) && typeof st.band === 'string' && BANDS.includes(st.band) ? st.band : ownBand(x)
   return BANDS.indexOf(b)
 }
-const orderOf = (d: Drawn): number => {
-  const st = d.core.stacking
+const orderOf = (x: { core: JsonObject }): number => {
+  const st = x.core.stacking
   return isJsonObject(st) && isNumber(st.order) ? st.order : 0
 }
-// OFP's plan area, to 0.001 m²: an item's width by depth, an image's by height, what an area, a polygon, a whole
-// ellipse or a closed curve encloses, filled or not, less any holes, and 0 for every
-// other element here.
+
+// What a polygon's outline encloses, less its holes, to 0.001 m².
 const enclosed = (polygon: JsonObject): number => {
   const ring = (r: Json | undefined): number => Math.abs(area((Array.isArray(r) ? r : []).filter(isPoint)))
   return roundTo(ring(polygon.outer) - (Array.isArray(polygon.holes) ? polygon.holes : []).reduce<number>((sum, h) => sum + ring(h), 0), 3)
 }
+
+// OFP's plan area, to 0.001 m²: an item's width by depth, an image's width by height, what an
+// area, a polygon, a whole ellipse or a closed curve encloses, filled or not, less any holes,
+// and 0 for every other element here.
 function ofpArea (x: { list: string, core: JsonObject }): number {
   if (x.list === 'areas') return isJsonObject(x.core.polygon) ? enclosed(x.core.polygon) : 0
   if (x.list === 'shapes' && x.core.kind === 'polygon') return enclosed(x.core)
@@ -596,30 +594,15 @@ const areaOf = (x: Ranked): number => (x.area ??= ofpArea(x))
 // last set it to 0.
 export const areaPoints = { points: 0 }
 
-// OFP's drawing order of two core elements of any lists (OFP §6.3): negative when
-// `a` is drawn first. An element's band is its `stacking.band`, else its own list's.
+// OFP's drawing order of two core elements of any lists (OFP §6.3): by band, then `order`,
+// then the larger area first, then id. Negative when `a` is drawn first.
 export function ofpDrawnFirst (a: Ranked, b: Ranked): number {
-  const band = (x: { list: string, core: JsonObject }): number => {
-    const st = x.core.stacking
-    return BANDS.indexOf(isJsonObject(st) && typeof st.band === 'string' && BANDS.includes(st.band) ? st.band : ownBand(x))
-  }
-  const order = (x: { core: JsonObject }): number => {
-    const st = x.core.stacking
-    return isJsonObject(st) && isNumber(st.order) ? st.order : 0
-  }
   const [x, y] = [String(a.core.id), String(b.core.id)]
-  return band(a) - band(b) || order(a) - order(b) || areaOf(b) - areaOf(a) || (x < y ? -1 : x > y ? 1 : 0)
+  return bandOf(a) - bandOf(b) || orderOf(a) - orderOf(b) || areaOf(b) - areaOf(a) || (x < y ? -1 : x > y ? 1 : 0)
 }
 
 // Whether OFP draws `a` in front of `b`.
-export function ofpInFront (a: Drawn, b: Drawn): boolean {
-  if (bandOf(a) !== bandOf(b)) return bandOf(a) > bandOf(b)
-  if (orderOf(a) !== orderOf(b)) return orderOf(a) > orderOf(b)
-  if (areaOf(a) !== areaOf(b)) return areaOf(a) < areaOf(b)
-  const x = a.core.id as string
-  const y = b.core.id as string
-  return x > y
-}
+export const ofpInFront = (a: Drawn, b: Drawn): boolean => ofpDrawnFirst(a, b) > 0
 
 // Whether the order of two overlapping elements differs, and can change what is
 // drawn: lines of one layer and one colour are one opaque body either way; doors and
@@ -771,14 +754,14 @@ function byPairs (sorted: readonly number[], waiting: Map<number, number>, above
   return out
 }
 
-// The `stacking` each element of a group with a disagreeing pair takes: layer 4
-// elements and openings in the `items` band, ranked by SimpleDraw's order; back plain
-// lines in the `walls` band, and a back line that overlaps one of another colour ranked
-// among those; a front wall in the `front` band, and front plain lines with it, which
-// otherwise keep their own, above the items and below the dimensions; a front line that
-// overlaps one of another colour ranked among those; background images by SimpleDraw's
-// order among themselves. `order: 0`,
-// and a band an element is in anyway, are not written.
+// The `stacking` each element of a group with a disagreeing pair takes:
+// - items, stairs, texts, doors and windows: the `items` band, in SimpleDraw's order;
+// - back lines: the `walls` band;
+// - front lines: the `front` band where one of them is a wall, else their own, which is above
+//   the items and below the dimensions;
+// - background images: the `back` band, in SimpleDraw's order.
+// A line is given an order only where it overlaps one of its layer in another colour. `order:
+// 0`, and a band an element is in anyway, are not written.
 export function corrections (drawn: readonly Drawn[], pairs: readonly [number, number][] = overlappingPairs(drawn)): Map<number, JsonObject> {
   const out = new Map<number, JsonObject>()
   const set = (i: number, band: string | undefined, order: number): void => {

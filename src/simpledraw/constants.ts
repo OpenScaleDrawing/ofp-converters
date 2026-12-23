@@ -75,8 +75,6 @@ export const ITEM_DEFAULT_TOLERANCE = 0.0001
 export const OVERLAP_AREA = 1e-6
 // A door's swing is drawn, for overlaps, as this many straight pieces a quarter turn.
 export const SWING_ARC_STEPS = 8
-// Of two elements tied exactly in drawing order, the later is drawn in front.
-export const TIE_LATER_IN_FRONT = true
 // SimpleDraw draws an element of size s, among the items, this much times s / (s + 1)
 // further back; an item's fill lies FILL_DEPTH behind the item itself.
 export const SIZE_DEPTH = 0.1
