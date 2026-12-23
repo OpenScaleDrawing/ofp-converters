@@ -1,22 +1,19 @@
 // The values an expected core-values file states for an OFP file:
 // `{ elements?: { "<OFP id>": { "<pointer>": <value> } }, file?: { "<pointer>": <value> }, noElements?: true }`.
 // `file` holds what belongs to no element, its pointers from the top of the file. A
-// value is a JSON value, held exactly; `{ "approx": n, "tol": t }`, a number within t
-// of n; or `{ "absent": true }`, a property that must not be there. An object that
-// uses one of those words in any other way is a form this reader does not know, and
-// is refused rather than compared as a value, as is an unknown key in the file. So is
-// what would hold for any export: an element with no pointers, a file that states
-// nothing at all, and the absence of a property OFP does not have.
+// value is read as an import oracle's is (oracle-values.ts), an object being a value at
+// any pointer. An unknown key in the file is refused rather than compared, as is what
+// would hold for any export: an element with no pointers, a file that states nothing at
+// all, and the absence of a property OFP does not have.
 
 import fs from 'node:fs'
 import { ofpSchemaPath } from './ofp-package.ts'
-import { MOST_TOLERANCE, isAbsent, unknownToken } from './oracle-form.ts'
-import { OracleFormError } from './oracle-values.ts'
-import { isJsonObject, jsonEqual, type Json, type JsonObject } from '../../src/util/json.ts'
+import { isAbsent, unknownToken } from './oracle-form.ts'
+import { OracleFormError, holds, readOracleValue } from './oracle-values.ts'
+import { isJsonObject, type Json, type JsonObject } from '../../src/util/json.ts'
 import { getAt } from '../../src/util/pointer.ts'
 
 const KEYS = new Set(['elements', 'file', 'noElements'])
-const FORM_WORDS = ['absent', 'approx', 'tol']
 const show = (v: unknown): string => JSON.stringify(v)
 
 let properties: Set<string> | undefined
@@ -39,13 +36,11 @@ function ofpProperties (): Set<string> {
 }
 
 function valueProblem (at: string, got: Json | undefined, want: Json): string | undefined {
-  if (isJsonObject(want) && FORM_WORDS.some(w => Object.hasOwn(want, w))) {
-    const keys = Object.keys(want).sort().join()
-    if (keys === 'absent' && want.absent === true) return got === undefined ? undefined : `${at} is ${show(got)}, and must be absent`
-    if (keys !== 'approx,tol' || typeof want.approx !== 'number' || typeof want.tol !== 'number' || !(want.tol >= 0 && want.tol <= MOST_TOLERANCE)) throw new OracleFormError(`${at}: ${show(want)} is not a value form this reader knows`)
-    return typeof got === 'number' && Math.abs(got - want.approx) <= want.tol + 1e-12 ? undefined : `${at} is ${show(got)}, not within ${want.tol} of ${want.approx}`
-  }
-  return got !== undefined && jsonEqual(got, want) ? undefined : `${at} is ${show(got)}, expected ${show(want)}`
+  const v = readOracleValue(at, want, () => true)
+  if (holds(v, got)) return undefined
+  if (v.kind === 'absent') return `${at} is ${show(got)}, and must be absent`
+  if (v.kind === 'approx') return `${at} is ${show(got)}, not within ${v.tol} of ${v.approx}`
+  return `${at} is ${show(got)}, expected ${show(want)}`
 }
 
 // Where an OFP file differs from what `want` states. `count` is told of each element

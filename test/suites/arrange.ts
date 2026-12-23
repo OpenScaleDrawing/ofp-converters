@@ -12,7 +12,7 @@ import { check, fail, type Case, type CaseContext, type SuiteContext } from '../
 import { exporting, importing } from '../lib/convert.ts'
 import { IMPORT_FIXTURES } from '../lib/fixture-ids.ts'
 import { NO_VALUES, oracleFormProblems } from '../lib/oracle-form.ts'
-import { holds, readOracleValue } from '../lib/oracle-values.ts'
+import { OracleFormError, holds, readOracleValue } from '../lib/oracle-values.ts'
 import { fixtureDocument, fixtureInput, fixtureNames, importInput } from './import-repairs.ts'
 import { importOfp, type ImportResult } from '../../src/simpledraw/import/index.ts'
 import { loadCheckProblems } from '../../src/simpledraw/import/loadcheck.ts'
@@ -95,7 +95,13 @@ export function againstOracle (oracle: Oracle, r: ImportResult, noValues = false
       if (el === undefined) { problems.push(`${sdId} is not in the file`); continue }
       for (const [pointer, v] of Object.entries(values)) {
         const got = at(el, pointer)
-        if (!holds(readOracleValue(pointer, v), got)) problems.push(`${sdId}${pointer} ${show(got)}, expected ${show(v)}`)
+        let want
+        try { want = readOracleValue(pointer, v) } catch (e) {
+          if (!(e instanceof OracleFormError)) throw e
+          problems.push(`${sdId}${e.message}`)
+          continue
+        }
+        if (!holds(want, got)) problems.push(`${sdId}${pointer} ${show(got)}, expected ${show(v)}`)
       }
     }
     const move = r.notes.canvas.move

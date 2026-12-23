@@ -91,7 +91,7 @@ export default function suite (s: SuiteContext): Case[] {
         const exact = readOracleValue('/x', 0)
         check(holds(exact, 0) && !holds(exact, undefined) && !holds(exact, false), 'an exact 0 holds for a missing key or false')
         check(holds(readOracleValue('/attachment', { kind: 'centerOffset' }), { kind: 'centerOffset' }), 'an attachment value does not hold for itself')
-        for (const [p, bad] of [['/x', { absnet: true }], ['/x', { absent: false }], ['/x', { absent: true, tol: 1 }], ['/x', { approx: 1 }], ['/x', { approx: '1', tol: 0 }], ['/x', { kind: 'centerOffset' }]] as [string, Json][]) {
+        for (const [p, bad] of [['/x', { absnet: true }], ['/x', { absent: false }], ['/x', { absent: true, tol: 1 }], ['/x', { approx: 1 }], ['/x', { approx: '1', tol: 0 }], ['/x', { kind: 'centerOffset' }], ['/x', { approx: 1, tol: 0.05 }], ['/attachment', { absent: true, kind: 'centerOffset' }]] as [string, Json][]) {
           let refused = false
           try { readOracleValue(p, bad) } catch (e) { refused = e instanceof OracleFormError }
           check(refused, `${p} ${JSON.stringify(bad)} was read`)
