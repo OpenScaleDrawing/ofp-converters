@@ -18,7 +18,7 @@ import { ELEMENT_DEFS, definedProperties, validateElement } from '../../ofp/chec
 import { ALSO_COVERS, METADATA_KEY, CanonicalError, fingerprint, type ElementKind, type ReadElement } from '../fingerprint.ts'
 import { ANGLE_EPSILON, OUTLINE_LINE_WIDTH, POINT_SHARING, SHAPE_POINT_DISTANCE } from '../constants.ts'
 import { add, cross, distance, dot, scale, sub, unit, type Vec } from '../../util/geometry.ts'
-import { rebuildPoint, rebuildSeparator, rebuildWall, widthOf } from '../sections/walls.ts'
+import { isZeroLength, rebuildPoint, rebuildSeparator, rebuildWall, widthOf } from '../sections/walls.ts'
 import { wallJoins, type Joins, type WallBody } from '../sections/joins.ts'
 import { curveKnots, rebuildCurve } from '../sections/curves.ts'
 import { chainNamesProblem, outlineOf, leftAt, rebuildPlainLine, squaredInChains } from '../sections/lines.ts'
@@ -36,7 +36,7 @@ import { joinedWalls, type JoinedWall } from '../sections/faces.ts'
 import { ofpColour } from '../colour.ts'
 import { Ids, PREFIX_OF, hasForm, prefixOf } from './ids.ts'
 import {
-  ARRAY_OF_TYPE, ELEMENT_ARRAYS, ID_CHARACTERS, KNOT_REPAIR, UNDRAFT_REPAIR, elementRefusal, headerRefusal, isElementArray, loadView,
+  ARRAY_OF_TYPE, ELEMENT_ARRAYS, ID_CHARACTERS, KNOT_REPAIR, MAX_CANVAS, UNDRAFT_REPAIR, elementRefusal, headerRefusal, isElementArray, loadView,
   refusals, type ElementArray
 } from '../load.ts'
 import {
@@ -54,7 +54,7 @@ import { ofpRef } from '../report/build.ts'
 import { NOUNS } from '../report/kinds-import.ts'
 import { repairOfp, wallHeight, type DroppedElement, type RepairFound, type RepairOptions } from './repair.ts'
 import { dividedOtherwise, lossesOf } from './losses.ts'
-import { arrange, beyond, contentCanvas, ownWallIds, wallEndLookups, type Arranged } from './arrange.ts'
+import { arrange, beyond, contentCanvas, neighbours, ownWallIds, wallEndLookups, type Arranged } from './arrange.ts'
 import { LEVEL_LABEL_SIZE, ROOM_NAME_EM } from '../constants.ts'
 
 export type { IgnoredEntry }
@@ -1150,9 +1150,6 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
         own(id, s.id)
         made(id, s, {})
       })
-      // The repairs dropped a polyline of no length, so one whose points are all one point
-      // now had them rounded together where a level's offset moved it: it draws nothing.
-      if (!curve && outline.lines === 0) lines.push({ key: 'moved-no-length', ...placeOf(s) })
       if (!area && isString(s.el.name) && lineIds.length > 0) elements[lineIds[0]].name = s.el.name
       said()
     } else if (s.list === 'images') {
@@ -1799,26 +1796,59 @@ function applyMove (data: JsonObject, [dx, dy]: [number, number]): void {
   }
 }
 
-// The walls and separators (`lined`) written as SimpleDraw lines whose two ends, as
-// written, are one point, each once: a level's offset or the move onto the canvas, and its
-// rounding to 0.0001 m, put the ends of one so short, or moved so far, together.
-function movedToNoLength (read: ReadOfp, data: JsonObject, madeFrom: ReadonlyMap<string, MadeFrom>, lined: ReadonlySet<JsonObject>): ElementLine[] {
+// The elements written with a length, or a part of one, of none, each once: a level's
+// offset or the move onto the canvas, and its rounding to 0.0001 m, put two of their
+// points so near, or moved so far, together. Those are a wall or separator (`lined`), a
+// shape, area or floor opening written as lines, and a curve, whose SimpleDraw line or
+// two points next to each other in its curve are one point as written; and a shape, area
+// or floor opening the offset left so (`shrunk`), which may come back with a side, or a
+// size, of none, or with the lines between its points that are one point left out. One
+// whose points are all one draws nothing (`moved-no-length`); any other has lost a part
+// (`moved-part-no-length`).
+function movedToNoLength (read: ReadOfp, data: JsonObject, madeFrom: ReadonlyMap<string, MadeFrom>, lined: ReadonlySet<JsonObject>, shrunk: ReadonlySet<JsonObject>): ElementLine[] {
   const points = new Map((Array.isArray(data.points) ? data.points : []).filter(isJsonObject).map(p => [p.id, p]))
-  const out: ElementLine[] = []
-  const seen = new Set<string>()
-  for (const l of Array.isArray(data.lines) ? data.lines : []) {
+  const found = new Map<string, { list: string, index: number, whole: boolean, parts: number, none: number }>()
+  const at = (list: string, index: number): { list: string, index: number, whole: boolean, parts: number, none: number } => {
+    const k = `${list}[${index}]`
+    const f = found.get(k) ?? { list, index, whole: false, parts: 0, none: 0 }
+    found.set(k, f)
+    return f
+  }
+  const together = (p: Json | undefined, q: Json | undefined): boolean => {
+    const a = points.get(p as Json)
+    const b = points.get(q as Json)
+    return a !== undefined && b !== undefined && typeof a.x === 'number' && typeof a.y === 'number' && typeof b.x === 'number' && typeof b.y === 'number' && Math.hypot(a.x - b.x, a.y - b.y) <= POINT_SHARING
+  }
+  const outlined = (list: string): boolean => list === 'shapes' || list === 'areas' || list === 'floorOpenings'
+  for (const list of ['shapes', 'areas', 'floorOpenings']) {
+    ;(Array.isArray(read.doc[list]) ? read.doc[list] as Json[] : []).forEach((el, index) => {
+      if (!isJsonObject(el) || !shrunk.has(el)) return
+      at(list, index).whole ||= neighbours(list, el).every(([a, b]) => isZeroLength(a, b))
+    })
+  }
+  const elements = [...(Array.isArray(data.lines) ? data.lines : []), ...(Array.isArray(data.curves) ? data.curves : [])]
+  for (const l of elements) {
     if (!isJsonObject(l) || !isString(l.id)) continue
     const from = madeFrom.get(l.id)
     const el = from === undefined ? undefined : (read.doc[from.list] as Json[] | undefined)?.[from.index]
-    if (from === undefined || !isJsonObject(el) || !lined.has(el) || seen.has(`${from.list}[${from.index}]`)) continue
-    const a = points.get(l.start)
-    const b = points.get(l.end)
-    if (a === undefined || b === undefined || typeof a.x !== 'number' || typeof a.y !== 'number' || typeof b.x !== 'number' || typeof b.y !== 'number') continue
-    if (Math.hypot(a.x - b.x, a.y - b.y) > POINT_SHARING) continue
-    seen.add(`${from.list}[${from.index}]`)
-    const index = read.origin?.get(from.list)?.[from.index] ?? from.index
-    const raw = (read.asRead[from.list] as Json[])[index]
-    out.push({ key: 'moved-no-length', list: from.list, index, ...(isJsonObject(raw) && isString(raw.id) && raw.id !== '' ? { id: raw.id } : {}) })
+    if (from === undefined || !isJsonObject(el) || !(lined.has(el) || outlined(from.list))) continue
+    const ends = l.type === 'curve' ? (Array.isArray(l.points) ? l.points : []) : [l.start, l.end]
+    // A curve may have two points at one place in the file already; a line never does,
+    // since one of no length is not written.
+    const already = l.type === 'curve' ? neighbours(from.list, el).filter(([a, b]) => isZeroLength(a, b)).length : 0
+    const none = ends.filter((p, k) => k > 0 && together(ends[k - 1], p)).length
+    if (none <= already && !found.has(`${from.list}[${from.index}]`)) continue
+    const f = at(from.list, from.index)
+    f.parts += Math.max(ends.length - 1, 1)
+    f.none += none
+  }
+  const out: ElementLine[] = []
+  for (const f of found.values()) {
+    if (f.none === 0 && !shrunk.has((read.doc[f.list] as JsonObject[])[f.index])) continue
+    const index = read.origin?.get(f.list)?.[f.index] ?? f.index
+    const raw = (read.asRead[f.list] as Json[])[index]
+    const key = f.whole || (f.none > 0 && f.none === f.parts) ? 'moved-no-length' : 'moved-part-no-length'
+    out.push({ key, list: f.list, index, ...(isJsonObject(raw) && isString(raw.id) && raw.id !== '' ? { id: raw.id } : {}) })
   }
   return out
 }
@@ -1957,18 +1987,18 @@ export function rebuild (read: ReadOfp, options: RebuildOptions = {}): { file: J
 
   const rebuilt = rebuildElements(read, file, undefined, { ...options, arranged, unplaced })
   notes.notConverted = unconvertedOfpElements(read.doc, read.collapsed)
-  if (canvas.clamped) {
-    for (const b of beyond(arranged.drawn, canvas.width, canvas.height, canvas.move)) {
-      const index = read.origin?.get(b.list)?.[b.index] ?? b.index
-      const raw = (read.asRead[b.list] as Json[])[index]
-      notes.lines.push({ key: 'beyond-canvas', list: b.list, index, ...(isJsonObject(raw) && isString(raw.id) && raw.id !== '' ? { id: raw.id } : {}) })
-    }
-  }
   notes.changed = rebuilt.changed
   notes.rotationsTooLarge = rebuilt.rotationsTooLarge
   notes.treadsClamped = rebuilt.treadsClamped
   notes.ignored.push(...rebuilt.namesSetAside)
   const applied = applyCarriers(rebuilt.elements, rebuilt.carriers, placementValidator(rebuilt.owners))
+  // What lies beyond SimpleDraw's largest canvas, centred where the drawing is moved to,
+  // whether the canvas is the view's or the content's.
+  for (const b of beyond(arranged.drawn, MAX_CANVAS, MAX_CANVAS, canvas.move)) {
+    const index = read.origin?.get(b.list)?.[b.index] ?? b.index
+    const raw = (read.asRead[b.list] as Json[])[index]
+    notes.lines.push({ key: 'beyond-canvas', list: b.list, index, ...(isJsonObject(raw) && isString(raw.id) && raw.id !== '' ? { id: raw.id } : {}) })
+  }
   // A dimension whose residue gives its line back discards its own.
   const discarded = [...applied.dropped].flatMap(id => rebuilt.discarded.get(id) ?? [])
   for (const d of discarded) for (const id of d.elements) delete applied.elements[id]
@@ -2028,6 +2058,6 @@ export function rebuild (read: ReadOfp, options: RebuildOptions = {}): { file: J
   const short = options.own === true ? [] : written('dimensions')
   applyMove(data, canvas.move)
   if (options.own !== true) notes.lines.push(...written('joins'), ...short)
-  notes.lines.push(...movedToNoLength(read, data, rebuilt.madeFrom, lined))
+  notes.lines.push(...movedToNoLength(read, data, rebuilt.madeFrom, lined, arranged.shrunk))
   return { file, notes, asWritten, madeFrom: rebuilt.madeFrom }
 }

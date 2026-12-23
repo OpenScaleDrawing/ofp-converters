@@ -50,6 +50,10 @@ export interface Arranged {
   // The walls a level's offset moved so far that their ends round to one point. Each is
   // converted as it now is, a line of no length, and listed.
   collapsed: ReadonlySet<JsonObject>
+  // The shapes, areas and floor openings a level's offset moved so far that two of their
+  // points next to each other, apart in the file, round to one. Each is converted as it
+  // now is, and listed.
+  shrunk: ReadonlySet<JsonObject>
 }
 
 const isString = (v: Json | undefined): v is string => typeof v === 'string'
@@ -803,6 +807,16 @@ const FLOOR_PLAN = ['walls', 'separators', 'rooms', 'areas', 'floorOpenings', 'i
 export const DRAWING_LAYER = ['shapes', 'labels', 'dimensions', 'images', 'compasses', 'scaleBars']
 
 // Every absolute position an element holds, moved by `o`.
+// The pairs of points next to each other in a shape's, an area's or a floor opening's
+// outline or path, the last and first of a closed one too.
+export function neighbours (list: string, el: JsonObject): [Vec, Vec][] {
+  if (list !== 'shapes' && list !== 'areas' && list !== 'floorOpenings') return []
+  const ring = list === 'shapes' ? (el.kind === 'polygon' ? el.outer : el.points) : isJsonObject(el.polygon) ? el.polygon.outer : undefined
+  const at = (Array.isArray(ring) ? ring : []).map(p => (isJsonObject(p) ? p.at : p)).filter(isPoint)
+  const closed = list !== 'shapes' || el.kind === 'polygon' || el.closed === true
+  return at.flatMap((p, k): [Vec, Vec][] => (k + 1 < at.length ? [[p, at[k + 1]]] : closed && at.length > 2 ? [[p, at[0]]] : []))
+}
+
 function translate (el: JsonObject, o: Vec): void {
   // A curve's points hold their place under `at`, beside handles, which do not move.
   const at = (v: Json | undefined): Json | undefined => (isPoint(v) ? [clean(v[0] + o[0]), clean(v[1] + o[1])] : isJsonObject(v) && isPoint(v.at) ? { ...v, at: at(v.at)! } : v)
@@ -869,6 +883,7 @@ export function arrange (doc: JsonObject, mayFlip: (index: number) => boolean, a
 
   const levelTexts: LevelText[] = []
   const collapsed = new Set<JsonObject>()
+  const shrunk = new Set<JsonObject>()
   levels.forEach((_, i) => lines.push({ key: 'levels', list: 'levels', index: i }))
   if (levels.length >= 2) {
     // Each level's elements, by level, before any offset; the sheet's are not moved.
@@ -897,8 +912,10 @@ export function arrange (doc: JsonObject, mayFlip: (index: number) => boolean, a
       if (o[0] !== 0 || o[1] !== 0) {
         for (const m of members.get(lv)!) {
           const long = m.list === 'walls' && isPoint(m.el.start) && isPoint(m.el.end) && !isZeroLength(m.el.start, m.el.end)
+          const apartBefore = neighbours(m.list, m.el).map(([a, b]) => !isZeroLength(a, b))
           translate(m.el, o)
           if (long && isPoint(m.el.start) && isPoint(m.el.end) && isZeroLength(m.el.start, m.el.end)) collapsed.add(m.el)
+          if (neighbours(m.list, m.el).some(([a, b], k) => apartBefore[k] && isZeroLength(a, b))) shrunk.add(m.el)
         }
       }
       const b = placedAt(boxes[i], o)
@@ -922,7 +939,7 @@ export function arrange (doc: JsonObject, mayFlip: (index: number) => boolean, a
   }
   let bounds = drawn.reduce<Box | undefined>((u, d) => union(u, d.box), undefined)
   for (const t of levelTexts) bounds = union(bounds, [t.at[0], t.at[1], t.at[0], t.at[1]])
-  return { lines, levelTexts, stairLabels, bounds, drawn, tooShort, unstated, collapsed }
+  return { lines, levelTexts, stairLabels, bounds, drawn, tooShort, unstated, collapsed, shrunk }
 }
 
 // The move that centres content on SimpleDraw's canvas, the bounds' centre rounded

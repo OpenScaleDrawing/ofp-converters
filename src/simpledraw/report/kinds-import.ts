@@ -196,6 +196,7 @@ export const IMPORT_KINDS: readonly ImportKind[] = [
   element('level-names', C, 'level name added as text', 'level names added as text'),
   element('beyond-canvas', C, 'element lies beyond SimpleDraw\'s largest canvas; it still loads', 'elements lie beyond SimpleDraw\'s largest canvas; they still load'),
   element('moved-no-length', C, '{noun} drawn with no length, its ends rounded to one point when moved', '{noun} drawn with no length, their ends rounded to one point when moved'),
+  element('moved-part-no-length', C, '{noun} drawn with a side or part of no length, two of its points rounded to one when moved', '{noun} drawn with a side or part of no length, two of their points rounded to one when moved'),
   element('corner-joined', C, 'wall corner joined by moving its ends', 'wall corners joined by moving their ends'),
   // Counts corners, and lists the later wall of each once.
   element('corner-unstated', C, 'wall corner joined, where two wall ends meet and the file states no connection', 'wall corners joined, where two wall ends meet and the file states no connection'),
@@ -233,6 +234,7 @@ export const IMPORT_KINDS: readonly ImportKind[] = [
   element('stair-top-riser', C, 'staircase whose top riser SimpleDraw\'s 3D view does not draw', 'staircases whose top riser SimpleDraw\'s 3D view does not draw'),
   element('stair-landing-angle', C, 'staircase with a landing that turns by other than 90°, drawn as a flat part', 'staircases with a landing that turns by other than 90°, drawn as a flat part'),
   element('stair-winder', C, 'staircase with winders, written as straight parts', 'staircases with winders, written as straight parts'),
+  element('shape-sharp-corner', C, '{noun} with a corner sharper than about 11.5°, whose outline SimpleDraw may draw out past that corner', '{noun} with a corner sharper than about 11.5°, whose outlines SimpleDraw may draw out past that corner'),
   element('image-assets', C, 'image from the file\'s assets, which SimpleDraw shows only if its own image store holds it', 'images from the file\'s assets, which SimpleDraw shows only if its own image store holds them'),
   element('dimension-free', C, 'dimension written as a line with its length shown', 'dimensions written as lines with their length shown'),
   element('dimension-short', C, 'dimension too short for SimpleDraw to show its figure', 'dimensions too short for SimpleDraw to show their figures'),

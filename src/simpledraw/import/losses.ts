@@ -95,13 +95,34 @@ function shape (el: JsonObject, asShape: boolean): string[] {
   if (el.kind === 'curve') return [...(drawnElsewhere(el) ? ['curve-handles'] : []), ...(el.closed === true && isJsonObject(el.style) && Object.hasOwn(el.style, 'fill') ? ['curve-fill'] : [])]
   if (el.kind !== 'polygon') return []
   const out = !asShape && isJsonObject(el.style) && Object.hasOwn(el.style, 'fill') ? ['shape-fill'] : []
+  if (asShape && sharpOutline(el.outer, el.style)) out.push('shape-sharp-corner')
   return Array.isArray(el.holes) && el.holes.length > 0 ? [...out, 'shape-holes'] : out
 }
 
 // What an area comes back as says that it has no fill, where it has none.
-function area (el: JsonObject): string[] {
+function area (el: JsonObject, asShape: boolean): string[] {
   const holes = isJsonObject(el.polygon) && Array.isArray(el.polygon.holes) && el.polygon.holes.length > 0
-  return [...(isJsonObject(el.floorFinish) ? ['area-finish'] : []), ...(holes ? ['shape-holes'] : [])]
+  const sharp = asShape && isJsonObject(el.polygon) && sharpOutline(el.polygon.outer, el.style)
+  return [...(isJsonObject(el.floorFinish) ? ['area-finish'] : []), ...(sharp ? ['shape-sharp-corner'] : []), ...(holes ? ['shape-holes'] : [])]
+}
+
+// Whether a ring that comes back as one of SimpleDraw's shapes, with an outline, has a
+// corner sharper than a canvas's mitre limit allows a stroke's corner to be drawn out to:
+// the shape's box lies half the outline's width out from each side, which puts its corner
+// there more than five widths past the ring's own. Whether SimpleDraw's outline reaches
+// that far is not known.
+const MITRE_LIMIT = 10
+function sharpOutline (outer: Json | undefined, style: Json | undefined): boolean {
+  if (!isJsonObject(style) || !isNumber(style.width) || style.width <= 0 || !Array.isArray(outer)) return false
+  const ring = outer.filter((p): p is [number, number] => Array.isArray(p) && p.length === 2 && p.every(isNumber))
+  return ring.some((p, i) => {
+    const a = ring[(i + ring.length - 1) % ring.length]
+    const b = ring[(i + 1) % ring.length]
+    const u: [number, number] = [a[0] - p[0], a[1] - p[1]]
+    const v: [number, number] = [b[0] - p[0], b[1] - p[1]]
+    if (Math.hypot(...u) === 0 || Math.hypot(...v) === 0) return false
+    return Math.sin(Math.abs(Math.atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1])) / 2) * MITRE_LIMIT < 1
+  })
 }
 
 // A compass is drawn as SimpleDraw's, whatever its symbol; a scale bar with the divisions
@@ -138,6 +159,6 @@ export function lossesOf (list: string, el: JsonObject, doc: JsonObject, asShape
                 : list === 'shapes'
                   ? shape(el, asShape)
                   // A dimension's name and style go whether it sets a track or is a line.
-                  : list === 'dimensions' ? [...named(el), ...styled(el)] : list === 'rooms' ? styled(el) : list === 'areas' ? area(el) : list === 'compasses' ? compass(el) : list === 'scaleBars' ? scaleBar(el, units) : list === 'images' ? styled(el) : []
+                  : list === 'dimensions' ? [...named(el), ...styled(el)] : list === 'rooms' ? styled(el) : list === 'areas' ? area(el, asShape) : list === 'compasses' ? compass(el) : list === 'scaleBars' ? scaleBar(el, units) : list === 'images' ? styled(el) : []
   return [...own, ...common(el)]
 }

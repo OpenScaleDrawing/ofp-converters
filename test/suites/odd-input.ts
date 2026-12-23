@@ -386,6 +386,97 @@ export default function suite (): Case[] {
         check(line?.text === '1 wall drawn with no length, its ends rounded to one point when moved' && show(line.ids) === show(['w2']), r.reportText)
         c.count(1)
       }
+    },
+    {
+      // A level's offset or the move onto the canvas that rounds two points of a shape
+      // together: a curve whose points are all one draws nothing, and a polygon written 0
+      // wide, or a polyline written without one of its lines, has lost a part. Each is
+      // listed, not silently: on its own line for a part, as a wall is for the whole.
+      id: 'values/shapes-moved-to-no-length',
+      run (c) {
+        const level: JsonObject = { levels: [{ id: 'a' }, { id: 'b', offset: [5e16, 0] }], walls: [{ id: 'w2', start: [4, 0], end: [4, 3], leftWidth: 0.05, rightWidth: 0.05, level: 'b' }] }
+        const cases: [string, JsonObject, Record<string, string[]>][] = [
+          ['a polygon, a curve and a polyline on a level offset by 5e16 m', { openfloorplan: '0.0.1', ...level, shapes: [
+            { id: 'pg', level: 'b', kind: 'polygon', outer: [[0, 0], [4, 0], [4, 3], [0, 3]] },
+            { id: 'cv', level: 'b', kind: 'curve', points: [{ at: [0, 0] }, { at: [4, 0] }] },
+            { id: 'p2', level: 'b', kind: 'polyline', points: [[0, 0], [4, 0], [4, 3]] }
+          ] }, { 'drawn with no length': ['cv'], 'drawn with a side or part of no length': ['pg', 'p2'] }],
+          ['a polyline under a canvas view 1e20 m across', { openfloorplan: '0.0.1', views: [{ id: 'simpledraw.canvas', bounds: [[0, 0], [1e20, 0], [1e20, 1e20], [0, 1e20]] }], shapes: [{ id: 'p', kind: 'polyline', points: [[0, 0], [4, 0]] }] }, { 'drawn with no length': ['p'] }],
+          ['a curve under a canvas view 1e20 m across', { openfloorplan: '0.0.1', views: [{ id: 'simpledraw.canvas', bounds: [[0, 0], [1e20, 0], [1e20, 1e20], [0, 1e20]] }], shapes: [{ id: 'cv', kind: 'curve', points: [{ at: [0, 0] }, { at: [4, 0] }, { at: [4, 3] }] }] }, { 'drawn with no length': ['cv'] }],
+          ['a polyline a little apart, on a level offset by 1 m', { openfloorplan: '0.0.1', levels: [{ id: 'a' }, { id: 'b', offset: [1, 0] }], shapes: [{ id: 'p', level: 'b', kind: 'polyline', points: [[0, 0], [4, 0], [4, 3]] }] }, {}],
+          // Two of a curve's points at one place in the file are not the move's doing.
+          ['a curve with two points at one place, not moved', { openfloorplan: '0.0.1', shapes: [{ id: 'cv', kind: 'curve', points: [{ at: [0, 0] }, { at: [4, 0] }, { at: [4, 0] }, { at: [4, 3] }] }] }, {}]
+        ]
+        for (const [what, doc, want] of cases) {
+          const r = simpledraw.fromOfp(JSON.stringify(doc))
+          if (!r.ok) fail(`${what}: ${r.reportText}`)
+          const got: Record<string, string[]> = {}
+          for (const l of r.report.sections.flatMap(x => x.lines)) {
+            const k = /drawn with no length|drawn with a side or part of no length/.exec(l.text)?.[0]
+            if (k !== undefined) got[k] = [...(l.ids ?? [])]
+          }
+          check(show(got) === show(want), `${what}: ${r.reportText}`)
+          c.count(1)
+        }
+      }
+    },
+    {
+      // An element beyond SimpleDraw's largest canvas is listed whether the canvas comes
+      // from the drawing's content or from SimpleDraw's canvas view, which every export
+      // carries; one within it is not, even off the view's own canvas.
+      id: 'values/beyond-canvas-under-a-view',
+      run (c) {
+        const view = { id: 'simpledraw.canvas', bounds: [[-12.5, -7.5], [12.5, -7.5], [12.5, 7.5], [-12.5, 7.5]] }
+        const walls = (x: number): JsonObject[] => [{ id: 'w1', start: [0, 0], end: [4, 0], leftWidth: 0.05, rightWidth: 0.05 }, { id: 'far', start: [x, 0], end: [x + 4, 0], leftWidth: 0.05, rightWidth: 0.05 }]
+        // With no view the drawing is centred between the two walls, so both lie beyond.
+        const cases: [string, JsonObject, string[]][] = [
+          ['a wall 1e7 m off, under the view', { openfloorplan: '0.0.1', views: [view], walls: walls(1e7) }, ['far']],
+          ['a wall 1e5 m off, under the view', { openfloorplan: '0.0.1', views: [view], walls: walls(1e5) }, ['far']],
+          ['a wall 1e7 m off, with no view', { openfloorplan: '0.0.1', walls: walls(1e7) }, ['w1', 'far']],
+          ['a wall 100 m off, under the view', { openfloorplan: '0.0.1', views: [view], walls: walls(100) }, []]
+        ]
+        for (const [what, doc, ids] of cases) {
+          const r = simpledraw.fromOfp(JSON.stringify(doc))
+          if (!r.ok) fail(`${what}: ${r.reportText}`)
+          const line = r.report.sections.flatMap(x => x.lines).find(l => l.text.includes('beyond SimpleDraw\'s largest canvas'))
+          check(ids.length > 0 ? show(line?.ids) === show(ids) : line === undefined, `${what}: ${r.reportText}`)
+          c.count(1)
+        }
+        // A SimpleDraw drawing with an item 100 km off its canvas converts, and its file
+        // read back says the item lies beyond the canvas, as it did in the drawing.
+        const far = { name: 'x', description: '', width: 25, height: 15, units: 'm', mode: 'floorplan', formatVersion: 4, data: { items: [{ id: 'i-FarSofa001', type: 'item', itemType: 'sofa', x: 100000, y: 0, angle: 0, draft: false, width: 2, length: 1, itemAttributes: {} }] } }
+        const back = simpledraw.fromOfp(simpledraw.toOfp(JSON.stringify(far)).bytes)
+        if (!back.ok) fail(`a SimpleDraw item 100 km off, read back: ${back.reportText}`)
+        const line = back.report.sections.flatMap(x => x.lines).find(l => l.text.includes('beyond SimpleDraw\'s largest canvas'))
+        check(show(line?.ids) === show(['i-FarSofa001']), `a SimpleDraw item 100 km off, read back: ${back.reportText}`)
+        c.count(1)
+      }
+    },
+    {
+      // A shape drawn as one of SimpleDraw's whose corner is sharper than a canvas's mitre
+      // limit allows, about 11.5°, has its box far out past that corner; whether
+      // SimpleDraw's outline reaches it is not known, so it is listed. A blunter one, one
+      // with no outline, and an area as sharp are each as they say.
+      id: 'values/shape-sharp-corner',
+      run (c) {
+        const triangle = (deg: number): number[][] => { const half = 2 * Math.tan(deg / 2 * Math.PI / 180); return [[-half, 0], [half, 0], [0, 2]] }
+        const cases: [string, JsonObject, string[]][] = [
+          ['a triangle of 1°', { openfloorplan: '0.0.1', shapes: [{ id: 's', kind: 'polygon', outer: triangle(1), style: { width: 0.06 } }] }, ['s']],
+          ['a triangle of 11°', { openfloorplan: '0.0.1', shapes: [{ id: 's', kind: 'polygon', outer: triangle(11), style: { width: 0.06 } }] }, ['s']],
+          ['a triangle of 12°', { openfloorplan: '0.0.1', shapes: [{ id: 's', kind: 'polygon', outer: triangle(12), style: { width: 0.06 } }] }, []],
+          ['a triangle of 1° with no outline', { openfloorplan: '0.0.1', shapes: [{ id: 's', kind: 'polygon', outer: triangle(1) }] }, []],
+          ['a sliver', { openfloorplan: '0.0.1', shapes: [{ id: 's', kind: 'polygon', outer: [[-11.5, 6.5], [11.5, 6.5], [11.5, -6.5], [-11500000, -6.5]], style: { width: 0.06 } }] }, ['s']],
+          ['an area of 1°', { openfloorplan: '0.0.1', areas: [{ id: 'a', polygon: { outer: triangle(1) }, style: { width: 0.06 } }] }, ['a']]
+        ]
+        for (const [what, doc, ids] of cases) {
+          const r = simpledraw.fromOfp(JSON.stringify(doc))
+          if (!r.ok) fail(`${what}: ${r.reportText}`)
+          const line = r.report.sections.flatMap(x => x.lines).find(l => l.text.includes('sharper than'))
+          const noun = Object.hasOwn(doc, 'areas') ? 'area' : 'shape'
+          check(ids.length > 0 ? line?.text === `1 ${noun} with a corner sharper than about 11.5°, whose outline SimpleDraw may draw out past that corner` && show(line.ids) === show(ids) : line === undefined, `${what}: ${r.reportText}`)
+          c.count(1)
+        }
+      }
     }
   ]
 }

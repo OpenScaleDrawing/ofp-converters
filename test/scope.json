@@ -6836,6 +6836,10 @@
   "util/sha256-node-parity": {
     "from": 15
   },
+  "values/beyond-canvas-under-a-view": {
+    "from": 22,
+    "min": 5
+  },
   "values/rotation-too-large-listed": {
     "from": 22,
     "min": 6
@@ -6843,6 +6847,14 @@
   "values/rounded-to-no-length": {
     "from": 22,
     "min": 1
+  },
+  "values/shape-sharp-corner": {
+    "from": 22,
+    "min": 6
+  },
+  "values/shapes-moved-to-no-length": {
+    "from": 22,
+    "min": 5
   },
   "values/stair-going-lengthened": {
     "from": 22,

@@ -1232,6 +1232,12 @@ give back.
   residue names lines: that is a closed chain, whatever its outline. An area goes the same
   way, and its name becomes a text at the centre of its box or, where that is outside it or
   in a hole, in the middle of its widest stretch at that height, where svg-renderer draws it.
+- **A very sharp corner.** Moving a side out by half the line's width moves a corner by
+  that over the sine of half the corner, so the box of a thin triangle or a sliver reaches
+  far past it. Whether SimpleDraw's outline reaches that corner of its box, or is cut off
+  near the shape as a canvas's mitre limit cuts a stroke, is a question for its maker; until
+  it is answered, a shape another tool wrote that comes back with a corner sharper than that
+  limit lets a stroke reach (`MITRE_LIMIT`, `import/losses.ts`) is listed.
 - **Siblings.** A grid's inner lines and an arc's fill, which OFP does not draw on an arc,
   are shapes of their own, `<id>.c1`, `<id>.r1`, `<id>.fill`. Their residue is `drop`. The
   shape's fingerprint reads them all, and it applies only where each is there with its own
@@ -1572,9 +1578,14 @@ import, and refuses a plain line so wide that offsetting it by its width rounds 
 together, which the import would drop as a line of no length. What it keeps
 whole in its extension is not checked. Angles are exempt, since both reduce them to a
 turn. Below the limit a value far off converts, and the report lists it as beyond the
-canvas; it can lose precision. A wall or separator that a level's offset or the canvas's
+canvas, measured on SimpleDraw's largest canvas whether the canvas comes from a view or from
+the content; it can lose precision. A wall or separator that a level's offset or the canvas's
 move, rounded to 0.0001 m, leaves with its ends at one point is written so and listed as
-drawn with no length.
+drawn with no length. So is a shape, area or floor opening, a curve included, whose points
+they leave all at one place; one left with only some of its points together is listed as
+drawn with a side or part of no length. An export's own file read back may say an element
+lies beyond the canvas, since the drawing had it there too: the write-time check does not
+count that line as something noted.
 
 **Nothing found goes unreported.** A note the import report has no line for, a
 counted export kind or a declared kind the report does not have, stops the
