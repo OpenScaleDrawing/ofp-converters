@@ -10,12 +10,12 @@
 // Import: a file converts, and every element it holds is in the SimpleDraw file or
 // named in the report (`silentElements`, the test of `import/nothing-silent`); or it is
 // refused as a file the converter cannot carry. A converter bug, a report bug, repairs
-// that did not settle, an element that reaches the guard, and any exception, are
-// failures. What an element whose extension a change edited loses is not judged, since
-// the import trusts an extension as written. Nor is what the test of loss does not model
-// in a seed: the elements of each seed it finds missing as the seed is, frozen in
-// EXCUSED_FILE. A seed that imports otherwise than frozen, or no longer imports, is a
-// failure too.
+// that did not settle, an element that reaches the guard (`import/unconverted.ts`), and any
+// exception, are failures. Two losses are not judged. One is of an element whose extension a
+// change edited, since the import trusts an extension as written. The other is of an element
+// the test of loss finds missing in the unchanged seed already, because it does not model
+// how that element comes back: those are frozen in EXCUSED_FILE. A seed that imports
+// otherwise than frozen, or is refused, is a failure too.
 //
 // Each input is made from its seed and its number alone, so a failure is the same
 // every time:
@@ -71,15 +71,20 @@ const HOSTILE: readonly Json[] = [
   [], [0], [0, 0], [0, 0, 0], [[0, 0]], [[0, 0], [0, 0]], [null, null], {}, { id: 'x' }, [[[[[[[[0]]]]]]]]
 ]
 
-// A container and a key in it, reached by a random walk from `root`, stopping sooner
-// the deeper it goes, with the keys walked from the file's top (`path`). `from` is where
-// the walk starts: an element, most of the time, so that most changes are to one.
-function walk (rng: Rng, root: Json, from: (string | number)[] = []): { parent: JsonObject | Json[], key: string | number, path: (string | number)[] } | undefined {
-  let at: Json = root
-  for (const k of from) at = (at as Record<string | number, Json>)[k]
+// The keys from a file's top to a value in it.
+type Path = (string | number)[]
+
+const get = (p: JsonObject | Json[], k: string | number): Json => (p as Record<string | number, Json>)[k]
+const set = (p: JsonObject | Json[], k: string | number, v: Json): void => { (p as Record<string | number, Json>)[k] = v }
+const follow = (root: Json, path: Path): Json => path.reduce<Json>((x, k) => get(x as JsonObject | Json[], k), root)
+
+// A container and a key in it, reached by a random walk that starts at the value at `from`
+// and may stop at each level, with the keys walked from the file's top (`path`).
+function walk (rng: Rng, root: Json, from: Path): { parent: JsonObject | Json[], key: string | number, path: Path } | undefined {
+  let at = follow(root, from)
   const path = [...from]
-  let found: { parent: JsonObject | Json[], key: string | number, path: (string | number)[] } | undefined
-  if (from.length > 0) found = { parent: (from.length === 1 ? root : from.slice(0, -1).reduce<Json>((x, k) => (x as Record<string | number, Json>)[k], root)) as JsonObject | Json[], key: from[from.length - 1], path: [...from] }
+  let found: ReturnType<typeof walk>
+  if (from.length > 0) found = { parent: follow(root, from.slice(0, -1)) as JsonObject | Json[], key: from[from.length - 1], path: [...from] }
   for (let depth = from.length === 0 ? 0 : 1; depth < 12; depth++) {
     if (from.length > 0 && depth > 1 && rng() < 0.3) break
     let key: string | number
@@ -93,15 +98,15 @@ function walk (rng: Rng, root: Json, from: (string | number)[] = []): { parent: 
     } else break
     path.push(key)
     found = { parent: at, key, path: [...path] }
-    at = (at as Record<string | number, Json>)[key]
+    at = get(at, key)
     if (from.length === 0 && depth >= 1 && rng() < 0.3) break
   }
   return found
 }
 
-// Where an element of a file lies: the export's in `data`'s lists, the import's in the
-// file's own.
-function elementsAt (doc: Json, way: Way): (string | number)[][] {
+// Where a file's lists of elements are, those that are not empty: a drawing's in `data`, an
+// OFP file's at its top.
+function elementLists (doc: Json, way: Way): Path[] {
   const lists = way === 'export' ? (isObj(doc) && isObj(doc.data) ? doc.data : undefined) : (isObj(doc) ? doc : undefined)
   if (lists === undefined) return []
   const base = way === 'export' ? ['data'] : []
@@ -109,7 +114,7 @@ function elementsAt (doc: Json, way: Way): (string | number)[][] {
 }
 
 // Whether a change at `path` is to an element: inside an entry of one of its lists.
-function inElement (path: readonly (string | number)[], way: Way): boolean {
+function inElement (path: Readonly<Path>, way: Way): boolean {
   return way === 'export' ? path[0] === 'data' && typeof path[2] === 'number' : typeof path[0] === 'string' && typeof path[1] === 'number'
 }
 
@@ -123,19 +128,18 @@ function strings (v: Json, out: string[] = []): string[] {
   return out
 }
 
-const get = (p: JsonObject | Json[], k: string | number): Json => (p as Record<string | number, Json>)[k]
-const set = (p: JsonObject | Json[], k: string | number, v: Json): void => { (p as Record<string | number, Json>)[k] = v }
-
-// One change to a parsed file, in place: what it was, whether it was to an element, and
-// what of the file it changed an extension's content of, which the import trusts as
-// written: an element, by `<list> <id>` as `silentElements` names it, or the whole file.
+// One change to a parsed file: what it was, and whether it was to an element. `extension` is
+// set where it changed the content of an extension, which the import trusts as written, and
+// says whose: an element, by `<list> <id>` as `silentElements` names it, or the whole file.
 interface Change { what: string, element: boolean, extension?: string }
+
+// Makes one change to a file, in place, inside an element four times in five.
 function change (rng: Rng, doc: Json, ids: readonly string[], way: Way): Change {
-  const lists = elementsAt(doc, way)
-  let from: (string | number)[] = []
+  const lists = elementLists(doc, way)
+  let from: Path = []
   if (lists.length > 0 && rng() < 0.8) {
     const list = pick(rng, lists)
-    const els = list.reduce<Json>((x, k) => (x as Record<string | number, Json>)[k], doc) as Json[]
+    const els = follow(doc, list) as Json[]
     from = [...list, Math.floor(rng() * els.length)]
   }
   const at = walk(rng, doc, from)
@@ -201,29 +205,40 @@ function change (rng: Rng, doc: Json, ids: readonly string[], way: Way): Change 
   return said(`${String(key)} replaced`)
 }
 
-// Input `index` of a run: a seed file changed one to four times, or now and then its
-// text cut or a byte put in it. `element`: a change was to an element. `judged`: whether
-// what it loses is judged: not when a change was to the file's own extension, which the
-// import trusts as written; `excused`, the elements whose extension a change was to,
-// which are not. `bytes`: an import is given it as bytes, not text.
-export interface Input { from: string, text: string, seed: Seed, element: boolean, judged: boolean, excused: ReadonlySet<string>, bytes: boolean }
+// Input `index` of a run: a seed file changed one to four times, or now and then its text
+// cut or a byte put in it.
+export interface Input {
+  from: string
+  text: string
+  seed: Seed
+  // Whether a change was to an element.
+  element: boolean
+  // Whether what it loses is judged: not when a change was to the file's own extension.
+  judged: boolean
+  // The elements whose loss is not judged, a change having been to their extension.
+  excused: ReadonlySet<string>
+  // Whether an import is given it as bytes, not text.
+  bytes: boolean
+}
 
 export function makeInput (seeds: readonly Seed[], seed: number, index: number, way: Way = 'import'): Input {
   const rng = numbers(seed * 1_000_003 + index)
   const s = seeds[Math.floor(rng() * seeds.length)]
   if (rng() < 0.03) {
     const cut = Math.floor(rng() * s.text.length)
-    return rng() < 0.5
-      ? { from: `${s.name}, cut at ${cut}`, text: s.text.slice(0, cut), seed: s, element: false, judged: true, excused: new Set(), bytes: false }
-      : { from: `${s.name}, a byte put in at ${cut}`, text: s.text.slice(0, cut) + pick(rng, ['{', ']', '"', ',', '\\', '\u0000', '9e9']) + s.text.slice(cut), seed: s, element: false, judged: true, excused: new Set(), bytes: false }
+    const [from, text] = rng() < 0.5
+      ? [`${s.name}, cut at ${cut}`, s.text.slice(0, cut)]
+      : [`${s.name}, a byte put in at ${cut}`, s.text.slice(0, cut) + pick(rng, ['{', ']', '"', ',', '\\', '\u0000', '9e9']) + s.text.slice(cut)]
+    return { from, text, seed: s, element: false, judged: true, excused: new Set(), bytes: false }
   }
   const doc = JSON.parse(s.text) as Json
   const ids = [...new Set(strings(doc))].slice(0, 2000)
   const changes: string[] = []
   let element = false
   const excused = new Set<string>()
-  // An export takes one: SimpleDraw's load refuses about a third of the files one change
-  // makes, and nearly half of those two make, which is too near the suite's floor.
+  // An export's file is changed once: SimpleDraw's load refuses about a third of the files
+  // one change makes and nearly half of those two make, and `fuzz/export` needs enough to
+  // convert.
   const n = way === 'export' ? 1 : 1 + Math.floor(rng() * 4)
   for (let i = 0; i < n; i++) {
     const c = change(rng, doc, ids, way)
@@ -297,9 +312,9 @@ function excusedNow (seeds: readonly { name: string, text: string }[]): Map<stri
   }))
 }
 
-// How each seed imports otherwise than `frozen` says: one that is refused, one with an
-// element missing that is not frozen or frozen and not missing, and a frozen seed there
-// is none of.
+// How the seeds import otherwise than `frozen` says: a seed that is refused, one with an
+// element missing that is not frozen or one frozen that is not missing, and a frozen name
+// that is no seed's.
 export function seedDifferences (frozen: ReadonlyMap<string, readonly string[]>, now: ReadonlyMap<string, readonly string[] | undefined>): string[] {
   const out: string[] = []
   for (const [name, keys] of now) {
@@ -314,14 +329,13 @@ export function seedDifferences (frozen: ReadonlyMap<string, readonly string[]>,
   return out
 }
 
-// The files each way starts from, and for the import how each seed imports otherwise than
-// EXCUSED_FILE says. An import seed's `excused` is what that file says, never what the
-// converter under test loses: what a changed file loses is judged but for those.
+// The files each way starts from. An import seed's `excused` is what EXCUSED_FILE says, never
+// what the converter under test loses.
 export function seedsFor (root: string, way: Way): Seed[] {
   return seedsAndProblems(root, way).seeds
 }
 
-// A seed that cannot be built: the run cannot start, so it did not run.
+// The seeds cannot be built, so the run did not start.
 class SeedsNotBuilt extends Error {}
 
 function seedFiles (root: string, way: Way): { name: string, text: string }[] {

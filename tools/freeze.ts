@@ -11,9 +11,8 @@
 // With no ids, every import fixture that has no `expected.json` yet. Without
 // `--write` it only says what it would freeze and why not; with it, it writes.
 // An existing expected file is replaced only with `--force`. Refused fixtures
-// (the oracle says the input is refused) have nothing to freeze; a fixture whose
-// compare check is not yet in scope, or whose oracle still describes kinds this
-// build does not convert, is not frozen.
+// (the oracle says the input is refused) have nothing to freeze, and a fixture whose
+// compare check is not in scope is skipped.
 //
 // Writing changes the import manifest, so run `npm run manifest -- import`
 // afterwards; both the new files and the manifest then need their review records.
