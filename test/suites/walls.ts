@@ -281,15 +281,22 @@ export default function suite (s: SuiteContext): Case[] {
       }
     })),
     {
-      // Dropping one entry of an element's residue: a residue entry where the
-      // sample has one, else its `ids`.
+      // Dropping one entry of a wall's residue, in every sample with a wall that has
+      // one: a residue entry where the wall has one, else its `ids`, where they name a
+      // point no other wall's `ids` name (a shared point's id comes back from the other
+      // wall). Samples 01 to 04 are walls alone, so each must have one.
       id: 'fault/element/residue-entry-dropped',
       run (c) {
-        for (const n of ['01', '02', '03', '04']) {
+        for (const n of samplePaths(s.root).keys()) {
           const input = sample(c, n)
           const r = exporting(input, `sample ${n}`)
-          const carrier = walls(r.ofp).find(w => { const x = residueOf(w); return x !== undefined && (x.unset !== undefined || x.set !== undefined) }) ?? walls(r.ofp).find(w => residueOf(w)?.ids !== undefined)
-          if (carrier === undefined) fail(`sample ${n} has no wall with a residue`)
+          const named = (w: JsonObject): string[] => (residueOf(w)?.ids ?? []) as string[]
+          const own = (w: JsonObject): boolean => named(w).some(p => !walls(r.ofp).some(o => o !== w && named(o).includes(p)))
+          const carrier = walls(r.ofp).find(w => { const x = residueOf(w); return x !== undefined && (x.unset !== undefined || x.set !== undefined) }) ?? walls(r.ofp).find(own)
+          if (carrier === undefined) {
+            if (['01', '02', '03', '04'].includes(n)) fail(`sample ${n} has no wall with a residue`)
+            continue
+          }
           const id = carrier.id as string
           const lines = (input.data as JsonObject).lines as JsonObject[]
           const at = lines.findIndex(l => l.id === id)
@@ -297,7 +304,7 @@ export default function suite (s: SuiteContext): Case[] {
             const res = residueOf(wall(doc, id))!
             if (res.unset !== undefined) { res.unset = res.unset.slice(1); if (res.unset.length === 0) delete res.unset } else if (res.set !== undefined) { delete res.set[Object.keys(res.set)[0]] } else delete res.ids
           }
-          const within = residueOf(carrier)!.unset !== undefined || residueOf(carrier)!.set !== undefined ? new RegExp(`^/data/lines/${at}(/|$)`) : /^\/data\/(lines|points)(\/|$)/
+          const within = residueOf(carrier)!.unset !== undefined || residueOf(carrier)!.set !== undefined ? new RegExp(`^/data/lines/${at}(/|$)`) : /^\/data\/(lines|points|lineItems\/\d+\/anchorPoint)(\/|$)/
           stopped(input, `sample ${n}, ${id}'s residue less one entry`, drop, within)
           c.count(1)
         }
