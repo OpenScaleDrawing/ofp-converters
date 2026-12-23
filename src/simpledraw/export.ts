@@ -18,6 +18,7 @@ import { hasForm, prefixOf } from './import/ids.ts'
 import { importOfp } from './import/index.ts'
 import { notesProblems } from './import/notes.ts'
 import { readOfp } from './import/read.ts'
+import { SAME_POINT } from './import/repair.ts'
 import { attachmentTargetOf, readsOf, rebuild, rebuildElements, type RebuildNotes } from './import/rebuild.ts'
 import { coreHeadAboveWall, openingContext, openingDefault, rebuiltOpeningListed } from './sections/openings.ts'
 import { itemContext, itemDefault } from './sections/items.ts'
@@ -218,6 +219,18 @@ function tooLargeToWrite (c: Forward['converted'][number], pointer: string): str
   return field === undefined ? `${c.core.id as string} holds a value too large to convert` : `${c.core.id as string}'s ${field} is too large to convert`
 }
 
+// Whether a polyline's or curve's points all lie together, as the import's repair of a
+// line of no length judges them. A line or curve the drawing gives a length has its
+// points apart, so only a width so large that offsetting the line by it loses its length
+// to rounding brings them together, and the import would drop what is written.
+function pointsTogether (core: JsonObject): boolean {
+  const points = Array.isArray(core.points) ? core.points : []
+  const at = core.kind === 'polyline' ? points : core.kind === 'curve' ? points.map(p => (isJsonObject(p) ? p.at : null)) : []
+  const first = at[0]
+  const isPoint = (p: Json | undefined): p is [number, number] => Array.isArray(p) && p.length === 2 && p.every(x => typeof x === 'number')
+  return isPoint(first) && at.every(p => isPoint(p) && Math.hypot(first[0] - p[0], first[1] - p[1]) <= SAME_POINT)
+}
+
 // The residue of each converted element: the difference between the SimpleDraw
 // elements the import path rebuilds from its core (named by its provenance, no
 // residue applied, in the drawing's context) and the originals, with the
@@ -230,8 +243,8 @@ function tooLargeToWrite (c: Forward['converted'][number], pointer: string): str
 // the line back its track's fields. Returns the
 // core with each residue in place, and the residue entries for the report. Values
 // the arithmetic cannot carry refuse the file, in the converter's words: a core
-// number that works out to Infinity or NaN, and one too large for the fingerprint
-// to round.
+// number that works out to Infinity or NaN, one too large for the fingerprint to
+// round, and a line's width so large that the line written has no length.
 export function residues (fw: Forward, header: JsonObject, target: JsonObject, view: JsonObject, stairPattern?: number): { lists: Record<string, JsonObject[]>, entries: EntryFacts[], rebuilt: ById, unmarked: string[] } {
   const originals = byId(target)
   const unworkable: string[] = []
@@ -240,8 +253,10 @@ export function residues (fw: Forward, header: JsonObject, target: JsonObject, v
     for (const p of notFinite(c.core)) unworkable.push(tooLargeToWrite(c, p))
     const large = overlargeKey(c.core)
     if (large !== undefined && notFinite(c.core).length === 0) unworkable.push(tooLargeToWrite(c, `/${large}`))
+    if (c.list === 'shapes' && c.part === undefined && pointsTogether(c.core)) unworkable.push(`${id}'s width is too large to convert`)
   }
-  if (unworkable.length > 0) throw new ValueRefusedError(unworkable)
+  // One element can hold several such numbers: each reason is given once.
+  if (unworkable.length > 0) throw new ValueRefusedError([...new Set(unworkable)])
   const lists: Record<string, JsonObject[]> = {}
   const written = fw.converted.map(c => {
     const el = clone(c.core)

@@ -221,6 +221,34 @@ export default function suite (): Case[] {
           }
           c.count(1)
         }
+        // A plain line not on an axis, so wide that offsetting it by its width rounds its
+        // two ends together: a value too large, not a line the import would drop.
+        const wide = drawing({
+          points: [point('p-RvStart001', 0, 0), point('p-RvEnd00001', 4, 1)],
+          lines: [{ ...externalWall('l-RvWide0001', 'p-RvStart001', 'p-RvEnd00001'), lineType: 'line', insideWidth: 1e20, outsideWidth: 0 }]
+        })
+        try {
+          simpledraw.toOfp(wide)
+          fail('a plain line 1e20 m wide: the export wrote a file')
+        } catch (e) {
+          if (!(e instanceof ConversionRefused)) throw e
+          check(e.kind === 'refused' && e.reportText.includes("l-RvWide0001's width is too large to convert"), `a plain line 1e20 m wide: ${e.reportText}`)
+        }
+        // Curves whose points are all near 1e149 m: each holds several numbers too large
+        // to write, and each is named once.
+        const curves = JSON.parse(c.readText('test/fixtures/simpledraw/samples/20-curves.json')) as JsonObject
+        const points = (curves.data as JsonObject).points as JsonObject[]
+        const most = Math.max(...points.flatMap(p => [Math.abs(p.x as number), Math.abs(p.y as number)]))
+        for (const p of points) { p.x = (p.x as number) / most * 1e149; p.y = (p.y as number) / most * 1e149 }
+        try {
+          simpledraw.toOfp(curves)
+          fail('curves near 1e149 m: the export wrote a file')
+        } catch (e) {
+          if (!(e instanceof ConversionRefused)) throw e
+          const reasons = e.reportText.split('cannot carry: ')[1]?.split('; no OFP file')[0]?.split('; ') ?? []
+          check(e.kind === 'refused' && reasons.length > 1 && new Set(reasons).size === reasons.length, `curves near 1e149 m: ${e.reportText}`)
+        }
+        c.count(2)
         exporting(drawing({ texts: [text('t-RvText0001', { x: 1e150 })] }), 'a text at 1e150 m')
         try {
           simpledraw.toOfp(drawing({ texts: [text('t-RvText0001', { x: 1e300 })] }))
