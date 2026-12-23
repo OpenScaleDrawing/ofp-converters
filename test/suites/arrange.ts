@@ -15,6 +15,7 @@ import { NO_VALUES, oracleFormProblems } from '../lib/oracle-form.ts'
 import { OracleFormError, holds, readOracleValue } from '../lib/oracle-values.ts'
 import { fixtureDocument, fixtureInput, fixtureNames, importInput } from './import-repairs.ts'
 import { importOfp, type ImportResult } from '../../src/simpledraw/import/index.ts'
+import { ofpSchema } from '../../src/ofp/checks.ts'
 import { loadCheckProblems } from '../../src/simpledraw/import/loadcheck.ts'
 import { readOfp } from '../../src/simpledraw/import/read.ts'
 import { readsOf, rebuild, wallEndLookups } from '../../src/simpledraw/import/rebuild.ts'
@@ -785,6 +786,36 @@ function joins (): Case[] {
         if (!twisted.ok || !straight.ok) fail('an import failed')
         check(keyed(twisted.simpledraw) === keyed(straight.simpledraw), `flipped: ${canonicalJson(twisted.simpledraw.data as Json)}; written: ${canonicalJson(straight.simpledraw.data as Json)}`)
         c.count(1)
+      }
+    },
+    {
+      // A flip rewrites an opening's ends and sides only where its kind may hold them:
+      // OFP forbids a doorway a hinge end and a swing side, and an opening of a kind OFP
+      // does not define is read as a doorway. For each opening kind the schema defines,
+      // and one it does not, on b, tail to tail with a and so flipped: the same file as
+      // the plan written with b already the other way and the opening's anchor and inset
+      // face (and, but on a doorway, its hinge end and swing side) rewritten by hand.
+      // Nothing reaches the guard.
+      id: 'arrange/flip-opening-kinds',
+      run (c) {
+        const kinds = ((((ofpSchema().$defs as JsonObject).opening as JsonObject).allOf as JsonObject[])[1].properties as JsonObject).kind as JsonObject
+        const defined = kinds.enum as string[]
+        check(defined.includes('doorway') && defined.length >= 4, `the schema's opening kinds: ${show(defined)}`)
+        for (const kind of [...defined, 'portcullis']) {
+          const leaf = defined.includes(kind) && kind !== 'doorway'
+          const a = wall('l-FlipA00001', [0, 0], [4, 0], { connections: [{ at: 'end', to: 'l-FlipB00001', toEnd: 'end' }] })
+          const opening = { id: 'o-FlipOpen01', wall: 'l-FlipB00001', kind, position: 1, width: 0.8 }
+          const twisted = importOfp(box({ walls: [a, wall('l-FlipB00001', [4, 3], [4, 0])], openings: [opening] }))
+          const straight = importOfp(box({
+            walls: [{ ...a, connections: [{ at: 'end', to: 'l-FlipB00001', toEnd: 'start' }] }, wall('l-FlipB00001', [4, 0], [4, 3])],
+            openings: [{ ...opening, anchor: 'end', insetFace: 'right', ...(leaf ? { hingeEnd: 'end', swingSide: 'right' } : {}) }]
+          }))
+          if (!twisted.ok || !straight.ok) fail(`${kind}: an import failed`)
+          check(twisted.notes.notConverted.length === 0, `${kind}: flipped, reaches the guard: ${show(twisted.notes.notConverted)}`)
+          check(straight.notes.notConverted.length === 0, `${kind}: written, reaches the guard: ${show(straight.notes.notConverted)}`)
+          check(keyed(twisted.simpledraw) === keyed(straight.simpledraw), `${kind}: flipped: ${canonicalJson(twisted.simpledraw.data as Json)}; written: ${canonicalJson(straight.simpledraw.data as Json)}`)
+          c.count(1)
+        }
       }
     },
     {

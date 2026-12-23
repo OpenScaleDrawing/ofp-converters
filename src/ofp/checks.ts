@@ -115,6 +115,27 @@ export function definedProperties (def: string): ReadonlySet<string> {
   return out
 }
 
+// Whether an object of a definition under `$defs` may hold a property, as its kind
+// stands: the property is defined, and no `if`/`then` of the definition whose `if`
+// the object meets (by `const` or `enum`) says `not` `required` of it, alone or in
+// an `anyOf`. A doorway may not hold `hingeEnd`; a door may.
+export function mayHold (def: string, el: JsonObjectLike, property: string): boolean {
+  if (!definedProperties(def).has(property)) return false
+  const d = (schema as { $defs: Record<string, unknown> }).$defs[def]
+  const parts = isObject(d) && Array.isArray(d.allOf) ? d.allOf as unknown[] : []
+  const requires = (s: unknown): boolean => isObject(s) && Array.isArray(s.required) && s.required.includes(property)
+  for (const part of parts) {
+    if (!isObject(part) || !isObject(part.if) || !isObject(part.then)) continue
+    const conds = isObject(part.if.properties) ? Object.entries(part.if.properties) : []
+    const meets = conds.length > 0 && conds.every(([k, c]) => isObject(c) && (Object.hasOwn(c, 'const') ? el[k] === c.const : Array.isArray(c.enum) && c.enum.includes(el[k])))
+    if (!meets) continue
+    const not = part.then.not
+    if (requires(not) || (isObject(not) && Array.isArray(not.anyOf) && not.anyOf.some(requires))) return false
+  }
+  return true
+}
+type JsonObjectLike = Readonly<Record<string, unknown>>
+
 // One element on its own, against its list's definition. Throws for a list
 // name the schema does not have.
 export function validateElement (list: string, element: unknown): SchemaError[] {

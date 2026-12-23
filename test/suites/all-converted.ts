@@ -48,7 +48,15 @@ export default function suite (s: SuiteContext): Case[] {
         }
         // The import: every input in the repo, and one built file for each kind of
         // element OFP's schema allows.
-        const inputs: Input[] = [...repoInputs(c, s), ...variants().map((v): Input => ({ name: v.name, bytes: JSON.stringify(v.doc), refused: false }))]
+        // Each opening's file again with its wall turned head to head with another, so
+        // that the import flips it and rewrites the opening's ends and sides.
+        const flipped = variants().filter(v => v.list === 'openings').map((v): Input => {
+          const doc = clone(v.doc)
+          doc.walls = [...(doc.walls as JsonObject[]), { id: 'A-wall', start: [6, 3], end: [6, 0], leftWidth: 0.1, rightWidth: 0.1, connections: [{ at: 'end', to: 'a-wall', toEnd: 'end' }] }]
+          return { name: `${v.name}, its wall flipped`, bytes: JSON.stringify(doc), refused: false }
+        })
+        check(flipped.length >= 4, `only ${flipped.length} openings flipped`)
+        const inputs: Input[] = [...repoInputs(c, s), ...variants().map((v): Input => ({ name: v.name, bytes: JSON.stringify(v.doc), refused: false })), ...flipped]
         let imported = 0
         for (const { name, bytes, refused } of inputs) {
           if (refused) continue

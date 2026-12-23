@@ -8,6 +8,7 @@
 // place and notes what it did, for the report. See DESIGN-NOTES.md, "Arranging".
 
 import { isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
+import { mayHold } from '../../ofp/checks.ts'
 import { add, cross, distance, dot, leftOf, scale, sub, unit, type Vec } from '../../util/geometry.ts'
 import { roundLength, roundTo } from '../../util/round.ts'
 import { ANGLE_EPSILON, JOIN_LIMIT, LENGTH_EPSILON, LEVEL_GAP, LEVEL_LABEL_SIZE, NEAR_END, POINT_SHARING, T_TOLERANCE } from '../constants.ts'
@@ -224,6 +225,15 @@ function referringTo (doc: JsonObject): ReferringTo {
   return out
 }
 
+// An opening's properties that name a wall's end or side, each with its value on the
+// wall flipped (from OFP's default where absent).
+const FLIPPED_OPENING: readonly [string, (v: Json | undefined) => Json][] = [
+  ['anchor', v => otherEnd(v ?? 'start')!],
+  ['hingeEnd', v => otherEnd(v ?? 'start')!],
+  ['swingSide', v => otherSide(v ?? 'left')!],
+  ['insetFace', v => otherSide(v ?? 'left')!]
+]
+
 // A wall flipped end for end: the same shape, every reference to its ends and
 // sides rewritten (its own, its corners', its openings', the dimensions of it and
 // the items hosted on it).
@@ -238,11 +248,10 @@ function flip (refs: ReferringTo, w: JsonObject): void {
   if (!isString(w.id)) return
   for (const { from, c } of handedOver(refs.connections.get(w.id))) if (from !== w && c.toEnd !== undefined) c.toEnd = otherEnd(c.toEnd)!
   for (const o of handedOver(refs.openings.get(w.id))) {
-    // Each written out where absent, from OFP's defaults (start, start, left, left).
-    o.anchor = otherEnd(o.anchor ?? 'start')!
-    o.hingeEnd = otherEnd(o.hingeEnd ?? 'start')!
-    o.swingSide = otherSide(o.swingSide ?? 'left')!
-    o.insetFace = otherSide(o.insetFace ?? 'left')!
+    // Each written out where absent, from OFP's defaults (start, start, left, left),
+    // but only where the opening's kind may hold it: a doorway has no hinge end and
+    // no swing side.
+    for (const [p, flipped] of FLIPPED_OPENING) if (mayHold('opening', o, p)) o[p] = flipped(o[p])
   }
   for (const d of handedOver(refs.dimensions.get(w.id))) {
     const of = d.of as JsonObject

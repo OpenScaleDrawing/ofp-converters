@@ -58,6 +58,10 @@
   "arrange/first-of-two-ids": {
     "from": 15
   },
+  "arrange/flip-opening-kinds": {
+    "from": 22,
+    "min": 5
+  },
   "arrange/flip-rewrites": {
     "from": 13
   },
