@@ -1550,14 +1550,20 @@ own check that a ring does not cross itself compares every edge with every other
 its time grows with the square of the points, and the converter runs that check
 rather than its own.
 
-**Too large a value is refused.** A number an OFP element holds outside its
-extensions, larger than 1e150 (`MAX_MAGNITUDE`, `limits.ts`), refuses the file, naming
-the element and property: the arithmetic of joins, outlines and the move onto
-SimpleDraw's canvas multiplies two such numbers, and past that it overflows. The
-import checks each element as repaired; the export checks each element it writes,
-since what it writes must import. Angles are exempt, since both reduce them to a turn.
-Below the limit a value far off converts: SimpleDraw draws it, and the report lists it
-as beyond the canvas.
+**Too large a value is refused.** A number larger than 1e150 (`MAX_MAGNITUDE`,
+`limits.ts`) refuses the file, naming the element and property: the arithmetic of
+joins, outlines, level offsets and the move onto SimpleDraw's canvas multiplies two such
+numbers, and past that it overflows. The import checks, as repaired, each element, each
+level and the view the canvas comes from, in the properties OFP defines for them; a
+property OFP does not define is ignored, as OFP says a reader must, and so is a view the
+import does not read. The export checks each element it writes, since what it writes must
+import, and refuses a plain line so wide that offsetting it by its width rounds its points
+together, which the import would drop as a line of no length. What it keeps
+whole in its extension is not checked. Angles are exempt, since both reduce them to a
+turn. Below the limit a value far off converts, and the report lists it as beyond the
+canvas; it can lose precision. A wall or separator that a level's offset or the canvas's
+move, rounded to 0.0001 m, leaves with its ends at one point is written so and listed as
+drawn with no length.
 
 **Nothing found goes unreported.** A note the import report has no line for, a
 counted export kind or a declared kind the report does not have, stops the
@@ -1774,76 +1780,18 @@ a pinned build, are made in Node, never in a visitor's browser.
 
 ## Best-effort export
 
-`bestEffort` (an option of the export, off by default) converts a drawing holding
-an element the converter cannot convert instead of refusing it. Every kind SimpleDraw
-writes converts, so on any drawing the default path converts it changes nothing:
-`best-effort/landed-unchanged` requires the same bytes and report, with and without
-the option, for every sample.
-
-**What converts.** The kinds `kinds.ts` lists as converted, chosen as the partial
-export chooses them (`src/simpledraw/best-effort.ts`, which both share): an element is
-converted when every kind it is, by `kinds.ts`, is one; a point goes with the lines that
-use it. Everything else is kept whole in the file residue's `elements`, beside what
-the forward rules hold: each element not converted, what depends on it (a door or
-window on a wall kept whole, a text attached to, or filled in from, an item kept
-whole), and the points only those elements use. The write-time check then reads the
-file back as for any export, and a file that does not read back is a converter bug,
-refused as `write-check`: never a per-element drop.
-
-**Joins.** They are still worked out over the whole drawing, every line counting, so
-a converted wall's own geometry is what SimpleDraw draws and the write-time check
-compares like with like. Only the joins to walls kept whole are left out of what is
-written. The walls that convert are known before any is converted, because a T is
-stated on the wall that ends there and its host can come later in the file; deciding
-from the walls converted so far would drop valid Ts, whatever the order.
-`best-effort/joins-kept` requires each converted wall to state exactly its joins
-less those to walls kept whole, on every sample and on one reordered.
-
-**What changes at a dropped join** is decided by one rule, comparing two outlines
-the converter already holds: SimpleDraw's, as the converter models it
-(`wallJoins(…).body` with `apart`, worked out over the whole drawing), and OFP's, from
-`joinedWalls` over the walls converted, which is what an OFP reader draws once the
-join is gone. The model mitres an end, or cuts it square where the mitre runs too
-far, where exactly two lines share its point, or where it is one of exactly two wall
-ends at one place that share no point; it takes every other end as square, a T
-included. SimpleDraw's pictures show such a pair of separate points mitred, and notched
-head to head; that it falls back to square ends as a shared point's does is assumed. At each end of a
-converted wall that the converter joins (a corner or a T, stated on either wall) to a
-wall kept whole:
-
-- the wall is listed under "join to a wall kept whole" when a corner of its
-  outline there differs between the two by more than `LENGTH_EPSILON`; it is then
-  not also under "wall corners";
-- a dimension of one of its faces is listed under "dimension at a join to a wall
-  kept whole" when the end of the face it measures differs in the same way, whether
-  or not it would otherwise be listed, and is then not also under "dimensions". The
-  centre line does not move, so its dimension never is.
-
-A T onto a wall kept whole and an end the model cuts square fall out of the
-comparison: the model takes those ends as square, as OFP draws them once the join is
-gone. So does a face of no width, which
-the model never mitres. The default path's
-rule for unsure ends (a T, a corner of ends that share no point, a corner cut square
-or notched), which lists a wall's dimensions under "dimensions", is unchanged; a
-dimension the rule above lists goes under its own key instead.
-
-**The report** lists what changed in a section of its own, "Changed where a join
-to a wall kept whole is left out", after "Kept in the file, but other tools won't
-show". It is there only when it lists something, so on a file the default path
-converts, best effort writes the default path's report.
-
-**One line per element.** The elements best effort keeps whole are counted by kind
-(`report/kinds-best-effort.ts`), never through their residue entries: they are not
-passed to the cross-check, so no declaration and no catch-all sees them. Each is
-counted once: as of a kind the converter does not know, or under "depends on an
-element kept whole". A point a held line or curve names is part of
-that element, and a legacy ellipse is not drawn by SimpleDraw at all, so both are
-kept whole and not counted. An element kept whole for which none of these holds
-stops the export as a report bug. `best-effort/one-line-per-id` checks this on
+`bestEffort` (an option of the export, off by default) keeps whole, in the file residue's
+`elements`, each element of a kind `kinds.ts` does not list as converted, with what
+depends on it (a door or window on a line kept whole, a text attached to, or filled in
+from, an item kept whole) and the points only those use, rather than refusing the
+drawing (`src/simpledraw/best-effort.ts`, which shares its choice with the partial
+export). In this version it writes the same file as the default path: the only elements of
+a kind `kinds.ts` does not list that SimpleDraw's load keeps are lines, doors and windows
+of a type the converter does not know, which the default path keeps whole too. The option
+then changes only the report's wording, counting such an element by its kind
+(`report/kinds-best-effort.ts`) rather than as other SimpleDraw-only detail.
+`best-effort/landed-unchanged` requires the same bytes, with and without the option, for
 every sample.
-
-A chain of plain lines breaks where the next line is kept whole. OFP then draws that end
-square, as it does where a chain changes style, and it is not reported.
 
 ## What no rule takes
 
@@ -1851,10 +1799,10 @@ Every kind either format defines converts: `kinds.ts` lists them, each side, and
 `kinds/all-converted` holds that list to `test/kind-steps.json`, which records the
 build step that converted each. Two guards stay, for what no rule takes:
 
-- **Export.** A drawing holding an element of a kind `kinds.ts` does not know, after
-  the load has removed what it removes, is refused as `not-converted`, naming the
-  kinds; with `bestEffort` the element is kept whole instead. A line or line item of
-  a type SimpleDraw does not know is kept whole and listed, not refused.
+- **Export.** `unconvertedSimpleDrawKinds` would refuse, as `not-converted`, a drawing
+  holding an element of a kind `kinds.ts` does not know. A line or line item of a type
+  SimpleDraw does not know is kept whole and listed, not refused, and a list entry that
+  is not an object, the one other such kind, SimpleDraw's load refuses first.
 - **Import.** `import/unconverted.ts` lists each OFP element that, after the repairs,
   no rule takes, by kind or by what it needs (an element it rests on that does not
   convert, say). It is left out of the SimpleDraw file and listed as "an element this
@@ -1862,7 +1810,11 @@ build step that converted each. Two guards stay, for what no rule takes:
 
 No input in this repo reaches either guard: `kinds/all-converted` imports every one,
 and one built file for each kind OFP's schema allows, and runs every sample through
-the export's. One that does shows a rule or a repair missing.
+the export's; `kinds/guard-far-levels-and-views` imports OFP's examples on a level offset,
+or under a canvas view, as far as the value limit allows; and an import the fuzzer makes
+that reaches it fails. One that does shows a rule or a repair missing. A wall a level's
+offset moves so far that its ends round together is not one: it converts, as a line of no
+length, and is listed.
 
 **The partial export** (`src/simpledraw/partial.ts`, for tests only; best effort
 shares its choice of what converts) converts the elements of the kinds converted and

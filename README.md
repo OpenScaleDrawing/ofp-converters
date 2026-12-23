@@ -15,7 +15,7 @@ those joined end to end as one shape; curves; shapes, grids and fills; compass r
 scale bars; electrical and lighting symbols; images; and the lengths a wall or a plain
 line shows, as dimensions.
 
-**OFP → SimpleDraw:** views, levels (laid out side by side), walls, separators,
+**OFP → SimpleDraw:** the view that gives the canvas, levels (laid out side by side), walls, separators,
 openings, rooms, areas, floor openings, items, worktops, labels, staircases, shapes
 (polylines, polygons, ellipses and curves), compasses, scale bars, images, and
 dimensions of a wall or separator or between two points.
@@ -56,28 +56,17 @@ convert. Its `kind` is `refused`, `write-check` (the file written did not read b
 the drawing) or `report` (something found that the report has no line for); the last
 two are bugs in the converter. A refusal also has a `cause`: `load` (SimpleDraw would
 not load the file), `size` (more than 50,000 elements), `ids`, `types` or `values`
-(ids, element types or values the converter cannot carry), or `not-converted` (an
-element of a kind the converter does not know). Every kind of element SimpleDraw writes
-converts, so no drawing SimpleDraw writes is refused as `not-converted`.
+(ids, element types or values the converter cannot carry).
 
 `fromOfp`'s `kind`, when it returns `ok: false`, is `not-json`, `not-an-object`,
 `no-version`, `too-large` or `too-many-points` (files OFP's reader rules or this
 version's limits refuse), `value` (a value the converter cannot carry), or
 `converter-bug`, `report` or `unsettled` (bugs in the converter).
 
-**`bestEffort: true`** (SimpleDraw to OFP; off by default): a drawing holding an element
-of a kind the converter does not know is converted as far as it goes instead of refused.
-Every kind of element SimpleDraw writes converts, so the option changes nothing for a
-drawing SimpleDraw writes. Where it applies, those elements, and what depends on them, are
-kept whole in the file's SimpleDraw extension, so SimpleDraw gets them back, and the report
-lists each once. That holds for the file as written:
-if another tool changes a converted wall next to one kept whole, the import can drop
-the kept wall, or join the edited wall to another it touches. The report says so. A wall joined to a
-wall kept whole has that join left out of the OFP file, so where that changes how its
-end is drawn the report lists the wall, and any dimension of it that then measures a
-different length, in a section of their own ("Changed where a join to a wall kept
-whole is left out"), there only when it lists something. A file written that does not read back is still refused, as a
-`write-check`.
+**`bestEffort: true`** (SimpleDraw to OFP; off by default) writes the same file as
+without it. A line, door or window of a type the converter does not know is kept whole in
+the file's SimpleDraw extension either way, with the doors and windows on such a line;
+the option changes only how the report words them.
 
 **Images.** A SimpleDraw drawing names its pictures by id and does not hold them. Give
 `toOfp` an `images` function, from an id to the picture's bytes, and the pictures come back in
@@ -105,8 +94,9 @@ node dist/cli/main.js <input> [--out <path>] [--images <dir>] [--from simpledraw
 or an OFP file (`.json`); which one is read from its content, or from `--from`. A
 drawing becomes `<name>.ofp.json`; an OFP file becomes `<name>.json`, with `.ofp`
 taken off the name. The output goes beside the input unless `--out` names a file or
-a folder. Each conversion writes its loss report beside the output, as
-`<output name>.loss-report.txt`, even when the input is refused. An input that is
+a folder. Each conversion writes its loss report beside the output, named as the
+output with its `.json` or `.zip` ending replaced by `.loss-report.txt`, even when the
+input is refused. An input that is
 neither format gets no report, since nothing was converted, unless `--from` says
 which it is. An existing file is not replaced unless `--force` is given, and even
 then only once its replacement has been written in full: if anything fails, the
@@ -153,8 +143,10 @@ more than 50,000 elements, either way, or an OFP file with a polygon of more tha
 5,000 points, or a file whose values nest more than 256 deep: it is refused, with a
 report saying so. Elements are counted as the OFP file holds them: a SimpleDraw grid is
 one OFP shape for its outline and one for each inner line, so a drawing of a few hundred
-large grids can pass that limit. Nor does it convert, either way, an element holding a
-length, coordinate or count larger than 1e150.
+large grids can pass that limit. Nor does it convert a drawing whose OFP file would hold
+a length, coordinate or count larger than 1e150, or an OFP file whose elements, levels or
+canvas view hold one in a property OFP defines for them. What the export keeps whole in
+SimpleDraw's extension is not held to it.
 
 ## Development
 
