@@ -10,7 +10,7 @@
 // break a line or start one. See DESIGN-NOTES.md, "The loss report".
 
 // The revision of the SimpleDraw ↔ OFP mapping this converter implements.
-export const MAPPING_REVISION = 45
+export const MAPPING_REVISION = 46
 
 export const EXPORT_SECTIONS = ['Lost', 'Kept in the file, but other tools won\'t show'] as const
 export const IMPORT_SECTIONS = ['Repaired', 'Lost', 'Changed to fit SimpleDraw'] as const

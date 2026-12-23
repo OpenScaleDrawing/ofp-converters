@@ -1,5 +1,5 @@
 Data download: part-no-account.zip -> part-no-account-ofp
-Mapping revision 45
+Mapping revision 46
 This looks like a part of a download SimpleDraw split into parts (it has neither account.json nor contents.txt): a drawing's versions and pictures can be in another part, so convert each part.
 
 Converted
