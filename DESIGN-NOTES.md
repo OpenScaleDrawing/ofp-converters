@@ -134,6 +134,8 @@ does not pass. For the samples they come from the independently written core val
 | `stairs/repaired-starts`, the four `…-converted-or-named` | a staircase or dimension |
 | `kinds/all-converted` | a kind of `test/kind-steps.json`, either side |
 | `fuzz/*` | an input tried |
+| `stacking/ranking-goes-round` | a drawing |
+| `tools/validate-against/did-not-run` | an OFP folder that cannot be used: none there, checks that throw as they load, checks whose `createChecks` throws |
 
 ## Checks over every kind
 
