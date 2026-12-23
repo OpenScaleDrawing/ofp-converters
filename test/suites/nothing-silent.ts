@@ -305,12 +305,33 @@ export default function suite (s: SuiteContext): Case[] {
         c.count(2)
 
         // A sliver of a polygon, drawn as a trapezoid whose box its line's width moves out
-        // far past its sharpest corner, is found; and found missing when not there.
+        // far past its sharpest corner, is found; and found missing when not there, moved,
+        // or made taller or wider, though its sharp corner may be far off: each corner is
+        // held to its own.
         const sliver = imported({ openfloorplan: '0.0.1', shapes: [{ id: 's', kind: 'polygon', outer: [[-11.5, 6.5], [11.5, 6.5], [11.5, -6.5], [-11500000, -6.5]], style: { width: 0.06 } }] })
         check(sliver.silent() === '', `a sliver drawn as a trapezoid: found "${sliver.silent()}"`)
-        const sliverGone = sliver.silent(d => { d.items = [] })
-        check(sliverGone === 'shapes s', `the sliver, not there: found "${sliverGone}"`)
-        c.count(2)
+        for (const [what, change] of [
+          ['not there', d => { d.items = [] }],
+          ['moved 20 km', d => { d.items[0].x = (d.items[0].x as number) + 20000 }],
+          ['1,000 times taller', d => { d.items[0].length = (d.items[0].length as number) * 1000 }],
+          ['its top 100 times wider', d => { const a = d.items[0].itemAttributes as JsonObject; a.topWidth = (a.topWidth as number) * 100 }]
+        ] as [string, (d: Record<string, JsonObject[]>) => void][]) {
+          const found = sliver.silent(change)
+          check(found === 'shapes s', `the sliver, ${what}: found "${found}"`)
+        }
+        c.count(5)
+        // A thin triangle beside a square, its apex 5° or 1°, is found, and found missing
+        // moved by a little more than its own width.
+        for (const deg of [5, 1]) {
+          const half = 2 * Math.tan(deg / 2 * Math.PI / 180)
+          const thin = imported({ openfloorplan: '0.0.1', shapes: [{ id: 's', kind: 'polygon', outer: [[-half, 0], [half, 0], [0, 2]], style: { width: 0.06 } }, { id: 'square', kind: 'polygon', outer: [[10, 10], [11, 10], [11, 11], [10, 11]] }] })
+          check(thin.silent() === '', `a triangle of ${deg}°: found "${thin.silent()}"`)
+          for (const dx of [0.5, 1]) {
+            const moved = thin.silent(d => { for (const it of d.items) if ((it.itemAttributes as JsonObject).form === 'triangle') it.x = (it.x as number) + dx })
+            check(moved === 'shapes s', `a triangle of ${deg}° moved ${dx} m: found "${moved}"`)
+          }
+          c.count(3)
+        }
 
         // A level whose only element is a staircase, drawn beside the other, is placed by
         // it: the staircase is found where its level is drawn, and found missing in part

@@ -88,6 +88,42 @@ const toRing = (p: Vec, ring: readonly Vec[]): number => Math.min(...ring.map((a
 
 const boxOf = (ps: readonly Vec[]): Vec => mid([Math.min(...ps.map(p => p[0])), Math.min(...ps.map(p => p[1]))], [Math.max(...ps.map(p => p[0])), Math.max(...ps.map(p => p[1]))])
 
+// A ring with each side moved out by `d`, away from what it encloses: each corner moves
+// to where its two sides, moved, cross, or straight out where they run on in one line.
+// Repeated points are taken once.
+export function movedOut (ring: readonly Vec[], d: number): Vec[] {
+  const p = ring.filter((q, i) => dist(q, ring[(i + 1) % ring.length]) > 0)
+  const n = p.length
+  if (d === 0 || n < 3) return p
+  // Out is right of each side of an anticlockwise ring, left of a clockwise one.
+  const side = p.reduce((s, q, i) => s + cross(q, p[(i + 1) % n]), 0) > 0 ? d : -d
+  const along = (i: number): Vec => { const v = sub(p[(i + 1) % n], p[i]); const l = Math.hypot(v[0], v[1]); return [v[0] / l, v[1] / l] }
+  const outward = (u: Vec): Vec => [u[1] * side, -u[0] * side]
+  return p.map((q, i) => {
+    const [e, f] = [along((i + n - 1) % n), along(i)]
+    const [a, b] = [add(q, outward(e)), add(q, outward(f))]
+    const c = cross(e, f)
+    if (Math.abs(c) < 1e-12) return a
+    const t = cross(sub(b, a), f) / c
+    return add(a, [e[0] * t, e[1] * t])
+  })
+}
+
+// How far the import may put each corner of a shape's box from where it lies: its sides
+// are fitted within NEAR and written to 0.0001 m, which moves a corner further the
+// sharper it is, by over the sine of half the corner; and its turn is written to 0.001°,
+// which moves a corner by up to half that over its distance from the middle.
+const TURN = 0.0005 * RAD
+function cornerSlack (ring: readonly Vec[]): number[] {
+  const centre = boxOf(ring)
+  return ring.map((p, i) => {
+    const a = sub(ring[(i + ring.length - 1) % ring.length], p)
+    const b = sub(ring[(i + 1) % ring.length], p)
+    const corner = Math.abs(Math.atan2(cross(a, b), a[0] * b[0] + a[1] * b[1]))
+    return NEAR / Math.max(Math.sin(corner / 2), 1e-12) + TURN * dist(p, centre)
+  })
+}
+
 // The rectangle each segment of a staircase covers: its corners in walking order, and
 // its middle. A winder or a turning landing covers a square of the stair's width,
 // which a turn by other than 90° only partly fills: its middle is not then checked.
@@ -289,24 +325,19 @@ function missingAsPlaced (input: JsonObject, built: Built, reportText: string): 
       // The turn, which OFP measures clockwise; a hosted item's is the converter's to choose.
       (Number.isNaN(turn) || Math.abs(((b.turn - on + turn) % 360 + 540) % 360 - 180) <= 0.01)
   })
-  // A ring drawn as one shape, or side by side as lines. The line a shape is drawn
-  // with lies inside its edge, and core's is its middle, so each corner may be off by it. A
-  // rounded corner strays from its two sides by up to (1 - √½) of its radius.
+  // A ring drawn as one shape, or side by side as lines. A shape's outline is drawn
+  // inside its box, and core's is its middle, so the box is the ring with each side moved
+  // out by half the line's width. Each corner of the box is compared with its own corner
+  // of that, within what the import's rounding moves it (`cornerSlack`). A rounded corner
+  // strays from its two sides by up to (1 - √½) of its radius.
   const ringDrawn = (ring: Vec[], style: JsonObject): string | undefined => {
-    // A shape's outline is drawn inside its box, so the box is the ring moved out by half
-    // the line's width, which moves a corner further the sharper it is: by its width over
-    // the sine of half the corner, which for a sliver may be many times the shape's
-    // width. Never further than the ring's own size.
-    const sharpest = Math.min(...ring.map((p, i) => {
-      const a = sub(ring[(i + ring.length - 1) % ring.length], p)
-      const b = sub(ring[(i + 1) % ring.length], p)
-      return Math.abs(Math.atan2(cross(a, b), a[0] * b[0] + a[1] * b[1]))
-    }))
-    const size = dist(...[[Math.min(...ring.map(p => p[0])), Math.min(...ring.map(p => p[1]))], [Math.max(...ring.map(p => p[0])), Math.max(...ring.map(p => p[1]))]] as [Vec, Vec])
-    const edge = 0.02 + strokeWidth(style) / Math.max(Math.sin(sharpest / 2), strokeWidth(style) / Math.max(size, 1), 1e-12)
-    const centre = boxOf(ring)
-    const shape = claim(built.boxes, b => /^(oblong|trapezoid|grid)$/.test(String(b.el.itemType)) && dist(boxOf(corners(b)), centre) <= NEAR + edge && ring.every(p => toRing(p, corners(b)) <= edge + ROUND * radiusOf(b)) && corners(b).every(p => toRing(p, ring) <= edge + radiusOf(b)))
-    if (shape !== undefined) return undefined
+    const out = movedOut(ring, strokeWidth(style) / 2)
+    const slack = cornerSlack(out)
+    // A corner of the box is held to the slack of the corner of `out` nearest it.
+    const slackAt = (q: Vec): number => slack[out.reduce((k, p, i) => (dist(p, q) < dist(out[k], q) ? i : k), 0)]
+    const shape = out.length >= 3 && claim(built.boxes, b => /^(oblong|trapezoid|grid)$/.test(String(b.el.itemType)) &&
+      out.every((p, i) => toRing(p, corners(b)) <= slack[i] + ROUND * radiusOf(b)) && corners(b).every(q => toRing(q, out) <= slackAt(q) + radiusOf(b)))
+    if (shape) return undefined
     const without = sidesWithout(ring.map((p, i) => [p, ring[(i + 1) % ring.length]]))
     return without === 0 ? undefined : `${without} of its ${ring.length} sides, and no shape of its outline`
   }

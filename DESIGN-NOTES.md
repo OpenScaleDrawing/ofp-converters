@@ -147,7 +147,9 @@ Two checks do not depend on anyone having thought of a case:
   report says it is not. It reads the two files and the report's text
   (`test/lib/built-geometry.ts`), and nothing the converter says of its own work, so a
   line, a side or a staircase's part that is lost is found whatever the converter
-  believes. Only a line that says the whole element is not there excuses one;
+  believes. A shape is found by each corner of its box, the ring moved out by half its
+  line, within what the import's rounding moves that corner: more the sharper the
+  corner and the further it is from the middle, but never by what another corner needs. Only a line that says the whole element is not there excuses one;
   `SAYS_NOT_THERE` writes each out. It looks at places, sizes and a wall's thickness,
   and not at what type of item stands somewhere: that is for the oracles. A wall end the report says was
   moved to make a join may be up to 1 m off. The kinds are read from the schema, so one
