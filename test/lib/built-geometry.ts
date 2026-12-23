@@ -162,9 +162,20 @@ function levelsPlaced (input: JsonObject, built: Built): JsonObject[] {
   for (const i of objects(input.items)) vote(own('items', i), i.position, built.boxes.map(b => b.at))
   for (const t of objects(input.labels)) vote(own('labels', t), t.position, built.texts.map(built.textAt))
   for (const t of objects(input.rooms)) vote(own('rooms', t), t.point, built.texts.map(built.textAt))
+  // A staircase by the middle of each segment and of all of them, to the middle of each
+  // part drawn: a part may be one segment or a run of them.
+  const parts = built.boxes.filter(b => b.el.itemType === 'staircase').map(b => b.at)
+  for (const s of objects(input.stairs)) {
+    let cover: { middle: Vec, corners: Vec[] }[]
+    try { cover = stairCover(s) } catch { continue }
+    if (cover.length === 0) continue
+    for (const g of cover) vote(levelOf('stairs', s), g.middle as unknown as Json, parts)
+    vote(levelOf('stairs', s), boxOf(cover.flatMap(g => g.corners)) as unknown as Json, parts)
+  }
   let ways: Map<Json | undefined, Vec>[] = [new Map()]
   for (const [level, m] of votes) {
-    const tried = level === undefined ? [[0, 0] as Vec] : [...m].sort((a, b) => b[1] - a[1]).slice(0, PLACES_TRIED).map(([k]) => k.split(',').map(Number) as unknown as Vec)
+    const voted = [...m].sort((a, b) => b[1] - a[1]).slice(0, PLACES_TRIED).map(([k]) => k.split(',').map(Number) as unknown as Vec)
+    const tried = level === undefined || voted.length === 0 ? [[0, 0] as Vec] : voted
     ways = ways.flatMap(w => tried.map(t => new Map([...w, [level, t]])))
   }
   return ways.map(place => {
@@ -312,7 +323,11 @@ function missingAsPlaced (input: JsonObject, built: Built, reportText: string): 
       const at = along(w, el.anchor, num(el.position, NaN))
       // A kind OFP does not define is read as a doorway.
       const kind = el.kind === 'door' || el.kind === 'window' ? el.kind : 'doorway'
-      return claim(built.openings, o => dist(o.at, at) <= slack(el.wall) && Math.abs(num(o.el.width, NaN) - num(el.width, NaN)) <= NEAR && (kind === 'doorway' || (o.el.itemType === 'window') === (kind === 'window'))) ? undefined : 'an opening of its width at its place'
+      // The nearest that fits, so that one found by a join's slack does not take another's.
+      const fits = built.openings.filter(o => !used.has(o.el) && dist(o.at, at) <= slack(el.wall) && Math.abs(num(o.el.width, NaN) - num(el.width, NaN)) <= NEAR && (kind === 'doorway' || (o.el.itemType === 'window') === (kind === 'window')))
+      const nearest = fits.reduce<typeof fits[number] | undefined>((n, o) => (n === undefined || dist(o.at, at) < dist(n.at, at) ? o : n), undefined)
+      if (nearest !== undefined) used.add(nearest.el)
+      return nearest !== undefined ? undefined : 'an opening of its width at its place'
     },
     rooms: el => (typeof el.name === 'string' && el.name !== '' ? (textAt(el.name, el.point as unknown as Vec) ? undefined : 'its name at its point') : (built.texts.some(t => dist(built.textAt(t), el.point as unknown as Vec) <= NEAR) ? undefined : 'a text at its point')),
     areas: el => ringDrawn((el.polygon as JsonObject).outer as unknown as Vec[], isJsonObject(el.style) ? el.style : {}),

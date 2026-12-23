@@ -2964,6 +2964,10 @@
     "from": 1,
     "min": 23
   },
+  "import/nothing-silent-finds-among-others": {
+    "from": 22,
+    "min": 7
+  },
   "import/ofp-example-01/compare": {
     "from": 13,
     "files": [

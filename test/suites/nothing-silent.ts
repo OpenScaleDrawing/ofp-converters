@@ -42,15 +42,42 @@ const SAYS_NOT_THERE = [
   /^\d+ worktops? absorbed into (its|their) kitchen units/
 ]
 
+// The noun each such line starts with, after its count, and the lists it names: a line
+// names an element of its own list, so that an id another list also has is not said.
+// "element" names any.
+const NOUNS: readonly [RegExp, readonly string[]][] = [
+  [/^floor openings? /, ['floorOpenings']],
+  [/^scale bars? /, ['scaleBars']],
+  [/^walls? /, ['walls']],
+  [/^separators? /, ['separators']],
+  [/^openings? /, ['openings']],
+  [/^rooms? /, ['rooms']],
+  [/^areas? /, ['areas']],
+  [/^staircases? /, ['stairs']],
+  [/^items? /, ['items']],
+  [/^worktops? /, ['worktops']],
+  [/^shapes? /, ['shapes']],
+  [/^labels? /, ['labels']],
+  [/^dimensions? /, ['dimensions']],
+  [/^images? /, ['images']],
+  [/^compass(es)? /, ['compasses']],
+  [/^elements? /, ['*']]
+]
+const listsNamed = (text: string): readonly string[] => {
+  const noun = text.replace(/^\d+ /, '')
+  return NOUNS.find(([re]) => re.test(noun))?.[1] ?? ['*']
+}
+
 // The elements of `input` that are not in `file` and that the report does not say are
 // not, as `<list> <id>: <what was looked for>`.
 export function silentElements (input: JsonObject, file: JsonObject, reportText: string): string[] {
-  const said = new Set(reportLines(reportText).filter(l => SAYS_NOT_THERE.some(re => re.test(l.text))).flatMap(l => l.ids))
+  // `<list> <id>` as the report prints the id, `* <id>` for any list, and `<list>[<i>]`.
+  const said = new Set(reportLines(reportText).filter(l => SAYS_NOT_THERE.some(re => re.test(l.text))).flatMap(l => l.ids.flatMap(id => /^[A-Za-z]+\[\d+\]$/.test(id) ? [id] : listsNamed(l.text).map(list => `${list} ${id}`))))
   const idOf = (el: Json): string | undefined => (isJsonObject(el) && typeof el.id === 'string' && el.id !== '' ? el.id : undefined)
   const isSaid = (list: string, i: number, el: Json): boolean => {
     const id = idOf(el)
     // The report prints an id as its text shows it, control characters escaped.
-    return (id !== undefined && said.has(printable(id))) || said.has(`${list}[${i}]`)
+    return (id !== undefined && (said.has(`${list} ${printable(id)}`) || said.has(`* ${printable(id)}`))) || said.has(`${list}[${i}]`)
   }
   // What the report says is not there is not looked for, so it cannot take the place of
   // another element drawn in the same place. Of two elements with one id, the report's
@@ -201,6 +228,74 @@ export default function suite (s: SuiteContext): Case[] {
         const how = silent(d => drop(d, 'lines', d.lines.find(l => l.strokeStyle === 'dashed')!))
         check(/separator drawn as a dashed line/.test(r.reportText) && how === 'separators s', `the separator, said only to be drawn as a dashed line: found "${how}"`)
         c.count(2)
+      }
+    },
+    {
+      // The check above finds nothing missing that is there, where one element could be
+      // taken for another, and still finds what is not.
+      id: 'import/nothing-silent-finds-among-others',
+      run (c) {
+        const imported = (doc: JsonObject): { silent: (change?: (d: Record<string, JsonObject[]>) => void) => string, reportText: string } => {
+          const r = importOfp(JSON.stringify(doc))
+          if (!r.ok) fail(`refused: ${r.reason}`)
+          return {
+            reportText: r.reportText,
+            silent: (change = () => {}) => {
+              const file = clone(r.simpledraw)
+              change(file.data as unknown as Record<string, JsonObject[]>)
+              return silentElements(doc, file, r.reportText).map(x => x.split(':')[0]).join(', ')
+            }
+          }
+        }
+        // A report line names an element of its own list: an opening dropped whose id a
+        // wall also has says nothing of the wall, nor of an opening on it.
+        const shared = imported({
+          openfloorplan: '0.0.1',
+          walls: [{ id: 'a', start: [0, 0], end: [4, 0], leftWidth: 0.1, rightWidth: 0.1 }],
+          openings: [{ id: 'o', wall: 'a', kind: 'window', position: 1, width: 1 }, { id: 'a', wall: 'gone', kind: 'door', position: 1, width: 0.8 }]
+        })
+        check(/opening whose wall does not exist, dropped\n {6}a\n/.test(shared.reportText), `the opening on no wall is not named by its id: ${shared.reportText}`)
+        check(shared.silent() === '', `an id shared with a dropped opening: found "${shared.silent()}"`)
+        const wallGone = shared.silent(d => { d.lines = []; d.lineItems = [] })
+        check(wallGone === 'walls a, openings o', `the wall whose id a dropped opening has, not there: found "${wallGone}"`)
+        c.count(2)
+
+        // An opening on a wall whose end a join moved may be found up to a metre from its
+        // place; one nearer, on another wall, is not taken for it.
+        const input: JsonObject = {
+          openfloorplan: '0.0.1',
+          walls: [{ id: 'p', start: [0, 0], end: [4, 0], leftWidth: 0.1, rightWidth: 0.1 }, { id: 'q', start: [0, 0.5], end: [4, 0.5], leftWidth: 0.1, rightWidth: 0.1 }],
+          openings: [{ id: 'op', wall: 'p', kind: 'door', position: 1, width: 0.8 }, { id: 'oq', wall: 'q', kind: 'door', position: 1.5, width: 0.8 }]
+        }
+        const report = 'Changed to fit SimpleDraw\n  1 wall end moved onto the wall it meets\n      p\n'
+        const file = (doors: string[]): JsonObject => ({
+          data: {
+            points: [{ id: 'P1', x: 0, y: 0 }, { id: 'P2', x: 4, y: 0 }, { id: 'Q1', x: 0, y: 0.5 }, { id: 'Q2', x: 4, y: 0.5 }],
+            lines: [{ id: 'p', start: 'P1', end: 'P2', lineType: 'externalWall', outsideWidth: 0.1, insideWidth: 0.1 }, { id: 'q', start: 'Q1', end: 'Q2', lineType: 'externalWall', outsideWidth: 0.1, insideWidth: 0.1 }],
+            lineItems: [{ id: 'oq', line: 'q', position: 1.5, width: 0.8, itemType: 'door' }, { id: 'op', line: 'p', position: 1, width: 0.8, itemType: 'door' }].filter(x => doors.includes(x.id))
+          }
+        })
+        const near = (doors: string[]): string => silentElements(input, file(doors), report).map(x => x.split(':')[0]).join(', ')
+        check(near(['op', 'oq']) === '', `two doors, one on a joined wall: found "${near(['op', 'oq'])}"`)
+        check(near(['op']) === 'openings oq', `the door on the wall not joined, not there: found "${near(['op'])}"`)
+        c.count(2)
+
+        // A level whose only element is a staircase, drawn beside the other, is placed by
+        // it: the staircase is found where its level is drawn, and found missing in part
+        // or whole.
+        const upper = imported({
+          openfloorplan: '0.0.1',
+          levels: [{ id: 'g', elevation: 0 }, { id: 'f', elevation: 3 }],
+          walls: [{ id: 'w', start: [0, 0], end: [4, 0], leftWidth: 0.1, rightWidth: 0.1, level: 'g' }, { id: 'v', start: [0, 3], end: [4, 3], leftWidth: 0.1, rightWidth: 0.1, level: 'g' }],
+          stairs: [{ id: 't', from: 'f', start: [3, 0.5], direction: 0, width: 1, rise: 2.4, segments: [{ type: 'flight', risers: 12, length: 2.75 }, { type: 'landing', length: 0.25 }] }]
+        })
+        check(/levels placed side by side/.test(upper.reportText), `the levels are not drawn apart: ${upper.reportText}`)
+        check(upper.silent() === '', `a staircase alone on its level: found "${upper.silent()}"`)
+        const stairGone = upper.silent(d => { d.items = d.items.filter(x => x.itemType !== 'staircase') })
+        check(stairGone === 'stairs t', `the staircase alone on its level, not there: found "${stairGone}"`)
+        const shorter = upper.silent(d => { for (const x of d.items) if (x.itemType === 'staircase') { const k = (x.length as number - 0.25) / (x.length as number); x.length = (x.length as number) * k; x.y = (x.y as number) - 0.125 } })
+        check(shorter === 'stairs t', `the staircase alone on its level, its landing not there: found "${shorter}"`)
+        c.count(3)
       }
     }
   ]
