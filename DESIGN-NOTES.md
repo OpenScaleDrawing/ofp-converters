@@ -166,13 +166,17 @@ Two checks do not depend on anyone having thought of a case:
   drawing converts or is refused; an import converts, losing nothing
   `import/nothing-silent`'s test does not find named, or is refused as a file the
   converter cannot carry. A crash, a failed write-time check, a report bug or repairs
-  that do not settle each fail it. What is lost is judged only on inputs made from a
-  file that test judges whole as it is: it does not model every form the export
-  round-trips through its residue (a text whose figure SimpleDraw fills in, a grid, a
-  plain line's length, an image of SimpleDraw's store), and so finds some unchanged
-  exports wanting. Inputs made from those are still converted and must not crash; the
-  tool prints how many inputs were judged. `node tools/fuzz.ts --way import
-  --seed <n>` tries other seeds.
+  that do not settle each fail it, and so does an import that reaches the guard. That
+  test does not model every form the export round-trips through its residue (a text
+  whose figure SimpleDraw fills in, a grid's line, a plain line's length, an image of
+  SimpleDraw's store), and so finds some elements of unchanged exports wanting. Those
+  elements, by seed, are frozen in `test/expected/fuzz-excused.json`, and only they are
+  not judged in inputs made from their seed. Each seed must import losing exactly what
+  that file says: one that loses something else, or no longer imports, fails the run,
+  from the suite and from `node tools/fuzz.ts` alike, so a loss the seeds themselves
+  show is found, not excused. `node tools/fuzz.ts --write-excused` rewrites the file
+  from the converter as it is, which is then an expected result to review. `node
+  tools/fuzz.ts --way import --seed <n>` tries other seeds.
 
 ## Fixture manifests
 

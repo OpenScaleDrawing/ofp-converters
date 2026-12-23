@@ -12,15 +12,21 @@
 // refused as a file the converter cannot carry. A converter bug, a report bug, repairs
 // that did not settle, an element that reaches the guard, and any exception, are
 // failures. What an element whose extension a change edited loses is not judged, since
-// the import trusts an extension as written.
+// the import trusts an extension as written. Nor is what the test of loss does not model
+// in a seed: the elements of each seed it finds missing as the seed is, frozen in
+// EXCUSED_FILE. A seed that imports otherwise than frozen, or no longer imports, is a
+// failure too, so a loss that shows in the seeds themselves is found.
 //
 // Each input is made from its seed and its number alone, so a failure is the same
 // every time:
 //
 //   node tools/fuzz.ts --way export|import [--count <n>] [--seed <n>] [--first <i>] [--out <dir>]
+//   node tools/fuzz.ts --write-excused
 //
-// `--out` writes each failing input there, named by its number. Exit codes: 0 every
-// input converted or was refused as it may be; 1 a failure; 2 did not run.
+// `--out` writes each failing input there, named by its number. `--write-excused` writes
+// EXCUSED_FILE from the converter as it is, to be read and reviewed as an expected
+// result. Exit codes: 0 every input converted or was refused as it may be; 1 a failure;
+// 2 did not run.
 
 import fs from 'node:fs'
 import path from 'node:path'
@@ -39,9 +45,9 @@ export type Way = 'export' | 'import'
 
 export interface Finding { index: number, from: string, what: string, input: string }
 
-// `elements`: the inputs a change was made to an element of. `excusedSeeds`: the seeds
-// with something the test of loss does not model (see `seedsFor`).
-export interface FuzzRun { tried: number, refused: number, judged: number, elements: number, excusedSeeds: string[], findings: Finding[] }
+// `elements`: the inputs a change was made to an element of. `seedProblems`: each seed
+// that imports otherwise than EXCUSED_FILE says (see `seedsFor`), which fails the run.
+export interface FuzzRun { tried: number, refused: number, judged: number, elements: number, seedProblems: string[], findings: Finding[] }
 
 export interface Seed { name: string, text: string, excused: ReadonlySet<string> }
 
@@ -216,8 +222,9 @@ export function makeInput (seeds: readonly Seed[], seed: number, index: number, 
   const changes: string[] = []
   let element = false
   const excused = new Set<string>()
-  // An export takes fewer: most changes to an element make SimpleDraw's load refuse it.
-  const n = 1 + Math.floor(rng() * (way === 'export' ? 2 : 4))
+  // An export takes one: SimpleDraw's load refuses about a third of the files one change
+  // makes, and nearly half of those two make, which is too near the suite's floor.
+  const n = way === 'export' ? 1 : 1 + Math.floor(rng() * 4)
   for (let i = 0; i < n; i++) {
     const c = change(rng, doc, ids, way)
     changes.push(c.what)
@@ -270,18 +277,55 @@ export function tryImport (text: string, judged = true, excused: ReadonlySet<str
 // What `silentElements` says is missing, without what it looked for: `<list> <id>`.
 const silentKey = (s: string): string => s.slice(0, s.indexOf(': '))
 
-// The files each way starts from. An import seed's `excused`: what the test of loss finds
-// missing in the seed as it is, which it does not model (a text whose figure SimpleDraw
-// fills in, a grid, a plain line's length, an image of SimpleDraw's store). What a changed
-// file loses is judged but for those.
-export function seedsFor (root: string, way: Way): Seed[] {
-  const samples = [...samplePaths(root)].map(([n, rel]) => ({ name: `sample ${n}`, text: fs.readFileSync(path.join(root, rel), 'utf8'), excused: new Set<string>() }))
-  if (way === 'export') return samples
-  const out: Seed[] = []
-  const add = (name: string, text: string): void => {
+// For each import seed in which the test of loss finds something missing as the seed is,
+// which it does not model (a text whose figure SimpleDraw fills in, a grid's line, a plain
+// line's length, an image of SimpleDraw's store), those elements, as `<list> <id>`.
+export const EXCUSED_FILE = 'test/expected/fuzz-excused.json'
+
+export function readExcused (root: string): Map<string, string[]> {
+  const v = JSON.parse(fs.readFileSync(path.join(root, EXCUSED_FILE), 'utf8')) as Json
+  if (!isObj(v) || !Object.values(v).every(x => Array.isArray(x) && x.length > 0 && x.every(k => typeof k === 'string'))) throw new Error(`${EXCUSED_FILE} is not an object of lists of element keys`)
+  return new Map(Object.entries(v as Record<string, string[]>))
+}
+
+// What the test of loss finds missing in each import seed as the converter under test
+// imports it, by seed; undefined for a seed it refuses.
+function excusedNow (seeds: readonly { name: string, text: string }[]): Map<string, string[] | undefined> {
+  return new Map(seeds.map(({ name, text }) => {
     const r = simpledraw.fromOfp(text)
-    out.push({ name, text, excused: new Set(r.ok ? silentElements(parseOfp(text), r.simpledraw, r.reportText).map(silentKey) : []) })
+    return [name, r.ok ? silentElements(parseOfp(text), r.simpledraw, r.reportText).map(silentKey).sort() : undefined]
+  }))
+}
+
+// How each seed imports otherwise than `frozen` says: one that is refused, one with an
+// element missing that is not frozen or frozen and not missing, and a frozen seed there
+// is none of.
+export function seedDifferences (frozen: ReadonlyMap<string, readonly string[]>, now: ReadonlyMap<string, readonly string[] | undefined>): string[] {
+  const out: string[] = []
+  for (const [name, keys] of now) {
+    if (keys === undefined) { out.push(`${name} is refused`); continue }
+    const was = new Set(frozen.get(name) ?? [])
+    const more = keys.filter(k => !was.has(k))
+    const fewer = [...was].filter(k => !keys.includes(k))
+    if (more.length > 0) out.push(`${name} loses ${more.join(', ')}, which ${EXCUSED_FILE} does not excuse`)
+    if (fewer.length > 0) out.push(`${name} no longer loses ${fewer.join(', ')}, which ${EXCUSED_FILE} excuses`)
   }
+  for (const name of frozen.keys()) if (!now.has(name)) out.push(`${EXCUSED_FILE} names ${name}, which is not a seed`)
+  return out
+}
+
+// The files each way starts from, and for the import how each seed imports otherwise than
+// EXCUSED_FILE says. An import seed's `excused` is what that file says, never what the
+// converter under test loses: what a changed file loses is judged but for those.
+export function seedsFor (root: string, way: Way): Seed[] {
+  return seedsAndProblems(root, way).seeds
+}
+
+function seedFiles (root: string, way: Way): { name: string, text: string }[] {
+  const samples = [...samplePaths(root)].map(([n, rel]) => ({ name: `sample ${n}`, text: fs.readFileSync(path.join(root, rel), 'utf8') }))
+  if (way === 'export') return samples
+  const out: { name: string, text: string }[] = []
+  const add = (name: string, text: string): void => { out.push({ name, text }) }
   for (const s of samples) add(`${s.name}'s export`, new TextDecoder().decode(simpledraw.toOfp(s.text).bytes))
   const c = makeCaseContext(root)
   for (const i of repoInputs(c, { root, buildStep: loadBuildStep(root) })) {
@@ -293,10 +337,17 @@ export function seedsFor (root: string, way: Way): Seed[] {
   return out
 }
 
+function seedsAndProblems (root: string, way: Way): { seeds: Seed[], problems: string[] } {
+  const files = seedFiles(root, way)
+  if (way === 'export') return { seeds: files.map(f => ({ ...f, excused: new Set<string>() })), problems: [] }
+  const frozen = readExcused(root)
+  return { seeds: files.map(f => ({ ...f, excused: new Set(frozen.get(f.name) ?? []) })), problems: seedDifferences(frozen, excusedNow(files)) }
+}
+
 export function fuzz (root: string, way: Way, count: number, seed: number, first = 0, onFinding?: (f: Finding) => void): FuzzRun {
-  const seeds = seedsFor(root, way)
+  const { seeds, problems } = seedsAndProblems(root, way)
   if (seeds.length === 0) throw new Error(`no ${way} seeds`)
-  const run: FuzzRun = { tried: 0, refused: 0, judged: 0, elements: 0, excusedSeeds: seeds.filter(s => s.excused.size > 0).map(s => s.name), findings: [] }
+  const run: FuzzRun = { tried: 0, refused: 0, judged: 0, elements: 0, seedProblems: problems, findings: [] }
   for (let index = first; index < first + count; index++) {
     const input = makeInput(seeds, seed, index, way)
     const r = way === 'export' ? tryExport(input.text) : tryImport(input.text, input.judged, new Set([...input.seed.excused, ...input.excused]), input.bytes)
@@ -316,10 +367,22 @@ export function fuzz (root: string, way: Way, count: number, seed: number, first
 function main (): number {
   let values
   try {
-    values = parseArgs({ options: { way: { type: 'string' }, count: { type: 'string', default: '1000' }, seed: { type: 'string', default: '1' }, first: { type: 'string', default: '0' }, out: { type: 'string' } } }).values
+    values = parseArgs({ options: { way: { type: 'string' }, count: { type: 'string', default: '1000' }, seed: { type: 'string', default: '1' }, first: { type: 'string', default: '0' }, out: { type: 'string' }, 'write-excused': { type: 'boolean', default: false } } }).values
   } catch (e) {
     console.error(`fuzz: ${(e as Error).message}`)
     return 2
+  }
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+  if (values['write-excused']) {
+    const now = excusedNow(seedFiles(root, 'import'))
+    const refused = [...now].filter(([, k]) => k === undefined).map(([n]) => n)
+    if (refused.length > 0) {
+      console.error(`fuzz: seeds refused, so nothing is written: ${refused.join(', ')}`)
+      return 1
+    }
+    fs.writeFileSync(path.join(root, EXCUSED_FILE), JSON.stringify(Object.fromEntries([...now].filter(([, k]) => k!.length > 0)), null, 2) + '\n')
+    console.log(`wrote ${EXCUSED_FILE}`)
+    return 0
   }
   const way = values.way
   const count = Number(values.count)
@@ -329,15 +392,15 @@ function main (): number {
     console.error('usage: node tools/fuzz.ts --way export|import [--count <n>] [--seed <n>] [--first <i>] [--out <dir>]')
     return 2
   }
-  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
   if (values.out !== undefined) fs.mkdirSync(values.out, { recursive: true })
   const run = fuzz(root, way, count, seed, first, f => {
     console.log(`FAIL ${f.index} (${f.from.slice(0, 200)}): ${f.what}`)
     if (values.out !== undefined) fs.writeFileSync(path.join(values.out, `${way}-${seed}-${f.index}.json`), f.input)
   })
-  console.log(`${way}: tried=${run.tried} refused=${run.refused} judged=${run.judged} elements=${run.elements} failed=${run.findings.length} (seed ${seed}, from ${first})`)
+  for (const p of run.seedProblems) console.log(`FAIL seed: ${p}`)
+  console.log(`${way}: tried=${run.tried} refused=${run.refused} judged=${run.judged} elements=${run.elements} failed=${run.findings.length} seeds-failed=${run.seedProblems.length} (seed ${seed}, from ${first})`)
   if (run.tried !== count) return 2
-  return run.findings.length > 0 ? 1 : 0
+  return run.findings.length > 0 || run.seedProblems.length > 0 ? 1 : 0
 }
 
 if (process.argv[1] !== undefined && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = main()

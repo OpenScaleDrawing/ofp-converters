@@ -166,6 +166,7 @@ npm run write-outputs # the OFP output of every sample and fixture in scope, to 
 npm run preview -- <sample.json> --out <dir>   # the OFP output drawn over the sample's PNG
 npm run freeze        # which import fixtures agree with their oracle; --write freezes them
 node tools/fuzz.ts --way export|import [--seed <n>] [--count <n>]   # hostile inputs, each way
+node tools/fuzz.ts --write-excused   # rewrite what each import seed is frozen as losing
 node tools/validate-against.ts --ofp <dir>   # the outputs against another copy of OFP's schema
 ```
 
