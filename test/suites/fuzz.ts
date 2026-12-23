@@ -1,5 +1,6 @@
 // The hostile-input fuzzer (tools/fuzz.ts), each way, over a fixed seed: every input
-// converts or is refused as it may be, and an import loses nothing it does not name.
+// converts or is refused as it may be, and an import loses nothing that
+// `import/nothing-silent`'s test finds without naming it.
 // A crash, a write-time check that fails, a report bug, an import that reaches the
 // guard, and an import seed that loses what it did not, each fail the check.
 

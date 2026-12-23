@@ -1833,8 +1833,7 @@ function movedToNoLength (read: ReadOfp, data: JsonObject, madeFrom: ReadonlyMap
     const el = from === undefined ? undefined : (read.doc[from.list] as Json[] | undefined)?.[from.index]
     if (from === undefined || !isJsonObject(el) || !(lined.has(el) || outlined(from.list))) continue
     const ends = l.type === 'curve' ? (Array.isArray(l.points) ? l.points : []) : [l.start, l.end]
-    // A curve may have two points at one place in the file already; a line never does,
-    // since one of no length is not written.
+    // Two points of a curve already at one place in the file are not counted.
     const already = l.type === 'curve' ? neighbours(from.list, el).filter(([a, b]) => isZeroLength(a, b)).length : 0
     const none = ends.filter((p, k) => k > 0 && together(ends[k - 1], p)).length
     if (none <= already && !found.has(`${from.list}[${from.index}]`)) continue

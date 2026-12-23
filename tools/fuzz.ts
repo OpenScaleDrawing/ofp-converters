@@ -15,7 +15,7 @@
 // the import trusts an extension as written. Nor is what the test of loss does not model
 // in a seed: the elements of each seed it finds missing as the seed is, frozen in
 // EXCUSED_FILE. A seed that imports otherwise than frozen, or no longer imports, is a
-// failure too, so a loss that shows in the seeds themselves is found.
+// failure too.
 //
 // Each input is made from its seed and its number alone, so a failure is the same
 // every time:
@@ -26,7 +26,7 @@
 // `--out` writes each failing input there, named by its number. `--write-excused` writes
 // EXCUSED_FILE from the converter as it is, to be read and reviewed as an expected
 // result. Exit codes: 0 every input converted or was refused as it may be; 1 a failure;
-// 2 did not run.
+// 2 did not run, for a bad option or a seed that cannot be built.
 
 import fs from 'node:fs'
 import path from 'node:path'
@@ -321,7 +321,18 @@ export function seedsFor (root: string, way: Way): Seed[] {
   return seedsAndProblems(root, way).seeds
 }
 
+// A seed that cannot be built: the run cannot start, so it did not run.
+class SeedsNotBuilt extends Error {}
+
 function seedFiles (root: string, way: Way): { name: string, text: string }[] {
+  try {
+    return buildSeedFiles(root, way)
+  } catch (e) {
+    throw new SeedsNotBuilt(`the ${way} seeds cannot be built: ${e instanceof Error ? e.message : String(e)}`)
+  }
+}
+
+function buildSeedFiles (root: string, way: Way): { name: string, text: string }[] {
   const samples = [...samplePaths(root)].map(([n, rel]) => ({ name: `sample ${n}`, text: fs.readFileSync(path.join(root, rel), 'utf8') }))
   if (way === 'export') return samples
   const out: { name: string, text: string }[] = []
@@ -365,6 +376,16 @@ export function fuzz (root: string, way: Way, count: number, seed: number, first
 }
 
 function main (): number {
+  try {
+    return runMain()
+  } catch (e) {
+    if (!(e instanceof SeedsNotBuilt)) throw e
+    console.error(`fuzz: ${e.message}`)
+    return 2
+  }
+}
+
+function runMain (): number {
   let values
   try {
     values = parseArgs({ options: { way: { type: 'string' }, count: { type: 'string', default: '1000' }, seed: { type: 'string', default: '1' }, first: { type: 'string', default: '0' }, out: { type: 'string' }, 'write-excused': { type: 'boolean', default: false } } }).values
