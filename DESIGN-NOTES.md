@@ -1380,6 +1380,15 @@ nearest line in its layer, and overlaps an outline it runs inside.
   for any item, compass, scale bar, staircase part or image against a filled shape. Such an
   item then lies between the shape's fill and its outline, which no order can say: where
   the outline crosses it, the pair is listed as a staircase split by an element is.
+- **A ranking that goes round.** Because an item meets a filled shape's fill and an
+  unfilled shape's outline, SimpleDraw's ranking of three elements can go round: an item
+  in front of a filled shape a little smaller, which ties with an unfilled one and, being
+  later, is in front of it, which is smaller than the item and so in front of it. A sort by
+  that ranking alone then depends on how the group happens to be made up, and can put two
+  elements that overlap in the wrong order. So a group is ordered by its overlapping pairs
+  first, each as SimpleDraw draws it, and the sort only decides among elements those pairs
+  leave free; where the pairs themselves go round, the first left in the sort's order is
+  taken.
 - **Plain lines.** Back ones go to the walls' band in a corrected group; front ones stay
   in `shapes`, above the items and below the figures of dimensions, except beside a front
   wall, which only `front` puts over the items.

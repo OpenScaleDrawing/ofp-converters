@@ -677,13 +677,18 @@ export function groupsOf (drawn: readonly Drawn[], pairs: readonly [number, numb
 // Elements in SimpleDraw's order, back to front, by index into `drawn`: each pair
 // that overlaps as SimpleDraw draws it where they overlap, and otherwise as it ranks
 // their first parts. Where parts make that impossible, the first parts decide.
+// SimpleDraw's ranking of two elements is not transitive: an item is compared with a
+// filled shape's fill, which lies a little behind it, but with an unfilled one by size,
+// so a slightly larger item can be in front of a filled shape that is in front of an
+// unfilled one in front of the item. A sort by that ranking alone can then put two
+// overlapping elements in the wrong order, so the sort only breaks ties among the
+// elements the overlapping pairs leave free.
 function ranked (drawn: readonly Drawn[], ids: readonly number[], pairs: readonly [number, number][]): number[] {
   const first = (x: number, y: number): boolean => {
     const a = drawn[x]
     const b = drawn[y]
     return partInFront(a, partsOf(a)[0], b, partsOf(b)[0])
   }
-  if (!ids.some(i => drawn[i].parts !== undefined)) return [...ids].sort((x, y) => (first(x, y) ? 1 : -1))
   const set = new Set(ids)
   // For each element, how many elements it is in front of are not placed yet, and
   // which elements are in front of it.
@@ -695,6 +700,7 @@ function ranked (drawn: readonly Drawn[], ids: readonly number[], pairs: readonl
     waiting.set(front, waiting.get(front)! + 1)
     above.get(back)!.push(front)
   }
+  if (!ids.some(i => drawn[i].parts !== undefined)) return byPairs([...ids].sort((x, y) => (first(x, y) ? 1 : -1)), waiting, above)
   const out: number[] = []
   const left = new Set(ids)
   while (left.size > 0) {
@@ -703,6 +709,64 @@ function ranked (drawn: readonly Drawn[], ids: readonly number[], pairs: readonl
     out.push(next)
     left.delete(next)
     for (const f of above.get(next)!) waiting.set(f, waiting.get(f)! - 1)
+  }
+  return out
+}
+
+// `sorted`, changed only where an element would come before one it is in front of
+// (`waiting`, `above`, as `ranked` counts them): each next is the first in `sorted` of
+// those free to come next, or, where the pairs go round in a circle, of those left.
+// An order that already keeps every pair comes out unchanged.
+function byPairs (sorted: readonly number[], waiting: Map<number, number>, above: ReadonlyMap<number, readonly number[]>): number[] {
+  const at = new Map(sorted.map((i, k) => [i, k]))
+  // A heap of the free elements' places in `sorted`, least first.
+  const heap: number[] = []
+  const push = (k: number): void => {
+    heap.push(k)
+    for (let c = heap.length - 1; c > 0;) {
+      const p = (c - 1) >> 1
+      if (heap[p] <= heap[c]) break
+      ;[heap[p], heap[c]] = [heap[c], heap[p]]
+      c = p
+    }
+  }
+  const pop = (): number => {
+    const top = heap[0]
+    const last = heap.pop()!
+    if (heap.length > 0) {
+      heap[0] = last
+      for (let p = 0; ;) {
+        const l = 2 * p + 1
+        const r = l + 1
+        let m = p
+        if (l < heap.length && heap[l] < heap[m]) m = l
+        if (r < heap.length && heap[r] < heap[m]) m = r
+        if (m === p) break
+        ;[heap[p], heap[m]] = [heap[m], heap[p]]
+        p = m
+      }
+    }
+    return top
+  }
+  sorted.forEach((i, k) => { if (waiting.get(i) === 0) push(k) })
+  const placed = new Set<number>()
+  const out: number[] = []
+  let cursor = 0
+  while (out.length < sorted.length) {
+    let next: number
+    if (heap.length > 0) next = sorted[pop()]
+    else {
+      while (placed.has(sorted[cursor])) cursor++
+      next = sorted[cursor]
+    }
+    if (placed.has(next)) continue
+    placed.add(next)
+    out.push(next)
+    for (const f of above.get(next)!) {
+      const w = waiting.get(f)! - 1
+      waiting.set(f, w)
+      if (w === 0 && !placed.has(f)) push(at.get(f)!)
+    }
   }
   return out
 }

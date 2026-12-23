@@ -1,0 +1,24 @@
+
+Lost
+  Nothing.
+
+Kept in the file, but other tools won't show
+  2 appliance marks (letters and icons)
+      i-o87UaSez6t i-VEMalGYo51
+  16 units with door or drawer fronts
+      i-1UVTBatkkT i-obzs4OtmEf i-RGoD5WHonB i-OcMNQyxZ2A i-nrettIe8M5
+      i-rJMPmYBWLV i-tgC7U8oYp1 i-ChW7vHl6Nu i-0VmBOsgrlx i-D6c0JQuxAw
+      i-Wf_NGQZOPh i-QwkFpJXenK i-J0w8kLrKJd i-Nb6MkkPbWE i-IEDTs5zkmX
+      i-g4hgMq7zUl
+  2 hobs with burners
+      i-6ViTLSnevX i-s8s2pPAfA3
+  4 electrical and lighting symbols, drawn as labelled boxes without their identifiers
+      i-4tANPtEc2a i-8dvJviuQlW i-OI5js4-7zI i-obLYQnM4Aq
+  2 compasses with their own label or proportions
+      i-T38cO4AHVm i-H2GIb9L4TQ
+  3 compasses pointing different ways; other tools point them all up
+      i-7APlKitZHr i-T38cO4AHVm i-H2GIb9L4TQ
+  2 elements drawn in a different order where they overlap, because SimpleDraw draws one between two parts of the other: a staircase's flights, or a shape's fill and outline
+      i-X9DyVXouKr i-4PxW0Gk9Z7
+  1 image linked from SimpleDraw's image store: anyone with the link can fetch it, and it stops showing if the image or the account is deleted
+      i-dNFfGprivm
