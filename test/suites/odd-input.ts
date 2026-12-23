@@ -12,6 +12,7 @@ import { ConversionRefused, simpledraw } from '../../src/index.ts'
 import { isJsonObject, type JsonObject } from '../../src/util/json.ts'
 
 const show = (v: unknown): string => JSON.stringify(v)
+const dataList = (f: JsonObject, key: string): JsonObject[] => (isJsonObject(f.data) && Array.isArray(f.data[key]) ? f.data[key] : []).filter(isJsonObject)
 const hash = (prefix: string, name: string): string => `${prefix}-${crypto.createHash('sha256').update(name, 'utf8').digest('base64url').slice(0, 10)}`
 
 const drawing = (data: JsonObject): JsonObject => ({
@@ -418,6 +419,21 @@ export default function suite (): Case[] {
           check(show(got) === show(want), `${what}: ${r.reportText}`)
           c.count(1)
         }
+        // A side under 0.1 mm is not rounded away where nothing is moved: it is written
+        // apart, and not listed. Moved onto a canvas centred on the content, it is.
+        const polyline = { id: 'p', kind: 'polyline', points: [[0, 1], [0.00004, 1], [4, 1]] }
+        for (const [what, doc, listed] of [
+          ['under a canvas view centred where it is', { openfloorplan: '0.0.1', views: [{ id: 'simpledraw.canvas', bounds: [[-5, -5], [5, -5], [5, 5], [-5, 5]] }], shapes: [polyline] }, false],
+          ['moved onto a canvas centred on it', { openfloorplan: '0.0.1', shapes: [polyline] }, true]
+        ] as const) {
+          const r = simpledraw.fromOfp(JSON.stringify(doc))
+          if (!r.ok) fail(`a polyline with a side of 0.04 mm, ${what}: ${r.reportText}`)
+          const line = r.report.sections.flatMap(x => x.lines).find(l => l.text.includes('no length'))
+          const at = new Map(dataList(r.simpledraw, 'points').map(p => [p.id, `${String(p.x)},${String(p.y)}`]))
+          const apart = dataList(r.simpledraw, 'lines').every(l => at.get(l.start) !== at.get(l.end))
+          check(listed ? !apart && line?.text === '1 shape drawn with a side or part of no length, two of its points rounded to one when moved' && show(line.ids) === show(['p']) : apart && line === undefined, `a polyline with a side of 0.04 mm, ${what}: ${r.reportText}`)
+          c.count(1)
+        }
       }
     },
     {
@@ -476,6 +492,38 @@ export default function suite (): Case[] {
           check(ids.length > 0 ? line?.text === `1 ${noun} with a corner sharper than about 11.5°, whose outline SimpleDraw may draw out past that corner` && show(line.ids) === show(ids) : line === undefined, `${what}: ${r.reportText}`)
           c.count(1)
         }
+        // SimpleDraw's own triangles never are, however thin, with or without best effort:
+        // its file converts and reads back with no such line. The same shape moved by
+        // another tool is another tool's, and is.
+        const look = { lineWidth: 0.01, strokeColor: '#000000', strokeStyle: 'solid', fillColor: '#888888', fillOpacity: 0 }
+        const wedge = (w: number, l: number, symmetric: boolean): JsonObject => ({ name: 'x', description: '', width: 10, height: 10, units: 'm', mode: 'floorplan', formatVersion: 4, data: { points: [], texts: [], items: [{ id: 'i-SharpTri01', type: 'item', itemType: 'trapezoid', x: 0, y: 0, angle: 0, draft: false, width: w, length: l, itemAttributes: { form: 'triangle', topWidth: 0, topOffset: symmetric ? 0 : w / 2, symmetric, ...look } }] } })
+        for (const symmetric of [true, false]) {
+          for (let i = 1; i <= 40; i++) {
+            for (const l of [0.2, 0.3, 0.5, 1, 2, 3]) {
+              const w = i / 10
+              const what = `SimpleDraw's ${symmetric ? 'symmetric' : 'right'} triangle ${w} × ${l}`
+              for (const bestEffort of [false, true]) {
+                let bytes: Uint8Array
+                try {
+                  bytes = simpledraw.toOfp(JSON.stringify(wedge(w, l, symmetric)), { bestEffort }).bytes
+                } catch (e) {
+                  fail(`${what}${bestEffort ? ', best effort' : ''}: the export refused it: ${e instanceof Error ? e.message : String(e)}`)
+                }
+                const back = simpledraw.fromOfp(bytes)
+                if (!back.ok) fail(`${what}, read back: ${back.reportText}`)
+                check(!back.reportText.includes('sharper than'), `${what}, read back: ${back.reportText}`)
+                c.count(1)
+              }
+            }
+          }
+        }
+        const ofp = simpledraw.toOfp(JSON.stringify(wedge(3, 0.5, false))).ofp
+        const moved = (ofp.shapes as JsonObject[]).map(sh => ({ ...sh, outer: (sh.outer as number[][]).map(([x, y]) => [x + 1, y]) }))
+        const edited = simpledraw.fromOfp(JSON.stringify({ ...ofp, shapes: moved }))
+        if (!edited.ok) fail(`SimpleDraw's right triangle 3 × 0.5, moved: ${edited.reportText}`)
+        const line = edited.report.sections.flatMap(x => x.lines).find(l => l.text.includes('sharper than'))
+        check(show(line?.ids) === show(['i-SharpTri01']), `SimpleDraw's right triangle 3 × 0.5, moved by another tool: ${edited.reportText}`)
+        c.count(1)
       }
     }
   ]

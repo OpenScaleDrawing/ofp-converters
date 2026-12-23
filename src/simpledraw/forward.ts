@@ -21,7 +21,7 @@ import { lineChains, outlineOf, strokeListed } from './sections/lines.ts'
 import { forwardCurve, isPointCurve, knotsAt, widthsDiffer } from './sections/curves.ts'
 import { compassesDisagree, forwardCompass, forwardScaleBar, hasOwnLabel, hasOwnProportion } from './sections/annotations.ts'
 import { forwardImage, imageHasCoreForm, imageIdOf, isCropped, isFaded, type Picture } from './sections/images.ts'
-import { centreOff, forwardShape, isShape, type ShapeForm } from './sections/shapes.ts'
+import { centreOff, forwardShape, isShape, sharpOutline, type ShapeForm } from './sections/shapes.ts'
 import { UNIT_TYPES, drawnDifferently, forwardItem, hasCoreForm as itemHasCoreForm, itemContext, itemListed } from './sections/items.ts'
 import { forwardWorktops } from './sections/worktops.ts'
 import { forwardStairs, partOf, stairHasCoreForm, stairListed, type Part } from './sections/stairs.ts'
@@ -367,7 +367,9 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
       return
     }
     const siblings = form.siblings.map(s => s.core.id as string)
-    converted.push({ list: 'shapes', core: form.core, sdIds: [id], ...(siblings.length > 0 ? { siblings } : {}) })
+    // Read back, a corner this sharp is listed on a shape another tool wrote, not on SimpleDraw's own.
+    const sharp = form.core.kind === 'polygon' && sharpOutline(form.core.outer, form.core.style)
+    converted.push({ list: 'shapes', core: form.core, sdIds: [id], ...(siblings.length > 0 ? { siblings } : {}), ...(sharp ? { evidence: true } : {}) })
     form.siblings.forEach((s, k) => converted.push({ list: 'shapes', core: s.core, sdIds: [], part: { place: s.behind ? -1 : k + 1, of: id } }))
     for (const k of form.listed) count(k, id)
     if (form.undeclared) count(CATCH_ALL, id)

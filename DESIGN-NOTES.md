@@ -152,8 +152,13 @@ Two checks do not depend on anyone having thought of a case:
   corner and the further it is from the middle, but never by what another corner needs.
   A shape the report says had a property read as absent is looked for with no line's
   width first, since that property is most often its style. Only a line that says the whole element is not there excuses one;
-  `SAYS_NOT_THERE` writes each out. It looks at places, sizes and a wall's thickness,
-  and not at what type of item stands somewhere: that is for the oracles. A wall end the report says was
+  `SAYS_NOT_THERE` writes each out. It finds an element lost, moved or, but for a text,
+  made another size, and a text re-worded. It does not look at drawing order, colour,
+  line width, a text's size, an image's source or what type of item stands somewhere,
+  and it takes a rounded corner's allowance from the file written, so a wrong radius
+  passes. A converter that changes any of these in every file fails the export's
+  read-back of a sample, which must equal the sample, and an import fixture's expected
+  file or oracle. A wall end the report says was
   moved to make a join may be up to 1 m off. The kinds are read from the schema, so one
   OFP adds fails the check until a file holds it.
 - `sample/<n>/edit-isolation`: for each sample's OFP output, each element deleted, and
@@ -175,8 +180,10 @@ Two checks do not depend on anyone having thought of a case:
   elements, by seed, are frozen in `test/expected/fuzz-excused.json`, and only they are
   not judged in inputs made from their seed. Each seed must import losing exactly what
   that file says: one that loses something else, or no longer imports, fails the run,
-  from the suite and from `node tools/fuzz.ts` alike, so a loss the seeds themselves
-  show is found, not excused. `node tools/fuzz.ts --write-excused` rewrites the file
+  from the suite and from `node tools/fuzz.ts` alike. An excused element is not judged
+  in its seed either, so its loss, whole, is not found there: a grid's inner lines, a
+  text whose figure SimpleDraw fills in and an image of SimpleDraw's store are held by
+  the export's read-back of the samples alone. `node tools/fuzz.ts --write-excused` rewrites the file
   from the converter as it is, which is then an expected result to review. `node
   tools/fuzz.ts --way import --seed <n>` tries other seeds.
 
@@ -1239,7 +1246,9 @@ give back.
   far past it. Whether SimpleDraw's outline reaches that corner of its box, or is cut off
   near the shape as a canvas's mitre limit cuts a stroke, is a question for its maker; until
   it is answered, a shape another tool wrote that comes back with a corner sharper than that
-  limit lets a stroke reach (`MITRE_LIMIT`, `import/losses.ts`) is listed.
+  limit lets a stroke reach (`MITRE_LIMIT`, `sections/shapes.ts`) is listed. SimpleDraw's
+  own such shape carries its fingerprint even where its rebuild is exact, so that read
+  back it is SimpleDraw's and not listed.
 - **Siblings.** A grid's inner lines and an arc's fill, which OFP does not draw on an arc,
   are shapes of their own, `<id>.c1`, `<id>.r1`, `<id>.fill`. Their residue is `drop`. The
   shape's fingerprint reads them all, and it applies only where each is there with its own

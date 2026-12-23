@@ -407,6 +407,25 @@ export function centreOff (item: JsonObject, core: JsonObject): [number, number]
   return c === undefined ? [0, 0] : [off(item.x, c[0]), off(item.y, c[1])]
 }
 
+// Whether a ring that comes back as one of SimpleDraw's shapes, with an outline, has a
+// corner sharper than a canvas's mitre limit allows a stroke's corner to be drawn out to:
+// the shape's box lies half the outline's width out from each side, which puts its corner
+// there more than five widths past the ring's own. Whether SimpleDraw's outline reaches
+// that far is not known.
+const MITRE_LIMIT = 10
+export function sharpOutline (outer: Json | undefined, style: Json | undefined): boolean {
+  if (!isJsonObject(style) || !isNumber(style.width) || style.width <= 0 || !Array.isArray(outer)) return false
+  const ring = outer.filter((p): p is [number, number] => Array.isArray(p) && p.length === 2 && p.every(isNumber))
+  return ring.some((p, i) => {
+    const a = ring[(i + ring.length - 1) % ring.length]
+    const b = ring[(i + 1) % ring.length]
+    const u: [number, number] = [a[0] - p[0], a[1] - p[1]]
+    const v: [number, number] = [b[0] - p[0], b[1] - p[1]]
+    if (Math.hypot(...u) === 0 || Math.hypot(...v) === 0) return false
+    return Math.sin(Math.abs(Math.atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1])) / 2) * MITRE_LIMIT < 1
+  })
+}
+
 // ---- Backward ----------------------------------------------------------------------------
 
 // What a polygon's corners give back: a shape's type, place, size and own keys, in the

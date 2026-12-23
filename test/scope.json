@@ -6850,11 +6850,11 @@
   },
   "values/shape-sharp-corner": {
     "from": 22,
-    "min": 6
+    "min": 967
   },
   "values/shapes-moved-to-no-length": {
     "from": 22,
-    "min": 5
+    "min": 7
   },
   "values/stair-going-lengthened": {
     "from": 22,
