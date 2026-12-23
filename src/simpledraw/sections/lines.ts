@@ -73,15 +73,16 @@ export interface Chain {
 
 export interface Chains {
   chains: Chain[]
-  // The lines at a corner inside a chain that SimpleDraw draws otherwise than OFP does:
-  // than its mitre, or, where a closed chain is no polygon, than its two square ends; and
-  // every line of a chain that cannot be offset.
+  // The lines to list for a corner: those at one inside a chain that SimpleDraw does not
+  // draw as OFP does (mitred; or with two square ends, where a closed chain is no polygon),
+  // and every line of a chain that cannot be moved to its middle.
   corners: Set<string>
   // The ends (`<line id>:<end>`) at a corner where SimpleDraw draws a notch, the lines
   // running head to head or tail to tail.
   notched: Set<string>
 }
 
+const last = <T>(xs: readonly T[]): T => xs[xs.length - 1]
 const uneven = (l: Line): boolean => Math.abs(l.left - l.right) > LENGTH_EPSILON
 // The direction a line leaves a point in, from its end there.
 const outward = (l: Line, e: End): Vec => (e === 'start' ? l.dir! : scale(l.dir!, -1))
@@ -217,13 +218,13 @@ export function leftAt (table: LineTable, crowded: (l: Line) => readonly string[
 function middleLine (members: Chain['members'], closed: boolean, first: Line): Vec[] | undefined {
   const from = (m: Chain['members'][number]): Vec => (m.reversed ? m.line.end : m.line.start)
   const to = (m: Chain['members'][number]): Vec => (m.reversed ? m.line.start : m.line.end)
-  const stored = [...members.map(from), ...(closed ? [] : [to(members[members.length - 1])])]
+  const stored = [...members.map(from), ...(closed ? [] : [to(last(members))])]
   if (!uneven(first)) return stored
   const off = (first.left - first.right) / 2
   const dirs = members.map(m => (m.reversed ? scale(m.line.dir!, -1) : m.line.dir!))
   const beside = (p: Vec, d: Vec): Vec => add(p, scale(leftOf(d), off))
   const middle = stored.map((p, k): Vec => {
-    const before = k > 0 ? dirs[k - 1] : closed ? dirs[dirs.length - 1] : undefined
+    const before = k > 0 ? dirs[k - 1] : closed ? last(dirs) : undefined
     const after = k < dirs.length ? dirs[k] : undefined
     if (before === undefined || after === undefined) return beside(p, (before ?? after)!)
     const across = cross(before, after)
@@ -237,9 +238,9 @@ function middleLine (members: Chain['members'], closed: boolean, first: Line): V
   return members.length === 1 ? middle : undefined
 }
 
-// The shape a chain becomes: a polygon when it closes on a ring OFP allows, and the
-// import reads one of as many points, else a
-// polyline, one that closes repeating its first point. Named by its first member.
+// The shape a chain becomes: a polygon when it closes on a ring OFP allows, of no more
+// points than the import reads, else a polyline, one that closes repeating its first point.
+// Its id is its first member's.
 function chainOf (members: Chain['members'], closed: boolean, points: Vec[], raw: ReadonlyMap<string, JsonObject>): Chain {
   const first = members[0].line
   const line = raw.get(first.id)!
@@ -257,7 +258,6 @@ function chainOf (members: Chain['members'], closed: boolean, points: Vec[], raw
     core: valid ? polygon : { ...core, kind: 'polyline', points: closed ? [...ring, [points[0][0], points[0][1]]] : ring }
   }
 }
-const last = <T>(xs: readonly T[]): T => xs[xs.length - 1]
 
 // ---- Backward -----------------------------------------------------------------------
 
@@ -279,10 +279,10 @@ export function outlineOf (shape: JsonObject, names?: readonly string[]): Outlin
   return { at: closed ? at.slice(0, -1) : at, closed, lines }
 }
 
-// Why a shape's residue `ids` cannot name its lines and points, or undefined. Only an
-// open outline's first and last points can be one, where they are at one place or the
-// residue puts the point at its own (`placed`): a loop with something else at the corner
-// where it starts.
+// Why a shape's residue `ids` cannot name its lines and points, or undefined. A name can be
+// given twice only to an open outline's first and last points: a loop with something else at
+// the corner where it starts. They are then at one place, or the residue gives the point its
+// own place (`placed`).
 export function chainNamesProblem (shape: JsonObject, ids: readonly string[], placed: (id: string) => boolean): string | undefined {
   const { at, lines } = outlineOf(shape, ids)
   if (ids.length !== lines + at.length) return `ids names ${ids.length} lines and points, and the outline has ${lines} and ${at.length}`

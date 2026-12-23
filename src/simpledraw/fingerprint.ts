@@ -90,8 +90,8 @@ export const ALSO_COVERS: readonly AlsoCovers[] = [
 
 // The properties an element's centre is computed from, as OFP section 8.1 defines
 // the centre an attached label's offset is measured from: an item's position, a
-// room's point, a shape's bounding box, and so on. Only an element's
-// own properties are listed. An opening's centre and a hosted item's also depend
+// room's point, a shape's bounding box, and so on. Only an element's own properties are
+// listed. An opening's centre and a hosted item's also depend
 // on their wall, which is not read: the converter never writes a label attached
 // to either, so a target that has become one changes what the label reads, which
 // breaks its fingerprint. A kind with no centre is read whole. Each kind's list
@@ -117,11 +117,12 @@ export const CENTRE_FROM: Readonly<Record<ElementKind, readonly string[] | 'core
   worktop: 'core'
 }
 
-// What an attached label's fingerprint leaves out of its target's centre: an item's, an
-// image's, a compass's or a scale bar's `position`. SimpleDraw places a text attached to an item at the item's position
-// plus the text's offset whenever it loads the file, so nothing a label's residue
-// gives back depends on where the item is; a label whose item another tool moved
-// keeps its residue, and with it a template whose tokens read the item's sizes.
+// What an attached label's fingerprint leaves out of its target's centre: the `position` of
+// an item, an image, a compass or a scale bar, each a SimpleDraw item. SimpleDraw places a
+// text attached to an item at the item's position plus the text's offset whenever it loads
+// the file, so nothing a label's residue gives back depends on where the item is. A label
+// whose item another tool moved keeps its residue, and with it a template whose tokens read
+// the item's sizes.
 export const NOT_READ_BY_LABEL: Readonly<Partial<Record<ElementKind, readonly string[]>>> = { item: ['position'], image: ['position'], compass: ['position'], scaleBar: ['position'] }
 
 // Orientation angles, reduced modulo 360 wherever they occur. `sweep` is not

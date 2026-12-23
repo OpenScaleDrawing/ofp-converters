@@ -700,8 +700,8 @@ class Repairer {
     return changed
   }
 
-  // Walls and separators whose ends are the same point, and polylines, curves and
-  // dimensions whose points all are.
+  // Drops walls and separators whose ends are the same point, and polylines, curves and
+  // dimensions between two points whose points all are.
   zeroLength (): boolean {
     let changed = false
     const pointsOf: Record<string, (el: JsonObject) => Json[]> = {

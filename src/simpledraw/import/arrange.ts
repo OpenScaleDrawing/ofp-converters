@@ -48,11 +48,11 @@ export interface Arranged {
   // where SimpleDraw draws a corner.
   unstated: ReadonlySet<JsonObject>
   // The walls a level's offset moved so far that their ends round to one point. Each is
-  // converted as it now is, a line of no length, and listed.
+  // converted as a line of no length, and listed.
   collapsed: ReadonlySet<JsonObject>
   // The shapes, areas and floor openings a level's offset moved so far that two of their
-  // points next to each other, apart in the file, round to one. Each is converted as it
-  // now is, and listed.
+  // neighbouring points, apart in the file, round to one. Each is converted as it then is,
+  // and listed.
   shrunk: ReadonlySet<JsonObject>
 }
 
@@ -128,6 +128,7 @@ export function ownWallIds (doc: JsonObject, later: ReadonlySet<JsonObject>): Ma
 
 // ---- Corners the file does not state ------------------------------------------------
 
+// The answer to `ask` for this key, asked once.
 function remembered<K> (known: Map<K, boolean>, key: K, ask: () => boolean): boolean {
   let v = known.get(key)
   if (v === undefined) known.set(key, v = ask())
@@ -137,25 +138,24 @@ function remembered<K> (known: Map<K, boolean>, key: K, ask: () => boolean): boo
 // Where exactly two wall ends of one level are at one place and no connection names
 // either, states a corner between them, on the later wall, so that every later step
 // treats the pair as any other corner. Not where both walls' own residues apply
-// (`applies`), which put back what SimpleDraw stored; nor for parallel walls, which
+// (`appliesTo`), which put back what SimpleDraw stored; nor for parallel walls, which
 // meet flush without one; nor where SimpleDraw joins either end to a third wall as a
 // T, which a shared point would undo. Separators are not counted: their points are
-// always their own; its own `at` names the separator's end, and its `to` the first
-// element with the id. A wall end to which its own residue, applying, gives a cap or
-// arrowhead (`capped`) is square: it joins nothing, and is not counted. Every wall has
+// always their own. A wall end to which its own residue, applying, gives a cap or
+// arrowhead (`cappedAt`) is square: it joins nothing, and is not counted. Every wall has
 // an id of its own here (`ownWallIds`). Returns the connections added.
 function stateCorners (doc: JsonObject, appliesTo: (index: number) => boolean, cappedAt: (index: number, e: End) => boolean, levelOf: (w: JsonObject) => JsonObject | undefined): Set<JsonObject> {
   const added = new Set<JsonObject>()
-  // Each is asked once a wall or end: both take a fingerprint, and where many wall ends
-  // meet at one point each end is asked about every other.
+  // Each is asked once for a wall or an end, since the answer takes a fingerprint, and where
+  // many wall ends meet at one point each end is asked about every other.
   const applying = new Map<number, boolean>()
   const capping = new Map<string, boolean>()
   const applies = (index: number): boolean => remembered(applying, index, () => appliesTo(index))
   const capped = (index: number, e: End): boolean => remembered(capping, `${index}:${e}`, () => cappedAt(index, e))
   interface PlacedEnd { index: number, e: End, at: Vec }
   interface Placed { host: THost, end: Vec, level: JsonObject | undefined }
-  // The wall ends a connection names, by the wall's id. A `to` that is no wall's id
-  // names a separator, and adds nothing here that is looked up.
+  // The wall ends a connection names, by the wall's id. A separator can have a wall's id, so
+  // the `at` of its connections, which is its own end, is not taken for the wall's.
   const connected = new Set<string>()
   for (const list of ['walls', 'separators']) {
     for (const w of listOf(doc, list)) {
@@ -252,9 +252,8 @@ function flip (refs: ReferringTo, w: JsonObject): void {
   if (!isString(w.id)) return
   for (const { from, c } of handedOver(refs.connections.get(w.id))) if (from !== w && c.toEnd !== undefined) c.toEnd = otherEnd(c.toEnd)!
   for (const o of handedOver(refs.openings.get(w.id))) {
-    // Each written out where absent, from OFP's defaults (start, start, left, left),
-    // but only where the opening's kind may hold it: a doorway has no hinge end and
-    // no swing side.
+    // Written out where absent, but only where the opening's kind may hold the property: a
+    // doorway has no hinge end and no swing side.
     for (const [p, flipped] of FLIPPED_OPENING) if (mayHold('opening', o, p)) o[p] = flipped(o[p])
   }
   for (const d of handedOver(refs.dimensions.get(w.id))) {
@@ -424,9 +423,9 @@ const keepsDirection = (e: End, to: Vec, from: Vec, d: Vec): boolean => dot(sub(
 // end for end or shrink it to nothing, with both its ends' moves, is not made: at
 // a corner or a T-junction, that wall is listed as too short to join. Every corner is worked out
 // from the walls as read, and every T from the walls once the corners are joined,
-// before any move is made, so the result does not depend on the walls' order. A corner
-// of two walls whose own residues both apply (`applies`), with ends closer than
-// NEAR_END, is SimpleDraw's own, which it mitres as it is: its ends stay.
+// before any move is made, so the result does not depend on the walls' order. The ends of
+// a corner stay where they are when they are closer than NEAR_END and both walls' own
+// residues apply (`applies`): it is SimpleDraw's own corner, which it mitres as it is.
 // Returns the wall ends at corners and T-junctions left unjoined as too short.
 function joinWalls (doc: JsonObject, lines: ArrangeLine[], applies: (index: number) => boolean): Set<string> {
   const walls = listOf(doc, 'walls')
@@ -587,8 +586,8 @@ function placeHosted (doc: JsonObject, lines: ArrangeLine[]): void {
 
 // OFP §8.1's centre of an element a label may be attached to, where it gives one
 // and SimpleDraw cannot attach text to it: a wall's or separator's reference line
-// midpoint, an opening's span centre, a room's point, an image's position, the centre of the bounding box of
-// a floor opening, an area or a shape.
+// midpoint, an opening's span centre, a room's point, an image's position, the centre of
+// the bounding box of a floor opening, an area or a shape.
 function centreOf (doc: JsonObject, list: string, el: JsonObject): [number, number] | undefined {
   if ((list === 'walls' || list === 'separators') && isPoint(el.start) && isPoint(el.end)) return [(el.start[0] + el.end[0]) / 2, (el.start[1] + el.end[1]) / 2]
   if (list === 'rooms' && isPoint(el.point)) return [el.point[0], el.point[1]]
@@ -621,7 +620,7 @@ function target (doc: JsonObject, id: Json | undefined): { list: string, el: Jso
 
 // The lists whose every element becomes one SimpleDraw item, at its position.
 const ITEM_LISTS: ReadonlySet<string> = new Set(['items', 'images', 'compasses', 'scaleBars'])
-// An image of a picture SimpleDraw's store could not hold becomes nothing.
+// Whether an element is an image SimpleDraw's store could not hold, which becomes nothing.
 const isLost = (list: string, el: JsonObject): boolean => list === 'images' && imageIdFrom(el.src) === undefined
 
 // Labels attached to what SimpleDraw cannot attach text to. To an element OFP gives
@@ -629,8 +628,8 @@ const isLost = (list: string, el: JsonObject): boolean => list === 'images' && i
 // staircase: placed at `derived.position`, then attached to the staircase's first
 // part by the rebuild; without one, dropped. To anything else with no centre: at
 // `derived.position`, else dropped. `positionAndRotation` is read as `position`,
-// the turning lost. An attachment to an item, or to what becomes a shape (`becomesItem`),
-// is the rebuild's.
+// the turning lost. An attachment to an item, or to what becomes one (`becomesItem`), is
+// left for the rebuild.
 function placeLabels (doc: JsonObject, becomesItem: (list: string, el: JsonObject) => boolean, lines: ArrangeLine[], dropped: Set<JsonObject>, stairLabels: Map<JsonObject, JsonObject>): void {
   listOf(doc, 'labels').forEach((l, i) => {
     const a = l.attachment
@@ -794,9 +793,7 @@ function drawnPoints (doc: JsonObject, list: string, el: JsonObject): Vec[] {
       const off = isJsonObject(a) && isPoint(a.offset) ? a.offset : [0, 0]
       return [[c[0] + off[0], c[1] + off[1]]]
     }
-    case 'stairs': {
-      return stairParts(el).flatMap(p => rect(p.centre, along(p.d), p.w, p.l))
-    }
+    case 'stairs': return stairParts(el).flatMap(p => rect(p.centre, along(p.d), p.w, p.l))
     default: return []
   }
 }
@@ -806,7 +803,6 @@ function drawnPoints (doc: JsonObject, list: string, el: JsonObject): Vec[] {
 const FLOOR_PLAN = ['walls', 'separators', 'rooms', 'areas', 'floorOpenings', 'items', 'worktops']
 export const DRAWING_LAYER = ['shapes', 'labels', 'dimensions', 'images', 'compasses', 'scaleBars']
 
-// Every absolute position an element holds, moved by `o`.
 // The pairs of points next to each other in a shape's, an area's or a floor opening's
 // outline or path, the last and first of a closed one too.
 export function neighbours (list: string, el: JsonObject): [Vec, Vec][] {
@@ -817,6 +813,7 @@ export function neighbours (list: string, el: JsonObject): [Vec, Vec][] {
   return at.flatMap((p, k): [Vec, Vec][] => (k + 1 < at.length ? [[p, at[k + 1]]] : closed && at.length > 2 ? [[p, at[0]]] : []))
 }
 
+// Moves every absolute position an element holds by `o`.
 function translate (el: JsonObject, o: Vec): void {
   // A curve's points hold their place under `at`, beside handles, which do not move.
   const at = (v: Json | undefined): Json | undefined => (isPoint(v) ? [clean(v[0] + o[0]), clean(v[1] + o[1])] : isJsonObject(v) && isPoint(v.at) ? { ...v, at: at(v.at)! } : v)

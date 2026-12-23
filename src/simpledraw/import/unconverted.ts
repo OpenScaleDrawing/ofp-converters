@@ -1,8 +1,8 @@
 // The guard on what an import converts: the OFP elements, after the repairs, that no
 // rule of the converter takes. Each is left out of the SimpleDraw file and listed in
 // the report as "an element this converter cannot convert", so none is lost silently.
-// No input in this repo reaches it (`kinds/all-converted`): one that does shows a
-// rule or a repair missing.
+// No input in this repo reaches it (the check `kinds/all-converted`); one that does shows
+// a rule or a repair missing.
 
 import { validateElement } from '../../ofp/checks.ts'
 import { elementsById } from '../../ofp/elements.ts'
@@ -15,9 +15,9 @@ export interface OfpElementRef { list: string, index: number, id: string | undef
 const isPoint = (v: Json | undefined): v is [number, number] =>
   Array.isArray(v) && v.length === 2 && v.every(x => typeof x === 'number')
 
-// Whether no rule takes an element of a converted kind: OFP's schema refuses it, as
-// its walls are arranged; a wall's ends are at one place, unless a level's offset moved
-// them there (`collapsed`); or an item has no position.
+// Whether no rule takes an element of a converted kind: OFP's schema refuses it once the
+// walls are arranged; or it is a wall whose ends are at one place, unless a level's offset
+// moved them there (`collapsed`); or an item with no position.
 function noRule (list: string, el: Json, collapsed: ReadonlySet<Json>): boolean {
   if (validateElement(list, arrangedOpening(list, el)).length > 0) return true
   if (list === 'walls' && isJsonObject(el) && isPoint(el.start) && isPoint(el.end)) return !collapsed.has(el) && isZeroLength(el.start, el.end)
@@ -35,13 +35,14 @@ function arrangedOpening (list: string, el: Json): Json {
   return { ...el, position: 0 }
 }
 
-// The OFP elements of a file that no rule takes: list, index, id and kind. A
-// top-level array OFP does not define holds no OFP elements. An opening is taken only
-// on a wall that is, the first wall with its id (OFP: a reference resolves to the
-// first of two elements with one id). Likewise an attached label is taken only when
-// the element it is attached to is an item that is, or a shape, area, image, compass
-// or scale bar, and it follows that element's position only: the arrangement has
-// placed every other. `collapsed`: the walls a level's offset made of no length.
+// The OFP elements of a file that no rule takes, by list, index, id and kind. A top-level
+// array OFP does not define holds no OFP elements. A reference is to the first element with
+// the id, as OFP resolves it, so what hangs on another element converts only when that first
+// one does: an opening on its wall, a dimension on its wall or separator, a staircase on the
+// one it starts on, and a label on its item. A label may also be attached to a shape, area,
+// image, compass or scale bar; the arrangement has placed every other. It converts only if
+// it follows its element's position alone. `collapsed`: the walls a level's offset made of
+// no length.
 export function unconvertedOfpElements (doc: unknown, collapsed: ReadonlySet<Json> = new Set()): OfpElementRef[] {
   const out: OfpElementRef[] = []
   const openings: OfpElementRef[] = []
@@ -54,17 +55,17 @@ export function unconvertedOfpElements (doc: unknown, collapsed: ReadonlySet<Jso
   const items = new Set<number>()
   for (const el of ofpKinds(doc)) {
     if (el.kinds.some(k => k.startsWith('unknown:list-'))) continue
-    const kind = el.kinds.find(k => !OFP_KINDS.has(k))
+    const unknown = el.kinds.find(k => !OFP_KINDS.has(k))
+    const ref: OfpElementRef = { list: el.list, index: el.index, id: el.id, kind: unknown ?? el.kinds[0] }
     let converts = false
-    if (kind !== undefined) out.push({ list: el.list, index: el.index, id: el.id, kind })
-    else if (el.list !== 'views' && el.list !== 'levels' && noRule(el.list, (doc as Record<string, Json[]>)[el.list][el.index], collapsed)) out.push({ list: el.list, index: el.index, id: el.id, kind: el.kinds[0] })
+    if (unknown !== undefined || (el.list !== 'views' && el.list !== 'levels' && noRule(el.list, (doc as Record<string, Json[]>)[el.list][el.index], collapsed))) out.push(ref)
     else {
       converts = true
-      if (el.list === 'stairs') stairs.push({ list: el.list, index: el.index, id: el.id, kind: el.kinds[0] })
-      if (el.list === 'openings') openings.push({ list: el.list, index: el.index, id: el.id, kind: el.kinds[0] })
-      if (el.kinds[0] === 'dimension-of') dimensions.push({ list: el.list, index: el.index, id: el.id, kind: el.kinds[0] })
-      if (el.kinds[0] === 'label-attached') attached.push({ list: el.list, index: el.index, id: el.id, kind: el.kinds[0] })
-      if (el.list === 'items') items.add(el.index)
+      if (ref.list === 'stairs') stairs.push(ref)
+      if (ref.list === 'openings') openings.push(ref)
+      if (ref.kind === 'dimension-of') dimensions.push(ref)
+      if (ref.kind === 'label-attached') attached.push(ref)
+      if (ref.list === 'items') items.add(ref.index)
     }
     if (el.list === 'walls' && el.id !== undefined && !walls.has(el.id)) walls.set(el.id, converts)
   }

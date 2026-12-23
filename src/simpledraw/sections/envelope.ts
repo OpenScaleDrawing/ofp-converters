@@ -76,13 +76,12 @@ export const unitsFrom = (units: Json | undefined): string | undefined => (typeo
 // The OFP top-level properties the header gives, from the file as the app loads
 // it: a name and description, the display unit, and the canvas as a view that is
 // also the default view. Its ring is written as exact halves, never rounded. North is that
-// of the compasses `converts` passes.
+// of the drawing's compasses, of those `converts` passes.
 export function forwardHeader (view: JsonObject, converts?: (it: JsonObject) => boolean): JsonObject {
   const out: JsonObject = {}
   const metadata: JsonObject = {}
   if (typeof view.name === 'string') metadata.name = view.name
   if (typeof view.description === 'string' && view.description !== '') metadata.description = view.description
-  // North is on the drawing's compasses.
   const north = northAngle(view, converts)
   if (north !== undefined) metadata.northAngle = north
   if (Object.keys(metadata).length > 0) out.metadata = metadata
@@ -189,9 +188,9 @@ function canvasOfView (view: JsonObject): Canvas | undefined {
 
 // ---- Backward ---------------------------------------------------------------------
 
-// The header the header residue is the difference from, which never changes: a new
-// drawing's as the converter first rebuilt it, before SimpleDraw's maker said what a new
-// drawing saves.
+// The header a header residue is the difference from. It must never change, or the files
+// already written would come back with another header. It differs from a new drawing's in
+// its measurement settings.
 const RESIDUE_BASE: JsonObject = { ...NEW_DRAWING, measurementSettings: { textSize: 0.7, minDisplayValue: 0.1, maxContextualItemGap: 2 } }
 
 // The header rebuilt from core, with the name, description and display unit from core and

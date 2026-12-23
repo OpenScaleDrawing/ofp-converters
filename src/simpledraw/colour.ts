@@ -38,9 +38,9 @@ export function drawnColour (v: Json | undefined): string | undefined {
 
 // A wall's colour as the app's style string reads it (`color: <value>;`): the text
 // before the first `;`, trimmed, and of a functional form what runs to its first `)`.
-// `traced` is false where text follows the `;`, which nobody has traced; `value` is
-// undefined where that text holds a `:`, so starts another property, and nothing can
-// be said of what is drawn.
+// `traced` is false where text follows the `;`, since what SimpleDraw does with it is not
+// known. `value` is undefined where that text holds a `:` and so starts another property:
+// what is then drawn is not known at all.
 export function styleStringColour (v: string): { value: string | undefined, traced: boolean } {
   const semi = v.indexOf(';')
   const after = semi < 0 ? '' : v.slice(semi + 1)

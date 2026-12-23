@@ -110,8 +110,8 @@ function headerColourPhrase (keys: readonly string[]): string {
 // The ids the cross-check puts under the catch-all. A row that holds for an entry
 // and names a kind claims it: the entry is excused only if every kind so named
 // counted its element. Only an entry no such row claims is excused by a row that
-// holds and says "not listed". An entry no row holds for is not excused. With them, what
-// the forward rules put there themselves.
+// holds and says "not listed". An entry no row holds for is not excused. The ids the
+// forward rules put under the catch-all themselves are there too.
 export function crossCheck (entries: readonly EntryFacts[], listed: Listed, declarations: readonly Declaration[] = DECLARATIONS): Set<string> {
   const out = new Set(listed.get(CATCH_ALL))
   for (const e of entries) {
@@ -131,7 +131,7 @@ export function crossCheck (entries: readonly EntryFacts[], listed: Listed, decl
 }
 
 export function exportReport (facts: ExportFacts, names: { input: string, output: string }, declarations: readonly Declaration[] = DECLARATIONS): Report {
-  for (const k of facts.listed.keys()) if ((!KEPT_KEYS.has(k) && !BEST_EFFORT_KEYS.has(k) && k !== LOST_UNDRAWN.key && k !== LOST_KNOTS.key)) throw new ReportError(`a forward rule counted elements under ${k}, which the report does not have`)
+  for (const k of facts.listed.keys()) if (!KEPT_KEYS.has(k) && !BEST_EFFORT_KEYS.has(k) && k !== LOST_UNDRAWN.key && k !== LOST_KNOTS.key) throw new ReportError(`a forward rule counted elements under ${k}, which the report does not have`)
   const data = isJsonObject(facts.original.data) ? facts.original.data : {}
   const sorted = sortBy(ranks(data, ELEMENT_ARRAYS))
   const order = (ids: Iterable<string>): string[] => sorted([...new Set(ids)].map(id => ({ id })))

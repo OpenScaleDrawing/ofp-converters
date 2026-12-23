@@ -55,7 +55,8 @@ export function cornerRadius (it: JsonObject): number {
 }
 
 // A trapezoid as SimpleDraw corrects it on reading: its top's length, and how far the
-// top's middle lies to the right of the base's. Undefined where nobody can say.
+// top's middle lies to the right of the base's. Undefined for a form or a top width SimpleDraw
+// is not known to read.
 export function trapezoidTop (it: JsonObject): { top: number, offset: number } | undefined {
   const a = attrsOf(it)
   const form = a.form ?? 'trapezoid'
@@ -113,7 +114,7 @@ function styleOf (o: OutlineStyle, fill?: string): JsonObject {
 const withStyle = (core: JsonObject, style: JsonObject): JsonObject => (Object.keys(style).length > 0 ? { ...core, style } : core)
 
 // A shape's OFP core, or undefined where OFP cannot hold it: an outline as wide as the
-// shape, a width or form nobody can read, a ring OFP does not allow.
+// shape, a width or form that cannot be read, a ring OFP does not allow.
 export function forwardShape (it: JsonObject): ShapeForm | undefined {
   const a = attrsOf(it)
   const id = it.id as string
@@ -143,19 +144,20 @@ export function forwardShape (it: JsonObject): ShapeForm | undefined {
     const inner = corners === undefined ? undefined : movedIn(corners, lineWidth / 2)
     if (inner === undefined) return undefined
     const radius = cornerRadius(it)
-    const left = roundLength(radius - lineWidth / 2)
-    if (radius > 0 && left <= 0) out.undeclared = true
-    const outer = (left > 0 ? roundedCorners(inner, radius - lineWidth / 2) : inner).map(place)
+    // The radius along the middle of the outline; one the line's width takes up is lost.
+    const innerRadius = roundLength(radius - lineWidth / 2)
+    if (radius > 0 && innerRadius <= 0) out.undeclared = true
+    const outer = (innerRadius > 0 ? roundedCorners(inner, radius - lineWidth / 2) : inner).map(place)
     // The two ends of a side of no length are one point.
     const last = outer.length - 1
-    const ring = left > 0 ? outer.filter((p, k) => !(k === last ? samePlace(p, outer[0]) : k > 0 && k % (CORNER_STEPS + 1) === 0 && samePlace(p, outer[k - 1]))) : outer
+    const ring = innerRadius > 0 ? outer.filter((p, k) => !(k === last ? samePlace(p, outer[0]) : k > 0 && k % (CORNER_STEPS + 1) === 0 && samePlace(p, outer[k - 1]))) : outer
     if (!validRing(ring)) return undefined
     Object.assign(out.core, { kind: 'polygon', outer: ring }, withStyle({}, styleOf(outline, fill)))
     if (it.itemType === 'grid') {
       const lines = gridLines(it, lineWidth, outline)
-      // What the grid leaves out leaves nothing in its residue either.
-      const left = (keys: string[]): boolean => keys.some(k => a[k] === undefined)
-      out.undeclared = lines.undrawn || left(['columns', 'rows']) || (a.differentInnerLines === true && left(['innerStrokeColor', 'innerStrokeStyle']))
+      // A key the grid leaves out leaves nothing in its residue by which it would be listed.
+      const leavesOut = (keys: string[]): boolean => keys.some(k => a[k] === undefined)
+      out.undeclared = lines.undrawn || leavesOut(['columns', 'rows']) || (a.differentInnerLines === true && leavesOut(['innerStrokeColor', 'innerStrokeStyle']))
       otherDashes ||= lines.otherDashes
       for (const l of lines.lines) sibling(l.suffix, withStyle({ kind: 'polyline', points: l.at.map(place) }, styleOf(lines.style)))
     }
@@ -238,10 +240,15 @@ function gridLines (it: JsonObject, lineWidth: number, outline: OutlineStyle): {
   if (style.width <= 0) return { lines: [], style, undrawn: false, otherDashes: false }
   if (w <= lineWidth || l <= lineWidth) return { lines: [], style, undrawn: some, otherDashes: false }
   const [x, y] = [(w - lineWidth) / 2, (l - lineWidth) / 2]
-  const lines = [
-    ...Array.from({ length: columns - 1 }, (_, k): { suffix: string, at: [Vec, Vec] } => { const at = -w / 2 + (k + 1) * w / columns; return { suffix: `c${k + 1}`, at: [[at, -y], [at, y]] } }),
-    ...Array.from({ length: rows - 1 }, (_, k): { suffix: string, at: [Vec, Vec] } => { const at = -l / 2 + (k + 1) * l / rows; return { suffix: `r${k + 1}`, at: [[-x, at], [x, at]] } })
-  ]
+  const lines: { suffix: string, at: [Vec, Vec] }[] = []
+  for (let k = 1; k < columns; k++) {
+    const at = -w / 2 + k * w / columns
+    lines.push({ suffix: `c${k}`, at: [[at, -y], [at, y]] })
+  }
+  for (let k = 1; k < rows; k++) {
+    const at = -l / 2 + k * l / rows
+    lines.push({ suffix: `r${k}`, at: [[-x, at], [x, at]] })
+  }
   return { lines, style, undrawn: false, otherDashes: own && some && otherDashLength(style.dash, style.dashScale) }
 }
 
@@ -399,20 +406,22 @@ export function namePlace (polygon: JsonObject): [number, number] {
   return [(from + to) / 2, y]
 }
 
-// How far the centre OFP gives a shape lies from the item SimpleDraw places a text by,
-// what is no more than the rounding of its corners left out.
+// How far the centre OFP gives a shape lies from the item's own, by which SimpleDraw places
+// a text attached to it. A difference no larger than the rounding of the corners is 0.
 export function centreOff (item: JsonObject, core: JsonObject): [number, number] {
   const c = shapeCentre(core)
   const off = (from: Json | undefined, to: number | undefined): number => { const d = (to ?? 0) - (from as number); return Math.abs(d) <= CIRCLE_TOLERANCE + LENGTH_EPSILON ? 0 : d }
   return c === undefined ? [0, 0] : [off(item.x, c[0]), off(item.y, c[1])]
 }
 
-// Whether a ring that comes back as one of SimpleDraw's shapes, with an outline, has a
-// corner sharper than a canvas's mitre limit allows a stroke's corner to be drawn out to:
-// the shape's box lies half the outline's width out from each side, which puts its corner
-// there more than five widths past the ring's own. Whether SimpleDraw's outline reaches
-// that far is not known.
+// The mitre limit of a canvas: how many times its width a stroke's corner may be long before
+// it is cut off.
 const MITRE_LIMIT = 10
+
+// Whether a ring that comes back as one of SimpleDraw's shapes has an outline and a corner
+// too sharp for that limit. The shape's box lies half the outline's width out from each
+// side, which puts its corner there more than five widths past the ring's own. Whether
+// SimpleDraw's outline reaches that far is not known.
 export function sharpOutline (outer: Json | undefined, style: Json | undefined): boolean {
   if (!isJsonObject(style) || !isNumber(style.width) || style.width <= 0 || !Array.isArray(outer)) return false
   const ring = outer.filter((p): p is [number, number] => Array.isArray(p) && p.length === 2 && p.every(isNumber))
@@ -457,6 +466,7 @@ export function rebuildShape (kind: 'polygon' | 'ellipse', core: JsonObject, out
     }
   }
   const ring = outer.filter(isPoint)
+  // Taken anticlockwise, from the same first corner.
   if (ring.reduce((sum, p, k) => sum + cross(p, ring[(k + 1) % ring.length]), 0) < 0) ring.splice(1, ring.length, ...ring.slice(1).reverse())
   const f = rectangle(ring, line) ?? roundedRectangle(ring, line) ?? triangle(ring, line) ?? trapezoid(ring, line)
   if (f === undefined) return undefined
@@ -491,11 +501,11 @@ function boxOf (first: Vec, second: Vec): { along: Vec, w: number, l: number } |
 
 function rectangle (p: readonly Vec[], line: number): Fitted | undefined {
   if (p.length !== 4) return undefined
-  // A size is the mean length of two sides, not the length of their mean.
   const [s0, s1, s2, s3] = p.map((q, k) => sub(p[(k + 1) % 4], q))
   const b = boxOf(scale(sub(s0, s2), 1 / 2), scale(sub(s1, s3), 1 / 2))
   if (b === undefined) return undefined
   const centre = mean(p)
+  // The mean of the two sides' lengths: the length of their mean, which `boxOf` takes, can be less.
   const [w, l] = [(Math.hypot(...s0) + Math.hypot(...s2)) / 2, (Math.hypot(...s1) + Math.hypot(...s3)) / 2]
   if (!near(p, boxCorners(w, l).map(inDrawing(centre, b.along)))) return undefined
   return { itemType: 'oblong', centre, along: b.along, width: w + line, length: l + line, keys: { cornerRadius: 0 } }

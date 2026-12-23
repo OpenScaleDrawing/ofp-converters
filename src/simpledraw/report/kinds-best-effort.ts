@@ -2,8 +2,9 @@
 // the report lists them, after the kept kinds of kinds-export.ts. Best effort
 // converts the kinds the converter converts and keeps every other element whole for
 // SimpleDraw, with what depends on it: each such element is counted once, under a
-// kind kinds.ts does not know, or under "depends on an element kept whole". The points a held line or curve names belong to it and are
-// not counted, nor is a legacy ellipse, which SimpleDraw stores but does not draw.
+// kind kinds.ts does not know, or under "depends on an element kept whole". The points a
+// held line or curve names belong to it and are not counted, nor is a legacy ellipse, which
+// SimpleDraw stores but does not draw.
 // Two kinds list what changes in what is converted, because a join or a measured
 // end reached a wall kept whole. See DESIGN-NOTES.md, "Best-effort export".
 

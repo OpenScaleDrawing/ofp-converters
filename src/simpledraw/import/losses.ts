@@ -1,7 +1,6 @@
-// What another tool's element loses on import, or holds in another form, that its
-// rebuild leaves out without a word: each is a report line, so nothing is lost
-// silently. One function per OFP list, each reading the repaired element; a key
-// is a line of the report's table.
+// What another tool's element loses on import, or holds in another form, beyond what its
+// rebuild reports itself: each is a report line, so nothing is lost silently. One function
+// per OFP list, each reading the repaired element and giving keys of the report's table.
 
 import { isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
 import { heightNotDrawn, mirrors, sdTypeOf, UNIT_MIN_HEIGHT, UNIT_TYPES, unitHeightBack } from '../sections/items.ts'
@@ -31,10 +30,10 @@ function common (el: JsonObject): string[] {
   return out
 }
 
-// A name, or a style beyond the properties a kind's rebuild keeps (`kept`), on a
-// kind whose rebuild keeps neither. A style says something only in the properties
-// OFP defines for it, and a solid dash is its default.
+// A name, on a kind whose rebuild does not keep one.
 const named = (el: JsonObject): string[] => (typeof el.name === 'string' ? ['element-name'] : [])
+// A style, on a kind whose rebuild keeps only the properties `kept` of it. A style says
+// something only in the properties OFP defines for it, and a solid dash is its default.
 const styled = (el: JsonObject, kept: readonly string[] = []): string[] => {
   const st = isJsonObject(el.style) ? el.style : {}
   const says = ['stroke', 'fill', 'width'].some(p => !kept.includes(p) && Object.hasOwn(st, p)) || (!kept.includes('dash') && Object.hasOwn(st, 'dash') && st.dash !== 'solid')
@@ -90,8 +89,9 @@ function stair (el: JsonObject): string[] {
   return [...out, ...styled(el)]
 }
 
-// A polygon written as lines keeps its outline only, one written as a shape its fill too,
-// and a curve its points. A fill on any other outline draws nothing in OFP.
+// A polygon written as lines keeps its outline only; one written as one of SimpleDraw's
+// shapes (`asShape`) keeps its fill too; a curve keeps its points. A fill on any other
+// outline draws nothing in OFP.
 function shape (el: JsonObject, asShape: boolean): string[] {
   if (el.kind === 'curve') return [...(drawnElsewhere(el) ? ['curve-handles'] : []), ...(el.closed === true && isJsonObject(el.style) && Object.hasOwn(el.style, 'fill') ? ['curve-fill'] : [])]
   if (el.kind !== 'polygon') return []
@@ -100,7 +100,7 @@ function shape (el: JsonObject, asShape: boolean): string[] {
   return Array.isArray(el.holes) && el.holes.length > 0 ? [...out, 'shape-holes'] : out
 }
 
-// What an area comes back as says that it has no fill, where it has none.
+// An area written as lines loses its fill, which the rebuild reports.
 function area (el: JsonObject, asShape: boolean): string[] {
   const holes = isJsonObject(el.polygon) && Array.isArray(el.polygon.holes) && el.polygon.holes.length > 0
   const sharp = asShape && isJsonObject(el.polygon) && sharpOutline(el.polygon.outer, el.style)
@@ -110,6 +110,7 @@ function area (el: JsonObject, asShape: boolean): string[] {
 // A compass is drawn as SimpleDraw's, whatever its symbol; a scale bar with the divisions
 // SimpleDraw works out, in the drawing's units.
 const compass = (el: JsonObject): string[] => [...(el.symbol !== undefined && el.symbol !== 'rose' ? ['compass-symbol'] : []), ...styled(el)]
+
 // Whether a bar states other divisions than SimpleDraw works out in the drawing's units.
 export const dividedOtherwise = (el: JsonObject, units: Json | undefined): boolean => el.divisions !== undefined && el.divisions !== divisionsOf(el.length as number, units)
 function scaleBar (el: JsonObject, units: Json | undefined): string[] {
@@ -117,30 +118,32 @@ function scaleBar (el: JsonObject, units: Json | undefined): string[] {
   return [...(dividedOtherwise(el, units) ? ['scale-divisions'] : []), ...(own ? ['scale-units'] : []), ...styled(el)]
 }
 
-// The keys of the lines an element of a list converted by the rebuild is
-// reported on, for what it loses beyond what its rebuild names itself. `asShape` says that
-// a shape or area comes back as one of SimpleDraw's; `units` are the drawing's in
-// SimpleDraw.
+// The keys of the lines an element is reported on for what it loses beyond what its rebuild
+// reports. `asShape` says that a shape or area comes back as one of SimpleDraw's; `units` are
+// the drawing's in SimpleDraw.
 export function lossesOf (list: string, el: JsonObject, doc: JsonObject, asShape = false, units?: Json): string[] {
-  const own = list === 'walls'
-    ? wall(el, doc)
-    : list === 'openings'
-      ? opening(el)
-      : list === 'items'
-        ? item(el)
-        : list === 'stairs'
-          ? stair(el)
-          // A separator is drawn dashed whatever its dash, which its own line says;
-          // a label keeps its fill, as its text's colour; a room keeps its name.
-          : list === 'separators'
-            ? [...named(el), ...styled(el, ['dash'])]
-            : list === 'floorOpenings'
-              ? [...named(el), ...styled(el)]
-              : list === 'labels'
-                ? styled(el, ['fill'])
-                : list === 'shapes'
-                  ? shape(el, asShape)
-                  // A dimension's name and style go whether it sets a track or is a line.
-                  : list === 'dimensions' ? [...named(el), ...styled(el)] : list === 'rooms' ? styled(el) : list === 'areas' ? area(el, asShape) : list === 'compasses' ? compass(el) : list === 'scaleBars' ? scaleBar(el, units) : list === 'images' ? styled(el) : []
-  return [...own, ...common(el)]
+  return [...ownLosses(list, el, doc, asShape, units), ...common(el)]
+}
+
+function ownLosses (list: string, el: JsonObject, doc: JsonObject, asShape: boolean, units: Json | undefined): string[] {
+  switch (list) {
+    case 'walls': return wall(el, doc)
+    case 'openings': return opening(el)
+    case 'items': return item(el)
+    case 'stairs': return stair(el)
+    // A separator is drawn dashed whatever its dash, which its own line says.
+    case 'separators': return [...named(el), ...styled(el, ['dash'])]
+    case 'floorOpenings': return [...named(el), ...styled(el)]
+    // A label keeps its fill, as its text's colour.
+    case 'labels': return styled(el, ['fill'])
+    case 'shapes': return shape(el, asShape)
+    case 'areas': return area(el, asShape)
+    // A dimension's name and style go whether it sets a track or is a line.
+    case 'dimensions': return [...named(el), ...styled(el)]
+    case 'rooms': return styled(el)
+    case 'compasses': return compass(el)
+    case 'scaleBars': return scaleBar(el, units)
+    case 'images': return styled(el)
+    default: return []
+  }
 }

@@ -11,7 +11,6 @@
 import { isJsonObject as isObj, isTruthy, type Json, type JsonObject as Obj } from '../util/json.ts'
 import { POINT_SHARING } from './constants.ts'
 
-
 // Every kind the converter converts, each side: every kind the classifiers below
 // return but `unknown:…`. test/kind-steps.json lists the same kinds, by the build step
 // that converted each.

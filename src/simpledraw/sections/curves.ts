@@ -96,6 +96,9 @@ const pointOn = ([a, b, c, d]: Span, t: number): Vec => {
   return [on(0), on(1)]
 }
 
+// The most straight pieces a span is taken as.
+const MOST_PIECES = 1000
+
 // A curve as straight pieces, no point of it further than `within` from them, and at
 // least CURVE_SAMPLES to a span; a closed curve's first point once.
 export function flattened (core: JsonObject, within: number): Vec[] {
@@ -107,7 +110,6 @@ export function flattened (core: JsonObject, within: number): Vec[] {
   })
   return core.closed === true || spans.length === 0 ? out : [...out, spans[spans.length - 1][3]]
 }
-const MOST_PIECES = 1000
 
 // Points of an OFP curve whose bounding box is the curve's: its knots, and each span's
 // turning points along each axis.

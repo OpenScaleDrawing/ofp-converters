@@ -2,7 +2,8 @@
 // SimpleDraw would load the result as written. Only a file OFP's reader rules
 // refuse, a value the rebuild's arithmetic cannot carry, or a converter bug (repairs
 // that do not settle, a file the load check finds SimpleDraw would not load, or
-// something found that the report has no line for) stops it. Either way the result carries its loss report.
+// something found that the report has no line for) stops it. Either way the result carries
+// its loss report.
 
 import { boundedList } from '../../util/bounded.ts'
 import { isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
@@ -10,10 +11,10 @@ import { getAt, notFinite, parsePointer } from '../../util/pointer.ts'
 import { ReportError, importReport, ofpRef, refusedImportReport, type ImportRefusal } from '../report/build.ts'
 import { NOUNS } from '../report/kinds-import.ts'
 import { formatReport, printable, type Report } from '../report/format.ts'
+import type { AssetSource } from '../sections/images.ts'
 import { loadCheckProblems } from './loadcheck.ts'
 import { OfpRefusedError, readOfp } from './read.ts'
 import { rebuild, type MadeFrom, type RebuildNotes } from './rebuild.ts'
-import type { AssetSource } from '../sections/images.ts'
 import { RepairsUnsettledError, type RepairOptions } from './repair.ts'
 
 export type ImportResult =

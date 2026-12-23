@@ -86,8 +86,8 @@ const AREA_UNITS = {
 // An area as a token shows it: in the largest unit of the drawing's family (inches or
 // feet are imperial, anything else metric) in which it is at least the family's
 // threshold, then a space and the unit, with trailing zeros. The decimals are chosen
-// after rounding, at the precision each test would print: 2 if the value rounded to 0.01
-// is under 10, else 1 if rounded to 0.1 it is under 100, else none (9.996 is `10.0`).
+// by the value as each would print it: 2 if it is under 10 when rounded to 0.01, else 1 if
+// it is under 100 when rounded to 0.1, else none (9.996 is `10.0`).
 function formatArea (metres: number, ctx: TokenContext): string {
   const family = ctx.units === 'ft' || ctx.units === 'in' ? AREA_UNITS.imperial : AREA_UNITS.metric
   const [name, size] = family.units.find(([, u]) => metres / u >= family.threshold) ?? family.units[family.units.length - 1]
@@ -144,11 +144,10 @@ function shapeFigure (token: string, it: JsonObject): Figure | undefined {
     if (turn === 0) return undefined
     // A whole number of turns, from any start, is the whole ellipse.
     if (turn % 360 === 0) return area ? { value: Math.PI * a * b, area } : { value: ellipsePerimeter(a, b) }
-    // Otherwise the part swept, |end − start| capped at a turn, walked from the start the
-    // way the angles go, and positive. Past a turn it is a partial one of 360 degrees,
-    // though the whole ellipse is drawn, so its tokens are not the whole ellipse's. An
-    // arc with no fill has no area, and its perimeter is the arc alone; with one, it is
-    // the part of the ellipse its chord cuts off.
+    // Otherwise the figures are of the arc swept, |end − start| capped at a turn. A sweep past
+    // a turn counts as an arc of 360 degrees, though the whole ellipse is drawn. An arc with
+    // no fill has no area, and its perimeter is the arc alone; with one, both are of the part
+    // of the ellipse its chord cuts off.
     const sweep = Math.sign(turn) * Math.min(Math.abs(turn), 360)
     const filled = isFilled(it)
     if (area && !filled) return undefined
@@ -199,11 +198,9 @@ export const tokensShownAsTyped = (shown: string): string[] => shown.match(TOKEN
 // typed. With one, `\{` shows `{` and `\\` shows `\`, and each token with a value
 // on the element named shows that value; a token with none, an unknown token and
 // an unclosed `{` show as typed.
-export const shownContent = (t: JsonObject, ctx: TokenContext): string => shown(t, ctx).text
-
-function shown (t: JsonObject, ctx: TokenContext): { text: string } {
+export function shownContent (t: JsonObject, ctx: TokenContext): string {
   const content = typeof t.content === 'string' ? t.content : ''
-  if (!hasReference(t)) return { text: content }
+  if (!hasReference(t)) return content
   const el = referenced(t, ctx)
   let out = ''
   let i = 0
@@ -226,5 +223,5 @@ function shown (t: JsonObject, ctx: TokenContext): { text: string } {
     out += c
     i++
   }
-  return { text: out }
+  return out
 }

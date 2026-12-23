@@ -50,8 +50,8 @@ export interface CoreAttachment { element: string, offset: [number, number] }
 // The core attachment of a text as the app loads it, when it moves with `item`, an
 // item converted with a core form: its `params` as the offset, less how far OFP's centre
 // of the element lies from SimpleDraw's (`off`, nothing for all but some shapes).
-// Undefined when the text is not
-// attached, or its `params` are not two numbers, which the load does not place it by.
+// Undefined when the text is not attached, or its `params` are not two numbers, which the
+// load does not place it by.
 export function coreAttachment (t: JsonObject, item: JsonObject | undefined, off: readonly [number, number] = [0, 0]): CoreAttachment | undefined {
   const a = t.attachment
   if (item === undefined || !isJsonObject(a) || a.target !== item.id || a.kind !== 'centerOffset') return undefined

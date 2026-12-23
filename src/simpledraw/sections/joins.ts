@@ -6,8 +6,9 @@
 //
 // Every line counts when counting the lines at a point: walls and plain lines, of
 // any width, and a wall of no length too, once even when both its ends name the
-// point. No connection names a wall of no
-// length, which has no core form. At a point exactly two lines share:
+// point. No connection names a wall of no length, which has no core form.
+//
+// At a point exactly two lines share:
 // - two walls: a corner, unless SimpleDraw cuts both ends square (its mitre falls
 //   back to a square end when the corner offset is too long), when there is none.
 //   Reported when the walls run head to head or tail to tail (SimpleDraw pairs
@@ -18,9 +19,12 @@
 //   SimpleDraw's end of it is not square;
 // - two plain lines: a chain (lines.ts).
 // An end with a cap or arrowhead is square, and so is its neighbour's at that point.
+//
 // At a point three or more lines share, no connection: SimpleDraw cuts every end
-// square, as OFP draws free ends. An end no other line shares, of a wall or of a plain
-// line with width, is, in order:
+// square, as OFP draws free ends.
+//
+// An end no other line shares, of a wall or of a plain line with width, is the first of
+// these that applies:
 // - with a cap or arrowhead: square, joining nothing, as OFP's free end is;
 // - mitred, as if the two shared a point, with the first end of another line, in the
 //   file's order, strictly within NEAR_END of it, of any type, shared or not. Two walls'
@@ -33,8 +37,8 @@
 //   reported at any angle but a right one, and nothing is written;
 // - else free.
 //
-// An end no other line shares can also meet a plain line, or be one's: such ends are
-// `met`, for the export's report and the import's. No OFP connection holds them.
+// Of these unshared ends, those reported that no OFP connection holds are `met`, for the
+// export's report and the import's.
 //
 // A corner is stated on the later of its two walls in the file's lines, a T on
 // the wall that ends there.
@@ -95,9 +99,9 @@ export interface Joins {
   // A wall or plain line as SimpleDraw draws it, by id: its reference ends and widths,
   // and its body's four corners (start left, end left, end right, start right), each end
   // cut square or mitred to the one other line sharing its point. Undefined for a
-  // formless line. With `apart`, an unshared end is also cut
-  // against the end within NEAR_END that SimpleDraw mitres it with, as a shared point's
-  // is; without it, such an end is square.
+  // formless line. With `apart`, an unshared end is also cut against the end within
+  // NEAR_END that SimpleDraw mitres it with, as a shared point's is; without it, such an
+  // end is square.
   body: (id: string, options?: { apart?: boolean }) => WallBody | undefined
 }
 

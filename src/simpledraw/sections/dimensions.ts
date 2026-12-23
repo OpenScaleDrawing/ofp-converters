@@ -1,13 +1,12 @@
 // Dimensions: the lengths SimpleDraw shows along a line's measurement tracks, and
 // OFP dimensions `of` a wall or between two points. SimpleDraw stores only display
 // settings, three tracks to a line; a track that shows its length in an export becomes
-// one OFP dimension of the face it measures, `<line id>.<track>`. Its residue carries the track's
-// length fields, so that they go with it when another tool deletes it. Backward, a
+// one OFP dimension of the face it measures, `<line id>.<track>`. Its residue carries the
+// track's length fields, so that they go with it when another tool deletes it. Backward, a
 // dimension sets its track to show its length always, at its offset. An OFP dimension
-// cannot be `of` a plain line, so that line's is a dimension between the two points
-// its face runs from and to; from core alone it comes back as a line of its own that
-// shows its length, which its residue discards (`drop`), giving the original line its
-// fields back.
+// cannot be `of` a plain line, so that line's is a dimension between the two points its
+// face runs from and to. From core alone it comes back as a line of its own that shows its
+// length; its residue discards that line (`drop`) and gives the original its fields back.
 
 import { isJsonObject, isTruthy, type Json, type JsonObject } from '../../util/json.ts'
 import { add, distance, dot, leftOf, scale, sub, unit, type Vec } from '../../util/geometry.ts'
@@ -47,8 +46,8 @@ export function showsLength (line: JsonObject, t: Track): boolean {
 const ELSEWHERE: readonly Json[] = ['edges', 'adjacent + edges', 'edges only']
 
 // Whether a track's length is drawn beside its line, `adjacent`: for any stored placement
-// but those three, or none. Only the current field is read, as loaded; the older one reaches
-// it through the load's step 3, below format version 3, and is otherwise ignored.
+// but those three, or none. Only the current field is read, as loaded: in a file older than
+// format version 3 the load copies the older field to it, and in any other ignores it.
 export function lengthAdjacent (line: JsonObject, t: Track): boolean {
   return !ELSEWHERE.includes(line[`show${title(t)}LengthAt`])
 }
@@ -131,9 +130,10 @@ export function trackOffsetFrom (t: Track, offset: number, left: number, right: 
 export interface ForwardDimension {
   track: Track
   core: JsonObject
-  // Listed under "dimensions" (always, when it is not written): a centre line that is not the reference line, a
-  // length the app hides (its span no longer than the track's minimum), an end
-  // the app may measure differently, or a length drawn other than beside its line.
+  // Whether it is listed under "dimensions": a centre line that is not the reference line, a
+  // length the app hides (its span no longer than the track's minimum), an end the app may
+  // measure differently, or a length drawn other than beside its line. One that is not
+  // written is listed whatever this says.
   listed: boolean
   // Whether it is written: a dimension on a face with no extent is not.
   written: boolean
