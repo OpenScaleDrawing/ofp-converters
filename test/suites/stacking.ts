@@ -314,7 +314,17 @@ export default function suite (s: SuiteContext): Case[] {
         const back = importing(r.bytes, 'the bed, trapezoid and grid, read back')
         sameFile('the bed, trapezoid and grid, read back', back.simpledraw, file)
         check(show(back.notes.order.map(o => o.id).sort()) === show(listed), `read back, drawn in another order: ${show(back.notes.order.map(o => o.id))}`)
-        c.count(1)
+        // A filled arc beside a sofa it overlaps: its fill, behind it in its group, is read
+        // back at that place, so nothing is drawn in another order.
+        const arc = drawing({
+          items: [
+            item('i-RoundSofa1', 'sofa', 0.2, 0.3, 1, 0.8),
+            { ...item('i-RoundArc01', 'ellipse', 0, 0, 2, 2), itemAttributes: { ...attrs, angleStart: 0, angleEnd: 180, outlinePosition: 'inside' } }
+          ],
+          texts: []
+        })
+        roundTrip('a sofa and a filled arc', arc)
+        c.count(2)
       }
     },
     {

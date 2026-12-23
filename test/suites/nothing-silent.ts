@@ -332,6 +332,16 @@ export default function suite (s: SuiteContext): Case[] {
           }
           c.count(3)
         }
+        // A rectangle 1 km long turned by 30.0004°, which the import writes turned by 30°,
+        // to 0.001°: its far corners are 3.5 mm from the file's, and it is found; moved
+        // 5 cm, it is found missing.
+        const a = 30.0004 * Math.PI / 180
+        const at = (s: number, t: number): number[] => [s * Math.cos(a) - t * Math.sin(a), s * Math.sin(a) + t * Math.cos(a)]
+        const long = imported({ openfloorplan: '0.0.1', shapes: [{ id: 'long', kind: 'polygon', outer: [at(-500, -0.5), at(500, -0.5), at(500, 0.5), at(-500, 0.5)] }] })
+        check(long.silent() === '', `a rectangle 1 km long, its turn rounded: found "${long.silent()}"`)
+        const longMoved = long.silent(d => { d.items[0].x = (d.items[0].x as number) + 0.05 })
+        check(longMoved === 'shapes long', `a rectangle 1 km long, moved 5 cm: found "${longMoved}"`)
+        c.count(2)
 
         // A level whose only element is a staircase, drawn beside the other, is placed by
         // it: the staircase is found where its level is drawn, and found missing in part
