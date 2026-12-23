@@ -15,6 +15,8 @@ import { reportBody } from './arrange.ts'
 import { fixtureDocument, fixtureInput, fixtureNames } from './import-repairs.ts'
 import { freeze, judge, type Verdict } from '../../tools/freeze.ts'
 import { overlay, previewInput } from '../../tools/preview.ts'
+import { validateAgainst } from '../../tools/validate-against.ts'
+import { ofpPackageRoot } from '../lib/ofp-package.ts'
 import { importOfp } from '../../src/simpledraw/import/index.ts'
 import { jsonEqual, type JsonObject } from '../../src/util/json.ts'
 
@@ -189,6 +191,38 @@ export default function suite (s: SuiteContext): Case[] {
         ]
         for (const [what, bytes] of cuts) check(throws(() => readPng(bytes)) !== undefined, `a PNG ${what} was read`)
         c.count(cuts.length + 2)
+      }
+    },
+    {
+      // The check against another OFP did not run, exit 2, when that OFP is not there or
+      // its checks will not load: a module that throws as it loads, or whose
+      // `createChecks` throws. Never 1, which says a file failed.
+      id: 'tools/validate-against/did-not-run',
+      async run (c) {
+        const schema = fs.readFileSync(path.join(ofpPackageRoot(), 'schema', 'openfloorplan-0.0.1.schema.json'))
+        const cores: [string, string | undefined][] = [
+          ['no OFP there', undefined],
+          ['checks that throw as they load', "throw new Error('broken')\n"],
+          ['checks whose createChecks throws', "export function createChecks () { throw new Error('broken') }\nexport const referenceIssues = () => []\nexport const ringIssues = () => []\n"]
+        ]
+        for (const [what, core] of cores) {
+          const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ofp-validate-'))
+          try {
+            if (core !== undefined) {
+              fs.mkdirSync(path.join(dir, 'schema'))
+              fs.mkdirSync(path.join(dir, 'scripts'))
+              fs.writeFileSync(path.join(dir, 'schema', 'openfloorplan-0.0.1.schema.json'), schema)
+              fs.writeFileSync(path.join(dir, 'scripts', 'checks-core.mjs'), core)
+            }
+            const lines: string[] = []
+            let code: number | string
+            try { code = await validateAgainst(s.root, dir, l => lines.push(l)) } catch (e) { code = `a throw: ${(e as Error).message}` }
+            check(code === 2 && lines.length === 1 && lines[0].startsWith('DID NOT RUN'), `${what}: ${String(code)}, ${show(lines)}`)
+          } finally {
+            fs.rmSync(dir, { recursive: true, force: true })
+          }
+          c.count(1)
+        }
       }
     }
   ]

@@ -9,7 +9,7 @@
 // Prints one line per file that fails, then a count.
 //
 // Exit codes: 0 every file converted and passed; 1 a file failed, or did not convert;
-// 2 did not run (no OFP there, nothing in scope).
+// 2 did not run (no OFP there, its checks would not load, nothing in scope).
 
 import fs from 'node:fs'
 import path from 'node:path'
@@ -31,8 +31,15 @@ export async function validateAgainst (root: string, ofp: string, log: (line: st
     log(`DID NOT RUN  no OFP schema and checks in ${ofp}`)
     return 2
   }
-  const core = await import(pathToFileURL(corePath).href) as Core
-  const checks = core.createChecks(JSON.parse(fs.readFileSync(schemaPath, 'utf8')))
+  let core: Core
+  let checks: ReturnType<Core['createChecks']>
+  try {
+    core = await import(pathToFileURL(corePath).href) as Core
+    checks = core.createChecks(JSON.parse(fs.readFileSync(schemaPath, 'utf8')))
+  } catch (e) {
+    log(`DID NOT RUN  the OFP schema and checks in ${ofp} did not load: ${(e as Error)?.message ?? String(e)}`)
+    return 2
+  }
   const planned = plan(root, path.join(root, 'out'))
   if (planned.length === 0) {
     log('DID NOT RUN  nothing in scope')
