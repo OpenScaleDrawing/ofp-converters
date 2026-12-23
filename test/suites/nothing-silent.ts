@@ -46,19 +46,21 @@ const SAYS_NOT_THERE = [
 // not, as `<list> <id>: <what was looked for>`.
 export function silentElements (input: JsonObject, file: JsonObject, reportText: string): string[] {
   const said = new Set(reportLines(reportText).filter(l => SAYS_NOT_THERE.some(re => re.test(l.text))).flatMap(l => l.ids))
+  const idOf = (el: Json): string | undefined => (isJsonObject(el) && typeof el.id === 'string' && el.id !== '' ? el.id : undefined)
   const isSaid = (list: string, i: number, el: Json): boolean => {
-    const id = isJsonObject(el) && typeof el.id === 'string' && el.id !== '' ? el.id : undefined
+    const id = idOf(el)
     // The report prints an id as its text shows it, control characters escaped.
     return (id !== undefined && said.has(printable(id))) || said.has(`${list}[${i}]`)
   }
   // What the report says is not there is not looked for, so it cannot take the place of
   // another element drawn in the same place. Of two elements with one id, the report's
-  // id does not say which, so both are looked for.
+  // id does not say which, so both are looked for; one with no id the report names by
+  // its place, which is its own.
   const looked: JsonObject = { ...input }
   for (const [list, els] of Object.entries(input)) {
     if (!Array.isArray(els)) continue
-    const ids = els.map(el => (isJsonObject(el) ? el.id : undefined))
-    looked[list] = els.map((el, i) => (isSaid(list, i, el) && ids.indexOf(ids[i]) === ids.lastIndexOf(ids[i]) ? null : el))
+    const ids = els.map(idOf)
+    looked[list] = els.map((el, i) => (isSaid(list, i, el) && (ids[i] === undefined || ids.indexOf(ids[i]) === ids.lastIndexOf(ids[i])) ? null : el))
   }
   const out: string[] = []
   for (const [at, what] of missingGeometry(looked, file, reportText)) {

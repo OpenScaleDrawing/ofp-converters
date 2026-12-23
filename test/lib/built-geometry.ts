@@ -18,6 +18,9 @@ const RAD = Math.PI / 180
 const isPoint = (v: Json | undefined): v is [number, number] => Array.isArray(v) && v.length === 2 && v.every(x => typeof x === 'number')
 const objects = (v: Json | undefined): JsonObject[] => (Array.isArray(v) ? v.filter(isJsonObject) : [])
 const num = (v: Json | undefined, otherwise: number): number => (typeof v === 'number' ? v : otherwise)
+// A style's line width as the import reads it: one that is not a length (negative) is
+// repaired away.
+const strokeWidth = (style: JsonObject): number => (typeof style.width === 'number' && style.width >= 0 ? style.width : 0)
 const dist = (a: Vec, b: Vec): number => Math.hypot(a[0] - b[0], a[1] - b[1])
 const add = (a: Vec, b: Vec): Vec => [a[0] + b[0], a[1] + b[1]]
 const mid = (a: Vec, b: Vec): Vec => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
@@ -90,7 +93,8 @@ const boxOf = (ps: readonly Vec[]): Vec => mid([Math.min(...ps.map(p => p[0])), 
 export function stairCover (stair: JsonObject): { middle: Vec, corners: Vec[], turn: number }[] {
   const out: { middle: Vec, corners: Vec[], turn: number }[] = []
   let at = stair.start as unknown as Vec
-  let heading = num(stair.direction, 0)
+  // Reduced to a turn in degrees, exactly, as the import reduces it.
+  let heading = num(stair.direction, 0) % 360
   const w = num(stair.width, NaN)
   for (const seg of objects(stair.segments)) {
     const turning = seg.type === 'winder' || seg.turn === 'left' || seg.turn === 'right'
@@ -273,7 +277,7 @@ function missingAsPlaced (input: JsonObject, built: Built, reportText: string): 
       const b = sub(ring[(i + 1) % ring.length], p)
       return Math.abs(Math.atan2(cross(a, b), a[0] * b[0] + a[1] * b[1]))
     }))
-    const edge = 0.02 + num(style.width, 0) / Math.max(Math.sin(sharpest / 2), 0.1)
+    const edge = 0.02 + strokeWidth(style) / Math.max(Math.sin(sharpest / 2), 0.1)
     const centre = boxOf(ring)
     const shape = claim(built.boxes, b => /^(oblong|trapezoid|grid)$/.test(String(b.el.itemType)) && dist(boxOf(corners(b)), centre) <= NEAR + edge && ring.every(p => toRing(p, corners(b)) <= edge + ROUND * radiusOf(b)) && corners(b).every(p => toRing(p, ring) <= edge + radiusOf(b)))
     if (shape !== undefined) return undefined
@@ -352,7 +356,7 @@ function missingAsPlaced (input: JsonObject, built: Built, reportText: string): 
         return without === 0 ? undefined : `${without} of its ${ps.length - 1} sides`
       }
       if (el.kind === 'ellipse') {
-        const edge = 0.02 + num(style.width, 0)
+        const edge = 0.02 + strokeWidth(style)
         const c = el.center as unknown as Vec
         return claim(built.boxes, b => b.el.itemType === 'ellipse' && dist(b.at, c) <= NEAR && Math.abs(b.w - 2 * num(el.radiusX, NaN)) <= edge && Math.abs(b.l - 2 * num(el.radiusY, NaN)) <= edge && sweepOf(b.el) - Math.abs(num(el.sweep, 360)) < 0.01 && Math.abs(num(el.sweep, 360)) - sweepOf(b.el) < 0.01) ? undefined : 'an ellipse of its size and sweep at its centre'
       }
