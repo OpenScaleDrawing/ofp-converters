@@ -607,10 +607,10 @@
   },
   "test/fixtures/simpledraw/forward/manifest.json": {
     "reviewed": {
-      "sha256": "b3626badb46eefe791d87c3b377467d8431f57cd518f9b10b8b9f5efd0c488c4",
+      "sha256": "7bc96d4605568157ccc551e21f0a3dae1770fce22e61b8aa19a6b79b62c18c81",
       "by": "review-pass",
-      "date": "2026-12-22",
-      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-A.md (8e31de9..105c314); code-review-B.md (105c314..9f69067); code-review-C-correctness.md and code-review-C-edges.md (round 1, 9f69067..eceb435); reviews 0, A, B and C over the batch converged, C at round 4"
+      "date": "2026-12-23",
+      "note": "batch D closed: changed in the batch by a commit in the range of code-review-D-round-2.md (c8b8b9c..22e60f8); reviews 0, A, B, C and D converged, D at round 4"
     }
   },
   "test/expected/stacking.json": {
@@ -1303,10 +1303,10 @@
   },
   "test/fixtures/packages/manifest.json": {
     "reviewed": {
-      "sha256": "2e666c286b680f829d43270b5a831924e6146e09c78b27e4b656380498f66263",
+      "sha256": "4c6bb8673c56a9008996a396db9cec9d70311a953831aaad7f2b608706e966b7",
       "by": "review-pass",
-      "date": "2026-12-22",
-      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-C-correctness.md and code-review-C-edges.md (round 1, 9f69067..eceb435); code-review-C-round-2.md (eceb435..37b3ec6); code-review-C-round-3-correctness.md and -edges.md (37b3ec6..ec7e0c2); and by the last fix pass (bca7bbd..4733fce), checked by its mutants (plan §10), with no review lens of its own; reviews 0, A, B and C over the batch converged, C at round 4"
+      "date": "2026-12-23",
+      "note": "batch D closed: changed in the batch by commits in the ranges of code-review-D-round-2.md (c8b8b9c..22e60f8) and code-review-D-round-3.md (22e60f8..8e15a6d); reviews 0, A, B, C and D converged, D at round 4"
     }
   }
 }
