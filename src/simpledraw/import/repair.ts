@@ -31,6 +31,7 @@ import { clone, isJsonObject, type Json, type JsonObject } from '../../util/json
 import { roundLength } from '../../util/round.ts'
 import { OfpRefusedError } from './read.ts'
 import { FIRST_ID_ORDER } from '../../ofp/elements.ts'
+import { DRAWING_LAYER } from './arrange.ts'
 
 // What a repair found, for the report: its kind's key in the report's table, the
 // elements it names (by their place in the file as read), the OFP list whose noun
@@ -499,7 +500,9 @@ class Repairer {
         // kind forbids it is invalid however the level resolves, and is dropped.
         if (list !== 'views' && list !== 'levels' && Object.hasOwn(el, 'level') && this.validAlone(list, el) && resolves(el.level, ['levels'], list, i) === 'missing') {
           delete el.level
-          this.note('level-missing', [this.ref(list, i)])
+          // OFP reads the level as absent: on the first level for an element of the floor
+          // plan, on none for one of the drawing layer.
+          this.note(DRAWING_LAYER.includes(list) ? 'level-missing-none' : 'level-missing', [this.ref(list, i)])
           changed = true
         }
         if ((list === 'walls' || list === 'separators') && Array.isArray(el.connections)) {

@@ -788,7 +788,7 @@ function drawnPoints (doc: JsonObject, list: string, el: JsonObject): Vec[] {
 // ---- Levels -----------------------------------------------------------------------
 
 const FLOOR_PLAN = ['walls', 'separators', 'rooms', 'areas', 'floorOpenings', 'items', 'worktops']
-const DRAWING_LAYER = ['shapes', 'labels', 'dimensions', 'images', 'compasses', 'scaleBars']
+export const DRAWING_LAYER = ['shapes', 'labels', 'dimensions', 'images', 'compasses', 'scaleBars']
 
 // Every absolute position an element holds, moved by `o`.
 function translate (el: JsonObject, o: Vec): void {

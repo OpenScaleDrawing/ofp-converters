@@ -86,6 +86,8 @@ export const IMPORT_KINDS: readonly ImportKind[] = [
   element('stair-from-loop', R, 'staircase whose start leads round in a loop, read as starting on the first level', 'staircases whose start leads round in a loop, read as starting on the first level'),
   file('default-view-missing', R, 'The default view names a view that does not exist; read as absent'),
   element('level-missing', R, 'element names a level that does not exist, read as on the first level', 'elements name a level that does not exist, read as on the first level'),
+  // A shape, label, dimension, image, compass or scale bar with no level is on none.
+  element('level-missing-none', R, 'element names a level that does not exist, read as on no level', 'elements name a level that does not exist, read as on no level'),
   element('stair-to-missing', R, 'staircase arriving at a level that does not exist, read as having no stated rise', 'staircases arriving at a level that does not exist, read as having no stated rise'),
   element('stair-to-missing-rise', R, 'staircase arriving at a level that does not exist, read as rising by its own rise', 'staircases arriving at a level that does not exist, read as rising by their own rise'),
   element('stair-to-not-above-rise', R, 'staircase arriving at a level no higher than where it starts, read as rising by its own rise', 'staircases arriving at a level no higher than where they start, read as rising by their own rise'),
