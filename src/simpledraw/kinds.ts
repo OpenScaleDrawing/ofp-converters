@@ -8,11 +8,9 @@
 // returned as `unknown:<detail>`, which no list of converted kinds holds, so anything
 // reading them fails on it rather than guessing.
 
-import { isTruthy } from '../util/json.ts'
+import { isJsonObject as isObj, isTruthy, type Json, type JsonObject as Obj } from '../util/json.ts'
 import { POINT_SHARING } from './constants.ts'
 
-export type Json = null | boolean | number | string | Json[] | { [k: string]: Json }
-type Obj = { [k: string]: Json }
 
 // Every kind the converter converts, each side: every kind the classifiers below
 // return but `unknown:…`. test/kind-steps.json lists the same kinds, by the build step
@@ -54,10 +52,6 @@ const SD_ARRAYS = ['points', 'lines', 'curves', 'lineItems', 'items', 'texts', '
 
 const SHAPE_ITEMS = new Set(['oblong', 'ellipse', 'grid', 'trapezoid'])
 const TRACKS = ['Primary', 'Secondary', 'Tertiary'] as const
-
-function isObj (v: unknown): v is Obj {
-  return typeof v === 'object' && v !== null && !Array.isArray(v)
-}
 
 function str (v: Json | undefined): string | undefined {
   return typeof v === 'string' ? v : undefined

@@ -16,12 +16,10 @@ import { computePlanGeometry, type ConnectionInput, type FaceEnds, type Vec2, ty
 import { check, DidNotRun, fail, type Case, type CaseContext, type SuiteContext } from '../lib/case.ts'
 import { exporting, importing } from '../lib/convert.ts'
 import { plan } from '../../tools/write-outputs.ts'
-import type { Json } from '../../src/util/json.ts'
+import { isJsonObject as isObj, type Json, type JsonObject as Obj } from '../../src/util/json.ts'
 
 const TOLERANCE = 0.0001
 
-type Obj = Record<string, unknown>
-const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v)
 const list = (doc: Obj, key: string): Obj[] => (Array.isArray(doc[key]) ? (doc[key] as unknown[]).filter(isObj) : [])
 const isPoint = (v: unknown): v is Vec2 => Array.isArray(v) && v.length === 2 && v.every(n => typeof n === 'number' && Number.isFinite(n))
 const levelOf = (el: Obj): string => (typeof el.level === 'string' ? el.level : '')
@@ -78,7 +76,7 @@ export function faceEndDifferences (doc: Obj): { checked: WallDimension[], diffe
       continue
     }
     let want: FaceEnds
-    if (edge === 'reference') want = [wall.start as Vec2, wall.end as Vec2]
+    if (edge === 'reference') want = [wall.start as unknown as Vec2, wall.end as unknown as Vec2]
     else {
       const faces = ends.get(wallId)
       if (faces === undefined) {

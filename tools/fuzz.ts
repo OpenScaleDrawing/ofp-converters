@@ -26,7 +26,7 @@ import { fileURLToPath } from 'node:url'
 import { ConversionRefused, simpledraw } from '../src/index.ts'
 import { checkOfp, isClean } from '../src/ofp/checks.ts'
 import { parseOfp } from '../src/simpledraw/import/read.ts'
-import type { Json, JsonObject } from '../src/util/json.ts'
+import { isJsonObject as isObj, type Json, type JsonObject } from '../src/util/json.ts'
 import { samplePaths } from '../test/lib/convert.ts'
 import { makeCaseContext } from '../test/lib/case.ts'
 import { loadBuildStep } from '../test/lib/registry.ts'
@@ -59,7 +59,6 @@ function numbers (seed: number): () => number {
 
 type Rng = () => number
 const pick = <T>(rng: Rng, xs: readonly T[]): T => xs[Math.floor(rng() * xs.length)]
-const isObj = (v: Json | undefined): v is JsonObject => typeof v === 'object' && v !== null && !Array.isArray(v)
 
 const HOSTILE: readonly Json[] = [
   null, true, false, 0, -0, 1, -1, 0.5, 1e-12, -1e-12, 1e9, -1e9, 1e300, -1e300, 5e-324, 1.7976931348623157e308,

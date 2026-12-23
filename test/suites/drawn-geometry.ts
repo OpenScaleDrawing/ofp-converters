@@ -26,10 +26,8 @@ import { drawOfpOutline } from '../oracles/drawn-ofp-outline.ts'
 import { drawOfpLabel } from '../oracles/drawn-ofp.ts'
 import { DECLARATIONS, type Declaration, type EntryFacts } from '../../src/simpledraw/report/declarations.ts'
 import { plan } from '../../tools/write-outputs.ts'
-import type { Json } from '../../src/util/json.ts'
+import { isJsonObject as isObj, type Json, type JsonObject as Obj } from '../../src/util/json.ts'
 
-type Obj = Record<string, unknown>
-const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v)
 const show = (v: unknown): string => JSON.stringify(v)
 
 type DrawSd = (file: unknown, id: string) => DrawnText
