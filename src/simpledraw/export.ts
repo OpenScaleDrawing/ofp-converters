@@ -24,13 +24,14 @@ import { itemContext, itemDefault } from './sections/items.ts'
 import { MAX_PACKAGE_PICTURES, MAX_PACKAGE_PICTURE_BYTES, MAX_PICTURE_BYTES, MAX_PLAN_BYTES, imageHasCoreForm, imageIdOf, isImage, isStoreId, pictureType, type Picture, type PictureSource } from './sections/images.ts'
 import { heightDrifts, stairDefault } from './sections/stairs.ts'
 import { ELEMENT_DEFS } from '../ofp/checks.ts'
-import { bestEffortHeld, landedOnly } from './best-effort.ts'
+import { bestEffortHeld, convertedOnly } from './best-effort.ts'
 import { fingerprint, type ElementKind } from './fingerprint.ts'
 import { forward, type Forward } from './forward.ts'
 import { MAX_ELEMENTS, elementCount } from './limits.ts'
 import { isEmpty, residueEntries, type ById } from './residue.ts'
 import { ApplyError, type Entries } from '../util/diff.ts'
-import { elementsById, unlandedSimpleDrawKinds } from './landed.ts'
+import { elementsById } from '../ofp/elements.ts'
+import { unconvertedSimpleDrawKinds } from './kinds.ts'
 import { ARRAY_OF_TYPE, ELEMENT_ARRAYS, IdRefusedError, LoadRefusedError, RefusedError, SizeRefusedError, TypeRefusedError, ValueRefusedError, loadSimpleDraw, parseSimpleDraw, type Removed, type Repair } from './load.ts'
 import { canvasFromView, forwardHeader, headerColours, headerEntries, headerListed, rebuildHeader } from './sections/envelope.ts'
 import { ReportError, elementEntries, exportReport, fileLevelEntries, refusedExportReport, type ExportRefusal, type Listed } from './report/build.ts'
@@ -38,11 +39,11 @@ import { HEADER_ID } from './report/kinds-export.ts'
 import type { Declaration, EntryFacts } from './report/declarations.ts'
 import { formatReport, printable, type Report } from './report/format.ts'
 
-// A file holding kinds this build does not convert yet.
+// A file holding an element this converter cannot convert (kinds.ts).
 export class NotConvertedError extends RefusedError {
   readonly kinds: string[]
   constructor (kinds: string[]) {
-    super('this version of the converter does not convert every kind in this file yet', [`not yet converted: ${kinds.join(', ')}`])
+    super('this file holds an element this converter cannot convert', [`cannot convert: ${kinds.join(', ')}`])
     this.kinds = kinds
   }
 }
@@ -59,8 +60,8 @@ export class WriteCheckError extends Error {
 
 // Why a file was refused, for a caller that acts on the reason without reading
 // the report's wording: SimpleDraw would not load it, it is too large, its ids,
-// element types or values cannot be carried, or it holds kinds this version does
-// not convert.
+// element types or values cannot be carried, or it holds an element this converter
+// cannot convert.
 export type RefusalCause = 'load' | 'size' | 'ids' | 'types' | 'values' | 'not-converted'
 
 // A SimpleDraw file the export did not convert. Nothing is written; the report
@@ -109,8 +110,8 @@ export interface ExportOptions {
   // Test only: the stair-pattern tolerance every rebuild uses, so a test can show
   // what the residue absorbs when it is 0.
   stairPattern?: number
-  // Convert the kinds this version converts and keep every other element whole for
-  // SimpleDraw, rather than refuse a file holding a kind it does not convert yet.
+  // Convert the kinds this converter converts and keep every other element whole for
+  // SimpleDraw, rather than refuse a file holding one it cannot convert.
   // Off by default. See DESIGN-NOTES.md, "Best-effort export".
   bestEffort?: boolean
   // The pictures of the drawing's images. Each given goes in the package; an image whose
@@ -380,12 +381,12 @@ export function toOfp (input: string | Json, options: ExportOptions = {}): Expor
   const original = typeof input === 'string' ? parseSimpleDraw(input) : input
   const lv = loadSimpleDraw(original)
   const bestEffort = options.bestEffort === true
-  const unlanded = unlandedSimpleDrawKinds(lv.view)
-  if (unlanded.length > 0 && !bestEffort) throw new NotConvertedError(unlanded)
+  const unconverted = unconvertedSimpleDrawKinds(lv.view)
+  if (unconverted.length > 0 && !bestEffort) throw new NotConvertedError(unconverted)
 
-  // Best effort converts only the landed kinds; what it does not convert is held
+  // Best effort converts only the kinds converted; what it does not convert is held
   // whole with what the forward rules hold, and counted apart from them.
-  const only = bestEffort ? landedOnly(lv) : undefined
+  const only = bestEffort ? convertedOnly(lv) : undefined
   const core: JsonObject = { openfloorplan: READ_AS_VERSION, ...forwardHeader(lv.view, only === undefined ? undefined : it => only.include('items', it)) }
   const canvas = canvasFromView(core)
   // A canvas whose half width or height is too small to be a number other than 0

@@ -6,7 +6,6 @@
 // read back. Expected values are the oracles' or worked here from the mapping,
 // never taken from the converter.
 
-import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { check, fail, type Case, type CaseContext, type SuiteContext } from '../lib/case.ts'
@@ -76,97 +75,33 @@ function imported (c: CaseContext, s: SuiteContext, id: string): ImportResult {
   return importInput(fixtureInput(c, s.root, id), { names: fixtureNames(s.root, id) })
 }
 
-// What a later build converts, so this build compares the LLM-written fixtures
-// without it. Their oracles hold the whole import; until these kinds land, each
-// element of them must be on the "not converted yet" line and is checked there
-// only. Left out of the compare, by this list and nothing else: every line of the
-// oracle's report naming such an element, the move line, the move and the canvas
-// (which those elements' bounds widen), and the move in each oracle position (`/x`,
-// `/y`), which is compared less its own move.
-export const LANDS_LATER = {
-  fixtures: [
-    'llm-cc-beverley-hills-8-61', 'llm-cc0-30by35-home-plan', 'llm-cc0-gosschalk-house-sketch',
-    'llm-pd-sample-floorplan', 'llm-cc-tva-rum-och-kok-1970', 'llm-own-sketch-2'
-  ],
-  kinds: [] as readonly { what: string, list: string }[]
-} as const
-
-// The ids of the elements of the fixture's input that LANDS_LATER leaves out.
-export function landingLater (c: CaseContext, s: SuiteContext, id: string): string[] {
-  if (!(LANDS_LATER.fixtures as readonly string[]).includes(id)) return []
-  const doc = fixtureDocument(c, s.root, id) as JsonObject
-  const out: string[] = []
-  for (const k of LANDS_LATER.kinds) {
-    for (const el of Array.isArray(doc[k.list]) ? doc[k.list] as Json[] : []) if (isJsonObject(el) && typeof el.id === 'string') out.push(el.id)
-  }
-  return out
-}
-
-// The SimpleDraw ids the mapping's naming rule (§20.1) gives what the import would
-// make of those elements: the kind's prefix and the first 10 characters of the
-// base64url SHA-256 of the OFP id, and for a line's points, of `<id>:start` and
-// `<id>:end`. The oracle's values for them are left out with the elements.
-function laterIds (later: readonly string[]): Set<string> {
-  const hashed = (prefix: string, name: string): string => `${prefix}-${crypto.createHash('sha256').update(name, 'utf8').digest('base64url').slice(0, 10)}`
-  return new Set(later.flatMap(x => [...['l', 'i', 't', 'c'].map(p => hashed(p, x)), hashed('p', `${x}:start`), hashed('p', `${x}:end`)]))
-}
-
-// A report body's lines, each with the ids listed under it.
-function reportLines (body: string): { text: string, ids: string[] }[] {
-  const out: { text: string, ids: string[] }[] = []
-  for (const line of body.split('\n')) {
-    if (line.startsWith('      ') && out.length > 0) out[out.length - 1].ids.push(line.trim())
-    else out.push({ text: line, ids: [] })
-  }
-  return out
-}
-
-const joinLines = (lines: { text: string, ids: string[] }[]): string => lines.flatMap(l => [l.text, ...l.ids.map(i => `      ${i}`)]).join('\n')
 const MOVE_LINE = /^  Drawing moved by \(.*\) to centre it on SimpleDraw's canvas$/
 
 // An import against its oracle: refused with its report; or every value it states,
-// the move, the canvas and the report, less what `later` (LANDS_LATER's elements of
-// the input) leaves out.
+// the move, the canvas and the report.
 // `noValues`: the fixture is one whose import has no element to state (NO_VALUES).
-export function againstOracle (oracle: Oracle, r: ImportResult, later: readonly string[], noValues = false): string[] {
-  const problems = oracleFormProblems(oracle, noValues, r.ok ? r.simpledraw : undefined, later.length === 0)
-  let got = reportBody(r.reportText)
-  let want = oracle.report
-  if (later.length > 0) {
-    // Each element a later build converts is on the "not converted yet" line, and on
-    // no other; that line is then left out with the oracle's lines naming them.
-    const lines = reportLines(got)
-    const at = lines.findIndex(l => l.text === `  ${later.length === 1 ? '1 element of a kind this version of the converter does not convert yet' : `${later.length} elements of a kind this version of the converter does not convert yet`}`)
-    if (at < 0 || show([...lines[at].ids].sort()) !== show([...later].sort())) problems.push(`the elements a later build converts (${later.join(', ')}) are not exactly the "not converted yet" line`)
-    else lines.splice(at, 1)
-    const named = lines.filter(l => l.ids.some(x => later.includes(x)))
-    if (named.length > 0) problems.push(`the import's report names an element a later build converts: ${show(named)}`)
-    got = joinLines(lines.filter(l => !MOVE_LINE.test(l.text)))
-    if (want !== undefined) want = joinLines(reportLines(want).filter(l => !MOVE_LINE.test(l.text) && !l.ids.some(x => later.includes(x))))
-  }
+export function againstOracle (oracle: Oracle, r: ImportResult, noValues = false): string[] {
+  const problems = oracleFormProblems(oracle, noValues, r.ok ? r.simpledraw : undefined)
+  const got = reportBody(r.reportText)
+  const want = oracle.report
   if (want !== undefined && got !== want) problems.push(`report ${show(got)}, expected ${show(want)}`)
   if (oracle.refused !== undefined) {
     if (r.ok) problems.push('imported, not refused')
   } else if (!r.ok) problems.push(`the import failed: ${r.reason}`)
   else {
     const els = elementsOf(r.simpledraw)
-    const leftOut = laterIds(later)
     for (const [sdId, values] of Object.entries(oracle.values ?? {})) {
-      if (leftOut.has(sdId)) continue
       const el = els.get(sdId)
       if (el === undefined) { problems.push(`${sdId} is not in the file`); continue }
       for (const [pointer, v] of Object.entries(values)) {
-        let got = at(el, pointer)
-        // Less each side's own move, where LANDS_LATER leaves the move out.
-        const axis = pointer === '/x' ? 0 : pointer === '/y' ? 1 : undefined
-        if (later.length > 0 && axis !== undefined && typeof got === 'number' && oracle.move !== undefined) got = got - r.notes.canvas.move[axis] + oracle.move[axis]
+        const got = at(el, pointer)
         if (!holds(readOracleValue(pointer, v), got)) problems.push(`${sdId}${pointer} ${show(got)}, expected ${show(v)}`)
       }
     }
     const move = r.notes.canvas.move
-    if (later.length === 0 && oracle.move !== undefined && (move[0] !== oracle.move[0] || move[1] !== oracle.move[1])) problems.push(`move ${show(move)}, expected ${show(oracle.move)}`)
+    if (oracle.move !== undefined && (move[0] !== oracle.move[0] || move[1] !== oracle.move[1])) problems.push(`move ${show(move)}, expected ${show(oracle.move)}`)
     const canvas = [r.simpledraw.width, r.simpledraw.height]
-    if (later.length === 0 && oracle.canvas !== undefined && show(canvas) !== show(oracle.canvas)) problems.push(`canvas ${show(canvas)}, expected ${show(oracle.canvas)}`)
+    if (oracle.canvas !== undefined && show(canvas) !== show(oracle.canvas)) problems.push(`canvas ${show(canvas)}, expected ${show(oracle.canvas)}`)
   }
   return problems
 }
@@ -176,7 +111,7 @@ export function againstOracle (oracle: Oracle, r: ImportResult, later: readonly 
 function compare (c: CaseContext, s: SuiteContext, id: string): void {
   const oracle = c.readJson(`${DIR}/${id}/oracle.json`) as Oracle
   const r = imported(c, s, id)
-  const problems = againstOracle(oracle, r, landingLater(c, s, id), Object.hasOwn(NO_VALUES, id))
+  const problems = againstOracle(oracle, r, Object.hasOwn(NO_VALUES, id))
   if (r.ok && oracle.refused === undefined) {
     const expected = `${DIR}/${id}/expected.json`
     if (fs.existsSync(path.join(s.root, expected)) && keyed(c.readJson(expected) as JsonObject, true) !== keyed(r.simpledraw, true)) problems.push('the file differs from expected.json')
@@ -1222,9 +1157,9 @@ function others (): Case[] {
           const typed = Object.fromEntries([...elementsOf(r.simpledraw).values()].map(e => [e.id as string, { '/type': e.type as string }]))
           return { move: [mx - dx, my - dx], values: { ...typed, [p.id as string]: { '/x': (p.x as number) - dx, '/y': (p.y as number) - dx } }, report }
         }
-        const right = againstOracle(oracleAt(0), r, [])
+        const right = againstOracle(oracleAt(0), r)
         check(right.length === 0, `with the import's own move: ${right.join('; ')}`)
-        const off = againstOracle(oracleAt(8), r, [])
+        const off = againstOracle(oracleAt(8), r)
         check(off.some(x => x.startsWith('move ')), `with a move 8 m off, no move problem: ${off.join('; ')}`)
         c.count(2)
       }

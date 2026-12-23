@@ -15,8 +15,7 @@ import { DECLARATIONS, type Declaration } from '../../src/simpledraw/report/decl
 import { BEST_EFFORT_CHANGED_KEYS, BEST_EFFORT_KEYS } from '../../src/simpledraw/report/kinds-best-effort.ts'
 import { CATCH_ALL } from '../../src/simpledraw/report/kinds-export.ts'
 import { BEST_EFFORT_SECTION, EXPORT_SECTIONS } from '../../src/simpledraw/report/format.ts'
-import { simpledrawKinds } from '../../src/simpledraw/kinds.ts'
-import { LANDED_SIMPLEDRAW } from '../../src/simpledraw/landed.ts'
+import { SIMPLEDRAW_KINDS, simpledrawKinds } from '../../src/simpledraw/kinds.ts'
 import { loadSimpleDraw } from '../../src/simpledraw/load.ts'
 import { wallJoins } from '../../src/simpledraw/sections/joins.ts'
 import { checkOfp, isClean } from '../../src/ofp/checks.ts'
@@ -108,12 +107,12 @@ const sameBytes = (a: Uint8Array, b: Uint8Array): boolean => Buffer.compare(Buff
 
 type Converted = ReturnType<typeof simpledraw.toOfp>
 
-// Every sample, read, with whether it holds a kind this version does not convert.
-function samples (c: CaseContext): { n: string, text: string, unlanded: boolean }[] {
+// Every sample, read, with whether it holds a kind the converter does not convert.
+function samples (c: CaseContext): { n: string, text: string, unconverted: boolean }[] {
   return [...samplePaths(c.root)].map(([n, rel]) => {
     const text = c.readText(rel)
     const kinds = simpledrawKinds(loadSimpleDraw(text).view).flatMap(k => k.kinds)
-    return { n, text, unlanded: kinds.some(k => !LANDED_SIMPLEDRAW.has(k)) }
+    return { n, text, unconverted: kinds.some(k => !SIMPLEDRAW_KINDS.has(k)) }
   })
 }
 
@@ -458,7 +457,7 @@ export default function suite (_s: SuiteContext): Case[] {
       run (c) {
         const problems: string[] = []
         const ellipse = header({ data: { points: [point('p-1', 0, 0), point('p-2', 1, 0)], lines: [{ id: 'l-PlainLine1', type: 'line', start: 'p-1', end: 'p-2', draft: false, lineType: 'line' }], ellipses: [{ id: 'e-Ellipse001', type: 'ellipse', x: 0, y: 0, radiusX: 1, radiusY: 2 }] } })
-        const inputs = [...samples(c).filter(x => x.unlanded).map(x => ({ what: `sample ${x.n}`, input: x.text as string | Json })), { what: 'a plain line and an ellipse', input: ellipse }]
+        const inputs = [...samples(c).filter(x => x.unconverted).map(x => ({ what: `sample ${x.n}`, input: x.text as string | Json })), { what: 'a plain line and an ellipse', input: ellipse }]
         let ellipses = 0
         for (const { what, input } of inputs) {
           const r = bestEffort(input, what)
@@ -475,8 +474,8 @@ export default function suite (_s: SuiteContext): Case[] {
               ellipses++
               if (listing.length > 0) problems.push(`${what}: the ellipse ${id} is listed under ${listing[0].key}`)
             }
-            const unlanded = (kinds.get(id) ?? []).filter(k => !LANDED_SIMPLEDRAW.has(k) && k !== 'legacy-ellipse')
-            if (unlanded.length > 0 && listing.length !== 1) problems.push(`${what}: ${id} (${unlanded.join(', ')}) is in ${listing.length} lines, not 1`)
+            const unconverted = (kinds.get(id) ?? []).filter(k => !SIMPLEDRAW_KINDS.has(k) && k !== 'legacy-ellipse')
+            if (unconverted.length > 0 && listing.length !== 1) problems.push(`${what}: ${id} (${unconverted.join(', ')}) is in ${listing.length} lines, not 1`)
           }
           c.count(1)
         }
@@ -497,7 +496,7 @@ export default function suite (_s: SuiteContext): Case[] {
       id: 'best-effort/landed-unchanged',
       run (c) {
         const problems: string[] = []
-        for (const x of samples(c).filter(x => !x.unlanded)) {
+        for (const x of samples(c).filter(x => !x.unconverted)) {
           const plain = simpledraw.toOfp(x.text)
           const be = bestEffort(x.text, `sample ${x.n}`)
           if (Buffer.compare(Buffer.from(plain.bytes), Buffer.from(be.bytes)) !== 0) problems.push(`sample ${x.n}: the bytes differ`)

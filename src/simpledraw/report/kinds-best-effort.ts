@@ -1,24 +1,13 @@
 // The export report's kinds under best effort (`bestEffort`), as data, in the order
 // the report lists them, after the kept kinds of kinds-export.ts. Best effort
-// converts the kinds this version converts and keeps every other element whole for
-// SimpleDraw, with what depends on it: each such element is counted once, under its
-// first kind this version does not convert, in this order, or under "depends on an
-// element kept whole". The points a held line or curve names belong to it and are
+// converts the kinds the converter converts and keeps every other element whole for
+// SimpleDraw, with what depends on it: each such element is counted once, under a
+// kind kinds.ts does not know, or under "depends on an element kept whole". The points a held line or curve names belong to it and are
 // not counted, nor is a legacy ellipse, which SimpleDraw stores but does not draw.
 // Two kinds list what changes in what is converted, because a join or a measured
 // end reached a wall kept whole. See DESIGN-NOTES.md, "Best-effort export".
 
 import type { ExportKind } from './kinds-export.ts'
-
-const held = (kind: string, one: string, many: string, what = many): ExportKind & { kind: string } =>
-  ({ kind, key: `kept whole: ${kind}`, one: `${one} kept whole for SimpleDraw: this converter does not convert ${what} yet`, many: `${many} kept whole for SimpleDraw: this converter does not convert ${what} yet` })
-
-// One per SimpleDraw kind this version does not convert, by kinds.ts's name for it.
-export const BEST_EFFORT_HELD_KINDS: readonly (ExportKind & { kind: string })[] = [
-  held('line-intervals', 'plain line showing intervals', 'plain lines showing intervals', 'the intervals plain lines show'),
-  held('wall-intervals', 'wall showing intervals', 'walls showing intervals', 'the intervals walls show'),
-  held('item-measurements', 'item showing its measurements', 'items showing their measurements', 'the measurements items show')
-]
 
 // Any kind kinds.ts does not know (`unknown:…`).
 export const BEST_EFFORT_UNKNOWN: ExportKind = {
@@ -45,7 +34,7 @@ export const BEST_EFFORT_JOIN_DIMENSION: ExportKind = {
   many: 'dimensions that measure to joins to walls kept whole, and so show different lengths'
 }
 
-export const BEST_EFFORT_KINDS: readonly ExportKind[] = [...BEST_EFFORT_HELD_KINDS, BEST_EFFORT_UNKNOWN, BEST_EFFORT_DEPENDENT, BEST_EFFORT_JOIN, BEST_EFFORT_JOIN_DIMENSION]
+export const BEST_EFFORT_KINDS: readonly ExportKind[] = [BEST_EFFORT_UNKNOWN, BEST_EFFORT_DEPENDENT, BEST_EFFORT_JOIN, BEST_EFFORT_JOIN_DIMENSION]
 
 export const BEST_EFFORT_KEYS: ReadonlySet<string> = new Set(BEST_EFFORT_KINDS.map(k => k.key))
 

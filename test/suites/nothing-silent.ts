@@ -34,7 +34,7 @@ const SAYS_NOT_THERE = [
   /^\d+ labels? attached to (an element|elements) with no centre and no derived position, not written$/,
   /^\d+ rooms? with neither a name nor a use, not written$/,
   /^\d+ floor openings? with no outline SimpleDraw can draw, lost$/,
-  /^\d+ elements? of a kind this version of the converter does not convert yet$/,
+  /^\d+ elements? this converter cannot convert$/,
   /^\d+ images? from outside SimpleDraw's store$/,
   /^\d+ worktops? that (does|do) not match a run of kitchen units$/,
   /^\d+ worktops? absorbed into (its|their) kitchen units/
@@ -55,10 +55,10 @@ export function silentElements (input: JsonObject, file: JsonObject, reportText:
   return out
 }
 
-interface Input { name: string, bytes: string | Uint8Array, document?: string, refused: boolean }
+export interface Input { name: string, bytes: string | Uint8Array, document?: string, refused: boolean }
 
 // Every import input in the repo.
-function repoInputs (c: CaseContext, s: SuiteContext): Input[] {
+export function repoInputs (c: CaseContext, s: SuiteContext): Input[] {
   const { root } = s
   const registry = loadRegistry(root)
   const out: Input[] = []

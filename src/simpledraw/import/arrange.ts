@@ -12,7 +12,7 @@ import { add, cross, distance, dot, leftOf, scale, sub, unit, type Vec } from '.
 import { roundLength, roundTo } from '../../util/round.ts'
 import { ANGLE_EPSILON, JOIN_LIMIT, LENGTH_EPSILON, LEVEL_GAP, LEVEL_LABEL_SIZE, NEAR_END, POINT_SHARING, T_TOLERANCE } from '../constants.ts'
 import { MAX_CANVAS } from '../load.ts'
-import { landedOfpElements } from '../landed.ts'
+import { convertedOfpElements } from './unconverted.ts'
 import { Grid, tDistance, tReach, type THost } from '../sections/joins.ts'
 import { thicknessOf } from '../sections/annotations.ts'
 import { imageIdFrom } from '../sections/images.ts'
@@ -895,8 +895,7 @@ export function arrange (doc: JsonObject, mayFlip: (index: number) => boolean, a
 
   // The bounds of everything drawn, as the rebuild will draw it.
   const drawn: Arranged['drawn'] = []
-  const landed = landedOfpElements(doc)
-  for (const ref of landed) {
+  for (const ref of convertedOfpElements(doc)) {
     const el = listOf(doc, ref.list)[ref.index]
     if (!isJsonObject(el) || dropped.has(el)) continue
     const box = boxOf(drawnPoints(doc, ref.list, el))

@@ -30,7 +30,7 @@ import { ELEMENT_DEFS, checkOfp, ofpSchema, ringIssues, validateAt, validateElem
 import { clone, isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
 import { roundLength } from '../../util/round.ts'
 import { OfpRefusedError } from './read.ts'
-import { FIRST_ID_ORDER } from '../landed.ts'
+import { FIRST_ID_ORDER } from '../../ofp/elements.ts'
 
 // What a repair found, for the report: its kind's key in the report's table, the
 // elements it names (by their place in the file as read), the OFP list whose noun

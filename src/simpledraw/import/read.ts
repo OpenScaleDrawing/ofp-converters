@@ -5,7 +5,7 @@
 
 import { NotJsonError, clone, isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
 import { READ_AS_VERSION } from '../../ofp/defaults.ts'
-import type { ElementsById } from '../landed.ts'
+import type { ElementsById } from '../../ofp/elements.ts'
 import { readFileResidue, type FileResidue, type IgnoredEntry, type IgnoredPart } from '../file-residue.ts'
 import { GUARDED_KEYS, entryKey, guardFingerprint } from '../sections/envelope.ts'
 import { MAX_DEPTH, MAX_ELEMENTS, TOO_DEEP, elementCount, overlargePolygon, tooDeep, tooLarge, tooManyPoints } from '../limits.ts'

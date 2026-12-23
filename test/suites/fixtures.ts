@@ -137,7 +137,7 @@ export default function suite (s: SuiteContext): Case[] {
           c.count(1)
         }
         const r = importOfp({ openfloorplan: '0.0.1', walls: [{ id: 'l-AbsentWall', start: [0, 0], end: [4, 0], leftWidth: 0.1, rightWidth: 0.1 }] })
-        const absent = (pointer: string): string[] => againstOracle({ values: { 'l-AbsentWall': { [pointer]: { absent: true } } } }, r, [])
+        const absent = (pointer: string): string[] => againstOracle({ values: { 'l-AbsentWall': { [pointer]: { absent: true } } } }, r)
         check(absent('/primaryLengthOffset').length === 0, `an import with no such property: ${JSON.stringify(absent('/primaryLengthOffset'))}`)
         check(absent('/lineType').length === 1, 'an import oracle\'s absent form held for a property that is there')
         c.count(2)
@@ -159,7 +159,7 @@ export default function suite (s: SuiteContext): Case[] {
           ['a value stated', { values: { 'l-AbsentWall': { '/type': 'line' } } }, r, false, true]
         ]
         for (const [what, oracle, result, noValues, ok] of empty) {
-          const problems = againstOracle(oracle, result, [], noValues)
+          const problems = againstOracle(oracle, result, noValues)
           check((problems.length === 0) === ok, `${what}: ${JSON.stringify(problems)}`)
           c.count(1)
         }

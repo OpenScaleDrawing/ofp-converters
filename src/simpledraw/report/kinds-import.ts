@@ -181,9 +181,9 @@ export const IMPORT_KINDS: readonly ImportKind[] = [
   // own fault, never the file's. No test fixture may produce it.
   file('converter-problem', L, 'The converter found a problem it should have repaired: {detail}'),
   element('still-invalid', L, '{noun} dropped: still invalid after repair ({detail})', '{noun} dropped: still invalid after repair ({detail})'),
-  // While the converter is built kind by kind: OFP elements of a kind it does not
-  // convert yet, listed rather than dropped silently.
-  element('not-converted', L, 'element of a kind this version of the converter does not convert yet', 'elements of a kind this version of the converter does not convert yet'),
+  // The guard (import/unconverted.ts): an OFP element no rule takes, listed rather
+  // than dropped silently. No test fixture may produce it.
+  element('not-converted', L, 'element this converter cannot convert', 'elements this converter cannot convert'),
 
   // ---- Changed to fit SimpleDraw: the file, then element kinds by topic --------------------
   file('canvas-not-a-box', C, 'Canvas taken from the box around the file\'s {view} view, which is not a rectangle on the axes'),

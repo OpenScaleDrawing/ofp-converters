@@ -1,18 +1,47 @@
 // The kind classifier: which kinds an element of a SimpleDraw file, or of an OFP
-// file, belongs to. The build converts kinds in steps (test/kind-steps.json), so
-// the test registry and the build's own list of converted kinds both read this one
-// classifier and cannot disagree about a file's kinds.
+// file, belongs to. The converter, the test registry and the partial export all read
+// this one classifier and its lists of the kinds converted, so they cannot disagree
+// about a file's kinds.
 //
 // An element can belong to more than one kind: a wall that shows a dimension is
 // both a wall and a wall with a dimension. A kind this classifier does not know is
-// returned as `unknown:<detail>`, which no step lists, so anything reading the step
-// table fails on it rather than guessing.
+// returned as `unknown:<detail>`, which no list of converted kinds holds, so anything
+// reading them fails on it rather than guessing.
 
 import { isTruthy } from '../util/json.ts'
 import { POINT_SHARING } from './constants.ts'
 
 export type Json = null | boolean | number | string | Json[] | { [k: string]: Json }
 type Obj = { [k: string]: Json }
+
+// Every kind the converter converts, each side: every kind the classifiers below
+// return but `unknown:…`. test/kind-steps.json lists the same kinds, by the build step
+// that converted each.
+export const SIMPLEDRAW_KINDS: ReadonlySet<string> = new Set([
+  'point', 'wall', 'text', 'opening-on-zero-length-wall', 'door', 'window', 'item', 'text-attached', 'text-reference',
+  'staircase', 'wall-dimension', 'line', 'line-dimension', 'opening-on-line', 'curve', 'shape', 'compass', 'scale-bar',
+  'electrical', 'image', 'legacy-ellipse', 'wall-intervals', 'line-intervals', 'item-measurements'
+])
+export const OFP_KINDS: ReadonlySet<string> = new Set([
+  'view', 'level', 'wall', 'opening', 'label', 'item', 'worktop', 'label-attached', 'stair', 'dimension-of',
+  'dimension-free', 'separator', 'room', 'floor-opening', 'shape-polyline', 'shape-curve', 'shape-polygon',
+  'shape-ellipse', 'area', 'compass', 'scale-bar', 'image'
+])
+
+// Whether the export converts an element of these kinds: it has a kind of its own,
+// and every one is converted.
+export const convertsAll = (kinds: readonly string[]): boolean => kinds.length > 0 && kinds.every(k => SIMPLEDRAW_KINDS.has(k))
+
+// A line or line item of a type SimpleDraw does not know is kept whole and listed.
+const KEPT_WHOLE = /^unknown:(lineType|lineItem)-/
+
+// The kinds of a SimpleDraw file the export has neither a rule for nor keeps whole,
+// each once, in the order first met. The export refuses a file holding one.
+export function unconvertedSimpleDrawKinds (file: unknown): string[] {
+  const out = new Set<string>()
+  for (const el of simpledrawKinds(file)) for (const k of el.kinds) if (!SIMPLEDRAW_KINDS.has(k) && !KEPT_WHOLE.test(k)) out.add(k)
+  return [...out]
+}
 
 export interface ClassifiedElement {
   list: string

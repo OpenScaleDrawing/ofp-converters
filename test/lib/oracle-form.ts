@@ -42,9 +42,8 @@ export const isAbsent = (v: Json): boolean => isJsonObject(v) && v.absent === tr
 // oracle needs.
 export const MOST_TOLERANCE = 0.01
 
-// `imported` is the SimpleDraw file, where the import made one; `whole`, that the build
-// converts every kind the fixture holds, so that every element must be stated.
-export function oracleFormProblems (oracle: object, noValues: boolean, imported?: JsonObject, whole = true): string[] {
+// `imported` is the SimpleDraw file, where the import made one.
+export function oracleFormProblems (oracle: object, noValues: boolean, imported?: JsonObject): string[] {
   const o = oracle as JsonObject
   const out = Object.keys(o).filter(k => !KEYS.has(k)).map(k => `the oracle has a key "${k}" nothing reads`)
   if (o.refused !== undefined) return out
@@ -58,7 +57,7 @@ export function oracleFormProblems (oracle: object, noValues: boolean, imported?
   // Every element the import made is one it can be wrong about; its points go with the
   // lines that use them.
   const stated = new Set(values.map(([id]) => id))
-  const made = imported !== undefined && whole && isJsonObject(imported.data) ? Object.entries(imported.data).flatMap(([list, els]) => (list === 'points' || !Array.isArray(els) ? [] : els)) : []
+  const made = imported !== undefined && isJsonObject(imported.data) ? Object.entries(imported.data).flatMap(([list, els]) => (list === 'points' || !Array.isArray(els) ? [] : els)) : []
   const unstated = made.filter(e => isJsonObject(e) && !stated.has(String(e.id))).map(e => String((e as JsonObject).id))
   if (values.length > 0 && unstated.length > 0) out.push(`the oracle says nothing of ${unstated.length} of the ${made.length} elements the import made (${unstated.slice(0, 3).join(', ')})`)
   if (values.length === 0) out.push('the oracle states no values, so it would hold for any import')

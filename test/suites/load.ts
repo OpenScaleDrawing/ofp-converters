@@ -6,7 +6,6 @@
 
 import { check, fail, type Case, type SuiteContext } from '../lib/case.ts'
 import { exporting, samplePaths } from '../lib/convert.ts'
-import { LANDED_OFP, LANDED_SIMPLEDRAW } from '../../src/simpledraw/landed.ts'
 import { lineTracks } from '../../src/simpledraw/kinds.ts'
 import { showsLength } from '../../src/simpledraw/sections/dimensions.ts'
 import { LoadRefusedError, loadSimpleDraw, loadView, type LoadView } from '../../src/simpledraw/load.ts'
@@ -211,19 +210,6 @@ export default function suite (s: SuiteContext): Case[] {
         for (const t of d.texts) if (t.id !== 't-1') delete t.attachment
         d.curves[0].points = ['p-2', 'p-4']
         same('the target', lv.target, want)
-      }
-    },
-    {
-      id: 'landed/agrees-with-kind-steps',
-      run (c) {
-        const steps = c.readJson('test/kind-steps.json') as Record<string, Record<string, number>>
-        const step = (c.readJson('test/build-step.json') as { step: number }).step
-        for (const [side, landed] of [['simpledraw', LANDED_SIMPLEDRAW], ['ofp', LANDED_OFP]] as const) {
-          if (!isJsonObject(steps[side])) fail(`test/kind-steps.json has no ${side} table`)
-          const due = Object.entries(steps[side]).filter(([, n]) => n <= step).map(([k]) => k).sort()
-          check(show(due) === show([...landed].sort()), `${side}: the step table converts ${show(due)} by step ${step}, the build ${show([...landed].sort())}`)
-          c.count(due.length)
-        }
       }
     }
   ]

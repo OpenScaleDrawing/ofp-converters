@@ -18,7 +18,6 @@ import { loadBuildStep, loadRegistry } from '../lib/registry.ts'
 import { keyed } from './arrange.ts'
 import { simpledraw } from '../../src/index.ts'
 import { samePath, writeFiles, type Fault, type NameHook } from '../../src/cli/outputs.ts'
-import { unlandedSimpleDrawKinds } from '../../src/simpledraw/landed.ts'
 import { canonicalJson } from '../../src/util/jcs.ts'
 import type { JsonObject } from '../../src/util/json.ts'
 
@@ -121,31 +120,18 @@ export default function suite (s: SuiteContext): Case[] {
     {
       // WE7, OFP to SimpleDraw with the oracle's report, then the drawing written
       // to OFP and back: what comes back is the drawing, and that import reports
-      // nothing, since the export's file holds only what SimpleDraw holds. Until
-      // the build converts every kind the drawing holds (WE7's item with no
-      // SimpleDraw type comes back as a shape), the way back is refused, naming
-      // only kinds the build has yet to reach, with a report and no output.
+      // nothing, since the export's file holds only what SimpleDraw holds.
       id: 'cli/round-trip/we7',
       async run (c) {
         const input = c.readFixture(`${WE7}/input.ofp.json`)
         const want = oracleReport(c, WE7)
-        const kindSteps = (c.readJson('test/kind-steps.json') as { simpledraw: Record<string, number> }).simpledraw
         await inTemp(dir => {
           fs.writeFileSync(path.join(dir, 'we7.ofp.json'), input)
           const imp = cli(dir, 'we7.ofp.json')
           check(imp.status === 0, `WE7 to SimpleDraw: ${show(imp)}`)
           check(reportBody(read(dir, 'we7.loss-report.txt')) === want, 'WE7\'s report differs from its oracle\'s')
           const drawing = JSON.parse(read(dir, 'we7.json')) as JsonObject
-          const later = unlandedSimpleDrawKinds(drawing)
           const exp = cli(dir, 'we7.json', '--out', 'again.ofp.json')
-          if (later.length > 0) {
-            const early = later.filter(k => !(kindSteps[k] > s.buildStep))
-            check(early.length === 0, `the way back is refused for kinds due by now: ${early.join(', ')}`)
-            check(exp.status === 1 && exp.stderr.includes(`not yet converted: ${later.join(', ')}`), `WE7's drawing to OFP, holding ${later.join(', ')}: ${show(exp)}`)
-            check(!fs.existsSync(path.join(dir, 'again.ofp.json')) && section(read(dir, 'again.ofp.loss-report.txt'), 'Refused').length === 1, 'the refused way back wrote an output, or no report')
-            c.count(1)
-            return
-          }
           check(exp.status === 0, `WE7's drawing to OFP: ${show(exp)}`)
           const back = cli(dir, 'again.ofp.json')
           check(back.status === 0, `back to SimpleDraw: ${show(back)}`)

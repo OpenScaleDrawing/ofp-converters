@@ -4122,9 +4122,6 @@
     "from": 1,
     "min": 75
   },
-  "landed/agrees-with-kind-steps": {
-    "from": 4
-  },
   "limits/polygon-points": {
     "from": 15
   },

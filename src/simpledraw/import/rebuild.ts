@@ -42,7 +42,8 @@ import {
 import {
   DEFAULT_CANVAS, GUARDED_KEYS, canvasSource, entryKey, outsideHeaderDomain, rebuildHeader, type Canvas
 } from '../sections/envelope.ts'
-import { FIRST_ID_ORDER, elementsById, landedOfpElements, unlandedOfpElements, type ElementsById } from '../landed.ts'
+import { FIRST_ID_ORDER, elementsById, type ElementsById } from '../../ofp/elements.ts'
+import { convertedOfpElements, unconvertedOfpElements } from './unconverted.ts'
 import { disagreeing, drawnOf, outlinesOverFills, overlappingPairs, ofpDrawnFirst, placesOf, type DrawnSource, type Ranked } from '../stacking.ts'
 import { carriesElementResidue, type IgnoredEntry } from '../file-residue.ts'
 import { notCarried, type NotCarried } from './not-carried.ts'
@@ -99,7 +100,7 @@ export interface RebuildNotes {
   // Doors, windows and other line items kept whole on a line rebuilt from what another tool
   // wrote, whose points they hang on: they may now lie elsewhere along it. SimpleDraw's ids.
   keptOnChanged: string[]
-  // OFP elements of kinds this build does not convert yet.
+  // OFP elements no rule of the converter takes (`unconverted.ts`).
   notConverted: { list: string, index: number, id: string | undefined, kind: string }[]
   // Labels whose rotation is too large to reduce to one turn, read as 0.
   rotationsTooLarge: { list: string, index: number, id: string }[]
@@ -627,7 +628,7 @@ function sourcesOf (read: ReadOfp, names: Names | undefined, ctx: ItemContext): 
   // In OFP's list order, never the order of the file's keys, which JSON gives no
   // meaning: the arrays are rebuilt in this order.
   const rank = (list: string): number => FIRST_ID_ORDER.indexOf(list)
-  const refs = landedOfpElements(read.doc).sort((a, b) => rank(a.list) - rank(b.list) || a.index - b.index)
+  const refs = convertedOfpElements(read.doc).sort((a, b) => rank(a.list) - rank(b.list) || a.index - b.index)
   const seen = refs.map(ref => {
     const el = (read.doc[ref.list] as JsonObject[])[ref.index]
     const asRead = (read.asRead[ref.list] as JsonObject[])[read.origin?.get(ref.list)?.[ref.index] ?? ref.index]
@@ -1298,7 +1299,7 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
   }
 
   // Worktops, once every item is rebuilt: each that is a run of kitchen units gives
-  // them its colour; the others are not converted yet.
+  // them its colour; the others are listed as not matching one.
   const worktops = sources.filter(s => s.list === 'worktops')
   const runs = worktopRuns(worktops.map(s => s.el), units)
   const worktopsUnmatched: Source[] = []
@@ -1879,7 +1880,7 @@ export function rebuild (read: ReadOfp, options: RebuildOptions = {}): { file: J
   const data = file.data as JsonObject
 
   const rebuilt = rebuildElements(read, file, undefined, { ...options, arranged, unplaced })
-  notes.notConverted = unlandedOfpElements(read.doc)
+  notes.notConverted = unconvertedOfpElements(read.doc)
   if (canvas.clamped) {
     for (const b of beyond(arranged.drawn, canvas.width, canvas.height, canvas.move)) {
       const index = read.origin?.get(b.list)?.[b.index] ?? b.index

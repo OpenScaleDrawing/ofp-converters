@@ -91,7 +91,7 @@ const arr = (file: JsonObject, list: string): JsonObject[] => {
 
 // `include` says whether an element (by its array and the element as loaded) is
 // one to convert; the whole-file export converts every element, the partial and the
-// best-effort exports only those of landed kinds. Under `bestEffort` a wall's joins
+// best-effort exports only those of converted kinds. Under `bestEffort` a wall's joins
 // to walls not converted are not written, and where that changes how its end is
 // drawn, or a face it measures, the wall or the dimension is listed. `pictures` are the
 // pictures that go in the package, by their ids.

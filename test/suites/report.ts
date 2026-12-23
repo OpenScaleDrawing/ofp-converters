@@ -289,7 +289,7 @@ export default function suite (s: SuiteContext): Case[] {
             .map(([list, id, index]) => ({ list: list as string, index: index as number, id: id as string, kind: 'x' }))
         }
         sameText('OFP ids in list order', importText(notes, doc).split('\n').slice(6, 13).join('\n'),
-          '  6 elements of a kind this version of the converter does not convert yet\n      w-b\n      w-a\n      o-1\n      s-1\n      i-1\n      k-1')
+          '  6 elements this converter cannot convert\n      w-b\n      w-a\n      o-1\n      s-1\n      i-1\n      k-1')
         // The same file with its keys in another order gives the same report.
         const reordered = ofpFile({ walls: doc.walls, stairs: doc.stairs, items: doc.items, openings: doc.openings, worktops: doc.worktops })
         sameText('OFP ids whatever the key order', importText(notes, reordered), importText(notes, doc))
@@ -511,7 +511,7 @@ export default function suite (s: SuiteContext): Case[] {
           '  1 text attachment to something that is not an item, dropped as SimpleDraw drops it on load',
           '      t-1',
           '  3 entries in the file\'s SimpleDraw extension ignored, because SimpleDraw could not use them',
-          '  1 element of a kind this version of the converter does not convert yet',
+          '  1 element this converter cannot convert',
           '      w-1',
           '',
           'Changed to fit SimpleDraw',
@@ -756,13 +756,13 @@ export default function suite (s: SuiteContext): Case[] {
       }
       // A duplicate id is two elements: listed twice.
       const dup = ofpFile({ walls: [{ id: 'w-1' }, { id: 'w-1' }] })
-      check(show(idsOf(importText({ ...quietNotes(), notConverted: notConverted(['walls', 0, 'w-1'], ['walls', 1, 'w-1']) }, dup), 'elements of a kind')) === show(['w-1', 'w-1']),
+      check(show(idsOf(importText({ ...quietNotes(), notConverted: notConverted(['walls', 0, 'w-1'], ['walls', 1, 'w-1']) }, dup), 'elements this converter cannot convert')) === show(['w-1', 'w-1']),
         'a duplicate id was listed once')
       // An empty id is no usable id; an id written like a list place is still an id,
       // and each is placed where its element is.
       const odd = ofpFile({ walls: [{ start: [0, 0] }, { id: '' }, { id: 'w' }, { id: 'w' }, { id: 'walls[0]' }] })
       const oddText = importText({ ...quietNotes(), notConverted: notConverted(['walls', 4, 'walls[0]'], ['walls', 3, 'w'], ['walls', 2, 'w'], ['walls', 1, ''], ['walls', 0, undefined]) }, odd)
-      check(show(idsOf(oddText, 'elements of a kind')) === show(['walls[0]', 'walls[1]', 'w', 'w', 'walls[0]']), `odd ids: ${show(idsOf(oddText, 'elements of a kind'))}`)
+      check(show(idsOf(oddText, 'elements this converter cannot convert')) === show(['walls[0]', 'walls[1]', 'w', 'w', 'walls[0]']), `odd ids: ${show(idsOf(oddText, 'elements this converter cannot convert'))}`)
       // An id looked up by itself is placed by its first element, in OFP's list
       // order; an id no list holds keeps the order it was met in, before the rest.
       const carriers = ofpFile({ stairs: [{ id: 'dup' }], walls: [{ id: 'dup' }, { id: 'w-1' }] })
