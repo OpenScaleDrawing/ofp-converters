@@ -1155,7 +1155,8 @@ longest line `L` (UTF-16 code units, at least 1): `fontSize × (42 / 23.58398437
 whose drawn size, by the same floating-point expression, is exactly the label's
 size, so a text another tool retypes keeps its drawn size. A rotation comes back
 reduced to one turn in degrees, which is exact, as an angle in (−π, π]; one larger
-than `MAX_ROTATION` is read as 0 and reported. A text whose `fontSize` is 0 or less,
+than `MAX_ROTATION` is read as 0 and reported, as an item's, an image's or an
+ellipse's is. A text whose `fontSize` is 0 or less,
 which the app loads, has no label: it is kept whole in the file residue's
 `elements`, and listed as kept but not shown by other tools.
 

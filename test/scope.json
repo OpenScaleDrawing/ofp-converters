@@ -2966,7 +2966,7 @@
   },
   "import/nothing-silent-finds-among-others": {
     "from": 22,
-    "min": 7
+    "min": 13
   },
   "import/ofp-example-01/compare": {
     "from": 13,
@@ -6831,6 +6831,10 @@
   },
   "util/sha256-node-parity": {
     "from": 15
+  },
+  "values/rotation-too-large-listed": {
+    "from": 22,
+    "min": 6
   },
   "values/rounded-to-no-length": {
     "from": 22,

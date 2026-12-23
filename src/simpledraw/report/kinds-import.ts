@@ -217,7 +217,7 @@ export const IMPORT_KINDS: readonly ImportKind[] = [
   element('opening-height-clamped', C, 'opening with its head above 2.4 m or less than 0.1 m tall, drawn within those limits', 'openings with their heads above 2.4 m or less than 0.1 m tall, drawn within those limits'),
   element('open-angle-capped', C, 'door open wider than 180°, drawn open at 180°', 'doors open wider than 180°, drawn open at 180°'),
   element('door-kind', C, 'door of a kind SimpleDraw does not have, drawn as the nearest kind it has', 'doors of a kind SimpleDraw does not have, drawn as the nearest kind it has'),
-  element('rotation-too-large', C, 'label with a rotation too large to use, drawn unrotated', 'labels with rotations too large to use, drawn unrotated'),
+  element('rotation-too-large', C, '{noun} with a rotation too large to use, drawn unrotated', '{noun} with rotations too large to use, drawn unrotated'),
   element('label-stair-ambiguous', C, 'label on a staircase several staircases could be, attached to the one with the smallest id', 'labels on a staircase several staircases could be, attached to the one with the smallest id'),
   element('item-no-type', C, 'item with no SimpleDraw type, drawn as a labelled outline', 'items with no SimpleDraw type, drawn as labelled outlines'),
   element('unit-on-floor', C, 'kitchen unit with an elevation, drawn standing on the floor', 'kitchen units with an elevation, drawn standing on the floor'),

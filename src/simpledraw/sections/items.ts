@@ -14,7 +14,7 @@ import { colourKey, ofpColour } from '../colour.ts'
 import { isLoadableColour, isLoadableHeight } from '../load.ts'
 import { ITEM_DEFAULT_TOLERANCE, LENGTH_EPSILON, WORKTOP_SLAB } from '../constants.ts'
 import { electricalSymbol } from './electrical.ts'
-import { angleOf } from './text.ts'
+import { angleOf, rotationTooLarge } from './text.ts'
 
 const isNumber = (v: Json | undefined): v is number => typeof v === 'number' && Number.isFinite(v)
 const str = (v: Json | undefined): string | undefined => (typeof v === 'string' ? v : undefined)
@@ -458,7 +458,8 @@ export function rebuildItem (o: JsonObject, id: string, type: { itemType: string
   const t = type.itemType
   const along = ALONG_WALL.has(t)
   const [x, y] = o.position as [number, number]
-  const rotation = isNumber(o.rotation) ? o.rotation : 0
+  // One too large to use is read as 0, as a label's is.
+  const rotation = isNumber(o.rotation) && !rotationTooLarge(o.rotation) ? o.rotation : 0
   const it: JsonObject = {
     id,
     type: 'item',

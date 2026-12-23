@@ -7,6 +7,7 @@
 
 import { isJsonObject, type Json, type JsonObject } from '../../src/util/json.ts'
 import { ELEMENT_DEFS, validateAt } from '../../src/ofp/checks.ts'
+import { printable } from '../../src/simpledraw/report/format.ts'
 
 type Vec = readonly [number, number]
 
@@ -192,6 +193,7 @@ const ONE_RISER = /with a flight of one riser/
 const UNKNOWN_SEGMENT = /with a segment of a type OFP 0\.0\.1 does not define, the segment dropped$/
 const INVALID_SEGMENT = /with an invalid segment, the segment dropped$/
 const AS_LINE = /^\d+ dimensions? written as (a line|lines) with (its|their) length shown$/
+const UNROTATED = /^\d+ [a-z ]+ with (a rotation|rotations) too large to use, drawn unrotated$/
 // How far the middle of a rounded corner lies from the nearer side, over its radius.
 const ROUND = 1 - Math.SQRT1_2
 const radiusOf = (b: Box): number => (isJsonObject(b.el.itemAttributes) ? num(b.el.itemAttributes.cornerRadius, 0) : 0)
@@ -211,16 +213,26 @@ export function missingGeometry (given: JsonObject, file: JsonObject, reportText
 
 function missingAsPlaced (input: JsonObject, built: Built, reportText: string): Map<string, string> {
   const report = reportLines(reportText)
-  const under = (re: RegExp): Set<string> => new Set(report.filter(l => re.test(l.text)).flatMap(l => l.ids))
+  // The ids listed under the lines `re` matches, each as the input holds it: the report
+  // prints an id as its text shows it, control characters escaped.
+  const under = (re: RegExp): { has: (id: Json | undefined) => boolean } => {
+    const ids = new Set(report.filter(l => re.test(l.text)).flatMap(l => l.ids))
+    return { has: id => typeof id === 'string' && ids.has(printable(id)) }
+  }
   // A join moves one wall's end or both, and the report lists one of the two.
-  const joined = under(MOVES_ENDS)
-  const listed = new Set(joined)
-  for (const w of objects(input.walls)) for (const c of objects(w.connections)) if (listed.has(w.id as string) || listed.has(c.to as string)) { joined.add(w.id as string); joined.add(c.to as string) }
+  const listed = under(MOVES_ENDS)
+  const joined = new Set<Json | undefined>()
+  for (const w of objects(input.walls)) {
+    if (listed.has(w.id)) joined.add(w.id)
+    for (const c of objects(w.connections)) if (listed.has(w.id) || listed.has(c.to)) { joined.add(w.id); joined.add(c.to) }
+  }
   const slack = (wall: Json | undefined): number => (typeof wall === 'string' && joined.has(wall) ? JOIN : NEAR)
   const oneRiser = under(ONE_RISER)
   const unknownSegment = under(UNKNOWN_SEGMENT)
   const invalidSegment = under(INVALID_SEGMENT)
   const asLine = under(AS_LINE)
+  // What the report says is drawn unrotated is looked for so.
+  const unrotated = under(UNROTATED)
   // How many dimensions of each element were found on lines of their own.
   const ownLines = new Map<Json | undefined, number>()
   const missing = new Map<string, string>()
@@ -282,13 +294,16 @@ function missingAsPlaced (input: JsonObject, built: Built, reportText: string): 
   // rounded corner strays from its two sides by up to (1 - √½) of its radius.
   const ringDrawn = (ring: Vec[], style: JsonObject): string | undefined => {
     // A shape's outline is drawn inside its box, so the box is the ring moved out by half
-    // the line's width, which moves a corner further the sharper it is.
+    // the line's width, which moves a corner further the sharper it is: by its width over
+    // the sine of half the corner, which for a sliver may be many times the shape's
+    // width. Never further than the ring's own size.
     const sharpest = Math.min(...ring.map((p, i) => {
       const a = sub(ring[(i + ring.length - 1) % ring.length], p)
       const b = sub(ring[(i + 1) % ring.length], p)
       return Math.abs(Math.atan2(cross(a, b), a[0] * b[0] + a[1] * b[1]))
     }))
-    const edge = 0.02 + strokeWidth(style) / Math.max(Math.sin(sharpest / 2), 0.1)
+    const size = dist(...[[Math.min(...ring.map(p => p[0])), Math.min(...ring.map(p => p[1]))], [Math.max(...ring.map(p => p[0])), Math.max(...ring.map(p => p[1]))]] as [Vec, Vec])
+    const edge = 0.02 + strokeWidth(style) / Math.max(Math.sin(sharpest / 2), strokeWidth(style) / Math.max(size, 1), 1e-12)
     const centre = boxOf(ring)
     const shape = claim(built.boxes, b => /^(oblong|trapezoid|grid)$/.test(String(b.el.itemType)) && dist(boxOf(corners(b)), centre) <= NEAR + edge && ring.every(p => toRing(p, corners(b)) <= edge + ROUND * radiusOf(b)) && corners(b).every(p => toRing(p, ring) <= edge + radiusOf(b)))
     if (shape !== undefined) return undefined
@@ -340,15 +355,15 @@ function missingAsPlaced (input: JsonObject, built: Built, reportText: string): 
     },
     items: el => {
       const p = itemPlace(el)
-      return p !== undefined && drawnBox(p.at, num(el.width, NaN), num(el.depth, NaN), p.turn) ? undefined : 'an item of its size at its place'
+      return p !== undefined && drawnBox(p.at, num(el.width, NaN), num(el.depth, NaN), unrotated.has(el.id) && !Number.isNaN(p.turn) ? 0 : p.turn) ? undefined : 'an item of its size at its place'
     },
     stairs: el => {
       const parts = built.boxes.filter(b => b.el.itemType === 'staircase')
       // A segment of no known type is walked over as if it were not there, once said.
       const flights = objects(el.segments)
-        .filter(g => !unknownSegment.has(el.id as string) || ['flight', 'landing', 'winder'].includes(String(g.type)))
-        .filter(g => !invalidSegment.has(el.id as string) || validateAt('/$defs/stairSegment', g).length === 0)
-      const cover = stairCover({ ...el, segments: flights }).filter((_, i) => !(oneRiser.has(el.id as string) && flights[i].type === 'flight' && flights[i].risers === 1))
+        .filter(g => !unknownSegment.has(el.id) || ['flight', 'landing', 'winder'].includes(String(g.type)))
+        .filter(g => !invalidSegment.has(el.id) || validateAt('/$defs/stairSegment', g).length === 0)
+      const cover = stairCover({ ...el, segments: flights }).filter((_, i) => !(oneRiser.has(el.id) && flights[i].type === 'flight' && flights[i].risers === 1))
       // The corners of a segment, drawn a little in from its own, and its middle.
       const open = cover.filter(s => (s.turn === 0 || s.turn === 90) && ![s.middle, ...s.corners.map(c => mid(mid(c, s.middle), c))].every(p => parts.some(b => inBox(p, b))))
       const partial = cover.filter(s => s.turn !== 0 && s.turn !== 90 && !parts.some(b => inBox(s.middle, b)))
@@ -389,7 +404,7 @@ function missingAsPlaced (input: JsonObject, built: Built, reportText: string): 
       // One the report says is written as a line of its own: a line showing a length
       // between its derived ends, or else along a face of the element, each end within
       // the element's thickness of its own.
-      if (asLine.has(el.id as string)) {
+      if (asLine.has(el.id)) {
         const reach = slack(id) + 2 * Math.max(num(w.el.leftWidth, 0), num(w.el.rightWidth, 0))
         const along = (l: Line): boolean => (isPoint(d.from) && isPoint(d.to) ? same(l, d.from as unknown as Vec, d.to as unknown as Vec) : same(l, w.start, w.end, reach)) &&
           Math.abs(cross(sub(l.end, l.start), sub(w.end, w.start))) <= NEAR * dist(l.start, l.end) * dist(w.start, w.end)
@@ -401,7 +416,7 @@ function missingAsPlaced (input: JsonObject, built: Built, reportText: string): 
       const onIt = objects(input.dimensions).filter(d => isJsonObject(d.of) && d.of.element === id).length - (ownLines.get(id) ?? 0)
       return built.lines.filter(l => same(l, w.start, w.end, slack(id))).reduce((n, l) => n + shown(l.el), 0) >= onIt ? undefined : 'its length shown on what it measures'
     },
-    images: el => (drawnBox(el.position as unknown as Vec, num(el.width, NaN), num(el.height, NaN), num(el.rotation, 0), /^image$/) ? undefined : 'an image of its size at its place'),
+    images: el => (drawnBox(el.position as unknown as Vec, num(el.width, NaN), num(el.height, NaN), unrotated.has(el.id) ? 0 : num(el.rotation, 0), /^image$/) ? undefined : 'an image of its size at its place'),
     compasses: el => (claim(built.boxes, b => b.el.itemType === 'compassRose' && dist(b.at, el.position as unknown as Vec) <= NEAR && Math.abs(b.l - num(el.size, NaN)) <= NEAR) ? undefined : 'a compass of its size at its place'),
     scaleBars: el => (claim(built.boxes, b => b.el.itemType === 'scale' && dist(b.at, el.position as unknown as Vec) <= NEAR && Math.abs(b.w - num(el.length, NaN)) <= NEAR) ? undefined : 'a scale bar of its length at its place')
   }

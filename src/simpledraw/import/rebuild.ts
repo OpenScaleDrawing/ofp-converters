@@ -1499,7 +1499,9 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
   const changed = [...found.partsGone, ...sources.filter(s => (s.residue !== undefined && !s.matched && !s.onlyFp) || (s.list === 'items' && retyped(s.el))).map(s => s.id)]
   const unapplied = sources.filter(s => offTrack.has(s) && usable(s) && s.residue !== undefined && !s.onlyFp)
     .map(s => ({ carrier: s.id, reason: 'a dimension on a track an earlier dimension sets, written as a line' }))
-  const rotationsTooLarge = sources.filter(s => s.list === 'labels' && rotationTooLarge(s.el.rotation)).map(s => ({ list: s.list, index: s.index, id: s.id }))
+  // Every element drawn turned by its rotation: a label, an item, an image, an ellipse.
+  const turned = (s: Source): boolean => ['labels', 'items', 'images'].includes(s.list) || (s.list === 'shapes' && s.el.kind === 'ellipse')
+  const rotationsTooLarge = sources.filter(s => turned(s) && rotationTooLarge(s.el.rotation)).map(s => ({ list: s.list, index: s.index, id: s.id }))
   return { elements, owners, carriers, changed, rotationsTooLarge, treadsClamped, madeFrom, worktopsUnmatched, namesSetAside: setAside, lines, unapplied, ownPoints, discarded, asDrawn }
 }
 

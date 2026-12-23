@@ -425,7 +425,7 @@ function found (notes: RebuildNotes, asRead: JsonObject): Found[] {
   for (const p of notes.problems) add({ key: 'converter-problem', ids: [], detail: p })
   for (const l of notes.lines) add({ key: l.key, ids: [ofpRef(l.list, l.index, l.id)], ...(Object.hasOwn(NOUN_LINES, l.key) ? { list: l.list } : {}), ...(l.detail !== undefined ? { detail: l.detail } : {}), ...(l.count !== undefined ? { count: l.count } : {}) })
   for (const n of notes.notConverted) add({ key: 'not-converted', ids: [ofpRef(n.list, n.index, n.id)] })
-  for (const n of notes.rotationsTooLarge) add({ key: 'rotation-too-large', ids: [ofpRef(n.list, n.index, n.id)] })
+  for (const n of notes.rotationsTooLarge) add({ key: 'rotation-too-large', ids: [ofpRef(n.list, n.index, n.id)], list: n.list })
   for (const n of notes.treadsClamped) add({ key: 'stair-treads-clamped', ids: [ofpRef(n.list, n.index, n.id)] })
   for (const n of notes.order) add({ key: 'order', ids: [ofpRef(n.list, n.index, n.id)] })
 

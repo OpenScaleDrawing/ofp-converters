@@ -280,6 +280,38 @@ export default function suite (s: SuiteContext): Case[] {
         check(near(['op']) === 'openings oq', `the door on the wall not joined, not there: found "${near(['op'])}"`)
         c.count(2)
 
+        // A wall named by the report with its id escaped, as the report prints a character
+        // that cannot be shown: the join that moved its end and the other wall's is read.
+        const escaped = imported({
+          openfloorplan: '0.0.1',
+          walls: [
+            { id: '\ud800', start: [0, 0], end: [4, 0], leftWidth: 0, rightWidth: 0.15, connections: [{ at: 'end', to: 'wall-b', toEnd: 'start' }] },
+            { id: 'wall-b', start: [4, -0.15], end: [4, 3], leftWidth: 0, rightWidth: 0.15 }
+          ]
+        })
+        check(/corner joined by moving its ends\n {6}\\ud800\n/.test(escaped.reportText), `the join is not named by the escaped id: ${escaped.reportText}`)
+        check(escaped.silent() === '', `a join named by an escaped id: found "${escaped.silent()}"`)
+        // wall-b is the line that runs up the page.
+        const bGone = escaped.silent(d => { const x = (id: Json | undefined): Json | undefined => d.points.find(p => p.id === id)?.x; d.lines = d.lines.filter(l => x(l.start) !== x(l.end)) })
+        check(bGone === 'walls wall-b', `the other wall of that join, not there: found "${bGone}"`)
+        c.count(2)
+
+        // An item the report says is drawn unrotated, its rotation too large to use, is
+        // looked for unrotated, and found missing turned.
+        const spun = imported({ openfloorplan: '0.0.1', items: [{ id: 'i', type: 'bed', position: [2, 2], width: 1, depth: 2, rotation: 1e20 }] })
+        check(spun.silent() === '', `an item drawn unrotated: found "${spun.silent()}"`)
+        const turnedAfter = spun.silent(d => { d.items[0].angle = Math.PI / 2 })
+        check(turnedAfter === 'items i', `an item said to be drawn unrotated, turned: found "${turnedAfter}"`)
+        c.count(2)
+
+        // A sliver of a polygon, drawn as a trapezoid whose box its line's width moves out
+        // far past its sharpest corner, is found; and found missing when not there.
+        const sliver = imported({ openfloorplan: '0.0.1', shapes: [{ id: 's', kind: 'polygon', outer: [[-11.5, 6.5], [11.5, 6.5], [11.5, -6.5], [-11500000, -6.5]], style: { width: 0.06 } }] })
+        check(sliver.silent() === '', `a sliver drawn as a trapezoid: found "${sliver.silent()}"`)
+        const sliverGone = sliver.silent(d => { d.items = [] })
+        check(sliverGone === 'shapes s', `the sliver, not there: found "${sliverGone}"`)
+        c.count(2)
+
         // A level whose only element is a staircase, drawn beside the other, is placed by
         // it: the staircase is found where its level is drawn, and found missing in part
         // or whole.

@@ -89,6 +89,37 @@ export default function suite (): Case[] {
       }
     },
     {
+      // Every element drawn turned by its rotation is read as a label is: past
+      // MAX_ROTATION, drawn as with no rotation, and listed, each under its own noun.
+      // At it, turned and not listed.
+      id: 'values/rotation-too-large-listed',
+      run (c) {
+        const turnable: [string, string, JsonObject][] = [
+          ['items', 'item', { type: 'bed', position: [2, 2], width: 1, depth: 2 }],
+          ['items', 'item', { type: 'bath', position: [2, 2], width: 0.7, depth: 1.7 }],
+          ['items', 'item', { type: 'other', position: [2, 2], width: 1, depth: 2 }],
+          ['shapes', 'shape', { kind: 'ellipse', center: [2, 2], radiusX: 1, radiusY: 0.5 }],
+          ['shapes', 'shape', { kind: 'ellipse', center: [2, 2], radiusX: 1, radiusY: 0.5, startAngle: 0, sweep: 90 }],
+          ['labels', 'label', { text: 'Hall', size: 0.2, position: [2, 2] }]
+        ]
+        for (const [list, noun, el] of turnable) {
+          const angles = (rotation: number | undefined): { angles: unknown[], report: string } => {
+            const back = importOfp(JSON.stringify({ openfloorplan: '0.0.1', [list]: [{ id: 'x', ...el, ...(rotation === undefined ? {} : { rotation }) }] }))
+            if (!back.ok) fail(`${show(el)} at ${rotation}: the import failed: ${back.reason}`)
+            const data = back.simpledraw.data as Record<string, JsonObject[]>
+            return { angles: [...(data.items ?? []), ...(data.texts ?? [])].map(x => x.angle), report: back.reportText }
+          }
+          const unturned = angles(undefined)
+          const far = angles(1e20)
+          check(show(far.angles) === show(unturned.angles), `${show(el)}: rotation 1e20 drawn at ${show(far.angles)}, with none at ${show(unturned.angles)}`)
+          check(far.report.includes(`1 ${noun} with a rotation too large to use, drawn unrotated\n      x\n`), `${show(el)}: rotation 1e20 not listed: ${far.report}`)
+          const near = angles(1e12)
+          check(show(near.angles) !== show(unturned.angles) && !near.report.includes('too large to use'), `${show(el)}: rotation 1e12 drawn at ${show(near.angles)}; ${near.report}`)
+          c.count(1)
+        }
+      }
+    },
+    {
       // Another tool edits a wall's residue `ids` and leaves its core alone, so the
       // fingerprint still matches. A name SimpleDraw would not load a point under,
       // or that is an id another element is rebuilt under, makes the residue
