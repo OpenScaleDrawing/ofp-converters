@@ -17,6 +17,7 @@ import { fixtureDocument, fixtureInput, fixtureNames, importInput, stripped } fr
 import { STAGE2_DIR } from '../../tools/scope-from-kinds.ts'
 import { importOfp } from '../../src/simpledraw/import/index.ts'
 import { parseOfp } from '../../src/simpledraw/import/read.ts'
+import { printable } from '../../src/simpledraw/report/format.ts'
 import { clone, isJsonObject, type Json, type JsonObject } from '../../src/util/json.ts'
 
 // The report's lines that say a whole element is not in the file, each written out: one
@@ -44,12 +45,26 @@ const SAYS_NOT_THERE = [
 // not, as `<list> <id>: <what was looked for>`.
 export function silentElements (input: JsonObject, file: JsonObject, reportText: string): string[] {
   const said = new Set(reportLines(reportText).filter(l => SAYS_NOT_THERE.some(re => re.test(l.text))).flatMap(l => l.ids))
+  const isSaid = (list: string, i: number, el: Json): boolean => {
+    const id = isJsonObject(el) && typeof el.id === 'string' && el.id !== '' ? el.id : undefined
+    // The report prints an id as its text shows it, control characters escaped.
+    return (id !== undefined && said.has(printable(id))) || said.has(`${list}[${i}]`)
+  }
+  // What the report says is not there is not looked for, so it cannot take the place of
+  // another element drawn in the same place. Of two elements with one id, the report's
+  // id does not say which, so both are looked for.
+  const looked: JsonObject = { ...input }
+  for (const [list, els] of Object.entries(input)) {
+    if (!Array.isArray(els)) continue
+    const ids = els.map(el => (isJsonObject(el) ? el.id : undefined))
+    looked[list] = els.map((el, i) => (isSaid(list, i, el) && ids.indexOf(ids[i]) === ids.lastIndexOf(ids[i]) ? null : el))
+  }
   const out: string[] = []
-  for (const [at, what] of missingGeometry(input, file, reportText)) {
+  for (const [at, what] of missingGeometry(looked, file, reportText)) {
     const [list, i] = at.split(' ')
     const el = (input[list] as Json[])[Number(i)]
     const id = isJsonObject(el) && typeof el.id === 'string' && el.id !== '' ? el.id : undefined
-    if ((id !== undefined && said.has(id)) || said.has(`${list}[${i}]`)) continue
+    if (isSaid(list, Number(i), el)) continue
     out.push(`${list} ${id ?? `[${i}]`}: ${what}`)
   }
   return out

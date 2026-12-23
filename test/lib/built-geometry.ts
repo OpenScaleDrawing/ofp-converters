@@ -6,7 +6,7 @@
 // OFP element at most.
 
 import { isJsonObject, type Json, type JsonObject } from '../../src/util/json.ts'
-import { ELEMENT_DEFS } from '../../src/ofp/checks.ts'
+import { ELEMENT_DEFS, validateAt } from '../../src/ofp/checks.ts'
 
 type Vec = readonly [number, number]
 
@@ -21,6 +21,8 @@ const num = (v: Json | undefined, otherwise: number): number => (typeof v === 'n
 const dist = (a: Vec, b: Vec): number => Math.hypot(a[0] - b[0], a[1] - b[1])
 const add = (a: Vec, b: Vec): Vec => [a[0] + b[0], a[1] + b[1]]
 const mid = (a: Vec, b: Vec): Vec => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
+const sub = (a: Vec, b: Vec): Vec => [a[0] - b[0], a[1] - b[1]]
+const cross = (a: Vec, b: Vec): number => a[0] * b[1] - a[1] * b[0]
 // A vector turned clockwise by `deg`, as OFP measures rotations.
 const turned = (v: Vec, deg: number): Vec => [v[0] * Math.cos(deg * RAD) + v[1] * Math.sin(deg * RAD), v[1] * Math.cos(deg * RAD) - v[0] * Math.sin(deg * RAD)]
 
@@ -130,11 +132,19 @@ const PLACES_TRIED = 4
 function levelsPlaced (input: JsonObject, built: Built): JsonObject[] {
   if (objects(input.levels).length < 2) return [input]
   const stairs = new Map(objects(input.stairs).map(s => [s.id as Json, s]))
+  // A level absent, or that does not exist, as OFP reads it: the first level for an
+  // element of the floor plan, none for one of the drawing layer. What is on none is
+  // where the import leaves the sheet, not moved with any level.
+  const levelIds = new Set(objects(input.levels).map(l => l.id))
+  // The first level is the lowest, the first listed of equals, as OFP sorts them.
+  const first = objects(input.levels).reduce((low, l) => (num(l.elevation, 0) < num(low.elevation, 0) ? l : low)).id
+  const drawingLayer = ['shapes', 'labels', 'dimensions', 'images', 'compasses', 'scaleBars']
+  const own = (list: string, el: JsonObject): Json | undefined => (el.level !== undefined && levelIds.has(el.level) ? el.level : drawingLayer.includes(list) ? undefined : first)
   const levelOf = (list: string, el: JsonObject): Json | undefined => {
-    if (list !== 'stairs') return el.level
+    if (list !== 'stairs') return own(list, el)
     let s: JsonObject | undefined = el
     for (let n = 0; s !== undefined && isJsonObject(s.from) && n < stairs.size; n++) s = stairs.get(s.from.stair as Json)
-    return typeof s?.from === 'string' ? s.from : undefined
+    return typeof s?.from === 'string' && levelIds.has(s.from) ? s.from : first
   }
   const votes = new Map<Json | undefined, Map<string, number>>()
   const vote = (level: Json | undefined, p: Json | undefined, to: readonly Vec[]): void => {
@@ -144,12 +154,13 @@ function levelsPlaced (input: JsonObject, built: Built): JsonObject[] {
     for (const k of new Set(to.filter(q => !Number.isNaN(q[0])).map(q => [q[0] - p[0], q[1] - p[1]].map(d => (Math.round(d * 1000) + 0) / 1000).join()))) m.set(k, (m.get(k) ?? 0) + 1)
   }
   const ends = built.lines.flatMap(l => [l.start, l.end])
-  for (const w of objects(input.walls)) { vote(w.level, w.start, ends); vote(w.level, w.end, ends) }
-  for (const i of objects(input.items)) vote(i.level, i.position, built.boxes.map(b => b.at))
-  for (const t of [...objects(input.labels), ...objects(input.rooms)]) vote(t.level, t.position ?? t.point, built.texts.map(built.textAt))
+  for (const w of objects(input.walls)) { vote(own('walls', w), w.start, ends); vote(own('walls', w), w.end, ends) }
+  for (const i of objects(input.items)) vote(own('items', i), i.position, built.boxes.map(b => b.at))
+  for (const t of objects(input.labels)) vote(own('labels', t), t.position, built.texts.map(built.textAt))
+  for (const t of objects(input.rooms)) vote(own('rooms', t), t.point, built.texts.map(built.textAt))
   let ways: Map<Json | undefined, Vec>[] = [new Map()]
   for (const [level, m] of votes) {
-    const tried = [...m].sort((a, b) => b[1] - a[1]).slice(0, PLACES_TRIED).map(([k]) => k.split(',').map(Number) as unknown as Vec)
+    const tried = level === undefined ? [[0, 0] as Vec] : [...m].sort((a, b) => b[1] - a[1]).slice(0, PLACES_TRIED).map(([k]) => k.split(',').map(Number) as unknown as Vec)
     ways = ways.flatMap(w => tried.map(t => new Map([...w, [level, t]])))
   }
   return ways.map(place => {
@@ -164,6 +175,8 @@ const JOIN = 1
 const MOVES_ENDS = /^\d+ (wall corners? joined by moving|wall ends? moved onto)/
 const ONE_RISER = /with a flight of one riser/
 const UNKNOWN_SEGMENT = /with a segment of a type OFP 0\.0\.1 does not define, the segment dropped$/
+const INVALID_SEGMENT = /with an invalid segment, the segment dropped$/
+const AS_LINE = /^\d+ dimensions? written as (a line|lines) with (its|their) length shown$/
 // How far the middle of a rounded corner lies from the nearer side, over its radius.
 const ROUND = 1 - Math.SQRT1_2
 const radiusOf = (b: Box): number => (isJsonObject(b.el.itemAttributes) ? num(b.el.itemAttributes.cornerRadius, 0) : 0)
@@ -191,6 +204,10 @@ function missingAsPlaced (input: JsonObject, built: Built, reportText: string): 
   const slack = (wall: Json | undefined): number => (typeof wall === 'string' && joined.has(wall) ? JOIN : NEAR)
   const oneRiser = under(ONE_RISER)
   const unknownSegment = under(UNKNOWN_SEGMENT)
+  const invalidSegment = under(INVALID_SEGMENT)
+  const asLine = under(AS_LINE)
+  // How many dimensions of each element were found on lines of their own.
+  const ownLines = new Map<Json | undefined, number>()
   const missing = new Map<string, string>()
   const used = new Set<JsonObject>()
   const claim = <T extends { el: JsonObject }>(from: T[], test: (x: T) => boolean): T | undefined => {
@@ -228,6 +245,9 @@ function missingAsPlaced (input: JsonObject, built: Built, reportText: string): 
     if (isPoint(el.position)) return { at: el.position, turn: num(el.rotation, 0) }
     const h = isJsonObject(el.host) ? el.host : undefined
     const w = h === undefined ? undefined : wallOf(h.wall)
+    // An item whose wall does not exist is placed at its derived position, as OFP reads it.
+    const d = isJsonObject(el.derived) ? el.derived : {}
+    if (h !== undefined && w === undefined && isPoint(d.position)) return { at: d.position, turn: num(d.rotation, 0) }
     if (h === undefined || w === undefined) return undefined
     const dir = Math.atan2(w.end[0] - w.start[0], w.end[1] - w.start[1]) / RAD
     const left = h.face === 'left'
@@ -246,7 +266,14 @@ function missingAsPlaced (input: JsonObject, built: Built, reportText: string): 
   // with lies inside its edge, and core's is its middle, so each corner may be off by it. A
   // rounded corner strays from its two sides by up to (1 - √½) of its radius.
   const ringDrawn = (ring: Vec[], style: JsonObject): string | undefined => {
-    const edge = 0.02 + num(style.width, 0)
+    // A shape's outline is drawn inside its box, so the box is the ring moved out by half
+    // the line's width, which moves a corner further the sharper it is.
+    const sharpest = Math.min(...ring.map((p, i) => {
+      const a = sub(ring[(i + ring.length - 1) % ring.length], p)
+      const b = sub(ring[(i + 1) % ring.length], p)
+      return Math.abs(Math.atan2(cross(a, b), a[0] * b[0] + a[1] * b[1]))
+    }))
+    const edge = 0.02 + num(style.width, 0) / Math.max(Math.sin(sharpest / 2), 0.1)
     const centre = boxOf(ring)
     const shape = claim(built.boxes, b => /^(oblong|trapezoid|grid)$/.test(String(b.el.itemType)) && dist(boxOf(corners(b)), centre) <= NEAR + edge && ring.every(p => toRing(p, corners(b)) <= edge + ROUND * radiusOf(b)) && corners(b).every(p => toRing(p, ring) <= edge + radiusOf(b)))
     if (shape !== undefined) return undefined
@@ -279,7 +306,9 @@ function missingAsPlaced (input: JsonObject, built: Built, reportText: string): 
       const w = wallOf(el.wall)
       if (w === undefined) return 'the wall it is on'
       const at = along(w, el.anchor, num(el.position, NaN))
-      return claim(built.openings, o => dist(o.at, at) <= slack(el.wall) && Math.abs(num(o.el.width, NaN) - num(el.width, NaN)) <= NEAR && (el.kind === 'doorway' || (o.el.itemType === 'window') === (el.kind === 'window'))) ? undefined : 'an opening of its width at its place'
+      // A kind OFP does not define is read as a doorway.
+      const kind = el.kind === 'door' || el.kind === 'window' ? el.kind : 'doorway'
+      return claim(built.openings, o => dist(o.at, at) <= slack(el.wall) && Math.abs(num(o.el.width, NaN) - num(el.width, NaN)) <= NEAR && (kind === 'doorway' || (o.el.itemType === 'window') === (kind === 'window'))) ? undefined : 'an opening of its width at its place'
     },
     rooms: el => (typeof el.name === 'string' && el.name !== '' ? (textAt(el.name, el.point as unknown as Vec) ? undefined : 'its name at its point') : (built.texts.some(t => dist(built.textAt(t), el.point as unknown as Vec) <= NEAR) ? undefined : 'a text at its point')),
     areas: el => ringDrawn((el.polygon as JsonObject).outer as unknown as Vec[], isJsonObject(el.style) ? el.style : {}),
@@ -297,7 +326,9 @@ function missingAsPlaced (input: JsonObject, built: Built, reportText: string): 
     stairs: el => {
       const parts = built.boxes.filter(b => b.el.itemType === 'staircase')
       // A segment of no known type is walked over as if it were not there, once said.
-      const flights = objects(el.segments).filter(g => !unknownSegment.has(el.id as string) || ['flight', 'landing', 'winder'].includes(String(g.type)))
+      const flights = objects(el.segments)
+        .filter(g => !unknownSegment.has(el.id as string) || ['flight', 'landing', 'winder'].includes(String(g.type)))
+        .filter(g => !invalidSegment.has(el.id as string) || validateAt('/$defs/stairSegment', g).length === 0)
       const cover = stairCover({ ...el, segments: flights }).filter((_, i) => !(oneRiser.has(el.id as string) && flights[i].type === 'flight' && flights[i].risers === 1))
       // The corners of a segment, drawn a little in from its own, and its middle.
       const open = cover.filter(s => (s.turn === 0 || s.turn === 90) && ![s.middle, ...s.corners.map(c => mid(mid(c, s.middle), c))].every(p => parts.some(b => inBox(p, b))))
@@ -332,8 +363,23 @@ function missingAsPlaced (input: JsonObject, built: Built, reportText: string): 
       if (isPoint(el.from) && isPoint(el.to)) return claim(built.lines, l => !isWall(l) && same(l, el.from as unknown as Vec, el.to as unknown as Vec) && shown(l.el) > 0) ? undefined : 'a line showing its length'
       const id = isJsonObject(el.of) ? el.of.element : undefined
       const w = wallOf(id)
+      // What OFP reads of a dimension whose element does not exist: its derived ends.
+      const d = isJsonObject(el.derived) ? el.derived : {}
+      if (w === undefined && isPoint(d.from) && isPoint(d.to)) return claim(built.lines, l => !isWall(l) && same(l, d.from as unknown as Vec, d.to as unknown as Vec) && shown(l.el) > 0) ? undefined : 'a line showing its length between its derived ends'
       if (w === undefined) return 'what it measures'
-      const onIt = objects(input.dimensions).filter(d => isJsonObject(d.of) && d.of.element === id).length
+      // One the report says is written as a line of its own: a line showing a length
+      // between its derived ends, or else along a face of the element, each end within
+      // the element's thickness of its own.
+      if (asLine.has(el.id as string)) {
+        const reach = slack(id) + 2 * Math.max(num(w.el.leftWidth, 0), num(w.el.rightWidth, 0))
+        const along = (l: Line): boolean => (isPoint(d.from) && isPoint(d.to) ? same(l, d.from as unknown as Vec, d.to as unknown as Vec) : same(l, w.start, w.end, reach)) &&
+          Math.abs(cross(sub(l.end, l.start), sub(w.end, w.start))) <= NEAR * dist(l.start, l.end) * dist(w.start, w.end)
+        if (claim(built.lines, l => !isWall(l) && along(l) && shown(l.el) > 0)) {
+          ownLines.set(id, (ownLines.get(id) ?? 0) + 1)
+          return undefined
+        }
+      }
+      const onIt = objects(input.dimensions).filter(d => isJsonObject(d.of) && d.of.element === id).length - (ownLines.get(id) ?? 0)
       return built.lines.filter(l => same(l, w.start, w.end, slack(id))).reduce((n, l) => n + shown(l.el), 0) >= onIt ? undefined : 'its length shown on what it measures'
     },
     images: el => (drawnBox(el.position as unknown as Vec, num(el.width, NaN), num(el.height, NaN), num(el.rotation, 0), /^image$/) ? undefined : 'an image of its size at its place'),
