@@ -685,20 +685,20 @@ export default function suite (s: SuiteContext): Case[] {
         }
         const curve = imported(ofpWith({ elements: cases[0][1] }), 'the repeated knot').simpledraw
         check(show(((curve.data as JsonObject).curves as JsonObject[])[0].points) === show(['p-a', 'p-b']), 'the curve was not written as the load repairs it')
-        // Coordinates near the largest number: kept where the move leaves them
-        // finite, dropped where it would not.
-        const off = (bounds: Json, x: number): ReturnType<typeof importing> =>
-          imported(ofpWith({ elements: [p('p-a', x)] }, { views: [{ id: CANVAS_VIEW_ID, bounds }] }), `a point at ${x}`)
-        const huge = off([[0, 0], [10, 0], [10, 10], [0, 10]], 1e305)
+        // Coordinates near the largest number, kept whole for SimpleDraw: kept where the
+        // move leaves them. A canvas view far enough off to move one past the largest
+        // number is itself too large a value, and refused.
+        const file = (bounds: Json, x: number): JsonObject => ofpWith({ elements: [p('p-a', x)] }, { views: [{ id: CANVAS_VIEW_ID, bounds }] })
+        const huge = imported(file([[0, 0], [10, 0], [10, 10], [0, 10]], 1e305), 'a point at 1e305')
         check(show(((huge.simpledraw.data as JsonObject).points as JsonObject[]).map(q => q.x)) === show([1e305 - 5]), `a point at 1e305: ${show(huge.simpledraw.data)}`)
-        const wide = off([[0, 0], [1e308, 0], [1e308, 1e308], [0, 1e308]], 1)
-        check(((wide.simpledraw.data as JsonObject).points as JsonObject[]).length === 1, `bounds of 1e308: ${show(wide.notes.dropped)}`)
-        const beyond = off([[-1.7e308, 0], [-1e308, 0], [-1e308, 10], [-1.7e308, 10]], 1.7e308)
-        check(show(beyond.notes.dropped.map(d => d.reason)) === show(['moving it onto the canvas takes it beyond the largest number']), `a point the move overflows: ${show(beyond.notes.dropped)}`)
-        // A box whose corners sum beyond the largest number still has a centre.
-        const far = off([[1e308, 0], [1.7e308, 0], [1.7e308, 10], [1e308, 10]], 1.2e308)
-        check(show(far.notes.canvas.move) === show([-1.35e308, -5]), `a box from 1e308 to 1.7e308: moved by ${show(far.notes.canvas.move)}`)
-        check(show(((far.simpledraw.data as JsonObject).points as JsonObject[] | undefined)?.map(q => q.x)) === show([1.2e308 - 1.35e308]), `a point at 1.2e308 in that box: ${show(far.simpledraw.data)}, dropped ${show(far.notes.dropped)}`)
+        for (const [what, bounds, x] of [
+          ['bounds of 1e308', [[0, 0], [1e308, 0], [1e308, 1e308], [0, 1e308]], 1],
+          ['a box the move would take a point at 1.7e308 past the largest number from', [[-1.7e308, 0], [-1e308, 0], [-1e308, 10], [-1.7e308, 10]], 1.7e308],
+          ['a box from 1e308 to 1.7e308', [[1e308, 0], [1.7e308, 0], [1.7e308, 10], [1e308, 10]], 1.2e308]
+        ] as [string, Json, number][]) {
+          const r = importOfp(file(bounds, x))
+          check(!r.ok && r.reason.includes("view simpledraw.canvas's bounds is too large to convert"), `${what}: ${r.ok ? 'imported' : r.reason}`)
+        }
         // The drafts and deleted entries the load check lets the app remove are the
         // input's own, not whatever placement wrote: a kept entry made a draft or
         // deleted on the way is not among them.
