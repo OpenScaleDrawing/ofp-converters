@@ -492,31 +492,45 @@ export default function suite (): Case[] {
           check(ids.length > 0 ? line?.text === `1 ${noun} with a corner sharper than about 11.5°, whose outline SimpleDraw may draw out past that corner` && show(line.ids) === show(ids) : line === undefined, `${what}: ${r.reportText}`)
           c.count(1)
         }
-        // SimpleDraw's own triangles never are, however thin, with or without best effort:
+        // SimpleDraw's own shapes never are, however sharp, with or without best effort:
         // its file converts and reads back with no such line. The same shape moved by
         // another tool is another tool's, and is.
         const look = { lineWidth: 0.01, strokeColor: '#000000', strokeStyle: 'solid', fillColor: '#888888', fillOpacity: 0 }
-        const wedge = (w: number, l: number, symmetric: boolean): JsonObject => ({ name: 'x', description: '', width: 10, height: 10, units: 'm', mode: 'floorplan', formatVersion: 4, data: { points: [], texts: [], items: [{ id: 'i-SharpTri01', type: 'item', itemType: 'trapezoid', x: 0, y: 0, angle: 0, draft: false, width: w, length: l, itemAttributes: { form: 'triangle', topWidth: 0, topOffset: symmetric ? 0 : w / 2, symmetric, ...look } }] } })
+        const drawn = (width: number, length: number, form: JsonObject): JsonObject => ({ name: 'x', description: '', width: 10, height: 10, units: 'm', mode: 'floorplan', formatVersion: 4, data: { points: [], texts: [], items: [{ id: 'i-SharpTri01', type: 'item', itemType: 'trapezoid', x: 0, y: 0, angle: 0, draft: false, width, length, itemAttributes: { ...form, ...look } }] } })
+        const wedge = (w: number, l: number, symmetric: boolean): JsonObject => drawn(w, l, { form: 'triangle', topWidth: 0, topOffset: symmetric ? 0 : w / 2, symmetric })
+        const leaning = (w: number, l: number, form: string, topOffset: number): JsonObject => drawn(w, l, { form, topWidth: form === 'parallelogram' ? w : 0.5, topOffset, symmetric: false })
+        const own: [string, JsonObject][] = []
         for (const symmetric of [true, false]) {
           for (let i = 1; i <= 40; i++) {
-            for (const l of [0.2, 0.3, 0.5, 1, 2, 3]) {
-              const w = i / 10
-              const what = `SimpleDraw's ${symmetric ? 'symmetric' : 'right'} triangle ${w} × ${l}`
-              for (const bestEffort of [false, true]) {
-                let bytes: Uint8Array
-                try {
-                  bytes = simpledraw.toOfp(JSON.stringify(wedge(w, l, symmetric)), { bestEffort }).bytes
-                } catch (e) {
-                  fail(`${what}${bestEffort ? ', best effort' : ''}: the export refused it: ${e instanceof Error ? e.message : String(e)}`)
-                }
-                const back = simpledraw.fromOfp(bytes)
-                if (!back.ok) fail(`${what}, read back: ${back.reportText}`)
-                check(!back.reportText.includes('sharper than'), `${what}, read back: ${back.reportText}`)
-                c.count(1)
-              }
+            for (const l of [0.2, 0.3, 0.5, 1, 2, 3]) own.push([`${symmetric ? 'symmetric' : 'right'} triangle ${i / 10} × ${l}`, wedge(i / 10, l, symmetric)])
+          }
+        }
+        for (const form of ['parallelogram', 'trapezoid']) {
+          for (const w of [1, 2, 3, 4]) {
+            for (const l of [0.2, 0.3, 0.5]) {
+              for (const off of [2, 3, 4]) own.push([`${form} ${w} × ${l}, its top ${off} across`, leaning(w, l, form, off)])
             }
           }
         }
+        for (const [name, doc] of own) {
+          for (const bestEffort of [false, true]) {
+            const what = `SimpleDraw's ${name}${bestEffort ? ', best effort' : ''}`
+            let bytes: Uint8Array
+            try {
+              bytes = simpledraw.toOfp(JSON.stringify(doc), { bestEffort }).bytes
+            } catch (e) {
+              fail(`${what}: the export refused it: ${e instanceof Error ? e.message : String(e)}`)
+            }
+            const back = simpledraw.fromOfp(bytes)
+            if (!back.ok) fail(`${what}, read back: ${back.reportText}`)
+            check(!back.reportText.includes('sharper than'), `${what}, read back: ${back.reportText}`)
+            c.count(1)
+          }
+        }
+        // One with no sharp corner, whose rebuild is exact, carries no extension.
+        const blunt = (simpledraw.toOfp(JSON.stringify(leaning(2, 2, 'parallelogram', 1))).ofp.shapes as JsonObject[])[0]
+        check(blunt.extensions === undefined, `SimpleDraw's blunt parallelogram: ${show(blunt.extensions)}`)
+        c.count(1)
         const ofp = simpledraw.toOfp(JSON.stringify(wedge(3, 0.5, false))).ofp
         const moved = (ofp.shapes as JsonObject[]).map(sh => ({ ...sh, outer: (sh.outer as number[][]).map(([x, y]) => [x + 1, y]) }))
         const edited = simpledraw.fromOfp(JSON.stringify({ ...ofp, shapes: moved }))

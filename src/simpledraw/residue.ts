@@ -86,8 +86,8 @@ export function residueEntries (rebuilt: ById, original: ById): Entries {
   return diff(rebuilt, original)
 }
 
-// A residue with nothing in it but its fingerprint is not written: an element
-// whose rebuild is exact carries no extension.
+// Whether a residue has nothing in it but its fingerprint. `residues` in export.ts says
+// which elements carry one all the same.
 export function isEmpty (e: Entries, ids: readonly string[] = []): boolean {
   return Object.keys(e.set).length === 0 && e.unset.length === 0 && ids.length === 0
 }

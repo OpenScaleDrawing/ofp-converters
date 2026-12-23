@@ -238,13 +238,14 @@ function pointsTogether (core: JsonObject): boolean {
 // exact and that names nothing carries none, unless its own id lacks SimpleDraw's
 // form for its kind (the import keeps such an id only for an element whose residue
 // applies), or it is an opening whose head is above the wall's top (the import
-// lowers the head of any opening whose residue does not apply): either carries its
-// fingerprint alone. A dimension of a plain line discards its own rebuild and gives
-// the line back its track's fields. Returns the
-// core with each residue in place, and the residue entries for the report. Values
-// the arithmetic cannot carry refuse the file, in the converter's words: a core
-// number that works out to Infinity or NaN, one too large for the fingerprint to
-// round, and a line's width so large that the line written has no length.
+// lowers the head of any opening whose residue does not apply), or the import would
+// list it as another tool's (`evidence`): each carries its fingerprint alone. A
+// dimension of a plain line discards its own rebuild and gives the line back its
+// track's fields. Returns the core with each residue in place, and the residue entries
+// for the report. Values the arithmetic cannot carry refuse the file, in the
+// converter's words: a core number that works out to Infinity or NaN, one too large
+// for the fingerprint to round, and a line's width so large that the line written has
+// no length.
 export function residues (fw: Forward, header: JsonObject, target: JsonObject, view: JsonObject, stairPattern?: number): { lists: Record<string, JsonObject[]>, entries: EntryFacts[], rebuilt: ById, unmarked: string[] } {
   const originals = byId(target)
   const unworkable: string[] = []

@@ -183,7 +183,7 @@ Two checks do not depend on anyone having thought of a case:
   from the suite and from `node tools/fuzz.ts` alike. An excused element is not judged
   in its seed either, so its loss, whole, is not found there: a grid's inner lines, a
   text whose figure SimpleDraw fills in and an image of SimpleDraw's store are held by
-  the export's read-back of the samples alone. `node tools/fuzz.ts --write-excused` rewrites the file
+  the export's read-back of the samples. `node tools/fuzz.ts --write-excused` rewrites the file
   from the converter as it is, which is then an expected result to review. `node
   tools/fuzz.ts --way import --seed <n>` tries other seeds.
 
