@@ -16,10 +16,9 @@ export type { ImportRefusal } from './simpledraw/report/build.ts'
 // What a conversion's input and output are called in its report: the source's
 // base name, or "input" when none is given. An export's output drops `.json` and
 // adds `.ofp.json`, or `.ofp.zip` for a package. An import's output drops `.json` or `.zip`,
-// then `.ofp`, and adds `.json`;
-// when that would be the input's own name, it is `<name>.simpledraw.json` instead.
-// A caller that writes the output under another name (the command line's `--out`)
-// gives it as `outputName`.
+// then `.ofp`, and adds `.json`; when that would be the input's own name, it is
+// `<name>.simpledraw.json` instead. A caller that writes the output under another name (the
+// command line's `--out`) gives it as `outputName`.
 export const exportOutputName = (sourceName = 'input'): string => `${baseName(sourceName).replace(/\.json$/i, '')}.ofp.json`
 export const packageOutputName = (sourceName = 'input'): string => exportOutputName(sourceName).replace(/json$/, 'zip')
 export const importOutputName = (sourceName = 'input'): string => {
@@ -34,8 +33,8 @@ const names = (sourceName: string | undefined, output: string): { input: string,
 export interface ConvertOptions {
   sourceName?: string
   outputName?: string
-  // SimpleDraw → OFP only: convert what this version converts and keep the rest
-  // whole for SimpleDraw, rather than refuse the file. Off by default.
+  // SimpleDraw → OFP only: keep an element the converter does not convert whole for
+  // SimpleDraw, rather than refuse the file. Off by default.
   bestEffort?: boolean
   // SimpleDraw → OFP only: gives the picture with an id of SimpleDraw's image store, for
   // each image of the drawing. Those it gives come back as `assets`, to go in an OFP package

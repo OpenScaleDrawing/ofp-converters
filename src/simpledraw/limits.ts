@@ -77,29 +77,32 @@ export function overlargePolygon (doc: Json | undefined): { list: string, index:
 export const tooManyPoints = (what: string, n: number): string => `${what} has a polygon of ${n} points, and the converter reads up to ${MAX_POLYGON_POINTS} in one polygon`
 
 // How large a number an OFP element may hold, outside its extensions: a length, a
-// coordinate, a count. Past it, the arithmetic of joins, outlines, level offsets and the
-// move onto SimpleDraw's canvas multiplies two such numbers and overflows, so the import
-// refuses a file whose element, level or canvas view holds a larger one in a property
-// OFP defines for it, and the export a drawing that would write one, since what it
-// writes must import; each names the value. A property OFP does not define is ignored,
-// as OFP says a reader must. Below the limit, a value far off is converted, and listed
-// as beyond SimpleDraw's canvas. Angles are exempt: both reduce them to a turn.
+// coordinate, a count. The arithmetic of joins, outlines, level offsets and the move onto
+// SimpleDraw's canvas multiplies two such numbers, and overflows past this. The import
+// refuses a file whose element, level or canvas view holds a larger one in a property OFP
+// defines for it; a property OFP does not define is ignored, as OFP says a reader must. The
+// export refuses a drawing that would write one, since what it writes must import. Each
+// names the value. Below the limit, a value far off is converted, and listed as beyond
+// SimpleDraw's canvas. Angles are exempt: both ways reduce them to a turn.
 export const MAX_MAGNITUDE = 1e150
 const UNBOUNDED_KEYS: ReadonlySet<string> = new Set(['extensions', 'rotation', 'startAngle', 'direction', 'northAngle'])
+
+// Whether a value is or holds, at any depth, a number larger than MAX_MAGNITUDE.
+function holdsOverlarge (v: Json): boolean {
+  const stack: Json[] = [v]
+  while (stack.length > 0) {
+    const x = stack.pop()!
+    if (typeof x === 'number' && Math.abs(x) > MAX_MAGNITUDE) return true
+    if (Array.isArray(x)) stack.push(...x)
+    else if (isJsonObject(x)) stack.push(...Object.values(x))
+  }
+  return false
+}
 
 // The first property of an element holding a number larger than MAX_MAGNITUDE, of
 // those in `defined` where it is given.
 export function overlargeKey (el: JsonObject, defined?: ReadonlySet<string>): string | undefined {
-  const large = (v: Json): boolean => {
-    const stack: Json[] = [v]
-    while (stack.length > 0) {
-      const x = stack.pop()!
-      if (typeof x === 'number') { if (Math.abs(x) > MAX_MAGNITUDE) return true } else if (Array.isArray(x)) stack.push(...x)
-      else if (isJsonObject(x)) stack.push(...Object.values(x))
-    }
-    return false
-  }
-  return Object.keys(el).find(k => !UNBOUNDED_KEYS.has(k) && (defined === undefined || defined.has(k)) && large(el[k]))
+  return Object.keys(el).find(k => !UNBOUNDED_KEYS.has(k) && (defined === undefined || defined.has(k)) && holdsOverlarge(el[k]))
 }
 
 // Each element of `lists` holding a number larger than MAX_MAGNITUDE in a property

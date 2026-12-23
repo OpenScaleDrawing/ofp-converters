@@ -5,10 +5,11 @@
 // nothing noted on the way (the write-time check). See DESIGN-NOTES.md, "The file
 // level" and "The write-time check".
 
-import { checkOfp, isClean } from '../ofp/checks.ts'
+import { ELEMENT_DEFS, checkOfp, isClean } from '../ofp/checks.ts'
+import { elementsById } from '../ofp/elements.ts'
 import { inSchemaOrder } from '../ofp/key-order.ts'
 import { READ_AS_VERSION } from '../ofp/defaults.ts'
-import { firstDifference } from '../util/diff.ts'
+import { ApplyError, firstDifference, type Entries } from '../util/diff.ts'
 import { sha256Hex } from '../util/hash.ts'
 import { CanonicalError, canonicalJson } from '../util/jcs.ts'
 import { NotJsonError, clone, isJsonObject, type Json, type JsonObject } from '../util/json.ts'
@@ -24,14 +25,11 @@ import { coreHeadAboveWall, openingContext, openingDefault, rebuiltOpeningListed
 import { itemContext, itemDefault } from './sections/items.ts'
 import { MAX_PACKAGE_PICTURES, MAX_PACKAGE_PICTURE_BYTES, MAX_PICTURE_BYTES, MAX_PLAN_BYTES, imageHasCoreForm, imageIdOf, isImage, isStoreId, pictureType, type Picture, type PictureSource } from './sections/images.ts'
 import { heightDrifts, stairDefault } from './sections/stairs.ts'
-import { ELEMENT_DEFS } from '../ofp/checks.ts'
 import { bestEffortHeld, convertedOnly } from './best-effort.ts'
 import { fingerprint, type ElementKind } from './fingerprint.ts'
 import { forward, type Forward } from './forward.ts'
 import { MAX_ELEMENTS, elementCount, overlargeKey } from './limits.ts'
 import { isEmpty, residueEntries, type ById } from './residue.ts'
-import { ApplyError, type Entries } from '../util/diff.ts'
-import { elementsById } from '../ofp/elements.ts'
 import { unconvertedSimpleDrawKinds } from './kinds.ts'
 import { ARRAY_OF_TYPE, ELEMENT_ARRAYS, IdRefusedError, LoadRefusedError, RefusedError, SizeRefusedError, TypeRefusedError, ValueRefusedError, loadSimpleDraw, parseSimpleDraw, type Removed, type Repair } from './load.ts'
 import { canvasFromView, forwardHeader, headerColours, headerEntries, headerListed, rebuildHeader } from './sections/envelope.ts'
@@ -168,10 +166,10 @@ function checkNotes (notes: RebuildNotes, what: string, order: string[] = []): v
   if (problems.length > 0) throw new WriteCheckError(`${what} noted what it could not use: ${problems.join('; ')}`)
 }
 
-// Reads `bytes` back through the import and compares the result with `target`.
-// Returns the SHA-256 of the bytes read.
-// `order` lists the elements the export reported as drawn in another order.
-// `unmarked` lists the openings read back as another tool's, whose lines are expected.
+// Reads `bytes` back through the import and compares the result with `target`. `order` lists
+// the elements the export reported as drawn in another order, and `unmarked` the openings
+// that are read back as another tool's, whose report lines are expected. Returns the SHA-256
+// of the bytes read.
 function writeTimeCheck (bytes: Uint8Array, target: JsonObject, stairPattern: number | undefined, order: string[], unmarked: readonly string[]): string {
   const checked = sha256Hex(bytes)
   const back = importOfp(bytes, { stairPattern })
@@ -219,10 +217,10 @@ function tooLargeToWrite (c: Forward['converted'][number], pointer: string): str
   return field === undefined ? `${c.core.id as string} holds a value too large to convert` : `${c.core.id as string}'s ${field} is too large to convert`
 }
 
-// Whether a polyline's or curve's points all lie together, as the import's repair of a
-// line of no length judges them. A line or curve the drawing gives a length has its
-// points apart, so only a width so large that offsetting the line by it loses its length
-// to rounding brings them together, and the import would drop what is written.
+// Whether a polyline's or curve's points all lie together, as the import's repair of a line
+// of no length judges them; the import would drop it. What is written here has a length in
+// the drawing, so this happens only where the line is moved by half a width so large that
+// rounding loses that length.
 function pointsTogether (core: JsonObject): boolean {
   const points = Array.isArray(core.points) ? core.points : []
   const at = core.kind === 'polyline' ? points : core.kind === 'curve' ? points.map(p => (isJsonObject(p) ? p.at : null)) : []
@@ -231,33 +229,45 @@ function pointsTogether (core: JsonObject): boolean {
   return isPoint(first) && at.every(p => isPoint(p) && Math.hypot(first[0] - p[0], first[1] - p[1]) <= SAME_POINT)
 }
 
-// The residue of each converted element: the difference between the SimpleDraw
-// elements the import path rebuilds from its core (named by its provenance, no
-// residue applied, in the drawing's context) and the originals, with the
-// fingerprint of the core and what its rebuild reads. An element whose rebuild is
-// exact and that names nothing carries none, unless its own id lacks SimpleDraw's
-// form for its kind (the import keeps such an id only for an element whose residue
-// applies), or it is an opening whose head is above the wall's top (the import
-// lowers the head of any opening whose residue does not apply), or the import would
-// list it as another tool's (`evidence`): each carries its fingerprint alone. A
-// dimension of a plain line discards its own rebuild and gives the line back its
-// track's fields. Returns the core with each residue in place, and the residue entries
-// for the report. Values the arithmetic cannot carry refuse the file, in the
-// converter's words: a core number that works out to Infinity or NaN, one too large
-// for the fingerprint to round, and a line's width so large that the line written has
-// no length.
-export function residues (fw: Forward, header: JsonObject, target: JsonObject, view: JsonObject, stairPattern?: number): { lists: Record<string, JsonObject[]>, entries: EntryFacts[], rebuilt: ById, unmarked: string[] } {
-  const originals = byId(target)
-  const unworkable: string[] = []
-  for (const c of fw.converted) {
-    const id = c.core.id as string
-    for (const p of notFinite(c.core)) unworkable.push(tooLargeToWrite(c, p))
+// Refuses a file whose core holds values the arithmetic cannot carry, each named in the
+// converter's words: a number that works out to Infinity or NaN, one over MAX_MAGNITUDE, and
+// a line's width so large that the line written has no length.
+function refuseUnworkable (converted: Forward['converted']): void {
+  const reasons: string[] = []
+  for (const c of converted) {
+    const infinite = notFinite(c.core)
+    for (const p of infinite) reasons.push(tooLargeToWrite(c, p))
     const large = overlargeKey(c.core)
-    if (large !== undefined && notFinite(c.core).length === 0) unworkable.push(tooLargeToWrite(c, `/${large}`))
-    if (c.list === 'shapes' && c.part === undefined && pointsTogether(c.core)) unworkable.push(`${id}'s width is too large to convert`)
+    if (large !== undefined && infinite.length === 0) reasons.push(tooLargeToWrite(c, `/${large}`))
+    if (c.list === 'shapes' && c.part === undefined && pointsTogether(c.core)) reasons.push(`${c.core.id as string}'s width is too large to convert`)
   }
   // One element can hold several such numbers: each reason is given once.
-  if (unworkable.length > 0) throw new ValueRefusedError([...new Set(unworkable)])
+  if (reasons.length > 0) throw new ValueRefusedError([...new Set(reasons)])
+}
+
+// Whether an element carries its fingerprint even where its rebuild is exact and it names
+// nothing. The import then takes it for SimpleDraw's own, which it needs to:
+// - keep an id without SimpleDraw's form for the kind (a dimension's is never SimpleDraw's);
+// - leave the head of an opening above the wall's top where it is;
+// - not list the element as another tool's (`evidence`);
+// - discard what a dimension of a plain line rebuilds as (`measures`).
+function alwaysMarked (c: Forward['converted'][number]): boolean {
+  if (c.evidence === true || c.measures !== undefined) return true
+  if (c.list === 'dimensions') return false
+  return (c.list === 'openings' && coreHeadAboveWall(c.core)) || !hasForm(c.core.id as string, prefixOf(c.list, c.core, c.names !== undefined))
+}
+
+// The residue of each converted element: the difference between the SimpleDraw elements the
+// import path rebuilds from its core (named by its provenance, no residue applied, in the
+// drawing's context) and the originals, with the fingerprint of the core and what its
+// rebuild reads. An element whose rebuild is exact and that names nothing carries none, but
+// for those `alwaysMarked` picks and the openings SimpleDraw draws otherwise than their core
+// says, which carry a fingerprint alone. Returns the core with each residue in place, the
+// residue entries for the report, the elements rebuilt, and those openings that could not be
+// marked (`unmarked`). Throws ValueRefusedError for a value too large to write or to round.
+export function residues (fw: Forward, header: JsonObject, target: JsonObject, view: JsonObject, stairPattern?: number): { lists: Record<string, JsonObject[]>, entries: EntryFacts[], rebuilt: ById, unmarked: string[] } {
+  const originals = byId(target)
+  refuseUnworkable(fw.converted)
   const lists: Record<string, JsonObject[]> = {}
   const written = fw.converted.map(c => {
     const el = clone(c.core)
@@ -287,17 +297,22 @@ export function residues (fw: Forward, header: JsonObject, target: JsonObject, v
   }
   const walls = new Map<string, JsonObject>()
   for (const w of lists.walls ?? []) if (!walls.has(w.id as string)) walls.set(w.id as string, w)
+  // Whether SimpleDraw draws an opening otherwise than its core says.
   const drawnOtherwise = (o: JsonObject): boolean => {
     const wall = walls.get(o.wall as string)
     const li = Object.hasOwn(rebuilt.elements, o.id as string) ? rebuilt.elements[o.id as string] : undefined
     return wall !== undefined && li !== undefined && rebuiltOpeningListed(o, li, wall, ctx).length > 0
   }
+  // The value the app gives an element's absent key.
+  const defaultOf = (el: JsonObject, path: readonly string[]): Json | undefined => {
+    if (el.type === 'lineItem') return openingDefault(el, path, ctx)
+    if (el.type !== 'item') return undefined
+    return el.itemType === 'staircase' ? stairDefault(path, ictx.imperial) : itemDefault(el, path, ictx)
+  }
   const entries: EntryFacts[] = []
   const refuse = (id: string, err: unknown): never => {
     throw err instanceof CanonicalError ? new ValueRefusedError([`${id} holds a number too large to round to OFP's precision`]) : err
   }
-  // Openings SimpleDraw draws otherwise whose evidence residue could not be written:
-  // read back, they are another tool's, and reported as such.
   const unmarked: string[] = []
   fw.converted.forEach((c, i) => {
     // A grid's line or an arc's fill is no SimpleDraw element: it goes away with the shape
@@ -317,13 +332,13 @@ export function residues (fw: Forward, header: JsonObject, target: JsonObject, v
     // What a dimension of a plain line rebuilds as is discarded: only its line counts.
     if (c.measures !== undefined) { mine.clear(); mine.add(c.measures) }
     const pick = (from: ById): ById => Object.fromEntries([...mine].filter(k => Object.hasOwn(from, k)).map(k => [k, from[k]]))
-    // The points of a chain with uneven sides lie along its middle. It carries every
-    // one's stored place, also of one another line makes there, so that it still comes
-    // back where it was when that line is gone; the report reads what the file as a
-    // whole does not give back.
+    // A chain with uneven sides is written along its middle, so its residue carries the stored
+    // place of each of its points. That includes a point another line gives back, so that it
+    // still comes back when that line is gone (`own`). The report is told only what the file
+    // as a whole does not give back (`reported`).
     const own = rebuilt.ownPoints.get(id)
-    let e
-    let reported
+    let e: Entries
+    let reported: Entries
     try {
       reported = residueEntries(pick(rebuilt.elements), pick(originals))
       e = own === undefined ? reported : residueEntries({ ...pick(rebuilt.elements), ...own }, pick(originals))
@@ -332,23 +347,18 @@ export function residues (fw: Forward, header: JsonObject, target: JsonObject, v
       throw err
     }
     if (c.carries !== undefined) [e, reported] = [carried(e, c.carries), carried(reported, c.carries)]
-    const defaultOf = (el: JsonObject, path: readonly string[]): Json | undefined =>
-      el.type === 'lineItem' ? openingDefault(el, path, ctx) : el.type === 'item' ? (el.itemType === 'staircase' ? stairDefault(path, ictx.imperial) : itemDefault(el, path, ictx)) : undefined
     entries.push(...elementEntries({ entries: reported, original: originals, loaded, rebuilt: rebuilt.elements, file: target, loadedFile: view, listOf, defaultOf, noWorktop: fw.noWorktop, heightDrifts: drifts }))
-    // A dimension's id is never a SimpleDraw id, so it needs no fingerprint to keep it.
-    // An opening SimpleDraw draws otherwise than its core says keeps one too: it is
-    // the only evidence, read back, that what it draws is SimpleDraw's own.
-    const keep = c.evidence === true || c.measures !== undefined || (c.list !== 'dimensions' && ((c.list === 'openings' && coreHeadAboveWall(c.core)) || !hasForm(id, prefixOf(c.list, c.core, c.names !== undefined))))
-    const otherwise = !keep && isEmpty(e, c.names) && c.list === 'openings' && drawnOtherwise(c.core)
-    if (isEmpty(e, c.names) && !keep && !otherwise) return
+    const nothingElse = isEmpty(e, c.names) && !alwaysMarked(c)
+    const otherwise = nothingElse && c.list === 'openings' && drawnOtherwise(c.core)
+    if (nothingElse && !otherwise) return
     let fp: string
     try {
-      const target = c.list === 'labels' && c.core.attachment === undefined ? attachmentTargetOf({ fp: '', set: e.set }, id) : undefined
-      const named = target ?? c.measures
+      const attachedTo = c.list === 'labels' && c.core.attachment === undefined ? attachmentTargetOf({ fp: '', set: e.set }, id) : undefined
+      const named = attachedTo ?? c.measures
       fp = fingerprint(ELEMENT_DEFS[c.list] as ElementKind, c.core, readsOf(c.list, c.core, bare, ictx, named === undefined ? undefined : { target: named, namesOf }, bareById, c.siblings))
     } catch (err) {
-      // Kept only as evidence of what SimpleDraw draws: an element too large to
-      // fingerprint goes without, read back as another tool's.
+      // Its fingerprint would only have marked it as SimpleDraw's: one too large to take
+      // goes without, and is read back as another tool's.
       if (err instanceof CanonicalError && otherwise) { unmarked.push(id); return }
       return refuse(id, err)
     }
@@ -415,16 +425,16 @@ export function toOfp (input: string | Json, options: ExportOptions = {}): Expor
   const fw = only === undefined ? forward(lv, undefined, { pictures }) : forward(lv, only.include, { bestEffort: true, pictures })
   const held = only === undefined ? undefined : bestEffortHeld(lv, fw, only)
   const elements: Json[] = (held?.elements ?? fw.held).map(p => clone(p))
-  // Every length shown is an element of its own in OFP: the file can hold more than the
-  // drawing does, and more than the import, which checks it, reads. Counted as the import
+  // The file can hold more elements than the drawing does, since every length shown is one of
+  // its own in OFP, and so more than the import that checks it reads. Counted as the import
   // counts: the file's own lists, and not what the extension holds whole.
   const count = fw.converted.length + elementCount(core)
   if (count > MAX_ELEMENTS) throw new SizeRefusedError(count, 'its OFP file would hold')
   const withResidues = residues(fw, core, lv.target, lv.view, options.stairPattern)
   Object.assign(core, withResidues.lists)
-  // A file with no residue of SimpleDraw's at all is read as a drawing made from OFP, with a
-  // new drawing's header, which is not the header residue's base this header equals: its
-  // measurement settings, where the two differ, are then stated, so that it carries one.
+  // A file with no residue at all is read as a drawing made from OFP, and gets a new drawing's
+  // header. With no header entries, this drawing's is instead the one they are taken against,
+  // which differs in its measurement settings. Stating those gives the file a residue.
   if (Object.keys(set).length === 0 && unset.length === 0 && elements.length === 0 && !carriesElementResidue(core) && isJsonObject(lv.target.measurementSettings)) {
     set['/measurementSettings'] = clone(lv.target.measurementSettings)
   }
