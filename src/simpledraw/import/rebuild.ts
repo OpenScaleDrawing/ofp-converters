@@ -891,7 +891,7 @@ interface Discarded { elements: string[], lines: ElementLine[] }
 // `assets` gives the files of the package the document came in.
 export interface RebuildOptions { stairPattern?: number, drawingOrder?: boolean, own?: boolean, repairs?: RepairOptions, arranged?: Arranged, unplaced?: ReadonlySet<JsonObject>, assets?: AssetSource }
 
-export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Names, options: RebuildOptions = {}): Rebuilt & { changed: string[], rotationsTooLarge: RebuildNotes['rotationsTooLarge'], treadsClamped: RebuildNotes['treadsClamped'], madeFrom: Map<string, MadeFrom>, worktopsUnmatched: Source[], namesSetAside: IgnoredEntry[], lines: ElementLine[], unapplied: { carrier: string, reason: string }[], ownPoints: Map<string, ById>, discarded: Map<string, Discarded>, asDrawn: (elements: ById, applied: ReadonlySet<string>, what: 'joins' | 'dimensions') => ElementLine[] } {
+export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Names, options: RebuildOptions = {}): Rebuilt & { changed: string[], rotationsTooLarge: RebuildNotes['rotationsTooLarge'], treadsClamped: RebuildNotes['treadsClamped'], madeFrom: Map<string, MadeFrom>, parts: GroupPart[], worktopsUnmatched: Source[], namesSetAside: IgnoredEntry[], lines: ElementLine[], unapplied: { carrier: string, reason: string }[], ownPoints: Map<string, ById>, discarded: Map<string, Discarded>, asDrawn: (elements: ById, applied: ReadonlySet<string>, what: 'joins' | 'dimensions') => ElementLine[] } {
   const ctx = openingContext(header)
   const ictx = itemContext(header)
   const found = sourcesOf(read, names, ictx)
@@ -1502,7 +1502,8 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
   // Every element drawn turned by its rotation: a label, an item, an image, an ellipse.
   const turned = (s: Source): boolean => ['labels', 'items', 'images'].includes(s.list) || (s.list === 'shapes' && s.el.kind === 'ellipse')
   const rotationsTooLarge = sources.filter(s => turned(s) && rotationTooLarge(s.el.rotation)).map(s => ({ list: s.list, index: s.index, id: s.id }))
-  return { elements, owners, carriers, changed, rotationsTooLarge, treadsClamped, madeFrom, worktopsUnmatched, namesSetAside: setAside, lines, unapplied, ownPoints, discarded, asDrawn }
+  const parts = sources.filter(s => s.partOf !== undefined).map(s => ({ list: s.list, index: s.index, id: s.id, of: { list: s.partOf!.list, index: s.partOf!.index, id: s.partOf!.id } }))
+  return { elements, owners, carriers, changed, rotationsTooLarge, treadsClamped, madeFrom, parts, worktopsUnmatched, namesSetAside: setAside, lines, unapplied, ownPoints, discarded, asDrawn }
 }
 
 // The file residue's `elements`: each goes in the array its `type` names, if the
@@ -1722,8 +1723,11 @@ function inOfpDrawingOrder (els: JsonObject[], madeFrom: ReadonlyMap<string, Mad
 // before the move, while the file is still in OFP's frame. A file the app would
 // refuse has no load to draw. So are two shapes where the outline of the one behind shows
 // through the fill of the one in front, unless both are SimpleDraw's own (`applied`, by
-// OFP id), whose export listed it.
-function drawnInAnotherOrder (doc: JsonObject, file: JsonObject, madeFrom: ReadonlyMap<string, MadeFrom>, applied: ReadonlySet<string>): RebuildNotes['order'] {
+// OFP id), whose export listed it. A grid's line or an arc's fill restored with its shape
+// (`parts`) is drawn by that shape's SimpleDraw element, at its place in the group, and
+// is ranked on its own, as the export ranks it; where its outline shows through a fill,
+// its shape is named.
+function drawnInAnotherOrder (doc: JsonObject, file: JsonObject, madeFrom: ReadonlyMap<string, MadeFrom>, applied: ReadonlySet<string>, parts: readonly GroupPart[]): RebuildNotes['order'] {
   if (refusals(file).length > 0) return []
   const places = placesOf(loadView(file).view)
   const byElement = new Map<string, DrawnSource>()
@@ -1743,14 +1747,31 @@ function drawnInAnotherOrder (doc: JsonObject, file: JsonObject, madeFrom: Reado
     }
     byElement.set(key, { list: from.list, index: from.index, core: (doc[from.list] as JsonObject[])[from.index], sd: [at.el], place: at.place, places: [at.place] })
   }
+  const wholeOf = new Map<string, DrawnSource>()
+  for (const p of parts) {
+    const whole = applied.has(p.of.id) ? byElement.get(`${p.of.list}\u0000${p.of.index}`) : undefined
+    const it = whole?.sd.find(el => el.type === 'item')
+    const siblings = it === undefined ? [] : forwardShape(it)?.siblings ?? []
+    const k = siblings.findIndex(s => s.core.id === p.id)
+    if (whole === undefined || it === undefined || k < 0) continue
+    const key = `${p.list}\u0000${p.index}`
+    byElement.set(key, { list: p.list, index: p.index, core: (doc[p.list] as JsonObject[])[p.index], sd: [it], place: whole.place, places: [whole.place], part: siblings[k].behind ? -1 : k + 1 })
+    wholeOf.set(key, whole)
+  }
   const drawn = drawnOf([...byElement.values()], Array.isArray(doc.walls) ? doc.walls : [])
   const rank = (list: string): number => FIRST_ID_ORDER.indexOf(list)
+  const named = (i: number): { list: string, index: number, core: JsonObject } => wholeOf.get(`${drawn[i].list}\u0000${drawn[i].index}`) ?? drawn[i]
   const pairs = overlappingPairs(drawn)
-  const through = outlinesOverFills(drawn, pairs).filter(p => !p.every(i => applied.has(drawn[i].core.id as string)))
-  return [...new Set([...disagreeing(drawn, pairs), ...through.flat()])].map(i => drawn[i])
+  const through = outlinesOverFills(drawn, pairs).filter(p => !p.every(i => applied.has(named(i).core.id as string)))
+  const listed = new Map<string, { list: string, index: number, core: JsonObject }>()
+  for (const d of [...disagreeing(drawn, pairs).map(i => drawn[i]), ...through.flat().map(named)]) listed.set(`${d.list}\u0000${d.index}`, d)
+  return [...listed.values()]
     .sort((a, b) => rank(a.list) - rank(b.list) || a.index - b.index)
     .map(d => ({ list: d.list, index: d.index, id: typeof d.core.id === 'string' ? d.core.id : undefined }))
 }
+
+// A grid's line or an arc's fill whose group is restored with its shape (`of`).
+interface GroupPart { list: string, index: number, id: string, of: { list: string, index: number, id: string } }
 
 // The move, applied to the coordinates of points, items and texts, rounded to
 // OFP's length precision. Nothing else holds an absolute position.
@@ -1990,7 +2011,7 @@ export function rebuild (read: ReadOfp, options: RebuildOptions = {}): { file: J
   checkAttachments(file, notes, rebuilt.elements, rebuilt.madeFrom)
   checkReferences(file, rebuilt.elements, rebuilt.madeFrom, notes)
   if (read.fileResidue?.order) applyOrder(data, read.fileResidue.order, notes)
-  if (options.drawingOrder !== false) notes.order = drawnInAnotherOrder(read.doc, file, rebuilt.madeFrom, applied.applied)
+  if (options.drawingOrder !== false) notes.order = drawnInAnotherOrder(read.doc, file, rebuilt.madeFrom, applied.applied, rebuilt.parts)
   // Which end SimpleDraw mitres an end with depends on the order of the lines, so its joins
   // are worked out on them in the order they are written, each wall by the id of its own
   // that the arrangement named the corners it added by; and on the coordinates written,

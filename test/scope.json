@@ -6392,6 +6392,10 @@
   "stacking/forward-rules": {
     "from": 11
   },
+  "stacking/grid-lines-go-round": {
+    "from": 22,
+    "min": 1
+  },
   "stacking/joined-bodies": {
     "from": 11
   },

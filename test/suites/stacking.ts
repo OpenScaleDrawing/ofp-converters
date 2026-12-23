@@ -288,6 +288,36 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
+      // A bed 1.65 × 1.6 (3.25), a filled trapezoid 1.6 × 1.6 (3.2) and a filled grid
+      // 1.7 × 1.55 (3.25), all overlapping, the bed stored first. SimpleDraw ranks the
+      // bed against the shapes' fills, a little behind, so in front of both; the grid's
+      // lines, which are not a fill, by size, the bed tying and stored earlier, so in
+      // front of the bed; and the trapezoid, smaller, in front of the grid's lines. That
+      // goes round, so no order holds it, and the export lists the grid's lines. Read
+      // back, the file reports as drawn in another order exactly what the export lists,
+      // the grid's lines among them, ranked as the export ranks them: the grid's
+      // element at its place in the group.
+      id: 'stacking/grid-lines-go-round',
+      run (c) {
+        const attrs = { lineWidth: 0.01, strokeColor: '#000000', strokeStyle: 'solid', fillColor: '#888888', fillOpacity: 1 }
+        const file = drawing({
+          items: [
+            { ...item('i-RoundBed01', 'bed', 0.3, 0.6, 1.65, 1.6), itemAttributes: { height: 0.5 } },
+            { ...item('i-RoundTrap1', 'trapezoid', 0.3, 1, 1.6, 1.6), itemAttributes: { form: 'trapezoid', topWidth: 0.96, topOffset: 0, symmetric: true, ...attrs } },
+            { ...item('i-RoundGrid1', 'grid', 0.6, 0.1, 1.7, 1.55), itemAttributes: { ...attrs, columns: 3, rows: 2, dashScale: 3, differentInnerLines: false } }
+          ],
+          texts: []
+        })
+        const r = exporting(file, 'a bed, a trapezoid and a grid whose ranking goes round')
+        const listed = r.report.sections.flatMap(s => s.lines).filter(l => l.text.includes('drawn in a different order')).flatMap(l => l.ids).sort()
+        check(['i-RoundGrid1.c1', 'i-RoundGrid1.c2'].every(id => listed.includes(id)), `the export lists ${show(listed)}`)
+        const back = importing(r.bytes, 'the bed, trapezoid and grid, read back')
+        sameFile('the bed, trapezoid and grid, read back', back.simpledraw, file)
+        check(show(back.notes.order.map(o => o.id).sort()) === show(listed), `read back, drawn in another order: ${show(back.notes.order.map(o => o.id))}`)
+        c.count(1)
+      }
+    },
+    {
       // A staircase of two parts, A 1 × 3 (width + length 4) and B 1 × 0.6 (1.6),
       // chained straight on, and a sofa 1.2 × 1.2 (2.4). SimpleDraw ranks each part
       // as an item of its own. Over B only, the sofa is behind B: the staircase goes

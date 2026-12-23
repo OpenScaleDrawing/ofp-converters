@@ -1391,7 +1391,11 @@ nearest line in its layer, and overlaps an outline it runs inside.
   elements that overlap in the wrong order. So a group is ordered by its overlapping pairs
   first, each as SimpleDraw draws it, and the sort only decides among elements those pairs
   leave free; where the pairs themselves go round, the first left in the sort's order is
-  taken.
+  taken, and what is still drawn otherwise is listed. A grid's lines are compared at the
+  grid's size and place, but not with its fill, so they can be in such a round. The import's
+  report ranks them the same way, as elements of their own, so that it names what the
+  export listed; without them it named nothing for the lines, and the export refused its
+  own file.
 - **Plain lines.** Back ones go to the walls' band in a corrected group; front ones stay
   in `shapes`, above the items and below the figures of dimensions, except beside a front
   wall, which only `front` puts over the items.
