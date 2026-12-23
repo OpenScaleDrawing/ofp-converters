@@ -195,7 +195,8 @@ export default function suite (): Case[] {
       // Values SimpleDraw loads that the arithmetic cannot carry: each export is
       // refused with a report in the converter's own words, never a raw error. An
       // import whose label size makes a fontSize too large to write is refused the
-      // same way, not as a converter bug. A text at 1e300 m is still converted.
+      // same way, not as a converter bug. A value over 1e150 m is refused either way,
+      // and one of 1e150 m converts.
       id: 'refusal/values',
       run (c) {
         const twoPoints = (a: number, b: number, extra: JsonObject = {}): JsonObject => drawing({
@@ -207,8 +208,8 @@ export default function suite (): Case[] {
           ['a text angle of -1e307', drawing({ texts: [text('t-RvText0001', { angle: -1e307 })] }), "t-RvText0001's angle is too large to convert"],
           ['a text angle of 1e306', drawing({ texts: [text('t-RvText0001', { angle: 1e306 })] }), "t-RvText0001's angle is too large to convert"],
           ['a fontSize of 1e308', drawing({ texts: [text('t-RvText0001', { fontSize: 1e308 })] }), "t-RvText0001's fontSize is too large to convert"],
-          ['an outsideWidth of 1e308', twoPoints(0, 4, { outsideWidth: 1e308 }), 'l-RvWall0001 holds a number too large to round'],
-          ['coordinates of 1e308', twoPoints(-1e308, 1e308), 'l-RvWall0001 holds a number too large to round']
+          ['an outsideWidth of 1e308', twoPoints(0, 4, { outsideWidth: 1e308 }), 'l-RvWall0001 holds a value too large to convert'],
+          ['coordinates of 1e308', twoPoints(-1e308, 1e308), 'l-RvWall0001 holds a value too large to convert']
         ]
         for (const [what, sd, reason] of cases) {
           try {
@@ -220,7 +221,15 @@ export default function suite (): Case[] {
           }
           c.count(1)
         }
-        exporting(drawing({ texts: [text('t-RvText0001', { x: 1e300 })] }), 'a text at 1e300 m')
+        exporting(drawing({ texts: [text('t-RvText0001', { x: 1e150 })] }), 'a text at 1e150 m')
+        try {
+          simpledraw.toOfp(drawing({ texts: [text('t-RvText0001', { x: 1e300 })] }))
+          fail('a text at 1e300 m: the export wrote a file')
+        } catch (e) {
+          if (!(e instanceof ConversionRefused)) throw e
+          check(e.kind === 'refused' && e.reportText.includes('t-RvText0001 holds a value too large to convert'), `a text at 1e300 m: ${e.reportText}`)
+        }
+        c.count(2)
 
         // On import, by the OFP element and property: a label size whose fontSize is
         // too large, and positions the canvas's move takes past the largest number
@@ -237,7 +246,15 @@ export default function suite (): Case[] {
           ['a label size of 1e308', { openfloorplan: '0.0.1', labels: [{ id: 'huge', text: 'Hall', size: 1e308, position: [0, 0] }] }, "label huge's size is too large to convert"],
           ['a label moved past the largest number', { openfloorplan: '0.0.1', views: [view], labels: [{ id: 'far', text: 'Hall', size: 0.2, position: [1.7e308, 0] }] }, "label far's position is too large to convert"],
           ['a wall moved past the largest number', { openfloorplan: '0.0.1', views: [view], walls: [{ id: 'w-far', start: [1.7e308, 0], end: [0, 0], leftWidth: 0.1, rightWidth: 0.1 }] }, "wall w-far's start is too large to convert"],
-          ['a text a residue adds, moved past the largest number', added, 'a value in the file is too large to convert']
+          ['a text a residue adds, moved past the largest number', added, 'a value in the file is too large to convert'],
+          // So thick that the joins' arithmetic would overflow.
+          ['a wall 1e300 m thick', { openfloorplan: '0.0.1', walls: [{ id: 'w-thick', start: [0, 0], end: [4, 0], leftWidth: 1e300, rightWidth: 0.1 }, { id: 'w-other', start: [0, 3], end: [4, 3], leftWidth: 0.1, rightWidth: 0.1 }] }, "wall w-thick's leftWidth is too large to convert"],
+          ['a wall 1.8e308 m thick, joined at both ends', { openfloorplan: '0.0.1', walls: [
+            { id: 'w1', start: [0, 0], end: [4, 1], leftWidth: 0, rightWidth: 0.2, connections: [{ at: 'end', to: 'w2', toEnd: 'start' }] },
+            { id: 'w2', start: [4, 0], end: [4, 3], leftWidth: 0, rightWidth: 0.2, connections: [{ at: 'end', to: 'w3', toEnd: 'start' }] },
+            { id: 'w3', start: [4, 3], end: [0, 3], leftWidth: 1.7976931348623157e308, rightWidth: 0.2, connections: [{ at: 'end', to: 'w1', toEnd: 'start' }] }
+          ] }, "wall w3's leftWidth is too large to convert"],
+          ['a label 1e200 m away', { openfloorplan: '0.0.1', labels: [{ id: 'far', text: 'Hall', size: 0.2, position: [1e200, 0] }] }, "label far's position is too large to convert"]
         ]
         for (const [what, doc, reason] of imports) {
           const back = simpledraw.fromOfp(JSON.stringify(doc))
@@ -245,6 +262,9 @@ export default function suite (): Case[] {
             `${what}: ${back.reportText}`)
           c.count(1)
         }
+        const edge = simpledraw.fromOfp(JSON.stringify({ openfloorplan: '0.0.1', labels: [{ id: 'far', text: 'Hall', size: 0.2, position: [1e150, 0] }] }))
+        check(edge.ok, `a label 1e150 m away: ${edge.reportText}`)
+        c.count(1)
       }
     }
   ]

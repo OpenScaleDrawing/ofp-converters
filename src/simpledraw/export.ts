@@ -27,7 +27,7 @@ import { ELEMENT_DEFS } from '../ofp/checks.ts'
 import { bestEffortHeld, convertedOnly } from './best-effort.ts'
 import { fingerprint, type ElementKind } from './fingerprint.ts'
 import { forward, type Forward } from './forward.ts'
-import { MAX_ELEMENTS, elementCount } from './limits.ts'
+import { MAX_ELEMENTS, elementCount, overlargeKey } from './limits.ts'
 import { isEmpty, residueEntries, type ById } from './residue.ts'
 import { ApplyError, type Entries } from '../util/diff.ts'
 import { elementsById } from '../ofp/elements.ts'
@@ -238,6 +238,8 @@ export function residues (fw: Forward, header: JsonObject, target: JsonObject, v
   for (const c of fw.converted) {
     const id = c.core.id as string
     for (const p of notFinite(c.core)) unworkable.push(tooLargeToWrite(c, p))
+    const large = overlargeKey(c.core)
+    if (large !== undefined && notFinite(c.core).length === 0) unworkable.push(tooLargeToWrite(c, `/${large}`))
   }
   if (unworkable.length > 0) throw new ValueRefusedError(unworkable)
   const lists: Record<string, JsonObject[]> = {}

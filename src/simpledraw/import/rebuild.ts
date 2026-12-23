@@ -47,7 +47,11 @@ import { convertedOfpElements, unconvertedOfpElements } from './unconverted.ts'
 import { disagreeing, drawnOf, outlinesOverFills, overlappingPairs, ofpDrawnFirst, placesOf, type DrawnSource, type Ranked } from '../stacking.ts'
 import { carriesElementResidue, type IgnoredEntry } from '../file-residue.ts'
 import { notCarried, type NotCarried } from './not-carried.ts'
-import type { ReadOfp } from './read.ts'
+import { OfpRefusedError, type ReadOfp } from './read.ts'
+import { boundedList } from '../../util/bounded.ts'
+import { overlargeValues } from '../limits.ts'
+import { ofpRef } from '../report/build.ts'
+import { NOUNS } from '../report/kinds-import.ts'
 import { repairOfp, wallHeight, type DroppedElement, type RepairFound, type RepairOptions } from './repair.ts'
 import { dividedOtherwise, lossesOf } from './losses.ts'
 import { arrange, beyond, contentCanvas, ownWallIds, wallEndLookups, type Arranged } from './arrange.ts'
@@ -1830,10 +1834,23 @@ function flippable (read: ReadOfp, ctx: ItemContext): (index: number) => boolean
   }
 }
 
+// Refuses a file whose repaired elements hold a number too large to convert
+// (limits.ts, MAX_MAGNITUDE), naming each by the OFP element and property as read.
+function refuseOverlarge (read: ReadOfp): void {
+  const found = overlargeValues(read.doc, Object.keys(ELEMENT_DEFS)).map(v => {
+    const index = read.origin?.get(v.list)?.[v.index] ?? v.index
+    const raw = (read.asRead[v.list] as Json[] | undefined)?.[index]
+    const noun = Object.hasOwn(NOUNS, v.list) ? NOUNS[v.list][0] : 'element'
+    return `${noun} ${ofpRef(v.list, index, isJsonObject(raw) ? raw.id : undefined).id}'s ${v.key} is too large to convert`
+  })
+  if (found.length > 0) throw new OfpRefusedError(`the file holds a value the converter cannot carry: ${boundedList(found)}`, { kind: 'value', reason: boundedList(found) })
+}
+
 export function rebuild (read: ReadOfp, options: RebuildOptions = {}): { file: JsonObject, notes: RebuildNotes, asWritten: ReadonlySet<string>, madeFrom: ReadonlyMap<string, MadeFrom> } {
   const repairs = repairOfp(read.doc, read.asRead, i => openingResidueApplies(read, i), options.repairs)
   read.origin = repairs.origin
   read.later = repairs.later
+  refuseOverlarge(read)
   read.chains = new Set((Array.isArray(read.doc.shapes) ? read.doc.shapes as JsonObject[] : []).filter((el, i) => el.kind === 'polygon' && residueNamesOf(el).length > 0 && appliesAt(read, 'shapes', i, itemContext({}))))
   const droppedViews = repairs.dropped.filter(d => d.list === 'views').map(d => formatPointer(['views', String(d.index)]))
   const { canvas, fromView: repairedId } = canvasOf(read.doc)

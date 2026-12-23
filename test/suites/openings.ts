@@ -715,7 +715,7 @@ export default function suite (s: SuiteContext): Case[] {
       run (c) {
         const cases: [string, JsonObject, string][] = [
           ['a window offset of -1e308', onWall([window_('li-OpWin00001', { offset: -1e308 })]), "li-OpWin00001's offset is too large to convert"],
-          ['a door at 1e308 m with a residue', onWall([door('li-OpDoor0001', { percentOpen: 50 }, { position: 1e308 })]), 'li-OpDoor0001 holds a number too large to round']
+          ['a door at 1e308 m with a residue', onWall([door('li-OpDoor0001', { percentOpen: 50 }, { position: 1e308 })]), 'li-OpDoor0001 holds a value too large to convert']
         ]
         for (const [what, sd, reason] of cases) {
           try {
@@ -727,9 +727,9 @@ export default function suite (s: SuiteContext): Case[] {
           }
           c.count(1)
         }
-        // With nothing to restore, a door at 1e308 m has no fingerprint to round,
-        // and converts. With none, read back it is another tool's door, overhanging.
-        roundTrips(onWall([door('li-OpDoor0001', {}, { position: 1e308 })]), 'a door at 1e308 m', ['opening-overhang'])
+        // A door at 1e150 m, the most an element may hold, with nothing to restore,
+        // converts. With none, read back it is another tool's door, overhanging.
+        roundTrips(onWall([door('li-OpDoor0001', {}, { position: 1e150 })]), 'a door at 1e150 m', ['opening-overhang'])
         c.count(1)
       }
     },
