@@ -342,6 +342,18 @@ export default function suite (s: SuiteContext): Case[] {
         const longMoved = long.silent(d => { d.items[0].x = (d.items[0].x as number) + 0.05 })
         check(longMoved === 'shapes long', `a rectangle 1 km long, moved 5 cm: found "${longMoved}"`)
         c.count(2)
+        // A shape whose style is not a style is read with none, which the report says, so
+        // its box is its ring with no line's width: it is found, beside one of the same
+        // ring that kept its style. With its box not there, one of the two is found
+        // missing: which, the judge cannot tell, since the one read as absent may also
+        // have kept its style.
+        const ring = [[3, 2], [7, 2], [7, 5], [3, 5]]
+        const absent = imported({ openfloorplan: '0.0.1', shapes: [{ id: 'bad', kind: 'polygon', outer: ring, style: { width: 0.01, fill: -1 } }, { id: 'good', kind: 'polygon', outer: ring, style: { width: 0.01 } }] })
+        check(/shape with an optional property of the wrong type, read as absent\n {6}bad\n/.test(absent.reportText), `the style is not said to be read as absent: ${absent.reportText}`)
+        check(absent.silent() === '', `a shape whose style was read as absent: found "${absent.silent()}"`)
+        const absentGone = absent.silent(d => { d.items = d.items.filter(x => x.width !== 4) })
+        check(absentGone === 'shapes bad' || absentGone === 'shapes good', `the shape whose style was read as absent, not there: found "${absentGone}"`)
+        c.count(2)
 
         // A level whose only element is a staircase, drawn beside the other, is placed by
         // it: the staircase is found where its level is drawn, and found missing in part

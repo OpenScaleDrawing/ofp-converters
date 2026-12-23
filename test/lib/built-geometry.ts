@@ -230,6 +230,7 @@ const UNKNOWN_SEGMENT = /with a segment of a type OFP 0\.0\.1 does not define, t
 const INVALID_SEGMENT = /with an invalid segment, the segment dropped$/
 const AS_LINE = /^\d+ dimensions? written as (a line|lines) with (its|their) length shown$/
 const UNROTATED = /^\d+ [a-z ]+ with (a rotation|rotations) too large to use, drawn unrotated$/
+const READ_AS_ABSENT = /^\d+ [a-z ]+ with an optional property of the wrong type, read as absent$/
 // How far the middle of a rounded corner lies from the nearer side, over its radius.
 const ROUND = 1 - Math.SQRT1_2
 const radiusOf = (b: Box): number => (isJsonObject(b.el.itemAttributes) ? num(b.el.itemAttributes.cornerRadius, 0) : 0)
@@ -269,6 +270,9 @@ function missingAsPlaced (input: JsonObject, built: Built, reportText: string): 
   const asLine = under(AS_LINE)
   // What the report says is drawn unrotated is looked for so.
   const unrotated = under(UNROTATED)
+  // An element whose optional property the report says was read as absent may have lost
+  // its style, and with it its line's width.
+  const readAsAbsent = under(READ_AS_ABSENT)
   // How many dimensions of each element were found on lines of their own.
   const ownLines = new Map<Json | undefined, number>()
   const missing = new Map<string, string>()
@@ -341,6 +345,14 @@ function missingAsPlaced (input: JsonObject, built: Built, reportText: string): 
     const without = sidesWithout(ring.map((p, i) => [p, ring[(i + 1) % ring.length]]))
     return without === 0 ? undefined : `${without} of its ${ring.length} sides, and no shape of its outline`
   }
+  // A ring by its element's style; where the report says a property of the element was
+  // read as absent, most often its style, by none first, so that it does not take the box
+  // of another element of the same ring that kept its style.
+  const styledRing = (el: JsonObject, ring: Vec[]): string | undefined => {
+    const style = isJsonObject(el.style) ? el.style : {}
+    if (!readAsAbsent.has(el.id) || strokeWidth(style) === 0) return ringDrawn(ring, style)
+    return ringDrawn(ring, {}) === undefined ? undefined : ringDrawn(ring, style)
+  }
   const textAt = (content: string, at: Vec | undefined): boolean => {
     const t = built.texts.find(x => !used.has(x) && x.content === content && (at === undefined || dist(built.textAt(x), at) <= NEAR))
     if (t !== undefined) used.add(t)
@@ -376,8 +388,8 @@ function missingAsPlaced (input: JsonObject, built: Built, reportText: string): 
       return nearest !== undefined ? undefined : 'an opening of its width at its place'
     },
     rooms: el => (typeof el.name === 'string' && el.name !== '' ? (textAt(el.name, el.point as unknown as Vec) ? undefined : 'its name at its point') : (built.texts.some(t => dist(built.textAt(t), el.point as unknown as Vec) <= NEAR) ? undefined : 'a text at its point')),
-    areas: el => ringDrawn((el.polygon as JsonObject).outer as unknown as Vec[], isJsonObject(el.style) ? el.style : {}),
-    floorOpenings: el => ringDrawn((el.polygon as JsonObject).outer as unknown as Vec[], isJsonObject(el.style) ? el.style : {}),
+    areas: el => styledRing(el, (el.polygon as JsonObject).outer as unknown as Vec[]),
+    floorOpenings: el => styledRing(el, (el.polygon as JsonObject).outer as unknown as Vec[]),
     worktops: el => {
       // SimpleDraw draws a worktop on its kitchen units: one must stand within it.
       const ring = (el.polygon as JsonObject).outer as unknown as Vec[]
@@ -410,7 +422,7 @@ function missingAsPlaced (input: JsonObject, built: Built, reportText: string): 
     },
     shapes: el => {
       const style = isJsonObject(el.style) ? el.style : {}
-      if (el.kind === 'polygon') return ringDrawn(el.outer as unknown as Vec[], style)
+      if (el.kind === 'polygon') return styledRing(el, el.outer as unknown as Vec[])
       if (el.kind === 'polyline') {
         const ps = el.points as unknown as Vec[]
         const without = sidesWithout(ps.slice(1).map((p, i) => [ps[i], p]))
