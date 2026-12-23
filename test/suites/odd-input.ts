@@ -319,6 +319,27 @@ export default function suite (): Case[] {
       }
     },
     {
+      // A flight whose going is under 0.1 mm is drawn 0.1 mm a tread, so longer than the
+      // file draws it, and listed; one of an ordinary going is not.
+      id: 'values/stair-going-lengthened',
+      run (c) {
+        const flight = (length: number, risers: number): string => JSON.stringify({ openfloorplan: '0.0.1', stairs: [{ id: 'st', start: [0, 0], direction: 0, width: 1, segments: [{ type: 'flight', risers, length }] }] })
+        const cases: [string, string, boolean][] = [
+          ['3 m of a million risers', flight(3, 1e6), true],
+          ['1 cm of 200 risers', flight(0.01, 200), true],
+          ['3 m of 12 risers', flight(3, 12), false],
+          ['1.2 mm of 12 risers', flight(0.0012, 12), false]
+        ]
+        for (const [what, doc, listed] of cases) {
+          const r = simpledraw.fromOfp(doc)
+          if (!r.ok) fail(`${what}: ${r.reportText}`)
+          const line = r.report.sections.flatMap(x => x.lines).find(l => l.text.includes('drawn longer'))
+          check(listed ? line?.text === '1 staircase drawn longer: a flight whose going is under 0.1 mm, drawn 0.1 mm a tread' && show(line.ids) === show(['st']) : line === undefined, `${what}: ${r.reportText}`)
+          c.count(1)
+        }
+      }
+    },
+    {
       // A wall 0.03 mm long between two others, which the move onto the canvas rounds to
       // 0.0001 m: written with its ends at one point, and listed as that, not silently.
       id: 'values/rounded-to-no-length',

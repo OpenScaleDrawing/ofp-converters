@@ -6828,6 +6828,10 @@
     "from": 22,
     "min": 1
   },
+  "values/stair-going-lengthened": {
+    "from": 22,
+    "min": 4
+  },
   "values/unknown-property-ignored": {
     "from": 22,
     "min": 3

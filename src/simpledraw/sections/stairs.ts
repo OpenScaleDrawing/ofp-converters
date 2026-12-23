@@ -537,6 +537,10 @@ export function stairParts (stair: JsonObject, tolerance = STAIR_PATTERN): Rebui
 // then a part the export converts again.
 const SMALLEST_SIZE = 0.0001
 
+// Whether a part with risers is drawn longer than the file's flight: one whose going, its
+// length over its treads, is under SMALLEST_SIZE.
+export const lengthened = (p: RebuiltPart): boolean => p.rises > 0 && p.l < p.treads * SMALLEST_SIZE * (1 - 1e-9)
+
 // The SimpleDraw staircase a rebuilt part gives, with the id given: `start` is the
 // staircase's starting height and `rise` its total rise over `all` risers.
 export function rebuildStairPart (p: RebuiltPart, id: string, start: number, rise: number, all: number, colour: string | undefined): JsonObject {

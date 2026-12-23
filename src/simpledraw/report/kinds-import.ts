@@ -229,6 +229,7 @@ export const IMPORT_KINDS: readonly ImportKind[] = [
   element('stair-no-rise', C, 'staircase with no stated rise, given the level height ({detail})', 'staircases with no stated rise, given the level height ({detail})'),
   element('stair-no-rise-part', C, 'staircase with no stated rise, given a rise of {detail}, up to the level height', 'staircases with no stated rise, given a rise of {detail}, up to the level height'),
   element('stair-treads-clamped', C, 'staircase drawn differently: a flight of more than 1000 risers, whose plan SimpleDraw draws with 1000 treads', 'staircases drawn differently: flights of more than 1000 risers, whose plans SimpleDraw draws with 1000 treads'),
+  element('stair-going-lengthened', C, 'staircase drawn longer: a flight whose going is under 0.1 mm, drawn 0.1 mm a tread', 'staircases drawn longer: flights whose goings are under 0.1 mm, drawn 0.1 mm a tread'),
   element('stair-top-riser', C, 'staircase whose top riser SimpleDraw\'s 3D view does not draw', 'staircases whose top riser SimpleDraw\'s 3D view does not draw'),
   element('stair-landing-angle', C, 'staircase with a landing that turns by other than 90°, drawn as a flat part', 'staircases with a landing that turns by other than 90°, drawn as a flat part'),
   element('stair-winder', C, 'staircase with winders, written as straight parts', 'staircases with winders, written as straight parts'),

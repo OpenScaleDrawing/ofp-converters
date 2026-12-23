@@ -30,7 +30,7 @@ import { hasReference, referenced, shownContent, tokenContext, tokensShownAsType
 import { openingContext, rebuildOpening, rebuiltOpeningListed, type RebuiltHost } from '../sections/openings.ts'
 import { hasCoreForm, itemContext, rebuildItem, retyped, sdTypeOf, type ItemContext } from '../sections/items.ts'
 import { absorbedColour, OFP_THICKNESS, ofpUnit, worktopOver, worktopRuns, type OfpUnit } from '../sections/worktops.ts'
-import { forwardStairs, landingHeight, MAX_TREADS, partOf, rebuildStairPart, risersOf, stairParts } from '../sections/stairs.ts'
+import { forwardStairs, landingHeight, lengthened, MAX_TREADS, partOf, rebuildStairPart, risersOf, stairParts } from '../sections/stairs.ts'
 import { freeDimensionLine, measured, showLengthOn, measuredLength, measurementContext, rebuildDimension, trackLengthKeys, trackOf, type Edge } from '../sections/dimensions.ts'
 import { joinedWalls, type JoinedWall } from '../sections/faces.ts'
 import { ofpColour } from '../colour.ts'
@@ -1212,6 +1212,8 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
       const start = startHeight(s.el, firstStairById, startHeights)
       // The plan draws at most MAX_TREADS treads; the part keeps the flight's count.
       if (parts.some(p => p.treads > MAX_TREADS)) treadsClamped.push({ list: s.list, index: s.index, id: s.id })
+      // A part is drawn at least 0.1 mm a tread, so a flight of a shorter going is longer.
+      if (parts.some(lengthened)) lines.push({ key: 'stair-going-lengthened', ...placeOf(s) })
       // A flight with no landing one going after it is a part of one riser fewer: its
       // top riser, at the flight's top edge, SimpleDraw's 3D view does not draw.
       if (foreign(s) && parts.reduce((n, p) => n + p.rises, 0) < partRisers(s.el)) lines.push({ key: 'stair-top-riser', ...placeOf(s) })
