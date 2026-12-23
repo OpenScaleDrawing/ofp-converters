@@ -16,7 +16,7 @@ import { baseName, printable, printablePath, type Report } from '../simpledraw/r
 import { INTERNAL, overLimit, type Isolated } from './isolated.ts'
 import { WriteRefused, checkFolderEnding, checkTargets, makeFolder, outputPath, reportPath, sameFile } from './outputs.ts'
 import { outputBytes } from './package.ts'
-import { converted, quoted, refusal, refusalText, refused, write, type Io } from './results.ts'
+import { PROGRAM, converted, quoted, refusal, refusalText, refused, write, type Io } from './results.ts'
 import { DOWNLOAD_ADVICE, DOWNLOAD_LIMITS, MAX_READ_BYTES, MIB, type ZipFile } from './zip.ts'
 
 export const DRAWINGS = 'drawings/'
@@ -65,7 +65,7 @@ const inOrder = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0)
 // The most UTF-16 code units of a name made from a folder's: room for ` (2)` and the longest
 // ending after it, `.ofp.loss-report.txt`, within the 255 a Windows file name may have.
 const MAX_NAME = 200
-// What is printed of a name from the archive, at most; the rest is left out.
+// The most characters printed of a name from the archive.
 const MAX_SHOWN = 300
 
 // A name from the archive as a file name Windows allows: never a path, never a device, and
@@ -154,13 +154,33 @@ export function drawingsIn (names: readonly string[]): Drawings {
   return { latest: named, older: older.sort(inOrder), noLatest: noLatest.sort(inOrder), misplaced: misplaced.sort(inOrder) }
 }
 
-const refusedDrawing = (reason: string): string => `The drawing ${reason}`
 const overWritten = (limit: number): string => `was not converted: the files written from this download would come to over ${limit / MIB} MiB, the most this converter writes from one download. ${DOWNLOAD_ADVICE.replace('convert each part of it', 'Convert each part of the download')}`
 const NO_ROOM = 'its report was not written: the files written from this download came to the most this converter writes from one download'
 // Of the folders with no latest version and the drawings in no folder of their own, how many
 // are named on stderr; summary.txt names them all.
 const MAX_NAMED = 20
 
+// What a run made of a download, for `summary.txt`: a line for each drawing.
+interface Outcome { part: ReturnType<typeof partOf>, none: boolean, done: readonly string[], failed: readonly string[], older: readonly string[] }
+
+function summaryText (input: string, folder: string, { part, none, done, failed, older }: Outcome): string {
+  const section = (title: string, lines: readonly string[]): string[] => ['', title, ...(lines.length > 0 ? lines : ['Nothing.']).map(l => `  ${l}`)]
+  const lines = [
+    `Data download: ${shown(baseName(input))} -> ${shown(baseName(folder))}`,
+    `Mapping revision ${MAPPING_REVISION}`
+  ]
+  if (part?.file !== undefined && part.number !== undefined) {
+    lines.push(`Part ${part.number} of a download SimpleDraw split into parts (${shown(part.file)}): a drawing's versions and pictures can be in another part, so convert each part.`)
+  } else if (part !== undefined) {
+    lines.push('This looks like a part of a download SimpleDraw split into parts (it has neither account.json nor contents.txt): a drawing\'s versions and pictures can be in another part, so convert each part.')
+  }
+  if (none) lines.push(`This zip holds no drawings.${part === undefined ? ' If it is the last part of a download SimpleDraw split into parts, that is expected: convert each part.' : ''}`)
+  lines.push(...section('Converted', done), ...section('Not converted', failed), ...section('Older versions, skipped', older.map(shown)))
+  return lines.join('\n') + '\n'
+}
+
+// Converts each drawing's latest version into the output folder, with a report for each, and
+// writes `summary.txt` last. One that fails does not stop the rest, and makes the exit code 1.
 export async function convertDownload (zip: ZipFile, input: string, out: string | undefined, force: boolean, io: Io, worker: Isolated): Promise<0 | 1> {
   const drawings = drawingsIn(zip.names)
   const part = partOf(zip.names)
@@ -172,9 +192,8 @@ export async function convertDownload (zip: ZipFile, input: string, out: string 
 
   const done: string[] = []
   const failed: { path: string, line: string }[] = []
-  // What the drawings read so far have unpacked to, with their pictures: each entry once,
-  // however many drawings read it, so that a picture many drawings show counts as the one
-  // file it is.
+  // What the drawings read so far have unpacked to, with their pictures. Each entry counts
+  // once, however many drawings read it: a picture many drawings show is one file.
   let read = 0
   const counted = new Map<string, number>()
   // What the outputs and reports written so far come to. Once the next output would take it
@@ -194,7 +213,7 @@ export async function convertDownload (zip: ZipFile, input: string, out: string 
         const text = refusalText(r, plain)
         const size = Buffer.byteLength(text)
         if (written + size > limit) {
-          io.stderr(`ofp-convert: ${label} was not converted: ${message}. No report was written: the files written from this download came to the most this converter writes from one download`)
+          io.stderr(`${PROGRAM}: ${label} was not converted: ${message}. No report was written: the files written from this download came to the most this converter writes from one download`)
           failed.push({ path: entry, line: `${shown(entry)}: ${NO_ROOM}` })
           return
         }
@@ -202,12 +221,12 @@ export async function convertDownload (zip: ZipFile, input: string, out: string 
         else why = 'its report could not be written'
       } catch (e) {
         if (!(e instanceof WriteRefused)) throw e
-        io.stderr(`ofp-convert: ${label} was not converted: ${message}. No report was written: ${e.message}`)
+        io.stderr(`${PROGRAM}: ${label} was not converted: ${message}. No report was written: ${e.message}`)
         why = 'its report could not be written'
       }
       failed.push({ path: entry, line: `${shown(entry)}: ${why}` })
     }
-    const failWith = (key: string, reason: string): void => fail(reason, refusal('export', key, refusedDrawing(reason), entry, plain), `the drawing ${reason}`)
+    const failWith = (key: string, reason: string): void => fail(reason, refusal('export', key, `The drawing ${reason}`, entry, plain), `the drawing ${reason}`)
 
     if (full) { failWith('write-limit', overWritten(limit)); continue }
     if (read > Math.max(MAX_READ_BYTES, MAX_GROWTH * zip.bytes)) { failWith('zip-growth', `was not read: the zip unpacks to over ${MAX_GROWTH} times its size`); continue }
@@ -237,7 +256,7 @@ export async function convertDownload (zip: ZipFile, input: string, out: string 
       written += size
     } catch (e) {
       if (!(e instanceof WriteRefused)) { failWith('internal', `was not converted: ${INTERNAL}`); continue }
-      io.stderr(`ofp-convert: ${label} was not converted: ${e.message}`)
+      io.stderr(`${PROGRAM}: ${label} was not converted: ${e.message}`)
       failed.push({ path: entry, line: `${shown(entry)}: its output could not be written` })
       continue
     }
@@ -246,13 +265,13 @@ export async function convertDownload (zip: ZipFile, input: string, out: string 
     done.push(`${shown(entry)} -> ${printable(baseName(output))}${elsewhere}`)
   }
   const named = (what: string[], line: (p: string) => string): void => {
-    for (const p of what.slice(0, MAX_NAMED)) io.stderr(`ofp-convert: ${printablePath(input)}: ${line(shown(p))}`)
-    if (what.length > MAX_NAMED) io.stderr(`ofp-convert: ${printablePath(input)}: and ${what.length - MAX_NAMED} more, named in ${printablePath(summary)}`)
+    for (const p of what.slice(0, MAX_NAMED)) io.stderr(`${PROGRAM}: ${printablePath(input)}: ${line(shown(p))}`)
+    if (what.length > MAX_NAMED) io.stderr(`${PROGRAM}: ${printablePath(input)}: and ${what.length - MAX_NAMED} more, named in ${printablePath(summary)}`)
   }
   // In a part, a drawing whose latest version is in another part is no failure: the line says
   // what to do, and the exit code does not change for it.
   const noLatest = part === undefined ? 'it has no latest version' : 'its latest version is probably in another part of this download; convert that part too'
-  const elsewhere = part === undefined ? 0 : drawings.noLatest.length
+  const expectedElsewhere = part === undefined ? 0 : drawings.noLatest.length
   for (const p of drawings.noLatest) failed.push({ path: p, line: `${shown(p)}: ${noLatest}` })
   named(drawings.noLatest, p => (part === undefined ? `${p} has no latest version` : `${p} has no latest version in this part; it is probably in another part of this download`))
   for (const p of drawings.misplaced) failed.push({ path: p, line: `${shown(p)}: it is not in a folder of its own` })
@@ -260,21 +279,8 @@ export async function convertDownload (zip: ZipFile, input: string, out: string 
   failed.sort((a, b) => inOrder(a.path, b.path))
 
   const none = drawings.latest.length + drawings.older.length + drawings.noLatest.length + drawings.misplaced.length === 0
-  const section = (title: string, lines: string[]): string[] => ['', title, ...(lines.length > 0 ? lines : ['Nothing.']).map(l => `  ${l}`)]
-  const text = [
-    `Data download: ${shown(baseName(input))} -> ${shown(baseName(folder))}`,
-    `Mapping revision ${MAPPING_REVISION}`,
-    ...(part === undefined
-      ? []
-      : [part.file !== undefined && part.number !== undefined
-          ? `Part ${part.number} of a download SimpleDraw split into parts (${shown(part.file)}): a drawing's versions and pictures can be in another part, so convert each part.`
-          : 'This looks like a part of a download SimpleDraw split into parts (it has neither account.json nor contents.txt): a drawing\'s versions and pictures can be in another part, so convert each part.']),
-    ...(none ? [`This zip holds no drawings.${part === undefined ? ' If it is the last part of a download SimpleDraw split into parts, that is expected: convert each part.' : ''}`] : []),
-    ...section('Converted', done),
-    ...section('Not converted', failed.map(f => f.line)),
-    ...section('Older versions, skipped', drawings.older.map(shown))
-  ].join('\n') + '\n'
+  const text = summaryText(input, folder, { part, none, done, failed: failed.map(f => f.line), older: drawings.older })
   write([{ file: summary, data: text }], force, io)
   io.stdout(`${printablePath(input)} -> ${printablePath(folder)}, summary ${printablePath(summary)}: Converted ${done.length}; Not converted ${failed.length}${none ? '; it holds no drawings' : ''}`)
-  return failed.length > elsewhere ? 1 : 0
+  return failed.length > expectedElsewhere ? 1 : 0
 }

@@ -2,8 +2,9 @@
 // on its time, so that a file made to exhaust either stops its own conversion and nothing
 // else: the command line goes on, says why in its own words, and in a download converts the
 // drawings that follow. A process, not a thread: a thread's limit does not hold against a
-// parser that allocates without stopping, and the whole program goes down with it. A worker that stopped is replaced for the next job; one that answered is kept,
-// so that a download's drawings do not each pay for starting one.
+// parser that allocates without stopping, and the whole program goes down with it. A worker
+// that stopped is replaced for the next job; one that answered is kept, so that a download's
+// drawings do not each pay for starting one.
 
 import { fork, type ChildProcess } from 'node:child_process'
 import path from 'node:path'
@@ -47,6 +48,7 @@ export type Answer = (
   | { kind: 'input-refused', message: string }
   | { kind: 'zip-refused', message: string }
   | Stopped
+  // `read`: of a drawing in a download, each zip entry read for it and the bytes it unpacked to.
 ) & { read?: [string, number][] }
 
 // Why a conversion was stopped at a limit, to follow its subject: "the drawing needs more
@@ -88,6 +90,7 @@ export class Isolated {
     return w
   }
 
+  // Runs one job, and resolves with its answer or with why it was stopped; it never rejects.
   do (job: Job): Promise<Answer> {
     const w = this.worker ??= this.start()
     return new Promise(resolve => {

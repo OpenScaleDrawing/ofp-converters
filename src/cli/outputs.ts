@@ -10,7 +10,7 @@ import { printablePath } from '../simpledraw/report/format.ts'
 // A problem writing: exit 1.
 export class WriteRefused extends Error {}
 
-const quoted = (s: string): string => `"${printablePath(s)}"`
+export const quoted = (s: string): string => `"${printablePath(s)}"`
 
 // A path as the platform resolves it: `a.json/.` is `a.json`. The tests of a name's ending
 // read this, so that a trailing `.` segment hides nothing.
@@ -89,7 +89,7 @@ export function sameFile (a: string, b: string): boolean {
 
 // Before anything is written: the output and its report must not be the input,
 // nor exist already unless `--force` says they may be replaced; and what `--force`
-// would replace must be a file that can be written. Given the report alone, it alone.
+// would replace must be a file that can be written. With one target, the report alone.
 export function checkTargets (input: string, targets: [string, string] | [string], force: boolean): void {
   for (const t of targets) {
     if (sameFile(t, input)) throw new WriteRefused(`${quoted(t)} is the input; give --out another path`)

@@ -1,8 +1,8 @@
 // Reading and writing zip archives. An archive read here may come from anyone, so
-// nothing in it is trusted: its directory is checked whole before anything is read, its
-// names are only compared and never used as paths, nothing is written to disk from here, and
-// each entry is read when asked for, counted as it comes out against the limit given, and
-// not by the sizes the archive states. A link in an archive is never followed.
+// nothing in it is trusted. Its directory is checked whole before anything is read. Its names
+// are only compared, never used as paths, and nothing is written to disk from here. Each
+// entry is read when asked for, and what comes out is counted against the limit given; the
+// sizes the archive states are not relied on. A link in an archive is never followed.
 
 import fs from 'node:fs'
 import { crc32 } from 'node:zlib'

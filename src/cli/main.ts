@@ -59,18 +59,20 @@ export async function run (argv: string[], io: Io, limits: Limits = CONVERSION_L
   }
 }
 
-// An answer that says the input was refused before any conversion, or that the worker was
-// stopped while reading it: thrown, in the converter's words.
-function unless<A extends Answer> (a: Answer, kind: A['kind'], input: string, limits: Limits): A {
+// The answer, where it is of the kind asked for. One that says the input was refused before
+// any conversion, or that the worker was stopped while reading it, is thrown as a refusal.
+function expected<A extends Answer> (a: Answer, kind: A['kind'], input: string, limits: Limits): A {
   if (a.kind === kind) return a as A
   if (a.kind === 'input-refused') throw new InputRefused(a.message)
   if (a.kind === 'stopped') throw new InputRefused(`${quoted(input)} was not converted: ${a.why === 'internal' ? INTERNAL : `it ${overLimit(a.why, limits)}`}`)
   throw new Error(`unexpected answer ${a.kind}`)
 }
 
+const NO_IMAGES = '--images goes with a SimpleDraw drawing saved as .json, whose pictures are in a folder beside it; nothing was converted'
+
 async function convert (args: Args, io: Io, worker: Isolated): Promise<0 | 1> {
   if (reading(args.input, () => isZip(args.input))) return await convertZip(args, io, worker)
-  const { format } = unless<Answer & { kind: 'read' }>(await worker.do({ kind: 'read', file: args.input, from: args.from }), 'read', args.input, worker.limits)
+  const { format } = expected<Answer & { kind: 'read' }>(await worker.do({ kind: 'read', file: args.input, from: args.from }), 'read', args.input, worker.limits)
   if (format === undefined) {
     throw new InputRefused(`${quoted(args.input)} is neither a SimpleDraw drawing nor an OFP file; nothing was converted. If it is one of them, say which with --from simpledraw or --from ofp`)
   }
@@ -81,10 +83,10 @@ async function convert (args: Args, io: Io, worker: Isolated): Promise<0 | 1> {
   }
   // Only to refuse a folder that is not there before anything else is done.
   if (args.images !== undefined) folderPictures(args.images)
-  // The report's name is the same whether the output is a file or a package. With
-  // --images, which of the two is written is known once the drawing is converted, so only
-  // the report is checked before, and only the one written after: an OFP file there does not
-  // stop a package being written, nor a package an OFP file.
+  // The report's name is the same whether the output is a file or a package. With --images,
+  // which of the two is written is known only once the drawing is converted, so the report
+  // alone is checked before, and the output after. Only the one written is checked: an OFP
+  // file there does not stop a package being written, nor a package an OFP file.
   const output = outputPath(args.input, exportOutputName(args.input), args.out)
   const report = reportPath(output)
   const packaged = args.images === undefined ? output : outputPath(args.input, packageOutputName(args.input), args.out)
@@ -110,15 +112,13 @@ async function convert (args: Args, io: Io, worker: Isolated): Promise<0 | 1> {
   return 0
 }
 
-const NO_IMAGES = '--images goes with a SimpleDraw drawing saved as .json, whose pictures are in a folder beside it; nothing was converted'
-
-// The output's and its report's paths, once it is known that they may be written: a
-// SimpleDraw file's, whose name must not end .zip, when `written`, else those of a refusal,
-// which writes the report alone.
-function targets (args: Args, defaultName: string, written = false): { output: string, report: string } {
+// The output's and its report's paths, once it is known that they may be written.
+// `writesFile` says that a SimpleDraw file is to be written, whose name must not end .zip; a
+// refusal writes the report alone.
+function targets (args: Args, defaultName: string, writesFile: boolean): { output: string, report: string } {
   const output = outputPath(args.input, defaultName, args.out)
   const report = reportPath(output)
-  if (written) checkEnding(output, false)
+  if (writesFile) checkEnding(output, false)
   checkTargets(args.input, [output, report], args.force)
   return { output, report }
 }
@@ -168,7 +168,7 @@ async function convertZip (args: Args, io: Io, worker: Isolated): Promise<0 | 1>
     throw new ZipRefused(`it is neither an OFP package (${PLAN} at its root) nor a SimpleDraw data download (a drawings folder or a part file at its root, or account.json or contents.txt with pictures)`)
   } catch (e) {
     if (!(e instanceof ZipRefused)) throw e
-    const { output, report } = targets(args, importOutputName(args.input))
+    const { output, report } = targets(args, importOutputName(args.input), false)
     refused(quoted(args.input), e.message, output, report, refusal('import', 'zip', `The zip cannot be converted: ${e.message}`, args.input, output), args.force, io)
     return 1
   } finally {

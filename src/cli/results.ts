@@ -2,7 +2,9 @@
 // or, for an input it refuses, the report alone.
 
 import { REFUSED_SECTION, baseName, formatReport, printable, printablePath, type Report } from '../simpledraw/report/format.ts'
-import { WriteRefused, exists, writeFiles, type Planned } from './outputs.ts'
+import { WriteRefused, exists, quoted, writeFiles, type Planned } from './outputs.ts'
+
+export { quoted }
 
 export interface Io {
   stdout (line: string): void
@@ -10,7 +12,6 @@ export interface Io {
 }
 
 export const PROGRAM = 'ofp-convert'
-export const quoted = (s: string): string => `"${printablePath(s)}"`
 
 // The report's sections and how many lines each holds.
 export function sectionCounts (report: Report): string {
@@ -29,7 +30,18 @@ export function converted (input: string, output: string, report: string, r: Rep
 // conversion began. `reason` is a sentence in the converter's own words.
 export function refusal (direction: Report['direction'], key: string, reason: string, input: string, output: string): Report {
   const what = direction === 'export' ? 'OFP' : 'SimpleDraw'
-  return { direction, input: baseName(input), output: baseName(output), opening: [], sections: [{ title: REFUSED_SECTION, lines: [{ text: `${reason}; no ${what} file was written` }], keys: [`refused/${key}`], ...(direction === 'export' ? { fileLevel: [false] } : {}) }] }
+  return {
+    direction,
+    input: baseName(input),
+    output: baseName(output),
+    opening: [],
+    sections: [{
+      title: REFUSED_SECTION,
+      lines: [{ text: `${reason}; no ${what} file was written` }],
+      keys: [`refused/${key}`],
+      ...(direction === 'export' ? { fileLevel: [false] } : {})
+    }]
+  }
 }
 
 // The text of a refused conversion's report: it writes no output, and never removes one

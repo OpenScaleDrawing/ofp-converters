@@ -28,11 +28,10 @@ function zipAt (file: string): { zip: ZipFile, pictures: Map<string, string[]> }
   return open
 }
 
-// Of the pictures a drawing names, those the export will put in its package, and no other:
-// a picture it would leave out is not kept while the drawing is converted. The export takes
-// them in the order it asks for them, each a PNG, JPEG or WebP within its limit, while they
-// fit the package; so a drawing with its pictures is never more than its own bytes and the
-// package's.
+// Of the pictures a drawing names, only those the export will put in its package, so that
+// one it would leave out is not held in memory while the drawing is converted. This is the
+// export's own rule: each a PNG, JPEG or WebP within its limit, in the order it asks for
+// them, while they fit the package.
 export function packedOnly (source: PictureSource): PictureSource {
   let total = 0
   let count = 0
@@ -74,8 +73,8 @@ function perform (job: Job): Answer {
     }
     case 'drawing': {
       const { zip, pictures } = zipAt(job.zip)
-      // What each entry read unpacked to, by its name. A name from the archive is never a
-      // key of an object.
+      // What each entry read unpacked to, by its name. A map, since a name from the archive
+      // must never be a key of an object.
       const unpacked = new Map<string, number>()
       const entry = (name: string, limit: number): ReturnType<ZipFile['entry']> => {
         const before = zip.read
