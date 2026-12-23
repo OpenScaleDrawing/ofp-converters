@@ -59,5 +59,20 @@
     "entry": "landed/agrees-with-kind-steps",
     "what": "gone",
     "reason": "The list of kinds converted so far went with the build that grew it: every kind converts, and kinds/all-converted holds the converter's one list of kinds to the step table, and shows no input in the repository reaches the guards on what no rule takes."
+  },
+  {
+    "entry": "forward/order-ranking-cycle/report",
+    "what": "gone",
+    "reason": "A drawing whose ranking goes round holds a bed between an oblong's fill and its outline, which no order can hold and the import reports, so a forward fixture's round trip, which requires the import to note nothing, could not pass. stacking/ranking-goes-round checks the same drawing: it converts, and reads back reporting only the pair the export lists."
+  },
+  {
+    "entry": "forward/order-ranking-cycle/round-trip",
+    "what": "gone",
+    "reason": "A drawing whose ranking goes round holds a bed between an oblong's fill and its outline, which no order can hold and the import reports, so a forward fixture's round trip, which requires the import to note nothing, could not pass. stacking/ranking-goes-round checks the same drawing: it converts, and reads back reporting only the pair the export lists."
+  },
+  {
+    "entry": "forward/order-ranking-cycle/validation",
+    "what": "gone",
+    "reason": "A drawing whose ranking goes round holds a bed between an oblong's fill and its outline, which no order can hold and the import reports, so a forward fixture's round trip, which requires the import to note nothing, could not pass. stacking/ranking-goes-round checks the same drawing: it converts, and reads back reporting only the pair the export lists."
   }
 ]

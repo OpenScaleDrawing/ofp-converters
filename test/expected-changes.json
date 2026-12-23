@@ -1282,5 +1282,12 @@
       "5.3"
     ],
     "reason": "SimpleDraw's maker says an end no other line shares is mitred with another line's end within 0.01 m before any T. Two bathroom walls the file joins as Ts start exactly at the ends of the wall they meet: SimpleDraw mitres each with that wall's end instead, two corners the file does not state, one head to head, so they are listed, with its notch. No end is moved."
+  },
+  "test/expected/reports/forward/order-ranking-cycle.txt": {
+    "sha256": "gone",
+    "mapping": [
+      "18"
+    ],
+    "reason": "The drawing whose ranking goes round is not a forward fixture: it holds a pair no drawing order can hold, which its round trip reports. stacking/ranking-goes-round checks it, and asserts the one line of its report that matters, the pair drawn in a different order."
   }
 }
