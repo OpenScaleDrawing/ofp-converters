@@ -1018,18 +1018,6 @@
   "forward/order-injection-points/validation": {
     "from": 6
   },
-  "forward/order-ranking-cycle/report": {
-    "from": 22,
-    "files": [
-      "test/expected/reports/forward/order-ranking-cycle.txt"
-    ]
-  },
-  "forward/order-ranking-cycle/round-trip": {
-    "from": 22
-  },
-  "forward/order-ranking-cycle/validation": {
-    "from": 22
-  },
   "forward/order-shapes/core-values": {
     "from": 18,
     "min": 19,
@@ -6398,6 +6386,9 @@
   "stacking/openings-never-disagree": {
     "from": 16,
     "min": 1
+  },
+  "stacking/ranking-goes-round": {
+    "from": 22
   },
   "stacking/same-colour-different-width": {
     "from": 11

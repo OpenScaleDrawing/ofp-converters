@@ -269,6 +269,25 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
+      // A drawing of 60 items and a text, reduced from several samples merged, where
+      // SimpleDraw's ranking goes round: a bed in front of a filled oblong a little
+      // smaller, which ties with a grid and, later, is in front of it, which is smaller
+      // than the bed. Ranked by a sort alone, two beds came behind the grid they overlap,
+      // and the export's own file failed its write-time check. Now it converts, and the
+      // file read back reports as drawn in another order only the pair the export lists:
+      // a bed between the oblong's fill and its outline.
+      id: 'stacking/ranking-goes-round',
+      run (c) {
+        const r = exporting(c.readText(`${FORWARD}/order-ranking-cycle.json`), 'a drawing whose ranking goes round')
+        const listed = r.report.sections.flatMap(s => s.lines).filter(l => l.text.includes('drawn in a different order')).flatMap(l => l.ids)
+        check(show([...listed].sort()) === show(['i-4PxW0Gk9Z7', 'i-X9DyVXouKr']), `the export lists ${show(listed)}`)
+        const back = importing(r.bytes, 'the drawing whose ranking goes round, read back')
+        const order = back.notes.order.map(o => o.id)
+        check(show([...order].sort()) === show(['i-4PxW0Gk9Z7', 'i-X9DyVXouKr']), `read back, drawn in another order: ${show(order)}`)
+        c.count(1)
+      }
+    },
+    {
       // A staircase of two parts, A 1 × 3 (width + length 4) and B 1 × 0.6 (1.6),
       // chained straight on, and a sofa 1.2 × 1.2 (2.4). SimpleDraw ranks each part
       // as an item of its own. Over B only, the sofa is behind B: the staircase goes
