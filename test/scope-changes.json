@@ -54,5 +54,10 @@
     "entry": "best-effort/joins-dropped",
     "what": "gone",
     "reason": "Sample 23's wall with intervals converts from step 21, so there is no held wall whose joins are left out; best-effort/joins-kept still asserts every join is stated."
+  },
+  {
+    "entry": "landed/agrees-with-kind-steps",
+    "what": "gone",
+    "reason": "The list of kinds converted so far went with the build that grew it: every kind converts, and kinds/all-converted holds the converter's one list of kinds to the step table, and shows no input in the repository reaches the guards on what no rule takes."
   }
 ]
