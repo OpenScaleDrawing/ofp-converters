@@ -36,6 +36,7 @@ const SAYS_NOT_THERE = [
   /^\d+ rooms? with neither a name nor a use, not written$/,
   /^\d+ floor openings? with no outline SimpleDraw can draw, lost$/,
   /^\d+ elements? this converter cannot convert$/,
+  /^\d+ [a-z ]+ drawn with no length, (its|their) ends rounded to one point when moved$/,
   /^\d+ images? from outside SimpleDraw's store$/,
   /^\d+ worktops? that (does|do) not match a run of kitchen units$/,
   /^\d+ worktops? absorbed into (its|their) kitchen units/

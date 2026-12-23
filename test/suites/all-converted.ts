@@ -3,7 +3,10 @@
 // and the import's (`unconvertedOfpElements`), which lists such an element as "an
 // element this converter cannot convert".
 
+import fs from 'node:fs'
+import path from 'node:path'
 import { check, fail, type Case, type SuiteContext } from '../lib/case.ts'
+import { ofpPackageRoot } from '../lib/ofp-package.ts'
 import { samplePaths } from '../lib/convert.ts'
 import { variants } from '../lib/ofp-variants.ts'
 import { importInput } from './import-repairs.ts'
@@ -12,6 +15,7 @@ import { loadKindSteps } from '../../tools/scope-from-kinds.ts'
 import { OFP_KINDS, SIMPLEDRAW_KINDS, unconvertedSimpleDrawKinds } from '../../src/simpledraw/kinds.ts'
 import { loadSimpleDraw } from '../../src/simpledraw/load.ts'
 import { unconvertedOfpElements } from '../../src/simpledraw/import/unconverted.ts'
+import { clone, isJsonObject, type JsonObject } from '../../src/util/json.ts'
 
 const show = (v: unknown): string => JSON.stringify(v)
 
@@ -57,6 +61,53 @@ export default function suite (s: SuiteContext): Case[] {
         check(imported > 100, `only ${imported} inputs imported`)
         if (problems.length > 0) fail(`${problems.length} reach the guard: ${problems.slice(0, 20).join('; ')}`)
         c.count(SIMPLEDRAW_KINDS.size + OFP_KINDS.size)
+      }
+    },
+    {
+      // The guard aimed at from levels and views: every OFP example, its elements put on a
+      // level offset by 10^k m, or drawn under a canvas view 10^k m across, for k up to the
+      // largest under the value limit. Moved so far, every wall loses its length to the
+      // rounding of the move; each converts, a line of no length, listed as that, and none
+      // reaches the guard. Nothing throws, and nothing is refused.
+      id: 'kinds/guard-far-levels-and-views',
+      run (c) {
+        const dir = path.join(ofpPackageRoot(), 'examples')
+        const files = fs.readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'manifest.json').sort()
+        check(files.length >= 4, `only ${files.length} OFP examples`)
+        const FLOOR = ['walls', 'separators', 'rooms', 'areas', 'items', 'worktops', 'floorOpenings', 'shapes', 'labels', 'images', 'compasses', 'scaleBars']
+        const problems: string[] = []
+        let listed = 0
+        for (const f of files) {
+          const base = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) as JsonObject
+          for (const k of [11, 13, 15, 16, 17, 20, 50, 100, 149]) {
+            for (const how of ['level', 'view'] as const) {
+              const d = clone(base)
+              if (how === 'level') {
+                d.levels = [...(Array.isArray(d.levels) && d.levels.length > 0 ? d.levels : [{ id: 'ground' }]), { id: 'far', elevation: 100, offset: [10 ** k, 10 ** k] }]
+                for (const list of FLOOR) for (const el of Array.isArray(d[list]) ? d[list] : []) if (isJsonObject(el) && el.host === undefined) el.level = 'far'
+                for (const st of Array.isArray(d.stairs) ? d.stairs : []) if (isJsonObject(st) && !isJsonObject(st.from)) st.from = 'far'
+              } else {
+                d.views = [{ id: 'simpledraw.canvas', bounds: [[0, 0], [10 ** k, 0], [10 ** k, 10 ** k], [0, 10 ** k]] }]
+                delete d.defaultView
+              }
+              const what = `${f}, ${how} 1e${k}`
+              let r
+              try { r = importInput(JSON.stringify(d)) } catch (e) { problems.push(`${what}: threw ${(e as Error).message}`); continue }
+              if (!r.ok) { problems.push(`${what}: refused: ${r.reason}`); continue }
+              if (r.notes.notConverted.length > 0) problems.push(`${what}: ${show(r.notes.notConverted.map(x => `${x.list} ${x.id ?? x.index}`))} reach the guard`)
+              const noLength = new Set(r.notes.lines.filter(l => l.key === 'moved-no-length').map(l => l.id))
+              if (k >= 20) {
+                const walls = (Array.isArray(d.walls) ? d.walls : []).filter(isJsonObject).map(w => w.id)
+                const unlisted = walls.filter(id => !noLength.has(id as string))
+                if (unlisted.length > 0) problems.push(`${what}: walls ${show(unlisted)} not listed as drawn with no length`)
+              }
+              listed += noLength.size
+              c.count(1)
+            }
+          }
+        }
+        check(listed > 0, 'no wall was listed as drawn with no length')
+        if (problems.length > 0) fail(`${problems.length}: ${problems.slice(0, 10).join('; ')}`)
       }
     }
   ]

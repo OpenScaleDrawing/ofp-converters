@@ -4122,6 +4122,10 @@
     "from": 1,
     "min": 75
   },
+  "kinds/guard-far-levels-and-views": {
+    "from": 22,
+    "min": 72
+  },
   "limits/polygon-points": {
     "from": 15
   },
@@ -6819,6 +6823,14 @@
   },
   "util/sha256-node-parity": {
     "from": 15
+  },
+  "values/rounded-to-no-length": {
+    "from": 22,
+    "min": 1
+  },
+  "values/unknown-property-ignored": {
+    "from": 22,
+    "min": 3
   },
   "walls/front-band": {
     "from": 6

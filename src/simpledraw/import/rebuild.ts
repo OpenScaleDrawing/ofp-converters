@@ -14,7 +14,7 @@ import { formatPointer, parsePointer, PointerError } from '../../util/pointer.ts
 import { roundLength } from '../../util/round.ts'
 import { applyCarriers, asResidue, holdsOnlyEvidence, isMalformed, PointIds, type ById, type Carrier, type Conflict, type ReadResidue, type Residue, type Validate } from '../residue.ts'
 import { sha256Hex } from '../../util/hash.ts'
-import { ELEMENT_DEFS, validateElement } from '../../ofp/checks.ts'
+import { ELEMENT_DEFS, definedProperties, validateElement } from '../../ofp/checks.ts'
 import { ALSO_COVERS, METADATA_KEY, CanonicalError, fingerprint, type ElementKind, type ReadElement } from '../fingerprint.ts'
 import { ANGLE_EPSILON, OUTLINE_LINE_WIDTH, POINT_SHARING, SHAPE_POINT_DISTANCE } from '../constants.ts'
 import { add, cross, distance, dot, scale, sub, unit, type Vec } from '../../util/geometry.ts'
@@ -40,7 +40,7 @@ import {
   refusals, type ElementArray
 } from '../load.ts'
 import {
-  DEFAULT_CANVAS, GUARDED_KEYS, canvasSource, entryKey, outsideHeaderDomain, rebuildHeader, type Canvas
+  DEFAULT_CANVAS, GUARDED_KEYS, canvasSource, canvasViewOf, entryKey, outsideHeaderDomain, rebuildHeader, type Canvas
 } from '../sections/envelope.ts'
 import { FIRST_ID_ORDER, elementsById, type ElementsById } from '../../ofp/elements.ts'
 import { convertedOfpElements, unconvertedOfpElements } from './unconverted.ts'
@@ -632,7 +632,7 @@ function sourcesOf (read: ReadOfp, names: Names | undefined, ctx: ItemContext): 
   // In OFP's list order, never the order of the file's keys, which JSON gives no
   // meaning: the arrays are rebuilt in this order.
   const rank = (list: string): number => FIRST_ID_ORDER.indexOf(list)
-  const refs = convertedOfpElements(read.doc).sort((a, b) => rank(a.list) - rank(b.list) || a.index - b.index)
+  const refs = convertedOfpElements(read.doc, read.collapsed).sort((a, b) => rank(a.list) - rank(b.list) || a.index - b.index)
   const seen = refs.map(ref => {
     const el = (read.doc[ref.list] as JsonObject[])[ref.index]
     const asRead = (read.asRead[ref.list] as JsonObject[])[read.origin?.get(ref.list)?.[ref.index] ?? ref.index]
@@ -1150,7 +1150,10 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
         own(id, s.id)
         made(id, s, {})
       })
-      if (!area && isString(s.el.name)) elements[lineIds[0]].name = s.el.name
+      // The repairs dropped a polyline of no length, so one whose points are all one point
+      // now had them rounded together where a level's offset moved it: it draws nothing.
+      if (!curve && outline.lines === 0) lines.push({ key: 'moved-no-length', ...placeOf(s) })
+      if (!area && isString(s.el.name) && lineIds.length > 0) elements[lineIds[0]].name = s.el.name
       said()
     } else if (s.list === 'images') {
       const imageId = imageIdFrom(s.el.src)
@@ -1771,6 +1774,30 @@ function applyMove (data: JsonObject, [dx, dy]: [number, number]): void {
   }
 }
 
+// The walls and separators (`lined`) written as SimpleDraw lines whose two ends, as
+// written, are one point, each once: a level's offset or the move onto the canvas, and its
+// rounding to 0.0001 m, put the ends of one so short, or moved so far, together.
+function movedToNoLength (read: ReadOfp, data: JsonObject, madeFrom: ReadonlyMap<string, MadeFrom>, lined: ReadonlySet<JsonObject>): ElementLine[] {
+  const points = new Map((Array.isArray(data.points) ? data.points : []).filter(isJsonObject).map(p => [p.id, p]))
+  const out: ElementLine[] = []
+  const seen = new Set<string>()
+  for (const l of Array.isArray(data.lines) ? data.lines : []) {
+    if (!isJsonObject(l) || !isString(l.id)) continue
+    const from = madeFrom.get(l.id)
+    const el = from === undefined ? undefined : (read.doc[from.list] as Json[] | undefined)?.[from.index]
+    if (from === undefined || !isJsonObject(el) || !lined.has(el) || seen.has(`${from.list}[${from.index}]`)) continue
+    const a = points.get(l.start)
+    const b = points.get(l.end)
+    if (a === undefined || b === undefined || typeof a.x !== 'number' || typeof a.y !== 'number' || typeof b.x !== 'number' || typeof b.y !== 'number') continue
+    if (Math.hypot(a.x - b.x, a.y - b.y) > POINT_SHARING) continue
+    seen.add(`${from.list}[${from.index}]`)
+    const index = read.origin?.get(from.list)?.[from.index] ?? from.index
+    const raw = (read.asRead[from.list] as Json[])[index]
+    out.push({ key: 'moved-no-length', list: from.list, index, ...(isJsonObject(raw) && isString(raw.id) && raw.id !== '' ? { id: raw.id } : {}) })
+  }
+  return out
+}
+
 // The id, as the file as read holds it, of the first element of a list with this
 // id in the repaired document.
 function asReadId (read: ReadOfp, list: string, id: string): string {
@@ -1834,10 +1861,13 @@ function flippable (read: ReadOfp, ctx: ItemContext): (index: number) => boolean
   }
 }
 
-// Refuses a file whose repaired elements hold a number too large to convert
-// (limits.ts, MAX_MAGNITUDE), naming each by the OFP element and property as read.
+// Refuses a file whose repaired elements, levels or canvas view hold a number too large
+// to convert in a property OFP defines (limits.ts, MAX_MAGNITUDE), naming each by the OFP
+// element and property as read. A view other than the canvas's is not read.
 function refuseOverlarge (read: ReadOfp): void {
-  const found = overlargeValues(read.doc, Object.keys(ELEMENT_DEFS)).map(v => {
+  const DEFS: Readonly<Record<string, string>> = { ...ELEMENT_DEFS, levels: 'level', views: 'view' }
+  const canvasView = canvasViewOf(read.doc)
+  const found = overlargeValues(read.doc, [...Object.keys(ELEMENT_DEFS), 'levels', 'views'], list => definedProperties(DEFS[list]), (list, el) => list !== 'views' || el === canvasView).map(v => {
     const index = read.origin?.get(v.list)?.[v.index] ?? v.index
     const raw = (read.asRead[v.list] as Json[] | undefined)?.[index]
     const noun = Object.hasOwn(NOUNS, v.list) ? NOUNS[v.list][0] : 'element'
@@ -1860,7 +1890,11 @@ export function rebuild (read: ReadOfp, options: RebuildOptions = {}): { file: J
   const ctx = itemContext(header(read, canvas, { ignored: placeholder, staleGuarded: [] } as unknown as RebuildNotes))
   const unplaced = new Set<JsonObject>()
   read.fileIds = ownWallIds(read.doc, repairs.later)
+  // The walls and separators, which the repairs left each with a length: one written with
+  // none had its ends rounded together where a level's offset or the canvas moved it.
+  const lined = new Set<JsonObject>(['walls', 'separators'].flatMap(list => (Array.isArray(read.doc[list]) ? read.doc[list] as Json[] : []).filter(isJsonObject)))
   const arranged = arrange(read.doc, flippable(read, ctx), i => appliesAt(read, 'walls', i, ctx), unplaced, (i, end) => appliesAt(read, 'walls', i, ctx) && residueEnding(read, i, end), read.chains)
+  read.collapsed = arranged.collapsed
   if (repairedId === undefined && arranged.bounds !== undefined) {
     const c = contentCanvas(arranged.bounds)
     Object.assign(canvas, { width: c.width, height: c.height, move: c.move, clamped: c.clamped })
@@ -1897,7 +1931,7 @@ export function rebuild (read: ReadOfp, options: RebuildOptions = {}): { file: J
   const data = file.data as JsonObject
 
   const rebuilt = rebuildElements(read, file, undefined, { ...options, arranged, unplaced })
-  notes.notConverted = unconvertedOfpElements(read.doc)
+  notes.notConverted = unconvertedOfpElements(read.doc, read.collapsed)
   if (canvas.clamped) {
     for (const b of beyond(arranged.drawn, canvas.width, canvas.height, canvas.move)) {
       const index = read.origin?.get(b.list)?.[b.index] ?? b.index
@@ -1969,5 +2003,6 @@ export function rebuild (read: ReadOfp, options: RebuildOptions = {}): { file: J
   const short = options.own === true ? [] : written('dimensions')
   applyMove(data, canvas.move)
   if (options.own !== true) notes.lines.push(...written('joins'), ...short)
+  notes.lines.push(...movedToNoLength(read, data, rebuilt.madeFrom, lined))
   return { file, notes, asWritten, madeFrom: rebuilt.madeFrom }
 }

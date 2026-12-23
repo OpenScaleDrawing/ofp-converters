@@ -87,6 +87,34 @@ export function ofpSchema (): JsonObject {
   return checks().validate.schema as unknown as JsonObject
 }
 
+// The properties OFP defines for an object of a definition under `$defs` (`wall`,
+// `level`, `view`), its own and those of the definitions it is made of (`allOf`,
+// `anyOf`, `oneOf`, `$ref`, `if`/`then`/`else`), not those of the objects its
+// properties hold. A reader ignores any other (OFP §5.5).
+const defined = new Map<string, ReadonlySet<string>>()
+export function definedProperties (def: string): ReadonlySet<string> {
+  const known = defined.get(def)
+  if (known !== undefined) return known
+  const defs = (schema as { $defs: Record<string, unknown> }).$defs
+  const out = new Set<string>()
+  const seen = new Set<string>()
+  const walk = (s: unknown): void => {
+    if (!isObject(s)) return
+    if (typeof s.$ref === 'string' && s.$ref.startsWith('#/$defs/')) {
+      const name = s.$ref.slice('#/$defs/'.length)
+      if (!seen.has(name)) { seen.add(name); walk(defs[name]) }
+    }
+    if (isObject(s.properties)) for (const k of Object.keys(s.properties)) out.add(k)
+    for (const k of ['allOf', 'anyOf', 'oneOf']) if (Array.isArray(s[k])) for (const x of s[k] as unknown[]) walk(x)
+    for (const k of ['if', 'then', 'else']) walk(s[k])
+  }
+  if (!Object.hasOwn(defs, def)) throw new Error(`"${def}" is not an OFP definition`)
+  seen.add(def)
+  walk(defs[def])
+  defined.set(def, out)
+  return out
+}
+
 // One element on its own, against its list's definition. Throws for a list
 // name the schema does not have.
 export function validateElement (list: string, element: unknown): SchemaError[] {

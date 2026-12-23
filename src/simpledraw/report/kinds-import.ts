@@ -195,6 +195,7 @@ export const IMPORT_KINDS: readonly ImportKind[] = [
   element('levels-side-by-side', C, 'level placed side by side, because its offset would draw it on top of another', 'levels placed side by side, because their offsets would draw them on top of each other'),
   element('level-names', C, 'level name added as text', 'level names added as text'),
   element('beyond-canvas', C, 'element lies beyond SimpleDraw\'s largest canvas; it still loads', 'elements lie beyond SimpleDraw\'s largest canvas; they still load'),
+  element('moved-no-length', C, '{noun} drawn with no length, its ends rounded to one point when moved', '{noun} drawn with no length, their ends rounded to one point when moved'),
   element('corner-joined', C, 'wall corner joined by moving its ends', 'wall corners joined by moving their ends'),
   // Counts corners, and lists the later wall of each once.
   element('corner-unstated', C, 'wall corner joined, where two wall ends meet and the file states no connection', 'wall corners joined, where two wall ends meet and the file states no connection'),

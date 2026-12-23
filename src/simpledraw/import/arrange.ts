@@ -19,7 +19,7 @@ import { imageIdFrom } from '../sections/images.ts'
 import { unitsFrom } from '../sections/envelope.ts'
 import { shapeCentre, shapeExtremes, shapeItem } from '../sections/shapes.ts'
 import { clean, landingHeight, stairParts } from '../sections/stairs.ts'
-import { widthOf } from '../sections/walls.ts'
+import { isZeroLength, widthOf } from '../sections/walls.ts'
 
 type End = 'start' | 'end'
 type Box = [number, number, number, number]
@@ -46,6 +46,9 @@ export interface Arranged {
   // The connections added for corners the file does not state, which the report counts
   // where SimpleDraw draws a corner.
   unstated: ReadonlySet<JsonObject>
+  // The walls a level's offset moved so far that their ends round to one point. Each is
+  // converted as it now is, a line of no length, and listed.
+  collapsed: ReadonlySet<JsonObject>
 }
 
 const isString = (v: Json | undefined): v is string => typeof v === 'string'
@@ -856,6 +859,7 @@ export function arrange (doc: JsonObject, mayFlip: (index: number) => boolean, a
   placeHosted(doc, lines)
 
   const levelTexts: LevelText[] = []
+  const collapsed = new Set<JsonObject>()
   levels.forEach((_, i) => lines.push({ key: 'levels', list: 'levels', index: i }))
   if (levels.length >= 2) {
     // Each level's elements, by level, before any offset; the sheet's are not moved.
@@ -881,7 +885,13 @@ export function arrange (doc: JsonObject, mayFlip: (index: number) => boolean, a
     }
     levels.forEach((lv, i) => {
       const o = offsets[i]
-      if (o[0] !== 0 || o[1] !== 0) for (const m of members.get(lv)!) translate(m.el, o)
+      if (o[0] !== 0 || o[1] !== 0) {
+        for (const m of members.get(lv)!) {
+          const long = m.list === 'walls' && isPoint(m.el.start) && isPoint(m.el.end) && !isZeroLength(m.el.start, m.el.end)
+          translate(m.el, o)
+          if (long && isPoint(m.el.start) && isPoint(m.el.end) && isZeroLength(m.el.start, m.el.end)) collapsed.add(m.el)
+        }
+      }
       const b = placedAt(boxes[i], o)
       // A level with nothing drawn on it has nowhere to put its name.
       if (b !== undefined) {
@@ -895,7 +905,7 @@ export function arrange (doc: JsonObject, mayFlip: (index: number) => boolean, a
 
   // The bounds of everything drawn, as the rebuild will draw it.
   const drawn: Arranged['drawn'] = []
-  for (const ref of convertedOfpElements(doc)) {
+  for (const ref of convertedOfpElements(doc, collapsed)) {
     const el = listOf(doc, ref.list)[ref.index]
     if (!isJsonObject(el) || dropped.has(el)) continue
     const box = boxOf(drawnPoints(doc, ref.list, el))
@@ -903,7 +913,7 @@ export function arrange (doc: JsonObject, mayFlip: (index: number) => boolean, a
   }
   let bounds = drawn.reduce<Box | undefined>((u, d) => union(u, d.box), undefined)
   for (const t of levelTexts) bounds = union(bounds, [t.at[0], t.at[1], t.at[0], t.at[1]])
-  return { lines, levelTexts, stairLabels, bounds, drawn, tooShort, unstated }
+  return { lines, levelTexts, stairLabels, bounds, drawn, tooShort, unstated, collapsed }
 }
 
 // The move that centres content on SimpleDraw's canvas, the bounds' centre rounded

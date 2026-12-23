@@ -260,9 +260,9 @@ export default function suite (): Case[] {
         c.count(2)
 
         // On import, by the OFP element and property: a label size whose fontSize is
-        // too large, and positions the canvas's move takes past the largest number
-        // (a canvas centred at -1e308). A value no OFP property gave (a text a
-        // residue adds) is named generically. None points into the SimpleDraw file.
+        // too large. A canvas centred at -1e308, whose move would take positions past the
+        // largest number, is refused for its own bounds, with whatever else is too large.
+        // None points into the SimpleDraw file.
         const far = -1e308
         const view = { id: 'simpledraw.canvas', bounds: [[far - 1e293, -5], [far + 1e293, -5], [far + 1e293, 5], [far - 1e293, 5]] }
         const own = exporting(twoPoints(0, 4), 'a wall').ofp
@@ -272,9 +272,9 @@ export default function suite (): Case[] {
         added.views = [view]
         const imports: [string, JsonObject, string][] = [
           ['a label size of 1e308', { openfloorplan: '0.0.1', labels: [{ id: 'huge', text: 'Hall', size: 1e308, position: [0, 0] }] }, "label huge's size is too large to convert"],
-          ['a label moved past the largest number', { openfloorplan: '0.0.1', views: [view], labels: [{ id: 'far', text: 'Hall', size: 0.2, position: [1.7e308, 0] }] }, "label far's position is too large to convert"],
-          ['a wall moved past the largest number', { openfloorplan: '0.0.1', views: [view], walls: [{ id: 'w-far', start: [1.7e308, 0], end: [0, 0], leftWidth: 0.1, rightWidth: 0.1 }] }, "wall w-far's start is too large to convert"],
-          ['a text a residue adds, moved past the largest number', added, 'a value in the file is too large to convert'],
+          ['a label moved past the largest number', { openfloorplan: '0.0.1', views: [view], labels: [{ id: 'far', text: 'Hall', size: 0.2, position: [1.7e308, 0] }] }, "label far's position is too large to convert; view simpledraw.canvas's bounds is too large to convert"],
+          ['a wall moved past the largest number', { openfloorplan: '0.0.1', views: [view], walls: [{ id: 'w-far', start: [1.7e308, 0], end: [0, 0], leftWidth: 0.1, rightWidth: 0.1 }] }, "wall w-far's start is too large to convert; view simpledraw.canvas's bounds is too large to convert"],
+          ['a text a residue adds, under a canvas centred past the limit', added, "view simpledraw.canvas's bounds is too large to convert"],
           // So thick that the joins' arithmetic would overflow.
           ['a wall 1e300 m thick', { openfloorplan: '0.0.1', walls: [{ id: 'w-thick', start: [0, 0], end: [4, 0], leftWidth: 1e300, rightWidth: 0.1 }, { id: 'w-other', start: [0, 3], end: [4, 3], leftWidth: 0.1, rightWidth: 0.1 }] }, "wall w-thick's leftWidth is too large to convert"],
           ['a wall 1.8e308 m thick, joined at both ends', { openfloorplan: '0.0.1', walls: [
@@ -282,7 +282,11 @@ export default function suite (): Case[] {
             { id: 'w2', start: [4, 0], end: [4, 3], leftWidth: 0, rightWidth: 0.2, connections: [{ at: 'end', to: 'w3', toEnd: 'start' }] },
             { id: 'w3', start: [4, 3], end: [0, 3], leftWidth: 1.7976931348623157e308, rightWidth: 0.2, connections: [{ at: 'end', to: 'w1', toEnd: 'start' }] }
           ] }, "wall w3's leftWidth is too large to convert"],
-          ['a label 1e200 m away', { openfloorplan: '0.0.1', labels: [{ id: 'far', text: 'Hall', size: 0.2, position: [1e200, 0] }] }, "label far's position is too large to convert"]
+          ['a label 1e200 m away', { openfloorplan: '0.0.1', labels: [{ id: 'far', text: 'Hall', size: 0.2, position: [1e200, 0] }] }, "label far's position is too large to convert"],
+          // A level's offset and the canvas view's bounds move every element on them.
+          ['a level offset by 1e200 m', { openfloorplan: '0.0.1', levels: [{ id: 'a' }, { id: 'b', offset: [1e200, 0] }], walls: [{ id: 'w1', level: 'b', start: [0, 0], end: [4, 0], leftWidth: 0, rightWidth: 0.2 }] }, "level b's offset is too large to convert"],
+          ['a level offset by 1e307 m, beside one at 0', { openfloorplan: '0.0.1', levels: [{ id: 'a' }, { id: 'b', offset: [1e307, 1e307] }], walls: [{ id: 'w1', start: [0, 0], end: [4, 0], leftWidth: 0, rightWidth: 0.2 }, { id: 'w2', level: 'b', start: [4, 0], end: [4, 3], leftWidth: 0, rightWidth: 0.2 }] }, "level b's offset is too large to convert"],
+          ['a canvas view 1e200 m across', { openfloorplan: '0.0.1', views: [{ id: 'simpledraw.canvas', bounds: [[0, 0], [1e200, 0], [1e200, 1e200], [0, 1e200]] }], walls: [{ id: 'w1', start: [0, 0], end: [4, 0], leftWidth: 0, rightWidth: 0.2 }] }, "view simpledraw.canvas's bounds is too large to convert"]
         ]
         for (const [what, doc, reason] of imports) {
           const back = simpledraw.fromOfp(JSON.stringify(doc))
@@ -292,6 +296,42 @@ export default function suite (): Case[] {
         }
         const edge = simpledraw.fromOfp(JSON.stringify({ openfloorplan: '0.0.1', labels: [{ id: 'far', text: 'Hall', size: 0.2, position: [1e150, 0] }] }))
         check(edge.ok, `a label 1e150 m away: ${edge.reportText}`)
+        c.count(1)
+      }
+    },
+    {
+      // A reader must ignore a property OFP does not define and not refuse a file for it
+      // (OFP §5.5), so a large number there is not a value too large. Nor is one in a view
+      // other than the canvas's, which the import does not read.
+      id: 'values/unknown-property-ignored',
+      run (c) {
+        const wall = { id: 'w1', start: [0, 0], end: [4, 0], leftWidth: 0, rightWidth: 0.2 }
+        const files: [string, JsonObject][] = [
+          ['a property OFP does not define', { openfloorplan: '0.0.1', walls: [{ ...wall, futureProp: 1e200 }] }],
+          ['an object OFP does not define', { openfloorplan: '0.0.1', walls: [{ ...wall, vendorData: { serial: 1e229 } }] }],
+          ['a view other than the canvas\'s', { openfloorplan: '0.0.1', views: [{ id: 'simpledraw.canvas', bounds: [[0, 0], [10, 0], [10, 10], [0, 10]] }, { id: 'far', bounds: [[0, 0], [1e200, 0], [1e200, 1e200], [0, 1e200]] }], walls: [wall] }]
+        ]
+        for (const [what, doc] of files) {
+          const r = simpledraw.fromOfp(JSON.stringify(doc))
+          check(r.ok && lines(r.simpledraw).length === 1, `${what}: ${r.reportText}`)
+          c.count(1)
+        }
+      }
+    },
+    {
+      // A wall 0.03 mm long between two others, which the move onto the canvas rounds to
+      // 0.0001 m: written with its ends at one point, and listed as that, not silently.
+      id: 'values/rounded-to-no-length',
+      run (c) {
+        const doc = { openfloorplan: '0.0.1', walls: [
+          { id: 'w1', start: [0, 0], end: [4, 0], leftWidth: 0.1, rightWidth: 0.1, connections: [{ at: 'end', to: 'w2', toEnd: 'start' }] },
+          { id: 'w2', start: [4, 0], end: [4, 0.00003], leftWidth: 0.1, rightWidth: 0.1, connections: [{ at: 'end', to: 'w3', toEnd: 'start' }] },
+          { id: 'w3', start: [4, 0.00003], end: [4, 4], leftWidth: 0.1, rightWidth: 0.1 }
+        ] }
+        const r = simpledraw.fromOfp(JSON.stringify(doc))
+        if (!r.ok) fail(`a wall 0.03 mm long: ${r.reportText}`)
+        const line = r.report.sections.flatMap(x => x.lines).find(l => l.text.includes('drawn with no length'))
+        check(line?.text === '1 wall drawn with no length, its ends rounded to one point when moved' && show(line.ids) === show(['w2']), r.reportText)
         c.count(1)
       }
     }

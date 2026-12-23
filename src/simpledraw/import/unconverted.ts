@@ -16,10 +16,11 @@ const isPoint = (v: Json | undefined): v is [number, number] =>
   Array.isArray(v) && v.length === 2 && v.every(x => typeof x === 'number')
 
 // Whether no rule takes an element of a converted kind: OFP's schema refuses it, as
-// its walls are arranged; a wall's ends are at one place; or an item has no position.
-function noRule (list: string, el: Json): boolean {
+// its walls are arranged; a wall's ends are at one place, unless a level's offset moved
+// them there (`collapsed`); or an item has no position.
+function noRule (list: string, el: Json, collapsed: ReadonlySet<Json>): boolean {
   if (validateElement(list, arrangedOpening(list, el)).length > 0) return true
-  if (list === 'walls' && isJsonObject(el) && isPoint(el.start) && isPoint(el.end)) return isZeroLength(el.start, el.end)
+  if (list === 'walls' && isJsonObject(el) && isPoint(el.start) && isPoint(el.end)) return !collapsed.has(el) && isZeroLength(el.start, el.end)
   if (list === 'items' && isJsonObject(el)) return !isPoint(el.position)
   return false
 }
@@ -40,8 +41,8 @@ function arrangedOpening (list: string, el: Json): Json {
 // first of two elements with one id). Likewise an attached label is taken only when
 // the element it is attached to is an item that is, or a shape, area, image, compass
 // or scale bar, and it follows that element's position only: the arrangement has
-// placed every other.
-export function unconvertedOfpElements (doc: unknown): OfpElementRef[] {
+// placed every other. `collapsed`: the walls a level's offset made of no length.
+export function unconvertedOfpElements (doc: unknown, collapsed: ReadonlySet<Json> = new Set()): OfpElementRef[] {
   const out: OfpElementRef[] = []
   const openings: OfpElementRef[] = []
   const attached: OfpElementRef[] = []
@@ -56,7 +57,7 @@ export function unconvertedOfpElements (doc: unknown): OfpElementRef[] {
     const kind = el.kinds.find(k => !OFP_KINDS.has(k))
     let converts = false
     if (kind !== undefined) out.push({ list: el.list, index: el.index, id: el.id, kind })
-    else if (el.list !== 'views' && el.list !== 'levels' && noRule(el.list, (doc as Record<string, Json[]>)[el.list][el.index])) out.push({ list: el.list, index: el.index, id: el.id, kind: el.kinds[0] })
+    else if (el.list !== 'views' && el.list !== 'levels' && noRule(el.list, (doc as Record<string, Json[]>)[el.list][el.index], collapsed)) out.push({ list: el.list, index: el.index, id: el.id, kind: el.kinds[0] })
     else {
       converts = true
       if (el.list === 'stairs') stairs.push({ list: el.list, index: el.index, id: el.id, kind: el.kinds[0] })
@@ -134,8 +135,8 @@ export function unconvertedOfpElements (doc: unknown): OfpElementRef[] {
 const listRank = (doc: unknown, list: string): number => Object.keys(doc as object).indexOf(list)
 
 // The OFP elements of a file the converter converts, by list, in list order.
-export function convertedOfpElements (doc: unknown): OfpElementRef[] {
-  const not = new Set(unconvertedOfpElements(doc).map(r => `${r.list}\u0000${r.index}`))
+export function convertedOfpElements (doc: unknown, collapsed: ReadonlySet<Json> = new Set()): OfpElementRef[] {
+  const not = new Set(unconvertedOfpElements(doc, collapsed).map(r => `${r.list}\u0000${r.index}`))
   return ofpKinds(doc).filter(el => el.list !== 'views' && el.list !== 'levels' && !el.kinds.some(k => k.startsWith('unknown:')) && !not.has(`${el.list}\u0000${el.index}`))
     .map(el => ({ list: el.list, index: el.index, id: el.id, kind: el.kinds[0] }))
 }

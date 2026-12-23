@@ -81,6 +81,9 @@ export interface ReadOfp {
   // Once repaired: the polygons of the working copy whose residue applies, which are
   // chains of plain lines.
   chains?: ReadonlySet<JsonObject>
+  // Once arranged: the walls a level's offset moved so far that their ends round to one
+  // point, which are converted as lines of no length.
+  collapsed?: ReadonlySet<JsonObject>
 }
 
 // A parsed document given as the input, copied; what JSON cannot hold refuses it.
