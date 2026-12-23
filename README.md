@@ -3,9 +3,9 @@
 Converters between [OpenFloorPlan](https://github.com/OpenScaleDrawing/OpenFloorPlan)
 (OFP) files and other floor plan formats. The first is SimpleDraw ↔ OFP.
 
-## What this version converts
+## What it converts
 
-This version converts a floor plan's core, both ways.
+Every kind of element either format holds, both ways.
 
 **SimpleDraw → OFP:** the drawing's name, description, display unit and canvas
 (the rest of its header kept in SimpleDraw's extension); walls and how they join;
@@ -26,8 +26,8 @@ converter does not know, kept whole with the doors and windows on it, and anythi
 line that is neither a door nor a window. An OFP file's winders and turns of other angles
 become SimpleDraw's straight parts and a flight of one riser none, each listed; a
 dimension of a separator shows its length on the separator's dashed line. An OFP element
-this version still cannot place is listed as "of a kind this version of the converter does
-not convert yet". Nothing is dropped silently.
+the converter has no rule for, even after repairing it, is listed as "an element this
+converter cannot convert". Nothing is dropped silently.
 
 Every conversion, either way, comes with a loss report: what the other format does
 not hold, what it holds but other tools won't show, and, for an import, what was
@@ -56,23 +56,21 @@ convert. Its `kind` is `refused`, `write-check` (the file written did not read b
 the drawing) or `report` (something found that the report has no line for); the last
 two are bugs in the converter. A refusal also has a `cause`: `load` (SimpleDraw would
 not load the file), `size` (more than 50,000 elements), `ids`, `types` or `values`
-(ids, element types or values the converter cannot carry), or `not-converted` (kinds
-this version does not convert). Every kind of element SimpleDraw writes converts now, so
-no such drawing is refused as `not-converted`; the cause is kept so that a program that
-checks for it need not change.
+(ids, element types or values the converter cannot carry), or `not-converted` (an
+element of a kind the converter does not know). Every kind of element SimpleDraw writes
+converts, so no drawing SimpleDraw writes is refused as `not-converted`.
 
 `fromOfp`'s `kind`, when it returns `ok: false`, is `not-json`, `not-an-object`,
 `no-version`, `too-large` or `too-many-points` (files OFP's reader rules or this
 version's limits refuse), `value` (a value the converter cannot carry), or
 `converter-bug`, `report` or `unsettled` (bugs in the converter).
 
-**`bestEffort: true`** (SimpleDraw to OFP; off by default): a drawing holding kinds
-this version does not convert is converted as far as it goes instead of refused. Every kind
-of element SimpleDraw writes converts now, so no drawing SimpleDraw writes holds such a kind,
-and the option changes nothing for one; it is kept so that a program that passes it need not
-change. Where it applies, those elements, and what depends on them, are kept whole in the
-file's SimpleDraw extension, so SimpleDraw gets them back, and the report lists each once ("… kept
-whole for SimpleDraw: this converter does not convert … yet"). That holds for the file as written:
+**`bestEffort: true`** (SimpleDraw to OFP; off by default): a drawing holding an element
+of a kind the converter does not know is converted as far as it goes instead of refused.
+Every kind of element SimpleDraw writes converts, so the option changes nothing for a
+drawing SimpleDraw writes. Where it applies, those elements, and what depends on them, are
+kept whole in the file's SimpleDraw extension, so SimpleDraw gets them back, and the report
+lists each once. That holds for the file as written:
 if another tool changes a converted wall next to one kept whole, the import can drop
 the kept wall, or join the edited wall to another it touches. The report says so. A wall joined to a
 wall kept whole has that join left out of the OFP file, so where that changes how its
@@ -150,12 +148,13 @@ and take up to 15 minutes. One that needs more is stopped, and its report says w
 met; the rest of a download goes on. The largest honest drawings tried, of 50,000 elements, need
 well under either.
 
-This version does not convert a file of
+The converter does not convert a file of
 more than 50,000 elements, either way, or an OFP file with a polygon of more than
 5,000 points, or a file whose values nest more than 256 deep: it is refused, with a
 report saying so. Elements are counted as the OFP file holds them: a SimpleDraw grid is
 one OFP shape for its outline and one for each inner line, so a drawing of a few hundred
-large grids can pass that limit.
+large grids can pass that limit. Nor does it convert, either way, an element holding a
+length, coordinate or count larger than 1e150.
 
 ## Development
 
@@ -174,6 +173,8 @@ npm run gen:types     # regenerate src/ofp/schema-types.ts from the pinned OFP s
 npm run write-outputs # the OFP output of every sample and fixture in scope, to out/
 npm run preview -- <sample.json> --out <dir>   # the OFP output drawn over the sample's PNG
 npm run freeze        # which import fixtures agree with their oracle; --write freezes them
+node tools/fuzz.ts --way export|import [--seed <n>] [--count <n>]   # hostile inputs, each way
+node tools/validate-against.ts --ofp <dir>   # the outputs against another copy of OFP's schema
 ```
 
 `npm test` prints one line per check, then a summary:

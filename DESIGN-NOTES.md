@@ -156,6 +156,19 @@ Two checks do not depend on anyone having thought of a case:
   `edit-isolation/moves-every-kind` shows that the move moves every kind. It says
   nothing of the edited element itself: whether an edit reaches that is what the tests
   of each kind's own edits are for.
+- `fuzz/export` and `fuzz/import` (slow): `tools/fuzz.ts` changes real files at
+  random, from a fixed seed (the samples for the export; for the import, the samples'
+  exports, every import input in the repo and OFP's examples), and converts each. A
+  drawing converts or is refused; an import converts, losing nothing
+  `import/nothing-silent`'s test does not find named, or is refused as a file the
+  converter cannot carry. A crash, a failed write-time check, a report bug or repairs
+  that do not settle each fail it. What is lost is judged only on inputs made from a
+  file that test judges whole as it is: it does not model every form the export
+  round-trips through its residue (a text whose figure SimpleDraw fills in, a grid, a
+  plain line's length, an image of SimpleDraw's store), and so finds some unchanged
+  exports wanting. Inputs made from those are still converted and must not crash; the
+  tool prints how many inputs were judged. `node tools/fuzz.ts --way import
+  --seed <n>` tries other seeds.
 
 ## Fixture manifests
 
@@ -1511,9 +1524,9 @@ option of the export, so a test can withdraw a row and see the catch-all fill.
 the move; content SimpleDraw has no place for (other views, metadata, other tools'
 extensions, properties OFP does not define); guarded header entries whose core
 property another tool changed; entries of the converter's own extension it could not
-use; residues not applied; and, while the converter is built kind by kind, elements
-of kinds it does not convert yet. A default view has no line of its own: it gives the
-canvas, or it is lost with the other views.
+use; residues not applied; and an element no rule takes ("What no rule takes",
+below). A default view has no line of its own: it gives the canvas, or it is lost
+with the other views.
 
 **Too large a file is refused.** A file holding more than 50,000 elements (the
 entries of a SimpleDraw drawing's `data` lists, or of an OFP file's top-level
@@ -1525,6 +1538,15 @@ rather than finishing. Likewise an OFP file with a polygon of more than 5,000 po
 own check that a ring does not cross itself compares every edge with every other, so
 its time grows with the square of the points, and the converter runs that check
 rather than its own.
+
+**Too large a value is refused.** A number an OFP element holds outside its
+extensions, larger than 1e150 (`MAX_MAGNITUDE`, `limits.ts`), refuses the file, naming
+the element and property: the arithmetic of joins, outlines and the move onto
+SimpleDraw's canvas multiplies two such numbers, and past that it overflows. The
+import checks each element as repaired; the export checks each element it writes,
+since what it writes must import. Angles are exempt, since both reduce them to a turn.
+Below the limit a value far off converts: SimpleDraw draws it, and the report lists it
+as beyond the canvas.
 
 **Nothing found goes unreported.** A note the import report has no line for, a
 counted export kind or a declared kind the report does not have, stops the
@@ -1693,6 +1715,9 @@ when it is empty, as a run stopped before it wrote anything leaves it.
 output for OFP's own validator, and counts the files on disk against the
 registry's in-scope round trips. It removes only the `.ofp.json` files an earlier
 run left in its two folders, and refuses a folder holding anything else.
+`tools/validate-against.ts --ofp <folder>` validates the same outputs, in memory,
+against the schema and checks of another copy of OFP, such as its latest, to see
+whether the pin is behind.
 
 ## Running in a browser
 
@@ -1739,13 +1764,14 @@ a pinned build, are made in Node, never in a visitor's browser.
 ## Best-effort export
 
 `bestEffort` (an option of the export, off by default) converts a drawing holding
-kinds this version does not convert instead of refusing it. The default path is
-unchanged: `best-effort/landed-unchanged` requires the same bytes and report, with
-and without the option, for every sample the default path converts.
+an element the converter cannot convert instead of refusing it. Every kind SimpleDraw
+writes converts, so on any drawing the default path converts it changes nothing:
+`best-effort/landed-unchanged` requires the same bytes and report, with and without
+the option, for every sample.
 
-**What converts.** The kinds in `landed.ts`, chosen as the partial export chooses
-them (`src/simpledraw/best-effort.ts`, which both share): an element is converted
-when every kind it is, by `kinds.ts`, is landed; a point goes with the lines that
+**What converts.** The kinds `kinds.ts` lists as converted, chosen as the partial
+export chooses them (`src/simpledraw/best-effort.ts`, which both share): an element is
+converted when every kind it is, by `kinds.ts`, is one; a point goes with the lines that
 use it. Everything else is kept whole in the file residue's `elements`, beside what
 the forward rules hold: each element not converted, what depends on it (a door or
 window on a wall kept whole, a text attached to, or filled in from, an item kept
@@ -1798,8 +1824,8 @@ converts, best effort writes the default path's report.
 **One line per element.** The elements best effort keeps whole are counted by kind
 (`report/kinds-best-effort.ts`), never through their residue entries: they are not
 passed to the cross-check, so no declaration and no catch-all sees them. Each is
-counted once: under its first kind not converted, in that file's order, or under
-"depends on an element kept whole". A point a held line or curve names is part of
+counted once: as of a kind the converter does not know, or under "depends on an
+element kept whole". A point a held line or curve names is part of
 that element, and a legacy ellipse is not drawn by SimpleDraw at all, so both are
 kept whole and not counted. An element kept whole for which none of these holds
 stops the export as a report bug. `best-effort/one-line-per-id` checks this on
@@ -1808,27 +1834,31 @@ every sample.
 A chain of plain lines breaks where the next line is kept whole. OFP then draws that end
 square, as it does where a chain changes style, and it is not reported.
 
-## Building kind by kind
+## What no rule takes
 
-The converter is built in steps, each converting more kinds. `src/simpledraw/landed.ts`
-lists the SimpleDraw and OFP kinds converted so far, named as `kinds.ts` names them.
-An export of a file holding any other kind, after the load has removed what it
-removes, is refused, naming the kinds; an import notes the OFP elements of other
-kinds as not converted yet and leaves them out. A test holds the list to
-`test/kind-steps.json` at the current build step. The file goes once every kind is
-converted.
+Every kind either format defines converts: `kinds.ts` lists them, each side, and
+`kinds/all-converted` holds that list to `test/kind-steps.json`, which records the
+build step that converted each. Two guards stay, for what no rule takes:
 
-An element of a converted kind that OFP's schema refuses, or a wall whose ends are
-at the same place, is listed with the kinds not converted yet: the repairs that
-make such an element usable come later in the build.
+- **Export.** A drawing holding an element of a kind `kinds.ts` does not know, after
+  the load has removed what it removes, is refused as `not-converted`, naming the
+  kinds; with `bestEffort` the element is kept whole instead. A line or line item of
+  a type SimpleDraw does not know is kept whole and listed, not refused.
+- **Import.** `import/unconverted.ts` lists each OFP element that, after the repairs,
+  no rule takes, by kind or by what it needs (an element it rests on that does not
+  convert, say). It is left out of the SimpleDraw file and listed as "an element this
+  converter cannot convert".
+
+No input in this repo reaches either guard: `kinds/all-converted` imports every one,
+and one built file for each kind OFP's schema allows, and runs every sample through
+the export's. One that does shows a rule or a repair missing.
 
 **The partial export** (`src/simpledraw/partial.ts`, for tests only; best effort
-shares its choice of what converts) converts the
-elements of the kinds converted so far and skips the rest, reading the whole file
-so that joins count every line. It gives the core and residues of what it
-converted, and nothing else. The per-kind sweep runs every sample through it and
-requires every residue entry of every converted element to be declared, so the
-declarations are checked on samples that are not whole yet.
+shares its choice of what converts) converts the elements of the kinds converted and
+skips the rest, reading the whole file so that joins count every line. It gives the
+core and residues of what it converted, and nothing else. The per-kind sweep runs
+every sample through it and requires every residue entry of every converted element
+to be declared.
 
 ## Stage 2 comparison
 
