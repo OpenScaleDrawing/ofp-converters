@@ -179,7 +179,7 @@ const dropTwo = (r: string, reasons: unknown): void => {
   editJson(r, 'test/scope.json', v => { delete v['a/two'] })
   write(r, REASONS, reasons as object | string)
 }
-const REMOVED = /\nREMOVED FROM THE BASELINE a\/two: it tested what is no longer built\n/
+const REMOVED = /\nREMOVED FROM THE BASELINE a\/two \(from 12\): it tested what is no longer built\n/
 
 export default function suite (): Case[] {
   return sharedOut(import.meta.url, [
@@ -320,6 +320,28 @@ export default function suite (): Case[] {
     gateCase('baseline-id-removed-reason-blank', { change: r => dropTwo(r, [{ ...GONE, reason: '' }]), failing: ['3'] }),
     gateCase('baseline-id-removed-reason-too-short', { change: r => dropTwo(r, [{ ...GONE, reason: 'moved' }]), failing: ['3'] }),
     gateCase('baseline-id-removed-reason-by-pattern', { change: r => dropTwo(r, [{ ...GONE, entry: 'a/*' }]), failing: ['3'] }),
+    gateCase('baseline-ids-removed-one-reason', {
+      change: r => { dropTwo(r, [GONE]); editJson(r, 'test/scope.json', v => { delete v['k/this-build'] }) },
+      failing: ['3'],
+      printed: /rule 3 FAIL.*\n {2}- k\/this-build \(baseline from 16\) is no longer registered\n(?! {2}-)/
+    }),
+    // What went with a check is named; what another check still asks for is not.
+    gateCase('baseline-id-removed-says-what-it-held', {
+      change: r => {
+        editJson(r, 'test/scope.json', v => { for (const id of ['llm/files', 'sample/38/loads', 'import/fx/repairs', 'import/fx/compare', 'import/rej/repairs']) delete v[id] })
+        write(r, REASONS, ['llm/files', 'sample/38/loads', 'import/fx/repairs', 'import/fx/compare', 'import/rej/repairs'].map(entry => ({ ...GONE, entry })))
+        editJson(r, 'test/review-status.json', v => { delete v[FX]; delete v[S38] })
+      },
+      failing: [],
+      printed: new RegExp([
+        'llm/files \\(from 12; min 1; needs llm-a\\): it tested what is no longer built\n',
+        `sample/38/loads \\(from 4\\): .* NO LONGER ASKED OF THE PROJECT OWNER: the review of ${S38}, the load of sample 38\n`,
+        `import/fx/compare \\(from 13; files ${FX}\\): .* NO LONGER ASKED OF THE PROJECT OWNER: the review of ${FX}, the load of import fixture fx\n`,
+        `import/rej/repairs \\(from 12; files ${REJ}\\): it tested what is no longer built\n`
+      ].map(l => `(?=[^]*\nREMOVED FROM THE BASELINE ${l})`).join(''))
+    }),
+    // A reason cannot break its line, or pass for one of the gate's.
+    gateCase('baseline-id-removed-reason-escaped', { change: r => dropTwo(r, [{ ...GONE, reason: `${GONE.reason}\nGATE PASS\r\u001b[2K` }]), failing: [], printed: /BASELINE a\/two \(from 12\): it tested what is no longer built\\nGATE PASS\\r\\u001b\[2K\n/ }),
     gateCase('baseline-id-kept-with-reason', { change: r => write(r, REASONS, [GONE]), failing: ['3'], printed: /gives a reason for "a\/two gone", and that was not lost/ }),
     gateCase('baseline-id-removed-reasons-unreadable', { change: r => dropTwo(r, '['), failing: ['3'], printed: /did not run: cannot read test\/scope-changes\.json/ }),
     gateCase('reasons-not-a-list', { change: r => write(r, REASONS, {}), failing: ['3'], didNotRun: ['3'], printed: /did not run: test\/scope-changes\.json is not a list/ }),

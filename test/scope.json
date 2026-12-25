@@ -1448,13 +1448,22 @@
   "harness/baseline/id-removed-reason-by-pattern": {
     "from": 1
   },
+  "harness/baseline/id-removed-reason-extra-key": {
+    "from": 1
+  },
   "harness/baseline/id-removed-reason-for-its-min": {
     "from": 1
   },
   "harness/baseline/id-removed-reason-missing": {
     "from": 1
   },
+  "harness/baseline/id-removed-reason-other-case": {
+    "from": 1
+  },
   "harness/baseline/id-removed-reason-path": {
+    "from": 1
+  },
+  "harness/baseline/id-removed-reason-spaced-id": {
     "from": 1
   },
   "harness/baseline/id-removed-reason-too-short": {
@@ -1467,6 +1476,9 @@
     "from": 1
   },
   "harness/baseline/id-removed-with-reason": {
+    "from": 1
+  },
+  "harness/baseline/ids-removed-one-reason": {
     "from": 1
   },
   "harness/baseline/input-removed": {
@@ -1772,6 +1784,9 @@
   "harness/gate/baseline-id-removed-reason-by-pattern": {
     "from": 1
   },
+  "harness/gate/baseline-id-removed-reason-escaped": {
+    "from": 1
+  },
   "harness/gate/baseline-id-removed-reason-missing": {
     "from": 1
   },
@@ -1781,10 +1796,16 @@
   "harness/gate/baseline-id-removed-reasons-unreadable": {
     "from": 1
   },
+  "harness/gate/baseline-id-removed-says-what-it-held": {
+    "from": 1
+  },
   "harness/gate/baseline-id-removed-with-reason": {
     "from": 1
   },
   "harness/gate/baseline-id-unregistered": {
+    "from": 1
+  },
+  "harness/gate/baseline-ids-removed-one-reason": {
     "from": 1
   },
   "harness/gate/baseline-losses": {

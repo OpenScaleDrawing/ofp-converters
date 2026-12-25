@@ -9,12 +9,13 @@ import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
+import { printable } from '../../src/simpledraw/report/format.ts'
 import { WHOLE_FROM } from './fixture-ids.ts'
 import { LINE_RE, SUMMARY_RE } from './runner.ts'
 import { MANIFEST_ROOTS, manifestPath, sha256, sha256File } from './manifest.ts'
 import {
   LAST_STEP, MAX_STEP, PATHS, baselineLosses, loadBaseline, loadBuildStep, loadRegistry, loadRequiredInputs, matchesAny, readJsonFile, removedForReason,
-  type Baseline, type Registry, type RequiredInputs
+  type Baseline, type Entry, type Registry, type RequiredInputs
 } from './registry.ts'
 
 export interface ChildResult {
@@ -261,7 +262,7 @@ export function runGate (opts: GateOptions): GateResult {
     } catch (e) {
       notChecked.push((e as Error).message)
     }
-    for (const [id, reason] of removed) printed.push(`REMOVED FROM THE BASELINE ${id}: ${reason}`)
+    for (const [id, reason] of removed) printed.push(removalLine(id, baseline.checks[id], registry, reason))
     for (const [id, base] of Object.entries(baseline.checks)) {
       if (base.from > N) continue
       const cur = registry[id]
@@ -270,7 +271,7 @@ export function runGate (opts: GateOptions): GateResult {
         continue
       }
       if (cur.from > N) problems.push(`${id}: baseline from ${base.from}, now ${cur.from}`)
-      else if (cur.from > base.from) printed.push(`DEFERRED within the gate: ${id} ${base.from} → ${cur.from}: ${cur.deferred ?? '(no reason)'}`)
+      else if (cur.from > base.from) printed.push(`DEFERRED within the gate: ${id} ${base.from} → ${cur.from}: ${printable(cur.deferred ?? '(no reason)')}`)
     }
     for (const [id, cur] of Object.entries(registry)) {
       const base = baseline.checks[id]
@@ -497,6 +498,26 @@ export function requiredPaths (registry: Registry, N: number): string[] {
   for (const r of MANIFEST_ROOTS) if (registry[`manifest/${r}`] && registry[`manifest/${r}`].from <= N) required.add(manifestPath(r))
   if (sample38InScope(registry, N)) required.add(SAMPLE_38)
   return [...required].sort()
+}
+
+// A check removed from the registry: what the baseline held for it, and which reviews and
+// loads of the project owner's nothing asks for any more.
+function removalLine (id: string, was: Entry, registry: Registry, reason: string): string {
+  const alone: Registry = { [id]: was }
+  const asked = (r: Registry): string[] => [
+    ...requiredPaths(r, MAX_STEP).filter(p => reviewClass(p) === 'Diarmid').map(p => `the review of ${p}`),
+    ...importFixturesInScope(r, MAX_STEP).map(f => `the load of import fixture ${f}`),
+    ...(sample38InScope(r, MAX_STEP) ? ['the load of sample 38'] : [])
+  ]
+  const still = new Set(asked(registry))
+  const unasked = asked(alone).filter(a => !still.has(a))
+  const held = [
+    `from ${was.from}`,
+    ...(was.min === undefined ? [] : [`min ${was.min}`]),
+    ...(was.needs === undefined ? [] : [`needs ${was.needs.join(', ')}`]),
+    ...(was.files === undefined ? [] : [`files ${was.files.join(', ')}`])
+  ].join('; ')
+  return printable(`REMOVED FROM THE BASELINE ${id} (${held}): ${reason}${unasked.length > 0 ? ` NO LONGER ASKED OF THE PROJECT OWNER: ${unasked.join(', ')}` : ''}`)
 }
 
 export const sample38InScope = (registry: Registry, N: number): boolean =>

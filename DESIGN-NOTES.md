@@ -96,14 +96,13 @@ about a file. Everything else in the registry is written by hand.
 `test/scope.baseline.json` is the registry, the external inputs and the phase C patterns
 as this build first committed them, in a commit of their own, and never edited after it
 on the branch. Its rules stop a check leaving scope silently: a check the baseline binds
-(baseline `from` ≤ 22) cannot be removed without a reason in `test/scope-changes.json` (an
-entry of its own, by its exact id, with `"what": "gone"`), cannot move later without a
-`deferred` reason,
-cannot lower its `min` without a `minReason`, cannot gain a `needs` and cannot lose a
-`files` path. Reasons must be complete in themselves, since the repo's readers cannot
-see where the decision was made: at least 20 letters or digits, and no reference to
-something outside the repo (a workspace path, a task number, a review finding id). The
-check is a lint; a reason is still read in review.
+(baseline `from` ≤ 22) cannot be removed without a reason in `test/scope-changes.json`
+(an entry of its own, by its exact id, with `"what": "gone"`), cannot move later without
+a `deferred` reason, cannot lower its `min` without a `minReason`, cannot gain a `needs`
+and cannot lose a `files` path. Reasons must be complete in themselves, since the repo's
+readers cannot see where the decision was made: at least 20 letters or digits, and no
+reference to something outside the repo (a workspace path, a task number, a review
+finding id). The check is a lint; a reason is still read in review.
 
 `test/phase-c.json` lists the id patterns that belong to a next build. An entry
 has `from` ≥ 23 if and only if it matches one, so a check of this build entered
@@ -217,12 +216,11 @@ manifests hash bytes.
 3. no check the baseline put at or before N is now after it (a deferral within N
    passes and is printed), and none is gone but for one `test/scope-changes.json` gives a
    reason for, by its exact id. `registry/baseline/ids-kept` holds to the same, through the
-   same function (`removedForReason`). Each removal is printed with its reason on every run,
-   passing or not (`REMOVED FROM THE BASELINE`). A reason that is missing, blank or does not
-   pass the lint, one given twice, and one for a check still in the registry each fail; where
-   the file cannot be read or holds what is not an entry, the rule did not run. A reason for
-   an id neither the baseline nor the registry ever held fails the step gate, which reads
-   the registry's history. 3b: no check in scope has a `min` below its baseline;
+   same function (`removedForReason`). Each removal allowed is printed (`REMOVED FROM THE
+   BASELINE`) with its reason, what the baseline held for the check, and any review or load
+   of the project owner's that nothing asks for any more. A reason given twice, or for a
+   check still in the registry, fails; where the file cannot be read or holds what is not an
+   entry, the rule did not run. 3b: no check in scope has a `min` below its baseline;
 4. every pending check is printed by step, and at the last step of this build each
    matches a phase C pattern;
 5. every external input in scope is present, and at least `llm/files`' `min` LLM

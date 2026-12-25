@@ -8,6 +8,7 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
+import { printable } from '../../src/simpledraw/report/format.ts'
 import { BASE_BRANCH, BASE_REMOTE, commitsTouching, type Git } from './gate.ts'
 import { sha256 } from './manifest.ts'
 import { PATHS, loadBaseline, loadRequiredInputs, readJsonFile, reasonProblem, registryLosses, type Loss, type Registry, type RequiredInputs } from './registry.ts'
@@ -195,7 +196,7 @@ export function scopeChanges (repo: Repo, registry: Registry, cut: string): Foun
     const wrong = byKey.has(k) ? reasonProblem(reason) : undefined
     if (!byKey.has(k)) problems.push(`${l.text}, against ${l.since}: no reason is given for this in ${PATHS.scopeChanges}`)
     else if (wrong !== undefined) problems.push(`${l.text}, against ${l.since}: its reason ${wrong}`)
-    else printed.push(`LOOSENED ${l.text}, against ${l.since}: ${String(reason)}`)
+    else printed.push(printable(`LOOSENED ${l.text}, against ${l.since}: ${String(reason)}`))
   }
   printed.push(...ledgerEdits(repo, cut, PATHS.scopeChanges, v => new Map((Array.isArray(v) ? v : []).filter(isRecord).map(r => [lossKey(r), r]))))
   return { problems, printed }

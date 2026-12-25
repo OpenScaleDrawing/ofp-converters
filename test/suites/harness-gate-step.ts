@@ -327,7 +327,7 @@ export default function suite (): Case[] {
         editJson(r, 'test/scope.json', v => { delete v['z/later'] })
         write(r, LEDGER, [{ entry: 'z/later', what: 'gone', reason: 'it tested what is no longer built' }])
       },
-      expect: { exit: 0, printed: /(?=[^]*\nREMOVED FROM THE BASELINE z\/later: it tested)(?=[^]*\nLOOSENED z\/later \(from 20\) is gone, against the baseline: it tested)/ }
+      expect: { exit: 0, printed: /(?=[^]*\nREMOVED FROM THE BASELINE z\/later \(from 20; min 1\): it tested)(?=[^]*\nLOOSENED z\/later \(from 20\) is gone, against the baseline: it tested)/ }
     }),
     // A reason is for one loss: once the min is lowered again, it is for another.
     freshCase('reason-for-one-loss', {
