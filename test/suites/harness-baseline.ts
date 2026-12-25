@@ -27,7 +27,11 @@ function base (): { scope: Registry, inputs: RequiredInputs, phaseC: string[] } 
 
 type Mutation = (b: ReturnType<typeof base>) => void
 
-function baselineCase (name: string, mutate: Mutation, failing: string[]): Case {
+// What `test/scope-changes.json` holds, if anything, and whether the rule could not be
+// checked rather than failed.
+interface Ledger { reasons?: unknown, didNotRun?: boolean }
+
+function baselineCase (name: string, mutate: Mutation, failing: string[], { reasons, didNotRun = false }: Ledger = {}): Case {
   return {
     id: `harness/baseline/${name}`,
     async run () {
@@ -42,12 +46,13 @@ function baselineCase (name: string, mutate: Mutation, failing: string[]): Case 
       try {
         write(root, 'test/scope.baseline.json', baseline)
         write(root, 'test/phase-c.json', b.phaseC)
+        if (reasons !== undefined) write(root, 'test/scope-changes.json', reasons as object | string)
         const r = await runChecks({ root, slow: false })
         const failed = r.lines.filter(l => l.outcome !== 'pass').map(l => l.id).sort()
         const want = failing.map(f => `registry/baseline/${f}`).sort()
         check(isDeepStrictEqual(failed, want), `expected exactly ${want.join(', ') || 'nothing'} to fail; got ${failed.join(', ') || 'nothing'}\n${r.output}`)
-        for (const id of want) check(r.lines.find(l => l.id === id)?.outcome === 'fail', `${id} should be FAIL\n${r.output}`)
-        check(r.exitCode === (want.length ? 1 : 0), `exit ${r.exitCode}\n${r.output}`)
+        for (const id of want) check(r.lines.find(l => l.id === id)?.outcome === (didNotRun ? 'didnotrun' : 'fail'), `${id} should be ${didNotRun ? 'DIDNOTRUN' : 'FAIL'}\n${r.output}`)
+        check(r.exitCode === (want.length ? (didNotRun ? 2 : 1) : 0), `exit ${r.exitCode}\n${r.output}`)
       } finally {
         remove(root)
       }
@@ -55,10 +60,27 @@ function baselineCase (name: string, mutate: Mutation, failing: string[]): Case 
   }
 }
 
+const drop: Mutation = b => { delete b.scope['x/core'] }
+const GONE = { entry: 'x/core', what: 'gone', reason: 'it tested what is no longer built' }
+
 export default function suite (): Case[] {
   return [
     baselineCase('clean-passes', () => {}, []),
-    baselineCase('id-removed', b => { delete b.scope['x/core'] }, ['ids-kept']),
+    baselineCase('id-removed', drop, ['ids-kept']),
+    baselineCase('id-removed-with-reason', drop, [], { reasons: [GONE] }),
+    baselineCase('id-removed-reason-missing', drop, ['ids-kept'], { reasons: [{ entry: 'x/core', what: 'gone' }] }),
+    baselineCase('id-removed-reason-blank', drop, ['ids-kept'], { reasons: [{ ...GONE, reason: ' ' }] }),
+    baselineCase('id-removed-reason-too-short', drop, ['ids-kept'], { reasons: [{ ...GONE, reason: 'moved' }] }),
+    baselineCase('id-removed-reason-path', drop, ['ids-kept'], { reasons: [{ ...GONE, reason: 'see claude/plans/the-plan.md for why' }] }),
+    baselineCase('id-removed-reason-by-pattern', drop, ['ids-kept'], { reasons: [{ ...GONE, entry: 'x/*' }] }),
+    baselineCase('id-removed-reason-for-its-min', drop, ['ids-kept'], { reasons: [{ ...GONE, what: 'min', now: 1 }] }),
+    baselineCase('id-removed-reason-twice', drop, ['ids-kept'], { reasons: [GONE, GONE] }),
+    baselineCase('id-kept-with-reason', () => {}, ['ids-kept'], { reasons: [GONE] }),
+    baselineCase('id-removed-reasons-unreadable', drop, ['ids-kept'], { reasons: '[', didNotRun: true }),
+    baselineCase('reasons-not-a-list', () => {}, ['ids-kept'], { reasons: { 'x/core': GONE.reason }, didNotRun: true }),
+    baselineCase('reasons-entry-malformed', drop, ['ids-kept'], { reasons: [GONE, 'x/core'], didNotRun: true }),
+    // A reason for its removal stands for nothing else about a check.
+    baselineCase('min-lowered-gone-reason', b => { b.scope['x/core'].min = 1 }, ['ids-kept', 'min-reason'], { reasons: [GONE] }),
     baselineCase('from-later-no-deferred', b => { b.scope['x/core'].from = 5 }, ['from-deferred']),
     baselineCase('min-lowered-no-reason', b => { b.scope['x/core'].min = 1 }, ['min-reason']),
     baselineCase('min-deleted', b => { delete b.scope['x/core'].min }, ['min-reason']),

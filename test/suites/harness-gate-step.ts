@@ -315,7 +315,19 @@ export default function suite (): Case[] {
     }),
     freshCase('reason-with-no-loss', {
       change: r => write(r, LEDGER, [{ entry: 'x/late', what: 'gone', reason: 'its cases are now part of a/new' }]),
-      expect: { exit: 1, unexpected: /^checks: test\/scope-changes\.json: gives a reason for "x\/late gone", and that was not lost/ }
+      expect: { exit: 1, unexpected: /^(checks|rule 3): test\/scope-changes\.json: gives a reason for "x\/late gone", and that was not lost/ }
+    }),
+    freshCase('reason-for-a-check-never-held', {
+      change: r => write(r, LEDGER, [{ entry: 'x/never', what: 'gone', reason: 'its cases are now part of a/new' }]),
+      expect: { exit: 1, unexpected: /^checks: test\/scope-changes\.json: gives a reason for "x\/never gone", and that was not lost/ }
+    }),
+    // One the baseline holds, removed: rule 3 and the registry's history take one reason.
+    freshCase('baseline-check-gone-with-a-reason', {
+      change: r => {
+        editJson(r, 'test/scope.json', v => { delete v['z/later'] })
+        write(r, LEDGER, [{ entry: 'z/later', what: 'gone', reason: 'it tested what is no longer built' }])
+      },
+      expect: { exit: 0, printed: /(?=[^]*\nREMOVED FROM THE BASELINE z\/later: it tested)(?=[^]*\nLOOSENED z\/later \(from 20\) is gone, against the baseline: it tested)/ }
     }),
     // A reason is for one loss: once the min is lowered again, it is for another.
     freshCase('reason-for-one-loss', {

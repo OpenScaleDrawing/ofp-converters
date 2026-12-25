@@ -173,6 +173,14 @@ function extendBaseline (r: string, change: (v: any) => void = v => { v.checks['
   write(r, BASELINE_PIN, sha256File(path.join(r, 'test/scope.baseline.json')) + '\n')
 }
 
+const REASONS = 'test/scope-changes.json'
+const GONE = { entry: 'a/two', what: 'gone', reason: 'it tested what is no longer built' }
+const dropTwo = (r: string, reasons: unknown): void => {
+  editJson(r, 'test/scope.json', v => { delete v['a/two'] })
+  write(r, REASONS, reasons as object | string)
+}
+const REMOVED = /\nREMOVED FROM THE BASELINE a\/two: it tested what is no longer built\n/
+
 export default function suite (): Case[] {
   return sharedOut(import.meta.url, [
     gateCase('clean-passes', {
@@ -305,6 +313,16 @@ export default function suite (): Case[] {
       failing: ['7']
     }),
     gateCase('baseline-id-unregistered', { change: r => editJson(r, 'test/scope.json', v => { delete v['a/one'] }), failing: ['3', '6a'] }),
+    gateCase('baseline-id-removed-with-reason', { change: r => dropTwo(r, [GONE]), failing: [], printed: REMOVED }),
+    // The reason is printed whatever else fails.
+    gateCase('baseline-id-removed-gate-failing', { change: r => { dropTwo(r, [GONE]); write(r, 'test/build-step.json', { step: N - 1 }) }, failing: ['1'], printed: REMOVED }),
+    gateCase('baseline-id-removed-reason-missing', { change: r => dropTwo(r, [{ entry: 'a/two', what: 'gone' }]), failing: ['3'] }),
+    gateCase('baseline-id-removed-reason-blank', { change: r => dropTwo(r, [{ ...GONE, reason: '' }]), failing: ['3'] }),
+    gateCase('baseline-id-removed-reason-too-short', { change: r => dropTwo(r, [{ ...GONE, reason: 'moved' }]), failing: ['3'] }),
+    gateCase('baseline-id-removed-reason-by-pattern', { change: r => dropTwo(r, [{ ...GONE, entry: 'a/*' }]), failing: ['3'] }),
+    gateCase('baseline-id-kept-with-reason', { change: r => write(r, REASONS, [GONE]), failing: ['3'], printed: /gives a reason for "a\/two gone", and that was not lost/ }),
+    gateCase('baseline-id-removed-reasons-unreadable', { change: r => dropTwo(r, '['), failing: ['3'], printed: /did not run: cannot read test\/scope-changes\.json/ }),
+    gateCase('reasons-not-a-list', { change: r => write(r, REASONS, {}), failing: ['3'], didNotRun: ['3'], printed: /did not run: test\/scope-changes\.json is not a list/ }),
     gateCase('import-input-changed-since-sitting', {
       change: r => {
         write(r, IMPORT_MANIFEST, { 'fx/input.ofp.json': '0'.repeat(64) })

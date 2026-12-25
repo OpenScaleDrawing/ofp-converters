@@ -213,11 +213,46 @@ export function registryLosses (was: { checks: Registry, inputs: RequiredInputs 
   return out
 }
 
+// The checks removed for a reason, from `test/scope-changes.json`: each id the baseline
+// holds and the registry does not, with a `gone` entry of its own whose reason passes
+// `reasonProblem`. `problems` are the `gone` entries that may not stand: for a check still
+// in the registry, given twice, or with a reason that does not pass. Throws where the file
+// cannot be read or is not a list of entries, since nothing then says what was removed. An
+// id neither here nor in the baseline is the step gate's to judge, which has the
+// registry's history.
+export function removedForReason (root: string, registry: Registry, baseline: Baseline): { removed: Map<string, string>, problems: string[] } {
+  const removed = new Map<string, string>()
+  const problems: string[] = []
+  if (!fs.existsSync(path.join(root, PATHS.scopeChanges))) return { removed, problems }
+  let list: unknown
+  try { list = readJsonFile(root, PATHS.scopeChanges) } catch (e) { throw new Error(`cannot read ${PATHS.scopeChanges}: ${(e as Error).message}`) }
+  if (!Array.isArray(list)) throw new Error(`${PATHS.scopeChanges} is not a list`)
+  const seen = new Set<string>()
+  for (const e of list as unknown[]) {
+    const { entry, what, reason, ...rest } = (e ?? {}) as Record<string, unknown>
+    if (typeof entry !== 'string' || typeof what !== 'string' || (what === 'gone' && Object.keys(rest).length > 0)) throw new Error(`${PATHS.scopeChanges}: ${String(JSON.stringify(e)).slice(0, 120)} is not an entry`)
+    if (what !== 'gone') continue
+    if (seen.has(entry)) problems.push(`${PATHS.scopeChanges}: ${entry} gone is there twice`)
+    seen.add(entry)
+    if (Object.hasOwn(registry, entry)) {
+      problems.push(`${PATHS.scopeChanges}: gives a reason for "${entry} gone", and that was not lost; remove it`)
+      continue
+    }
+    if (!Object.hasOwn(baseline.checks, entry)) continue
+    const wrong = reasonProblem(reason)
+    if (wrong === undefined) removed.set(entry, reason as string)
+    else problems.push(`${PATHS.scopeChanges}: the reason for ${entry} gone ${wrong}`)
+  }
+  return { removed, problems }
+}
+
+// `removed` holds the checks `removedForReason` excuses.
 export function baselineViolations (
   current: Registry,
   baseline: Baseline,
   inputs: RequiredInputs,
   phaseC: string[],
+  removed: ReadonlyMap<string, string>,
   maxAddedFrom: number = LAST_STEP
 ): Violation[] {
   const out: Violation[] = []
@@ -227,7 +262,7 @@ export function baselineViolations (
     if (!isBound(base)) continue
     const cur = current[id]
     if (!cur) {
-      v('ids-kept', `${id} is in the baseline (from ${base.from}) and no longer in the registry`)
+      if (!removed.has(id)) v('ids-kept', `${id} is in the baseline (from ${base.from}) and no longer in the registry, with no reason that stands in ${PATHS.scopeChanges}`)
       continue
     }
     if (cur.from > base.from) {

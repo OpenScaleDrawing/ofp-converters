@@ -13,7 +13,7 @@ import { WHOLE_FROM } from './fixture-ids.ts'
 import { LINE_RE, SUMMARY_RE } from './runner.ts'
 import { MANIFEST_ROOTS, manifestPath, sha256, sha256File } from './manifest.ts'
 import {
-  LAST_STEP, MAX_STEP, PATHS, baselineLosses, loadBaseline, loadBuildStep, loadRegistry, loadRequiredInputs, matchesAny, readJsonFile,
+  LAST_STEP, MAX_STEP, PATHS, baselineLosses, loadBaseline, loadBuildStep, loadRegistry, loadRequiredInputs, matchesAny, readJsonFile, removedForReason,
   type Baseline, type Registry, type RequiredInputs
 } from './registry.ts'
 
@@ -251,11 +251,24 @@ export function runGate (opts: GateOptions): GateResult {
   // Rules 3 and 3b
   {
     const problems: string[] = []
+    const notChecked: string[] = []
     const minProblems: string[] = []
+    let removed = new Map<string, string>()
+    try {
+      const reasons = removedForReason(root, registry, baseline)
+      removed = reasons.removed
+      problems.push(...reasons.problems)
+    } catch (e) {
+      notChecked.push((e as Error).message)
+    }
+    for (const [id, reason] of removed) printed.push(`REMOVED FROM THE BASELINE ${id}: ${reason}`)
     for (const [id, base] of Object.entries(baseline.checks)) {
       if (base.from > N) continue
       const cur = registry[id]
-      if (!cur) { problems.push(`${id} (baseline from ${base.from}) is no longer registered`); continue }
+      if (!cur) {
+        if (!removed.has(id)) problems.push(`${id} (baseline from ${base.from}) is no longer registered`)
+        continue
+      }
       if (cur.from > N) problems.push(`${id}: baseline from ${base.from}, now ${cur.from}`)
       else if (cur.from > base.from) printed.push(`DEFERRED within the gate: ${id} ${base.from} → ${cur.from}: ${cur.deferred ?? '(no reason)'}`)
     }
@@ -264,7 +277,7 @@ export function runGate (opts: GateOptions): GateResult {
       if (!base || cur.from > N) continue
       if ((cur.min ?? 0) < (base.min ?? 0)) minProblems.push(`${id}: min ${cur.min ?? 0}, baseline ${base.min ?? 0}${cur.minReason ? ` (reason given: ${cur.minReason})` : ''}`)
     }
-    verdict('3', `no check with baseline from ≤ ${N} moved beyond ${N}`, problems)
+    verdict('3', `no check with baseline from ≤ ${N} moved beyond ${N}, or was removed without a reason`, problems, notChecked)
     verdict('3b', `no check with from ≤ ${N} has a min below its baseline`, minProblems)
   }
 
