@@ -1,3 +1,0 @@
-no-images-folder-ofp/Hallway (0badcafe).ofp.json
-no-images-folder-ofp/Hallway (0badcafe).ofp.loss-report.txt
-no-images-folder-ofp/summary.txt

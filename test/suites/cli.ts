@@ -332,24 +332,24 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
-      // A .zip input, by its name or by its content, is refused, exit 1, with
-      // nothing written, whatever --from says.
+      // A .zip input, by its name or by its content, that is not an OFP package is refused,
+      // exit 1, with nothing written but its report, whatever --from says.
       id: 'cli/zip-refused',
       async run (c) {
         const original = sample29(c, s.root)
         await inTemp(dir => {
-          fs.writeFileSync(path.join(dir, 'bundle.zip'), EMPTY_ZIP)
+          fs.writeFileSync(path.join(dir, 'empty.zip'), EMPTY_ZIP)
           fs.writeFileSync(path.join(dir, 'zipped.json'), EMPTY_ZIP)
           fs.writeFileSync(path.join(dir, 'drawing.zip'), original)
           // A zip holding a file starts with that file's header.
           fs.writeFileSync(path.join(dir, 'held.json'), Buffer.concat([Buffer.from([0x50, 0x4b, 0x03, 0x04]), Buffer.alloc(26), Buffer.from('a.json')]))
           const before = listing(dir)
-          const NEITHER = 'it is neither an OFP package (plan.json at its root) nor a SimpleDraw data download (a drawings folder or a part file at its root, or account.json or contents.txt with pictures)'
+          const NOT_A_PACKAGE = 'it is not an OFP package, which has plan.json at its root; to convert a SimpleDraw drawing, give its .json file'
           const DAMAGED = 'it is damaged, or not a zip at all'
           const reports: string[] = []
           for (const [input, report, why, ...args] of [
-            ['bundle.zip', 'bundle.loss-report.txt', NEITHER], ['zipped.json', 'zipped.simpledraw.loss-report.txt', NEITHER], ['drawing.zip', 'drawing.loss-report.txt', DAMAGED],
-            ['held.json', 'held.simpledraw.loss-report.txt', DAMAGED], ['bundle.zip', 'bundle.loss-report.txt', NEITHER, '--from', 'ofp', '--force']
+            ['empty.zip', 'empty.loss-report.txt', NOT_A_PACKAGE], ['zipped.json', 'zipped.simpledraw.loss-report.txt', NOT_A_PACKAGE], ['drawing.zip', 'drawing.loss-report.txt', DAMAGED],
+            ['held.json', 'held.simpledraw.loss-report.txt', DAMAGED], ['empty.zip', 'empty.loss-report.txt', NOT_A_PACKAGE, '--from', 'ofp', '--force']
           ]) {
             const r = cli(dir, input, ...args)
             check(r.status === 1 && r.stdout === '', `${input}: ${show(r)}`)

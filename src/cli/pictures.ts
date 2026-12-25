@@ -10,30 +10,6 @@ import { MAX_PICTURE_BYTES, pictureType, type PictureSource } from '../simpledra
 import { InputRefused } from './inputs.ts'
 import { quoted } from './results.ts'
 
-// Names by the id they are for: the name without its ending, in the order of their
-// characters.
-export function byPictureId (names: readonly string[]): Map<string, string[]> {
-  const out = new Map<string, string[]>()
-  for (const name of [...names].sort()) {
-    const id = name.replace(/\.[^.]*$/, '')
-    out.set(id, [...(out.get(id) ?? []), name])
-  }
-  return out
-}
-
-// Of the files for one id, read in turn, the first whose bytes are a picture; else the first
-// that could be read, which the export then finds is not one.
-export function firstPicture (names: readonly string[], read: (name: string) => Uint8Array | undefined): Uint8Array | undefined {
-  let first: Uint8Array | undefined
-  for (const name of names) {
-    const bytes = read(name)
-    if (bytes === undefined) continue
-    if (pictureType(bytes) !== undefined) return bytes
-    first ??= bytes
-  }
-  return first
-}
-
 // The pictures in a folder. One that is too large, or cannot be read, is left out. Throws
 // InputRefused where there is no such folder.
 export function folderPictures (folder: string): PictureSource {
@@ -44,14 +20,31 @@ export function folderPictures (folder: string): PictureSource {
     const code = (e as NodeJS.ErrnoException).code
     throw new InputRefused(`the images folder ${quoted(folder)} ${code === 'ENOENT' ? 'does not exist' : code === 'ENOTDIR' ? 'is not a folder' : 'cannot be read'}; nothing was converted`)
   }
-  const files = byPictureId(names)
-  return id => firstPicture(files.get(id) ?? [], name => {
-    const file = path.join(folder, name)
-    try {
-      const st = fs.lstatSync(file)
-      return st.isFile() && st.size <= MAX_PICTURE_BYTES ? fs.readFileSync(file) : undefined
-    } catch {
-      return undefined
+  // By the id each is for: its name without the ending, in the order of their characters.
+  const files = new Map<string, string[]>()
+  for (const name of names.sort()) {
+    const id = name.replace(/\.[^.]*$/, '')
+    files.set(id, [...(files.get(id) ?? []), name])
+  }
+  // Of the files for one id, the first whose bytes are a picture; else the first that could
+  // be read, which the export then finds is not one.
+  return id => {
+    let first: Uint8Array | undefined
+    for (const name of files.get(id) ?? []) {
+      const bytes = fileBytes(path.join(folder, name))
+      if (bytes === undefined) continue
+      if (pictureType(bytes) !== undefined) return bytes
+      first ??= bytes
     }
-  })
+    return first
+  }
+}
+
+function fileBytes (file: string): Uint8Array | undefined {
+  try {
+    const st = fs.lstatSync(file)
+    return st.isFile() && st.size <= MAX_PICTURE_BYTES ? fs.readFileSync(file) : undefined
+  } catch {
+    return undefined
+  }
 }

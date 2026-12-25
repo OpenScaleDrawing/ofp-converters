@@ -12,18 +12,15 @@ export class WriteRefused extends Error {}
 
 export const quoted = (s: string): string => `"${printablePath(s)}"`
 
-// A path as the platform resolves it: `a.json/.` is `a.json`. The tests of a name's ending
-// read this, so that a trailing `.` segment hides nothing.
-const resolved = (p: string): string => path.normalize(p)
-
 // The output's path: beside the input under its default name, or `--out`. An `--out`
 // that is an existing folder, or ends with a path separator, names the folder the
 // output goes in under its default name; otherwise it names the output itself. A name
-// ending in a dot or a space is refused: Windows drops such an ending, so the file or
-// folder written could not be opened or removed by name with its own tools.
+// ending in a dot or a space is refused: Windows drops such an ending, so the file
+// written could not be opened or removed by name with its own tools. The name is read from
+// the path as the platform resolves it, so that a trailing `.` segment hides nothing.
 export function outputPath (input: string, defaultName: string, out: string | undefined): string {
   if (out === undefined) return path.join(path.dirname(input), defaultName)
-  const last = path.basename(resolved(out))
+  const last = path.basename(path.normalize(out))
   if (last !== '.' && last !== '..' && /[. ]$/.test(last)) throw new WriteRefused(`${quoted(out)} ends in a dot or a space, which Windows drops from a name; nothing was written. Give --out a name without it`)
   if (/[\\/]$/.test(out) || isFolder(out)) return path.join(out, defaultName)
   return out
@@ -44,13 +41,6 @@ export function checkEnding (output: string, packaged: boolean, why = ''): void 
   const zip = /\.zip$/i.test(output)
   if (packaged && !zip) throw new WriteRefused(`the output is an OFP package, whose name ends .zip, and ${quoted(output)} does not; nothing was written. Give --out a name ending .zip`)
   if (!packaged && zip) throw new WriteRefused(`the output is a JSON file${why}, and ${quoted(output)} ends .zip, as a package's name does; nothing was written. Give --out a name ending .json`)
-}
-
-// A data download's output is a folder, whose name, by the same rule, ends neither as a
-// package's nor as a file's.
-export function checkFolderEnding (folder: string): void {
-  const ending = /\.(zip|json)$/i.exec(resolved(folder))?.[0]
-  if (ending !== undefined) throw new WriteRefused(`the output is a folder, and ${quoted(folder)} ends ${ending}, as a file's name does; nothing was written. Give --out a name without that ending`)
 }
 
 // The report sits beside the output: the output's name with its `.json` or `.zip`
@@ -80,7 +70,7 @@ function identity (p: string): fs.BigIntStats | undefined {
 // device and file number), so that a link to a file, or another name for it (a
 // short 8.3 name, another case), is the file; otherwise, or where the file system
 // gives no file number, by the paths themselves.
-export function sameFile (a: string, b: string): boolean {
+function sameFile (a: string, b: string): boolean {
   const ia = identity(a)
   const ib = identity(b)
   if (ia !== undefined && ib !== undefined && ia.ino !== 0n && ib.ino !== 0n) return ia.dev === ib.dev && ia.ino === ib.ino
@@ -110,30 +100,6 @@ export function checkTargets (input: string, targets: [string, string] | [string
     } catch {
       throw new WriteRefused(`cannot write ${quoted(t)}: permission denied`)
     }
-  }
-}
-
-// Makes the folder a conversion of several files writes in. One that is there already is
-// written in only with `--force`, unless it is empty (as a run that was stopped before it
-// wrote anything leaves it), and never through a link.
-export function makeFolder (folder: string, force: boolean): void {
-  if (!exists(folder)) {
-    try {
-      fs.mkdirSync(folder)
-    } catch (e) {
-      throw problem(e, folder)
-    }
-    return
-  }
-  if (!fs.lstatSync(folder).isDirectory()) throw new WriteRefused(`cannot write in ${quoted(folder)}: it is not a folder`)
-  if (!force && !isEmpty(folder)) throw new WriteRefused(`${quoted(folder)} already exists; nothing was written. Use --force to replace the files in it`)
-}
-
-function isEmpty (folder: string): boolean {
-  try {
-    return fs.readdirSync(folder).length === 0
-  } catch {
-    return false
   }
 }
 

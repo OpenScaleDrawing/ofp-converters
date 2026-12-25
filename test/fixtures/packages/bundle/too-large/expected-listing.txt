@@ -1,4 +1,0 @@
-too-large-ofp/Mansion (77777777).ofp.loss-report.txt
-too-large-ofp/Shed (88888888).ofp.json
-too-large-ofp/Shed (88888888).ofp.loss-report.txt
-too-large-ofp/summary.txt

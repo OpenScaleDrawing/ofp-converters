@@ -1,3 +1,0 @@
-part-no-account-ofp/Garden (5e6f7a8b).ofp.json
-part-no-account-ofp/Garden (5e6f7a8b).ofp.loss-report.txt
-part-no-account-ofp/summary.txt

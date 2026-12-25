@@ -1,4 +1,0 @@
-one-fails-ofp/Broken (99999999).ofp.loss-report.txt
-one-fails-ofp/Porch (aaaabbbb).ofp.json
-one-fails-ofp/Porch (aaaabbbb).ofp.loss-report.txt
-one-fails-ofp/summary.txt

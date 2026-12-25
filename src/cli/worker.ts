@@ -4,46 +4,14 @@
 // an error object, so that nothing the runtime says reaches the person.
 
 import { ConversionRefused, simpledraw } from '../index.ts'
-import { MAX_PACKAGE_PICTURES, MAX_PACKAGE_PICTURE_BYTES, MAX_PICTURE_BYTES, pictureType, type PictureSource } from '../simpledraw/sections/images.ts'
 import { InputRefused, decode, readInput, recognise, type Format } from './inputs.ts'
 import { fromPackage } from './package.ts'
-import { IMAGES, MAX_DRAWING_BYTES } from './download.ts'
-import { byPictureId, firstPicture, folderPictures } from './pictures.ts'
-import { DOWNLOAD_LIMITS, ZipFile, ZipRefused } from './zip.ts'
+import { folderPictures } from './pictures.ts'
+import { ZipFile, ZipRefused } from './zip.ts'
 import type { Job, Answer } from './isolated.ts'
 
 // The input file last read, for the conversion asked for next.
 let kept: { bytes: Uint8Array, text: string } | undefined
-// The zip last opened, with its pictures by id.
-let open: { file: string, zip: ZipFile, pictures: Map<string, string[]> } | undefined
-
-function zipAt (file: string): { zip: ZipFile, pictures: Map<string, string[]> } {
-  if (open?.file !== file) {
-    open?.zip.close()
-    open = undefined
-    const zip = new ZipFile(file, DOWNLOAD_LIMITS)
-    const pictures = new Map([...byPictureId(zip.names.filter(n => n.startsWith(IMAGES)).map(n => n.slice(IMAGES.length)))].map(([id, names]) => [id, names.map(n => IMAGES + n)]))
-    open = { file, zip, pictures }
-  }
-  return open
-}
-
-// Of the pictures a drawing names, only those the export will put in its package, so that
-// one it would leave out is not held in memory while the drawing is converted. This is the
-// export's own rule: each a PNG, JPEG or WebP within its limit, in the order it asks for
-// them, while they fit the package.
-export function packedOnly (source: PictureSource): PictureSource {
-  let total = 0
-  let count = 0
-  return id => {
-    const bytes = source(id)
-    if (bytes === undefined || pictureType(bytes) === undefined || bytes.length > MAX_PICTURE_BYTES) return undefined
-    if (total + bytes.length > MAX_PACKAGE_PICTURE_BYTES || count === MAX_PACKAGE_PICTURES) return undefined
-    total += bytes.length
-    count++
-    return bytes
-  }
-}
 
 function perform (job: Job): Answer {
   switch (job.kind) {
@@ -64,37 +32,12 @@ function perform (job: Job): Answer {
       return { kind: 'imported', result: simpledraw.fromOfp(kept.bytes, job.names) }
     }
     case 'package': {
-      const zip = new ZipFile(job.zip, DOWNLOAD_LIMITS)
+      const zip = new ZipFile(job.zip)
       try {
         return { kind: 'imported', result: fromPackage(zip, job.names) }
       } finally {
         zip.close()
       }
-    }
-    case 'drawing': {
-      const { zip, pictures } = zipAt(job.zip)
-      // What each entry read unpacked to, by its name. A map, since a name from the archive
-      // must never be a key of an object.
-      const unpacked = new Map<string, number>()
-      const entry = (name: string, limit: number): ReturnType<ZipFile['entry']> => {
-        const before = zip.read
-        const got = zip.entry(name, limit)
-        unpacked.set(name, Math.max(unpacked.get(name) ?? 0, zip.read - before))
-        return got
-      }
-      const bytes = entry(job.entry, MAX_DRAWING_BYTES)
-      if (typeof bytes === 'string') return { kind: 'entry', problem: bytes, read: [...unpacked] }
-      const missing = new Set<string>()
-      const source: PictureSource = id => {
-        const files = pictures.get(id)
-        if (files === undefined) { missing.add(id); return undefined }
-        return firstPicture(files, at => {
-          const got = entry(at, MAX_PICTURE_BYTES)
-          return typeof got === 'string' ? undefined : got
-        })
-      }
-      const answer = exported(() => simpledraw.toOfp(decode(bytes), { ...job.names, images: packedOnly(source) }))
-      return { ...answer, ...(answer.kind === 'exported' ? { missing: [...missing].sort() } : {}), read: [...unpacked] }
     }
   }
 }

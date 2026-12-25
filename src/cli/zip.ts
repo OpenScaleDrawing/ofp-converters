@@ -13,17 +13,9 @@ import { Inflate, zipSync, type Zippable } from 'fflate'
 export class ZipRefused extends Error {}
 
 export const MIB = 1024 * 1024
-// `advice`, where given, follows a refusal for being over either limit.
-export interface ArchiveLimits { bytes: number, entries: number, advice?: string }
-export const PACKAGE_LIMITS: ArchiveLimits = { bytes: 256 * MIB, entries: 1_000 }
-// What can be done with a SimpleDraw data download over a limit. The download takes no choice
-// of drawings, but SimpleDraw splits a large one into parts, and a drawing can be saved alone.
-export const DOWNLOAD_ADVICE = 'convert each part of it on its own (SimpleDraw splits a large download into parts of about 250 MB), or save a drawing from SimpleDraw as a .json file and convert it on its own, without --images to leave its pictures out'
-// A SimpleDraw data download holds every version of every drawing, and every picture, so an
-// honest one may be over these.
-export const DOWNLOAD_LIMITS: ArchiveLimits = { bytes: 2048 * MIB, entries: 20_000, advice: `. If it is a SimpleDraw data download, ${DOWNLOAD_ADVICE}` }
-// The most a package's files may come to when read, or one drawing's in a download with
-// its pictures.
+// The most this converter reads in one zip.
+const PACKAGE_LIMITS = { bytes: 256 * MIB, entries: 1_000 }
+// The most a package's files may come to when read.
 export const MAX_READ_BYTES = 200 * MIB
 
 const MAX_DIRECTORY_BYTES = 64 * MIB
@@ -55,8 +47,6 @@ interface Entry {
 }
 
 const DAMAGED = 'it is damaged, or not a zip at all'
-const overSize = (limits: ArchiveLimits): ZipRefused => new ZipRefused(`it is over ${limits.bytes / MIB} MiB, the most this converter reads in one zip${limits.advice ?? ''}`)
-const overCount = (limits: ArchiveLimits): ZipRefused => new ZipRefused(`it holds over ${limits.entries} entries, the most this converter reads in one zip${limits.advice ?? ''}`)
 
 // Whether a file starts as a zip does: with an entry, or, when empty, with its end record.
 export function startsAsZip (file: string): boolean {
@@ -92,27 +82,22 @@ export class ZipFile {
   private readonly entries: Map<string, Entry>
 
   // Opens an archive and checks its directory. Throws ZipRefused.
-  constructor (file: string, limits: ArchiveLimits) {
+  constructor (file: string) {
     this.fd = fs.openSync(file, 'r')
     try {
       this.bytes = fs.fstatSync(this.fd).size
-      if (this.bytes > limits.bytes) throw overSize(limits)
-      this.entries = this.directory(limits)
+      if (this.bytes > PACKAGE_LIMITS.bytes) throw new ZipRefused(`it is over ${PACKAGE_LIMITS.bytes / MIB} MiB, the most this converter reads in one zip`)
+      this.entries = this.directory()
     } catch (e) {
       this.close()
       throw e
     }
   }
 
+  // For tests, which read every entry.
   get names (): string[] { return [...this.entries.keys()] }
   has (name: string): boolean { return this.entries.has(name) }
   close (): void { fs.closeSync(this.fd) }
-
-  // Refuses an archive over limits closer than those it was opened with.
-  within (limits: ArchiveLimits): void {
-    if (this.bytes > limits.bytes) throw overSize(limits)
-    if (this.entries.size > limits.entries) throw overCount(limits)
-  }
 
   private at (position: number, length: number): Buffer {
     const out = Buffer.alloc(length)
@@ -125,7 +110,7 @@ export class ZipFile {
     return out
   }
 
-  private directory (limits: ArchiveLimits): Map<string, Entry> {
+  private directory (): Map<string, Entry> {
     const tailBytes = Math.min(this.bytes, END_BYTES + FULL_16)
     const tail = this.at(this.bytes - tailBytes, tailBytes)
     let end = tailBytes - END_BYTES
@@ -137,7 +122,7 @@ export class ZipFile {
     if (count === FULL_16 || size === FULL_32 || start === FULL_32) throw new ZipRefused('it is a zip64 archive, which this converter does not read')
     if (tail.readUInt16LE(end + 4) !== 0 || tail.readUInt16LE(end + 6) !== 0 || tail.readUInt16LE(end + 8) !== count) throw new ZipRefused('it is one part of an archive in several')
     if (start + size > this.bytes - tailBytes + end) throw new ZipRefused(DAMAGED)
-    if (count > limits.entries) throw overCount(limits)
+    if (count > PACKAGE_LIMITS.entries) throw new ZipRefused(`it holds over ${PACKAGE_LIMITS.entries} entries, the most this converter reads in one zip`)
     if (size > MAX_DIRECTORY_BYTES) throw new ZipRefused(DAMAGED)
 
     const dir = this.at(start, size)

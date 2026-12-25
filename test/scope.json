@@ -173,118 +173,6 @@
   "browser/runs-without-node": {
     "from": 15
   },
-  "bundle/account-damaged": {
-    "from": 20,
-    "min": 1
-  },
-  "bundle/account-never-read": {
-    "from": 20,
-    "min": 5
-  },
-  "bundle/device-and-hidden-names": {
-    "from": 20,
-    "min": 15
-  },
-  "bundle/empty-output-folder": {
-    "from": 20,
-    "min": 1
-  },
-  "bundle/growth": {
-    "from": 20,
-    "min": 1,
-    "suite": "slow"
-  },
-  "bundle/hostile-names": {
-    "from": 20,
-    "min": 17
-  },
-  "bundle/names-in-code-page-437": {
-    "from": 20,
-    "min": 1
-  },
-  "bundle/names-printed-short": {
-    "from": 20,
-    "min": 1
-  },
-  "bundle/no-images-folder": {
-    "from": 20,
-    "min": 3
-  },
-  "bundle/one-fails": {
-    "from": 20,
-    "min": 4
-  },
-  "bundle/out-names-a-folder": {
-    "from": 21,
-    "min": 7
-  },
-  "bundle/out-trailing-dot-or-space": {
-    "from": 21,
-    "min": 8
-  },
-  "bundle/output-folder": {
-    "from": 20,
-    "min": 5
-  },
-  "bundle/over-limit-says-which": {
-    "from": 20,
-    "min": 1
-  },
-  "bundle/part-edges": {
-    "from": 21,
-    "min": 9
-  },
-  "bundle/part-first": {
-    "from": 21,
-    "min": 3
-  },
-  "bundle/part-no-account": {
-    "from": 21,
-    "min": 3
-  },
-  "bundle/part-pictures-only": {
-    "from": 21,
-    "min": 1
-  },
-  "bundle/picture-by-its-bytes": {
-    "from": 21,
-    "min": 6
-  },
-  "bundle/pictures-not-packed-not-counted": {
-    "from": 20,
-    "min": 1,
-    "suite": "slow"
-  },
-  "bundle/shared-picture-counted-once": {
-    "from": 21,
-    "min": 24,
-    "suite": "slow"
-  },
-  "bundle/too-large": {
-    "from": 20,
-    "min": 4
-  },
-  "bundle/two-drawings": {
-    "from": 20,
-    "min": 7
-  },
-  "bundle/which-drawings": {
-    "from": 20,
-    "min": 19
-  },
-  "bundle/written-limit": {
-    "from": 21,
-    "min": 2
-  },
-  "bundle/written-limit-honest": {
-    "from": 21,
-    "min": 110,
-    "suite": "slow"
-  },
-  "bundle/written-limit-refusals": {
-    "from": 21,
-    "min": 12
-  },
   "cli/both-keys-read-as-ofp": {
     "from": 14
   },
@@ -323,10 +211,27 @@
     "from": 21,
     "min": 6
   },
+  "cli/out-trailing-dot-or-space": {
+    "from": 21,
+    "min": 8
+  },
   "cli/output-aliases-input": {
     "from": 14
   },
   "cli/package-and-file-apart": {
+    "from": 21,
+    "min": 2
+  },
+  "cli/picture-by-its-bytes": {
+    "from": 21,
+    "min": 3
+  },
+  "cli/pictures-over-package-limit": {
+    "from": 20,
+    "min": 1,
+    "suite": "slow"
+  },
+  "cli/refusal-names-bounded": {
     "from": 21,
     "min": 2
   },
@@ -4417,7 +4322,7 @@
   },
   "package/hostile": {
     "from": 20,
-    "min": 18
+    "min": 20
   },
   "package/picture-replaced": {
     "from": 20,
@@ -7017,5 +6922,9 @@
   "zip/backslash-names": {
     "from": 21,
     "min": 7
+  },
+  "zip/names-in-code-page-437": {
+    "from": 20,
+    "min": 1
   }
 }

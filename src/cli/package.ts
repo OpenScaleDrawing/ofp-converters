@@ -4,7 +4,7 @@
 
 import { simpledraw, type Asset } from '../index.ts'
 import { MAX_PICTURE_BYTES, MAX_PLAN_BYTES } from '../simpledraw/sections/images.ts'
-import { MAX_READ_BYTES, MIB, PACKAGE_LIMITS, ZipRefused, zipOf, type ZipFile } from './zip.ts'
+import { MAX_READ_BYTES, MIB, ZipRefused, zipOf, type ZipFile } from './zip.ts'
 
 export const PLAN = 'plan.json'
 
@@ -14,10 +14,9 @@ export function outputBytes (r: { bytes: Uint8Array, assets: readonly Asset[] })
   return zipOf([{ name: PLAN, data: r.bytes }, ...r.assets.map(a => ({ ...a, stored: true }))])
 }
 
-// Imports a package. Throws ZipRefused for one over its limits, or whose `plan.json` cannot
-// be read.
+// Imports a package. Throws ZipRefused for one whose files come to more than is read, or
+// whose `plan.json` cannot be read.
 export function fromPackage (zip: ZipFile, names: { sourceName: string, outputName: string }): ReturnType<typeof simpledraw.fromOfp> {
-  zip.within(PACKAGE_LIMITS)
   const plan = zip.entry(PLAN, MAX_PLAN_BYTES)
   if (plan === 'too large') throw new ZipRefused(`its ${PLAN} is over ${MAX_PLAN_BYTES / MIB} MiB, the most this converter reads`)
   if (plan === 'damaged') throw new ZipRefused(`its ${PLAN} is damaged`)

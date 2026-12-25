@@ -128,10 +128,11 @@ does not pass. For the samples they come from the independently written core val
 | `images/background`, `images/labels`, `images/evidence` | a thing asserted of a file: a stacking, an edit, a state of the package |
 | `package/hostile` | an archive |
 | `package/cut-and-changed` | an archive cut or changed at one byte: four for each byte of one of over 200 |
-| `bundle/which-drawings` | a listing, or a name |
-| `bundle/output-folder` | a run |
 | `package/too-large` | a limit |
-| The other `bundle/*` | an output compared: a file or zip entry of the expected listing, and for `account-never-read` each output stream too |
+| `zip/backslash-names` | an archive |
+| `cli/out-trailing-dot-or-space` | an `--out` |
+| `cli/picture-by-its-bytes` | a folder of pictures |
+| `cli/refusal-names-bounded` | a drawing refused |
 | `stairs/repaired-starts`, the four `…-converted-or-named` | a staircase or dimension |
 | `kinds/all-converted` | a kind of `test/kind-steps.json`, either side |
 | `fuzz/*` | an input tried |
@@ -1651,70 +1652,24 @@ A zip may come from anyone. `zip.ts` is the only code that reads one, and it wri
 - A name is read with each `\` as `/`, as Windows' own zip tools write it, before any check
   on it, so every check holds for both: two names that differ only so are one name, refused
   with a message that says so, and a climb out of a folder written with backslashes is one.
-  SimpleDraw never writes a backslash in a download's names, so such a pair comes from another
-  tool adding to the zip, and which copy is the later one cannot be told.
+  Such a pair comes from a tool adding to a zip another made, and which copy is the later one
+  cannot be told.
 - An entry is read only when asked for by its exact name, a small piece at a time, against a
   limit counted on what comes out. The sizes an archive states are never relied on, only
   compared afterwards, with the checksum. A link, an encrypted entry, or one packed in another
   way is not read.
-- No entry's name is ever a path. A download's folder names become file names by `safeName`,
-  which leaves no separator, device name (`CON`, `COM1`, `COM¹`, `CONIN$`… in any case, with
-  any ending), trailing dot, or character that shows a name otherwise than it is (a
-  right-to-left override, a character of no width), and cuts a name over 200 characters,
-  keeping the drawing's ` (<id>)`.
-- `package.ts` reads `plan.json`, and a picture only to compare its hash. `download.ts`
-  converts each drawing's latest version, one at a time, with its own report, and goes on past
-  one that fails. A download has no limit on what it unpacks to in all, so one that passes 200
-  MiB and 100 times its own size is stopped there. Each entry counts once, by its name, however
-  many drawings read it: a picture many drawings show is one file. Reading it again for each
-  drawing is bounded by each drawing's time limit, not by this count.
-- What a download writes is limited apart from what it reads, because the two differ: a
-  picture read once is packed into the output of every drawing that shows it, so a zip
-  of a few kilobytes, of many drawings showing one large picture, would write that
-  picture once per drawing. The outputs and reports one run writes may come to 2 GiB,
-  the figure of the read limit (`MAX_WRITTEN_BYTES`). Every report counts, a refusal's
-  too: refusals are written for every drawing that is not converted, and without this a
-  download of drawings that are all refused would write without limit. A drawing whose
-  output would pass it is not written, and neither it nor any after it is converted;
-  each one's report names the limit. A refusal's report that would itself pass it is not
-  written, and `summary.txt` says so on that drawing's line. `summary.txt` is written
-  last and not counted: it holds a short line per entry, so it is bounded by the
-  archive's 20,000 entries. A limit on the ratio of written to read bytes could not tell
-  such a zip from an honest download of many drawings traced over one plan, which writes
-  the picture as often by design.
-- A download also holds files about the account. Nothing reads them, not even to check them,
-  and nothing written or printed names them.
-- Messages about a zip are fixed sentences, with no name or value from it but a
-  drawing's path, printed escaped and cut at 300 characters. A refusal of a drawing
-  names at most 20 of its problems, each cut at 300 characters, then how many more
+- No entry's name is ever a path, and no name in a zip is ever used to write a file.
+- `package.ts` reads `plan.json`, and a picture only to compare its hash. What it reads of one
+  package may come to 200 MiB.
+- An archive over 256 MiB, or of more than 1,000 entries, is refused before its directory is
+  read. A package the export writes is within both: at most 50 MiB of `plan.json`, and 999
+  pictures of 150 MiB in all.
+- Messages about a zip are fixed sentences, with no name or value from it. A refusal of a
+  drawing names at most 20 of its problems, each cut at 300 characters, then how many more
   (`src/util/bounded.ts`), in its report and on stderr: a drawing of a million bad ids
   would otherwise write and print a message the size of the drawing, once for the report
-  and once for stderr. Stderr names the first 20 folders with no latest version, and the
-  first 20 misplaced drawings; `summary.txt` names them all.
+  and once for stderr.
 - A name not marked as UTF-8 that is not UTF-8 is read as code page 437, as the format says.
-- In a download, a picture the export will not pack (past the package's 150 MiB or 999
-  pictures) is not kept, so a drawing with its pictures never comes to more than 50 + 150 MiB,
-  and the 200 MiB limit for one drawing is never what fails it. The whole download's limits (2
-  GiB, 20,000 entries) stay; the refusal names the limit.
-- The advice given past a download's limits (`DOWNLOAD_ADVICE`) is what can be done: the
-  download takes no choice of drawings, but SimpleDraw splits a large one into parts of about
-  250 MB, each a zip of its own, and saves a single drawing as a `.json`, which converts without
-  `--images` to leave its pictures out.
-- **A part of a split download** is one with a `part-{n}.txt` at its root, which every part
-  but the last has, or one with drawings and neither of the account's files, which only the
-  last part has; the last part itself cannot be told from a whole download. A part is
-  converted as a download is, and its summary says it is a part. What it lacks is worded as
-  probably in another part: a drawing with no latest version, and a picture a converted
-  drawing shows that the zip does not hold, which the drawing then links. A drawing whose
-  latest version is in another part is no failure of this part: it is listed, and the run
-  still succeeds. A part with a part file and no drawings has nothing to convert, and
-  succeeds; so does a zip with the account's files and pictures and no drawings, which is
-  how the last part can look; each says it holds no drawings. The account's files with
-  nothing else are refused as a zip of neither kind: `contents.txt` is a common name, and
-  such a zip may be anything. A part file beside the account's files is in no part
-  SimpleDraw writes: the zip is taken as a whole download, as its account's files say. A
-  part's number is printed only from a single part file whose number is a whole one, since
-  the name is the zip's to choose. Parts are never joined: each writes its own folder.
 
 Pictures given with `--images` are looked up among the names the folder has, so an id from a
 drawing is never made into a path, and a file there that is a link is not read: the folder may
@@ -1724,17 +1679,15 @@ back.
 ### Limits on each conversion
 
 A small file can cost far more than its size: a 50 KB zip unpacks to a drawing of 17
-million empty objects. So `isolated.ts` runs every conversion (a single input, each
-drawing of a download, a package) in a process of its own, `worker.ts`, with **2,048
-MiB** for its objects (V8's old generation) and **15 minutes**. One that meets either is
-stopped, and fails like any refusal, with a report: "The drawing needs more memory than
-this converter gives one conversion (2048 MiB)", or "takes longer than this converter
-gives one conversion (15 minutes)". A download then goes on to the next drawing, and
-`summary.txt` is always written. Nothing the runtime prints reaches the person. A
-process, not a worker thread: a thread's memory limit did not hold against `JSON.parse`
-filling the heap, and took the whole program down with it. A worker that answered is
-kept for the next drawing, so a download pays for starting one only once, or again after
-one was stopped.
+million empty objects. So `isolated.ts` runs every conversion (a drawing, an OFP file, a
+package) in a process of its own, `worker.ts`, with **2,048 MiB** for its objects (V8's old
+generation) and **15 minutes**. One that meets either is stopped, and fails like any refusal,
+with a report: "The file needs more memory than this converter gives one conversion (2048
+MiB)", or "takes longer than this converter gives one conversion (15 minutes)". Nothing the
+runtime prints reaches the person. A process, not a worker thread: a thread's memory limit did
+not hold against `JSON.parse` filling the heap, and took the whole program down with it. A
+worker that answered is kept for the next job, since an input is read in one and converted in
+the next.
 
 The limits were set from the largest honest drawings there are: the samples (under 30 KB), and
 drawings of 50,000 elements, the most the converter reads, made by tiling the random-drawing
@@ -1746,12 +1699,9 @@ limits are twice the memory and nearly five times the time of the costliest hone
 the memory limit is a number of MiB whatever the machine, and a machine twice as slow still has
 more than twice the time it needs. More memory would buy nothing honest and would let a hostile
 drawing push an ordinary machine into paging; 2,048 MiB is also what Node gives a process by
-default on such a machine, so it is what the command had before. The 50 KB download of 17
-million empty objects meets the memory limit after about a minute. The tests give smaller
+default on such a machine, so it is what the command had before. The 50 KB zip of 17
+million empty objects meets the memory limit in under a minute. The tests give smaller
 limits, to stop a hostile file sooner.
-
-A folder for a download's outputs that is there already is written in without `--force` only
-when it is empty, as a run stopped before it wrote anything leaves it.
 
 `tools/write-outputs.ts` writes every in-scope sample's and forward fixture's OFP
 output for OFP's own validator, and counts the files on disk against the

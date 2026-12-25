@@ -44,26 +44,20 @@ export function refusal (direction: Report['direction'], key: string, reason: st
   }
 }
 
-// The text of a refused conversion's report: it writes no output, and never removes one
-// that was there before, and the report then says so.
-export function refusalText (r: Report, output: string): string {
-  return formatReport(exists(output) ? withLine(r, `The file already at ${baseName(output)} was left unchanged; it is not this conversion's output`) : r)
-}
-
-// A refused conversion writes its report (`text`, by default `refusalText`'s) and no
-// output. `input` and `reason` come escaped. If the report cannot be written, the reason is
-// still printed, and it returns false.
-export function refused (input: string, reason: string, output: string, report: string, r: Report, force: boolean, io: Io, text = refusalText(r, output)): boolean {
+// A refused conversion writes its report and no output, and never removes one that was there
+// before: the report then says so. `input` and `reason` come escaped. If the report cannot be
+// written, the reason is still printed.
+export function refused (input: string, reason: string, output: string, report: string, r: Report, force: boolean, io: Io): void {
+  const text = formatReport(exists(output) ? withLine(r, `The file already at ${baseName(output)} was left unchanged; it is not this conversion's output`) : r)
   const why = `${PROGRAM}: ${input} was not converted: ${reason}.`
   try {
     write([{ file: report, data: text }], force, io)
   } catch (e) {
     if (!(e instanceof WriteRefused)) throw e
     io.stderr(`${why} No report was written: ${e.message}`)
-    return false
+    return
   }
   io.stderr(`${why} Report: ${printablePath(report)}`)
-  return true
 }
 
 // The report with one more line in its "Refused" section.

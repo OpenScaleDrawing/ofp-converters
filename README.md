@@ -99,8 +99,8 @@ node dist/cli/main.js <input> [--out <path>] [--images <dir>] [--from simpledraw
 ```
 
 (`npm link` installs it as `ofp-convert`.) The input is a SimpleDraw drawing (`.json`), an
-OFP file (`.json`), or a zip: an OFP package, or SimpleDraw's "Download all my data". Which
-format a `.json` file is in is read from its content, or from `--from`.
+OFP file (`.json`), or an OFP package (a zip). Which format a `.json` file is in is read from
+its content, or from `--from`.
 
 **Output.** A drawing becomes `<name>.ofp.json`; an OFP file becomes `<name>.json`, with
 `.ofp` taken off the name. The output goes beside the input unless `--out` names a file or a
@@ -134,35 +134,16 @@ was.
 
 ### Zips
 
-An OFP package converts as the file in it does.
-
-"Download all my data" converts the latest version of every drawing into a folder,
-`<name>-ofp`, with a report for each and a `summary.txt`. A drawing that fails does not stop
-the rest, and the exit code is then 1. The files about your account are never opened. An
-`--out` for the folder ending `.zip` or `.json` is refused, since that is how a file's name
-ends.
-
-SimpleDraw splits a large download into parts of about 250 MB: convert each part on its own.
-Parts are not joined. A part's `summary.txt` says it is one, and names a drawing whose latest
-version, or a picture, is probably in another part; a part that holds only pictures has
-nothing to convert.
-
-A zip that is damaged, too large or of neither kind is refused, as is a download over 2 GiB or
-20,000 entries. For a download over those, convert its parts, or save a drawing from
-SimpleDraw as a `.json` file and convert that, without `--images` to leave its pictures out. A
-backslash in a name in a zip is read as `/`, as Windows' own zip tools write it, so a zip
-holding two names that differ only so is refused.
-
-What one run writes from a download is limited to 2 GiB too, since a picture many drawings
-show is packed into each one's output. Past that, the remaining drawings are not converted, and
-their reports say so.
+An OFP package converts as the file in it does. Any other zip is refused, as is one that is
+damaged, over 256 MiB, or of more than 1,000 entries. A backslash in a name in a zip is read as
+`/`, as Windows' own zip tools write it, so a zip holding two names that differ only so is
+refused.
 
 ### Limits
 
-- **Memory and time.** Each conversion, and each drawing of a download, may use up to 2,048
-  MiB of memory and take up to 15 minutes. One that needs more is stopped, and its report says
-  which limit it met; the rest of a download goes on. The largest honest drawings tried, of
-  50,000 elements, need well under either.
+- **Memory and time.** Each conversion may use up to 2,048 MiB of memory and take up to 15
+  minutes. One that needs more is stopped, and its report says which limit it met. The largest
+  honest drawings tried, of 50,000 elements, need well under either.
 - **Size.** A file of more than 50,000 elements is refused, either way, as is an OFP file with
   a polygon of more than 5,000 points, or a file whose values nest more than 256 deep.
   Elements are counted as the OFP file holds them: a SimpleDraw grid is one OFP shape for its

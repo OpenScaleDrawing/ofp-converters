@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 // ofp-convert: SimpleDraw drawings to OFP files and back, from the command line. The input
-// may also be an OFP package, or SimpleDraw's "Download all my data", whose drawings are all
-// converted into a folder. `--images` gives a drawing's pictures, and it then becomes a
-// package.
+// may also be an OFP package. `--images` gives a drawing's pictures, and it then becomes
+// a package.
 //
 //   ofp-convert <input> [--out <path>] [--images <dir>] [--from simpledraw|ofp] [--force] [--help]
 //
@@ -18,14 +17,13 @@ import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { exportOutputName, importOutputName, packageOutputName, type simpledraw } from '../index.ts'
 import { printablePath } from '../simpledraw/report/format.ts'
-import { convertDownload, isDownload } from './download.ts'
 import { InputRefused, USAGE, UsageError, isZip, parseCommandLine, reading, type Args } from './inputs.ts'
 import { CONVERSION_LIMITS, INTERNAL, Isolated, overLimit, type Answer, type Limits } from './isolated.ts'
 import { WriteRefused, checkEnding, checkTargets, outputPath, reportPath } from './outputs.ts'
 import { PLAN, outputBytes } from './package.ts'
 import { folderPictures } from './pictures.ts'
 import { PROGRAM, converted, quoted, refusal, refused, write, type Io } from './results.ts'
-import { DOWNLOAD_LIMITS, ZipFile, ZipRefused } from './zip.ts'
+import { ZipFile, ZipRefused } from './zip.ts'
 
 export type { Io } from './results.ts'
 
@@ -147,25 +145,16 @@ function imported (args: Args, output: string, report: string, a: Answer, worker
   return 0
 }
 
-// A zip is an OFP package, or everything SimpleDraw holds for an account; any other is
-// refused, as is one that cannot be read safely.
+// A zip that is not an OFP package is refused, as is one that cannot be read safely.
 async function convertZip (args: Args, io: Io, worker: Isolated): Promise<0 | 1> {
   if (args.images !== undefined) throw new InputRefused(NO_IMAGES)
   let zip: ZipFile | undefined
   try {
-    zip = reading(args.input, () => new ZipFile(args.input, DOWNLOAD_LIMITS))
-    if (zip.has(PLAN)) {
-      if (args.from === 'simpledraw') throw new InputRefused(`${quoted(args.input)} is an OFP package, not a SimpleDraw drawing; nothing was converted`)
-      const { output, report } = targets(args, importOutputName(args.input), true)
-      return imported(args, output, report, await worker.do({ kind: 'package', zip: args.input, names: { sourceName: args.input, outputName: output } }), worker, io)
-    }
-    // The last part of a split download, holding only the account's files and pictures, is
-    // still a download, with nothing to convert.
-    if (isDownload(zip.names)) {
-      if (args.from === 'ofp') throw new InputRefused(`${quoted(args.input)} is a SimpleDraw data download, not an OFP file; nothing was converted`)
-      return await convertDownload(zip, args.input, args.out, args.force, io, worker)
-    }
-    throw new ZipRefused(`it is neither an OFP package (${PLAN} at its root) nor a SimpleDraw data download (a drawings folder or a part file at its root, or account.json or contents.txt with pictures)`)
+    zip = reading(args.input, () => new ZipFile(args.input))
+    if (!zip.has(PLAN)) throw new ZipRefused(`it is not an OFP package, which has ${PLAN} at its root; to convert a SimpleDraw drawing, give its .json file`)
+    if (args.from === 'simpledraw') throw new InputRefused(`${quoted(args.input)} is an OFP package, not a SimpleDraw drawing; nothing was converted`)
+    const { output, report } = targets(args, importOutputName(args.input), true)
+    return imported(args, output, report, await worker.do({ kind: 'package', zip: args.input, names: { sourceName: args.input, outputName: output } }), worker, io)
   } catch (e) {
     if (!(e instanceof ZipRefused)) throw e
     const { output, report } = targets(args, importOutputName(args.input), false)

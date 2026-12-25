@@ -74,5 +74,140 @@
     "entry": "forward/order-ranking-cycle/validation",
     "what": "gone",
     "reason": "A drawing whose ranking goes round holds a bed between an oblong's fill and its outline, which no order can hold and the import reports, so a forward fixture's round trip, which requires the import to note nothing, could not pass. stacking/ranking-goes-round checks the same drawing: it converts, and reads back reporting only the pair the export lists."
+  },
+  {
+    "entry": "bundle/account-damaged",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known. That a damaged entry nobody asks for stops nothing is checked for a package by package/hostile."
+  },
+  {
+    "entry": "bundle/account-never-read",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known."
+  },
+  {
+    "entry": "bundle/device-and-hidden-names",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known."
+  },
+  {
+    "entry": "bundle/empty-output-folder",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known."
+  },
+  {
+    "entry": "bundle/growth",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known."
+  },
+  {
+    "entry": "bundle/hostile-names",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known. That names which climb, name a drive or a device, or clash write nothing is checked for a package by package/hostile."
+  },
+  {
+    "entry": "bundle/names-in-code-page-437",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known. Reading such names is still checked, by zip/names-in-code-page-437."
+  },
+  {
+    "entry": "bundle/names-printed-short",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known."
+  },
+  {
+    "entry": "bundle/no-images-folder",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known."
+  },
+  {
+    "entry": "bundle/one-fails",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known."
+  },
+  {
+    "entry": "bundle/out-names-a-folder",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known."
+  },
+  {
+    "entry": "bundle/out-trailing-dot-or-space",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known. That such an output name is refused is still checked, for a package and for a drawing, by cli/out-trailing-dot-or-space."
+  },
+  {
+    "entry": "bundle/output-folder",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known."
+  },
+  {
+    "entry": "bundle/over-limit-says-which",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known. That a zip stating too many entries is refused, naming the limit, is checked by package/hostile."
+  },
+  {
+    "entry": "bundle/part-edges",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known."
+  },
+  {
+    "entry": "bundle/part-first",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known."
+  },
+  {
+    "entry": "bundle/part-no-account",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known."
+  },
+  {
+    "entry": "bundle/part-pictures-only",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known."
+  },
+  {
+    "entry": "bundle/picture-by-its-bytes",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known. The same choice between the files of a folder of pictures is checked by cli/picture-by-its-bytes."
+  },
+  {
+    "entry": "bundle/pictures-not-packed-not-counted",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known. That pictures past what a package holds are linked is checked by cli/pictures-over-package-limit."
+  },
+  {
+    "entry": "bundle/shared-picture-counted-once",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known."
+  },
+  {
+    "entry": "bundle/too-large",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known."
+  },
+  {
+    "entry": "bundle/two-drawings",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known."
+  },
+  {
+    "entry": "bundle/which-drawings",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known."
+  },
+  {
+    "entry": "bundle/written-limit",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known."
+  },
+  {
+    "entry": "bundle/written-limit-honest",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known."
+  },
+  {
+    "entry": "bundle/written-limit-refusals",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known. That a refusal names a bounded number of problems, each cut short, is checked by cli/refusal-names-bounded."
   }
 ]

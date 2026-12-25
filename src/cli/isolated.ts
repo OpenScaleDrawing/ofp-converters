@@ -1,10 +1,9 @@
 // Each conversion runs in a process of its own (`worker.ts`), with a limit on its memory and
 // on its time, so that a file made to exhaust either stops its own conversion and nothing
-// else: the command line goes on, says why in its own words, and in a download converts the
-// drawings that follow. A process, not a thread: a thread's limit does not hold against a
-// parser that allocates without stopping, and the whole program goes down with it. A worker
-// that stopped is replaced for the next job; one that answered is kept, so that a download's
-// drawings do not each pay for starting one.
+// else: the command line goes on, and says why in its own words. A process, not a thread: a
+// thread's limit does not hold against a parser that allocates without stopping, and the
+// whole program goes down with it. A worker that answered is kept for the next job, since an
+// input is read in one and converted in the next.
 
 import { fork, type ChildProcess } from 'node:child_process'
 import path from 'node:path'
@@ -17,9 +16,6 @@ export interface Limits {
   memoryMiB: number
   // The longest a conversion may take, in seconds.
   seconds: number
-  // The most one run may write from a data download, its outputs and their reports, in
-  // bytes; absent, `MAX_WRITTEN_BYTES` (`download.ts`). Given only by tests, to meet it sooner.
-  downloadWrittenBytes?: number
 }
 
 // An honest drawing of 50,000 elements, the most the converter reads, converts in half this
@@ -34,24 +30,19 @@ export type Job =
   | { kind: 'export', names: Names, images?: string }
   | { kind: 'import', names: Names }
   | { kind: 'package', zip: string, names: Names }
-  | { kind: 'drawing', zip: string, entry: string, names: Names }
 
 export type Stopped = { kind: 'stopped', why: 'memory' | 'time' | 'internal' }
 
-export type Answer = (
+export type Answer =
   | { kind: 'read', format: Format | undefined }
-  // `missing`: of a drawing in a download, the pictures it shows that the zip does not hold.
-  | { kind: 'exported', bytes: Uint8Array, assets: Asset[], report: Report, reportText: string, missing?: string[] }
+  | { kind: 'exported', bytes: Uint8Array, assets: Asset[], report: Report, reportText: string }
   | { kind: 'refused', message: string, report: Report }
   | { kind: 'imported', result: ReturnType<typeof simpledraw.fromOfp> }
-  | { kind: 'entry', problem: 'too large' | 'damaged' }
   | { kind: 'input-refused', message: string }
   | { kind: 'zip-refused', message: string }
   | Stopped
-  // `read`: of a drawing in a download, each zip entry read for it and the bytes it unpacked to.
-) & { read?: [string, number][] }
 
-// Why a conversion was stopped at a limit, to follow its subject: "the drawing needs more
+// Why a conversion was stopped at a limit, to follow its subject: "it needs more
 // memory than…".
 export function overLimit (why: 'memory' | 'time', limits: Limits): string {
   if (why === 'memory') return `needs more memory than this converter gives one conversion (${limits.memoryMiB} MiB)`
