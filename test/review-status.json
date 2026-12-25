@@ -1303,10 +1303,10 @@
   },
   "test/fixtures/packages/manifest.json": {
     "reviewed": {
-      "sha256": "4c6bb8673c56a9008996a396db9cec9d70311a953831aaad7f2b608706e966b7",
+      "sha256": "f5ea4491b7962cb1020dc65d47b7d9b7cc48fdc22e2bdf910eb65666d2d5b59d",
       "by": "review-pass",
-      "date": "2026-12-23",
-      "note": "batch D closed: changed in the batch by commits in the ranges of code-review-D-round-2.md (c8b8b9c..22e60f8) and code-review-D-round-3.md (22e60f8..8e15a6d); reviews 0, A, B, C and D converged, D at round 4"
+      "date": "2026-12-25",
+      "note": "the data download's fixtures taken out with the feature (fd23461); that commit was reviewed on its own (code-review-removal.md): no HIGH, one MEDIUM, not about this file and fixed after"
     }
   }
 }
