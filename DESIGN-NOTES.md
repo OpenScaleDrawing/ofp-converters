@@ -120,7 +120,7 @@ does not pass. For the samples they come from the independently written core val
 | `export/chain-lookups-scaling`, `stacking/shape-pairs-scaling` | a layout, each measured at two sizes |
 | `annotations/scale-divisions` | a bar: one in each of five units, one of 7 ft, one of 0.07 m |
 | `package/round-trip`, `package/picture-replaced`, `we/4`, `images/sample-pictures` | a picture |
-| `images/mixed-drawings` | a drawing made up |
+| `images/mixed-drawings`, `images/most-pictures-packed` | a drawing made up |
 | `browser/no-zip-code` | a build |
 | `images/pictures-taken`, `images/drawn-size`, `images/opacity`, `images/bounds` | an image |
 | `images/sources` | a form of `src` |
@@ -130,6 +130,7 @@ does not pass. For the samples they come from the independently written core val
 | `package/too-large` | a limit |
 | `zip/backslash-names` | an archive |
 | `cli/out-trailing-dot-or-space` | an `--out` |
+| `cli/package-options-refused` | an option |
 | `cli/picture-by-its-bytes` | a folder of pictures |
 | `cli/refusal-names-bounded` | a drawing refused |
 | `stairs/repaired-starts`, the four `…-converted-or-named` | a staircase or dimension |
@@ -1676,8 +1677,8 @@ back.
 
 ### Limits on each conversion
 
-A small file can cost far more than its size: a 50 KB zip unpacks to a drawing of 17
-million empty objects. So `isolated.ts` runs every conversion (a drawing, an OFP file, a
+A small file can cost far more than its size: a 50 KB zip unpacks to an OFP file of
+17 million empty objects. So `isolated.ts` runs every conversion (a drawing, an OFP file, a
 package) in a process of its own, `worker.ts`, with **2,048 MiB** for its objects (V8's old
 generation) and **15 minutes**. One that meets either is stopped, and fails like any refusal,
 with a report: "The file needs more memory than this converter gives one conversion (2048

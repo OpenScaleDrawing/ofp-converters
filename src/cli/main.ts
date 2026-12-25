@@ -23,7 +23,7 @@ import { WriteRefused, checkEnding, checkTargets, outputPath, reportPath } from 
 import { PLAN, outputBytes } from './package.ts'
 import { folderPictures } from './pictures.ts'
 import { PROGRAM, converted, quoted, refusal, refused, write, type Io } from './results.ts'
-import { ZipFile, ZipRefused } from './zip.ts'
+import { GIVE_THE_JSON, ZipFile, ZipRefused } from './zip.ts'
 
 export type { Io } from './results.ts'
 
@@ -151,7 +151,7 @@ async function convertZip (args: Args, io: Io, worker: Isolated): Promise<0 | 1>
   let zip: ZipFile | undefined
   try {
     zip = reading(args.input, () => new ZipFile(args.input))
-    if (!zip.has(PLAN)) throw new ZipRefused(`it is not an OFP package, which has ${PLAN} at its root; to convert a SimpleDraw drawing, give its .json file`)
+    if (!zip.has(PLAN)) throw new ZipRefused(`it is not an OFP package, which has ${PLAN} at its root; ${GIVE_THE_JSON}`)
     if (args.from === 'simpledraw') throw new InputRefused(`${quoted(args.input)} is an OFP package, not a SimpleDraw drawing; nothing was converted`)
     const { output, report } = targets(args, importOutputName(args.input), true)
     return imported(args, output, report, await worker.do({ kind: 'package', zip: args.input, names: { sourceName: args.input, outputName: output } }), worker, io)

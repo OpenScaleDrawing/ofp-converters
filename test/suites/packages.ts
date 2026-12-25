@@ -289,7 +289,7 @@ export default function suite (s: SuiteContext): Case[] {
             put('image.zip', grown(await packaged(sources), (name, d) => (name === `assets/${PLACED}.png` ? padded(d, 10 * MIB + 1) : d)))
           })
 
-          const why: Record<string, RegExp> = { archive: /over 256 MiB/, entries: /over 1000 entries/, plan: /plan\.json is over 50 MiB/, total: /come to over 200 MiB/ }
+          const why: Record<string, RegExp> = { archive: /over 256 MiB, .*; to convert a SimpleDraw drawing, give its \.json file;/, entries: /over 1000 entries, .*; to convert a SimpleDraw drawing, give its \.json file;/, plan: /plan\.json is over 50 MiB/, total: /come to over 200 MiB/ }
           const inputs = [...Object.keys(why), 'image']
           for (const f of inputs) {
             const r = await cli(dir, `${f}.zip`)
@@ -334,7 +334,7 @@ export default function suite (s: SuiteContext): Case[] {
           ['a plan anywhere but at the root', rawZip(elsewhere), NOT_A_PACKAGE],
           ['nothing in it', rawZip([]), NOT_A_PACKAGE],
           ['drawings, and no plan', rawZip([{ name: 'account.json', data: '{}' }, { name: 'drawings/K (1)/K latest (v1).json', data: fs.readFileSync(fixture('package/round-trip/input/24-images.json')) }]), NOT_A_PACKAGE],
-          ['more entries said than are read', rawZip([good], { count: 1001 }), /: it holds over 1000 entries, the most this converter reads in one zip[;.]/]
+          ['more entries said than are read', rawZip([good], { count: 1001 }), /: it holds over 1000 entries, the most this converter reads in one zip; to convert a SimpleDraw drawing, give its \.json file[;.]/]
         ]
         await inTemp(async outer => {
           const dir = path.join(outer, 'a/b')
@@ -378,7 +378,7 @@ export default function suite (s: SuiteContext): Case[] {
             let zip: ZipFile | undefined
             try {
               zip = new ZipFile(file)
-              for (const n of zip.names) {
+              for (const n of ['plan.json', 'assets/a.png']) {
                 const got = zip.entry(n, 1000)
                 if (typeof got !== 'string' && !['x', plan].includes(Buffer.from(got).toString())) fail(`read ${show(Buffer.from(got).toString())} as ${show(n)}`)
               }
@@ -425,6 +425,24 @@ export default function suite (s: SuiteContext): Case[] {
           const here = await cli(dir, 'z.zip', '--out', `${path.join(dir, 'in')}${path.sep}.`)
           check(here.status === 0 && fs.existsSync(path.join(dir, 'in', 'z.json')), `--out <folder>/.: ${show(here)}`)
           c.count(1)
+        })
+      }
+    },
+    {
+      // A package is not a SimpleDraw drawing, whatever --from says, and what it converts to
+      // is not a package, so an --out ending .zip is refused. Nothing is written for either.
+      id: 'cli/package-options-refused',
+      async run (c) {
+        await inTemp(async dir => {
+          fs.writeFileSync(path.join(dir, 'p.zip'), zipFolder(fixture('package/damaged/input')))
+          for (const [args, says] of [
+            [['--from', 'simpledraw'], 'is an OFP package, not a SimpleDraw drawing; nothing was converted'],
+            [['--out', path.join(dir, 'q.zip')], 'the output is a JSON file']
+          ] as const) {
+            const r = await cli(dir, 'p.zip', ...args)
+            check(r.status === 1 && r.stdout === '' && r.stderr.includes(says) && show(listFiles(dir)) === show(['p.zip']), `${args[0]}: ${show(r)}, ${show(listFiles(dir))}`)
+            c.count(1)
+          }
         })
       }
     },

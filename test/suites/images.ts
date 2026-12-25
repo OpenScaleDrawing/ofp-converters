@@ -151,6 +151,18 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
+      // A package holds 1,000 entries at most, one of them the file: of 1,001 pictures, the
+      // first 999 are packed and the last two images link to SimpleDraw's store.
+      id: 'images/most-pictures-packed',
+      run (c) {
+        const items = Array.from({ length: 1001 }, (_, k) => image(`i-Many${String(k).padStart(6, '0')}`, k, k % 40 - 20, Math.floor(k / 40) - 13, 0.5, 0.5))
+        const r = roundTrip('1,001 pictures', drawing({ items }), () => PNG)
+        check(r.pictures.length === 999, `${r.pictures.length} pictures packed`)
+        check(show(r.kept['linked images']) === show(['i-Many000999', 'i-Many001000']), `linked: ${show(r.kept['linked images'])}`)
+        c.count(1)
+      }
+    },
+    {
       // What is drawn of a picture in its frame, turned and named, both ways.
       id: 'images/drawn-size',
       run (c) {

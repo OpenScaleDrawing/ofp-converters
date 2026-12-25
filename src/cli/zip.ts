@@ -46,6 +46,8 @@ interface Entry {
   before: number
 }
 
+// Ends each refusal a zip of SimpleDraw drawings can meet: such a zip can be over a limit too.
+export const GIVE_THE_JSON = 'to convert a SimpleDraw drawing, give its .json file'
 const DAMAGED = 'it is damaged, or not a zip at all'
 
 // Whether a file starts as a zip does: with an entry, or, when empty, with its end record.
@@ -86,7 +88,7 @@ export class ZipFile {
     this.fd = fs.openSync(file, 'r')
     try {
       this.bytes = fs.fstatSync(this.fd).size
-      if (this.bytes > PACKAGE_LIMITS.bytes) throw new ZipRefused(`it is over ${PACKAGE_LIMITS.bytes / MIB} MiB, the most this converter reads in one zip`)
+      if (this.bytes > PACKAGE_LIMITS.bytes) throw new ZipRefused(`it is over ${PACKAGE_LIMITS.bytes / MIB} MiB, the most this converter reads in one zip; ${GIVE_THE_JSON}`)
       this.entries = this.directory()
     } catch (e) {
       this.close()
@@ -94,8 +96,6 @@ export class ZipFile {
     }
   }
 
-  // For tests, which read every entry.
-  get names (): string[] { return [...this.entries.keys()] }
   has (name: string): boolean { return this.entries.has(name) }
   close (): void { fs.closeSync(this.fd) }
 
@@ -122,7 +122,7 @@ export class ZipFile {
     if (count === FULL_16 || size === FULL_32 || start === FULL_32) throw new ZipRefused('it is a zip64 archive, which this converter does not read')
     if (tail.readUInt16LE(end + 4) !== 0 || tail.readUInt16LE(end + 6) !== 0 || tail.readUInt16LE(end + 8) !== count) throw new ZipRefused('it is one part of an archive in several')
     if (start + size > this.bytes - tailBytes + end) throw new ZipRefused(DAMAGED)
-    if (count > PACKAGE_LIMITS.entries) throw new ZipRefused(`it holds over ${PACKAGE_LIMITS.entries} entries, the most this converter reads in one zip`)
+    if (count > PACKAGE_LIMITS.entries) throw new ZipRefused(`it holds over ${PACKAGE_LIMITS.entries} entries, the most this converter reads in one zip; ${GIVE_THE_JSON}`)
     if (size > MAX_DIRECTORY_BYTES) throw new ZipRefused(DAMAGED)
 
     const dir = this.at(start, size)

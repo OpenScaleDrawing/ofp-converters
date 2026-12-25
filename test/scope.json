@@ -222,6 +222,10 @@
     "from": 21,
     "min": 2
   },
+  "cli/package-options-refused": {
+    "from": 20,
+    "min": 2
+  },
   "cli/picture-by-its-bytes": {
     "from": 21,
     "min": 3
@@ -2095,6 +2099,10 @@
   "images/mixed-drawings": {
     "from": 20,
     "min": 150
+  },
+  "images/most-pictures-packed": {
+    "from": 20,
+    "min": 1
   },
   "images/opacity": {
     "from": 20,
