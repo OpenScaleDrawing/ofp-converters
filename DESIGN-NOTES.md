@@ -882,6 +882,9 @@ depth swap and its rotation is a quarter turn less.
     least 0.05 m, and above each appliance a wall cabinet from its top to the cabinet's,
     when that is at least 0.05 m. A cabinet the appliances cover whole, with nothing
     above, is left whole.
+    In a cabinet so split, each appliance is made as deep as the cabinet and moved in line
+    with its back and front, keeping its place along the run, so the row is flush; the wall
+    cabinet above is the cabinet's depth too.
   - **Raised items SimpleDraw stands on the floor** (a basin, a kitchen sink, and an
     appliance standing in a cabinet) are drawn from the floor up to their top, with no
     `base`: the format reference states a `base` default only for the types that read one,

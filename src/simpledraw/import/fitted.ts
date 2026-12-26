@@ -30,6 +30,9 @@ export interface Fitting {
   pieces: Map<number, JsonObject[]>
   // The items drawn from the floor up to their top.
   toFloor: Set<number>
+  // Each appliance or sink standing in a unit that is split round it, moved and sized to be
+  // as deep as the unit and in line with its back and front: its new position and size.
+  flush: Map<number, JsonObject>
 }
 
 // The SimpleDraw types that stand in a run of kitchen units in place of a unit.
@@ -107,7 +110,7 @@ const raised = (o: JsonObject): boolean => isNumber(o.elevation) && o.elevation 
 // What the fitting decides for the items of a file. `rebuilt` gives the SimpleDraw item an
 // OFP item is drawn as, for the heights SimpleDraw draws it at.
 export function fitItems (items: readonly FitItem[], ctx: ItemContext, rebuilt: (o: JsonObject, sdType: string) => JsonObject): Fitting {
-  const out: Fitting = { chairAt: new Map(), tableChairs: new Map(), pieces: new Map(), toFloor: new Set() }
+  const out: Fitting = { chairAt: new Map(), tableChairs: new Map(), pieces: new Map(), toFloor: new Set(), flush: new Map() }
   const framed = items.map(it => ({ ...it, f: frameOf(it.el) }))
   const mine = framed.filter(it => it.foreign && it.f !== undefined)
 
@@ -164,7 +167,16 @@ export function fitItems (items: readonly FitItem[], ctx: ItemContext, rebuilt: 
       }
     }
     // A unit what stands in it covers whole, with nothing above, is left as it is.
-    if (beside.length + above.length > 0) out.pieces.set(h.index, [...beside, ...above])
+    if (beside.length + above.length === 0) continue
+    out.pieces.set(h.index, [...beside, ...above])
+    // What stands in it is made as deep as the unit, in line with its back and front, so
+    // the row is flush: its size across the unit becomes the unit's depth.
+    for (const a of inIt) {
+      const [x0, x1] = boxIn(f, a.f!)
+      const at = world(f, (x0 + x1) / 2, 0)
+      const across = aligned(f, a.f!) && Math.abs(dot(a.f!.u, f.u)) < 0.5 ? 'width' : 'depth'
+      out.flush.set(a.index, { position: [roundLength(at[0]), roundLength(at[1])], [across]: f.d })
+    }
   }
 
   // Dining chairs at a table's edges, when the table's two ends have as many chairs as

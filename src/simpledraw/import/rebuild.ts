@@ -1389,8 +1389,11 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
       })
       return
     }
-    const o = fitting.toFloor.has(at) ? standOnFloor(s.el, type.itemType, ictx) : s.el
-    if (o !== s.el) note('item-on-floor', s)
+    const flush = fitting.flush.get(at)
+    const placed = flush === undefined ? s.el : { ...s.el, ...flush }
+    if (flush !== undefined) note('item-flush', s)
+    const o = fitting.toFloor.has(at) ? standOnFloor(placed, type.itemType, ictx) : placed
+    if (fitting.toFloor.has(at)) note('item-on-floor', s)
     const el = rebuildItem(o, itemId, type, ictx)
     fitDoors(el, o, type.itemType, s)
     const chairs = fitting.tableChairs.get(at)

@@ -230,6 +230,7 @@ const UNKNOWN_SEGMENT = /with a segment of a type OFP 0\.0\.1 does not define, t
 const INVALID_SEGMENT = /with an invalid segment, the segment dropped$/
 const AS_LINE = /^\d+ dimensions? written as (a line|lines) with (its|their) length shown$/
 const AS_PLAIN_LINE = /^\d+ open walls? \(.*\) drawn as (a plain line|plain lines), with nothing in 3D$/
+const FLUSH = /^\d+ (appliance or sink|appliances and sinks) standing in kitchen units?, drawn as deep as/
 const SPLIT = /^\d+ kitchen units? with (an appliance or sink|appliances or sinks) standing in (it|them), drawn as separate units around (it|them)$/
 const UNROTATED = /^\d+ [a-z ]+ with (a rotation|rotations) too large to use, drawn unrotated$/
 const READ_AS_ABSENT = /^\d+ [a-z ]+ with an optional property of the wrong type, read as absent$/
@@ -274,6 +275,7 @@ function missingAsPlaced (input: JsonObject, built: Built, reportText: string): 
   // says is drawn as units around what stands in it, as items covering its footprint.
   const asPlainLine = under(AS_PLAIN_LINE)
   const split = under(SPLIT)
+  const flush = under(FLUSH)
   // What the report says is drawn unrotated is looked for so.
   const unrotated = under(UNROTATED)
   // An element whose optional property the report says was read as absent may have lost
@@ -405,7 +407,7 @@ function missingAsPlaced (input: JsonObject, built: Built, reportText: string): 
     },
     items: el => {
       const p = itemPlace(el)
-      if (p !== undefined && split.has(el.id)) {
+      if (p !== undefined && (split.has(el.id) || flush.has(el.id))) {
         const [w, d, t] = [num(el.width, NaN), num(el.depth, NaN), p.turn * RAD]
         const at = (x: number, y: number): Vec => [p.at[0] + x * Math.cos(t) + y * Math.sin(t), p.at[1] - x * Math.sin(t) + y * Math.cos(t)]
         const points = [[0, 0], [-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => at(x * w / 4, y * d / 4))
