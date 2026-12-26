@@ -18,7 +18,7 @@ import { ELEMENT_DEFS, definedProperties, validateElement } from '../../ofp/chec
 import { ALSO_COVERS, METADATA_KEY, CanonicalError, fingerprint, type ElementKind, type Read, type ReadElement, type Relation } from '../fingerprint.ts'
 import { ANGLE_EPSILON, ITEM_TYPE_LABEL_SIZE, LEVEL_LABEL_SIZE, OUTLINE_LINE_WIDTH, POINT_SHARING, ROOM_NAME_EM, SHAPE_POINT_DISTANCE } from '../constants.ts'
 import { add, cross, distance, dot, scale, sub, unit, type Vec } from '../../util/geometry.ts'
-import { isZeroLength, rebuildPoint, rebuildSeparator, rebuildWall, widthOf } from '../sections/walls.ts'
+import { isZeroLength, rebuildPoint, rebuildRailing, rebuildSeparator, rebuildWall, widthOf } from '../sections/walls.ts'
 import { wallJoins, type Joins, type Line, type WallBody } from '../sections/joins.ts'
 import { curveKnots, rebuildCurve } from '../sections/curves.ts'
 import { chainNamesProblem, outlineOf, leftAt, rebuildPlainLine, squaredInChains } from '../sections/lines.ts'
@@ -30,7 +30,7 @@ import { hasReference, shownContent, tokenContext, tokensShownAsTyped } from '..
 import { openingContext, rebuildOpening, rebuiltOpeningListed, type RebuiltHost } from '../sections/openings.ts'
 import { UNIT_TYPES, hasCoreForm, itemContext, rebuildItem, retyped, sdTypeOf, type ItemContext } from '../sections/items.ts'
 import { absorbedColour, OFP_THICKNESS, ofpUnit, worktopOver, worktopRuns, type OfpUnit } from '../sections/worktops.ts'
-import { forwardStairs, landingHeight, lengthened, MAX_TREADS, partOf, rebuildStairPart, risersOf, stairParts } from '../sections/stairs.ts'
+import { forwardStairs, landingHeight, landingThickened, lengthened, MAX_TREADS, partOf, rebuildStairPart, risersOf, stairParts } from '../sections/stairs.ts'
 import { freeDimensionLine, measured, showLengthOn, measuredLength, measurementContext, rebuildDimension, trackLengthKeys, trackOf, type Edge } from '../sections/dimensions.ts'
 import { joinedWalls, type JoinedWall } from '../sections/faces.ts'
 import { ofpColour } from '../colour.ts'
@@ -54,6 +54,7 @@ import { ofpRef } from '../report/build.ts'
 import { NOUNS } from '../report/kinds-import.ts'
 import { repairOfp, wallHeight, type DroppedElement, type RepairFound, type RepairOptions } from './repair.ts'
 import { dividedOtherwise, lossesOf } from './losses.ts'
+import { doorsOf, fitItems, standOnFloor } from './fitted.ts'
 import { arrange, beyond, contentCanvas, neighbours, ownWallIds, wallEndLookups, type Arranged } from './arrange.ts'
 
 export type { IgnoredEntry }
@@ -955,10 +956,26 @@ export interface RebuiltElements extends Rebuilt {
   asDrawn: (finished: ById, applied: ReadonlySet<string>, what: 'joins' | 'dimensions') => ElementLine[]
 }
 
+// The ids of the walls something hangs on: an opening, a hosted item or a dimension.
+function hungOnWalls (doc: JsonObject): Set<string> {
+  const out = new Set<string>()
+  const each = (list: string, on: (el: JsonObject) => Json | undefined): void => {
+    for (const el of Array.isArray(doc[list]) ? doc[list] as Json[] : []) {
+      const id = isJsonObject(el) ? on(el) : undefined
+      if (isString(id)) out.add(id)
+    }
+  }
+  each('openings', el => el.wall)
+  each('items', el => (isJsonObject(el.host) ? el.host.wall : undefined))
+  each('dimensions', el => (isJsonObject(el.of) ? el.of.element : undefined))
+  return out
+}
+
 // The ends of walls and separators, in groups: two ends a corner joins, within POINT_SHARING
 // of each other, are in one group and share a point. A separator shares points only with
-// other separators.
-function groupedEnds (walls: readonly Source[]): { ends: WallEnd[], endsOfWall: (s: Source) => WallEnd[], endsInGroup: (group: number) => WallEnd[] } {
+// other separators, and an open wall drawn as a plain line (`railings`) only with others drawn
+// so.
+function groupedEnds (walls: readonly Source[], railings: ReadonlySet<Source>): { ends: WallEnd[], endsOfWall: (s: Source) => WallEnd[], endsInGroup: (group: number) => WallEnd[] } {
   const ends: WallEnd[] = walls.flatMap(s => (['start', 'end'] as const).map((end, k) => {
     const at = s.el[end] as [number, number]
     const name = s.names?.[k]
@@ -972,7 +989,7 @@ function groupedEnds (walls: readonly Source[]): { ends: WallEnd[], endsOfWall: 
     for (const c of connectionsOf(s.el)) {
       if ((c.at !== 'start' && c.at !== 'end') || (c.toEnd !== 'start' && c.toEnd !== 'end') || !isString(c.to)) continue
       const other = firstById.get(`${s.list}:${c.to}`)
-      if (other === undefined || other === s) continue
+      if (other === undefined || other === s || railings.has(other) !== railings.has(s)) continue
       const a = endOf.get(`${s.by}:${c.at}`)!
       const b = endOf.get(`${other.by}:${c.toEnd}`)!
       if (Math.hypot(ends[a].at[0] - ends[b].at[0], ends[a].at[1] - ends[b].at[1]) <= POINT_SHARING) parent[find(a)] = find(b)
@@ -1031,7 +1048,21 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
   // A text naming each level, named before the elements, as levels are listed first.
   const levelTexts = (options.arranged?.levelTexts ?? []).map(t => ({ ...t, sdId: ids.fresh('t', t.id) }))
 
-  const { ends, endsOfWall, endsInGroup } = groupedEnds(sources.filter(s => s.list === 'walls' || s.list === 'separators'))
+  // Another tool's open walls (railings and balustrades) that nothing hangs on are drawn as
+  // plain lines: SimpleDraw's walls are all full height and solid.
+  const hung = hungOnWalls(read.doc)
+  const railings = new Set(sources.filter(s => s.list === 'walls' && s.el.construction === 'open' && foreign(s) && !(isString(s.el.id) && hung.has(s.el.id))))
+  const { ends, endsOfWall, endsInGroup } = groupedEnds(sources.filter(s => s.list === 'walls' || s.list === 'separators'), railings)
+
+  // Another tool's furniture SimpleDraw draws as parts of one another (fitted.ts).
+  const itemSources = sources.filter(s => s.list === 'items')
+  const fitIndex = new Map(itemSources.map((s, i) => [s, i]))
+  const labelled = new Set((Array.isArray(read.doc.labels) ? read.doc.labels : []).flatMap(l => (isJsonObject(l) && isJsonObject(l.attachment) && isString(l.attachment.element) ? [l.attachment.element] : [])))
+  // An item SimpleDraw wrote (its vendor) keeps what SimpleDraw stored, residue or not.
+  const fitted = (s: Source): boolean => foreign(s) && s.el.vendor !== 'simpledraw'
+  const fitting = fitItems(itemSources.map((s, index) => ({ index, el: s.el, sdType: sdTypeOf(s.el)?.itemType, foreign: fitted(s), attached: isString(s.el.id) && labelled.has(s.el.id) })), ictx,
+    (o, itemType) => rebuildItem(o, '', { itemType, extra: sdTypeOf(o)?.extra ?? {} }, ictx))
+  const unitEls = itemSources.filter(s => UNIT_TYPES.has(sdTypeOf(s.el)?.itemType ?? '')).map(s => s.el)
 
   // A wall end takes the point its residue names, if no earlier end has claimed that name
   // from another place. Named ends come first, so that an end with no name can take the point
@@ -1113,9 +1144,11 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
     for (const e of mine) e.point ??= pointFor(e)
     const [start, end] = mine
     lineOf.set(s, lineId)
-    put(s.list === 'walls' ? rebuildWall(s.el, lineId, start.point!, end.point!) : rebuildSeparator(lineId, start.point!, end.point!), s, {})
+    const railing = railings.has(s)
+    put(railing ? rebuildRailing(lineId, start.point!, end.point!) : s.list === 'walls' ? rebuildWall(s.el, lineId, start.point!, end.point!) : rebuildSeparator(lineId, start.point!, end.point!), s, {})
     if (s.list === 'separators') note('separator', s)
-    if (s.list === 'walls' && !hosts.has(s.id)) hosts.set(s.id, { line: lineId, start: start.point!, end: end.point!, wall: s.el, height: wallHeight(s.el, read.doc) })
+    if (railing) note('wall-open-line', s)
+    if (s.list === 'walls' && !railing && !hosts.has(s.id)) hosts.set(s.id, { line: lineId, start: start.point!, end: end.point!, wall: s.el, height: wallHeight(s.el, read.doc) })
     for (const e of mine) {
       if (!Object.hasOwn(elements, e.point!)) elements[e.point!] = rebuildPoint(e.point!, pointAt.get(e.point!)!)
       own(e.point!, s.id)
@@ -1295,12 +1328,16 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
     // at the flight's top edge, SimpleDraw's 3D view does not draw.
     if (foreign(s) && parts.reduce((n, p) => n + p.rises, 0) < partRisers(s.el)) note('stair-top-riser', s)
     for (const key of stairSegmentLines(s.el)) note(key, s)
+    // Another tool's landings are drawn one riser thick, as a flat part SimpleDraw draws as
+    // a box of no height.
+    const thick = foreign(s)
+    if (thick && parts.some(p => landingThickened(p, rise, all))) note('stair-landing-thick', s)
     parts.forEach((p, k) => {
       const name = k === 0 ? undefined : s.names?.[k - 1]
       const partId = k === 0
         ? mainId(s, PREFIX_OF.stairs)
         : usable(s) && isString(name) ? ids.take(name) : ids.fresh(PREFIX_OF.stairs, `${s.id}#${k + 1}`)
-      const part = rebuildStairPart(p, partId, start, rise, all, colour)
+      const part = rebuildStairPart(p, partId, start, rise, all, colour, thick)
       if (k === 0 && isString(s.el.name)) part.name = s.el.name
       if (k === 0) firstPartOf.set(s, partId)
       partsBuilt.set(s, [...(partsBuilt.get(s) ?? []), part])
@@ -1308,14 +1345,62 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
     })
   }
 
+  // A line noted once for an element, however many SimpleDraw elements it gives.
+  const noted = new Set<string>()
+  const noteOnce = (key: string, s: Source): void => {
+    if (noted.has(`${key}\u0000${s.by}`)) return
+    noted.add(`${key}\u0000${s.by}`)
+    note(key, s)
+  }
+  // Another tool's unit or wardrobe gets its doors from its width, or none where its front
+  // faces another unit.
+  const fitDoors = (el: JsonObject, o: JsonObject, itemType: string, s: Source): void => {
+    if (!fitted(s)) return
+    const doors = doorsOf(o, itemType, unitEls)
+    if (doors === undefined) return
+    const a = el.itemAttributes as JsonObject
+    if (doors === 0) noteOnce('unit-no-doors', s)
+    else if (doors !== a.doors) noteOnce('unit-doors', s)
+    a.doors = doors
+  }
+  const asUnit = (itemId: string, o: JsonObject, s: Source): void => {
+    const u = ofpUnit(itemId, o, ictx)
+    if (u !== undefined) { units.push(u); unitSource.set(u.key, s) }
+  }
+
   const furniture = (s: Source): void => {
+    const at = fitIndex.get(s)!
+    if (fitting.chairAt.has(at)) { note('chair-at-table', s); return }
     const itemId = mainId(s, PREFIX_OF.items)
     itemIds.set(s.by, itemId)
     const type = sdTypeOf(s.el)
     if (type === undefined) { itemOfNoType(s, itemId); return }
-    put(rebuildItem(s.el, itemId, type, ictx), s, { x: 'position', y: 'position' })
-    const u = ofpUnit(itemId, s.el, ictx)
-    if (u !== undefined) { units.push(u); unitSource.set(u.key, s) }
+    const pieces = fitting.pieces.get(at)
+    if (pieces !== undefined) {
+      note('unit-split', s)
+      pieces.forEach((p, k) => {
+        const id = k === 0 ? itemId : ids.fresh(PREFIX_OF.items, `${s.id}#${k + 1}`)
+        const pieceType = sdTypeOf(p)!
+        const el = rebuildItem(p, id, pieceType, ictx)
+        if (k > 0) delete el.name
+        fitDoors(el, p, pieceType.itemType, s)
+        put(el, s, { x: 'position', y: 'position' })
+        asUnit(id, p, s)
+      })
+      return
+    }
+    const o = fitting.toFloor.has(at) ? standOnFloor(s.el, type.itemType, ictx) : s.el
+    if (o !== s.el) note('item-on-floor', s)
+    const el = rebuildItem(o, itemId, type, ictx)
+    fitDoors(el, o, type.itemType, s)
+    const chairs = fitting.tableChairs.get(at)
+    if (chairs !== undefined) {
+      const a = el.itemAttributes as JsonObject
+      a.chairsPerEnd = chairs.perEnd
+      a.chairsPerSide = chairs.perSide
+    }
+    put(el, s, { x: 'position', y: 'position' })
+    asUnit(itemId, o, s)
   }
 
   // An item of a type SimpleDraw has none for: an outline of its footprint, with a text naming
@@ -1331,7 +1416,7 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
       id: ids.fresh('t', `${s.id}.label`), type: 'text', x, y, draft: false, content: name, fontSize: ITEM_TYPE_LABEL_SIZE, angle: 0, color: '#000000',
       attachment: { target: itemId, kind: 'centerOffset', params: { x: 0, y: 0 }, deps: [itemId] }
     }, s, { x: 'position', y: 'position' })
-    note('item-no-type', s)
+    lines.push({ key: 'item-no-type', ...placeOf(s), detail: isJsonObject(raw) && isString(raw.type) ? raw.type : String(s.el.type) })
   }
 
   const rules: Readonly<Record<string, (s: Source) => void>> = {
@@ -1410,7 +1495,7 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
   // A unit no worktop is absorbed into is drawn with SimpleDraw's own slab.
   for (const u of units) {
     const s = unitSource.get(u.key)!
-    if (!absorbed.has(u.key) && foreign(s)) note(worktops.length === 0 ? 'units-no-worktop-in-file' : 'units-no-worktop', s)
+    if (!absorbed.has(u.key) && foreign(s)) noteOnce(worktops.length === 0 ? 'units-no-worktop-in-file' : 'units-no-worktop', s)
   }
 
   // Openings, once every wall is rebuilt: each on the first wall with its id.
@@ -1579,7 +1664,7 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
     const out = what === 'dimensions'
       ? shortDimensions(joins, restored)
       : [
-          ...connectionLines(sources, joins, lineOf, ends, foreign, restored, options.arranged?.tooShort ?? new Set(), options.arranged?.unstated ?? new Set()),
+          ...connectionLines(sources.filter(s => !railings.has(s)), joins, lineOf, ends, foreign, restored, options.arranged?.tooShort ?? new Set(), options.arranged?.unstated ?? new Set()),
           ...metEnds(joins, restored),
           ...cornersNotStated(finished, joins, restored)
         ]
@@ -1594,7 +1679,9 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
       if (s.list === 'scaleBars' && dividedOtherwise(s.el, header.units)) note('scale-divisions', s)
       continue
     }
-    const lost = lossesOf(s.list, s.el, read.doc, itemIds.has(s.by), header.units).map(key => ({ key, ...placeOf(s) }))
+    const replaced = (key: string): boolean => (key === 'wall-open' && railings.has(s)) ||
+      ((key === 'unit-on-floor' || key === 'sink-raised' || key === 'unit-raised') && s.list === 'items' && (fitting.toFloor.has(fitIndex.get(s)!) || fitting.pieces.has(fitIndex.get(s)!)))
+    const lost = lossesOf(s.list, s.el, read.doc, itemIds.has(s.by), header.units).filter(key => !replaced(key)).map(key => ({ key, ...placeOf(s) }))
     lines.push(...lost)
     if (s.partOf !== undefined) discarded.get(s.id)!.lines.push(...lost)
   }

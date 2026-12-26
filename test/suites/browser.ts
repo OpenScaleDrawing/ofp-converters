@@ -342,7 +342,7 @@ export default function suite (_s: SuiteContext): Case[] {
         // A drawing whose only 3D detail is the header's: one line, no ids, not flagged.
         const floor = simpledraw.toOfp(header({ drawingStyle3d: { floorColor: '#ff0000' } })).report.sections[1]
         const f = floor.keys?.indexOf('3D detail') ?? -1
-        check(f >= 0 && floor.lines[f].ids === undefined && floor.fileLevel?.[f] === false, `the floor colour alone: ${show(floor)}`)
+        check(f >= 0 && floor.lines[f].ids === undefined && floor.fileLevel?.[f] === false, `the floor color alone: ${show(floor)}`)
         if (problems.length) fail(problems.join(' | '))
       }
     },

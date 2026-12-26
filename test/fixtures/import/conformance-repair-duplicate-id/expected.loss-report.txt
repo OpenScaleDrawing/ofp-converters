@@ -7,6 +7,6 @@ Lost
   Nothing.
 
 Changed to fit SimpleDraw
-  Drawing moved by (-2.2, -1.4) to centre it on SimpleDraw's canvas
+  Drawing moved by (-2.2, -1.4) to center it on SimpleDraw's canvas
   1 wall corner joined, where two wall ends meet and the file states no connection
       w1

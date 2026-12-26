@@ -158,9 +158,8 @@
         "start": "p-QPCZ8QGR7H",
         "end": "p-U5xJdO30O_",
         "draft": false,
-        "lineType": "internalWall",
-        "outsideWidth": 0.025,
-        "insideWidth": 0.025
+        "lineType": "line",
+        "displayLayer": "back"
       },
       {
         "id": "l-Wilnq1csQH",
@@ -168,9 +167,8 @@
         "start": "p-4lNLbLg6js",
         "end": "p-QPCZ8QGR7H",
         "draft": false,
-        "lineType": "internalWall",
-        "outsideWidth": 0.025,
-        "insideWidth": 0.025
+        "lineType": "line",
+        "displayLayer": "back"
       },
       {
         "id": "l-JcxQPAUYPw",

@@ -13,7 +13,7 @@ Lost
   1 entry in the file's SimpleDraw extension ignored, because SimpleDraw could not use it
 
 Changed to fit SimpleDraw
-  1 item with no SimpleDraw type, drawn as a labelled outline
+  1 item of type beanBag, which SimpleDraw has no type for, drawn as a labeled outline
       bag-1
   1 staircase with no stated rise, given the level height (2.4 m)
       s1

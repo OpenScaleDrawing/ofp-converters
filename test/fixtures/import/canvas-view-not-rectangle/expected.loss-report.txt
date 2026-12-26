@@ -8,4 +8,4 @@ Lost
 
 Changed to fit SimpleDraw
   Canvas taken from the box around the file's simpledraw.canvas view, which is not a rectangle on the axes
-  Drawing moved by (-2, -1.5) to centre it on SimpleDraw's canvas
+  Drawing moved by (-2, -1.5) to center it on SimpleDraw's canvas

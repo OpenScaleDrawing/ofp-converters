@@ -9,6 +9,6 @@ Lost
   Nothing.
 
 Changed to fit SimpleDraw
-  Drawing moved by (-2, -1.5) to centre it on SimpleDraw's canvas
+  Drawing moved by (-2, -1.5) to center it on SimpleDraw's canvas
   1 separator drawn as a dashed line
       s1

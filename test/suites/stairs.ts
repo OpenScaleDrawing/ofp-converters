@@ -639,7 +639,8 @@ export default function suite (s: SuiteContext): Case[] {
     {
       // Another tool's staircases: a flight with its landing one going after it is one
       // part; a run of two is two parts, the second named by the clash rule's suffix;
-      // a 90° turn is a flat part of the turn's outline.
+      // a 90° turn is a flat part of the turn's outline, drawn one riser (0.2 m) thick
+      // with its top at the landing's height.
       id: 'stairs/rebuild-rules',
       run (c) {
         const run: JsonObject = {
@@ -659,7 +660,7 @@ export default function suite (s: SuiteContext): Case[] {
         // entered facing north; B east from x 0.5, centre y 2.3.
         const [a, turn, b] = items
         sameJson('A', { x: a.x, y: a.y, angle: a.angle, width: a.width, length: a.length, a: a.itemAttributes }, { x: 0, y: 0.9, angle: 0, width: 1, length: 1.8, a: { height: 1.2, treads: 6 } })
-        sameJson('the turn', { x: turn.x, y: turn.y, angle: turn.angle, width: turn.width, length: turn.length, a: turn.itemAttributes }, { x: 0, y: 2.3, angle: 0, width: 1, length: 1, a: { height: 0, treads: 1, base: 1.2 } })
+        sameJson('the turn', { x: turn.x, y: turn.y, angle: turn.angle, width: turn.width, length: turn.length, a: turn.itemAttributes }, { x: 0, y: 2.3, angle: 0, width: 1, length: 1, a: { height: 0.2, treads: 1, base: 1 } })
         sameJson('B', { x: b.x, y: b.y, angle: b.angle, a: b.itemAttributes }, { x: 1.4, y: 2.3, angle: -Math.PI / 2, a: { height: 1.2, treads: 6, base: 1.2 } })
         check(back.notes.notConverted.length === 0, `not converted: ${show(back.notes.notConverted)}`)
         // A turn wider than the flight it leaves: the flat part faces the way it is

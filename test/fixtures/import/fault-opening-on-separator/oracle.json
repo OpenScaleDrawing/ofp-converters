@@ -100,5 +100,5 @@
     7,
     6
   ],
-  "report": "\nRepaired\n  1 reference to an element of the wrong type, treated as missing\n      d2\n  1 opening whose wall does not exist, dropped\n      d2\n\nLost\n  Nothing.\n\nChanged to fit SimpleDraw\n  Drawing moved by (-2, -1.5) to centre it on SimpleDraw's canvas\n  1 separator drawn as a dashed line\n      s1\n"
+  "report": "\nRepaired\n  1 reference to an element of the wrong type, treated as missing\n      d2\n  1 opening whose wall does not exist, dropped\n      d2\n\nLost\n  Nothing.\n\nChanged to fit SimpleDraw\n  Drawing moved by (-2, -1.5) to center it on SimpleDraw's canvas\n  1 separator drawn as a dashed line\n      s1\n"
 }

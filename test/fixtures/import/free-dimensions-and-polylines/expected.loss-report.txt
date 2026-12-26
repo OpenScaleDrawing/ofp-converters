@@ -12,7 +12,7 @@ Lost
       on-pentagon
 
 Changed to fit SimpleDraw
-  Drawing moved by (0, -0.5) to centre it on SimpleDraw's canvas
+  Drawing moved by (0, -0.5) to center it on SimpleDraw's canvas
   1 wall end where another line ends, which SimpleDraw may cut at an angle
       wall-free
   4 wall or line ends that meet another line, which SimpleDraw may cut or extend

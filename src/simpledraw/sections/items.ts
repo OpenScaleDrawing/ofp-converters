@@ -90,7 +90,8 @@ export const UNIT_TYPES = new Set(['kitchenCabinet', 'kitchenSink'])
 const HINGED = new Set(['cupboard', 'kitchenCabinet', 'wallCabinet', 'kitchenSink'])
 
 // What the app's tool stores for a new item of each type, sizes apart. A table is
-// rebuilt with no chairs, since another tool's chairs are items of their own.
+// rebuilt with no chairs; another tool's dining chairs at it may become its own
+// (import/fitted.ts).
 const PLACED_WITH: Readonly<Record<string, JsonObject>> = {
   wardrobe: { doors: 2, doorType: 'hinged' },
   table: { chairsPerEnd: 0, chairsPerSide: 0 },

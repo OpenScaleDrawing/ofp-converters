@@ -153,5 +153,5 @@
     13,
     7
   ],
-  "report": "\nRepaired\n  2 levels listed out of elevation order, sorted\n      L1\n      L0\n\nLost\n  2 levels: names, elevations and heights\n      L1\n      L0\n\nChanged to fit SimpleDraw\n  Drawing moved by (-5.2, -1.9) to centre it on SimpleDraw's canvas\n  2 levels placed side by side, because their offsets would draw them on top of each other\n      L1\n      L0\n"
+  "report": "\nRepaired\n  2 levels listed out of elevation order, sorted\n      L1\n      L0\n\nLost\n  2 levels: names, elevations and heights\n      L1\n      L0\n\nChanged to fit SimpleDraw\n  Drawing moved by (-5.2, -1.9) to center it on SimpleDraw's canvas\n  2 levels placed side by side, because their offsets would draw them on top of each other\n      L1\n      L0\n"
 }

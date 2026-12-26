@@ -16,8 +16,8 @@ import { clone, isJsonObject, type Json, type JsonObject } from '../../src/util/
 
 const show = (v: unknown): string => JSON.stringify(v)
 // The report's line for walls, lines and curves whose colour stops SimpleDraw's render pass.
-const STOPS_ONE = 'wall, line or curve with a colour that is not text; SimpleDraw stops drawing there, and leaves out this one and much of what comes after it'
-const STOPS_MANY = 'walls, lines and curves with a colour that is not text; SimpleDraw stops drawing at the first of them, and leaves out that one and much of what comes after it'
+const STOPS_ONE = 'wall, line or curve with a color that is not text; SimpleDraw stops drawing there, and leaves out this one and much of what comes after it'
+const STOPS_MANY = 'walls, lines and curves with a color that is not text; SimpleDraw stops drawing at the first of them, and leaves out that one and much of what comes after it'
 const hash = (prefix: string, name: string): string => `${prefix}-${crypto.createHash('sha256').update(name, 'utf8').digest('base64url').slice(0, 10)}`
 
 const drawing = (data: JsonObject): JsonObject => ({
@@ -757,7 +757,7 @@ export default function suite (): Case[] {
           const line = linesOf(back.simpledraw).find(l => l.id === `l-WfWall${String(i).padStart(4, '0')}`)
           check(line !== undefined && show(line.color ?? null) === show(stored), `${what}: comes back as ${show(line?.color)}, not ${show(stored)}`)
         })
-        const listed = r.report.sections[1].lines.filter(l => l.text.includes('with a colour that is not text')).flatMap(l => l.ids ?? [])
+        const listed = r.report.sections[1].lines.filter(l => l.text.includes('with a color that is not text')).flatMap(l => l.ids ?? [])
         const other = r.report.sections[1].lines.filter(l => l.text.includes('other SimpleDraw-only detail')).flatMap(l => l.ids ?? [])
         const n = forms.filter(f => f[3] === 'colours').length
         check(r.report.sections[1].lines.some(l => l.text === `${n} ${STOPS_MANY}`), `the line: ${show(r.report.sections[1].lines.map(l => l.text))}`)
@@ -810,7 +810,7 @@ export default function suite (): Case[] {
         const curves = forms.flatMap(([, kind, extra], i) => (kind === 'curve' ? [{ id: id(kind, i), type: 'curve', points: [`p-LsS${pad(i)}00`, `p-LsE${pad(i)}00`], draft: false, ...extra }] : []))
         const r = exporting(drawing({ points, lines, curves }), 'a line or curve in each colour')
         const kept = r.report.sections[1].lines
-        const listed = kept.filter(l => l.text.includes('with a colour that is not text')).flatMap(l => l.ids ?? [])
+        const listed = kept.filter(l => l.text.includes('with a color that is not text')).flatMap(l => l.ids ?? [])
         const other = kept.filter(l => l.text.includes('other SimpleDraw-only detail')).flatMap(l => l.ids ?? [])
         const n = forms.filter(f => f[3]).length
         check(kept.some(l => l.text === `${n} ${STOPS_MANY}`), `the line: ${show(kept.map(l => l.text))}`)
@@ -822,7 +822,7 @@ export default function suite (): Case[] {
         // A best-effort export lists the same, though it holds whole, without converting, a
         // line of a type this converter does not convert.
         const best = exporting(drawing({ points, lines, curves }), 'the same, best effort', { bestEffort: true })
-        const bestListed = best.report.sections.flatMap(s => s.lines).filter(l => l.text.includes('with a colour that is not text')).flatMap(l => l.ids ?? [])
+        const bestListed = best.report.sections.flatMap(s => s.lines).filter(l => l.text.includes('with a color that is not text')).flatMap(l => l.ids ?? [])
         check(show([...bestListed].sort()) === show([...listed].sort()), `best effort lists ${show(bestListed)}, the whole-file export ${show(listed)}`)
         for (const [what, el] of [
           ['one hairline', { id: 'l-LsOne00001', type: 'line', start: 'p-LsOneS0001', end: 'p-LsOneE0001', draft: false, lineType: 'line', color: true }],

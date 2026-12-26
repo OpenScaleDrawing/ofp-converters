@@ -87,5 +87,5 @@
     7,
     6
   ],
-  "report": "\nRepaired\n  1 opening of a kind OFP 0.0.1 does not define, read as a doorway\n      o1\n\nLost\n  Nothing.\n\nChanged to fit SimpleDraw\n  Drawing moved by (-2, -1.5) to centre it on SimpleDraw's canvas\n"
+  "report": "\nRepaired\n  1 opening of a kind OFP 0.0.1 does not define, read as a doorway\n      o1\n\nLost\n  Nothing.\n\nChanged to fit SimpleDraw\n  Drawing moved by (-2, -1.5) to center it on SimpleDraw's canvas\n"
 }

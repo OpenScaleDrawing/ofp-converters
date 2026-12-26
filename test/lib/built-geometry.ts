@@ -38,7 +38,7 @@ interface Box { el: JsonObject, at: Vec, w: number, l: number, turn: number }
 interface Built { lines: Line[], boxes: Box[], texts: JsonObject[], openings: { el: JsonObject, at: Vec }[], curves: { el: JsonObject, points: Vec[] }[], textAt: (t: JsonObject) => Vec }
 
 function read (file: JsonObject, reportText: string): Built {
-  const moved = /^ {2}Drawing moved by \((-?[\d.]+), (-?[\d.]+)\) to centre it/m.exec(reportText)
+  const moved = /^ {2}Drawing moved by \((-?[\d.]+), (-?[\d.]+)\) to center it/m.exec(reportText)
   const back: Vec = moved === null ? [0, 0] : [-Number(moved[1]), -Number(moved[2])]
   const data = isJsonObject(file.data) ? file.data : {}
   const at = (el: JsonObject): Vec => add([num(el.x, NaN), num(el.y, NaN)], back)
@@ -229,6 +229,8 @@ const ONE_RISER = /with a flight of one riser/
 const UNKNOWN_SEGMENT = /with a segment of a type OFP 0\.0\.1 does not define, the segment dropped$/
 const INVALID_SEGMENT = /with an invalid segment, the segment dropped$/
 const AS_LINE = /^\d+ dimensions? written as (a line|lines) with (its|their) length shown$/
+const AS_PLAIN_LINE = /^\d+ open walls? \(.*\) drawn as (a plain line|plain lines), with nothing in 3D$/
+const SPLIT = /^\d+ kitchen units? with (an appliance or sink|appliances or sinks) standing in (it|them), drawn as separate units around (it|them)$/
 const UNROTATED = /^\d+ [a-z ]+ with (a rotation|rotations) too large to use, drawn unrotated$/
 const READ_AS_ABSENT = /^\d+ [a-z ]+ with an optional property of the wrong type, read as absent$/
 // How far the middle of a rounded corner lies from the nearer side, over its radius.
@@ -268,6 +270,10 @@ function missingAsPlaced (input: JsonObject, built: Built, reportText: string): 
   const unknownSegment = under(UNKNOWN_SEGMENT)
   const invalidSegment = under(INVALID_SEGMENT)
   const asLine = under(AS_LINE)
+  // An open wall the report says is a plain line is looked for as one; a kitchen unit it
+  // says is drawn as units around what stands in it, as items covering its footprint.
+  const asPlainLine = under(AS_PLAIN_LINE)
+  const split = under(SPLIT)
   // What the report says is drawn unrotated is looked for so.
   const unrotated = under(UNROTATED)
   // An element whose optional property the report says was read as absent may have lost
@@ -371,6 +377,7 @@ function missingAsPlaced (input: JsonObject, built: Built, reportText: string): 
 
   const look: Record<string, (el: JsonObject) => string | undefined> = {
     walls: el => {
+      if (asPlainLine.has(el.id)) return claim(built.lines, l => !isWall(l) && same(l, el.start as unknown as Vec, el.end as unknown as Vec, slack(el.id))) ? undefined : 'a line between its ends'
       const thick = num(el.leftWidth, NaN) + num(el.rightWidth, NaN)
       return claim(built.lines, l => isWall(l) && same(l, el.start as unknown as Vec, el.end as unknown as Vec, slack(el.id)) && Math.abs(num(l.el.outsideWidth, 0) + num(l.el.insideWidth, 0) - thick) <= NEAR) ? undefined : 'a wall of its thickness between its ends'
     },
@@ -398,6 +405,12 @@ function missingAsPlaced (input: JsonObject, built: Built, reportText: string): 
     },
     items: el => {
       const p = itemPlace(el)
+      if (p !== undefined && split.has(el.id)) {
+        const [w, d, t] = [num(el.width, NaN), num(el.depth, NaN), p.turn * RAD]
+        const at = (x: number, y: number): Vec => [p.at[0] + x * Math.cos(t) + y * Math.sin(t), p.at[1] - x * Math.sin(t) + y * Math.cos(t)]
+        const points = [[0, 0], [-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => at(x * w / 4, y * d / 4))
+        return points.every(q => built.boxes.some(b => inBox(q, b))) ? undefined : 'items covering its footprint'
+      }
       return p !== undefined && drawnBox(p.at, num(el.width, NaN), num(el.depth, NaN), unrotated.has(el.id) && !Number.isNaN(p.turn) ? 0 : p.turn) ? undefined : 'an item of its size at its place'
     },
     stairs: el => {

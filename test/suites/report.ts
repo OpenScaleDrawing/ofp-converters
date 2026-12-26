@@ -289,7 +289,7 @@ export default function suite (s: SuiteContext): Case[] {
             .map(([list, id, index]) => ({ list: list as string, index: index as number, id: id as string, kind: 'x' }))
         }
         sameText('OFP ids in list order', importText(notes, doc).split('\n').slice(6, 13).join('\n'),
-          '  6 elements this converter cannot convert\n      w-b\n      w-a\n      o-1\n      s-1\n      i-1\n      k-1')
+          '  6 elements this converter cannot convert (walls, openings, staircases, items, worktops)\n      w-b\n      w-a\n      o-1\n      s-1\n      i-1\n      k-1')
         // The same file with its keys in another order gives the same report.
         const reordered = ofpFile({ walls: doc.walls, stairs: doc.stairs, items: doc.items, openings: doc.openings, worktops: doc.worktops })
         sameText('OFP ids whatever the key order', importText(notes, reordered), importText(notes, doc))
@@ -386,21 +386,21 @@ export default function suite (s: SuiteContext): Case[] {
       // A guarded property stored as null is not absent: the rebuild's "" is not the
       // same value.
       sameText('a description of null', kept(header({ description: null })), catchAll('(header)'))
-      // A stored floor colour is 3D detail, and so are the kitchen units' carcass and
-      // handle colours, which no core value carries; other drawing styles are not.
+      // A stored floor color is 3D detail, and so are the kitchen units' carcass and
+      // handle colors, which no core value carries; other drawing styles are not.
       const styleLine = (words: string): string => `Kept in the file, but other tools won't show\n  The drawing's ${words} (3D detail)\n`
-      sameText('a floor colour', kept(header({ drawingStyle3d: { floorColor: '#808080', worktopColor: 'black' } })), styleLine('floor colour'))
-      sameText('a handle colour', kept(header({ drawingStyle3d: { handleColor: 'black' } })), styleLine('unit handle colour'))
-      sameText('a carcass colour', kept(header({ drawingStyle3d: { carcassColor: 'red', cabinetDoorColor: 'grey' } })), styleLine('unit carcass colour'))
-      sameText('a floor and a handle colour', kept(header({ drawingStyle3d: { floorColor: '#808080', handleColor: 'black' } })), styleLine('floor and unit handle colours'))
-      sameText('all three', kept(header({ drawingStyle3d: { handleColor: 'black', carcassColor: 'red', floorColor: '#808080' } })), styleLine('floor, unit carcass and unit handle colours'))
+      sameText('a floor color', kept(header({ drawingStyle3d: { floorColor: '#808080', worktopColor: 'black' } })), styleLine('floor color'))
+      sameText('a handle color', kept(header({ drawingStyle3d: { handleColor: 'black' } })), styleLine('unit handle color'))
+      sameText('a carcass color', kept(header({ drawingStyle3d: { carcassColor: 'red', cabinetDoorColor: 'grey' } })), styleLine('unit carcass color'))
+      sameText('a floor and a handle color', kept(header({ drawingStyle3d: { floorColor: '#808080', handleColor: 'black' } })), styleLine('floor and unit handle colors'))
+      sameText('all three', kept(header({ drawingStyle3d: { handleColor: 'black', carcassColor: 'red', floorColor: '#808080' } })), styleLine('floor, unit carcass and unit handle colors'))
       // Without that row, the colour is still counted, and its entry goes to the
       // catch-all.
-      sameText('a carcass colour, its row withdrawn', kept(header({ drawingStyle3d: { carcassColor: 'red' } }), 'header/drawing-style-3d'),
-        'Kept in the file, but other tools won\'t show\n  The drawing\'s unit carcass colour (3D detail)\n  1 element with other SimpleDraw-only detail\n      (header)\n')
+      sameText('a carcass color, its row withdrawn', kept(header({ drawingStyle3d: { carcassColor: 'red' } }), 'header/drawing-style-3d'),
+        'Kept in the file, but other tools won\'t show\n  The drawing\'s unit carcass color (3D detail)\n  1 element with other SimpleDraw-only detail\n      (header)\n')
       sameText('no such colour', kept(header({ drawingStyle3d: { worktopColor: 'black', cabinetDoorColor: 'grey', sanitarywareColor: 'white', doorLeafColor: 'grey', windowColor: 'white' } })), nothing)
-      // A floor colour the load drops is drawn as none: the same value.
-      sameText('a floor colour the load drops', kept(header({ drawingStyle3d: { floorColor: 'not a colour' } })), nothing)
+      // A floor color the load drops is drawn as none: the same value.
+      sameText('a floor color the load drops', kept(header({ drawingStyle3d: { floorColor: 'not a colour' } })), nothing)
       // A row naming a kind excuses only an element that kind counted.
       const door: EntryFacts = {
         where: 'file-element', id: 'li-1', list: 'lineItems', path: [], original: { id: 'li-1', type: 'lineItem' }, loaded: { id: 'li-1', type: 'lineItem' }, file: header()
@@ -408,16 +408,16 @@ export default function suite (s: SuiteContext): Case[] {
       check(show([...crossCheck([door], new Map())]) === show(['li-1']), 'an entry declared under a kind that did not count it was excused')
       check(show([...crossCheck([door], new Map([['openings', new Set(['li-other'])]]))]) === show(['li-1']), 'an entry declared under a kind that counted another element was excused')
       check(crossCheck([door], new Map([['openings', new Set(['li-1'])]])).size === 0, 'an entry declared under a kind that counted it went to the catch-all')
-      // A stored floor colour is declared 3D detail, not "not listed": uncounted,
+      // A stored floor color is declared 3D detail, not "not listed": uncounted,
       // it goes to the catch-all.
       const style = header({ drawingStyle3d: { floorColor: '#808080' } })
       const floor: EntryFacts = { where: 'header', id: '(header)', path: ['drawingStyle3d', 'floorColor'], original: style, loaded: style, rebuilt: header({ drawingStyle3d: {} }), file: style }
-      check(crossCheck([floor], new Map()).has('(header)'), 'an uncounted floor colour was excused')
-      check(crossCheck([floor], new Map([['3D detail', new Set(['(header)'])]])).size === 0, 'a counted floor colour went to the catch-all')
-      // So is a stored handle colour.
+      check(crossCheck([floor], new Map()).has('(header)'), 'an uncounted floor color was excused')
+      check(crossCheck([floor], new Map([['3D detail', new Set(['(header)'])]])).size === 0, 'a counted floor color went to the catch-all')
+      // So is a stored handle color.
       const handles = header({ drawingStyle3d: { handleColor: 'black' } })
       const handle: EntryFacts = { where: 'header', id: '(header)', path: ['drawingStyle3d', 'handleColor'], original: handles, loaded: handles, rebuilt: header({ drawingStyle3d: {} }), file: handles }
-      check(crossCheck([handle], new Map()).has('(header)'), 'an uncounted handle colour was excused')
+      check(crossCheck([handle], new Map()).has('(header)'), 'an uncounted handle color was excused')
       // Every header entry is cross-checked, those the rebuild adds as well as those
       // it sets.
       const unset = fileLevelEntries({ target: header(), loaded: header(), rebuiltHeader: header(), header: { set: {}, unset: ['/sparkle'] }, elements: [], listOf: () => undefined })
@@ -511,13 +511,13 @@ export default function suite (s: SuiteContext): Case[] {
           '  1 text attachment to something that is not an item, dropped as SimpleDraw drops it on load',
           '      t-1',
           '  3 entries in the file\'s SimpleDraw extension ignored, because SimpleDraw could not use them',
-          '  1 element this converter cannot convert',
+          '  1 element this converter cannot convert (walls)',
           '      w-1',
           '',
           'Changed to fit SimpleDraw',
           '  Canvas taken from the box around the file\'s simpledraw.canvas view, which is not a rectangle on the axes',
           '  Canvas reduced to SimpleDraw\'s largest, 5000 m on a side',
-          '  Drawing moved by (-5, -5) to centre it on SimpleDraw\'s canvas',
+          '  Drawing moved by (-5, -5) to center it on SimpleDraw\'s canvas',
           ''
         ].join('\n'))
         // One guarded property; a compass that keeps north; a list that is not a list.
@@ -809,7 +809,7 @@ export default function suite (s: SuiteContext): Case[] {
       check(size(first) === show([4, 2, [-2, -1]]), `the default view's canvas: ${size(first)}`)
       check(show(opening(first)) === show(from('v-plan')), `opening ${show(opening(first))}`)
       check(lost(first) === '  1 view: its rules and bounds\n      simpledraw.canvas\n  The v-plan view\'s id', `lost:\n${lost(first)}`)
-      check(sectionOf(first.reportText, 'Changed to fit SimpleDraw').join('\n') === '  Drawing moved by (-2, -1) to centre it on SimpleDraw\'s canvas', `changed:\n${first.reportText}`)
+      check(sectionOf(first.reportText, 'Changed to fit SimpleDraw').join('\n') === '  Drawing moved by (-2, -1) to center it on SimpleDraw\'s canvas', `changed:\n${first.reportText}`)
       // The same when the default view comes first in the list, and when there is no
       // canvas view at all.
       check(size(imported([plan(rect), canvas], 'v-plan')) === show([4, 2, [-2, -1]]), 'the default view first in the list')

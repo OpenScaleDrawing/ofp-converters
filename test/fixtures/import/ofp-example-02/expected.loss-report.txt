@@ -38,9 +38,10 @@ Lost
   The north angle: SimpleDraw keeps north only on a compass, and the file has none
 
 Changed to fit SimpleDraw
-  Drawing moved by (-3, -1.8) to centre it on SimpleDraw's canvas
-  2 items with no SimpleDraw type, drawn as labelled outlines
+  Drawing moved by (-3, -1.8) to center it on SimpleDraw's canvas
+  1 item of type rug, which SimpleDraw has no type for, drawn as a labeled outline
       rug-1
+  1 item of type radiator, which SimpleDraw has no type for, drawn as a labeled outline
       radiator-1
   2 items drawn at the height SimpleDraw fixes for their type
       table-1

@@ -53,5 +53,5 @@
     5000,
     3
   ],
-  "report": "\nRepaired\n  Nothing.\n\nLost\n  Nothing.\n\nChanged to fit SimpleDraw\n  Canvas reduced to SimpleDraw's largest, 5000 m on a side\n  Drawing moved by (0, 0.1) to centre it on SimpleDraw's canvas\n  2 elements lie beyond SimpleDraw's largest canvas; they still load\n      w1\n      w2\n"
+  "report": "\nRepaired\n  Nothing.\n\nLost\n  Nothing.\n\nChanged to fit SimpleDraw\n  Canvas reduced to SimpleDraw's largest, 5000 m on a side\n  Drawing moved by (0, 0.1) to center it on SimpleDraw's canvas\n  2 elements lie beyond SimpleDraw's largest canvas; they still load\n      w1\n      w2\n"
 }

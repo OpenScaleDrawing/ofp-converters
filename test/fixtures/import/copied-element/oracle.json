@@ -93,5 +93,5 @@
     8,
     9
   ],
-  "report": "\nRepaired\n  1 opening whose head is above its wall's top, lowered to it\n      win1\n\nLost\n  Nothing.\n\nChanged to fit SimpleDraw\n  Drawing moved by (0, -3.1) to centre it on SimpleDraw's canvas\n"
+  "report": "\nRepaired\n  1 opening whose head is above its wall's top, lowered to it\n      win1\n\nLost\n  Nothing.\n\nChanged to fit SimpleDraw\n  Drawing moved by (0, -3.1) to center it on SimpleDraw's canvas\n"
 }

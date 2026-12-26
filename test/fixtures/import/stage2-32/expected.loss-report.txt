@@ -26,6 +26,8 @@ Changed to fit SimpleDraw
       l--0zUVqpabZ
       l-OHEIgC8yme
       l-3e6DYdvAX2
+  1 unit or wardrobe drawn with a door for about each 0.6 m of its width (OFP does not say how its front is divided)
+      i--mGGnhLeJM
   4 kitchen units with no worktop in the file, given SimpleDraw's worktop
       i-D3xUFvZjyy
       i-ptaBvGMqex

@@ -49,14 +49,14 @@ export const KEPT_KINDS: readonly ExportKind[] = [
   { key: 'hob burners', one: 'hob with burners', many: 'hobs with burners' },
   {
     key: 'electrical symbols',
-    one: 'electrical or lighting symbol, drawn as a labelled box without its identifier',
-    many: 'electrical and lighting symbols, drawn as labelled boxes without their identifiers'
+    one: 'electrical or lighting symbol, drawn as a labeled box without its identifier',
+    many: 'electrical and lighting symbols, drawn as labeled boxes without their identifiers'
   },
   { key: 'unknown items', one: 'item of a type this converter does not know', many: 'items of a type this converter does not know' },
   { key: 'items', one: 'item drawn differently', many: 'items drawn differently' },
   // Stored drawing-wide floor, unit carcass or unit handle colours add "and the
   // floor colour", "and the floor and unit handle colours" and so on.
-  { key: '3D detail', one: 'item with 3D detail (part colours, drawer and shelf counts)', many: 'items with 3D detail (part colours, drawer and shelf counts)' },
+  { key: '3D detail', one: 'item with 3D detail (part colors, drawer and shelf counts)', many: 'items with 3D detail (part colors, drawer and shelf counts)' },
   { key: 'line ends', one: 'line with arrowheads or other line ends', many: 'lines with arrowheads or other line ends' },
   { key: 'dash lengths', one: 'dashed line with a different dash length', many: 'dashed lines with a different dash length' },
   { key: 'no outline', one: 'shape with no outline, drawn by other tools with a thin one', many: 'shapes with no outline, drawn by other tools with a thin one' },
@@ -72,12 +72,12 @@ export const KEPT_KINDS: readonly ExportKind[] = [
   { key: 'scale bars', one: 'scale bar (SimpleDraw\'s ticks, labels and thickness)', many: 'scale bars (SimpleDraw\'s ticks, labels and thickness)' },
   {
     key: 'line colours',
-    one: 'wall, line or curve with a colour that is not text; SimpleDraw stops drawing there, and leaves out this one and much of what comes after it',
-    many: 'walls, lines and curves with a colour that is not text; SimpleDraw stops drawing at the first of them, and leaves out that one and much of what comes after it'
+    one: 'wall, line or curve with a color that is not text; SimpleDraw stops drawing there, and leaves out this one and much of what comes after it',
+    many: 'walls, lines and curves with a color that is not text; SimpleDraw stops drawing at the first of them, and leaves out that one and much of what comes after it'
   },
   { key: 'wall corners', one: 'wall or line corner drawn differently', many: 'wall and line corners drawn differently' },
   { key: 'thick lines in 3D', one: 'plain line with width, which SimpleDraw raises in 3D', many: 'plain lines with width, which SimpleDraw raises in 3D' },
-  { key: 'centred curves', one: 'curve with uneven sides, drawn centred', many: 'curves with uneven sides, drawn centred' },
+  { key: 'centred curves', one: 'curve with uneven sides, drawn centered', many: 'curves with uneven sides, drawn centered' },
   { key: 'dimensions', one: 'dimension that may show a different length or be drawn differently', many: 'dimensions that may show a different length or be drawn differently' },
   { key: 'openings', one: 'door or window drawn differently', many: 'doors and windows drawn differently' },
   { key: 'staircases', one: 'staircase drawn differently', many: 'staircases drawn differently' },

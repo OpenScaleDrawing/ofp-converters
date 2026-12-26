@@ -6,7 +6,7 @@ Lost
   The file's metadata other than its name and description (generator)
 
 Changed to fit SimpleDraw
-  Drawing moved by (-0.3, 0.5) to centre it on SimpleDraw's canvas
+  Drawing moved by (-0.3, 0.5) to center it on SimpleDraw's canvas
   4 walls where three or more meet, cut square
       l-S0u8h4MHO6
       l-o5LCQxfokH

@@ -982,9 +982,9 @@
         "width": 1.2,
         "length": 1.2,
         "itemAttributes": {
-          "height": 0,
+          "height": 0.175,
           "treads": 1,
-          "base": 1.4
+          "base": 1.225
         }
       },
       {
@@ -1014,8 +1014,8 @@
         "width": 3,
         "length": 1.65,
         "itemAttributes": {
-          "chairsPerEnd": 0,
-          "chairsPerSide": 0
+          "chairsPerEnd": 2,
+          "chairsPerSide": 1
         }
       },
       {
@@ -1045,7 +1045,7 @@
         "length": 2.6,
         "itemAttributes": {
           "unitType": "hinged door",
-          "doors": 1
+          "doors": 2
         }
       },
       {
@@ -1060,7 +1060,7 @@
         "length": 0.6,
         "itemAttributes": {
           "unitType": "hinged door",
-          "doors": 1
+          "doors": 7
         }
       },
       {
@@ -1075,7 +1075,7 @@
         "length": 0.6,
         "itemAttributes": {
           "unitType": "hinged door",
-          "doors": 1
+          "doors": 6
         }
       },
       {
@@ -1261,102 +1261,6 @@
         "itemAttributes": {}
       },
       {
-        "id": "i-8fL-5atcp6",
-        "type": "item",
-        "itemType": "oblong",
-        "x": -1.81,
-        "y": 1.83,
-        "angle": 0,
-        "draft": false,
-        "width": 0.5,
-        "length": 0.5,
-        "itemAttributes": {
-          "lineWidth": 0.01,
-          "strokeColor": "#000000",
-          "fillOpacity": 0
-        }
-      },
-      {
-        "id": "i-EqeirwTKuZ",
-        "type": "item",
-        "itemType": "oblong",
-        "x": -0.919,
-        "y": 1.83,
-        "angle": 0,
-        "draft": false,
-        "width": 0.5,
-        "length": 0.5,
-        "itemAttributes": {
-          "lineWidth": 0.01,
-          "strokeColor": "#000000",
-          "fillOpacity": 0
-        }
-      },
-      {
-        "id": "i-kj6aHAt4it",
-        "type": "item",
-        "itemType": "oblong",
-        "x": -1.81,
-        "y": -0.447,
-        "angle": 3.141592653589793,
-        "draft": false,
-        "width": 0.5,
-        "length": 0.5,
-        "itemAttributes": {
-          "lineWidth": 0.01,
-          "strokeColor": "#000000",
-          "fillOpacity": 0
-        }
-      },
-      {
-        "id": "i-UgREBp71-6",
-        "type": "item",
-        "itemType": "oblong",
-        "x": -0.919,
-        "y": -0.447,
-        "angle": 3.141592653589793,
-        "draft": false,
-        "width": 0.5,
-        "length": 0.5,
-        "itemAttributes": {
-          "lineWidth": 0.01,
-          "strokeColor": "#000000",
-          "fillOpacity": 0
-        }
-      },
-      {
-        "id": "i-PezLpLaSKi",
-        "type": "item",
-        "itemType": "oblong",
-        "x": -3.295,
-        "y": 0.708,
-        "angle": 1.5707963267948966,
-        "draft": false,
-        "width": 0.5,
-        "length": 0.5,
-        "itemAttributes": {
-          "lineWidth": 0.01,
-          "strokeColor": "#000000",
-          "fillOpacity": 0
-        }
-      },
-      {
-        "id": "i-KyibqRf9ux",
-        "type": "item",
-        "itemType": "oblong",
-        "x": 0.599,
-        "y": 0.708,
-        "angle": -1.5707963267948966,
-        "draft": false,
-        "width": 0.5,
-        "length": 0.5,
-        "itemAttributes": {
-          "lineWidth": 0.01,
-          "strokeColor": "#000000",
-          "fillOpacity": 0
-        }
-      },
-      {
         "id": "i-_ZyGAyg461",
         "type": "item",
         "itemType": "oblong",
@@ -1524,6 +1428,17 @@
         "color": "#000000"
       },
       {
+        "id": "t-27O1DlnHMm",
+        "type": "text",
+        "x": -0.7375,
+        "y": 8.768,
+        "draft": false,
+        "content": "Ground floor",
+        "fontSize": 0.3,
+        "angle": 0,
+        "color": "#000000"
+      },
+      {
         "id": "t-zEfDmJ1SEu",
         "type": "text",
         "x": 10.631,
@@ -1590,17 +1505,6 @@
         }
       },
       {
-        "id": "t-27O1DlnHMm",
-        "type": "text",
-        "x": -0.7375,
-        "y": 8.768,
-        "draft": false,
-        "content": "Ground floor",
-        "fontSize": 0.3,
-        "angle": 0,
-        "color": "#000000"
-      },
-      {
         "id": "t-ZdkxYWEYZs",
         "type": "text",
         "x": 9.014,
@@ -1619,138 +1523,6 @@
           },
           "deps": [
             "i-tWu0i43_p2"
-          ]
-        }
-      },
-      {
-        "id": "t-91-UsPKEJH",
-        "type": "text",
-        "x": -1.81,
-        "y": 1.83,
-        "draft": false,
-        "content": "diningChair",
-        "fontSize": 0.1,
-        "angle": 0,
-        "color": "#000000",
-        "attachment": {
-          "target": "i-8fL-5atcp6",
-          "kind": "centerOffset",
-          "params": {
-            "x": 0,
-            "y": 0
-          },
-          "deps": [
-            "i-8fL-5atcp6"
-          ]
-        }
-      },
-      {
-        "id": "t-2nZnPLELJ7",
-        "type": "text",
-        "x": -0.919,
-        "y": 1.83,
-        "draft": false,
-        "content": "diningChair",
-        "fontSize": 0.1,
-        "angle": 0,
-        "color": "#000000",
-        "attachment": {
-          "target": "i-EqeirwTKuZ",
-          "kind": "centerOffset",
-          "params": {
-            "x": 0,
-            "y": 0
-          },
-          "deps": [
-            "i-EqeirwTKuZ"
-          ]
-        }
-      },
-      {
-        "id": "t-ovHlDON5Ir",
-        "type": "text",
-        "x": -1.81,
-        "y": -0.447,
-        "draft": false,
-        "content": "diningChair",
-        "fontSize": 0.1,
-        "angle": 0,
-        "color": "#000000",
-        "attachment": {
-          "target": "i-kj6aHAt4it",
-          "kind": "centerOffset",
-          "params": {
-            "x": 0,
-            "y": 0
-          },
-          "deps": [
-            "i-kj6aHAt4it"
-          ]
-        }
-      },
-      {
-        "id": "t-W1TYbG4rwp",
-        "type": "text",
-        "x": -0.919,
-        "y": -0.447,
-        "draft": false,
-        "content": "diningChair",
-        "fontSize": 0.1,
-        "angle": 0,
-        "color": "#000000",
-        "attachment": {
-          "target": "i-UgREBp71-6",
-          "kind": "centerOffset",
-          "params": {
-            "x": 0,
-            "y": 0
-          },
-          "deps": [
-            "i-UgREBp71-6"
-          ]
-        }
-      },
-      {
-        "id": "t-ugqqmSeHeJ",
-        "type": "text",
-        "x": -3.295,
-        "y": 0.708,
-        "draft": false,
-        "content": "diningChair",
-        "fontSize": 0.1,
-        "angle": 0,
-        "color": "#000000",
-        "attachment": {
-          "target": "i-PezLpLaSKi",
-          "kind": "centerOffset",
-          "params": {
-            "x": 0,
-            "y": 0
-          },
-          "deps": [
-            "i-PezLpLaSKi"
-          ]
-        }
-      },
-      {
-        "id": "t-YOd4ouI4Ny",
-        "type": "text",
-        "x": 0.599,
-        "y": 0.708,
-        "draft": false,
-        "content": "diningChair",
-        "fontSize": 0.1,
-        "angle": 0,
-        "color": "#000000",
-        "attachment": {
-          "target": "i-KyibqRf9ux",
-          "kind": "centerOffset",
-          "params": {
-            "x": 0,
-            "y": 0
-          },
-          "deps": [
-            "i-KyibqRf9ux"
           ]
         }
       },

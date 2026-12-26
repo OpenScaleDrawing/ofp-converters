@@ -4089,6 +4089,12 @@
   "items/rebuild-rules": {
     "from": 8
   },
+  "items/fitted": {
+    "from": 8
+  },
+  "items/railings-and-landings": {
+    "from": 8
+  },
   "items/same-value": {
     "from": 8
   },
