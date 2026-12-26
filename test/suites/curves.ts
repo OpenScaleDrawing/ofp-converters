@@ -57,7 +57,7 @@ export default function suite (s: SuiteContext): Case[] {
         }
         check(canonicalJson(got) === canonicalJson(want), `the curve is ${show(got)}`)
         const lines = r.report.sections.flatMap(x => x.lines).filter(l => (l.ids ?? []).includes('c-9Pz_fHHwfs'))
-        check(lines.length === 1 && lines[0].text === '1 curve with uneven sides, drawn centred', `listed: ${show(lines)}`)
+        check(lines.length === 1 && lines[0].text === '1 curve with uneven sides, drawn centered', `listed: ${show(lines)}`)
         c.count(1)
       }
     },

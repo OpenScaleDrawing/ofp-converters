@@ -35,5 +35,5 @@
     6,
     3
   ],
-  "report": "\nRepaired\n  1 opening whose wall does not exist, dropped\n      door-2\n\nLost\n  Nothing.\n\nChanged to fit SimpleDraw\n  Drawing moved by (-2, 0.1) to centre it on SimpleDraw's canvas\n"
+  "report": "\nRepaired\n  1 opening whose wall does not exist, dropped\n      door-2\n\nLost\n  Nothing.\n\nChanged to fit SimpleDraw\n  Drawing moved by (-2, 0.1) to center it on SimpleDraw's canvas\n"
 }

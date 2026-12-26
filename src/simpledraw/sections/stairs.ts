@@ -542,10 +542,16 @@ const SMALLEST_SIZE = 0.0001
 export const lengthened = (p: RebuiltPart): boolean => p.rises > 0 && p.l < p.treads * SMALLEST_SIZE * (1 - 1e-9)
 
 // The SimpleDraw staircase a rebuilt part gives, with the id given: `start` is the
-// staircase's starting height and `rise` its total rise over `all` risers.
-export function rebuildStairPart (p: RebuiltPart, id: string, start: number, rise: number, all: number, colour: string | undefined): JsonObject {
-  const height = p.rises === 0 ? 0 : p.rises === all ? rise : clean(rise * p.rises / all)
-  const base = p.below === 0 ? start : clean(start + rise * p.below / all)
+// staircase's starting height and `rise` its total rise over `all` risers. With `thick`,
+// a flat part above the start is drawn one riser thick, its top at the landing's height,
+// rather than as a flat box of no height.
+export function rebuildStairPart (p: RebuiltPart, id: string, start: number, rise: number, all: number, colour: string | undefined, thick = false): JsonObject {
+  let height = p.rises === 0 ? 0 : p.rises === all ? rise : clean(rise * p.rises / all)
+  let base = p.below === 0 ? start : clean(start + rise * p.below / all)
+  if (thick && landingThickened(p, rise, all)) {
+    height = clean(rise / all)
+    base = clean(base - height)
+  }
   const a: JsonObject = { height, treads: p.treads }
   if (base !== 0) a.base = base
   // A tread colour that is SimpleDraw's own is left out, as the tool leaves it.
@@ -563,6 +569,10 @@ export function rebuildStairPart (p: RebuiltPart, id: string, start: number, ris
     itemAttributes: a
   }
 }
+
+// Whether a flat part is drawn one riser thick: it is above the staircase's start, and the
+// staircase rises.
+export const landingThickened = (p: RebuiltPart, rise: number, all: number): boolean => p.rises === 0 && p.below > 0 && all > 0 && rise > 0
 
 // The total risers of a staircase's flights and winders.
 export function risersOf (stair: JsonObject): number {

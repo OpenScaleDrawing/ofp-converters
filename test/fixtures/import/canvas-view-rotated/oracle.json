@@ -71,5 +71,5 @@
     10,
     9
   ],
-  "report": "Canvas taken from the file's simpledraw.canvas view\n\nRepaired\n  Nothing.\n\nLost\n  Nothing.\n\nChanged to fit SimpleDraw\n  Canvas taken from the box around the file's simpledraw.canvas view, which is not a rectangle on the axes\n  Drawing moved by (-2, -1.5) to centre it on SimpleDraw's canvas\n"
+  "report": "Canvas taken from the file's simpledraw.canvas view\n\nRepaired\n  Nothing.\n\nLost\n  Nothing.\n\nChanged to fit SimpleDraw\n  Canvas taken from the box around the file's simpledraw.canvas view, which is not a rectangle on the axes\n  Drawing moved by (-2, -1.5) to center it on SimpleDraw's canvas\n"
 }

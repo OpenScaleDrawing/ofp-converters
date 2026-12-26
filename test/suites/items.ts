@@ -628,13 +628,13 @@ export default function suite (s: SuiteContext): Case[] {
         const cases: [string, string, JsonObject, boolean][] = [
           ['a bed with a mattress colour', 'bed', { mattress: '#112233' }, true],
           ['a bed with a frame colour only', 'bed', { frame: '#654321' }, false],
-          ['a bed with a carcass colour', 'bed', { carcass: '#ff0000' }, false],
+          ['a bed with a carcass color', 'bed', { carcass: '#ff0000' }, false],
           ['a bed with a surface colour', 'bed', { surface: '#ff0000' }, false],
           ['a coffee table with a surface colour only', 'coffeeTable', { surface: '#ff0000' }, false],
-          ['a coffee table with a carcass colour', 'coffeeTable', { carcass: '#ff0000' }, false],
+          ['a coffee table with a carcass color', 'coffeeTable', { carcass: '#ff0000' }, false],
           ['a coffee table with a frame colour', 'coffeeTable', { frame: '#ff0000' }, false],
           ['a side table with a frame colour', 'sideTable', { frame: '#ff0000' }, true],
-          ['a side table with a carcass colour only', 'sideTable', { carcass: '#ff0000' }, false]
+          ['a side table with a carcass color only', 'sideTable', { carcass: '#ff0000' }, false]
         ]
         for (const [what, type, colors3d, want] of cases) check(listed(type, colors3d) === want, `${what}: ${want ? 'not listed' : 'listed'} under 3D detail`)
         c.count(cases.length)
@@ -937,7 +937,7 @@ export default function suite (s: SuiteContext): Case[] {
           item('i-ClDish0001', 'dishwasher', 8, 0, 0.6, 0.6, { applianceId: 'none' }),
           item('i-ClDryr0001', 'tumbleDryer', 10, 0, 0.6, 0.6, { applianceId: 'none' }),
           cabinet('i-ClUnit0001', 12, 0)
-        ], { drawingStyle3d: { carcassColor: '#ff0000', cabinetDoorColor: '#00ff00' } }), 'colours with a carcass colour in the style')
+        ], { drawingStyle3d: { carcassColor: '#ff0000', cabinetDoorColor: '#00ff00' } }), 'colours with a carcass color in the style')
         for (const [id, colour] of [['i-ClWard0001', '#d8b589'], ['i-ClSide0001', '#d8b589'], ['i-ClOven0001', '#000000'], ['i-ClFrid0001', '#ffffff'],
           ['i-ClDish0001', '#ffffff'], ['i-ClDryr0001', '#ffffff'], ['i-ClUnit0001', '#00ff00']] as const) {
           sameJson(`${id}'s finish`, coreOf(styled, id).finish, { color: colour })
@@ -984,13 +984,14 @@ export default function suite (s: SuiteContext): Case[] {
           ({ id, type: 'item', itemType, x: 1, y: 2, angle: 0, draft: false, width: 1, length: 0.5, itemAttributes: attrs, ...extra })
         sameJson('a desk', rebuilt(back.simpledraw, 'i-RbTabl0001'), sd('i-RbTabl0001', 'table', { chairsPerEnd: 0, chairsPerSide: 0 }))
         sameJson('a fridge', rebuilt(back.simpledraw, 'i-RbFrid0001'), sd('i-RbFrid0001', 'fridgeFreezer', { doors: 1, doorWidth: 0.6, applianceId: 'none', text: 'F' }))
-        sameJson('an island', rebuilt(back.simpledraw, 'i-RbIsla0001'), sd('i-RbIsla0001', 'kitchenCabinet', { unitType: 'hinged door', doors: 1, height: 0.95 }))
+        // A unit or wall cabinet 1 m wide is drawn with two doors, one for about each 0.6 m.
+        sameJson('an island', rebuilt(back.simpledraw, 'i-RbIsla0001'), sd('i-RbIsla0001', 'kitchenCabinet', { unitType: 'hinged door', doors: 2, height: 0.95 }))
         sameJson('a mirrored cupboard', rebuilt(back.simpledraw, 'i-RbCupb0001'), sd('i-RbCupb0001', 'cupboard', { doors: 1, doorWidth: 0.9, doorType: 'hinged', hinge: 'right' }))
         sameJson('a bath', rebuilt(back.simpledraw, 'i-RbBath0001'), sd('i-RbBath0001', 'bath', {}, { width: 0.8, length: 1.7, angle: Math.PI / 2 }))
         sameJson('a bed in the default wood', rebuilt(back.simpledraw, 'i-RbBed00001'), sd('i-RbBed00001', 'bed', {}))
         sameJson('a bed in another colour, turned', rebuilt(back.simpledraw, 'i-RbBed00002'), sd('i-RbBed00002', 'bed', { colors3d: { frame: '#112233' } }, { angle: -Math.PI / 2 }))
-        sameJson('a wall cabinet at the default height', rebuilt(back.simpledraw, 'i-RbWall0001'), sd('i-RbWall0001', 'wallCabinet', { doors: 1, doorType: 'hinged' }))
-        sameJson('a wall cabinet higher, shorter', rebuilt(back.simpledraw, 'i-RbWall0002'), sd('i-RbWall0002', 'wallCabinet', { doors: 1, doorType: 'hinged', height: 0.6, base: 1.5 }))
+        sameJson('a wall cabinet at the default height', rebuilt(back.simpledraw, 'i-RbWall0001'), sd('i-RbWall0001', 'wallCabinet', { doors: 2, doorType: 'hinged' }))
+        sameJson('a wall cabinet higher, shorter', rebuilt(back.simpledraw, 'i-RbWall0002'), sd('i-RbWall0002', 'wallCabinet', { doors: 2, doorType: 'hinged', height: 0.6, base: 1.5 }))
         // The sideboard tool's three doors 0.35 m wide; a bed has no hinge, so its
         // mirror gives none; an unknown SimpleDraw item named just by its type gets
         // no name, as the tool places one.
@@ -1047,6 +1048,108 @@ export default function suite (s: SuiteContext): Case[] {
         check(show(kept(r, 'drawn differently')) === show(['i-NcFlat0001', 'i-NcFlat0002']), `drawn differently: ${show(r.report.sections[1].lines)}`)
         check(show(kept(r, 'other SimpleDraw-only detail')) === show(['i-NcNoCt0001']), `the catch-all: ${show(r.report.sections[1].lines)}`)
         c.count(1)
+      }
+    },
+    {
+      // Another tool's furniture SimpleDraw draws as parts of one another, worked out by hand
+      // from the footprints: dining chairs at a table's two ends become its chairs per end,
+      // up to 0.3 m out and turned up to 10° (cases just inside and just outside each), but
+      // not when the two ends differ; a dishwasher in a 3 m run splits it into two units of
+      // two doors, the dishwasher, 0.5 m deep, drawn as deep as the run and in line with it;
+      // an oven raised in a tall unit, within 5 mm of it, is drawn from the floor up to its
+      // top, in line with the unit, with a wall cabinet above it, and 6 mm out it is not; a unit whose
+      // front an L's other leg covers has no doors; a 2.6 m wardrobe has four; a raised
+      // basin stands on the floor up to its top.
+      id: 'items/fitted',
+      run (c) {
+        const table = (id: string, x: number): JsonObject => ({ id, type: 'diningTable', position: [x, 0], width: 1.4, depth: 0.8 })
+        const chair = (id: string, x: number, y: number, rotation: number): JsonObject => ({ id, type: 'diningChair', position: [x, y], width: 0.45, depth: 0.5, rotation })
+        const r = importOfp(ofpFile({
+          views: [{ id: 'simpledraw.canvas', bounds: [[-10, -10], [60, -10], [60, 40], [-10, 40]] }],
+          items: [
+            table('t-four', 0), chair('c-1', -0.35, 0.65, 0), chair('c-2', 0.35, 0.65, 0), chair('c-3', -0.35, -0.65, 180), chair('c-4', 0.35, -0.65, 180),
+            table('t-reach-in', 10), chair('c-5', 10, 0.95, 0), chair('c-6', 10, -0.95, 180),
+            table('t-reach-out', 20), chair('c-7', 20, 0.96, 0), chair('c-8', 20, -0.96, 180),
+            table('t-turn-in', 30), chair('c-9', 30, 0.65, 10), chair('c-10', 30, -0.65, 190),
+            table('t-turn-out', 40), chair('c-11', 40, 0.65, 10.5), chair('c-12', 40, -0.65, 190.5),
+            table('t-uneven', 50), chair('c-13', 50, 0.65, 0),
+            { id: 'run', type: 'kitchenCabinet', position: [0, 10], width: 3, depth: 0.6, height: 0.87 },
+            { id: 'dishwasher', type: 'dishwasher', position: [0, 10.05], width: 0.6, depth: 0.5, height: 0.85 },
+            { id: 'tall-in', type: 'kitchenCabinet', position: [10, 10], width: 1.2, depth: 0.6, height: 2.2 },
+            { id: 'oven-in', type: 'oven', position: [10.3, 10.005], width: 0.6, depth: 0.6, height: 0.6, elevation: 0.8 },
+            { id: 'tall-out', type: 'kitchenCabinet', position: [20, 10], width: 1.2, depth: 0.6, height: 2.2 },
+            { id: 'oven-out', type: 'oven', position: [20.3, 10.006], width: 0.6, depth: 0.6, height: 0.6, elevation: 0.8 },
+            { id: 'corner', type: 'kitchenCabinet', position: [0, 20], width: 0.6, depth: 0.6, height: 0.87 },
+            { id: 'leg', type: 'kitchenCabinet', position: [0, 19.1], width: 1.2, depth: 0.6, height: 0.87, rotation: 90 },
+            { id: 'wardrobe', type: 'wardrobe', position: [10, 20], width: 2.6, depth: 0.6 },
+            { id: 'basin', type: 'basin', position: [0, 30], width: 0.5, depth: 0.4, height: 0.2, elevation: 0.65 }
+          ]
+        }))
+        if (!r.ok) fail(`the import failed: ${r.reason}`)
+        const items = itemsOf(r.simpledraw)
+        const at = (x: number, y: number, type: string): JsonObject => {
+          const found = items.filter(it => it.itemType === type && Math.abs((it.x as number) - x) < 1e-6 && Math.abs((it.y as number) - y) < 1e-6)
+          if (found.length !== 1) fail(`${found.length} items ${type} at ${x}, ${y}: ${show(items.map(it => [it.itemType, it.x, it.y]))}`)
+          return found[0].itemAttributes as JsonObject
+        }
+        // The drawing is moved to center it; every place below is taken from the first table's.
+        const t = items.find(it => it.itemType === 'table')!
+        const [dx, dy] = [t.x as number, t.y as number]
+        const chairs = (x: number): string => { const a = at(dx + x, dy, 'table'); return show([a.chairsPerEnd, a.chairsPerSide]) }
+        check(chairs(0) === show([2, 0]), `four chairs at the ends: ${chairs(0)}`)
+        check(chairs(10) === show([1, 0]) && chairs(20) === show([0, 0]), `0.3 m out: ${chairs(10)}; 0.31 m out: ${chairs(20)}`)
+        check(chairs(30) === show([1, 0]) && chairs(40) === show([0, 0]), `turned 10°: ${chairs(30)}; 10.5°: ${chairs(40)}`)
+        check(chairs(50) === show([0, 0]), `one chair at one end: ${chairs(50)}`)
+        const outlines = items.filter(it => it.itemType === 'oblong').length
+        check(outlines === 5, `the chairs left as outlines: ${outlines}, expected 5`)
+        sameJson('the run, left of the dishwasher', at(dx - 0.9, dy + 10, 'kitchenCabinet'), { unitType: 'hinged door', doors: 2 })
+        sameJson('the run, right of the dishwasher', at(dx + 0.9, dy + 10, 'kitchenCabinet'), { unitType: 'hinged door', doors: 2 })
+        sameJson('the tall unit beside the oven', at(dx + 9.7, dy + 10, 'kitchenCabinet'), { unitType: 'hinged door', doors: 1, height: 2.23 })
+        sameJson('the wall cabinet over the oven', at(dx + 10.3, dy + 10, 'wallCabinet'), { doors: 1, doorType: 'hinged', height: 0.8, base: 1.4 })
+        sameJson('the oven in the tall unit', at(dx + 10.3, dy + 10, 'oven'), { applianceId: 'text', text: 'O', height: 1.4 })
+        sameJson('the tall unit the oven is not in', at(dx + 20, dy + 10, 'kitchenCabinet'), { unitType: 'hinged door', doors: 2, height: 2.23 })
+        sameJson('the oven not in it', at(dx + 20.3, dy + 10.006, 'oven'), { applianceId: 'text', text: 'O', height: 0.6, base: 0.8 })
+        // What stands in a unit that is split is as deep as the unit and in line with it.
+        const dishwasher = items.find(it => it.itemType === 'dishwasher')!
+        check(Math.abs((dishwasher.y as number) - (dy + 10)) < 1e-6 && dishwasher.length === 0.6, `the dishwasher: ${show(dishwasher)}`)
+        sameJson('the corner unit', at(dx, dy + 20, 'kitchenCabinet'), { unitType: 'hinged door', doors: 0 })
+        sameJson('the L\'s other leg', at(dx, dy + 19.1, 'kitchenCabinet'), { unitType: 'hinged door', doors: 2 })
+        sameJson('the wardrobe', at(dx + 10, dy + 20, 'wardrobe'), { doors: 4, doorType: 'hinged' })
+        sameJson('the basin', at(dx, dy + 30, 'sink'), { height: 0.85 })
+        const keys = (key: string): string[] => r.notes.lines.filter(l => l.key === key).map(l => l.id ?? '')
+        check(show(keys('chair-at-table')) === show(['c-1', 'c-2', 'c-3', 'c-4', 'c-5', 'c-6', 'c-9', 'c-10']), `chairs at tables: ${show(keys('chair-at-table'))}`)
+        check(show(keys('unit-split')) === show(['run', 'tall-in']), `units split: ${show(keys('unit-split'))}`)
+        check(show(keys('item-on-floor')) === show(['oven-in', 'basin']), `on the floor: ${show(keys('item-on-floor'))}`)
+        check(show(keys('item-flush')) === show(['dishwasher', 'oven-in']), `flush: ${show(keys('item-flush'))}`)
+        check(show(keys('unit-no-doors')) === show(['corner']), `no doors: ${show(keys('unit-no-doors'))}`)
+        check(show(keys('unit-doors')) === show(['run', 'tall-out', 'leg', 'wardrobe']), `doors from the width: ${show(keys('unit-doors'))}`)
+        check(r.reportText.includes('5 items of type diningChair, which SimpleDraw has no type for, drawn as labeled outlines'), `the outlines' line names their type: ${r.reportText}`)
+        c.count(16)
+      }
+    },
+    {
+      // An open wall nothing hangs on is a plain line of no width; one with a door in it stays
+      // a wall. A landing above a staircase's start is drawn one riser thick, its top at the
+      // landing's height: four risers over 0.6 m, so 0.15 m thick, from 0.15 m to 0.3 m.
+      id: 'items/railings-and-landings',
+      run (c) {
+        const r = importOfp(ofpFile({
+          walls: [
+            { id: 'rail', start: [0, 0], end: [3, 0], leftWidth: 0.025, rightWidth: 0.025, height: 1.1, construction: 'open' },
+            { id: 'gated', start: [0, 3], end: [3, 3], leftWidth: 0.025, rightWidth: 0.025, height: 1.1, construction: 'open' }
+          ],
+          openings: [{ id: 'gate', wall: 'gated', kind: 'door', position: 1.5, width: 0.9 }],
+          stairs: [{ id: 'stair', start: [6, 0], direction: 0, width: 1, rise: 0.6, segments: [{ type: 'flight', risers: 2, length: 0.5 }, { type: 'landing', length: 1 }, { type: 'flight', risers: 2, length: 0.5 }] }]
+        }))
+        if (!r.ok) fail(`the import failed: ${r.reason}`)
+        const lines = ((r.simpledraw.data as JsonObject).lines ?? []) as JsonObject[]
+        check(show(lines.map(l => [l.lineType, l.outsideWidth, l.insideWidth]).sort()) === show([['internalWall', 0.025, 0.025], ['line', undefined, undefined]]), `the two open walls: ${show(lines)}`)
+        const keys = (key: string): string[] => r.notes.lines.filter(l => l.key === key).map(l => l.id ?? '')
+        check(show(keys('wall-open-line')) === show(['rail']) && show(keys('wall-open')) === show(['gated']), `open walls: as lines ${show(keys('wall-open-line'))}, solid ${show(keys('wall-open'))}`)
+        const parts = itemsOf(r.simpledraw).filter(it => it.itemType === 'staircase').map(it => it.itemAttributes)
+        check(show(parts) === show([{ height: 0.15, treads: 1 }, { height: 0.15, treads: 1, base: 0.15 }, { height: 0.15, treads: 1, base: 0.3 }]), `the parts: ${show(parts)}`)
+        check(show(keys('stair-landing-thick')) === show(['stair']), `thick landings: ${show(keys('stair-landing-thick'))}`)
+        c.count(4)
       }
     }
   ]

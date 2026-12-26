@@ -13,7 +13,7 @@ Lost
   The file's metadata other than its name and description (generator)
 
 Changed to fit SimpleDraw
-  Drawing moved by (-3.4, 0.6) to centre it on SimpleDraw's canvas
+  Drawing moved by (-3.4, 0.6) to center it on SimpleDraw's canvas
   3 dimensions written as lines with their length shown
       dim-width
       dim-depth

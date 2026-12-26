@@ -2522,7 +2522,7 @@
       "/width": 3.3,
       "/length": 0.5,
       "/itemAttributes/unitType": "hinged door",
-      "/itemAttributes/doors": 1,
+      "/itemAttributes/doors": 6,
       "/name": {
         "absent": true
       },
@@ -2558,7 +2558,7 @@
       "/width": 4,
       "/length": 0.6,
       "/itemAttributes/unitType": "hinged door",
-      "/itemAttributes/doors": 1,
+      "/itemAttributes/doors": 7,
       "/name": {
         "absent": true
       },
@@ -2594,7 +2594,7 @@
       "/width": 1.6,
       "/length": 0.8,
       "/itemAttributes/unitType": "hinged door",
-      "/itemAttributes/doors": 1,
+      "/itemAttributes/doors": 3,
       "/name": {
         "absent": true
       },
@@ -3069,5 +3069,5 @@
     22.6866,
     16
   ],
-  "report": "Canvas taken from the file's view-canvas view\n\nRepaired\n  Nothing.\n\nLost\n  1 image from outside SimpleDraw's store\n      i-ofM3ytwaMv\n  The view-canvas view's id and other properties (name)\n  The file's metadata other than its name and description (generator)\n\nChanged to fit SimpleDraw\n  5 kitchen units with no worktop in the file, given SimpleDraw's worktop\n      i-j0oCidF7qn\n      i-bTJ3Y9Ur2Q\n      i-yvjlyOMu9W\n      i-bfv6rAlMuH\n      i-ePSzndlCXC\n  1 staircase whose top riser SimpleDraw's 3D view does not draw\n      i-OXa4kq6ns1\n"
+  "report": "Canvas taken from the file's view-canvas view\n\nRepaired\n  Nothing.\n\nLost\n  1 image from outside SimpleDraw's store\n      i-ofM3ytwaMv\n  The view-canvas view's id and other properties (name)\n  The file's metadata other than its name and description (generator)\n\nChanged to fit SimpleDraw\n  3 units and wardrobes drawn with a door for about each 0.6 m of their width (OFP does not say how their fronts are divided)\n      i-yvjlyOMu9W\n      i-bfv6rAlMuH\n      i-ePSzndlCXC\n  5 kitchen units with no worktop in the file, given SimpleDraw's worktop\n      i-j0oCidF7qn\n      i-bTJ3Y9Ur2Q\n      i-yvjlyOMu9W\n      i-bfv6rAlMuH\n      i-ePSzndlCXC\n  1 staircase whose top riser SimpleDraw's 3D view does not draw\n      i-OXa4kq6ns1\n"
 }

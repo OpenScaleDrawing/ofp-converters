@@ -73,5 +73,5 @@
     7,
     6
   ],
-  "report": "\nRepaired\n  1 element names a level that does not exist, read as on the first level\n      w1\n\nLost\n  Nothing.\n\nChanged to fit SimpleDraw\n  Drawing moved by (-2, -1.5) to centre it on SimpleDraw's canvas\n"
+  "report": "\nRepaired\n  1 element names a level that does not exist, read as on the first level\n      w1\n\nLost\n  Nothing.\n\nChanged to fit SimpleDraw\n  Drawing moved by (-2, -1.5) to center it on SimpleDraw's canvas\n"
 }

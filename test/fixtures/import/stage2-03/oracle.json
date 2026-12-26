@@ -109,5 +109,5 @@
     17,
     8
   ],
-  "report": "\nRepaired\n  Nothing.\n\nLost\n  The file's metadata other than its name and description (generator)\n\nChanged to fit SimpleDraw\n  Drawing moved by (-0.3, 0.5) to centre it on SimpleDraw's canvas\n  4 walls where three or more meet, cut square\n      l-S0u8h4MHO6\n      l-o5LCQxfokH\n      l-C-yzPMq7ae\n      l-DK2fUAG_zl\n"
+  "report": "\nRepaired\n  Nothing.\n\nLost\n  The file's metadata other than its name and description (generator)\n\nChanged to fit SimpleDraw\n  Drawing moved by (-0.3, 0.5) to center it on SimpleDraw's canvas\n  4 walls where three or more meet, cut square\n      l-S0u8h4MHO6\n      l-o5LCQxfokH\n      l-C-yzPMq7ae\n      l-DK2fUAG_zl\n"
 }

@@ -10,6 +10,10 @@ Lost
   The file's metadata other than its name and description (generator)
 
 Changed to fit SimpleDraw
+  3 units and wardrobes drawn with a door for about each 0.6 m of their width (OFP does not say how their fronts are divided)
+      i-yvjlyOMu9W
+      i-bfv6rAlMuH
+      i-ePSzndlCXC
   5 kitchen units with no worktop in the file, given SimpleDraw's worktop
       i-j0oCidF7qn
       i-bTJ3Y9Ur2Q

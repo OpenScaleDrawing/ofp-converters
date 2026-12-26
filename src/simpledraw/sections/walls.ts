@@ -119,6 +119,12 @@ export function rebuildSeparator (id: string, startId: string, endId: string): J
   return { id, type: 'line', start: startId, end: endId, draft: false, lineType: 'line', strokeStyle: 'dashed', displayLayer: 'back' }
 }
 
+// An open wall (a railing or balustrade) as a plain line: a solid line of no width, which
+// SimpleDraw draws in plan and not in 3D.
+export function rebuildRailing (id: string, startId: string, endId: string): JsonObject {
+  return { id, type: 'line', start: startId, end: endId, draft: false, lineType: 'line', displayLayer: 'back' }
+}
+
 // A point as the tools write one.
 export function rebuildPoint (id: string, at: Vec): JsonObject {
   return { id, type: 'point', x: at[0], y: at[1], draft: false }

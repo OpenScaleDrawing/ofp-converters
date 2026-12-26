@@ -577,7 +577,9 @@ export default function suite (): Case[] {
         }), 'elements that lose something')
         same('wall heights', r.lines.get('wall-height'), ['w-tall', 'w-off'])
         same('wall materials', r.lines.get('wall-material'), ['w-mat'])
-        same('open walls', r.lines.get('wall-open'), ['w-open'])
+        // An open wall nothing hangs on is drawn as a plain line rather than solid.
+        same('open walls', r.lines.get('wall-open-line'), ['w-open'])
+        check(r.lines.get('wall-open') === undefined, `open walls drawn solid: ${JSON.stringify(r.lines.get('wall-open'))}`)
         same('door sills', r.lines.get('door-sill'), ['o-sill'])
         same('opening materials', r.lines.get('opening-material'), ['o-mat', 'o-leaf'])
         same('windows that open', r.lines.get('window-operation'), ['o-open'])

@@ -38,5 +38,5 @@
     7,
     6
   ],
-  "report": "\nRepaired\n  1 element whose id was already used, given a new id\n      w1\n\nLost\n  Nothing.\n\nChanged to fit SimpleDraw\n  Drawing moved by (-2.2, -1.4) to centre it on SimpleDraw's canvas\n  1 wall corner joined, where two wall ends meet and the file states no connection\n      w1\n"
+  "report": "\nRepaired\n  1 element whose id was already used, given a new id\n      w1\n\nLost\n  Nothing.\n\nChanged to fit SimpleDraw\n  Drawing moved by (-2.2, -1.4) to center it on SimpleDraw's canvas\n  1 wall corner joined, where two wall ends meet and the file states no connection\n      w1\n"
 }

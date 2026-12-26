@@ -133,5 +133,5 @@
     12,
     7
   ],
-  "report": "\nRepaired\n  Nothing.\n\nLost\n  1 item hosted on a wall: the link to the wall\n      i-UpBasin001\n  2 labels attached to something SimpleDraw cannot attach text to: the attachment\n      t-OnWallLab1\n      t-OnRoomLab1\n  2 levels: names, elevations and heights\n      g\n      f\n\nChanged to fit SimpleDraw\n  Drawing moved by (-5, -1.9) to centre it on SimpleDraw's canvas\n  2 levels placed side by side, because their offsets would draw them on top of each other\n      g\n      f\n  1 room written as a text\n      t-BedroomTx1\n"
+  "report": "\nRepaired\n  Nothing.\n\nLost\n  1 item hosted on a wall: the link to the wall\n      i-UpBasin001\n  2 labels attached to something SimpleDraw cannot attach text to: the attachment\n      t-OnWallLab1\n      t-OnRoomLab1\n  2 levels: names, elevations and heights\n      g\n      f\n\nChanged to fit SimpleDraw\n  Drawing moved by (-5, -1.9) to center it on SimpleDraw's canvas\n  2 levels placed side by side, because their offsets would draw them on top of each other\n      g\n      f\n  1 room written as a text\n      t-BedroomTx1\n"
 }

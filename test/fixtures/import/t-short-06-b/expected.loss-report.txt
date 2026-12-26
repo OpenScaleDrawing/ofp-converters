@@ -6,6 +6,6 @@ Lost
   Nothing.
 
 Changed to fit SimpleDraw
-  Drawing moved by (-2, -1.1) to centre it on SimpleDraw's canvas
+  Drawing moved by (-2, -1.1) to center it on SimpleDraw's canvas
   1 T-junction SimpleDraw draws unjoined
       wall-join

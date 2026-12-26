@@ -582,6 +582,11 @@ whose ends are at the same place has no core form (OFP requires the ends to
 differ): it is kept whole in the file residue's `elements`, with the doors and
 windows on it and the points only it uses.
 
+On import, another tool's open wall (a railing or balustrade) that nothing hangs on (an
+opening, a hosted item or a dimension) is a plain line of no width, which SimpleDraw draws
+in plan and not in 3D: its walls are all 2.4 m and solid. It shares points only with other
+such lines, so no wall is mitred against it. One that something hangs on stays a wall.
+
 **A wall's colour** reaches the app's shader through a style string, `color: <value>;`, so
 it is read as that string is: the text before the first `;`, trimmed, and of an `rgb()` or
 `hsl()` form what runs to its first `)`. Text after a `;` has not been traced: holding a
@@ -841,8 +846,7 @@ depth swap and its rotation is a quarter turn less.
   and is drawn at least 0.332 m tall.
 - `hinge: "right"` on a unit with doors is `mirror: true`, and back.
 - **Back.** The rebuild writes what the app's tool places (a wardrobe's two hinged
-  doors, an oven's "O"; a table with no chairs, since another tool's chairs are items of
-  their own; in an imperial drawing, the imperial door width of a cupboard, sideboard or
+  doors, an oven's "O"; a table with no chairs; in an imperial drawing, the imperial door width of a cupboard, sideboard or
   fridge-freezer), plus each 3D value that is not the drawing's: a height or a height
   off the floor more than 0.0001 m from the default (1e-9 m more for floating-point
   error), a primary colour other than the default. An OFP type SimpleDraw lacks a
@@ -864,6 +868,31 @@ depth swap and its rotation is a quarter turn less.
   of 0 or less) is kept whole in the file residue's `elements`.
 - On import, an item of a type SimpleDraw has no counterpart for becomes an outline of its
   footprint with a text naming it, and one hosted on a wall loses the link. Both are listed.
+- **Another tool's furniture** (`import/fitted.ts`): items with no residue and not written
+  by SimpleDraw (their `vendor`), worked out from footprints alone, never from names, each
+  listed.
+  - **Dining chairs** at a table's edge (front edge's middle no more than 0.3 m out, or
+    under the table by less than half the chair's depth; facing the edge within 10°;
+    centre in line with the edge) become the table's `chairsPerEnd` (the two edges as long
+    as its width) and `chairsPerSide`, but only when both ends hold as many chairs as each
+    other and so do both sides, since SimpleDraw draws the same count at each. Otherwise
+    they stay outlines. A chair or unit a label is attached to is left as it is.
+  - **An appliance or sink standing in a kitchen cabinet** (its footprint within the
+    cabinet's, to 5 mm) splits the cabinet along its width: a cabinet in each gap of at
+    least 0.05 m, and above each appliance a wall cabinet from its top to the cabinet's,
+    when that is at least 0.05 m. A cabinet the appliances cover whole, with nothing
+    above, is left whole.
+    In a cabinet so split, each appliance is made as deep as the cabinet and moved in line
+    with its back and front, keeping its place along the run, so the row is flush; the wall
+    cabinet above is the cabinet's depth too.
+  - **Raised items SimpleDraw stands on the floor** (a basin, a kitchen sink, and an
+    appliance standing in a cabinet) are drawn from the floor up to their top, with no
+    `base`: the format reference states a `base` default only for the types that read one,
+    the kitchen cabinet and sink are confirmed not to, and an appliance written so is drawn
+    alike whether or not it reads `base`.
+  - **Doors**: a kitchen cabinet, wall cabinet or wardrobe has one door for about each
+    0.6 m of its width, at least one; a kitchen cabinet whose front edge another unit's
+    footprint covers whole, touching it, has none.
 
 ## Worktops
 
@@ -970,7 +999,9 @@ the last going, then a straight landing one going long (`sections/stairs.ts`).
   staircase it starts on.
 - **Back.** Each segment gives a part: a flight and a straight landing one going after
   it (within 0.001 m) one part, its length the decimal whose two segments the export
-  writes are those exactly; a straight landing a flat part; a 90° turn a flat part on
+  writes are those exactly; a straight landing a flat part (another tool's, above the
+  staircase's start, one riser thick with its top at the landing's height, since SimpleDraw
+  draws a part of no height as a box of no height); a 90° turn a flat part on
   the turn's outline, facing the way it is entered, its width the entry edge's and its
   length the turn's width; a turn that is the first segment is entered from an edge as
   wide as the turn. A turn of another angle is a flat part on the rectangle round its

@@ -46,8 +46,8 @@
         "end": "p-8DHpWPKlZi",
         "draft": false,
         "lineType": "externalWall",
-        "insideWidth": 0.2,
-        "fixedDirection": true
+        "fixedDirection": true,
+        "insideWidth": 0.2
       },
       {
         "id": "l-Bvj66jtfaX",
@@ -56,8 +56,8 @@
         "end": "p-GgSNzZoCRI",
         "draft": false,
         "lineType": "externalWall",
-        "insideWidth": 0.2,
-        "fixedDirection": true
+        "fixedDirection": true,
+        "insideWidth": 0.2
       },
       {
         "id": "l-VerlC3Xisp",
@@ -66,8 +66,8 @@
         "end": "p-WVubWW7Upr",
         "draft": false,
         "lineType": "externalWall",
-        "insideWidth": 0.2,
-        "fixedDirection": true
+        "fixedDirection": true,
+        "insideWidth": 0.2
       },
       {
         "id": "l-h5zGeoRrVw",
@@ -76,8 +76,8 @@
         "end": "p-oXh0JIhkE9",
         "draft": false,
         "lineType": "externalWall",
-        "insideWidth": 0.2,
-        "fixedDirection": true
+        "fixedDirection": true,
+        "insideWidth": 0.2
       }
     ],
     "items": [
@@ -107,9 +107,9 @@
         "width": 0.9,
         "length": 0.3,
         "itemAttributes": {
-          "height": 0,
+          "height": 0.2,
           "treads": 1,
-          "base": 2.4
+          "base": 2.2
         }
       }
     ]
