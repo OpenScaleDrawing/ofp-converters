@@ -1,5 +1,5 @@
 // Walls, their points and joins, and plain texts: what the forward fixtures and
-// samples whole at this step show beyond a round trip. The corner, the walls of no
+// samples show beyond a round trip. The corner, the walls of no
 // length and the mitre fallback written as the mapping says; P20's threshold both
 // ways; the write-time check made to fail by dropping an element's residue entry,
 // a shared point's entries, and `order`; and an edit another tool makes winning

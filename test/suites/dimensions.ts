@@ -1,8 +1,7 @@
 // Dimensions: the length a wall's measurement track shows, as an OFP dimension of
 // the face it measures, and back. Sample 29's generated dimension as the whole-plan
 // worked example gives it, the wall it leaves behind when another tool deletes it,
-// the tracks, edges and offsets each way, and the edits to sample 29 that move to
-// this step with it. Expected values are worked out by hand from the samples, the
+// the tracks, edges and offsets each way, and the edits to sample 29. Expected values are worked out by hand from the samples, the
 // worked examples and the mapping, never taken from the converter.
 
 import crypto from 'node:crypto'

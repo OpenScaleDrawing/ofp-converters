@@ -164,11 +164,10 @@ svg-renderer), which the preview and some checks use.
 npm ci
 npm run typecheck     # type-check src/, test/ and tools/
 npm run build         # compile src/ to dist/
-npm test              # every check in scope, except the slow ones
+npm test              # every check, except the slow ones
 npm run test:slow     # the slow checks
-npm run gate -- --through <step>   # whether the build is complete up to a step (DESIGN-NOTES.md)
 npm run gen:types     # regenerate src/ofp/schema-types.ts from the pinned OFP schema
-npm run write-outputs # the OFP output of every sample and fixture in scope, to out/
+npm run write-outputs # the OFP output of every sample and forward fixture, to out/
 npm run preview -- <sample.json> --out <dir>   # the OFP output drawn over the sample's PNG
 npm run freeze        # which import fixtures agree with their oracle; --write freezes them
 node tools/fuzz.ts --way export|import [--seed <n>] [--count <n>]   # hostile inputs, each way
@@ -177,12 +176,11 @@ node tools/validate-against.ts --ofp <dir>   # the outputs against another copy 
 ```
 
 `npm test` prints one line per check, then a summary:
-`ran=… passed=… failed=… didnotrun=… awaiting=… pending=…`. It exits 0 when
+`ran=… passed=… failed=… didnotrun=… awaiting=…`. It exits 0 when
 nothing failed or did not run and at least one check ran, 1 when a check failed,
 and 2 when a check did not run. A check that did not run is never a pass.
 
-Every check is registered in `test/scope.json` with the build step it comes into
-scope at; `DESIGN-NOTES.md` explains the registry, its baseline and the gate.
+Every check is registered in `test/scope.json`; `DESIGN-NOTES.md` explains the registry.
 
 ## Licence
 

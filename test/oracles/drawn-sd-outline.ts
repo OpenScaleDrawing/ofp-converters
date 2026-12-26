@@ -1,6 +1,6 @@
 // How SimpleDraw draws plain lines, curves, shapes and pictures, worked out from the format
 // reference ("FR"), its maker's recorded answers ("answer n") and the sample pictures only.
-// Measurements are in notes/outline.md. Whatever those do not settle throws NotDrawn.
+// Whatever those do not settle throws NotDrawn.
 import { NotDrawn } from './drawn-outline.ts'
 import type { DrawnOutline, Stroke, Vec } from './drawn-outline.ts'
 

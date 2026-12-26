@@ -14,7 +14,7 @@ import path from 'node:path'
 import { check, DidNotRun, fail, type Case, type CaseContext, type SuiteContext } from '../lib/case.ts'
 import { samplePaths } from '../lib/convert.ts'
 import { sharedOut } from '../lib/shared-out.ts'
-import { loadBuildStep, loadRegistry } from '../lib/registry.ts'
+import { loadRegistry } from '../lib/registry.ts'
 import { keyed } from './arrange.ts'
 import { simpledraw } from '../../src/index.ts'
 import { samePath, writeFiles, type Fault, type NameHook } from '../../src/cli/outputs.ts'
@@ -631,14 +631,13 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
-      // `npm run write-outputs`: one OFP file per in-scope sample and forward round
+      // `npm run write-outputs`: one OFP file per registered sample and forward round
       // trip, nothing left from before, and the count it prints.
       id: 'write-outputs/count',
       async run (c) {
         const registry = loadRegistry(s.root)
-        const step = loadBuildStep(s.root)
-        const ids = Object.entries(registry).filter(([id, e]) => e.from <= step && /^(sample|forward)\/[^/]+\/round-trip$/.test(id)).map(([id]) => id)
-        if (ids.length === 0) throw new DidNotRun('no sample or forward round trip is in scope')
+        const ids = Object.keys(registry).filter(id => /^(sample|forward)\/[^/]+\/round-trip$/.test(id))
+        if (ids.length === 0) throw new DidNotRun('no sample or forward round trip is registered')
         await inTemp(dir => {
           fs.mkdirSync(path.join(dir, 'samples'))
           fs.writeFileSync(path.join(dir, 'samples', 'stale.ofp.json'), '{}')
@@ -658,7 +657,7 @@ export default function suite (s: SuiteContext): Case[] {
             const doc = JSON.parse(read(dir, f)) as JsonObject
             check(typeof doc.openfloorplan === 'string', `${f} is not an OFP file`)
           }
-          check(r.stdout.trim().split('\n').at(-1) === `wrote ${ids.length} OFP files to ${dir}; the registry's in-scope sample and forward round trips call for ${ids.length}`, `its last line: ${JSON.stringify(r.stdout)}`)
+          check(r.stdout.trim().split('\n').at(-1) === `wrote ${ids.length} OFP files to ${dir}; the registry's sample and forward round trips call for ${ids.length}`, `its last line: ${JSON.stringify(r.stdout)}`)
           c.count(files.length)
         })
       }

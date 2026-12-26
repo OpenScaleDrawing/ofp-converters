@@ -35,7 +35,6 @@ export function write (root: string, rel: string, content: string | Buffer | obj
 
 export interface RootSpec {
   scope: Registry
-  step?: number
   inputs?: RequiredInputs
   suites?: Record<string, string>
   files?: Record<string, string | object>
@@ -45,7 +44,6 @@ export function makeRoot (label: string, spec: RootSpec): string {
   const root = tempRoot(label)
   write(root, 'package.json', { type: 'module', private: true })
   write(root, 'test/scope.json', spec.scope)
-  write(root, 'test/build-step.json', { step: spec.step ?? 1 })
   write(root, 'test/required-inputs.json', spec.inputs ?? {})
   fs.mkdirSync(path.join(root, 'test/suites'), { recursive: true })
   for (const [name, code] of Object.entries(spec.suites ?? {})) write(root, `test/suites/${name}`, code)

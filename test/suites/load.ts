@@ -1,8 +1,8 @@
 // Reading a SimpleDraw file as the app loads it (DESIGN-NOTES.md, "Reading a
 // SimpleDraw file"): sample 36's load view against one written by hand from the
 // format's migration table; sample 38, written by an agent, loading with nothing
-// repaired; one leading byte order mark; each migration and each silent repair on
-// a small file; and the list of converted kinds against the build's step table.
+// repaired; one leading byte order mark; and each migration and each silent repair on
+// a small file.
 
 import { check, fail, type Case, type SuiteContext } from '../lib/case.ts'
 import { exporting, samplePaths } from '../lib/convert.ts'

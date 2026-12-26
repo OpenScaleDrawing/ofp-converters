@@ -5,8 +5,7 @@
 // another tool moved wins), the 3D values no residue may unset, sample 15's three
 // worktop runs and sample 29's two, each tolerance with a case just inside and one
 // just outside it, each forward rule and its rebuild, each type's default heights,
-// the reading of a worktop's top, the outlines runs make, and what this build does
-// not convert yet.
+// the reading of a worktop's top, and the outlines runs make.
 
 import { check, fail, type Case, type CaseContext, type SuiteContext } from '../lib/case.ts'
 import { exporting, importing, notesProblems, samplePaths } from '../lib/convert.ts'

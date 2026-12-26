@@ -12,8 +12,7 @@ import { isJsonObject as isObj, isTruthy, type Json, type JsonObject as Obj } fr
 import { POINT_SHARING } from './constants.ts'
 
 // Every kind the converter converts, each side: every kind the classifiers below
-// return but `unknown:…`. test/kind-steps.json lists the same kinds, by the build step
-// that converted each.
+// return but `unknown:…`.
 export const SIMPLEDRAW_KINDS: ReadonlySet<string> = new Set([
   'point', 'wall', 'text', 'opening-on-zero-length-wall', 'door', 'window', 'item', 'text-attached', 'text-reference',
   'staircase', 'wall-dimension', 'line', 'line-dimension', 'opening-on-line', 'curve', 'shape', 'compass', 'scale-bar',

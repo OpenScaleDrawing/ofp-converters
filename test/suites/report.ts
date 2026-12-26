@@ -171,7 +171,7 @@ export default function suite (s: SuiteContext): Case[] {
     }
   }
 
-  for (const id of Object.values(FORWARD_FIXTURES).flat()) {
+  for (const id of FORWARD_FIXTURES) {
     const rel = `${FORWARD}/${id}.json`
     const what = `forward fixture ${id}`
     cases.push(

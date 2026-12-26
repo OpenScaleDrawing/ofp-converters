@@ -5,46 +5,30 @@ maintainer needs before changing the thing it describes.
 
 ## Words used in the code
 
-- **Build step** (or just *step*): the converter is built in numbered steps, 1 to
-  15 for the core and 16 to 22 for every other kind, and `test/build-step.json`
-  says which step the code has reached. Every check names the step from which it
-  must pass (`from`); one from a later step is pending.
-- **Phase C**: a next build, whose checks would be registered with steps after this
-  one's last and match an id pattern in `test/phase-c.json`. While the core was
-  built, steps 16 to 22 were that. None is planned now, so the list is empty.
 - **Stage 2 outputs** (`test/fixtures/stage2/`): OFP files written by an LLM from
   the sample drawings before this converter existed. They are a second opinion
   with known errors, compared with the converter's output in both directions.
-- **Review pass**: the review each build step's new or changed oracle and expected
-  files go through before the step is done; it writes the file's hash into
-  `test/review-status.json` (`by: "review-pass"`).
-- **Sitting**: a session in which the project owner loads files in SimpleDraw and
-  reviews the import fixtures and sample 38 by hand. Its records are written with
-  `by` set to the owner's name, and `test/sittings.json` names the commit holding
-  each sitting's records.
 
 ## The test runner
 
-`npm test` runs every check registered in `test/scope.json` that is in scope
-(`from` ≤ the step in `test/build-step.json`) and not slow; `npm run test:slow`
-runs the slow ones. Suites live in `test/suites/`; each exports a function
-returning its cases, and the runner matches the cases to the registry by id.
+`npm test` runs every check registered in `test/scope.json` that is not slow;
+`npm run test:slow` runs the slow ones. Suites live in `test/suites/`; each exports
+a function returning its cases, and the runner matches the cases to the registry by
+id.
 
-Every check has one of five outcomes:
+Every check has one of four outcomes:
 
 | Outcome | When |
 |---|---|
 | pass | it ran and held |
-| fail | it ran and did not hold; a suite provides a case with no registry entry; a case id is provided twice; a manifest hash differs; a baseline rule is broken; a case reported awaiting for anything but an absent external input |
-| did not run | in scope but not run: no suite provides it, it threw, it read a missing fixture, its output was not JSON, it covered fewer items than its `min`, it did not finish within its time limit; a suite file that failed to load; the process exited before the runner printed its summary |
+| fail | it ran and did not hold; a suite provides a case with no registry entry; a case id is provided twice; a manifest hash differs; a case reported awaiting for anything but an absent external input |
+| did not run | registered but not run: no suite provides it, it threw, it read a missing fixture, its output was not JSON, it covered fewer items than its `min`, it did not finish within its time limit; a suite file that failed to load; the process exited before the runner printed its summary |
 | awaiting input | a `needs` input from outside the build is absent, or a case names external inputs (from `test/required-inputs.json`) that are absent, which the runner verifies |
-| pending | its `from` is later than the build step |
 
 The rule behind the table: a check that did not run is never counted as passed,
 and a run in which nothing ran is itself a failure to run. Only `test:slow` with
-no slow check in scope may exit 0 having run nothing, so CI stays green before the
-slow checks exist. A case fails by throwing `CheckFailed` (or a `node:assert`
-error); any other exception means it did not run, so a crash cannot pass as a
+no slow check registered may exit 0 having run nothing. A case fails by throwing
+`CheckFailed` (or a `node:assert` error); any other exception means it did not run, so a crash cannot pass as a
 finding. Awaiting does not affect the exit code, so the runner accepts it only for
 an input from outside the build that really is absent; a missing fixture the build
 writes is did not run.
@@ -56,63 +40,43 @@ prints `DIDNOTRUN harness/runner` and a summary of its own and sets exit code 2,
 so a run cut short cannot look clean. An error no case caught (a rejected promise
 nothing awaited, a throw from a timer) is its own `FAIL harness/unhandled` line and
 makes the exit non-zero. The runner yields a few turns before its summary so such
-errors are counted in it; one that surfaces later is printed after the summary,
-which the gate then refuses. After the summary the process ends on its own, so late
-timers still fire. Each case has a time limit (two minutes, fifteen minutes
-for slow checks), after which it did not run.
+errors are counted in it; one that surfaces later is printed after the summary
+and still makes the exit non-zero. After the summary the process ends on its own, so
+late timers still fire. Each case has a time limit (two minutes, fifteen minutes for
+slow checks), after which it did not run.
 
 Known limits, each needing deliberate code that would show in review: a case can
 still end the process without the exit hook running (`process.reallyExit`, or
 removing the hook first); a case can claim awaiting for any absent external input,
 not only its own; and the time limit cannot interrupt a case that never yields
-(a synchronous loop), which only the gate's limit on each run and CI's job limit stop.
+(a synchronous loop), which only CI's job limit stops.
 
 Suites whose cases each start many processes of their own, and share nothing, have
-their cases run in a few processes at once (`test/lib/shared-out.ts`): the self-tests of
-the two gates and of the command line. The runner still asks for each case in turn and
-reports it as its own. A process that ends takes only the case it was running with it,
-which did not run. The gate starts the two runs side by side, so between them they keep
-to the machine's processors.
+their cases run in a few processes at once (`test/lib/shared-out.ts`): the tests of the
+command line. The runner still asks for each case in turn and reports it as its own. A
+process that ends takes only the case it was running with it, which did not run.
 
-The harness tests itself: `test/suites/harness-*.ts` build throwaway registries in
-a temporary folder, break one rule each, and assert the exact outcome and exit
+The harness tests itself: `test/suites/harness-runner.ts` builds throwaway registries in
+a temporary folder, breaks one rule each, and asserts the exact outcome and exit
 code. A rule with no self-test that makes it fail is not trusted.
 
 ## The check registry
 
-`test/scope.json` holds one entry per check: `{ from, needs?, min?, minReason?,
-deferred?, suite?, files? }`. `files` names the oracle and expected files the check
-compares against; the gate requires a current review record for each.
+`test/scope.json` holds one entry per check, one to a line: `{ needs?, min?, suite? }`.
+It is what makes a check that vanishes count as did not run: a check no suite provides
+any more is still registered. `needs` names external inputs from
+`test/required-inputs.json`, `min` is the fewest items the check must cover, and
+`suite` is `"slow"` for one `npm run test:slow` runs.
 
 The sample-level entries (each sample's whole-file checks, the per-kind sweep, and
-the stage 2 import fixtures) are generated by `tools/scope-from-kinds.ts` from the
-kinds each sample holds and `test/kind-steps.json`, the step at which each kind is
-converted. A sample's checks come into scope at the step that converts its last
-kind, but never before the step that builds what the check needs (its floor). The
-kind classifier, `src/simpledraw/kinds.ts`, is the one the build itself uses to
-decide which kinds it converts, so the registry and the build cannot disagree
-about a file. Everything else in the registry is written by hand.
+the stage 2 import fixtures) are generated from the files by
+`tools/scope-from-kinds.ts` (`npm run scope`, with `-- --write` to rewrite them).
+Everything else in the registry is written by hand.
 
-`test/scope.baseline.json` is the registry, the external inputs and the phase C patterns
-as this build first committed them, in a commit of their own, and never edited after it
-on the branch. Its rules stop a check leaving scope silently: a check the baseline binds
-(baseline `from` ≤ 22) cannot be removed without a reason in `test/scope-changes.json`
-(an entry of its own, by its exact id, with `"what": "gone"`), cannot move later without
-a `deferred` reason, cannot lower its `min` without a `minReason`, cannot gain a `needs`
-and cannot lose a `files` path. Reasons must be complete in themselves, since the repo's
-readers cannot see where the decision was made: at least 20 letters or digits, and no
-reference to something outside the repo (a workspace path, a task number, a review
-finding id). The check is a lint; a reason is still read in review.
-
-`test/phase-c.json` lists the id patterns that belong to a next build. An entry
-has `from` ≥ 23 if and only if it matches one, so a check of this build entered
-with a later step fails at once, and a later build's check cannot be pulled in
-early. The list is empty while no next build is planned.
-
-A check of steps 16 to 22 that loops has a `min` (`registry/later-steps/min`), stated
-from what the check must cover and never from a run of it, so that a loop over nothing
-does not pass. For the samples they come from the independently written core values
-(`STATED_ELEMENTS`). For the others, what one of the `min` is:
+A check that loops should have a `min`, stated from what the check must cover and never
+from a run of it, so that a loop over nothing does not pass. For the samples they come
+from the independently written core values (`STATED_ELEMENTS`). For the others, what one
+of the `min` is:
 
 | Check | Counts |
 |---|---|
@@ -134,7 +98,7 @@ does not pass. For the samples they come from the independently written core val
 | `cli/picture-by-its-bytes` | a folder of pictures |
 | `cli/refusal-names-bounded` | a drawing refused |
 | `stairs/repaired-starts`, the four `…-converted-or-named` | a staircase or dimension |
-| `kinds/all-converted` | a kind of `test/kind-steps.json`, either side |
+| `kinds/all-converted` | a kind `kinds.ts` lists, either side |
 | `fuzz/*` | an input tried |
 | `stacking/ranking-goes-round` | a drawing |
 | `tools/validate-against/did-not-run` | an OFP folder that cannot be used: none there, checks that throw as they load, checks whose `createChecks` throws |
@@ -193,11 +157,9 @@ Two checks do not depend on anyone having thought of a case:
 
 Each fixture root (`test/fixtures/<root>/`) has a `manifest.json` holding the
 SHA-256 of every file under it. A changed file fails its manifest check; a file
-added or removed without updating the manifest did not run. Manifests are
-reviewed like oracle files, so an edited input makes its manifest's review record
-stale, which the gate shows. An external input that has not arrived yet (an
-LLM-written file) makes its root's check awaiting rather than a mismatch.
-`tools/manifest.ts <root>` rewrites a manifest.
+added or removed without updating the manifest did not run. An external input that
+has not arrived yet (an LLM-written file) makes its root's check awaiting rather than
+a mismatch. `tools/manifest.ts <root>` rewrites a manifest.
 
 The stage 2 outputs, and the one import fixture copied from them, had their
 `metadata.generator.tool` value normalised to `"llm-stage2"` when they were copied
@@ -206,122 +168,6 @@ else in them was changed.
 
 Text fixtures are committed with LF line endings (`.gitattributes`), because the
 manifests hash bytes.
-
-## The gate
-
-`npm run gate -- --through <N>` runs both test runs as child processes and checks:
-
-1. the build step is at least N;
-2. across both runs nothing failed or did not run, and every check with `from` ≤ N
-   passed (awaiting counts as not run);
-3. no check the baseline put at or before N is now after it (a deferral within N
-   passes and is printed), and none is gone but for one `test/scope-changes.json` gives a
-   reason for, by its exact id. `registry/baseline/ids-kept` holds to the same, through the
-   same function (`removedForReason`). Each removal allowed is printed (`REMOVED FROM THE
-   BASELINE`) with its reason, what the baseline held for the check, and any review or load
-   of the project owner's that nothing asks for any more. A reason given twice, or for a
-   check still in the registry, fails; where the file cannot be read or holds what is not an
-   entry, the rule did not run. 3b: no check in scope has a `min` below its baseline;
-4. every pending check is printed by step, and at the last step of this build each
-   matches a phase C pattern;
-5. every external input in scope is present, and at least `llm/files`' `min` LLM
-   files;
-6. review status (`test/review-status.json`), in two parts, because the project
-   owner's part waits for him and the rest never may:
-   - 6a, the build's work: every `files` path in scope, the four review-pass files and
-     every manifest exists; each that the review pass answers for has a review record
-     equal to its current hash; every import fixture whose whole file is compared,
-     unless it is refused, has its `expected.json` and report, whether or not it has
-     been loaded (one not whole before a later step, `WHOLE_FROM`, is printed instead);
-     each record's reviewer matches its path's class (the project owner for import case
-     folders and sample 38, the review pass otherwise), is on a path some check needs,
-     and holds only the keys a record has; and every record of the project owner's, and
-     every load record, is in a sitting's commit (`test/sittings.json`, by full hash).
-     One that is not was made without him, so it fails here and not in his part;
-   - 6b, the project owner's: he has reviewed every import oracle and sample 38 as
-     they now are, and loaded every import fixture's current `expected.json` (or
-     recorded `refused`) and sample 38. The gate prints how many are missing and how
-     many out of date;
-7. both runs exited 0 and printed exactly one summary line, last, agreeing with
-   their check lines, and the slow run ran something and passed;
-8. (over the full history, so that a baseline a merge brings in counts too) the
-   baseline has the SHA-256 pinned in `test/baseline.sha256`, the hash recorded
-   when it was reviewed; it was touched by exactly one commit since the branch left
-   main, and the file now has the SHA-256 it had in that commit. Where main already
-   holds a baseline, from an earlier build, no commit is fine if the file is main's,
-   and one is fine if it keeps what main's holds for the earlier steps: no check
-   gone, moved later or with a lower `min`, no `files` path or input dropped, no
-   `needs` gained, reasons or not. An entry main's had for this build's own steps
-   may change; each that does is printed. The base is main as the remote `origin` reports it
-   (`git ls-remote`), and it must be an ancestor of `HEAD`. It is never an option
-   or a local ref, because a base someone can choose or move (`origin/main`
-   included) could put a commit that edits the baseline outside the range. The pin
-   is the anchor that holds even against a rewritten history: changing the baseline
-   then means changing the pin file too, which shows in review. If the remote
-   cannot be reached or its main has not been fetched, rule 8 did not run, and the
-   gate fails. The gate prints the pin, the base, the baseline commit and the
-   hashes.
-
-A rule that could not be checked is reported as `DIDNOTRUN`, never as a pass, and
-one that failed and could not be checked wholly lists the two apart. So does the
-last line: `GATE FAIL: rules 6b; did not run: rules 8`. The gate exits 1 if any rule
-failed, 2 if the only problems are rules that did not run.
-
-The gate is not run in CI: rule 6b changes only when the project owner reviews.
-
-## The step gate
-
-While a build is in progress the gate cannot pass, so its exit code says nothing.
-`npm run gate:step -- --through <N>` runs it and compares its problems, one by one,
-with the only ones a build in progress must have. It exits 0 on exactly that set: a
-problem more is unexpected, a problem fewer is missing, and either fails. What did
-not run fails it too, listed apart (exit 2 if nothing else is wrong). Expected:
-
-- 6b: no review and no load record for every import fixture in scope and for sample
-  38. If one is gone, something recorded what only the project owner can. Any entry
-  in `test/sittings.json` fails the step gate for the same reason.
-- 6a: the build's files that changed since the open review batch began, or that first
-  come into scope at one of its steps, wait for their review. Each is printed. What is
-  expected of a file is read from its review record as it was when the batch began, so
-  stamping one while the batch is open shows as a problem missing.
-
-Every other rule must pass, `--through` must be the step the build has reached, and
-everything must be committed: the gate reads the files as they lie, so one left out of
-a commit would pass here and be missing everywhere else.
-
-It then looks at what the gate's rules do not (`test/lib/step-changes.ts`):
-
-- **Checks.** `test/scope.json` and the external inputs are compared with the baseline,
-  with main's, and with every version they have had since the branch left main. A check
-  gone, moved later, with a lower `min`, without a `files` path or with a new `needs`
-  fails, whether or not the baseline ever held it. `test/scope-changes.json` gives the
-  reasons: `[{ "entry": "<check id>" | "input:<id>", "what": "gone" | "from" | "min" |
-  "files" | "needs" | "input", "now": <what it has instead>, "reason": "…" }]`, without
-  `now` for one that is gone. Each is for that one loss: lowered again, it needs
-  another. An entry's own `deferred` or `minReason` does not stand for it, because that
-  stays as it is when the value moves on.
-- **Expected results.** Every import oracle, `expected.json`, expected report and
-  core-values file, and every fixture's input, is compared with its first version:
-  main's where the branch began with it, else the one that added it. One that differs,
-  or is gone, fails unless `test/expected-changes.json` gives the reason and the
-  mapping's section for that very version: `{ "<path>": { "sha256": "…" | "gone",
-  "mapping": ["5.2"], "reason": "…" } }`. The sections are looked up in the mapping
-  given with `--mapping`, or found in the workspace the repository is checked out in;
-  where there is none, the gate prints that they are unchecked.
-- **Reasons.** Each reason in use is printed. One for nothing lost or changed fails, so
-  none is written ahead. One rewritten or removed after it was first given is printed
-  with the commit that did it. A merge is held to each side, so taking one side's file
-  whole shows what became of the other's reasons.
-- **Stamps and batches.** Every review record written and every value `batch` has had
-  since the branch left main is printed with its commit. A record does not say who
-  reviewed, so this is for whoever reads it. Refused: a commit that sets the batch and
-  writes records, and one that changes a file and its record together.
-
-`test/gate-step.json` stores one thing, the commit the open batch began at
-(`{ "batch": "<full hash>" }`). A batch closes as the next opens: a commit stamps its
-files, and a later one sets `batch` to that commit or one after it. No batch at all
-(`null`) fails, since nothing would then say what changed unreviewed. That file changes
-only when a batch closes, which is not for whoever is building to do.
 
 ## OFP's checks
 
@@ -1702,9 +1548,9 @@ default on such a machine, so it is what the command had before. The 50 KB zip o
 million empty objects meets the memory limit in under a minute. The tests give smaller
 limits, to stop a hostile file sooner.
 
-`tools/write-outputs.ts` writes every in-scope sample's and forward fixture's OFP
+`tools/write-outputs.ts` writes every registered sample's and forward fixture's OFP
 output for OFP's own validator, and counts the files on disk against the
-registry's in-scope round trips. It removes only the `.ofp.json` files an earlier
+registry's round trips. It removes only the `.ofp.json` files an earlier
 run left in its two folders, and refuses a folder holding anything else.
 `tools/validate-against.ts --ofp <folder>` validates the same outputs, in memory,
 against the schema and checks of another copy of OFP, such as its latest, to see
@@ -1734,7 +1580,7 @@ file anywhere. Nothing under `src/` outside `cli/` imports a Node module:
 
 `npm run typecheck` also checks `src/` outside `cli/` with no Node types and the
 browser's library (`tsconfig.browser.json`), so a Node global on any path fails it, run
-or not (`types/browser` does the same in the slow suite, so the gate sees it).
+or not (`types/browser` does the same in the slow suite).
 `browser/runs-without-node` bundles `src/index.ts` for the browser with esbuild, so a
 Node import fails the build, and runs the bundle in a `node:vm` context holding nothing
 but the language and `TextEncoder`, `TextDecoder`, `console` and `structuredClone`. Its
@@ -1768,9 +1614,8 @@ every sample.
 
 ## What no rule takes
 
-Every kind either format defines converts: `kinds.ts` lists them, each side, and
-`kinds/all-converted` holds that list to `test/kind-steps.json`, which records the
-build step that converted each. Two guards stay, for what no rule takes:
+Every kind either format defines converts: `kinds.ts` lists them, each side. Two guards
+stand for what no rule takes:
 
 - **Export.** `unconvertedSimpleDrawKinds` would refuse, as `not-converted`, a drawing
   holding an element of a kind `kinds.ts` does not know. A line or line item of a type

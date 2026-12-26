@@ -1,6 +1,6 @@
 // Every fixture root's files match its manifest. The `ofp` manifest covers the
 // pinned OFP package's examples and conformance cases, read where the package is
-// installed; it is checked from the step that installs the package.
+// installed.
 
 import { type Case, type SuiteContext } from '../lib/case.ts'
 import { checkManifest, type ManifestRoot } from '../lib/manifest.ts'

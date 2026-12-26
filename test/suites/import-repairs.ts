@@ -1,7 +1,7 @@
 // Each import fixture's repairs: what the file got wrong and the import put right,
 // each line with the elements it names, and the elements it dropped with their
-// reasons, compared with the fixture's oracle. The whole SimpleDraw file and report are compared later in the build,
-// once the import arranges the drawing. Every fixture also shows that nothing was
+// reasons, compared with the fixture's oracle. The whole SimpleDraw file and report are compared
+// in arrange.ts. Every fixture also shows that nothing was
 // left for OFP's checks to find after the repairs, and that SimpleDraw would load
 // what was written; a rejected file is refused with the oracle's reason.
 

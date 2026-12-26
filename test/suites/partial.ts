@@ -7,7 +7,7 @@ import path from 'node:path'
 import { check, fail, type Case, type SuiteContext } from '../lib/case.ts'
 import { samplePaths } from '../lib/convert.ts'
 import { partialExport } from '../../src/simpledraw/partial.ts'
-import { simpledrawKinds } from '../../src/simpledraw/kinds.ts'
+import { SIMPLEDRAW_KINDS, simpledrawKinds } from '../../src/simpledraw/kinds.ts'
 import { loadSimpleDraw } from '../../src/simpledraw/load.ts'
 import { wallJoins, type Connection } from '../../src/simpledraw/sections/joins.ts'
 import { residue as residueOf } from '../lib/residues.ts'
@@ -16,11 +16,11 @@ import { parsePointer } from '../../src/util/pointer.ts'
 
 const show = (v: unknown): string => JSON.stringify(v)
 
-// The elements of a sample the step table converts by `step`: every element with
-// a kind of its own, all of whose kinds land at or before it.
-function expectedConverted (file: Json, steps: Record<string, number>, step: number): string[] {
+// The elements of a sample the export takes: every element with a kind of its own, all
+// of whose kinds it converts.
+function expectedConverted (file: Json): string[] {
   return simpledrawKinds(file)
-    .filter(el => el.kinds.length > 0 && el.kinds.every(k => steps[k] !== undefined && steps[k] <= step))
+    .filter(el => el.kinds.length > 0 && el.kinds.every(k => SIMPLEDRAW_KINDS.has(k)))
     .map(el => el.id ?? `${el.list}[${el.index}]`)
 }
 
@@ -52,25 +52,19 @@ export default function suite (s: SuiteContext): Case[] {
       id: `sweep/${n}`,
       run (c) {
         const file = c.parseJson(c.readText(rel), rel) as JsonObject
-        const steps = (c.readJson('test/kind-steps.json') as { simpledraw: Record<string, number> }).simpledraw
-        const want = expectedConverted(file, steps, s.buildStep)
+        const want = expectedConverted(file)
         const r = partialExport(file)
-        const got = [...r.converted, ...r.skipped.map(x => x.id)]
-        check(show([...got].sort()) === show([...want].sort()), `sample ${n}: converted and skipped ${show(got)}, but the step table converts ${show(want)} by step ${s.buildStep}`)
-        const kinds = new Map(simpledrawKinds(file).map(el => [el.id, el.kinds]))
-        for (const k of r.skipped) {
-          const needed = kinds.get(k.needs)
-          check(needed !== undefined && needed.some(kind => (steps[kind] ?? Infinity) > s.buildStep), `sample ${n}: ${k.id} was skipped for ${k.needs}, which is not of a kind converted later`)
-        }
+        check(show([...r.converted].sort()) === show([...want].sort()), `sample ${n}: converted ${show(r.converted)}, but its elements of kinds that convert are ${show(want)}`)
+        check(r.skipped.length === 0, `sample ${n}: skipped ${show(r.skipped)}`)
         check(r.catchAll.size === 0, `sample ${n}: ${show([...r.catchAll])} have residue entries no row declares`)
-        c.count(got.length)
+        c.count(r.converted.length)
       }
     })
   }
 
   cases.push(
     {
-      // An undocumented key on a converted element of each kind converted so far
+      // An undocumented key on a converted element of each kind
       // must reach the catch-all, so an empty catch-all in the sweep means something.
       id: 'sweep/planted-key',
       run (c) {

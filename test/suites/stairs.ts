@@ -144,8 +144,7 @@ export default function suite (s: SuiteContext): Case[] {
       // no other element (it starts on no landing). This holds whatever the hash.
       // (b) The hash is the one published with the example (as corrected, where the
       // expected file records a correction), or the expected file marks that value
-      // withdrawn, with a reason; either change needs a current review record, which
-      // the gate checks. The published value is never replaced by the converter's.
+      // withdrawn, with a reason. The published value is never replaced by the converter's.
       id: 'we/2/fingerprint',
       run (c) {
         const expected = c.readJson(FINGERPRINTS_PATH)

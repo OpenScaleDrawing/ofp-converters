@@ -1,14 +1,12 @@
 // The test runner. Loads every suite under test/suites/, matches the cases they
-// provide against the registry, runs the ones in scope, and prints one line per
-// check and one fixed summary line. See DESIGN-NOTES.md, "The test runner".
+// provide against the registry, runs them, and prints one line per check and one
+// fixed summary line. See DESIGN-NOTES.md, "The test runner".
 
 import fs from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { DidNotRun, classify, makeCaseContext, type Case, type CaseContext, type Outcome, type Suite } from './case.ts'
-import {
-  loadBuildStep, loadRegistry, loadRequiredInputs, type Registry, type RequiredInputs
-} from './registry.ts'
+import { loadRegistry, loadRequiredInputs, type Registry, type RequiredInputs } from './registry.ts'
 
 export interface RunOptions {
   root: string
@@ -36,9 +34,8 @@ export interface CheckLine {
 
 export interface RunResult {
   lines: CheckLine[]
-  pendingByStep: Map<number, number>
-  summary: { ran: number, passed: number, failed: number, didnotrun: number, awaiting: number, pending: number }
-  slowInScope: number
+  summary: { ran: number, passed: number, failed: number, didnotrun: number, awaiting: number }
+  slowRegistered: number
   exitCode: 0 | 1 | 2
   output: string
 }
@@ -53,7 +50,7 @@ export function formatLine (l: CheckLine): string {
 }
 
 export function formatSummary (s: RunResult['summary']): string {
-  return `ran=${s.ran} passed=${s.passed} failed=${s.failed} didnotrun=${s.didnotrun} awaiting=${s.awaiting} pending=${s.pending}`
+  return `ran=${s.ran} passed=${s.passed} failed=${s.failed} didnotrun=${s.didnotrun} awaiting=${s.awaiting}`
 }
 
 export const SUITES_DIR = 'test/suites'
@@ -61,22 +58,19 @@ export const SUITES_DIR = 'test/suites'
 export async function runChecks (opts: RunOptions): Promise<RunResult> {
   const lines = emittingList(opts.emit)
   const timeoutMs = opts.caseTimeoutMs ?? (opts.slow ? CASE_TIMEOUT_MS.slow : CASE_TIMEOUT_MS.normal)
-  const pendingByStep = new Map<number, number>()
-  let slowInScope = 0
+  let slowRegistered = 0
 
   let registry: Registry
-  let step: number
   let inputs: RequiredInputs
   try {
     registry = loadRegistry(opts.root)
-    step = loadBuildStep(opts.root)
     inputs = loadRequiredInputs(opts.root)
   } catch (e) {
     lines.push({ outcome: 'didnotrun', id: 'harness/registry', reason: `cannot load the registry: ${(e as Error).message}` })
-    return finish(lines, pendingByStep, opts.slow, 0, opts)
+    return finish(lines, opts.slow, 0, opts)
   }
 
-  // Load suites. A suite that cannot load did not run, whatever its checks' scope.
+  // Load suites. A suite that cannot load did not run, whatever its checks are.
   const provided = new Map<string, Case>()
   const twice = new Set<string>()
   const dir = path.join(opts.root, SUITES_DIR)
@@ -91,7 +85,7 @@ export async function runChecks (opts: RunOptions): Promise<RunResult> {
     try {
       const mod = await import(pathToFileURL(path.join(dir, f)).href) as { default?: Suite }
       if (typeof mod.default !== 'function') throw new Error('no default export function')
-      cases = await mod.default({ root: opts.root, buildStep: step })
+      cases = await mod.default({ root: opts.root })
       if (!Array.isArray(cases)) throw new Error('the suite did not return a list of cases')
     } catch (e) {
       lines.push({ outcome: 'didnotrun', id: `suite:${f}`, reason: `the suite failed to load: ${(e as Error).message}` })
@@ -118,11 +112,7 @@ export async function runChecks (opts: RunOptions): Promise<RunResult> {
     const e = registry[id]
     const isSlow = e.suite === 'slow'
     if (isSlow !== opts.slow) continue
-    if (e.from > step) {
-      pendingByStep.set(e.from, (pendingByStep.get(e.from) ?? 0) + 1)
-      continue
-    }
-    if (isSlow) slowInScope++
+    if (isSlow) slowRegistered++
     const missing = (e.needs ?? []).filter(n => {
       const input = inputs[n]
       return !input || !fs.existsSync(path.join(opts.root, input.path))
@@ -133,7 +123,7 @@ export async function runChecks (opts: RunOptions): Promise<RunResult> {
     }
     const c = provided.get(id)
     if (!c) {
-      lines.push({ outcome: 'didnotrun', id, reason: 'in scope, but no suite provides it' })
+      lines.push({ outcome: 'didnotrun', id, reason: 'registered, but no suite provides it' })
       continue
     }
     const ctx = makeCaseContext(opts.root)
@@ -165,7 +155,7 @@ export async function runChecks (opts: RunOptions): Promise<RunResult> {
     lines.push({ outcome, id, reason })
   }
 
-  return finish(lines, pendingByStep, opts.slow, slowInScope, opts)
+  return finish(lines, opts.slow, slowRegistered, opts)
 }
 
 function emittingList (emit: RunOptions['emit']): CheckLine[] {
@@ -201,7 +191,7 @@ export function awaitingProblem (claimed: string[] | undefined, inputs: Required
   return undefined
 }
 
-async function finish (lines: CheckLine[], pendingByStep: Map<number, number>, slow: boolean, slowInScope: number, opts: RunOptions): Promise<RunResult> {
+async function finish (lines: CheckLine[], slow: boolean, slowRegistered: number, opts: RunOptions): Promise<RunResult> {
   const emit = opts.emit
   if (opts.beforeSummary) lines.push(...await opts.beforeSummary())
   const count = (o: Outcome) => lines.filter(l => l.outcome === o).length
@@ -209,26 +199,21 @@ async function finish (lines: CheckLine[], pendingByStep: Map<number, number>, s
   const failed = count('fail')
   const didnotrun = count('didnotrun')
   const awaiting = count('awaiting')
-  const pending = [...pendingByStep.values()].reduce((a, b) => a + b, 0)
-  const summary = { ran: passed + failed, passed, failed, didnotrun, awaiting, pending }
+  const summary = { ran: passed + failed, passed, failed, didnotrun, awaiting }
 
   let exitCode: 0 | 1 | 2
   if (failed > 0) exitCode = 1
   else if (didnotrun > 0) exitCode = 2
-  else if (summary.ran === 0) exitCode = slow && slowInScope === 0 ? 0 : 2
+  else if (summary.ran === 0) exitCode = slow && slowRegistered === 0 ? 0 : 2
   else exitCode = 0
 
   const out: string[] = lines.map(formatLine)
   const tail: string[] = []
-  for (const s of [...pendingByStep.keys()].sort((a, b) => a - b)) {
-    tail.push(`PENDING step ${s}: ${pendingByStep.get(s)} checks`)
-  }
   if (summary.ran === 0 && exitCode === 2) tail.push('NOTHING RAN: a run in which no check ran did not run')
   tail.push(formatSummary(summary))
   if (emit) for (const t of tail) emit(t)
   out.push(...tail)
-  return { lines, pendingByStep, summary, slowInScope, exitCode, output: out.join('\n') + '\n' }
+  return { lines, summary, slowRegistered, exitCode, output: out.join('\n') + '\n' }
 }
 
-export const SUMMARY_RE = /^ran=(\d+) passed=(\d+) failed=(\d+) didnotrun=(\d+) awaiting=(\d+) pending=(\d+)$/
 export const LINE_RE = /^(PASS|FAIL|DIDNOTRUN|AWAITING) (\S+?)(?:: |$)/

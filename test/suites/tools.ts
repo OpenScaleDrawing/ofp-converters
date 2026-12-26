@@ -78,7 +78,7 @@ export default function suite (s: SuiteContext): Case[] {
       run (c) {
         const verdicts: Record<string, Verdict> = {
           good: { id: 'good', outcome: 'freeze', file: '{}\n', report: '' },
-          skipped: { id: 'skipped', outcome: 'skip', reason: 'not in scope' },
+          skipped: { id: 'skipped', outcome: 'skip', reason: 'not registered' },
           wrong: { id: 'wrong', outcome: 'disagrees', reason: 'a value differs' }
         }
         const judge = (_root: string, id: string): Verdict => {
@@ -127,8 +127,7 @@ export default function suite (s: SuiteContext): Case[] {
           check(jsonEqual(fixtureDocument(ctx, root, id), doc), 'its document is not plan.json')
 
           // The freeze tool, with an importer that reads the package.
-          put('test/build-step.json', '{ "step": 20 }')
-          put('test/scope.json', show({ [`import/${id}/compare`]: { from: 20 } }))
+          put('test/scope.json', show({ [`import/${id}/compare`]: {} }))
           const unzipped = importOfp(plan)
           let given: string | undefined
           const judged = (): Verdict => judge(root, id, (input, options) => {

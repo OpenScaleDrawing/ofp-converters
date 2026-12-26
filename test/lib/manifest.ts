@@ -1,6 +1,6 @@
 // Fixture manifests: test/fixtures/<root>/manifest.json holds the SHA-256 of
 // every file under that root (the manifest itself excluded), so an edited input
-// is caught by `npm test` and makes the manifest's review record stale.
+// is caught by `npm test`.
 
 import crypto from 'node:crypto'
 import fs from 'node:fs'

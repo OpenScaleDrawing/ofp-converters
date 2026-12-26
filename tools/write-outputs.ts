@@ -1,5 +1,5 @@
-// Writes the OFP output of every sample and forward fixture whose round trip is in
-// scope at the current build step, so that OFP's own validator, at whatever commit
+// Writes the OFP output of every sample and forward fixture whose round trip is
+// registered, so that OFP's own validator, at whatever commit
 // its checkout is on, can be run over them: a file that passes at the converter's
 // pinned OFP and fails at OFP's head means the pin is behind.
 //
@@ -9,13 +9,13 @@
 // `<dir>` is `out/` (gitignored) unless given. The `.ofp.json` files already in those
 // two folders are removed first, so nothing left from an earlier run is validated as
 // if this run wrote it; a folder holding anything else is refused, and nothing is
-// removed. Prints how many files it wrote, and how many the registry's in-scope
+// removed. Prints how many files it wrote, and how many the registry's
 // round trips call for.
 //
-// Exit codes: 0 every file written, and as many as the registry's in-scope
+// Exit codes: 0 every file written, and as many as the registry's
 // `sample/*/round-trip` and `forward/*/round-trip` entries; 1 a conversion refused,
-// or a count that differs; 2 did not run (the registry unreadable, nothing in
-// scope, a folder that holds other files or could not be written).
+// or a count that differs; 2 did not run (the registry unreadable, nothing
+// registered, a folder that holds other files or could not be written).
 
 import fs from 'node:fs'
 import path from 'node:path'
@@ -23,7 +23,7 @@ import { parseArgs } from 'node:util'
 import { fileURLToPath } from 'node:url'
 import { ConversionRefused, simpledraw } from '../src/index.ts'
 import { printable, printablePath } from '../src/simpledraw/report/format.ts'
-import { loadBuildStep, loadRegistry } from '../test/lib/registry.ts'
+import { loadRegistry } from '../test/lib/registry.ts'
 
 export const SAMPLES_DIR = 'test/fixtures/simpledraw/samples'
 export const FORWARD_DIR = 'test/fixtures/simpledraw/forward'
@@ -40,12 +40,11 @@ export interface Planned {
 
 class DidNotRun extends Error {}
 
-// What the registry's in-scope round trips call for, each with its input and output.
+// What the registry's round trips call for, each with its input and output.
 export function plan (root: string, outDir: string): Planned[] {
-  let registry, step
+  let registry
   try {
     registry = loadRegistry(root)
-    step = loadBuildStep(root)
   } catch (e) {
     throw new DidNotRun(`cannot read the registry: ${(e as Error).message}`)
   }
@@ -57,12 +56,12 @@ export function plan (root: string, outDir: string): Planned[] {
   }
   const out: Planned[] = []
   for (const [id, e] of Object.entries(registry).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
-    if (e.from > step || e.suite === 'slow') continue
+    if (e.suite === 'slow') continue
     const s = SAMPLE_RE.exec(id)
     const f = FORWARD_RE.exec(id)
     if (s) {
       const name = samples.find(n => n.startsWith(`${s[1]}-`) && n.endsWith('.json'))
-      if (name === undefined) throw new DidNotRun(`${id} is in scope, and there is no sample ${s[1]} in ${SAMPLES_DIR}`)
+      if (name === undefined) throw new DidNotRun(`${id} is registered, and there is no sample ${s[1]} in ${SAMPLES_DIR}`)
       out.push({ id, input: path.join(root, SAMPLES_DIR, name), output: path.join(outDir, 'samples', name.replace(/\.json$/, '.ofp.json')) })
     } else if (f) {
       out.push({ id, input: path.join(root, FORWARD_DIR, `${f[1]}.json`), output: path.join(outDir, 'forward', `${f[1]}.ofp.json`) })
@@ -81,7 +80,7 @@ export function writeOutputs (root: string, outDir: string, log: (line: string) 
     return 2
   }
   if (planned.length === 0) {
-    log('DID NOT RUN  no sample or forward round trip is in scope, so there is nothing to write')
+    log('DID NOT RUN  no sample or forward round trip is registered, so there is nothing to write')
     return 2
   }
   const prepared = prepare(outDir)
@@ -114,7 +113,7 @@ export function writeOutputs (root: string, outDir: string, log: (line: string) 
   // Counted on disk, not as the loop went: what the validator will be given.
   const written = ['samples', 'forward'].reduce((n, sub) => n + fs.readdirSync(path.join(outDir, sub)).filter(f => f.endsWith('.ofp.json')).length, 0)
   for (const f of failures) log(`FAIL  ${f}`)
-  log(`wrote ${written} OFP files to ${printablePath(outDir)}; the registry's in-scope sample and forward round trips call for ${planned.length}`)
+  log(`wrote ${written} OFP files to ${printablePath(outDir)}; the registry's sample and forward round trips call for ${planned.length}`)
   return failures.length === 0 && written === planned.length ? 0 : 1
 }
 

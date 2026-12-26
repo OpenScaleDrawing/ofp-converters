@@ -56,7 +56,6 @@ export interface Case {
 
 export interface SuiteContext {
   root: string
-  buildStep: number
 }
 
 export type Suite = (s: SuiteContext) => Case[] | Promise<Case[]>

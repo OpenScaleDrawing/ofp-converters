@@ -5,9 +5,6 @@
 // For the root `ofp`, the files are those of the installed openfloorplan-spec
 // package that `inOfpManifest` names, keyed relative to the package root; the
 // manifest is still written under test/fixtures/ofp/.
-//
-// A manifest is a review-pass file: rewriting one makes its review record stale,
-// so the change goes through the step's review pass like any other.
 
 import fs from 'node:fs'
 import path from 'node:path'

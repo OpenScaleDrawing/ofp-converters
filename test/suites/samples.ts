@@ -1,8 +1,7 @@
 // Whole-file checks on the samples: each converts to OFP and back exactly, its OFP
 // is valid, and rewriting the OFP the way another tool might, without changing
 // what it says, still reads back exactly. Plus the file-level edits of the two
-// empty samples: a rename, and a description added. Each check comes into scope
-// when the build converts every kind its sample holds (test/scope.json).
+// empty samples: a rename, and a description added.
 
 import { check, fail, type Case, type SuiteContext } from '../lib/case.ts'
 import { exporting, importing, notesProblems, samplePaths, samplePicture } from '../lib/convert.ts'

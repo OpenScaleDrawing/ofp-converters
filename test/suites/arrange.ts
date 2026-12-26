@@ -113,22 +113,18 @@ export function againstOracle (oracle: Oracle, r: ImportResult, noValues = false
   return problems
 }
 
-// The fixture's whole result against its oracle and, once frozen, the expected file
-// and report, which must agree with the oracle's.
+// The fixture's whole result against its oracle and the expected file and
+// report, which must agree with the oracle's.
 function compare (c: CaseContext, s: SuiteContext, id: string): void {
   const oracle = c.readJson(`${DIR}/${id}/oracle.json`) as Oracle
   const r = imported(c, s, id)
   const problems = againstOracle(oracle, r, Object.hasOwn(NO_VALUES, id))
   if (r.ok && oracle.refused === undefined) {
-    const expected = `${DIR}/${id}/expected.json`
-    if (fs.existsSync(path.join(s.root, expected)) && keyed(c.readJson(expected) as JsonObject, true) !== keyed(r.simpledraw, true)) problems.push('the file differs from expected.json')
+    if (keyed(c.readJson(`${DIR}/${id}/expected.json`) as JsonObject, true) !== keyed(r.simpledraw, true)) problems.push('the file differs from expected.json')
     if (r.notes.problems.length > 0 || r.reportText.includes('The converter found a problem')) problems.push(`OFP's checks still find ${show(r.notes.problems)}`)
     const load = loadCheckProblems(r.simpledraw)
     if (load.length > 0) problems.push(`SimpleDraw would not load it: ${load.join('; ')}`)
-  }
-  const frozen = `${DIR}/${id}/expected.loss-report.txt`
-  if (fs.existsSync(path.join(s.root, frozen))) {
-    const text = c.readText(frozen)
+    const text = c.readText(`${DIR}/${id}/expected.loss-report.txt`)
     if (oracle.report !== undefined && text !== oracle.report) problems.push('expected.loss-report.txt does not agree with the oracle\'s report')
     if (reportBody(r.reportText) !== text) problems.push('the report differs from expected.loss-report.txt')
   }

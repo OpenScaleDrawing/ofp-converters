@@ -1,4 +1,4 @@
-// npm test (and npm run test:slow): run every registered check in scope.
+// npm test (and npm run test:slow): run every registered check, or every slow one.
 // Exit 0 pass, 1 fail, 2 did not run.
 //
 // Each line is printed as soon as it is known. Three things keep a run that went
@@ -7,7 +7,7 @@
 //   timer) is a FAIL line of its own, `harness/unhandled`. Before the summary the
 //   runner yields to let pending callbacks run, so such errors are counted in it.
 //   One that surfaces after the summary is still printed and sets a non-zero exit,
-//   and the summary is then no longer the last line, which the gate refuses.
+//   and the summary is then no longer the last line.
 // - If the process exits before the runner has printed its own summary (a case
 //   called process.exit, or the event loop emptied while a case was still waiting),
 //   the exit hook reports the run as did not run.
@@ -79,8 +79,7 @@ process.on('exit', code => {
       passed: counts.pass,
       failed: counts.fail,
       didnotrun: counts.didnotrun + 1,
-      awaiting: counts.awaiting,
-      pending: 0
+      awaiting: counts.awaiting
     }))
   } catch {}
   process.exitCode = counts.fail > 0 ? 1 : 2
@@ -109,7 +108,7 @@ try {
   }
 } catch (e) {
   out(`DIDNOTRUN harness/runner: ${(e as Error).stack ?? String(e)}`)
-  out('ran=0 passed=0 failed=0 didnotrun=1 awaiting=0 pending=0')
+  out('ran=0 passed=0 failed=0 didnotrun=1 awaiting=0')
   summaryWritten = true
   exitCode = 2
 }

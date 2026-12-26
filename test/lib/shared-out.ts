@@ -1,6 +1,5 @@
-// A suite's cases shared among a few processes. The self-tests of the gate each build
-// git repositories of their own and share nothing, so they need not wait for each
-// other. The cases keep their ids, and each still runs once, reports by itself and
+// A suite's cases shared among a few processes. The command line's tests each start
+// processes of their own and share nothing, so they need not wait for each other. The cases keep their ids, and each still runs once, reports by itself and
 // counts by itself; only where it runs differs.
 //
 // A suite wraps its cases: `sharedOut(import.meta.url, cases)`. The first one the
@@ -12,10 +11,10 @@ import { fork, type ChildProcess } from 'node:child_process'
 import os from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { Awaiting, CheckFailed, DidNotRun, type Case, type Outcome } from './case.ts'
-import { loadBuildStep, loadRegistry } from './registry.ts'
+import { loadRegistry } from './registry.ts'
 
-// The gate runs the two suites side by side, and each case starts git after git, so
-// both together keep to the machine's processors.
+// `npm test` and `npm run test:slow` may run side by side, so both together keep to the
+// machine's processors.
 export const PROCESSES = Math.max(1, Math.min(4, Math.floor(os.availableParallelism() / 2) - 1))
 
 export interface Done { id: string, outcome: Outcome, reason: string, items: number | undefined, inputs?: string[] }
@@ -27,10 +26,9 @@ export function sharedOut (suite: string, cases: Case[], processes = PROCESSES):
   if (process.env[IN_SHARE] !== undefined || processes < 2) return cases
   let results: Map<string, Promise<Done>> | undefined
   const start = (root: string): Map<string, Promise<Done>> => {
-    // Only what the runner will ask for: a case of a later step is not run.
+    // Only what the runner will ask for.
     const registry = loadRegistry(root)
-    const step = loadBuildStep(root)
-    const wanted = cases.filter(c => Object.hasOwn(registry, c.id) && registry[c.id].from <= step)
+    const wanted = cases.filter(c => Object.hasOwn(registry, c.id))
     const settle = new Map<string, (d: Done) => void>()
     const out = new Map(wanted.map(c => [c.id, new Promise<Done>(resolve => settle.set(c.id, resolve))]))
     // In the order the runner asks for them, so that none waits long for its turn.

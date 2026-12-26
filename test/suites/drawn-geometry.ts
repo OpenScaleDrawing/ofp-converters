@@ -1,7 +1,7 @@
 // The drawn-geometry oracle for texts. A residue entry declared "same encoding"
 // claims that the OFP label draws the same thing as the SimpleDraw text, in
 // another form. For every such entry on a text, in every sample and forward
-// fixture whose round trip is in scope, the text is drawn twice: from the
+// fixture whose round trip is registered, the text is drawn twice: from the
 // SimpleDraw file by SimpleDraw's rules (test/oracles/drawn-sd.ts) and from the
 // OFP output by OFP's (test/oracles/drawn-ofp.ts). The two drawings must agree.
 //
@@ -10,7 +10,7 @@
 // all fall on unattached texts.
 //
 // The same for outlines: every shape of every sample and forward fixture whose round
-// trip is in scope is drawn twice, by two functions written apart
+// trip is registered is drawn twice, by two functions written apart
 // (test/oracles/drawn-sd-outline.ts, drawn-ofp-outline.ts), and compared. How many of a
 // sample's elements OFP holds in another form, and so must be compared, is stated in
 // outlines.json, never counted by the run alone.
@@ -78,7 +78,7 @@ function sameEncoding (): Case {
     async run (c: CaseContext) {
       const drawSd = await loadDrawSd()
       const planned = plan(c.root, path.join(c.root, 'out'))
-      check(planned.length > 0, 'no sample or forward round trip is in scope')
+      check(planned.length > 0, 'no sample or forward round trip is registered')
       const oracle = c.readJson('test/expected/drawn-geometry/texts.json') as { sameEncoding?: unknown }
       if (typeof oracle.sameEncoding !== 'number') throw new DidNotRun('test/expected/drawn-geometry/texts.json states no sameEncoding count')
 

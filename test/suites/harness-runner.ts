@@ -8,7 +8,7 @@ import { sha256 } from '../lib/manifest.ts'
 import { runChecks } from '../lib/runner.ts'
 import { caseImports, expectOutcome, lineOf, makeRoot, remove, repoModule, suiteSource, REPO, type RootSpec } from '../lib/synthetic.ts'
 
-const OK = { from: 1 }
+const OK = {}
 
 async function withRoot (label: string, spec: RootSpec, body: (root: string) => Promise<void>): Promise<void> {
   const root = makeRoot(label, spec)
@@ -45,7 +45,7 @@ function npmTestCase (name: string, body: string, assert: (r: { status: number |
   }
 }
 
-const SUMMARY = /^ran=\d+ passed=\d+ failed=\d+ didnotrun=\d+ awaiting=\d+ pending=\d+$/
+const SUMMARY = /^ran=\d+ passed=\d+ failed=\d+ didnotrun=\d+ awaiting=\d+$/
 const SUMMARIES = new RegExp(SUMMARY.source, 'gm')
 
 // A suite whose cases are shared among two processes: each result is the case's own,
@@ -66,7 +66,7 @@ const sharedCase: Case = {
     }
     const cases = Object.entries(bodies).map(([id, body]) => `{ id: ${JSON.stringify(id)}, async run (c) { ${body} } }`).join(',\n')
     const suite = (n: number): string => `${caseImports()}import { sharedOut } from ${JSON.stringify(repoModule('test/lib/shared-out.ts'))}\nexport default () => sharedOut(import.meta.url, [${cases}], ${n})\n`
-    const scope = Object.fromEntries(Object.keys(bodies).map(id => [id, id === 'a/short' ? { from: 1, min: 2 } : id === 'a/counts' ? { from: 1, min: 3 } : OK]))
+    const scope = Object.fromEntries(Object.keys(bodies).map(id => [id, id === 'a/short' ? { min: 2 } : id === 'a/counts' ? { min: 3 } : OK]))
     return withRoot('shared-out', { scope, suites: { 's.ts': suite(3) } }, async root => {
       const r = await runChecks({ root, slow: false })
       const want: Record<string, string> = { 'a/counts': 'pass', 'a/ends': 'didnotrun', 'a/fails': 'fail', 'a/late': 'pass', 'a/reads': 'didnotrun', 'a/short': 'didnotrun', 'a/throws': 'didnotrun', 'a/unawaited': 'didnotrun', 'a/where': 'pass' }
@@ -90,10 +90,9 @@ export default function suite (): Case[] {
       expectOutcome(r, 'a/one', 'didnotrun', 2)
     }),
     runnerCase('suite-load-failure', {
-      scope: { 'a/ok': OK, 'b/later': { from: 5 } },
-      suites: { 'good.ts': okSuite, 'bad.ts': 'throw new Error("cannot load")\nexport default function () { return [{ id: "b/later", run () {} }] }\n' }
+      scope: { 'a/ok': OK },
+      suites: { 'good.ts': okSuite, 'bad.ts': 'throw new Error("cannot load")\nexport default function () { return [] }\n' }
     }, r => {
-      check(r.summary.pending === 1, `b/later should be pending; ${r.output}`)
       expectOutcome(r, 'suite:bad.ts', 'didnotrun', 2)
     }),
     runnerCase('no-entry', { scope: { 'a/ok': OK }, suites: { 's.ts': suiteSource({ 'a/ok': '', 'a/extra': '' }) } }, r => {
@@ -108,14 +107,14 @@ export default function suite (): Case[] {
     runnerCase('output-not-json', { scope: { 'a/one': OK }, suites: { 's.ts': suiteSource({ 'a/one': 'c.parseJson("<not json>", "the output")' }) } }, r => {
       expectOutcome(r, 'a/one', 'didnotrun', 2)
     }),
-    runnerCase('fewer-than-min', { scope: { 'a/one': { from: 1, min: 3 } }, suites: { 's.ts': suiteSource({ 'a/one': 'c.count(2)' }) } }, r => {
+    runnerCase('fewer-than-min', { scope: { 'a/one': { min: 3 } }, suites: { 's.ts': suiteSource({ 'a/one': 'c.count(2)' }) } }, r => {
       expectOutcome(r, 'a/one', 'didnotrun', 2)
     }),
-    runnerCase('min-without-count', { scope: { 'a/one': { from: 1, min: 1 } }, suites: { 's.ts': suiteSource({ 'a/one': '' }) } }, r => {
+    runnerCase('min-without-count', { scope: { 'a/one': { min: 1 } }, suites: { 's.ts': suiteSource({ 'a/one': '' }) } }, r => {
       expectOutcome(r, 'a/one', 'didnotrun', 2)
     }),
-    runnerCase('nothing-ran', { scope: { 'a/later': { from: 5 } }, suites: { 's.ts': suiteSource({ 'a/later': '' }) } }, r => {
-      check(r.summary.ran === 0 && r.summary.pending === 1, r.output)
+    runnerCase('nothing-ran', { scope: { 'a/slow': { suite: 'slow' } }, suites: { 's.ts': suiteSource({ 'a/slow': '' }) } }, r => {
+      check(r.summary.ran === 0, r.output)
       check(r.exitCode === 2, `a run in which nothing ran must exit 2, got ${r.exitCode}`)
     }),
     {
@@ -126,13 +125,13 @@ export default function suite (): Case[] {
           await withRoot(`exit-${label}`, { scope: { 'a/one': OK }, suites: { 's.ts': suiteSource({ 'a/one': body }, caseImports()) } }, async root => {
             const r = spawnSync(process.execPath, [path.join(REPO, 'test/run.ts'), '--root', root], { encoding: 'utf8' })
             check(r.status === code, `${label}: npm test exited ${r.status}, expected ${code}\n${r.stdout}${r.stderr}`)
-            check(/^ran=\d+ passed=\d+ failed=\d+ didnotrun=\d+ awaiting=\d+ pending=\d+$/m.test(r.stdout), `${label}: no summary line`)
+            check(/^ran=\d+ passed=\d+ failed=\d+ didnotrun=\d+ awaiting=\d+$/m.test(r.stdout), `${label}: no summary line`)
           })
         }
       }
     },
     runnerCase('awaiting-does-not-fail', {
-      scope: { 'a/ok': OK, 'a/needs': { from: 1, needs: ['in-1'] } },
+      scope: { 'a/ok': OK, 'a/needs': { needs: ['in-1'] } },
       inputs: { 'in-1': { path: 'test/fixtures/llm/in-1.json', source: 'x', imageSha256: '0' } },
       suites: { 's.ts': suiteSource({ 'a/ok': '', 'a/needs': '' }) }
     }, r => {
@@ -142,7 +141,7 @@ export default function suite (): Case[] {
     {
       id: 'harness/runner/slow-split',
       run: () => withRoot('slow-split', {
-        scope: { 'a/ok': OK, 'a/slow': { from: 1, suite: 'slow' } },
+        scope: { 'a/ok': OK, 'a/slow': { suite: 'slow' } },
         suites: { 's.ts': suiteSource({ 'a/ok': '', 'a/slow': '' }) }
       }, async root => {
         const fast = await runChecks({ root, slow: false })
@@ -152,10 +151,10 @@ export default function suite (): Case[] {
       })
     },
     runnerCase('slow-none-in-scope', {
-      scope: { 'a/ok': OK, 'a/slow': { from: 5, suite: 'slow' } },
-      suites: { 's.ts': suiteSource({ 'a/ok': '', 'a/slow': '' }) }
+      scope: { 'a/ok': OK },
+      suites: { 's.ts': okSuite }
     }, r => {
-      check(r.exitCode === 0 && r.summary.ran === 0, `test:slow with no slow entry in scope must exit 0 with ran=0: ${r.output}`)
+      check(r.exitCode === 0 && r.summary.ran === 0, `test:slow with no slow entry registered must exit 0 with ran=0: ${r.output}`)
     }, true),
     runnerCase('awaiting-names-no-input', {
       scope: { 'a/ok': OK, 'a/one': OK },
@@ -195,7 +194,7 @@ export default function suite (): Case[] {
       check(SUMMARY.test(lines[lines.length - 1]), `the last line must be a summary line\n${r.stdout}`)
     }),
     npmTestCase('forged-summary-then-exit',
-      '(await import("node:fs")).writeSync(1, "PASS a/two\\nran=2 passed=2 failed=0 didnotrun=0 awaiting=0 pending=0\\n"); process.exit(0)',
+      '(await import("node:fs")).writeSync(1, "PASS a/two\\nran=2 passed=2 failed=0 didnotrun=0 awaiting=0\\n"); process.exit(0)',
       r => {
         check(r.status === 2, `exit ${r.status}\n${r.stdout}`)
         check((r.stdout.match(SUMMARIES) ?? []).length === 2, `the runner must add its own summary after the forged one\n${r.stdout}`)
