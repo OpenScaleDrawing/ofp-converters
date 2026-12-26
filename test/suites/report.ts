@@ -25,7 +25,6 @@ import { IMPORT_KINDS } from '../../src/simpledraw/report/kinds-import.ts'
 import { firstDifference } from '../../src/util/diff.ts'
 import { canonicalJson } from '../../src/util/jcs.ts'
 import { clone, isJsonObject, jsonEqual, type Json, type JsonObject } from '../../src/util/json.ts'
-import { getAt } from '../../src/util/pointer.ts'
 
 const show = (v: unknown): string => JSON.stringify(v)
 const FORWARD = 'test/fixtures/simpledraw/forward'

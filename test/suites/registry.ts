@@ -36,8 +36,7 @@ export default function suite (s: SuiteContext): Case[] {
 
   add('registry/entries/shape', c => {
     const r = reg()
-    const inputs = loadRequiredInputs(s.root)
-    const problems = Object.entries(r).flatMap(([k, e]) => entryProblems(k, e, inputs))
+    const problems = Object.entries(r).flatMap(([k, e]) => entryProblems(k, e))
     c.count(Object.keys(r).length)
     if (problems.length) fail(problems.slice(0, 20).join('; '))
   })
@@ -79,7 +78,6 @@ export default function suite (s: SuiteContext): Case[] {
     const e = reg()['llm/files']
     check(e, 'llm/files is not registered')
     check(e.min === designated.length, `llm/files min is ${e.min}, the designated count is ${designated.length}`)
-    check(isDeepStrictEqual([...(e.needs ?? [])].sort(), designated), `llm/files needs ${JSON.stringify(e.needs)}`)
     c.count(designated.length)
   })
 

@@ -34,7 +34,7 @@ const { values } = parseArgs({
 const root = path.resolve(values.root ?? path.join(path.dirname(fileURLToPath(import.meta.url)), '..'))
 const caseTimeoutMs = values['case-timeout-ms'] === undefined ? undefined : Number(values['case-timeout-ms'])
 
-const counts = { pass: 0, fail: 0, didnotrun: 0, awaiting: 0 }
+const counts = { pass: 0, fail: 0, didnotrun: 0 }
 let summaryWritten = false
 let currentCase: string | undefined
 const unhandled: CheckLine[] = []
@@ -50,8 +50,7 @@ function emit (line: string): void {
     const label = m[1]
     if (label === 'PASS') counts.pass++
     else if (label === 'FAIL') counts.fail++
-    else if (label === 'DIDNOTRUN') counts.didnotrun++
-    else counts.awaiting++
+    else counts.didnotrun++
   }
   out(line)
 }
@@ -78,8 +77,7 @@ process.on('exit', code => {
       ran: counts.pass + counts.fail,
       passed: counts.pass,
       failed: counts.fail,
-      didnotrun: counts.didnotrun + 1,
-      awaiting: counts.awaiting
+      didnotrun: counts.didnotrun + 1
     }))
   } catch {}
   process.exitCode = counts.fail > 0 ? 1 : 2
@@ -108,7 +106,7 @@ try {
   }
 } catch (e) {
   out(`DIDNOTRUN harness/runner: ${(e as Error).stack ?? String(e)}`)
-  out('ran=0 passed=0 failed=0 didnotrun=1 awaiting=0')
+  out('ran=0 passed=0 failed=0 didnotrun=1')
   summaryWritten = true
   exitCode = 2
 }

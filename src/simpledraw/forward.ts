@@ -2,7 +2,7 @@
 // element, with its provenance (the SimpleDraw elements it absorbs, and the names its
 // residue's `ids` give back); the SimpleDraw elements with no core form, kept whole for the
 // file residue; and the elements each kind of the loss report counts. Joins are worked out
-// over the whole file, every line counting, whichever lines are converted.
+// over the whole file, every line counting, those kept whole too.
 
 import { isJsonObject, type Json, type JsonObject } from '../util/json.ts'
 import { ELEMENT_ARRAYS, KNOT_REPAIR, type LoadView } from './load.ts'

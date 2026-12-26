@@ -23,15 +23,12 @@ function runnerCase (name: string, spec: RootSpec, assert: (r: Awaited<ReturnTyp
 }
 
 const manifestSuite = (root: string) => `import { checkManifest } from ${JSON.stringify(repoModule('test/lib/manifest.ts'))}
-import { loadRequiredInputs } from ${JSON.stringify(repoModule('test/lib/registry.ts'))}
 export default function suite (s) {
-  return [{ id: 'manifest/${root}', run (c) { c.count(checkManifest(s.root, '${root}', loadRequiredInputs(s.root))) } }]
+  return [{ id: 'manifest/${root}', run (c) { c.count(checkManifest(s.root, '${root}')) } }]
 }
 `
 
 const okSuite = suiteSource({ 'a/ok': '' })
-
-const IN_1 = { 'in-1': { path: 'test/fixtures/llm/in-1.json', source: 'x', imageSha256: '0' } }
 
 // Runs npm test as a child process on a throwaway root, for behaviour that only
 // shows at the process level: what is printed, and the exit code.
@@ -45,7 +42,7 @@ function npmTestCase (name: string, body: string, assert: (r: { status: number |
   }
 }
 
-const SUMMARY = /^ran=\d+ passed=\d+ failed=\d+ didnotrun=\d+ awaiting=\d+$/
+const SUMMARY = /^ran=\d+ passed=\d+ failed=\d+ didnotrun=\d+$/
 const SUMMARIES = new RegExp(SUMMARY.source, 'gm')
 
 // A suite whose cases are shared among two processes: each result is the case's own,
@@ -125,19 +122,11 @@ export default function suite (): Case[] {
           await withRoot(`exit-${label}`, { scope: { 'a/one': OK }, suites: { 's.ts': suiteSource({ 'a/one': body }, caseImports()) } }, async root => {
             const r = spawnSync(process.execPath, [path.join(REPO, 'test/run.ts'), '--root', root], { encoding: 'utf8' })
             check(r.status === code, `${label}: npm test exited ${r.status}, expected ${code}\n${r.stdout}${r.stderr}`)
-            check(/^ran=\d+ passed=\d+ failed=\d+ didnotrun=\d+ awaiting=\d+$/m.test(r.stdout), `${label}: no summary line`)
+            check(/^ran=\d+ passed=\d+ failed=\d+ didnotrun=\d+$/m.test(r.stdout), `${label}: no summary line`)
           })
         }
       }
     },
-    runnerCase('awaiting-does-not-fail', {
-      scope: { 'a/ok': OK, 'a/needs': { needs: ['in-1'] } },
-      inputs: { 'in-1': { path: 'test/fixtures/llm/in-1.json', source: 'x', imageSha256: '0' } },
-      suites: { 's.ts': suiteSource({ 'a/ok': '', 'a/needs': '' }) }
-    }, r => {
-      expectOutcome(r, 'a/needs', 'awaiting', 0)
-      check(r.summary.awaiting === 1 && r.summary.passed === 1, r.output)
-    }),
     {
       id: 'harness/runner/slow-split',
       run: () => withRoot('slow-split', {
@@ -156,26 +145,6 @@ export default function suite (): Case[] {
     }, r => {
       check(r.exitCode === 0 && r.summary.ran === 0, `test:slow with no slow entry registered must exit 0 with ran=0: ${r.output}`)
     }, true),
-    runnerCase('awaiting-names-no-input', {
-      scope: { 'a/ok': OK, 'a/one': OK },
-      suites: { 's.ts': suiteSource({ 'a/ok': '', 'a/one': 'throw new Awaiting("pretend an outside input is missing", [])' }, caseImports()) }
-    }, r => {
-      expectOutcome(r, 'a/one', 'fail', 1)
-    }),
-    runnerCase('awaiting-not-an-input', {
-      scope: { 'a/ok': OK, 'a/one': OK },
-      suites: { 's.ts': suiteSource({ 'a/ok': '', 'a/one': 'throw new Awaiting("a build fixture is missing", ["test/fixtures/made-by-the-build.json"])' }, caseImports()) }
-    }, r => {
-      expectOutcome(r, 'a/one', 'fail', 1)
-    }),
-    runnerCase('awaiting-input-present', {
-      scope: { 'a/ok': OK, 'a/one': OK },
-      inputs: IN_1,
-      files: { 'test/fixtures/llm/in-1.json': '{}' },
-      suites: { 's.ts': suiteSource({ 'a/ok': '', 'a/one': 'throw new Awaiting("waiting for in-1", ["in-1"])' }, caseImports()) }
-    }, r => {
-      expectOutcome(r, 'a/one', 'fail', 1)
-    }),
     {
       id: 'harness/runner/case-timeout',
       run: () => withRoot('case-timeout', {
@@ -194,7 +163,7 @@ export default function suite (): Case[] {
       check(SUMMARY.test(lines[lines.length - 1]), `the last line must be a summary line\n${r.stdout}`)
     }),
     npmTestCase('forged-summary-then-exit',
-      '(await import("node:fs")).writeSync(1, "PASS a/two\\nran=2 passed=2 failed=0 didnotrun=0 awaiting=0\\n"); process.exit(0)',
+      '(await import("node:fs")).writeSync(1, "PASS a/two\\nran=2 passed=2 failed=0 didnotrun=0\\n"); process.exit(0)',
       r => {
         check(r.status === 2, `exit ${r.status}\n${r.stdout}`)
         check((r.stdout.match(SUMMARIES) ?? []).length === 2, `the runner must add its own summary after the forged one\n${r.stdout}`)
@@ -236,14 +205,6 @@ export default function suite (): Case[] {
       files: { 'test/fixtures/stage2/a.json': '{}' }
     }, r => {
       expectOutcome(r, 'manifest/stage2', 'didnotrun', 2)
-    }),
-    runnerCase('manifest-input-awaiting', {
-      scope: { 'a/ok': OK, 'manifest/llm': OK },
-      inputs: { 'llm-x': { path: 'test/fixtures/llm/llm-x.ofp.json', source: 'x', imageSha256: '0' } },
-      suites: { 's.ts': okSuite, 'm.ts': manifestSuite('llm') },
-      files: { 'test/fixtures/llm/corpus.json': '{}', 'test/fixtures/llm/manifest.json': { 'corpus.json': sha256('{}') } }
-    }, r => {
-      expectOutcome(r, 'manifest/llm', 'awaiting', 0)
     })
   ]
 }

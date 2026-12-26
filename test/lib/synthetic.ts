@@ -9,7 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { check } from './case.ts'
 import type { RunResult } from './runner.ts'
 import type { Outcome } from './case.ts'
-import type { Registry, RequiredInputs } from './registry.ts'
+import type { Registry } from './registry.ts'
 
 export const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 
@@ -18,7 +18,7 @@ export function repoModule (rel: string): string {
   return pathToFileURL(path.join(REPO, rel)).href
 }
 
-export function tempRoot (label: string): string {
+function tempRoot (label: string): string {
   return fs.mkdtempSync(path.join(os.tmpdir(), `ofpc-${label}-`))
 }
 
@@ -35,7 +35,6 @@ export function write (root: string, rel: string, content: string | Buffer | obj
 
 export interface RootSpec {
   scope: Registry
-  inputs?: RequiredInputs
   suites?: Record<string, string>
   files?: Record<string, string | object>
 }
@@ -44,7 +43,6 @@ export function makeRoot (label: string, spec: RootSpec): string {
   const root = tempRoot(label)
   write(root, 'package.json', { type: 'module', private: true })
   write(root, 'test/scope.json', spec.scope)
-  write(root, 'test/required-inputs.json', spec.inputs ?? {})
   fs.mkdirSync(path.join(root, 'test/suites'), { recursive: true })
   for (const [name, code] of Object.entries(spec.suites ?? {})) write(root, `test/suites/${name}`, code)
   for (const [rel, content] of Object.entries(spec.files ?? {})) write(root, rel, content)
@@ -59,7 +57,7 @@ export function suiteSource (cases: Record<string, string>, imports = ''): strin
 }
 
 export function caseImports (): string {
-  return `import { fail, check, DidNotRun, Awaiting } from ${JSON.stringify(repoModule('test/lib/case.ts'))}\n`
+  return `import { fail, check, DidNotRun } from ${JSON.stringify(repoModule('test/lib/case.ts'))}\n`
 }
 
 export function lineOf (r: RunResult, id: string): { outcome: Outcome, reason?: string } | undefined {

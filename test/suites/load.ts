@@ -9,7 +9,7 @@ import { exporting, samplePaths } from '../lib/convert.ts'
 import { lineTracks } from '../../src/simpledraw/kinds.ts'
 import { showsLength } from '../../src/simpledraw/sections/dimensions.ts'
 import { LoadRefusedError, loadSimpleDraw, loadView, type LoadView } from '../../src/simpledraw/load.ts'
-import { clone, isJsonObject, jsonEqual, type Json, type JsonObject } from '../../src/util/json.ts'
+import { clone, jsonEqual, type Json, type JsonObject } from '../../src/util/json.ts'
 import { firstDifference } from '../../src/util/diff.ts'
 
 const show = (v: unknown): string => JSON.stringify(v)

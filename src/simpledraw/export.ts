@@ -260,7 +260,7 @@ function alwaysMarked (c: Forward['converted'][number]): boolean {
 // says, which carry a fingerprint alone. Returns the core with each residue in place, the
 // residue entries for the report, the elements rebuilt, and those openings that could not be
 // marked (`unmarked`). Throws ValueRefusedError for a value too large to write or to round.
-export function residues (fw: Forward, header: JsonObject, target: JsonObject, view: JsonObject, stairPattern?: number): { lists: Record<string, JsonObject[]>, entries: EntryFacts[], rebuilt: ById, unmarked: string[] } {
+function residues (fw: Forward, header: JsonObject, target: JsonObject, view: JsonObject, stairPattern?: number): { lists: Record<string, JsonObject[]>, entries: EntryFacts[], rebuilt: ById, unmarked: string[] } {
   const originals = byId(target)
   refuseUnworkable(fw.converted)
   const lists: Record<string, JsonObject[]> = {}

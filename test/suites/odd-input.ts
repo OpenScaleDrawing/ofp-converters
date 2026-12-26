@@ -6,7 +6,6 @@
 import crypto from 'node:crypto'
 import { check, fail, type Case } from '../lib/case.ts'
 import { exporting, importing } from '../lib/convert.ts'
-import { residue as residueOf } from '../lib/residues.ts'
 import { importOfp } from '../../src/simpledraw/import/index.ts'
 import { ConversionRefused, simpledraw } from '../../src/index.ts'
 import { isJsonObject, type JsonObject } from '../../src/util/json.ts'

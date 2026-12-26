@@ -3,12 +3,6 @@
 Why the code is the way it is, by concept. Each section is kept to what a
 maintainer needs before changing the thing it describes.
 
-## Words used in the code
-
-- **Stage 2 outputs** (`test/fixtures/stage2/`): OFP files written by an LLM from
-  the sample drawings before this converter existed. They are a second opinion
-  with known errors, compared with the converter's output in both directions.
-
 ## The test runner
 
 `npm test` runs every check registered in `test/scope.json` that is not slow;
@@ -16,22 +10,19 @@ maintainer needs before changing the thing it describes.
 a function returning its cases, and the runner matches the cases to the registry by
 id.
 
-Every check has one of four outcomes:
+Every check has one of three outcomes:
 
 | Outcome | When |
 |---|---|
 | pass | it ran and held |
-| fail | it ran and did not hold; a suite provides a case with no registry entry; a case id is provided twice; a manifest hash differs; a case reported awaiting for anything but an absent external input |
+| fail | it ran and did not hold; a suite provides a case with no registry entry; a case id is provided twice; a manifest hash differs |
 | did not run | registered but not run: no suite provides it, it threw, it read a missing fixture, its output was not JSON, it covered fewer items than its `min`, it did not finish within its time limit; a suite file that failed to load; the process exited before the runner printed its summary |
-| awaiting input | a `needs` input from outside the build is absent, or a case names external inputs (from `test/required-inputs.json`) that are absent, which the runner verifies |
 
 The rule behind the table: a check that did not run is never counted as passed,
 and a run in which nothing ran is itself a failure to run. Only `test:slow` with
 no slow check registered may exit 0 having run nothing. A case fails by throwing
-`CheckFailed` (or a `node:assert` error); any other exception means it did not run, so a crash cannot pass as a
-finding. Awaiting does not affect the exit code, so the runner accepts it only for
-an input from outside the build that really is absent; a missing fixture the build
-writes is did not run.
+`CheckFailed` (or a `node:assert` error); any other exception means it did not
+run, so a crash cannot pass as a finding.
 
 Lines are printed as each outcome is known, and the summary line comes last. If
 the process exits before the runner prints its summary (a case called
@@ -47,8 +38,7 @@ slow checks), after which it did not run.
 
 Known limits, each needing deliberate code that would show in review: a case can
 still end the process without the exit hook running (`process.reallyExit`, or
-removing the hook first); a case can claim awaiting for any absent external input,
-not only its own; and the time limit cannot interrupt a case that never yields
+removing the hook first); and the time limit cannot interrupt a case that never yields
 (a synchronous loop), which only CI's job limit stops.
 
 Suites whose cases each start many processes of their own, and share nothing, have
@@ -62,10 +52,9 @@ code. A rule with no self-test that makes it fail is not trusted.
 
 ## The check registry
 
-`test/scope.json` holds one entry per check, one to a line: `{ needs?, min?, suite? }`.
+`test/scope.json` holds one entry per check, one to a line: `{ min?, suite? }`.
 It is what makes a check that vanishes count as did not run: a check no suite provides
-any more is still registered. `needs` names external inputs from
-`test/required-inputs.json`, `min` is the fewest items the check must cover, and
+any more is still registered. `min` is the fewest items the check must cover, and
 `suite` is `"slow"` for one `npm run test:slow` runs.
 
 The sample-level entries (each sample's whole-file checks, the per-kind sweep, and
@@ -157,9 +146,8 @@ Two checks do not depend on anyone having thought of a case:
 
 Each fixture root (`test/fixtures/<root>/`) has a `manifest.json` holding the
 SHA-256 of every file under it. A changed file fails its manifest check; a file
-added or removed without updating the manifest did not run. An external input that
-has not arrived yet (an LLM-written file) makes its root's check awaiting rather than
-a mismatch. `tools/manifest.ts <root>` rewrites a manifest.
+added or removed without updating the manifest did not run.
+`tools/manifest.ts <root>` rewrites a manifest.
 
 The stage 2 outputs, and the one import fixture copied from them, had their
 `metadata.generator.tool` value normalised to `"llm-stage2"` when they were copied
@@ -1623,7 +1611,8 @@ be converted or kept whole, once, and every residue entry to be declared.
 
 ## Stage 2 comparison
 
-Stage 2's OFP files were written by an LLM from the samples, without this converter.
+Stage 2's OFP files (`test/fixtures/stage2/`) were written by an LLM from the samples,
+before this converter existed: a second opinion with known errors.
 `tools/compare-stage2.ts` lists every element-level difference between the converter's
 output and stage 2's (elements matched by id, then by list and position within 0.05 m;
 numbers within 0.0001 m and 0.001°), and `test/expected/stage2-differences.json`

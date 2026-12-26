@@ -114,7 +114,7 @@ export function regenerate (root: string, current: Registry): Registry {
 }
 
 // One check per line, so that a change to one shows as one line.
-export function formatRegistry (r: Registry): string {
+function formatRegistry (r: Registry): string {
   return `{\n${Object.entries(r).map(([id, e]) => `  ${JSON.stringify(id)}: ${JSON.stringify(e)}`).join(',\n')}\n}\n`
 }
 

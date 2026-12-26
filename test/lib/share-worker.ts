@@ -16,7 +16,7 @@ const mod = await import(suite) as { default: (s: { root: string }) => Case[] | 
 const cases = new Map((await mod.default({ root })).map(c => [c.id, c]))
 process.on('message', async (m: { id: string }) => {
   const ctx = makeCaseContext(root)
-  let r: Pick<Done, 'outcome' | 'reason' | 'inputs'> = { outcome: 'pass', reason: '' }
+  let r: Pick<Done, 'outcome' | 'reason'> = { outcome: 'pass', reason: '' }
   try {
     const c = cases.get(m.id)
     if (c === undefined) throw new DidNotRun('the suite, loaded again, does not have this case')

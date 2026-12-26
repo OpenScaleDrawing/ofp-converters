@@ -10,14 +10,14 @@
 import { fork, type ChildProcess } from 'node:child_process'
 import os from 'node:os'
 import { fileURLToPath } from 'node:url'
-import { Awaiting, CheckFailed, DidNotRun, type Case, type Outcome } from './case.ts'
+import { CheckFailed, DidNotRun, type Case, type Outcome } from './case.ts'
 import { loadRegistry } from './registry.ts'
 
 // `npm test` and `npm run test:slow` may run side by side, so both together keep to the
 // machine's processors.
 export const PROCESSES = Math.max(1, Math.min(4, Math.floor(os.availableParallelism() / 2) - 1))
 
-export interface Done { id: string, outcome: Outcome, reason: string, items: number | undefined, inputs?: string[] }
+export interface Done { id: string, outcome: Outcome, reason: string, items: number | undefined }
 
 // Set in the processes this starts, where a suite's cases are the cases themselves.
 export const IN_SHARE = 'OFPC_CASE_SHARE'
@@ -73,7 +73,6 @@ export function sharedOut (suite: string, cases: Case[], processes = PROCESSES):
       if (shared === undefined) return await c.run(ctx)
       const r = await shared
       if (r.outcome === 'fail') throw new CheckFailed(r.reason)
-      if (r.outcome === 'awaiting') throw new Awaiting(r.reason, r.inputs ?? [])
       if (r.outcome !== 'pass') throw new DidNotRun(r.reason)
       if (r.items !== undefined) ctx.count(r.items)
     }

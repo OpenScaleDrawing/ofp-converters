@@ -163,14 +163,14 @@ npm run test:slow     # the slow checks
 npm run gen:types     # regenerate src/ofp/schema-types.ts from the pinned OFP schema
 npm run write-outputs # the OFP output of every sample and forward fixture, to out/
 npm run preview -- <sample.json> --out <dir>   # the OFP output drawn over the sample's PNG
-npm run freeze        # which import fixtures agree with their oracle; --write freezes them
+npm run freeze -- <fixture id>   # whether an import fixture agrees with its oracle; --write freezes it
 node tools/fuzz.ts --way export|import [--seed <n>] [--count <n>]   # hostile inputs, each way
 node tools/fuzz.ts --write-excused   # rewrite what each import seed is frozen as losing
 node tools/validate-against.ts --ofp <dir>   # the outputs against another copy of OFP's schema
 ```
 
 `npm test` prints one line per check, then a summary:
-`ran=… passed=… failed=… didnotrun=… awaiting=…`. It exits 0 when
+`ran=… passed=… failed=… didnotrun=…`. It exits 0 when
 nothing failed or did not run and at least one check ran, 1 when a check failed,
 and 2 when a check did not run. A check that did not run is never a pass.
 
