@@ -2,12 +2,11 @@
 // output and stage 2's LLM-written one must be explained in
 // test/expected/stage2-differences.json, by a mapping rule or a stage 2 error, and
 // every explanation there must still match a difference, so the file cannot go
-// stale. Each sample's check comes into scope with the sample.
+// stale.
 
 import { check, DidNotRun, fail, type Case, type CaseContext, type SuiteContext } from '../lib/case.ts'
 import { samplePaths } from '../lib/convert.ts'
 import { exportDifferences, importDifferences, type Difference } from '../../tools/compare-stage2.ts'
-import { SAMPLE_STEPS } from '../lib/fixture-ids.ts'
 import { isJsonObject } from '../../src/util/json.ts'
 
 export const DIFFERENCES_PATH = 'test/expected/stage2-differences.json'
@@ -40,10 +39,8 @@ export default function suite (s: SuiteContext): Case[] {
   const cases: Case[] = []
   for (const [n] of samplePaths(s.root)) {
     if (n === '38') continue
-    // Stage 2's output of a core sample, stripped and imported, against the sample.
-    if (Object.hasOwn(SAMPLE_STEPS, n)) {
-      cases.push({ id: `sample/${n}/stage2-import`, run (c) { explainedAgainst(c, n, 'import', importDifferences(s.root, n)) } })
-    }
+    // Stage 2's output of the sample, stripped and imported, against the sample.
+    cases.push({ id: `sample/${n}/stage2-import`, run (c) { explainedAgainst(c, n, 'import', importDifferences(s.root, n)) } })
     cases.push({
       id: `sample/${n}/stage2-export`,
       run (c) {

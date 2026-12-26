@@ -119,10 +119,10 @@ function notch (a: Line, ae: End, b: Line, be: End): boolean {
   return (['left', 'right'] as const).some(s => a[s] > 0 && Math.abs(drawn.along[s] - mitred.along[s]) > LENGTH_EPSILON)
 }
 
-// The plain lines `include` takes, as chains, in the order of each chain's first line
+// The plain lines, as chains, in the order of each chain's first line
 // in the file. `raw` gives a line as the app loads it.
-export function lineChains (table: LineTable, raw: ReadonlyMap<string, JsonObject>, include: (l: Line) => boolean): Chains {
-  const lines = table.lines.filter(l => !l.wall && !l.formless && include(l))
+export function lineChains (table: LineTable, raw: ReadonlyMap<string, JsonObject>): Chains {
+  const lines = table.lines.filter(l => !l.wall && !l.formless)
   const taken = new Set(lines)
   const styles = new Map(lines.map(l => [l, drawnStyle(raw.get(l.id)!)]))
   const next = (l: Line, e: End): { line: Line, end: End } | undefined => {

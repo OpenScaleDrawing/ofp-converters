@@ -1,5 +1,5 @@
 // The kind classifier: which kinds an element of a SimpleDraw file, or of an OFP
-// file, belongs to. The converter, the test registry and the partial export all read
+// file, belongs to. The converter and the tests read
 // this one classifier and its lists of the kinds converted, so they cannot disagree
 // about a file's kinds.
 //
@@ -12,8 +12,7 @@ import { isJsonObject as isObj, isTruthy, type Json, type JsonObject as Obj } fr
 import { POINT_SHARING } from './constants.ts'
 
 // Every kind the converter converts, each side: every kind the classifiers below
-// return but `unknown:…`. test/kind-steps.json lists the same kinds, by the build step
-// that converted each.
+// return but `unknown:…`.
 export const SIMPLEDRAW_KINDS: ReadonlySet<string> = new Set([
   'point', 'wall', 'text', 'opening-on-zero-length-wall', 'door', 'window', 'item', 'text-attached', 'text-reference',
   'staircase', 'wall-dimension', 'line', 'line-dimension', 'opening-on-line', 'curve', 'shape', 'compass', 'scale-bar',
@@ -24,10 +23,6 @@ export const OFP_KINDS: ReadonlySet<string> = new Set([
   'dimension-free', 'separator', 'room', 'floor-opening', 'shape-polyline', 'shape-curve', 'shape-polygon',
   'shape-ellipse', 'area', 'compass', 'scale-bar', 'image'
 ])
-
-// Whether the export converts an element of these kinds: it has a kind of its own,
-// and every one is converted.
-export const convertsAll = (kinds: readonly string[]): boolean => kinds.length > 0 && kinds.every(k => SIMPLEDRAW_KINDS.has(k))
 
 // A line or line item of a type SimpleDraw does not know is kept whole and listed.
 const KEPT_WHOLE = /^unknown:(lineType|lineItem)-/

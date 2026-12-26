@@ -1,5 +1,5 @@
 // Drawing order: the stacking cases the samples hold (test/expected/stacking.json),
-// written from the mapping before this step's code; the predicate that back lines
+// written from the mapping; the predicate that back lines
 // of one colour never disagree, each way; the overlap threshold either side; and
 // the corrections for each layer. Expected values are worked out by hand from the
 // mapping, never taken from the converter.

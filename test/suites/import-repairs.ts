@@ -1,14 +1,14 @@
 // Each import fixture's repairs: what the file got wrong and the import put right,
 // each line with the elements it names, and the elements it dropped with their
-// reasons, compared with the fixture's oracle. The whole SimpleDraw file and report are compared later in the build,
-// once the import arranges the drawing. Every fixture also shows that nothing was
+// reasons, compared with the fixture's oracle. The whole SimpleDraw file and report are compared
+// in arrange.ts. Every fixture also shows that nothing was
 // left for OFP's checks to find after the repairs, and that SimpleDraw would load
 // what was written; a rejected file is refused with the oracle's reason.
 
 import fs from 'node:fs'
 import path from 'node:path'
 import { unzipSync } from 'fflate'
-import { Awaiting, DidNotRun, check, fail, type Case, type CaseContext, type SuiteContext } from '../lib/case.ts'
+import { DidNotRun, check, fail, type Case, type CaseContext, type SuiteContext } from '../lib/case.ts'
 import { IMPORT_FIXTURES } from '../lib/fixture-ids.ts'
 import { ofpPackageRoot } from '../lib/ofp-package.ts'
 import { importOfp, type ImportOptions, type ImportResult } from '../../src/simpledraw/import/index.ts'
@@ -72,7 +72,7 @@ export function importInput (input: string | Uint8Array, options: ImportOptions 
 
 // A fixture's input, as bytes: its own (a package's are the zip's), an OFP example or
 // conformance file from the pinned package, a stage 2 output stripped of the converter's extension, or an
-// LLM-written file the registry names as an outside input.
+// LLM-written file test/required-inputs.json names.
 export function fixtureInput (c: CaseContext, root: string, id: string): Uint8Array {
   const own = ownInput(root, id)
   if (own !== undefined) return new Uint8Array(c.readFixture(own))
@@ -94,7 +94,7 @@ export function fixtureInput (c: CaseContext, root: string, id: string): Uint8Ar
   if (id.startsWith('llm-')) {
     const inputs = c.readJson('test/required-inputs.json') as Record<string, { path: string }>
     const rel = inputs[id]?.path
-    if (rel === undefined || !fs.existsSync(path.join(root, rel))) throw new Awaiting(`${id}'s input is not committed`, [id])
+    if (rel === undefined) throw new DidNotRun(`test/required-inputs.json does not name ${id}`)
     return new Uint8Array(c.readFixture(rel))
   }
   fail(`${id} has no input`)
@@ -118,17 +118,15 @@ function repairedBlock (text: string): string[] {
 
 const keyOf = (d: { id: string, reason: string }): string => `${d.id}\u0000${d.reason}`
 
-// Each LLM-written file the registry names: present (or awaited), an OFP file by
-// its version string, from the corpus image the registry records, and imported.
-function llmFiles (s: SuiteContext): Case {
+// Each LLM-written file test/required-inputs.json names: present, an OFP file by
+// its version string, from the corpus image it records, and imported.
+function llmFiles (): Case {
   return {
     id: 'llm/files',
     run (c) {
       const inputs = c.readJson('test/required-inputs.json') as Record<string, { path: string, source: string, imageSha256: string }>
       const corpus = c.readJson('test/fixtures/llm/corpus.json') as { files: { slug: string, sha256: string }[] }
       const ids = IMPORT_FIXTURES['LLM-written']
-      const missing = ids.filter(id => inputs[id] === undefined || !fs.existsSync(path.join(s.root, inputs[id].path)))
-      if (missing.length > 0) throw new Awaiting(`LLM-written files not committed: ${missing.join(', ')}`, missing)
       for (const id of ids) {
         const { path: rel, source, imageSha256 } = inputs[id]
         const image = corpus.files.find(f => f.slug === source)
@@ -145,7 +143,7 @@ function llmFiles (s: SuiteContext): Case {
 
 export default function suite (s: SuiteContext): Case[] {
   const ids = Object.values(IMPORT_FIXTURES).flat()
-  return [llmFiles(s), ...ids.map((id): Case => ({
+  return [llmFiles(), ...ids.map((id): Case => ({
     id: `import/${id}/repairs`,
     run (c) {
       const oracle = c.readJson(`${DIR}/${id}/oracle.json`) as Oracle

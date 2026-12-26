@@ -76,13 +76,13 @@ export const unitsFrom = (units: Json | undefined): string | undefined => (typeo
 // The OFP top-level properties the header gives, from the file as the app loads
 // it: a name and description, the display unit, and the canvas as a view that is
 // also the default view. Its ring is written as exact halves, never rounded. North is that
-// of the drawing's compasses, of those `converts` passes.
-export function forwardHeader (view: JsonObject, converts?: (it: JsonObject) => boolean): JsonObject {
+// of the drawing's compasses.
+export function forwardHeader (view: JsonObject): JsonObject {
   const out: JsonObject = {}
   const metadata: JsonObject = {}
   if (typeof view.name === 'string') metadata.name = view.name
   if (typeof view.description === 'string' && view.description !== '') metadata.description = view.description
-  const north = northAngle(view, converts)
+  const north = northAngle(view)
   if (north !== undefined) metadata.northAngle = north
   if (Object.keys(metadata).length > 0) out.metadata = metadata
   const units = typeof view.units === 'string' && Object.hasOwn(UNITS_TO_OFP, view.units) ? UNITS_TO_OFP[view.units] : undefined

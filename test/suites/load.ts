@@ -1,15 +1,15 @@
 // Reading a SimpleDraw file as the app loads it (DESIGN-NOTES.md, "Reading a
 // SimpleDraw file"): sample 36's load view against one written by hand from the
 // format's migration table; sample 38, written by an agent, loading with nothing
-// repaired; one leading byte order mark; each migration and each silent repair on
-// a small file; and the list of converted kinds against the build's step table.
+// repaired; one leading byte order mark; and each migration and each silent repair on
+// a small file.
 
 import { check, fail, type Case, type SuiteContext } from '../lib/case.ts'
 import { exporting, samplePaths } from '../lib/convert.ts'
 import { lineTracks } from '../../src/simpledraw/kinds.ts'
 import { showsLength } from '../../src/simpledraw/sections/dimensions.ts'
 import { LoadRefusedError, loadSimpleDraw, loadView, type LoadView } from '../../src/simpledraw/load.ts'
-import { clone, isJsonObject, jsonEqual, type Json, type JsonObject } from '../../src/util/json.ts'
+import { clone, jsonEqual, type Json, type JsonObject } from '../../src/util/json.ts'
 import { firstDifference } from '../../src/util/diff.ts'
 
 const show = (v: unknown): string => JSON.stringify(v)

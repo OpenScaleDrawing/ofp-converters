@@ -6,7 +6,7 @@
 // element; `other` is the catch-all every residue entry with no declaration falls
 // to (declarations.ts). See DESIGN-NOTES.md, "The loss report".
 
-export interface ExportKind {
+interface ExportKind {
   key: string
   // The wording after the count, for one element and for several.
   one: string

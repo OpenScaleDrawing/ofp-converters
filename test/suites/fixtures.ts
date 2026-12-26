@@ -1,11 +1,11 @@
 // The copied fixtures are all there, and every element in them has a kind the
-// step table lists.
+// converter lists.
 
 import fs from 'node:fs'
 import path from 'node:path'
 import { check, fail, type Case, type SuiteContext } from '../lib/case.ts'
-import { ofpKinds, simpledrawKinds, type ClassifiedElement } from '../../src/simpledraw/kinds.ts'
-import { SAMPLES_DIR, STAGE2_DIR, loadKindSteps } from '../../tools/scope-from-kinds.ts'
+import { OFP_KINDS, SIMPLEDRAW_KINDS, ofpKinds, simpledrawKinds, type ClassifiedElement } from '../../src/simpledraw/kinds.ts'
+import { SAMPLES_DIR, STAGE2_DIR } from '../../tools/scope-from-kinds.ts'
 import { coreValueProblems } from '../lib/core-values.ts'
 import { againstOracle } from './arrange.ts'
 import { importOfp, type ImportResult } from '../../src/simpledraw/import/index.ts'
@@ -168,15 +168,14 @@ export default function suite (s: SuiteContext): Case[] {
     {
       id: 'kinds/classified',
       run (c) {
-        const ks = loadKindSteps(s.root)
         const problems: string[] = []
-        const look = (file: string, els: ClassifiedElement[], table: Record<string, number>) => {
-          for (const e of els) for (const k of e.kinds) if (!(k in table)) problems.push(`${file} ${e.list}[${e.index}] (${e.id ?? 'no id'}): kind "${k}"`)
+        const look = (file: string, els: ClassifiedElement[], table: ReadonlySet<string>) => {
+          for (const e of els) for (const k of e.kinds) if (!table.has(k)) problems.push(`${file} ${e.list}[${e.index}] (${e.id ?? 'no id'}): kind "${k}"`)
           c.count(1)
         }
-        for (const f of numbered(s.root, SAMPLES_DIR, '.json').values()) look(f, simpledrawKinds(c.readJson(`${SAMPLES_DIR}/${f}`)), ks.simpledraw)
-        for (const f of numbered(s.root, STAGE2_DIR, '.ofp.json').values()) look(f, ofpKinds(c.readJson(`${STAGE2_DIR}/${f}`)), ks.ofp)
-        if (problems.length) fail(`kinds not in test/kind-steps.json: ${problems.slice(0, 10).join('; ')}`)
+        for (const f of numbered(s.root, SAMPLES_DIR, '.json').values()) look(f, simpledrawKinds(c.readJson(`${SAMPLES_DIR}/${f}`)), SIMPLEDRAW_KINDS)
+        for (const f of numbered(s.root, STAGE2_DIR, '.ofp.json').values()) look(f, ofpKinds(c.readJson(`${STAGE2_DIR}/${f}`)), OFP_KINDS)
+        if (problems.length) fail(`kinds the converter does not list: ${problems.slice(0, 10).join('; ')}`)
       }
     }
   ]

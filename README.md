@@ -71,11 +71,6 @@ of a kind the converter does not know; no drawing SimpleDraw loads is known to h
 version's limits refuse), `value` (a value the converter cannot carry), or
 `converter-bug`, `report` or `unsettled` (bugs in the converter).
 
-**`bestEffort: true`** (SimpleDraw to OFP; off by default) keeps an element the converter
-does not convert whole for SimpleDraw, rather than refuse the drawing. Today it writes the
-same file as without it, since lines, doors and windows of an unknown type are kept whole
-either way; only the report words them differently.
-
 **Images.** A SimpleDraw drawing names its pictures by id and does not hold them. Give
 `toOfp` an `images` function, from an id to the picture's bytes, and the pictures come back
 in `assets`, each `{ name, data }`. They go in an OFP package, a zip with the file itself as
@@ -84,9 +79,8 @@ takes an `assets` function, from a name in the package to its bytes, to tell whe
 picture was replaced. Neither function reads or writes the zip.
 
 **Keys.** Each section of a report has `keys`, one for each line, in order, naming the
-line's kind: an export's from `src/simpledraw/report/kinds-export.ts` and
-`kinds-best-effort.ts`, an import's from `kinds-import.ts`, and a refusal's
-`refused/<kind>`. A program can tell lines apart by them without reading the wording.
+line's kind: an export's from `src/simpledraw/report/kinds-export.ts`, an import's from
+`kinds-import.ts`, and a refusal's `refused/<kind>`. A program can tell lines apart by them without reading the wording.
 An export section also has `fileLevel`, one for each line: true where the line counts
 the drawing's header as well as the items it lists ("… and the floor colour").
 
@@ -164,25 +158,23 @@ svg-renderer), which the preview and some checks use.
 npm ci
 npm run typecheck     # type-check src/, test/ and tools/
 npm run build         # compile src/ to dist/
-npm test              # every check in scope, except the slow ones
+npm test              # every check, except the slow ones
 npm run test:slow     # the slow checks
-npm run gate -- --through <step>   # whether the build is complete up to a step (DESIGN-NOTES.md)
 npm run gen:types     # regenerate src/ofp/schema-types.ts from the pinned OFP schema
-npm run write-outputs # the OFP output of every sample and fixture in scope, to out/
+npm run write-outputs # the OFP output of every sample and forward fixture, to out/
 npm run preview -- <sample.json> --out <dir>   # the OFP output drawn over the sample's PNG
-npm run freeze        # which import fixtures agree with their oracle; --write freezes them
+npm run freeze -- <fixture id>   # whether an import fixture agrees with its oracle; --write freezes it
 node tools/fuzz.ts --way export|import [--seed <n>] [--count <n>]   # hostile inputs, each way
 node tools/fuzz.ts --write-excused   # rewrite what each import seed is frozen as losing
 node tools/validate-against.ts --ofp <dir>   # the outputs against another copy of OFP's schema
 ```
 
 `npm test` prints one line per check, then a summary:
-`ran=… passed=… failed=… didnotrun=… awaiting=… pending=…`. It exits 0 when
+`ran=… passed=… failed=… didnotrun=…`. It exits 0 when
 nothing failed or did not run and at least one check ran, 1 when a check failed,
 and 2 when a check did not run. A check that did not run is never a pass.
 
-Every check is registered in `test/scope.json` with the build step it comes into
-scope at; `DESIGN-NOTES.md` explains the registry, its baseline and the gate.
+Every check is registered in `test/scope.json`; `DESIGN-NOTES.md` explains the registry.
 
 ## Licence
 

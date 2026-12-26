@@ -12,14 +12,6 @@ import { ConversionRefused, simpledraw, type Report } from '../../src/index.ts'
 import { toOfpWithReport } from '../../src/simpledraw/export.ts'
 import { importOfp } from '../../src/simpledraw/import/index.ts'
 import { DECLARATIONS, type Declaration } from '../../src/simpledraw/report/declarations.ts'
-import { BEST_EFFORT_CHANGED_KEYS, BEST_EFFORT_KEYS } from '../../src/simpledraw/report/kinds-best-effort.ts'
-import { CATCH_ALL } from '../../src/simpledraw/report/kinds-export.ts'
-import { BEST_EFFORT_SECTION, EXPORT_SECTIONS } from '../../src/simpledraw/report/format.ts'
-import { SIMPLEDRAW_KINDS, simpledrawKinds } from '../../src/simpledraw/kinds.ts'
-import { loadSimpleDraw } from '../../src/simpledraw/load.ts'
-import { wallJoins } from '../../src/simpledraw/sections/joins.ts'
-import { checkOfp, isClean } from '../../src/ofp/checks.ts'
-import { canonicalJson } from '../../src/util/jcs.ts'
 import { sha256Base64url, sha256Bytes, sha256Hex } from '../../src/util/sha256.ts'
 import type { Json, JsonObject } from '../../src/util/json.ts'
 
@@ -103,86 +95,11 @@ async function inBrowserLikeContext (esm: string): Promise<{ context: vm.Context
 
 const sameBytes = (a: Uint8Array, b: Uint8Array): boolean => Buffer.compare(Buffer.from(a), Buffer.from(b)) === 0
 
-// ---- Best effort ------------------------------------------------------------------
-
 type Converted = ReturnType<typeof simpledraw.toOfp>
 
-// Every sample, read, with whether it holds a kind the converter does not convert.
-function samples (c: CaseContext): { n: string, text: string, unconverted: boolean }[] {
-  return [...samplePaths(c.root)].map(([n, rel]) => {
-    const text = c.readText(rel)
-    const kinds = simpledrawKinds(loadSimpleDraw(text).view).flatMap(k => k.kinds)
-    return { n, text, unconverted: kinds.some(k => !SIMPLEDRAW_KINDS.has(k)) }
-  })
-}
-
-function bestEffort (input: string | Json, what: string): Converted {
-  try {
-    return simpledraw.toOfp(input, { bestEffort: true })
-  } catch (e) {
-    if (e instanceof ConversionRefused) fail(`${what}: best effort refused it (${e.kind}${e.cause !== undefined ? `, ${e.cause}` : ''}): ${e.message}`)
-    throw e
-  }
-}
-
-// The ids each line after Lost lists, by the line's key.
-function keptByKey (r: Converted): Map<string, string[]> {
-  return new Map(r.report.sections.slice(1).flatMap(s => (s.keys ?? []).map((k, i): [string, string[]] => [k, s.lines[i].ids ?? []])))
-}
-
-// The converted walls' connections, by wall id.
-function connectionsOf (doc: JsonObject): Map<string, string> {
-  return new Map(((doc.walls ?? []) as JsonObject[]).map(w => [w.id as string, show(w.connections ?? [])]))
-}
-
-// A synthetic drawing: walls by their ends and widths, a held one showing intervals.
-interface WallSpec { id: string, from: [number, number], to: [number, number], left: number, right: number, held?: boolean, extra?: JsonObject }
-function walls (specs: readonly WallSpec[], points: Record<string, [number, number]> = {}): JsonObject {
-  const at = new Map<string, string>()
-  const pts: JsonObject[] = []
-  const pointAt = (p: [number, number]): string => {
-    const key = `${p[0]},${p[1]}`
-    if (!at.has(key)) {
-      const id = `p-Pt${String(at.size).padStart(8, '0')}`
-      at.set(key, id)
-      pts.push(point(id, p[0], p[1]))
-    }
-    return at.get(key)!
-  }
-  for (const [id, p] of Object.entries(points)) pts.push(point(id, p[0], p[1]))
-  const lines = specs.map(w => ({
-    id: w.id,
-    type: 'line',
-    start: pointAt(w.from),
-    end: pointAt(w.to),
-    draft: false,
-    lineType: 'externalWall',
-    outsideWidth: w.left,
-    insideWidth: w.right,
-    ...(w.held === true ? { showPrimaryIntervals: 'always' } : {}),
-    ...(w.extra ?? {})
-  }))
-  return header({ data: { points: pts, lines } })
-}
-
-// The same drawing with each wall's ends on points of its own, at the same places.
-function unshared (drawing: JsonObject): JsonObject {
-  const data = drawing.data as { points: JsonObject[], lines: JsonObject[] }
-  const at = new Map(data.points.map(p => [p.id as string, p]))
-  const points: JsonObject[] = []
-  const own = (id: Json, line: number, end: string): string => {
-    const p = { ...at.get(id as string)!, id: `p-${end}${String(line).padStart(7, '0')}` }
-    points.push(p)
-    return p.id
-  }
-  const lines = data.lines.map((l, i) => ({ ...l, start: own(l.start, i, 'S'), end: own(l.end, i, 'E') }))
-  return { ...drawing, data: { points, lines } }
-}
-
-// What a best-effort export of a drawing lists under the two keys for what changed.
-function changedListed (r: Converted): string[] {
-  const by = keptByKey(r)
-  return [...BEST_EFFORT_CHANGED_KEYS].flatMap(k => (by.get(k) ?? []).map(id => `${k}: ${id}`))
+// Every sample, read.
+function samples (c: CaseContext): { n: string, text: string }[] {
+  return [...samplePaths(c.root)].map(([n, rel]) => ({ n, text: c.readText(rel) }))
 }
 
 // A small seeded generator, so the random inputs are the same on every run.
@@ -348,8 +265,8 @@ export default function suite (_s: SuiteContext): Case[] {
     },
     {
       // The public entry, bundled for a browser and run where no Node API exists,
-      // writes the same bytes and reports as in Node: samples 15 and 29, sample 31
-      // under best effort, and stage 2 file 32 imported from text and from bytes.
+      // writes the same bytes and reports as in Node: samples 15, 29 and 31,
+      // and stage 2 file 32 imported from text and from bytes.
       // Each run must convert, on both sides.
       id: 'browser/runs-without-node',
       async run (c) {
@@ -358,15 +275,14 @@ export default function suite (_s: SuiteContext): Case[] {
         check(typeof bundled?.toOfp === 'function' && typeof bundled.fromOfp === 'function', `the bundle exports ${show(Object.keys(exports))}`)
         const problems: string[] = []
         const paths = samplePaths(c.root)
-        const exports_: [string, boolean][] = [['15', false], ['29', false], ['31', true]]
-        for (const [n, be] of exports_) {
+        for (const n of ['15', '29', '31']) {
           const rel = paths.get(n)
           if (rel === undefined) fail(`there is no sample ${n}`)
           const text = c.readText(rel)
-          const what = `sample ${n}${be ? ' with bestEffort' : ''}`
+          const what = `sample ${n}`
           const run = (api: typeof simpledraw, side: string): Converted => {
             try {
-              return api.toOfp(text, { bestEffort: be, sourceName: rel })
+              return api.toOfp(text, { sourceName: rel })
             } catch (e) {
               fail(`${what}: ${side} did not convert it: ${(e as Error).message}`)
             }
@@ -400,8 +316,7 @@ export default function suite (_s: SuiteContext): Case[] {
     },
     {
       // Nothing in a conversion depends on a clock, on chance, or on what a module
-      // worked out when it loaded: each sample converted, with best effort and
-      // without, and each stage 2 file imported, by two instances of the converter
+      // worked out when it loaded: each sample converted, and each stage 2 file imported, by two instances of the converter
       // each loaded afresh (the browser bundle, in two contexts) and by this
       // process, gives the same bytes, or the same refusal.
       id: 'repeatable/outputs',
@@ -413,9 +328,9 @@ export default function suite (_s: SuiteContext): Case[] {
         const byRefusal: string[] = []
         // The bytes, or the refusal's report; a refusal from a bundle is not this
         // process's ConversionRefused, so it is told by its report.
-        const run = (api: typeof simpledraw, text: string, be: boolean): { bytes?: Uint8Array, report: string } => {
+        const run = (api: typeof simpledraw, text: string): { bytes?: Uint8Array, report: string } => {
           try {
-            const r = api.toOfp(text, { bestEffort: be })
+            const r = api.toOfp(text)
             return { bytes: r.bytes, report: r.reportText }
           } catch (e) {
             const report = (e as { reportText?: unknown }).reportText
@@ -425,17 +340,14 @@ export default function suite (_s: SuiteContext): Case[] {
         }
         const same = (xs: { bytes?: Uint8Array, report: string }[]): boolean => xs.every(x => x.report === xs[0].report && (x.bytes === undefined) === (xs[0].bytes === undefined) && (x.bytes === undefined || sameBytes(x.bytes, xs[0].bytes!)))
         for (const x of samples(c)) {
-          const be = instances.map(api => run(api, x.text, true))
-          if (be.some(r => r.bytes === undefined)) problems.push(`sample ${x.n} was refused with best effort`)
-          else if (!same(be)) problems.push(`sample ${x.n} with best effort`)
-          const plain = instances.map(api => run(api, x.text, false))
+          const plain = instances.map(api => run(api, x.text))
           if (!same(plain)) problems.push(`sample ${x.n}`)
           ;(plain[0].bytes !== undefined ? byBytes : byRefusal).push(x.n)
           c.count(1)
         }
         // Every sample converts, so a drawing the load refuses stands for the refusals.
         const refused = JSON.stringify({ ...JSON.parse(samples(c)[0].text) as JsonObject, width: '100abc' })
-        const refusals = instances.map(api => run(api, refused, false))
+        const refusals = instances.map(api => run(api, refused))
         if (refusals.some(r => r.bytes !== undefined) || !same(refusals)) problems.push('a drawing the load refuses')
         else byRefusal.push('a drawing the load refuses')
         for (const [n, rel] of stage2Paths(c)) {
@@ -444,97 +356,9 @@ export default function suite (_s: SuiteContext): Case[] {
           if (got.some(g => g !== got[0])) problems.push(`stage 2 file ${n}`)
           c.count(1)
         }
-        console.log(`  repeatable/outputs: by bytes, without best effort, samples ${byBytes.join(' ')}; by refusal ${byRefusal.join(' ')}; with best effort, all ${byBytes.length + byRefusal.length} by bytes; each by this process and two fresh instances`)
+        console.log(`  repeatable/outputs: by bytes, samples ${byBytes.join(' ')}; by refusal ${byRefusal.join(' ')}; each by this process and two fresh instances`)
         check(byBytes.length > 0 && byRefusal.length > 0, `compared ${byBytes.length} samples by bytes and ${byRefusal.length} by refusal`)
         if (problems.length) fail(`not repeatable: ${problems.join(' | ')}`)
-      }
-    },
-    {
-      // Each element best effort keeps whole is counted once: never in two lines,
-      // never under the catch-all. The points a held line names, and a legacy
-      // ellipse, are kept and never listed.
-      id: 'best-effort/one-line-per-id',
-      run (c) {
-        const problems: string[] = []
-        const ellipse = header({ data: { points: [point('p-1', 0, 0), point('p-2', 1, 0)], lines: [{ id: 'l-PlainLine1', type: 'line', start: 'p-1', end: 'p-2', draft: false, lineType: 'line' }], ellipses: [{ id: 'e-Ellipse001', type: 'ellipse', x: 0, y: 0, radiusX: 1, radiusY: 2 }] } })
-        const inputs = [...samples(c).filter(x => x.unconverted).map(x => ({ what: `sample ${x.n}`, input: x.text as string | Json })), { what: 'a plain line and an ellipse', input: ellipse }]
-        let ellipses = 0
-        for (const { what, input } of inputs) {
-          const r = bestEffort(input, what)
-          const residue = ((r.ofp.extensions as JsonObject | undefined)?.simpledraw as JsonObject | undefined)?.elements as JsonObject[] | undefined ?? []
-          const lines = r.report.sections.flatMap(s => s.lines.map((l, i) => ({ key: s.keys?.[i], ids: l.ids ?? [] })))
-          const kinds = new Map(simpledrawKinds(loadSimpleDraw(input as string).view).map(k => [k.id, k.kinds]))
-          for (const el of residue) {
-            const id = el.id as string
-            const listing = lines.filter(l => l.ids.includes(id))
-            if (listing.length > 1) problems.push(`${what}: ${id} is in ${listing.length} lines (${listing.map(l => l.key).join(', ')})`)
-            if (listing.some(l => l.key === CATCH_ALL)) problems.push(`${what}: ${id} is under the catch-all`)
-            if (el.type === 'point' && listing.length > 0) problems.push(`${what}: the point ${id} is listed under ${listing[0].key}`)
-            if (el.type === 'ellipse') {
-              ellipses++
-              if (listing.length > 0) problems.push(`${what}: the ellipse ${id} is listed under ${listing[0].key}`)
-            }
-            const unconverted = (kinds.get(id) ?? []).filter(k => !SIMPLEDRAW_KINDS.has(k) && k !== 'legacy-ellipse')
-            if (unconverted.length > 0 && listing.length !== 1) problems.push(`${what}: ${id} (${unconverted.join(', ')}) is in ${listing.length} lines, not 1`)
-          }
-          c.count(1)
-        }
-        check(ellipses > 0, 'no input held an ellipse')
-        // Sample 23's wall showing intervals and items showing their measurements convert
-        // now, and with them the door, the window and the joins: it has no best-effort entry.
-        const s23 = samples(c).find(x => x.n === '23')
-        if (s23 === undefined) fail('there is no sample 23')
-        const by = keptByKey(bestEffort(s23.text, 'sample 23'))
-        const counted = [...by].filter(([k]) => BEST_EFFORT_KEYS.has(k)).flatMap(([, ids]) => ids)
-        check(counted.length === 0, `sample 23 has ${counted.length} best-effort entries, not 0: ${show([...by])}`)
-        if (problems.length) fail(problems.join(' | '))
-      }
-    },
-    {
-      // On a file the default path converts, best effort writes the same bytes and
-      // the same report.
-      id: 'best-effort/landed-unchanged',
-      run (c) {
-        const problems: string[] = []
-        for (const x of samples(c).filter(x => !x.unconverted)) {
-          const plain = simpledraw.toOfp(x.text)
-          const be = bestEffort(x.text, `sample ${x.n}`)
-          if (Buffer.compare(Buffer.from(plain.bytes), Buffer.from(be.bytes)) !== 0) problems.push(`sample ${x.n}: the bytes differ`)
-          if (plain.reportText !== be.reportText) problems.push(`sample ${x.n}: the reports differ`)
-          c.count(1)
-        }
-        if (problems.length) fail(problems.join(' | '))
-      }
-    },
-    {
-      // Each converted wall states every join SimpleDraw makes, less those to a wall
-      // kept whole, whatever order the file lists the walls in.
-      id: 'best-effort/joins-kept',
-      run (c) {
-        const problems: string[] = []
-        const inputs: { what: string, input: string | Json }[] = samples(c).map(x => ({ what: `sample ${x.n}`, input: x.text }))
-        const s23 = inputs.find(x => x.what === 'sample 23')
-        if (s23 === undefined) fail('there is no sample 23')
-        const moved = JSON.parse(s23.input as string) as JsonObject
-        const lines = (moved.data as JsonObject).lines as JsonObject[]
-        lines.push(lines.shift()!)
-        inputs.push({ what: 'sample 23, its first line last', input: moved })
-        let laterHosts = 0
-        for (const { what, input } of inputs) {
-          const r = bestEffort(input, what)
-          const view = loadSimpleDraw(input as string).view
-          const joins = wallJoins(view)
-          const written = connectionsOf(r.ofp)
-          const order = (((view.data as JsonObject).lines ?? []) as JsonObject[]).map(l => l.id as string)
-          for (const [id, got] of written) {
-            const want = (joins.connections.get(id) ?? []).filter(x => written.has(x.to))
-            if (show(want) !== got) problems.push(`${what}: ${id} states ${got}, not ${show(want)}`)
-            laterHosts += want.filter(x => x.toEnd === undefined && order.indexOf(x.to) > order.indexOf(id)).length
-          }
-          c.count(1)
-        }
-        check(laterHosts > 0, 'no input has a T whose host comes later in the file, so the order the walls convert in was not tested')
-        if (problems.length) fail(problems.join(' | '))
       }
     }
   ]

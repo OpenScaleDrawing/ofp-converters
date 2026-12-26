@@ -1,12 +1,11 @@
 // Fixture manifests: test/fixtures/<root>/manifest.json holds the SHA-256 of
 // every file under that root (the manifest itself excluded), so an edited input
-// is caught by `npm test` and makes the manifest's review record stale.
+// is caught by `npm test`.
 
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
-import { Awaiting, CheckFailed, DidNotRun } from './case.ts'
-import type { RequiredInputs } from './registry.ts'
+import { CheckFailed, DidNotRun } from './case.ts'
 
 export const MANIFEST_ROOTS = ['simpledraw/samples', 'simpledraw/forward', 'import', 'stage2', 'llm', 'ofp', 'packages'] as const
 export type ManifestRoot = typeof MANIFEST_ROOTS[number]
@@ -46,12 +45,10 @@ export function computeManifest (dir: string, exclude: string[] = ['manifest.jso
 // Checks one manifest. `dataDir` is where the files live (for `ofp`, the pinned
 // package's root); the manifest itself always lives under test/fixtures/<root>/.
 // A file set that differs, or a missing manifest, did not run; a hash mismatch
-// fails; an external input that is listed in required-inputs.json and absent
-// makes the check awaiting, after everything present has been checked.
+// fails.
 export function checkManifest (
   repoRoot: string,
   root: ManifestRoot,
-  inputs: RequiredInputs,
   dataDir: string = path.join(repoRoot, 'test/fixtures', root),
   only?: (rel: string) => boolean
 ): number {
@@ -64,19 +61,10 @@ export function checkManifest (
   }
   if (!fs.existsSync(dataDir)) throw new DidNotRun(`the folder ${path.relative(repoRoot, dataDir)} does not exist`)
 
-  // External inputs under this root, relative to it.
-  const prefix = `test/fixtures/${root}/`
-  const external = new Map<string, string>()
-  for (const [id, input] of Object.entries(inputs)) {
-    if (input.path.startsWith(prefix)) external.set(input.path.slice(prefix.length), id)
-  }
-  const absent = [...external.entries()].filter(([rel]) => !fs.existsSync(path.join(dataDir, rel)))
-  const absentRel = new Set(absent.map(([rel]) => rel))
-
   const exclude = dataDir === path.dirname(mPath) ? ['manifest.json'] : []
   let present = listFiles(dataDir).filter(f => !exclude.includes(f))
   if (only) present = present.filter(only)
-  const listed = Object.keys(manifest).filter(f => !absentRel.has(f)).sort()
+  const listed = Object.keys(manifest).sort()
   const presentSet = new Set(present)
   const listedSet = new Set(listed)
   const extra = present.filter(f => !listedSet.has(f))
@@ -90,9 +78,6 @@ export function checkManifest (
   const mismatched = present.filter(f => sha256File(path.join(dataDir, f)) !== manifest[f])
   if (mismatched.length) {
     throw new CheckFailed(`hash differs from ${manifestPath(root)}: ${mismatched.join(', ')}`)
-  }
-  if (absent.length) {
-    throw new Awaiting(`external input absent: ${absent.map(([, id]) => id).join(', ')} (${present.length} present files match)`, absent.map(([, id]) => id))
   }
   return present.length
 }

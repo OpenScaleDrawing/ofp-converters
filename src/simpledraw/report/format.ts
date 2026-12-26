@@ -2,8 +2,7 @@
 // even when there is nothing to report, so a missing report always means the
 // conversion did not run. It opens with the input's and output's names and the
 // mapping revision the converter implements, then any opening lines (where an
-// import took its canvas from), then its sections, always all of them (a
-// best-effort export's third section only when it lists something), in a fixed
+// import took its canvas from), then its sections, always all of them, in a fixed
 // order. An empty section says "Nothing.". Each line is a count and a wording, or
 // a line about the file as a whole; the ids it counts follow, indented. Every
 // value from a file (a name, an id, a key) is printed escaped, so that no value can
@@ -15,10 +14,6 @@ export const MAPPING_REVISION = 47
 export const EXPORT_SECTIONS = ['Lost', 'Kept in the file, but other tools won\'t show'] as const
 export const IMPORT_SECTIONS = ['Repaired', 'Lost', 'Changed to fit SimpleDraw'] as const
 export const REFUSED_SECTION = 'Refused'
-// A best-effort export's third section, present only when it lists something: what
-// was converted but is drawn differently because a join to a wall kept whole is left
-// out of the OFP file.
-export const BEST_EFFORT_SECTION = 'Changed where a join to a wall kept whole is left out'
 
 export interface ReportLine {
   text: string
