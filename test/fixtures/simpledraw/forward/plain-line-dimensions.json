@@ -1,0 +1,509 @@
+{
+  "name": "Dimensions of plain lines",
+  "description": "",
+  "versionDescription": "",
+  "width": 40,
+  "height": 80,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "basic",
+  "data": {
+    "lines": [
+      {
+        "id": "l-blackCase1",
+        "type": "line",
+        "start": "p-pt00000002",
+        "end": "p-pt00000001",
+        "draft": false,
+        "lineType": "line",
+        "outsideWidth": 0.1,
+        "insideWidth": 0.1,
+        "displayLayer": "front",
+        "color": "#000000",
+        "showPrimaryLength": "always",
+        "showSecondaryLength": "always",
+        "showTertiaryLength": "always"
+      },
+      {
+        "id": "l-redCase001",
+        "type": "line",
+        "start": "p-pt00000001",
+        "end": "p-pt00000003",
+        "draft": false,
+        "lineType": "line",
+        "outsideWidth": 0.1,
+        "insideWidth": 0.1,
+        "displayLayer": "front",
+        "color": "#ff0000"
+      },
+      {
+        "id": "l-blackCase2",
+        "type": "line",
+        "start": "p-pt00000005",
+        "end": "p-pt00000004",
+        "draft": false,
+        "lineType": "line",
+        "outsideWidth": 0.1,
+        "insideWidth": 0.1,
+        "displayLayer": "front",
+        "color": "#000000",
+        "showPrimaryLength": "always",
+        "showSecondaryLength": "always",
+        "showTertiaryLength": "always"
+      },
+      {
+        "id": "l-redCase002",
+        "type": "line",
+        "start": "p-pt00000004",
+        "end": "p-pt00000006",
+        "draft": false,
+        "lineType": "line",
+        "outsideWidth": 0.1,
+        "insideWidth": 0.1,
+        "displayLayer": "front",
+        "color": "#ff0000"
+      },
+      {
+        "id": "l-thirdCase2",
+        "type": "line",
+        "start": "p-pt00000007",
+        "end": "p-pt00000004",
+        "draft": false,
+        "lineType": "line",
+        "outsideWidth": 0.1,
+        "insideWidth": 0.1,
+        "displayLayer": "front"
+      },
+      {
+        "id": "l-blackCas3a",
+        "type": "line",
+        "start": "p-pt00000009",
+        "end": "p-pt00000008",
+        "draft": false,
+        "lineType": "line",
+        "outsideWidth": 0.1,
+        "insideWidth": 0.1,
+        "displayLayer": "front",
+        "color": "#000000",
+        "showPrimaryLength": "always",
+        "showSecondaryLength": "always",
+        "showTertiaryLength": "always"
+      },
+      {
+        "id": "l-redCase03a",
+        "type": "line",
+        "start": "p-pt00000008",
+        "end": "p-pt00000010",
+        "draft": false,
+        "lineType": "line",
+        "outsideWidth": 0.1,
+        "insideWidth": 0.1,
+        "displayLayer": "front",
+        "color": "#ff0000",
+        "startEnding": "stub"
+      },
+      {
+        "id": "l-blackCas3b",
+        "type": "line",
+        "start": "p-pt00000012",
+        "end": "p-pt00000011",
+        "draft": false,
+        "lineType": "line",
+        "outsideWidth": 0.1,
+        "insideWidth": 0.1,
+        "displayLayer": "front",
+        "color": "#000000",
+        "showPrimaryLength": "always",
+        "showSecondaryLength": "always",
+        "showTertiaryLength": "always",
+        "endEnding": "stub"
+      },
+      {
+        "id": "l-redCase03b",
+        "type": "line",
+        "start": "p-pt00000011",
+        "end": "p-pt00000013",
+        "draft": false,
+        "lineType": "line",
+        "outsideWidth": 0.1,
+        "insideWidth": 0.1,
+        "displayLayer": "front",
+        "color": "#ff0000"
+      },
+      {
+        "id": "l-blackCase4",
+        "type": "line",
+        "start": "p-pt00000015",
+        "end": "p-pt00000014",
+        "draft": false,
+        "lineType": "line",
+        "outsideWidth": 0.1,
+        "insideWidth": 0.1,
+        "displayLayer": "front",
+        "color": "#000000",
+        "showPrimaryLength": "always",
+        "showSecondaryLength": "always",
+        "showTertiaryLength": "always"
+      },
+      {
+        "id": "l-wallCase04",
+        "type": "line",
+        "start": "p-pt00000014",
+        "end": "p-pt00000016",
+        "draft": false,
+        "lineType": "internalWall",
+        "outsideWidth": 0.1,
+        "insideWidth": 0.1,
+        "showSecondaryLength": "always"
+      },
+      {
+        "id": "l-unevenTrks",
+        "type": "line",
+        "start": "p-pt00000017",
+        "end": "p-pt00000018",
+        "draft": false,
+        "lineType": "line",
+        "outsideWidth": 0.15,
+        "insideWidth": 0.05,
+        "displayLayer": "front",
+        "primaryLengthOffset": 0.3,
+        "secondaryLengthOffset": -0.4,
+        "tertiaryLengthOffset": 0.25,
+        "showPrimaryLength": "always",
+        "showSecondaryLength": "always",
+        "showTertiaryLength": "always"
+      },
+      {
+        "id": "l-leftOnly01",
+        "type": "line",
+        "start": "p-pt00000019",
+        "end": "p-pt00000020",
+        "draft": false,
+        "lineType": "line",
+        "outsideWidth": 0.2,
+        "displayLayer": "front",
+        "showPrimaryLength": "always",
+        "showSecondaryLength": "always"
+      },
+      {
+        "id": "l-rightOnly1",
+        "type": "line",
+        "start": "p-pt00000021",
+        "end": "p-pt00000022",
+        "draft": false,
+        "lineType": "line",
+        "insideWidth": 0.2,
+        "displayLayer": "front",
+        "showPrimaryLength": "always",
+        "showSecondaryLength": "always"
+      },
+      {
+        "id": "l-hairline01",
+        "type": "line",
+        "start": "p-pt00000023",
+        "end": "p-pt00000024",
+        "draft": false,
+        "lineType": "line",
+        "displayLayer": "front",
+        "showPrimaryLength": "always"
+      },
+      {
+        "id": "l-chainFirst",
+        "type": "line",
+        "start": "p-pt00000026",
+        "end": "p-pt00000025",
+        "draft": false,
+        "lineType": "line",
+        "outsideWidth": 0.1,
+        "insideWidth": 0.1,
+        "displayLayer": "front",
+        "showPrimaryLength": "always",
+        "showSecondaryLength": "always",
+        "showTertiaryLength": "always"
+      },
+      {
+        "id": "l-chainRevrs",
+        "type": "line",
+        "start": "p-pt00000027",
+        "end": "p-pt00000025",
+        "draft": false,
+        "lineType": "line",
+        "outsideWidth": 0.1,
+        "insideWidth": 0.1,
+        "displayLayer": "front",
+        "showPrimaryLength": "always",
+        "showSecondaryLength": "always",
+        "showTertiaryLength": "always"
+      },
+      {
+        "id": "l-belowMinim",
+        "type": "line",
+        "start": "p-pt00000028",
+        "end": "p-pt00000029",
+        "draft": false,
+        "lineType": "line",
+        "displayLayer": "front",
+        "showPrimaryLength": "always"
+      },
+      {
+        "id": "l-ownMinimum",
+        "type": "line",
+        "start": "p-pt00000030",
+        "end": "p-pt00000031",
+        "draft": false,
+        "lineType": "line",
+        "displayLayer": "front",
+        "showPrimaryLength": "always",
+        "primaryMeasurementMinDisplayValue": 4
+      }
+    ],
+    "points": [
+      {
+        "id": "p-pt00000001",
+        "type": "point",
+        "x": 4,
+        "y": 30,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000002",
+        "type": "point",
+        "x": 0,
+        "y": 30,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000003",
+        "type": "point",
+        "x": 4,
+        "y": 27,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000004",
+        "type": "point",
+        "x": 4,
+        "y": 24,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000005",
+        "type": "point",
+        "x": 0,
+        "y": 24,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000006",
+        "type": "point",
+        "x": 4,
+        "y": 21,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000007",
+        "type": "point",
+        "x": 7,
+        "y": 24,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000008",
+        "type": "point",
+        "x": 4,
+        "y": 18,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000009",
+        "type": "point",
+        "x": 0,
+        "y": 18,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000010",
+        "type": "point",
+        "x": 4,
+        "y": 15,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000011",
+        "type": "point",
+        "x": 4,
+        "y": 12,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000012",
+        "type": "point",
+        "x": 0,
+        "y": 12,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000013",
+        "type": "point",
+        "x": 4,
+        "y": 9,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000014",
+        "type": "point",
+        "x": 4,
+        "y": 6,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000015",
+        "type": "point",
+        "x": 0,
+        "y": 6,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000016",
+        "type": "point",
+        "x": 4,
+        "y": 3,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000017",
+        "type": "point",
+        "x": 0,
+        "y": 0,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000018",
+        "type": "point",
+        "x": 4,
+        "y": 0,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000019",
+        "type": "point",
+        "x": 0,
+        "y": -4,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000020",
+        "type": "point",
+        "x": 4,
+        "y": -4,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000021",
+        "type": "point",
+        "x": 0,
+        "y": -7,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000022",
+        "type": "point",
+        "x": 4,
+        "y": -7,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000023",
+        "type": "point",
+        "x": 0,
+        "y": -10,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000024",
+        "type": "point",
+        "x": 4,
+        "y": -10,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000025",
+        "type": "point",
+        "x": 4,
+        "y": -14,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000026",
+        "type": "point",
+        "x": 0,
+        "y": -14,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000027",
+        "type": "point",
+        "x": 4,
+        "y": -17,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000028",
+        "type": "point",
+        "x": 0,
+        "y": -21,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000029",
+        "type": "point",
+        "x": 0.08,
+        "y": -21,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000030",
+        "type": "point",
+        "x": 0,
+        "y": -24,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000031",
+        "type": "point",
+        "x": 4,
+        "y": -24,
+        "draft": false
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

@@ -8,15 +8,22 @@
 // the ids of the file residue's elements; names are then given in OFP list order,
 // each element before the points made for it.
 
+import type { JsonObject } from '../../util/json.ts'
+import { shapeItem } from '../sections/shapes.ts'
 import { sha256Base64url } from '../../util/sha256.ts'
 
 export type Prefix = 'p' | 'l' | 'c' | 'li' | 'i' | 't'
 
-export const hasForm = (id: string, prefix: Prefix): boolean => new RegExp(`^${prefix}-[A-Za-z0-9_-]{10}$`).test(id)
+export const hasForm = (id: string, prefix: Prefix | undefined): boolean => prefix !== undefined && new RegExp(`^${prefix}-[A-Za-z0-9_-]{10}$`).test(id)
 
 // The prefix of the SimpleDraw element each OFP list's element is rebuilt as, under
 // its own id.
-export const PREFIX_OF: Readonly<Record<string, Prefix>> = { walls: 'l', separators: 'l', floorOpenings: 'l', openings: 'li', labels: 't', rooms: 't', items: 'i', stairs: 'i' }
+export const PREFIX_OF: Readonly<Record<string, Prefix>> = { walls: 'l', separators: 'l', floorOpenings: 'l', areas: 'l', openings: 'li', labels: 't', rooms: 't', items: 'i', stairs: 'i', shapes: 'l', images: 'i', compasses: 'i', scaleBars: 'i' }
+
+// The same for one element: a shape or area is rebuilt as a curve, as a shape, or as lines;
+// `lines` says that a residue makes it a chain of lines, whatever its outline.
+export const prefixOf = (list: string, el: JsonObject, lines = false): Prefix | undefined =>
+  list === 'shapes' && el.kind === 'curve' ? 'c' : !lines && shapeItem(list, el, '') !== undefined ? 'i' : Object.hasOwn(PREFIX_OF, list) ? PREFIX_OF[list] : undefined
 
 const hashed = (prefix: Prefix, name: string): string =>
   `${prefix}-${sha256Base64url(name).slice(0, 10)}`

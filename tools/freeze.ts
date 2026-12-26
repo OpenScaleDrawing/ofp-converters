@@ -11,9 +11,8 @@
 // With no ids, every import fixture that has no `expected.json` yet. Without
 // `--write` it only says what it would freeze and why not; with it, it writes.
 // An existing expected file is replaced only with `--force`. Refused fixtures
-// (the oracle says the input is refused) have nothing to freeze; a fixture whose
-// compare check is not yet in scope, or whose oracle still describes kinds this
-// build does not convert, is not frozen.
+// (the oracle says the input is refused) have nothing to freeze, and a fixture whose
+// compare check is not in scope is skipped.
 //
 // Writing changes the import manifest, so run `npm run manifest -- import`
 // afterwards; both the new files and the manifest then need their review records.
@@ -29,10 +28,10 @@ import { parseArgs } from 'node:util'
 import { fileURLToPath } from 'node:url'
 import { makeCaseContext } from '../test/lib/case.ts'
 import { IMPORT_FIXTURES } from '../test/lib/fixture-ids.ts'
+import { NO_VALUES } from '../test/lib/oracle-form.ts'
 import { loadBuildStep, loadRegistry } from '../test/lib/registry.ts'
-import { againstOracle, landingLater, reportBody, type Oracle } from '../test/suites/arrange.ts'
-import { fixtureInput } from '../test/suites/import-repairs.ts'
-import { importOfp } from '../src/simpledraw/import/index.ts'
+import { againstOracle, reportBody, type Oracle } from '../test/suites/arrange.ts'
+import { fixtureInput, fixtureNames, importInput } from '../test/suites/import-repairs.ts'
 import { loadCheckProblems } from '../src/simpledraw/import/loadcheck.ts'
 
 const DIR = 'test/fixtures/import'
@@ -41,17 +40,16 @@ export type Verdict =
   | { id: string, outcome: 'freeze', file: string, report: string }
   | { id: string, outcome: 'skip' | 'disagrees', reason: string }
 
-export function judge (root: string, id: string): Verdict {
+// `importer` is the converter's import; a test gives another.
+export function judge (root: string, id: string, importer: typeof importInput = importInput): Verdict {
   const c = makeCaseContext(root)
   const s = { root, buildStep: loadBuildStep(root) }
   const oracle = c.readJson(`${DIR}/${id}/oracle.json`) as Oracle
   const compare = loadRegistry(root)[`import/${id}/compare`]
   if (compare === undefined || compare.from > s.buildStep) return { id, outcome: 'skip', reason: `its compare check is not in scope at build step ${s.buildStep}` }
   if (oracle.refused !== undefined) return { id, outcome: 'skip', reason: 'its oracle says the input is refused, so there is no file to freeze' }
-  const later = landingLater(c, s, id)
-  if (later.length > 0) return { id, outcome: 'skip', reason: `its oracle describes ${later.length} element${later.length === 1 ? '' : 's'} of kinds this build does not convert yet` }
-  const r = importOfp(fixtureInput(c, root, id), { names: { input: `${id}.ofp.json`, output: `${id}.json` } })
-  const problems = againstOracle(oracle, r, later)
+  const r = importer(fixtureInput(c, root, id), { names: fixtureNames(root, id) })
+  const problems = againstOracle(oracle, r, Object.hasOwn(NO_VALUES, id))
   if (r.ok) {
     if (r.notes.problems.length > 0) problems.push(`OFP's checks still find ${JSON.stringify(r.notes.problems)}`)
     const load = loadCheckProblems(r.simpledraw)

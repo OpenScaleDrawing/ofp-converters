@@ -1,0 +1,264 @@
+{
+  "name": "Texts attached to shapes",
+  "description": "",
+  "versionDescription": "",
+  "width": 40,
+  "height": 40,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "basic",
+  "data": {
+    "items": [
+      {
+        "id": "i-oblongHost",
+        "type": "item",
+        "itemType": "oblong",
+        "x": -8,
+        "y": 4,
+        "angle": 0,
+        "draft": false,
+        "width": 2,
+        "length": 1,
+        "itemAttributes": {
+          "lineWidth": 0.01,
+          "cornerRadius": 0,
+          "strokeColor": "#000000",
+          "strokeStyle": "solid",
+          "fillColor": "#888888",
+          "fillOpacity": 0
+        }
+      },
+      {
+        "id": "i-triangHost",
+        "type": "item",
+        "itemType": "trapezoid",
+        "x": -3,
+        "y": 4,
+        "angle": 0.523599,
+        "draft": false,
+        "width": 2,
+        "length": 1.5,
+        "itemAttributes": {
+          "lineWidth": 0.01,
+          "strokeColor": "#000000",
+          "strokeStyle": "solid",
+          "dashScale": 3,
+          "fillColor": "#888888",
+          "fillOpacity": 0,
+          "form": "triangle",
+          "topWidth": 0,
+          "topOffset": 0,
+          "symmetric": true
+        }
+      },
+      {
+        "id": "i-arcHost001",
+        "type": "item",
+        "itemType": "ellipse",
+        "x": 2,
+        "y": 4,
+        "angle": 0,
+        "draft": false,
+        "width": 2,
+        "length": 2,
+        "itemAttributes": {
+          "lineWidth": 0.01,
+          "angleStart": 0,
+          "angleEnd": 90,
+          "strokeColor": "#000000",
+          "strokeStyle": "solid",
+          "fillColor": "#888888",
+          "fillOpacity": 0,
+          "outlinePosition": "inside"
+        }
+      },
+      {
+        "id": "i-gridHost01",
+        "type": "item",
+        "itemType": "grid",
+        "x": 7,
+        "y": 4,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2,
+        "itemAttributes": {
+          "lineWidth": 0.01,
+          "columns": 3,
+          "rows": 3,
+          "strokeColor": "#000000",
+          "strokeStyle": "solid",
+          "dashScale": 3,
+          "fillColor": "#888888",
+          "fillOpacity": 0,
+          "differentInnerLines": false
+        }
+      },
+      {
+        "id": "i-noCoreHost",
+        "type": "item",
+        "itemType": "oblong",
+        "x": -8,
+        "y": -2,
+        "angle": 0,
+        "draft": false,
+        "width": 1,
+        "length": 0.2,
+        "itemAttributes": {
+          "lineWidth": 0.2,
+          "cornerRadius": 0,
+          "strokeColor": "#000000",
+          "strokeStyle": "solid",
+          "fillColor": "#888888",
+          "fillOpacity": 0
+        }
+      }
+    ],
+    "texts": [
+      {
+        "id": "t-onOblong01",
+        "type": "text",
+        "x": -8,
+        "y": 4,
+        "draft": false,
+        "content": "Shed {w} x {l}",
+        "fontSize": 0.1,
+        "angle": 0,
+        "color": "#000000",
+        "attachment": {
+          "target": "i-oblongHost",
+          "kind": "centerOffset",
+          "params": {
+            "x": 0,
+            "y": 0
+          },
+          "deps": [
+            "i-oblongHost"
+          ]
+        },
+        "reference": "i-oblongHost"
+      },
+      {
+        "id": "t-onTriangle",
+        "type": "text",
+        "x": -2.75,
+        "y": 3.5,
+        "draft": false,
+        "content": "Roof",
+        "fontSize": 0.1,
+        "angle": 0,
+        "color": "#000000",
+        "attachment": {
+          "target": "i-triangHost",
+          "kind": "centerOffset",
+          "params": {
+            "x": 0.25,
+            "y": -0.5
+          },
+          "deps": [
+            "i-triangHost"
+          ]
+        },
+        "reference": "i-triangHost"
+      },
+      {
+        "id": "t-onArc00001",
+        "type": "text",
+        "x": 2.5,
+        "y": 4.5,
+        "draft": false,
+        "content": "Door {w}",
+        "fontSize": 0.1,
+        "angle": 0,
+        "color": "#000000",
+        "attachment": {
+          "target": "i-arcHost001",
+          "kind": "centerOffset",
+          "params": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "deps": [
+            "i-arcHost001"
+          ]
+        },
+        "reference": "i-arcHost001"
+      },
+      {
+        "id": "t-onGrid0001",
+        "type": "text",
+        "x": 7,
+        "y": 2.5,
+        "draft": false,
+        "content": "Paving",
+        "fontSize": 0.1,
+        "angle": 0,
+        "color": "#000000",
+        "attachment": {
+          "target": "i-gridHost01",
+          "kind": "centerOffset",
+          "params": {
+            "x": 0,
+            "y": -1.5
+          },
+          "deps": [
+            "i-gridHost01"
+          ]
+        },
+        "reference": "i-gridHost01"
+      },
+      {
+        "id": "t-onNoCore01",
+        "type": "text",
+        "x": -8,
+        "y": -1.5,
+        "draft": false,
+        "content": "Beam",
+        "fontSize": 0.1,
+        "angle": 0,
+        "color": "#000000",
+        "attachment": {
+          "target": "i-noCoreHost",
+          "kind": "centerOffset",
+          "params": {
+            "x": 0,
+            "y": 0.5
+          },
+          "deps": [
+            "i-noCoreHost"
+          ]
+        },
+        "reference": "i-noCoreHost"
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

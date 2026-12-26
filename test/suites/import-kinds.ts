@@ -297,7 +297,8 @@ export default function suite (): Case[] {
       // A repair line counts what its noun names: an element found twice for one
       // line is counted and listed once; a line about references counts each. A
       // staircase arriving at a level that does not exist has no stated rise, or
-      // rises by its own `rise`; it is not on the first level.
+      // rises by its own `rise`; it is not on the first level. A label naming a level
+      // that does not exist is on none, as OFP reads one with no level.
       id: 'import-kinds/repairs-counted-once',
       run (c) {
         const segments = [{ type: 'flight', risers: 10, length: 2.5 }]
@@ -311,6 +312,7 @@ export default function suite (): Case[] {
             { id: 'w-3', start: [0, 6], end: [4, 6], leftWidth: 0.1, rightWidth: 0.1, connections: [{ at: 'start', to: 'gone' }, { at: 'end', to: 'gone-too' }], derived: { levels: ['nowhere'] } }
           ],
           openings: [{ id: 'o-1', wall: 'w-1', kind: 'door', position: 1, width: 0.8 }],
+          labels: [{ id: 'l-1', text: 'Hall', size: 0.2, position: [1, 1], level: 'nowhere' }],
           stairs: [
             { id: 's-1', from: 'nowhere', to: 'nowhere', start: [0, 5], direction: 0, width: 1, segments },
             { id: 's-2', to: 'nowhere', rise: 2.6, start: [3, 5], direction: 0, width: 1, segments },
@@ -323,6 +325,7 @@ export default function suite (): Case[] {
           '1 wall with an invalid finish, the finish dropped: w-1',
           '2 references to an element of the wrong type, treated as missing: w-2 w-2',
           '1 element names a level that does not exist, read as on the first level: s-1',
+          '1 element names a level that does not exist, read as on no level: l-1',
           '1 staircase arriving at a level that does not exist, read as having no stated rise: s-1',
           '1 staircase arriving at a level that does not exist, read as rising by its own rise: s-2',
           // One element with two invalid parts: a line for each part.
@@ -331,7 +334,7 @@ export default function suite (): Case[] {
           '2 references to an element that does not exist, read as absent: w-3 w-3'
         ]) check(block.includes(want), `no line ${show(want)} in ${show(block)}`)
         same('problems', r.notes.problems, [])
-        c.count(9)
+        c.count(10)
       }
     },
     {

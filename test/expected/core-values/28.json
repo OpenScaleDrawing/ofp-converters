@@ -1,0 +1,350 @@
+{
+ "elements": {
+  "l-OcNWuq812w": {
+   "/kind": "polygon",
+   "/outer": [
+    [
+     -1.2192,
+     0.9144
+    ],
+    [
+     1.2192,
+     0.9144
+    ],
+    [
+     1.2192,
+     -0.9144
+    ],
+    [
+     -1.2192,
+     -0.9144
+    ]
+   ],
+   "/style/width": 0.02,
+   "/style/stroke": {
+    "absent": true
+   },
+   "/style/dash": {
+    "absent": true
+   },
+   "/style/fill": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  },
+  "l-BH7m8JomJc": {
+   "/kind": "polyline",
+   "/points": [
+    [
+     -0.6096,
+     0.9144
+    ],
+    [
+     -0.6096,
+     -0.9144
+    ]
+   ],
+   "/style/width": 0.006,
+   "/style/stroke": "#555555",
+   "/style/dash": "dashed",
+   "/stacking/order": 1,
+   "/style/fill": {
+    "absent": true
+   },
+   "/stacking/band": {
+    "absent": true
+   }
+  },
+  "l-z6K82osLDs": {
+   "/kind": "polyline",
+   "/points": [
+    [
+     0,
+     0.9144
+    ],
+    [
+     0,
+     -0.9144
+    ]
+   ],
+   "/style/width": 0.006,
+   "/style/stroke": "#555555",
+   "/style/dash": "dashed",
+   "/stacking/order": 2,
+   "/style/fill": {
+    "absent": true
+   },
+   "/stacking/band": {
+    "absent": true
+   }
+  },
+  "l-sfzvPVsLCf": {
+   "/kind": "polyline",
+   "/points": [
+    [
+     0.6096,
+     0.9144
+    ],
+    [
+     0.6096,
+     -0.9144
+    ]
+   ],
+   "/style/width": 0.006,
+   "/style/stroke": "#555555",
+   "/style/dash": "dashed",
+   "/stacking/order": 3,
+   "/style/fill": {
+    "absent": true
+   },
+   "/stacking/band": {
+    "absent": true
+   }
+  },
+  "t-7Zaix5ck8C": {
+   "/text": "Concrete base, 4 in deep",
+   "/size": {
+    "approx": 0.14063833687269478,
+    "tol": 0.0001
+   },
+   "/position": [
+    0,
+    0
+   ],
+   "/style/fill": "#000000",
+   "/stacking/band": "items",
+   "/rotation": {
+    "absent": true
+   },
+   "/attachment": {
+    "absent": true
+   },
+   "/stacking/order": {
+    "absent": true
+   }
+  },
+  "t-_G2NuXLWkd": {
+   "/text": "Joists at 2 ft centers",
+   "/size": {
+    "approx": 0.1053556448666423,
+    "tol": 0.0001
+   },
+   "/position": [
+    0,
+    -1.2192
+   ],
+   "/style/fill": "#000000",
+   "/rotation": {
+    "absent": true
+   },
+   "/attachment": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  },
+  "l-OcNWuq812w.primary": {
+   "/from/0": {
+    "approx": -1.2092,
+    "tol": 0.0001
+   },
+   "/from/1": {
+    "approx": 0.9044,
+    "tol": 0.0001
+   },
+   "/to/0": {
+    "approx": 1.2092,
+    "tol": 0.0001
+   },
+   "/to/1": {
+    "approx": 0.9044,
+    "tol": 0.0001
+   },
+   "/offset": -0.2,
+   "/of": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  },
+  "l-OcNWuq812w.secondary": {
+   "/from/0": {
+    "approx": -1.2292,
+    "tol": 0.0001
+   },
+   "/from/1": {
+    "approx": 0.9244,
+    "tol": 0.0001
+   },
+   "/to/0": {
+    "approx": 1.2292,
+    "tol": 0.0001
+   },
+   "/to/1": {
+    "approx": 0.9244,
+    "tol": 0.0001
+   },
+   "/offset": 0.2,
+   "/of": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  },
+  "l-2o0pDfZ2CX.primary": {
+   "/from/0": {
+    "approx": 1.2092,
+    "tol": 0.0001
+   },
+   "/from/1": {
+    "approx": 0.9044,
+    "tol": 0.0001
+   },
+   "/to/0": {
+    "approx": 1.2092,
+    "tol": 0.0001
+   },
+   "/to/1": {
+    "approx": -0.9044,
+    "tol": 0.0001
+   },
+   "/offset": -0.2,
+   "/of": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  },
+  "l-2o0pDfZ2CX.secondary": {
+   "/from/0": {
+    "approx": 1.2292,
+    "tol": 0.0001
+   },
+   "/from/1": {
+    "approx": 0.9244,
+    "tol": 0.0001
+   },
+   "/to/0": {
+    "approx": 1.2292,
+    "tol": 0.0001
+   },
+   "/to/1": {
+    "approx": -0.9244,
+    "tol": 0.0001
+   },
+   "/offset": 0.2,
+   "/of": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  },
+  "l-BN5iuzWKhA.primary": {
+   "/from/0": {
+    "approx": 1.2092,
+    "tol": 0.0001
+   },
+   "/from/1": {
+    "approx": -0.9044,
+    "tol": 0.0001
+   },
+   "/to/0": {
+    "approx": -1.2092,
+    "tol": 0.0001
+   },
+   "/to/1": {
+    "approx": -0.9044,
+    "tol": 0.0001
+   },
+   "/offset": -0.2,
+   "/of": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  },
+  "l-BN5iuzWKhA.secondary": {
+   "/from/0": {
+    "approx": 1.2292,
+    "tol": 0.0001
+   },
+   "/from/1": {
+    "approx": -0.9244,
+    "tol": 0.0001
+   },
+   "/to/0": {
+    "approx": -1.2292,
+    "tol": 0.0001
+   },
+   "/to/1": {
+    "approx": -0.9244,
+    "tol": 0.0001
+   },
+   "/offset": 0.2,
+   "/of": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  },
+  "l-PYa41eyqhl.primary": {
+   "/from/0": {
+    "approx": -1.2092,
+    "tol": 0.0001
+   },
+   "/from/1": {
+    "approx": -0.9044,
+    "tol": 0.0001
+   },
+   "/to/0": {
+    "approx": -1.2092,
+    "tol": 0.0001
+   },
+   "/to/1": {
+    "approx": 0.9044,
+    "tol": 0.0001
+   },
+   "/offset": -0.2,
+   "/of": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  },
+  "l-PYa41eyqhl.secondary": {
+   "/from/0": {
+    "approx": -1.2292,
+    "tol": 0.0001
+   },
+   "/from/1": {
+    "approx": -0.9244,
+    "tol": 0.0001
+   },
+   "/to/0": {
+    "approx": -1.2292,
+    "tol": 0.0001
+   },
+   "/to/1": {
+    "approx": 0.9244,
+    "tol": 0.0001
+   },
+   "/offset": 0.2,
+   "/of": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  }
+ }
+}

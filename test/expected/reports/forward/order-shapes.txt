@@ -1,0 +1,7 @@
+
+Lost
+  Nothing.
+
+Kept in the file, but other tools won't show
+  1 shape whose outline SimpleDraw draws over the fill of a shape in front of it
+      i-zzBackOblg

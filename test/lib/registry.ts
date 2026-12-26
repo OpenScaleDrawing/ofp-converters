@@ -4,6 +4,7 @@
 
 import fs from 'node:fs'
 import path from 'node:path'
+import { isDeepStrictEqual } from 'node:util'
 
 export interface Entry {
   from: number
@@ -31,10 +32,15 @@ export interface Baseline {
   phaseC: string[]
 }
 
-// The last step of this build; a check added after the baseline may not be later.
-export const LAST_STEP = 15
-// The first step that belongs to the next build (phase C).
-export const PHASE_C_FROM = 16
+// The first and last steps of this build. The steps before it built the core, and
+// main's baseline holds their checks. A check added after the baseline may not be
+// later than the last.
+export const FIRST_STEP = 16
+export const LAST_STEP = 22
+// The first step that would belong to a next build, whose checks would have to
+// match a pattern in test/phase-c.json. No next build is planned, so the list is
+// empty and no check may be that late.
+export const PHASE_C_FROM = 23
 export const MAX_STEP = 22
 
 export const PATHS = {
@@ -45,7 +51,9 @@ export const PATHS = {
   requiredInputs: 'test/required-inputs.json',
   kindSteps: 'test/kind-steps.json',
   reviewStatus: 'test/review-status.json',
-  sittings: 'test/sittings.json'
+  sittings: 'test/sittings.json',
+  scopeChanges: 'test/scope-changes.json',
+  expectedChanges: 'test/expected-changes.json'
 } as const
 
 export function readJsonFile (root: string, rel: string): unknown {
@@ -158,11 +166,93 @@ export function isBound (baselineEntry: Entry): boolean {
   return baselineEntry.from <= LAST_STEP
 }
 
+// What a baseline written over main's gives up, and what else it changes. What main's
+// held for an earlier build's steps is kept: no check gone, none moved later, no
+// `min` lowered, no `files` path or external input dropped, no `needs` gained (a
+// check with an absent need does not run). A reason does not excuse one here, as it
+// does in the registry. The entries main's had for this build's own steps are this
+// build's to change, so those, and the phase C list, are only named.
+export function baselineLosses (mains: Baseline, now: Baseline): { losses: string[], changes: string[] } {
+  const own = (id: string): boolean => Object.hasOwn(mains.checks, id) && mains.checks[id].from >= FIRST_STEP
+  const lost = registryLosses(mains, now).filter(l => !own(l.entry))
+  const losses = lost.map(l => l.text)
+  const changes: string[] = []
+  for (const [id, was] of Object.entries(mains.checks)) {
+    const is = Object.hasOwn(now.checks, id) ? now.checks[id] : undefined
+    if (is === undefined ? !own(id) : isDeepStrictEqual(is, was) || lost.some(l => l.entry === id)) continue
+    changes.push(is === undefined ? `${id} (from ${was.from}) is gone` : `${id}: ${JSON.stringify(was)} → ${JSON.stringify(is)}`)
+  }
+  if (!isDeepStrictEqual(mains.phaseC, now.phaseC)) changes.push(`phaseC: ${mains.phaseC.length} patterns → ${now.phaseC.length}`)
+  return { losses, changes }
+}
+
+// One thing a registry gives up that an earlier one held, by the entry it is in: a
+// check's id, or `input:<id>` for an external input.
+// `now` is what it has instead: the later step, the lower `min`, the path lost, the need
+// gained, or the input as it is; nothing for a check that is gone.
+export interface Loss { entry: string, what: 'gone' | 'from' | 'min' | 'files' | 'needs' | 'input', now?: number | string, text: string }
+
+// Everything `now` gives up of `was`: a check gone, moved later, with a lower `min`,
+// without a `files` path, or with a new `needs`; an input gone or changed.
+export function registryLosses (was: { checks: Registry, inputs: RequiredInputs }, now: { checks: Registry, inputs: RequiredInputs }): Loss[] {
+  const out: Loss[] = []
+  for (const [id, w] of Object.entries(was.checks)) {
+    const is = Object.hasOwn(now.checks, id) ? now.checks[id] : undefined
+    const add = (what: Loss['what'], text: string, value?: number | string): void => { out.push({ entry: id, what, ...(value === undefined ? {} : { now: value }), text: `${id}${text}` }) }
+    if (is === undefined) { add('gone', ` (from ${w.from}) is gone`); continue }
+    if (is.from > w.from) add('from', `: from ${w.from} → ${is.from}`, is.from)
+    if ((is.min ?? 0) < (w.min ?? 0)) add('min', `: min ${w.min} → ${is.min ?? 0}`, is.min ?? 0)
+    for (const f of w.files ?? []) if (!(is.files ?? []).includes(f)) add('files', `: lost files path "${f}"`, f)
+    for (const n of is.needs ?? []) if (!(w.needs ?? []).includes(n)) add('needs', `: gained needs "${n}"`, n)
+  }
+  for (const [id, w] of Object.entries(was.inputs)) {
+    const is = Object.hasOwn(now.inputs, id) ? now.inputs[id] : undefined
+    if (is === undefined) out.push({ entry: `input:${id}`, what: 'input', now: 'gone', text: `input ${id} is gone` })
+    else if (!isDeepStrictEqual(is, w)) out.push({ entry: `input:${id}`, what: 'input', now: JSON.stringify(is), text: `input ${id}: ${JSON.stringify(w)} → ${JSON.stringify(is)}` })
+  }
+  return out
+}
+
+// The checks removed for a reason, from `test/scope-changes.json`: each id the baseline
+// holds and the registry does not, with a `gone` entry of its own whose reason passes
+// `reasonProblem`. `problems` are the `gone` entries that may not stand: for a check still
+// in the registry, given twice, or with a reason that does not pass. Throws where the file
+// cannot be read or is not a list of entries, since nothing then says what was removed. An
+// id neither here nor in the baseline is the step gate's to judge, which has the
+// registry's history.
+export function removedForReason (root: string, registry: Registry, baseline: Baseline): { removed: Map<string, string>, problems: string[] } {
+  const removed = new Map<string, string>()
+  const problems: string[] = []
+  if (!fs.existsSync(path.join(root, PATHS.scopeChanges))) return { removed, problems }
+  let list: unknown
+  try { list = readJsonFile(root, PATHS.scopeChanges) } catch (e) { throw new Error(`cannot read ${PATHS.scopeChanges}: ${(e as Error).message}`) }
+  if (!Array.isArray(list)) throw new Error(`${PATHS.scopeChanges} is not a list`)
+  const seen = new Set<string>()
+  for (const e of list as unknown[]) {
+    const { entry, what, reason, ...rest } = (e ?? {}) as Record<string, unknown>
+    if (typeof entry !== 'string' || typeof what !== 'string' || (what === 'gone' && Object.keys(rest).length > 0)) throw new Error(`${PATHS.scopeChanges}: ${String(JSON.stringify(e)).slice(0, 120)} is not an entry`)
+    if (what !== 'gone') continue
+    if (seen.has(entry)) problems.push(`${PATHS.scopeChanges}: ${entry} gone is there twice`)
+    seen.add(entry)
+    if (Object.hasOwn(registry, entry)) {
+      problems.push(`${PATHS.scopeChanges}: gives a reason for "${entry} gone", and that was not lost; remove it`)
+      continue
+    }
+    if (!Object.hasOwn(baseline.checks, entry)) continue
+    const wrong = reasonProblem(reason)
+    if (wrong === undefined) removed.set(entry, reason as string)
+    else problems.push(`${PATHS.scopeChanges}: the reason for ${entry} gone ${wrong}`)
+  }
+  return { removed, problems }
+}
+
+// `removed` holds the checks `removedForReason` excuses.
 export function baselineViolations (
   current: Registry,
   baseline: Baseline,
   inputs: RequiredInputs,
   phaseC: string[],
+  removed: ReadonlyMap<string, string>,
   maxAddedFrom: number = LAST_STEP
 ): Violation[] {
   const out: Violation[] = []
@@ -172,7 +262,7 @@ export function baselineViolations (
     if (!isBound(base)) continue
     const cur = current[id]
     if (!cur) {
-      v('ids-kept', `${id} is in the baseline (from ${base.from}) and no longer in the registry`)
+      if (!removed.has(id)) v('ids-kept', `${id} is in the baseline (from ${base.from}) and no longer in the registry, with no reason that stands in ${PATHS.scopeChanges}`)
       continue
     }
     if (cur.from > base.from) {

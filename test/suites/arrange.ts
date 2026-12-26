@@ -6,15 +6,16 @@
 // read back. Expected values are the oracles' or worked here from the mapping,
 // never taken from the converter.
 
-import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { check, fail, type Case, type CaseContext, type SuiteContext } from '../lib/case.ts'
 import { exporting, importing } from '../lib/convert.ts'
 import { IMPORT_FIXTURES } from '../lib/fixture-ids.ts'
-import { holds, readOracleValue } from '../lib/oracle-values.ts'
-import { fixtureInput } from './import-repairs.ts'
+import { NO_VALUES, oracleFormProblems } from '../lib/oracle-form.ts'
+import { OracleFormError, holds, readOracleValue } from '../lib/oracle-values.ts'
+import { fixtureDocument, fixtureInput, fixtureNames, importInput } from './import-repairs.ts'
 import { importOfp, type ImportResult } from '../../src/simpledraw/import/index.ts'
+import { ofpSchema } from '../../src/ofp/checks.ts'
 import { loadCheckProblems } from '../../src/simpledraw/import/loadcheck.ts'
 import { readOfp } from '../../src/simpledraw/import/read.ts'
 import { readsOf, rebuild, wallEndLookups } from '../../src/simpledraw/import/rebuild.ts'
@@ -72,103 +73,42 @@ const at = (el: JsonObject, pointer: string): Json | undefined => {
 }
 
 function imported (c: CaseContext, s: SuiteContext, id: string): ImportResult {
-  return importOfp(fixtureInput(c, s.root, id), { names: { input: `${id}.ofp.json`, output: `${id}.json` } })
+  return importInput(fixtureInput(c, s.root, id), { names: fixtureNames(s.root, id) })
 }
 
-// What a later build converts, so this build compares the LLM-written fixtures
-// without it. Their oracles hold the whole import; until these kinds land, each
-// element of them must be on the "not converted yet" line and is checked there
-// only. Left out of the compare, by this list and nothing else: every line of the
-// oracle's report naming such an element, the move line, the move and the canvas
-// (which those elements' bounds widen), and the move in each oracle position (`/x`,
-// `/y`), which is compared less its own move.
-export const LANDS_LATER = {
-  fixtures: [
-    'llm-cc-beverley-hills-8-61', 'llm-cc0-30by35-home-plan', 'llm-cc0-gosschalk-house-sketch',
-    'llm-pd-sample-floorplan', 'llm-cc-tva-rum-och-kok-1970', 'llm-own-sketch-2'
-  ],
-  kinds: [
-    { what: 'free dimensions', list: 'dimensions', is: (el: JsonObject): boolean => !Object.hasOwn(el, 'of') && Object.hasOwn(el, 'from') && Object.hasOwn(el, 'to') },
-    { what: 'areas', list: 'areas', is: (): boolean => true },
-    { what: 'compasses', list: 'compasses', is: (): boolean => true }
-  ]
-} as const
-
-// The ids of the elements of the fixture's input that LANDS_LATER leaves out.
-export function landingLater (c: CaseContext, s: SuiteContext, id: string): string[] {
-  if (!(LANDS_LATER.fixtures as readonly string[]).includes(id)) return []
-  const doc = JSON.parse(new TextDecoder().decode(fixtureInput(c, s.root, id))) as JsonObject
-  const out: string[] = []
-  for (const k of LANDS_LATER.kinds) {
-    for (const el of Array.isArray(doc[k.list]) ? doc[k.list] as Json[] : []) if (isJsonObject(el) && typeof el.id === 'string' && k.is(el)) out.push(el.id)
-  }
-  return out
-}
-
-// The SimpleDraw ids the mapping's naming rule (§20.1) gives what the import would
-// make of those elements: the kind's prefix and the first 10 characters of the
-// base64url SHA-256 of the OFP id, and for a line's points, of `<id>:start` and
-// `<id>:end`. The oracle's values for them are left out with the elements.
-function laterIds (later: readonly string[]): Set<string> {
-  const hashed = (prefix: string, name: string): string => `${prefix}-${crypto.createHash('sha256').update(name, 'utf8').digest('base64url').slice(0, 10)}`
-  return new Set(later.flatMap(x => [...['l', 'i', 't', 'c'].map(p => hashed(p, x)), hashed('p', `${x}:start`), hashed('p', `${x}:end`)]))
-}
-
-// A report body's lines, each with the ids listed under it.
-function reportLines (body: string): { text: string, ids: string[] }[] {
-  const out: { text: string, ids: string[] }[] = []
-  for (const line of body.split('\n')) {
-    if (line.startsWith('      ') && out.length > 0) out[out.length - 1].ids.push(line.trim())
-    else out.push({ text: line, ids: [] })
-  }
-  return out
-}
-
-const joinLines = (lines: { text: string, ids: string[] }[]): string => lines.flatMap(l => [l.text, ...l.ids.map(i => `      ${i}`)]).join('\n')
 const MOVE_LINE = /^  Drawing moved by \(.*\) to centre it on SimpleDraw's canvas$/
 
 // An import against its oracle: refused with its report; or every value it states,
-// the move, the canvas and the report, less what `later` (LANDS_LATER's elements of
-// the input) leaves out.
-export function againstOracle (oracle: Oracle, r: ImportResult, later: readonly string[]): string[] {
-  const problems: string[] = []
-  let got = reportBody(r.reportText)
-  let want = oracle.report
-  if (later.length > 0) {
-    // Each element a later build converts is on the "not converted yet" line, and on
-    // no other; that line is then left out with the oracle's lines naming them.
-    const lines = reportLines(got)
-    const at = lines.findIndex(l => l.text === `  ${later.length === 1 ? '1 element of a kind this version of the converter does not convert yet' : `${later.length} elements of a kind this version of the converter does not convert yet`}`)
-    if (at < 0 || show([...lines[at].ids].sort()) !== show([...later].sort())) problems.push(`the elements a later build converts (${later.join(', ')}) are not exactly the "not converted yet" line`)
-    else lines.splice(at, 1)
-    const named = lines.filter(l => l.ids.some(x => later.includes(x)))
-    if (named.length > 0) problems.push(`the import's report names an element a later build converts: ${show(named)}`)
-    got = joinLines(lines.filter(l => !MOVE_LINE.test(l.text)))
-    if (want !== undefined) want = joinLines(reportLines(want).filter(l => !MOVE_LINE.test(l.text) && !l.ids.some(x => later.includes(x))))
-  }
+// the move, the canvas and the report.
+// `noValues`: the fixture is one whose import has no element to state (NO_VALUES).
+export function againstOracle (oracle: Oracle, r: ImportResult, noValues = false): string[] {
+  const problems = oracleFormProblems(oracle, noValues, r.ok ? r.simpledraw : undefined)
+  const got = reportBody(r.reportText)
+  const want = oracle.report
   if (want !== undefined && got !== want) problems.push(`report ${show(got)}, expected ${show(want)}`)
   if (oracle.refused !== undefined) {
     if (r.ok) problems.push('imported, not refused')
   } else if (!r.ok) problems.push(`the import failed: ${r.reason}`)
   else {
     const els = elementsOf(r.simpledraw)
-    const leftOut = laterIds(later)
     for (const [sdId, values] of Object.entries(oracle.values ?? {})) {
-      if (leftOut.has(sdId)) continue
       const el = els.get(sdId)
       if (el === undefined) { problems.push(`${sdId} is not in the file`); continue }
       for (const [pointer, v] of Object.entries(values)) {
-        let got = at(el, pointer)
-        // Less each side's own move, where LANDS_LATER leaves the move out.
-        const axis = pointer === '/x' ? 0 : pointer === '/y' ? 1 : undefined
-        if (later.length > 0 && axis !== undefined && typeof got === 'number' && oracle.move !== undefined) got = got - r.notes.canvas.move[axis] + oracle.move[axis]
-        if (!holds(readOracleValue(pointer, v), got)) problems.push(`${sdId}${pointer} ${show(got)}, expected ${show(v)}`)
+        const got = at(el, pointer)
+        let want
+        try { want = readOracleValue(pointer, v) } catch (e) {
+          if (!(e instanceof OracleFormError)) throw e
+          problems.push(`${sdId}${e.message}`)
+          continue
+        }
+        if (!holds(want, got)) problems.push(`${sdId}${pointer} ${show(got)}, expected ${show(v)}`)
       }
     }
     const move = r.notes.canvas.move
-    if (later.length === 0 && oracle.move !== undefined && (move[0] !== oracle.move[0] || move[1] !== oracle.move[1])) problems.push(`move ${show(move)}, expected ${show(oracle.move)}`)
+    if (oracle.move !== undefined && (move[0] !== oracle.move[0] || move[1] !== oracle.move[1])) problems.push(`move ${show(move)}, expected ${show(oracle.move)}`)
     const canvas = [r.simpledraw.width, r.simpledraw.height]
-    if (later.length === 0 && oracle.canvas !== undefined && show(canvas) !== show(oracle.canvas)) problems.push(`canvas ${show(canvas)}, expected ${show(oracle.canvas)}`)
+    if (oracle.canvas !== undefined && show(canvas) !== show(oracle.canvas)) problems.push(`canvas ${show(canvas)}, expected ${show(oracle.canvas)}`)
   }
   return problems
 }
@@ -178,7 +118,7 @@ export function againstOracle (oracle: Oracle, r: ImportResult, later: readonly 
 function compare (c: CaseContext, s: SuiteContext, id: string): void {
   const oracle = c.readJson(`${DIR}/${id}/oracle.json`) as Oracle
   const r = imported(c, s, id)
-  const problems = againstOracle(oracle, r, landingLater(c, s, id))
+  const problems = againstOracle(oracle, r, Object.hasOwn(NO_VALUES, id))
   if (r.ok && oracle.refused === undefined) {
     const expected = `${DIR}/${id}/expected.json`
     if (fs.existsSync(path.join(s.root, expected)) && keyed(c.readJson(expected) as JsonObject, true) !== keyed(r.simpledraw, true)) problems.push('the file differs from expected.json')
@@ -460,19 +400,22 @@ function joins (): Case[] {
         joined('a loop', loop, [B, C, D], 4)
         check(loop.reportText.includes('\n  4 wall corners joined, where two wall ends meet and the file states no connection\n      l-UnstatedB0\n      l-UnstatedC0\n      l-UnstatedD0\n'), loop.reportText)
 
-        // Within 1e-6 m, and not beyond.
+        // Within 1e-6 m, and not beyond. Beyond, nothing moves, but the two ends are still
+        // each other's first end within 0.01 m, which SimpleDraw mitres as a corner: listed.
+        // So is every case below where two wall ends at one place are left apart and nothing
+        // else is nearer either: SimpleDraw joins them whatever OFP's rules leave free.
         joined('0.9e-6 m apart', importOfp(box({ walls: [a, wall(B, [4.0000009, 0], [4, 3])] })), [B])
         const off = importOfp(box({ walls: [a, wall(B, [4.000002, 0], [4, 3])] }))
-        joined('2e-6 m apart', off, [])
+        joined('2e-6 m apart', off, [B])
         check(!meets(off, A, 'end', B, 'start'), '2e-6 m apart: one point')
 
         // Three ends at one place, one pair of them stated or none.
         // Three each within 1e-6 m of the next, but not all of each other, are three too.
         const third = wall(C, [4, 0], [7, -2])
-        joined('three in a row', importOfp(box({ walls: [a, wall(B, [4.0000008, 0], [4, 3]), wall(C, [4.0000016, 0], [7, -2])] })), [])
-        for (const [what, walls] of [['three ends', [a, b, third]], ['three ends, two stated', [a, { ...b, connections: [{ at: 'start', to: A, toEnd: 'end' }] }, third]]] as [string, JsonObject[]][]) {
+        joined('three in a row', importOfp(box({ walls: [a, wall(B, [4.0000008, 0], [4, 3]), wall(C, [4.0000016, 0], [7, -2])] })), [B])
+        for (const [what, walls, listed] of [['three ends', [a, b, third], [B]], ['three ends, two stated', [a, { ...b, connections: [{ at: 'start', to: A, toEnd: 'end' }] }, third], []]] as [string, JsonObject[], string[]][]) {
           const r = importOfp(box({ walls }))
-          joined(what, r, [])
+          joined(what, r, listed)
           check(!meets(r, A, 'end', C, 'start') && !meets(r, B, 'start', C, 'start'), `${what}: c shares a point`)
         }
 
@@ -481,28 +424,30 @@ function joins (): Case[] {
         joined('collinear', flush, [])
         check(!meets(flush, A, 'end', B, 'start'), 'collinear: one point')
 
-        // Both ends lie on a third wall's line, which SimpleDraw joins each to as a T;
-        // one end, where the third wall is parallel to the other.
+        // Both ends lie on a third wall's line, which SimpleDraw would join each to as a T;
+        // one end, where the third wall is parallel to the other. Each end is the other's
+        // first within 0.01 m, which comes first: a corner.
         for (const [what, second, host] of [
           ['two Ts', wall(B, [4, 0], [6, 2]), wall(C, [4, -3], [4, 3])],
           ['one T, of b', wall(B, [4, 0], [4, 3]), wall(C, [2, 0.05], [6, 0.05])],
           ['one T, of a', wall(B, [4, 0], [4, 3]), wall(C, [4.05, -2], [4.05, 2])]
         ] as [string, JsonObject, JsonObject][]) {
           const r = importOfp(box({ walls: [a, second, host] }))
-          joined(what, r, [])
+          joined(what, r, [B])
           check(!meets(r, A, 'end', B, 'start'), `${what}: one point`)
         }
         // The third wall 0.2 m away is no T: its side there is 0.1 m, the tolerance 0.01.
         joined('a wall near by', importOfp(box({ walls: [a, b, wall(C, [4.2, -3], [4.2, 3])] })), [B])
 
-        // Either end already connected: a T, a corner elsewhere, or a separator.
+        // Either end already connected: a T, a corner elsewhere, or a separator. Not joined;
+        // where both ends stay at the place, SimpleDraw mitres them as a corner all the same.
         const far = wall(C, [4.3, 0.3], [8, 3])
-        for (const [what, doc] of [
-          ['a T stated', { walls: [a, { ...b, connections: [{ at: 'start', to: C }] }, wall(C, [4.1, -3], [4.1, 3])] }],
-          ['a T stated on the first wall', { walls: [{ ...a, connections: [{ at: 'end', to: C }] }, b, wall(C, [4.3, -3], [4.3, 3])] }],
-          ['a corner stated by another wall', { walls: [a, b, { ...far, connections: [{ at: 'start', to: B, toEnd: 'start' }] }] }],
-          ['a separator', { walls: [a, b], separators: [{ id: 's1', start: [4, 0], end: [6, -2], connections: [{ at: 'start', to: B, toEnd: 'start' }] }] }]
-        ] as [string, JsonObject][]) joined(what, importOfp(box(doc)), [])
+        for (const [what, doc, listed] of [
+          ['a T stated', { walls: [a, { ...b, connections: [{ at: 'start', to: C }] }, wall(C, [4.1, -3], [4.1, 3])] }, [B]],
+          ['a T stated on the first wall', { walls: [{ ...a, connections: [{ at: 'end', to: C }] }, b, wall(C, [4.3, -3], [4.3, 3])] }, []],
+          ['a corner stated by another wall', { walls: [a, b, { ...far, connections: [{ at: 'start', to: B, toEnd: 'start' }] }] }, []],
+          ['a separator', { walls: [a, b], separators: [{ id: 's1', start: [4, 0], end: [6, -2], connections: [{ at: 'start', to: B, toEnd: 'start' }] }] }, [B]]
+        ] as [string, JsonObject, string[]][]) joined(what, importOfp(box(doc)), listed)
         // The other end of either being connected changes nothing.
         joined('the far end connected', importOfp(box({ walls: [a, b, wall(C, [4, 3], [0, 3], { connections: [{ at: 'start', to: B, toEnd: 'end' }] })] })), [B])
         // A connection to a wall the file does not have is dropped first.
@@ -841,6 +786,36 @@ function joins (): Case[] {
         if (!twisted.ok || !straight.ok) fail('an import failed')
         check(keyed(twisted.simpledraw) === keyed(straight.simpledraw), `flipped: ${canonicalJson(twisted.simpledraw.data as Json)}; written: ${canonicalJson(straight.simpledraw.data as Json)}`)
         c.count(1)
+      }
+    },
+    {
+      // A flip rewrites an opening's ends and sides only where its kind may hold them:
+      // OFP forbids a doorway a hinge end and a swing side, and an opening of a kind OFP
+      // does not define is read as a doorway. For each opening kind the schema defines,
+      // and one it does not, on b, tail to tail with a and so flipped: the same file as
+      // the plan written with b already the other way and the opening's anchor and inset
+      // face (and, but on a doorway, its hinge end and swing side) rewritten by hand.
+      // Nothing reaches the guard.
+      id: 'arrange/flip-opening-kinds',
+      run (c) {
+        const kinds = ((((ofpSchema().$defs as JsonObject).opening as JsonObject).allOf as JsonObject[])[1].properties as JsonObject).kind as JsonObject
+        const defined = kinds.enum as string[]
+        check(defined.includes('doorway') && defined.length >= 4, `the schema's opening kinds: ${show(defined)}`)
+        for (const kind of [...defined, 'portcullis']) {
+          const leaf = defined.includes(kind) && kind !== 'doorway'
+          const a = wall('l-FlipA00001', [0, 0], [4, 0], { connections: [{ at: 'end', to: 'l-FlipB00001', toEnd: 'end' }] })
+          const opening = { id: 'o-FlipOpen01', wall: 'l-FlipB00001', kind, position: 1, width: 0.8 }
+          const twisted = importOfp(box({ walls: [a, wall('l-FlipB00001', [4, 3], [4, 0])], openings: [opening] }))
+          const straight = importOfp(box({
+            walls: [{ ...a, connections: [{ at: 'end', to: 'l-FlipB00001', toEnd: 'start' }] }, wall('l-FlipB00001', [4, 0], [4, 3])],
+            openings: [{ ...opening, anchor: 'end', insetFace: 'right', ...(leaf ? { hingeEnd: 'end', swingSide: 'right' } : {}) }]
+          }))
+          if (!twisted.ok || !straight.ok) fail(`${kind}: an import failed`)
+          check(twisted.notes.notConverted.length === 0, `${kind}: flipped, reaches the guard: ${show(twisted.notes.notConverted)}`)
+          check(straight.notes.notConverted.length === 0, `${kind}: written, reaches the guard: ${show(straight.notes.notConverted)}`)
+          check(keyed(twisted.simpledraw) === keyed(straight.simpledraw), `${kind}: flipped: ${canonicalJson(twisted.simpledraw.data as Json)}; written: ${canonicalJson(straight.simpledraw.data as Json)}`)
+          c.count(1)
+        }
       }
     },
     {
@@ -1203,24 +1178,26 @@ function others (): Case[] {
       }
     },
     {
-      // LANDS_LATER leaves the move out, since an element a later build converts
-      // widens the bounds the oracle centres. An oracle whose move is 8 m off the
-      // import's in each axis, with a wall's point stated where that move puts it,
-      // agrees once the compass (a later kind) is left out; with nothing left out,
-      // the move differs.
+      // Nothing is converted by a later build now, so the compare leaves nothing out: an
+      // oracle whose move is 8 m off the import's in each axis, with a wall's point stated
+      // where that move puts it, is caught, and one with the import's own move agrees. The
+      // far staircase with a winder converts, and widens the bounds the move centres.
       id: 'arrange/lands-later-move',
       run (c) {
-        const r = importOfp(box({ walls: [wall('w-a', [0, 0], [4, 0])], compasses: [{ id: 'c-far', position: [20, 20], size: 1 }] }))
+        const r = importOfp(box({ walls: [wall('w-a', [0, 0], [4, 0])], stairs: [{ id: 'g-far', segments: [{ type: 'flight', length: 1, risers: 4 }, { type: 'winder', turn: 'left', risers: 3 }, { type: 'flight', length: 1, risers: 4 }], start: [20, 20], direction: 0, width: 1, rise: 2.4 }] }))
         if (!r.ok) fail(`the import failed: ${r.reason}`)
+        check(r.notes.notConverted.length === 0, `not converted: ${show(r.notes.notConverted)}`)
         const [mx, my] = r.notes.canvas.move
-        const move: [number, number] = [mx - 8, my - 8]
         const p = [...elementsOf(r.simpledraw).values()].find(e => e.type === 'point')!
-        const report = reportBody(r.reportText).split('\n').map(l => (MOVE_LINE.test(l) ? `  Drawing moved by (${move[0]}, ${move[1]}) to centre it on SimpleDraw's canvas` : l)).join('\n')
-        const oracle: Oracle = { move, values: { [p.id as string]: { '/x': (p.x as number) - 8, '/y': (p.y as number) - 8 } }, report }
-        const left = againstOracle(oracle, r, ['c-far'])
-        check(left.length === 0, `with the compass left out: ${left.join('; ')}`)
-        const whole = againstOracle(oracle, r, [])
-        check(whole.some(x => x.startsWith('move ')), `with nothing left out, no move problem: ${whole.join('; ')}`)
+        const oracleAt = (dx: number): Oracle => {
+          const report = reportBody(r.reportText).split('\n').map(l => (MOVE_LINE.test(l) ? `  Drawing moved by (${mx - dx}, ${my - dx}) to centre it on SimpleDraw's canvas` : l)).join('\n')
+          const typed = Object.fromEntries([...elementsOf(r.simpledraw).values()].map(e => [e.id as string, { '/type': e.type as string }]))
+          return { move: [mx - dx, my - dx], values: { ...typed, [p.id as string]: { '/x': (p.x as number) - dx, '/y': (p.y as number) - dx } }, report }
+        }
+        const right = againstOracle(oracleAt(0), r)
+        check(right.length === 0, `with the import's own move: ${right.join('; ')}`)
+        const off = againstOracle(oracleAt(8), r)
+        check(off.some(x => x.startsWith('move ')), `with a move 8 m off, no move problem: ${off.join('; ')}`)
         c.count(2)
       }
     },
@@ -1260,7 +1237,8 @@ function others (): Case[] {
     {
       // WE7 with a header entry that lowers its format version (unset, read as 0, and
       // each of 1 to 3): SimpleDraw's migrations, run on the file written, change
-      // nothing the import wrote.
+      // nothing the import wrote. With it a circle, whose outline an old file's load would
+      // move, and a plain line.
       id: 'file-level/migration-proof',
       run (c) {
         const we7 = c.readJson(`${DIR}/we7/input.ofp.json`) as JsonObject
@@ -1270,10 +1248,16 @@ function others (): Case[] {
         ]
         for (const [what, residue] of entries) {
           const doc = clone(we7)
+          doc.shapes = [
+            ...(Array.isArray(doc.shapes) ? doc.shapes : []),
+            { id: 'circle', kind: 'ellipse', center: [0, 0], radiusX: 0.5, radiusY: 0.5, style: { width: 0.1 } },
+            { id: 'line', kind: 'polyline', points: [[0, 0], [1, 0]] }
+          ]
           doc.extensions = { ...(isJsonObject(doc.extensions) ? doc.extensions : {}), simpledraw: residue }
           const r = importOfp(doc)
           if (!r.ok) fail(`${what}: the import failed: ${r.reason}`)
           const lv = loadView(r.simpledraw)
+          check((((r.simpledraw.data as JsonObject).items ?? []) as JsonObject[]).some(i => i.itemType === 'ellipse'), `${what}: no circle was written`)
           check(jsonEqual(lv.view.data, r.simpledraw.data), `${what}: the load's migrations (${show(lv.migrations)}) changed the elements`)
           c.count(1)
         }

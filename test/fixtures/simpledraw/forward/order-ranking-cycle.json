@@ -1,0 +1,916 @@
+{
+  "name": "Order ranking cycle",
+  "description": "",
+  "versionDescription": "",
+  "width": 10,
+  "height": 10,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "floorplan",
+  "data": {
+    "points": [],
+    "items": [
+      {
+        "id": "i-4tANPtEc2a",
+        "type": "item",
+        "itemType": "electricalLightRecessed",
+        "x": 3.1,
+        "y": -0.4,
+        "angle": 0,
+        "draft": false,
+        "width": 0.275,
+        "length": 0.25,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-8dvJviuQlW",
+        "type": "item",
+        "itemType": "electricalLightDirectional",
+        "x": -2.5,
+        "y": -1.8,
+        "angle": 0,
+        "draft": false,
+        "width": 0.14300000000000002,
+        "length": 0.13,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-OI5js4-7zI",
+        "type": "item",
+        "itemType": "electricalLightVapor",
+        "x": -1.1,
+        "y": -1.8,
+        "angle": 0,
+        "draft": false,
+        "width": 0.275,
+        "length": 0.25,
+        "itemAttributes": {
+          "text": "*VP"
+        }
+      },
+      {
+        "id": "i-obLYQnM4Aq",
+        "type": "item",
+        "itemType": "electricalLightFlatPanel",
+        "x": 0.3,
+        "y": -1.8,
+        "angle": 0,
+        "draft": false,
+        "width": 0.66,
+        "length": 0.21,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-QMGoyCBgNh",
+        "type": "item",
+        "itemType": "bed",
+        "x": -2.5,
+        "y": 0.7,
+        "angle": 0,
+        "draft": false,
+        "width": 1.54,
+        "length": 2,
+        "itemAttributes": {
+          "height": 0.5,
+          "colors3d": {
+            "frame": "#654321"
+          }
+        }
+      },
+      {
+        "id": "i-gSgWVcfp8T",
+        "type": "item",
+        "itemType": "shelves",
+        "x": -0.5,
+        "y": 1.75,
+        "angle": 0,
+        "draft": false,
+        "width": 1.1,
+        "length": 0.25,
+        "itemAttributes": {
+          "height": 1.8,
+          "colors3d": {
+            "carcass": "#ffffff"
+          }
+        }
+      },
+      {
+        "id": "i-ZtMp3HimXH",
+        "type": "item",
+        "itemType": "drawers",
+        "x": 1.5,
+        "y": 1.6,
+        "angle": 0,
+        "draft": false,
+        "width": 1.32,
+        "length": 0.6,
+        "itemAttributes": {
+          "height": 1.2
+        }
+      },
+      {
+        "id": "i-LOiUMASVAf",
+        "type": "item",
+        "itemType": "sofa",
+        "x": 0,
+        "y": -1.3,
+        "angle": 3.141592653589793,
+        "draft": false,
+        "width": 2.2,
+        "length": 0.9,
+        "itemAttributes": {
+          "colors3d": {
+            "upholstery": "#4169e1"
+          }
+        }
+      },
+      {
+        "id": "i-1y2aUBJtfE",
+        "type": "item",
+        "itemType": "bath",
+        "x": 3.4,
+        "y": 0,
+        "angle": 0,
+        "draft": false,
+        "width": 0.8,
+        "length": 1.87,
+        "itemAttributes": {
+          "height": 0.6
+        }
+      },
+      {
+        "id": "i-_uqhFjLxHj",
+        "type": "item",
+        "itemType": "ellipse",
+        "x": 2,
+        "y": 1,
+        "angle": 0,
+        "draft": false,
+        "width": 1,
+        "length": 1,
+        "itemAttributes": {
+          "lineWidth": 0.01,
+          "strokeColor": "#000000",
+          "strokeStyle": "solid",
+          "fillColor": "#888888",
+          "fillOpacity": 0,
+          "angleStart": 45,
+          "angleEnd": 315,
+          "outlinePosition": "inside"
+        }
+      },
+      {
+        "id": "i-HLCoBGpEV2",
+        "type": "item",
+        "itemType": "ellipse",
+        "x": 4.2,
+        "y": 1,
+        "angle": 0,
+        "draft": false,
+        "width": 1,
+        "length": 1,
+        "itemAttributes": {
+          "lineWidth": 0.08,
+          "strokeColor": "#000000",
+          "strokeStyle": "solid",
+          "fillColor": "#888888",
+          "fillOpacity": 0,
+          "angleStart": 0,
+          "angleEnd": 360,
+          "outlinePosition": "centered"
+        }
+      },
+      {
+        "id": "i-MG8axjeCW2",
+        "type": "item",
+        "itemType": "grid",
+        "x": -4.2,
+        "y": -2,
+        "angle": 0,
+        "draft": false,
+        "width": 2,
+        "length": 1.5,
+        "itemAttributes": {
+          "lineWidth": 0.01,
+          "strokeColor": "#000000",
+          "strokeStyle": "solid",
+          "fillColor": "#888888",
+          "fillOpacity": 0,
+          "columns": 4,
+          "rows": 2,
+          "dashScale": 3,
+          "differentInnerLines": false
+        }
+      },
+      {
+        "id": "i-X9DyVXouKr",
+        "type": "item",
+        "itemType": "oblong",
+        "x": -1.5,
+        "y": -2,
+        "angle": 0,
+        "draft": false,
+        "width": 2,
+        "length": 1.5,
+        "itemAttributes": {
+          "cornerRadius": 0,
+          "lineWidth": 0.01,
+          "strokeColor": "#000000",
+          "strokeStyle": "solid",
+          "fillColor": "#eeeeee",
+          "fillOpacity": 1
+        }
+      },
+      {
+        "id": "i-c85Us0V4zY",
+        "type": "item",
+        "itemType": "bed",
+        "x": -4,
+        "y": -1,
+        "angle": 0,
+        "draft": false,
+        "width": 1.54,
+        "length": 2,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-2QCTKbsSI1",
+        "type": "item",
+        "itemType": "bed",
+        "x": 0,
+        "y": 0.8,
+        "angle": 0,
+        "draft": false,
+        "width": 1.54,
+        "length": 2,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-5B2fBNS4nP",
+        "type": "item",
+        "itemType": "table",
+        "x": -3,
+        "y": 0,
+        "angle": 0,
+        "draft": false,
+        "width": 0.9900000000000001,
+        "length": 1.2,
+        "itemAttributes": {
+          "chairsPerEnd": 0,
+          "chairsPerSide": 0
+        }
+      },
+      {
+        "id": "i-dNFfGprivm",
+        "type": "item",
+        "itemType": "image",
+        "x": -3.5,
+        "y": 0.2,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2.25,
+        "itemAttributes": {
+          "imageId": "529bf518-907a-433e-80b5-3fd88cd43ca1",
+          "aspectRatio": 1,
+          "fit": "contain"
+        }
+      },
+      {
+        "id": "i-7APlKitZHr",
+        "type": "item",
+        "itemType": "compassRose",
+        "x": -3,
+        "y": 2,
+        "angle": 0,
+        "draft": false,
+        "width": 0.5,
+        "length": 1,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-T38cO4AHVm",
+        "type": "item",
+        "itemType": "compassRose",
+        "x": -1,
+        "y": 2,
+        "angle": -0.523599,
+        "draft": false,
+        "width": 0.5,
+        "length": 1,
+        "itemAttributes": {
+          "northLabel": "North"
+        }
+      },
+      {
+        "id": "i-H2GIb9L4TQ",
+        "type": "item",
+        "itemType": "compassRose",
+        "x": 1,
+        "y": 2,
+        "angle": 1.570796,
+        "draft": false,
+        "width": 0.5,
+        "length": 1,
+        "itemAttributes": {
+          "northLabel": ""
+        }
+      },
+      {
+        "id": "i-zR4AbOf-Wf",
+        "type": "item",
+        "itemType": "sofa",
+        "x": 1.7000000000000002,
+        "y": 0.7000000000000002,
+        "angle": 3.141592653589793,
+        "draft": false,
+        "width": 2.2,
+        "length": 0.9,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-zXdD_v-hwh",
+        "type": "item",
+        "itemType": "sofa",
+        "x": 3.55,
+        "y": 2.7552169387811993,
+        "angle": -1.5707963267948966,
+        "draft": false,
+        "width": 2.2,
+        "length": 0.9,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-ZwS-EkS7nx",
+        "type": "item",
+        "itemType": "coffeeTable",
+        "x": 1.7000000000000002,
+        "y": 2.6,
+        "angle": -1.5707963267948966,
+        "draft": false,
+        "width": 1.32,
+        "length": 0.8,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-Jfo4slGtpA",
+        "type": "item",
+        "itemType": "toilet",
+        "x": -3.7,
+        "y": -0.5304347654880344,
+        "angle": 1.5707963267948966,
+        "draft": false,
+        "width": 0.44000000000000006,
+        "length": 0.6,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-dXaCfDR4QA",
+        "type": "item",
+        "itemType": "sink",
+        "x": -2.8844322001281997,
+        "y": -0.9000000000000006,
+        "angle": 3.141592653589793,
+        "draft": false,
+        "width": 0.55,
+        "length": 0.3,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-1UVTBatkkT",
+        "type": "item",
+        "itemType": "kitchenCabinet",
+        "x": 3.7,
+        "y": -3.499999999999999,
+        "angle": -1.5707963267948966,
+        "draft": false,
+        "width": 0.66,
+        "length": 0.6,
+        "itemAttributes": {
+          "unitType": "hinged door",
+          "doors": 1
+        }
+      },
+      {
+        "id": "i-obzs4OtmEf",
+        "type": "item",
+        "itemType": "kitchenCabinet",
+        "x": 3.7,
+        "y": -2.8999999999999995,
+        "angle": -1.5707963267948966,
+        "draft": false,
+        "width": 0.66,
+        "length": 0.6,
+        "itemAttributes": {
+          "unitType": "hinged door",
+          "doors": 1
+        }
+      },
+      {
+        "id": "i-RGoD5WHonB",
+        "type": "item",
+        "itemType": "kitchenCabinet",
+        "x": 3.1201642307710094,
+        "y": -3.5,
+        "angle": 3.141592653589793,
+        "draft": false,
+        "width": 0.66,
+        "length": 0.6,
+        "itemAttributes": {
+          "unitType": "hinged door",
+          "doors": 1
+        }
+      },
+      {
+        "id": "i-OcMNQyxZ2A",
+        "type": "item",
+        "itemType": "kitchenSink",
+        "x": 2.4187301720896324,
+        "y": -3.5,
+        "angle": 3.141592653589793,
+        "draft": false,
+        "width": 0.8800000000000001,
+        "length": 0.6,
+        "itemAttributes": {
+          "doors": 2
+        }
+      },
+      {
+        "id": "i-JkZEZ00x1y",
+        "type": "item",
+        "itemType": "table",
+        "x": 1.2000000000000002,
+        "y": -1.4000000000000004,
+        "angle": 1.5707963267948966,
+        "draft": false,
+        "width": 0.9900000000000001,
+        "length": 1.8,
+        "itemAttributes": {
+          "chairsPerEnd": 0,
+          "chairsPerSide": 0
+        }
+      },
+      {
+        "id": "i-nrettIe8M5",
+        "type": "item",
+        "itemType": "kitchenCabinet",
+        "x": 1.0212143994056957,
+        "y": -3.5,
+        "angle": 3.141592653589793,
+        "draft": false,
+        "width": 0.8800000000000001,
+        "length": 0.6,
+        "itemAttributes": {
+          "unitType": "hinged door",
+          "doors": 1
+        }
+      },
+      {
+        "id": "i-6ViTLSnevX",
+        "type": "item",
+        "itemType": "stovetop",
+        "x": 1,
+        "y": -3.500000000000001,
+        "angle": 3.141592653589793,
+        "draft": false,
+        "width": 0.66,
+        "length": 0.5,
+        "itemAttributes": {
+          "rings": 4
+        }
+      },
+      {
+        "id": "i-rJMPmYBWLV",
+        "type": "item",
+        "itemType": "kitchenCabinet",
+        "x": 1.7197211239980472,
+        "y": -3.5,
+        "angle": 3.141592653589793,
+        "draft": false,
+        "width": 0.66,
+        "length": 0.6,
+        "itemAttributes": {
+          "unitType": "hinged door",
+          "doors": 1,
+          "hinge": "right"
+        }
+      },
+      {
+        "id": "i-tgC7U8oYp1",
+        "type": "item",
+        "itemType": "fridgeFreezer",
+        "x": 3.7,
+        "y": -1.510342758817239,
+        "angle": -1.5707963267948966,
+        "draft": false,
+        "width": 1.1,
+        "length": 0.6,
+        "itemAttributes": {
+          "doors": 2,
+          "doorWidth": 0.6,
+          "applianceId": "none",
+          "text": "F"
+        }
+      },
+      {
+        "id": "i-o87UaSez6t",
+        "type": "item",
+        "itemType": "oven",
+        "x": 3.7,
+        "y": -2.3044995725051445,
+        "angle": -1.5707963267948966,
+        "draft": false,
+        "width": 0.66,
+        "length": 0.6,
+        "itemAttributes": {
+          "applianceId": "text",
+          "text": "O"
+        }
+      },
+      {
+        "id": "i-VEMalGYo51",
+        "type": "item",
+        "itemType": "washingMachine",
+        "x": 3.7,
+        "y": -0.34045483500096907,
+        "angle": -1.5707963267948966,
+        "draft": false,
+        "width": 0.66,
+        "length": 0.6,
+        "itemAttributes": {
+          "applianceId": "text",
+          "text": "W"
+        }
+      },
+      {
+        "id": "i-ChW7vHl6Nu",
+        "type": "item",
+        "itemType": "kitchenCabinet",
+        "x": 3.7,
+        "y": -0.825528641297586,
+        "angle": -1.5707963267948966,
+        "draft": false,
+        "width": 0.44000000000000006,
+        "length": 0.6,
+        "itemAttributes": {
+          "unitType": "hinged door",
+          "doors": 1
+        }
+      },
+      {
+        "id": "i-0VmBOsgrlx",
+        "type": "item",
+        "itemType": "sideboard",
+        "x": 3.75,
+        "y": 0.8838689220870788,
+        "angle": -1.5707963267948966,
+        "draft": false,
+        "width": 1.32,
+        "length": 0.5,
+        "itemAttributes": {
+          "doors": 3,
+          "doorWidth": 0.35,
+          "doorType": "hinged"
+        }
+      },
+      {
+        "id": "i-4PxW0Gk9Z7",
+        "type": "item",
+        "itemType": "bed",
+        "x": -3,
+        "y": -2.478260835323895,
+        "angle": 1.5707963267948966,
+        "draft": false,
+        "width": 1.54,
+        "length": 2,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-Sy3IXpCPIP",
+        "type": "item",
+        "itemType": "sideTable",
+        "x": -3.8,
+        "y": -1.446002770807766,
+        "angle": 1.5707963267948966,
+        "draft": false,
+        "width": 0.44000000000000006,
+        "length": 0.4,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-jNKmVQB8KD",
+        "type": "item",
+        "itemType": "drawers",
+        "x": -1.0500000000000003,
+        "y": -3.196353401943812,
+        "angle": -1.5707963267948966,
+        "draft": false,
+        "width": 1.32,
+        "length": 0.6,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-D6c0JQuxAw",
+        "type": "item",
+        "itemType": "sideboard",
+        "x": -1.0000000000000002,
+        "y": 3.417665918678113,
+        "angle": -1.5707963267948966,
+        "draft": false,
+        "width": 1.32,
+        "length": 0.5,
+        "itemAttributes": {
+          "doors": 3,
+          "doorWidth": 0.35,
+          "doorType": "hinged"
+        }
+      },
+      {
+        "id": "i-g33Rtm5iOs",
+        "type": "item",
+        "itemType": "table",
+        "x": -0.8532835820895546,
+        "y": 0.5732835820895552,
+        "angle": -1.5707963267948966,
+        "draft": false,
+        "width": 1.32,
+        "length": 2.1,
+        "itemAttributes": {
+          "chairsPerEnd": 0,
+          "chairsPerSide": 0
+        }
+      },
+      {
+        "id": "i-LQcPc5vcPG",
+        "type": "item",
+        "itemType": "sofa",
+        "x": 4.446716417910446,
+        "y": 1.3632835820895544,
+        "angle": 1.5707963267948966,
+        "draft": false,
+        "width": 1.9800000000000002,
+        "length": 0.9,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-2N6aRD_cu9",
+        "type": "item",
+        "itemType": "bed",
+        "x": 2.5,
+        "y": 3,
+        "angle": 0,
+        "draft": false,
+        "width": 1.54,
+        "length": 2,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-2QjBNHoyd1",
+        "type": "item",
+        "itemType": "sideTable",
+        "x": 3.7,
+        "y": 3.5,
+        "angle": 0,
+        "draft": false,
+        "width": 0.44000000000000006,
+        "length": 0.4,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-Wf_NGQZOPh",
+        "type": "item",
+        "itemType": "wardrobe",
+        "x": 4.675,
+        "y": 1.2,
+        "angle": -1.5707963267948966,
+        "draft": false,
+        "width": 1.9800000000000002,
+        "length": 0.65,
+        "itemAttributes": {
+          "doors": 2,
+          "doorType": "hinged"
+        }
+      },
+      {
+        "id": "i-7iIJhThjaU",
+        "type": "item",
+        "itemType": "toilet",
+        "x": 2,
+        "y": -3.6,
+        "angle": 3.141592653589793,
+        "draft": false,
+        "width": 0.44000000000000006,
+        "length": 0.6,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-fxhKUNiO6U",
+        "type": "item",
+        "itemType": "sink",
+        "x": 0.2,
+        "y": -2,
+        "angle": 1.5707963267948966,
+        "draft": false,
+        "width": 0.55,
+        "length": 0.3,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-HPBrBBFe-Z",
+        "type": "item",
+        "itemType": "sofa",
+        "x": -4.5,
+        "y": 0.5,
+        "angle": 1.5707963267948966,
+        "draft": false,
+        "width": 2.2,
+        "length": 0.9,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-jV4bXLyn_b",
+        "type": "item",
+        "itemType": "coffeeTable",
+        "x": -3.2,
+        "y": 0.5,
+        "angle": 1.5707963267948966,
+        "draft": false,
+        "width": 1.32,
+        "length": 0.6,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-SuhEuWM_Kl",
+        "type": "item",
+        "itemType": "table",
+        "x": -1.4,
+        "y": 2.1,
+        "angle": 0,
+        "draft": false,
+        "width": 0.8800000000000001,
+        "length": 1.2,
+        "itemAttributes": {
+          "chairsPerEnd": 0,
+          "chairsPerSide": 0
+        }
+      },
+      {
+        "id": "i-QwkFpJXenK",
+        "type": "item",
+        "itemType": "kitchenCabinet",
+        "x": -4.55,
+        "y": 3.7,
+        "angle": 0,
+        "draft": false,
+        "width": 0.66,
+        "length": 0.6,
+        "itemAttributes": {
+          "unitType": "hinged door",
+          "doors": 1
+        }
+      },
+      {
+        "id": "i-J0w8kLrKJd",
+        "type": "item",
+        "itemType": "kitchenCabinet",
+        "x": -3.95,
+        "y": 3.7,
+        "angle": 0,
+        "draft": false,
+        "width": 0.66,
+        "length": 0.6,
+        "itemAttributes": {
+          "unitType": "hinged door",
+          "doors": 1
+        }
+      },
+      {
+        "id": "i-Nb6MkkPbWE",
+        "type": "item",
+        "itemType": "kitchenCabinet",
+        "x": -3.35,
+        "y": 3.7,
+        "angle": 0,
+        "draft": false,
+        "width": 0.66,
+        "length": 0.6,
+        "itemAttributes": {
+          "unitType": "hinged door",
+          "doors": 1
+        }
+      },
+      {
+        "id": "i-IEDTs5zkmX",
+        "type": "item",
+        "itemType": "kitchenCabinet",
+        "x": -2.75,
+        "y": 3.7,
+        "angle": 0,
+        "draft": false,
+        "width": 0.66,
+        "length": 0.6,
+        "itemAttributes": {
+          "unitType": "hinged door",
+          "doors": 1
+        }
+      },
+      {
+        "id": "i-s8s2pPAfA3",
+        "type": "item",
+        "itemType": "stovetop",
+        "x": -2.15,
+        "y": 3.7,
+        "angle": 0,
+        "draft": false,
+        "width": 0.66,
+        "length": 0.6,
+        "itemAttributes": {
+          "rings": 4
+        }
+      },
+      {
+        "id": "i-g4hgMq7zUl",
+        "type": "item",
+        "itemType": "fridgeFreezer",
+        "x": -1.5,
+        "y": 3.7,
+        "angle": 0,
+        "draft": false,
+        "width": 0.66,
+        "length": 0.6,
+        "itemAttributes": {
+          "doors": 2,
+          "doorWidth": 0.6,
+          "applianceId": "none",
+          "text": "F"
+        }
+      },
+      {
+        "id": "i-doBiaf53_5",
+        "type": "item",
+        "itemType": "bed",
+        "x": 3.5,
+        "y": 4,
+        "angle": 0,
+        "draft": false,
+        "width": 1.54,
+        "length": 2,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-HnD4_lHqAb",
+        "type": "item",
+        "itemType": "bed",
+        "x": 2.5,
+        "y": -2,
+        "angle": 3.141592653589793,
+        "draft": false,
+        "width": 0.9900000000000001,
+        "length": 2,
+        "itemAttributes": {}
+      }
+    ],
+    "texts": [
+      {
+        "id": "t-WeK_6EZJ38",
+        "type": "text",
+        "x": -0.5,
+        "y": 2.5,
+        "draft": false,
+        "content": "Two lines\nof text",
+        "fontSize": 0.15,
+        "angle": 0,
+        "color": "#000000"
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

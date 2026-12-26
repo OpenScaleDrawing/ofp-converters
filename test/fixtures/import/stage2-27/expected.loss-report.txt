@@ -1,0 +1,20 @@
+Canvas taken from the file's view-main view
+
+Repaired
+  Nothing.
+
+Lost
+  1 curve whose handles SimpleDraw does not keep: it draws its own curve through the points
+      c-K1qrX6qwWM
+  The view-main view's id and other properties (extensions, name, origin)
+  The file's metadata other than its name and description (generator)
+
+Changed to fit SimpleDraw
+  8 wall or line ends that meet another line, which SimpleDraw may cut or extend
+      l-jgZQ4dZm0-
+      l-hQyD5BsEvw
+      l-NJe1MDFzG3
+      l-YUjucYPhWe
+  2 elements drawn in a different order where they overlap
+      i-VPzkuzFzqq.v3
+      t-f5WaeJYGon

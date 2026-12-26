@@ -1,0 +1,7 @@
+
+Lost
+  Nothing.
+
+Kept in the file, but other tools won't show
+  2 elements with other SimpleDraw-only detail
+      c-noLength01 c-noLengthCl

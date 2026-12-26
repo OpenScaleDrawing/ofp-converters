@@ -3,32 +3,42 @@
 Converters between [OpenFloorPlan](https://github.com/OpenScaleDrawing/OpenFloorPlan)
 (OFP) files and other floor plan formats. The first is SimpleDraw ↔ OFP.
 
-## What this version converts
+## What it converts
 
-This version converts a floor plan's core, both ways.
+Every kind of element either format holds, both ways.
 
-**SimpleDraw → OFP:** the drawing's name, description, display unit and canvas
-(the rest of its header kept in SimpleDraw's extension); walls and how they join;
-doors and windows; furniture, fixtures and appliances, kitchen units included;
-texts, attached to an item or filling in its sizes or not; staircases; and the
-lengths a wall shows, as dimensions of the wall.
+**SimpleDraw → OFP**
 
-**OFP → SimpleDraw:** views, levels (laid out side by side), walls, separators,
-openings, rooms, floor openings, items, worktops, labels, staircases and
-dimensions of a wall or separator.
+- The drawing's name, description, display unit and canvas.
+- Walls and how they join, with their doors and windows.
+- Furniture, fixtures and appliances, kitchen units included.
+- Staircases.
+- Texts, including those attached to an item or showing its sizes.
+- Plain lines (those joined end to end become one shape), curves, and shapes, grids and
+  fills.
+- Compass roses, scale bars, electrical and lighting symbols, and images.
+- The lengths a wall or a plain line shows, as dimensions.
 
-Not yet converted, in either direction: plain lines and the lengths they show,
-curves, shapes (OFP polylines, polygons and ellipses) and areas, compass roses and
-scale bars, electrical symbols, images, free dimensions, and measurements shown
-along walls, lines and items. A SimpleDraw drawing holding any of these is refused,
-with a report naming the kinds. An OFP file holding them converts the rest, and its
-report lists each such element as "of a kind this version of the converter does
-not convert yet". Nothing is dropped silently. A program can ask for a drawing to be
-converted as far as this version goes instead of refused (`bestEffort`, below).
+**OFP → SimpleDraw**
 
-Every conversion, either way, comes with a loss report: what the other format does
-not hold, what it holds but other tools won't show, and, for an import, what was
-repaired or changed to fit SimpleDraw.
+- The view that gives the canvas, and levels, laid out side by side.
+- Walls, separators, openings, rooms, areas and floor openings.
+- Items, worktops, staircases and labels.
+- Shapes (polylines, polygons, ellipses and curves), compasses, scale bars and images.
+- Dimensions of a wall or separator, or between two points.
+
+**What does not fit.** Whatever OFP has no form for is kept in the file under SimpleDraw's
+extension, so that converting back restores it, and is listed in the report where it changes
+what other tools show. That covers, among others, the intervals along walls and lines, an
+item's own sizes and gaps, a line of a type this converter does not know (kept whole, with
+the doors and windows on it), and anything on a line that is neither a door nor a window.
+Going the other way, SimpleDraw has only straight stairs and flat landings: winders become
+straight parts, turns other than 90° flat ones, and a flight of one riser is left out, each
+listed. Nothing is dropped silently.
+
+**The loss report.** Every conversion, either way, comes with one: what the other format does
+not hold, what it holds but other tools won't show, and, for an import, what was repaired or
+changed to fit SimpleDraw.
 
 ## From code
 
@@ -41,7 +51,7 @@ at run time, so a page's Content Security Policy must allow `'unsafe-eval'`.
 import { simpledraw, ConversionRefused } from './src/index.ts'
 
 const out = simpledraw.toOfp(text, { sourceName: 'kitchen.json' })
-// { ofp, bytes, report, reportText, checkedSha256 }
+// { ofp, bytes, assets, report, reportText, checkedSha256 }
 
 const back = simpledraw.fromOfp(textOrBytes, { sourceName: 'kitchen.ofp.json' })
 // { ok: true, simpledraw, text, report, reportText }
@@ -51,28 +61,27 @@ const back = simpledraw.fromOfp(textOrBytes, { sourceName: 'kitchen.ofp.json' })
 `toOfp` throws `ConversionRefused`, with its report, for a drawing it does not
 convert. Its `kind` is `refused`, `write-check` (the file written did not read back as
 the drawing) or `report` (something found that the report has no line for); the last
-two are bugs in the converter. A refusal also has a `cause`: `load` (SimpleDraw would
-not load the file), `size` (more than 50,000 elements), `ids`, `types` or `values`
-(ids, element types or values the converter cannot carry), or `not-converted` (kinds
-this version does not convert yet).
+two are bugs in the converter. A `refused` one also has a `cause`: `load` (SimpleDraw
+would not load the file), `size` (more than 50,000 elements), `ids`, `types` or `values`
+(ids, element types or values the converter cannot carry), or `not-converted` (an element
+of a kind the converter does not know; no drawing SimpleDraw loads is known to hold one).
 
 `fromOfp`'s `kind`, when it returns `ok: false`, is `not-json`, `not-an-object`,
 `no-version`, `too-large` or `too-many-points` (files OFP's reader rules or this
 version's limits refuse), `value` (a value the converter cannot carry), or
 `converter-bug`, `report` or `unsettled` (bugs in the converter).
 
-**`bestEffort: true`** (SimpleDraw to OFP; off by default): a drawing holding kinds
-this version does not convert is converted as far as it goes instead of refused.
-Those elements, and what depends on them, are kept whole in the file's SimpleDraw
-extension, so SimpleDraw gets them back, and the report lists each once ("… kept
-whole for SimpleDraw: this converter does not convert … yet"). That holds for the file as written:
-if another tool changes a converted wall next to one kept whole, the import can drop
-the kept wall, or join the edited wall to another it touches. The report says so. A wall joined to a
-wall kept whole has that join left out of the OFP file, so where that changes how its
-end is drawn the report lists the wall, and any dimension of it that then measures a
-different length, in a section of their own ("Changed where a join to a wall kept
-whole is left out"), there only when it lists something. A file written that does not read back is still refused, as a
-`write-check`.
+**`bestEffort: true`** (SimpleDraw to OFP; off by default) keeps an element the converter
+does not convert whole for SimpleDraw, rather than refuse the drawing. Today it writes the
+same file as without it, since lines, doors and windows of an unknown type are kept whole
+either way; only the report words them differently.
+
+**Images.** A SimpleDraw drawing names its pictures by id and does not hold them. Give
+`toOfp` an `images` function, from an id to the picture's bytes, and the pictures come back
+in `assets`, each `{ name, data }`. They go in an OFP package, a zip with the file itself as
+`plan.json`. An image with no picture given links to SimpleDraw's image store. `fromOfp`
+takes an `assets` function, from a name in the package to its bytes, to tell whether a
+picture was replaced. Neither function reads or writes the zip.
 
 **Keys.** Each section of a report has `keys`, one for each line, in order, naming the
 line's kind: an export's from `src/simpledraw/report/kinds-export.ts` and
@@ -86,32 +95,64 @@ the drawing's header as well as the items it lists ("… and the floor colour").
 ```
 npm ci
 npm run build
-node dist/cli/main.js <input> [--out <path>] [--from simpledraw|ofp] [--force] [--help]
+node dist/cli/main.js <input> [--out <path>] [--images <dir>] [--from simpledraw|ofp] [--force] [--help]
 ```
 
-(`npm link` installs it as `ofp-convert`.) The input is a SimpleDraw drawing (`.json`)
-or an OFP file (`.json`); which one is read from its content, or from `--from`. A
-drawing becomes `<name>.ofp.json`; an OFP file becomes `<name>.json`, with `.ofp`
-taken off the name. The output goes beside the input unless `--out` names a file or
-a folder. Each conversion writes its loss report beside the output, as
-`<output name>.loss-report.txt`, even when the input is refused. An input that is
-neither format gets no report, since nothing was converted, unless `--from` says
-which it is. An existing file is not replaced unless `--force` is given, and even
-then only once its replacement has been written in full: if anything fails, the
-files that were there are left as they were. An output that is a symbolic link is
-replaced, with `--force`, by a regular file; the file it linked to is not changed.
-If the command is interrupted (Ctrl+C) while it puts its files in place with
-`--force`, an earlier output can be left beside it under a hidden name beginning
-`.ofp-convert-`; rename it back to restore it.
+(`npm link` installs it as `ofp-convert`.) The input is a SimpleDraw drawing (`.json`), an
+OFP file (`.json`), or an OFP package (a zip). Which format a `.json` file is in is read from
+its content, or from `--from`.
 
-Exit codes: 0 converted (an import that had to drop something still converts, and
-its report says what); 1 refused or failed; 2 a mistake in the command.
+**Output.** A drawing becomes `<name>.ofp.json`; an OFP file becomes `<name>.json`, with
+`.ofp` taken off the name. The output goes beside the input unless `--out` names a file or a
+folder. Each conversion writes its loss report beside the output, under the output's name with
+its `.json` or `.zip` ending replaced by `.loss-report.txt`, even when the input is refused.
+An input that is neither format gets no report, since nothing was converted, unless `--from`
+says which it is.
 
-This version does not read `.zip` files ("Download all my data" bundles and OFP
-packages) or images (`--images`); both are refused. Nor does it convert a file of
-more than 50,000 elements, either way, or an OFP file with a polygon of more than
-5,000 points, or a file whose values nest more than 256 deep: it is refused, with a
-report saying so.
+**Existing files** are not replaced unless `--force` is given, and even then only once the
+replacement has been written in full: if anything fails, the files that were there are left as
+they were. An output that is a symbolic link is replaced, with `--force`, by a regular file;
+the file it linked to is not changed. If the command is interrupted (Ctrl+C) while it puts its
+files in place with `--force`, an earlier output can be left beside it under a hidden name
+beginning `.ofp-convert-`; rename it back to restore it.
+
+**Exit codes:** 0 converted (an import that had to drop something still converts, and its
+report says what); 1 refused or failed; 2 a mistake in the command.
+
+### Pictures
+
+`--images <dir>` gives the pictures of a drawing's images, each file named by its id, as in
+the `images` folder of SimpleDraw's "Download all my data". The output is then an OFP package,
+`<name>.ofp.zip`, unless no picture was used.
+
+An output's name says what it holds: a package's ends `.zip`, and an OFP or SimpleDraw file's
+does not. An `--out` naming a file with the wrong ending is refused, saying which is expected,
+and nothing is written; with `--images` that is known only once the drawing is converted.
+`--force` is needed only to replace the file the run writes: an OFP file of the drawing does
+not stop its package being written, nor the package the OFP file, and the other is left as it
+was.
+
+### Zips
+
+An OFP package converts as the file in it does. Any other zip is refused, as is one that is
+damaged, over 256 MiB, or of more than 1,000 entries. A backslash in a name in a zip is read as
+`/`, as Windows' own zip tools write it, so a zip holding two names that differ only so is
+refused.
+
+### Limits
+
+- **Memory and time.** Each conversion may use up to 2,048 MiB of memory and take up to 15
+  minutes. One that needs more is stopped, and its report says which limit it met. The largest
+  honest drawings tried, of 50,000 elements, need well under either.
+- **Size.** A file of more than 50,000 elements is refused, either way, as is an OFP file with
+  a polygon of more than 5,000 points, or a file whose values nest more than 256 deep.
+  Elements are counted as the OFP file holds them: a SimpleDraw grid is one OFP shape for its
+  outline and one for each inner line, so a drawing of a few hundred large grids can pass the
+  limit.
+- **Values.** A drawing is refused if its OFP file would hold a length, coordinate or count
+  larger than 1e150, and so is an OFP file whose elements, levels or canvas view hold one in a
+  property OFP defines for them. What the export keeps whole in SimpleDraw's extension is not
+  held to it.
 
 ## Development
 
@@ -125,11 +166,14 @@ npm run typecheck     # type-check src/, test/ and tools/
 npm run build         # compile src/ to dist/
 npm test              # every check in scope, except the slow ones
 npm run test:slow     # the slow checks
-npm run gate -- --through <step>
+npm run gate -- --through <step>   # whether the build is complete up to a step (DESIGN-NOTES.md)
 npm run gen:types     # regenerate src/ofp/schema-types.ts from the pinned OFP schema
 npm run write-outputs # the OFP output of every sample and fixture in scope, to out/
 npm run preview -- <sample.json> --out <dir>   # the OFP output drawn over the sample's PNG
 npm run freeze        # which import fixtures agree with their oracle; --write freezes them
+node tools/fuzz.ts --way export|import [--seed <n>] [--count <n>]   # hostile inputs, each way
+node tools/fuzz.ts --write-excused   # rewrite what each import seed is frozen as losing
+node tools/validate-against.ts --ofp <dir>   # the outputs against another copy of OFP's schema
 ```
 
 `npm test` prints one line per check, then a summary:

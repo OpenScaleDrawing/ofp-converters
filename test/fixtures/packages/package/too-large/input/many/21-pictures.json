@@ -1,0 +1,379 @@
+{
+  "name": "Twenty-one pictures",
+  "description": "",
+  "versionDescription": "",
+  "width": 100,
+  "height": 20,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "floorplan",
+  "data": {
+    "items": [
+      {
+        "id": "i-photo00001",
+        "type": "item",
+        "itemType": "image",
+        "x": -44,
+        "y": 0,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2,
+        "itemAttributes": {
+          "aspectRatio": 1.5,
+          "imageId": "b0000001-2222-4333-8444-555566667777",
+          "fit": "contain"
+        }
+      },
+      {
+        "id": "i-photo00002",
+        "type": "item",
+        "itemType": "image",
+        "x": -40,
+        "y": 0,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2,
+        "itemAttributes": {
+          "aspectRatio": 1.5,
+          "imageId": "b0000002-2222-4333-8444-555566667777",
+          "fit": "contain"
+        }
+      },
+      {
+        "id": "i-photo00003",
+        "type": "item",
+        "itemType": "image",
+        "x": -36,
+        "y": 0,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2,
+        "itemAttributes": {
+          "aspectRatio": 1.5,
+          "imageId": "b0000003-2222-4333-8444-555566667777",
+          "fit": "contain"
+        }
+      },
+      {
+        "id": "i-photo00004",
+        "type": "item",
+        "itemType": "image",
+        "x": -32,
+        "y": 0,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2,
+        "itemAttributes": {
+          "aspectRatio": 1.5,
+          "imageId": "b0000004-2222-4333-8444-555566667777",
+          "fit": "contain"
+        }
+      },
+      {
+        "id": "i-photo00005",
+        "type": "item",
+        "itemType": "image",
+        "x": -28,
+        "y": 0,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2,
+        "itemAttributes": {
+          "aspectRatio": 1.5,
+          "imageId": "b0000005-2222-4333-8444-555566667777",
+          "fit": "contain"
+        }
+      },
+      {
+        "id": "i-photo00006",
+        "type": "item",
+        "itemType": "image",
+        "x": -24,
+        "y": 0,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2,
+        "itemAttributes": {
+          "aspectRatio": 1.5,
+          "imageId": "b0000006-2222-4333-8444-555566667777",
+          "fit": "contain"
+        }
+      },
+      {
+        "id": "i-photo00007",
+        "type": "item",
+        "itemType": "image",
+        "x": -20,
+        "y": 0,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2,
+        "itemAttributes": {
+          "aspectRatio": 1.5,
+          "imageId": "b0000007-2222-4333-8444-555566667777",
+          "fit": "contain"
+        }
+      },
+      {
+        "id": "i-photo00008",
+        "type": "item",
+        "itemType": "image",
+        "x": -16,
+        "y": 0,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2,
+        "itemAttributes": {
+          "aspectRatio": 1.5,
+          "imageId": "b0000008-2222-4333-8444-555566667777",
+          "fit": "contain"
+        }
+      },
+      {
+        "id": "i-photo00009",
+        "type": "item",
+        "itemType": "image",
+        "x": -12,
+        "y": 0,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2,
+        "itemAttributes": {
+          "aspectRatio": 1.5,
+          "imageId": "b0000009-2222-4333-8444-555566667777",
+          "fit": "contain"
+        }
+      },
+      {
+        "id": "i-photo00010",
+        "type": "item",
+        "itemType": "image",
+        "x": -8,
+        "y": 0,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2,
+        "itemAttributes": {
+          "aspectRatio": 1.5,
+          "imageId": "b000000a-2222-4333-8444-555566667777",
+          "fit": "contain"
+        }
+      },
+      {
+        "id": "i-photo00011",
+        "type": "item",
+        "itemType": "image",
+        "x": -4,
+        "y": 0,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2,
+        "itemAttributes": {
+          "aspectRatio": 1.5,
+          "imageId": "b000000b-2222-4333-8444-555566667777",
+          "fit": "contain"
+        }
+      },
+      {
+        "id": "i-photo00012",
+        "type": "item",
+        "itemType": "image",
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2,
+        "itemAttributes": {
+          "aspectRatio": 1.5,
+          "imageId": "b000000c-2222-4333-8444-555566667777",
+          "fit": "contain"
+        }
+      },
+      {
+        "id": "i-photo00013",
+        "type": "item",
+        "itemType": "image",
+        "x": 4,
+        "y": 0,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2,
+        "itemAttributes": {
+          "aspectRatio": 1.5,
+          "imageId": "b000000d-2222-4333-8444-555566667777",
+          "fit": "contain"
+        }
+      },
+      {
+        "id": "i-photo00014",
+        "type": "item",
+        "itemType": "image",
+        "x": 8,
+        "y": 0,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2,
+        "itemAttributes": {
+          "aspectRatio": 1.5,
+          "imageId": "b000000e-2222-4333-8444-555566667777",
+          "fit": "contain"
+        }
+      },
+      {
+        "id": "i-photo00015",
+        "type": "item",
+        "itemType": "image",
+        "x": 12,
+        "y": 0,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2,
+        "itemAttributes": {
+          "aspectRatio": 1.5,
+          "imageId": "b000000f-2222-4333-8444-555566667777",
+          "fit": "contain"
+        }
+      },
+      {
+        "id": "i-photo00016",
+        "type": "item",
+        "itemType": "image",
+        "x": 16,
+        "y": 0,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2,
+        "itemAttributes": {
+          "aspectRatio": 1.5,
+          "imageId": "b0000010-2222-4333-8444-555566667777",
+          "fit": "contain"
+        }
+      },
+      {
+        "id": "i-photo00017",
+        "type": "item",
+        "itemType": "image",
+        "x": 20,
+        "y": 0,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2,
+        "itemAttributes": {
+          "aspectRatio": 1.5,
+          "imageId": "b0000011-2222-4333-8444-555566667777",
+          "fit": "contain"
+        }
+      },
+      {
+        "id": "i-photo00018",
+        "type": "item",
+        "itemType": "image",
+        "x": 24,
+        "y": 0,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2,
+        "itemAttributes": {
+          "aspectRatio": 1.5,
+          "imageId": "b0000012-2222-4333-8444-555566667777",
+          "fit": "contain"
+        }
+      },
+      {
+        "id": "i-photo00019",
+        "type": "item",
+        "itemType": "image",
+        "x": 28,
+        "y": 0,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2,
+        "itemAttributes": {
+          "aspectRatio": 1.5,
+          "imageId": "b0000013-2222-4333-8444-555566667777",
+          "fit": "contain"
+        }
+      },
+      {
+        "id": "i-photo00020",
+        "type": "item",
+        "itemType": "image",
+        "x": 32,
+        "y": 0,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2,
+        "itemAttributes": {
+          "aspectRatio": 1.5,
+          "imageId": "b0000014-2222-4333-8444-555566667777",
+          "fit": "contain"
+        }
+      },
+      {
+        "id": "i-photo00021",
+        "type": "item",
+        "itemType": "image",
+        "x": 36,
+        "y": 0,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2,
+        "itemAttributes": {
+          "aspectRatio": 1.5,
+          "imageId": "b0000015-2222-4333-8444-555566667777",
+          "fit": "contain"
+        }
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

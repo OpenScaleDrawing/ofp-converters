@@ -7,10 +7,11 @@
 
 import fs from 'node:fs'
 import path from 'node:path'
-import { Awaiting, check, fail, type Case, type CaseContext, type SuiteContext } from '../lib/case.ts'
+import { unzipSync } from 'fflate'
+import { Awaiting, DidNotRun, check, fail, type Case, type CaseContext, type SuiteContext } from '../lib/case.ts'
 import { IMPORT_FIXTURES } from '../lib/fixture-ids.ts'
 import { ofpPackageRoot } from '../lib/ofp-package.ts'
-import { importOfp } from '../../src/simpledraw/import/index.ts'
+import { importOfp, type ImportOptions, type ImportResult } from '../../src/simpledraw/import/index.ts'
 import { loadCheckProblems } from '../../src/simpledraw/import/loadcheck.ts'
 import { isJsonObject, type Json, type JsonObject } from '../../src/util/json.ts'
 
@@ -34,12 +35,47 @@ export function stripped (v: Json): Json {
   return out
 }
 
-// A fixture's input, as bytes: its own, an OFP example or conformance file from the
-// pinned package, a stage 2 output stripped of the converter's extension, or an
+// A fixture's own input file: OFP's JSON, or a package (a zip holding `plan.json`
+// and its assets). Undefined where its input is kept elsewhere.
+const OWN_INPUTS = ['input.ofp.json', 'input.ofp.zip'] as const
+function ownInput (root: string, id: string): string | undefined {
+  const own = OWN_INPUTS.map(f => `${DIR}/${id}/${f}`).filter(f => fs.existsSync(path.join(root, f)))
+  if (own.length > 1) throw new DidNotRun(`${id} has two inputs, ${own.join(' and ')}`)
+  return own[0]
+}
+
+// What a fixture's input and output are called in its report.
+export function fixtureNames (root: string, id: string): { input: string, output: string } {
+  return { input: ownInput(root, id)?.endsWith('.zip') === true ? `${id}.ofp.zip` : `${id}.ofp.json`, output: `${id}.json` }
+}
+
+// The OFP file of a fixture's input: the input itself, or a package's `plan.json`.
+export function fixtureDocument (c: CaseContext, root: string, id: string): Json {
+  const bytes = fixtureInput(c, root, id)
+  const plan = ownInput(root, id)?.endsWith('.zip') === true ? unpacked(bytes, id)['plan.json'] : bytes
+  return c.parseJson(new TextDecoder().decode(plan), `${id}'s input`) as Json
+}
+
+function unpacked (bytes: Uint8Array, id: string): Record<string, Uint8Array> {
+  let entries: Record<string, Uint8Array>
+  try { entries = unzipSync(bytes) } catch (e) { throw new DidNotRun(`${id}'s input is not a zip: ${(e as Error).message}`) }
+  if (entries['plan.json'] === undefined) throw new DidNotRun(`${id}'s input has no plan.json`)
+  return entries
+}
+
+// The import of a fixture's input: of a package, its `plan.json`, with the package's files.
+export function importInput (input: string | Uint8Array, options: ImportOptions = {}): ImportResult {
+  if (typeof input === 'string' || !(input[0] === 0x50 && input[1] === 0x4b)) return importOfp(input, options)
+  const entries = unpacked(input, options.names?.input ?? 'the package')
+  return importOfp(entries['plan.json'], { ...options, assets: name => (Object.hasOwn(entries, name) ? entries[name] : undefined) })
+}
+
+// A fixture's input, as bytes: its own (a package's are the zip's), an OFP example or
+// conformance file from the pinned package, a stage 2 output stripped of the converter's extension, or an
 // LLM-written file the registry names as an outside input.
 export function fixtureInput (c: CaseContext, root: string, id: string): Uint8Array {
-  const own = `${DIR}/${id}/input.ofp.json`
-  if (fs.existsSync(path.join(root, own))) return new Uint8Array(c.readFixture(own))
+  const own = ownInput(root, id)
+  if (own !== undefined) return new Uint8Array(c.readFixture(own))
   const pkg = ofpPackageRoot()
   let m = /^conformance-(.+)$/.exec(id)
   if (m) return new Uint8Array(fs.readFileSync(path.join(pkg, 'conformance', `${m[1]}.json`)))
@@ -113,7 +149,7 @@ export default function suite (s: SuiteContext): Case[] {
     id: `import/${id}/repairs`,
     run (c) {
       const oracle = c.readJson(`${DIR}/${id}/oracle.json`) as Oracle
-      const r = importOfp(fixtureInput(c, s.root, id), { names: { input: `${id}.ofp.json`, output: `${id}.json` } })
+      const r = importInput(fixtureInput(c, s.root, id), { names: fixtureNames(s.root, id) })
       if (oracle.refused !== undefined) {
         check(!r.ok, `${id} was imported, not refused`)
         const refused = r.report.sections.find(x => x.title === 'Refused')?.lines.map(l => l.text) ?? []

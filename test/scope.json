@@ -1,9 +1,53 @@
 {
+  "annotations/compasses-agree": {
+    "from": 19,
+    "min": 5
+  },
+  "annotations/edits": {
+    "from": 19,
+    "min": 4
+  },
+  "annotations/north-from-converted": {
+    "from": 19,
+    "min": 4
+  },
+  "annotations/north-with-no-compass": {
+    "from": 19,
+    "min": 2
+  },
+  "annotations/sample-33-grid": {
+    "from": 19,
+    "min": 2
+  },
+  "annotations/scale-bar-units-changed": {
+    "from": 19,
+    "min": 3
+  },
+  "annotations/scale-divisions": {
+    "from": 19,
+    "min": 14
+  },
+  "annotations/symbol-3d-listed": {
+    "from": 19,
+    "min": 4
+  },
+  "annotations/symbols": {
+    "from": 19,
+    "min": 6
+  },
+  "annotations/symbols-of-other-tools": {
+    "from": 19,
+    "min": 5
+  },
   "api/line-keys": {
     "from": 15
   },
   "api/refusal-kinds": {
     "from": 15
+  },
+  "arrange/capped-end-not-counted": {
+    "from": 16,
+    "min": 2
   },
   "arrange/corner-too-short": {
     "from": 13
@@ -13,6 +57,10 @@
   },
   "arrange/first-of-two-ids": {
     "from": 15
+  },
+  "arrange/flip-opening-kinds": {
+    "from": 22,
+    "min": 5
   },
   "arrange/flip-rewrites": {
     "from": 13
@@ -52,6 +100,10 @@
   },
   "arrange/repeated-wall-id": {
     "from": 15
+  },
+  "arrange/separator-shares-wall-id": {
+    "from": 16,
+    "min": 2
   },
   "arrange/stair-above-floor-no-rise": {
     "from": 13
@@ -105,21 +157,6 @@
     "from": 13,
     "suite": "slow"
   },
-  "best-effort/compass-kept": {
-    "from": 15
-  },
-  "best-effort/default-refuses": {
-    "from": 15
-  },
-  "best-effort/every-sample": {
-    "from": 15
-  },
-  "best-effort/include-by-id": {
-    "from": 15
-  },
-  "best-effort/joins-dropped": {
-    "from": 15
-  },
   "best-effort/joins-kept": {
     "from": 15
   },
@@ -129,14 +166,24 @@
   "best-effort/one-line-per-id": {
     "from": 15
   },
-  "best-effort/round-trip": {
-    "from": 15
+  "browser/no-zip-code": {
+    "from": 20,
+    "min": 1
   },
   "browser/runs-without-node": {
     "from": 15
   },
   "cli/both-keys-read-as-ofp": {
     "from": 14
+  },
+  "cli/drawing-over-memory": {
+    "from": 20,
+    "min": 3
+  },
+  "cli/drawing-over-time": {
+    "from": 20,
+    "min": 2,
+    "suite": "slow"
   },
   "cli/exit-codes": {
     "from": 14
@@ -147,6 +194,10 @@
   "cli/force-replaces-symbolic-link": {
     "from": 15
   },
+  "cli/images-links-not-followed": {
+    "from": 20,
+    "min": 1
+  },
   "cli/images-refused": {
     "from": 14
   },
@@ -156,8 +207,37 @@
   "cli/no-overwrite": {
     "from": 14
   },
+  "cli/out-ending-matches-output": {
+    "from": 21,
+    "min": 6
+  },
+  "cli/out-trailing-dot-or-space": {
+    "from": 21,
+    "min": 8
+  },
   "cli/output-aliases-input": {
     "from": 14
+  },
+  "cli/package-and-file-apart": {
+    "from": 21,
+    "min": 2
+  },
+  "cli/package-options-refused": {
+    "from": 20,
+    "min": 2
+  },
+  "cli/picture-by-its-bytes": {
+    "from": 21,
+    "min": 3
+  },
+  "cli/pictures-over-package-limit": {
+    "from": 20,
+    "min": 1,
+    "suite": "slow"
+  },
+  "cli/refusal-names-bounded": {
+    "from": 21,
+    "min": 2
   },
   "cli/refused-input-report-only": {
     "from": 14
@@ -183,14 +263,50 @@
   "cli/zip-refused": {
     "from": 14
   },
+  "colour/alpha-drawn-white": {
+    "from": 21,
+    "min": 9
+  },
   "colour/defaults-and-alpha": {
     "from": 6
+  },
+  "colour/lines-stop-drawing": {
+    "from": 21,
+    "min": 22
   },
   "colour/wall-forms": {
     "from": 6
   },
   "control-a/sample-09": {
     "from": 7
+  },
+  "control-a/sample-24": {
+    "from": 20,
+    "min": 1
+  },
+  "curves/drawing-order": {
+    "from": 17,
+    "min": 2
+  },
+  "curves/least-width-and-losses": {
+    "from": 17,
+    "min": 3
+  },
+  "curves/on-a-level": {
+    "from": 17,
+    "min": 1
+  },
+  "curves/points-on-a-circle": {
+    "from": 17,
+    "min": 4
+  },
+  "curves/points-taken-out": {
+    "from": 17,
+    "min": 2
+  },
+  "curves/shared-points": {
+    "from": 17,
+    "min": 4
   },
   "defaults/empty-arrays": {
     "from": 2,
@@ -213,6 +329,10 @@
     "from": 2,
     "min": 21
   },
+  "dimensions/beside-no-length": {
+    "from": 16,
+    "min": 1
+  },
   "dimensions/core-wins-only-where-residue-applies": {
     "from": 11
   },
@@ -222,14 +342,38 @@
   "dimensions/forward-rules": {
     "from": 11
   },
+  "dimensions/gaps-that-draw-nothing": {
+    "from": 21,
+    "min": 11
+  },
+  "dimensions/gaps-the-load-keeps": {
+    "from": 21,
+    "min": 7
+  },
+  "dimensions/intervals-on-faces-only": {
+    "from": 21,
+    "min": 6
+  },
   "dimensions/joined-ends": {
     "from": 11
+  },
+  "dimensions/placed-elsewhere-listed": {
+    "from": 21,
+    "min": 27
+  },
+  "dimensions/plain-line-edits": {
+    "from": 16,
+    "min": 7
   },
   "dimensions/rebuild-rules": {
     "from": 11
   },
   "dimensions/second-on-track": {
     "from": 12
+  },
+  "dimensions/separator-converted-or-named": {
+    "from": 21,
+    "min": 3
   },
   "dimensions/settings-and-faces": {
     "from": 11
@@ -240,17 +384,38 @@
   "dimensions/tertiary-offset-precision": {
     "from": 11
   },
+  "dimensions/too-short": {
+    "from": 16,
+    "min": 2
+  },
   "dimensions/track-fields-travel": {
     "from": 11
   },
+  "edit-isolation/moves-every-kind": {
+    "from": 1,
+    "min": 164
+  },
+  "export/chain-lookups-scaling": {
+    "from": 16,
+    "min": 2
+  },
   "export/free-points": {
     "from": 4
+  },
+  "export/held-beside-full-lists": {
+    "from": 16,
+    "suite": "slow",
+    "min": 1
   },
   "export/id-lookups-scaling": {
     "from": 15
   },
   "export/join-lookups-scaling": {
     "from": 15
+  },
+  "export/one-chain-scaling": {
+    "from": 16,
+    "min": 2
   },
   "export/refuses/app-would-refuse": {
     "from": 4
@@ -278,6 +443,14 @@
   },
   "export/sha256-of-bytes": {
     "from": 4
+  },
+  "export/too-large-once-written": {
+    "from": 16,
+    "min": 1
+  },
+  "export/walls-at-one-point-scaling": {
+    "from": 20,
+    "min": 1
   },
   "face-ends/empty-face-not-written": {
     "from": 15
@@ -324,6 +497,10 @@
   },
   "file-level/import/format-version": {
     "from": 4
+  },
+  "file-level/import/header-base": {
+    "from": 21,
+    "min": 8
   },
   "file-level/import/header-entries": {
     "from": 4
@@ -408,6 +585,10 @@
   "fingerprint/sensitivity/one-mm": {
     "from": 3
   },
+  "fixtures/core-values/forms": {
+    "from": 1,
+    "min": 41
+  },
   "fixtures/import/oracle-values": {
     "from": 11,
     "min": 1
@@ -419,6 +600,30 @@
   "fixtures/stage2/present": {
     "from": 1,
     "min": 37
+  },
+  "forward/annotation-defaults/report": {
+    "from": 19,
+    "files": [
+      "test/expected/reports/forward/annotation-defaults.txt"
+    ]
+  },
+  "forward/annotation-defaults/round-trip": {
+    "from": 19
+  },
+  "forward/annotation-defaults/validation": {
+    "from": 19
+  },
+  "forward/arc-whole-turns/report": {
+    "from": 18,
+    "files": [
+      "test/expected/reports/forward/arc-whole-turns.txt"
+    ]
+  },
+  "forward/arc-whole-turns/round-trip": {
+    "from": 18
+  },
+  "forward/arc-whole-turns/validation": {
+    "from": 18
   },
   "forward/arch-at-2-4/report": {
     "from": 7,
@@ -456,6 +661,42 @@
   "forward/attachment-dropped-on-load/validation": {
     "from": 9
   },
+  "forward/bow-tie-chain/report": {
+    "from": 16,
+    "files": [
+      "test/expected/reports/forward/bow-tie-chain.txt"
+    ]
+  },
+  "forward/bow-tie-chain/round-trip": {
+    "from": 16
+  },
+  "forward/bow-tie-chain/validation": {
+    "from": 16
+  },
+  "forward/chain-breaks/report": {
+    "from": 16,
+    "files": [
+      "test/expected/reports/forward/chain-breaks.txt"
+    ]
+  },
+  "forward/chain-breaks/round-trip": {
+    "from": 16
+  },
+  "forward/chain-breaks/validation": {
+    "from": 16
+  },
+  "forward/chain-uneven-sides/report": {
+    "from": 16,
+    "files": [
+      "test/expected/reports/forward/chain-uneven-sides.txt"
+    ]
+  },
+  "forward/chain-uneven-sides/round-trip": {
+    "from": 16
+  },
+  "forward/chain-uneven-sides/validation": {
+    "from": 16
+  },
   "forward/chaining-0005/report": {
     "from": 10,
     "files": [
@@ -480,6 +721,42 @@
   "forward/chaining-002/validation": {
     "from": 10
   },
+  "forward/curve-knots/report": {
+    "from": 17,
+    "files": [
+      "test/expected/reports/forward/curve-knots.txt"
+    ]
+  },
+  "forward/curve-knots/round-trip": {
+    "from": 17
+  },
+  "forward/curve-knots/validation": {
+    "from": 17
+  },
+  "forward/curve-uneven-sides/report": {
+    "from": 17,
+    "files": [
+      "test/expected/reports/forward/curve-uneven-sides.txt"
+    ]
+  },
+  "forward/curve-uneven-sides/round-trip": {
+    "from": 17
+  },
+  "forward/curve-uneven-sides/validation": {
+    "from": 17
+  },
+  "forward/door-on-plain-line/report": {
+    "from": 16,
+    "files": [
+      "test/expected/reports/forward/door-on-plain-line.txt"
+    ]
+  },
+  "forward/door-on-plain-line/round-trip": {
+    "from": 16
+  },
+  "forward/door-on-plain-line/validation": {
+    "from": 16
+  },
   "forward/free-point/report": {
     "from": 5,
     "files": [
@@ -491,6 +768,18 @@
   },
   "forward/free-point/validation": {
     "from": 5
+  },
+  "forward/grid-no-inner-lines/report": {
+    "from": 18,
+    "files": [
+      "test/expected/reports/forward/grid-no-inner-lines.txt"
+    ]
+  },
+  "forward/grid-no-inner-lines/round-trip": {
+    "from": 18
+  },
+  "forward/grid-no-inner-lines/validation": {
+    "from": 18
   },
   "forward/head-to-head-corner/corner-written": {
     "from": 6
@@ -510,6 +799,42 @@
   "forward/head-to-head-corner/validation": {
     "from": 6
   },
+  "forward/image-fits/report": {
+    "from": 20,
+    "files": [
+      "test/expected/reports/forward/image-fits.txt"
+    ]
+  },
+  "forward/image-fits/round-trip": {
+    "from": 20
+  },
+  "forward/image-fits/validation": {
+    "from": 20
+  },
+  "forward/image-no-image-id/report": {
+    "from": 20,
+    "files": [
+      "test/expected/reports/forward/image-no-image-id.txt"
+    ]
+  },
+  "forward/image-no-image-id/round-trip": {
+    "from": 20
+  },
+  "forward/image-no-image-id/validation": {
+    "from": 20
+  },
+  "forward/image-odd-id/report": {
+    "from": 20,
+    "files": [
+      "test/expected/reports/forward/image-odd-id.txt"
+    ]
+  },
+  "forward/image-odd-id/round-trip": {
+    "from": 20
+  },
+  "forward/image-odd-id/validation": {
+    "from": 20
+  },
   "forward/imperial-door-window-no-height/report": {
     "from": 7,
     "files": [
@@ -521,6 +846,30 @@
   },
   "forward/imperial-door-window-no-height/validation": {
     "from": 7
+  },
+  "forward/item-gaps/report": {
+    "from": 21,
+    "files": [
+      "test/expected/reports/forward/item-gaps.txt"
+    ]
+  },
+  "forward/item-gaps/round-trip": {
+    "from": 21
+  },
+  "forward/item-gaps/validation": {
+    "from": 21
+  },
+  "forward/legacy-ellipses/report": {
+    "from": 20,
+    "files": [
+      "test/expected/reports/forward/legacy-ellipses.txt"
+    ]
+  },
+  "forward/legacy-ellipses/round-trip": {
+    "from": 20
+  },
+  "forward/legacy-ellipses/validation": {
+    "from": 20
   },
   "forward/mitre-fallback-both-square/report": {
     "from": 6,
@@ -546,6 +895,18 @@
   "forward/mitre-fallback-one-square/validation": {
     "from": 6
   },
+  "forward/older-measurement-fields/report": {
+    "from": 21,
+    "files": [
+      "test/expected/reports/forward/older-measurement-fields.txt"
+    ]
+  },
+  "forward/older-measurement-fields/round-trip": {
+    "from": 21
+  },
+  "forward/older-measurement-fields/validation": {
+    "from": 21
+  },
   "forward/one-riser-part/report": {
     "from": 10,
     "files": [
@@ -569,6 +930,37 @@
   },
   "forward/order-injection-points/validation": {
     "from": 6
+  },
+  "forward/order-shapes/core-values": {
+    "from": 18,
+    "min": 19,
+    "files": [
+      "test/expected/core-values/forward/order-shapes.json"
+    ]
+  },
+  "forward/order-shapes/report": {
+    "from": 18,
+    "files": [
+      "test/expected/reports/forward/order-shapes.txt"
+    ]
+  },
+  "forward/order-shapes/round-trip": {
+    "from": 18
+  },
+  "forward/order-shapes/validation": {
+    "from": 18
+  },
+  "forward/outline-collapses/report": {
+    "from": 18,
+    "files": [
+      "test/expected/reports/forward/outline-collapses.txt"
+    ]
+  },
+  "forward/outline-collapses/round-trip": {
+    "from": 18
+  },
+  "forward/outline-collapses/validation": {
+    "from": 18
   },
   "forward/overhanging-door-undocumented-key/report": {
     "from": 7,
@@ -630,6 +1022,49 @@
   "forward/p20-internal-015/validation": {
     "from": 6
   },
+  "forward/plain-line-dimensions/core-values": {
+    "from": 16,
+    "min": 32,
+    "files": [
+      "test/expected/core-values/forward/plain-line-dimensions.json"
+    ]
+  },
+  "forward/plain-line-dimensions/report": {
+    "from": 16,
+    "files": [
+      "test/expected/reports/forward/plain-line-dimensions.txt"
+    ]
+  },
+  "forward/plain-line-dimensions/round-trip": {
+    "from": 16
+  },
+  "forward/plain-line-dimensions/validation": {
+    "from": 16
+  },
+  "forward/plain-line-zero-length/report": {
+    "from": 16,
+    "files": [
+      "test/expected/reports/forward/plain-line-zero-length.txt"
+    ]
+  },
+  "forward/plain-line-zero-length/round-trip": {
+    "from": 16
+  },
+  "forward/plain-line-zero-length/validation": {
+    "from": 16
+  },
+  "forward/plain-lines-head-to-head/report": {
+    "from": 16,
+    "files": [
+      "test/expected/reports/forward/plain-lines-head-to-head.txt"
+    ]
+  },
+  "forward/plain-lines-head-to-head/round-trip": {
+    "from": 16
+  },
+  "forward/plain-lines-head-to-head/validation": {
+    "from": 16
+  },
   "forward/riser-equality-1e-6/report": {
     "from": 10,
     "files": [
@@ -660,6 +1095,42 @@
   },
   "forward/sample-12-without-oblong/validation": {
     "from": 10
+  },
+  "forward/scale-bar-units/report": {
+    "from": 19,
+    "files": [
+      "test/expected/reports/forward/scale-bar-units.txt"
+    ]
+  },
+  "forward/scale-bar-units/round-trip": {
+    "from": 19
+  },
+  "forward/scale-bar-units/validation": {
+    "from": 19
+  },
+  "forward/shape-tokens-imperial/report": {
+    "from": 18,
+    "files": [
+      "test/expected/reports/forward/shape-tokens-imperial.txt"
+    ]
+  },
+  "forward/shape-tokens-imperial/round-trip": {
+    "from": 18
+  },
+  "forward/shape-tokens-imperial/validation": {
+    "from": 18
+  },
+  "forward/shape-tokens/report": {
+    "from": 18,
+    "files": [
+      "test/expected/reports/forward/shape-tokens.txt"
+    ]
+  },
+  "forward/shape-tokens/round-trip": {
+    "from": 18
+  },
+  "forward/shape-tokens/validation": {
+    "from": 18
   },
   "forward/sofa-sparkle/report": {
     "from": 8,
@@ -730,6 +1201,18 @@
   "forward/text-on-stair/validation": {
     "from": 10
   },
+  "forward/texts-on-shapes/report": {
+    "from": 18,
+    "files": [
+      "test/expected/reports/forward/texts-on-shapes.txt"
+    ]
+  },
+  "forward/texts-on-shapes/round-trip": {
+    "from": 18
+  },
+  "forward/texts-on-shapes/validation": {
+    "from": 18
+  },
   "forward/texts/entries-declared": {
     "from": 9
   },
@@ -744,6 +1227,61 @@
   },
   "forward/texts/validation": {
     "from": 9
+  },
+  "forward/two-line-loop/report": {
+    "from": 16,
+    "files": [
+      "test/expected/reports/forward/two-line-loop.txt"
+    ]
+  },
+  "forward/two-line-loop/round-trip": {
+    "from": 16
+  },
+  "forward/two-line-loop/validation": {
+    "from": 16
+  },
+  "forward/unknown-kinds/report": {
+    "from": 21,
+    "files": [
+      "test/expected/reports/forward/unknown-kinds.txt"
+    ]
+  },
+  "forward/unknown-kinds/round-trip": {
+    "from": 21
+  },
+  "forward/unknown-kinds/validation": {
+    "from": 21
+  },
+  "forward/v1-circle-no-outline-position/report": {
+    "from": 18,
+    "files": [
+      "test/expected/reports/forward/v1-circle-no-outline-position.txt"
+    ]
+  },
+  "forward/v1-circle-no-outline-position/round-trip": {
+    "from": 18
+  },
+  "forward/v1-circle-no-outline-position/validation": {
+    "from": 18
+  },
+  "forward/wall-endings/core-values": {
+    "from": 16,
+    "min": 12,
+    "files": [
+      "test/expected/core-values/forward/wall-endings.json"
+    ]
+  },
+  "forward/wall-endings/report": {
+    "from": 16,
+    "files": [
+      "test/expected/reports/forward/wall-endings.txt"
+    ]
+  },
+  "forward/wall-endings/round-trip": {
+    "from": 16
+  },
+  "forward/wall-endings/validation": {
+    "from": 16
   },
   "forward/wall-folded-inside-neighbour/report": {
     "from": 15,
@@ -853,6 +1391,16 @@
   "forward/zero-length-wall-shared-end/validation": {
     "from": 6
   },
+  "fuzz/export": {
+    "from": 22,
+    "min": 1000,
+    "suite": "slow"
+  },
+  "fuzz/import": {
+    "from": 22,
+    "min": 1000,
+    "suite": "slow"
+  },
   "harness/baseline/added-from-16": {
     "from": 1
   },
@@ -892,7 +1440,49 @@
   "harness/baseline/from-later-no-deferred": {
     "from": 1
   },
+  "harness/baseline/id-kept-with-reason": {
+    "from": 1
+  },
   "harness/baseline/id-removed": {
+    "from": 1
+  },
+  "harness/baseline/id-removed-reason-blank": {
+    "from": 1
+  },
+  "harness/baseline/id-removed-reason-by-pattern": {
+    "from": 1
+  },
+  "harness/baseline/id-removed-reason-extra-key": {
+    "from": 1
+  },
+  "harness/baseline/id-removed-reason-for-its-min": {
+    "from": 1
+  },
+  "harness/baseline/id-removed-reason-missing": {
+    "from": 1
+  },
+  "harness/baseline/id-removed-reason-other-case": {
+    "from": 1
+  },
+  "harness/baseline/id-removed-reason-path": {
+    "from": 1
+  },
+  "harness/baseline/id-removed-reason-spaced-id": {
+    "from": 1
+  },
+  "harness/baseline/id-removed-reason-too-short": {
+    "from": 1
+  },
+  "harness/baseline/id-removed-reason-twice": {
+    "from": 1
+  },
+  "harness/baseline/id-removed-reasons-unreadable": {
+    "from": 1
+  },
+  "harness/baseline/id-removed-with-reason": {
+    "from": 1
+  },
+  "harness/baseline/ids-removed-one-reason": {
     "from": 1
   },
   "harness/baseline/input-removed": {
@@ -902,6 +1492,9 @@
     "from": 1
   },
   "harness/baseline/min-deleted": {
+    "from": 1
+  },
+  "harness/baseline/min-lowered-gone-reason": {
     "from": 1
   },
   "harness/baseline/min-lowered-no-reason": {
@@ -917,6 +1510,243 @@
     "from": 1
   },
   "harness/baseline/phase-c-changed": {
+    "from": 1
+  },
+  "harness/baseline/reasons-entry-malformed": {
+    "from": 1
+  },
+  "harness/baseline/reasons-not-a-list": {
+    "from": 1
+  },
+  "harness/gate-step/arguments": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/baseline-check-gone-with-a-reason": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/baseline-check-loosened": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/baseline-edit-not-committed": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/batch-and-stamp-together": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/batch-from-another-branch": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/check-added-then-dropped": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/check-did-not-run": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/check-failed": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/check-gone": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/check-gone-in-an-earlier-batch": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/check-gone-reason-too-short": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/check-gone-with-a-reason": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/check-loosened": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/check-of-mains-dropped": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/clean-passes": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/expected-result-added": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/expected-result-added-then-changed": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/expected-result-changed": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/expected-result-changed-in-an-earlier-batch": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/expected-result-explained": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/expected-result-gone": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/expected-result-no-section": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/expected-result-reason-for-another-version": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/expected-result-reason-too-short": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/expected-result-reason-with-no-change": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/expected-result-section-not-there": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/expected-result-section-there": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/file-and-stamp-together": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/file-left-out-of-the-commit": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/fixture-input-changed": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/forged-load": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/forged-review": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/forged-with-a-sitting": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/input-changed": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/no-batch": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/owner-problem-gone": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/reason-and-a-further-loss": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/reason-for-a-check-never-held": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/reason-for-one-loss": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/reason-malformed": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/reason-rewritten": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/reason-with-no-loss": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/reasons-on-two-lines-of-work-keeps-both": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/reasons-on-two-lines-of-work-takes-one-side": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/registry-unreadable": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/review-and-batch-disagree": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/rule-did-not-run": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/second-baseline-edit": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/sitting-alone": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/stamp-with-a-note": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/state-unreadable": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/step-not-reached": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/unreviewed-and-deferred-into-the-batch": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/unreviewed-from-before-the-batch": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/unreviewed-when-the-batch-began": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate-step/wrong-pin": {
+    "from": 1,
+    "suite": "slow"
+  },
+  "harness/gate/asks-git-once": {
     "from": 1
   },
   "harness/gate/base-not-ancestor": {
@@ -937,10 +1767,52 @@
   "harness/gate/baseline-edited-base-moved": {
     "from": 1
   },
+  "harness/gate/baseline-edited-in-a-merge": {
+    "from": 1
+  },
   "harness/gate/baseline-edited-local-main-moved": {
     "from": 1
   },
+  "harness/gate/baseline-from-a-merge": {
+    "from": 1
+  },
+  "harness/gate/baseline-id-kept-with-reason": {
+    "from": 1
+  },
+  "harness/gate/baseline-id-removed-gate-failing": {
+    "from": 1
+  },
+  "harness/gate/baseline-id-removed-reason-blank": {
+    "from": 1
+  },
+  "harness/gate/baseline-id-removed-reason-by-pattern": {
+    "from": 1
+  },
+  "harness/gate/baseline-id-removed-reason-escaped": {
+    "from": 1
+  },
+  "harness/gate/baseline-id-removed-reason-missing": {
+    "from": 1
+  },
+  "harness/gate/baseline-id-removed-reason-too-short": {
+    "from": 1
+  },
+  "harness/gate/baseline-id-removed-reasons-unreadable": {
+    "from": 1
+  },
+  "harness/gate/baseline-id-removed-says-what-it-held": {
+    "from": 1
+  },
+  "harness/gate/baseline-id-removed-with-reason": {
+    "from": 1
+  },
   "harness/gate/baseline-id-unregistered": {
+    "from": 1
+  },
+  "harness/gate/baseline-ids-removed-one-reason": {
+    "from": 1
+  },
+  "harness/gate/baseline-losses": {
     "from": 1
   },
   "harness/gate/baseline-pin-missing": {
@@ -964,6 +1836,9 @@
   "harness/gate/by-class-mismatch": {
     "from": 1
   },
+  "harness/gate/check-did-not-run": {
+    "from": 1
+  },
   "harness/gate/clean-passes": {
     "from": 1
   },
@@ -971,6 +1846,9 @@
     "from": 1
   },
   "harness/gate/diarmid-record-unsat": {
+    "from": 1
+  },
+  "harness/gate/failed-and-did-not-run": {
     "from": 1
   },
   "harness/gate/failing-case": {
@@ -991,7 +1869,19 @@
   "harness/gate/import-load-stale": {
     "from": 1
   },
+  "harness/gate/import-no-expected-file": {
+    "from": 1
+  },
+  "harness/gate/import-no-expected-report": {
+    "from": 1
+  },
   "harness/gate/import-no-load-record": {
+    "from": 1
+  },
+  "harness/gate/import-not-whole-yet-15": {
+    "from": 1
+  },
+  "harness/gate/import-not-whole-yet-16": {
     "from": 1
   },
   "harness/gate/import-review-pass-unsat": {
@@ -1004,6 +1894,24 @@
     "from": 1
   },
   "harness/gate/loaded-record-unsat": {
+    "from": 1
+  },
+  "harness/gate/main-baseline-edited-uncommitted": {
+    "from": 1
+  },
+  "harness/gate/main-baseline-extended": {
+    "from": 1
+  },
+  "harness/gate/main-baseline-extended-pin-old": {
+    "from": 1
+  },
+  "harness/gate/main-baseline-extended-twice": {
+    "from": 1
+  },
+  "harness/gate/main-baseline-kept": {
+    "from": 1
+  },
+  "harness/gate/main-baseline-loses-a-check": {
     "from": 1
   },
   "harness/gate/min-lowered-with-reason": {
@@ -1021,7 +1929,28 @@
   "harness/gate/normal-two-summaries": {
     "from": 1
   },
+  "harness/gate/owner-has-done-nothing": {
+    "from": 1
+  },
+  "harness/gate/owner-record-no-sittings": {
+    "from": 1
+  },
   "harness/gate/pending-no-pattern": {
+    "from": 1
+  },
+  "harness/gate/reasons-not-a-list": {
+    "from": 1
+  },
+  "harness/gate/record-key-inside": {
+    "from": 1
+  },
+  "harness/gate/record-note-of-the-review-pass": {
+    "from": 1
+  },
+  "harness/gate/record-on-another-path": {
+    "from": 1
+  },
+  "harness/gate/record-with-a-note": {
     "from": 1
   },
   "harness/gate/rejection-not-refused": {
@@ -1030,7 +1959,19 @@
   "harness/gate/review-hash-mismatch": {
     "from": 1
   },
+  "harness/gate/review-status-unreadable": {
+    "from": 1
+  },
+  "harness/gate/runs-side-by-side": {
+    "from": 1
+  },
   "harness/gate/sample-38-no-load": {
+    "from": 1
+  },
+  "harness/gate/sitting-commit-unknown": {
+    "from": 1
+  },
+  "harness/gate/sitting-not-a-hash": {
     "from": 1
   },
   "harness/gate/slow-exit-1": {
@@ -1117,6 +2058,9 @@
   "harness/runner/provided-twice": {
     "from": 1
   },
+  "harness/runner/shared-out": {
+    "from": 1
+  },
   "harness/runner/slow-none-in-scope": {
     "from": 1
   },
@@ -1131,6 +2075,50 @@
   },
   "ids/text-without-form": {
     "from": 6
+  },
+  "images/background": {
+    "from": 20,
+    "min": 4
+  },
+  "images/bounds": {
+    "from": 20,
+    "min": 2
+  },
+  "images/drawn-size": {
+    "from": 20,
+    "min": 8
+  },
+  "images/evidence": {
+    "from": 20,
+    "min": 9
+  },
+  "images/labels": {
+    "from": 20,
+    "min": 3
+  },
+  "images/mixed-drawings": {
+    "from": 20,
+    "min": 150
+  },
+  "images/most-pictures-packed": {
+    "from": 20,
+    "min": 1
+  },
+  "images/opacity": {
+    "from": 20,
+    "min": 5
+  },
+  "images/pictures-taken": {
+    "from": 20,
+    "min": 11
+  },
+  "images/sample-pictures": {
+    "from": 20,
+    "min": 2
+  },
+  "images/sources": {
+    "from": 20,
+    "min": 21
   },
   "import-kinds/attachment-dropped-moved": {
     "from": 12
@@ -1224,6 +2212,30 @@
   },
   "import-kinds/worktops": {
     "from": 12
+  },
+  "import/annotations-foreign/compare": {
+    "from": 19,
+    "files": [
+      "test/fixtures/import/annotations-foreign/oracle.json"
+    ]
+  },
+  "import/annotations-foreign/repairs": {
+    "from": 19,
+    "files": [
+      "test/fixtures/import/annotations-foreign/oracle.json"
+    ]
+  },
+  "import/areas-foreign/compare": {
+    "from": 18,
+    "files": [
+      "test/fixtures/import/areas-foreign/oracle.json"
+    ]
+  },
+  "import/areas-foreign/repairs": {
+    "from": 18,
+    "files": [
+      "test/fixtures/import/areas-foreign/oracle.json"
+    ]
   },
   "import/canvas-view-no-bounds/compare": {
     "from": 13,
@@ -1489,6 +2501,18 @@
       "test/fixtures/import/corner-06-b/oracle.json"
     ]
   },
+  "import/curves-foreign/compare": {
+    "from": 17,
+    "files": [
+      "test/fixtures/import/curves-foreign/oracle.json"
+    ]
+  },
+  "import/curves-foreign/repairs": {
+    "from": 17,
+    "files": [
+      "test/fixtures/import/curves-foreign/oracle.json"
+    ]
+  },
   "import/elements-bad-text-id/compare": {
     "from": 13,
     "files": [
@@ -1741,6 +2765,34 @@
       "test/fixtures/import/fault-window-head-above-wall/oracle.json"
     ]
   },
+  "import/file-residue-opening-plain-line": {
+    "from": 16,
+    "min": 2
+  },
+  "import/free-dimensions-and-polylines/compare": {
+    "from": 16,
+    "files": [
+      "test/fixtures/import/free-dimensions-and-polylines/oracle.json"
+    ]
+  },
+  "import/free-dimensions-and-polylines/repairs": {
+    "from": 16,
+    "files": [
+      "test/fixtures/import/free-dimensions-and-polylines/oracle.json"
+    ]
+  },
+  "import/images-foreign/compare": {
+    "from": 20,
+    "files": [
+      "test/fixtures/import/images-foreign/oracle.json"
+    ]
+  },
+  "import/images-foreign/repairs": {
+    "from": 20,
+    "files": [
+      "test/fixtures/import/images-foreign/oracle.json"
+    ]
+  },
   "import/larger-than-5000/compare": {
     "from": 13,
     "files": [
@@ -1912,6 +2964,18 @@
   "import/load-check": {
     "from": 4
   },
+  "import/nothing-silent": {
+    "from": 15,
+    "min": 374
+  },
+  "import/nothing-silent-finds": {
+    "from": 1,
+    "min": 23
+  },
+  "import/nothing-silent-finds-among-others": {
+    "from": 22,
+    "min": 13
+  },
   "import/ofp-example-01/compare": {
     "from": 13,
     "files": [
@@ -1946,6 +3010,18 @@
     "from": 12,
     "files": [
       "test/fixtures/import/ofp-example-03/oracle.json"
+    ]
+  },
+  "import/ofp-example-04/compare": {
+    "from": 19,
+    "files": [
+      "test/fixtures/import/ofp-example-04/oracle.json"
+    ]
+  },
+  "import/ofp-example-04/repairs": {
+    "from": 19,
+    "files": [
+      "test/fixtures/import/ofp-example-04/oracle.json"
     ]
   },
   "import/order-bad-key/compare": {
@@ -1983,6 +3059,10 @@
     "files": [
       "test/fixtures/import/point-share-5e-7/oracle.json"
     ]
+  },
+  "import/r25-sample-09-unstripped/assets-name": {
+    "from": 20,
+    "min": 1
   },
   "import/r25-sample-09-unstripped/compare": {
     "from": 13,
@@ -2108,6 +3188,30 @@
     "from": 12,
     "files": [
       "test/fixtures/import/separator-at-corner/oracle.json"
+    ]
+  },
+  "import/separator-dimension/compare": {
+    "from": 21,
+    "files": [
+      "test/fixtures/import/separator-dimension/oracle.json"
+    ]
+  },
+  "import/separator-dimension/repairs": {
+    "from": 21,
+    "files": [
+      "test/fixtures/import/separator-dimension/oracle.json"
+    ]
+  },
+  "import/shapes-foreign/compare": {
+    "from": 18,
+    "files": [
+      "test/fixtures/import/shapes-foreign/oracle.json"
+    ]
+  },
+  "import/shapes-foreign/repairs": {
+    "from": 18,
+    "files": [
+      "test/fixtures/import/shapes-foreign/oracle.json"
     ]
   },
   "import/stage2-01/compare": {
@@ -2579,6 +3683,18 @@
       "test/fixtures/import/stair-pattern-005/oracle.json"
     ]
   },
+  "import/stairs-foreign/compare": {
+    "from": 21,
+    "files": [
+      "test/fixtures/import/stairs-foreign/oracle.json"
+    ]
+  },
+  "import/stairs-foreign/repairs": {
+    "from": 21,
+    "files": [
+      "test/fixtures/import/stairs-foreign/oracle.json"
+    ]
+  },
   "import/t-overshoot-005-a/compare": {
     "from": 13,
     "files": [
@@ -2891,6 +4007,18 @@
       "test/fixtures/import/unnamed-window-with-leaf-construction/oracle.json"
     ]
   },
+  "import/wall-endings-edited/compare": {
+    "from": 16,
+    "files": [
+      "test/fixtures/import/wall-endings-edited/oracle.json"
+    ]
+  },
+  "import/wall-endings-edited/repairs": {
+    "from": 16,
+    "files": [
+      "test/fixtures/import/wall-endings-edited/oracle.json"
+    ]
+  },
   "import/we7/compare": {
     "from": 13,
     "files": [
@@ -2936,6 +4064,10 @@
   "input/too-deep-refused": {
     "from": 15
   },
+  "items/cabinet-with-no-unit-type": {
+    "from": 21,
+    "min": 6
+  },
   "items/default-heights": {
     "from": 8
   },
@@ -2954,9 +4086,6 @@
   "items/no-type": {
     "from": 8
   },
-  "items/not-converted-yet": {
-    "from": 8
-  },
   "items/rebuild-rules": {
     "from": 8
   },
@@ -2966,11 +4095,31 @@
   "items/slot-lists": {
     "from": 8
   },
+  "items/unit-without-worktop": {
+    "from": 8,
+    "min": 6
+  },
   "joins/connections-sorted": {
     "from": 6
   },
+  "joins/end-on-a-body": {
+    "from": 21,
+    "min": 5
+  },
+  "joins/end-within-reach": {
+    "from": 21,
+    "min": 11
+  },
+  "joins/ending-on-a-body": {
+    "from": 21,
+    "min": 10
+  },
   "joins/head-to-head-both-square": {
     "from": 6
+  },
+  "joins/partner-nearer-end": {
+    "from": 21,
+    "min": 4
   },
   "joins/plain-line-ends": {
     "from": 6
@@ -2981,15 +4130,68 @@
   "joins/zero-length-both-ends": {
     "from": 6
   },
+  "kinds/all-converted": {
+    "from": 22,
+    "min": 46
+  },
   "kinds/classified": {
     "from": 1,
     "min": 75
   },
-  "landed/agrees-with-kind-steps": {
-    "from": 4
+  "kinds/guard-far-levels-and-views": {
+    "from": 22,
+    "min": 72
   },
   "limits/polygon-points": {
     "from": 15
+  },
+  "lines/chain-place": {
+    "from": 16,
+    "min": 1
+  },
+  "lines/claimed-twice": {
+    "from": 16,
+    "min": 2
+  },
+  "lines/left-at-a-point": {
+    "from": 16,
+    "min": 9
+  },
+  "lines/loop-kept-open": {
+    "from": 16,
+    "min": 6
+  },
+  "lines/loop-not-a-polygon": {
+    "from": 16,
+    "min": 4
+  },
+  "lines/named-points": {
+    "from": 16,
+    "min": 2
+  },
+  "lines/offset-points-without-neighbour": {
+    "from": 16,
+    "min": 5
+  },
+  "lines/random-drawings": {
+    "from": 16,
+    "min": 400
+  },
+  "lines/random-drawings-mixed": {
+    "from": 19,
+    "min": 200
+  },
+  "lines/residue-names": {
+    "from": 16,
+    "min": 6
+  },
+  "lines/same-value-not-listed": {
+    "from": 17,
+    "min": 1
+  },
+  "lines/where-chains-break": {
+    "from": 16,
+    "min": 14
   },
   "llm/files": {
     "from": 12,
@@ -3028,6 +4230,10 @@
   },
   "manifest/ofp": {
     "from": 2,
+    "min": 1
+  },
+  "manifest/packages": {
+    "from": 20,
     "min": 1
   },
   "manifest/simpledraw/forward": {
@@ -3086,6 +4292,20 @@
   "openings/windows": {
     "from": 7
   },
+  "oracle/drawn-geometry/outline-differences": {
+    "from": 16,
+    "min": 5
+  },
+  "oracle/drawn-geometry/outline-tolerance": {
+    "from": 1
+  },
+  "oracle/drawn-geometry/outlines": {
+    "from": 16,
+    "min": 1,
+    "files": [
+      "test/expected/drawn-geometry/outlines.json"
+    ]
+  },
   "oracle/drawn-geometry/same-encoding": {
     "from": 15,
     "min": 1,
@@ -3100,6 +4320,50 @@
   "oracle/face-ends/plan-geometry": {
     "from": 15,
     "min": 2
+  },
+  "oracle/tokens/answer-105": {
+    "from": 21,
+    "min": 27,
+    "files": [
+      "test/expected/tokens/area-and-perimeter-answer-105.json"
+    ]
+  },
+  "oracle/tokens/area-and-perimeter": {
+    "from": 21,
+    "min": 95,
+    "files": [
+      "test/expected/tokens/area-and-perimeter.json",
+      "test/expected/tokens/area-and-perimeter-answer-105.json"
+    ]
+  },
+  "package/cut-and-changed": {
+    "from": 20,
+    "min": 800,
+    "suite": "slow"
+  },
+  "package/damaged": {
+    "from": 20,
+    "min": 1
+  },
+  "package/empty-plan": {
+    "from": 20,
+    "min": 1
+  },
+  "package/hostile": {
+    "from": 20,
+    "min": 20
+  },
+  "package/picture-replaced": {
+    "from": 20,
+    "min": 2
+  },
+  "package/round-trip": {
+    "from": 20,
+    "min": 2
+  },
+  "package/too-large": {
+    "from": 20,
+    "min": 5
   },
   "partial/12/we2-core": {
     "from": 10
@@ -3138,8 +4402,20 @@
   "rebuild/corner-apart": {
     "from": 6
   },
+  "rebuild/ends-judged-as-written": {
+    "from": 21,
+    "min": 3
+  },
+  "rebuild/ends-within-reach-unstated": {
+    "from": 21,
+    "min": 4
+  },
   "rebuild/id-claims": {
     "from": 6
+  },
+  "rebuild/joins-as-written": {
+    "from": 21,
+    "min": 3
   },
   "rebuild/point-ids": {
     "from": 6
@@ -3213,7 +4489,13 @@
   "registry/import/fixture-ids": {
     "from": 1
   },
+  "registry/import/whole-from": {
+    "from": 1
+  },
   "registry/kind-steps/valid": {
+    "from": 1
+  },
+  "registry/later-steps/min": {
     "from": 1
   },
   "registry/llm/inputs": {
@@ -3329,6 +4611,10 @@
   },
   "residue/ids/point-distance": {
     "from": 3
+  },
+  "residue/kept-whole-on-a-changed-line": {
+    "from": 21,
+    "min": 4
   },
   "residue/malformed": {
     "from": 3
@@ -3518,9 +4804,17 @@
   "sample/04/validation": {
     "from": 6
   },
+  "sample/05/core-values": {
+    "from": 16,
+    "files": [
+      "test/expected/core-values/05.json"
+    ],
+    "min": 9
+  },
   "sample/05/edit-isolation": {
     "from": 16,
-    "suite": "slow"
+    "suite": "slow",
+    "min": 18
   },
   "sample/05/report": {
     "from": 16,
@@ -3760,9 +5054,17 @@
   "sample/10/validation": {
     "from": 7
   },
+  "sample/11/core-values": {
+    "from": 18,
+    "files": [
+      "test/expected/core-values/11.json"
+    ],
+    "min": 5
+  },
   "sample/11/edit-isolation": {
     "from": 18,
-    "suite": "slow"
+    "suite": "slow",
+    "min": 10
   },
   "sample/11/report": {
     "from": 18,
@@ -3794,9 +5096,17 @@
   "sample/11/validation": {
     "from": 18
   },
+  "sample/12/core-values": {
+    "from": 18,
+    "files": [
+      "test/expected/core-values/12.json"
+    ],
+    "min": 2
+  },
   "sample/12/edit-isolation": {
     "from": 18,
-    "suite": "slow"
+    "suite": "slow",
+    "min": 4
   },
   "sample/12/report": {
     "from": 18,
@@ -3872,9 +5182,17 @@
   "sample/13/validation": {
     "from": 8
   },
+  "sample/14/core-values": {
+    "from": 18,
+    "files": [
+      "test/expected/core-values/14.json"
+    ],
+    "min": 8
+  },
   "sample/14/edit-isolation": {
     "from": 18,
-    "suite": "slow"
+    "suite": "slow",
+    "min": 16
   },
   "sample/14/report": {
     "from": 18,
@@ -3960,9 +5278,17 @@
   "sample/15/worktop-runs": {
     "from": 8
   },
+  "sample/16/core-values": {
+    "from": 19,
+    "files": [
+      "test/expected/core-values/16.json"
+    ],
+    "min": 20
+  },
   "sample/16/edit-isolation": {
     "from": 19,
-    "suite": "slow"
+    "suite": "slow",
+    "min": 40
   },
   "sample/16/report": {
     "from": 19,
@@ -4045,9 +5371,17 @@
   "sample/17/validation": {
     "from": 8
   },
+  "sample/18/core-values": {
+    "from": 18,
+    "files": [
+      "test/expected/core-values/18.json"
+    ],
+    "min": 36
+  },
   "sample/18/edit-isolation": {
     "from": 18,
-    "suite": "slow"
+    "suite": "slow",
+    "min": 72
   },
   "sample/18/report": {
     "from": 18,
@@ -4079,9 +5413,17 @@
   "sample/18/validation": {
     "from": 18
   },
+  "sample/19/core-values": {
+    "from": 16,
+    "files": [
+      "test/expected/core-values/19.json"
+    ],
+    "min": 2
+  },
   "sample/19/edit-isolation": {
     "from": 16,
-    "suite": "slow"
+    "suite": "slow",
+    "min": 4
   },
   "sample/19/report": {
     "from": 16,
@@ -4113,9 +5455,17 @@
   "sample/19/validation": {
     "from": 16
   },
+  "sample/20/core-values": {
+    "from": 17,
+    "files": [
+      "test/expected/core-values/20.json"
+    ],
+    "min": 5
+  },
   "sample/20/edit-isolation": {
     "from": 17,
-    "suite": "slow"
+    "suite": "slow",
+    "min": 10
   },
   "sample/20/report": {
     "from": 17,
@@ -4147,9 +5497,17 @@
   "sample/20/validation": {
     "from": 17
   },
+  "sample/21/core-values": {
+    "from": 18,
+    "files": [
+      "test/expected/core-values/21.json"
+    ],
+    "min": 26
+  },
   "sample/21/edit-isolation": {
     "from": 18,
-    "suite": "slow"
+    "suite": "slow",
+    "min": 52
   },
   "sample/21/report": {
     "from": 18,
@@ -4181,9 +5539,17 @@
   "sample/21/validation": {
     "from": 18
   },
+  "sample/22/core-values": {
+    "from": 18,
+    "files": [
+      "test/expected/core-values/22.json"
+    ],
+    "min": 14
+  },
   "sample/22/edit-isolation": {
     "from": 18,
-    "suite": "slow"
+    "suite": "slow",
+    "min": 28
   },
   "sample/22/report": {
     "from": 18,
@@ -4215,9 +5581,17 @@
   "sample/22/validation": {
     "from": 18
   },
+  "sample/23/core-values": {
+    "from": 21,
+    "files": [
+      "test/expected/core-values/23.json"
+    ],
+    "min": 12
+  },
   "sample/23/edit-isolation": {
     "from": 21,
-    "suite": "slow"
+    "suite": "slow",
+    "min": 24
   },
   "sample/23/report": {
     "from": 21,
@@ -4249,14 +5623,28 @@
   "sample/23/validation": {
     "from": 21
   },
+  "sample/24/core-values": {
+    "from": 20,
+    "files": [
+      "test/expected/core-values/24.json"
+    ],
+    "min": 2
+  },
   "sample/24/edit-isolation": {
     "from": 20,
-    "suite": "slow"
+    "suite": "slow",
+    "min": 4
   },
   "sample/24/report": {
     "from": 20,
     "files": [
       "test/expected/reports/24-images.txt"
+    ]
+  },
+  "sample/24/report-no-images": {
+    "from": 20,
+    "files": [
+      "test/expected/reports/24-images.no-images.txt"
     ]
   },
   "sample/24/reserialise": {
@@ -4283,9 +5671,17 @@
   "sample/24/validation": {
     "from": 20
   },
+  "sample/25/core-values": {
+    "from": 19,
+    "files": [
+      "test/expected/core-values/25.json"
+    ],
+    "min": 6
+  },
   "sample/25/edit-isolation": {
     "from": 19,
-    "suite": "slow"
+    "suite": "slow",
+    "min": 10
   },
   "sample/25/report": {
     "from": 19,
@@ -4317,9 +5713,17 @@
   "sample/25/validation": {
     "from": 19
   },
+  "sample/26/core-values": {
+    "from": 18,
+    "files": [
+      "test/expected/core-values/26.json"
+    ],
+    "min": 6
+  },
   "sample/26/edit-isolation": {
     "from": 18,
-    "suite": "slow"
+    "suite": "slow",
+    "min": 12
   },
   "sample/26/report": {
     "from": 18,
@@ -4358,9 +5762,17 @@
   "sample/26/validation": {
     "from": 18
   },
+  "sample/27/core-values": {
+    "from": 19,
+    "files": [
+      "test/expected/core-values/27.json"
+    ],
+    "min": 26
+  },
   "sample/27/edit-isolation": {
     "from": 19,
-    "suite": "slow"
+    "suite": "slow",
+    "min": 50
   },
   "sample/27/report": {
     "from": 19,
@@ -4392,9 +5804,17 @@
   "sample/27/validation": {
     "from": 19
   },
+  "sample/28/core-values": {
+    "from": 16,
+    "files": [
+      "test/expected/core-values/28.json"
+    ],
+    "min": 14
+  },
   "sample/28/edit-isolation": {
     "from": 16,
-    "suite": "slow"
+    "suite": "slow",
+    "min": 28
   },
   "sample/28/report": {
     "from": 16,
@@ -4496,14 +5916,28 @@
   "sample/29/zero-tolerance": {
     "from": 11
   },
+  "sample/30/core-values": {
+    "from": 20,
+    "files": [
+      "test/expected/core-values/30.json"
+    ],
+    "min": 3
+  },
   "sample/30/edit-isolation": {
     "from": 20,
-    "suite": "slow"
+    "suite": "slow",
+    "min": 6
   },
   "sample/30/report": {
     "from": 20,
     "files": [
       "test/expected/reports/30-gallery-large-ground-floor-plan.txt"
+    ]
+  },
+  "sample/30/report-no-images": {
+    "from": 20,
+    "files": [
+      "test/expected/reports/30-gallery-large-ground-floor-plan.no-images.txt"
     ]
   },
   "sample/30/reserialise": {
@@ -4534,9 +5968,17 @@
   "sample/30/validation": {
     "from": 20
   },
+  "sample/31/core-values": {
+    "from": 19,
+    "files": [
+      "test/expected/core-values/31.json"
+    ],
+    "min": 11
+  },
   "sample/31/edit-isolation": {
     "from": 19,
-    "suite": "slow"
+    "suite": "slow",
+    "min": 20
   },
   "sample/31/report": {
     "from": 19,
@@ -4555,7 +5997,7 @@
   },
   "sample/31/stacking": {
     "from": 19,
-    "min": 1,
+    "min": 5,
     "files": [
       "test/expected/stacking.json"
     ]
@@ -4627,9 +6069,17 @@
   "sample/32/validation": {
     "from": 10
   },
+  "sample/33/core-values": {
+    "from": 19,
+    "files": [
+      "test/expected/core-values/33.json"
+    ],
+    "min": 34
+  },
   "sample/33/edit-isolation": {
     "from": 19,
-    "suite": "slow"
+    "suite": "slow",
+    "min": 66
   },
   "sample/33/report": {
     "from": 19,
@@ -4790,14 +6240,28 @@
   "sample/36/validation": {
     "from": 11
   },
+  "sample/37/core-values": {
+    "from": 20,
+    "files": [
+      "test/expected/core-values/37.json"
+    ],
+    "min": 3
+  },
   "sample/37/edit-isolation": {
     "from": 20,
-    "suite": "slow"
+    "suite": "slow",
+    "min": 6
   },
   "sample/37/report": {
     "from": 20,
     "files": [
       "test/expected/reports/37-old-format-v2-large-ground-floor-plan.txt"
+    ]
+  },
+  "sample/37/report-no-images": {
+    "from": 20,
+    "files": [
+      "test/expected/reports/37-old-format-v2-large-ground-floor-plan.no-images.txt"
     ]
   },
   "sample/37/reserialise": {
@@ -4859,20 +6323,104 @@
   "sample/38/validation": {
     "from": 10
   },
+  "shapes/area-name-inside": {
+    "from": 18,
+    "min": 5
+  },
+  "shapes/dash-lengths-drawn": {
+    "from": 18,
+    "min": 6
+  },
+  "shapes/ellipse-band": {
+    "from": 18,
+    "min": 4
+  },
+  "shapes/filled-arc-size": {
+    "from": 18,
+    "min": 2
+  },
+  "shapes/fits-from-other-tools": {
+    "from": 18,
+    "min": 4
+  },
+  "shapes/grid-inner-widths": {
+    "from": 21,
+    "min": 8
+  },
+  "shapes/group-edits": {
+    "from": 18,
+    "min": 9
+  },
+  "shapes/item-over-fill": {
+    "from": 18,
+    "min": 8
+  },
+  "shapes/label-sizes-fixed": {
+    "from": 18,
+    "min": 2
+  },
+  "shapes/odd-values-listed": {
+    "from": 18,
+    "min": 30
+  },
+  "shapes/outline-through-fill": {
+    "from": 18,
+    "min": 4
+  },
+  "shapes/polygons-back": {
+    "from": 18,
+    "min": 22
+  },
+  "shapes/rounded-rectangle-comes-back": {
+    "from": 18,
+    "min": 1
+  },
+  "shapes/rounded-to-the-millimetre": {
+    "from": 18,
+    "min": 300
+  },
+  "shapes/stored-values-read": {
+    "from": 18,
+    "min": 6
+  },
   "stacking/back-line-colours": {
     "from": 11
   },
   "stacking/door-swings": {
     "from": 11
   },
+  "stacking/exact-tie-picture": {
+    "from": 18,
+    "min": 1
+  },
+  "stacking/filled-arc-share": {
+    "from": 21,
+    "min": 8
+  },
   "stacking/forward-rules": {
     "from": 11
+  },
+  "stacking/grid-lines-go-round": {
+    "from": 22,
+    "min": 2
   },
   "stacking/joined-bodies": {
     "from": 11
   },
+  "stacking/openings-never-disagree": {
+    "from": 16,
+    "min": 1
+  },
+  "stacking/ranking-goes-round": {
+    "from": 22,
+    "min": 1
+  },
   "stacking/same-colour-different-width": {
     "from": 11
+  },
+  "stacking/shape-pairs-scaling": {
+    "from": 18,
+    "min": 2
   },
   "stacking/stair-and-item-tie": {
     "from": 11
@@ -4883,11 +6431,23 @@
   "stacking/text-lines": {
     "from": 11
   },
+  "stacking/text-near-tie": {
+    "from": 16,
+    "min": 2
+  },
+  "stacking/thick-line-colour-as-wall": {
+    "from": 21,
+    "min": 3
+  },
   "stairs/attached-stair-tie": {
     "from": 10
   },
   "stairs/by-parts": {
     "from": 10
+  },
+  "stairs/first-turn-entered-as-wide-as-the-turn": {
+    "from": 21,
+    "min": 13
   },
   "stairs/flat-parts-by-footprint": {
     "from": 10
@@ -4901,11 +6461,20 @@
   "stairs/no-core-form": {
     "from": 10
   },
-  "stairs/not-converted-yet": {
-    "from": 10
+  "stairs/one-riser-converted-or-named": {
+    "from": 21,
+    "min": 2
+  },
+  "stairs/other-turn-converted-or-named": {
+    "from": 21,
+    "min": 2
   },
   "stairs/rebuild-rules": {
     "from": 10
+  },
+  "stairs/repaired-starts": {
+    "from": 21,
+    "min": 5
   },
   "stairs/report-rows": {
     "from": 10
@@ -4919,8 +6488,16 @@
   "stairs/straight-on-footprint": {
     "from": 10
   },
+  "stairs/tiny-turn-comes-back": {
+    "from": 21,
+    "min": 12
+  },
   "stairs/turn-needs-a-part-that-joins": {
     "from": 10
+  },
+  "stairs/winder-converted-or-named": {
+    "from": 21,
+    "min": 2
   },
   "sweep/01": {
     "from": 6
@@ -4977,10 +6554,12 @@
     "from": 6
   },
   "sweep/19": {
-    "from": 16
+    "from": 16,
+    "min": 9
   },
   "sweep/20": {
-    "from": 17
+    "from": 17,
+    "min": 5
   },
   "sweep/21": {
     "from": 6
@@ -5051,6 +6630,10 @@
   "texts/room-name-size": {
     "from": 15
   },
+  "tokens/area-and-perimeter": {
+    "from": 21,
+    "min": 31
+  },
   "tokens/units/cm": {
     "from": 9
   },
@@ -5070,7 +6653,8 @@
     "from": 7
   },
   "tolerance/ends-meet": {
-    "from": 6
+    "from": 6,
+    "min": 7
   },
   "tolerance/item-height-default/inside": {
     "from": 8
@@ -5213,17 +6797,33 @@
   "tools/freeze/exit-codes": {
     "from": 15
   },
+  "tools/freeze/zipped-input": {
+    "from": 1
+  },
   "tools/png/cut-short": {
     "from": 15
   },
   "tools/preview/input-forms": {
     "from": 15
   },
+  "tools/validate-against/did-not-run": {
+    "from": 22,
+    "min": 3
+  },
+  "types/browser": {
+    "from": 1,
+    "min": 30,
+    "suite": "slow"
+  },
   "types/current": {
     "from": 2
   },
   "types/named-properties": {
     "from": 2
+  },
+  "util/bounded/cut-text": {
+    "from": 21,
+    "min": 9
   },
   "util/jcs/rfc8785-examples": {
     "from": 3,
@@ -5243,6 +6843,34 @@
   },
   "util/sha256-node-parity": {
     "from": 15
+  },
+  "values/beyond-canvas-under-a-view": {
+    "from": 22,
+    "min": 5
+  },
+  "values/rotation-too-large-listed": {
+    "from": 22,
+    "min": 6
+  },
+  "values/rounded-to-no-length": {
+    "from": 22,
+    "min": 1
+  },
+  "values/shape-sharp-corner": {
+    "from": 22,
+    "min": 1112
+  },
+  "values/shapes-moved-to-no-length": {
+    "from": 22,
+    "min": 7
+  },
+  "values/stair-going-lengthened": {
+    "from": 22,
+    "min": 4
+  },
+  "values/unknown-property-ignored": {
+    "from": 22,
+    "min": 3
   },
   "walls/front-band": {
     "from": 6
@@ -5278,6 +6906,18 @@
       "test/expected/fingerprints.json"
     ]
   },
+  "we/3": {
+    "from": 16,
+    "min": 1
+  },
+  "we/4": {
+    "from": 20,
+    "min": 2
+  },
+  "we/6": {
+    "from": 17,
+    "min": 1
+  },
   "worktops/drift": {
     "from": 8
   },
@@ -5307,5 +6947,13 @@
   },
   "write-outputs/keeps-other-files": {
     "from": 14
+  },
+  "zip/backslash-names": {
+    "from": 21,
+    "min": 7
+  },
+  "zip/names-in-code-page-437": {
+    "from": 20,
+    "min": 1
   }
 }

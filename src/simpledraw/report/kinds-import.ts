@@ -86,6 +86,8 @@ export const IMPORT_KINDS: readonly ImportKind[] = [
   element('stair-from-loop', R, 'staircase whose start leads round in a loop, read as starting on the first level', 'staircases whose start leads round in a loop, read as starting on the first level'),
   file('default-view-missing', R, 'The default view names a view that does not exist; read as absent'),
   element('level-missing', R, 'element names a level that does not exist, read as on the first level', 'elements name a level that does not exist, read as on the first level'),
+  // A shape, label, dimension, image, compass or scale bar with no level is on none.
+  element('level-missing-none', R, 'element names a level that does not exist, read as on no level', 'elements name a level that does not exist, read as on no level'),
   element('stair-to-missing', R, 'staircase arriving at a level that does not exist, read as having no stated rise', 'staircases arriving at a level that does not exist, read as having no stated rise'),
   element('stair-to-missing-rise', R, 'staircase arriving at a level that does not exist, read as rising by its own rise', 'staircases arriving at a level that does not exist, read as rising by their own rise'),
   element('stair-to-not-above-rise', R, 'staircase arriving at a level no higher than where it starts, read as rising by its own rise', 'staircases arriving at a level no higher than where they start, read as rising by their own rise'),
@@ -119,6 +121,7 @@ export const IMPORT_KINDS: readonly ImportKind[] = [
   element('window-operation', L, 'window that opens (operation), drawn fixed', 'windows that open (operation), drawn fixed'),
   element('item-mirror', L, 'mirrored item of a type SimpleDraw does not mirror', 'mirrored items of a type SimpleDraw does not mirror'),
   element('item-height-dropped', L, 'hob or extractor hood with a height, which SimpleDraw does not keep', 'hobs and extractor hoods with a height, which SimpleDraw does not keep'),
+  element('symbol-3d-dropped', L, 'electrical symbol with a height, elevation or finish, which SimpleDraw does not keep', 'electrical symbols with a height, elevation or finish, which SimpleDraw does not keep'),
   element('item-host', L, 'item hosted on a wall: the link to the wall', 'items hosted on a wall: the link to the wall'),
   element('label-turns', L, 'label that turns with what it is attached to: the turning', 'labels that turn with what they are attached to: the turning'),
   element('label-attachment', L, 'label attached to something SimpleDraw cannot attach text to: the attachment', 'labels attached to something SimpleDraw cannot attach text to: the attachment'),
@@ -169,7 +172,8 @@ export const IMPORT_KINDS: readonly ImportKind[] = [
   element('sizes-fixed', L, 'label whose sizes are now fixed text, because the element it read was changed or removed', 'labels whose sizes are now fixed text, because the elements they read were changed or removed'),
   file('header-changed', L, 'The drawing\'s {detail} was changed by another tool; its original form was not restored'),
   file('header-changed-several', L, 'The drawing\'s {detail} were changed by another tool; their original form was not restored'),
-  element('residue-elements-dropped', L, 'SimpleDraw-only element dropped, because another tool removed what it was on', 'SimpleDraw-only elements dropped, because another tool removed what they were on'),
+  element('residue-elements-dropped', L, 'SimpleDraw-only element dropped, because another tool changed or removed what it was on', 'SimpleDraw-only elements dropped, because another tool changed or removed what they were on'),
+  element('residue-elements-host-changed', L, 'SimpleDraw-only element kept on a line another tool changed, where it may now lie elsewhere', 'SimpleDraw-only elements kept on lines another tool changed, where they may now lie elsewhere'),
   element('residue-elements-unusable', L, 'SimpleDraw-only element dropped, because SimpleDraw could not use it', 'SimpleDraw-only elements dropped, because SimpleDraw could not use them'),
   element('attachments-dropped', L, 'text attachment to something that is not an item, dropped as SimpleDraw drops it on load', 'text attachments to something that is not an item, dropped as SimpleDraw drops them on load'),
   element('attachment-dropped-moved', L, 'label whose text attachment SimpleDraw drops on load, its text drawn where SimpleDraw last stored it, not where the file places the label', 'labels whose text attachments SimpleDraw drops on load, their texts drawn where SimpleDraw last stored them, not where the file places the labels'),
@@ -179,9 +183,9 @@ export const IMPORT_KINDS: readonly ImportKind[] = [
   // own fault, never the file's. No test fixture may produce it.
   file('converter-problem', L, 'The converter found a problem it should have repaired: {detail}'),
   element('still-invalid', L, '{noun} dropped: still invalid after repair ({detail})', '{noun} dropped: still invalid after repair ({detail})'),
-  // While the converter is built kind by kind: OFP elements of a kind it does not
-  // convert yet, listed rather than dropped silently.
-  element('not-converted', L, 'element of a kind this version of the converter does not convert yet', 'elements of a kind this version of the converter does not convert yet'),
+  // The guard (import/unconverted.ts): an OFP element no rule takes, listed rather
+  // than dropped silently. No test fixture may produce it.
+  element('not-converted', L, 'element this converter cannot convert', 'elements this converter cannot convert'),
 
   // ---- Changed to fit SimpleDraw: the file, then element kinds by topic --------------------
   file('canvas-not-a-box', C, 'Canvas taken from the box around the file\'s {view} view, which is not a rectangle on the axes'),
@@ -191,6 +195,8 @@ export const IMPORT_KINDS: readonly ImportKind[] = [
   element('levels-side-by-side', C, 'level placed side by side, because its offset would draw it on top of another', 'levels placed side by side, because their offsets would draw them on top of each other'),
   element('level-names', C, 'level name added as text', 'level names added as text'),
   element('beyond-canvas', C, 'element lies beyond SimpleDraw\'s largest canvas; it still loads', 'elements lie beyond SimpleDraw\'s largest canvas; they still load'),
+  element('moved-no-length', C, '{noun} drawn with no length, its ends rounded to one point when moved', '{noun} drawn with no length, their ends rounded to one point when moved'),
+  element('moved-part-no-length', C, '{noun} drawn with a side or part of no length, two of its points rounded to one when moved', '{noun} drawn with a side or part of no length, two of their points rounded to one when moved'),
   element('corner-joined', C, 'wall corner joined by moving its ends', 'wall corners joined by moving their ends'),
   // Counts corners, and lists the later wall of each once.
   element('corner-unstated', C, 'wall corner joined, where two wall ends meet and the file states no connection', 'wall corners joined, where two wall ends meet and the file states no connection'),
@@ -203,11 +209,16 @@ export const IMPORT_KINDS: readonly ImportKind[] = [
   element('t-too-short', C, 'wall too short to join at a T-junction, left unjoined', 'walls too short to join at a T-junction, left unjoined'),
   element('three-walls', C, 'wall where three or more meet, cut square', 'walls where three or more meet, cut square'),
   element('twist-kept', C, 'wall corner where the walls run head to head or tail to tail, drawn with a notch', 'wall corners where the walls run head to head or tail to tail, drawn with a notch'),
+  // Each counts ends, and lists each element once.
+  element('wall-end-line', C, 'wall end where another line ends, which SimpleDraw may cut at an angle', 'wall ends where another line ends, which SimpleDraw may cut at an angle'),
+  element('line-end-met', C, 'wall or line end that meets another line, which SimpleDraw may cut or extend', 'wall or line ends that meet another line, which SimpleDraw may cut or extend'),
+  // Counts corners, and lists the wall that states each.
+  element('corner-ending', C, 'wall corner drawn square, because SimpleDraw keeps a cap or arrowhead on a wall\'s end', 'wall corners drawn square, because SimpleDraw keeps a cap or arrowhead on a wall\'s end'),
   element('leaves-clamped', C, 'opening whose leaves were clamped', 'openings whose leaves were clamped'),
   element('opening-height-clamped', C, 'opening with its head above 2.4 m or less than 0.1 m tall, drawn within those limits', 'openings with their heads above 2.4 m or less than 0.1 m tall, drawn within those limits'),
   element('open-angle-capped', C, 'door open wider than 180°, drawn open at 180°', 'doors open wider than 180°, drawn open at 180°'),
   element('door-kind', C, 'door of a kind SimpleDraw does not have, drawn as the nearest kind it has', 'doors of a kind SimpleDraw does not have, drawn as the nearest kind it has'),
-  element('rotation-too-large', C, 'label with a rotation too large to use, drawn unrotated', 'labels with rotations too large to use, drawn unrotated'),
+  element('rotation-too-large', C, '{noun} with a rotation too large to use, drawn unrotated', '{noun} with rotations too large to use, drawn unrotated'),
   element('label-stair-ambiguous', C, 'label on a staircase several staircases could be, attached to the one with the smallest id', 'labels on a staircase several staircases could be, attached to the one with the smallest id'),
   element('item-no-type', C, 'item with no SimpleDraw type, drawn as a labelled outline', 'items with no SimpleDraw type, drawn as labelled outlines'),
   element('unit-on-floor', C, 'kitchen unit with an elevation, drawn standing on the floor', 'kitchen units with an elevation, drawn standing on the floor'),
@@ -219,15 +230,20 @@ export const IMPORT_KINDS: readonly ImportKind[] = [
   element('stair-no-rise', C, 'staircase with no stated rise, given the level height ({detail})', 'staircases with no stated rise, given the level height ({detail})'),
   element('stair-no-rise-part', C, 'staircase with no stated rise, given a rise of {detail}, up to the level height', 'staircases with no stated rise, given a rise of {detail}, up to the level height'),
   element('stair-treads-clamped', C, 'staircase drawn differently: a flight of more than 1000 risers, whose plan SimpleDraw draws with 1000 treads', 'staircases drawn differently: flights of more than 1000 risers, whose plans SimpleDraw draws with 1000 treads'),
+  element('stair-going-lengthened', C, 'staircase drawn longer: a flight whose going is under 0.1 mm, drawn 0.1 mm a tread', 'staircases drawn longer: flights whose goings are under 0.1 mm, drawn 0.1 mm a tread'),
   element('stair-top-riser', C, 'staircase whose top riser SimpleDraw\'s 3D view does not draw', 'staircases whose top riser SimpleDraw\'s 3D view does not draw'),
   element('stair-landing-angle', C, 'staircase with a landing that turns by other than 90°, drawn as a flat part', 'staircases with a landing that turns by other than 90°, drawn as a flat part'),
   element('stair-winder', C, 'staircase with winders, written as straight parts', 'staircases with winders, written as straight parts'),
+  element('shape-sharp-corner', C, '{noun} with a corner sharper than about 11.5°, whose outline SimpleDraw may draw out past that corner', '{noun} with a corner sharper than about 11.5°, whose outlines SimpleDraw may draw out past that corner'),
+  element('image-assets', C, 'image from the file\'s assets, which SimpleDraw shows only if its own image store holds it', 'images from the file\'s assets, which SimpleDraw shows only if its own image store holds them'),
   element('dimension-free', C, 'dimension written as a line with its length shown', 'dimensions written as lines with their length shown'),
+  element('dimension-short', C, 'dimension too short for SimpleDraw to show its figure', 'dimensions too short for SimpleDraw to show their figures'),
   element('order', C, 'element drawn in a different order where it overlaps another', 'elements drawn in a different order where they overlap'),
   element('separator', C, 'separator drawn as a dashed line', 'separators drawn as dashed lines'),
   element('room-text', C, 'room written as a text', 'rooms written as texts'),
   element('area-shape', C, 'area written as a shape', 'areas written as shapes'),
   element('area-lines', C, 'area written as lines, without its fill', 'areas written as lines, without their fill'),
+  element('area-name', C, 'area name written as a text', 'area names written as texts'),
   element('floor-opening-outline', C, 'floor opening drawn as an outline', 'floor openings drawn as outlines')
 ]
 

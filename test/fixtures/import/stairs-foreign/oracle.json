@@ -1,0 +1,462 @@
+{
+  "repairs": [],
+  "dropped": [],
+  "values": {
+    "i-MFlI1epqDX": {
+      "/type": "item",
+      "/itemType": "staircase",
+      "/x": {
+        "approx": -9,
+        "tol": 5e-05
+      },
+      "/y": {
+        "approx": -2.7,
+        "tol": 5e-05
+      },
+      "/angle": 0,
+      "/draft": false,
+      "/width": {
+        "approx": 1,
+        "tol": 5e-05
+      },
+      "/length": {
+        "approx": 0.6,
+        "tol": 5e-05
+      },
+      "/itemAttributes/height": {
+        "approx": 0.4,
+        "tol": 1e-09
+      },
+      "/itemAttributes/treads": 2,
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      },
+      "/itemAttributes/base": {
+        "absent": true
+      },
+      "/itemAttributes/colors3d": {
+        "absent": true
+      }
+    },
+    "i-diBDLI1mMz": {
+      "/type": "item",
+      "/itemType": "staircase",
+      "/x": {
+        "approx": -9,
+        "tol": 5e-05
+      },
+      "/y": {
+        "approx": -1.9,
+        "tol": 5e-05
+      },
+      "/angle": 0,
+      "/draft": false,
+      "/width": {
+        "approx": 1,
+        "tol": 5e-05
+      },
+      "/length": {
+        "approx": 1,
+        "tol": 5e-05
+      },
+      "/itemAttributes/height": {
+        "approx": 0.6,
+        "tol": 1e-09
+      },
+      "/itemAttributes/treads": 3,
+      "/itemAttributes/base": {
+        "approx": 0.6,
+        "tol": 1e-09
+      },
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      },
+      "/itemAttributes/colors3d": {
+        "absent": true
+      }
+    },
+    "i-JtGgitYoqS": {
+      "/type": "item",
+      "/itemType": "staircase",
+      "/x": {
+        "approx": -8,
+        "tol": 5e-05
+      },
+      "/y": {
+        "approx": -1.9,
+        "tol": 5e-05
+      },
+      "/angle": {
+        "approx": -1.5707963268,
+        "tol": 1e-06
+      },
+      "/draft": false,
+      "/width": {
+        "approx": 1,
+        "tol": 5e-05
+      },
+      "/length": {
+        "approx": 1,
+        "tol": 5e-05
+      },
+      "/itemAttributes/height": 0,
+      "/itemAttributes/treads": 1,
+      "/itemAttributes/base": {
+        "approx": 1.2,
+        "tol": 1e-09
+      },
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      },
+      "/itemAttributes/colors3d": {
+        "absent": true
+      }
+    },
+    "i-wkSrE3JF2E": {
+      "/type": "item",
+      "/itemType": "staircase",
+      "/x": {
+        "approx": -7.3,
+        "tol": 5e-05
+      },
+      "/y": {
+        "approx": -1.9,
+        "tol": 5e-05
+      },
+      "/angle": {
+        "approx": -1.5707963268,
+        "tol": 1e-06
+      },
+      "/draft": false,
+      "/width": {
+        "approx": 1,
+        "tol": 5e-05
+      },
+      "/length": {
+        "approx": 0.4,
+        "tol": 5e-05
+      },
+      "/itemAttributes/height": {
+        "approx": 0.2,
+        "tol": 1e-09
+      },
+      "/itemAttributes/treads": 1,
+      "/itemAttributes/base": {
+        "approx": 1.2,
+        "tol": 1e-09
+      },
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      },
+      "/itemAttributes/colors3d": {
+        "absent": true
+      }
+    },
+    "i-fPYfZxheIu": {
+      "/type": "item",
+      "/itemType": "staircase",
+      "/x": {
+        "approx": 0,
+        "tol": 5e-05
+      },
+      "/y": {
+        "approx": -2.55,
+        "tol": 5e-05
+      },
+      "/angle": 0,
+      "/draft": false,
+      "/width": {
+        "approx": 1,
+        "tol": 5e-05
+      },
+      "/length": {
+        "approx": 0.9,
+        "tol": 5e-05
+      },
+      "/itemAttributes/height": {
+        "approx": 0.6,
+        "tol": 1e-09
+      },
+      "/itemAttributes/treads": 3,
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      },
+      "/itemAttributes/base": {
+        "absent": true
+      },
+      "/itemAttributes/colors3d": {
+        "absent": true
+      }
+    },
+    "i-5CUbT74p-C": {
+      "/type": "item",
+      "/itemType": "staircase",
+      "/x": {
+        "approx": 0,
+        "tol": 5e-05
+      },
+      "/y": {
+        "approx": -1.7464466094,
+        "tol": 5e-05
+      },
+      "/angle": 0,
+      "/draft": false,
+      "/width": {
+        "approx": 1,
+        "tol": 5e-05
+      },
+      "/length": {
+        "approx": 0.7071067812,
+        "tol": 5e-05
+      },
+      "/itemAttributes/height": 0,
+      "/itemAttributes/treads": 1,
+      "/itemAttributes/base": {
+        "approx": 0.8,
+        "tol": 1e-09
+      },
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      },
+      "/itemAttributes/colors3d": {
+        "absent": true
+      }
+    },
+    "i-WMS5UWYnCl": {
+      "/type": "item",
+      "/itemType": "staircase",
+      "/x": {
+        "approx": -0.4646446609,
+        "tol": 5e-05
+      },
+      "/y": {
+        "approx": -1.4282485579,
+        "tol": 5e-05
+      },
+      "/angle": {
+        "approx": 0.7853981634,
+        "tol": 1e-06
+      },
+      "/draft": false,
+      "/width": {
+        "approx": 1,
+        "tol": 5e-05
+      },
+      "/length": {
+        "approx": 0.9,
+        "tol": 5e-05
+      },
+      "/itemAttributes/height": {
+        "approx": 0.6,
+        "tol": 1e-09
+      },
+      "/itemAttributes/treads": 3,
+      "/itemAttributes/base": {
+        "approx": 0.8,
+        "tol": 1e-09
+      },
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      },
+      "/itemAttributes/colors3d": {
+        "absent": true
+      }
+    },
+    "i-fJeYPBrv2w": {
+      "/type": "item",
+      "/itemType": "staircase",
+      "/x": {
+        "approx": 6,
+        "tol": 5e-05
+      },
+      "/y": {
+        "approx": -2.2,
+        "tol": 5e-05
+      },
+      "/angle": 0,
+      "/draft": false,
+      "/width": {
+        "approx": 1,
+        "tol": 5e-05
+      },
+      "/length": {
+        "approx": 1,
+        "tol": 5e-05
+      },
+      "/itemAttributes/height": 0,
+      "/itemAttributes/treads": 1,
+      "/itemAttributes/base": {
+        "approx": 0.2,
+        "tol": 1e-09
+      },
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      },
+      "/itemAttributes/colors3d": {
+        "absent": true
+      }
+    },
+    "i-HRODVlo1X9": {
+      "/type": "item",
+      "/itemType": "staircase",
+      "/x": {
+        "approx": -7.5,
+        "tol": 5e-05
+      },
+      "/y": {
+        "approx": -4.45,
+        "tol": 5e-05
+      },
+      "/angle": {
+        "approx": 3.1415926536,
+        "tol": 1e-06
+      },
+      "/draft": false,
+      "/width": {
+        "approx": 0.9,
+        "tol": 5e-05
+      },
+      "/length": {
+        "approx": 0.9,
+        "tol": 5e-05
+      },
+      "/itemAttributes/height": {
+        "approx": 0.6,
+        "tol": 1e-09
+      },
+      "/itemAttributes/treads": 3,
+      "/itemAttributes/base": {
+        "approx": 1.2,
+        "tol": 1e-09
+      },
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      },
+      "/itemAttributes/colors3d": {
+        "absent": true
+      }
+    },
+    "i-OWk0kgBNUJ": {
+      "/type": "item",
+      "/itemType": "staircase",
+      "/x": {
+        "approx": 2.3,
+        "tol": 5e-05
+      },
+      "/y": {
+        "approx": -1,
+        "tol": 5e-05
+      },
+      "/angle": {
+        "approx": -1.5707963268,
+        "tol": 1e-06
+      },
+      "/draft": false,
+      "/width": {
+        "approx": 0.9,
+        "tol": 5e-05
+      },
+      "/length": {
+        "approx": 0.6,
+        "tol": 5e-05
+      },
+      "/itemAttributes/height": {
+        "approx": 0.4,
+        "tol": 1e-09
+      },
+      "/itemAttributes/treads": 2,
+      "/itemAttributes/base": {
+        "approx": 0.8,
+        "tol": 1e-09
+      },
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      },
+      "/itemAttributes/colors3d": {
+        "absent": true
+      }
+    },
+    "i-TPsWoWI6TM": {
+      "/type": "item",
+      "/itemType": "staircase",
+      "/x": {
+        "approx": 8.3,
+        "tol": 5e-05
+      },
+      "/y": {
+        "approx": -2,
+        "tol": 5e-05
+      },
+      "/angle": {
+        "approx": -1.5707963268,
+        "tol": 1e-06
+      },
+      "/draft": false,
+      "/width": {
+        "approx": 0.9,
+        "tol": 5e-05
+      },
+      "/length": {
+        "approx": 0.6,
+        "tol": 5e-05
+      },
+      "/itemAttributes/height": {
+        "approx": 0.4,
+        "tol": 1e-09
+      },
+      "/itemAttributes/treads": 2,
+      "/itemAttributes/base": {
+        "approx": 0.2,
+        "tol": 1e-09
+      },
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      },
+      "/itemAttributes/colors3d": {
+        "absent": true
+      }
+    }
+  },
+  "move": [
+    0,
+    0
+  ],
+  "canvas": [
+    24,
+    14
+  ],
+  "report": "Canvas taken from the file's sheet view\n\nRepaired\n  Nothing.\n\nLost\n  1 staircase with a flight of one riser, which SimpleDraw cannot draw\n      one-riser\n  3 staircases starting on another's landing: the link between them\n      from-winder\n      from-45\n      from-one\n  The sheet view's id\n\nChanged to fit SimpleDraw\n  5 staircases whose top riser SimpleDraw's 3D view does not draw\n      winder\n      landing-45\n      from-winder\n      from-45\n      from-one\n  1 staircase with a landing that turns by other than 90°, drawn as a flat part\n      landing-45\n  1 staircase with winders, written as straight parts\n      winder\n"
+}

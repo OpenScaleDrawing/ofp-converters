@@ -1,0 +1,79 @@
+{
+ "elements": {
+  "l-LrxAtAr9Ez": {
+   "/kind": "polyline",
+   "/points": [
+    [
+     -38.766240138563916,
+     -6.202598422170233
+    ],
+    [
+     -32.56364171639369,
+     -6.202598422170233
+    ]
+   ],
+   "/style/stroke": {
+    "absent": true
+   },
+   "/style/width": {
+    "absent": true
+   },
+   "/style/dash": {
+    "absent": true
+   },
+   "/style/fill": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  },
+  "l-dGYNX9M2hC": {
+   "/kind": "polyline",
+   "/points": [
+    [
+     -5.528716417910448,
+     -0.746388059701492
+    ],
+    [
+     -4.768716417910448,
+     -0.746388059701492
+    ]
+   ],
+   "/style/stroke": {
+    "absent": true
+   },
+   "/style/width": {
+    "absent": true
+   },
+   "/style/dash": {
+    "absent": true
+   },
+   "/style/fill": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  },
+  "i-ofM3ytwaMv": {
+   "/src": "assets/54309ee9-9c22-45b1-9668-32501e1cc8b9.jpg",
+   "/position": [
+    0,
+    0
+   ],
+   "/width": 22.68656716417911,
+   "/height": {
+    "approx": 15.3134,
+    "tol": 0.0001
+   },
+   "/stacking/band": "back",
+   "/rotation": {
+    "absent": true
+   },
+   "/stacking/order": {
+    "absent": true
+   }
+  }
+ }
+}

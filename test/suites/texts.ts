@@ -20,6 +20,8 @@ import { canonicalJson } from '../../src/util/jcs.ts'
 import { clone, isJsonObject, jsonEqual, type Json, type JsonObject } from '../../src/util/json.ts'
 import { formatPointer } from '../../src/util/pointer.ts'
 import { ROOM_NAME_SIZE } from '../../packages/svg-renderer/src/draw/text.ts'
+import { drawSdText } from '../oracles/drawn-sd.ts'
+import { NotDrawn } from '../oracles/drawn-text.ts'
 
 const show = (v: unknown): string => JSON.stringify(v)
 const FORWARD = 'test/fixtures/simpledraw/forward'
@@ -379,11 +381,11 @@ function attachedDerivedPosition (): Case {
       sameJson('items drawn differently', r.report.sections[1].lines.filter(l => l.text === '1 item drawn differently').flatMap(l => l.ids ?? []), ['i-AtFlat0001'])
       // The stale copy is not read by the app, so it is not listed.
       check(!other.includes('t-AtStale001'), 'the stale position is listed')
-      // While shapes are not converted, the partial export skips a text attached to
-      // one, needing it, as it skips a door whose wall it skips.
-      const oblong = { ...bed('i-AtOblong01', 5, 5), itemType: 'oblong' }
-      const partial = partialExport(drawing({ items: [oblong], texts: [text('t-AtOnShape1', 5, 6, 'Shape', { attachment: attach('i-AtOblong01', 0, 1) })] }))
-      sameJson('the text on a shape, in the partial export', partial.skipped, [{ id: 't-AtOnShape1', needs: 'i-AtOblong01' }])
+      // An item that shows its measurements converts, so the partial export skips no text
+      // attached to one.
+      const measured = { ...bed('i-AtMeasure1', 5, 5), measurements: {} }
+      const partial = partialExport(drawing({ items: [measured], texts: [text('t-AtOnMeasur', 5, 6, 'Bed', { attachment: attach('i-AtMeasure1', 0, 1) })] }))
+      sameJson('the text on an item that shows its measurements, in the partial export', partial.skipped, [])
       // Its reference comes back through the residue.
       check(residueOf(labelOf(r, 't-AtLabel001'))?.set?.['/t-AtLabel001/reference'] === 'i-AtBed00001', `t-AtLabel001's residue does not hold its reference: ${show(residueOf(labelOf(r, 't-AtLabel001')))}`)
 
@@ -651,8 +653,89 @@ function entriesDeclared (): Case {
   }
 }
 
+const O5_FILE = 'test/expected/tokens/area-and-perimeter.json'
+const ANSWER_105_FILE = 'test/expected/tokens/area-and-perimeter-answer-105.json'
+
+interface TokenOracleCase { id: string, o5?: string, shape: JsonObject, text: JsonObject, units?: JsonObject, expected: string | null, source?: string }
+
+// One oracle case with a figure: one shape and one text naming it, in the case's units.
+// The export writes exactly the figure and does not list the text, and the drawn-text
+// oracle draws it too.
+function tokenOracleCase (k: TokenOracleCase): void {
+  const file = drawing({ items: [clone(k.shape)], texts: [clone(k.text)] })
+  delete file.units
+  if (k.units?.units !== undefined) file.units = k.units.units
+  if (k.units?.legacyText !== undefined) file.legacyText = k.units.legacyText
+  const id = k.text.id as string
+  const r = exporting(clone(file), k.id)
+  const shown = labelOf(r, id).text
+  let drawn: string | undefined
+  try { drawn = drawSdText(clone(file), id).lines.join('\n') } catch (e) { if (!(e instanceof NotDrawn)) throw e }
+  check(shown === k.expected, `${k.id}: the export writes ${show(shown)}, the oracle ${show(k.expected)}`)
+  check(!catchAll(r).includes(id), `${k.id}: settled, but the export lists it`)
+  check(drawn === k.expected, `${k.id}: the drawn-text oracle draws ${show(drawn)}, the oracle ${show(k.expected)}`)
+}
+
 export default function suite (_s: SuiteContext): Case[] {
   return [
+    {
+      // Area and perimeter tokens as SimpleDraw shows them, none of them listed. The
+      // area's unit is the largest of the drawing's family in which it is at least 0.1
+      // (metric) or 1 (imperial), else the smallest, with a space before it in both; its
+      // decimals are chosen after rounding at the precision each would print, in that
+      // unit (9.996 m² is 10.0 m², 99.96 m² is 100 m²). A rounded rectangle, a grid, a
+      // whole ellipse (Ramanujan's second approximation for its perimeter, not its true
+      // length) and a partial one (Simpson's arc; filled, the segment and its chord;
+      // unfilled, no area and the arc alone) are worked out as SimpleDraw does, and start
+      // and end the same show both as typed. A sweep is |end − start|, capped at 360: a
+      // whole number of turns is whole; a clockwise one is positive; past 360 and not
+      // whole, it is a partial one of 360, so unfilled it has no area, and its perimeter
+      // is Simpson's arc (4000 m for the flat ellipse, where Ramanujan's is 3998.391 m).
+      id: 'tokens/area-and-perimeter',
+      run (c) {
+        const shape = (type: string, width: number, length: number, attrs: JsonObject = {}): JsonObject =>
+          ({ id: 'i-ApShape001', type: 'item', itemType: type, x: 0, y: 0, angle: 0, draft: false, width, length, itemAttributes: { lineWidth: 0.01, strokeColor: '#000000', fillOpacity: 0, ...attrs } })
+        for (const [what, units, el, want, listed, typed] of [
+          ['mm²', 'm', shape('oblong', 0.0031, 0.0031), 'A 9.61 mm² P 0.012 m', false],
+          ['cm², just in', 'm', shape('oblong', 0.01, 0.01), 'A 1.00 cm² P 0.04 m', false],
+          ['cm²', 'm', shape('oblong', 0.1, 0.5), 'A 500 cm² P 1.2 m', false],
+          ['m², just in', 'm', shape('oblong', 0.5, 0.2), 'A 0.10 m² P 1.4 m', false],
+          ['m², large', 'm', shape('oblong', 200, 400), 'A 80000 m² P 1200 m', false],
+          ['km²', 'm', shape('oblong', 300, 400), 'A 0.12 km² P 1400 m', false],
+          ['in²', 'ft', shape('oblong', 0.032258, 1), `A 50.0 in² P 6'-9.28"`, false],
+          ['ft²', 'ft', shape('oblong', 0.09290304, 20), `A 20.0 ft² P 131'-10.118"`, false],
+          ['mi²', 'in', shape('oblong', 2589988.110336, 2), 'A 2.00 mi² P 203936229.16"', false],
+          ['an imperial perimeter alone', 'ft', shape('oblong', 0.09290304, 20), `P 131'-10.118"`, false, 'P {p}'],
+          ['9.996 m², rounding up to 10, so 1 decimal', 'm', shape('oblong', 1, 9.996), 'A 10.0 m² P 21.992 m', false],
+          ['9.994 m², 2 decimals', 'm', shape('oblong', 1, 9.994), 'A 9.99 m² P 21.988 m', false],
+          ['99.96 m², rounding up to 100, so none', 'm', shape('oblong', 1, 99.96), 'A 100 m² P 201.92 m', false],
+          ['99.94 m², 1 decimal', 'm', shape('oblong', 1, 99.94), 'A 99.9 m² P 201.88 m', false],
+          ['100,000 m²', 'm', shape('oblong', 1000, 100), 'A 0.10 km² P 2200 m', false],
+          ['101,000 m²', 'm', shape('oblong', 1000, 101), 'A 0.10 km² P 2202 m', false],
+          ['a whole turn from 10° to 370°', 'm', shape('ellipse', 2, 2, { angleStart: 10, angleEnd: 370 }), 'A 3.14 m² P 6.283 m', false],
+          ['a whole turn from 10° to 370°, flat', 'm', shape('ellipse', 2000, 0.002, { angleStart: 10, angleEnd: 370 }), 'A 3.14 m² P 3998.391 m', false],
+          ['two whole turns', 'm', shape('ellipse', 2, 1, { angleStart: 0, angleEnd: 720 }), 'A 1.57 m² P 4.844 m', false],
+          ['a whole turn from 0° to 360°', 'm', shape('ellipse', 2, 2, { angleStart: 0, angleEnd: 360 }), 'A 3.14 m² P 6.283 m', false],
+          ['a rounded rectangle', 'm', shape('oblong', 2, 1, { cornerRadius: 0.25 }), 'A 1.95 m² P 5.571 m', false],
+          ['a grid', 'm', shape('grid', 2, 1, { columns: 2, rows: 2 }), 'A 2.00 m² P 6 m', false],
+          ['a whole ellipse', 'm', shape('ellipse', 2, 1), 'A 1.57 m² P 4.844 m', false],
+          // So flat that Ramanujan's approximation is 1.6 m short of the true length, 4,000 m.
+          ['a whole ellipse, very flat', 'm', shape('ellipse', 2000, 0.002), 'A 3.14 m² P 3998.391 m', false],
+          ['half a circle, unfilled', 'm', shape('ellipse', 2, 2, { angleStart: 0, angleEnd: 180 }), 'A {a} P 3.142 m', false],
+          ['half a circle, filled', 'm', shape('ellipse', 2, 2, { angleStart: 0, angleEnd: 180, fillOpacity: 1 }), 'A 1.57 m² P 5.142 m', false],
+          ['start and end the same', 'm', shape('ellipse', 2, 2, { angleStart: 90, angleEnd: 90 }), 'A {a} P {p}', false],
+          ['a sweep below 0', 'm', shape('ellipse', 2, 2, { angleStart: 0, angleEnd: -180, fillOpacity: 1 }), 'A 1.57 m² P 5.142 m', false],
+          ['a sweep below 0, unfilled', 'm', shape('ellipse', 2, 2, { angleStart: 0, angleEnd: -180 }), 'A {a} P 3.142 m', false],
+          ['a sweep past 360, unfilled', 'm', shape('ellipse', 2000, 0.002, { angleStart: 0, angleEnd: 450 }), 'A {a} P 4000 m', false],
+          ['a sweep past 360, filled', 'm', shape('ellipse', 2000, 0.002, { angleStart: 0, angleEnd: 450, fillOpacity: 1 }), 'A 3.14 m² P 4000 m', false]
+        ] as [string, string, JsonObject, string, boolean, string?][]) {
+          const r = exporting(drawing({ items: [el], texts: [text('t-ApText0001', 5, 5, typed ?? 'A {a} P {p}', { reference: 'i-ApShape001' })] }, { units }), what)
+          check(labelOf(r, 't-ApText0001').text === want, `${what}: ${show(labelOf(r, 't-ApText0001').text)}, not ${show(want)}`)
+          check(catchAll(r).includes('t-ApText0001') === listed, `${what}: ${listed ? 'not ' : ''}listed as other detail`)
+          c.count(1)
+        }
+      }
+    },
     {
       // A room's text is drawn at an em of 0.2 m whatever its length, the size the
       // renderer draws a room's name at: its `fontSize`, put through SimpleDraw's
@@ -687,6 +770,57 @@ export default function suite (_s: SuiteContext): Case[] {
           c.count(1)
         }
         for (const name of ['Ground', 'First']) check(textsOf(sd).find(x => x.content === name)?.fontSize === 0.3, `level ${name}: ${show(textsOf(sd).find(x => x.content === name))}`)
+      }
+    },
+    {
+      // Area and perimeter tokens against an oracle written from answer 81 and the format
+      // reference alone (test/expected/tokens/area-and-perimeter.json, copied in as its
+      // author wrote it): each case one shape and one text naming it. Where the oracle
+      // gives the text shown, the export writes exactly it and does not list the text, and
+      // the drawn-text oracle draws it too. Where it leaves the figure open (`expected`
+      // null), answer 105 has since settled it: exactly one case of the answer's oracle
+      // file is that case, the same shape, text and units, and the check below holds it
+      // to the answer's figure.
+      id: 'oracle/tokens/area-and-perimeter',
+      run (c) {
+        const cases = c.readJson(O5_FILE) as TokenOracleCase[]
+        const answered = c.readJson(ANSWER_105_FILE) as TokenOracleCase[]
+        check(Array.isArray(cases) && cases.length === 95, `the oracle holds ${Array.isArray(cases) ? cases.length : 'no list of'} cases, not 95`)
+        let settled = 0
+        let open = 0
+        for (const k of cases) {
+          if (k.expected === null) {
+            const by = answered.filter(x => x.o5 === k.id)
+            check(by.length === 1, `${k.id}: open, and ${by.length} cases of answer 105's oracle settle it, not 1`)
+            check(jsonEqual(by[0].shape, k.shape) && jsonEqual(by[0].text, k.text) && jsonEqual(by[0].units ?? null, k.units ?? null), `${k.id}: answer 105's case ${by[0].id} is not the same case`)
+            open++
+          } else {
+            tokenOracleCase(k)
+            settled++
+          }
+          c.count(1)
+        }
+        check(settled === 83, `${settled} cases settled, not 83`)
+        check(open === 12, `${open} cases open, not 12`)
+      }
+    },
+    {
+      // Area and perimeter tokens against the cases taken from answer 105, each with the
+      // answer's words (test/expected/tokens/area-and-perimeter-answer-105.json): O5's
+      // twelve open cases, and what the answer settles beyond them (a clockwise sweep, a
+      // sweep past 360 that is or is not a whole number of turns, filled and unfilled, and
+      // the legacy font's `2`). Each is checked as O5's settled cases are.
+      id: 'oracle/tokens/answer-105',
+      run (c) {
+        const cases = c.readJson(ANSWER_105_FILE) as TokenOracleCase[]
+        check(Array.isArray(cases) && cases.length === 27, `the oracle holds ${Array.isArray(cases) ? cases.length : 'no list of'} cases, not 27`)
+        for (const k of cases) {
+          check(typeof k.source === 'string' && k.source.startsWith('answer 105('), `${k.id}: its source is not answer 105's words`)
+          check(k.expected !== null, `${k.id}: open`)
+          tokenOracleCase(k)
+          c.count(1)
+        }
+        check(new Set(cases.flatMap(k => k.o5 ?? [])).size === 12, 'the cases do not cover O5\'s twelve open ones')
       }
     },
     ...['m', 'cm', 'mm', 'in', 'ft'].map(tokenCase),

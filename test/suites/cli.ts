@@ -13,11 +13,11 @@ import os from 'node:os'
 import path from 'node:path'
 import { check, DidNotRun, fail, type Case, type CaseContext, type SuiteContext } from '../lib/case.ts'
 import { samplePaths } from '../lib/convert.ts'
+import { sharedOut } from '../lib/shared-out.ts'
 import { loadBuildStep, loadRegistry } from '../lib/registry.ts'
 import { keyed } from './arrange.ts'
 import { simpledraw } from '../../src/index.ts'
 import { samePath, writeFiles, type Fault, type NameHook } from '../../src/cli/outputs.ts'
-import { unlandedSimpleDrawKinds } from '../../src/simpledraw/landed.ts'
 import { canonicalJson } from '../../src/util/jcs.ts'
 import type { JsonObject } from '../../src/util/json.ts'
 
@@ -28,8 +28,8 @@ const NOT_JSON = 'test/fixtures/import/reject-not-json'
 const S29 = '29-gallery-small-ground-floor-plan'
 const USAGE_LINE = 'usage: ofp-convert <input> [--out <path>] [--images <dir>] [--from simpledraw|ofp] [--force] [--help]'
 // test/expected/reports/29-gallery-small-ground-floor-plan.txt: "Lost" says
-// "Nothing."; "Kept in the file, but other tools won't show" has five lines.
-const S29_COUNTS = 'Lost 0; Kept in the file, but other tools won\'t show 5'
+// "Nothing."; "Kept in the file, but other tools won't show" has six lines.
+const S29_COUNTS = 'Lost 0; Kept in the file, but other tools won\'t show 6'
 // An empty zip archive: the end of its central directory, and nothing else.
 const EMPTY_ZIP = Buffer.from([0x50, 0x4b, 0x05, 0x06, ...new Array(18).fill(0)])
 
@@ -94,7 +94,8 @@ const DUPLICATE_IDS = JSON.stringify({
 export default function suite (s: SuiteContext): Case[] {
   const cli = (cwd: string, ...args: string[]): Ran => runIn(s.root, MAIN, cwd, args)
 
-  return [
+  // Each starts the command line, some many times over, in a folder of its own.
+  return sharedOut(import.meta.url, [
     {
       // Sample 29 to OFP and back, through files: the drawing comes back as it was,
       // and the OFP file written is the one the API gives.
@@ -119,31 +120,18 @@ export default function suite (s: SuiteContext): Case[] {
     {
       // WE7, OFP to SimpleDraw with the oracle's report, then the drawing written
       // to OFP and back: what comes back is the drawing, and that import reports
-      // nothing, since the export's file holds only what SimpleDraw holds. Until
-      // the build converts every kind the drawing holds (WE7's item with no
-      // SimpleDraw type comes back as a shape), the way back is refused, naming
-      // only kinds the build has yet to reach, with a report and no output.
+      // nothing, since the export's file holds only what SimpleDraw holds.
       id: 'cli/round-trip/we7',
       async run (c) {
         const input = c.readFixture(`${WE7}/input.ofp.json`)
         const want = oracleReport(c, WE7)
-        const kindSteps = (c.readJson('test/kind-steps.json') as { simpledraw: Record<string, number> }).simpledraw
         await inTemp(dir => {
           fs.writeFileSync(path.join(dir, 'we7.ofp.json'), input)
           const imp = cli(dir, 'we7.ofp.json')
           check(imp.status === 0, `WE7 to SimpleDraw: ${show(imp)}`)
           check(reportBody(read(dir, 'we7.loss-report.txt')) === want, 'WE7\'s report differs from its oracle\'s')
           const drawing = JSON.parse(read(dir, 'we7.json')) as JsonObject
-          const later = unlandedSimpleDrawKinds(drawing)
           const exp = cli(dir, 'we7.json', '--out', 'again.ofp.json')
-          if (later.length > 0) {
-            const early = later.filter(k => !(kindSteps[k] > s.buildStep))
-            check(early.length === 0, `the way back is refused for kinds due by now: ${early.join(', ')}`)
-            check(exp.status === 1 && exp.stderr.includes(`not yet converted: ${later.join(', ')}`), `WE7's drawing to OFP, holding ${later.join(', ')}: ${show(exp)}`)
-            check(!fs.existsSync(path.join(dir, 'again.ofp.json')) && section(read(dir, 'again.ofp.loss-report.txt'), 'Refused').length === 1, 'the refused way back wrote an output, or no report')
-            c.count(1)
-            return
-          }
           check(exp.status === 0, `WE7's drawing to OFP: ${show(exp)}`)
           const back = cli(dir, 'again.ofp.json')
           check(back.status === 0, `back to SimpleDraw: ${show(back)}`)
@@ -344,41 +332,57 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
-      // A .zip input, by its name or by its content, is refused, exit 1, with
-      // nothing written, whatever --from says.
+      // A .zip input, by its name or by its content, that is not an OFP package is refused,
+      // exit 1, with nothing written but its report, whatever --from says.
       id: 'cli/zip-refused',
       async run (c) {
         const original = sample29(c, s.root)
         await inTemp(dir => {
-          fs.writeFileSync(path.join(dir, 'bundle.zip'), EMPTY_ZIP)
+          fs.writeFileSync(path.join(dir, 'empty.zip'), EMPTY_ZIP)
           fs.writeFileSync(path.join(dir, 'zipped.json'), EMPTY_ZIP)
           fs.writeFileSync(path.join(dir, 'drawing.zip'), original)
           // A zip holding a file starts with that file's header.
           fs.writeFileSync(path.join(dir, 'held.json'), Buffer.concat([Buffer.from([0x50, 0x4b, 0x03, 0x04]), Buffer.alloc(26), Buffer.from('a.json')]))
           const before = listing(dir)
-          for (const args of [['bundle.zip'], ['zipped.json'], ['drawing.zip'], ['held.json'], ['bundle.zip', '--from', 'ofp']]) {
-            const r = cli(dir, ...args)
-            check(r.status === 1 && r.stdout === '', `${args.join(' ')}: ${show(r)}`)
-            check(r.stderr === `ofp-convert: "${args[0]}" is a .zip file; this version of the converter does not read .zip files ("Download all my data" bundles or OFP packages) yet, only SimpleDraw drawings and OFP files saved as .json\n`, `${args.join(' ')}: ${JSON.stringify(r.stderr)}`)
+          const NOT_A_PACKAGE = 'it is not an OFP package, which has plan.json at its root; to convert a SimpleDraw drawing, give its .json file'
+          const DAMAGED = 'it is damaged, or not a zip at all'
+          const reports: string[] = []
+          for (const [input, report, why, ...args] of [
+            ['empty.zip', 'empty.loss-report.txt', NOT_A_PACKAGE], ['zipped.json', 'zipped.simpledraw.loss-report.txt', NOT_A_PACKAGE], ['drawing.zip', 'drawing.loss-report.txt', DAMAGED],
+            ['held.json', 'held.simpledraw.loss-report.txt', DAMAGED], ['empty.zip', 'empty.loss-report.txt', NOT_A_PACKAGE, '--from', 'ofp', '--force']
+          ]) {
+            const r = cli(dir, input, ...args)
+            check(r.status === 1 && r.stdout === '', `${input}: ${show(r)}`)
+            check(r.stderr === `ofp-convert: "${input}" was not converted: ${why}. Report: ${report}\n`, `${input}: ${JSON.stringify(r.stderr)}`)
+            check(section(read(dir, report), 'Refused')[0] === `  The zip cannot be converted: ${why}; no SimpleDraw file was written`, `${input}: ${read(dir, report)}`)
+            reports.push(report)
           }
-          check(JSON.stringify(listing(dir)) === JSON.stringify(before), `a .zip input wrote ${JSON.stringify(listing(dir))}`)
+          check(JSON.stringify(listing(dir)) === JSON.stringify([...new Set([...before, ...reports])].sort()), `a .zip input wrote ${JSON.stringify(listing(dir))}`)
         })
         c.count(1)
       }
     },
     {
-      // --images is refused, exit 1, with nothing written, even for a drawing
-      // that would convert.
+      // --images is refused, exit 1, with nothing written, for a folder that is not there,
+      // a file in its place, and an input that is an OFP file or a zip.
       id: 'cli/images-refused',
       async run (c) {
         const original = sample29(c, s.root)
         await inTemp(dir => {
           fs.writeFileSync(path.join(dir, 'a.json'), original)
+          fs.writeFileSync(path.join(dir, 'b.ofp.json'), simpledraw.toOfp(original).bytes)
+          fs.writeFileSync(path.join(dir, 'c.zip'), EMPTY_ZIP)
           fs.mkdirSync(path.join(dir, 'images'))
           const before = listing(dir)
-          const r = cli(dir, 'a.json', '--images', 'images')
-          check(r.status === 1 && r.stdout === '', `--images: ${show(r)}`)
-          check(r.stderr === 'ofp-convert: this version of the converter does not read images, so --images is not available yet; nothing was converted\n', `--images: ${JSON.stringify(r.stderr)}`)
+          const DRAWING_ONLY = '--images goes with a SimpleDraw drawing saved as .json, whose pictures are in a folder beside it; nothing was converted'
+          for (const [input, folder, why] of [
+            ['a.json', 'none', 'the images folder "none" does not exist; nothing was converted'], ['a.json', 'c.zip', 'the images folder "c.zip" is not a folder; nothing was converted'],
+            ['b.ofp.json', 'images', DRAWING_ONLY], ['c.zip', 'images', DRAWING_ONLY]
+          ]) {
+            const r = cli(dir, input, '--images', folder)
+            check(r.status === 1 && r.stdout === '', `--images: ${show(r)}`)
+            check(r.stderr === `ofp-convert: ${why}\n`, `--images: ${JSON.stringify(r.stderr)}`)
+          }
           check(JSON.stringify(listing(dir)) === JSON.stringify(before), `--images wrote ${JSON.stringify(listing(dir))}`)
         })
         c.count(1)
@@ -659,5 +663,5 @@ export default function suite (s: SuiteContext): Case[] {
         })
       }
     }
-  ]
+  ])
 }

@@ -4,11 +4,13 @@
 
 import { isDeepStrictEqual } from 'node:util'
 import { check, fail, type Case, type CaseContext, type SuiteContext } from '../lib/case.ts'
+import { ofpKinds } from '../../src/simpledraw/kinds.ts'
 import {
-  CORE_SAMPLE_STEPS, FORWARD_FIXTURE_COUNT, FORWARD_FIXTURES, IMPORT_FIXTURE_COUNT, IMPORT_FIXTURES, REJECTION_FIXTURES
+  FORWARD_FIXTURE_COUNT, FORWARD_FIXTURES, IMPORT_COMPARE_STEP, IMPORT_FIXTURE_COUNT, IMPORT_FIXTURES, IMPORT_REPAIRS_STEP,
+  LATER_IMPORT_FIXTURES, REJECTION_FIXTURES, SAMPLE_STEPS, WHOLE_FROM
 } from '../lib/fixture-ids.ts'
 import {
-  LAST_STEP, MAX_STEP, entryProblems, loadBuildStep, loadRegistry, loadRequiredInputs, type Registry
+  FIRST_STEP, LAST_STEP, MAX_STEP, entryProblems, loadBuildStep, loadRegistry, loadRequiredInputs, type Registry
 } from '../lib/registry.ts'
 import {
   generateEntries, isGeneratedId, loadKindSteps, sampleInfo, withRecordedChanges
@@ -17,7 +19,8 @@ import {
 // Floors restated here rather than imported, so a change to the generator's
 // floors fails this suite instead of moving both sides together.
 const FLOOR = { report: 5, coreValues: 5, stage2Export: 6, stacking: 11, stage2Import: 13, editIsolation: 13 }
-const STACKING = ['15', '17', '29', '32', '36']
+const IMAGES = ['24', '30', '37']
+const STACKING = ['15', '17', '26', '29', '31', '32', '36']
 const EMPTY_SAMPLES = ['34', '35']
 
 const id = (n: string, check: string) => `sample/${n}/${check}`
@@ -84,7 +87,7 @@ export default function suite (s: SuiteContext): Case[] {
       if (!gen[k]) problems.push(`${k} is not generated`)
       else if (gen[k].from !== from) problems.push(`${k}: from ${gen[k].from}, expected ${from}`)
     }
-    for (const [n, step] of Object.entries(CORE_SAMPLE_STEPS)) {
+    for (const [n, step] of Object.entries(SAMPLE_STEPS)) {
       for (const k of ['round-trip', 'validation', 'reserialise', 'reserialise-rounded']) expect(id(n, k), step)
       expect(id(n, 'report'), Math.max(step, FLOOR.report))
       expect(id(n, 'core-values'), Math.max(step, FLOOR.coreValues))
@@ -92,9 +95,11 @@ export default function suite (s: SuiteContext): Case[] {
         expect(id(n, 'stage2-export'), Math.max(step, FLOOR.stage2Export))
         expect(id(n, 'stage2-import'), Math.max(step, FLOOR.stage2Import))
       }
-      if (STACKING.includes(n)) expect(id(n, 'stacking'), FLOOR.stacking)
+      if (IMAGES.includes(n)) expect(id(n, 'report-no-images'), Math.max(step, FLOOR.report))
+      if (STACKING.includes(n)) expect(id(n, 'stacking'), Math.max(step, FLOOR.stacking))
       c.count(1)
     }
+    check(Object.keys(SAMPLE_STEPS).length === 38, `the table names ${Object.keys(SAMPLE_STEPS).length} samples, not 38`)
     if (problems.length) fail(problems.join('; '))
   })
 
@@ -102,9 +107,9 @@ export default function suite (s: SuiteContext): Case[] {
     const bySample = samplesOf(reg())
     const r = reg()
     const whole = [...bySample.entries()].filter(([, ids]) => ids.every(k => r[k].from <= LAST_STEP)).map(([n]) => n).sort()
-    const want = Object.keys(CORE_SAMPLE_STEPS).sort()
+    const want = Object.keys(SAMPLE_STEPS).sort()
     c.count(whole.length)
-    check(isDeepStrictEqual(whole, want), `samples with every sample-level check ≤ ${LAST_STEP}: ${whole.join(' ')}; expected the core samples ${want.join(' ')}`)
+    check(isDeepStrictEqual(whole, want), `samples with every sample-level check ≤ ${LAST_STEP}: ${whole.join(' ')}; expected ${want.join(' ')}`)
   })
 
   add('registry/llm/inputs', c => {
@@ -136,7 +141,7 @@ export default function suite (s: SuiteContext): Case[] {
 
   add('registry/generated/files', c => {
     const r = reg()
-    const bad = Object.keys(r).filter(k => /^sample\/\d\d\/(report|core-values|stacking|stage2-export|stage2-import)$/.test(k))
+    const bad = Object.keys(r).filter(k => /^sample\/\d\d\/(report|report-no-images|core-values|stacking|stage2-export|stage2-import)$/.test(k))
       .filter(k => { c.count(1); return !(r[k].files?.length) })
     if (bad.length) fail(`no files: ${bad.join(', ')}`)
   })
@@ -174,6 +179,15 @@ export default function suite (s: SuiteContext): Case[] {
     }
   })
 
+  // A check that loops over nothing passes unless it must count something, so each one
+  // of this build's steps states how much, but those that compare one named file.
+  add('registry/later-steps/min', c => {
+    const oneFile = /^(sample\/\d\d\/(round-trip|validation|report|report-no-images|reserialise|reserialise-rounded|stage2-export|stage2-import)|forward\/[^/]+\/(round-trip|validation|report)|import\/[^/]+\/(repairs|compare))$/
+    const bad = Object.entries(reg()).filter(([k, e]) => e.from >= FIRST_STEP && !oneFile.test(k) && !((e.min ?? 0) >= 1)).map(([k]) => k)
+    if (bad.length) fail(`no min: ${bad.join(', ')}`)
+    c.count(1)
+  })
+
   add('registry/import/files', c => {
     const r = reg()
     for (const k of Object.keys(r)) {
@@ -199,8 +213,14 @@ export default function suite (s: SuiteContext): Case[] {
     const missing = want.filter(f => !inScope.has(f))
     const extra = got.filter(f => !want.includes(f))
     check(!missing.length && !extra.length, `import fixtures in scope differ: missing ${missing.join(', ') || 'none'}; not in the table ${extra.join(', ') || 'none'}`)
+    const later = new Map(Object.entries(LATER_IMPORT_FIXTURES).flatMap(([step, ids]) => ids.map(f => [f, Number(step)] as const)))
+    for (const f of later.keys()) check(want.includes(f), `later import fixture ${f} is not in the table`)
+    for (const [f, step] of Object.entries(WHOLE_FROM)) {
+      check(want.includes(f), `${f}, whole from step ${step}, is not in the table`)
+      check((r[`import/${f}/compare`]?.from ?? Infinity) < step, `${f} is listed as whole from step ${step}, but its compare check is not in scope before then`)
+    }
     for (const f of want) {
-      for (const [check2, from] of [['repairs', 12], ['compare', 13]] as const) {
+      for (const [check2, from] of [['repairs', later.get(f) ?? IMPORT_REPAIRS_STEP], ['compare', later.get(f) ?? IMPORT_COMPARE_STEP]] as const) {
         const e = r[`import/${f}/${check2}`]
         check(e, `import/${f}/${check2} is not registered`)
         check(e.from === from || (e.deferred !== undefined && e.from > from), `import/${f}/${check2}: from ${e.from}, expected ${from}`)
@@ -208,6 +228,21 @@ export default function suite (s: SuiteContext): Case[] {
     }
     for (const f of REJECTION_FIXTURES) check(want.includes(f), `rejection fixture ${f} is not in the table`)
     c.count(got.length)
+  })
+
+  // The LLM-written fixtures hold later kinds, and are compared without them until
+  // they are converted: each is whole from the step of its latest kind.
+  add('registry/import/whole-from', c => {
+    const steps = loadKindSteps(s.root).ofp
+    const inputs = loadRequiredInputs(s.root)
+    const got: Record<string, number> = {}
+    for (const f of IMPORT_FIXTURES['LLM-written']) {
+      const last = Math.max(...ofpKinds(c.readJson(inputs[f].path)).flatMap(e => e.kinds.map(k => steps[k])))
+      check(Number.isInteger(last), `${f} holds a kind with no step`)
+      if (last > IMPORT_COMPARE_STEP) got[f] = last
+      c.count(1)
+    }
+    check(isDeepStrictEqual(got, { ...WHOLE_FROM }), `whole from ${JSON.stringify(got)}, but the table says ${JSON.stringify(WHOLE_FROM)}`)
   })
 
   add('registry/forward/fixture-ids', c => {

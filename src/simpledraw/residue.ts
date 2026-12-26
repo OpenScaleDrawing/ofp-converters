@@ -17,6 +17,12 @@ export interface Residue {
   unset?: string[]
   // Discard this element's whole rebuild (an element the forward rule added).
   drop?: true
+  // The points a chain of plain lines ends at that three or more lines shared, where
+  // SimpleDraw drew every end square.
+  crowded?: string[]
+  // The SHA-256 of the picture the export wrote for this image; it changes nothing in
+  // the rebuild.
+  picture?: string
 }
 
 // A residue with an `fp` whose other fields are not what a residue holds. It is
@@ -43,6 +49,10 @@ export function asResidue (ext: Json | undefined): ReadResidue | undefined {
     if (isStrings(ext.ids)) r.ids = ext.ids
     else bad.push('ids is not a list of strings')
   }
+  if (Object.hasOwn(ext, 'crowded')) {
+    if (isStrings(ext.crowded)) r.crowded = ext.crowded
+    else bad.push('crowded is not a list of strings')
+  }
   if (Object.hasOwn(ext, 'set')) {
     if (isJsonObject(ext.set)) r.set = ext.set
     else bad.push('set is not an object')
@@ -55,8 +65,16 @@ export function asResidue (ext: Json | undefined): ReadResidue | undefined {
     if (ext.drop === true) r.drop = true
     else bad.push('drop is not true')
   }
+  if (Object.hasOwn(ext, 'picture')) {
+    if (typeof ext.picture === 'string') r.picture = ext.picture
+    else bad.push('picture is not a string')
+  }
   return bad.length > 0 ? { fp: ext.fp, malformed: bad.join('; ') } : r
 }
+
+// Whether an extension with a fingerprint holds evidence alone: nothing of the element's
+// own that would be lost when another tool changes it.
+export const holdsOnlyEvidence = (ext: Json | undefined): boolean => isJsonObject(ext) && Object.keys(ext).every(k => k === 'fp' || k === 'picture')
 
 // The SimpleDraw elements a rebuild made, and the originals, keyed by id.
 export type ById = Record<string, JsonObject>
@@ -68,8 +86,8 @@ export function residueEntries (rebuilt: ById, original: ById): Entries {
   return diff(rebuilt, original)
 }
 
-// A residue with nothing in it but its fingerprint is not written: an element
-// whose rebuild is exact carries no extension.
+// Whether a residue has nothing in it but its fingerprint. `residues` in export.ts says
+// which elements carry one all the same.
 export function isEmpty (e: Entries, ids: readonly string[] = []): boolean {
   return Object.keys(e.set).length === 0 && e.unset.length === 0 && ids.length === 0
 }
@@ -84,13 +102,13 @@ export class PointIds {
   private readonly at = new Map<string, readonly [number, number]>()
 
   // True if `id` names the end at `xy` (its first claim, or the same point again).
-  claim (id: string, xy: readonly [number, number]): boolean {
+  claim (id: string, xy: readonly [number, number], within = POINT_ID_DISTANCE): boolean {
     const first = this.at.get(id)
     if (first === undefined) {
       this.at.set(id, xy)
       return true
     }
-    return Math.hypot(xy[0] - first[0], xy[1] - first[1]) <= POINT_ID_DISTANCE
+    return Math.hypot(xy[0] - first[0], xy[1] - first[1]) <= within
   }
 }
 

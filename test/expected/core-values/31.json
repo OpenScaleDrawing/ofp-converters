@@ -1,0 +1,150 @@
+{
+ "elements": {
+  "i-ebVbJlNl6r": {
+   "/position": [
+    5.6,
+    3.8
+   ],
+   "/size": 0.8,
+   "/symbol": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  },
+  "t-MbyTKZnahD": {
+   "/text": "Living / kitchen",
+   "/size": {
+    "approx": 0.43668832250541395,
+    "tol": 0.0001
+   },
+   "/position": [
+    -2.5,
+    1.6
+   ],
+   "/style/fill": "#000000",
+   "/stacking/band": "items",
+   "/rotation": {
+    "absent": true
+   },
+   "/attachment": {
+    "absent": true
+   },
+   "/stacking/order": {
+    "absent": true
+   }
+  },
+  "t-0DYRwEyzNw": {
+   "/text": "Bedroom",
+   "/size": {
+    "approx": 0.4261910070605723,
+    "tol": 0.0001
+   },
+   "/position": [
+    2.5,
+    0.8
+   ],
+   "/style/fill": "#000000",
+   "/rotation": {
+    "absent": true
+   },
+   "/attachment": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  },
+  "t-smT-4ljyMb": {
+   "/text": "Bathroom",
+   "/size": {
+    "approx": 0.42847989539065057,
+    "tol": 0.0001
+   },
+   "/position": [
+    2.5,
+    -1.4
+   ],
+   "/style/fill": "#000000",
+   "/stacking/band": "items",
+   "/rotation": {
+    "absent": true
+   },
+   "/attachment": {
+    "absent": true
+   },
+   "/stacking/order": {
+    "absent": true
+   }
+  },
+  "t-kAWw8SRS3k": {
+   "/text": "Hall",
+   "/size": {
+    "approx": 0.4129552614996849,
+    "tol": 0.0001
+   },
+   "/position": [
+    -1.5,
+    -2.5
+   ],
+   "/style/fill": "#000000",
+   "/rotation": {
+    "absent": true
+   },
+   "/attachment": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  },
+  "t-42_PT0qxF5": {
+   "/text": "Store",
+   "/size": {
+    "approx": 0.4190281329923274,
+    "tol": 0.0001
+   },
+   "/position": [
+    -3.8,
+    -2.8
+   ],
+   "/style/fill": "#000000",
+   "/rotation": {
+    "absent": true
+   },
+   "/attachment": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  },
+  "li-yRrW52OiEd": {
+   "/stacking/band": "items",
+   "/stacking/order": 1
+  },
+  "li-zWV99B_dWI": {
+   "/stacking/band": "items",
+   "/stacking/order": 1
+  },
+  "i-HPBrBBFe-Z": {
+   "/stacking/order": 1,
+   "/stacking/band": {
+    "absent": true
+   }
+  },
+  "i-SuhEuWM_Kl": {
+   "/stacking/order": 2,
+   "/stacking/band": {
+    "absent": true
+   }
+  }
+ },
+ "file": {
+  "/metadata/northAngle": {
+   "approx": 0.0,
+   "tol": 0.001
+  }
+ }
+}

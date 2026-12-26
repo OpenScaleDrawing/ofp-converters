@@ -378,8 +378,10 @@ export default function suite (_s: SuiteContext): Case[] {
         // text from whatever the text stores: neither its position nor its size is read.
         same('an item target moved', on('item', 'items', bed([0, 0])), on('item', 'items', bed([0, 1])))
         same('an item target resized', on('item', 'items', bed([0, 0])), on('item', 'items', bed([0, 0], 1.5)))
+        // Nor is an image's.
         const image = (position: Json, width = 2): JsonObject => ({ id: 's-1', src: 'a.png', position, width, height: 1 })
-        differs('an image target moved', on('image', 'images', image([0, 0])), on('image', 'images', image([1, 0])))
+        same('an image target resized', on('image', 'images', image([0, 0])), on('image', 'images', image([0, 0], 3)))
+        same('an image target moved', on('image', 'images', image([0, 0])), on('image', 'images', image([1, 0])))
         differs('a room target\'s point moved', on('room', 'rooms', { id: 's-1', point: [0, 0] }), on('room', 'rooms', { id: 's-1', point: [0, 1] }))
         differs('an area target moved', on('area', 'areas', { id: 's-1', polygon: { outer: [[0, 0], [1, 0], [1, 1]] } }), on('area', 'areas', { id: 's-1', polygon: { outer: [[0, 0], [2, 0], [2, 1]] } }))
         // A target replaced by another kind under the same id, at the same place.
@@ -396,8 +398,6 @@ export default function suite (_s: SuiteContext): Case[] {
         const ring = (x: number): JsonObject => ({ outer: [[x, 0], [x + 1, 0], [x + 1, 1]] })
         const cases: { kind: ElementKind, list: string, element: JsonObject, other: JsonObject }[] = [
           { kind: 'item', list: 'items', element: { id: 's-1', type: 'basin', width: 1, depth: 2, host: { wall: 'w-1', position: 1, face: 'left' } }, other: { host: { wall: 'w-1', position: 2, face: 'left' } } },
-          { kind: 'compass', list: 'compasses', element: { id: 's-1', position: [1, 2], size: 1 }, other: { position: [3, 4] } },
-          { kind: 'scaleBar', list: 'scaleBars', element: { id: 's-1', position: [1, 2], length: 1 }, other: { position: [3, 4] } },
           { kind: 'room', list: 'rooms', element: { id: 's-1', point: [1, 2] }, other: { point: [3, 4] } },
           { kind: 'wall', list: 'walls', element: { id: 's-1', start: [0, 0], end: [4, 0], leftWidth: 0.1, rightWidth: 0.1 }, other: { start: [0, 1], end: [4, 1] } },
           { kind: 'separator', list: 'separators', element: { id: 's-1', start: [0, 0], end: [4, 0] }, other: { start: [0, 1], end: [4, 1] } },
@@ -407,8 +407,7 @@ export default function suite (_s: SuiteContext): Case[] {
           { kind: 'shape', list: 'shapes', element: { id: 's-1', kind: 'polygon', ...ring(0) }, other: ring(2) },
           { kind: 'shape', list: 'shapes', element: { id: 's-1', kind: 'curve', points: [{ at: [0, 0] }, { at: [1, 1] }], closed: true }, other: { closed: false } },
           { kind: 'area', list: 'areas', element: { id: 's-1', polygon: ring(0) }, other: { polygon: ring(2) } },
-          { kind: 'floorOpening', list: 'floorOpenings', element: { id: 's-1', polygon: ring(0) }, other: { polygon: ring(2) } },
-          { kind: 'image', list: 'images', element: { id: 's-1', src: 'a.png', position: [0, 0], width: 2, height: 1, rotation: 30 }, other: { position: [1, 0], width: 3, height: 2, rotation: 60 } }
+          { kind: 'floorOpening', list: 'floorOpenings', element: { id: 's-1', polygon: ring(0) }, other: { polygon: ring(2) } }
         ]
         // Both ways, so that a property dropped from CENTRE_FROM fails too: each
         // property a case changes must change the fingerprint, and each one the table
@@ -427,11 +426,14 @@ export default function suite (_s: SuiteContext): Case[] {
             check(cases.some(c => c.kind === kind && Object.hasOwn(c.other, property)), `no case changes a ${kind}'s ${property}`)
           }
         }
-        // Left out, by name: changing an item target's position alone leaves the
-        // label's fingerprint as it was.
-        check(show(NOT_READ_BY_LABEL) === show({ item: ['position'] }), `a label leaves out ${show(NOT_READ_BY_LABEL)} of its target`)
+        // Left out, by name: changing the position alone of an item, an image, a compass or a scale bar
+        // leaves the label's fingerprint as it was.
+        check(show(NOT_READ_BY_LABEL) === show({ item: ['position'], image: ['position'], compass: ['position'], scaleBar: ['position'] }), `a label leaves out ${show(NOT_READ_BY_LABEL)} of its target`)
         const placed = ofp('items', { id: 's-1', type: 'bed', width: 1, depth: 2, position: [1, 2] })
         same('an item target\'s position changed', on('item', 'items', placed), fpOf('label', label, [{ id: 's-1', kind: 'item', element: { ...placed, position: [3, 4] }, read: row.read }]))
+        for (const [kind, list, element] of [['image', 'images', image([1, 2])], ['compass', 'compasses', { id: 's-1', position: [1, 2], size: 1 }], ['scaleBar', 'scaleBars', { id: 's-1', position: [1, 2], length: 1 }]] as [ElementKind, string, JsonObject][]) {
+          same(`a ${kind} target's position changed`, on(kind, list, element), fpOf('label', label, [{ id: 's-1', kind, element: { ...element, position: [3, 4] }, read: row.read }]))
+        }
         // The exception is the label's: an element that reads another's centre reads
         // an item's position.
         const centre = (element: JsonObject): string => fpOf('label', label, [{ id: 's-1', kind: 'item', element, read: 'centre' }])

@@ -1,0 +1,100 @@
+{
+  "elements": {
+    "i-gridUnder1": {
+      "/stacking/band": "items",
+      "/stacking/order": {
+        "absent": true
+      }
+    },
+    "i-gridUnder1.c1": {
+      "/stacking/band": "items",
+      "/stacking/order": 1
+    },
+    "i-gridUnder1.c2": {
+      "/stacking/band": "items",
+      "/stacking/order": 2
+    },
+    "i-gridUnder1.c3": {
+      "/stacking/band": "items",
+      "/stacking/order": 3
+    },
+    "i-gridUnder1.r1": {
+      "/stacking/band": "items",
+      "/stacking/order": 4
+    },
+    "i-gridUnder1.r2": {
+      "/stacking/band": "items",
+      "/stacking/order": 5
+    },
+    "i-tableOnGrd": {
+      "/stacking/band": {
+        "absent": true
+      },
+      "/stacking/order": 6
+    },
+    "i-arcCrossed.fill": {
+      "/stacking/band": "items",
+      "/stacking/order": {
+        "absent": true
+      }
+    },
+    "i-arcCrossed": {
+      "/stacking/band": "items",
+      "/stacking/order": 1
+    },
+    "i-coffeeOver": {
+      "/stacking/band": {
+        "absent": true
+      },
+      "/stacking/order": 2
+    },
+    "i-arcInside1": {
+      "/stacking": {
+        "absent": true
+      }
+    },
+    "i-arcInside1.fill": {
+      "/stacking": {
+        "absent": true
+      }
+    },
+    "i-sideInside": {
+      "/stacking": {
+        "absent": true
+      }
+    },
+    "i-outlnRound": {
+      "/stacking": {
+        "absent": true
+      }
+    },
+    "i-sofaInside": {
+      "/stacking": {
+        "absent": true
+      }
+    },
+    "i-zzBackOblg": {
+      "/stacking": {
+        "absent": true
+      }
+    },
+    "i-outlnCross": {
+      "/stacking/band": "items",
+      "/stacking/order": {
+        "absent": true
+      }
+    },
+    "i-armchrOver": {
+      "/stacking/band": {
+        "absent": true
+      },
+      "/stacking/order": 1
+    },
+    "i-aaFrontObl": {
+      "/stacking/band": {
+        "absent": true
+      },
+      "/stacking/order": 1
+    }
+  }
+}

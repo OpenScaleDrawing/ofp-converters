@@ -1,0 +1,17 @@
+Canvas taken from the file's sheet view
+
+Repaired
+  Nothing.
+
+Lost
+  1 curve whose handles SimpleDraw does not keep: it draws its own curve through the points
+      other-handles
+  1 closed curve with a fill, which SimpleDraw does not fill
+      closed-filled
+  2 labels attached to something SimpleDraw cannot attach text to: the attachment
+      on-other
+      on-closed-2
+  The sheet view's id
+
+Changed to fit SimpleDraw
+  Nothing.

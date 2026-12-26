@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-// ofp-convert: SimpleDraw drawings to OFP files and back, from the command line.
+// ofp-convert: SimpleDraw drawings to OFP files and back, from the command line. The input
+// may also be an OFP package. `--images` gives a drawing's pictures, and it then becomes
+// a package.
 //
 //   ofp-convert <input> [--out <path>] [--images <dir>] [--from simpledraw|ofp] [--force] [--help]
 //
@@ -8,29 +10,25 @@
 // or not, writes its loss report beside the output. On stdout, one line per output:
 // the input, the output, the report, and how many lines each report section holds.
 // Refusals and errors go to stderr. Every value printed is escaped; a path keeps its
-// backslashes.
+// backslashes. Each conversion runs apart, within a limit on its memory and its time
+// (`isolated.ts`).
 
 import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { ConversionRefused, exportOutputName, importOutputName, simpledraw } from '../index.ts'
-import { REFUSED_SECTION, baseName, formatReport, printable, printablePath, type Report } from '../simpledraw/report/format.ts'
-import { InputRefused, USAGE, UsageError, decode, isZip, parseCommandLine, readInput, recognise, type Args, type Format } from './inputs.ts'
-import { WriteRefused, checkTargets, exists, outputPath, reportPath, writeFiles } from './outputs.ts'
+import { exportOutputName, importOutputName, packageOutputName, type simpledraw } from '../index.ts'
+import { printablePath } from '../simpledraw/report/format.ts'
+import { InputRefused, USAGE, UsageError, isZip, parseCommandLine, reading, type Args } from './inputs.ts'
+import { CONVERSION_LIMITS, INTERNAL, Isolated, overLimit, type Answer, type Limits } from './isolated.ts'
+import { WriteRefused, checkEnding, checkTargets, outputPath, reportPath } from './outputs.ts'
+import { PLAN, outputBytes } from './package.ts'
+import { folderPictures } from './pictures.ts'
+import { PROGRAM, converted, quoted, refusal, refused, write, type Io } from './results.ts'
+import { GIVE_THE_JSON, ZipFile, ZipRefused } from './zip.ts'
 
-export interface Io {
-  stdout (line: string): void
-  stderr (line: string): void
-}
+export type { Io } from './results.ts'
 
-const PROGRAM = 'ofp-convert'
-const quoted = (s: string): string => `"${printablePath(s)}"`
-
-// The report's sections and how many lines each holds.
-export function sectionCounts (report: Report): string {
-  return report.sections.map(s => `${printable(s.title)} ${s.lines.length}`).join('; ')
-}
-
-export function run (argv: string[], io: Io): 0 | 1 | 2 {
+// `limits` is for tests, which need conversions stopped sooner.
+export async function run (argv: string[], io: Io, limits: Limits = CONVERSION_LIMITS): Promise<0 | 1 | 2> {
   let args: Args
   try {
     args = parseCommandLine(argv)
@@ -44,8 +42,9 @@ export function run (argv: string[], io: Io): 0 | 1 | 2 {
     io.stdout(USAGE)
     return 0
   }
+  const worker = new Isolated(limits)
   try {
-    return convert(args, io)
+    return await convert(args, io, worker)
   } catch (e) {
     if (e instanceof InputRefused || e instanceof WriteRefused) {
       io.stderr(`${PROGRAM}: ${e.message}`)
@@ -53,75 +52,117 @@ export function run (argv: string[], io: Io): 0 | 1 | 2 {
     }
     io.stderr(`${PROGRAM}: the converter stopped on an internal error; nothing was converted`)
     return 1
+  } finally {
+    await worker.close()
   }
 }
 
-function convert (args: Args, io: Io): 0 | 1 {
-  if (args.images !== undefined) {
-    throw new InputRefused('this version of the converter does not read images, so --images is not available yet; nothing was converted')
-  }
-  const bytes = readInput(args.input)
-  if (isZip(args.input, bytes)) {
-    throw new InputRefused(`${quoted(args.input)} is a .zip file; this version of the converter does not read .zip files ("Download all my data" bundles or OFP packages) yet, only SimpleDraw drawings and OFP files saved as .json`)
-  }
-  const text = decode(bytes)
-  const format: Format | undefined = args.from ?? recognise(text)
+// The answer, where it is of the kind asked for. One that says the input was refused before
+// any conversion, or that the worker was stopped while reading it, is thrown as a refusal.
+function expected<A extends Answer> (a: Answer, kind: A['kind'], input: string, limits: Limits): A {
+  if (a.kind === kind) return a as A
+  if (a.kind === 'input-refused') throw new InputRefused(a.message)
+  if (a.kind === 'stopped') throw new InputRefused(`${quoted(input)} was not converted: ${a.why === 'internal' ? INTERNAL : `it ${overLimit(a.why, limits)}`}`)
+  throw new Error(`unexpected answer ${a.kind}`)
+}
+
+const NO_IMAGES = '--images goes with a SimpleDraw drawing saved as .json, whose pictures are in a folder beside it; nothing was converted'
+
+async function convert (args: Args, io: Io, worker: Isolated): Promise<0 | 1> {
+  if (reading(args.input, () => isZip(args.input))) return await convertZip(args, io, worker)
+  const { format } = expected<Answer & { kind: 'read' }>(await worker.do({ kind: 'read', file: args.input, from: args.from }), 'read', args.input, worker.limits)
   if (format === undefined) {
     throw new InputRefused(`${quoted(args.input)} is neither a SimpleDraw drawing nor an OFP file; nothing was converted. If it is one of them, say which with --from simpledraw or --from ofp`)
   }
-  const defaultName = format === 'simpledraw' ? exportOutputName(args.input) : importOutputName(args.input)
-  const output = outputPath(args.input, defaultName, args.out)
-  const report = reportPath(output)
-  checkTargets(args.input, [output, report], args.force)
-  const names = { sourceName: args.input, outputName: output }
-
-  if (format === 'simpledraw') {
-    let r
-    try {
-      r = simpledraw.toOfp(text, names)
-    } catch (e) {
-      if (!(e instanceof ConversionRefused)) throw e
-      return refused(args.input, e.message, output, report, e.report, e.reportText, args.force, io)
-    }
-    write([{ file: output, data: r.bytes }, { file: report, data: r.reportText }], args.force, io)
-    io.stdout(converted(args.input, output, report, r.report))
-    return 0
+  if (format === 'ofp') {
+    if (args.images !== undefined) throw new InputRefused(NO_IMAGES)
+    const { output, report } = targets(args, importOutputName(args.input), true)
+    return imported(args, output, report, await worker.do({ kind: 'import', names: { sourceName: args.input, outputName: output } }), worker, io)
   }
-  const r = simpledraw.fromOfp(bytes, names)
-  if (!r.ok) return refused(args.input, r.reason, output, report, r.report, r.reportText, args.force, io)
-  write([{ file: output, data: r.text }, { file: report, data: r.reportText }], args.force, io)
-  io.stdout(converted(args.input, output, report, r.report))
+  // Only to refuse a folder that is not there before anything else is done.
+  if (args.images !== undefined) folderPictures(args.images)
+  // The report's name is the same whether the output is a file or a package. With --images,
+  // which of the two is written is known only once the drawing is converted, so the report
+  // alone is checked before, and the output after. Only the one written is checked: an OFP
+  // file there does not stop a package being written, nor a package an OFP file.
+  const output = outputPath(args.input, exportOutputName(args.input), args.out)
+  const report = reportPath(output)
+  const packaged = args.images === undefined ? output : outputPath(args.input, packageOutputName(args.input), args.out)
+  if (args.images === undefined) {
+    checkEnding(output, false)
+    checkTargets(args.input, [output, report], args.force)
+  } else checkTargets(args.input, [report], args.force)
+  const r = await worker.do({ kind: 'export', names: { sourceName: args.input, outputName: output, packageName: packaged }, images: args.images })
+  if (r.kind === 'input-refused') throw new InputRefused(r.message)
+  if (r.kind === 'refused') {
+    refused(quoted(args.input), r.message, output, report, r.report, args.force, io)
+    return 1
+  }
+  if (r.kind === 'stopped') return stopped(args, 'export', r.why, output, report, worker, io)
+  if (r.kind !== 'exported') throw new Error(`unexpected answer ${r.kind}`)
+  const written = r.assets.length > 0 ? packaged : output
+  if (args.images !== undefined) {
+    checkEnding(written, r.assets.length > 0, ', since no picture was used')
+    checkTargets(args.input, [written, report], args.force)
+  }
+  write([{ file: written, data: outputBytes(r) }, { file: report, data: r.reportText }], args.force, io)
+  io.stdout(converted(printablePath(args.input), written, report, r.report))
   return 0
 }
 
-function write (files: { file: string, data: Uint8Array | string }[], force: boolean, io: Io): void {
-  for (const left of writeFiles(files, force)) io.stderr(`${PROGRAM}: could not remove ${quoted(left)}, which holds the file that was replaced`)
+// The output's and its report's paths, once it is known that they may be written.
+// `writesFile` says that a SimpleDraw file is to be written, whose name must not end .zip; a
+// refusal writes the report alone.
+function targets (args: Args, defaultName: string, writesFile: boolean): { output: string, report: string } {
+  const output = outputPath(args.input, defaultName, args.out)
+  const report = reportPath(output)
+  if (writesFile) checkEnding(output, false)
+  checkTargets(args.input, [output, report], args.force)
+  return { output, report }
 }
 
-function converted (input: string, output: string, report: string, r: Report): string {
-  return `${printablePath(input)} -> ${printablePath(output)}, report ${printablePath(report)}: ${sectionCounts(r)}`
-}
-
-// A refused conversion writes its report and no output, and never removes one that
-// was there before: its report says so. `reason` comes escaped. If the report
-// cannot be written, the reason is still printed.
-function refused (input: string, reason: string, output: string, report: string, r: Report, reportText: string, force: boolean, io: Io): 1 {
-  const text = exists(output) ? formatReport(withLine(r, `The file already at ${baseName(output)} was left unchanged; it is not this conversion's output`)) : reportText
-  const why = `${PROGRAM}: ${quoted(input)} was not converted: ${reason}.`
-  try {
-    write([{ file: report, data: text }], force, io)
-  } catch (e) {
-    if (!(e instanceof WriteRefused)) throw e
-    io.stderr(`${why} No report was written: ${e.message}`)
+// A conversion stopped at a limit: its report says so, and nothing else is written.
+function stopped (args: Args, direction: 'export' | 'import', why: 'memory' | 'time' | 'internal', output: string, report: string, worker: Isolated, io: Io): 1 {
+  if (why === 'internal') {
+    refused(quoted(args.input), INTERNAL, output, report, refusal(direction, 'internal', `The file was not converted: ${INTERNAL}`, args.input, output), args.force, io)
     return 1
   }
-  io.stderr(`${why} Report: ${printablePath(report)}`)
+  refused(quoted(args.input), `it ${overLimit(why, worker.limits)}`, output, report, refusal(direction, `${why}-limit`, `The file ${overLimit(why, worker.limits)}`, args.input, output), args.force, io)
   return 1
 }
 
-// The report with one more line in its "Refused" section.
-function withLine (r: Report, text: string): Report {
-  return { ...r, sections: r.sections.map(s => (s.title === REFUSED_SECTION ? { ...s, lines: [...s.lines, { text }] } : s)) }
+function imported (args: Args, output: string, report: string, a: Answer, worker: Isolated, io: Io): 0 | 1 {
+  if (a.kind === 'zip-refused') throw new ZipRefused(a.message)
+  if (a.kind === 'stopped') return stopped(args, 'import', a.why, output, report, worker, io)
+  if (a.kind !== 'imported') throw new Error(`unexpected answer ${a.kind}`)
+  const r: ReturnType<typeof simpledraw.fromOfp> = a.result
+  if (!r.ok) {
+    refused(quoted(args.input), r.reason, output, report, r.report, args.force, io)
+    return 1
+  }
+  write([{ file: output, data: r.text }, { file: report, data: r.reportText }], args.force, io)
+  io.stdout(converted(printablePath(args.input), output, report, r.report))
+  return 0
+}
+
+// A zip that is not an OFP package is refused, as is one that cannot be read safely.
+async function convertZip (args: Args, io: Io, worker: Isolated): Promise<0 | 1> {
+  if (args.images !== undefined) throw new InputRefused(NO_IMAGES)
+  let zip: ZipFile | undefined
+  try {
+    zip = reading(args.input, () => new ZipFile(args.input))
+    if (!zip.has(PLAN)) throw new ZipRefused(`it is not an OFP package, which has ${PLAN} at its root; ${GIVE_THE_JSON}`)
+    if (args.from === 'simpledraw') throw new InputRefused(`${quoted(args.input)} is an OFP package, not a SimpleDraw drawing; nothing was converted`)
+    const { output, report } = targets(args, importOutputName(args.input), true)
+    return imported(args, output, report, await worker.do({ kind: 'package', zip: args.input, names: { sourceName: args.input, outputName: output } }), worker, io)
+  } catch (e) {
+    if (!(e instanceof ZipRefused)) throw e
+    const { output, report } = targets(args, importOutputName(args.input), false)
+    refused(quoted(args.input), e.message, output, report, refusal('import', 'zip', `The zip cannot be converted: ${e.message}`, args.input, output), args.force, io)
+    return 1
+  } finally {
+    zip?.close()
+  }
 }
 
 const isMain = (): boolean => {
@@ -135,8 +176,8 @@ const isMain = (): boolean => {
 }
 
 if (isMain()) {
-  process.exitCode = run(process.argv.slice(2), {
+  void run(process.argv.slice(2), {
     stdout: line => { process.stdout.write(line + '\n') },
     stderr: line => { process.stderr.write(line + '\n') }
-  })
+  }).then(code => { process.exitCode = code })
 }

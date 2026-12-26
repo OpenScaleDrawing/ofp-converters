@@ -1,0 +1,502 @@
+{
+  "name": "Curves and their knots",
+  "description": "",
+  "versionDescription": "",
+  "width": 40,
+  "height": 40,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "basic",
+  "data": {
+    "curves": [
+      {
+        "id": "c-openTwoKnt",
+        "type": "curve",
+        "points": [
+          "p-pt00000001",
+          "p-pt00000002"
+        ],
+        "draft": false,
+        "outsideWidth": 0.005,
+        "insideWidth": 0.005,
+        "displayLayer": "front"
+      },
+      {
+        "id": "c-openThree1",
+        "type": "curve",
+        "points": [
+          "p-pt00000003",
+          "p-pt00000004",
+          "p-pt00000005"
+        ],
+        "draft": false,
+        "outsideWidth": 0.005,
+        "insideWidth": 0.005,
+        "displayLayer": "front"
+      },
+      {
+        "id": "c-openFive01",
+        "type": "curve",
+        "points": [
+          "p-pt00000006",
+          "p-pt00000007",
+          "p-pt00000008",
+          "p-pt00000009",
+          "p-pt00000010"
+        ],
+        "draft": false,
+        "outsideWidth": 0.005,
+        "insideWidth": 0.005,
+        "displayLayer": "front"
+      },
+      {
+        "id": "c-closedTwo1",
+        "type": "curve",
+        "points": [
+          "p-pt00000011",
+          "p-pt00000012",
+          "p-pt00000011"
+        ],
+        "draft": false,
+        "outsideWidth": 0.005,
+        "insideWidth": 0.005,
+        "displayLayer": "front"
+      },
+      {
+        "id": "c-closedFour",
+        "type": "curve",
+        "points": [
+          "p-pt00000013",
+          "p-pt00000014",
+          "p-pt00000015",
+          "p-pt00000016",
+          "p-pt00000013"
+        ],
+        "draft": false,
+        "outsideWidth": 0.005,
+        "insideWidth": 0.005,
+        "displayLayer": "front"
+      },
+      {
+        "id": "c-inLine0001",
+        "type": "curve",
+        "points": [
+          "p-pt00000017",
+          "p-pt00000018",
+          "p-pt00000019",
+          "p-pt00000020"
+        ],
+        "draft": false,
+        "outsideWidth": 0.005,
+        "insideWidth": 0.005,
+        "displayLayer": "front"
+      },
+      {
+        "id": "c-samePlace1",
+        "type": "curve",
+        "points": [
+          "p-pt00000021",
+          "p-pt00000022",
+          "p-pt00000023",
+          "p-pt00000024"
+        ],
+        "draft": false,
+        "outsideWidth": 0.005,
+        "insideWidth": 0.005,
+        "displayLayer": "front"
+      },
+      {
+        "id": "c-noLength01",
+        "type": "curve",
+        "points": [
+          "p-pt00000025",
+          "p-pt00000026"
+        ],
+        "draft": false,
+        "outsideWidth": 0.005,
+        "insideWidth": 0.005,
+        "displayLayer": "front"
+      },
+      {
+        "id": "c-noLengthCl",
+        "type": "curve",
+        "points": [
+          "p-pt00000027",
+          "p-pt00000028",
+          "p-pt00000027"
+        ],
+        "draft": false,
+        "outsideWidth": 0.005,
+        "insideWidth": 0.005,
+        "displayLayer": "front"
+      },
+      {
+        "id": "c-smooth0000",
+        "type": "curve",
+        "points": [
+          "p-pt00000029",
+          "p-pt00000030",
+          "p-pt00000031"
+        ],
+        "draft": false,
+        "outsideWidth": 0.005,
+        "insideWidth": 0.005,
+        "displayLayer": "front",
+        "smoothing": 0
+      },
+      {
+        "id": "c-smooth0001",
+        "type": "curve",
+        "points": [
+          "p-pt00000032",
+          "p-pt00000033",
+          "p-pt00000034"
+        ],
+        "draft": false,
+        "outsideWidth": 0.005,
+        "insideWidth": 0.005,
+        "displayLayer": "front",
+        "smoothing": 1
+      },
+      {
+        "id": "c-smoothBel0",
+        "type": "curve",
+        "points": [
+          "p-pt00000035",
+          "p-pt00000036",
+          "p-pt00000037"
+        ],
+        "draft": false,
+        "outsideWidth": 0.005,
+        "insideWidth": 0.005,
+        "displayLayer": "front",
+        "smoothing": -0.5
+      },
+      {
+        "id": "c-smoothAbv1",
+        "type": "curve",
+        "points": [
+          "p-pt00000038",
+          "p-pt00000039",
+          "p-pt00000040"
+        ],
+        "draft": false,
+        "outsideWidth": 0.005,
+        "insideWidth": 0.005,
+        "displayLayer": "front",
+        "smoothing": 1.5
+      }
+    ],
+    "points": [
+      {
+        "id": "p-pt00000001",
+        "type": "point",
+        "x": -15,
+        "y": 12,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000002",
+        "type": "point",
+        "x": -12,
+        "y": 13,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000003",
+        "type": "point",
+        "x": -10,
+        "y": 12,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000004",
+        "type": "point",
+        "x": -8,
+        "y": 14,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000005",
+        "type": "point",
+        "x": -6,
+        "y": 12,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000006",
+        "type": "point",
+        "x": -4,
+        "y": 12,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000007",
+        "type": "point",
+        "x": -3,
+        "y": 14,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000008",
+        "type": "point",
+        "x": -1,
+        "y": 13,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000009",
+        "type": "point",
+        "x": 1,
+        "y": 14,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000010",
+        "type": "point",
+        "x": 2,
+        "y": 12,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000011",
+        "type": "point",
+        "x": -15,
+        "y": 7,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000012",
+        "type": "point",
+        "x": -12,
+        "y": 7,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000013",
+        "type": "point",
+        "x": -10,
+        "y": 7,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000014",
+        "type": "point",
+        "x": -8,
+        "y": 9,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000015",
+        "type": "point",
+        "x": -6,
+        "y": 7,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000016",
+        "type": "point",
+        "x": -8,
+        "y": 5,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000017",
+        "type": "point",
+        "x": -4,
+        "y": 7,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000018",
+        "type": "point",
+        "x": -2,
+        "y": 7,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000019",
+        "type": "point",
+        "x": 1,
+        "y": 7,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000020",
+        "type": "point",
+        "x": 3,
+        "y": 7,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000021",
+        "type": "point",
+        "x": -15,
+        "y": 1,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000022",
+        "type": "point",
+        "x": -13,
+        "y": 2,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000023",
+        "type": "point",
+        "x": -13,
+        "y": 2,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000024",
+        "type": "point",
+        "x": -11,
+        "y": 1,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000025",
+        "type": "point",
+        "x": -8,
+        "y": 1,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000026",
+        "type": "point",
+        "x": -8,
+        "y": 1,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000027",
+        "type": "point",
+        "x": -5,
+        "y": 1,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000028",
+        "type": "point",
+        "x": -5,
+        "y": 1,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000029",
+        "type": "point",
+        "x": -15,
+        "y": -5,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000030",
+        "type": "point",
+        "x": -13,
+        "y": -3,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000031",
+        "type": "point",
+        "x": -11,
+        "y": -5,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000032",
+        "type": "point",
+        "x": -9,
+        "y": -5,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000033",
+        "type": "point",
+        "x": -7,
+        "y": -3,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000034",
+        "type": "point",
+        "x": -5,
+        "y": -5,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000035",
+        "type": "point",
+        "x": -3,
+        "y": -5,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000036",
+        "type": "point",
+        "x": -1,
+        "y": -3,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000037",
+        "type": "point",
+        "x": 1,
+        "y": -5,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000038",
+        "type": "point",
+        "x": 3,
+        "y": -5,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000039",
+        "type": "point",
+        "x": 5,
+        "y": -3,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000040",
+        "type": "point",
+        "x": 7,
+        "y": -5,
+        "draft": false
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

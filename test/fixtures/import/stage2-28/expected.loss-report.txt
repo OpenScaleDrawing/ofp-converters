@@ -1,0 +1,21 @@
+Canvas taken from the file's view-main view
+
+Repaired
+  Nothing.
+
+Lost
+  The view-main view's id and other properties (extensions, name, origin)
+  The file's metadata other than its name and description (generator)
+
+Changed to fit SimpleDraw
+  8 wall or line ends that meet another line, which SimpleDraw may cut or extend
+      l-OcNWuq812w
+      l-2o0pDfZ2CX
+      l-BN5iuzWKhA
+      l-PYa41eyqhl
+  5 elements drawn in a different order where they overlap
+      l-OcNWuq812w
+      l-BN5iuzWKhA
+      l-BH7m8JomJc
+      l-z6K82osLDs
+      t-7Zaix5ck8C

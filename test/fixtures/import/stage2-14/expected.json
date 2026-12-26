@@ -1,0 +1,229 @@
+{
+  "name": "Rotated and mirrored items",
+  "description": "",
+  "versionDescription": "",
+  "width": 12,
+  "height": 8,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "floorplan",
+  "data": {
+    "items": [
+      {
+        "id": "i-70-NPihDhe",
+        "type": "item",
+        "itemType": "bed",
+        "x": 2.5,
+        "y": 1,
+        "angle": 0.5235987755982991,
+        "draft": false,
+        "width": 1.4,
+        "length": 2,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-frUiZMsgP8",
+        "type": "item",
+        "itemType": "bed",
+        "x": -1,
+        "y": 1,
+        "angle": 1.5707963267948966,
+        "draft": false,
+        "width": 1.4,
+        "length": 2,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-iayo3TH1H5",
+        "type": "item",
+        "itemType": "bed",
+        "x": -4,
+        "y": 1,
+        "angle": 0,
+        "draft": false,
+        "width": 1.4,
+        "length": 2,
+        "itemAttributes": {}
+      },
+      {
+        "id": "i-Dp7mfQh_19",
+        "type": "item",
+        "itemType": "kitchenSink",
+        "x": 2,
+        "y": -2.5,
+        "angle": 3.141592653589793,
+        "draft": false,
+        "width": 0.8,
+        "length": 0.6,
+        "itemAttributes": {
+          "doors": 2
+        }
+      },
+      {
+        "id": "i-_SrXl3qRXw",
+        "type": "item",
+        "itemType": "cupboard",
+        "x": -4,
+        "y": -2.5,
+        "angle": 0,
+        "draft": false,
+        "width": 1,
+        "length": 0.4,
+        "itemAttributes": {
+          "doors": 1,
+          "doorWidth": 0.9,
+          "doorType": "hinged"
+        }
+      },
+      {
+        "id": "i-etKOLqBTnb",
+        "type": "item",
+        "itemType": "cupboard",
+        "x": -1,
+        "y": -2.5,
+        "angle": 0,
+        "draft": false,
+        "width": 1,
+        "length": 0.4,
+        "itemAttributes": {
+          "doors": 1,
+          "doorWidth": 0.9,
+          "doorType": "hinged",
+          "hinge": "right"
+        }
+      },
+      {
+        "id": "i-0YjUv8DjQm",
+        "type": "item",
+        "itemType": "trapezoid",
+        "x": 4.4966,
+        "y": -2.5,
+        "angle": 0,
+        "draft": false,
+        "width": 1.018,
+        "length": 0.443,
+        "itemAttributes": {
+          "form": "trapezoid",
+          "topWidth": 0.5065,
+          "topOffset": 0.2046,
+          "symmetric": false,
+          "lineWidth": 0.01,
+          "strokeColor": "#000000",
+          "strokeStyle": "solid",
+          "fillColor": "#888888",
+          "fillOpacity": 0
+        }
+      }
+    ],
+    "texts": [
+      {
+        "id": "t-0FwLFUozET",
+        "type": "text",
+        "x": -1,
+        "y": -0.6,
+        "draft": false,
+        "content": "angle 90 (anticlockwise)",
+        "fontSize": 0.11604232788085937,
+        "angle": 0,
+        "color": "#000000"
+      },
+      {
+        "id": "t-4lfusium5q",
+        "type": "text",
+        "x": -4,
+        "y": -3.3,
+        "draft": false,
+        "content": "cupboard hinge left",
+        "fontSize": 0.11643484015213816,
+        "angle": 0,
+        "color": "#000000"
+      },
+      {
+        "id": "t-WI53KlOqvf",
+        "type": "text",
+        "x": 2,
+        "y": -3.3,
+        "draft": false,
+        "content": "sink 180 (no mirror flag)",
+        "fontSize": 0.11598266601562499,
+        "angle": 0,
+        "color": "#000000"
+      },
+      {
+        "id": "t-ZNhznB6-zu",
+        "type": "text",
+        "x": -4,
+        "y": -0.6,
+        "draft": false,
+        "content": "angle 0",
+        "fontSize": 0.11966465541294642,
+        "angle": 0,
+        "color": "#000000"
+      },
+      {
+        "id": "t-_hbM6yjBTR",
+        "type": "text",
+        "x": 2.5,
+        "y": -0.6,
+        "draft": false,
+        "content": "angle 30",
+        "fontSize": 0.11902542114257812,
+        "angle": 0,
+        "color": "#000000"
+      },
+      {
+        "id": "t-bdH1wM8bJ6",
+        "type": "text",
+        "x": 4.5,
+        "y": -3.3,
+        "draft": false,
+        "content": "trapezoid offset top",
+        "fontSize": 0.11634063720703125,
+        "angle": 0,
+        "color": "#000000"
+      },
+      {
+        "id": "t-icN2I3Zob_",
+        "type": "text",
+        "x": -1,
+        "y": -3.3,
+        "draft": false,
+        "content": "cupboard hinge right",
+        "fontSize": 0.11634063720703125,
+        "angle": 0,
+        "color": "#000000"
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.05,
+    "omitUnitsOnMeasurements": false,
+    "rotateMeasurementTextToFit": true,
+    "omitUnitsToFit": false
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

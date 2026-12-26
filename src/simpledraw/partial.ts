@@ -1,15 +1,14 @@
-// The partial export, for tests only: never on the public entry. While the build
-// is converting kind by kind, a file holding a kind not converted yet is refused
-// whole; this converts the elements of the kinds already converted, reading the
-// whole file (so joins count every line), and skips the rest. An element whose
+// The partial export, for tests only: never on the public entry. It converts the
+// elements of the kinds the converter converts (kinds.ts), reading the whole file
+// (so joins count every line), and skips the rest. An element whose
 // rule needs an element it skips is skipped too. It returns the core and residues
 // of what it converted, the residue entries with the report's cross-check of them,
 // and what it skipped: no file, no write-time check, no round trip, no report.
 
 import type { JsonObject } from '../util/json.ts'
-import { dependents, landedOnly } from './best-effort.ts'
+import { convertedOnly, dependents } from './best-effort.ts'
 import { residues } from './export.ts'
-import { forward } from './forward.ts'
+import { forward, standsFor } from './forward.ts'
 import { ARRAY_OF_TYPE, loadSimpleDraw } from './load.ts'
 import { crossCheck, fileLevelEntries, type Listed } from './report/build.ts'
 import { DECLARATIONS, type Declaration, type EntryFacts } from './report/declarations.ts'
@@ -31,20 +30,19 @@ export interface PartialExport {
 
 export function partialExport (input: string | JsonObject, declarations: readonly Declaration[] = DECLARATIONS): PartialExport {
   const lv = loadSimpleDraw(input)
-  const only = landedOnly(lv)
+  const only = convertedOnly(lv)
   const fw = forward(lv, only.include)
 
   // A door or window goes with its wall: one on a wall that is not converted, or
   // not held, is skipped. A text goes with the item it moves with, and the item
   // whose sizes fill its tokens.
   const heldIds = new Set(fw.held.map(el => el.id as string))
-  // A worktop is no SimpleDraw element: its units are converted. A staircase
-  // absorbs every part of its run; a wall's other ids name its points.
-  const converted: string[] = fw.converted.flatMap(c => (c.list === 'stairs' ? c.sdIds : c.sdIds.slice(0, 1)))
-  for (const c of only.classified) if (only.landed(c.kinds) && c.id !== undefined && heldIds.has(c.id)) converted.push(c.id)
+  // A worktop is no SimpleDraw element: its units are converted.
+  const converted: string[] = fw.converted.flatMap(standsFor)
+  for (const c of only.classified) if (only.converts(c.kinds) && c.id !== undefined && heldIds.has(c.id)) converted.push(c.id)
   const skipped: PartialExport['skipped'] = dependents(lv, fw, only)
 
-  const header: JsonObject = forwardHeader(lv.view)
+  const header: JsonObject = forwardHeader(lv.view, it => only.include('items', it))
   const r = residues(fw, header, lv.target, lv.view)
   const entries = [
     ...fileLevelEntries({

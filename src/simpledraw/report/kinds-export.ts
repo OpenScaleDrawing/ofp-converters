@@ -25,6 +25,13 @@ export const LOST_ATTACHMENTS: ExportKind = {
   many: 'text attachments to something that is not an item, dropped as SimpleDraw drops them on load'
 }
 
+// A curve whose list names a point that is not there, or one twice running.
+export const LOST_KNOTS: ExportKind = {
+  key: 'curve points',
+  one: 'curve with a missing or repeated point, taken out as SimpleDraw takes it out on load',
+  many: 'curves with missing or repeated points, taken out as SimpleDraw takes them out on load'
+}
+
 // A door or window the app keeps but never draws, nor cuts its wall for: one at a
 // negative position, which OFP cannot hold, or one running past an end of its wall,
 // which OFP holds and other tools draw.
@@ -64,9 +71,9 @@ export const KEPT_KINDS: readonly ExportKind[] = [
   { key: 'compass directions', one: 'compass pointing a different way; other tools point them all up', many: 'compasses pointing different ways; other tools point them all up' },
   { key: 'scale bars', one: 'scale bar (SimpleDraw\'s ticks, labels and thickness)', many: 'scale bars (SimpleDraw\'s ticks, labels and thickness)' },
   {
-    key: 'wall colours',
-    one: 'wall with a number for its colour, drawn white by other tools; SimpleDraw may not draw it at all',
-    many: 'walls with a number for their colour, drawn white by other tools; SimpleDraw may not draw them at all'
+    key: 'line colours',
+    one: 'wall, line or curve with a colour that is not text; SimpleDraw stops drawing there, and leaves out this one and much of what comes after it',
+    many: 'walls, lines and curves with a colour that is not text; SimpleDraw stops drawing at the first of them, and leaves out that one and much of what comes after it'
   },
   { key: 'wall corners', one: 'wall or line corner drawn differently', many: 'wall and line corners drawn differently' },
   { key: 'thick lines in 3D', one: 'plain line with width, which SimpleDraw raises in 3D', many: 'plain lines with width, which SimpleDraw raises in 3D' },
@@ -76,8 +83,13 @@ export const KEPT_KINDS: readonly ExportKind[] = [
   { key: 'staircases', one: 'staircase drawn differently', many: 'staircases drawn differently' },
   {
     key: 'drawing order',
-    one: 'element drawn in a different order where it overlaps, because SimpleDraw draws each part of a staircase in its own place in the order',
-    many: 'elements drawn in a different order where they overlap, because SimpleDraw draws each part of a staircase in its own place in the order'
+    one: "element drawn in a different order where it overlaps, because SimpleDraw draws one between two parts of the other: a staircase's flights, or a shape's fill and outline",
+    many: "elements drawn in a different order where they overlap, because SimpleDraw draws one between two parts of the other: a staircase's flights, or a shape's fill and outline"
+  },
+  {
+    key: 'outlines over fills',
+    one: 'shape whose outline SimpleDraw draws over the fill of a shape in front of it',
+    many: 'shapes whose outlines SimpleDraw draws over the fills of shapes in front of them'
   },
   { key: 'cropped images', one: 'cropped image, shown uncropped', many: 'cropped images, shown uncropped' },
   {

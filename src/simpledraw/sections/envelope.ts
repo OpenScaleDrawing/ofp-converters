@@ -11,6 +11,7 @@ import { diff, type Entries } from '../../util/diff.ts'
 import { clone, isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
 import { parsePointer, PointerError } from '../../util/pointer.ts'
 import { FINGERPRINT_HEX_DIGITS } from '../constants.ts'
+import { northAngle } from './annotations.ts'
 import { ELEMENT_ARRAYS, MAX_CANVAS, canvasNumber, isElementArray } from '../load.ts'
 
 // The view whose bounds are SimpleDraw's canvas.
@@ -36,7 +37,8 @@ const NEW_DRAWING: JsonObject = {
   units: 'm',
   mode: 'floorplan',
   data: {},
-  measurementSettings: { textSize: 0.7, minDisplayValue: 0.1, maxContextualItemGap: 2 },
+  // As a new blank drawing saves it, its three toggles as on a first visit.
+  measurementSettings: { textSize: 0.7, minDisplayValue: 0.05, omitUnitsOnMeasurements: false, rotateMeasurementTextToFit: true, omitUnitsToFit: false },
   gridOpacity: 1,
   pointSize: 0.04,
   drawingVR: {},
@@ -66,17 +68,22 @@ export const GUARDED_KEYS: readonly string[] = ['name', 'description', 'units', 
 // SimpleDraw's display units, and OFP's for each.
 const UNITS_TO_OFP: Readonly<Record<string, string>> = { m: 'm', cm: 'cm', mm: 'mm', in: 'in', ft: 'ftIn' }
 export const UNITS_FROM_OFP: Readonly<Record<string, string>> = { m: 'm', cm: 'cm', mm: 'mm', in: 'in', ftIn: 'ft', ft: 'ft' }
+// SimpleDraw's units for OFP's, or undefined for what names none.
+export const unitsFrom = (units: Json | undefined): string | undefined => (typeof units === 'string' && Object.hasOwn(UNITS_FROM_OFP, units) ? UNITS_FROM_OFP[units] : undefined)
 
 // ---- Forward --------------------------------------------------------------------
 
 // The OFP top-level properties the header gives, from the file as the app loads
 // it: a name and description, the display unit, and the canvas as a view that is
-// also the default view. Its ring is written as exact halves, never rounded.
-export function forwardHeader (view: JsonObject): JsonObject {
+// also the default view. Its ring is written as exact halves, never rounded. North is that
+// of the drawing's compasses, of those `converts` passes.
+export function forwardHeader (view: JsonObject, converts?: (it: JsonObject) => boolean): JsonObject {
   const out: JsonObject = {}
   const metadata: JsonObject = {}
   if (typeof view.name === 'string') metadata.name = view.name
   if (typeof view.description === 'string' && view.description !== '') metadata.description = view.description
+  const north = northAngle(view, converts)
+  if (north !== undefined) metadata.northAngle = north
   if (Object.keys(metadata).length > 0) out.metadata = metadata
   const units = typeof view.units === 'string' && Object.hasOwn(UNITS_TO_OFP, view.units) ? UNITS_TO_OFP[view.units] : undefined
   if (units !== undefined) out.displayUnits = units
@@ -181,15 +188,21 @@ function canvasOfView (view: JsonObject): Canvas | undefined {
 
 // ---- Backward ---------------------------------------------------------------------
 
-// The header rebuilt from core: a new drawing's, with the name, description and
-// display unit from core and the canvas given. It never holds an element array.
-export function rebuildHeader (doc: JsonObject, canvas: { width: number, height: number }): JsonObject {
-  const h = clone(NEW_DRAWING)
+// The header a header residue is the difference from. It must never change, or the files
+// already written would come back with another header. It differs from a new drawing's in
+// its measurement settings.
+const RESIDUE_BASE: JsonObject = { ...NEW_DRAWING, measurementSettings: { textSize: 0.7, minDisplayValue: 0.1, maxContextualItemGap: 2 } }
+
+// The header rebuilt from core, with the name, description and display unit from core and
+// the canvas given: a new drawing's (`new`), as a drawing made from OFP gets, or the header
+// residue's base (`residue`), which the export diffs against and the import of a file
+// carrying SimpleDraw's residue starts from. It never holds an element array.
+export function rebuildHeader (doc: JsonObject, canvas: { width: number, height: number }, from: 'new' | 'residue'): JsonObject {
+  const h = clone(from === 'new' ? NEW_DRAWING : RESIDUE_BASE)
   const metadata = isJsonObject(doc.metadata) ? doc.metadata : {}
   if (typeof metadata.name === 'string') h.name = metadata.name
   if (typeof metadata.description === 'string') h.description = metadata.description
-  const units = doc.displayUnits
-  if (typeof units === 'string' && Object.hasOwn(UNITS_FROM_OFP, units)) h.units = UNITS_FROM_OFP[units]
+  h.units = unitsFrom(doc.displayUnits) ?? h.units
   h.width = canvas.width
   h.height = canvas.height
   return h
@@ -267,7 +280,7 @@ export interface HeaderEntries extends Entries {
 // The header entries that turn the header rebuilt from `core` into `target`'s,
 // each on a guarded key with its guard.
 export function headerEntries (target: JsonObject, core: JsonObject, canvas: { width: number, height: number }): HeaderEntries {
-  const e = diff(headerOf(rebuildHeader(core, canvas)), headerOf(target))
+  const e = diff(headerOf(rebuildHeader(core, canvas, 'residue')), headerOf(target))
   const guard: Record<string, string> = {}
   for (const p of [...Object.keys(e.set), ...e.unset]) {
     const k = entryKey(p)

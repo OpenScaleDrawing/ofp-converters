@@ -1,0 +1,221 @@
+{
+  "name": "Curves with uneven sides",
+  "description": "",
+  "versionDescription": "",
+  "width": 40,
+  "height": 40,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "basic",
+  "data": {
+    "curves": [
+      {
+        "id": "c-unevenOpen",
+        "type": "curve",
+        "points": [
+          "p-pt00000001",
+          "p-pt00000002",
+          "p-pt00000003"
+        ],
+        "draft": false,
+        "outsideWidth": 0.03,
+        "insideWidth": 0.01,
+        "displayLayer": "front"
+      },
+      {
+        "id": "c-leftOnly01",
+        "type": "curve",
+        "points": [
+          "p-pt00000004",
+          "p-pt00000005",
+          "p-pt00000006"
+        ],
+        "draft": false,
+        "outsideWidth": 0.04,
+        "displayLayer": "front"
+      },
+      {
+        "id": "c-unevenClsd",
+        "type": "curve",
+        "points": [
+          "p-pt00000007",
+          "p-pt00000008",
+          "p-pt00000009",
+          "p-pt00000010",
+          "p-pt00000007"
+        ],
+        "draft": false,
+        "outsideWidth": 0.01,
+        "insideWidth": 0.02,
+        "displayLayer": "front"
+      },
+      {
+        "id": "c-evenSides1",
+        "type": "curve",
+        "points": [
+          "p-pt00000011",
+          "p-pt00000012",
+          "p-pt00000013"
+        ],
+        "draft": false,
+        "outsideWidth": 0.02,
+        "insideWidth": 0.02,
+        "displayLayer": "front"
+      },
+      {
+        "id": "c-noWidths01",
+        "type": "curve",
+        "points": [
+          "p-pt00000014",
+          "p-pt00000015",
+          "p-pt00000016"
+        ],
+        "draft": false,
+        "displayLayer": "front"
+      }
+    ],
+    "points": [
+      {
+        "id": "p-pt00000001",
+        "type": "point",
+        "x": -10,
+        "y": 3,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000002",
+        "type": "point",
+        "x": -8,
+        "y": 5,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000003",
+        "type": "point",
+        "x": -6,
+        "y": 3,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000004",
+        "type": "point",
+        "x": -4,
+        "y": 3,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000005",
+        "type": "point",
+        "x": -2,
+        "y": 5,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000006",
+        "type": "point",
+        "x": 0,
+        "y": 3,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000007",
+        "type": "point",
+        "x": 2,
+        "y": 3,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000008",
+        "type": "point",
+        "x": 4,
+        "y": 5,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000009",
+        "type": "point",
+        "x": 6,
+        "y": 3,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000010",
+        "type": "point",
+        "x": 4,
+        "y": 1,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000011",
+        "type": "point",
+        "x": -10,
+        "y": -3,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000012",
+        "type": "point",
+        "x": -8,
+        "y": -1,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000013",
+        "type": "point",
+        "x": -6,
+        "y": -3,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000014",
+        "type": "point",
+        "x": -4,
+        "y": -3,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000015",
+        "type": "point",
+        "x": -2,
+        "y": -1,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000016",
+        "type": "point",
+        "x": 0,
+        "y": -3,
+        "draft": false
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

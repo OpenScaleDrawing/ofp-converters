@@ -1,0 +1,145 @@
+{
+  "name": "Images from another tool",
+  "description": "",
+  "versionDescription": "",
+  "width": 16,
+  "height": 12,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "floorplan",
+  "data": {
+    "items": [
+      {
+        "id": "i-2ElzEoyCEE",
+        "type": "item",
+        "itemType": "image",
+        "x": -4,
+        "y": -2,
+        "angle": 0,
+        "draft": false,
+        "width": 4,
+        "length": 2.5,
+        "itemAttributes": {
+          "imageId": "b1946ac9-2492-4d23-8b7a-0c6f3f1d2e55",
+          "aspectRatio": 1.6,
+          "fit": "contain",
+          "background": true
+        }
+      },
+      {
+        "id": "i-mHk5exiLHd",
+        "type": "item",
+        "itemType": "image",
+        "x": 3,
+        "y": -2,
+        "angle": -0.5235987755982988,
+        "draft": false,
+        "width": 3,
+        "length": 1.5,
+        "itemAttributes": {
+          "imageId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+          "aspectRatio": 2,
+          "fit": "contain"
+        }
+      },
+      {
+        "id": "i-izspGLYvxZ",
+        "type": "item",
+        "itemType": "image",
+        "x": -6,
+        "y": 3,
+        "angle": 0,
+        "draft": false,
+        "width": 2,
+        "length": 2,
+        "itemAttributes": {
+          "imageId": "3f2b8c1e-7d4a-4e6b-9a01-5c2d7e8f9a10",
+          "aspectRatio": 1,
+          "fit": "contain"
+        }
+      },
+      {
+        "id": "i-9NLGa3GVsG",
+        "type": "item",
+        "itemType": "image",
+        "x": 2,
+        "y": 3,
+        "angle": 0,
+        "draft": false,
+        "width": 2,
+        "length": 1,
+        "itemAttributes": {
+          "imageId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+          "aspectRatio": 2,
+          "fit": "contain"
+        }
+      }
+    ],
+    "texts": [
+      {
+        "id": "t-ZHZalpgVSf",
+        "type": "text",
+        "x": -1.5,
+        "y": 1.7,
+        "draft": false,
+        "content": "on-lost",
+        "fontSize": 0.11731828962053571,
+        "angle": 0,
+        "color": "#000000"
+      },
+      {
+        "id": "t-un5fnFGaip",
+        "type": "text",
+        "x": -6,
+        "y": 1.7,
+        "draft": false,
+        "content": "on-uuid",
+        "fontSize": 0.11731828962053571,
+        "angle": 0,
+        "color": "#000000",
+        "attachment": {
+          "target": "i-izspGLYvxZ",
+          "kind": "centerOffset",
+          "params": {
+            "x": 0,
+            "y": -1.3
+          },
+          "deps": [
+            "i-izspGLYvxZ"
+          ]
+        }
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.05,
+    "omitUnitsOnMeasurements": false,
+    "rotateMeasurementTextToFit": true,
+    "omitUnitsToFit": false
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

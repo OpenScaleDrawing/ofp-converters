@@ -1,0 +1,272 @@
+{
+  "name": "Wall endings",
+  "description": "",
+  "versionDescription": "",
+  "width": 100,
+  "height": 20,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "floorplan",
+  "data": {
+    "lines": [
+      {
+        "id": "l-cornerA001",
+        "type": "line",
+        "start": "p-ptCorner1a",
+        "end": "p-ptCorner1b",
+        "draft": false,
+        "lineType": "internalWall",
+        "outsideWidth": 0.1,
+        "insideWidth": 0.1,
+        "endEnding": "stub",
+        "showSecondaryLength": "always"
+      },
+      {
+        "id": "l-cornerB001",
+        "type": "line",
+        "start": "p-ptCorner1b",
+        "end": "p-ptCorner1c",
+        "draft": false,
+        "lineType": "internalWall",
+        "outsideWidth": 0.1,
+        "insideWidth": 0.1
+      },
+      {
+        "id": "l-headToHdA2",
+        "type": "line",
+        "start": "p-ptHeads02a",
+        "end": "p-ptHeads02b",
+        "draft": false,
+        "lineType": "internalWall",
+        "outsideWidth": 0.1,
+        "insideWidth": 0.1,
+        "endEnding": "stub"
+      },
+      {
+        "id": "l-headToHdB2",
+        "type": "line",
+        "start": "p-ptHeads02c",
+        "end": "p-ptHeads02b",
+        "draft": false,
+        "lineType": "internalWall",
+        "outsideWidth": 0.1,
+        "insideWidth": 0.1
+      },
+      {
+        "id": "l-hostWall03",
+        "type": "line",
+        "start": "p-ptHost003a",
+        "end": "p-ptHost003b",
+        "draft": false,
+        "lineType": "internalWall",
+        "outsideWidth": 0.15,
+        "insideWidth": 0.15
+      },
+      {
+        "id": "l-stubOnWal3",
+        "type": "line",
+        "start": "p-ptStub003a",
+        "end": "p-ptStub003b",
+        "draft": false,
+        "lineType": "internalWall",
+        "outsideWidth": 0.1,
+        "insideWidth": 0.1,
+        "endEnding": "stub",
+        "showPrimaryLength": "always"
+      },
+      {
+        "id": "l-sepPointA4",
+        "type": "line",
+        "start": "p-ptSepar04a",
+        "end": "p-ptSepar04b",
+        "draft": false,
+        "lineType": "internalWall",
+        "outsideWidth": 0.1,
+        "insideWidth": 0.1,
+        "endEnding": "stub"
+      },
+      {
+        "id": "l-sepPointB4",
+        "type": "line",
+        "start": "p-ptSepar04c",
+        "end": "p-ptSepar04d",
+        "draft": false,
+        "lineType": "internalWall",
+        "outsideWidth": 0.1,
+        "insideWidth": 0.1,
+        "startEnding": "stub"
+      },
+      {
+        "id": "l-arrowEndA5",
+        "type": "line",
+        "start": "p-ptArrow05a",
+        "end": "p-ptArrow05b",
+        "draft": false,
+        "lineType": "internalWall",
+        "outsideWidth": 0.1,
+        "insideWidth": 0.1,
+        "endEnding": "closedArrow"
+      },
+      {
+        "id": "l-arrowEndB5",
+        "type": "line",
+        "start": "p-ptArrow05b",
+        "end": "p-ptArrow05c",
+        "draft": false,
+        "lineType": "internalWall",
+        "outsideWidth": 0.1,
+        "insideWidth": 0.1
+      }
+    ],
+    "points": [
+      {
+        "id": "p-ptCorner1a",
+        "type": "point",
+        "x": 0,
+        "y": 0,
+        "draft": false
+      },
+      {
+        "id": "p-ptCorner1b",
+        "type": "point",
+        "x": 4,
+        "y": 0,
+        "draft": false
+      },
+      {
+        "id": "p-ptCorner1c",
+        "type": "point",
+        "x": 4,
+        "y": -3,
+        "draft": false
+      },
+      {
+        "id": "p-ptHeads02a",
+        "type": "point",
+        "x": 10,
+        "y": 0,
+        "draft": false
+      },
+      {
+        "id": "p-ptHeads02b",
+        "type": "point",
+        "x": 14,
+        "y": 0,
+        "draft": false
+      },
+      {
+        "id": "p-ptHeads02c",
+        "type": "point",
+        "x": 14,
+        "y": -3,
+        "draft": false
+      },
+      {
+        "id": "p-ptHost003a",
+        "type": "point",
+        "x": 20,
+        "y": 2,
+        "draft": false
+      },
+      {
+        "id": "p-ptHost003b",
+        "type": "point",
+        "x": 20,
+        "y": -2,
+        "draft": false
+      },
+      {
+        "id": "p-ptStub003a",
+        "type": "point",
+        "x": 23,
+        "y": 0,
+        "draft": false
+      },
+      {
+        "id": "p-ptStub003b",
+        "type": "point",
+        "x": 20.05,
+        "y": 0,
+        "draft": false
+      },
+      {
+        "id": "p-ptSepar04a",
+        "type": "point",
+        "x": 30,
+        "y": 0,
+        "draft": false
+      },
+      {
+        "id": "p-ptSepar04b",
+        "type": "point",
+        "x": 34,
+        "y": 0,
+        "draft": false
+      },
+      {
+        "id": "p-ptSepar04c",
+        "type": "point",
+        "x": 34,
+        "y": 0,
+        "draft": false
+      },
+      {
+        "id": "p-ptSepar04d",
+        "type": "point",
+        "x": 34,
+        "y": -3,
+        "draft": false
+      },
+      {
+        "id": "p-ptArrow05a",
+        "type": "point",
+        "x": 40,
+        "y": 0,
+        "draft": false
+      },
+      {
+        "id": "p-ptArrow05b",
+        "type": "point",
+        "x": 44,
+        "y": 0,
+        "draft": false
+      },
+      {
+        "id": "p-ptArrow05c",
+        "type": "point",
+        "x": 44,
+        "y": -3,
+        "draft": false
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

@@ -5,8 +5,8 @@
 // import treats as its canvas, and its id only when that is `simpledraw.canvas`,
 // the id every export gives it, a default view that names a view the file has,
 // and the file residue (whose own parts are checked as it is read). Elements are
-// noted by kind elsewhere, as not converted yet (an entry of `views` that is not an
-// object among them); a list that is not a list is noted here.
+// noted elsewhere, by the repairs or as not converted (an entry of `views` that is
+// not an object among them); a list that is not a list is noted here.
 
 import { ELEMENT_DEFS } from '../../ofp/checks.ts'
 import { isJsonObject, type Json } from '../../util/json.ts'
@@ -37,6 +37,8 @@ export function notCarried (doc: Json): NotCarried[] {
         for (const [m, mv] of Object.entries(v)) {
           if (m === 'name' || m === 'description') {
             if (typeof mv !== 'string') note([k, m], 'it is not a string')
+          } else if (m === 'northAngle' && Array.isArray(doc.compasses) && doc.compasses.length > 0) {
+            // Every compass takes it.
           } else note([k, m], 'the import does not carry it')
         }
         break

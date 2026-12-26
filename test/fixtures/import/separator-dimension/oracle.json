@@ -1,0 +1,145 @@
+{
+  "repairs": [],
+  "dropped": [],
+  "values": {
+    "p-SPl8QEhpM7": {
+      "/type": "point",
+      "/x": -3,
+      "/y": 1,
+      "/draft": false
+    },
+    "p-T9W5wYfxpy": {
+      "/type": "point",
+      "/x": 1,
+      "/y": 1,
+      "/draft": false
+    },
+    "l-XHHNpaM6R_": {
+      "/type": "line",
+      "/start": "p-SPl8QEhpM7",
+      "/end": "p-T9W5wYfxpy",
+      "/draft": false,
+      "/lineType": "line",
+      "/displayLayer": "back",
+      "/strokeStyle": "dashed",
+      "/outsideWidth": {
+        "absent": true
+      },
+      "/insideWidth": {
+        "absent": true
+      },
+      "/color": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": "always",
+      "/primaryLengthOffset": -0.4,
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      }
+    },
+    "p-uqYk6_3JPo": {
+      "/type": "point",
+      "/x": -3,
+      "/y": -2,
+      "/draft": false
+    },
+    "p-D7dzZqNcn2": {
+      "/type": "point",
+      "/x": 0,
+      "/y": -1,
+      "/draft": false
+    },
+    "l-kS5vhUIqBm": {
+      "/type": "line",
+      "/start": "p-uqYk6_3JPo",
+      "/end": "p-D7dzZqNcn2",
+      "/draft": false,
+      "/lineType": "line",
+      "/displayLayer": "back",
+      "/strokeStyle": "dashed",
+      "/outsideWidth": {
+        "absent": true
+      },
+      "/insideWidth": {
+        "absent": true
+      },
+      "/color": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": "always",
+      "/primaryLengthOffset": 0,
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      }
+    }
+  },
+  "move": [
+    0,
+    0
+  ],
+  "canvas": [
+    10,
+    8
+  ],
+  "report": "Canvas taken from the file's sheet view\n\nRepaired\n  Nothing.\n\nLost\n  The sheet view's id\n\nChanged to fit SimpleDraw\n  2 separators drawn as dashed lines\n      sep-across\n      sep-slanting\n"
+}

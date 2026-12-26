@@ -1,0 +1,33 @@
+{
+  "openfloorplan": "0.0.1",
+  "metadata": {
+    "name": "Small package"
+  },
+  "walls": [
+    {
+      "id": "w1",
+      "start": [
+        0,
+        0
+      ],
+      "end": [
+        4,
+        0
+      ],
+      "leftWidth": 0.05,
+      "rightWidth": 0.05
+    }
+  ],
+  "images": [
+    {
+      "id": "photo",
+      "src": "assets/photo.png",
+      "position": [
+        2,
+        2
+      ],
+      "width": 1,
+      "height": 1
+    }
+  ]
+}

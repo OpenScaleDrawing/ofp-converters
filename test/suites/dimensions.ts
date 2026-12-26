@@ -90,7 +90,7 @@ const SAMPLE_29_DIMENSION: JsonObject = {
   id: 'l-zGSw2PT_qV.primary',
   of: { element: 'l-zGSw2PT_qV', edge: 'right' },
   offset: -0.2,
-  derived: { from: [-0.65, -0.05], to: [4, -0.05] }
+  derived: { from: [-0.75, -0.05], to: [4, -0.05] }
 }
 
 // The units of sample 29's first worktop run, as the whole-plan worked example lists them.
@@ -99,10 +99,190 @@ const RUN = ['i-1UVTBatkkT', 'i-obzs4OtmEf', 'i-nrettIe8M5', 'i-rJMPmYBWLV', 'i-
 export default function suite (s: SuiteContext): Case[] {
   return [
     {
+      // Intervals are shown on a line's faces only: the tertiary track, the centre line, has
+      // a length but no intervals (FR §7.4). So a wall showing intervals on it alone, by the
+      // current field or the older one, shows no figure OFP lacks, and is not listed under
+      // measurement figures; one showing them on either face is.
+      id: 'dimensions/intervals-on-faces-only',
+      run (c) {
+        for (const [what, fields, listed] of [
+          ['tertiary intervals', { showTertiaryIntervals: 'always' }, false],
+          ['tertiary intervals by the older field', { showTertiaryMeasurement: 'intervals' }, false],
+          ['tertiary length and intervals by the older field', { showTertiaryMeasurement: 'length + intervals' }, false],
+          ['primary intervals', { showPrimaryIntervals: 'always' }, true],
+          ['secondary intervals', { showSecondaryIntervals: 'always' }, true],
+          ['secondary intervals by the older field', { showSecondaryMeasurement: 'intervals' }, true]
+        ] as const) {
+          const r = exporting(drawing({ points: [point('p-a', 0, 0), point('p-b', 4, 0)], lines: [wallLine('l-w', 'p-a', 'p-b', 0.3, 0.1, { ...fields })] }), what)
+          const figures = listedUnder(r, 'measurement figures')
+          check(show(figures) === show(listed ? ['l-w'] : []), `${what}: listed under measurement figures ${show(figures)}`)
+          c.count(1)
+        }
+      }
+    },
+    {
+      // A gap is a measurement figure only where SimpleDraw's load keeps it: its key has
+      // one of the prefixes `l-`, `i-`, `line-`, `point-`, and its value holds only a
+      // visibility it knows, offsets that are numbers, and faces. Every gap here is shown
+      // always and names an element of the file.
+      id: 'dimensions/gaps-the-load-keeps',
+      run (c) {
+        const item = (id: string, gaps: JsonObject): JsonObject => ({ id, type: 'item', itemType: 'bed', x: 2, y: 2, angle: 0, draft: false, width: 1, length: 2, itemAttributes: {}, measurements: { gaps } })
+        const file = (toId: string, gap: JsonObject): JsonObject =>
+          drawing({ points: [point('p-a', 0, 0), point('p-b', 4, 0)], lines: [{ id: toId, type: 'line', start: 'p-a', end: 'p-b', draft: false, lineType: 'line' }], items: [item('i-gapper', { [toId]: gap })] })
+        const always = { visibility: 'always' }
+        for (const [what, f, listed] of [
+          ['a key l-', file('l-to', always), true],
+          ['a key line-', file('line-to', always), true],
+          ['a key with no known prefix', file('wall-to', always), false],
+          ['offsets of numbers and faces', file('l-to', { ...always, offsets: { center: 0.2 }, faces: { f: true } }), true],
+          ['an offset that is text', file('l-to', { ...always, offsets: { center: '0.2' } }), false],
+          ['a key the value should not hold', file('l-to', { ...always, colour: 'red' }), false],
+          ['offsets that are a number', file('l-to', { ...always, offsets: 0.2 }), true]
+        ] as [string, JsonObject, boolean][]) {
+          const figures = listedUnder(exporting(f, what), 'measurement figures')
+          check(show(figures) === show(listed ? ['i-gapper'] : []), `${what}: listed under measurement figures ${show(figures)}`)
+          c.count(1)
+        }
+      }
+    },
+    {
+      // A gap is a measurement figure only where SimpleDraw draws one. A gap to a line other
+      // than a wall that is not measured to draws nothing, `measureToLine` read as the load
+      // leaves it (its step 4 sets it on plain lines with every track hidden in a file before
+      // format version 4); walls ignore it. A gap keyed by the item's own id is removed by
+      // the load, so it is neither listed nor kept: the export is the same, report and all,
+      // as of the file without it.
+      id: 'dimensions/gaps-that-draw-nothing',
+      run (c) {
+        const item = (gaps: JsonObject): JsonObject => ({ id: 'i-gapper', type: 'item', itemType: 'bed', x: 2, y: 2, angle: 0, draft: false, width: 1, length: 2, itemAttributes: {}, measurements: { gaps } })
+        const always = { visibility: 'always' }
+        const file = (gaps: JsonObject, to: JsonObject, version = 4): JsonObject =>
+          drawing({ points: [point('p-a', 0, 0), point('p-b', 4, 0)], lines: [{ id: 'l-to', type: 'line', start: 'p-a', end: 'p-b', draft: false, ...to }], items: [item(gaps)] }, { formatVersion: version })
+        const hidden = { showPrimaryLength: 'never', showPrimaryIntervals: 'never' }
+        for (const [what, f, listed] of [
+          ['a gap to a plain line', file({ 'l-to': always }, { lineType: 'line' }), true],
+          ['a gap to a plain line not measured to', file({ 'l-to': always }, { lineType: 'line', measureToLine: false }), false],
+          ['a gap to a separator not measured to', file({ 'l-to': always }, { lineType: 'separator', measureToLine: false }), false],
+          ['a gap to a wall marked not measured to', file({ 'l-to': always }, { ...wallLine('l-to', 'p-a', 'p-b', 0.1, 0.1), measureToLine: false }), true],
+          ['a gap to a hidden plain line before format version 4', file({ 'l-to': always }, { lineType: 'line', ...hidden }, 3), false],
+          ['a gap to a hidden plain line of format version 4', file({ 'l-to': always }, { lineType: 'line', ...hidden }), true],
+          ['a gap to a shown plain line before format version 4', file({ 'l-to': always }, { lineType: 'line', showPrimaryLength: 'always' }, 3), true],
+          ['a gap to the item itself', file({ 'i-gapper': always }, { lineType: 'line' }), false],
+          ['a gap to the item itself beside one to a line', file({ 'i-gapper': always, 'l-to': always }, { lineType: 'line' }), true]
+        ] as [string, JsonObject, boolean][]) {
+          const r = exporting(f, what)
+          const figures = listedUnder(r, 'measurement figures')
+          check(show(figures) === show(listed ? ['i-gapper'] : []), `${what}: listed under measurement figures ${show(figures)}`)
+          c.count(1)
+        }
+        for (const [what, gaps, without] of [
+          ['alone', { 'i-gapper': always }, {}],
+          ['beside one to a line', { 'i-gapper': always, 'l-to': always }, { 'l-to': always }]
+        ] as [string, JsonObject, JsonObject][]) {
+          const self = exporting(file(gaps, { lineType: 'line' }), `a gap to the item itself, ${what}`)
+          const plain = exporting(file(without, { lineType: 'line' }), `the same without it, ${what}`)
+          check(Buffer.from(self.bytes).equals(Buffer.from(plain.bytes)) && self.reportText === plain.reportText, `a gap to the item itself, ${what}: the export differs from the file's without it`)
+          const back = importing(self.bytes, `a gap to the item itself, ${what}, back`)
+          const it = list(back.simpledraw.data as JsonObject, 'items')[0]
+          sameJson(`a gap to the item itself, ${what}, back`, it?.measurements as Json, { gaps: without })
+          c.count(1)
+        }
+      }
+    },
+    {
+      // A length shown at a placement other than `adjacent`: SimpleDraw draws it on a rail at
+      // the edge of the export frame (sample 23's picture), where the export writes it at the
+      // track's offset, so its dimension is listed. Only the stored values `edges`,
+      // `adjacent + edges` and `edges only` place it there; anything else reads as
+      // `adjacent`. The older placement field is read only below format version 3, where
+      // step 3 copies it across when it is `adjacent` or `edges`; a later file ignores it.
+      // Intervals at another placement do not list the length's dimension: they are listed
+      // under measurement figures, as OFP has none.
+      id: 'dimensions/placed-elsewhere-listed',
+      run (c) {
+        const wall = (fields: JsonObject, version = 4): JsonObject =>
+          drawing({ points: [point('p-a', 0, 0), point('p-b', 4, 0)], lines: [wallLine('l-w', 'p-a', 'p-b', 0.15, 0.15, fields)] }, { formatVersion: version })
+        const plain = (fields: JsonObject): JsonObject =>
+          drawing({ points: [point('p-a', 0, 0), point('p-b', 4, 0)], lines: [{ id: 'l-p', type: 'line', start: 'p-a', end: 'p-b', draft: false, lineType: 'line', ...fields }] })
+        for (const [what, file, listed] of [
+          ['a length with no placement', wall({ showSecondaryLength: 'always' }), []],
+          ['a length adjacent', wall({ showSecondaryLength: 'always', showSecondaryLengthAt: 'adjacent' }), []],
+          ['a length at edges', wall({ showSecondaryLength: 'always', showSecondaryLengthAt: 'edges' }), ['l-w.secondary']],
+          ['a length adjacent and at edges', wall({ showSecondaryLength: 'always', showSecondaryLengthAt: 'adjacent + edges' }), ['l-w.secondary']],
+          ['a length at edges only', wall({ showSecondaryLength: 'always', showSecondaryLengthAt: 'edges only' }), ['l-w.secondary']],
+          ['a primary length at edges', wall({ showPrimaryLength: 'always', showPrimaryLengthAt: 'edges' }), ['l-w.primary']],
+          ['a centre-line length at edges', wall({ showTertiaryLength: 'always', showTertiaryLengthAt: 'edges' }), ['l-w.tertiary']],
+          ['one track at edges and one adjacent', wall({ showPrimaryLength: 'always', showSecondaryLength: 'always', showSecondaryLengthAt: 'edges' }), ['l-w.secondary']],
+          ['an older length at edges, which format version 4 ignores', wall({ showSecondaryMeasurement: 'length', showSecondaryMeasurementAt: 'edges' }), []],
+          ['an older length and intervals at edges, before format version 3', wall({ showSecondaryMeasurement: 'length + intervals', showSecondaryMeasurementAt: 'edges' }, 2), ['l-w.secondary']],
+          ['an older length at edges only, before format version 3, which step 3 does not copy', wall({ showSecondaryMeasurement: 'length', showSecondaryMeasurementAt: 'edges only' }, 0), []],
+          ['an older length adjacent and at edges, before format version 3, which step 3 does not copy', wall({ showSecondaryMeasurement: 'length', showSecondaryMeasurementAt: 'adjacent + edges' }, 2), []],
+          ['an older length at an unknown placement, before format version 3', wall({ showSecondaryMeasurement: 'length', showSecondaryMeasurementAt: 'sideways' }, 0), []],
+          ...([['Adjacent'], [''], [5], [{}], [['edges']], ['edges '], ['Edges'], ['sideways'], [null]] as Json[][]).map(([at]): [string, JsonObject, string[]] =>
+            [`a length at ${show(at)}, read as adjacent`, wall({ showPrimaryLength: 'always', showPrimaryLengthAt: at }), []]),
+          ['an older length adjacent', wall({ showSecondaryMeasurement: 'length', showSecondaryMeasurementAt: 'adjacent' }), []],
+          ['a current length beside a stale older placement', wall({ showSecondaryLength: 'always', showSecondaryMeasurementAt: 'edges' }), []],
+          ['intervals at edges, the length adjacent', wall({ showSecondaryLength: 'always', showSecondaryIntervals: 'always', showSecondaryIntervalsAt: 'edges' }), []],
+          ['a plain line\'s length at edges', plain({ showPrimaryLength: 'always', showPrimaryLengthAt: 'edges' }), ['l-p.primary']],
+          ['a plain line\'s length adjacent', plain({ showPrimaryLength: 'always', showPrimaryLengthAt: 'adjacent' }), []]
+        ] as [string, JsonObject, string[]][]) {
+          const r = exporting(file, what)
+          const written = list(r.ofp, 'dimensions').map(d => d.id as string)
+          for (const id of listed) check(written.includes(id), `${what}: ${id} is not written: ${show(written)}`)
+          check(show(listedDimensions(r).sort()) === show(listed), `${what}: listed under dimensions ${show(listedDimensions(r))}, not ${show(listed)}`)
+          c.count(1)
+        }
+      }
+    },
+    {
+      // A dimension of a separator, among walls with dimensions of their own and a wall
+      // sharing a separator's id, which a reference finds first. The first of a separator
+      // shows its length on the separator's own dashed line, which has a primary track as
+      // every line has (on its right, as a line of no width does), at minus its offset,
+      // whatever edge it names, and is not named; so the separator still shows dashed. A
+      // second of the same separator is a plain line along it, from its start to its end,
+      // showing its length at minus its offset, and named in the report.
+      id: 'dimensions/separator-converted-or-named',
+      run (c) {
+        const doc = ofpFile(
+          [{ id: 'wall-a', start: [0, 0], end: [6, 0], leftWidth: 0.1, rightWidth: 0.1 }, { id: 'shared', start: [0, 4], end: [6, 4], leftWidth: 0.1, rightWidth: 0.1 }],
+          [
+            { id: 'dim-wall', of: { element: 'wall-a', edge: 'left' }, offset: 0.3 },
+            { id: 'dim-across', of: { element: 'sep-across' }, offset: 0.4 },
+            { id: 'dim-slanting', of: { element: 'sep-slanting', edge: 'left' } },
+            { id: 'dim-shared', of: { element: 'shared', edge: 'right' }, offset: -0.2 },
+            { id: 'dim-across-again', of: { element: 'sep-across', edge: 'right' }, offset: 0.5 }
+          ])
+        doc.separators = [{ id: 'sep-across', start: [0, 2], end: [6, 2] }, { id: 'sep-slanting', start: [1, 1], end: [4, 3] }, { id: 'shared', start: [0, 3], end: [2, 3] }]
+        const back = importing(doc, 'dimensions of separators')
+        const sd = back.simpledraw
+        const free = new Set(back.notes.lines.filter(l => l.key === 'dimension-free').map(l => l.id))
+        const points = new Map(list(sd.data as JsonObject, 'points').map(p => [p.id, [p.x, p.y]]))
+        const plain = list(sd.data as JsonObject, 'lines').filter(l => l.lineType === 'line')
+        const along = (from: number[], to: number[]): JsonObject[] => plain.filter(l => show(points.get(l.start as string)) === show(from) && show(points.get(l.end as string)) === show(to))
+        for (const [id, from, to, offset] of [['dim-across', [0, 2], [6, 2], -0.4], ['dim-slanting', [1, 1], [4, 3], 0]] as [string, number[], number[], number][]) {
+          const dashed = along(from, to).filter(l => l.strokeStyle === 'dashed')
+          check(dashed.length === 1 && dashed[0].showPrimaryLength === 'always' && dashed[0].primaryLengthOffset === offset, `${id}: the separator's line from ${show(from)} to ${show(to)} does not show its length at ${offset}: ${show(along(from, to))}`)
+          check(!free.has(id), `${id}: named as a line of its own`)
+          c.count(1)
+        }
+        const solid = along([1, 1], [4, 3]).filter(l => l.strokeStyle !== 'dashed')
+        check(solid.length === 0, `a line over the slanting separator: ${show(solid)}`)
+        const again = along([0, 2], [6, 2]).filter(l => l.strokeStyle !== 'dashed')
+        check(again.length === 1 && again[0].showPrimaryLength === 'always' && again[0].primaryLengthOffset === -0.5 && free.has('dim-across-again'), `a second dimension of a separator: ${show(again)}, named ${show([...free])}`)
+        c.count(1)
+        check(!free.has('dim-shared') && !free.has('dim-wall'), `a wall's dimension written as a line: ${show([...free])}`)
+        check(back.notes.notConverted.length === 0, `not converted: ${show(back.notes.notConverted)}`)
+      }
+    },
+    {
       // l-zGSw2PT_qV's older measurement field gives one dimension of its right
-      // (inside) face, 0.2 m below it, between the ends the T-junctions give that
-      // face; its residue carries the track's fields; both its ends are Ts, so the
-      // report lists it.
+      // (inside) face, 0.2 m below it, between the ends OFP's joins give that face: the
+      // mitre with l-N0HK0jzgL0's end, 0 m away on another point, at x = -0.75, as
+      // SimpleDraw's own label of 4.85 m has it, and the T at its end, at the host's
+      // face; its residue carries the track's fields; its end is a T, which SimpleDraw
+      // measures to the wall's own end, so the report lists it.
       id: 'sample/29/primary-dimension',
       run (c) {
         const r = exporting(sample(c, s.root, '29'), 'sample 29')
@@ -285,7 +465,7 @@ export default function suite (s: SuiteContext): Case[] {
           { id: 'l-W1Wall0001.primary', of: { element: 'l-W1Wall0001', edge: 'right' }, offset: -0.5, derived: { from: [0, -0.1], to: [4, -0.1] } },
           { id: 'l-W1Wall0001.secondary', of: { element: 'l-W1Wall0001', edge: 'left' }, offset: 0.2, derived: { from: [0, 0.1], to: [4, 0.1] } },
           { id: 'l-W1Wall0001.tertiary', of: { element: 'l-W1Wall0001', edge: 'reference' }, offset: 0.3, derived: { from: [0, 0], to: [4, 0] } },
-          { id: 'l-W2Wall0001.tertiary', of: { element: 'l-W2Wall0001', edge: 'reference' }, offset: 0.25, derived: { from: [0, 5], to: [4, 5] } },
+          { id: 'l-W2Wall0001.tertiary', of: { element: 'l-W2Wall0001', edge: 'reference' }, offset: 0.05, derived: { from: [0, 5], to: [4, 5] } },
           { id: 'l-W3Wall0001.primary', of: { element: 'l-W3Wall0001', edge: 'right' }, offset: -0.2, derived: { from: [0, -5], to: [4, -5] } },
           { id: 'l-W4Wall0001.primary', of: { element: 'l-W4Wall0001', edge: 'left' }, offset: 0.2, derived: { from: [0, -10], to: [4, -10] } },
           // The right faces as joined: mitred at the corner to x = 4.1, trimmed at the
@@ -362,7 +542,7 @@ export default function suite (s: SuiteContext): Case[] {
       //   (x = 3.9), so its secondary track measures 3.9 m, under its own minimum of
       //   3.95 m though the reference line is 4 m: listed.
       // - Widths 0.1 (left) and 0.3: the centre line is (0.1 - 0.3) / 2 = -0.1 m, to
-      //   the right of the reference line, so the tertiary offset is -0.1 + 0.2 = 0.1,
+      //   the right of the reference line, so the tertiary offset, stored nowhere, is -0.1 + 0,
       //   rounded (unrounded, 0.10000000000000002).
       id: 'dimensions/settings-and-faces',
       run (c) {
@@ -385,7 +565,7 @@ export default function suite (s: SuiteContext): Case[] {
           points: [point('p-CentreS001', 0, 0), point('p-CentreE001', 4, 0)],
           lines: [wallLine('l-CentreW001', 'p-CentreS001', 'p-CentreE001', 0.1, 0.3, { showTertiaryLength: 'always' })]
         }))
-        sameJson('l-CentreW001.tertiary', core(list(centre.ofp, 'dimensions')[0] ?? {}), { id: 'l-CentreW001.tertiary', of: { element: 'l-CentreW001', edge: 'reference' }, offset: 0.1, derived: { from: [0, 0], to: [4, 0] } })
+        sameJson('l-CentreW001.tertiary', core(list(centre.ofp, 'dimensions')[0] ?? {}), { id: 'l-CentreW001.tertiary', of: { element: 'l-CentreW001', edge: 'reference' }, offset: -0.1, derived: { from: [0, 0], to: [4, 0] } })
         // The minimum a track's span is compared with: the track's own unless it is
         // "default" or 0, then the drawing's (a 0 kept), then 0.1 m when the drawing has
         // measurement settings without one, and 0.05 m when it has none.
@@ -405,10 +585,11 @@ export default function suite (s: SuiteContext): Case[] {
           }, { measurementSettings: settings }))
           sameJson(`${what}: listed under "dimensions"`, listedDimensions(r), listed ? ['l-MinWall001.primary'] : [])
         }
-        // A drawing with no measurementSettings at all, or null ones, gets 0.05 m, not 0.1 m.
-        for (const header of [{}, { measurementSettings: null }] as JsonObject[]) {
+        // A drawing with no measurementSettings at all, or falsy ones, for which the load
+        // installs its own, gets 0.05 m, not 0.1 m.
+        for (const header of [{}, { measurementSettings: null }, { measurementSettings: false }, { measurementSettings: 0 }, { measurementSettings: '' }] as JsonObject[]) {
           for (const [length, listed] of [[0.05, true], [0.0501, false], [0.1, false]] as const) {
-            const what = `a ${length} m wall in a drawing with ${Object.hasOwn(header, 'measurementSettings') ? 'null' : 'no'} measurement settings`
+            const what = `a ${length} m wall in a drawing with ${Object.hasOwn(header, 'measurementSettings') ? show(header.measurementSettings) : 'no'} measurement settings`
             const r = roundTrip(what, drawing({
               points: [point('p-MinS000002', 0, 0), point('p-MinE000002', length, 0)],
               lines: [wallLine('l-MinWall002', 'p-MinS000002', 'p-MinE000002', 0.1, 0.1, { showPrimaryLength: 'always' })]

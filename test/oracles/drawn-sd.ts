@@ -1,5 +1,5 @@
 // How SimpleDraw draws a text, worked out from SimpleDraw's own rules (format
-// reference §4, §10-§13 and answer 1, and SimpleDraw's answers 41-48 and 70) and
+// reference §4, §10-§13 and answer 1, and SimpleDraw's answers 41-48, 70 and 81) and
 // from nothing the converter does. The converter's output is compared with this by
 // the drawn-geometry check, so anything this file cannot settle from those rules
 // throws NotDrawn rather than guessing: the check then did not run for that text.
@@ -61,16 +61,35 @@ function formatLength (metres: number, units: string): string {
 }
 
 /**
- * An area in square metres. §13 says areas pick a sensible unit within the unit
- * family and fixes the decimals (2 under 10, 1 under 100, none above); it does not
- * give the points where the unit changes, so only the range where square metres is
- * plainly the sensible unit is drawn here, and only for metric drawings.
+ * An area in square metres (answer 81(a)). The family is the drawing's units: `in` or
+ * `ft` imperial, anything else metric. The unit is the largest on the family's ladder for
+ * which the value in that unit is at least the family's threshold (0.1 metric, 1
+ * imperial); below every one, the smallest. A space before the unit in both families
+ * (answer 105(a)). Decimals as answers 41 and 105(b), in the unit printed, each test on the
+ * value rounded at the precision it would print: 2 if round(v × 100) / 100 < 10, else 1 if
+ * round(v × 10) / 10 < 100, else none.
  */
 function formatArea (squareMetres: number, units: string, legacyText: boolean): string {
-  if (units === 'ft' || units === 'in') throw new NotDrawn('imperial area units: where the unit changes is not settled')
-  if (!(squareMetres >= 1 && squareMetres < 1e6)) throw new NotDrawn('area outside the range where square metres is plainly the unit shown')
-  const digits = squareMetres < 10 ? 2 : squareMetres < 100 ? 1 : 0
-  return `${squareMetres.toFixed(digits)} m${legacyText ? '2' : '²'}`
+  const imperial = units === 'ft' || units === 'in'
+  const ladder: [string, number][] = imperial
+    ? [['mi', 1609.344 ** 2], ['ft', 0.3048 ** 2], ['in', 0.0254 ** 2]]
+    : [['km', 1e6], ['m', 1], ['cm', 1e-4], ['mm', 1e-6]]
+  const threshold = imperial ? 1 : 0.1
+  // Answer 105(e): 100,000 m² ÷ 1,000,000 is exactly 0.1, so it is km².
+  const [unit, size] = ladder.find(([, u]) => squareMetres / u >= threshold) ?? ladder[ladder.length - 1]
+  const v = squareMetres / size
+  const digits = Math.round(v * 100) / 100 < 10 ? 2 : Math.round(v * 10) / 10 < 100 ? 1 : 0
+  return `${v.toFixed(digits)} ${unit}${legacyText ? '2' : '²'}`
+}
+
+/** An ellipse's arc length between two parameter angles (radians), Simpson's rule in 1024 steps (answer 81(b)). */
+function arcLength (a: number, b: number, from: number, to: number): number {
+  const n = 1024
+  const h = (to - from) / n
+  const f = (t: number): number => Math.sqrt((a * Math.sin(t)) ** 2 + (b * Math.cos(t)) ** 2)
+  let sum = f(from) + f(to)
+  for (let k = 1; k < n; k++) sum += (k % 2 === 1 ? 4 : 2) * f(from + k * h)
+  return Math.abs(sum * h / 3)
 }
 
 // ---- Token values (§13) ---------------------------------------------------------
@@ -112,29 +131,43 @@ function tokenValue (name: string, ref: Found, units: string, legacyText: boolea
   if (!isNum(width) || !isNum(length)) throw new NotDrawn(`item ${String(e.id)} has no numeric size`)
 
   if (type === 'oblong' || type === 'grid') {
-    if (name === 'a') return formatArea(width * length, units, legacyText)
-    if (name === 'p') {
-      // The perimeter of a rounded oblong, and of a grid's inner lines, is not given.
-      if (type === 'grid') throw new NotDrawn('grid perimeter is not settled')
-      if (attrs.cornerRadius !== undefined && attrs.cornerRadius !== 0) throw new NotDrawn('rounded oblong perimeter is not settled')
-      return formatLength(2 * (width + length), units)
-    }
+    // Answer 81(b): a grid is its plain box; an oblong's corner radius is clamped to
+    // [0, min(w, l) / 2] and takes (4 − π)r² off the area and 8r − 2πr off the perimeter.
+    const raw = type === 'oblong' && isNum(attrs.cornerRadius) ? attrs.cornerRadius : 0
+    const r = Math.min(Math.max(raw, 0), Math.min(width, length) / 2)
+    if (name === 'a') return formatArea(width * length - (4 - Math.PI) * r * r, units, legacyText)
+    if (name === 'p') return formatLength(2 * (width + length) - 8 * r + 2 * Math.PI * r, units)
     return undefined
   }
 
   if (type === 'ellipse') {
+    // Every other token is a trapezoid's.
+    if (name !== 'a' && name !== 'p') return undefined
     const start = attrs.angleStart === undefined ? 0 : attrs.angleStart
     const end = attrs.angleEnd === undefined ? 360 : attrs.angleEnd
     if (!isNum(start) || !isNum(end)) throw new NotDrawn('ellipse arc angles are not numbers')
-    // §11.5: a sweep of 0 draws the full ellipse; the sweep is clamped to ±360.
-    const sweep = Math.max(-360, Math.min(360, end - start))
-    if (sweep !== 0 && Math.abs(sweep) !== 360) throw new NotDrawn('area and perimeter of a partial arc are not settled')
-    if (name === 'a') return formatArea(Math.PI * width * length / 4, units, legacyText)
-    if (name === 'p') {
-      if (width !== length) throw new NotDrawn('the perimeter of a non-circular ellipse is not settled')
-      return formatLength(Math.PI * width, units)
+    // Answer 81(b): start and end the same show both tokens as typed.
+    if (start === end) return undefined
+    const turns = end - start
+    const [a, b] = [width / 2, length / 2]
+    // Answer 105(d): a sweep that is a whole number of turns, from any start, is whole.
+    if (turns % 360 === 0) {
+      if (name === 'a') return formatArea(Math.PI * a * b, units, legacyText)
+      // Ramanujan's second approximation.
+      const h = a + b === 0 ? 0 : ((a - b) / (a + b)) ** 2
+      return formatLength(Math.PI * (a + b) * (1 + 3 * h / (10 + Math.sqrt(4 - 3 * h))), units)
     }
-    return undefined
+    // A partial ellipse: the angles are the parameter, points at (a cos t, b sin t).
+    // Answer 105(c), (d): the sweep is |end − start| capped at 360°; a clockwise one walks
+    // the arc from the start the other way; the area and the arc length are positive. So
+    // past 360° and not a whole number of turns, a partial path of 360°, whose chord is 0.
+    const swept = Math.min(Math.abs(turns), 360) * Math.PI / 180
+    const t0 = start * Math.PI / 180
+    const t1 = t0 + Math.sign(turns) * swept
+    const filled = isNum(attrs.fillOpacity) && attrs.fillOpacity > 0
+    if (name === 'a') return filled ? formatArea(a * b / 2 * (swept - Math.sin(swept)), units, legacyText) : undefined
+    const chord = Math.hypot(a * (Math.cos(t1) - Math.cos(t0)), b * (Math.sin(t1) - Math.sin(t0)))
+    return formatLength(arcLength(a, b, t0, t1) + (filled ? chord : 0), units)
   }
 
   // Trapezoid (§11.5): `width` the base B, `length` the height H, `topWidth` the top T,

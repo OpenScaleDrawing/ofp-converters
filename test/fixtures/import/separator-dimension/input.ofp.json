@@ -1,0 +1,71 @@
+{
+  "openfloorplan": "0.0.1",
+  "metadata": {
+    "name": "Dimensions of separators"
+  },
+  "displayUnits": "m",
+  "views": [
+    {
+      "id": "sheet",
+      "bounds": [
+        [
+          -5,
+          -4
+        ],
+        [
+          5,
+          -4
+        ],
+        [
+          5,
+          4
+        ],
+        [
+          -5,
+          4
+        ]
+      ]
+    }
+  ],
+  "defaultView": "sheet",
+  "separators": [
+    {
+      "id": "sep-across",
+      "start": [
+        -3,
+        1
+      ],
+      "end": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "sep-slanting",
+      "start": [
+        -3,
+        -2
+      ],
+      "end": [
+        0,
+        -1
+      ]
+    }
+  ],
+  "dimensions": [
+    {
+      "id": "dim-offset",
+      "of": {
+        "element": "sep-across"
+      },
+      "offset": 0.4
+    },
+    {
+      "id": "dim-plain",
+      "of": {
+        "element": "sep-slanting",
+        "edge": "reference"
+      }
+    }
+  ]
+}

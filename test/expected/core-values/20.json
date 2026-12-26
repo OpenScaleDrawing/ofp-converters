@@ -1,0 +1,418 @@
+{
+ "elements": {
+  "c-MBZVTn6Si-": {
+   "/kind": "curve",
+   "/points/0/at": [
+    -4,
+    2
+   ],
+   "/points/1/at": [
+    -2,
+    4
+   ],
+   "/points/2/at": [
+    0,
+    2
+   ],
+   "/points/3/at": [
+    2,
+    4
+   ],
+   "/points/4/at": [
+    4,
+    2
+   ],
+   "/points/0/out/0": {
+    "approx": 0,
+    "tol": 0.0001
+   },
+   "/points/1/in/0": {
+    "approx": -0.5523,
+    "tol": 0.0001
+   },
+   "/points/0/out/1": {
+    "approx": 0.5523,
+    "tol": 0.0001
+   },
+   "/points/1/in/1": {
+    "approx": 0,
+    "tol": 0.0001
+   },
+   "/points/1/out/0": {
+    "approx": 0.5523,
+    "tol": 0.0001
+   },
+   "/points/2/in/0": {
+    "approx": -0.5523,
+    "tol": 0.0001
+   },
+   "/points/1/out/1": {
+    "approx": 0,
+    "tol": 0.0001
+   },
+   "/points/2/in/1": {
+    "approx": 0,
+    "tol": 0.0001
+   },
+   "/points/2/out/0": {
+    "approx": 0.5523,
+    "tol": 0.0001
+   },
+   "/points/3/in/0": {
+    "approx": -0.5523,
+    "tol": 0.0001
+   },
+   "/points/2/out/1": {
+    "approx": 0,
+    "tol": 0.0001
+   },
+   "/points/3/in/1": {
+    "approx": 0,
+    "tol": 0.0001
+   },
+   "/points/3/out/0": {
+    "approx": 0.5523,
+    "tol": 0.0001
+   },
+   "/points/4/in/0": {
+    "approx": 0,
+    "tol": 0.0001
+   },
+   "/points/3/out/1": {
+    "approx": 0,
+    "tol": 0.0001
+   },
+   "/points/4/in/1": {
+    "approx": 0.5523,
+    "tol": 0.0001
+   },
+   "/style/width": 0.01,
+   "/points/5": {
+    "absent": true
+   },
+   "/style/stroke": {
+    "absent": true
+   },
+   "/style/dash": {
+    "absent": true
+   },
+   "/style/fill": {
+    "absent": true
+   },
+   "/closed": {
+    "absent": true
+   },
+   "/points/0/in": {
+    "absent": true
+   },
+   "/points/4/out": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  },
+  "c-KtvjWc8ZxH": {
+   "/kind": "curve",
+   "/points/0/at": [
+    -4,
+    -1
+   ],
+   "/points/1/at": [
+    -2,
+    1
+   ],
+   "/points/2/at": [
+    0,
+    -1
+   ],
+   "/points/3/at": [
+    2,
+    1
+   ],
+   "/points/4/at": [
+    4,
+    -1
+   ],
+   "/points/0/out/0": {
+    "approx": 0,
+    "tol": 0.0001
+   },
+   "/points/1/in/0": {
+    "approx": -1.1046,
+    "tol": 0.0001
+   },
+   "/points/0/out/1": {
+    "approx": 1.1046,
+    "tol": 0.0001
+   },
+   "/points/1/in/1": {
+    "approx": 0,
+    "tol": 0.0001
+   },
+   "/points/1/out/0": {
+    "approx": 1.1046,
+    "tol": 0.0001
+   },
+   "/points/2/in/0": {
+    "approx": -1.1046,
+    "tol": 0.0001
+   },
+   "/points/1/out/1": {
+    "approx": 0,
+    "tol": 0.0001
+   },
+   "/points/2/in/1": {
+    "approx": 0,
+    "tol": 0.0001
+   },
+   "/points/2/out/0": {
+    "approx": 1.1046,
+    "tol": 0.0001
+   },
+   "/points/3/in/0": {
+    "approx": -1.1046,
+    "tol": 0.0001
+   },
+   "/points/2/out/1": {
+    "approx": 0,
+    "tol": 0.0001
+   },
+   "/points/3/in/1": {
+    "approx": 0,
+    "tol": 0.0001
+   },
+   "/points/3/out/0": {
+    "approx": 1.1046,
+    "tol": 0.0001
+   },
+   "/points/4/in/0": {
+    "approx": 0,
+    "tol": 0.0001
+   },
+   "/points/3/out/1": {
+    "approx": 0,
+    "tol": 0.0001
+   },
+   "/points/4/in/1": {
+    "approx": 1.1046,
+    "tol": 0.0001
+   },
+   "/style/width": 0.04,
+   "/style/stroke": "#aa00aa",
+   "/points/5": {
+    "absent": true
+   },
+   "/style/dash": {
+    "absent": true
+   },
+   "/style/fill": {
+    "absent": true
+   },
+   "/closed": {
+    "absent": true
+   },
+   "/points/0/in": {
+    "absent": true
+   },
+   "/points/4/out": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  },
+  "c-3QqGWv9Tww": {
+   "/kind": "curve",
+   "/points/0/at": [
+    -4,
+    -3.5
+   ],
+   "/points/1/at": [
+    -2,
+    -2
+   ],
+   "/points/2/at": [
+    0,
+    -3.5
+   ],
+   "/style/width": 0.02,
+   "/style/dash": "dashed",
+   "/points/3": {
+    "absent": true
+   },
+   "/style/stroke": {
+    "absent": true
+   },
+   "/style/fill": {
+    "absent": true
+   },
+   "/closed": {
+    "absent": true
+   },
+   "/points/0/in": {
+    "absent": true
+   },
+   "/points/0/out": {
+    "absent": true
+   },
+   "/points/1/in": {
+    "absent": true
+   },
+   "/points/1/out": {
+    "absent": true
+   },
+   "/points/2/in": {
+    "absent": true
+   },
+   "/points/2/out": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  },
+  "c-9Pz_fHHwfs": {
+   "/kind": "curve",
+   "/points/0/at": [
+    1,
+    -2
+   ],
+   "/points/1/at": [
+    3,
+    -1.5
+   ],
+   "/points/2/at": [
+    4,
+    -3.5
+   ],
+   "/points/3/at": [
+    1.5,
+    -4.3
+   ],
+   "/points/0/out/0": {
+    "approx": 0.2267,
+    "tol": 0.0001
+   },
+   "/points/1/in/0": {
+    "approx": -0.3519,
+    "tol": 0.0001
+   },
+   "/points/0/out/1": {
+    "approx": 0.3176,
+    "tol": 0.0001
+   },
+   "/points/1/in/1": {
+    "approx": 0.1481,
+    "tol": 0.0001
+   },
+   "/points/1/out/0": {
+    "approx": 0.3905,
+    "tol": 0.0001
+   },
+   "/points/2/in/0": {
+    "approx": 0.1305,
+    "tol": 0.0001
+   },
+   "/points/1/out/1": {
+    "approx": -0.1644,
+    "tol": 0.0001
+   },
+   "/points/2/in/1": {
+    "approx": 0.4136,
+    "tol": 0.0001
+   },
+   "/points/2/out/0": {
+    "approx": -0.1669,
+    "tol": 0.0001
+   },
+   "/points/3/in/0": {
+    "approx": 0.4488,
+    "tol": 0.0001
+   },
+   "/points/2/out/1": {
+    "approx": -0.529,
+    "tol": 0.0001
+   },
+   "/points/3/in/1": {
+    "approx": -0.2962,
+    "tol": 0.0001
+   },
+   "/points/3/out/0": {
+    "approx": -0.3817,
+    "tol": 0.0001
+   },
+   "/points/0/in/0": {
+    "approx": -0.2726,
+    "tol": 0.0001
+   },
+   "/points/3/out/1": {
+    "approx": 0.2519,
+    "tol": 0.0001
+   },
+   "/points/0/in/1": {
+    "approx": -0.3819,
+    "tol": 0.0001
+   },
+   "/closed": true,
+   "/style/width": 0.03,
+   "/points/4": {
+    "absent": true
+   },
+   "/style/stroke": {
+    "absent": true
+   },
+   "/style/dash": {
+    "absent": true
+   },
+   "/style/fill": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  },
+  "c-ZAddDgimA1": {
+   "/kind": "curve",
+   "/points/0/at": [
+    0.5,
+    -4.5
+   ],
+   "/points/1/at": [
+    -1,
+    -4.5
+   ],
+   "/style/width": 0.02,
+   "/points/2": {
+    "absent": true
+   },
+   "/style/stroke": {
+    "absent": true
+   },
+   "/style/dash": {
+    "absent": true
+   },
+   "/style/fill": {
+    "absent": true
+   },
+   "/closed": {
+    "absent": true
+   },
+   "/points/0/in": {
+    "absent": true
+   },
+   "/points/0/out": {
+    "absent": true
+   },
+   "/points/1/in": {
+    "absent": true
+   },
+   "/points/1/out": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  }
+ }
+}

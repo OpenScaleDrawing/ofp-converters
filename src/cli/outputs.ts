@@ -10,13 +10,18 @@ import { printablePath } from '../simpledraw/report/format.ts'
 // A problem writing: exit 1.
 export class WriteRefused extends Error {}
 
-const quoted = (s: string): string => `"${printablePath(s)}"`
+export const quoted = (s: string): string => `"${printablePath(s)}"`
 
 // The output's path: beside the input under its default name, or `--out`. An `--out`
 // that is an existing folder, or ends with a path separator, names the folder the
-// output goes in under its default name; otherwise it names the output itself.
+// output goes in under its default name; otherwise it names the output itself. A name
+// ending in a dot or a space is refused: Windows drops such an ending, so the file
+// written could not be opened or removed by name with its own tools. The name is read from
+// the path as the platform resolves it, so that a trailing `.` segment hides nothing.
 export function outputPath (input: string, defaultName: string, out: string | undefined): string {
   if (out === undefined) return path.join(path.dirname(input), defaultName)
+  const last = path.basename(path.normalize(out))
+  if (last !== '.' && last !== '..' && /[. ]$/.test(last)) throw new WriteRefused(`${quoted(out)} ends in a dot or a space, which Windows drops from a name; nothing was written. Give --out a name without it`)
   if (/[\\/]$/.test(out) || isFolder(out)) return path.join(out, defaultName)
   return out
 }
@@ -27,6 +32,15 @@ function isFolder (p: string): boolean {
   } catch {
     return false
   }
+}
+
+// An output's name says what it holds: a package's ends `.zip`, and an OFP or SimpleDraw
+// file's does not, so that a reader that goes by the name opens it as what it is. `why`
+// says why the output is not a package, where that may not be plain.
+export function checkEnding (output: string, packaged: boolean, why = ''): void {
+  const zip = /\.zip$/i.test(output)
+  if (packaged && !zip) throw new WriteRefused(`the output is an OFP package, whose name ends .zip, and ${quoted(output)} does not; nothing was written. Give --out a name ending .zip`)
+  if (!packaged && zip) throw new WriteRefused(`the output is a JSON file${why}, and ${quoted(output)} ends .zip, as a package's name does; nothing was written. Give --out a name ending .json`)
 }
 
 // The report sits beside the output: the output's name with its `.json` or `.zip`
@@ -56,21 +70,21 @@ function identity (p: string): fs.BigIntStats | undefined {
 // device and file number), so that a link to a file, or another name for it (a
 // short 8.3 name, another case), is the file; otherwise, or where the file system
 // gives no file number, by the paths themselves.
-export function sameFile (a: string, b: string): boolean {
+function sameFile (a: string, b: string): boolean {
   const ia = identity(a)
   const ib = identity(b)
   if (ia !== undefined && ib !== undefined && ia.ino !== 0n && ib.ino !== 0n) return ia.dev === ib.dev && ia.ino === ib.ino
   return samePath(a, b)
 }
 
-// Before anything is converted: the output and its report must not be the input,
+// Before anything is written: the output and its report must not be the input,
 // nor exist already unless `--force` says they may be replaced; and what `--force`
-// would replace must be a file that can be written.
-export function checkTargets (input: string, targets: string[], force: boolean): void {
+// would replace must be a file that can be written. With one target, the report alone.
+export function checkTargets (input: string, targets: [string, string] | [string], force: boolean): void {
   for (const t of targets) {
     if (sameFile(t, input)) throw new WriteRefused(`${quoted(t)} is the input; give --out another path`)
   }
-  if (sameFile(targets[0], targets[1])) throw new WriteRefused(`the output and its loss report would both be ${quoted(targets[0])}`)
+  if (targets.length === 2 && sameFile(targets[0], targets[1])) throw new WriteRefused(`the output and its loss report would both be ${quoted(targets[0])}`)
   for (const t of targets) {
     let st: fs.Stats
     try {

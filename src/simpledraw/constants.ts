@@ -14,6 +14,9 @@ export const FINGERPRINT_HEX_DIGITS = 16
 // A point id a residue names for two ends names both only if they are within
 // this distance (m); otherwise it names the first, and the other gets a new point.
 export const POINT_ID_DISTANCE = 1e-6
+// The same for a point of a shape written as lines. Its residue can hold the point's
+// place to the last digit while another element's core holds it at OFP's precision (m).
+export const SHAPE_POINT_DISTANCE = 1e-4
 // Corner ends this close (m) share a point without moving. Measured as for
 // POINT_ID_DISTANCE, the Euclidean distance between the ends, so that an end
 // which joins a corner is never refused that corner's point id, or the reverse.
@@ -72,8 +75,10 @@ export const ITEM_DEFAULT_TOLERANCE = 0.0001
 export const OVERLAP_AREA = 1e-6
 // A door's swing is drawn, for overlaps, as this many straight pieces a quarter turn.
 export const SWING_ARC_STEPS = 8
-// Of two elements tied exactly in drawing order, the later is drawn in front.
-export const TIE_LATER_IN_FRONT = true
+// SimpleDraw draws an element of size s, among the items, this much times s / (s + 1)
+// further back; an item's fill lies FILL_DEPTH behind the item itself.
+export const SIZE_DEPTH = 0.1
+export const FILL_DEPTH = 0.001
 // A text's drawn width is estimated as its longest line times this many ems.
 export const TEXT_WIDTH_EM = 0.55
 
@@ -85,7 +90,7 @@ export const DEFAULT_MEASUREMENT_OFFSET = 0.2
 // than 0 and the drawing's measurement settings state none.
 export const DEFAULT_MIN_DISPLAY_VALUE = 0.1
 // The drawing's minimum (m) the load installs when the file has no measurement
-// settings at all.
+// settings, or falsy ones; a new drawing saves the same.
 export const LOADED_MIN_DISPLAY_VALUE = 0.05
 
 // ---- Reading other tools' files (provisional) ----------------------------------------
@@ -100,6 +105,9 @@ export const ROOM_NAME_EM = 0.2
 // The size (m) of the text naming the type of an OFP item SimpleDraw has no type
 // for, drawn on the outline that stands in for it.
 export const ITEM_TYPE_LABEL_SIZE = 0.1
+// A curve is compared with other elements, and its area taken, as straight pieces no
+// further than this (m) from it.
+export const CURVE_FLATNESS = 0.001
 // Two curves differ visibly when sampled points are further apart than this (m),
 // sampling each span at CURVE_SAMPLES points.
 export const CURVE_HANDLE_TOLERANCE = 0.001
@@ -118,6 +126,12 @@ export const MITRE_FALLBACK_RATIO = 7.5
 // An unshared wall end abuts another wall's segment (a T) when it is within this
 // (m), plus that wall's width on the end's side, of the segment.
 export const T_TOLERANCE = 0.01
+// An end no other line shares is mitred with another line's start or end strictly
+// closer than this (m), as if the two shared a point, before any T is looked for.
+export const NEAR_END = 0.01
+// Two walls' ends mitred as a corner from points this far apart or more (m), OFP's
+// length precision, have two mitres where OFP draws one; closer, the two are not told apart.
+export const CORNER_APART = 0.0001
 // Two directions whose cross product is at most this are parallel; two whose dot
 // product is at most this are at right angles.
 export const ANGLE_EPSILON = 1e-9
@@ -132,6 +146,30 @@ export const STAGE2_MATCH_DISTANCE = 0.05
 // Numbers in the two compare equal within these: lengths (m) and angles (degrees).
 export const STAGE2_LENGTH_TOLERANCE = 0.0001
 export const STAGE2_ANGLE_TOLERANCE = 0.001
+
+// ---- Shapes ------------------------------------------------------------------------------
+
+// The outline (m) of a shape that states none, as the shape tools draw one.
+export const OUTLINE_LINE_WIDTH = 0.01
+// A rounded corner, and a filled arc, are written as straight pieces of this many degrees.
+export const ARC_STEP = 11.25
+// A polygon is one of SimpleDraw's shapes when each corner lies within this (m) of that
+// shape's: files rounded to the millimetre, as other tools write them, keep their shapes.
+export const SHAPE_FIT = 0.001
+// Two radii, two sides or two centres of a shape no further apart than this (m) are the
+// same: OFP's precision.
+export const CIRCLE_TOLERANCE = 0.0001
+// SimpleDraw's outline of an ellipse is a band of even width, whose middle is not quite an
+// ellipse. OFP's stroke stands for it up to this far off (m), as for a curve.
+export const ELLIPSE_BAND_TOLERANCE = 0.001
+
+// ---- Compasses and scale bars ---------------------------------------------------------
+
+// Two compasses point the same way when they are no further apart than this (degrees).
+export const COMPASS_AGREEMENT = 0.5
+// A scale bar's length, its blocks and their count are compared to this fraction: 7 ft
+// works out as 6.999999999999999.
+export const SCALE_BAR_TOLERANCE = 1e-9
 
 // ---- PNG export, for the preview overlay -------------------------------------------
 

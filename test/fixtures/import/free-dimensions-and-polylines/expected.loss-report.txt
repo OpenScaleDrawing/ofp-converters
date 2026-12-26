@@ -1,0 +1,26 @@
+
+Repaired
+  1 shape whose ends are the same point, dropped
+      no-length
+  1 dimension whose ends are the same point, dropped
+      dim-point
+
+Lost
+  3 labels attached to something SimpleDraw cannot attach text to: the attachment
+      on-open
+      on-closed
+      on-pentagon
+
+Changed to fit SimpleDraw
+  Drawing moved by (0, -0.5) to centre it on SimpleDraw's canvas
+  1 wall end where another line ends, which SimpleDraw may cut at an angle
+      wall-free
+  4 wall or line ends that meet another line, which SimpleDraw may cut or extend
+      sharp
+      thick-a
+      thick-b
+  4 dimensions written as lines with their length shown
+      dim-plus
+      dim-minus
+      dim-plain
+      dim-short

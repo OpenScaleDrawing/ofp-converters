@@ -1,0 +1,15 @@
+Canvas taken from the file's view-canvas view
+
+Repaired
+  Nothing.
+
+Lost
+  3 curves whose handles SimpleDraw does not keep: it draws its own curve through the points
+      c-MBZVTn6Si-
+      c-KtvjWc8ZxH
+      c-9Pz_fHHwfs
+  The view-canvas view's id and other properties (extensions, name, origin)
+  The file's metadata other than its name and description (generator)
+
+Changed to fit SimpleDraw
+  Nothing.

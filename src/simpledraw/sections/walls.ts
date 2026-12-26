@@ -5,14 +5,17 @@
 // differ), and is kept whole in the file residue. Backward, a wall is rebuilt as
 // the wall tools write one. Joins are in joins.ts.
 
-import { isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
+import { isJsonObject, isTruthy, type Json, type JsonObject } from '../../util/json.ts'
 import { distance, type Vec } from '../../util/geometry.ts'
-import { functionalColour, ofpColour } from '../colour.ts'
+import { BANDS } from '../../ofp/bands.ts'
+import { functionalColour, ofpColour, styleStringColour } from '../colour.ts'
 import { INTERNAL_WALL_MAX_THICKNESS, LENGTH_EPSILON, POINT_SHARING } from '../constants.ts'
 
 export const WALL_LINE_TYPES: readonly string[] = ['externalWall', 'internalWall']
 
 export const isWallLine = (line: JsonObject): boolean => typeof line.lineType === 'string' && WALL_LINE_TYPES.includes(line.lineType)
+
+export const isPlainLine = (line: JsonObject): boolean => typeof line.lineType !== 'string' || line.lineType === 'line'
 
 // A width as the converter reads it: a number of 0 or more. Anything else is
 // read as 0; the stored value comes back through the residue.
@@ -48,17 +51,25 @@ export function lineIsZeroLength (line: JsonObject, points: ReadonlyMap<string, 
 
 // ---- Forward --------------------------------------------------------------------
 
-// The colour a wall is drawn in, which the app's flat shader reads as a CSS colour:
-// a hex colour of three or six digits, a colour name, an `rgb()` or `hsl()` colour
-// (see functionalColour; the alpha dropped). A hex colour with an alpha, a form it
-// cannot read, or a number is drawn white, the shader's start colour. Undefined, the
-// default, when it stores none; a stored `null` is none.
+// The colour a wall is drawn in, which the app's flat shader reads as a CSS colour,
+// by way of a style string (styleStringColour): a hex colour of three or six digits, a
+// colour name, an `rgb()` or `hsl()` colour (see functionalColour; the alpha dropped).
+// A hex colour with an alpha, a form it cannot read, or a value that is not text is
+// drawn white, the shader's start colour. Undefined, the default, when it stores none;
+// a stored `null` is none. A plain line with width is drawn by the same shader.
 export function wallColour (line: JsonObject): string | undefined {
   const c = line.color
   if (c === undefined || c === null) return undefined
-  if (typeof c === 'string' && /^#[0-9a-fA-F]{4}$|^#[0-9a-fA-F]{8}$/.test(c)) return '#ffffff'
-  return functionalColour(c) ?? ofpColour(c) ?? '#ffffff'
+  const read = typeof c === 'string' ? styleStringColour(c).value : undefined
+  if (read === undefined || /^#[0-9a-fA-F]{4}$|^#[0-9a-fA-F]{8}$/.test(read)) return '#ffffff'
+  return functionalColour(read) ?? ofpColour(read) ?? '#ffffff'
 }
+
+// Whether a line's or curve's colour stops SimpleDraw's render pass. The key SimpleDraw
+// orders lines and curves by, worked out for each before it is drawn, throws on a colour
+// that is truthy and not text. The key of one in front does not read the colour.
+export const colourStopsDrawing = (line: JsonObject): boolean =>
+  isTruthy(line.color) && typeof line.color !== 'string' && line.displayLayer !== 'front'
 
 // A wall's core, without its connections (joins.ts): the reference line from start
 // to end, the widths (outside is left of start to end), its colour and its name.
@@ -76,14 +87,12 @@ export function forwardWall (line: JsonObject, start: Vec, end: Vec): JsonObject
 
 // ---- Backward ---------------------------------------------------------------------
 
-// The bands OFP draws in, in order. A wall in a band above `items` is drawn in
-// front of items, as SimpleDraw draws a line whose `displayLayer` is `front`.
-const BANDS = ['back', 'images', 'areas', 'rooms', 'filledShapes', 'floorOpenings', 'stairs', 'walls', 'separators', 'openings',
-  'items', 'worktops', 'shapes', 'dimensions', 'compasses', 'scaleBars', 'labels', 'front']
-
-function inFront (el: JsonObject): boolean {
-  const band = isJsonObject(el.stacking) ? el.stacking.band : undefined
-  return typeof band === 'string' && BANDS.indexOf(band) > BANDS.indexOf('items')
+// Whether OFP draws a line in front of items, as SimpleDraw draws one whose `displayLayer`
+// is `front`: its band, stated or else its list's (`own`), is above `items`.
+export function inFront (el: JsonObject, own: string): boolean {
+  const stated = isJsonObject(el.stacking) ? el.stacking.band : undefined
+  const band = typeof stated === 'string' ? stated : own
+  return BANDS.indexOf(band) > BANDS.indexOf('items')
 }
 
 // The line a wall's core gives, with the point ids given, as the wall tools write
@@ -100,7 +109,7 @@ export function rebuildWall (wall: JsonObject, id: string, startId: string, endI
   if (right > 0) line.insideWidth = right
   const stroke = isJsonObject(wall.style) ? ofpColour(wall.style.stroke) : undefined
   if (stroke !== undefined) line.color = stroke
-  if (inFront(wall)) line.displayLayer = 'front'
+  if (inFront(wall, 'walls')) line.displayLayer = 'front'
   if (typeof wall.name === 'string') line.name = wall.name
   return line
 }

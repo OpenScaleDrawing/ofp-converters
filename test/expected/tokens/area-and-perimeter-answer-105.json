@@ -1,0 +1,1119 @@
+[
+  {
+    "id": "01-o5-07-area-decimals-after-rounding-to-10",
+    "o5": "07-oblong-area-rounds-up-to-10",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 1,
+      "length": 9.996,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "10.0 m²",
+    "source": "answer 105(b): \"After rounding. Each test rounds first, at the precision it would print: Two decimals if round(v × 100) / 100 < 10. Otherwise one decimal if round(v × 10) / 10 < 100. Otherwise none. So 9.996 m² prints 10.0 m², and 99.96 m² prints 100 m².\""
+  },
+  {
+    "id": "02-o5-12-area-decimals-after-rounding-to-100",
+    "o5": "12-oblong-area-rounds-up-to-100",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 1,
+      "length": 99.96,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "100 m²",
+    "source": "answer 105(b): \"After rounding. Each test rounds first, at the precision it would print: Two decimals if round(v × 100) / 100 < 10. Otherwise one decimal if round(v × 10) / 10 < 100. Otherwise none. So 9.996 m² prints 10.0 m², and 99.96 m² prints 100 m².\""
+  },
+  {
+    "id": "03-o5-46-clockwise-quarter-filled-area",
+    "o5": "46-partial-negative-sweep-filled-area",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "ellipse",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 2,
+      "length": 2,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 1,
+        "angleStart": 0,
+        "angleEnd": -90,
+        "outlinePosition": "inside"
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "0.29 m²",
+    "source": "answer 105(c): \"Yes, positive. The sweep used is |angleEnd − angleStart|, capped at 360°. A clockwise sweep walks the arc the other way. The arc length is taken as an absolute value, and the filled area uses the positive sweep.\" answer 81(b), as O5 cites it: an unfilled arc has no area ({a} as typed) and its perimeter is the arc alone; a filled one is the segment (ab/2)(δ − sin δ) and the arc plus its chord, the arc by Simpson's rule in 1,024 steps."
+  },
+  {
+    "id": "04-o5-47-clockwise-quarter-unfilled-perimeter",
+    "o5": "47-partial-negative-sweep-unfilled-perimeter",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "ellipse",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 2,
+      "length": 2,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0,
+        "angleStart": 0,
+        "angleEnd": -90,
+        "outlinePosition": "inside"
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "1.571 m",
+    "source": "answer 105(c): \"Yes, positive. The sweep used is |angleEnd − angleStart|, capped at 360°. A clockwise sweep walks the arc the other way. The arc length is taken as an absolute value, and the filled area uses the positive sweep.\" answer 81(b), as O5 cites it: an unfilled arc has no area ({a} as typed) and its perimeter is the arc alone; a filled one is the segment (ab/2)(δ − sin δ) and the arc plus its chord, the arc by Simpson's rule in 1,024 steps."
+  },
+  {
+    "id": "05-o5-48-90-to-450-is-whole-unfilled-area",
+    "o5": "48-sweep-90-to-450-unfilled-area",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "ellipse",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 2,
+      "length": 2,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0,
+        "angleStart": 90,
+        "angleEnd": 450,
+        "outlinePosition": "inside"
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "3.14 m²",
+    "source": "answer 105(d): \"The sweep is a whole number of turns (say 10° → 370°): the token counts it as whole. Area is πab and the perimeter is Ramanujan's.\""
+  },
+  {
+    "id": "06-o5-67-area-exactly-100000-m2",
+    "o5": "67-area-at-m2-km2-boundary",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 1000,
+      "length": 100,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "0.10 km²",
+    "source": "answer 105(e): \"0.10 km². 100,000 ÷ 1,000,000 is exactly 0.1 in floating point, which meets the ≥ 0.1 test, and 0.1 is under 10, so it prints with two decimals.\""
+  },
+  {
+    "id": "07-o5-85-in-area-in2",
+    "o5": "85-in-area-in2",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 0.1524,
+      "length": 0.1524,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "in",
+      "legacyText": false
+    },
+    "expected": "36.0 in²",
+    "source": "answer 105(a): \"Yes, a space, in both families. The format is `${number} ${suffix}²`, so 12.50 ft². The legacy text font writes 2 in place of ².\" answer 105(b): \"After rounding. Each test rounds first, at the precision it would print: Two decimals if round(v × 100) / 100 < 10. Otherwise one decimal if round(v × 10) / 10 < 100. Otherwise none. So 9.996 m² prints 10.0 m², and 99.96 m² prints 100 m².\""
+  },
+  {
+    "id": "08-o5-86-ft-area-ft2",
+    "o5": "86-ft-area-ft2",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 0.9144,
+      "length": 0.9144,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "ft",
+      "legacyText": false
+    },
+    "expected": "9.00 ft²",
+    "source": "answer 105(a): \"Yes, a space, in both families. The format is `${number} ${suffix}²`, so 12.50 ft². The legacy text font writes 2 in place of ².\" answer 105(b): \"After rounding. Each test rounds first, at the precision it would print: Two decimals if round(v × 100) / 100 < 10. Otherwise one decimal if round(v × 10) / 10 < 100. Otherwise none. So 9.996 m² prints 10.0 m², and 99.96 m² prints 100 m².\""
+  },
+  {
+    "id": "09-o5-87-in-area-just-below-ft2",
+    "o5": "87-in-area-just-below-ft2",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 0.3,
+      "length": 0.3,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "in",
+      "legacyText": false
+    },
+    "expected": "140 in²",
+    "source": "answer 105(a): \"Yes, a space, in both families. The format is `${number} ${suffix}²`, so 12.50 ft². The legacy text font writes 2 in place of ².\" answer 105(b): \"After rounding. Each test rounds first, at the precision it would print: Two decimals if round(v × 100) / 100 < 10. Otherwise one decimal if round(v × 10) / 10 < 100. Otherwise none. So 9.996 m² prints 10.0 m², and 99.96 m² prints 100 m².\""
+  },
+  {
+    "id": "10-o5-88-ft-area-just-above-ft2",
+    "o5": "88-ft-area-just-above-ft2",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 0.31,
+      "length": 0.31,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "ft",
+      "legacyText": false
+    },
+    "expected": "1.03 ft²",
+    "source": "answer 105(a): \"Yes, a space, in both families. The format is `${number} ${suffix}²`, so 12.50 ft². The legacy text font writes 2 in place of ².\" answer 105(b): \"After rounding. Each test rounds first, at the precision it would print: Two decimals if round(v × 100) / 100 < 10. Otherwise one decimal if round(v × 10) / 10 < 100. Otherwise none. So 9.996 m² prints 10.0 m², and 99.96 m² prints 100 m².\""
+  },
+  {
+    "id": "11-o5-89-ft-area-just-below-mi2",
+    "o5": "89-ft-area-just-below-mi2",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 1600,
+      "length": 1600,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "ft",
+      "legacyText": false
+    },
+    "expected": "27555611 ft²",
+    "source": "answer 105(a): \"Yes, a space, in both families. The format is `${number} ${suffix}²`, so 12.50 ft². The legacy text font writes 2 in place of ².\" answer 105(b): \"After rounding. Each test rounds first, at the precision it would print: Two decimals if round(v × 100) / 100 < 10. Otherwise one decimal if round(v × 10) / 10 < 100. Otherwise none. So 9.996 m² prints 10.0 m², and 99.96 m² prints 100 m².\""
+  },
+  {
+    "id": "12-o5-90-ft-area-mi2",
+    "o5": "90-ft-area-mi2",
+    "shape": {
+      "id": "i-O5shape001",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 1609.344,
+      "length": 1609.344,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0
+      }
+    },
+    "text": {
+      "id": "t-O5text0001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-O5shape001"
+    },
+    "units": {
+      "units": "ft",
+      "legacyText": false
+    },
+    "expected": "1.00 mi²",
+    "source": "answer 105(a): \"Yes, a space, in both families. The format is `${number} ${suffix}²`, so 12.50 ft². The legacy text font writes 2 in place of ².\" answer 105(b): \"After rounding. Each test rounds first, at the precision it would print: Two decimals if round(v × 100) / 100 < 10. Otherwise one decimal if round(v × 10) / 10 < 100. Otherwise none. So 9.996 m² prints 10.0 m², and 99.96 m² prints 100 m².\""
+  },
+  {
+    "id": "13-imperial-area-legacy-text",
+    "shape": {
+      "id": "i-A105shape01",
+      "type": "item",
+      "itemType": "oblong",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 0.9144,
+      "length": 0.9144,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0,
+        "cornerRadius": 0
+      }
+    },
+    "text": {
+      "id": "t-A105text001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-A105shape01"
+    },
+    "units": {
+      "units": "ft",
+      "legacyText": true
+    },
+    "expected": "9.00 ft2",
+    "source": "answer 105(a): \"Yes, a space, in both families. The format is `${number} ${suffix}²`, so 12.50 ft². The legacy text font writes 2 in place of ².\""
+  },
+  {
+    "id": "14-clockwise-quarter-ellipse-unfilled-perimeter-arc-alone",
+    "shape": {
+      "id": "i-A105shape01",
+      "type": "item",
+      "itemType": "ellipse",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 4,
+      "length": 2,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0,
+        "angleStart": 0,
+        "angleEnd": -90,
+        "outlinePosition": "inside"
+      }
+    },
+    "text": {
+      "id": "t-A105text001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-A105shape01"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "2.422 m",
+    "source": "answer 105(c): \"Yes, positive. The sweep used is |angleEnd − angleStart|, capped at 360°. A clockwise sweep walks the arc the other way. The arc length is taken as an absolute value, and the filled area uses the positive sweep.\" answer 81(b), as O5 cites it: an unfilled arc has no area ({a} as typed) and its perimeter is the arc alone; a filled one is the segment (ab/2)(δ − sin δ) and the arc plus its chord, the arc by Simpson's rule in 1,024 steps."
+  },
+  {
+    "id": "15-clockwise-quarter-ellipse-unfilled-area-typed",
+    "shape": {
+      "id": "i-A105shape01",
+      "type": "item",
+      "itemType": "ellipse",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 4,
+      "length": 2,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0,
+        "angleStart": 0,
+        "angleEnd": -90,
+        "outlinePosition": "inside"
+      }
+    },
+    "text": {
+      "id": "t-A105text001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-A105shape01"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "{a}",
+    "source": "answer 105(c): \"Yes, positive. The sweep used is |angleEnd − angleStart|, capped at 360°. A clockwise sweep walks the arc the other way. The arc length is taken as an absolute value, and the filled area uses the positive sweep.\" answer 81(b), as O5 cites it: an unfilled arc has no area ({a} as typed) and its perimeter is the arc alone; a filled one is the segment (ab/2)(δ − sin δ) and the arc plus its chord, the arc by Simpson's rule in 1,024 steps."
+  },
+  {
+    "id": "16-clockwise-quarter-ellipse-filled-perimeter-with-chord",
+    "shape": {
+      "id": "i-A105shape01",
+      "type": "item",
+      "itemType": "ellipse",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 4,
+      "length": 2,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 1,
+        "angleStart": 0,
+        "angleEnd": -90,
+        "outlinePosition": "inside"
+      }
+    },
+    "text": {
+      "id": "t-A105text001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-A105shape01"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "4.658 m",
+    "source": "answer 105(c): \"Yes, positive. The sweep used is |angleEnd − angleStart|, capped at 360°. A clockwise sweep walks the arc the other way. The arc length is taken as an absolute value, and the filled area uses the positive sweep.\" answer 81(b), as O5 cites it: an unfilled arc has no area ({a} as typed) and its perimeter is the arc alone; a filled one is the segment (ab/2)(δ − sin δ) and the arc plus its chord, the arc by Simpson's rule in 1,024 steps."
+  },
+  {
+    "id": "17-clockwise-quarter-ellipse-filled-area",
+    "shape": {
+      "id": "i-A105shape01",
+      "type": "item",
+      "itemType": "ellipse",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 4,
+      "length": 2,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 1,
+        "angleStart": 0,
+        "angleEnd": -90,
+        "outlinePosition": "inside"
+      }
+    },
+    "text": {
+      "id": "t-A105text001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-A105shape01"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "0.57 m²",
+    "source": "answer 105(c): \"Yes, positive. The sweep used is |angleEnd − angleStart|, capped at 360°. A clockwise sweep walks the arc the other way. The arc length is taken as an absolute value, and the filled area uses the positive sweep.\" answer 81(b), as O5 cites it: an unfilled arc has no area ({a} as typed) and its perimeter is the arc alone; a filled one is the segment (ab/2)(δ − sin δ) and the arc plus its chord, the arc by Simpson's rule in 1,024 steps."
+  },
+  {
+    "id": "18-clockwise-from-30-to-minus-60-walks-back",
+    "shape": {
+      "id": "i-A105shape01",
+      "type": "item",
+      "itemType": "ellipse",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 4,
+      "length": 2,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0,
+        "angleStart": 30,
+        "angleEnd": -60,
+        "outlinePosition": "inside"
+      }
+    },
+    "text": {
+      "id": "t-A105text001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-A105shape01"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "1.995 m",
+    "source": "answer 105(c): \"Yes, positive. The sweep used is |angleEnd − angleStart|, capped at 360°. A clockwise sweep walks the arc the other way. The arc length is taken as an absolute value, and the filled area uses the positive sweep.\" answer 81(b), as O5 cites it: an unfilled arc has no area ({a} as typed) and its perimeter is the arc alone; a filled one is the segment (ab/2)(δ − sin δ) and the arc plus its chord, the arc by Simpson's rule in 1,024 steps."
+  },
+  {
+    "id": "19-0-to-450-unfilled-area-typed",
+    "shape": {
+      "id": "i-A105shape01",
+      "type": "item",
+      "itemType": "ellipse",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 2,
+      "length": 2,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0,
+        "angleStart": 0,
+        "angleEnd": 450,
+        "outlinePosition": "inside"
+      }
+    },
+    "text": {
+      "id": "t-A105text001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-A105shape01"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "{a}",
+    "source": "answer 105(d): \"A sweep past 360° that isn't a whole number of turns (say 0° → 450°): the token goes down the partial path with the sweep capped at 360°. The filled area comes out as πab. The perimeter is the arc by Simpson's rule, plus a chord of 0, so it is very close to Ramanujan's figure but not computed the same way. Unfilled, there is still no area.\""
+  },
+  {
+    "id": "20-0-to-450-unfilled-perimeter-simpson",
+    "shape": {
+      "id": "i-A105shape01",
+      "type": "item",
+      "itemType": "ellipse",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 2000,
+      "length": 0.002,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0,
+        "angleStart": 0,
+        "angleEnd": 450,
+        "outlinePosition": "inside"
+      }
+    },
+    "text": {
+      "id": "t-A105text001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-A105shape01"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "4000 m",
+    "source": "answer 105(d): \"A sweep past 360° that isn't a whole number of turns (say 0° → 450°): the token goes down the partial path with the sweep capped at 360°. The filled area comes out as πab. The perimeter is the arc by Simpson's rule, plus a chord of 0, so it is very close to Ramanujan's figure but not computed the same way. Unfilled, there is still no area.\" answer 81(b), as O5 cites it: an unfilled arc has no area ({a} as typed) and its perimeter is the arc alone; a filled one is the segment (ab/2)(δ − sin δ) and the arc plus its chord, the arc by Simpson's rule in 1,024 steps."
+  },
+  {
+    "id": "21-0-to-450-filled-area",
+    "shape": {
+      "id": "i-A105shape01",
+      "type": "item",
+      "itemType": "ellipse",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 2,
+      "length": 2,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 1,
+        "angleStart": 0,
+        "angleEnd": 450,
+        "outlinePosition": "inside"
+      }
+    },
+    "text": {
+      "id": "t-A105text001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-A105shape01"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "3.14 m²",
+    "source": "answer 105(d): \"A sweep past 360° that isn't a whole number of turns (say 0° → 450°): the token goes down the partial path with the sweep capped at 360°. The filled area comes out as πab. The perimeter is the arc by Simpson's rule, plus a chord of 0, so it is very close to Ramanujan's figure but not computed the same way. Unfilled, there is still no area.\""
+  },
+  {
+    "id": "22-0-to-450-filled-perimeter-chord-0",
+    "shape": {
+      "id": "i-A105shape01",
+      "type": "item",
+      "itemType": "ellipse",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 2000,
+      "length": 0.002,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 1,
+        "angleStart": 0,
+        "angleEnd": 450,
+        "outlinePosition": "inside"
+      }
+    },
+    "text": {
+      "id": "t-A105text001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-A105shape01"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "4000 m",
+    "source": "answer 105(d): \"A sweep past 360° that isn't a whole number of turns (say 0° → 450°): the token goes down the partial path with the sweep capped at 360°. The filled area comes out as πab. The perimeter is the arc by Simpson's rule, plus a chord of 0, so it is very close to Ramanujan's figure but not computed the same way. Unfilled, there is still no area.\" answer 81(b), as O5 cites it: an unfilled arc has no area ({a} as typed) and its perimeter is the arc alone; a filled one is the segment (ab/2)(δ − sin δ) and the arc plus its chord, the arc by Simpson's rule in 1,024 steps."
+  },
+  {
+    "id": "23-0-to-minus-450-unfilled-area-typed",
+    "shape": {
+      "id": "i-A105shape01",
+      "type": "item",
+      "itemType": "ellipse",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 4,
+      "length": 2,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0,
+        "angleStart": 0,
+        "angleEnd": -450,
+        "outlinePosition": "inside"
+      }
+    },
+    "text": {
+      "id": "t-A105text001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-A105shape01"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "{a}",
+    "source": "answer 105(c): \"Yes, positive. The sweep used is |angleEnd − angleStart|, capped at 360°. A clockwise sweep walks the arc the other way. The arc length is taken as an absolute value, and the filled area uses the positive sweep.\" answer 105(d): \"A sweep past 360° that isn't a whole number of turns (say 0° → 450°): the token goes down the partial path with the sweep capped at 360°. The filled area comes out as πab. The perimeter is the arc by Simpson's rule, plus a chord of 0, so it is very close to Ramanujan's figure but not computed the same way. Unfilled, there is still no area.\""
+  },
+  {
+    "id": "24-0-to-minus-450-filled-perimeter",
+    "shape": {
+      "id": "i-A105shape01",
+      "type": "item",
+      "itemType": "ellipse",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 4,
+      "length": 2,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 1,
+        "angleStart": 0,
+        "angleEnd": -450,
+        "outlinePosition": "inside"
+      }
+    },
+    "text": {
+      "id": "t-A105text001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-A105shape01"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "9.688 m",
+    "source": "answer 105(c): \"Yes, positive. The sweep used is |angleEnd − angleStart|, capped at 360°. A clockwise sweep walks the arc the other way. The arc length is taken as an absolute value, and the filled area uses the positive sweep.\" answer 105(d): \"A sweep past 360° that isn't a whole number of turns (say 0° → 450°): the token goes down the partial path with the sweep capped at 360°. The filled area comes out as πab. The perimeter is the arc by Simpson's rule, plus a chord of 0, so it is very close to Ramanujan's figure but not computed the same way. Unfilled, there is still no area.\""
+  },
+  {
+    "id": "25-10-to-370-unfilled-perimeter-ramanujan",
+    "shape": {
+      "id": "i-A105shape01",
+      "type": "item",
+      "itemType": "ellipse",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 2000,
+      "length": 0.002,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0,
+        "angleStart": 10,
+        "angleEnd": 370,
+        "outlinePosition": "inside"
+      }
+    },
+    "text": {
+      "id": "t-A105text001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-A105shape01"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "3998.391 m",
+    "source": "answer 105(d): \"The sweep is a whole number of turns (say 10° → 370°): the token counts it as whole. Area is πab and the perimeter is Ramanujan's.\""
+  },
+  {
+    "id": "26-0-to-720-unfilled-area-whole",
+    "shape": {
+      "id": "i-A105shape01",
+      "type": "item",
+      "itemType": "ellipse",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 2,
+      "length": 1,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0,
+        "angleStart": 0,
+        "angleEnd": 720,
+        "outlinePosition": "inside"
+      }
+    },
+    "text": {
+      "id": "t-A105text001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{a}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-A105shape01"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "1.57 m²",
+    "source": "answer 105(d): \"The sweep is a whole number of turns (say 10° → 370°): the token counts it as whole. Area is πab and the perimeter is Ramanujan's.\""
+  },
+  {
+    "id": "27-0-to-minus-360-unfilled-perimeter-whole",
+    "shape": {
+      "id": "i-A105shape01",
+      "type": "item",
+      "itemType": "ellipse",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "width": 2000,
+      "length": 0.002,
+      "draft": false,
+      "itemAttributes": {
+        "lineWidth": 0.01,
+        "strokeColor": "#000000",
+        "strokeStyle": "solid",
+        "fillColor": "#888888",
+        "fillOpacity": 0,
+        "angleStart": 0,
+        "angleEnd": -360,
+        "outlinePosition": "inside"
+      }
+    },
+    "text": {
+      "id": "t-A105text001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "content": "{p}",
+      "fontSize": 0.1,
+      "angle": 0,
+      "color": "#000000",
+      "draft": false,
+      "reference": "i-A105shape01"
+    },
+    "units": {
+      "units": "m",
+      "legacyText": false
+    },
+    "expected": "3998.391 m",
+    "source": "answer 105(d): \"The sweep is a whole number of turns (say 10° → 370°): the token counts it as whole. Area is πab and the perimeter is Ramanujan's.\""
+  }
+]

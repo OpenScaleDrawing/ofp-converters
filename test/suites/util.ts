@@ -7,6 +7,7 @@ import { canonicalJson } from '../../src/util/jcs.ts'
 import type { Json } from '../../src/util/json.ts'
 import { PointerError, formatPointer, getAt, parsePointer } from '../../src/util/pointer.ts'
 import { cosDeg, cosRad, mod360, roundLength, shortestDecimal, sinDeg, sinRad } from '../../src/util/round.ts'
+import { cutText } from '../../src/util/bounded.ts'
 
 // RFC 8785 section 3.2.2's example, input and output as the RFC prints them.
 const RFC8785_INPUT = String.raw`{
@@ -176,6 +177,31 @@ export default function suite (_s: SuiteContext): Case[] {
           if (!Object.is(got, want)) problems.push(`${what}: ${Object.is(got, -0) ? '-0' : got}, expected ${want}`)
         }
         if (problems.length) fail(problems.join(' | '))
+      }
+    },
+    {
+      // A problem a refusal names is cut after 300 characters, counted as code points, never
+      // between a character and the accents on it, and not at all where what it would leave
+      // out is no longer than the note that says so.
+      id: 'util/bounded/cut-text',
+      run (c) {
+        const x = (n: number): string => 'x'.repeat(n)
+        const cases: [string, string, string][] = [
+          ['300 characters', x(300), x(300)],
+          ['400 characters', x(400), `${x(300)}... (100 more characters)`],
+          ['301 characters, one left out', x(301), x(301)],
+          ['324 characters, 24 left out, as long as the note', x(324), x(324)],
+          ['325 characters, 25 left out', x(325), `${x(300)}... (25 more characters)`],
+          ['an emoji, two code units, as one character', `${x(299)}\u{1F600}${x(100)}`, `${x(299)}\u{1F600}... (100 more characters)`],
+          ['an emoji and two characters after 299', `${x(299)}\u{1F600}yy`, `${x(299)}\u{1F600}yy`],
+          ['30 emoji left out, counted as 30', `${x(300)}${'\u{1F600}'.repeat(30)}`, `${x(300)}... (30 more characters)`],
+          ['an accent kept with its letter', `${x(299)}e\u0301${x(100)}`, `${x(299)}... (102 more characters)`]
+        ]
+        for (const [what, s, want] of cases) {
+          const got = cutText(s)
+          check(got === want, `${what}: ${JSON.stringify(got.slice(-40))}, ${got.length} code units`)
+          c.count(1)
+        }
       }
     }
   ]

@@ -1,0 +1,185 @@
+{
+  "name": "Images: traced background and placed image",
+  "description": "",
+  "versionDescription": "",
+  "width": 12,
+  "height": 9,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "floorplan",
+  "data": {
+    "points": [
+      {
+        "id": "p-eLJ_dFRDhz",
+        "type": "point",
+        "x": -4.92,
+        "y": 3.42,
+        "draft": false
+      },
+      {
+        "id": "p-m_hIiYpz_o",
+        "type": "point",
+        "x": 4.92,
+        "y": 3.42,
+        "draft": false
+      },
+      {
+        "id": "p-Opb_ipzf51",
+        "type": "point",
+        "x": 4.92,
+        "y": -3.42,
+        "draft": false
+      },
+      {
+        "id": "p-PQhvVOh2It",
+        "type": "point",
+        "x": -4.92,
+        "y": -3.42,
+        "draft": false
+      },
+      {
+        "id": "p-LITd4o4XBc",
+        "type": "point",
+        "x": 0.04,
+        "y": 3.42,
+        "draft": false
+      },
+      {
+        "id": "p-x6tH6vlnL8",
+        "type": "point",
+        "x": 0.04,
+        "y": -3.42,
+        "draft": false
+      },
+      {
+        "id": "p-WqmUBVip4l",
+        "type": "point",
+        "x": 0.04,
+        "y": -0.04,
+        "draft": false
+      },
+      {
+        "id": "p-pfaWzvCqL-",
+        "type": "point",
+        "x": 4.92,
+        "y": -0.04,
+        "draft": false
+      }
+    ],
+    "lines": [
+      {
+        "id": "l-0LKUYg_dwO",
+        "type": "line",
+        "start": "p-m_hIiYpz_o",
+        "end": "p-Opb_ipzf51",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.08,
+        "insideWidth": 0.08
+      },
+      {
+        "id": "l-f9Mh6nAopZ",
+        "type": "line",
+        "start": "p-LITd4o4XBc",
+        "end": "p-x6tH6vlnL8",
+        "draft": false,
+        "lineType": "internalWall",
+        "outsideWidth": 0.04,
+        "insideWidth": 0.04
+      },
+      {
+        "id": "l-i2nsBjcgqS",
+        "type": "line",
+        "start": "p-PQhvVOh2It",
+        "end": "p-eLJ_dFRDhz",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.08,
+        "insideWidth": 0.08
+      },
+      {
+        "id": "l-l3TAQhprrf",
+        "type": "line",
+        "start": "p-WqmUBVip4l",
+        "end": "p-pfaWzvCqL-",
+        "draft": false,
+        "lineType": "internalWall",
+        "outsideWidth": 0.04,
+        "insideWidth": 0.04
+      },
+      {
+        "id": "l-pTo-rrL4t0",
+        "type": "line",
+        "start": "p-eLJ_dFRDhz",
+        "end": "p-m_hIiYpz_o",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.08,
+        "insideWidth": 0.08
+      },
+      {
+        "id": "l-sZsQYZa8bB",
+        "type": "line",
+        "start": "p-Opb_ipzf51",
+        "end": "p-PQhvVOh2It",
+        "draft": false,
+        "lineType": "externalWall",
+        "fixedDirection": true,
+        "outsideWidth": 0.08,
+        "insideWidth": 0.08
+      }
+    ],
+    "lineItems": [
+      {
+        "id": "li-PzabAUt0y-",
+        "type": "lineItem",
+        "itemType": "door",
+        "line": "l-f9Mh6nAopZ",
+        "position": 3.36,
+        "anchorPoint": "p-LITd4o4XBc",
+        "width": 0.8,
+        "draft": false,
+        "itemAttributes": {
+          "width": 0.8,
+          "hinge": "left",
+          "opening": "inward",
+          "offset": 0.05
+        }
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.05,
+    "omitUnitsOnMeasurements": false,
+    "rotateMeasurementTextToFit": true,
+    "omitUnitsToFit": false
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

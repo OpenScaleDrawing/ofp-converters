@@ -124,6 +124,44 @@ function absorbed (doc: JsonObject, what: string): boolean {
 export default function suite (s: SuiteContext): Case[] {
   return [
     {
+      // A kitchen cabinet with no unit type draws as drawers, one drawer front, whatever
+      // its doors, so it is listed under unit fronts; so is one with a unit type it does
+      // not know. One of hinged doors with no doors draws a plain box. Other unit types
+      // with neither key are not answered, and are left as they were.
+      id: 'items/cabinet-with-no-unit-type',
+      run (c) {
+        for (const [what, type, attrs, listed] of [
+          ['a cabinet with neither key', 'kitchenCabinet', {}, true],
+          ['a cabinet with no doors and no unit type', 'kitchenCabinet', { doors: 0 }, true],
+          ['a cabinet of an unknown unit type', 'kitchenCabinet', { unitType: 'shelves', doors: 0 }, true],
+          ['a cabinet of hinged doors with none', 'kitchenCabinet', { unitType: 'hinged door', doors: 0 }, false],
+          ['a cabinet of hinged doors with one', 'kitchenCabinet', { unitType: 'hinged door', doors: 1 }, true],
+          ['a cupboard with neither key', 'cupboard', {}, false]
+        ] as [string, string, JsonObject, boolean][]) {
+          const r = exporting(drawing([{ ...item('i-NuUnit0001', type, 0, 0, 0.6, 0.6), itemAttributes: attrs }]), what)
+          check(show(kept(r, 'door or drawer fronts')) === show(listed ? ['i-NuUnit0001'] : []), `${what}: unit fronts ${show(kept(r, 'door or drawer fronts'))}`)
+          c.count(1)
+        }
+      }
+    },
+    {
+      // A kitchen unit too narrow for a worktop, stored just as the import would write it:
+      // it converts, and comes back with nothing said, alone or beside a unit that has one.
+      // The widths are about the least OFP's precision tells from none.
+      id: 'items/unit-without-worktop',
+      run (c) {
+        for (const width of [0.00001, 0.00004, 0.0001]) {
+          const thin = { ...cabinet('i-ThinUnit01', 0), width }
+          for (const items of [[thin], [thin, cabinet('i-WideUnit01', 3)]]) {
+            const r = roundTrips(drawing(items), `a unit ${width} m wide, of ${items.length}`)
+            const tops = list(r, 'worktops').length
+            check(tops === items.length - (width < 0.0001 ? 1 : 0), `${width} m wide, of ${items.length}: ${tops} worktops`)
+            c.count(1)
+          }
+        }
+      }
+    },
+    {
       // Another tool moving the table: its new place is taken, its residue (its
       // chairs) is not applied, so it comes back as the tool places a table with
       // no chairs, it is listed as changed, and everything else comes back exactly.
@@ -1012,37 +1050,6 @@ export default function suite (s: SuiteContext): Case[] {
         check(show(kept(r, 'drawn differently')) === show(['i-NcFlat0001', 'i-NcFlat0002']), `drawn differently: ${show(r.report.sections[1].lines)}`)
         check(show(kept(r, 'other SimpleDraw-only detail')) === show(['i-NcNoCt0001']), `the catch-all: ${show(r.report.sections[1].lines)}`)
         c.count(1)
-      }
-    },
-    {
-      // What this build does not convert yet is listed, never dropped: SimpleDraw's
-      // own electrical symbol. An item hosted on a wall is placed on it; an item of a
-      // type SimpleDraw has none for is a labelled outline; a worktop that is no run
-      // of units (one over a single bed) is lost, with its line.
-      id: 'items/not-converted-yet',
-      run (c) {
-        const back = importing(ofpFile({
-          walls: [{ id: 'l-NyWall0001', start: [-8, -8], end: [-4, -8], leftWidth: 0.1, rightWidth: 0.1 }],
-          items: [
-            { id: 'i-NyRadi0001', type: 'kitchenCabinet', width: 0.6, depth: 0.6, host: { wall: 'l-NyWall0001', position: 1, face: 'left' } },
-            { id: 'i-NyTv000001', type: 'tv', position: [0, 3], width: 1, depth: 0.1 },
-            { id: 'i-NyBed00001', type: 'bed', position: [0, 6], width: 1.4, depth: 2 },
-            // SimpleDraw's own, but no furniture type: an empty catalogue id, and an
-            // electrical symbol, which another part of the converter takes.
-            { id: 'i-NyEmpt0001', type: 'other', vendor: 'simpledraw', catalogId: '', position: [3, 0], width: 1, depth: 1 },
-            { id: 'i-NyElec0001', type: 'other', vendor: 'simpledraw', catalogId: 'electricalSocket', position: [3, 3], width: 0.1, depth: 0.1 }
-          ],
-          worktops: [{ id: 'worktop-1', polygon: { outer: rectangle(-0.7, 5, 0.7, 7) } }]
-        }), 'what is not converted yet')
-        // A type SimpleDraw has none for (a tv, or `other` with no catalogue id) is
-        // drawn as a labelled outline; SimpleDraw's own electrical symbol is not yet.
-        check(show(back.notes.notConverted.map(n => [n.list, n.id]).sort()) === show([['items', 'i-NyElec0001']]), `not converted: ${show(back.notes.notConverted)}`)
-        // A worktop over no units is no longer "not converted yet": it is lost, with its line.
-        check(show(unmatched(back)) === show(['worktop-1']), `unmatched worktops: ${show(unmatched(back))}`)
-        // Written in OFP's drawing order (mapping §3): larger area first, the bed
-        // (2.8 m²), the outline (1), the cabinet (0.36), the tv (0.1).
-        check(show(itemsOf(back.simpledraw).map(x => [x.id, x.itemType])) === show([['i-NyBed00001', 'bed'], ['i-NyEmpt0001', 'oblong'], ['i-NyRadi0001', 'kitchenCabinet'], ['i-NyTv000001', 'oblong']]), `items written: ${show(itemsOf(back.simpledraw))}`)
-        c.count(5)
       }
     }
   ]

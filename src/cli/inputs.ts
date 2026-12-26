@@ -6,6 +6,7 @@
 import fs from 'node:fs'
 import { parseArgs } from 'node:util'
 import { printable, printablePath } from '../simpledraw/report/format.ts'
+import { startsAsZip } from './zip.ts'
 
 export const USAGE = 'usage: ofp-convert <input> [--out <path>] [--images <dir>] [--from simpledraw|ofp] [--force] [--help]'
 
@@ -96,22 +97,20 @@ export function fileProblem (e: unknown): string {
   }
 }
 
-export function readInput (file: string): Uint8Array {
+// Runs `read` on an input file, any failure of the file system in our words.
+export function reading<T> (file: string, read: () => T): T {
   try {
     if (fs.statSync(file).isDirectory()) throw Object.assign(new Error(), { code: 'EISDIR' })
-    return fs.readFileSync(file)
+    return read()
   } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === undefined) throw e
     throw new InputRefused(`the input "${printablePath(file)}" ${fileProblem(e)}`)
   }
 }
 
-// A zip archive starts with a local file header, or, when empty, with the end of
-// its central directory.
-const ZIP_SIGNATURES = [[0x50, 0x4b, 0x03, 0x04], [0x50, 0x4b, 0x05, 0x06]]
+export const readInput = (file: string): Uint8Array => reading(file, () => fs.readFileSync(file))
 
-export function isZip (file: string, bytes: Uint8Array): boolean {
-  return /\.zip$/i.test(file) || ZIP_SIGNATURES.some(sig => sig.every((b, i) => bytes[i] === b))
-}
+export const isZip = (file: string): boolean => /\.zip$/i.test(file) || startsAsZip(file)
 
 export function decode (bytes: Uint8Array): string {
   return new TextDecoder('utf-8').decode(bytes)

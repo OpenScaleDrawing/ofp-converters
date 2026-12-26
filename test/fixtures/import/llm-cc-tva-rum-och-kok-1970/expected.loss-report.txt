@@ -1,0 +1,47 @@
+
+Repaired
+  Nothing.
+
+Lost
+  6 room uses
+      r-living
+      r-kok
+      r-sovrum
+      r-hall
+      r-bad
+      r-klk
+  The file's metadata other than its name and description (generator)
+
+Changed to fit SimpleDraw
+  Drawing moved by (-3.3, -6.8) to centre it on SimpleDraw's canvas
+  6 wall corners joined, where two wall ends meet and the file states no connection
+      w-hall-living
+      w-north
+      w-east
+      w-south
+      w-kok-north
+  1 opening whose leaves were clamped
+      win-balcony
+  5 items with no SimpleDraw type, drawn as labelled outlines
+      i-liv-rug1
+      i-liv-rug2
+      i-liv-plant
+      i-kok-chair1
+      i-kok-chair2
+  2 kitchen units with no worktop in the file, given SimpleDraw's worktop
+      i-kok-cab
+      i-kok-sink
+  2 elements drawn in a different order where they overlap
+      w-north
+      a-balkong
+  6 rooms written as texts
+      r-living
+      r-kok
+      r-sovrum
+      r-hall
+      r-bad
+      r-klk
+  1 area written as a shape
+      a-balkong
+  1 area name written as a text
+      a-balkong

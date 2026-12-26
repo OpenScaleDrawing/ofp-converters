@@ -1,0 +1,18 @@
+
+Lost
+  Nothing.
+
+Kept in the file, but other tools won't show
+  2 lines with arrowheads or other line ends
+      l-endStubAtA l-startArrwB
+  2 dashed lines with a different dash length
+      l-dashScaleA l-dashScaleB
+  4 wall and line corners drawn differently
+      l-withAWallA l-withAWallB l-oneSquareA l-oneSquareB
+  26 plain lines with width, which SimpleDraw raises in 3D
+      l-widthDiffA l-widthDiffB l-sideSplitA l-sideSplitB l-colourDifA
+      l-colourDifB l-dashDiffrA l-dashDiffrB l-dashScaleA l-dashScaleB
+      l-layerDiffA l-layerDiffB l-endStubAtA l-endStubAtB l-startArrwA
+      l-startArrwB l-thirdLineA l-thirdLineB l-thirdLineC l-withAWallA
+      l-sharpBothA l-sharpBothB l-oneSquareA l-oneSquareB l-knotOnPntA
+      l-knotOnPntB

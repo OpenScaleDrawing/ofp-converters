@@ -3,1357 +3,2509 @@
   "dropped": [],
   "values": {
     "p-zHPWPxAfMP": {
-      "/x": {
-        "approx": -3.3,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -6.8,
-        "tol": 0.0001
-      }
+      "/type": "point",
+      "/x": -3.3,
+      "/y": -6.8,
+      "/draft": false
     },
     "p-0Ug8oD9Xsq": {
-      "/x": {
-        "approx": -3.3,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -0.7,
-        "tol": 0.0001
-      }
+      "/type": "point",
+      "/x": -3.3,
+      "/y": -0.7,
+      "/draft": false
     },
     "l-QUWUX0ESwT": {
+      "/type": "line",
       "/start": "p-zHPWPxAfMP",
       "/end": "p-0Ug8oD9Xsq",
+      "/draft": false,
       "/lineType": "internalWall",
-      "/outsideWidth": 0.15
-    },
-    "p-1OglXNpPos": {
-      "/x": {
-        "approx": 3.22,
-        "tol": 0.0001
+      "/outsideWidth": 0.15,
+      "/insideWidth": {
+        "absent": true
       },
-      "/y": {
-        "approx": -0.7,
-        "tol": 0.0001
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      },
+      "/displayLayer": {
+        "absent": true
       }
     },
+    "p-1OglXNpPos": {
+      "/type": "point",
+      "/x": 3.22,
+      "/y": -0.7,
+      "/draft": false
+    },
     "l-1zE1Le00fy": {
+      "/type": "line",
       "/start": "p-0Ug8oD9Xsq",
       "/end": "p-1OglXNpPos",
+      "/draft": false,
       "/lineType": "externalWall",
       "/outsideWidth": 0.1,
       "/insideWidth": 0.1,
-      "/fixedDirection": true
+      "/fixedDirection": true,
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      },
+      "/displayLayer": {
+        "absent": true
+      }
     },
     "p-griDmDcXA-": {
-      "/x": {
-        "approx": -0.58,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -0.7,
-        "tol": 0.0001
-      }
+      "/type": "point",
+      "/x": -0.58,
+      "/y": -0.7,
+      "/draft": false
     },
     "p-XKtgtmx4wJ": {
-      "/x": {
-        "approx": -0.58,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": 5.58,
-        "tol": 0.0001
-      }
+      "/type": "point",
+      "/x": -0.58,
+      "/y": 5.58,
+      "/draft": false
     },
     "l-oL9TH2-Od0": {
+      "/type": "line",
       "/start": "p-griDmDcXA-",
       "/end": "p-XKtgtmx4wJ",
+      "/draft": false,
       "/lineType": "internalWall",
-      "/outsideWidth": 0.15
+      "/outsideWidth": 0.15,
+      "/insideWidth": {
+        "absent": true
+      },
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      },
+      "/displayLayer": {
+        "absent": true
+      }
     },
     "p-iI4bmEXC4w": {
-      "/x": {
-        "approx": 3.22,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": 5.58,
-        "tol": 0.0001
-      }
+      "/type": "point",
+      "/x": 3.22,
+      "/y": 5.58,
+      "/draft": false
     },
     "l-N4fJj8MSl8": {
+      "/type": "line",
       "/start": "p-XKtgtmx4wJ",
       "/end": "p-iI4bmEXC4w",
+      "/draft": false,
       "/lineType": "internalWall",
-      "/outsideWidth": 0.15
+      "/outsideWidth": 0.15,
+      "/insideWidth": {
+        "absent": true
+      },
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      },
+      "/displayLayer": {
+        "absent": true
+      }
     },
     "p-0965fx0GVS": {
-      "/x": {
-        "approx": 3.22,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -6.8,
-        "tol": 0.0001
-      }
+      "/type": "point",
+      "/x": 3.22,
+      "/y": -6.8,
+      "/draft": false
     },
     "l-bmnMvxR2Wk": {
+      "/type": "line",
       "/start": "p-iI4bmEXC4w",
       "/end": "p-0965fx0GVS",
+      "/draft": false,
       "/lineType": "internalWall",
-      "/outsideWidth": 0.15
+      "/outsideWidth": 0.15,
+      "/insideWidth": {
+        "absent": true
+      },
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      },
+      "/displayLayer": {
+        "absent": true
+      }
     },
     "l-aZEIRiADvs": {
+      "/type": "line",
       "/start": "p-0965fx0GVS",
       "/end": "p-zHPWPxAfMP",
+      "/draft": false,
       "/lineType": "internalWall",
-      "/outsideWidth": 0.15
+      "/outsideWidth": 0.15,
+      "/insideWidth": {
+        "absent": true
+      },
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      },
+      "/displayLayer": {
+        "absent": true
+      }
     },
     "p-EBrHk65OyE": {
-      "/x": {
-        "approx": 1.04,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -0.7,
-        "tol": 0.0001
-      }
+      "/type": "point",
+      "/x": 1.04,
+      "/y": -0.7,
+      "/draft": false
     },
     "p-do_OZaY8E0": {
-      "/x": {
-        "approx": 1.04,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -3.9,
-        "tol": 0.0001
-      }
+      "/type": "point",
+      "/x": 1.04,
+      "/y": -3.9,
+      "/draft": false
     },
     "l-ZJuqKRa8kL": {
+      "/type": "line",
       "/start": "p-EBrHk65OyE",
       "/end": "p-do_OZaY8E0",
+      "/draft": false,
       "/lineType": "internalWall",
       "/outsideWidth": 0.06,
-      "/insideWidth": 0.06
+      "/insideWidth": 0.06,
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      },
+      "/displayLayer": {
+        "absent": true
+      }
     },
     "p-JmOYjc8oUL": {
-      "/x": {
-        "approx": 1.04,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -2.5,
-        "tol": 0.0001
-      }
+      "/type": "point",
+      "/x": 1.04,
+      "/y": -2.5,
+      "/draft": false
     },
     "p-25AaG6YmkO": {
-      "/x": {
-        "approx": 3.22,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -2.5,
-        "tol": 0.0001
-      }
+      "/type": "point",
+      "/x": 3.22,
+      "/y": -2.5,
+      "/draft": false
     },
     "l-F89nGElhX7": {
+      "/type": "line",
       "/start": "p-JmOYjc8oUL",
       "/end": "p-25AaG6YmkO",
+      "/draft": false,
       "/lineType": "internalWall",
       "/outsideWidth": 0.06,
-      "/insideWidth": 0.06
+      "/insideWidth": 0.06,
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      },
+      "/displayLayer": {
+        "absent": true
+      }
     },
     "p-EveYO_DeRH": {
-      "/x": {
-        "approx": -0.45,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -3.9,
-        "tol": 0.0001
-      }
+      "/type": "point",
+      "/x": -0.45,
+      "/y": -3.9,
+      "/draft": false
     },
     "p-sFODv2DMk6": {
-      "/x": {
-        "approx": 3.22,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -3.9,
-        "tol": 0.0001
-      }
+      "/type": "point",
+      "/x": 3.22,
+      "/y": -3.9,
+      "/draft": false
     },
     "l-GCegkZhoO5": {
+      "/type": "line",
       "/start": "p-EveYO_DeRH",
       "/end": "p-sFODv2DMk6",
+      "/draft": false,
       "/lineType": "internalWall",
       "/outsideWidth": 0.06,
-      "/insideWidth": 0.06
+      "/insideWidth": 0.06,
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      },
+      "/displayLayer": {
+        "absent": true
+      }
     },
     "p-AcpfgB5Z8V": {
-      "/x": {
-        "approx": -0.45,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -6.8,
-        "tol": 0.0001
-      }
+      "/type": "point",
+      "/x": -0.45,
+      "/y": -6.8,
+      "/draft": false
     },
     "p-o4WwLnecx1": {
-      "/x": {
-        "approx": -0.45,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -2.5,
-        "tol": 0.0001
-      }
+      "/type": "point",
+      "/x": -0.45,
+      "/y": -2.5,
+      "/draft": false
     },
     "l-jRLgHNWkFb": {
+      "/type": "line",
       "/start": "p-AcpfgB5Z8V",
       "/end": "p-o4WwLnecx1",
+      "/draft": false,
       "/lineType": "internalWall",
       "/outsideWidth": 0.06,
-      "/insideWidth": 0.06
-    },
-    "p-vHtxMQX7UJ": {
-      "/x": {
-        "approx": -3.3,
-        "tol": 0.0001
+      "/insideWidth": 0.06,
+      "/color": {
+        "absent": true
       },
-      "/y": {
-        "approx": -2.5,
-        "tol": 0.0001
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      },
+      "/displayLayer": {
+        "absent": true
       }
     },
+    "p-vHtxMQX7UJ": {
+      "/type": "point",
+      "/x": -3.3,
+      "/y": -2.5,
+      "/draft": false
+    },
     "l-2jsdh3F_9Z": {
+      "/type": "line",
       "/start": "p-o4WwLnecx1",
       "/end": "p-vHtxMQX7UJ",
+      "/draft": false,
       "/lineType": "internalWall",
       "/outsideWidth": 0.06,
-      "/insideWidth": 0.06
+      "/insideWidth": 0.06,
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      },
+      "/displayLayer": {
+        "absent": true
+      }
     },
     "li-s3xy3QVFNL": {
+      "/type": "lineItem",
       "/itemType": "door",
       "/line": "l-QUWUX0ESwT",
-      "/anchorPoint": "p-zHPWPxAfMP",
       "/position": 5.03,
+      "/anchorPoint": "p-zHPWPxAfMP",
       "/width": 0.8,
+      "/draft": false,
       "/itemAttributes/width": 0.8,
       "/itemAttributes/hinge": "left",
       "/itemAttributes/opening": "inward",
       "/itemAttributes/offset": {
         "approx": 0.12,
-        "tol": 0.0001
+        "tol": 5e-05
+      },
+      "/name": {
+        "absent": true
+      },
+      "/itemAttributes/doorKind": {
+        "absent": true
+      },
+      "/itemAttributes/leaves": {
+        "absent": true
+      },
+      "/itemAttributes/percentOpen": {
+        "absent": true
+      },
+      "/itemAttributes/glazed": {
+        "absent": true
+      },
+      "/itemAttributes/arrows": {
+        "absent": true
+      },
+      "/itemAttributes/height": {
+        "absent": true
+      },
+      "/itemAttributes/base": {
+        "absent": true
+      },
+      "/itemAttributes/colors3d": {
+        "absent": true
+      },
+      "/itemAttributes/segments": {
+        "absent": true
       }
     },
     "li-jxi1cCjseJ": {
+      "/type": "lineItem",
       "/itemType": "door",
       "/line": "l-1zE1Le00fy",
-      "/anchorPoint": "p-0Ug8oD9Xsq",
       "/position": 3.4,
+      "/anchorPoint": "p-0Ug8oD9Xsq",
       "/width": 0.8,
+      "/draft": false,
       "/itemAttributes/width": 0.8,
       "/itemAttributes/hinge": "right",
       "/itemAttributes/opening": "outward",
-      "/itemAttributes/offset": {
-        "approx": 0,
-        "tol": 0.0001
+      "/itemAttributes/offset": 0,
+      "/name": {
+        "absent": true
+      },
+      "/itemAttributes/doorKind": {
+        "absent": true
+      },
+      "/itemAttributes/leaves": {
+        "absent": true
+      },
+      "/itemAttributes/percentOpen": {
+        "absent": true
+      },
+      "/itemAttributes/glazed": {
+        "absent": true
+      },
+      "/itemAttributes/arrows": {
+        "absent": true
+      },
+      "/itemAttributes/height": {
+        "absent": true
+      },
+      "/itemAttributes/base": {
+        "absent": true
+      },
+      "/itemAttributes/colors3d": {
+        "absent": true
+      },
+      "/itemAttributes/segments": {
+        "absent": true
       }
     },
     "li-OZuuFuCavW": {
+      "/type": "lineItem",
       "/itemType": "door",
       "/line": "l-ZJuqKRa8kL",
-      "/anchorPoint": "p-EBrHk65OyE",
       "/position": 1.04,
+      "/anchorPoint": "p-EBrHk65OyE",
       "/width": 0.75,
+      "/draft": false,
       "/itemAttributes/width": 0.75,
       "/itemAttributes/hinge": "right",
       "/itemAttributes/opening": "inward",
       "/itemAttributes/offset": {
         "approx": 0.09,
-        "tol": 0.0001
+        "tol": 5e-05
+      },
+      "/name": {
+        "absent": true
+      },
+      "/itemAttributes/doorKind": {
+        "absent": true
+      },
+      "/itemAttributes/leaves": {
+        "absent": true
+      },
+      "/itemAttributes/percentOpen": {
+        "absent": true
+      },
+      "/itemAttributes/glazed": {
+        "absent": true
+      },
+      "/itemAttributes/arrows": {
+        "absent": true
+      },
+      "/itemAttributes/height": {
+        "absent": true
+      },
+      "/itemAttributes/base": {
+        "absent": true
+      },
+      "/itemAttributes/colors3d": {
+        "absent": true
+      },
+      "/itemAttributes/segments": {
+        "absent": true
       }
     },
     "li-A2ZSRufY7P": {
+      "/type": "lineItem",
       "/itemType": "door",
       "/line": "l-ZJuqKRa8kL",
-      "/anchorPoint": "p-EBrHk65OyE",
       "/position": 2.68,
+      "/anchorPoint": "p-EBrHk65OyE",
       "/width": 0.7,
+      "/draft": false,
       "/itemAttributes/width": 0.7,
       "/itemAttributes/hinge": "right",
       "/itemAttributes/opening": "inward",
       "/itemAttributes/offset": {
         "approx": 0.09,
-        "tol": 0.0001
+        "tol": 5e-05
+      },
+      "/name": {
+        "absent": true
+      },
+      "/itemAttributes/doorKind": {
+        "absent": true
+      },
+      "/itemAttributes/leaves": {
+        "absent": true
+      },
+      "/itemAttributes/percentOpen": {
+        "absent": true
+      },
+      "/itemAttributes/glazed": {
+        "absent": true
+      },
+      "/itemAttributes/arrows": {
+        "absent": true
+      },
+      "/itemAttributes/height": {
+        "absent": true
+      },
+      "/itemAttributes/base": {
+        "absent": true
+      },
+      "/itemAttributes/colors3d": {
+        "absent": true
+      },
+      "/itemAttributes/segments": {
+        "absent": true
       }
     },
     "li-BFxAP2QWT0": {
+      "/type": "lineItem",
       "/itemType": "door",
       "/line": "l-GCegkZhoO5",
-      "/anchorPoint": "p-EveYO_DeRH",
       "/position": 1.04,
+      "/anchorPoint": "p-EveYO_DeRH",
       "/width": 0.7,
+      "/draft": false,
       "/itemAttributes/width": 0.7,
       "/itemAttributes/hinge": "right",
       "/itemAttributes/opening": "inward",
       "/itemAttributes/offset": {
         "approx": 0.09,
-        "tol": 0.0001
+        "tol": 5e-05
+      },
+      "/name": {
+        "absent": true
+      },
+      "/itemAttributes/doorKind": {
+        "absent": true
+      },
+      "/itemAttributes/leaves": {
+        "absent": true
+      },
+      "/itemAttributes/percentOpen": {
+        "absent": true
+      },
+      "/itemAttributes/glazed": {
+        "absent": true
+      },
+      "/itemAttributes/arrows": {
+        "absent": true
+      },
+      "/itemAttributes/height": {
+        "absent": true
+      },
+      "/itemAttributes/base": {
+        "absent": true
+      },
+      "/itemAttributes/colors3d": {
+        "absent": true
+      },
+      "/itemAttributes/segments": {
+        "absent": true
       }
     },
     "li-1ish4fVMPv": {
+      "/type": "lineItem",
       "/itemType": "door",
       "/line": "l-2jsdh3F_9Z",
-      "/anchorPoint": "p-vHtxMQX7UJ",
       "/position": 1.36,
+      "/anchorPoint": "p-vHtxMQX7UJ",
       "/width": 0.7,
+      "/draft": false,
       "/itemAttributes/width": 0.7,
       "/itemAttributes/hinge": "left",
       "/itemAttributes/opening": "outward",
       "/itemAttributes/offset": {
         "approx": 0.09,
-        "tol": 0.0001
+        "tol": 5e-05
+      },
+      "/name": {
+        "absent": true
+      },
+      "/itemAttributes/doorKind": {
+        "absent": true
+      },
+      "/itemAttributes/leaves": {
+        "absent": true
+      },
+      "/itemAttributes/percentOpen": {
+        "absent": true
+      },
+      "/itemAttributes/glazed": {
+        "absent": true
+      },
+      "/itemAttributes/arrows": {
+        "absent": true
+      },
+      "/itemAttributes/height": {
+        "absent": true
+      },
+      "/itemAttributes/base": {
+        "absent": true
+      },
+      "/itemAttributes/colors3d": {
+        "absent": true
+      },
+      "/itemAttributes/segments": {
+        "absent": true
       }
     },
     "li-I8LPppEWRY": {
+      "/type": "lineItem",
       "/itemType": "door",
       "/line": "l-N4fJj8MSl8",
-      "/anchorPoint": "p-XKtgtmx4wJ",
       "/position": 1.87,
+      "/anchorPoint": "p-XKtgtmx4wJ",
       "/width": 2.6,
+      "/draft": false,
       "/itemAttributes/width": 2.6,
       "/itemAttributes/hinge": "right",
       "/itemAttributes/opening": "outward",
-      "/itemAttributes/offset": {
-        "approx": 0,
-        "tol": 0.0001
-      },
+      "/itemAttributes/offset": 0,
       "/itemAttributes/doorKind": "slidingInOpening",
       "/itemAttributes/leaves": 2,
       "/itemAttributes/percentOpen": 100,
       "/itemAttributes/glazed": true,
-      "/itemAttributes/height": 2.1
+      "/itemAttributes/height": 2.1,
+      "/name": {
+        "absent": true
+      },
+      "/itemAttributes/arrows": {
+        "absent": true
+      },
+      "/itemAttributes/base": {
+        "absent": true
+      },
+      "/itemAttributes/colors3d": {
+        "absent": true
+      },
+      "/itemAttributes/segments": {
+        "absent": true
+      }
     },
     "li-IEGs9Cw2_U": {
+      "/type": "lineItem",
       "/itemType": "window",
       "/line": "l-aZEIRiADvs",
-      "/anchorPoint": "p-0965fx0GVS",
       "/position": 4.82,
+      "/anchorPoint": "p-0965fx0GVS",
       "/width": 1.6,
+      "/draft": false,
       "/itemAttributes/width": 1.6,
       "/itemAttributes/offset": {
         "approx": 0.15,
-        "tol": 0.0001
+        "tol": 5e-05
       },
       "/itemAttributes/segments": 1,
-      "/itemAttributes/base": 0.9
+      "/itemAttributes/base": 0.9,
+      "/name": {
+        "absent": true
+      },
+      "/itemAttributes/height": {
+        "absent": true
+      },
+      "/itemAttributes/colors3d": {
+        "absent": true
+      },
+      "/itemAttributes/hinge": {
+        "absent": true
+      },
+      "/itemAttributes/opening": {
+        "absent": true
+      },
+      "/itemAttributes/doorKind": {
+        "absent": true
+      },
+      "/itemAttributes/leaves": {
+        "absent": true
+      }
     },
     "li-xXeRxDlSLh": {
+      "/type": "lineItem",
       "/itemType": "window",
       "/line": "l-aZEIRiADvs",
-      "/anchorPoint": "p-0965fx0GVS",
       "/position": 1.94,
+      "/anchorPoint": "p-0965fx0GVS",
       "/width": 1.7,
+      "/draft": false,
       "/itemAttributes/width": 1.7,
       "/itemAttributes/offset": {
         "approx": 0.15,
-        "tol": 0.0001
+        "tol": 5e-05
       },
       "/itemAttributes/segments": 1,
-      "/itemAttributes/base": 0.9
+      "/itemAttributes/base": 0.9,
+      "/name": {
+        "absent": true
+      },
+      "/itemAttributes/height": {
+        "absent": true
+      },
+      "/itemAttributes/colors3d": {
+        "absent": true
+      },
+      "/itemAttributes/hinge": {
+        "absent": true
+      },
+      "/itemAttributes/opening": {
+        "absent": true
+      },
+      "/itemAttributes/doorKind": {
+        "absent": true
+      },
+      "/itemAttributes/leaves": {
+        "absent": true
+      }
     },
     "t-i2QJGvD87y": {
+      "/type": "text",
+      "/x": 1.3,
+      "/y": 2.2,
       "/content": "Vardagsrum",
-      "/x": {
-        "approx": 1.3,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": 2.2,
-        "tol": 0.0001
-      },
       "/fontSize": {
-        "approx": 0.115814208984375,
-        "tol": 1e-9
+        "approx": 0.115814209,
+        "tol": 1e-09
       },
-      "/color": "#000000"
+      "/angle": 0,
+      "/color": "#000000",
+      "/draft": false,
+      "/reference": {
+        "absent": true
+      },
+      "/attachment": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      }
     },
     "t-XRH8JD_V6p": {
+      "/type": "text",
+      "/x": -1.7,
+      "/y": -4.8,
       "/content": "Kök",
-      "/x": {
-        "approx": -1.7,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -4.8,
-        "tol": 0.0001
-      },
       "/fontSize": {
-        "approx": 0.12400309244791669,
-        "tol": 1e-9
+        "approx": 0.1240030924,
+        "tol": 1e-09
       },
-      "/color": "#000000"
+      "/angle": 0,
+      "/color": "#000000",
+      "/draft": false,
+      "/reference": {
+        "absent": true
+      },
+      "/attachment": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      }
     },
     "t-02QBwGYlUa": {
+      "/type": "text",
+      "/x": 1.3,
+      "/y": -5.4,
       "/content": "Sovrum",
-      "/x": {
-        "approx": 1.3,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -5.4,
-        "tol": 0.0001
-      },
       "/fontSize": {
-        "approx": 0.11815388997395834,
-        "tol": 1e-9
+        "approx": 0.11815389,
+        "tol": 1e-09
       },
-      "/color": "#000000"
+      "/angle": 0,
+      "/color": "#000000",
+      "/draft": false,
+      "/reference": {
+        "absent": true
+      },
+      "/attachment": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      }
     },
     "t-FCGl4oNa-S": {
+      "/type": "text",
+      "/x": -1.8,
+      "/y": -1.6,
       "/content": "Hall",
-      "/x": {
-        "approx": -1.8,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -1.6,
-        "tol": 0.0001
-      },
       "/fontSize": {
-        "approx": 0.1210784912109375,
-        "tol": 1e-9
+        "approx": 0.1210784912,
+        "tol": 1e-09
       },
-      "/color": "#000000"
+      "/angle": 0,
+      "/color": "#000000",
+      "/draft": false,
+      "/reference": {
+        "absent": true
+      },
+      "/attachment": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      }
     },
     "t-khtrV4uNNN": {
+      "/type": "text",
+      "/x": 2,
+      "/y": -1.6,
       "/content": "Bad",
-      "/x": {
-        "approx": 2,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -1.6,
-        "tol": 0.0001
-      },
       "/fontSize": {
-        "approx": 0.12400309244791669,
-        "tol": 1e-9
+        "approx": 0.1240030924,
+        "tol": 1e-09
       },
-      "/color": "#000000"
+      "/angle": 0,
+      "/color": "#000000",
+      "/draft": false,
+      "/reference": {
+        "absent": true
+      },
+      "/attachment": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      }
     },
     "t-UtNuChuWrV": {
+      "/type": "text",
+      "/x": 2.1,
+      "/y": -3.2,
       "/content": "KLK",
-      "/x": {
-        "approx": 2.1,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -3.2,
-        "tol": 0.0001
-      },
       "/fontSize": {
-        "approx": 0.12400309244791669,
-        "tol": 1e-9
+        "approx": 0.1240030924,
+        "tol": 1e-09
       },
-      "/color": "#000000"
+      "/angle": 0,
+      "/color": "#000000",
+      "/draft": false,
+      "/reference": {
+        "absent": true
+      },
+      "/attachment": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      }
     },
     "i-mvExwCVbVs": {
+      "/type": "item",
       "/itemType": "oblong",
       "/x": {
         "approx": 1.305,
-        "tol": 0.0001
+        "tol": 5e-05
       },
       "/y": {
         "approx": 6.315,
-        "tol": 0.0001
+        "tol": 5e-05
       },
-      "/angle": {
-        "approx": 0,
-        "tol": 0.000001
-      },
+      "/angle": 0,
+      "/draft": false,
       "/width": {
         "approx": 3.07,
-        "tol": 0.0001
+        "tol": 5e-05
       },
       "/length": {
-        "approx": 1.2300000000000004,
-        "tol": 0.0001
+        "approx": 1.23,
+        "tol": 5e-05
       },
+      "/itemAttributes/cornerRadius": 0,
       "/itemAttributes/lineWidth": 0.01,
       "/itemAttributes/strokeColor": "#000000",
-      "/itemAttributes/strokeStyle": {
+      "/itemAttributes/strokeStyle": "solid",
+      "/itemAttributes/fillColor": "#888888",
+      "/itemAttributes/fillOpacity": 0,
+      "/name": {
         "absent": true
       },
-      "/itemAttributes/fillColor": {
+      "/measurements": {
         "absent": true
       },
-      "/itemAttributes/fillOpacity": 0
+      "/itemAttributes/dashScale": {
+        "absent": true
+      },
+      "/itemAttributes/colors3d": {
+        "absent": true
+      },
+      "/itemAttributes/height": {
+        "absent": true
+      },
+      "/itemAttributes/base": {
+        "absent": true
+      }
+    },
+    "t-yGMWJWgGHG": {
+      "/type": "text",
+      "/x": {
+        "approx": 1.305,
+        "tol": 5e-05
+      },
+      "/y": {
+        "approx": 6.315,
+        "tol": 5e-05
+      },
+      "/content": "Balkong",
+      "/fontSize": {
+        "approx": 0.1173182896,
+        "tol": 1e-09
+      },
+      "/angle": 0,
+      "/color": "#000000",
+      "/draft": false,
+      "/reference": {
+        "absent": true
+      },
+      "/attachment": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      }
     },
     "i-liv-sofa-n": {
+      "/type": "item",
       "/itemType": "sofa",
-      "/x": {
-        "approx": 2.05,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": 4.39,
-        "tol": 0.0001
-      },
-      "/angle": {
-        "approx": 0,
-        "tol": 1e-9
-      },
+      "/x": 2.05,
+      "/y": 4.39,
+      "/angle": 0,
+      "/draft": false,
       "/width": 2.35,
-      "/length": 0.8
+      "/length": 0.8,
+      "/itemAttributes": {},
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      }
     },
     "i-liv-sofa-e": {
+      "/type": "item",
       "/itemType": "sofa",
-      "/x": {
-        "approx": 2.8,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": 3.2,
-        "tol": 0.0001
-      },
+      "/x": 2.8,
+      "/y": 3.2,
       "/angle": {
-        "approx": -1.5707963267948966,
-        "tol": 1e-9
+        "approx": -1.5707963268,
+        "tol": 1e-06
       },
+      "/draft": false,
       "/width": 1.5,
-      "/length": 0.8
+      "/length": 0.8,
+      "/itemAttributes": {},
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      }
     },
     "i-R0UjhWTe_s": {
+      "/type": "item",
       "/itemType": "sofa",
-      "/x": {
-        "approx": 2.9,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": 1.05,
-        "tol": 0.0001
-      },
+      "/x": 2.9,
+      "/y": 1.05,
       "/angle": {
-        "approx": -1.5707963267948966,
-        "tol": 1e-9
+        "approx": -1.5707963268,
+        "tol": 1e-06
       },
+      "/draft": false,
       "/width": 2.3,
-      "/length": 0.5
+      "/length": 0.5,
+      "/itemAttributes": {},
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      }
     },
     "i-liv-sofa-s": {
+      "/type": "item",
       "/itemType": "sofa",
-      "/x": {
-        "approx": 1.92,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -0.34,
-        "tol": 0.0001
-      },
+      "/x": 1.92,
+      "/y": -0.34,
       "/angle": {
-        "approx": 3.141592653589793,
-        "tol": 1e-9
+        "approx": 3.1415926536,
+        "tol": 1e-06
       },
+      "/draft": false,
       "/width": 2.5,
-      "/length": 0.5
+      "/length": 0.5,
+      "/itemAttributes": {},
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      }
     },
     "i-liv-coffee": {
+      "/type": "item",
       "/itemType": "coffeeTable",
-      "/x": {
-        "approx": 1.65,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": 3.26,
-        "tol": 0.0001
-      },
-      "/angle": {
-        "approx": 0,
-        "tol": 1e-9
-      },
+      "/x": 1.65,
+      "/y": 3.26,
+      "/angle": 0,
+      "/draft": false,
       "/width": 1.05,
-      "/length": 1.03
+      "/length": 1.03,
+      "/itemAttributes": {},
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      }
     },
     "i-Fyr3pmz8wP": {
+      "/type": "item",
+      "/itemType": "oblong",
+      "/x": 1.32,
+      "/y": 3.2,
+      "/angle": 0,
+      "/draft": false,
+      "/width": 2.15,
+      "/length": 1.5,
       "/itemAttributes/lineWidth": 0.01,
       "/itemAttributes/strokeColor": "#000000",
+      "/itemAttributes/fillOpacity": 0,
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      },
+      "/itemAttributes/dashScale": {
+        "absent": true
+      },
+      "/itemAttributes/colors3d": {
+        "absent": true
+      },
+      "/itemAttributes/height": {
+        "absent": true
+      },
+      "/itemAttributes/base": {
+        "absent": true
+      },
+      "/itemAttributes/cornerRadius": {
+        "absent": true
+      },
       "/itemAttributes/strokeStyle": {
         "absent": true
       },
       "/itemAttributes/fillColor": {
         "absent": true
       },
-      "/itemAttributes/fillOpacity": 0,
-      "/itemType": "oblong",
-      "/x": {
-        "approx": 1.32,
-        "tol": 0.0001
+      "/itemAttributes/angleStart": {
+        "absent": true
       },
-      "/y": {
-        "approx": 3.2,
-        "tol": 0.0001
+      "/itemAttributes/angleEnd": {
+        "absent": true
       },
-      "/angle": {
-        "approx": 0,
-        "tol": 1e-9
-      },
-      "/width": 2.15,
-      "/length": 1.5
+      "/itemAttributes/outlinePosition": {
+        "absent": true
+      }
     },
     "t-MAX0JBmaZe": {
+      "/type": "text",
+      "/x": 1.32,
+      "/y": 3.2,
       "/content": "rug",
-      "/x": {
-        "approx": 1.32,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": 3.2,
-        "tol": 0.0001
-      },
       "/fontSize": 0.1,
+      "/angle": 0,
       "/color": "#000000",
-      "/attachment": {
-        "target": "i-Fyr3pmz8wP",
-        "kind": "centerOffset",
-        "params": {
-          "x": 0,
-          "y": 0
-        },
-        "deps": [
-          "i-Fyr3pmz8wP"
-        ]
+      "/draft": false,
+      "/attachment/target": "i-Fyr3pmz8wP",
+      "/attachment/kind": "centerOffset",
+      "/attachment/params/x": 0,
+      "/attachment/params/y": 0,
+      "/attachment/deps": [
+        "i-Fyr3pmz8wP"
+      ],
+      "/reference": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
       }
     },
     "i-dGJDGdAEU2": {
+      "/type": "item",
+      "/itemType": "oblong",
+      "/x": 1.36,
+      "/y": 1,
+      "/angle": 0,
+      "/draft": false,
+      "/width": 2.25,
+      "/length": 1.4,
       "/itemAttributes/lineWidth": 0.01,
       "/itemAttributes/strokeColor": "#000000",
+      "/itemAttributes/fillOpacity": 0,
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      },
+      "/itemAttributes/dashScale": {
+        "absent": true
+      },
+      "/itemAttributes/colors3d": {
+        "absent": true
+      },
+      "/itemAttributes/height": {
+        "absent": true
+      },
+      "/itemAttributes/base": {
+        "absent": true
+      },
+      "/itemAttributes/cornerRadius": {
+        "absent": true
+      },
       "/itemAttributes/strokeStyle": {
         "absent": true
       },
       "/itemAttributes/fillColor": {
         "absent": true
       },
-      "/itemAttributes/fillOpacity": 0,
-      "/itemType": "oblong",
-      "/x": {
-        "approx": 1.36,
-        "tol": 0.0001
+      "/itemAttributes/angleStart": {
+        "absent": true
       },
-      "/y": {
-        "approx": 1,
-        "tol": 0.0001
+      "/itemAttributes/angleEnd": {
+        "absent": true
       },
-      "/angle": {
-        "approx": 0,
-        "tol": 1e-9
-      },
-      "/width": 2.25,
-      "/length": 1.4
+      "/itemAttributes/outlinePosition": {
+        "absent": true
+      }
     },
     "t-lER4lzTo5w": {
+      "/type": "text",
+      "/x": 1.36,
+      "/y": 1,
       "/content": "rug",
-      "/x": {
-        "approx": 1.36,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": 1,
-        "tol": 0.0001
-      },
       "/fontSize": 0.1,
+      "/angle": 0,
       "/color": "#000000",
-      "/attachment": {
-        "target": "i-dGJDGdAEU2",
-        "kind": "centerOffset",
-        "params": {
-          "x": 0,
-          "y": 0
-        },
-        "deps": [
-          "i-dGJDGdAEU2"
-        ]
+      "/draft": false,
+      "/attachment/target": "i-dGJDGdAEU2",
+      "/attachment/kind": "centerOffset",
+      "/attachment/params/x": 0,
+      "/attachment/params/y": 0,
+      "/attachment/deps": [
+        "i-dGJDGdAEU2"
+      ],
+      "/reference": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
       }
     },
     "i-liv-chair1": {
+      "/type": "item",
       "/itemType": "armchair",
-      "/x": {
-        "approx": 0.63,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": 3.19,
-        "tol": 0.0001
-      },
-      "/angle": {
-        "approx": 0,
-        "tol": 1e-9
-      },
+      "/x": 0.63,
+      "/y": 3.19,
+      "/angle": 0,
+      "/draft": false,
       "/width": 0.7,
-      "/length": 0.7
+      "/length": 0.7,
+      "/itemAttributes": {},
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      }
     },
     "i-liv-chair2": {
+      "/type": "item",
       "/itemType": "armchair",
-      "/x": {
-        "approx": 1.7,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": 2.2,
-        "tol": 0.0001
-      },
-      "/angle": {
-        "approx": 0,
-        "tol": 1e-9
-      },
+      "/x": 1.7,
+      "/y": 2.2,
+      "/angle": 0,
+      "/draft": false,
       "/width": 0.65,
-      "/length": 0.7
+      "/length": 0.7,
+      "/itemAttributes": {},
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      }
     },
     "i-fCYs9eIjhq": {
+      "/type": "item",
+      "/itemType": "ellipse",
+      "/x": 2.94,
+      "/y": 2.35,
+      "/angle": 0,
+      "/draft": false,
+      "/width": 0.4,
+      "/length": 0.4,
       "/itemAttributes/lineWidth": 0.01,
       "/itemAttributes/strokeColor": "#000000",
+      "/itemAttributes/fillOpacity": 0,
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      },
+      "/itemAttributes/dashScale": {
+        "absent": true
+      },
+      "/itemAttributes/colors3d": {
+        "absent": true
+      },
+      "/itemAttributes/height": {
+        "absent": true
+      },
+      "/itemAttributes/base": {
+        "absent": true
+      },
+      "/itemAttributes/cornerRadius": {
+        "absent": true
+      },
       "/itemAttributes/strokeStyle": {
         "absent": true
       },
       "/itemAttributes/fillColor": {
         "absent": true
       },
-      "/itemAttributes/fillOpacity": 0,
-      "/itemAttributes/outlinePosition": {
+      "/itemAttributes/angleStart": {
         "absent": true
       },
-      "/itemType": "ellipse",
-      "/x": {
-        "approx": 2.94,
-        "tol": 0.0001
+      "/itemAttributes/angleEnd": {
+        "absent": true
       },
-      "/y": {
-        "approx": 2.35,
-        "tol": 0.0001
-      },
-      "/angle": {
-        "approx": 0,
-        "tol": 1e-9
-      },
-      "/width": 0.4,
-      "/length": 0.4
+      "/itemAttributes/outlinePosition": {
+        "absent": true
+      }
     },
     "t-Y0ZjRmP_3G": {
+      "/type": "text",
+      "/x": 2.94,
+      "/y": 2.35,
       "/content": "plant",
-      "/x": {
-        "approx": 2.94,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": 2.35,
-        "tol": 0.0001
-      },
       "/fontSize": 0.1,
+      "/angle": 0,
       "/color": "#000000",
-      "/attachment": {
-        "target": "i-fCYs9eIjhq",
-        "kind": "centerOffset",
-        "params": {
-          "x": 0,
-          "y": 0
-        },
-        "deps": [
-          "i-fCYs9eIjhq"
-        ]
+      "/draft": false,
+      "/attachment/target": "i-fCYs9eIjhq",
+      "/attachment/kind": "centerOffset",
+      "/attachment/params/x": 0,
+      "/attachment/params/y": 0,
+      "/attachment/deps": [
+        "i-fCYs9eIjhq"
+      ],
+      "/reference": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
       }
     },
     "i-vaQJ0iWOf6": {
+      "/type": "item",
       "/itemType": "bed",
-      "/x": {
-        "approx": 2.2,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -5.53,
-        "tol": 0.0001
-      },
+      "/x": 2.2,
+      "/y": -5.53,
       "/angle": {
-        "approx": -1.5707963267948966,
-        "tol": 1e-9
+        "approx": -1.5707963268,
+        "tol": 1e-06
       },
+      "/draft": false,
       "/width": 1.84,
-      "/length": 1.96
+      "/length": 1.96,
+      "/itemAttributes": {},
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      }
     },
     "i-hYaB1PVcQl": {
+      "/type": "item",
       "/itemType": "sideTable",
-      "/x": {
-        "approx": 2.92,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -4.27,
-        "tol": 0.0001
-      },
-      "/angle": {
-        "approx": 0,
-        "tol": 1e-9
-      },
+      "/x": 2.92,
+      "/y": -4.27,
+      "/angle": 0,
+      "/draft": false,
       "/width": 0.4,
-      "/length": 0.5
+      "/length": 0.5,
+      "/itemAttributes": {},
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      }
     },
     "i-bed-chair1": {
+      "/type": "item",
       "/itemType": "armchair",
-      "/x": {
-        "approx": -0.03,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -5.1,
-        "tol": 0.0001
-      },
+      "/x": -0.03,
+      "/y": -5.1,
       "/angle": {
-        "approx": -0.3490658503988659,
-        "tol": 1e-9
+        "approx": -0.3490658504,
+        "tol": 1e-06
       },
+      "/draft": false,
       "/width": 0.65,
-      "/length": 0.7
+      "/length": 0.7,
+      "/itemAttributes": {},
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      }
     },
     "i-bed-chair2": {
+      "/type": "item",
       "/itemType": "armchair",
-      "/x": {
-        "approx": -0.03,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -6.4,
-        "tol": 0.0001
-      },
+      "/x": -0.03,
+      "/y": -6.4,
       "/angle": {
-        "approx": -2.792526803190927,
-        "tol": 1e-9
+        "approx": -2.7925268032,
+        "tol": 1e-06
       },
+      "/draft": false,
       "/width": 0.65,
-      "/length": 0.7
+      "/length": 0.7,
+      "/itemAttributes": {},
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      }
     },
     "i-Od9328-_qY": {
+      "/type": "item",
       "/itemType": "sideTable",
-      "/x": {
-        "approx": -0.1,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -5.8,
-        "tol": 0.0001
-      },
-      "/angle": {
-        "approx": 0,
-        "tol": 1e-9
-      },
+      "/x": -0.1,
+      "/y": -5.8,
+      "/angle": 0,
+      "/draft": false,
       "/width": 0.4,
-      "/length": 0.5
+      "/length": 0.5,
+      "/itemAttributes": {},
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      }
     },
     "i-J3tx5dGyaJ": {
+      "/type": "item",
       "/itemType": "stovetop",
-      "/x": {
-        "approx": -2.9,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -3.6,
-        "tol": 0.0001
-      },
+      "/x": -2.9,
+      "/y": -3.6,
       "/angle": {
-        "approx": 1.5707963267948966,
-        "tol": 1e-9
+        "approx": 1.5707963268,
+        "tol": 1e-06
       },
+      "/draft": false,
       "/width": 0.65,
       "/length": 0.65,
-      "/itemAttributes/rings": 4
+      "/itemAttributes/rings": 4,
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      },
+      "/itemAttributes/height": {
+        "absent": true
+      },
+      "/itemAttributes/base": 0,
+      "/itemAttributes/colors3d": {
+        "absent": true
+      },
+      "/itemAttributes/hinge": {
+        "absent": true
+      },
+      "/itemAttributes/labelSide": {
+        "absent": true
+      }
     },
     "i-yz7618m3qJ": {
+      "/type": "item",
       "/itemType": "kitchenCabinet",
-      "/x": {
-        "approx": -2.9,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -4.49,
-        "tol": 0.0001
-      },
+      "/x": -2.9,
+      "/y": -4.49,
       "/angle": {
-        "approx": 1.5707963267948966,
-        "tol": 1e-9
+        "approx": 1.5707963268,
+        "tol": 1e-06
       },
+      "/draft": false,
       "/width": 1.1,
       "/length": 0.65,
       "/itemAttributes/unitType": "hinged door",
-      "/itemAttributes/doors": 1
+      "/itemAttributes/doors": 1,
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      },
+      "/itemAttributes/height": {
+        "absent": true
+      },
+      "/itemAttributes/base": {
+        "absent": true
+      },
+      "/itemAttributes/colors3d": {
+        "absent": true
+      },
+      "/itemAttributes/hinge": {
+        "absent": true
+      },
+      "/itemAttributes/labelSide": {
+        "absent": true
+      }
     },
     "i-ce2sj06K-v": {
+      "/type": "item",
       "/itemType": "kitchenSink",
-      "/x": {
-        "approx": -2.9,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -5.74,
-        "tol": 0.0001
-      },
+      "/x": -2.9,
+      "/y": -5.74,
       "/angle": {
-        "approx": 1.5707963267948966,
-        "tol": 1e-9
+        "approx": 1.5707963268,
+        "tol": 1e-06
       },
+      "/draft": false,
       "/width": 1.36,
       "/length": 0.65,
-      "/itemAttributes/doors": 2
+      "/itemAttributes/doors": 2,
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      },
+      "/itemAttributes/height": {
+        "absent": true
+      },
+      "/itemAttributes/base": {
+        "absent": true
+      },
+      "/itemAttributes/colors3d": {
+        "absent": true
+      },
+      "/itemAttributes/hinge": {
+        "absent": true
+      },
+      "/itemAttributes/labelSide": {
+        "absent": true
+      }
     },
     "i-pyS92v6Owf": {
+      "/type": "item",
       "/itemType": "cupboard",
-      "/x": {
-        "approx": -2.9,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -6.6,
-        "tol": 0.0001
-      },
+      "/x": -2.9,
+      "/y": -6.6,
       "/angle": {
-        "approx": 1.5707963267948966,
-        "tol": 1e-9
+        "approx": 1.5707963268,
+        "tol": 1e-06
       },
+      "/draft": false,
       "/width": 0.66,
       "/length": 0.33,
-      "/name": "SK",
       "/itemAttributes/doors": 1,
       "/itemAttributes/doorWidth": 0.9,
-      "/itemAttributes/doorType": "hinged"
+      "/itemAttributes/doorType": "hinged",
+      "/name": "SK",
+      "/measurements": {
+        "absent": true
+      },
+      "/itemAttributes/height": {
+        "absent": true
+      },
+      "/itemAttributes/base": {
+        "absent": true
+      },
+      "/itemAttributes/colors3d": {
+        "absent": true
+      },
+      "/itemAttributes/hinge": {
+        "absent": true
+      },
+      "/itemAttributes/labelSide": {
+        "absent": true
+      }
     },
     "i-9h7KVOnzXo": {
+      "/type": "item",
       "/itemType": "cupboard",
-      "/x": {
-        "approx": -0.9,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -2.83,
-        "tol": 0.0001
-      },
-      "/angle": {
-        "approx": 0,
-        "tol": 1e-9
-      },
+      "/x": -0.9,
+      "/y": -2.83,
+      "/angle": 0,
+      "/draft": false,
       "/width": 0.63,
       "/length": 0.54,
-      "/name": "ST",
       "/itemAttributes/doors": 1,
       "/itemAttributes/doorWidth": 0.9,
-      "/itemAttributes/doorType": "hinged"
+      "/itemAttributes/doorType": "hinged",
+      "/name": "ST",
+      "/measurements": {
+        "absent": true
+      },
+      "/itemAttributes/height": {
+        "absent": true
+      },
+      "/itemAttributes/base": {
+        "absent": true
+      },
+      "/itemAttributes/colors3d": {
+        "absent": true
+      },
+      "/itemAttributes/hinge": {
+        "absent": true
+      },
+      "/itemAttributes/labelSide": {
+        "absent": true
+      }
     },
     "i-dqX4yhCK1_": {
+      "/type": "item",
       "/itemType": "fridgeFreezer",
-      "/x": {
-        "approx": -0.9,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -3.4,
-        "tol": 0.0001
-      },
-      "/angle": {
-        "approx": 0,
-        "tol": 1e-9
-      },
+      "/x": -0.9,
+      "/y": -3.4,
+      "/angle": 0,
+      "/draft": false,
       "/width": 0.63,
       "/length": 0.57,
-      "/name": "KS",
       "/itemAttributes/doors": 1,
       "/itemAttributes/doorWidth": 0.6,
       "/itemAttributes/applianceId": "none",
-      "/itemAttributes/text": "F"
+      "/itemAttributes/text": "F",
+      "/name": "KS",
+      "/measurements": {
+        "absent": true
+      },
+      "/itemAttributes/height": {
+        "absent": true
+      },
+      "/itemAttributes/base": {
+        "absent": true
+      },
+      "/itemAttributes/colors3d": {
+        "absent": true
+      },
+      "/itemAttributes/hinge": {
+        "absent": true
+      },
+      "/itemAttributes/labelSide": {
+        "absent": true
+      }
     },
     "i-lwaJOmm4Ib": {
+      "/type": "item",
       "/itemType": "table",
-      "/x": {
-        "approx": -1.14,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -5.9,
-        "tol": 0.0001
-      },
-      "/angle": {
-        "approx": 0,
-        "tol": 1e-9
-      },
+      "/x": -1.14,
+      "/y": -5.9,
+      "/angle": 0,
+      "/draft": false,
       "/width": 1.1,
       "/length": 0.85,
       "/itemAttributes/chairsPerEnd": 0,
-      "/itemAttributes/chairsPerSide": 0
+      "/itemAttributes/chairsPerSide": 0,
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      },
+      "/itemAttributes/height": {
+        "absent": true
+      },
+      "/itemAttributes/base": {
+        "absent": true
+      },
+      "/itemAttributes/colors3d": {
+        "absent": true
+      },
+      "/itemAttributes/hinge": {
+        "absent": true
+      },
+      "/itemAttributes/labelSide": {
+        "absent": true
+      }
     },
     "i-kok-chair1": {
+      "/type": "item",
+      "/itemType": "oblong",
+      "/x": -1.02,
+      "/y": -5.25,
+      "/angle": 0,
+      "/draft": false,
+      "/width": 0.38,
+      "/length": 0.38,
       "/itemAttributes/lineWidth": 0.01,
       "/itemAttributes/strokeColor": "#000000",
+      "/itemAttributes/fillOpacity": 0,
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      },
+      "/itemAttributes/dashScale": {
+        "absent": true
+      },
+      "/itemAttributes/colors3d": {
+        "absent": true
+      },
+      "/itemAttributes/height": {
+        "absent": true
+      },
+      "/itemAttributes/base": {
+        "absent": true
+      },
+      "/itemAttributes/cornerRadius": {
+        "absent": true
+      },
       "/itemAttributes/strokeStyle": {
         "absent": true
       },
       "/itemAttributes/fillColor": {
         "absent": true
       },
-      "/itemAttributes/fillOpacity": 0,
-      "/itemType": "oblong",
-      "/x": {
-        "approx": -1.02,
-        "tol": 0.0001
+      "/itemAttributes/angleStart": {
+        "absent": true
       },
-      "/y": {
-        "approx": -5.25,
-        "tol": 0.0001
+      "/itemAttributes/angleEnd": {
+        "absent": true
       },
-      "/angle": {
-        "approx": 0,
-        "tol": 1e-9
-      },
-      "/width": 0.38,
-      "/length": 0.38
+      "/itemAttributes/outlinePosition": {
+        "absent": true
+      }
     },
     "t-8vJDtPbfcA": {
+      "/type": "text",
+      "/x": -1.02,
+      "/y": -5.25,
       "/content": "diningChair",
-      "/x": {
-        "approx": -1.02,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -5.25,
-        "tol": 0.0001
-      },
       "/fontSize": 0.1,
+      "/angle": 0,
       "/color": "#000000",
-      "/attachment": {
-        "target": "i-kok-chair1",
-        "kind": "centerOffset",
-        "params": {
-          "x": 0,
-          "y": 0
-        },
-        "deps": [
-          "i-kok-chair1"
-        ]
+      "/draft": false,
+      "/attachment/target": "i-kok-chair1",
+      "/attachment/kind": "centerOffset",
+      "/attachment/params/x": 0,
+      "/attachment/params/y": 0,
+      "/attachment/deps": [
+        "i-kok-chair1"
+      ],
+      "/reference": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
       }
     },
     "i-kok-chair2": {
+      "/type": "item",
+      "/itemType": "oblong",
+      "/x": -1.02,
+      "/y": -6.6,
+      "/angle": 0,
+      "/draft": false,
+      "/width": 0.38,
+      "/length": 0.38,
       "/itemAttributes/lineWidth": 0.01,
       "/itemAttributes/strokeColor": "#000000",
+      "/itemAttributes/fillOpacity": 0,
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      },
+      "/itemAttributes/dashScale": {
+        "absent": true
+      },
+      "/itemAttributes/colors3d": {
+        "absent": true
+      },
+      "/itemAttributes/height": {
+        "absent": true
+      },
+      "/itemAttributes/base": {
+        "absent": true
+      },
+      "/itemAttributes/cornerRadius": {
+        "absent": true
+      },
       "/itemAttributes/strokeStyle": {
         "absent": true
       },
       "/itemAttributes/fillColor": {
         "absent": true
       },
-      "/itemAttributes/fillOpacity": 0,
-      "/itemType": "oblong",
-      "/x": {
-        "approx": -1.02,
-        "tol": 0.0001
+      "/itemAttributes/angleStart": {
+        "absent": true
       },
-      "/y": {
-        "approx": -6.6,
-        "tol": 0.0001
+      "/itemAttributes/angleEnd": {
+        "absent": true
       },
-      "/angle": {
-        "approx": 0,
-        "tol": 1e-9
-      },
-      "/width": 0.38,
-      "/length": 0.38
+      "/itemAttributes/outlinePosition": {
+        "absent": true
+      }
     },
     "t-ul1rBcx3L3": {
+      "/type": "text",
+      "/x": -1.02,
+      "/y": -6.6,
       "/content": "diningChair",
-      "/x": {
-        "approx": -1.02,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -6.6,
-        "tol": 0.0001
-      },
       "/fontSize": 0.1,
+      "/angle": 0,
       "/color": "#000000",
-      "/attachment": {
-        "target": "i-kok-chair2",
-        "kind": "centerOffset",
-        "params": {
-          "x": 0,
-          "y": 0
-        },
-        "deps": [
-          "i-kok-chair2"
-        ]
+      "/draft": false,
+      "/attachment/target": "i-kok-chair2",
+      "/attachment/kind": "centerOffset",
+      "/attachment/params/x": 0,
+      "/attachment/params/y": 0,
+      "/attachment/deps": [
+        "i-kok-chair2"
+      ],
+      "/reference": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
       }
     },
     "i-Mj5IN8s1eU": {
+      "/type": "item",
       "/itemType": "cupboard",
-      "/x": {
-        "approx": -1.97,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -1.05,
-        "tol": 0.0001
-      },
-      "/angle": {
-        "approx": 0,
-        "tol": 1e-9
-      },
+      "/x": -1.97,
+      "/y": -1.05,
+      "/angle": 0,
+      "/draft": false,
       "/width": 0.63,
       "/length": 0.6,
-      "/name": "G",
       "/itemAttributes/doors": 1,
       "/itemAttributes/doorWidth": 0.9,
-      "/itemAttributes/doorType": "hinged"
+      "/itemAttributes/doorType": "hinged",
+      "/name": "G",
+      "/measurements": {
+        "absent": true
+      },
+      "/itemAttributes/height": {
+        "absent": true
+      },
+      "/itemAttributes/base": {
+        "absent": true
+      },
+      "/itemAttributes/colors3d": {
+        "absent": true
+      },
+      "/itemAttributes/hinge": {
+        "absent": true
+      },
+      "/itemAttributes/labelSide": {
+        "absent": true
+      }
     },
     "i-2cMs1OHysT": {
+      "/type": "item",
       "/itemType": "wardrobe",
-      "/x": {
-        "approx": -0.95,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -0.93,
-        "tol": 0.0001
-      },
-      "/angle": {
-        "approx": 0,
-        "tol": 1e-9
-      },
+      "/x": -0.95,
+      "/y": -0.93,
+      "/angle": 0,
+      "/draft": false,
       "/width": 1.3,
       "/length": 0.4,
       "/itemAttributes/doors": 2,
-      "/itemAttributes/doorType": "hinged"
+      "/itemAttributes/doorType": "hinged",
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      },
+      "/itemAttributes/height": {
+        "absent": true
+      },
+      "/itemAttributes/base": {
+        "absent": true
+      },
+      "/itemAttributes/colors3d": {
+        "absent": true
+      },
+      "/itemAttributes/hinge": {
+        "absent": true
+      },
+      "/itemAttributes/labelSide": {
+        "absent": true
+      }
     },
     "i-hall-shelf": {
+      "/type": "item",
       "/itemType": "wardrobe",
-      "/x": {
-        "approx": -2.8,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -0.93,
-        "tol": 0.0001
-      },
-      "/angle": {
-        "approx": 0,
-        "tol": 1e-9
-      },
+      "/x": -2.8,
+      "/y": -0.93,
+      "/angle": 0,
+      "/draft": false,
       "/width": 0.9,
       "/length": 0.35,
       "/itemAttributes/doors": 2,
-      "/itemAttributes/doorType": "hinged"
+      "/itemAttributes/doorType": "hinged",
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      },
+      "/itemAttributes/height": {
+        "absent": true
+      },
+      "/itemAttributes/base": {
+        "absent": true
+      },
+      "/itemAttributes/colors3d": {
+        "absent": true
+      },
+      "/itemAttributes/hinge": {
+        "absent": true
+      },
+      "/itemAttributes/labelSide": {
+        "absent": true
+      }
     },
     "i-r6mKaWWQMT": {
+      "/type": "item",
       "/itemType": "cupboard",
-      "/x": {
-        "approx": -0.19,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -2.9,
-        "tol": 0.0001
-      },
-      "/angle": {
-        "approx": 0,
-        "tol": 1e-9
-      },
+      "/x": -0.19,
+      "/y": -2.9,
+      "/angle": 0,
+      "/draft": false,
       "/width": 0.48,
       "/length": 0.6,
-      "/name": "L",
       "/itemAttributes/doors": 1,
       "/itemAttributes/doorWidth": 0.9,
-      "/itemAttributes/doorType": "hinged"
+      "/itemAttributes/doorType": "hinged",
+      "/name": "L",
+      "/measurements": {
+        "absent": true
+      },
+      "/itemAttributes/height": {
+        "absent": true
+      },
+      "/itemAttributes/base": {
+        "absent": true
+      },
+      "/itemAttributes/colors3d": {
+        "absent": true
+      },
+      "/itemAttributes/hinge": {
+        "absent": true
+      },
+      "/itemAttributes/labelSide": {
+        "absent": true
+      }
     },
     "i-4DdWfC99Wr": {
+      "/type": "item",
       "/itemType": "cupboard",
-      "/x": {
-        "approx": -0.19,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -3.5,
-        "tol": 0.0001
-      },
-      "/angle": {
-        "approx": 0,
-        "tol": 1e-9
-      },
+      "/x": -0.19,
+      "/y": -3.5,
+      "/angle": 0,
+      "/draft": false,
       "/width": 0.48,
       "/length": 0.6,
-      "/name": "L",
       "/itemAttributes/doors": 1,
       "/itemAttributes/doorWidth": 0.9,
-      "/itemAttributes/doorType": "hinged"
+      "/itemAttributes/doorType": "hinged",
+      "/name": "L",
+      "/measurements": {
+        "absent": true
+      },
+      "/itemAttributes/height": {
+        "absent": true
+      },
+      "/itemAttributes/base": {
+        "absent": true
+      },
+      "/itemAttributes/colors3d": {
+        "absent": true
+      },
+      "/itemAttributes/hinge": {
+        "absent": true
+      },
+      "/itemAttributes/labelSide": {
+        "absent": true
+      }
     },
     "i-ne66cyLNKs": {
+      "/type": "item",
       "/itemType": "bath",
-      "/x": {
-        "approx": 2.81,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -1.61,
-        "tol": 0.0001
-      },
+      "/x": 2.81,
+      "/y": -1.61,
       "/angle": {
-        "approx": 1.5707963267948966,
-        "tol": 1e-9
+        "approx": 1.5707963268,
+        "tol": 1e-06
       },
+      "/draft": false,
       "/width": 1.7,
-      "/length": 0.76
+      "/length": 0.76,
+      "/itemAttributes": {},
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      }
     },
     "i-tKFSZTQQo9": {
+      "/type": "item",
       "/itemType": "toilet",
-      "/x": {
-        "approx": 1.46,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -2.1,
-        "tol": 0.0001
-      },
+      "/x": 1.46,
+      "/y": -2.1,
       "/angle": {
-        "approx": 3.141592653589793,
-        "tol": 1e-9
+        "approx": 3.1415926536,
+        "tol": 1e-06
       },
+      "/draft": false,
       "/width": 0.4,
-      "/length": 0.65
+      "/length": 0.65,
+      "/itemAttributes": {},
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      }
     },
     "i-FAnqEZiObl": {
+      "/type": "item",
       "/itemType": "sink",
-      "/x": {
-        "approx": 2.08,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -2.27,
-        "tol": 0.0001
-      },
+      "/x": 2.08,
+      "/y": -2.27,
       "/angle": {
-        "approx": 3.141592653589793,
-        "tol": 1e-9
+        "approx": 3.1415926536,
+        "tol": 1e-06
       },
+      "/draft": false,
       "/width": 0.45,
-      "/length": 0.35
+      "/length": 0.35,
+      "/itemAttributes": {},
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      }
     },
     "i-_OBsKIP2wG": {
+      "/type": "item",
       "/itemType": "sink",
-      "/x": {
-        "approx": 1.46,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -2.76,
-        "tol": 0.0001
-      },
-      "/angle": {
-        "approx": 0,
-        "tol": 1e-9
-      },
+      "/x": 1.46,
+      "/y": -2.76,
+      "/angle": 0,
+      "/draft": false,
       "/width": 0.6,
       "/length": 0.35,
-      "/name": "Utility sink"
+      "/itemAttributes": {},
+      "/name": "Utility sink",
+      "/measurements": {
+        "absent": true
+      }
     },
     "t-2Un0eleHOV": {
+      "/type": "text",
+      "/x": -2,
+      "/y": 5.3,
       "/content": "LÄGENHET 63 M²\n2 ROK",
-      "/x": {
-        "approx": -2,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": 5.3,
-        "tol": 0.0001
-      },
       "/fontSize": {
-        "approx": 0.11481148856026788,
-        "tol": 1e-9
+        "approx": 0.1148114886,
+        "tol": 1e-09
       },
-      "/color": "#000000"
+      "/angle": 0,
+      "/color": "#000000",
+      "/draft": false,
+      "/reference": {
+        "absent": true
+      },
+      "/attachment": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      }
     },
     "t-FYQGF_SvAm": {
+      "/type": "text",
+      "/x": -2.5,
+      "/y": 4.6,
       "/content": "M 1:50",
-      "/x": {
-        "approx": -2.5,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": 4.6,
-        "tol": 0.0001
-      },
       "/fontSize": {
-        "approx": 0.11815388997395834,
-        "tol": 1e-9
+        "approx": 0.11815389,
+        "tol": 1e-09
       },
-      "/color": "#000000"
+      "/angle": 0,
+      "/color": "#000000",
+      "/draft": false,
+      "/reference": {
+        "absent": true
+      },
+      "/attachment": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      }
     },
     "t-vSne2hlSDg": {
+      "/type": "text",
+      "/x": 0.9,
+      "/y": 1.4,
       "/content": "24 M²",
-      "/x": {
-        "approx": 0.9,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": 1.4,
-        "tol": 0.0001
-      },
       "/fontSize": {
-        "approx": 0.11932373046875001,
-        "tol": 1e-9
+        "approx": 0.1193237305,
+        "tol": 1e-09
       },
-      "/color": "#000000"
+      "/angle": 0,
+      "/color": "#000000",
+      "/draft": false,
+      "/reference": {
+        "absent": true
+      },
+      "/attachment": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      }
     },
     "t-xzz6gG9Ecq": {
+      "/type": "text",
+      "/x": -1.7,
+      "/y": -5.3,
       "/content": "12 M²",
-      "/x": {
-        "approx": -1.7,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -5.3,
-        "tol": 0.0001
-      },
       "/fontSize": {
-        "approx": 0.11932373046875001,
-        "tol": 1e-9
+        "approx": 0.1193237305,
+        "tol": 1e-09
       },
-      "/color": "#000000"
+      "/angle": 0,
+      "/color": "#000000",
+      "/draft": false,
+      "/reference": {
+        "absent": true
+      },
+      "/attachment": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      }
     },
     "t-i4YAFwln3B": {
+      "/type": "text",
+      "/x": 1.2,
+      "/y": -6.1,
       "/content": "10 M²",
-      "/x": {
-        "approx": 1.2,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -6.1,
-        "tol": 0.0001
-      },
       "/fontSize": {
-        "approx": 0.11932373046875001,
-        "tol": 1e-9
+        "approx": 0.1193237305,
+        "tol": 1e-09
       },
-      "/color": "#000000"
+      "/angle": 0,
+      "/color": "#000000",
+      "/draft": false,
+      "/reference": {
+        "absent": true
+      },
+      "/attachment": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      }
     },
     "t-KDOZPR4ajf": {
+      "/type": "text",
+      "/x": -1.7,
+      "/y": -2,
       "/content": "9 M²",
-      "/x": {
-        "approx": -1.7,
-        "tol": 0.0001
-      },
-      "/y": {
-        "approx": -2,
-        "tol": 0.0001
-      },
       "/fontSize": {
-        "approx": 0.1210784912109375,
-        "tol": 1e-9
+        "approx": 0.1210784912,
+        "tol": 1e-09
       },
-      "/color": "#000000"
+      "/angle": 0,
+      "/color": "#000000",
+      "/draft": false,
+      "/reference": {
+        "absent": true
+      },
+      "/attachment": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      }
     }
   },
   "move": [
@@ -1364,5 +2516,5 @@
     9,
     16
   ],
-  "report": "\nRepaired\n  Nothing.\n\nLost\n  6 room uses\n      r-living\n      r-kok\n      r-sovrum\n      r-hall\n      r-bad\n      r-klk\n  The file's metadata other than its name and description (generator)\n\nChanged to fit SimpleDraw\n  Drawing moved by (-3.3, -6.8) to centre it on SimpleDraw's canvas\n  6 wall corners joined, where two wall ends meet and the file states no connection\n      w-hall-living\n      w-north\n      w-east\n      w-south\n      w-kok-north\n  1 opening whose leaves were clamped\n      win-balcony\n  5 items with no SimpleDraw type, drawn as labelled outlines\n      i-liv-rug1\n      i-liv-rug2\n      i-liv-plant\n      i-kok-chair1\n      i-kok-chair2\n  2 kitchen units with no worktop in the file, given SimpleDraw's worktop\n      i-kok-cab\n      i-kok-sink\n  2 elements drawn in a different order where they overlap\n      w-north\n      a-balkong\n  6 rooms written as texts\n      r-living\n      r-kok\n      r-sovrum\n      r-hall\n      r-bad\n      r-klk\n  1 area written as a shape\n      a-balkong\n"
+  "report": "\nRepaired\n  Nothing.\n\nLost\n  6 room uses\n      r-living\n      r-kok\n      r-sovrum\n      r-hall\n      r-bad\n      r-klk\n  The file's metadata other than its name and description (generator)\n\nChanged to fit SimpleDraw\n  Drawing moved by (-3.3, -6.8) to centre it on SimpleDraw's canvas\n  6 wall corners joined, where two wall ends meet and the file states no connection\n      w-hall-living\n      w-north\n      w-east\n      w-south\n      w-kok-north\n  1 opening whose leaves were clamped\n      win-balcony\n  5 items with no SimpleDraw type, drawn as labelled outlines\n      i-liv-rug1\n      i-liv-rug2\n      i-liv-plant\n      i-kok-chair1\n      i-kok-chair2\n  2 kitchen units with no worktop in the file, given SimpleDraw's worktop\n      i-kok-cab\n      i-kok-sink\n  2 elements drawn in a different order where they overlap\n      w-north\n      a-balkong\n  6 rooms written as texts\n      r-living\n      r-kok\n      r-sovrum\n      r-hall\n      r-bad\n      r-klk\n  1 area written as a shape\n      a-balkong\n  1 area name written as a text\n      a-balkong\n"
 }

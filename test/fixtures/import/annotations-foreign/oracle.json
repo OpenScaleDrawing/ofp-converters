@@ -1,0 +1,225 @@
+{
+  "repairs": [],
+  "dropped": [],
+  "values": {
+    "i-hk6jn-fisn": {
+      "/type": "item",
+      "/itemType": "compassRose",
+      "/x": -4,
+      "/y": 3,
+      "/angle": {
+        "approx": -0.5235987756,
+        "tol": 1e-06
+      },
+      "/draft": false,
+      "/width": {
+        "approx": 0.5,
+        "tol": 1e-09
+      },
+      "/length": 1,
+      "/itemAttributes": {},
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      }
+    },
+    "i-Y2BwJ49_aF": {
+      "/type": "item",
+      "/itemType": "compassRose",
+      "/x": 0,
+      "/y": 3,
+      "/angle": {
+        "approx": -0.5235987756,
+        "tol": 1e-06
+      },
+      "/draft": false,
+      "/width": {
+        "approx": 0.4,
+        "tol": 1e-09
+      },
+      "/length": 0.8,
+      "/itemAttributes": {},
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      }
+    },
+    "i-07qL62zU5J": {
+      "/type": "item",
+      "/itemType": "scale",
+      "/x": -3,
+      "/y": 0,
+      "/angle": 0,
+      "/draft": false,
+      "/width": 2,
+      "/length": {
+        "approx": 0.1,
+        "tol": 1e-09
+      },
+      "/itemAttributes": {},
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      }
+    },
+    "i-SS_abkRmBF": {
+      "/type": "item",
+      "/itemType": "scale",
+      "/x": 2,
+      "/y": 0,
+      "/angle": 0,
+      "/draft": false,
+      "/width": 3,
+      "/length": {
+        "approx": 0.1,
+        "tol": 1e-09
+      },
+      "/itemAttributes": {},
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      }
+    },
+    "i-NtgdzWWcg7": {
+      "/type": "item",
+      "/itemType": "scale",
+      "/x": -3,
+      "/y": -2,
+      "/angle": 0,
+      "/draft": false,
+      "/width": 2.5,
+      "/length": {
+        "approx": 0.1,
+        "tol": 1e-09
+      },
+      "/itemAttributes": {},
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      }
+    },
+    "i-5ESQFuq2-M": {
+      "/type": "item",
+      "/itemType": "scale",
+      "/x": 2,
+      "/y": -2,
+      "/angle": 0,
+      "/draft": false,
+      "/width": 2,
+      "/length": {
+        "approx": 0.1,
+        "tol": 1e-09
+      },
+      "/itemAttributes": {},
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      }
+    },
+    "i-M_icxCBMdo": {
+      "/type": "item",
+      "/itemType": "scale",
+      "/x": -2,
+      "/y": -4,
+      "/angle": 0,
+      "/draft": false,
+      "/width": 5,
+      "/length": {
+        "approx": 0.25,
+        "tol": 1e-09
+      },
+      "/itemAttributes": {},
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      }
+    },
+    "t-3aFdw2qqYY": {
+      "/type": "text",
+      "/x": {
+        "approx": -3,
+        "tol": 5e-05
+      },
+      "/y": {
+        "approx": 3,
+        "tol": 5e-05
+      },
+      "/content": "on-arrow",
+      "/fontSize": {
+        "approx": 0.1166915894,
+        "tol": 1e-09
+      },
+      "/angle": 0,
+      "/color": "#000000",
+      "/draft": false,
+      "/attachment/target": "i-hk6jn-fisn",
+      "/attachment/kind": "centerOffset",
+      "/attachment/params/x": 1,
+      "/attachment/params/y": 0,
+      "/attachment/deps": [
+        "i-hk6jn-fisn"
+      ],
+      "/reference": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      }
+    },
+    "t-6KTDdJC014": {
+      "/type": "text",
+      "/x": {
+        "approx": -3,
+        "tol": 5e-05
+      },
+      "/y": {
+        "approx": -0.4,
+        "tol": 5e-05
+      },
+      "/content": "on-bar",
+      "/fontSize": {
+        "approx": 0.11815389,
+        "tol": 1e-09
+      },
+      "/angle": 0,
+      "/color": "#000000",
+      "/draft": false,
+      "/attachment/target": "i-07qL62zU5J",
+      "/attachment/kind": "centerOffset",
+      "/attachment/params/x": 0,
+      "/attachment/params/y": -0.4,
+      "/attachment/deps": [
+        "i-07qL62zU5J"
+      ],
+      "/reference": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      }
+    }
+  },
+  "move": [
+    0,
+    0
+  ],
+  "canvas": [
+    12,
+    10
+  ],
+  "report": "Canvas taken from the file's sheet view\n\nRepaired\n  Nothing.\n\nLost\n  1 compass symbol\n      arrow\n  1 scale bar with its own divisions\n      bar-other\n  1 scale bar with its own units\n      bar-cm\n  1 compass with its own style (stroke, fill, width or dash), which SimpleDraw does not keep\n      styled-rose\n  1 scale bar with its own style (stroke, fill, width or dash), which SimpleDraw does not keep\n      bar-styled\n  The sheet view's id\n\nChanged to fit SimpleDraw\n  Nothing.\n"
+}

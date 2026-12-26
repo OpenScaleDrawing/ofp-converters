@@ -1,0 +1,16 @@
+Canvas taken from the file's sheet view
+
+Repaired
+  Nothing.
+
+Lost
+  1 label attached to something SimpleDraw cannot attach text to: the attachment
+      on-lost
+  2 images from outside SimpleDraw's store
+      named-asset
+      other-url
+  The sheet view's id
+
+Changed to fit SimpleDraw
+  1 image from the file's assets, which SimpleDraw shows only if its own image store holds it
+      uuid-asset

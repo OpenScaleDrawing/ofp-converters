@@ -5,7 +5,7 @@
 
 import { NotJsonError, clone, isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
 import { READ_AS_VERSION } from '../../ofp/defaults.ts'
-import type { ElementsById } from '../landed.ts'
+import type { ElementsById } from '../../ofp/elements.ts'
 import { readFileResidue, type FileResidue, type IgnoredEntry, type IgnoredPart } from '../file-residue.ts'
 import { GUARDED_KEYS, entryKey, guardFingerprint } from '../sections/envelope.ts'
 import { MAX_DEPTH, MAX_ELEMENTS, TOO_DEEP, elementCount, overlargePolygon, tooDeep, tooLarge, tooManyPoints } from '../limits.ts'
@@ -44,7 +44,7 @@ export function parseOfp (input: string | Uint8Array): JsonObject {
     const text = typeof input === 'string' ? input : new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(input)
     doc = JSON.parse(text.startsWith(BOM) ? text.slice(1) : text) as Json
   } catch (e) {
-    throw new OfpRefusedError(`the data is not JSON (${(e as Error).message})`, { kind: 'not-json' })
+    throw new OfpRefusedError('the data is not JSON', { kind: 'not-json' })
   }
   if (!isJsonObject(doc)) throw new OfpRefusedError('the data is not a JSON object', { kind: 'not-an-object', is: whatJson(doc) })
   checkDepth(doc)
@@ -78,6 +78,12 @@ export interface ReadOfp {
   // Once the later walls among those have ids of their own in the working copy
   // (`ownWallIds`): the id the file gives each.
   fileIds?: ReadonlyMap<JsonObject, string>
+  // Once repaired: the polygons of the working copy whose residue applies, which are
+  // chains of plain lines.
+  chains?: ReadonlySet<JsonObject>
+  // Once arranged: the walls a level's offset moved so far that their ends round to one
+  // point, which are converted as lines of no length.
+  collapsed?: ReadonlySet<JsonObject>
 }
 
 // A parsed document given as the input, copied; what JSON cannot hold refuses it.

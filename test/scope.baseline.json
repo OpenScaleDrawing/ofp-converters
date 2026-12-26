@@ -1,5 +1,44 @@
 {
   "checks": {
+    "annotations/scale-divisions": {
+      "from": 19
+    },
+    "api/line-keys": {
+      "from": 15
+    },
+    "api/refusal-kinds": {
+      "from": 15
+    },
+    "arrange/corner-too-short": {
+      "from": 13
+    },
+    "arrange/far-coordinates": {
+      "from": 15
+    },
+    "arrange/first-of-two-ids": {
+      "from": 15
+    },
+    "arrange/flip-rewrites": {
+      "from": 13
+    },
+    "arrange/hosted-item-moved-end": {
+      "from": 13
+    },
+    "arrange/item-label-in-bounds": {
+      "from": 13
+    },
+    "arrange/joins-order-independent": {
+      "from": 13
+    },
+    "arrange/label-on-opening-from-end": {
+      "from": 13
+    },
+    "arrange/lands-later-move": {
+      "from": 13
+    },
+    "arrange/levels-touching": {
+      "from": 13
+    },
     "arrange/move-corner/editor": {
       "from": 13
     },
@@ -9,8 +48,99 @@
     "arrange/move-keeps-relative-values": {
       "from": 13
     },
+    "arrange/opening-in-trimmed-part": {
+      "from": 15
+    },
+    "arrange/openings-in-drawing-order": {
+      "from": 13
+    },
+    "arrange/repeated-wall-id": {
+      "from": 15
+    },
+    "arrange/stair-above-floor-no-rise": {
+      "from": 13
+    },
+    "arrange/stair-base-on-levels": {
+      "from": 13
+    },
+    "arrange/stair-name-round-trip": {
+      "from": 13
+    },
+    "arrange/stair-on-landing-host-base": {
+      "from": 13
+    },
+    "arrange/stair-on-landing-rise": {
+      "from": 13
+    },
+    "arrange/stair-rise-from-levels-decimal": {
+      "from": 13
+    },
+    "arrange/stair-to-not-above": {
+      "from": 13
+    },
+    "arrange/t-both-ends-too-short": {
+      "from": 13
+    },
+    "arrange/t-one-per-end": {
+      "from": 13
+    },
+    "arrange/t-past-host-end": {
+      "from": 13
+    },
+    "arrange/t-too-short": {
+      "from": 13
+    },
+    "arrange/unstated-corner-of-simpledraw": {
+      "from": 15
+    },
+    "arrange/unstated-corner-square": {
+      "from": 15
+    },
+    "arrange/unstated-corners": {
+      "from": 15
+    },
+    "arrange/unstated-corners-scaling": {
+      "from": 15
+    },
+    "arrange/wall-id-reads-scaling": {
+      "from": 15
+    },
+    "arrange/whole-import-scaling": {
+      "from": 13,
+      "suite": "slow"
+    },
+    "browser/runs-without-node": {
+      "from": 15
+    },
+    "bundle/account-never-read": {
+      "from": 20
+    },
+    "bundle/hostile-names": {
+      "from": 20
+    },
+    "bundle/no-images-folder": {
+      "from": 20
+    },
+    "bundle/one-fails": {
+      "from": 20
+    },
+    "bundle/too-large": {
+      "from": 20
+    },
+    "bundle/two-drawings": {
+      "from": 20
+    },
+    "cli/both-keys-read-as-ofp": {
+      "from": 14
+    },
     "cli/exit-codes": {
       "from": 14
+    },
+    "cli/force-keeps-files": {
+      "from": 14
+    },
+    "cli/force-replaces-symbolic-link": {
+      "from": 15
     },
     "cli/images-refused": {
       "from": 14
@@ -21,7 +151,13 @@
     "cli/no-overwrite": {
       "from": 14
     },
+    "cli/output-aliases-input": {
+      "from": 14
+    },
     "cli/refused-input-report-only": {
+      "from": 14
+    },
+    "cli/refused-keeps-output": {
       "from": 14
     },
     "cli/reports-beside-outputs": {
@@ -33,11 +169,30 @@
     "cli/round-trip/we7": {
       "from": 14
     },
+    "cli/write-failure-keeps-files": {
+      "from": 14
+    },
+    "cli/write-passes-over-leftovers": {
+      "from": 15
+    },
     "cli/zip-refused": {
       "from": 14
     },
+    "colour/defaults-and-alpha": {
+      "from": 6
+    },
+    "colour/wall-forms": {
+      "from": 6
+    },
     "control-a/sample-09": {
       "from": 7
+    },
+    "control-a/sample-24": {
+      "from": 20
+    },
+    "defaults/empty-arrays": {
+      "from": 2,
+      "min": 20
     },
     "defaults/oracle": {
       "from": 2,
@@ -56,13 +211,74 @@
       "from": 2,
       "min": 21
     },
+    "dimensions/core-wins-only-where-residue-applies": {
+      "from": 11
+    },
+    "dimensions/core-wins-over-wall-residue": {
+      "from": 11
+    },
+    "dimensions/forward-rules": {
+      "from": 11
+    },
+    "dimensions/joined-ends": {
+      "from": 11
+    },
+    "dimensions/plain-line-edits": {
+      "from": 16
+    },
+    "dimensions/rebuild-rules": {
+      "from": 11
+    },
+    "dimensions/second-on-track": {
+      "from": 12
+    },
+    "dimensions/settings-and-faces": {
+      "from": 11
+    },
+    "dimensions/show-dimension-and-older-field": {
+      "from": 11
+    },
+    "dimensions/tertiary-offset-precision": {
+      "from": 11
+    },
+    "dimensions/track-fields-travel": {
+      "from": 11
+    },
+    "edit-isolation/moves-every-kind": {
+      "from": 1,
+      "min": 164
+    },
+    "export/chain-lookups-scaling": {
+      "from": 16
+    },
+    "export/free-points": {
+      "from": 4
+    },
+    "export/id-lookups-scaling": {
+      "from": 15
+    },
+    "export/join-lookups-scaling": {
+      "from": 15
+    },
     "export/refuses/app-would-refuse": {
       "from": 4
     },
     "export/refuses/duplicate-id": {
       "from": 4
     },
+    "export/refuses/element-type": {
+      "from": 4
+    },
+    "export/refuses/format-version": {
+      "from": 4
+    },
     "export/refuses/id-characters": {
+      "from": 4
+    },
+    "export/refuses/too-large": {
+      "from": 14
+    },
+    "export/refuses/uncarriable": {
       "from": 4
     },
     "export/refuses/unlanded-kind": {
@@ -71,6 +287,9 @@
     "export/sha256-of-bytes": {
       "from": 4
     },
+    "face-ends/empty-face-not-written": {
+      "from": 15
+    },
     "fault/element/residue-entry-dropped": {
       "from": 6
     },
@@ -78,6 +297,9 @@
       "from": 4
     },
     "fault/file-level/header-set-dropped": {
+      "from": 4
+    },
+    "fault/file-level/import-noted": {
       "from": 4
     },
     "fault/order/entry-dropped": {
@@ -93,8 +315,29 @@
     "file-level/header-off-domain": {
       "from": 5,
       "files": [
-        "test/expected/file-level/header-off-domain.json"
+        "test/expected/file-level/header-off-domain.json",
+        "test/fixtures/file-level/header-off-domain/input.ofp.json",
+        "test/fixtures/file-level/header-off-domain/expected.json",
+        "test/fixtures/file-level/header-off-domain/expected.loss-report.txt"
       ]
+    },
+    "file-level/import/canvas": {
+      "from": 4
+    },
+    "file-level/import/elements": {
+      "from": 4
+    },
+    "file-level/import/elements-load": {
+      "from": 4
+    },
+    "file-level/import/format-version": {
+      "from": 4
+    },
+    "file-level/import/header-entries": {
+      "from": 4
+    },
+    "file-level/import/not-carried": {
+      "from": 4
     },
     "file-level/migration-proof": {
       "from": 13
@@ -111,7 +354,20 @@
     "fingerprint/canonical/connections-reordered": {
       "from": 3
     },
+    "fingerprint/canonical/context-defaults-kept": {
+      "from": 3,
+      "min": 10
+    },
     "fingerprint/canonical/default-in-reads": {
+      "from": 3
+    },
+    "fingerprint/canonical/empty-object-written": {
+      "from": 3
+    },
+    "fingerprint/canonical/known-kinds": {
+      "from": 3
+    },
+    "fingerprint/canonical/not-core-top-level-only": {
       "from": 3
     },
     "fingerprint/canonical/rounding-boundary": {
@@ -120,7 +376,13 @@
     "fingerprint/canonical/rule-without-reads": {
       "from": 3
     },
+    "fingerprint/canonical/scale-bar-units": {
+      "from": 3
+    },
     "fingerprint/canonical/stacking-order-zero": {
+      "from": 3
+    },
+    "fingerprint/canonical/uncanonicalisable": {
       "from": 3
     },
     "fingerprint/invariance/angle-270": {
@@ -131,6 +393,7 @@
     },
     "fingerprint/invariance/defaults-written-out": {
       "from": 3,
+      "min": 116,
       "files": [
         "test/expected/ofp-defaults.json"
       ]
@@ -141,11 +404,25 @@
     "fingerprint/invariance/key-order": {
       "from": 3
     },
+    "fingerprint/invariance/null-as-absent": {
+      "from": 3
+    },
     "fingerprint/invariance/other-namespace": {
+      "from": 3
+    },
+    "fingerprint/reads/label-target-centre": {
       "from": 3
     },
     "fingerprint/sensitivity/one-mm": {
       "from": 3
+    },
+    "fixtures/core-values/forms": {
+      "from": 1,
+      "min": 23
+    },
+    "fixtures/import/oracle-values": {
+      "from": 11,
+      "min": 1
     },
     "fixtures/samples/present": {
       "from": 1,
@@ -154,6 +431,30 @@
     "fixtures/stage2/present": {
       "from": 1,
       "min": 37
+    },
+    "forward/annotation-defaults/report": {
+      "from": 19,
+      "files": [
+        "test/expected/reports/forward/annotation-defaults.txt"
+      ]
+    },
+    "forward/annotation-defaults/round-trip": {
+      "from": 19
+    },
+    "forward/annotation-defaults/validation": {
+      "from": 19
+    },
+    "forward/arc-whole-turns/report": {
+      "from": 18,
+      "files": [
+        "test/expected/reports/forward/arc-whole-turns.txt"
+      ]
+    },
+    "forward/arc-whole-turns/round-trip": {
+      "from": 18
+    },
+    "forward/arc-whole-turns/validation": {
+      "from": 18
     },
     "forward/arch-at-2-4/report": {
       "from": 7,
@@ -191,6 +492,42 @@
     "forward/attachment-dropped-on-load/validation": {
       "from": 9
     },
+    "forward/bow-tie-chain/report": {
+      "from": 16,
+      "files": [
+        "test/expected/reports/forward/bow-tie-chain.txt"
+      ]
+    },
+    "forward/bow-tie-chain/round-trip": {
+      "from": 16
+    },
+    "forward/bow-tie-chain/validation": {
+      "from": 16
+    },
+    "forward/chain-breaks/report": {
+      "from": 16,
+      "files": [
+        "test/expected/reports/forward/chain-breaks.txt"
+      ]
+    },
+    "forward/chain-breaks/round-trip": {
+      "from": 16
+    },
+    "forward/chain-breaks/validation": {
+      "from": 16
+    },
+    "forward/chain-uneven-sides/report": {
+      "from": 16,
+      "files": [
+        "test/expected/reports/forward/chain-uneven-sides.txt"
+      ]
+    },
+    "forward/chain-uneven-sides/round-trip": {
+      "from": 16
+    },
+    "forward/chain-uneven-sides/validation": {
+      "from": 16
+    },
     "forward/chaining-0005/report": {
       "from": 10,
       "files": [
@@ -215,6 +552,42 @@
     "forward/chaining-002/validation": {
       "from": 10
     },
+    "forward/curve-knots/report": {
+      "from": 17,
+      "files": [
+        "test/expected/reports/forward/curve-knots.txt"
+      ]
+    },
+    "forward/curve-knots/round-trip": {
+      "from": 17
+    },
+    "forward/curve-knots/validation": {
+      "from": 17
+    },
+    "forward/curve-uneven-sides/report": {
+      "from": 17,
+      "files": [
+        "test/expected/reports/forward/curve-uneven-sides.txt"
+      ]
+    },
+    "forward/curve-uneven-sides/round-trip": {
+      "from": 17
+    },
+    "forward/curve-uneven-sides/validation": {
+      "from": 17
+    },
+    "forward/door-on-plain-line/report": {
+      "from": 16,
+      "files": [
+        "test/expected/reports/forward/door-on-plain-line.txt"
+      ]
+    },
+    "forward/door-on-plain-line/round-trip": {
+      "from": 16
+    },
+    "forward/door-on-plain-line/validation": {
+      "from": 16
+    },
     "forward/free-point/report": {
       "from": 5,
       "files": [
@@ -226,6 +599,18 @@
     },
     "forward/free-point/validation": {
       "from": 5
+    },
+    "forward/grid-no-inner-lines/report": {
+      "from": 18,
+      "files": [
+        "test/expected/reports/forward/grid-no-inner-lines.txt"
+      ]
+    },
+    "forward/grid-no-inner-lines/round-trip": {
+      "from": 18
+    },
+    "forward/grid-no-inner-lines/validation": {
+      "from": 18
     },
     "forward/head-to-head-corner/corner-written": {
       "from": 6
@@ -245,6 +630,42 @@
     "forward/head-to-head-corner/validation": {
       "from": 6
     },
+    "forward/image-fits/report": {
+      "from": 20,
+      "files": [
+        "test/expected/reports/forward/image-fits.txt"
+      ]
+    },
+    "forward/image-fits/round-trip": {
+      "from": 20
+    },
+    "forward/image-fits/validation": {
+      "from": 20
+    },
+    "forward/image-no-image-id/report": {
+      "from": 20,
+      "files": [
+        "test/expected/reports/forward/image-no-image-id.txt"
+      ]
+    },
+    "forward/image-no-image-id/round-trip": {
+      "from": 20
+    },
+    "forward/image-no-image-id/validation": {
+      "from": 20
+    },
+    "forward/image-odd-id/report": {
+      "from": 20,
+      "files": [
+        "test/expected/reports/forward/image-odd-id.txt"
+      ]
+    },
+    "forward/image-odd-id/round-trip": {
+      "from": 20
+    },
+    "forward/image-odd-id/validation": {
+      "from": 20
+    },
     "forward/imperial-door-window-no-height/report": {
       "from": 7,
       "files": [
@@ -256,6 +677,30 @@
     },
     "forward/imperial-door-window-no-height/validation": {
       "from": 7
+    },
+    "forward/item-gaps/report": {
+      "from": 21,
+      "files": [
+        "test/expected/reports/forward/item-gaps.txt"
+      ]
+    },
+    "forward/item-gaps/round-trip": {
+      "from": 21
+    },
+    "forward/item-gaps/validation": {
+      "from": 21
+    },
+    "forward/legacy-ellipses/report": {
+      "from": 20,
+      "files": [
+        "test/expected/reports/forward/legacy-ellipses.txt"
+      ]
+    },
+    "forward/legacy-ellipses/round-trip": {
+      "from": 20
+    },
+    "forward/legacy-ellipses/validation": {
+      "from": 20
     },
     "forward/mitre-fallback-both-square/report": {
       "from": 6,
@@ -281,6 +726,18 @@
     "forward/mitre-fallback-one-square/validation": {
       "from": 6
     },
+    "forward/older-measurement-fields/report": {
+      "from": 21,
+      "files": [
+        "test/expected/reports/forward/older-measurement-fields.txt"
+      ]
+    },
+    "forward/older-measurement-fields/round-trip": {
+      "from": 21
+    },
+    "forward/older-measurement-fields/validation": {
+      "from": 21
+    },
     "forward/one-riser-part/report": {
       "from": 10,
       "files": [
@@ -304,6 +761,37 @@
     },
     "forward/order-injection-points/validation": {
       "from": 6
+    },
+    "forward/order-shapes/core-values": {
+      "from": 18,
+      "min": 1,
+      "files": [
+        "test/expected/core-values/forward/order-shapes.json"
+      ]
+    },
+    "forward/order-shapes/report": {
+      "from": 18,
+      "files": [
+        "test/expected/reports/forward/order-shapes.txt"
+      ]
+    },
+    "forward/order-shapes/round-trip": {
+      "from": 18
+    },
+    "forward/order-shapes/validation": {
+      "from": 18
+    },
+    "forward/outline-collapses/report": {
+      "from": 18,
+      "files": [
+        "test/expected/reports/forward/outline-collapses.txt"
+      ]
+    },
+    "forward/outline-collapses/round-trip": {
+      "from": 18
+    },
+    "forward/outline-collapses/validation": {
+      "from": 18
     },
     "forward/overhanging-door-undocumented-key/report": {
       "from": 7,
@@ -365,6 +853,49 @@
     "forward/p20-internal-015/validation": {
       "from": 6
     },
+    "forward/plain-line-dimensions/core-values": {
+      "from": 16,
+      "min": 1,
+      "files": [
+        "test/expected/core-values/forward/plain-line-dimensions.json"
+      ]
+    },
+    "forward/plain-line-dimensions/report": {
+      "from": 16,
+      "files": [
+        "test/expected/reports/forward/plain-line-dimensions.txt"
+      ]
+    },
+    "forward/plain-line-dimensions/round-trip": {
+      "from": 16
+    },
+    "forward/plain-line-dimensions/validation": {
+      "from": 16
+    },
+    "forward/plain-line-zero-length/report": {
+      "from": 16,
+      "files": [
+        "test/expected/reports/forward/plain-line-zero-length.txt"
+      ]
+    },
+    "forward/plain-line-zero-length/round-trip": {
+      "from": 16
+    },
+    "forward/plain-line-zero-length/validation": {
+      "from": 16
+    },
+    "forward/plain-lines-head-to-head/report": {
+      "from": 16,
+      "files": [
+        "test/expected/reports/forward/plain-lines-head-to-head.txt"
+      ]
+    },
+    "forward/plain-lines-head-to-head/round-trip": {
+      "from": 16
+    },
+    "forward/plain-lines-head-to-head/validation": {
+      "from": 16
+    },
     "forward/riser-equality-1e-6/report": {
       "from": 10,
       "files": [
@@ -395,6 +926,42 @@
     },
     "forward/sample-12-without-oblong/validation": {
       "from": 10
+    },
+    "forward/scale-bar-units/report": {
+      "from": 19,
+      "files": [
+        "test/expected/reports/forward/scale-bar-units.txt"
+      ]
+    },
+    "forward/scale-bar-units/round-trip": {
+      "from": 19
+    },
+    "forward/scale-bar-units/validation": {
+      "from": 19
+    },
+    "forward/shape-tokens-imperial/report": {
+      "from": 18,
+      "files": [
+        "test/expected/reports/forward/shape-tokens-imperial.txt"
+      ]
+    },
+    "forward/shape-tokens-imperial/round-trip": {
+      "from": 18
+    },
+    "forward/shape-tokens-imperial/validation": {
+      "from": 18
+    },
+    "forward/shape-tokens/report": {
+      "from": 18,
+      "files": [
+        "test/expected/reports/forward/shape-tokens.txt"
+      ]
+    },
+    "forward/shape-tokens/round-trip": {
+      "from": 18
+    },
+    "forward/shape-tokens/validation": {
+      "from": 18
     },
     "forward/sofa-sparkle/report": {
       "from": 8,
@@ -465,6 +1032,18 @@
     "forward/text-on-stair/validation": {
       "from": 10
     },
+    "forward/texts-on-shapes/report": {
+      "from": 18,
+      "files": [
+        "test/expected/reports/forward/texts-on-shapes.txt"
+      ]
+    },
+    "forward/texts-on-shapes/round-trip": {
+      "from": 18
+    },
+    "forward/texts-on-shapes/validation": {
+      "from": 18
+    },
     "forward/texts/entries-declared": {
       "from": 9
     },
@@ -479,6 +1058,73 @@
     },
     "forward/texts/validation": {
       "from": 9
+    },
+    "forward/two-line-loop/report": {
+      "from": 16,
+      "files": [
+        "test/expected/reports/forward/two-line-loop.txt"
+      ]
+    },
+    "forward/two-line-loop/round-trip": {
+      "from": 16
+    },
+    "forward/two-line-loop/validation": {
+      "from": 16
+    },
+    "forward/unknown-kinds/report": {
+      "from": 21,
+      "files": [
+        "test/expected/reports/forward/unknown-kinds.txt"
+      ]
+    },
+    "forward/unknown-kinds/round-trip": {
+      "from": 21
+    },
+    "forward/unknown-kinds/validation": {
+      "from": 21
+    },
+    "forward/v1-circle-no-outline-position/report": {
+      "from": 18,
+      "files": [
+        "test/expected/reports/forward/v1-circle-no-outline-position.txt"
+      ]
+    },
+    "forward/v1-circle-no-outline-position/round-trip": {
+      "from": 18
+    },
+    "forward/v1-circle-no-outline-position/validation": {
+      "from": 18
+    },
+    "forward/wall-endings/core-values": {
+      "from": 16,
+      "min": 1,
+      "files": [
+        "test/expected/core-values/forward/wall-endings.json"
+      ]
+    },
+    "forward/wall-endings/report": {
+      "from": 16,
+      "files": [
+        "test/expected/reports/forward/wall-endings.txt"
+      ]
+    },
+    "forward/wall-endings/round-trip": {
+      "from": 16
+    },
+    "forward/wall-endings/validation": {
+      "from": 16
+    },
+    "forward/wall-folded-inside-neighbour/report": {
+      "from": 15,
+      "files": [
+        "test/expected/reports/forward/wall-folded-inside-neighbour.txt"
+      ]
+    },
+    "forward/wall-folded-inside-neighbour/round-trip": {
+      "from": 15
+    },
+    "forward/wall-folded-inside-neighbour/validation": {
+      "from": 15
     },
     "forward/window-head-2-6/fp-extension": {
       "from": 7
@@ -582,6 +1228,30 @@
     "harness/baseline/clean-passes": {
       "from": 1
     },
+    "harness/baseline/deferred-reason-en-dash-id": {
+      "from": 1
+    },
+    "harness/baseline/deferred-reason-finding-id": {
+      "from": 1
+    },
+    "harness/baseline/deferred-reason-path": {
+      "from": 1
+    },
+    "harness/baseline/deferred-reason-punctuation": {
+      "from": 1
+    },
+    "harness/baseline/deferred-reason-task-lowercase": {
+      "from": 1
+    },
+    "harness/baseline/deferred-reason-technical-terms": {
+      "from": 1
+    },
+    "harness/baseline/deferred-reason-too-short": {
+      "from": 1
+    },
+    "harness/baseline/deferred-with-reason": {
+      "from": 1
+    },
     "harness/baseline/files-path-removed": {
       "from": 1
     },
@@ -597,16 +1267,135 @@
     "harness/baseline/input-removed": {
       "from": 1
     },
+    "harness/baseline/input-source-changed": {
+      "from": 1
+    },
     "harness/baseline/min-deleted": {
       "from": 1
     },
     "harness/baseline/min-lowered-no-reason": {
       "from": 1
     },
+    "harness/baseline/min-reason-too-short": {
+      "from": 1
+    },
     "harness/baseline/needs-added": {
       "from": 1
     },
     "harness/baseline/pattern-from-12": {
+      "from": 1
+    },
+    "harness/baseline/phase-c-changed": {
+      "from": 1
+    },
+    "harness/gate-step/arguments": {
+      "from": 1,
+      "suite": "slow"
+    },
+    "harness/gate-step/baseline-edit-not-committed": {
+      "from": 1,
+      "suite": "slow"
+    },
+    "harness/gate-step/batch-from-another-branch": {
+      "from": 1,
+      "suite": "slow"
+    },
+    "harness/gate-step/check-did-not-run": {
+      "from": 1,
+      "suite": "slow"
+    },
+    "harness/gate-step/check-failed": {
+      "from": 1,
+      "suite": "slow"
+    },
+    "harness/gate-step/clean-passes": {
+      "from": 1,
+      "suite": "slow"
+    },
+    "harness/gate-step/forged-load": {
+      "from": 1,
+      "suite": "slow"
+    },
+    "harness/gate-step/forged-review": {
+      "from": 1,
+      "suite": "slow"
+    },
+    "harness/gate-step/forged-with-a-sitting": {
+      "from": 1,
+      "suite": "slow"
+    },
+    "harness/gate-step/owner-problem-gone": {
+      "from": 1,
+      "suite": "slow"
+    },
+    "harness/gate-step/registry-unreadable": {
+      "from": 1,
+      "suite": "slow"
+    },
+    "harness/gate-step/review-and-batch-disagree": {
+      "from": 1,
+      "suite": "slow"
+    },
+    "harness/gate-step/rule-did-not-run": {
+      "from": 1,
+      "suite": "slow"
+    },
+    "harness/gate-step/second-baseline-edit": {
+      "from": 1,
+      "suite": "slow"
+    },
+    "harness/gate-step/sitting-alone": {
+      "from": 1,
+      "suite": "slow"
+    },
+    "harness/gate-step/state-unreadable": {
+      "from": 1,
+      "suite": "slow"
+    },
+    "harness/gate-step/unreviewed-and-deferred-into-the-batch": {
+      "from": 1,
+      "suite": "slow"
+    },
+    "harness/gate-step/unreviewed-from-before-the-batch": {
+      "from": 1,
+      "suite": "slow"
+    },
+    "harness/gate-step/unreviewed-when-the-batch-began": {
+      "from": 1,
+      "suite": "slow"
+    },
+    "harness/gate-step/wrong-pin": {
+      "from": 1,
+      "suite": "slow"
+    },
+    "harness/gate/base-not-ancestor": {
+      "from": 1
+    },
+    "harness/gate/base-not-fetched": {
+      "from": 1
+    },
+    "harness/gate/base-option-refused": {
+      "from": 1
+    },
+    "harness/gate/base-ref-missing": {
+      "from": 1
+    },
+    "harness/gate/baseline-deleted-and-re-added": {
+      "from": 1
+    },
+    "harness/gate/baseline-edited-base-moved": {
+      "from": 1
+    },
+    "harness/gate/baseline-edited-local-main-moved": {
+      "from": 1
+    },
+    "harness/gate/baseline-id-unregistered": {
+      "from": 1
+    },
+    "harness/gate/baseline-losses": {
+      "from": 1
+    },
+    "harness/gate/baseline-pin-missing": {
       "from": 1
     },
     "harness/gate/baseline-tree-differs": {
@@ -627,6 +1416,9 @@
     "harness/gate/by-class-mismatch": {
       "from": 1
     },
+    "harness/gate/check-did-not-run": {
+      "from": 1
+    },
     "harness/gate/clean-passes": {
       "from": 1
     },
@@ -634,6 +1426,9 @@
       "from": 1
     },
     "harness/gate/diarmid-record-unsat": {
+      "from": 1
+    },
+    "harness/gate/failed-and-did-not-run": {
       "from": 1
     },
     "harness/gate/failing-case": {
@@ -648,10 +1443,25 @@
     "harness/gate/id-in-two-lines": {
       "from": 1
     },
+    "harness/gate/import-input-changed-since-sitting": {
+      "from": 1
+    },
     "harness/gate/import-load-stale": {
       "from": 1
     },
+    "harness/gate/import-no-expected-file": {
+      "from": 1
+    },
+    "harness/gate/import-no-expected-report": {
+      "from": 1
+    },
     "harness/gate/import-no-load-record": {
+      "from": 1
+    },
+    "harness/gate/import-not-whole-yet-15": {
+      "from": 1
+    },
+    "harness/gate/import-not-whole-yet-16": {
       "from": 1
     },
     "harness/gate/import-review-pass-unsat": {
@@ -666,10 +1476,43 @@
     "harness/gate/loaded-record-unsat": {
       "from": 1
     },
+    "harness/gate/main-baseline-edited-uncommitted": {
+      "from": 1
+    },
+    "harness/gate/main-baseline-extended": {
+      "from": 1
+    },
+    "harness/gate/main-baseline-extended-pin-old": {
+      "from": 1
+    },
+    "harness/gate/main-baseline-extended-twice": {
+      "from": 1
+    },
+    "harness/gate/main-baseline-kept": {
+      "from": 1
+    },
+    "harness/gate/main-baseline-loses-a-check": {
+      "from": 1
+    },
     "harness/gate/min-lowered-with-reason": {
       "from": 1
     },
     "harness/gate/no-git": {
+      "from": 1
+    },
+    "harness/gate/normal-exit-1-clean-summary": {
+      "from": 1
+    },
+    "harness/gate/normal-no-summary": {
+      "from": 1
+    },
+    "harness/gate/normal-two-summaries": {
+      "from": 1
+    },
+    "harness/gate/owner-has-done-nothing": {
+      "from": 1
+    },
+    "harness/gate/owner-record-no-sittings": {
       "from": 1
     },
     "harness/gate/pending-no-pattern": {
@@ -681,7 +1524,16 @@
     "harness/gate/review-hash-mismatch": {
       "from": 1
     },
+    "harness/gate/review-status-unreadable": {
+      "from": 1
+    },
     "harness/gate/sample-38-no-load": {
+      "from": 1
+    },
+    "harness/gate/sitting-commit-unknown": {
+      "from": 1
+    },
+    "harness/gate/sitting-not-a-hash": {
       "from": 1
     },
     "harness/gate/slow-exit-1": {
@@ -693,10 +1545,25 @@
     "harness/gate/slow-ran-zero": {
       "from": 1
     },
+    "harness/gate/summary-disagrees-with-lines": {
+      "from": 1
+    },
     "harness/gate/withdrawn-fingerprint": {
       "from": 1
     },
     "harness/runner/awaiting-does-not-fail": {
+      "from": 1
+    },
+    "harness/runner/awaiting-input-present": {
+      "from": 1
+    },
+    "harness/runner/awaiting-names-no-input": {
+      "from": 1
+    },
+    "harness/runner/awaiting-not-an-input": {
+      "from": 1
+    },
+    "harness/runner/case-timeout": {
       "from": 1
     },
     "harness/runner/empty-case-set": {
@@ -706,6 +1573,15 @@
       "from": 1
     },
     "harness/runner/fewer-than-min": {
+      "from": 1
+    },
+    "harness/runner/floating-async-check": {
+      "from": 1
+    },
+    "harness/runner/forged-summary-then-exit": {
+      "from": 1
+    },
+    "harness/runner/late-timer-throw": {
       "from": 1
     },
     "harness/runner/manifest-file-set": {
@@ -738,6 +1614,9 @@
     "harness/runner/output-not-json": {
       "from": 1
     },
+    "harness/runner/process-exit-in-case": {
+      "from": 1
+    },
     "harness/runner/provided-twice": {
       "from": 1
     },
@@ -752,6 +1631,126 @@
     },
     "harness/runner/thrown-case": {
       "from": 1
+    },
+    "ids/text-without-form": {
+      "from": 6
+    },
+    "import-kinds/attachment-dropped-moved": {
+      "from": 12
+    },
+    "import-kinds/connection-lines": {
+      "from": 12
+    },
+    "import-kinds/drawn-otherwise": {
+      "from": 12
+    },
+    "import-kinds/duplicate-walls": {
+      "from": 12
+    },
+    "import-kinds/extension-not-an-object": {
+      "from": 12
+    },
+    "import-kinds/file-level-repairs": {
+      "from": 12
+    },
+    "import-kinds/first-id-order": {
+      "from": 12
+    },
+    "import-kinds/floor-openings": {
+      "from": 12
+    },
+    "import-kinds/heads-off-grid": {
+      "from": 12
+    },
+    "import-kinds/ids-no-allowed-character": {
+      "from": 12
+    },
+    "import-kinds/item-retyped": {
+      "from": 12
+    },
+    "import-kinds/label-stair-ambiguous": {
+      "from": 12
+    },
+    "import-kinds/labelled-outlines": {
+      "from": 12
+    },
+    "import-kinds/later-duplicate-head": {
+      "from": 12
+    },
+    "import-kinds/long-stair-chain": {
+      "from": 12
+    },
+    "import-kinds/losses": {
+      "from": 12
+    },
+    "import-kinds/name-and-style": {
+      "from": 12
+    },
+    "import-kinds/nested-too-deeply": {
+      "from": 12
+    },
+    "import-kinds/renamed-references": {
+      "from": 12
+    },
+    "import-kinds/repair-defaults": {
+      "from": 12
+    },
+    "import-kinds/repair-tolerances": {
+      "from": 12
+    },
+    "import-kinds/repairs-counted-once": {
+      "from": 12
+    },
+    "import-kinds/repairs-keep-the-element": {
+      "from": 12
+    },
+    "import-kinds/repairs-unsettled": {
+      "from": 12
+    },
+    "import-kinds/rings-closed": {
+      "from": 12
+    },
+    "import-kinds/rooms": {
+      "from": 12
+    },
+    "import-kinds/separators": {
+      "from": 12
+    },
+    "import-kinds/stair-from-landing": {
+      "from": 12
+    },
+    "import-kinds/stair-top-riser": {
+      "from": 12
+    },
+    "import-kinds/unknown-values": {
+      "from": 12
+    },
+    "import-kinds/worktops": {
+      "from": 12
+    },
+    "import/annotations-foreign/compare": {
+      "from": 19,
+      "files": [
+        "test/fixtures/import/annotations-foreign/oracle.json"
+      ]
+    },
+    "import/annotations-foreign/repairs": {
+      "from": 19,
+      "files": [
+        "test/fixtures/import/annotations-foreign/oracle.json"
+      ]
+    },
+    "import/areas-foreign/compare": {
+      "from": 18,
+      "files": [
+        "test/fixtures/import/areas-foreign/oracle.json"
+      ]
+    },
+    "import/areas-foreign/repairs": {
+      "from": 18,
+      "files": [
+        "test/fixtures/import/areas-foreign/oracle.json"
+      ]
     },
     "import/canvas-view-no-bounds/compare": {
       "from": 13,
@@ -1017,6 +2016,18 @@
         "test/fixtures/import/corner-06-b/oracle.json"
       ]
     },
+    "import/curves-foreign/compare": {
+      "from": 17,
+      "files": [
+        "test/fixtures/import/curves-foreign/oracle.json"
+      ]
+    },
+    "import/curves-foreign/repairs": {
+      "from": 17,
+      "files": [
+        "test/fixtures/import/curves-foreign/oracle.json"
+      ]
+    },
     "import/elements-bad-text-id/compare": {
       "from": 13,
       "files": [
@@ -1269,6 +2280,33 @@
         "test/fixtures/import/fault-window-head-above-wall/oracle.json"
       ]
     },
+    "import/file-residue-opening-plain-line": {
+      "from": 16
+    },
+    "import/free-dimensions-and-polylines/compare": {
+      "from": 16,
+      "files": [
+        "test/fixtures/import/free-dimensions-and-polylines/oracle.json"
+      ]
+    },
+    "import/free-dimensions-and-polylines/repairs": {
+      "from": 16,
+      "files": [
+        "test/fixtures/import/free-dimensions-and-polylines/oracle.json"
+      ]
+    },
+    "import/images-foreign/compare": {
+      "from": 20,
+      "files": [
+        "test/fixtures/import/images-foreign/oracle.json"
+      ]
+    },
+    "import/images-foreign/repairs": {
+      "from": 20,
+      "files": [
+        "test/fixtures/import/images-foreign/oracle.json"
+      ]
+    },
     "import/larger-than-5000/compare": {
       "from": 13,
       "files": [
@@ -1317,6 +2355,18 @@
         "test/fixtures/import/levels-out-of-order/oracle.json"
       ]
     },
+    "import/levels-upper-attached/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/levels-upper-attached/oracle.json"
+      ]
+    },
+    "import/levels-upper-attached/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/levels-upper-attached/oracle.json"
+      ]
+    },
     "import/llm-cc-beverley-hills-8-61/compare": {
       "from": 13,
       "needs": [
@@ -1333,24 +2383,6 @@
       ],
       "files": [
         "test/fixtures/import/llm-cc-beverley-hills-8-61/oracle.json"
-      ]
-    },
-    "import/llm-cc0-gosschalk-house-sketch/compare": {
-      "from": 13,
-      "needs": [
-        "llm-cc0-gosschalk-house-sketch"
-      ],
-      "files": [
-        "test/fixtures/import/llm-cc0-gosschalk-house-sketch/oracle.json"
-      ]
-    },
-    "import/llm-cc0-gosschalk-house-sketch/repairs": {
-      "from": 12,
-      "needs": [
-        "llm-cc0-gosschalk-house-sketch"
-      ],
-      "files": [
-        "test/fixtures/import/llm-cc0-gosschalk-house-sketch/oracle.json"
       ]
     },
     "import/llm-cc-tva-rum-och-kok-1970/compare": {
@@ -1389,6 +2421,24 @@
         "test/fixtures/import/llm-cc0-30by35-home-plan/oracle.json"
       ]
     },
+    "import/llm-cc0-gosschalk-house-sketch/compare": {
+      "from": 13,
+      "needs": [
+        "llm-cc0-gosschalk-house-sketch"
+      ],
+      "files": [
+        "test/fixtures/import/llm-cc0-gosschalk-house-sketch/oracle.json"
+      ]
+    },
+    "import/llm-cc0-gosschalk-house-sketch/repairs": {
+      "from": 12,
+      "needs": [
+        "llm-cc0-gosschalk-house-sketch"
+      ],
+      "files": [
+        "test/fixtures/import/llm-cc0-gosschalk-house-sketch/oracle.json"
+      ]
+    },
     "import/llm-own-sketch-2/compare": {
       "from": 13,
       "needs": [
@@ -1424,6 +2474,17 @@
       "files": [
         "test/fixtures/import/llm-pd-sample-floorplan/oracle.json"
       ]
+    },
+    "import/load-check": {
+      "from": 4
+    },
+    "import/nothing-silent": {
+      "from": 15,
+      "min": 372
+    },
+    "import/nothing-silent-finds": {
+      "from": 1,
+      "min": 4
     },
     "import/ofp-example-01/compare": {
       "from": 13,
@@ -1461,6 +2522,18 @@
         "test/fixtures/import/ofp-example-03/oracle.json"
       ]
     },
+    "import/ofp-example-04/compare": {
+      "from": 19,
+      "files": [
+        "test/fixtures/import/ofp-example-04/oracle.json"
+      ]
+    },
+    "import/ofp-example-04/repairs": {
+      "from": 19,
+      "files": [
+        "test/fixtures/import/ofp-example-04/oracle.json"
+      ]
+    },
     "import/order-bad-key/compare": {
       "from": 13,
       "files": [
@@ -1496,6 +2569,9 @@
       "files": [
         "test/fixtures/import/point-share-5e-7/oracle.json"
       ]
+    },
+    "import/r25-sample-09-unstripped/assets-name": {
+      "from": 20
     },
     "import/r25-sample-09-unstripped/compare": {
       "from": 13,
@@ -1544,6 +2620,9 @@
       "files": [
         "test/fixtures/import/r25-we7-copied-header-and-view/oracle.json"
       ]
+    },
+    "import/refuses": {
+      "from": 4
     },
     "import/reject-json-array/compare": {
       "from": 13,
@@ -1605,6 +2684,9 @@
         "test/fixtures/import/residue-unset-font-size/oracle.json"
       ]
     },
+    "import/residue-validation": {
+      "from": 4
+    },
     "import/separator-at-corner/compare": {
       "from": 13,
       "files": [
@@ -1615,6 +2697,30 @@
       "from": 12,
       "files": [
         "test/fixtures/import/separator-at-corner/oracle.json"
+      ]
+    },
+    "import/separator-dimension/compare": {
+      "from": 21,
+      "files": [
+        "test/fixtures/import/separator-dimension/oracle.json"
+      ]
+    },
+    "import/separator-dimension/repairs": {
+      "from": 21,
+      "files": [
+        "test/fixtures/import/separator-dimension/oracle.json"
+      ]
+    },
+    "import/shapes-foreign/compare": {
+      "from": 18,
+      "files": [
+        "test/fixtures/import/shapes-foreign/oracle.json"
+      ]
+    },
+    "import/shapes-foreign/repairs": {
+      "from": 18,
+      "files": [
+        "test/fixtures/import/shapes-foreign/oracle.json"
       ]
     },
     "import/stage2-01/compare": {
@@ -1801,7 +2907,8 @@
       "from": 19,
       "files": [
         "test/fixtures/import/stage2-16/oracle.json"
-      ]
+      ],
+      "deferred": "Its twenty electrical symbols are a SimpleDraw kind the converter does not convert before step 19, so the whole file cannot match its oracle until then. Its repairs are still compared from step 12."
     },
     "import/stage2-16/repairs": {
       "from": 12,
@@ -2059,6 +3166,42 @@
       "from": 20,
       "files": [
         "test/fixtures/import/stage2-37/oracle.json"
+      ]
+    },
+    "import/stair-pattern-00005/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/stair-pattern-00005/oracle.json"
+      ]
+    },
+    "import/stair-pattern-00005/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/stair-pattern-00005/oracle.json"
+      ]
+    },
+    "import/stair-pattern-005/compare": {
+      "from": 13,
+      "files": [
+        "test/fixtures/import/stair-pattern-005/oracle.json"
+      ]
+    },
+    "import/stair-pattern-005/repairs": {
+      "from": 12,
+      "files": [
+        "test/fixtures/import/stair-pattern-005/oracle.json"
+      ]
+    },
+    "import/stairs-foreign/compare": {
+      "from": 21,
+      "files": [
+        "test/fixtures/import/stairs-foreign/oracle.json"
+      ]
+    },
+    "import/stairs-foreign/repairs": {
+      "from": 21,
+      "files": [
+        "test/fixtures/import/stairs-foreign/oracle.json"
       ]
     },
     "import/t-overshoot-005-a/compare": {
@@ -2373,6 +3516,18 @@
         "test/fixtures/import/unnamed-window-with-leaf-construction/oracle.json"
       ]
     },
+    "import/wall-endings-edited/compare": {
+      "from": 16,
+      "files": [
+        "test/fixtures/import/wall-endings-edited/oracle.json"
+      ]
+    },
+    "import/wall-endings-edited/repairs": {
+      "from": 16,
+      "files": [
+        "test/fixtures/import/wall-endings-edited/oracle.json"
+      ]
+    },
     "import/we7/compare": {
       "from": 13,
       "files": [
@@ -2409,9 +3564,66 @@
         "test/fixtures/import/zero-length-wall/oracle.json"
       ]
     },
+    "input/not-finite-refused": {
+      "from": 15
+    },
+    "input/not-json-refused": {
+      "from": 15
+    },
+    "input/too-deep-refused": {
+      "from": 15
+    },
+    "items/default-heights": {
+      "from": 8
+    },
+    "items/forward-rules": {
+      "from": 8
+    },
+    "items/imperial-defaults": {
+      "from": 8
+    },
+    "items/listed-kinds": {
+      "from": 8
+    },
+    "items/no-core-form": {
+      "from": 8
+    },
+    "items/no-type": {
+      "from": 8
+    },
+    "items/rebuild-rules": {
+      "from": 8
+    },
+    "items/same-value": {
+      "from": 8
+    },
+    "items/slot-lists": {
+      "from": 8
+    },
+    "joins/connections-sorted": {
+      "from": 6
+    },
+    "joins/head-to-head-both-square": {
+      "from": 6
+    },
+    "joins/plain-line-ends": {
+      "from": 6
+    },
+    "joins/rules": {
+      "from": 6
+    },
+    "joins/zero-length-both-ends": {
+      "from": 6
+    },
+    "kinds/all-converted": {
+      "from": 22
+    },
     "kinds/classified": {
       "from": 1,
       "min": 75
+    },
+    "limits/polygon-points": {
+      "from": 15
     },
     "llm/files": {
       "from": 12,
@@ -2431,23 +3643,37 @@
         "test/expected/load-view/36.json"
       ]
     },
+    "load/leading-bom": {
+      "from": 4
+    },
+    "load/migrations": {
+      "from": 4
+    },
+    "load/repairs": {
+      "from": 4
+    },
     "manifest/import": {
-      "from": 1
+      "from": 1,
+      "min": 1
     },
     "manifest/llm": {
-      "from": 1
+      "from": 1,
+      "min": 1
     },
     "manifest/ofp": {
-      "from": 2
+      "from": 2,
+      "min": 1
     },
     "manifest/simpledraw/forward": {
       "from": 1
     },
     "manifest/simpledraw/samples": {
-      "from": 1
+      "from": 1,
+      "min": 1
     },
     "manifest/stage2": {
-      "from": 1
+      "from": 1,
+      "min": 1
     },
     "ofp/compile-at/sub-object": {
       "from": 2
@@ -2463,8 +3689,46 @@
       "from": 2,
       "min": 4
     },
+    "ofp/issues/kinds": {
+      "from": 2,
+      "min": 10
+    },
     "ofp/per-element/agrees": {
       "from": 2
+    },
+    "ofp/pin": {
+      "from": 2
+    },
+    "openings/colours": {
+      "from": 7
+    },
+    "openings/door-kinds": {
+      "from": 7
+    },
+    "openings/hinge-and-swing": {
+      "from": 7
+    },
+    "openings/no-core-form": {
+      "from": 7
+    },
+    "openings/reads-wall-widths": {
+      "from": 7
+    },
+    "openings/rebuild": {
+      "from": 7
+    },
+    "openings/windows": {
+      "from": 7
+    },
+    "oracle/drawn-geometry/outline-tolerance": {
+      "from": 1
+    },
+    "oracle/drawn-geometry/outlines": {
+      "from": 16,
+      "min": 1,
+      "files": [
+        "test/expected/drawn-geometry/outlines.json"
+      ]
     },
     "oracle/drawn-geometry/same-encoding": {
       "from": 15,
@@ -2472,6 +3736,26 @@
       "files": [
         "test/expected/drawn-geometry/texts.json"
       ]
+    },
+    "oracle/face-ends/every-track": {
+      "from": 15,
+      "min": 319
+    },
+    "oracle/face-ends/plan-geometry": {
+      "from": 15,
+      "min": 2
+    },
+    "package/damaged": {
+      "from": 20
+    },
+    "package/picture-replaced": {
+      "from": 20
+    },
+    "package/round-trip": {
+      "from": 20
+    },
+    "package/too-large": {
+      "from": 20
     },
     "partial/12/we2-core": {
       "from": 10
@@ -2506,6 +3790,21 @@
     },
     "preview/calibration/sample-02": {
       "from": 15
+    },
+    "rebuild/corner-apart": {
+      "from": 6
+    },
+    "rebuild/id-claims": {
+      "from": 6
+    },
+    "rebuild/point-ids": {
+      "from": 6
+    },
+    "refusal/opening-values": {
+      "from": 7
+    },
+    "refusal/values": {
+      "from": 6
     },
     "registry/baseline/added-from": {
       "from": 1
@@ -2570,6 +3869,9 @@
     "registry/import/fixture-ids": {
       "from": 1
     },
+    "registry/import/whole-from": {
+      "from": 1
+    },
     "registry/kind-steps/valid": {
       "from": 1
     },
@@ -2582,7 +3884,37 @@
     "registry/stage2-fixtures/in-scope": {
       "from": 1
     },
+    "repeatable/outputs": {
+      "from": 15
+    },
+    "report/api/names": {
+      "from": 5
+    },
+    "report/cross-check/declaration-withdrawn": {
+      "from": 5
+    },
+    "report/cross-check/declarations": {
+      "from": 5
+    },
+    "report/cross-check/kind-rows-claim": {
+      "from": 5
+    },
+    "report/export/chairs": {
+      "from": 5
+    },
+    "report/export/opening-same-value": {
+      "from": 7
+    },
+    "report/export/text-defaults": {
+      "from": 6
+    },
+    "report/export/wall-same-value": {
+      "from": 6
+    },
     "report/format/empty-sections": {
+      "from": 5
+    },
+    "report/format/escaped": {
       "from": 5
     },
     "report/format/ids-in-source-order": {
@@ -2594,6 +3926,39 @@
     "report/format/singular-plural": {
       "from": 5
     },
+    "report/import/decimal-feet": {
+      "from": 5
+    },
+    "report/import/default-view": {
+      "from": 5
+    },
+    "report/import/file-level-lines": {
+      "from": 5
+    },
+    "report/import/id-order": {
+      "from": 5
+    },
+    "report/import/refused": {
+      "from": 5
+    },
+    "report/import/residue-elements": {
+      "from": 5
+    },
+    "report/refusals": {
+      "from": 5
+    },
+    "report/tables/kinds": {
+      "from": 5
+    },
+    "residue/apply/linear": {
+      "from": 3
+    },
+    "residue/apply/refused-removal-order": {
+      "from": 3
+    },
+    "residue/apply/validate": {
+      "from": 3
+    },
     "residue/attachment-unresolved": {
       "from": 12
     },
@@ -2603,13 +3968,43 @@
     "residue/diff-apply/nested-objects": {
       "from": 3
     },
+    "residue/diff-apply/proto-key": {
+      "from": 3
+    },
     "residue/diff-apply/whole-elements": {
+      "from": 3
+    },
+    "residue/drop/malformed-sibling": {
+      "from": 3
+    },
+    "residue/drop/parent-applies": {
       "from": 3
     },
     "residue/file-opening-plain-line": {
       "from": 12
     },
+    "residue/ids-not-points": {
+      "from": 6
+    },
+    "residue/ids/point-distance": {
+      "from": 3
+    },
+    "residue/malformed": {
+      "from": 3
+    },
+    "residue/not-a-residue": {
+      "from": 3
+    },
     "residue/set-under-missing-parent": {
+      "from": 3
+    },
+    "residue/shared-point/agree": {
+      "from": 3
+    },
+    "residue/shared-point/conflict": {
+      "from": 3
+    },
+    "residue/unset-absent": {
       "from": 3
     },
     "sample/01/core-values": {
@@ -2663,6 +4058,9 @@
     "sample/02/edit-isolation": {
       "from": 13,
       "suite": "slow"
+    },
+    "sample/02/edit-wins": {
+      "from": 6
     },
     "sample/02/report": {
       "from": 6,
@@ -2778,6 +4176,13 @@
     },
     "sample/04/validation": {
       "from": 6
+    },
+    "sample/05/core-values": {
+      "from": 16,
+      "files": [
+        "test/expected/core-values/05.json"
+      ],
+      "min": 1
     },
     "sample/05/edit-isolation": {
       "from": 16,
@@ -3021,6 +4426,13 @@
     "sample/10/validation": {
       "from": 7
     },
+    "sample/11/core-values": {
+      "from": 18,
+      "files": [
+        "test/expected/core-values/11.json"
+      ],
+      "min": 1
+    },
     "sample/11/edit-isolation": {
       "from": 18,
       "suite": "slow"
@@ -3054,6 +4466,13 @@
     },
     "sample/11/validation": {
       "from": 18
+    },
+    "sample/12/core-values": {
+      "from": 18,
+      "files": [
+        "test/expected/core-values/12.json"
+      ],
+      "min": 1
     },
     "sample/12/edit-isolation": {
       "from": 18,
@@ -3132,6 +4551,13 @@
     },
     "sample/13/validation": {
       "from": 8
+    },
+    "sample/14/core-values": {
+      "from": 18,
+      "files": [
+        "test/expected/core-values/14.json"
+      ],
+      "min": 1
     },
     "sample/14/edit-isolation": {
       "from": 18,
@@ -3221,6 +4647,13 @@
     "sample/15/worktop-runs": {
       "from": 8
     },
+    "sample/16/core-values": {
+      "from": 19,
+      "files": [
+        "test/expected/core-values/16.json"
+      ],
+      "min": 1
+    },
     "sample/16/edit-isolation": {
       "from": 19,
       "suite": "slow"
@@ -3306,6 +4739,13 @@
     "sample/17/validation": {
       "from": 8
     },
+    "sample/18/core-values": {
+      "from": 18,
+      "files": [
+        "test/expected/core-values/18.json"
+      ],
+      "min": 1
+    },
     "sample/18/edit-isolation": {
       "from": 18,
       "suite": "slow"
@@ -3339,6 +4779,13 @@
     },
     "sample/18/validation": {
       "from": 18
+    },
+    "sample/19/core-values": {
+      "from": 16,
+      "files": [
+        "test/expected/core-values/19.json"
+      ],
+      "min": 1
     },
     "sample/19/edit-isolation": {
       "from": 16,
@@ -3374,6 +4821,13 @@
     "sample/19/validation": {
       "from": 16
     },
+    "sample/20/core-values": {
+      "from": 17,
+      "files": [
+        "test/expected/core-values/20.json"
+      ],
+      "min": 1
+    },
     "sample/20/edit-isolation": {
       "from": 17,
       "suite": "slow"
@@ -3407,6 +4861,13 @@
     },
     "sample/20/validation": {
       "from": 17
+    },
+    "sample/21/core-values": {
+      "from": 18,
+      "files": [
+        "test/expected/core-values/21.json"
+      ],
+      "min": 1
     },
     "sample/21/edit-isolation": {
       "from": 18,
@@ -3442,6 +4903,13 @@
     "sample/21/validation": {
       "from": 18
     },
+    "sample/22/core-values": {
+      "from": 18,
+      "files": [
+        "test/expected/core-values/22.json"
+      ],
+      "min": 1
+    },
     "sample/22/edit-isolation": {
       "from": 18,
       "suite": "slow"
@@ -3475,6 +4943,13 @@
     },
     "sample/22/validation": {
       "from": 18
+    },
+    "sample/23/core-values": {
+      "from": 21,
+      "files": [
+        "test/expected/core-values/23.json"
+      ],
+      "min": 1
     },
     "sample/23/edit-isolation": {
       "from": 21,
@@ -3510,6 +4985,13 @@
     "sample/23/validation": {
       "from": 21
     },
+    "sample/24/core-values": {
+      "from": 20,
+      "files": [
+        "test/expected/core-values/24.json"
+      ],
+      "min": 1
+    },
     "sample/24/edit-isolation": {
       "from": 20,
       "suite": "slow"
@@ -3518,6 +5000,12 @@
       "from": 20,
       "files": [
         "test/expected/reports/24-images.txt"
+      ]
+    },
+    "sample/24/report-no-images": {
+      "from": 20,
+      "files": [
+        "test/expected/reports/24-images.no-images.txt"
       ]
     },
     "sample/24/reserialise": {
@@ -3543,6 +5031,13 @@
     },
     "sample/24/validation": {
       "from": 20
+    },
+    "sample/25/core-values": {
+      "from": 19,
+      "files": [
+        "test/expected/core-values/25.json"
+      ],
+      "min": 1
     },
     "sample/25/edit-isolation": {
       "from": 19,
@@ -3577,6 +5072,13 @@
     },
     "sample/25/validation": {
       "from": 19
+    },
+    "sample/26/core-values": {
+      "from": 18,
+      "files": [
+        "test/expected/core-values/26.json"
+      ],
+      "min": 1
     },
     "sample/26/edit-isolation": {
       "from": 18,
@@ -3619,6 +5121,13 @@
     "sample/26/validation": {
       "from": 18
     },
+    "sample/27/core-values": {
+      "from": 19,
+      "files": [
+        "test/expected/core-values/27.json"
+      ],
+      "min": 1
+    },
     "sample/27/edit-isolation": {
       "from": 19,
       "suite": "slow"
@@ -3652,6 +5161,13 @@
     },
     "sample/27/validation": {
       "from": 19
+    },
+    "sample/28/core-values": {
+      "from": 16,
+      "files": [
+        "test/expected/core-values/28.json"
+      ],
+      "min": 1
     },
     "sample/28/edit-isolation": {
       "from": 16,
@@ -3757,6 +5273,13 @@
     "sample/29/zero-tolerance": {
       "from": 11
     },
+    "sample/30/core-values": {
+      "from": 20,
+      "files": [
+        "test/expected/core-values/30.json"
+      ],
+      "min": 1
+    },
     "sample/30/edit-isolation": {
       "from": 20,
       "suite": "slow"
@@ -3765,6 +5288,12 @@
       "from": 20,
       "files": [
         "test/expected/reports/30-gallery-large-ground-floor-plan.txt"
+      ]
+    },
+    "sample/30/report-no-images": {
+      "from": 20,
+      "files": [
+        "test/expected/reports/30-gallery-large-ground-floor-plan.no-images.txt"
       ]
     },
     "sample/30/reserialise": {
@@ -3794,6 +5323,13 @@
     },
     "sample/30/validation": {
       "from": 20
+    },
+    "sample/31/core-values": {
+      "from": 19,
+      "files": [
+        "test/expected/core-values/31.json"
+      ],
+      "min": 1
     },
     "sample/31/edit-isolation": {
       "from": 19,
@@ -3887,6 +5423,13 @@
     },
     "sample/32/validation": {
       "from": 10
+    },
+    "sample/33/core-values": {
+      "from": 19,
+      "files": [
+        "test/expected/core-values/33.json"
+      ],
+      "min": 1
     },
     "sample/33/edit-isolation": {
       "from": 19,
@@ -4051,6 +5594,13 @@
     "sample/36/validation": {
       "from": 11
     },
+    "sample/37/core-values": {
+      "from": 20,
+      "files": [
+        "test/expected/core-values/37.json"
+      ],
+      "min": 1
+    },
     "sample/37/edit-isolation": {
       "from": 20,
       "suite": "slow"
@@ -4059,6 +5609,12 @@
       "from": 20,
       "files": [
         "test/expected/reports/37-old-format-v2-large-ground-floor-plan.txt"
+      ]
+    },
+    "sample/37/report-no-images": {
+      "from": 20,
+      "files": [
+        "test/expected/reports/37-old-format-v2-large-ground-floor-plan.no-images.txt"
       ]
     },
     "sample/37/reserialise": {
@@ -4120,8 +5676,71 @@
     "sample/38/validation": {
       "from": 10
     },
+    "stacking/back-line-colours": {
+      "from": 11
+    },
+    "stacking/door-swings": {
+      "from": 11
+    },
+    "stacking/forward-rules": {
+      "from": 11
+    },
+    "stacking/joined-bodies": {
+      "from": 11
+    },
     "stacking/same-colour-different-width": {
       "from": 11
+    },
+    "stacking/shape-pairs-scaling": {
+      "from": 18
+    },
+    "stacking/stair-and-item-tie": {
+      "from": 11
+    },
+    "stacking/staircase-parts": {
+      "from": 11
+    },
+    "stacking/text-lines": {
+      "from": 11
+    },
+    "stairs/attached-stair-tie": {
+      "from": 10
+    },
+    "stairs/by-parts": {
+      "from": 10
+    },
+    "stairs/flat-parts-by-footprint": {
+      "from": 10
+    },
+    "stairs/forward-rules": {
+      "from": 10
+    },
+    "stairs/import-many-risers": {
+      "from": 10
+    },
+    "stairs/no-core-form": {
+      "from": 10
+    },
+    "stairs/rebuild-rules": {
+      "from": 10
+    },
+    "stairs/repaired-starts": {
+      "from": 21
+    },
+    "stairs/report-rows": {
+      "from": 10
+    },
+    "stairs/residue-names": {
+      "from": 10
+    },
+    "stairs/starts-on-a-landing": {
+      "from": 10
+    },
+    "stairs/straight-on-footprint": {
+      "from": 10
+    },
+    "stairs/turn-needs-a-part-that-joins": {
+      "from": 10
     },
     "sweep/01": {
       "from": 6
@@ -4234,11 +5853,23 @@
     "sweep/planted-key": {
       "from": 6
     },
+    "text/no-size": {
+      "from": 6
+    },
+    "text/rotation-and-size": {
+      "from": 6
+    },
+    "text/rotation-reduced": {
+      "from": 6
+    },
     "texts/attached-derived-position": {
       "from": 9
     },
     "texts/attached-item-moved": {
       "from": 9
+    },
+    "texts/room-name-size": {
+      "from": 15
     },
     "tokens/units/cm": {
       "from": 9
@@ -4255,11 +5886,62 @@
     "tokens/units/mm": {
       "from": 9
     },
+    "tolerance/arch": {
+      "from": 7
+    },
+    "tolerance/ends-meet": {
+      "from": 6
+    },
+    "tolerance/item-height-default/inside": {
+      "from": 8
+    },
+    "tolerance/item-height-default/outside": {
+      "from": 8
+    },
+    "tolerance/leaf-clamp": {
+      "from": 7
+    },
+    "tolerance/min-display-value/inside": {
+      "from": 11
+    },
+    "tolerance/min-display-value/outside": {
+      "from": 11
+    },
     "tolerance/mitre-fallback/both-square": {
+      "from": 6
+    },
+    "tolerance/mitre-fallback/extends": {
+      "from": 6
+    },
+    "tolerance/mitre-fallback/one-line-squares": {
       "from": 6
     },
     "tolerance/mitre-fallback/one-square": {
       "from": 6
+    },
+    "tolerance/mitre-fallback/own-length": {
+      "from": 6
+    },
+    "tolerance/mitre-fallback/readings": {
+      "from": 6
+    },
+    "tolerance/mitre-fallback/ten-degrees": {
+      "from": 6
+    },
+    "tolerance/mitre-fallback/trim-or-extension": {
+      "from": 6
+    },
+    "tolerance/mitre-fallback/unequal-widths": {
+      "from": 6
+    },
+    "tolerance/opening-default": {
+      "from": 7
+    },
+    "tolerance/opening-least-height": {
+      "from": 7
+    },
+    "tolerance/opening-overhang": {
+      "from": 7
     },
     "tolerance/overlap/inside": {
       "from": 11
@@ -4273,7 +5955,19 @@
     "tolerance/p20/outside": {
       "from": 6
     },
+    "tolerance/p20/sum-inexact": {
+      "from": 6
+    },
+    "tolerance/right-angle": {
+      "from": 6
+    },
     "tolerance/riser-equality/outside": {
+      "from": 10
+    },
+    "tolerance/riser-equality/pairwise": {
+      "from": 10
+    },
+    "tolerance/stair-base": {
       "from": 10
     },
     "tolerance/stair-chaining/inside": {
@@ -4282,17 +5976,76 @@
     "tolerance/stair-chaining/outside": {
       "from": 10
     },
+    "tolerance/stair-drift": {
+      "from": 10
+    },
+    "tolerance/stair-footprint": {
+      "from": 10
+    },
     "tolerance/stair-pattern/inside": {
       "from": 10
     },
     "tolerance/stair-pattern/outside": {
       "from": 10
     },
+    "tolerance/t": {
+      "from": 6
+    },
+    "tolerance/t-host": {
+      "from": 6
+    },
+    "tolerance/t-margin": {
+      "from": 6
+    },
+    "tolerance/window-head": {
+      "from": 7
+    },
+    "tolerance/worktop-elevation/inside": {
+      "from": 8
+    },
+    "tolerance/worktop-elevation/outside": {
+      "from": 8
+    },
+    "tolerance/worktop-frame/inside": {
+      "from": 8
+    },
+    "tolerance/worktop-frame/outside": {
+      "from": 8
+    },
+    "tolerance/worktop-run/boundary": {
+      "from": 8
+    },
     "tolerance/worktop-run/inside": {
       "from": 8
     },
     "tolerance/worktop-run/outside": {
       "from": 8
+    },
+    "tolerance/worktop-top/inside": {
+      "from": 8
+    },
+    "tolerance/worktop-top/outside": {
+      "from": 8
+    },
+    "tolerance/zero-length": {
+      "from": 6
+    },
+    "tools/freeze/exit-codes": {
+      "from": 15
+    },
+    "tools/freeze/zipped-input": {
+      "from": 1
+    },
+    "tools/png/cut-short": {
+      "from": 15
+    },
+    "tools/preview/input-forms": {
+      "from": 15
+    },
+    "types/browser": {
+      "from": 1,
+      "min": 30,
+      "suite": "slow"
     },
     "types/current": {
       "from": 2
@@ -4301,13 +6054,29 @@
       "from": 2
     },
     "util/jcs/rfc8785-examples": {
-      "from": 3
+      "from": 3,
+      "min": 24
     },
     "util/pointer/rfc6901-escaping": {
       "from": 3
     },
     "util/round/exact-trig-90": {
       "from": 3
+    },
+    "util/round/mod360": {
+      "from": 3
+    },
+    "util/round/shortest-decimal": {
+      "from": 7
+    },
+    "util/sha256-node-parity": {
+      "from": 15
+    },
+    "walls/front-band": {
+      "from": 6
+    },
+    "walls/negative-width": {
+      "from": 6
     },
     "we/1/core": {
       "from": 7
@@ -4320,6 +6089,7 @@
     },
     "we/1/fingerprints": {
       "from": 3,
+      "min": 2,
       "files": [
         "test/expected/fingerprints.json"
       ]
@@ -4335,6 +6105,45 @@
       "files": [
         "test/expected/fingerprints.json"
       ]
+    },
+    "we/3": {
+      "from": 16
+    },
+    "we/4": {
+      "from": 20
+    },
+    "we/6": {
+      "from": 17
+    },
+    "worktops/drift": {
+      "from": 8
+    },
+    "worktops/fingerprint-rests-on": {
+      "from": 8
+    },
+    "worktops/large-unit": {
+      "from": 8
+    },
+    "worktops/only-what-comes-back": {
+      "from": 8
+    },
+    "worktops/outline-shapes": {
+      "from": 8
+    },
+    "worktops/recolour": {
+      "from": 8
+    },
+    "worktops/rests-on-units": {
+      "from": 8
+    },
+    "worktops/units-with-none": {
+      "from": 8
+    },
+    "write-outputs/count": {
+      "from": 14
+    },
+    "write-outputs/keeps-other-files": {
+      "from": 14
     }
   },
   "inputs": {
@@ -4369,18 +6178,5 @@
       "imageSha256": "fc2192d0beab010d919ae10f5c52aed5f08e24e57adfaaa8a617472ca1c73e8b"
     }
   },
-  "phaseC": [
-    "sample/{05,11,12,14,16,18,19,20,21,22,23,24,25,26,27,28,30,31,33,37}/*",
-    "sweep/{19,20}",
-    "we/{3,4,6}/*",
-    "import/ofp-example-04/*",
-    "import/stage2-{05,11,14,18,19,20,21,22,23,24,25,26,27,28,30,31,33,37}/*",
-    "forward/{door-on-plain-line,bow-tie-chain,two-line-loop,image-no-image-id,v1-circle-no-outline-position,plain-lines-head-to-head}/*",
-    "bundle/*",
-    "package/*",
-    "control-a/sample-24",
-    "import/r25-sample-09-unstripped/assets-name",
-    "import/file-residue-opening-plain-line/*",
-    "import/stage2-16/compare"
-  ]
+  "phaseC": []
 }

@@ -26,6 +26,7 @@
     "test": "node test/run.ts",
     "test:slow": "node test/run.ts --slow",
     "gate": "node test/gate.ts",
+    "gate:step": "node test/gate-step.ts",
     "test:core": "node test/gate.ts --through 15",
     "scope": "node tools/scope-from-kinds.ts",
     "manifest": "node tools/manifest.ts",
@@ -44,6 +45,7 @@
     "typescript": "^5.9"
   },
   "dependencies": {
+    "fflate": "0.8.4",
     "openfloorplan-spec": "git+https://github.com/OpenScaleDrawing/OpenFloorPlan.git#3926ec80d669bcca6c58cf85aa697c2566f03022"
   }
 }

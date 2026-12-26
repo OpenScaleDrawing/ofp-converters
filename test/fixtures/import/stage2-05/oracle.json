@@ -1,0 +1,745 @@
+{
+  "repairs": [],
+  "dropped": [],
+  "values": {
+    "p-Nk4iCyTGvh": {
+      "/type": "point",
+      "/x": -5,
+      "/y": 3.3,
+      "/draft": false
+    },
+    "p-5n0vgDeHPt": {
+      "/type": "point",
+      "/x": -1,
+      "/y": 3.3,
+      "/draft": false
+    },
+    "l-mBWVEIU_l4": {
+      "/type": "line",
+      "/start": "p-Nk4iCyTGvh",
+      "/end": "p-5n0vgDeHPt",
+      "/draft": false,
+      "/lineType": "externalWall",
+      "/outsideWidth": 0.3,
+      "/fixedDirection": true,
+      "/insideWidth": {
+        "absent": true
+      },
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      },
+      "/displayLayer": {
+        "absent": true
+      }
+    },
+    "p-j83hJaFMfp": {
+      "/type": "point",
+      "/x": 1,
+      "/y": 3.3,
+      "/draft": false
+    },
+    "p-ktY5xvwTJa": {
+      "/type": "point",
+      "/x": 5,
+      "/y": 3.3,
+      "/draft": false
+    },
+    "l-yIka4nN3S5": {
+      "/type": "line",
+      "/start": "p-j83hJaFMfp",
+      "/end": "p-ktY5xvwTJa",
+      "/draft": false,
+      "/lineType": "externalWall",
+      "/insideWidth": 0.3,
+      "/fixedDirection": true,
+      "/outsideWidth": {
+        "absent": true
+      },
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      },
+      "/displayLayer": {
+        "absent": true
+      }
+    },
+    "p-lVuqwThtYl": {
+      "/type": "point",
+      "/x": -5,
+      "/y": 0.8,
+      "/draft": false
+    },
+    "p-NGW0aOL1CZ": {
+      "/type": "point",
+      "/x": -1,
+      "/y": 0.8,
+      "/draft": false
+    },
+    "l-ftATf-50Lq": {
+      "/type": "line",
+      "/start": "p-lVuqwThtYl",
+      "/end": "p-NGW0aOL1CZ",
+      "/draft": false,
+      "/lineType": "externalWall",
+      "/outsideWidth": 0.2,
+      "/insideWidth": 0.1,
+      "/fixedDirection": true,
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      },
+      "/displayLayer": {
+        "absent": true
+      }
+    },
+    "p-Q9y-IuIsnc": {
+      "/type": "point",
+      "/x": 1,
+      "/y": 0.8,
+      "/draft": false
+    },
+    "p-pcSzLVm_js": {
+      "/type": "point",
+      "/x": 5,
+      "/y": 0.8,
+      "/draft": false
+    },
+    "l-_odfIr66Qx": {
+      "/type": "line",
+      "/start": "p-Q9y-IuIsnc",
+      "/end": "p-pcSzLVm_js",
+      "/draft": false,
+      "/lineType": "internalWall",
+      "/outsideWidth": 0.05,
+      "/insideWidth": 0.05,
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      },
+      "/displayLayer": {
+        "absent": true
+      }
+    },
+    "p-c_ENHf8oBh": {
+      "/type": "point",
+      "/x": -5,
+      "/y": -1.7,
+      "/draft": false
+    },
+    "p-x9UdNi40fk": {
+      "/type": "point",
+      "/x": -1,
+      "/y": -1.7,
+      "/draft": false
+    },
+    "l-4vixi94XPF": {
+      "/type": "line",
+      "/start": "p-c_ENHf8oBh",
+      "/end": "p-x9UdNi40fk",
+      "/draft": false,
+      "/lineType": "internalWall",
+      "/outsideWidth": {
+        "absent": true
+      },
+      "/insideWidth": {
+        "absent": true
+      },
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      },
+      "/displayLayer": {
+        "absent": true
+      }
+    },
+    "p-trHU6na5lx": {
+      "/type": "point",
+      "/x": -5,
+      "/y": -3.2,
+      "/draft": false
+    },
+    "p-alfJzU6hHn": {
+      "/type": "point",
+      "/x": -1,
+      "/y": -3.2,
+      "/draft": false
+    },
+    "l-C6ERD4AUrD": {
+      "/type": "line",
+      "/start": "p-trHU6na5lx",
+      "/end": "p-alfJzU6hHn",
+      "/draft": false,
+      "/lineType": "externalWall",
+      "/outsideWidth": 0.3,
+      "/fixedDirection": true,
+      "/insideWidth": {
+        "absent": true
+      },
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      },
+      "/displayLayer": {
+        "absent": true
+      }
+    },
+    "p-GQnPXbQQAq": {
+      "/type": "point",
+      "/x": 5,
+      "/y": -3.2,
+      "/draft": false
+    },
+    "p-EMb1_cCueG": {
+      "/type": "point",
+      "/x": 1,
+      "/y": -3.2,
+      "/draft": false
+    },
+    "l-2frPEvLTHz": {
+      "/type": "line",
+      "/start": "p-GQnPXbQQAq",
+      "/end": "p-EMb1_cCueG",
+      "/draft": false,
+      "/lineType": "externalWall",
+      "/outsideWidth": 0.3,
+      "/fixedDirection": true,
+      "/insideWidth": {
+        "absent": true
+      },
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      },
+      "/displayLayer": {
+        "absent": true
+      }
+    },
+    "p-BFHo3Vwl1a": {
+      "/type": "point",
+      "/x": 1,
+      "/y": -1.7,
+      "/draft": false
+    },
+    "p-1BH7wJh5Jy": {
+      "/type": "point",
+      "/x": 5,
+      "/y": -1.7,
+      "/draft": false
+    },
+    "l-AefCiOHzR2": {
+      "/type": "line",
+      "/start": "p-BFHo3Vwl1a",
+      "/end": "p-1BH7wJh5Jy",
+      "/draft": false,
+      "/lineType": "line",
+      "/displayLayer": "front",
+      "/strokeStyle": "dashed",
+      "/outsideWidth": {
+        "absent": true
+      },
+      "/insideWidth": {
+        "absent": true
+      },
+      "/color": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      }
+    },
+    "t-Lkz1o1JzGq": {
+      "/type": "text",
+      "/x": -3,
+      "/y": 4.1,
+      "/content": "outside 0.3, inside 0",
+      "/fontSize": {
+        "approx": 0.0854819162,
+        "tol": 1e-09
+      },
+      "/angle": 0,
+      "/color": "#000000",
+      "/draft": false,
+      "/reference": {
+        "absent": true
+      },
+      "/attachment": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      }
+    },
+    "t-caRQ7uVHr0": {
+      "/type": "text",
+      "/x": 3,
+      "/y": 4.1,
+      "/content": "outside 0, inside 0.3",
+      "/fontSize": {
+        "approx": 0.0854819162,
+        "tol": 1e-09
+      },
+      "/angle": 0,
+      "/color": "#000000",
+      "/draft": false,
+      "/reference": {
+        "absent": true
+      },
+      "/attachment": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      }
+    },
+    "t-s9oZb55vhK": {
+      "/type": "text",
+      "/x": -3,
+      "/y": 1.6,
+      "/content": "outside 0.2, inside 0.1",
+      "/fontSize": {
+        "approx": 0.0853729248,
+        "tol": 1e-09
+      },
+      "/angle": 0,
+      "/color": "#000000",
+      "/draft": false,
+      "/reference": {
+        "absent": true
+      },
+      "/attachment": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      }
+    },
+    "t-xUVYWb1H7P": {
+      "/type": "text",
+      "/x": 3,
+      "/y": 1.6,
+      "/content": "internal, centered 0.05 + 0.05",
+      "/fontSize": {
+        "approx": 0.085105896,
+        "tol": 1e-09
+      },
+      "/angle": 0,
+      "/color": "#000000",
+      "/draft": false,
+      "/reference": {
+        "absent": true
+      },
+      "/attachment": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      }
+    },
+    "t-614uh4rw5A": {
+      "/type": "text",
+      "/x": -3,
+      "/y": -0.9,
+      "/content": "internal wall, zero width",
+      "/fontSize": {
+        "approx": 0.0852813721,
+        "tol": 1e-09
+      },
+      "/angle": 0,
+      "/color": "#000000",
+      "/draft": false,
+      "/reference": {
+        "absent": true
+      },
+      "/attachment": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      }
+    },
+    "t-Sl4Km7ikGh": {
+      "/type": "text",
+      "/x": 3,
+      "/y": -0.9,
+      "/content": "plain dashed line as a separator",
+      "/fontSize": {
+        "approx": 0.0850510597,
+        "tol": 1e-09
+      },
+      "/angle": 0,
+      "/color": "#000000",
+      "/draft": false,
+      "/reference": {
+        "absent": true
+      },
+      "/attachment": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      }
+    },
+    "t-rpv4hCiHAG": {
+      "/type": "text",
+      "/x": -3,
+      "/y": -4.1,
+      "/content": "left: drawn left-to-right, outside above",
+      "/fontSize": {
+        "approx": 0.0679092407,
+        "tol": 1e-09
+      },
+      "/angle": 0,
+      "/color": "#000000",
+      "/draft": false,
+      "/reference": {
+        "absent": true
+      },
+      "/attachment": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      }
+    },
+    "t-eNuAAEFkbv": {
+      "/type": "text",
+      "/x": 3,
+      "/y": -4.1,
+      "/content": "right: drawn right-to-left, outside below",
+      "/fontSize": {
+        "approx": 0.067896401,
+        "tol": 1e-09
+      },
+      "/angle": 0,
+      "/color": "#000000",
+      "/draft": false,
+      "/reference": {
+        "absent": true
+      },
+      "/attachment": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      }
+    }
+  },
+  "move": [
+    0,
+    0.3
+  ],
+  "canvas": [
+    12,
+    11
+  ],
+  "report": "\nRepaired\n  Nothing.\n\nLost\n  The file's metadata other than its name and description (generator)\n\nChanged to fit SimpleDraw\n  Drawing moved by (0, 0.3) to centre it on SimpleDraw's canvas\n"
+}

@@ -1,0 +1,5 @@
+24-images.ofp.loss-report.txt
+24-images.ofp.zip
+  plan.json
+  assets/3aa3d408-37a7-48a0-8316-ff98478dd06d.png
+  assets/529bf518-907a-433e-80b5-3fd88cd43ca1.png

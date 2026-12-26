@@ -7,11 +7,18 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import zlib from 'node:zlib'
-import { check, DidNotRun, type Case, type CaseContext, type SuiteContext } from '../lib/case.ts'
+import { strToU8, unzipSync, zipSync } from 'fflate'
+import { check, DidNotRun, makeCaseContext, type Case, type CaseContext, type SuiteContext } from '../lib/case.ts'
 import { samplePaths } from '../lib/convert.ts'
 import { readPng } from '../lib/png.ts'
-import { freeze, type Verdict } from '../../tools/freeze.ts'
+import { reportBody } from './arrange.ts'
+import { fixtureDocument, fixtureInput, fixtureNames } from './import-repairs.ts'
+import { freeze, judge, type Verdict } from '../../tools/freeze.ts'
 import { overlay, previewInput } from '../../tools/preview.ts'
+import { validateAgainst } from '../../tools/validate-against.ts'
+import { ofpPackageRoot } from '../lib/ofp-package.ts'
+import { importOfp } from '../../src/simpledraw/import/index.ts'
+import { jsonEqual, type JsonObject } from '../../src/util/json.ts'
 
 const show = (v: unknown): string => JSON.stringify(v)
 
@@ -98,6 +105,56 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
+      // A fixture whose input is a package: the import and the freeze tool are given
+      // the zip's own bytes, under its name, and what reads the file in it gets its
+      // plan.json. Two inputs, or a zip with no plan.json, do not run.
+      id: 'tools/freeze/zipped-input',
+      run (c) {
+        const doc: JsonObject = { openfloorplan: '0.0.1', walls: [{ id: 'l-ZipWall001', start: [0, 0], end: [4, 0], leftWidth: 0.1, rightWidth: 0.1 }] }
+        const plan = strToU8(JSON.stringify(doc))
+        const id = 'images-foreign'
+        inTemp(root => {
+          const dir = `test/fixtures/import/${id}`
+          const put = (rel: string, content: string | Uint8Array): void => {
+            fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true })
+            fs.writeFileSync(path.join(root, rel), content)
+          }
+          const zip = zipSync({ 'plan.json': plan, 'assets/a.png': new Uint8Array([1, 2, 3]) })
+          put(`${dir}/input.ofp.zip`, zip)
+          const ctx = makeCaseContext(root)
+          check(Buffer.from(fixtureInput(ctx, root, id)).equals(Buffer.from(zip)), 'the import is not given the zip itself')
+          check(show(fixtureNames(root, id)) === show({ input: `${id}.ofp.zip`, output: `${id}.json` }), `named ${show(fixtureNames(root, id))}`)
+          check(jsonEqual(fixtureDocument(ctx, root, id), doc), 'its document is not plan.json')
+
+          // The freeze tool, with an importer that reads the package.
+          put('test/build-step.json', '{ "step": 20 }')
+          put('test/scope.json', show({ [`import/${id}/compare`]: { from: 20 } }))
+          const unzipped = importOfp(plan)
+          let given: string | undefined
+          const judged = (): Verdict => judge(root, id, (input, options) => {
+            given = options?.names?.input
+            return importOfp(unzipSync(input as Uint8Array)['plan.json'], options)
+          })
+          // An oracle with the right report and no values would freeze the converter's
+          // own output unseen.
+          put(`${dir}/oracle.json`, show({ report: reportBody(unzipped.reportText) }))
+          const bare = judged()
+          check(bare.outcome === 'disagrees' && /states no values/.test(bare.reason), `an oracle with no values: ${show(bare)}`)
+          put(`${dir}/oracle.json`, show({ report: reportBody(unzipped.reportText), values: { 'l-ZipWall001': { '/type': 'line' } } }))
+          const v = judged()
+          check(v.outcome === 'freeze' && given === `${id}.ofp.zip`, `the freeze tool: ${show(v)}, given ${show(given)}`)
+
+          put(`${dir}/input.ofp.zip`, zipSync({ 'other.json': plan }))
+          check(/has no plan\.json/.test(throws(() => fixtureDocument(ctx, root, id)) ?? ''), 'a zip with no plan.json was read')
+          put(`${dir}/input.ofp.zip`, 'not a zip')
+          check(/is not a zip/.test(throws(() => fixtureDocument(ctx, root, id)) ?? ''), 'a file that is no zip was read')
+          put(`${dir}/input.ofp.json`, plan)
+          check(/has two inputs/.test(throws(() => fixtureInput(ctx, root, id)) ?? ''), 'a fixture with two inputs was read')
+        })
+        c.count(1)
+      }
+    },
+    {
       // The preview reads an input as the command line does, a leading byte order
       // mark dropped, and finds the PNG beside an input whose `.json` is upper case.
       id: 'tools/preview/input-forms',
@@ -134,6 +191,38 @@ export default function suite (s: SuiteContext): Case[] {
         ]
         for (const [what, bytes] of cuts) check(throws(() => readPng(bytes)) !== undefined, `a PNG ${what} was read`)
         c.count(cuts.length + 2)
+      }
+    },
+    {
+      // The check against another OFP did not run, exit 2, when that OFP is not there or
+      // its checks will not load: a module that throws as it loads, or whose
+      // `createChecks` throws. Never 1, which says a file failed.
+      id: 'tools/validate-against/did-not-run',
+      async run (c) {
+        const schema = fs.readFileSync(path.join(ofpPackageRoot(), 'schema', 'openfloorplan-0.0.1.schema.json'))
+        const cores: [string, string | undefined][] = [
+          ['no OFP there', undefined],
+          ['checks that throw as they load', "throw new Error('broken')\n"],
+          ['checks whose createChecks throws', "export function createChecks () { throw new Error('broken') }\nexport const referenceIssues = () => []\nexport const ringIssues = () => []\n"]
+        ]
+        for (const [what, core] of cores) {
+          const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ofp-validate-'))
+          try {
+            if (core !== undefined) {
+              fs.mkdirSync(path.join(dir, 'schema'))
+              fs.mkdirSync(path.join(dir, 'scripts'))
+              fs.writeFileSync(path.join(dir, 'schema', 'openfloorplan-0.0.1.schema.json'), schema)
+              fs.writeFileSync(path.join(dir, 'scripts', 'checks-core.mjs'), core)
+            }
+            const lines: string[] = []
+            let code: number | string
+            try { code = await validateAgainst(s.root, dir, l => lines.push(l)) } catch (e) { code = `a throw: ${(e as Error).message}` }
+            check(code === 2 && lines.length === 1 && lines[0].startsWith('DID NOT RUN'), `${what}: ${String(code)}, ${show(lines)}`)
+          } finally {
+            fs.rmSync(dir, { recursive: true, force: true })
+          }
+          c.count(1)
+        }
       }
     }
   ]

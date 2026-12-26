@@ -17,7 +17,7 @@ import { namesAView } from '../import/not-carried.ts'
 import { canvasViewOf } from '../sections/envelope.ts'
 import { DECLARATIONS, chairsOf, type Declaration, type EntryFacts } from './declarations.ts'
 import { BEST_EFFORT_SECTION, EXPORT_SECTIONS, IMPORT_SECTIONS, REFUSED_SECTION, baseName, counted, type Report, type ReportLine } from './format.ts'
-import { CATCH_ALL, HEADER_ID, KEPT_KEYS, KEPT_KINDS, LOST_ATTACHMENTS, LOST_DROPPED, LOST_UNDRAWN } from './kinds-export.ts'
+import { CATCH_ALL, HEADER_ID, KEPT_KEYS, KEPT_KINDS, LOST_ATTACHMENTS, LOST_DROPPED, LOST_KNOTS, LOST_UNDRAWN } from './kinds-export.ts'
 import { BEST_EFFORT_CHANGED_KEYS, BEST_EFFORT_KEYS, BEST_EFFORT_KINDS } from './kinds-best-effort.ts'
 import { IMPORT_KIND, IMPORT_KINDS, NOUNS, type ImportKind } from './kinds-import.ts'
 import { tooLarge, tooManyPoints } from '../limits.ts'
@@ -110,9 +110,10 @@ function headerColourPhrase (keys: readonly string[]): string {
 // The ids the cross-check puts under the catch-all. A row that holds for an entry
 // and names a kind claims it: the entry is excused only if every kind so named
 // counted its element. Only an entry no such row claims is excused by a row that
-// holds and says "not listed". An entry no row holds for is not excused.
+// holds and says "not listed". An entry no row holds for is not excused. The ids the
+// forward rules put under the catch-all themselves are there too.
 export function crossCheck (entries: readonly EntryFacts[], listed: Listed, declarations: readonly Declaration[] = DECLARATIONS): Set<string> {
-  const out = new Set<string>()
+  const out = new Set(listed.get(CATCH_ALL))
   for (const e of entries) {
     const kinds: string[] = []
     let notListed = false
@@ -130,7 +131,7 @@ export function crossCheck (entries: readonly EntryFacts[], listed: Listed, decl
 }
 
 export function exportReport (facts: ExportFacts, names: { input: string, output: string }, declarations: readonly Declaration[] = DECLARATIONS): Report {
-  for (const k of facts.listed.keys()) if ((!KEPT_KEYS.has(k) && !BEST_EFFORT_KEYS.has(k) && k !== LOST_UNDRAWN.key) || k === CATCH_ALL) throw new ReportError(`a forward rule counted elements under ${k}, which the report does not have`)
+  for (const k of facts.listed.keys()) if (!KEPT_KEYS.has(k) && !BEST_EFFORT_KEYS.has(k) && k !== LOST_UNDRAWN.key && k !== LOST_KNOTS.key) throw new ReportError(`a forward rule counted elements under ${k}, which the report does not have`)
   const data = isJsonObject(facts.original.data) ? facts.original.data : {}
   const sorted = sortBy(ranks(data, ELEMENT_ARRAYS))
   const order = (ids: Iterable<string>): string[] => sorted([...new Set(ids)].map(id => ({ id })))
@@ -147,11 +148,11 @@ export function exportReport (facts: ExportFacts, names: { input: string, output
     lost.push({ text: counted(ids.length, LOST_ATTACHMENTS.one, LOST_ATTACHMENTS.many), ids })
     lostKeys.push(LOST_ATTACHMENTS.key)
   }
-  const undrawn = facts.listed.get(LOST_UNDRAWN.key)
-  if (undrawn !== undefined && undrawn.size > 0) {
-    const ids = order(undrawn)
-    lost.push({ text: counted(ids.length, LOST_UNDRAWN.one, LOST_UNDRAWN.many), ids })
-    lostKeys.push(LOST_UNDRAWN.key)
+  for (const k of [LOST_KNOTS, LOST_UNDRAWN]) {
+    const ids = order(facts.listed.get(k.key) ?? [])
+    if (ids.length === 0) continue
+    lost.push({ text: counted(ids.length, k.one, k.many), ids })
+    lostKeys.push(k.key)
   }
 
   const catchAll = crossCheck(facts.entries, facts.listed, declarations)
@@ -424,7 +425,7 @@ function found (notes: RebuildNotes, asRead: JsonObject): Found[] {
   for (const p of notes.problems) add({ key: 'converter-problem', ids: [], detail: p })
   for (const l of notes.lines) add({ key: l.key, ids: [ofpRef(l.list, l.index, l.id)], ...(Object.hasOwn(NOUN_LINES, l.key) ? { list: l.list } : {}), ...(l.detail !== undefined ? { detail: l.detail } : {}), ...(l.count !== undefined ? { count: l.count } : {}) })
   for (const n of notes.notConverted) add({ key: 'not-converted', ids: [ofpRef(n.list, n.index, n.id)] })
-  for (const n of notes.rotationsTooLarge) add({ key: 'rotation-too-large', ids: [ofpRef(n.list, n.index, n.id)] })
+  for (const n of notes.rotationsTooLarge) add({ key: 'rotation-too-large', ids: [ofpRef(n.list, n.index, n.id)], list: n.list })
   for (const n of notes.treadsClamped) add({ key: 'stair-treads-clamped', ids: [ofpRef(n.list, n.index, n.id)] })
   for (const n of notes.order) add({ key: 'order', ids: [ofpRef(n.list, n.index, n.id)] })
 
@@ -448,6 +449,7 @@ function found (notes: RebuildNotes, asRead: JsonObject): Found[] {
   const onLoad = notes.dropped.filter(d => d.byLoad)
   const unusableElements = notes.dropped.filter(d => !d.byLoad)
   if (onLoad.length > 0) add({ key: 'residue-elements-dropped', ids: onLoad.map(d => met(d.id ?? `elements[${d.index}]`)) })
+  if (notes.keptOnChanged.length > 0) add({ key: 'residue-elements-host-changed', ids: notes.keptOnChanged.map(id => ({ id })) })
   if (unusableElements.length > 0) add({ key: 'residue-elements-unusable', ids: unusableElements.map(d => met(d.id ?? `elements[${d.index}]`)) })
   if (notes.attachmentsRemoved.length > 0) add({ key: 'attachments-dropped', ids: notes.attachmentsRemoved.map(met) })
   if (notes.textsMoved.length > 0) add({ key: 'attachment-dropped-moved', ids: notes.textsMoved.map(id => ({ id })) })

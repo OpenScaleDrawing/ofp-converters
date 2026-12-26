@@ -33,16 +33,31 @@ export const FLOORS: Record<string, number> = {
 // Import fixtures: repairs are compared from step 12, whole files from step 13.
 export const IMPORT_REPAIRS_FROM = 12
 export const IMPORT_COMPARE_FROM = 13
-// Where the build's core ends: samples whole by then have expected core values.
-export const CORE_LAST_STEP = 15
+// Samples whole by this step have expected core values: all of them.
+export const CORE_LAST_STEP = 22
 
 // Samples with drawing-order cases (`test/expected/stacking.json`).
 export const STACKING_SAMPLES = ['15', '17', '26', '29', '31', '32', '36']
+// Samples with pictures, whose report without them is another.
+export const IMAGE_SAMPLES = ['24', '30', '37']
 // Samples with values finer than the rounding, so rounding must change one.
 export const ROUNDING_SAMPLES = ['29', '30', '32']
 
+// How many elements the independently written core values state for each sample beyond
+// the core, by hand from those files. Edit isolation deletes and moves at least these.
+export const STATED_ELEMENTS: Readonly<Record<string, number>> = {
+  '05': 9, 11: 5, 12: 2, 14: 8, 16: 20, 18: 36, 19: 2, 20: 5, 21: 26, 22: 14, 23: 12, 24: 2, 25: 5, 26: 6, 27: 25, 28: 14,
+  30: 3, 31: 10, 33: 33, 37: 3
+}
+// Those that also state values of the file, counted as one more.
+export const STATED_FILE_VALUES = ['25', '27', '31', '33']
+// The drawing-order cases `test/expected/stacking.json` states for the later samples.
+export const STATED_STACKING: Readonly<Record<string, number>> = { 26: 1, 31: 5 }
+// The lines of sample 19 and the curves of sample 20, which are all each holds.
+export const STATED_SWEEP: Readonly<Record<string, number>> = { 19: 9, 20: 5 }
+
 export const PER_SAMPLE_CHECKS = [
-  'round-trip', 'validation', 'report', 'reserialise', 'reserialise-rounded', 'rounding-changed',
+  'round-trip', 'validation', 'report', 'report-no-images', 'reserialise', 'reserialise-rounded', 'rounding-changed',
   'stacking', 'core-values', 'stage2-export', 'stage2-import', 'edit-isolation'
 ]
 
@@ -124,13 +139,14 @@ export function generateEntries (root: string): Registry {
     put(id('round-trip'), { from: at('round-trip') })
     put(id('validation'), { from: at('validation') })
     put(id('report'), { from: at('report'), files: [`test/expected/reports/${s.base}.txt`] })
+    if (IMAGE_SAMPLES.includes(s.n)) put(id('report-no-images'), { from: at('report'), files: [`test/expected/reports/${s.base}.no-images.txt`] })
     put(id('reserialise'), { from: at('reserialise') })
     put(id('reserialise-rounded'), { from: at('reserialise-rounded') })
     if (ROUNDING_SAMPLES.includes(s.n)) put(id('rounding-changed'), { from: at('rounding-changed'), min: 1 })
-    if (STACKING_SAMPLES.includes(s.n)) put(id('stacking'), { from: at('stacking'), min: 1, files: ['test/expected/stacking.json'] })
+    if (STACKING_SAMPLES.includes(s.n)) put(id('stacking'), { from: at('stacking'), min: STATED_STACKING[s.n] ?? 1, files: ['test/expected/stacking.json'] })
     if (s.step <= CORE_LAST_STEP) {
       const e: Entry = { from: at('core-values'), files: [`test/expected/core-values/${s.n}.json`] }
-      if (hasElements) e.min = 1
+      if (hasElements) e.min = (STATED_ELEMENTS[s.n] ?? 1) + (STATED_FILE_VALUES.includes(s.n) ? 1 : 0)
       put(id('core-values'), e)
     }
     if (s.hasStage2) {
@@ -138,8 +154,8 @@ export function generateEntries (root: string): Registry {
       put(id('stage2-import'), { from: at('stage2-import'), files: ['test/expected/stage2-differences.json'] })
     }
     if (hasElements) {
-      put(id('edit-isolation'), { from: at('edit-isolation'), suite: 'slow' })
-      put(`sweep/${s.n}`, { from: Math.max(SWEEP_FROM, s.firstElementStep!) })
+      put(id('edit-isolation'), { from: at('edit-isolation'), suite: 'slow', ...(s.n in STATED_ELEMENTS ? { min: 2 * STATED_ELEMENTS[s.n] } : {}) })
+      put(`sweep/${s.n}`, { from: Math.max(SWEEP_FROM, s.firstElementStep!), ...(s.n in STATED_SWEEP ? { min: STATED_SWEEP[s.n] } : {}) })
     }
   }
 

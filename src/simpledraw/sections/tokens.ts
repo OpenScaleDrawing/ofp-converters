@@ -3,10 +3,11 @@
 // it is drawn; OFP labels hold literal text, so the export writes the text as it
 // currently shows, and the template comes back through the residue.
 
-import { isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
+import { isJsonObject, isTruthy, type Json, type JsonObject } from '../../util/json.ts'
 import { roundTo } from '../../util/round.ts'
 import { OPENING_MIN_HEIGHT, WALL_TOP } from '../constants.ts'
 import { ELEMENT_ARRAYS } from '../load.ts'
+import { cornerRadius, isFilled, isShape, trapezoidTop } from './shapes.ts'
 import { doorHeight, openingContext, type OpeningContext } from './openings.ts'
 
 const isNumber = (v: Json | undefined): v is number => typeof v === 'number' && Number.isFinite(v)
@@ -17,6 +18,8 @@ export interface TokenContext {
   units: string
   elements: ReadonlyMap<string, JsonObject>
   opening: OpeningContext
+  // The older text renderer, which writes a square as a plain 2.
+  legacyText: boolean
 }
 
 const UNITS = new Set(['m', 'cm', 'mm', 'in', 'ft'])
@@ -30,7 +33,7 @@ export function tokenContext (view: JsonObject): TokenContext {
     }
   }
   const units = typeof view.units === 'string' && UNITS.has(view.units) ? view.units : 'm'
-  return { units, elements, opening: openingContext(view) }
+  return { units, elements, opening: openingContext(view), legacyText: isTruthy(view.legacyText) }
 }
 
 // Whether a text's tokens are live: it names an element by a non-empty string.
@@ -68,12 +71,96 @@ export function formatLength (metres: number, units: string): string {
   }
 }
 
-const SHAPE_TYPES = new Set(['oblong', 'ellipse', 'grid', 'trapezoid'])
-const SHAPE_TOKENS = new Set(['a', 'p', 'b', 't', 'sl', 'sr', 's'])
+// ---- A shape's own figures ------------------------------------------------------------
 
-// Whether an element is a shape, some of whose tokens are read from its outline,
-// which is converted with the shapes.
-export const isShape = (el: JsonObject): boolean => el.type === 'item' && typeof el.itemType === 'string' && SHAPE_TYPES.has(el.itemType)
+// A figure a token shows.
+interface Figure { value: number, area?: boolean }
+
+// Each family's area units, largest first, in m², and the least a value in the unit
+// must be for the unit to be used; below every unit, the last is.
+const AREA_UNITS = {
+  metric: { threshold: 0.1, units: [['km', 1e6], ['m', 1], ['cm', 1e-4], ['mm', 1e-6]] },
+  imperial: { threshold: 1, units: [['mi', 2589988.110336], ['ft', 0.09290304], ['in', 0.00064516]] }
+} as const
+
+// An area as a token shows it: in the largest unit of the drawing's family (inches or
+// feet are imperial, anything else metric) in which it is at least the family's
+// threshold, then a space and the unit, with trailing zeros. The decimals are chosen
+// by the value as each would print it: 2 if it is under 10 when rounded to 0.01, else 1 if
+// it is under 100 when rounded to 0.1, else none (9.996 is `10.0`).
+function formatArea (metres: number, ctx: TokenContext): string {
+  const family = ctx.units === 'ft' || ctx.units === 'in' ? AREA_UNITS.imperial : AREA_UNITS.metric
+  const [name, size] = family.units.find(([, u]) => metres / u >= family.threshold) ?? family.units[family.units.length - 1]
+  const a = metres / size
+  const places = Math.round(a * 100) / 100 < 10 ? 2 : Math.round(a * 10) / 10 < 100 ? 1 : 0
+  return `${a.toFixed(places)} ${name}${ctx.legacyText ? '2' : '²'}`
+}
+
+// A whole ellipse's perimeter, by Ramanujan's second approximation.
+function ellipsePerimeter (a: number, b: number): number {
+  if (a + b === 0) return 0
+  const h = ((a - b) / (a + b)) ** 2
+  return Math.PI * (a + b) * (1 + 3 * h / (10 + Math.sqrt(4 - 3 * h)))
+}
+
+// The length of an ellipse from one angle of its own parameter to another (degrees), by
+// Simpson's rule in 1024 steps.
+function ellipseLength (a: number, b: number, sweep: number, start: number): number {
+  const n = 1024
+  const speed = (k: number): number => { const t = (start + sweep * k / n) * Math.PI / 180; return Math.hypot(a * Math.sin(t), b * Math.cos(t)) }
+  let sum = speed(0) + speed(n)
+  for (let k = 1; k < n; k++) sum += speed(k) * (k % 2 === 1 ? 4 : 2)
+  return sum * Math.abs(sweep) * Math.PI / 180 / n / 3
+}
+
+// What a token of a shape's own shows, or undefined for one the shape does not have.
+function shapeFigure (token: string, it: JsonObject): Figure | undefined {
+  if (!isNumber(it.width) || !isNumber(it.length)) return undefined
+  const [w, l] = [it.width, it.length]
+  if (it.itemType === 'trapezoid') {
+    const t = trapezoidTop(it)
+    if (t === undefined) return undefined
+    // Each sloping side, by how far its two ends are apart across.
+    const [left, right] = [t.offset - (t.top - w) / 2, t.offset + (t.top - w) / 2].map(d => Math.hypot(l, d))
+    const form = isJsonObject(it.itemAttributes) ? it.itemAttributes.form : undefined
+    switch (token) {
+      case 'a': return { value: (w + t.top) / 2 * l, area: true }
+      case 'p': return { value: w + t.top + left + right }
+      case 'b': return { value: w }
+      case 't': return form === 'triangle' ? undefined : { value: t.top }
+      case 'sl': return { value: left }
+      case 'sr': return { value: right }
+      default: return t.offset === 0 || form === 'parallelogram' ? { value: left } : undefined
+    }
+  }
+  if (token !== 'a' && token !== 'p') return undefined
+  const area = token === 'a'
+  if (it.itemType === 'ellipse') {
+    const [a, b] = [w / 2, l / 2]
+    const at = isJsonObject(it.itemAttributes) ? it.itemAttributes : {}
+    const [start, end] = [isNumber(at.angleStart) ? at.angleStart : 0, isNumber(at.angleEnd) ? at.angleEnd : 360]
+    const turn = end - start
+    // Start and end the same: both tokens as typed, though the whole ellipse is drawn.
+    if (turn === 0) return undefined
+    // A whole number of turns, from any start, is the whole ellipse.
+    if (turn % 360 === 0) return area ? { value: Math.PI * a * b, area } : { value: ellipsePerimeter(a, b) }
+    // Otherwise the figures are of the arc swept, |end − start| capped at a turn. A sweep past
+    // a turn counts as an arc of 360 degrees, though the whole ellipse is drawn. An arc with
+    // no fill has no area, and its perimeter is the arc alone; with one, both are of the part
+    // of the ellipse its chord cuts off.
+    const sweep = Math.sign(turn) * Math.min(Math.abs(turn), 360)
+    const filled = isFilled(it)
+    if (area && !filled) return undefined
+    const delta = Math.abs(sweep) * Math.PI / 180
+    if (area) return { value: a * b * (delta - Math.sin(delta)) / 2, area }
+    const [from, to] = [start, start + sweep].map(d => d * Math.PI / 180)
+    const chord = filled ? Math.hypot(a * (Math.cos(to) - Math.cos(from)), b * (Math.sin(to) - Math.sin(from))) : 0
+    return { value: ellipseLength(a, b, sweep, start) + chord }
+  }
+  const r = cornerRadius(it)
+  const value = area ? w * l - (4 - Math.PI) * r * r : 2 * (w + l) - (8 - 2 * Math.PI) * r
+  return { value, area }
+}
 
 // What a door's `{h}` shows, whatever its kind: its own height, else the
 // drawing's default, clamped to the height the app draws it (at least 0.1 m and at
@@ -84,22 +171,19 @@ function doorTokenHeight (door: JsonObject, ctx: TokenContext): number {
   return Math.min(WALL_TOP, Math.max(OPENING_MIN_HEIGHT, h))
 }
 
-// The length a token names on an element, or undefined when it has none there, so
+// The figure a token names on an element, or undefined when it has none there, so
 // that it shows as typed.
-function tokenValue (token: string, el: JsonObject, ctx: TokenContext): number | undefined {
+function tokenValue (token: string, el: JsonObject, ctx: TokenContext): Figure | undefined {
+  const length = (value: number | undefined): Figure | undefined => (value === undefined ? undefined : { value })
   if (el.type === 'item') {
-    if (SHAPE_TOKENS.has(token)) {
-      // Areas, perimeters and a trapezoid's sides are computed from the shape's
-      // outline, which is converted with the shapes.
-      if (isShape(el)) throw new Error(`the {${token}} token of a shape is not converted yet`)
-      return undefined
-    }
     const v = token === 'w' ? el.width : token === 'l' || token === 'h' ? el.length : undefined
-    return isNumber(v) ? v : undefined
+    if (isNumber(v)) return { value: v }
+    if (['w', 'l', 'h'].includes(token) || !isShape(el)) return undefined
+    return shapeFigure(token, el)
   }
   if (el.type === 'lineItem' && (el.itemType === 'door' || el.itemType === 'window')) {
-    if (token === 'w') return isNumber(el.width) ? el.width : undefined
-    if (token === 'h' && el.itemType === 'door') return doorTokenHeight(el, ctx)
+    if (token === 'w') return length(isNumber(el.width) ? el.width : undefined)
+    if (token === 'h' && el.itemType === 'door') return length(doorTokenHeight(el, ctx))
   }
   return undefined
 }
@@ -131,7 +215,7 @@ export function shownContent (t: JsonObject, ctx: TokenContext): string {
       const m = TOKEN.exec(content.slice(i))
       const v = m === null ? undefined : tokenValue(m[1], el, ctx)
       if (m !== null && v !== undefined) {
-        out += formatLength(v, ctx.units)
+        out += v.area === true ? formatArea(v.value, ctx) : formatLength(v.value, ctx.units)
         i += m[0].length
         continue
       }

@@ -93,6 +93,9 @@ export function doorKindOf (li: JsonObject): string {
 
 export const isDoorway = (kind: string): boolean => kind === 'opening' || kind === 'arch'
 
+// Whether a line item is a door or window; one of any other type is kept whole.
+export const isOpening = (li: JsonObject): boolean => li.itemType === 'door' || li.itemType === 'window'
+
 // A door kind's fewest leaves: the count an absent `leaves` stands for.
 export const minLeaves = (kind: string): number => DOOR_KINDS[kind]?.leaves?.[0] ?? 1
 

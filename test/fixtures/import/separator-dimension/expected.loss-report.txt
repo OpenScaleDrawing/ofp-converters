@@ -1,0 +1,12 @@
+Canvas taken from the file's sheet view
+
+Repaired
+  Nothing.
+
+Lost
+  The sheet view's id
+
+Changed to fit SimpleDraw
+  2 separators drawn as dashed lines
+      sep-across
+      sep-slanting

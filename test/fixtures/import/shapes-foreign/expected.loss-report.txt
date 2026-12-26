@@ -1,0 +1,18 @@
+Canvas taken from the file's sheet view
+
+Repaired
+  Nothing.
+
+Lost
+  1 label attached to something SimpleDraw cannot attach text to: the attachment
+      on-l
+  1 filled outline written as lines, without its fill
+      l-shape
+  1 shape with holes: the holes
+      with-hole
+  The sheet view's id
+
+Changed to fit SimpleDraw
+  2 elements drawn in a different order where they overlap
+      pair-a
+      pair-b

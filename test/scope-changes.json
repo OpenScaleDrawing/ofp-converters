@@ -1,0 +1,213 @@
+[
+  {
+    "entry": "curves/circle-through-three-points",
+    "what": "gone",
+    "reason": "It was registered before the curves were built, and curves/points-on-a-circle, which has three points on a circle among its cases, is the check that was written."
+  },
+  {
+    "entry": "shapes/rounded-from-core",
+    "what": "gone",
+    "reason": "Renamed to shapes/rounded-rectangle-comes-back, the id already registered for it; the case is the same."
+  },
+  {
+    "entry": "we/6",
+    "what": "min",
+    "now": 1,
+    "reason": "It is one worked example, counted once like the third; its four knots, which the first count was of, are compared inside it."
+  },
+  {
+    "entry": "items/not-converted-yet",
+    "what": "gone",
+    "reason": "Electrical symbols convert now, so nothing in it is left unconverted. Its hosted item, outlines and lost worktop are asserted by annotations/symbols-of-other-tools."
+  },
+  {
+    "entry": "best-effort/compass-kept",
+    "what": "gone",
+    "reason": "Compasses convert now, so best effort no longer keeps them whole. That what it keeps is listed, and not written, is asserted for every sample by best-effort/one-line-per-id."
+  },
+  {
+    "entry": "stairs/not-converted-yet",
+    "what": "gone",
+    "reason": "Winders, turns of other angles and flights of one riser convert now, so no staircase is left unconverted. Its three staircases are in import/stairs-foreign and the stairs/*-converted-or-named checks; its other cases are asserted by stairs/repaired-starts."
+  },
+  {
+    "entry": "best-effort/every-sample",
+    "what": "gone",
+    "reason": "Every SimpleDraw kind converts from step 21, so no sample holds a kind best effort leaves out, and the check would pass on nothing. best-effort/landed-unchanged now runs on every sample, and asserts that best effort writes the default's bytes and report."
+  },
+  {
+    "entry": "best-effort/default-refuses",
+    "what": "gone",
+    "reason": "No sample is refused for its kinds from step 21: every SimpleDraw kind converts, and a line or line item of an unknown type is kept whole, as export/refuses/unlanded-kind asserts."
+  },
+  {
+    "entry": "best-effort/round-trip",
+    "what": "gone",
+    "reason": "Best effort holds nothing back from step 21, so what it writes is the default's, which every sample's round-trip check reads back; best-effort/landed-unchanged asserts the two are the same bytes."
+  },
+  {
+    "entry": "best-effort/include-by-id",
+    "what": "gone",
+    "reason": "Sample 23 no longer holds a kind best effort leaves out, nor does any drawing from step 21, so there is nothing for it to ask about."
+  },
+  {
+    "entry": "best-effort/joins-dropped",
+    "what": "gone",
+    "reason": "Sample 23's wall with intervals converts from step 21, so there is no held wall whose joins are left out; best-effort/joins-kept still asserts every join is stated."
+  },
+  {
+    "entry": "landed/agrees-with-kind-steps",
+    "what": "gone",
+    "reason": "The list of kinds converted so far went with the build that grew it: every kind converts, and kinds/all-converted holds the converter's one list of kinds to the step table, and shows no input in the repository reaches the guards on what no rule takes."
+  },
+  {
+    "entry": "forward/order-ranking-cycle/report",
+    "what": "gone",
+    "reason": "A drawing whose ranking goes round holds a bed between an oblong's fill and its outline, which no order can hold and the import reports, so a forward fixture's round trip, which requires the import to note nothing, could not pass. stacking/ranking-goes-round checks the same drawing: it converts, and reads back reporting only the pair the export lists."
+  },
+  {
+    "entry": "forward/order-ranking-cycle/round-trip",
+    "what": "gone",
+    "reason": "A drawing whose ranking goes round holds a bed between an oblong's fill and its outline, which no order can hold and the import reports, so a forward fixture's round trip, which requires the import to note nothing, could not pass. stacking/ranking-goes-round checks the same drawing: it converts, and reads back reporting only the pair the export lists."
+  },
+  {
+    "entry": "forward/order-ranking-cycle/validation",
+    "what": "gone",
+    "reason": "A drawing whose ranking goes round holds a bed between an oblong's fill and its outline, which no order can hold and the import reports, so a forward fixture's round trip, which requires the import to note nothing, could not pass. stacking/ranking-goes-round checks the same drawing: it converts, and reads back reporting only the pair the export lists."
+  },
+  {
+    "entry": "bundle/account-damaged",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known. That a damaged entry nobody asks for stops nothing is checked for a package by package/hostile."
+  },
+  {
+    "entry": "bundle/account-never-read",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known."
+  },
+  {
+    "entry": "bundle/device-and-hidden-names",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known."
+  },
+  {
+    "entry": "bundle/empty-output-folder",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known."
+  },
+  {
+    "entry": "bundle/growth",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known."
+  },
+  {
+    "entry": "bundle/hostile-names",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known. That names which climb, name a drive or a device, or clash write nothing is checked for a package by package/hostile."
+  },
+  {
+    "entry": "bundle/names-in-code-page-437",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known. Reading such names is still checked, by zip/names-in-code-page-437."
+  },
+  {
+    "entry": "bundle/names-printed-short",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known."
+  },
+  {
+    "entry": "bundle/no-images-folder",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known."
+  },
+  {
+    "entry": "bundle/one-fails",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known."
+  },
+  {
+    "entry": "bundle/out-names-a-folder",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known."
+  },
+  {
+    "entry": "bundle/out-trailing-dot-or-space",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known. That such an output name is refused is still checked, for a package and for a drawing, by cli/out-trailing-dot-or-space."
+  },
+  {
+    "entry": "bundle/output-folder",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known."
+  },
+  {
+    "entry": "bundle/over-limit-says-which",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known. That a zip stating too many entries is refused, naming the limit, is checked by package/hostile."
+  },
+  {
+    "entry": "bundle/part-edges",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known."
+  },
+  {
+    "entry": "bundle/part-first",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known."
+  },
+  {
+    "entry": "bundle/part-no-account",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known."
+  },
+  {
+    "entry": "bundle/part-pictures-only",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known."
+  },
+  {
+    "entry": "bundle/picture-by-its-bytes",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known. The same choice between the files of a folder of pictures is checked by cli/picture-by-its-bytes."
+  },
+  {
+    "entry": "bundle/pictures-not-packed-not-counted",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known. That pictures past what a package holds are linked is checked by cli/pictures-over-package-limit."
+  },
+  {
+    "entry": "bundle/shared-picture-counted-once",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known."
+  },
+  {
+    "entry": "bundle/too-large",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known."
+  },
+  {
+    "entry": "bundle/two-drawings",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known."
+  },
+  {
+    "entry": "bundle/which-drawings",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known."
+  },
+  {
+    "entry": "bundle/written-limit",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known."
+  },
+  {
+    "entry": "bundle/written-limit-honest",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known."
+  },
+  {
+    "entry": "bundle/written-limit-refusals",
+    "what": "gone",
+    "reason": "Converting a whole SimpleDraw data download was removed: a drawing's versions can be split between the parts of a large download, so the latest could not be known. That a refusal names a bounded number of problems, each cut short, is checked by cli/refusal-names-bounded."
+  }
+]

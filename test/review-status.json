@@ -127,10 +127,10 @@
   },
   "test/expected/core-values/29.json": {
     "reviewed": {
-      "sha256": "2312dcae24222aa32b2511c5634ec913d810de4c9a95d289b9bf6c62210b1587",
+      "sha256": "3050e867e03b8d79cd27a157ba7f16d6b09e5c7b0d5ba4c6f157fd56d27b0ae7",
       "by": "review-pass",
-      "date": "2026-12-18",
-      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-C-round-3-correctness.md and -edges.md (37b3ec6..ec7e0c2); reviews 0, A, B and C over the batch converged, C at round 4"
     }
   },
   "test/expected/core-values/32.json": {
@@ -159,10 +159,10 @@
   },
   "test/expected/core-values/36.json": {
     "reviewed": {
-      "sha256": "2312dcae24222aa32b2511c5634ec913d810de4c9a95d289b9bf6c62210b1587",
+      "sha256": "3050e867e03b8d79cd27a157ba7f16d6b09e5c7b0d5ba4c6f157fd56d27b0ae7",
       "by": "review-pass",
-      "date": "2026-12-18",
-      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d), hash as listed there; step 5 converged at round 3"
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-C-round-3-correctness.md and -edges.md (37b3ec6..ec7e0c2); reviews 0, A, B and C over the batch converged, C at round 4"
     }
   },
   "test/expected/core-values/38.json": {
@@ -279,10 +279,10 @@
   },
   "test/expected/reports/29-gallery-small-ground-floor-plan.txt": {
     "reviewed": {
-      "sha256": "fea4a54198fbcd023814b7780e2e12e8d9b80d29d8b9f0f730934dff52affe2b",
+      "sha256": "8762ca1bdfcfe39e5192cd9e534620d1d3319fe7c77638c13b08be95a1e557e6",
       "by": "review-pass",
-      "date": "2026-12-18",
-      "note": "re-derived for Diarmid's 2026-12-18 ruling on R5 (a report line's count counts what its noun names): the dimensions line now lists the one dimension, l-zGSw2PT_qV.primary, in place of its wall; otherwise unchanged since the step 5 oracle review (code-review-step-05-oracles.md, hash e5fab13b583a)"
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-C-round-3-correctness.md and -edges.md (37b3ec6..ec7e0c2); reviews 0, A, B and C over the batch converged, C at round 4"
     }
   },
   "test/expected/reports/32-two-storey-house.txt": {
@@ -311,10 +311,10 @@
   },
   "test/expected/reports/36-old-format-v0-small-ground-floor-plan.txt": {
     "reviewed": {
-      "sha256": "fea4a54198fbcd023814b7780e2e12e8d9b80d29d8b9f0f730934dff52affe2b",
+      "sha256": "8762ca1bdfcfe39e5192cd9e534620d1d3319fe7c77638c13b08be95a1e557e6",
       "by": "review-pass",
-      "date": "2026-12-18",
-      "note": "re-derived for Diarmid's 2026-12-18 ruling on R5 (a report line's count counts what its noun names): the dimensions line now lists the one dimension, l-zGSw2PT_qV.primary, in place of its wall; otherwise unchanged since the step 5 oracle review (code-review-step-05-oracles.md, hash e5fab13b583a)"
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-C-round-3-correctness.md and -edges.md (37b3ec6..ec7e0c2); reviews 0, A, B and C over the batch converged, C at round 4"
     }
   },
   "test/expected/reports/38-l-stair-parts.txt": {
@@ -543,10 +543,10 @@
   },
   "test/expected/reports/forward/zero-length-wall-shared-end.txt": {
     "reviewed": {
-      "sha256": "7ee3d344ad369d05a10b25b86a7685bb3872d3ca242b74c42ca154c982aa5809",
+      "sha256": "649e510bc6f97c421a28c4e7289fba473b241da083922550a255685c211092ef",
       "by": "review-pass",
-      "date": "2026-12-18",
-      "note": "step 5 oracle review (code-review-step-05-oracles.md, at ba7930d) and step 6 review round 1 (code-review-step-06-correctness.md), hash as listed in both; steps 5 and 6 converged"
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-C-round-3-correctness.md and -edges.md (37b3ec6..ec7e0c2); reviews 0, A, B and C over the batch converged, C at round 4"
     }
   },
   "test/fixtures/file-level/header-off-domain/input.ofp.json": {
@@ -607,18 +607,18 @@
   },
   "test/fixtures/simpledraw/forward/manifest.json": {
     "reviewed": {
-      "sha256": "e6106b4fa2b52e5f124dbf5efe4a68158aaebe6af1b54b29bfcc8e3ee61263b9",
+      "sha256": "7bc96d4605568157ccc551e21f0a3dae1770fce22e61b8aa19a6b79b62c18c81",
       "by": "review-pass",
-      "date": "2026-12-19",
-      "note": "post-handoff review pass at 224f3ef (review-pass-owed-records.md); the code round over d8ae5cb..d243586 converged with its fix pass 224f3ef"
+      "date": "2026-12-23",
+      "note": "batch D closed: changed in the batch by a commit in the range of code-review-D-round-2.md (c8b8b9c..22e60f8); reviews 0, A, B, C and D converged, D at round 4"
     }
   },
   "test/expected/stacking.json": {
     "reviewed": {
-      "sha256": "822e22a5b176cfc0f11f7cc2e7182c4ce707a2db4d44e66dc552eba9869127e9",
+      "sha256": "56dd26c7234efc5675861e888f3aad783ea4a4995e5f824d5929cbc7d4e4683e",
       "by": "review-pass",
-      "date": "2026-12-18",
-      "note": "combined review round (code-review-combined-11-answers-correctness.md, with code-review-combined-11-answers-edge.md), at 71fdbae: sample 17's group re-derived by hand from the sample; the other cases unchanged since the step 5 oracle review (code-review-step-05-oracles.md, hash a730eb14f999); unchanged by the combined round's fix pass"
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-B.md (105c314..9f69067); reviews 0, A, B and C over the batch converged, C at round 4"
     }
   },
   "test/expected/drawn-geometry/texts.json": {
@@ -655,10 +655,10 @@
   },
   "test/expected/stage2-differences.json": {
     "reviewed": {
-      "sha256": "2841c84746968002edba772f3eb2e24470e4167167e4e2b3260e458528309c53",
+      "sha256": "d148cf489e8a6cf25e1d5da463f9a1fde2e71821e34b8c34df110824f7429dd0",
       "by": "review-pass",
-      "date": "2026-12-19",
-      "note": "post-handoff review pass at 224f3ef (review-pass-owed-records.md); the code round over d8ae5cb..d243586 converged with its fix pass 224f3ef"
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-A.md (8e31de9..105c314); code-review-B.md (105c314..9f69067); code-review-C-correctness.md and code-review-C-edges.md (round 1, 9f69067..eceb435); reviews 0, A, B and C over the batch converged, C at round 4"
     }
   },
   "test/fixtures/file-level/header-off-domain/expected.json": {
@@ -679,10 +679,634 @@
   },
   "test/fixtures/import/manifest.json": {
     "reviewed": {
-      "sha256": "2bb4ad805135466f8d3215d92a274433e3a1e0874b857330cf286bb233f89223",
+      "sha256": "86776c5d5737cc68806e46c7c7096c4646cb0b83dc157aac229966cfed84a9b8",
       "by": "review-pass",
-      "date": "2026-12-21",
-      "note": "24 entries changed since the previous record (room text size; corners joined where two wall ends meet with no connection stated); a review pass checked all 422 hashes against their files. The fixtures themselves have not been reviewed by the project owner"
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-A.md (8e31de9..105c314); code-review-B.md (105c314..9f69067); code-review-C-correctness.md and code-review-C-edges.md (round 1, 9f69067..eceb435); code-review-C-round-2.md (eceb435..37b3ec6); code-review-C-round-3-correctness.md and -edges.md (37b3ec6..ec7e0c2); code-review-C-round-4-correctness.md and -edges.md (ec7e0c2..bca7bbd); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/core-values/05.json": {
+    "reviewed": {
+      "sha256": "4395fb2b8ffc2bb07a92c43b849ef395ad38eaf83e0c359f85f2aa86e8d35dcd",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-A.md (8e31de9..105c314); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/core-values/11.json": {
+    "reviewed": {
+      "sha256": "93a0e7a9e47be34ea03f3ba2a1d906f15188faf86b382ba7e5a0769eb94155dd",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-B.md (105c314..9f69067); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/core-values/12.json": {
+    "reviewed": {
+      "sha256": "de6cd8bed40bd0020a858d88806555e6154db9fbad004883b548db7c45661cf3",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-B.md (105c314..9f69067); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/core-values/14.json": {
+    "reviewed": {
+      "sha256": "142f73690dd4e04be71f9eb96ca8f31fc9234d0e8e2eee114f2a5588797f3e2e",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-B.md (105c314..9f69067); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/core-values/16.json": {
+    "reviewed": {
+      "sha256": "478b81a6ec0d77837447d56bbe8747e02c2b1389dca267834b45210dba09198c",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-B.md (105c314..9f69067); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/core-values/18.json": {
+    "reviewed": {
+      "sha256": "ef9e3cbcfc12810c4d74401432186c7133bef5b820c0d4f0d8649ef934027982",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-B.md (105c314..9f69067); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/core-values/19.json": {
+    "reviewed": {
+      "sha256": "b2dba92255dc668c3df5fb62bc9b220be5636c1644e9bc36e8a32bb8910a3135",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-A.md (8e31de9..105c314); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/core-values/20.json": {
+    "reviewed": {
+      "sha256": "25dee3fa44fcaaafab5b8c08083b557656ef866fbda0cbdf409059380a0f32c2",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-A.md (8e31de9..105c314); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/core-values/21.json": {
+    "reviewed": {
+      "sha256": "b15d27c4719a42acf7a7f37ebbe346d2116f5859cafe674520234ca4c3dca6b1",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-B.md (105c314..9f69067); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/core-values/22.json": {
+    "reviewed": {
+      "sha256": "9e3472603bb9cc301421b9cf9503694b507b3e23e950779709e6fb355e5c9c00",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-B.md (105c314..9f69067); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/core-values/23.json": {
+    "reviewed": {
+      "sha256": "0274e11a5e96886a3387e115d75e4ad70eaa0aa6e3bf2f171655285bb21d7340",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-C-correctness.md and code-review-C-edges.md (round 1, 9f69067..eceb435); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/core-values/24.json": {
+    "reviewed": {
+      "sha256": "543d3366169f77a1301cc655182a93dc095338cdc2f5e97127203366cad8a4db",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-C-correctness.md and code-review-C-edges.md (round 1, 9f69067..eceb435); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/core-values/25.json": {
+    "reviewed": {
+      "sha256": "0ef78683cbeca39e623f230febef9174ba33c6c87fc1fc010da9b4d1ba74b239",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-B.md (105c314..9f69067); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/core-values/26.json": {
+    "reviewed": {
+      "sha256": "e87ab95ddab5e3282c5c5f0cabc3681d939bb109d792fc29532b98ac22badfa1",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-B.md (105c314..9f69067); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/core-values/27.json": {
+    "reviewed": {
+      "sha256": "58ad4b36273a46b444aa217b74ab8cc766d0414b5a56ea8ebcc43b1be10912ea",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-B.md (105c314..9f69067); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/core-values/28.json": {
+    "reviewed": {
+      "sha256": "93b6e42067145c702cda940750f08ca8ad9917a74178f2af6cd4692eb048b944",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-A.md (8e31de9..105c314); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/core-values/30.json": {
+    "reviewed": {
+      "sha256": "320883ec31492682db30eccf2b71089d4efc422be301cc7f9c9b0f6b5c584c84",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-C-correctness.md and code-review-C-edges.md (round 1, 9f69067..eceb435); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/core-values/31.json": {
+    "reviewed": {
+      "sha256": "648a53da4efc96c466d95a3e7fe5496f32bb72aa5c25d5b510f057eba23f59ad",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-B.md (105c314..9f69067); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/core-values/33.json": {
+    "reviewed": {
+      "sha256": "7cee6bb8cc3ca7379ea8b0ceb0f73ed67219d54691a9f3eafe3126c9e3656ad7",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-B.md (105c314..9f69067); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/core-values/37.json": {
+    "reviewed": {
+      "sha256": "320883ec31492682db30eccf2b71089d4efc422be301cc7f9c9b0f6b5c584c84",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-C-correctness.md and code-review-C-edges.md (round 1, 9f69067..eceb435); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/core-values/forward/order-shapes.json": {
+    "reviewed": {
+      "sha256": "e251c32c2bb0d4ac04c3f8a41120df8fa4ccb5554942ed6bdffe5ff59bfb6959",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-B.md (105c314..9f69067); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/core-values/forward/plain-line-dimensions.json": {
+    "reviewed": {
+      "sha256": "9c0cc791b0ad9cda3fb7d3ed0765f756314e76bb9c430eba9256fbd8224e1946",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-A.md (8e31de9..105c314); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/core-values/forward/wall-endings.json": {
+    "reviewed": {
+      "sha256": "190b26d3783fa9dadb8d353050cb17280697dc02595dbed59ca0b69c0f6a0493",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-A.md (8e31de9..105c314); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/drawn-geometry/outlines.json": {
+    "reviewed": {
+      "sha256": "782a4a39cf1bb5fe418bd67152329df09b9271863c81e0559b197f180b6c0df1",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-A.md (8e31de9..105c314); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/05-wall-widths-and-separators.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: unchanged since the batch began at 310de22; came into scope at step 16, a step of code-review-A.md (8e31de9..105c314); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/11-room-labels.txt": {
+    "reviewed": {
+      "sha256": "d83a853dd0ee1ddca64afb6cca5fc8fb880f56e66c1e1a7004d412c1f2ebaec1",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: unchanged since the batch began at 310de22; came into scope at step 18, a step of code-review-B.md (105c314..9f69067); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/12-staircases.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: unchanged since the batch began at 310de22; came into scope at step 18, a step of code-review-B.md (105c314..9f69067); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/14-rotated-and-mirrored-items.txt": {
+    "reviewed": {
+      "sha256": "137638208f0d68c679e4965262ecce7b7e06180f04a9d3b122697774d9ff6f6b",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: unchanged since the batch began at 310de22; came into scope at step 18, a step of code-review-B.md (105c314..9f69067); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/16-electrical.txt": {
+    "reviewed": {
+      "sha256": "6d06021878cb7bd8340e5e2928547d42ce7333d4796c0835408bac58a59af4f6",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: unchanged since the batch began at 310de22; came into scope at step 19, a step of code-review-B.md (105c314..9f69067); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/18-lines-styles.txt": {
+    "reviewed": {
+      "sha256": "cbde56dfbdd4f2ba01488cf70267335512dede2cacf1a3f5704980b548f6682f",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: unchanged since the batch began at 310de22; came into scope at step 18, a step of code-review-B.md (105c314..9f69067); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/19-polylines.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: unchanged since the batch began at 310de22; came into scope at step 16, a step of code-review-A.md (8e31de9..105c314); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/20-curves.txt": {
+    "reviewed": {
+      "sha256": "8054888a21bb4c97b2ac8f11ba1820fb39ad06a5e28d5c6ceace7639619e996f",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: unchanged since the batch began at 310de22; came into scope at step 17, a step of code-review-A.md (8e31de9..105c314); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/21-shapes-and-fills.txt": {
+    "reviewed": {
+      "sha256": "46f0e0f15222ab08752e2ceb4540738ca196f5c94a19e3676fce247918994b6d",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: unchanged since the batch began at 310de22; came into scope at step 18, a step of code-review-B.md (105c314..9f69067); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/22-text-and-placeholders.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: unchanged since the batch began at 310de22; came into scope at step 18, a step of code-review-B.md (105c314..9f69067); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/23-measurements.txt": {
+    "reviewed": {
+      "sha256": "783e224ea66e6c613c8d6a99474f441b0dca24c08283617d2f05b5557d899046",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-C-round-2.md (eceb435..37b3ec6); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/24-images.no-images.txt": {
+    "reviewed": {
+      "sha256": "a9fae84250bd9aa79964626961d432bb6440c0657ed4b2ba667d4d087d934cf5",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-C-correctness.md and code-review-C-edges.md (round 1, 9f69067..eceb435); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/24-images.txt": {
+    "reviewed": {
+      "sha256": "e4d83b19bc80524f2bfe66c8e824bb0c0013440100fac10b137db89624537fec",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: unchanged since the batch began at 310de22; came into scope at step 20, a step of code-review-C-correctness.md and code-review-C-edges.md (round 1, 9f69067..eceb435); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/25-compass-scale-origin.txt": {
+    "reviewed": {
+      "sha256": "51c00d9ce0d8f866b6216b7e94d2df19fcc4fd7bdd8ee89495e5bb43910633c9",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: unchanged since the batch began at 310de22; came into scope at step 19, a step of code-review-B.md (105c314..9f69067); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/26-drawing-order.txt": {
+    "reviewed": {
+      "sha256": "4e755fc0704dcd259c3091fbd9209a2d5d88e2849ebf3ee2486899ff1332404c",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-B.md (105c314..9f69067); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/27-basic-garden.txt": {
+    "reviewed": {
+      "sha256": "433e1fddec48e3b0084e3fe9adf6f532c1cad4d9ee01e457a1709743858a09fc",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: unchanged since the batch began at 310de22; came into scope at step 19, a step of code-review-B.md (105c314..9f69067); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/28-basic-shed-base-imperial.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: unchanged since the batch began at 310de22; came into scope at step 16, a step of code-review-A.md (8e31de9..105c314); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/30-gallery-large-ground-floor-plan.no-images.txt": {
+    "reviewed": {
+      "sha256": "4f236f78c78b9ddb067e52d67fa4bc4f142dd737fff813171069075a4f0092c8",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-C-correctness.md and code-review-C-edges.md (round 1, 9f69067..eceb435); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/30-gallery-large-ground-floor-plan.txt": {
+    "reviewed": {
+      "sha256": "acf12127525d95c82284c33c7f16e10447d9ff18eb3fcba6d45317a8cf262dbd",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: unchanged since the batch began at 310de22; came into scope at step 20, a step of code-review-C-correctness.md and code-review-C-edges.md (round 1, 9f69067..eceb435); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/31-one-bedroom-flat.txt": {
+    "reviewed": {
+      "sha256": "919543a462e5e9e4a858378f277b1a9243b20f67bd5492424854cd5292214e01",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: unchanged since the batch began at 310de22; came into scope at step 19, a step of code-review-B.md (105c314..9f69067); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/33-basic-allotment.txt": {
+    "reviewed": {
+      "sha256": "f043a68410861727282557ee3572a9d5d93712da6e910bffd6cf0183e516d6c1",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: unchanged since the batch began at 310de22; came into scope at step 19, a step of code-review-B.md (105c314..9f69067); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/37-old-format-v2-large-ground-floor-plan.no-images.txt": {
+    "reviewed": {
+      "sha256": "4f236f78c78b9ddb067e52d67fa4bc4f142dd737fff813171069075a4f0092c8",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-C-correctness.md and code-review-C-edges.md (round 1, 9f69067..eceb435); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/37-old-format-v2-large-ground-floor-plan.txt": {
+    "reviewed": {
+      "sha256": "acf12127525d95c82284c33c7f16e10447d9ff18eb3fcba6d45317a8cf262dbd",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: unchanged since the batch began at 310de22; came into scope at step 20, a step of code-review-C-correctness.md and code-review-C-edges.md (round 1, 9f69067..eceb435); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/forward/annotation-defaults.txt": {
+    "reviewed": {
+      "sha256": "da92ec74f4a21d1b814a46e83ea71c6487b2b7ad91575cf4db6f09f6dbac20af",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-B.md (105c314..9f69067); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/forward/arc-whole-turns.txt": {
+    "reviewed": {
+      "sha256": "c38c47afd9ed252a1fe00fb671e6867bc48b247a5cb3c65b454bdd5e602f8771",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-B.md (105c314..9f69067); code-review-C-round-3-correctness.md and -edges.md (37b3ec6..ec7e0c2); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/forward/bow-tie-chain.txt": {
+    "reviewed": {
+      "sha256": "4860a7d0d70b9c10912dfc38214105336b2089867944cf14347abb8fdd0e4ddf",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-A.md (8e31de9..105c314); code-review-C-correctness.md and code-review-C-edges.md (round 1, 9f69067..eceb435); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/forward/chain-breaks.txt": {
+    "reviewed": {
+      "sha256": "472aa45b6d320504cb4357a197b68469dfc9c041e38af0ab92c303d57669c8fe",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-A.md (8e31de9..105c314); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/forward/chain-uneven-sides.txt": {
+    "reviewed": {
+      "sha256": "700833df2296d04864b18d58acfb4d74b739202549b11e1756e92efaa6daeb38",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-A.md (8e31de9..105c314); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/forward/curve-knots.txt": {
+    "reviewed": {
+      "sha256": "d3ff3b1390ccbc99e459e6a67c6e956ae552e397aa90d3bb63906b15701ca1a5",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-A.md (8e31de9..105c314); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/forward/curve-uneven-sides.txt": {
+    "reviewed": {
+      "sha256": "84cd3f17adeeb9486a63653f65b1166673c3294c27ea22a02834db8e4e415a34",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-A.md (8e31de9..105c314); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/forward/door-on-plain-line.txt": {
+    "reviewed": {
+      "sha256": "fbea595d21bc7c633faf91341e8bf688f97259b8aac7817b82f0c2d7d4ba0949",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-A.md (8e31de9..105c314); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/forward/grid-no-inner-lines.txt": {
+    "reviewed": {
+      "sha256": "8b3a8c6105ad4fd4e611e879af6aeb633a3e4e956c9a9458a4d182a239191017",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-B.md (105c314..9f69067); code-review-C-round-3-correctness.md and -edges.md (37b3ec6..ec7e0c2); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/forward/image-fits.txt": {
+    "reviewed": {
+      "sha256": "be1affdfbe8865af9f8ba1a12b83ef39397dc996a5c767e9b2a16cb120084800",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-C-correctness.md and code-review-C-edges.md (round 1, 9f69067..eceb435); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/forward/image-no-image-id.txt": {
+    "reviewed": {
+      "sha256": "522f6b94e8023ee0ad3f1a8cc8a196834d1b8bc9a77d05a597e8b44ce0071f6b",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-C-correctness.md and code-review-C-edges.md (round 1, 9f69067..eceb435); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/forward/image-odd-id.txt": {
+    "reviewed": {
+      "sha256": "d1664125c83e8467ee5deffab852b0101d996ee60a1ec7b25eb8ef53ff0632e7",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-C-correctness.md and code-review-C-edges.md (round 1, 9f69067..eceb435); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/forward/item-gaps.txt": {
+    "reviewed": {
+      "sha256": "8151df53fbb0d3ca2f5afd62ad179a029bdef556b5251c75f9b991c851ec6226",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-C-correctness.md and code-review-C-edges.md (round 1, 9f69067..eceb435); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/forward/legacy-ellipses.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-C-correctness.md and code-review-C-edges.md (round 1, 9f69067..eceb435); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/forward/older-measurement-fields.txt": {
+    "reviewed": {
+      "sha256": "724acd8a26cec9731cc496ba211b7b988fdf8f879c445f294633272c013ecad0",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-C-correctness.md and code-review-C-edges.md (round 1, 9f69067..eceb435); code-review-C-round-2.md (eceb435..37b3ec6); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/forward/order-shapes.txt": {
+    "reviewed": {
+      "sha256": "533097df93f9345937630b0e011856736cda6d3b4e0661c468ebe0d397aedc6b",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-B.md (105c314..9f69067); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/forward/outline-collapses.txt": {
+    "reviewed": {
+      "sha256": "fdbf8b0294f0c3185a7332a63bbd699c978a6060eb89d1c5c686e977c31ce4d4",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-B.md (105c314..9f69067); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/forward/plain-line-dimensions.txt": {
+    "reviewed": {
+      "sha256": "76749f68aa4611555700f9967e79371cc270c4c3ecf91e7e3118efb3a33e023e",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-A.md (8e31de9..105c314); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/forward/plain-line-zero-length.txt": {
+    "reviewed": {
+      "sha256": "aaaa58b5066536a15f32ca9786c5d0b4f8ec101292bc0c552a0524bc4d224483",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-A.md (8e31de9..105c314); code-review-C-round-3-correctness.md and -edges.md (37b3ec6..ec7e0c2); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/forward/plain-lines-head-to-head.txt": {
+    "reviewed": {
+      "sha256": "5050494665d553a1e0aa8b26b063834d181abdf2c153e6e5279f6683cf90fc19",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-A.md (8e31de9..105c314); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/forward/scale-bar-units.txt": {
+    "reviewed": {
+      "sha256": "0dd7960d2e7929824008e9964d640164e37a0497c94caead649f26079702f3dc",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-B.md (105c314..9f69067); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/forward/shape-tokens-imperial.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-B.md (105c314..9f69067); code-review-C-round-3-correctness.md and -edges.md (37b3ec6..ec7e0c2); code-review-C-round-4-correctness.md and -edges.md (ec7e0c2..bca7bbd); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/forward/shape-tokens.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-B.md (105c314..9f69067); code-review-C-round-3-correctness.md and -edges.md (37b3ec6..ec7e0c2); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/forward/texts-on-shapes.txt": {
+    "reviewed": {
+      "sha256": "62d324b6e70bf33d47369b5c163f83dee5f28240b8d41bcd8576d9a03d47a3ca",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-B.md (105c314..9f69067); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/forward/two-line-loop.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-A.md (8e31de9..105c314); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/forward/unknown-kinds.txt": {
+    "reviewed": {
+      "sha256": "7dbfe60e17589c118b790d97c93180dd3a6202e4c835bdf87f4b6780cfb00063",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-C-correctness.md and code-review-C-edges.md (round 1, 9f69067..eceb435); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/forward/v1-circle-no-outline-position.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-B.md (105c314..9f69067); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/reports/forward/wall-endings.txt": {
+    "reviewed": {
+      "sha256": "c8c8899870101be089b7865fb16d9022794b1026c383c0b3dda4f45a28a7370e",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-A.md (8e31de9..105c314); code-review-C-round-3-correctness.md and -edges.md (37b3ec6..ec7e0c2); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/tokens/area-and-perimeter-answer-105.json": {
+    "reviewed": {
+      "sha256": "041b056b4fa0daacf94bab9efee260dffbba1fa72aedbd010846aa50fd2d979f",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-C-round-4-correctness.md and -edges.md (ec7e0c2..bca7bbd); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/expected/tokens/area-and-perimeter.json": {
+    "reviewed": {
+      "sha256": "18d693346e5c97f4274bfd4d9d6c5a0f58948b2adbbd5e4479453e2d75984f22",
+      "by": "review-pass",
+      "date": "2026-12-22",
+      "note": "batch C closed: changed in the batch by commits in the ranges of code-review-C-round-4-correctness.md and -edges.md (ec7e0c2..bca7bbd); reviews 0, A, B and C over the batch converged, C at round 4"
+    }
+  },
+  "test/fixtures/packages/manifest.json": {
+    "reviewed": {
+      "sha256": "f5ea4491b7962cb1020dc65d47b7d9b7cc48fdc22e2bdf910eb65666d2d5b59d",
+      "by": "review-pass",
+      "date": "2026-12-25",
+      "note": "the data download's fixtures taken out with the feature (fd23461); that commit was reviewed on its own (code-review-removal.md): no HIGH, one MEDIUM, not about this file and fixed after"
     }
   }
 }

@@ -8,8 +8,8 @@
 // is attached.
 
 import { isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
-import { mod360, roundAngle } from '../../util/round.ts'
-import { ofpColour } from '../colour.ts'
+import { mod360, roundAngle, roundLength } from '../../util/round.ts'
+import { drawnColour, ofpColour } from '../colour.ts'
 import { MAX_ROTATION } from '../constants.ts'
 import { shownContent, type TokenContext } from './tokens.ts'
 
@@ -48,16 +48,21 @@ const textOf = (content: Json | undefined): string => (typeof content === 'strin
 export interface CoreAttachment { element: string, offset: [number, number] }
 
 // The core attachment of a text as the app loads it, when it moves with `item`, an
-// item converted with a core form: its `params` as the offset, since an OFP item's
-// centre is its position, as SimpleDraw's is. Undefined when the text is not
-// attached, or its `params` are not two numbers, which the load does not place it by.
-export function coreAttachment (t: JsonObject, item: JsonObject | undefined): CoreAttachment | undefined {
+// item converted with a core form: its `params` as the offset, less how far OFP's centre
+// of the element lies from SimpleDraw's (`off`, nothing for all but some shapes).
+// Undefined when the text is not attached, or its `params` are not two numbers, which the
+// load does not place it by.
+export function coreAttachment (t: JsonObject, item: JsonObject | undefined, off: readonly [number, number] = [0, 0]): CoreAttachment | undefined {
   const a = t.attachment
   if (item === undefined || !isJsonObject(a) || a.target !== item.id || a.kind !== 'centerOffset') return undefined
   const p = a.params
   if (!isJsonObject(p) || typeof p.x !== 'number' || typeof p.y !== 'number') return undefined
-  return { element: item.id as string, offset: [p.x, p.y] }
+  return { element: item.id as string, offset: [moved(p.x, -off[0]), moved(p.y, -off[1])] }
 }
+
+// An offset moved by a difference of two centres, at OFP's precision; as it is, where
+// there is none.
+const moved = (x: number, by: number): number => (by === 0 ? x : roundLength(x + by))
 
 // A label's core from a text as the app loads it, in its drawing (`ctx`), with its
 // core attachment if it has one. An attached label has no position; the position
@@ -66,7 +71,7 @@ export function forwardText (t: JsonObject, ctx: TokenContext, attach?: CoreAtta
   const text = shownContent(t, ctx)
   const label: JsonObject = { id: t.id as string }
   if (typeof t.name === 'string') label.name = t.name
-  const fill = ofpColour(t.color)
+  const fill = drawnColour(t.color)
   if (fill !== undefined) label.style = { fill }
   label.text = text
   label.size = drawnSize(t.fontSize as number, longestLine(text))
@@ -99,8 +104,9 @@ export function angleOf (rotation: Json | undefined): number {
   return a === 0 ? 0 : a
 }
 
-// The item a label is attached to, as rebuilt: its SimpleDraw id, and its centre.
-export interface RebuiltTarget { id: string, centre: [number, number] }
+// The item a label is attached to, as rebuilt: its SimpleDraw id, its centre, and how far
+// OFP's centre of the element lies from that.
+export interface RebuiltTarget { id: string, centre: [number, number], off?: readonly [number, number] }
 
 // The offset of a label's attachment, [0, 0] when it has none.
 export function offsetOf (label: JsonObject): [number, number] {
@@ -119,7 +125,8 @@ export function rebuildText (label: JsonObject, id: string, target?: RebuiltTarg
   let attachment: JsonObject | undefined
   if (target === undefined) [x, y] = label.position as [number, number]
   else {
-    const [dx, dy] = offsetOf(label)
+    const [ox, oy] = offsetOf(label)
+    const [dx, dy] = [moved(ox, target.off?.[0] ?? 0), moved(oy, target.off?.[1] ?? 0)]
     x = target.centre[0] + dx
     y = target.centre[1] + dy
     attachment = { target: target.id, kind: 'centerOffset', params: { x: dx, y: dy }, deps: [target.id] }

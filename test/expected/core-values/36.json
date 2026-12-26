@@ -398,7 +398,7 @@
       "/of/edge": "right",
       "/offset": -0.2,
       "/derived/from/0": {
-        "approx": -0.65,
+        "approx": -0.75,
         "tol": 0.00005
       },
       "/derived/from/1": {

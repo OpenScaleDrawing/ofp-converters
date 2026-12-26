@@ -4,6 +4,7 @@
 // the residue is taken against the original, less what the load removes. See
 // DESIGN-NOTES.md, "Reading a SimpleDraw file".
 
+import { boundedList } from '../util/bounded.ts'
 import { hasLoneSurrogate } from '../util/jcs.ts'
 import { NotJsonError, clone, isJsonObject, isTruthy, type Json, type JsonObject } from '../util/json.ts'
 import { formatPointer } from '../util/pointer.ts'
@@ -49,11 +50,12 @@ export const MAX_CANVAS = 5000
 // SimpleDraw's id characters.
 export const ID_CHARACTERS = /^[A-Za-z0-9_-]+$/
 
-// A SimpleDraw file the converter does not convert, with the reasons.
+// A SimpleDraw file the converter does not convert, with the reasons. The message names
+// only the first few, each cut short, so that it does not grow with the file.
 export class RefusedError extends Error {
   readonly reasons: string[]
   constructor (message: string, reasons: string[]) {
-    super(`${message}: ${reasons.join('; ')}`)
+    super(`${message}: ${boundedList(reasons)}`)
     this.reasons = reasons
   }
 }
@@ -63,9 +65,9 @@ export class LoadRefusedError extends RefusedError {
   constructor (reasons: string[]) { super('SimpleDraw would not load this file', reasons) }
 }
 
-// The file holds more elements than the converter reads.
+// The file holds more elements than the converter reads, or its OFP file would.
 export class SizeRefusedError extends RefusedError {
-  constructor (count: number) { super('the drawing is too large for this version of the converter', [tooLarge(count)]) }
+  constructor (count: number, what?: string) { super('the drawing is too large for this version of the converter', [tooLarge(count, what)]) }
 }
 
 // The file's ids cannot key a residue.
@@ -260,8 +262,8 @@ export interface Repair {
 export interface LoadView {
   // The file as the app holds it once loaded.
   view: JsonObject
-  // The original, less the elements and text attachments the load removes: what
-  // an exact round trip gives back.
+  // The original, less the elements, text attachments and points of curves the load
+  // removes: what an exact round trip gives back.
   target: JsonObject
   // Elements the load removes, in source order (arrays as the format lists them).
   removed: Removed[]
@@ -460,6 +462,16 @@ export function loadView (file: JsonObject): LoadView {
     }
   }
 
+  // A gap keyed by the item's own id is removed, from the residue too, as the app removes it.
+  const selfGaps = new Set<string>()
+  for (const it of live('items')) {
+    const gaps = isJsonObject(it.measurements) ? it.measurements.gaps : undefined
+    if (!isJsonObject(gaps) || !isString(it.id) || !Object.hasOwn(gaps, it.id)) continue
+    delete gaps[it.id]
+    selfGaps.add(it.id)
+    repairs.push({ id: it.id, what: 'gap to the item itself, removed' })
+  }
+
   // A text's `reference` that is not a string, or names a text, is removed: the text
   // then shows as typed.
   const textIds = new Set(live('texts').map(t => t.id as string))
@@ -481,6 +493,13 @@ export function loadView (file: JsonObject): LoadView {
   for (const list of ELEMENT_ARRAYS) {
     const t = tdata[list]
     if (Array.isArray(t)) tdata[list] = (t as JsonObject[]).filter(el => !gone.has(el.id as string))
+  }
+  const repaired = new Set(repairs.filter(r => r.what === KNOT_REPAIR).map(r => r.id))
+  const kept = new Map(live('curves').map(c => [c.id, c.points]))
+  for (const c of Array.isArray(tdata.curves) ? tdata.curves as JsonObject[] : []) if (repaired.has(c.id as string)) c.points = clone(kept.get(c.id)!)
+  for (const it of Array.isArray(tdata.items) ? tdata.items as JsonObject[] : []) {
+    if (!selfGaps.has(it.id as string)) continue
+    delete ((it.measurements as JsonObject).gaps as JsonObject)[it.id as string]
   }
   const dropped = new Set(attachmentsRemoved)
   for (const t of (Array.isArray(tdata.texts) ? tdata.texts as JsonObject[] : [])) {
@@ -524,8 +543,9 @@ function migrate (view: JsonObject, repairs: Repair[]): string[] {
       } else if (to === 3) {
         for (const l of lines) {
           for (const t of TRACKS) {
+            // Only these two are copied; any other value reads as adjacent.
             const at = l[`show${t}MeasurementAt`]
-            if (at === undefined) continue
+            if (at !== 'adjacent' && at !== 'edges') continue
             // The tertiary track has a length but no intervals.
             const kinds = t === 'Tertiary' ? ['Length'] : ['Length', 'Intervals']
             for (const k of kinds.map(kind => `show${t}${kind}At`)) {

@@ -1,0 +1,13 @@
+Canvas taken from the file's view-canvas view
+
+Repaired
+  Nothing.
+
+Lost
+  The view-canvas view's id and other properties (extensions, name, origin)
+  The file's metadata other than its name and description (generator)
+
+Changed to fit SimpleDraw
+  2 elements drawn in a different order where they overlap
+      i-fj6hDdjSH9
+      i-I_hSNtIcvX

@@ -1,0 +1,339 @@
+{
+  "openfloorplan": "0.0.1",
+  "metadata": {
+    "name": "Free dimensions and polylines"
+  },
+  "displayUnits": "m",
+  "walls": [
+    {
+      "id": "wall-host",
+      "start": [
+        -6,
+        -4
+      ],
+      "end": [
+        -2,
+        -4
+      ],
+      "leftWidth": 0.1,
+      "rightWidth": 0.1
+    },
+    {
+      "id": "wall-free",
+      "start": [
+        2,
+        -4
+      ],
+      "end": [
+        4,
+        -4
+      ],
+      "leftWidth": 0.1,
+      "rightWidth": 0.1
+    }
+  ],
+  "shapes": [
+    {
+      "id": "open",
+      "kind": "polyline",
+      "points": [
+        [
+          -6,
+          4
+        ],
+        [
+          -4,
+          4
+        ],
+        [
+          -4,
+          3
+        ]
+      ],
+      "style": {
+        "stroke": "#0000cc",
+        "dash": "dashed"
+      }
+    },
+    {
+      "id": "closed",
+      "kind": "polyline",
+      "points": [
+        [
+          -2,
+          3
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          -1.5,
+          4.5
+        ],
+        [
+          -2,
+          3
+        ]
+      ],
+      "style": {
+        "width": 0.02
+      }
+    },
+    {
+      "id": "pentagon",
+      "kind": "polygon",
+      "outer": [
+        [
+          2,
+          3
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          4.5,
+          4
+        ],
+        [
+          3,
+          5.1
+        ],
+        [
+          1.5,
+          4
+        ]
+      ],
+      "style": {
+        "width": 0.02,
+        "stroke": "#cc0000"
+      }
+    },
+    {
+      "id": "repeated",
+      "kind": "polyline",
+      "points": [
+        [
+          -6,
+          1
+        ],
+        [
+          -5,
+          1
+        ],
+        [
+          -5,
+          1
+        ],
+        [
+          -4,
+          2
+        ]
+      ]
+    },
+    {
+      "id": "no-length",
+      "kind": "polyline",
+      "points": [
+        [
+          -3,
+          1
+        ],
+        [
+          -3,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "sharp",
+      "kind": "polyline",
+      "points": [
+        [
+          0,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          0.2,
+          1.4
+        ]
+      ],
+      "style": {
+        "width": 0.1
+      }
+    },
+    {
+      "id": "thick-a",
+      "kind": "polyline",
+      "points": [
+        [
+          -6,
+          -1
+        ],
+        [
+          -4,
+          -1
+        ]
+      ],
+      "style": {
+        "width": 0.1
+      }
+    },
+    {
+      "id": "thick-b",
+      "kind": "polyline",
+      "points": [
+        [
+          -4,
+          -1
+        ],
+        [
+          -4,
+          -2
+        ]
+      ],
+      "style": {
+        "width": 0.1
+      }
+    },
+    {
+      "id": "into-wall",
+      "kind": "polyline",
+      "points": [
+        [
+          -3,
+          -2
+        ],
+        [
+          -3,
+          -4
+        ]
+      ],
+      "style": {
+        "width": 0.1
+      }
+    },
+    {
+      "id": "slanting",
+      "kind": "polyline",
+      "points": [
+        [
+          5,
+          -3
+        ],
+        [
+          4,
+          -4
+        ]
+      ]
+    }
+  ],
+  "labels": [
+    {
+      "id": "on-open",
+      "text": "on-open",
+      "size": 0.2,
+      "attachment": {
+        "element": "open",
+        "offset": [
+          0.5,
+          -0.8
+        ]
+      }
+    },
+    {
+      "id": "on-closed",
+      "text": "on-closed",
+      "size": 0.2,
+      "attachment": {
+        "element": "closed",
+        "offset": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "on-pentagon",
+      "text": "on-pentagon",
+      "size": 0.2,
+      "attachment": {
+        "element": "pentagon",
+        "offset": [
+          0.25,
+          -0.1
+        ]
+      }
+    }
+  ],
+  "dimensions": [
+    {
+      "id": "dim-plus",
+      "from": [
+        5,
+        3
+      ],
+      "to": [
+        5,
+        5
+      ],
+      "offset": 0.4
+    },
+    {
+      "id": "dim-minus",
+      "from": [
+        6,
+        0
+      ],
+      "to": [
+        6,
+        2
+      ],
+      "offset": -0.3
+    },
+    {
+      "id": "dim-plain",
+      "from": [
+        4,
+        0
+      ],
+      "to": [
+        5.5,
+        -1
+      ]
+    },
+    {
+      "id": "dim-short",
+      "from": [
+        0,
+        -1
+      ],
+      "to": [
+        0.08,
+        -1
+      ],
+      "offset": 0.2
+    },
+    {
+      "id": "dim-point",
+      "from": [
+        1,
+        -2
+      ],
+      "to": [
+        1,
+        -2
+      ],
+      "offset": 0.2
+    }
+  ]
+}

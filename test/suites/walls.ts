@@ -81,10 +81,12 @@ export default function suite (s: SuiteContext): Case[] {
       // The join rules no fixture covers on its own: two unshared ends meeting at
       // a right angle (a corner, nothing reported, unless they run head to head or tail
       // to tail, when both are reported exactly as two ends sharing a point are) and at
-      // 60 degrees (a corner, both reported); three unshared ends at one place (reported, joined to
-      // none); and, through the partial export, since plain lines are converted
-      // later, a wall meeting a plain line (reported only where the cut is not
-      // square at the point) and a wall's end on a plain line with width.
+      // 60 degrees (a corner, both reported); three unshared ends at one place (the first
+      // two in the file each other's first, a corner; the third mitred with the first,
+      // which OFP cannot state, so reported); and, through the partial export, since
+      // plain lines are converted later, a wall meeting a plain line (reported only where
+      // the cut is not square at the point) and a wall's end on a plain line with width
+      // at a right angle (square at its point in both, so not reported).
       id: 'joins/rules',
       run (c) {
         const two = (degrees: number, third = false): JsonObject => {
@@ -119,8 +121,8 @@ export default function suite (s: SuiteContext): Case[] {
         check(connections(wall(sixty.ofp, 'l-TwoWallB01')).length === 1 && show(counted(sixty, 'corner')) === show(['l-TwoWallA01', 'l-TwoWallB01']),
           `at 60 degrees: ${show(walls(sixty.ofp).map(w => w.connections))}, corners ${show(counted(sixty, 'corner'))}`)
         const three = exporting(two(90, true), 'three unshared ends at one place')
-        check(walls(three.ofp).every(w => connections(w).length === 0) && counted(three, 'corner').length === 3,
-          `three ends: ${show(walls(three.ofp).map(w => w.connections))}, corners ${show(counted(three, 'corner'))}`)
+        check(show(walls(three.ofp).map(w => w.connections ?? null)) === show([null, [{ at: 'start', to: 'l-TwoWallA01', toEnd: 'end' }], null]) && show(counted(three, 'corner')) === show(['l-TwoWallC01']),
+          `three ends: ${show(walls(three.ofp).map(w => w.connections ?? null))}, corners ${show(counted(three, 'corner'))}`)
 
         const withLine = (x: number, y: number, extra: JsonObject = {}, at = 'p-WlCorner01'): JsonObject => drawing({
           points: [point('p-WlStart001', -4, 0), point('p-WlCorner01', 0, 0), point('p-WlLineEnd1', x, y), point('p-WlLineSt01', -1, 2)],
@@ -135,7 +137,7 @@ export default function suite (s: SuiteContext): Case[] {
           lines: [externalWall('l-WtWall0001', 'p-WtStart001', 'p-WtEnd00001'), { id: 'l-WtLine0001', type: 'line', start: 'p-WtLineA001', end: 'p-WtLineB001', draft: false, lineType: 'line', outsideWidth: 0.1 }]
         })
         const tr = partialExport(t)
-        check(show(corners(t)) === show(['l-WtWall0001']) && ((tr.doc.walls ?? []) as JsonObject[]).every(w => connections(w).length === 0),
+        check(show(corners(t)) === show([]) && ((tr.doc.walls ?? []) as JsonObject[]).every(w => connections(w).length === 0),
           `a T on a plain line with width: corners ${show(corners(t))}, ${show(tr.doc.walls)}`)
         c.count(7)
       }
@@ -222,7 +224,8 @@ export default function suite (s: SuiteContext): Case[] {
         check(connections(wall(r.ofp, 'l-ZsWall0001')).length === 0, `l-ZsWall0001 states ${show(connections(wall(r.ofp, 'l-ZsWall0001')))}`)
         const kept = fileElements(r.ofp).map(e => e.id)
         check(show(kept) === show(['p-ZsZeroEnd1', 'l-ZsZero0001', 'li-ZsDoor0001']), `the file residue's elements are ${show(kept)}: the shared point comes back with the wall that uses it`)
-        check(show(counted(r, 'wall or line corner')) === show(['l-ZsWall0001']), `wall corners counted ${show(counted(r, 'corner'))}`)
+        // SimpleDraw cuts the wall's end square against a wall of no length, as OFP draws it.
+        check(show(counted(r, 'corner')) === show([]), `wall corners counted ${show(counted(r, 'corner'))}`)
         c.count(1)
       }
     },
@@ -278,15 +281,22 @@ export default function suite (s: SuiteContext): Case[] {
       }
     })),
     {
-      // Dropping one entry of an element's residue: a residue entry where the
-      // sample has one, else its `ids`.
+      // Dropping one entry of a wall's residue, in every sample with a wall that has
+      // one: a residue entry where the wall has one, else its `ids`, where they name a
+      // point no other wall's `ids` name (a shared point's id comes back from the other
+      // wall). Samples 01 to 04 are walls alone, so each must have one.
       id: 'fault/element/residue-entry-dropped',
       run (c) {
-        for (const n of ['01', '02', '03', '04']) {
+        for (const n of samplePaths(s.root).keys()) {
           const input = sample(c, n)
           const r = exporting(input, `sample ${n}`)
-          const carrier = walls(r.ofp).find(w => { const x = residueOf(w); return x !== undefined && (x.unset !== undefined || x.set !== undefined) }) ?? walls(r.ofp).find(w => residueOf(w)?.ids !== undefined)
-          if (carrier === undefined) fail(`sample ${n} has no wall with a residue`)
+          const named = (w: JsonObject): string[] => (residueOf(w)?.ids ?? []) as string[]
+          const own = (w: JsonObject): boolean => named(w).some(p => !walls(r.ofp).some(o => o !== w && named(o).includes(p)))
+          const carrier = walls(r.ofp).find(w => { const x = residueOf(w); return x !== undefined && (x.unset !== undefined || x.set !== undefined) }) ?? walls(r.ofp).find(own)
+          if (carrier === undefined) {
+            if (['01', '02', '03', '04'].includes(n)) fail(`sample ${n} has no wall with a residue`)
+            continue
+          }
           const id = carrier.id as string
           const lines = (input.data as JsonObject).lines as JsonObject[]
           const at = lines.findIndex(l => l.id === id)
@@ -294,7 +304,7 @@ export default function suite (s: SuiteContext): Case[] {
             const res = residueOf(wall(doc, id))!
             if (res.unset !== undefined) { res.unset = res.unset.slice(1); if (res.unset.length === 0) delete res.unset } else if (res.set !== undefined) { delete res.set[Object.keys(res.set)[0]] } else delete res.ids
           }
-          const within = residueOf(carrier)!.unset !== undefined || residueOf(carrier)!.set !== undefined ? new RegExp(`^/data/lines/${at}(/|$)`) : /^\/data\/(lines|points)(\/|$)/
+          const within = residueOf(carrier)!.unset !== undefined || residueOf(carrier)!.set !== undefined ? new RegExp(`^/data/lines/${at}(/|$)`) : /^\/data\/(lines|points|lineItems\/\d+\/anchorPoint)(\/|$)/
           stopped(input, `sample ${n}, ${id}'s residue less one entry`, drop, within)
           c.count(1)
         }

@@ -1,0 +1,20 @@
+Canvas taken from the file's view-canvas view
+
+Repaired
+  Nothing.
+
+Lost
+  1 image from outside SimpleDraw's store
+      i-ofM3ytwaMv
+  The view-canvas view's id and other properties (name)
+  The file's metadata other than its name and description (generator)
+
+Changed to fit SimpleDraw
+  5 kitchen units with no worktop in the file, given SimpleDraw's worktop
+      i-j0oCidF7qn
+      i-bTJ3Y9Ur2Q
+      i-yvjlyOMu9W
+      i-bfv6rAlMuH
+      i-ePSzndlCXC
+  1 staircase whose top riser SimpleDraw's 3D view does not draw
+      i-OXa4kq6ns1

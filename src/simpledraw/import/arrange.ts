@@ -8,14 +8,19 @@
 // place and notes what it did, for the report. See DESIGN-NOTES.md, "Arranging".
 
 import { isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
+import { mayHold } from '../../ofp/checks.ts'
 import { add, cross, distance, dot, leftOf, scale, sub, unit, type Vec } from '../../util/geometry.ts'
 import { roundLength, roundTo } from '../../util/round.ts'
-import { ANGLE_EPSILON, JOIN_LIMIT, LENGTH_EPSILON, LEVEL_GAP, LEVEL_LABEL_SIZE, POINT_SHARING, T_TOLERANCE } from '../constants.ts'
+import { ANGLE_EPSILON, JOIN_LIMIT, LENGTH_EPSILON, LEVEL_GAP, LEVEL_LABEL_SIZE, NEAR_END, POINT_SHARING, T_TOLERANCE } from '../constants.ts'
 import { MAX_CANVAS } from '../load.ts'
-import { landedOfpElements } from '../landed.ts'
+import { convertedOfpElements } from './unconverted.ts'
 import { Grid, tDistance, tReach, type THost } from '../sections/joins.ts'
+import { thicknessOf } from '../sections/annotations.ts'
+import { imageIdFrom } from '../sections/images.ts'
+import { unitsFrom } from '../sections/envelope.ts'
+import { shapeCentre, shapeExtremes, shapeItem } from '../sections/shapes.ts'
 import { clean, landingHeight, stairParts } from '../sections/stairs.ts'
-import { widthOf } from '../sections/walls.ts'
+import { isZeroLength, widthOf } from '../sections/walls.ts'
 
 type End = 'start' | 'end'
 type Box = [number, number, number, number]
@@ -42,6 +47,13 @@ export interface Arranged {
   // The connections added for corners the file does not state, which the report counts
   // where SimpleDraw draws a corner.
   unstated: ReadonlySet<JsonObject>
+  // The walls a level's offset moved so far that their ends round to one point. Each is
+  // converted as a line of no length, and listed.
+  collapsed: ReadonlySet<JsonObject>
+  // The shapes, areas and floor openings a level's offset moved so far that two of their
+  // neighbouring points, apart in the file, round to one. Each is converted as it then is,
+  // and listed.
+  shrunk: ReadonlySet<JsonObject>
 }
 
 const isString = (v: Json | undefined): v is string => typeof v === 'string'
@@ -116,24 +128,40 @@ export function ownWallIds (doc: JsonObject, later: ReadonlySet<JsonObject>): Ma
 
 // ---- Corners the file does not state ------------------------------------------------
 
+// The answer to `ask` for this key, asked once.
+function remembered<K> (known: Map<K, boolean>, key: K, ask: () => boolean): boolean {
+  let v = known.get(key)
+  if (v === undefined) known.set(key, v = ask())
+  return v
+}
+
 // Where exactly two wall ends of one level are at one place and no connection names
 // either, states a corner between them, on the later wall, so that every later step
 // treats the pair as any other corner. Not where both walls' own residues apply
-// (`applies`), which put back what SimpleDraw stored; nor for parallel walls, which
+// (`appliesTo`), which put back what SimpleDraw stored; nor for parallel walls, which
 // meet flush without one; nor where SimpleDraw joins either end to a third wall as a
 // T, which a shared point would undo. Separators are not counted: their points are
-// always their own. Every wall has an id of its own here (`ownWallIds`). Returns the
-// connections added.
-function stateCorners (doc: JsonObject, applies: (index: number) => boolean, levelOf: (w: JsonObject) => JsonObject | undefined): Set<JsonObject> {
+// always their own. A wall end to which its own residue, applying, gives a cap or
+// arrowhead (`cappedAt`) is square: it joins nothing, and is not counted. Every wall has
+// an id of its own here (`ownWallIds`). Returns the connections added.
+function stateCorners (doc: JsonObject, appliesTo: (index: number) => boolean, cappedAt: (index: number, e: End) => boolean, levelOf: (w: JsonObject) => JsonObject | undefined): Set<JsonObject> {
   const added = new Set<JsonObject>()
+  // Each is asked once for a wall or an end, since the answer takes a fingerprint, and where
+  // many wall ends meet at one point each end is asked about every other.
+  const applying = new Map<number, boolean>()
+  const capping = new Map<string, boolean>()
+  const applies = (index: number): boolean => remembered(applying, index, () => appliesTo(index))
+  const capped = (index: number, e: End): boolean => remembered(capping, `${index}:${e}`, () => cappedAt(index, e))
   interface PlacedEnd { index: number, e: End, at: Vec }
   interface Placed { host: THost, end: Vec, level: JsonObject | undefined }
+  // The wall ends a connection names, by the wall's id. A separator can have a wall's id, so
+  // the `at` of its connections, which is its own end, is not taken for the wall's.
   const connected = new Set<string>()
   for (const list of ['walls', 'separators']) {
     for (const w of listOf(doc, list)) {
       for (const c of Array.isArray(w.connections) ? w.connections : []) {
         if (!isJsonObject(c)) continue
-        connected.add(`${w.id as string}:${c.at as string}`)
+        if (list === 'walls') connected.add(`${w.id as string}:${c.at as string}`)
         if (c.toEnd !== undefined) connected.add(`${c.to as string}:${c.toEnd as string}`)
       }
     }
@@ -153,13 +181,13 @@ function stateCorners (doc: JsonObject, applies: (index: number) => boolean, lev
   })
   const othersAt = (index: number, at: Vec): PlacedEnd[] => {
     const level = placed.get(index)!.level
-    return handedOver(ends.near(at, true)).filter(o => o.index !== index && placed.get(o.index)!.level === level && distance(o.at, at) <= POINT_SHARING)
+    return handedOver(ends.near(at, true)).filter(o => o.index !== index && !capped(o.index, o.e) && placed.get(o.index)!.level === level && distance(o.at, at) <= POINT_SHARING)
   }
   const isT = (index: number, at: Vec): boolean => {
     const { host: own, level } = placed.get(index)!
     return handedOver(hosts.near(at)).some(h => h !== index && placed.get(h)!.level === level && tDistance(at, own.dir, placed.get(h)!.host) !== undefined)
   }
-  const free = (index: number, e: End): boolean => !connected.has(`${walls[index].id as string}:${e}`)
+  const free = (index: number, e: End): boolean => !capped(index, e) && !connected.has(`${walls[index].id as string}:${e}`)
   walls.forEach((w, index) => {
     if (!placed.has(index)) return
     for (const e of ['start', 'end'] as const) {
@@ -201,6 +229,15 @@ function referringTo (doc: JsonObject): ReferringTo {
   return out
 }
 
+// An opening's properties that name a wall's end or side, each with its value on the
+// wall flipped (from OFP's default where absent).
+const FLIPPED_OPENING: readonly [string, (v: Json | undefined) => Json][] = [
+  ['anchor', v => otherEnd(v ?? 'start')!],
+  ['hingeEnd', v => otherEnd(v ?? 'start')!],
+  ['swingSide', v => otherSide(v ?? 'left')!],
+  ['insetFace', v => otherSide(v ?? 'left')!]
+]
+
 // A wall flipped end for end: the same shape, every reference to its ends and
 // sides rewritten (its own, its corners', its openings', the dimensions of it and
 // the items hosted on it).
@@ -215,11 +252,9 @@ function flip (refs: ReferringTo, w: JsonObject): void {
   if (!isString(w.id)) return
   for (const { from, c } of handedOver(refs.connections.get(w.id))) if (from !== w && c.toEnd !== undefined) c.toEnd = otherEnd(c.toEnd)!
   for (const o of handedOver(refs.openings.get(w.id))) {
-    // Each written out where absent, from OFP's defaults (start, start, left, left).
-    o.anchor = otherEnd(o.anchor ?? 'start')!
-    o.hingeEnd = otherEnd(o.hingeEnd ?? 'start')!
-    o.swingSide = otherSide(o.swingSide ?? 'left')!
-    o.insetFace = otherSide(o.insetFace ?? 'left')!
+    // Written out where absent, but only where the opening's kind may hold the property: a
+    // doorway has no hinge end and no swing side.
+    for (const [p, flipped] of FLIPPED_OPENING) if (mayHold('opening', o, p)) o[p] = flipped(o[p])
   }
   for (const d of handedOver(refs.dimensions.get(w.id))) {
     const of = d.of as JsonObject
@@ -388,9 +423,11 @@ const keepsDirection = (e: End, to: Vec, from: Vec, d: Vec): boolean => dot(sub(
 // end for end or shrink it to nothing, with both its ends' moves, is not made: at
 // a corner or a T-junction, that wall is listed as too short to join. Every corner is worked out
 // from the walls as read, and every T from the walls once the corners are joined,
-// before any move is made, so the result does not depend on the walls' order.
+// before any move is made, so the result does not depend on the walls' order. The ends of
+// a corner stay where they are when they are closer than NEAR_END and both walls' own
+// residues apply (`applies`): it is SimpleDraw's own corner, which it mitres as it is.
 // Returns the wall ends at corners and T-junctions left unjoined as too short.
-function joinWalls (doc: JsonObject, lines: ArrangeLine[]): Set<string> {
+function joinWalls (doc: JsonObject, lines: ArrangeLine[], applies: (index: number) => boolean): Set<string> {
   const walls = listOf(doc, 'walls')
   const on = onWalls(doc)
   const first = new Map<string, { el: JsonObject, index: number }>()
@@ -458,7 +495,7 @@ function joinWalls (doc: JsonObject, lines: ArrangeLine[]): Set<string> {
     if (cornerEnds.get(key(a, ae)) !== 1 || cornerEnds.get(key(b, be)) !== 1) continue
     const p = endAt(a, ae)
     const q = endAt(b, be)
-    if (distance(p, q) <= POINT_SHARING) continue
+    if (distance(p, q) <= POINT_SHARING || (distance(p, q) < NEAR_END && applies(place.get(a)!) && applies(place.get(b)!))) continue
     const da = dirs.get(a)
     const db = dirs.get(b)
     if (da === undefined || db === undefined) continue
@@ -549,11 +586,13 @@ function placeHosted (doc: JsonObject, lines: ArrangeLine[]): void {
 
 // OFP §8.1's centre of an element a label may be attached to, where it gives one
 // and SimpleDraw cannot attach text to it: a wall's or separator's reference line
-// midpoint, an opening's span centre, a room's point, the centre of a floor
-// opening's or area's bounding box.
+// midpoint, an opening's span centre, a room's point, an image's position, the centre of
+// the bounding box of a floor opening, an area or a shape.
 function centreOf (doc: JsonObject, list: string, el: JsonObject): [number, number] | undefined {
   if ((list === 'walls' || list === 'separators') && isPoint(el.start) && isPoint(el.end)) return [(el.start[0] + el.end[0]) / 2, (el.start[1] + el.end[1]) / 2]
   if (list === 'rooms' && isPoint(el.point)) return [el.point[0], el.point[1]]
+  if (list === 'images' && isPoint(el.position)) return [el.position[0], el.position[1]]
+  if (list === 'shapes') return shapeCentre(el)
   if ((list === 'floorOpenings' || list === 'areas') && isJsonObject(el.polygon) && Array.isArray(el.polygon.outer)) {
     const b = boxOf(el.polygon.outer.filter(isPoint))
     return b === undefined ? undefined : [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]
@@ -579,13 +618,19 @@ function target (doc: JsonObject, id: Json | undefined): { list: string, el: Jso
   return undefined
 }
 
+// The lists whose every element becomes one SimpleDraw item, at its position.
+const ITEM_LISTS: ReadonlySet<string> = new Set(['items', 'images', 'compasses', 'scaleBars'])
+// Whether an element is an image SimpleDraw's store could not hold, which becomes nothing.
+const isLost = (list: string, el: JsonObject): boolean => list === 'images' && imageIdFrom(el.src) === undefined
+
 // Labels attached to what SimpleDraw cannot attach text to. To an element OFP gives
 // a centre: placed at that centre plus the offset, the attachment lost. To a
 // staircase: placed at `derived.position`, then attached to the staircase's first
 // part by the rebuild; without one, dropped. To anything else with no centre: at
 // `derived.position`, else dropped. `positionAndRotation` is read as `position`,
-// the turning lost. An attachment to an item is the rebuild's.
-function placeLabels (doc: JsonObject, lines: ArrangeLine[], dropped: Set<JsonObject>, stairLabels: Map<JsonObject, JsonObject>): void {
+// the turning lost. An attachment to an item, or to what becomes one (`becomesItem`), is
+// left for the rebuild.
+function placeLabels (doc: JsonObject, becomesItem: (list: string, el: JsonObject) => boolean, lines: ArrangeLine[], dropped: Set<JsonObject>, stairLabels: Map<JsonObject, JsonObject>): void {
   listOf(doc, 'labels').forEach((l, i) => {
     const a = l.attachment
     if (!isJsonObject(a)) return
@@ -595,7 +640,7 @@ function placeLabels (doc: JsonObject, lines: ArrangeLine[], dropped: Set<JsonOb
       lines.push({ key: 'label-turns', list: 'labels', index: i })
       delete a.follows
     }
-    if (t.list === 'items') return
+    if ((ITEM_LISTS.has(t.list) && !isLost(t.list, t.el)) || becomesItem(t.list, t.el)) return
     const off: [number, number] = isPoint(a.offset) ? [a.offset[0], a.offset[1]] : [0, 0]
     const c = centreOf(doc, t.list, t.el)
     const derived = isJsonObject(l.derived) && isPoint(l.derived.position) ? l.derived.position : undefined
@@ -710,8 +755,8 @@ function rect (c: Vec, d: Vec, w: number, l: number): Vec[] {
 
 // What an element draws, as points whose box is its bounds: a wall's body, a
 // separator's ends, a room's text, an outline's ring, an item's footprint, a
-// label's position, a staircase's parts. Openings and dimensions are drawn on their
-// walls.
+// label's position, a staircase's parts, a shape's extremes, the ends of a dimension
+// between two points. Openings, and dimensions of a wall, are drawn on their walls.
 function drawnPoints (doc: JsonObject, list: string, el: JsonObject): Vec[] {
   switch (list) {
     case 'walls': {
@@ -722,6 +767,8 @@ function drawnPoints (doc: JsonObject, list: string, el: JsonObject): Vec[] {
       return [add(endAt(el, 'start'), l), add(endAt(el, 'end'), l), add(endAt(el, 'start'), r), add(endAt(el, 'end'), r)]
     }
     case 'separators': return [el.start, el.end].filter(isPoint)
+    case 'dimensions': return [el.from, el.to].filter(isPoint)
+    case 'shapes': return shapeExtremes(el)
     case 'rooms': return isPoint(el.point) && (isString(el.name) || isString(el.use)) ? [el.point] : []
     case 'floorOpenings':
     case 'areas': return isJsonObject(el.polygon) && Array.isArray(el.polygon.outer) ? el.polygon.outer.filter(isPoint) : []
@@ -729,18 +776,24 @@ function drawnPoints (doc: JsonObject, list: string, el: JsonObject): Vec[] {
       if (!isPoint(el.position) || !isNumber(el.width) || !isNumber(el.depth)) return []
       return rect(el.position, along(isNumber(el.rotation) ? el.rotation : 0), el.width, el.depth)
     }
+    // As SimpleDraw's: a compass half as wide as it is long, turned with north; a scale
+    // bar as thick as SimpleDraw makes it.
+    case 'compasses': {
+      const north = isJsonObject(doc.metadata) && isNumber(doc.metadata.northAngle) ? doc.metadata.northAngle : 0
+      return isPoint(el.position) && isNumber(el.size) ? rect(el.position, along(north), el.size / 2, el.size) : []
+    }
+    case 'scaleBars': return isPoint(el.position) && isNumber(el.length) ? rect(el.position, along(0), el.length, thicknessOf(el.length, unitsFrom(doc.displayUnits))) : []
+    case 'images': return !isLost(list, el) && isPoint(el.position) && isNumber(el.width) && isNumber(el.height) ? rect(el.position, along(isNumber(el.rotation) ? el.rotation : 0), el.width, el.height) : []
     case 'labels': {
       if (isPoint(el.position)) return [el.position]
       const a = el.attachment
-      const t = isJsonObject(a) ? firstOf(doc, 'items', a.element)?.el : undefined
-      if (t === undefined || !isPoint(t.position)) return []
+      const t = isJsonObject(a) ? target(doc, a.element) : undefined
+      const c = t === undefined ? undefined : ITEM_LISTS.has(t.list) ? t.el.position : centreOf(doc, t.list, t.el)
+      if (!isPoint(c)) return []
       const off = isJsonObject(a) && isPoint(a.offset) ? a.offset : [0, 0]
-      return [[t.position[0] + off[0], t.position[1] + off[1]]]
+      return [[c[0] + off[0], c[1] + off[1]]]
     }
-    case 'stairs': {
-      const parts = stairParts(el)
-      return parts === undefined ? [] : parts.flatMap(p => rect(p.centre, along(p.d), p.w, p.l))
-    }
+    case 'stairs': return stairParts(el).flatMap(p => rect(p.centre, along(p.d), p.w, p.l))
     default: return []
   }
 }
@@ -748,14 +801,25 @@ function drawnPoints (doc: JsonObject, list: string, el: JsonObject): Vec[] {
 // ---- Levels -----------------------------------------------------------------------
 
 const FLOOR_PLAN = ['walls', 'separators', 'rooms', 'areas', 'floorOpenings', 'items', 'worktops']
-const DRAWING_LAYER = ['shapes', 'labels', 'dimensions', 'images', 'compasses', 'scaleBars']
+export const DRAWING_LAYER = ['shapes', 'labels', 'dimensions', 'images', 'compasses', 'scaleBars']
 
-// Every absolute position an element holds, moved by `o`.
+// The pairs of points next to each other in a shape's, an area's or a floor opening's
+// outline or path, the last and first of a closed one too.
+export function neighbours (list: string, el: JsonObject): [Vec, Vec][] {
+  if (list !== 'shapes' && list !== 'areas' && list !== 'floorOpenings') return []
+  const ring = list === 'shapes' ? (el.kind === 'polygon' ? el.outer : el.points) : isJsonObject(el.polygon) ? el.polygon.outer : undefined
+  const at = (Array.isArray(ring) ? ring : []).map(p => (isJsonObject(p) ? p.at : p)).filter(isPoint)
+  const closed = list !== 'shapes' || el.kind === 'polygon' || el.closed === true
+  return at.flatMap((p, k): [Vec, Vec][] => (k + 1 < at.length ? [[p, at[k + 1]]] : closed && at.length > 2 ? [[p, at[0]]] : []))
+}
+
+// Moves every absolute position an element holds by `o`.
 function translate (el: JsonObject, o: Vec): void {
-  const at = (v: Json | undefined): Json | undefined => (isPoint(v) ? [clean(v[0] + o[0]), clean(v[1] + o[1])] : v)
+  // A curve's points hold their place under `at`, beside handles, which do not move.
+  const at = (v: Json | undefined): Json | undefined => (isPoint(v) ? [clean(v[0] + o[0]), clean(v[1] + o[1])] : isJsonObject(v) && isPoint(v.at) ? { ...v, at: at(v.at)! } : v)
   const ring = (r: Json | undefined): Json | undefined => (Array.isArray(r) ? r.map(at) as Json : r)
   for (const k of ['start', 'end', 'point', 'position', 'from', 'to', 'center']) if (isPoint(el[k])) el[k] = at(el[k])!
-  if (Array.isArray(el.points)) el.points = ring(el.points)!
+  for (const k of ['points', 'outer']) if (Array.isArray(el[k])) el[k] = ring(el[k])!
   if (isJsonObject(el.polygon)) {
     el.polygon.outer = ring(el.polygon.outer)!
     if (Array.isArray(el.polygon.holes)) el.polygon.holes = el.polygon.holes.map(ring) as Json
@@ -770,8 +834,10 @@ function translate (el: JsonObject, o: Vec): void {
 
 // `mayFlip(i)`: whether the wall at index i of `walls` may be flipped (no residue of
 // its own applies, nor one that reads it); `applies(i)`: whether a residue of its own
-// applies. `dropped` collects labels with no place.
-export function arrange (doc: JsonObject, mayFlip: (index: number) => boolean, applies: (index: number) => boolean, dropped: Set<JsonObject>): Arranged {
+// applies; `capped(i, e)`: whether that residue gives the wall's end `e` a cap or
+// arrowhead. `dropped` collects labels with no place. `chains` holds the polygons a
+// residue makes chains of plain lines.
+export function arrange (doc: JsonObject, mayFlip: (index: number) => boolean, applies: (index: number) => boolean, dropped: Set<JsonObject>, capped: (index: number, e: End) => boolean = () => false, chains?: ReadonlySet<JsonObject>): Arranged {
   firstIndex = new WeakMap()
   const lines: ArrangeLine[] = []
   const stairLabels = new Map<JsonObject, JsonObject>()
@@ -805,14 +871,16 @@ export function arrange (doc: JsonObject, mayFlip: (index: number) => boolean, a
   if (levels.length > 0) for (const list of LEVELLED) for (const el of listOf(doc, list)) if (isJsonObject(el)) levelAt.set(el, levelRead(list, el))
   const levelOf = (list: string, el: JsonObject): JsonObject | undefined => (levelAt.has(el) ? levelAt.get(el) : levelRead(list, el))
 
-  const unstated = stateCorners(doc, applies, w => levelOf('walls', w))
+  const unstated = stateCorners(doc, applies, capped, w => levelOf('walls', w))
   removeTwists(doc, mayFlip)
-  const tooShort = joinWalls(doc, lines)
-  placeLabels(doc, lines, dropped, stairLabels)
+  const tooShort = joinWalls(doc, lines, applies)
+  placeLabels(doc, (list, el) => chains?.has(el) !== true && shapeItem(list, el, '') !== undefined, lines, dropped, stairLabels)
   stairRises(doc, lines, levelOf)
   placeHosted(doc, lines)
 
   const levelTexts: LevelText[] = []
+  const collapsed = new Set<JsonObject>()
+  const shrunk = new Set<JsonObject>()
   levels.forEach((_, i) => lines.push({ key: 'levels', list: 'levels', index: i }))
   if (levels.length >= 2) {
     // Each level's elements, by level, before any offset; the sheet's are not moved.
@@ -838,7 +906,15 @@ export function arrange (doc: JsonObject, mayFlip: (index: number) => boolean, a
     }
     levels.forEach((lv, i) => {
       const o = offsets[i]
-      if (o[0] !== 0 || o[1] !== 0) for (const m of members.get(lv)!) translate(m.el, o)
+      if (o[0] !== 0 || o[1] !== 0) {
+        for (const m of members.get(lv)!) {
+          const long = m.list === 'walls' && isPoint(m.el.start) && isPoint(m.el.end) && !isZeroLength(m.el.start, m.el.end)
+          const apartBefore = neighbours(m.list, m.el).map(([a, b]) => !isZeroLength(a, b))
+          translate(m.el, o)
+          if (long && isPoint(m.el.start) && isPoint(m.el.end) && isZeroLength(m.el.start, m.el.end)) collapsed.add(m.el)
+          if (neighbours(m.list, m.el).some(([a, b], k) => apartBefore[k] && isZeroLength(a, b))) shrunk.add(m.el)
+        }
+      }
       const b = placedAt(boxes[i], o)
       // A level with nothing drawn on it has nowhere to put its name.
       if (b !== undefined) {
@@ -852,8 +928,7 @@ export function arrange (doc: JsonObject, mayFlip: (index: number) => boolean, a
 
   // The bounds of everything drawn, as the rebuild will draw it.
   const drawn: Arranged['drawn'] = []
-  const landed = landedOfpElements(doc)
-  for (const ref of landed) {
+  for (const ref of convertedOfpElements(doc, collapsed)) {
     const el = listOf(doc, ref.list)[ref.index]
     if (!isJsonObject(el) || dropped.has(el)) continue
     const box = boxOf(drawnPoints(doc, ref.list, el))
@@ -861,7 +936,7 @@ export function arrange (doc: JsonObject, mayFlip: (index: number) => boolean, a
   }
   let bounds = drawn.reduce<Box | undefined>((u, d) => union(u, d.box), undefined)
   for (const t of levelTexts) bounds = union(bounds, [t.at[0], t.at[1], t.at[0], t.at[1]])
-  return { lines, levelTexts, stairLabels, bounds, drawn, tooShort, unstated }
+  return { lines, levelTexts, stairLabels, bounds, drawn, tooShort, unstated, collapsed, shrunk }
 }
 
 // The move that centres content on SimpleDraw's canvas, the bounds' centre rounded

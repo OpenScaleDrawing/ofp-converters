@@ -1,0 +1,139 @@
+{
+ "elements": {
+  "i-lKri_Mg5oy": {
+   "/kind": "polygon",
+   "/outer/0/0": {
+    "approx": 0.05,
+    "tol": 0.0001
+   },
+   "/outer/0/1": {
+    "approx": -3.95,
+    "tol": 0.0001
+   },
+   "/outer/1/0": {
+    "approx": 4.95,
+    "tol": 0.0001
+   },
+   "/outer/1/1": {
+    "approx": -3.95,
+    "tol": 0.0001
+   },
+   "/outer/2/0": {
+    "approx": 4.95,
+    "tol": 0.0001
+   },
+   "/outer/2/1": {
+    "approx": 3.95,
+    "tol": 0.0001
+   },
+   "/outer/3/0": {
+    "approx": 0.05,
+    "tol": 0.0001
+   },
+   "/outer/3/1": {
+    "approx": 3.95,
+    "tol": 0.0001
+   },
+   "/style/fill": "#eeeeee",
+   "/outer/4": {
+    "absent": true
+   },
+   "/style/stroke": {
+    "absent": true
+   },
+   "/style/width": {
+    "absent": true
+   },
+   "/style/dash": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  },
+  "t-doKD5D3VDB": {
+   "/text": "Bedroom",
+   "/size": {
+    "approx": 0.5114292084726867,
+    "tol": 0.0001
+   },
+   "/position": [
+    -2.5,
+    2
+   ],
+   "/style/fill": "#000000",
+   "/rotation": {
+    "absent": true
+   },
+   "/attachment": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  },
+  "t-xKGK3-MPuR": {
+   "/text": "Bathroom",
+   "/size": {
+    "approx": 0.5141758744687805,
+    "tol": 0.0001
+   },
+   "/position": [
+    -2.5,
+    -2
+   ],
+   "/style/fill": "#000000",
+   "/rotation": {
+    "absent": true
+   },
+   "/attachment": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  },
+  "t-ZOQ0zXKJS-": {
+   "/text": "Living room",
+   "/size": {
+    "approx": 0.5195022820081671,
+    "tol": 0.0001
+   },
+   "/position": [
+    2.5,
+    0.4
+   ],
+   "/style/fill": "#000000",
+   "/rotation": {
+    "absent": true
+   },
+   "/attachment": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  },
+  "t-L8ygFWFIkI": {
+   "/text": "Area 38.7 m²",
+   "/size": {
+    "approx": 0.3471339660119179,
+    "tol": 0.0001
+   },
+   "/position": [
+    2.5,
+    -0.3
+   ],
+   "/style/fill": "#000000",
+   "/rotation": {
+    "absent": true
+   },
+   "/attachment": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  }
+ }
+}

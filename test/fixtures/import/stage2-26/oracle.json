@@ -1,0 +1,305 @@
+{
+  "repairs": [],
+  "dropped": [],
+  "values": {
+    "p-KDeEtMhGbY": {
+      "/type": "point",
+      "/x": -3,
+      "/y": 1,
+      "/draft": false
+    },
+    "p-_rnuDNZcho": {
+      "/type": "point",
+      "/x": 3,
+      "/y": 1,
+      "/draft": false
+    },
+    "l-iEK7rTW_GI": {
+      "/type": "line",
+      "/start": "p-KDeEtMhGbY",
+      "/end": "p-_rnuDNZcho",
+      "/draft": false,
+      "/lineType": "line",
+      "/displayLayer": "front",
+      "/outsideWidth": 0.05,
+      "/insideWidth": 0.05,
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      }
+    },
+    "p-FblZCWmPgk": {
+      "/type": "point",
+      "/x": -3,
+      "/y": -1.5,
+      "/draft": false
+    },
+    "p-dQCdEiS8X5": {
+      "/type": "point",
+      "/x": 3,
+      "/y": -1.5,
+      "/draft": false
+    },
+    "l-SMJFHVbPrW": {
+      "/type": "line",
+      "/start": "p-FblZCWmPgk",
+      "/end": "p-dQCdEiS8X5",
+      "/draft": false,
+      "/lineType": "line",
+      "/displayLayer": "back",
+      "/outsideWidth": 0.05,
+      "/insideWidth": 0.05,
+      "/color": {
+        "absent": true
+      },
+      "/strokeStyle": {
+        "absent": true
+      },
+      "/fixedDirection": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      },
+      "/startEnding": {
+        "absent": true
+      },
+      "/endEnding": {
+        "absent": true
+      },
+      "/endingSize": {
+        "absent": true
+      },
+      "/endingAspect": {
+        "absent": true
+      },
+      "/dashScale": {
+        "absent": true
+      },
+      "/showPrimaryLength": {
+        "absent": true
+      },
+      "/primaryLengthOffset": {
+        "absent": true
+      },
+      "/showSecondaryLength": {
+        "absent": true
+      },
+      "/secondaryLengthOffset": {
+        "absent": true
+      },
+      "/showTertiaryLength": {
+        "absent": true
+      },
+      "/tertiaryLengthOffset": {
+        "absent": true
+      }
+    },
+    "i-fj6hDdjSH9": {
+      "/type": "item",
+      "/itemType": "oblong",
+      "/x": {
+        "approx": -1,
+        "tol": 5e-05
+      },
+      "/y": {
+        "approx": 0,
+        "tol": 5e-05
+      },
+      "/angle": 0,
+      "/draft": false,
+      "/width": {
+        "approx": 3.01,
+        "tol": 5e-05
+      },
+      "/length": {
+        "approx": 2.01,
+        "tol": 5e-05
+      },
+      "/itemAttributes/cornerRadius": 0,
+      "/itemAttributes/lineWidth": 0.01,
+      "/itemAttributes/strokeColor": "#000000",
+      "/itemAttributes/strokeStyle": "solid",
+      "/itemAttributes/fillColor": "#ff9999",
+      "/itemAttributes/fillOpacity": 1,
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      },
+      "/itemAttributes/dashScale": {
+        "absent": true
+      },
+      "/itemAttributes/colors3d": {
+        "absent": true
+      },
+      "/itemAttributes/height": {
+        "absent": true
+      },
+      "/itemAttributes/base": {
+        "absent": true
+      }
+    },
+    "i-I_hSNtIcvX": {
+      "/type": "item",
+      "/itemType": "oblong",
+      "/x": {
+        "approx": 0,
+        "tol": 5e-05
+      },
+      "/y": {
+        "approx": -0.5,
+        "tol": 5e-05
+      },
+      "/angle": 0,
+      "/draft": false,
+      "/width": {
+        "approx": 3.01,
+        "tol": 5e-05
+      },
+      "/length": {
+        "approx": 2.01,
+        "tol": 5e-05
+      },
+      "/itemAttributes/cornerRadius": 0,
+      "/itemAttributes/lineWidth": 0.01,
+      "/itemAttributes/strokeColor": "#000000",
+      "/itemAttributes/strokeStyle": "solid",
+      "/itemAttributes/fillColor": "#9999ff",
+      "/itemAttributes/fillOpacity": 1,
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      },
+      "/itemAttributes/dashScale": {
+        "absent": true
+      },
+      "/itemAttributes/colors3d": {
+        "absent": true
+      },
+      "/itemAttributes/height": {
+        "absent": true
+      },
+      "/itemAttributes/base": {
+        "absent": true
+      }
+    },
+    "i-qOD6fBp8-N": {
+      "/type": "item",
+      "/itemType": "ellipse",
+      "/x": 1,
+      "/y": -1,
+      "/angle": 0,
+      "/draft": false,
+      "/width": {
+        "approx": 1.51,
+        "tol": 5e-05
+      },
+      "/length": {
+        "approx": 1.51,
+        "tol": 5e-05
+      },
+      "/itemAttributes/lineWidth": 0.01,
+      "/itemAttributes/angleStart": 0,
+      "/itemAttributes/angleEnd": 360,
+      "/itemAttributes/strokeColor": "#000000",
+      "/itemAttributes/strokeStyle": "solid",
+      "/itemAttributes/fillColor": "#99ff99",
+      "/itemAttributes/fillOpacity": 1,
+      "/itemAttributes/outlinePosition": "inside",
+      "/name": {
+        "absent": true
+      },
+      "/measurements": {
+        "absent": true
+      },
+      "/itemAttributes/dashScale": {
+        "absent": true
+      },
+      "/itemAttributes/colors3d": {
+        "absent": true
+      },
+      "/itemAttributes/height": {
+        "absent": true
+      },
+      "/itemAttributes/base": {
+        "absent": true
+      }
+    },
+    "t-Xy0FMogdWp": {
+      "/type": "text",
+      "/x": 0,
+      "/y": -2.4,
+      "/content": "items overlap in file order; top line front, bottom line back",
+      "/fontSize": {
+        "approx": 0.0677280113,
+        "tol": 1e-09
+      },
+      "/angle": 0,
+      "/color": "#000000",
+      "/draft": false,
+      "/reference": {
+        "absent": true
+      },
+      "/attachment": {
+        "absent": true
+      },
+      "/name": {
+        "absent": true
+      }
+    }
+  },
+  "move": [
+    0,
+    0
+  ],
+  "canvas": [
+    8,
+    6
+  ],
+  "report": "Canvas taken from the file's view-canvas view\n\nRepaired\n  Nothing.\n\nLost\n  The view-canvas view's id and other properties (extensions, name, origin)\n  The file's metadata other than its name and description (generator)\n\nChanged to fit SimpleDraw\n  2 elements drawn in a different order where they overlap\n      i-fj6hDdjSH9\n      i-I_hSNtIcvX\n"
+}

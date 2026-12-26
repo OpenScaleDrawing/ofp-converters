@@ -1,0 +1,316 @@
+{
+  "name": "Arcs and whole turns",
+  "description": "",
+  "versionDescription": "",
+  "width": 40,
+  "height": 40,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "basic",
+  "data": {
+    "items": [
+      {
+        "id": "i-sweep00000",
+        "type": "item",
+        "itemType": "ellipse",
+        "x": -12,
+        "y": 6,
+        "angle": 0,
+        "draft": false,
+        "width": 2,
+        "length": 2,
+        "itemAttributes": {
+          "lineWidth": 0.01,
+          "angleStart": 0,
+          "angleEnd": 0,
+          "strokeColor": "#000000",
+          "strokeStyle": "solid",
+          "fillColor": "#888888",
+          "fillOpacity": 0,
+          "outlinePosition": "inside"
+        }
+      },
+      {
+        "id": "i-sweep0at90",
+        "type": "item",
+        "itemType": "ellipse",
+        "x": -9,
+        "y": 6,
+        "angle": 0,
+        "draft": false,
+        "width": 2,
+        "length": 2,
+        "itemAttributes": {
+          "lineWidth": 0.01,
+          "angleStart": 90,
+          "angleEnd": 90,
+          "strokeColor": "#000000",
+          "strokeStyle": "solid",
+          "fillColor": "#888888",
+          "fillOpacity": 0,
+          "outlinePosition": "inside"
+        }
+      },
+      {
+        "id": "i-sweep360up",
+        "type": "item",
+        "itemType": "ellipse",
+        "x": -6,
+        "y": 6,
+        "angle": 0,
+        "draft": false,
+        "width": 2,
+        "length": 2,
+        "itemAttributes": {
+          "lineWidth": 0.01,
+          "angleStart": 0,
+          "angleEnd": 360,
+          "strokeColor": "#000000",
+          "strokeStyle": "solid",
+          "fillColor": "#888888",
+          "fillOpacity": 0,
+          "outlinePosition": "inside"
+        }
+      },
+      {
+        "id": "i-sweep360dn",
+        "type": "item",
+        "itemType": "ellipse",
+        "x": -3,
+        "y": 6,
+        "angle": 0,
+        "draft": false,
+        "width": 2,
+        "length": 2,
+        "itemAttributes": {
+          "lineWidth": 0.01,
+          "angleStart": 0,
+          "angleEnd": -360,
+          "strokeColor": "#000000",
+          "strokeStyle": "solid",
+          "fillColor": "#888888",
+          "fillOpacity": 0,
+          "outlinePosition": "inside"
+        }
+      },
+      {
+        "id": "i-sweep720up",
+        "type": "item",
+        "itemType": "ellipse",
+        "x": 0,
+        "y": 6,
+        "angle": 0,
+        "draft": false,
+        "width": 2,
+        "length": 2,
+        "itemAttributes": {
+          "lineWidth": 0.01,
+          "angleStart": 0,
+          "angleEnd": 720,
+          "strokeColor": "#000000",
+          "strokeStyle": "solid",
+          "fillColor": "#888888",
+          "fillOpacity": 0,
+          "outlinePosition": "inside"
+        }
+      },
+      {
+        "id": "i-negative90",
+        "type": "item",
+        "itemType": "ellipse",
+        "x": -12,
+        "y": 1,
+        "angle": 0,
+        "draft": false,
+        "width": 2,
+        "length": 2,
+        "itemAttributes": {
+          "lineWidth": 0.01,
+          "angleStart": 90,
+          "angleEnd": 0,
+          "strokeColor": "#000000",
+          "strokeStyle": "solid",
+          "fillColor": "#888888",
+          "fillOpacity": 0,
+          "outlinePosition": "inside"
+        }
+      },
+      {
+        "id": "i-negativ135",
+        "type": "item",
+        "itemType": "ellipse",
+        "x": -9,
+        "y": 1,
+        "angle": 0,
+        "draft": false,
+        "width": 2,
+        "length": 2,
+        "itemAttributes": {
+          "lineWidth": 0.01,
+          "angleStart": -45,
+          "angleEnd": -135,
+          "strokeColor": "#000000",
+          "strokeStyle": "solid",
+          "fillColor": "#888888",
+          "fillOpacity": 0,
+          "outlinePosition": "inside"
+        }
+      },
+      {
+        "id": "i-past180dgr",
+        "type": "item",
+        "itemType": "ellipse",
+        "x": 5,
+        "y": 1,
+        "angle": 0,
+        "draft": false,
+        "width": 2,
+        "length": 2,
+        "itemAttributes": {
+          "lineWidth": 0.01,
+          "angleStart": 180,
+          "angleEnd": 270,
+          "strokeColor": "#000000",
+          "strokeStyle": "solid",
+          "fillColor": "#888888",
+          "fillOpacity": 0,
+          "outlinePosition": "inside"
+        }
+      },
+      {
+        "id": "i-ovalArc001",
+        "type": "item",
+        "itemType": "ellipse",
+        "x": -5,
+        "y": 1,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2,
+        "itemAttributes": {
+          "lineWidth": 0.01,
+          "angleStart": 0,
+          "angleEnd": 90,
+          "strokeColor": "#000000",
+          "strokeStyle": "solid",
+          "fillColor": "#888888",
+          "fillOpacity": 0,
+          "outlinePosition": "inside"
+        }
+      },
+      {
+        "id": "i-ovalArcFil",
+        "type": "item",
+        "itemType": "ellipse",
+        "x": 0,
+        "y": 1,
+        "angle": 0,
+        "draft": false,
+        "width": 3,
+        "length": 2,
+        "itemAttributes": {
+          "lineWidth": 0.01,
+          "angleStart": 0,
+          "angleEnd": 180,
+          "strokeColor": "#000000",
+          "strokeStyle": "solid",
+          "fillColor": "#888888",
+          "fillOpacity": 1,
+          "outlinePosition": "inside"
+        }
+      },
+      {
+        "id": "i-filledArc1",
+        "type": "item",
+        "itemType": "ellipse",
+        "x": -12,
+        "y": -4,
+        "angle": 0,
+        "draft": false,
+        "width": 2,
+        "length": 2,
+        "itemAttributes": {
+          "lineWidth": 0.01,
+          "angleStart": 0,
+          "angleEnd": 120,
+          "strokeColor": "#000000",
+          "strokeStyle": "solid",
+          "fillColor": "#cccccc",
+          "fillOpacity": 1,
+          "outlinePosition": "inside"
+        }
+      },
+      {
+        "id": "i-filledNoLn",
+        "type": "item",
+        "itemType": "ellipse",
+        "x": -9,
+        "y": -4,
+        "angle": 0,
+        "draft": false,
+        "width": 2,
+        "length": 2,
+        "itemAttributes": {
+          "lineWidth": 0,
+          "angleStart": 0,
+          "angleEnd": 120,
+          "strokeColor": "#000000",
+          "strokeStyle": "solid",
+          "fillColor": "#cccccc",
+          "fillOpacity": 1,
+          "outlinePosition": "inside"
+        }
+      },
+      {
+        "id": "i-filledTurn",
+        "type": "item",
+        "itemType": "ellipse",
+        "x": -6,
+        "y": -4,
+        "angle": 0,
+        "draft": false,
+        "width": 2,
+        "length": 2,
+        "itemAttributes": {
+          "lineWidth": 0.01,
+          "angleStart": 0,
+          "angleEnd": 720,
+          "strokeColor": "#000000",
+          "strokeStyle": "solid",
+          "fillColor": "#cccccc",
+          "fillOpacity": 1,
+          "outlinePosition": "inside"
+        }
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

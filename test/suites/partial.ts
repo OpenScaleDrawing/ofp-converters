@@ -1,7 +1,6 @@
-// Checks on samples that are not whole yet, through the partial export
-// (DESIGN-NOTES.md, "Building kind by kind"): the per-kind sweep over every
-// sample, which asserts that every residue entry of every converted element is
-// declared, and element-level assertions on samples whose other kinds come later.
+// Checks through the partial export (DESIGN-NOTES.md, "What no rule takes"): the
+// per-kind sweep over every sample, which asserts that every residue entry of every
+// converted element is declared, and element-level assertions on samples.
 
 import fs from 'node:fs'
 import path from 'node:path'
@@ -94,8 +93,10 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
-      // Worked example 5's joins: 6 corners, 7 Ts and 3 ends with no connection,
-      // nothing drawn differently.
+      // Worked example 5's joins: 7 corners, 6 Ts and 2 ends with no connection. An end
+      // within 0.01 m of another line's end is mitred with it before any T: zGSw's start
+      // makes a corner with N0HK's end, and TPOO's start is mitred with hG11's end, which
+      // hG11 shares with 9-_S, so OFP cannot state it and TPOO alone is drawn differently.
       id: 'partial/29/joins',
       run (c) {
         const file = sample(c, '29')
@@ -104,11 +105,12 @@ export default function suite (s: SuiteContext): Case[] {
         for (const [k, v] of all) if (v.toEnd !== undefined) corners.add([k, `${v.to}:${v.toEnd}`].sort().join(' '))
         const ts = [...all].filter(([, v]) => v.toEnd === undefined).map(([k, v]) => `${k} ${v.to}`).sort()
         const wantTs = [
-          'l-N0HK0jzgL0:start l-t3zdwjc5Kr', 'l-zGSw2PT_qV:start l-E23uHDfVhW', 'l-zGSw2PT_qV:end l-TBGDOlDF3y',
+          'l-N0HK0jzgL0:start l-t3zdwjc5Kr', 'l-zGSw2PT_qV:end l-TBGDOlDF3y',
           'l-E23uHDfVhW:end l-SfK9v_U9Z0', 'l-fvSo_UOGi2:start l-p53mdckU9V', 'l--TPOOenk7V:end l-E23uHDfVhW', 'l-9-_SObm6HJ:end l-p53mdckU9V'
         ].sort()
         check(show(ts) === show(wantTs), `the Ts: ${show(ts)}`)
-        check(corners.size === 6, `${corners.size} corners, not 6: ${show([...corners])}`)
+        check(corners.size === 7, `${corners.size} corners, not 7: ${show([...corners])}`)
+        check(corners.has('l-N0HK0jzgL0:end l-zGSw2PT_qV:start'), 'no corner at (-0.7, 0) between l-N0HK0jzgL0 and l-zGSw2PT_qV')
         check(corners.has('l-9-_SObm6HJ:start l-hG112xECXD:end'), 'no corner at p-u1lFc7WkM2 between l-hG112xECXD and l-9-_SObm6HJ')
         check(corners.has('l-fvSo_UOGi2:end l-hG112xECXD:start'), 'no corner at (-1.7, 0) between l-fvSo_UOGi2 and l-hG112xECXD')
         const lines = (file.data as JsonObject).lines as JsonObject[]
@@ -116,8 +118,9 @@ export default function suite (s: SuiteContext): Case[] {
         const outer = [...corners].filter(k => k.split(' ').every(e => external.has(e.split(':')[0])))
         check(outer.length === 4, `${outer.length} corners between external walls, not 4: ${show(outer)}`)
         const used = new Set([...all.keys(), ...[...all.values()].filter(v => v.toEnd !== undefined).map(v => `${v.to}:${v.toEnd}`)])
-        for (const free of ['l-N0HK0jzgL0:end', 'l-E23uHDfVhW:start', 'l--TPOOenk7V:start']) check(!used.has(free), `${free} has a connection`)
-        check(wallJoins(loadSimpleDraw(file).view).corners.size === 0, 'sample 29 has wall corners drawn differently')
+        for (const free of ['l-E23uHDfVhW:start', 'l--TPOOenk7V:start']) check(!used.has(free), `${free} has a connection`)
+        const drawn = [...wallJoins(loadSimpleDraw(file).view).corners]
+        check(show(drawn) === show(['l--TPOOenk7V']), `sample 29's wall corners drawn differently: ${show(drawn)}`)
         // The converted walls carry exactly these connections in their core.
         const doc = partialExport(file).doc
         let n = 0

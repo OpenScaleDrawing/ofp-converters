@@ -9,12 +9,10 @@ import { isDeepStrictEqual } from 'node:util'
 import { DidNotRun, check, fail, type Case, type CaseContext, type SuiteContext } from '../lib/case.ts'
 import { ofpSchemaPath } from '../lib/ofp-package.ts'
 import { CONTEXT_DEFAULTS, ELEMENT_KINDS, defaultFor, type DefaultContext } from '../../src/ofp/defaults.ts'
+import { isJsonObject as isObject, type Json, type JsonObject } from '../../src/util/json.ts'
 
 export const ORACLE_PATH = 'test/expected/ofp-defaults.json'
 
-type Json = null | boolean | number | string | Json[] | { [k: string]: Json }
-type JsonObject = { [k: string]: Json }
-const isObject = (v: unknown): v is JsonObject => typeof v === 'object' && v !== null && !Array.isArray(v)
 
 // Where a default applies: the kind, the pointer within the element (`*` for any
 // array index), and the values the property's holder must have.

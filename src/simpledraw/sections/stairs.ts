@@ -441,6 +441,8 @@ export interface RebuiltPart {
 
 const segWidth = (s: JsonObject, stair: JsonObject): number => (isNumber(s.width) ? s.width : stair.width as number)
 const isStraightLanding = (s: JsonObject): boolean => s.type === 'landing' && (s.turn === undefined || s.turn === 'none')
+// A turning landing or a winder (OFP §17.1).
+const isTurn = (s: JsonObject): boolean => s.type === 'winder' || (s.type === 'landing' && !isStraightLanding(s))
 
 // The length of a part that is a flight and the landing after it: the decimal
 // whose two segments, as the export writes them, are these exactly, else their sum.
@@ -454,19 +456,45 @@ function patternLength (f: number, l: number, n: number): number {
 export const matchesPattern = (f: number, n: number, landing: number, tolerance = STAIR_PATTERN): boolean =>
   n >= 2 && Math.abs(landing - f / (n - 1)) <= tolerance + LENGTH_EPSILON
 
+// A turn of `angle` degrees entered from `e`, `wx` wide on leaving (OFP's limits for
+// that width applied): the rectangle round its outline along the entry direction, and its
+// exit edge. Its outline joins the inner corner, the other end of the entry edge, where
+// the lines through that end and the exit edge's other end meet, and that end.
+function turnOf (e: Edge, wx: number, turn: 'left' | 'right', angle: number): { box: { centre: Vec, w: number, l: number }, exit: Edge } {
+  if (angle === 90) {
+    const exit = turnExit(e, wx, turn)
+    return { box: { centre: add(e.m, scale(along(e.d), wx / 2)), w: e.w, l: wx }, exit }
+  }
+  const u = along(e.d)
+  const sign = turn === 'left' ? 1 : -1
+  const d = mod360(e.d - sign * angle)
+  const v = along(d)
+  const width = Math.min(e.w / cosDeg(angle), Math.max(e.w * cosDeg(angle), wx))
+  const inner = add(e.m, scale(leftOf(u), sign * e.w / 2))
+  const outer = sub(e.m, scale(leftOf(u), sign * e.w / 2))
+  const exitEnd = add(inner, scale(leftOf(v), -sign * width))
+  // Where outer + t u meets exitEnd + r v.
+  const t = ((exitEnd[0] - outer[0]) * v[1] - (exitEnd[1] - outer[1]) * v[0]) / (u[0] * v[1] - u[1] * v[0])
+  const corners = [inner, outer, add(outer, scale(u, t)), exitEnd]
+  const [a, b] = [corners.map(c => dot(sub(c, e.m), u)), corners.map(c => dot(sub(c, e.m), leftOf(u)))]
+  const [l, w] = [Math.max(...a) - Math.min(...a), Math.max(...b) - Math.min(...b)]
+  const centre = add(e.m, add(scale(u, (Math.max(...a) + Math.min(...a)) / 2), scale(leftOf(u), (Math.max(...b) + Math.min(...b)) / 2)))
+  return { box: { centre, w, l }, exit: { m: add(inner, scale(leftOf(v), -sign * width / 2)), d, w: width } }
+}
+
 // The parts a staircase's segments give, bottom to top: a flight and the straight
-// landing one going after it as one part; any other flight as a part of one tread
-// fewer; a straight landing as a flat part; a 90° turn as a flat part covering its
-// outline, its angle the direction it is entered in. Undefined for a segment this
-// build does not rebuild (a winder, a turn of another angle, a flight of one
-// riser).
-export function stairParts (stair: JsonObject, tolerance = STAIR_PATTERN): RebuiltPart[] | undefined {
+// landing one going after it as one part; any other flight of two risers or more as a
+// part of one tread fewer; a straight landing as a flat part; a turning landing as a flat
+// part on the rectangle round its outline along the direction it is entered in; a winder
+// as a part of its risers on the same rectangle. A flight of one riser gives none, but the
+// heights climb through it.
+export function stairParts (stair: JsonObject, tolerance = STAIR_PATTERN): RebuiltPart[] {
   const segments = (stair.segments as Json[]).filter(isJsonObject)
   const out: RebuiltPart[] = []
   // The bottom edge: as wide as the staircase, or, when the first segment is a turn,
   // as wide as the turn, as OFP draws it.
   const first = segments[0]
-  const w0 = first !== undefined && first.type === 'landing' && !isStraightLanding(first) ? segWidth(first, stair) : stair.width as number
+  const w0 = first !== undefined && isTurn(first) ? segWidth(first, stair) : stair.width as number
   let e: Edge = { m: stair.start as Vec, d: mod360(stair.direction as number), w: w0 }
   let below = 0
   for (let i = 0; i < segments.length; i++) {
@@ -475,7 +503,11 @@ export function stairParts (stair: JsonObject, tolerance = STAIR_PATTERN): Rebui
     if (s.type === 'flight') {
       const n = s.risers as number
       const f = s.length as number
-      if (n < 2) return undefined
+      if (n < 2) {
+        below += n
+        e = { m: add(e.m, scale(along(e.d), f)), d: e.d, w }
+        continue
+      }
       const after = segments[i + 1]
       const pattern = after !== undefined && isStraightLanding(after) && segWidth(after, stair) === w && matchesPattern(f, n, after.length as number, tolerance)
       const l = pattern ? patternLength(f, after.length as number, n) : f
@@ -487,13 +519,27 @@ export function stairParts (stair: JsonObject, tolerance = STAIR_PATTERN): Rebui
       const l = s.length as number
       out.push({ centre: add(e.m, scale(along(e.d), l / 2)), d: e.d, w, l, treads: 1, rises: 0, below })
       e = { m: add(e.m, scale(along(e.d), l)), d: e.d, w }
-    } else if (s.type === 'landing' && (s.angle === undefined || s.angle === 90) && (s.turn === 'left' || s.turn === 'right')) {
-      out.push({ centre: add(e.m, scale(along(e.d), w / 2)), d: e.d, w: e.w, l: w, treads: 1, rises: 0, below })
-      e = turnExit(e, w, s.turn)
-    } else return undefined
+    } else {
+      const turn = s.turn === 'left' ? 'left' : 'right'
+      const { box, exit } = turnOf(e, w, turn, typeof s.angle === 'number' ? s.angle : 90)
+      const n = s.type === 'winder' ? s.risers as number : 0
+      out.push({ centre: box.centre, d: e.d, w: box.w, l: box.l, treads: Math.max(1, n), rises: n, below })
+      below += n
+      e = exit
+    }
   }
   return out
 }
+
+// A part is at least as wide as the smallest length OFP's writer keeps, and as long as
+// that for each tread, so that the flight and the landing of one going its export writes
+// each keep a length. A turn of a tiny angle, whose rectangle has almost no length, is
+// then a part the export converts again.
+const SMALLEST_SIZE = 0.0001
+
+// Whether a part with risers is drawn longer than the file's flight: one whose going, its
+// length over its treads, is under SMALLEST_SIZE.
+export const lengthened = (p: RebuiltPart): boolean => p.rises > 0 && p.l < p.treads * SMALLEST_SIZE * (1 - 1e-9)
 
 // The SimpleDraw staircase a rebuilt part gives, with the id given: `start` is the
 // staircase's starting height and `rise` its total rise over `all` risers.
@@ -512,8 +558,8 @@ export function rebuildStairPart (p: RebuiltPart, id: string, start: number, ris
     y: p.centre[1],
     angle: angleOf(p.d),
     draft: false,
-    width: p.w,
-    length: p.l,
+    width: Math.max(p.w, SMALLEST_SIZE),
+    length: Math.max(p.l, p.treads * SMALLEST_SIZE),
     itemAttributes: a
   }
 }

@@ -12,5 +12,7 @@ Kept in the file, but other tools won't show
       i-ChW7vHl6Nu i-0VmBOsgrlx i-cb5uJFTyCQ i-D6c0JQuxAw
   1 hob with burners
       i-6ViTLSnevX
+  1 wall or line corner drawn differently
+      l--TPOOenk7V
   1 dimension that may show a different length or be drawn differently
       l-zGSw2PT_qV.primary

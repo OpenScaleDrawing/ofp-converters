@@ -1,0 +1,38 @@
+{
+ "elements": {
+  "i-ziKkTGw_Zr": {
+   "/src": "assets/3aa3d408-37a7-48a0-8316-ff98478dd06d.png",
+   "/position": [
+    0,
+    0
+   ],
+   "/width": 12,
+   "/height": 9,
+   "/stacking/band": "back",
+   "/rotation": {
+    "absent": true
+   },
+   "/stacking/order": {
+    "absent": true
+   }
+  },
+  "i-dNFfGprivm": {
+   "/src": "assets/529bf518-907a-433e-80b5-3fd88cd43ca1.png",
+   "/position": [
+    -3.5,
+    0.2
+   ],
+   "/width": {
+    "approx": 2.25,
+    "tol": 0.0001
+   },
+   "/height": 2.25,
+   "/rotation": {
+    "absent": true
+   },
+   "/stacking": {
+    "absent": true
+   }
+  }
+ }
+}

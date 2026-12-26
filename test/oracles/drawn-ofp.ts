@@ -64,6 +64,21 @@ function boxCentre (points: readonly Vec[]): Vec {
   return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2]
 }
 
+// An ellipse or its arc (§7.1), as points a hundredth of a degree or less apart: its box is
+// theirs to a few millionths of a millimetre.
+function ellipsePoints (el: Obj): Vec[] {
+  const { center, radiusX, radiusY } = el
+  if (!isPoint(center) || !isNum(radiusX) || !isNum(radiusY)) return []
+  const rotation = (isNum(el.rotation) ? el.rotation : 0) * Math.PI / 180
+  const [start, sweep] = isNum(el.startAngle) && isNum(el.sweep) ? [el.startAngle, el.sweep] : [0, 360]
+  return Array.from({ length: 36001 }, (_, k): Vec => {
+    const at = (start + sweep * k / 36000) * Math.PI / 180
+    const [x, y] = [radiusX * Math.sin(at), radiusY * Math.cos(at)]
+    // Clockwise by the rotation.
+    return [center[0] + x * Math.cos(rotation) + y * Math.sin(rotation), center[1] - x * Math.sin(rotation) + y * Math.cos(rotation)]
+  })
+}
+
 // An element's centre (§8.1), in its own level's coordinates, and the level whose
 // offset turns it into drawing coordinates.
 function centreOf (doc: Obj, f: Found): { centre: Vec, level: Found } {
@@ -97,6 +112,11 @@ function centreOf (doc: Obj, f: Found): { centre: Vec, level: Found } {
     case 'areas': case 'floorOpenings':
       if (!Array.isArray(el.polygon) || !el.polygon.every(isPoint)) throw new NotDrawn(`${JSON.stringify(el.id)} has no polygon`)
       return { centre: boxCentre(el.polygon as Vec[]), level: f }
+    case 'shapes': {
+      const points = el.kind === 'polygon' ? el.outer : el.kind === 'polyline' ? el.points : el.kind === 'ellipse' ? ellipsePoints(el) : undefined
+      if (!Array.isArray(points) || !points.every(isPoint)) throw new NotDrawn(`shape ${JSON.stringify(el.id)} has no outline this oracle draws`)
+      return { centre: boxCentre(points as Vec[]), level: f }
+    }
     case 'compasses': case 'scaleBars':
       if (!isPoint(el.position)) throw new NotDrawn(`${JSON.stringify(el.id)} has no position`)
       return { centre: el.position, level: f }

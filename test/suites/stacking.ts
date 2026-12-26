@@ -4,12 +4,15 @@
 // the corrections for each layer. Expected values are worked out by hand from the
 // mapping, never taken from the converter.
 
+import { readPng } from '../lib/png.ts'
+import { pngFrame, toPixel } from '../../tools/preview.ts'
 import { check, fail, type Case, type CaseContext, type SuiteContext } from '../lib/case.ts'
 import { exporting, importing, notesProblems, samplePaths } from '../lib/convert.ts'
 import { loadSimpleDraw } from '../../src/simpledraw/load.ts'
 import { importOfp } from '../../src/simpledraw/import/index.ts'
 import { disagree, drawnOf, groupsOf, overlappingPairs, overlaps, placesOf, sdInFront, sharedArea, type Drawn, type DrawnSource } from '../../src/simpledraw/stacking.ts'
 import { joinedWalls } from '../../src/simpledraw/sections/faces.ts'
+import { shapeSize } from '../../src/simpledraw/sections/shapes.ts'
 import { STACKING_SAMPLES } from '../../tools/scope-from-kinds.ts'
 import { canonicalJson } from '../../src/util/jcs.ts'
 import { firstDifference } from '../../src/util/diff.ts'
@@ -24,7 +27,7 @@ function sameFile (what: string, got: Json, want: Json): void {
   if (canonicalJson(got) !== canonicalJson(want)) fail(`${what}: differs at ${show(firstDifference(got, want))}`)
 }
 
-const LISTS = ['walls', 'openings', 'items', 'stairs', 'labels']
+const LISTS = ['walls', 'openings', 'items', 'stairs', 'labels', 'shapes']
 const elementsOf = (doc: JsonObject): JsonObject[] => LISTS.flatMap(k => (Array.isArray(doc[k]) ? doc[k] : []) as JsonObject[])
 
 // The elements of an export as both apps draw them, independently of the export's
@@ -144,6 +147,30 @@ export default function suite (s: SuiteContext): Case[] {
   }
   cases.push(
     {
+      // A filled ellipse's size in the drawing order is scaled by its stored sweep taken
+      // round the circle, (end − start) mod 360 made positive, 0 counting as a whole turn,
+      // and absent angles 0 and 360; not by the drawn sweep. An unfilled one keeps its
+      // whole size. Each is a 2 × 1 ellipse, of size 3.
+      id: 'stacking/filled-arc-share',
+      run (c) {
+        const ellipse = (attrs: JsonObject): JsonObject => ({ id: 'i-ArcShare01', type: 'item', itemType: 'ellipse', x: 0, y: 0, angle: 0, width: 2, length: 1, draft: false, itemAttributes: { fillOpacity: 1, ...attrs } })
+        for (const [what, attrs, want] of [
+          ['a quarter', { angleStart: 0, angleEnd: 90 }, 0.75],
+          ['a quarter drawn the other way', { angleStart: 0, angleEnd: -90 }, 2.25],
+          ['a turn and a quarter', { angleStart: 0, angleEnd: 450 }, 0.75],
+          ['two whole turns', { angleStart: 0, angleEnd: 720 }, 3],
+          ['start and end the same', { angleStart: 90, angleEnd: 90 }, 3],
+          ['no angles', {}, 3],
+          ['no end', { angleStart: 270 }, 0.75],
+          ['a quarter drawn the other way, unfilled', { angleStart: 0, angleEnd: -90, fillOpacity: 0 }, 3]
+        ] as [string, JsonObject, number][]) {
+          const got = shapeSize(ellipse(attrs))
+          check(Math.abs(got - want) < 1e-12, `${what}: size ${got}, not ${want}`)
+          c.count(1)
+        }
+      }
+    },
+    {
       // Two overlapping walls of one colour, 0.3 m and 0.1 m, no connection, their
       // ids in the order that makes OFP draw the wider on top: no stacking forward,
       // and no order line when another tool's file holds them. Another colour on
@@ -165,6 +192,27 @@ export default function suite (s: SuiteContext): Case[] {
         check(show(twoColours.notes.order.map(o => o.id)) === show(['l-SameWide01', 'l-SameNarr01']), `walls of two colours: ${show(twoColours.notes.order)}`)
         check(twoColours.reportText.includes('2 elements drawn in a different order where they overlap'), `the report has no order line:\n${twoColours.reportText}`)
         c.count(1)
+      }
+    },
+    {
+      // A plain line with width is drawn by a wall's shader, so its colour is read as a
+      // wall's when two lines' colours are compared: a plain line 0.3 m wide and a wall 0.1 m
+      // wide crossing it, in the order in which SimpleDraw and OFP draw different colours
+      // differently, both `rgb(255,0,0)` (or `" red"`, which a wall reads with its space
+      // trimmed), are of one colour, and neither takes stacking; `rgb(0,0,255)` on the wall
+      // differs, and does, so the check can fail.
+      id: 'stacking/thick-line-colour-as-wall',
+      run (c) {
+        for (const [what, wallColour, lineColour, differ] of [
+          ['rgb(255,0,0) on both', 'rgb(255,0,0)', 'rgb(255,0,0)', false],
+          ['" red" on the line, red on the wall', 'red', ' red', false],
+          ['rgb(0,0,255) on the wall', 'rgb(0,0,255)', 'rgb(255,0,0)', true]
+        ] as [string, string, string, boolean][]) {
+          const r = exporting(crossing({ id: 'l-SameWide01', width: 0.3, extra: { lineType: 'line', color: lineColour } }, { id: 'l-SameNarr01', width: 0.1, extra: { color: wallColour } }), what)
+          const stacked = stackingOf(r.ofp, 'l-SameWide01') !== undefined || stackingOf(r.ofp, 'l-SameNarr01') !== undefined
+          check(stacked === differ, `${what}: ${stacked ? '' : 'no '}stacking`)
+          c.count(1)
+        }
       }
     },
     {
@@ -221,6 +269,65 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
+      // A drawing of 60 items and a text, reduced from several samples merged, where
+      // SimpleDraw's ranking goes round: a bed in front of a filled oblong a little
+      // smaller, which ties with a grid and, later, is in front of it, which is smaller
+      // than the bed. Ranked by a sort alone, two beds came behind the grid they overlap,
+      // and the export's own file failed its write-time check. Now it converts, and the
+      // file read back reports as drawn in another order only the pair the export lists:
+      // a bed between the oblong's fill and its outline.
+      id: 'stacking/ranking-goes-round',
+      run (c) {
+        const r = exporting(c.readText(`${FORWARD}/order-ranking-cycle.json`), 'a drawing whose ranking goes round')
+        const listed = r.report.sections.flatMap(s => s.lines).filter(l => l.text.includes('drawn in a different order')).flatMap(l => l.ids)
+        check(show([...listed].sort()) === show(['i-4PxW0Gk9Z7', 'i-X9DyVXouKr']), `the export lists ${show(listed)}`)
+        const back = importing(r.bytes, 'the drawing whose ranking goes round, read back')
+        const order = back.notes.order.map(o => o.id)
+        check(show([...order].sort()) === show(['i-4PxW0Gk9Z7', 'i-X9DyVXouKr']), `read back, drawn in another order: ${show(order)}`)
+        c.count(1)
+      }
+    },
+    {
+      // A bed 1.65 × 1.6 (3.25), a filled trapezoid 1.6 × 1.6 (3.2) and a filled grid
+      // 1.7 × 1.55 (3.25), all overlapping, the bed stored first. SimpleDraw ranks the
+      // bed against the shapes' fills, a little behind, so in front of both; the grid's
+      // lines, which are not a fill, by size, the bed tying and stored earlier, so in
+      // front of the bed; and the trapezoid, smaller, in front of the grid's lines. That
+      // goes round, so no order holds it, and the export lists the grid's lines. Read
+      // back, the file reports as drawn in another order exactly what the export lists,
+      // the grid's lines among them, ranked as the export ranks them: the grid's
+      // element at its place in the group.
+      id: 'stacking/grid-lines-go-round',
+      run (c) {
+        const attrs = { lineWidth: 0.01, strokeColor: '#000000', strokeStyle: 'solid', fillColor: '#888888', fillOpacity: 1 }
+        const file = drawing({
+          items: [
+            { ...item('i-RoundBed01', 'bed', 0.3, 0.6, 1.65, 1.6), itemAttributes: { height: 0.5 } },
+            { ...item('i-RoundTrap1', 'trapezoid', 0.3, 1, 1.6, 1.6), itemAttributes: { form: 'trapezoid', topWidth: 0.96, topOffset: 0, symmetric: true, ...attrs } },
+            { ...item('i-RoundGrid1', 'grid', 0.6, 0.1, 1.7, 1.55), itemAttributes: { ...attrs, columns: 3, rows: 2, dashScale: 3, differentInnerLines: false } }
+          ],
+          texts: []
+        })
+        const r = exporting(file, 'a bed, a trapezoid and a grid whose ranking goes round')
+        const listed = r.report.sections.flatMap(s => s.lines).filter(l => l.text.includes('drawn in a different order')).flatMap(l => l.ids).sort()
+        check(['i-RoundGrid1.c1', 'i-RoundGrid1.c2'].every(id => listed.includes(id)), `the export lists ${show(listed)}`)
+        const back = importing(r.bytes, 'the bed, trapezoid and grid, read back')
+        sameFile('the bed, trapezoid and grid, read back', back.simpledraw, file)
+        check(show(back.notes.order.map(o => o.id).sort()) === show(listed), `read back, drawn in another order: ${show(back.notes.order.map(o => o.id))}`)
+        // A filled arc beside a sofa it overlaps: its fill, behind it in its group, is read
+        // back at that place, so nothing is drawn in another order.
+        const arc = drawing({
+          items: [
+            item('i-RoundSofa1', 'sofa', 0.2, 0.3, 1, 0.8),
+            { ...item('i-RoundArc01', 'ellipse', 0, 0, 2, 2), itemAttributes: { ...attrs, angleStart: 0, angleEnd: 180, outlinePosition: 'inside' } }
+          ],
+          texts: []
+        })
+        roundTrip('a sofa and a filled arc', arc)
+        c.count(2)
+      }
+    },
+    {
       // A staircase of two parts, A 1 × 3 (width + length 4) and B 1 × 0.6 (1.6),
       // chained straight on, and a sofa 1.2 × 1.2 (2.4). SimpleDraw ranks each part
       // as an item of its own. Over B only, the sofa is behind B: the staircase goes
@@ -237,7 +344,7 @@ export default function suite (s: SuiteContext): Case[] {
         const sofa = (y: number): JsonObject => item('i-PartsSofa1', 'sofa', 0, y, 1.2, 1.2)
         const bigFirst = [part('i-PartsStA01', 0, 3, { height: 1.2, treads: 6 }), part('i-PartsStB01', 1.8, 0.6, { height: 0.4, treads: 2, base: 1.2 })]
         const smallFirst = [part('i-PartsStA01', 0, 0.6, { height: 0.4, treads: 2 }), part('i-PartsStB01', 1.8, 3, { height: 1.2, treads: 6, base: 0.4 })]
-        const lines = (r: ReturnType<typeof exporting>): string[] => r.report.sections.flatMap(s => s.lines).filter(l => l.text.includes('each part of a staircase')).flatMap(l => [l.text, ...(l.ids ?? [])])
+        const lines = (r: ReturnType<typeof exporting>): string[] => r.report.sections.flatMap(s => s.lines).filter(l => l.text.includes('different order')).flatMap(l => [l.text, ...(l.ids ?? [])])
         // Over B only: B spans y 1.5 to 2.1, the sofa 1.8 to 3.0.
         const overB = roundTrip('a sofa over the small second part', drawing({ items: [...bigFirst, sofa(2.4)] }))
         const stairs = (Array.isArray(overB.stairs) ? overB.stairs : []) as JsonObject[]
@@ -261,7 +368,7 @@ export default function suite (s: SuiteContext): Case[] {
         const file = drawing({ items: [...bigFirst, sofa(1.6)] })
         const r = exporting(file, 'a sofa over both parts')
         sameStacking(r.ofp, { 'i-PartsStA01': { band: 'items' }, 'i-PartsSofa1': { order: 1 } })
-        check(show(lines(r)) === show(['2 elements drawn in a different order where they overlap, because SimpleDraw draws each part of a staircase in its own place in the order', 'i-PartsStA01', 'i-PartsSofa1']), `the report: ${show(lines(r))}`)
+        check(show(lines(r)) === show(["2 elements drawn in a different order where they overlap, because SimpleDraw draws one between two parts of the other: a staircase's flights, or a shape's fill and outline", 'i-PartsStA01', 'i-PartsSofa1']), `the report: ${show(lines(r))}`)
         const back = importing(r.bytes, 'a sofa over both parts')
         sameFile('a sofa over both parts', back.simpledraw, file)
         check(show(back.notes.order.map(o => o.id)) === show(['i-PartsStA01', 'i-PartsSofa1']), `the import's order notes: ${show(back.notes.order)}`)
@@ -324,6 +431,59 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
+      // Two doors or windows never disagree: SimpleDraw gives no order among them.
+      id: 'stacking/openings-never-disagree',
+      run (c) {
+        const window = (id: string, position: number): JsonObject => ({ id, type: 'lineItem', itemType: 'window', line: 'l-TwoWins001', position, anchorPoint: 'p-TwoWins00a', width: 1, draft: false, itemAttributes: { width: 1, offset: 0, segments: 1 } })
+        const r = roundTrip('two windows that share 0.1 m', drawing({
+          points: [point('p-TwoWins00a', 0, 0), point('p-TwoWins00b', 6, 0)],
+          lines: [wallLine('l-TwoWins001', 'p-TwoWins00a', 'p-TwoWins00b', 0.2)],
+          lineItems: [window('li-ZWindow0001', 1.5), window('li-AWindow0001', 2.4)]
+        }))
+        sameStacking(r, { 'li-ZWindow0001': {}, 'li-AWindow0001': {} })
+        c.count(1)
+      }
+    },
+    {
+      // The converter takes the later of two shapes of one size to be in front. In sample
+      // 26's picture, where the two equal rectangles overlap, the fill is the later one's
+      // (#9999ff, not #ff9999), and the earlier one's right and bottom edges run across it.
+      id: 'stacking/exact-tie-picture',
+      run (c) {
+        const base = 'test/fixtures/simpledraw/samples/26-drawing-order'
+        const file = JSON.parse(c.readText(`${base}.json`)) as JsonObject
+        const items = (file.data as JsonObject).items as JsonObject[]
+        check(items[0].id === 'i-fj6hDdjSH9' && items[1].id === 'i-I_hSNtIcvX', 'sample 26 does not begin with its two rectangles')
+        const png = readPng(c.readFixture(`${base}.png`))
+        const frame = pngFrame(file.width as number, png.width, png.height)
+        const colour = (x: number, y: number): string => {
+          const at = toPixel(frame, [x, y]).map(Math.floor)
+          return `#${[0, 1, 2].map(k => png.rgb[(at[1] * png.width + at[0]) * 3 + k].toString(16).padStart(2, '0')).join('')}`
+        }
+        for (const [what, x, y, want] of [
+          ['the earlier one alone', -2, 0.7, '#ff9999'], ['the later one alone', 1.3, 0.2, '#9999ff'], ['the overlap', -1, -0.3, '#9999ff'],
+          ['the earlier one\'s right edge in the overlap', 0.495, 0.2, '#000000'], ['its bottom edge there', -1, -0.995, '#000000']
+        ] as const) check(colour(x, y) === want, `${what} is ${colour(x, y)}, not ${want}`)
+        c.count(1)
+      }
+    },
+    {
+      // A text a little larger than the item under it is still in front of the item's
+      // fill, which lies 0.001 behind it: over a 1 x 1 m item, of size 2, up to a size
+      // of 2.093. Ten characters are 5.5 em long and 1 em tall, and `fontSize` f is
+      // drawn at an em of 1.72690 f, so f 0.182 is 2.043 and f 0.190 is 2.133.
+      id: 'stacking/text-near-tie',
+      run (c) {
+        const over = (fontSize: number): JsonObject => drawing({
+          items: [item('i-NearTie001', 'bed', 0, 0, 1, 1)],
+          texts: [{ id: 't-NearTie001', type: 'text', x: 0, y: 0, draft: false, content: 'ten  chars', fontSize, angle: 0, color: '#000000' }]
+        })
+        sameStacking(roundTrip('a text within the near tie', over(0.182)), { 'i-NearTie001': {}, 't-NearTie001': {} })
+        sameStacking(roundTrip('a text beyond it', over(0.19)), { 'i-NearTie001': { order: 1 }, 't-NearTie001': { band: 'items' } })
+        c.count(2)
+      }
+    },
+    {
       // Back walls of one width and different colours, ranked by SimpleDraw's rules
       // (FR answer 5: the narrower, then the darker, then by hue; darkness the mean
       // of red, green and blue): in each pair OFP's ids put the second on top and
@@ -332,8 +492,9 @@ export default function suite (s: SuiteContext): Case[] {
       // - #00ff80 and #ff0080 are equally dark (127.67); hues 150.1° and 329.9°
       //   (-30.1° wrapped into 0–360), so the green is in front.
       // - #f00 is #ff0000: mean 85, hue 0°; #fe0100 also has mean 85, hue 0.236°.
-      // - #404040 (mean 64) is darker than #ff000080, whose alpha does not count
-      //   (mean 85).
+      // - #ff000080 ranks as black (mean 0, no hue), darker than #404040 (64): the
+      //   key reads only #rgb and #rrggbb, not the first six digits of one with an
+      //   alpha.
       // - 0.2 m on the outside only is narrower than 0.3 m on the inside only.
       id: 'stacking/back-line-colours',
       run (c) {
@@ -341,7 +502,7 @@ export default function suite (s: SuiteContext): Case[] {
           ['mean darkness', { id: 'l-E16ARed001', color: '#ff0000' }, { id: 'l-E16ZGry001', color: '#606060' }],
           ['hue wrapped', { id: 'l-E17AGrn001', color: '#00ff80' }, { id: 'l-E17ZPnk001', color: '#ff0080' }],
           ['#rgb', { id: 'l-E18AShort1', color: '#f00' }, { id: 'l-E18ZLong01', color: '#fe0100' }],
-          ['alpha', { id: 'l-E19AGry001', color: '#404040' }, { id: 'l-E19ZRed001', color: '#ff000080' }],
+          ['alpha', { id: 'l-E19ARed001', color: '#ff000080' }, { id: 'l-E19ZGry001', color: '#404040' }],
           ['both widths', { id: 'l-E29AThin01', outsideWidth: 0.2, insideWidth: 0 }, { id: 'l-E29ZWide01', outsideWidth: 0, insideWidth: 0.3, color: '#ff0000' }]
         ]
         for (const [what, a, b] of pairs) {
@@ -400,13 +561,30 @@ export default function suite (s: SuiteContext): Case[] {
         const fb = (stackingOf(front, 'l-ABlue0001') ?? {}) as JsonObject
         check(((fb.order ?? 0) as number) > ((fr.order ?? 0) as number) && fb.band === fr.band, `front lines: red ${show(fr)}, blue ${show(fb)}`)
         // Front lines are ordered by width, as back lines are: the 0.1 m line is in
-        // front of the 0.3 m one stored after it, which OFP's ids would put on top.
-        const widths = roundTrip('front lines 0.1 and 0.3 m wide', crossing(
+        // front of the 0.3 m one stored after it, which OFP's ids would put on top. Of
+        // one colour, they are one body, and neither is ordered.
+        const front2 = (colour: string): JsonObject => crossing(
           { id: 'l-AThinFr001', width: 0.1, extra: { displayLayer: 'front' } },
-          { id: 'l-ZWideFr001', width: 0.3, extra: { displayLayer: 'front' } }))
+          { id: 'l-ZWideFr001', width: 0.3, extra: { displayLayer: 'front', color: colour } })
+        sameStacking(roundTrip('front lines of one colour', front2('#000000')), { 'l-AThinFr001': {}, 'l-ZWideFr001': {} })
+        const widths = roundTrip('front lines 0.1 and 0.3 m wide', front2('#0000ff'))
         const ft = (stackingOf(widths, 'l-AThinFr001') ?? {}) as JsonObject
         const fw = (stackingOf(widths, 'l-ZWideFr001') ?? {}) as JsonObject
         check(((ft.order ?? 0) as number) > ((fw.order ?? 0) as number) && ft.band === fw.band, `front lines of two widths: thin ${show(ft)}, wide ${show(fw)}`)
+
+        // Plain lines. A front one keeps its own band, above the items and below the
+        // figures of dimensions, unless a front wall in its group takes it to `front`. A
+        // back one in a group that disagrees goes to the walls' band, under the items.
+        const rug = item('i-LineRug001', 'sofa', 2, 0, 3, 3)
+        const withLines = (lines: JsonObject[]): JsonObject => drawing({
+          points: [point('p-LnA0000001', 0, 0), point('p-LnA0000002', 4, 0), point('p-LnB0000001', 2, -1), point('p-LnB0000002', 2, 1)], lines, items: [rug]
+        })
+        const plainLine = (id: string, start: string, end: string, extra: JsonObject): JsonObject => ({ id, type: 'line', start, end, draft: false, lineType: 'line', outsideWidth: 0.05, insideWidth: 0.05, ...extra })
+        const back = plainLine('l-LnBack0001', 'p-LnA0000001', 'p-LnA0000002', { displayLayer: 'back' })
+        const over = plainLine('l-LnFront001', 'p-LnB0000001', 'p-LnB0000002', { displayLayer: 'front', color: '#ff0000' })
+        sameStacking(roundTrip('a back and a front plain line over a sofa', withLines([back, over])), { 'l-LnBack0001': { band: 'walls' }, 'l-LnFront001': {}, 'i-LineRug001': {} })
+        sameStacking(roundTrip('a front plain line over a front wall', withLines([wallLine('l-LnWall0001', 'p-LnA0000001', 'p-LnA0000002', 0.2, { displayLayer: 'front' }), over])),
+          { 'l-LnWall0001': { band: 'front' }, 'l-LnFront001': { band: 'front', order: 1 }, 'i-LineRug001': {} })
 
         // A wall of no width is a hairline at its layer's place, the nearest line in
         // it: a back one behind every item, a front one in front of every item, and

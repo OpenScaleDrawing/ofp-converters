@@ -30,7 +30,8 @@ import { ELEMENT_DEFS, checkOfp, ofpSchema, ringIssues, validateAt, validateElem
 import { clone, isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
 import { roundLength } from '../../util/round.ts'
 import { OfpRefusedError } from './read.ts'
-import { FIRST_ID_ORDER } from '../landed.ts'
+import { FIRST_ID_ORDER } from '../../ofp/elements.ts'
+import { DRAWING_LAYER } from './arrange.ts'
 
 // What a repair found, for the report: its kind's key in the report's table, the
 // elements it names (by their place in the file as read), the OFP list whose noun
@@ -499,7 +500,9 @@ class Repairer {
         // kind forbids it is invalid however the level resolves, and is dropped.
         if (list !== 'views' && list !== 'levels' && Object.hasOwn(el, 'level') && this.validAlone(list, el) && resolves(el.level, ['levels'], list, i) === 'missing') {
           delete el.level
-          this.note('level-missing', [this.ref(list, i)])
+          // OFP reads the level as absent: on the first level for an element of the floor
+          // plan, on none for one of the drawing layer.
+          this.note(DRAWING_LAYER.includes(list) ? 'level-missing-none' : 'level-missing', [this.ref(list, i)])
           changed = true
         }
         if ((list === 'walls' || list === 'separators') && Array.isArray(el.connections)) {
@@ -697,14 +700,25 @@ class Repairer {
     return changed
   }
 
-  // Walls and separators whose ends are the same point.
+  // Drops walls and separators whose ends are the same point, and polylines, curves and
+  // dimensions between two points whose points all are.
   zeroLength (): boolean {
     let changed = false
-    for (const list of ['walls', 'separators']) {
+    const pointsOf: Record<string, (el: JsonObject) => Json[]> = {
+      walls: el => [el.start, el.end],
+      separators: el => [el.start, el.end],
+      shapes: el => {
+        const points = Array.isArray(el.points) ? el.points : []
+        return el.kind === 'polyline' ? points : el.kind === 'curve' ? points.map(p => (isJsonObject(p) ? p.at : null)) : []
+      },
+      dimensions: el => (el.of === undefined ? [el.from, el.to] : [])
+    }
+    for (const [list, of] of Object.entries(pointsOf)) {
       const els = this.list(list)
       for (let i = els.length - 1; i >= 0; i--) {
-        const { start, end } = els[i]
-        if (isPoint(start) && isPoint(end) && Math.hypot(start[0] - end[0], start[1] - end[1]) <= SAME_POINT) {
+        const at = of(els[i])
+        const start = at[0]
+        if (isPoint(start) && at.every(p => isPoint(p) && Math.hypot(start[0] - p[0], start[1] - p[1]) <= SAME_POINT)) {
           this.drop(list, i, 'zero-length', 'its ends are the same point')
           changed = true
         }

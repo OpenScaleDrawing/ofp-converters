@@ -8,7 +8,8 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { check, fail, type Case, type CaseContext, type SuiteContext } from '../lib/case.ts'
-import { exporting, importing, notesProblems, samplePaths } from '../lib/convert.ts'
+import { exporting, importing, notesProblems, samplePaths, samplePicture } from '../lib/convert.ts'
+import { coreValueProblems } from '../lib/core-values.ts'
 import { FORWARD_FIXTURES } from '../lib/fixture-ids.ts'
 import { ConversionRefused, simpledraw } from '../../src/index.ts'
 import { ELEMENT_DEFS, checkOfp, isClean } from '../../src/ofp/checks.ts'
@@ -63,27 +64,8 @@ const bodyOf = (text: string): string => reportBody(text)
 
 // Each value an expected core-values file states, in the OFP file written.
 function coreValues (c: CaseContext, what: string, ofp: JsonObject, rel: string): void {
-  const want = c.readJson(rel) as { elements?: Record<string, Record<string, Json>>, noElements?: boolean }
-  const byId = new Map<string, JsonObject>()
-  for (const v of Object.values(ofp)) {
-    if (!Array.isArray(v)) continue
-    for (const el of v) if (isJsonObject(el) && typeof el.id === 'string' && !byId.has(el.id)) byId.set(el.id, el)
-  }
-  if (want.noElements === true) {
-    const lists = Object.entries(ofp).filter(([k, v]) => Array.isArray(v) && k !== 'views' && v.length > 0).map(([k]) => k)
-    check(lists.length === 0, `${what} has no elements, but its OFP holds ${lists.join(', ')}`)
-  }
-  for (const [id, values] of Object.entries(want.elements ?? {})) {
-    const el = byId.get(id)
-    if (el === undefined) fail(`${what}: no OFP element ${id}`)
-    for (const [pointer, expected] of Object.entries(values)) {
-      const got = getAt(el, pointer)
-      if (isJsonObject(expected) && typeof expected.approx === 'number' && typeof expected.tol === 'number') {
-        if (typeof got !== 'number' || Math.abs(got - expected.approx) > expected.tol + 1e-12) fail(`${what}: ${id}${pointer} is ${show(got)}, not within ${expected.tol} of ${expected.approx}`)
-      } else if (!jsonEqual(got, expected)) fail(`${what}: ${id}${pointer} is ${show(got)}, expected ${show(expected)}`)
-    }
-    c.count(1)
-  }
+  const problems = coreValueProblems(ofp, c.readJson(rel) as Json, n => c.count(n))
+  if (problems.length > 0) fail(`${what}: ${problems.join('; ')}`)
 }
 
 // What an import notes when nothing is wrong, for the import report's unit cases.
@@ -103,6 +85,7 @@ const quietNotes = (): RebuildNotes => ({
   attachmentsRemoved: [],
   textsMoved: [],
   sizesFixed: [],
+  keptOnChanged: [],
   notConverted: [],
   rotationsTooLarge: [],
   treadsClamped: [],
@@ -163,15 +146,25 @@ export default function suite (s: SuiteContext): Case[] {
       id: `sample/${n}/report`,
       run (c) {
         const want = c.readText(`${REPORTS}/${base}.txt`)
-        const r = exporting(c.readText(rel), `sample ${n}`)
+        const r = exporting(c.readText(rel), `sample ${n}`, { images: samplePicture(s.root) })
         sameText(`sample ${n}'s report`, bodyOf(r.reportText), want)
       }
     })
+    // One whose images' pictures are at hand, without them.
+    if (fs.existsSync(path.join(s.root, REPORTS, `${base}.no-images.txt`))) {
+      cases.push({
+        id: `sample/${n}/report-no-images`,
+        run (c) {
+          const r = exporting(c.readText(rel), `sample ${n}`)
+          sameText(`sample ${n}'s report without its pictures`, bodyOf(r.reportText), c.readText(`${REPORTS}/${base}.no-images.txt`))
+        }
+      })
+    }
     if (fs.existsSync(path.join(s.root, CORE_VALUES, `${n}.json`))) {
       cases.push({
         id: `sample/${n}/core-values`,
         run (c) {
-          const r = exporting(c.readText(rel), `sample ${n}`)
+          const r = exporting(c.readText(rel), `sample ${n}`, { images: samplePicture(s.root) })
           coreValues(c, `sample ${n}`, r.ofp, `${CORE_VALUES}/${n}.json`)
         }
       })
@@ -215,13 +208,16 @@ export default function suite (s: SuiteContext): Case[] {
       }
     )
   }
-  cases.push({
-    id: 'forward/sample-12-without-oblong/core-values',
-    run (c) {
-      const r = exporting(c.readText(`${FORWARD}/sample-12-without-oblong.json`), 'forward fixture sample-12-without-oblong')
-      coreValues(c, 'forward fixture sample-12-without-oblong', r.ofp, `${CORE_VALUES}/forward/sample-12-without-oblong.json`)
-    }
-  })
+  // Forward fixtures with expected core values, besides their reports.
+  for (const id of ['sample-12-without-oblong', 'plain-line-dimensions', 'wall-endings', 'order-shapes']) {
+    cases.push({
+      id: `forward/${id}/core-values`,
+      run (c) {
+        const r = exporting(c.readText(`${FORWARD}/${id}.json`), `forward fixture ${id}`)
+        coreValues(c, `forward fixture ${id}`, r.ofp, `${CORE_VALUES}/forward/${id}.json`)
+      }
+    })
+  }
 
   // ---- The header-entry domain, imported ----------------------------------------------
   cases.push({
@@ -293,7 +289,7 @@ export default function suite (s: SuiteContext): Case[] {
             .map(([list, id, index]) => ({ list: list as string, index: index as number, id: id as string, kind: 'x' }))
         }
         sameText('OFP ids in list order', importText(notes, doc).split('\n').slice(6, 13).join('\n'),
-          '  6 elements of a kind this version of the converter does not convert yet\n      w-b\n      w-a\n      o-1\n      s-1\n      i-1\n      k-1')
+          '  6 elements this converter cannot convert\n      w-b\n      w-a\n      o-1\n      s-1\n      i-1\n      k-1')
         // The same file with its keys in another order gives the same report.
         const reordered = ofpFile({ walls: doc.walls, stairs: doc.stairs, items: doc.items, openings: doc.openings, worktops: doc.worktops })
         sameText('OFP ids whatever the key order', importText(notes, reordered), importText(notes, doc))
@@ -508,14 +504,14 @@ export default function suite (s: SuiteContext): Case[] {
           '  1 label whose sizes are now fixed text, because the element it read was changed or removed',
           '      t-2',
           '  The drawing\'s name and canvas were changed by another tool; their original form was not restored',
-          '  1 SimpleDraw-only element dropped, because another tool removed what it was on',
+          '  1 SimpleDraw-only element dropped, because another tool changed or removed what it was on',
           '      l-on',
           '  1 SimpleDraw-only element dropped, because SimpleDraw could not use it',
           '      elements[1]',
           '  1 text attachment to something that is not an item, dropped as SimpleDraw drops it on load',
           '      t-1',
           '  3 entries in the file\'s SimpleDraw extension ignored, because SimpleDraw could not use them',
-          '  1 element of a kind this version of the converter does not convert yet',
+          '  1 element this converter cannot convert',
           '      w-1',
           '',
           'Changed to fit SimpleDraw',
@@ -700,7 +696,7 @@ export default function suite (s: SuiteContext): Case[] {
       const fileOf = (lines: JsonObject[]): JsonObject => header({ data: { points: [p1, p2], lines } })
       const pointEntry = (file: JsonObject, loadedFile = file): EntryFacts => elementEntry('points', p1, ['x'], { rebuilt: { ...p1, x: 0.05 }, file, loadedFile })
       yes('a point only an offset plain line ends', pointEntry(fileOf([offsetLine])))
-      no('a point an offset plain line and a wall end', pointEntry(fileOf([offsetLine, wall])))
+      yes('a point an offset plain line and a wall end', pointEntry(fileOf([offsetLine, wall])))
       no('a point only an even plain line ends', pointEntry(fileOf([evenLine])))
       no('a point whose offset line the load drops', pointEntry(fileOf([{ ...offsetLine, draft: true }]), fileOf([])))
       yes('the widths of an offset plain line', elementEntry('lines', offsetLine, ['insideWidth'], { rebuilt: { ...offsetLine, insideWidth: 0.05 } }))
@@ -760,13 +756,13 @@ export default function suite (s: SuiteContext): Case[] {
       }
       // A duplicate id is two elements: listed twice.
       const dup = ofpFile({ walls: [{ id: 'w-1' }, { id: 'w-1' }] })
-      check(show(idsOf(importText({ ...quietNotes(), notConverted: notConverted(['walls', 0, 'w-1'], ['walls', 1, 'w-1']) }, dup), 'elements of a kind')) === show(['w-1', 'w-1']),
+      check(show(idsOf(importText({ ...quietNotes(), notConverted: notConverted(['walls', 0, 'w-1'], ['walls', 1, 'w-1']) }, dup), 'elements this converter cannot convert')) === show(['w-1', 'w-1']),
         'a duplicate id was listed once')
       // An empty id is no usable id; an id written like a list place is still an id,
       // and each is placed where its element is.
       const odd = ofpFile({ walls: [{ start: [0, 0] }, { id: '' }, { id: 'w' }, { id: 'w' }, { id: 'walls[0]' }] })
       const oddText = importText({ ...quietNotes(), notConverted: notConverted(['walls', 4, 'walls[0]'], ['walls', 3, 'w'], ['walls', 2, 'w'], ['walls', 1, ''], ['walls', 0, undefined]) }, odd)
-      check(show(idsOf(oddText, 'elements of a kind')) === show(['walls[0]', 'walls[1]', 'w', 'w', 'walls[0]']), `odd ids: ${show(idsOf(oddText, 'elements of a kind'))}`)
+      check(show(idsOf(oddText, 'elements this converter cannot convert')) === show(['walls[0]', 'walls[1]', 'w', 'w', 'walls[0]']), `odd ids: ${show(idsOf(oddText, 'elements this converter cannot convert'))}`)
       // An id looked up by itself is placed by its first element, in OFP's list
       // order; an id no list holds keeps the order it was met in, before the rest.
       const carriers = ofpFile({ stairs: [{ id: 'dup' }], walls: [{ id: 'dup' }, { id: 'w-1' }] })
@@ -984,7 +980,7 @@ export default function suite (s: SuiteContext): Case[] {
       const r = importOfp(JSON.stringify(doc))
       if (!r.ok) fail(`the file did not import: ${r.reason}`)
       const lost = sectionOf(r.reportText, 'Lost')
-      const at = lost.indexOf('  2 SimpleDraw-only elements dropped, because another tool removed what they were on')
+      const at = lost.indexOf('  2 SimpleDraw-only elements dropped, because another tool changed or removed what they were on')
       check(at >= 0 && lost[at + 1] === '      p-a' && lost[at + 2] === '      l-1', `the load's drops:\n${r.reportText}`)
       // Entries SimpleDraw could not use (one not an object, one of no known type)
       // are dropped on a line of their own, with their ids; nothing is ignored.

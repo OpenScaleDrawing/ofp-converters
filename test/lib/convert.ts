@@ -11,6 +11,7 @@ import { importOfp } from '../../src/simpledraw/import/index.ts'
 import type { RebuildNotes } from '../../src/simpledraw/import/rebuild.ts'
 export { notesProblems } from '../../src/simpledraw/import/notes.ts'
 import { RefusedError } from '../../src/simpledraw/load.ts'
+import type { PictureSource } from '../../src/simpledraw/sections/images.ts'
 import type { Json, JsonObject } from '../../src/util/json.ts'
 
 export const SAMPLES = 'test/fixtures/simpledraw/samples'
@@ -44,4 +45,14 @@ export function importing (input: string | Uint8Array | JsonObject, what: string
   const r = importOfp(input)
   if (!r.ok) fail(`${what}: the import failed: ${r.reason}`)
   return r
+}
+
+// The pictures of the samples' images, by their ids, as a drawing comes with them.
+export function samplePicture (root: string): PictureSource {
+  const dir = path.join(root, SAMPLES, 'images')
+  const files = new Map(fs.readdirSync(dir).map(f => [path.parse(f).name, f]))
+  return id => {
+    const f = files.get(id)
+    return f === undefined ? undefined : fs.readFileSync(path.join(dir, f))
+  }
 }

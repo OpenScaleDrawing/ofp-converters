@@ -2,13 +2,16 @@
 // SimpleDraw would load the result as written. Only a file OFP's reader rules
 // refuse, a value the rebuild's arithmetic cannot carry, or a converter bug (repairs
 // that do not settle, a file the load check finds SimpleDraw would not load, or
-// something found that the report has no line for) stops it. Either way the result carries its loss report.
+// something found that the report has no line for) stops it. Either way the result carries
+// its loss report.
 
+import { boundedList } from '../../util/bounded.ts'
 import { isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
 import { getAt, notFinite, parsePointer } from '../../util/pointer.ts'
 import { ReportError, importReport, ofpRef, refusedImportReport, type ImportRefusal } from '../report/build.ts'
 import { NOUNS } from '../report/kinds-import.ts'
 import { formatReport, printable, type Report } from '../report/format.ts'
+import type { AssetSource } from '../sections/images.ts'
 import { loadCheckProblems } from './loadcheck.ts'
 import { OfpRefusedError, readOfp } from './read.ts'
 import { rebuild, type MadeFrom, type RebuildNotes } from './rebuild.ts'
@@ -21,6 +24,8 @@ export type ImportResult =
 export interface ImportOptions {
   // The input's and output's names, for the report's first line.
   names?: { input: string, output: string }
+  // The files of the package the document came in, by name.
+  assets?: AssetSource
   // Test only: changes the SimpleDraw file and the notes after the rebuild, before
   // the load check and the report, so a test can show that a file SimpleDraw would
   // not load, or a note the report has no line for, stops the import.
@@ -44,7 +49,7 @@ export function importOfp (input: string | Uint8Array | JsonObject, options: Imp
     // wrong value.
     if (typeof input !== 'string' && !ArrayBuffer.isView(input)) {
       const reasons = notFinite(file).map(p => `${p} is ${String(getAt(file, p))}, which JSON cannot hold`)
-      if (reasons.length > 0) throw new OfpRefusedError(`the file holds a value the converter cannot carry: ${reasons.join('; ')}`, { kind: 'value', reason: reasons.join('; ') })
+      if (reasons.length > 0) throw new OfpRefusedError(`the file holds a value the converter cannot carry: ${boundedList(reasons)}`, { kind: 'value', reason: boundedList(reasons) })
     }
   } catch (e) {
     if (e instanceof OfpRefusedError) {
@@ -55,7 +60,7 @@ export function importOfp (input: string | Uint8Array | JsonObject, options: Imp
   }
   let rebuilt
   try {
-    rebuilt = rebuild(read, { stairPattern: options.stairPattern, repairs: options.repairs })
+    rebuilt = rebuild(read, { stairPattern: options.stairPattern, repairs: options.repairs, assets: options.assets })
   } catch (e) {
     if (e instanceof OfpRefusedError) {
       const report = refusedImportReport(e.refusal, names)
@@ -72,14 +77,14 @@ export function importOfp (input: string | Uint8Array | JsonObject, options: Imp
   // the OFP file holds it.
   const unworkable = [...new Set(notFinite(file).map(p => tooLarge(file, p, madeFrom)))]
   if (unworkable.length > 0) {
-    const reason = unworkable.join('; ')
+    const reason = boundedList(unworkable)
     const report = refusedImportReport({ kind: 'value', reason }, names)
     return { ok: false, kind: 'value', reason: printable(reason), notes, report, reportText: formatReport(report) }
   }
   const problems = loadCheckProblems(file, asWritten)
   if (problems.length > 0) {
-    const reason = printable(`converter bug: ${problems.join('; ')}`)
-    const report = refusedImportReport({ kind: 'converter-bug', reason: problems.join('; ') }, names)
+    const reason = printable(`converter bug: ${boundedList(problems)}`)
+    const report = refusedImportReport({ kind: 'converter-bug', reason: boundedList(problems) }, names)
     return { ok: false, kind: 'converter-bug', reason, notes, report, reportText: formatReport(report) }
   }
   let report: Report

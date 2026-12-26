@@ -1,0 +1,357 @@
+{
+  "name": "Chains with uneven sides",
+  "description": "",
+  "versionDescription": "",
+  "width": 40,
+  "height": 40,
+  "precisionZoomDifference": 1.75,
+  "units": "m",
+  "mode": "basic",
+  "data": {
+    "lines": [
+      {
+        "id": "l-oneSided01",
+        "type": "line",
+        "start": "p-pt00000002",
+        "end": "p-pt00000001",
+        "draft": false,
+        "lineType": "line",
+        "outsideWidth": 0.1,
+        "displayLayer": "front"
+      },
+      {
+        "id": "l-oneSided02",
+        "type": "line",
+        "start": "p-pt00000003",
+        "end": "p-pt00000001",
+        "draft": false,
+        "lineType": "line",
+        "insideWidth": 0.1,
+        "displayLayer": "front"
+      },
+      {
+        "id": "l-openUnev01",
+        "type": "line",
+        "start": "p-pt00000004",
+        "end": "p-pt00000005",
+        "draft": false,
+        "lineType": "line",
+        "outsideWidth": 0.1,
+        "insideWidth": 0.02,
+        "displayLayer": "front"
+      },
+      {
+        "id": "l-openUnev02",
+        "type": "line",
+        "start": "p-pt00000005",
+        "end": "p-pt00000006",
+        "draft": false,
+        "lineType": "line",
+        "outsideWidth": 0.1,
+        "insideWidth": 0.02,
+        "displayLayer": "front"
+      },
+      {
+        "id": "l-openUnev03",
+        "type": "line",
+        "start": "p-pt00000006",
+        "end": "p-pt00000007",
+        "draft": false,
+        "lineType": "line",
+        "outsideWidth": 0.1,
+        "insideWidth": 0.02,
+        "displayLayer": "front"
+      },
+      {
+        "id": "l-closdUnv01",
+        "type": "line",
+        "start": "p-pt00000008",
+        "end": "p-pt00000009",
+        "draft": false,
+        "lineType": "line",
+        "insideWidth": 0.08,
+        "displayLayer": "front"
+      },
+      {
+        "id": "l-closdUnv02",
+        "type": "line",
+        "start": "p-pt00000009",
+        "end": "p-pt00000010",
+        "draft": false,
+        "lineType": "line",
+        "insideWidth": 0.08,
+        "displayLayer": "front"
+      },
+      {
+        "id": "l-closdUnv03",
+        "type": "line",
+        "start": "p-pt00000010",
+        "end": "p-pt00000011",
+        "draft": false,
+        "lineType": "line",
+        "insideWidth": 0.08,
+        "displayLayer": "front"
+      },
+      {
+        "id": "l-closdUnv04",
+        "type": "line",
+        "start": "p-pt00000011",
+        "end": "p-pt00000008",
+        "draft": false,
+        "lineType": "line",
+        "insideWidth": 0.08,
+        "displayLayer": "front"
+      },
+      {
+        "id": "l-revrsUnv01",
+        "type": "line",
+        "start": "p-pt00000013",
+        "end": "p-pt00000012",
+        "draft": false,
+        "lineType": "line",
+        "outsideWidth": 0.1,
+        "displayLayer": "front"
+      },
+      {
+        "id": "l-revrsUnv02",
+        "type": "line",
+        "start": "p-pt00000014",
+        "end": "p-pt00000012",
+        "draft": false,
+        "lineType": "line",
+        "insideWidth": 0.1,
+        "displayLayer": "front"
+      },
+      {
+        "id": "l-foldBack01",
+        "type": "line",
+        "start": "p-pt00000016",
+        "end": "p-pt00000015",
+        "draft": false,
+        "lineType": "line",
+        "outsideWidth": 0.1,
+        "insideWidth": 0.02,
+        "displayLayer": "front"
+      },
+      {
+        "id": "l-foldBack02",
+        "type": "line",
+        "start": "p-pt00000015",
+        "end": "p-pt00000017",
+        "draft": false,
+        "lineType": "line",
+        "outsideWidth": 0.1,
+        "insideWidth": 0.02,
+        "displayLayer": "front"
+      },
+      {
+        "id": "l-noOffset01",
+        "type": "line",
+        "start": "p-pt00000018",
+        "end": "p-pt00000019",
+        "draft": false,
+        "lineType": "line",
+        "insideWidth": 0.1,
+        "displayLayer": "front"
+      },
+      {
+        "id": "l-noOffset02",
+        "type": "line",
+        "start": "p-pt00000019",
+        "end": "p-pt00000020",
+        "draft": false,
+        "lineType": "line",
+        "insideWidth": 0.1,
+        "displayLayer": "front"
+      },
+      {
+        "id": "l-noOffset03",
+        "type": "line",
+        "start": "p-pt00000020",
+        "end": "p-pt00000021",
+        "draft": false,
+        "lineType": "line",
+        "insideWidth": 0.1,
+        "displayLayer": "front"
+      }
+    ],
+    "points": [
+      {
+        "id": "p-pt00000001",
+        "type": "point",
+        "x": 4,
+        "y": 0,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000002",
+        "type": "point",
+        "x": 0,
+        "y": 0,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000003",
+        "type": "point",
+        "x": 4,
+        "y": -3,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000004",
+        "type": "point",
+        "x": -12,
+        "y": 6,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000005",
+        "type": "point",
+        "x": -8,
+        "y": 6,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000006",
+        "type": "point",
+        "x": -8,
+        "y": 3,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000007",
+        "type": "point",
+        "x": -5,
+        "y": 3,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000008",
+        "type": "point",
+        "x": -2,
+        "y": 6,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000009",
+        "type": "point",
+        "x": 2,
+        "y": 6,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000010",
+        "type": "point",
+        "x": 2,
+        "y": 3,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000011",
+        "type": "point",
+        "x": -2,
+        "y": 3,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000012",
+        "type": "point",
+        "x": 9,
+        "y": 6,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000013",
+        "type": "point",
+        "x": 5,
+        "y": 6,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000014",
+        "type": "point",
+        "x": 11,
+        "y": 3,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000015",
+        "type": "point",
+        "x": -6,
+        "y": -3,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000016",
+        "type": "point",
+        "x": -12,
+        "y": -3,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000017",
+        "type": "point",
+        "x": -10,
+        "y": -3,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000018",
+        "type": "point",
+        "x": 0,
+        "y": -3,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000019",
+        "type": "point",
+        "x": 3,
+        "y": -3,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000020",
+        "type": "point",
+        "x": 3,
+        "y": -3.04,
+        "draft": false
+      },
+      {
+        "id": "p-pt00000021",
+        "type": "point",
+        "x": 1,
+        "y": -3.04,
+        "draft": false
+      }
+    ]
+  },
+  "measurementSettings": {
+    "textSize": 0.7,
+    "minDisplayValue": 0.1,
+    "maxContextualItemGap": 2
+  },
+  "gridOpacity": 1,
+  "pointSize": 0.04,
+  "drawingVR": {},
+  "drawingStyle3d": {},
+  "drawingOrigin": {
+    "anchor": "top-left",
+    "offsetX": 0,
+    "offsetY": 0,
+    "yDirection": "down"
+  },
+  "legacyText": false,
+  "formatVersion": 4,
+  "exportSettings": {
+    "sizeMode": "scaleDpi",
+    "pixelWidth": 2000,
+    "dpi": 300,
+    "hairlinePx": 2,
+    "hairlineMm": 0.35,
+    "showGrid": false,
+    "showPoints": false,
+    "transparent": false,
+    "includeCredit": true,
+    "blueprint": false
+  }
+}

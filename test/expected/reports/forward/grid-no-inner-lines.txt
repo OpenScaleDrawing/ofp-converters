@@ -1,0 +1,9 @@
+
+Lost
+  Nothing.
+
+Kept in the file, but other tools won't show
+  3 shapes with no outline, drawn by other tools with a thin one
+      i-noLines001 i-oneCellNoL i-onlyInner1
+  2 elements with other SimpleDraw-only detail
+      i-noColorKey i-noStyleKey
