@@ -1,5 +1,5 @@
 // The kind classifier: which kinds an element of a SimpleDraw file, or of an OFP
-// file, belongs to. The converter, the test registry and the partial export all read
+// file, belongs to. The converter and the tests read
 // this one classifier and its lists of the kinds converted, so they cannot disagree
 // about a file's kinds.
 //
@@ -23,10 +23,6 @@ export const OFP_KINDS: ReadonlySet<string> = new Set([
   'dimension-free', 'separator', 'room', 'floor-opening', 'shape-polyline', 'shape-curve', 'shape-polygon',
   'shape-ellipse', 'area', 'compass', 'scale-bar', 'image'
 ])
-
-// Whether the export converts an element of these kinds: it has a kind of its own,
-// and every one is converted.
-export const convertsAll = (kinds: readonly string[]): boolean => kinds.length > 0 && kinds.every(k => SIMPLEDRAW_KINDS.has(k))
 
 // A line or line item of a type SimpleDraw does not know is kept whole and listed.
 const KEPT_WHOLE = /^unknown:(lineType|lineItem)-/

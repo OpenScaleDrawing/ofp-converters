@@ -8,7 +8,6 @@ import { check, DidNotRun, fail, type Case, type CaseContext, type SuiteContext 
 import { exporting, importing, notesProblems, samplePaths } from '../lib/convert.ts'
 import { residue as residueOf } from '../lib/residues.ts'
 import { FINGERPRINTS_PATH } from './worked-examples.ts'
-import { partialExport } from '../../src/simpledraw/partial.ts'
 import { fingerprint } from '../../src/simpledraw/fingerprint.ts'
 import { crossCheck } from '../../src/simpledraw/report/build.ts'
 import type { EntryFacts } from '../../src/simpledraw/report/declarations.ts'
@@ -115,7 +114,7 @@ export default function suite (s: SuiteContext): Case[] {
       // Both of sample 12's flights, core exactly as the example gives it.
       id: 'partial/12/we2-core',
       run (c) {
-        const doc = partialExport(sample(c, s.root, '12')).doc
+        const doc = exporting(sample(c, s.root, '12'), 'sample 12').ofp
         for (const want of [WE2_STRAIGHT, WE2_TURNED]) {
           sameJson(`sample 12's ${want.id as string}`, core(stairOf(doc, want.id as string)), want)
           c.count(1)
@@ -127,7 +126,7 @@ export default function suite (s: SuiteContext): Case[] {
       // one gives back only its stored angle, 3.141593, which 180° rebuilds as π.
       id: 'partial/12/we2-residue',
       run (c) {
-        const doc = partialExport(sample(c, s.root, '12')).doc
+        const doc = exporting(sample(c, s.root, '12'), 'sample 12').ofp
         const straight = stairOf(doc, 'i-Tfm4WfeDV0')
         check(straight.extensions === undefined, `i-Tfm4WfeDV0 carries ${show(straight.extensions)}`)
         const r = residueOf(stairOf(doc, 'i-ZCs9aQKZiu'))
@@ -151,7 +150,7 @@ export default function suite (s: SuiteContext): Case[] {
         if (!isJsonObject(expected)) throw new DidNotRun(`${FINGERPRINTS_PATH} is not an object`)
         const want = expected['i-ZCs9aQKZiu']
         if (!isJsonObject(want) || typeof want.fp !== 'string') throw new DidNotRun(`${FINGERPRINTS_PATH} has no fingerprint for i-ZCs9aQKZiu`)
-        const doc = partialExport(sample(c, s.root, '12')).doc
+        const doc = exporting(sample(c, s.root, '12'), 'sample 12').ofp
         const el = stairOf(doc, 'i-ZCs9aQKZiu')
         sameJson('(a) i-ZCs9aQKZiu\'s core', core(el), WE2_TURNED)
         const written = residueOf(el)?.fp
@@ -170,7 +169,7 @@ export default function suite (s: SuiteContext): Case[] {
       // Sample 29's stair, core exactly as its worked example gives it, drawing order aside.
       id: 'partial/29/stairs',
       run (c) {
-        const doc = partialExport(sample(c, s.root, '29')).doc
+        const doc = exporting(sample(c, s.root, '29'), 'sample 29').ofp
         check(stairsOf(doc).length === 1, `sample 29 has ${stairsOf(doc).length} staircases`)
         const got = core(stairOf(doc, 'i-97M1AKtuvd'))
         delete got.stacking

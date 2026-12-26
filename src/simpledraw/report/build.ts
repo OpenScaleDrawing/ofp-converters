@@ -16,9 +16,8 @@ import type { ById } from '../residue.ts'
 import { namesAView } from '../import/not-carried.ts'
 import { canvasViewOf } from '../sections/envelope.ts'
 import { DECLARATIONS, chairsOf, type Declaration, type EntryFacts } from './declarations.ts'
-import { BEST_EFFORT_SECTION, EXPORT_SECTIONS, IMPORT_SECTIONS, REFUSED_SECTION, baseName, counted, type Report, type ReportLine } from './format.ts'
+import { EXPORT_SECTIONS, IMPORT_SECTIONS, REFUSED_SECTION, baseName, counted, type Report, type ReportLine } from './format.ts'
 import { CATCH_ALL, HEADER_ID, KEPT_KEYS, KEPT_KINDS, LOST_ATTACHMENTS, LOST_DROPPED, LOST_KNOTS, LOST_UNDRAWN } from './kinds-export.ts'
-import { BEST_EFFORT_CHANGED_KEYS, BEST_EFFORT_KEYS, BEST_EFFORT_KINDS } from './kinds-best-effort.ts'
 import { IMPORT_KIND, IMPORT_KINDS, NOUNS, type ImportKind } from './kinds-import.ts'
 import { tooLarge, tooManyPoints } from '../limits.ts'
 
@@ -91,9 +90,6 @@ export interface ExportFacts {
   // The drawing's 3D style colours counted under 3D detail (HEADER_DETAIL_COLOURS),
   // when the header is; the floor colour alone if not given.
   headerColours?: readonly string[]
-  // A best-effort export, whose report has a third section for what changed where
-  // a join to a wall kept whole is left out.
-  bestEffort?: boolean
 }
 
 // What the report calls each of the drawing's 3D style colours it lists.
@@ -131,7 +127,7 @@ export function crossCheck (entries: readonly EntryFacts[], listed: Listed, decl
 }
 
 export function exportReport (facts: ExportFacts, names: { input: string, output: string }, declarations: readonly Declaration[] = DECLARATIONS): Report {
-  for (const k of facts.listed.keys()) if (!KEPT_KEYS.has(k) && !BEST_EFFORT_KEYS.has(k) && k !== LOST_UNDRAWN.key && k !== LOST_KNOTS.key) throw new ReportError(`a forward rule counted elements under ${k}, which the report does not have`)
+  for (const k of facts.listed.keys()) if (!KEPT_KEYS.has(k) && k !== LOST_UNDRAWN.key && k !== LOST_KNOTS.key) throw new ReportError(`a forward rule counted elements under ${k}, which the report does not have`)
   const data = isJsonObject(facts.original.data) ? facts.original.data : {}
   const sorted = sortBy(ranks(data, ELEMENT_ARRAYS))
   const order = (ids: Iterable<string>): string[] => sorted([...new Set(ids)].map(id => ({ id })))
@@ -159,10 +155,7 @@ export function exportReport (facts: ExportFacts, names: { input: string, output
   const kept: ReportLine[] = []
   const keptKeys: string[] = []
   const keptFileLevel: boolean[] = []
-  const changed: ReportLine[] = []
-  const changedKeys: string[] = []
-  const changedFileLevel: boolean[] = []
-  for (const k of [...KEPT_KINDS, ...BEST_EFFORT_KINDS]) {
+  for (const k of KEPT_KINDS) {
     const counted_ = k.key === CATCH_ALL ? catchAll : facts.listed.get(k.key) ?? new Set<string>()
     let ids = order(counted_)
     let suffix = ''
@@ -182,12 +175,10 @@ export function exportReport (facts: ExportFacts, names: { input: string, output
       const m = ids.reduce((sum, id) => sum + chairsOf(items.get(id) ?? {}), 0)
       suffix = ` (${counted(m, 'chair', 'chairs')})`
     }
-    const [lines, keys, fileLevel] = BEST_EFFORT_CHANGED_KEYS.has(k.key) ? [changed, changedKeys, changedFileLevel] : [kept, keptKeys, keptFileLevel]
-    lines.push({ text: counted(ids.length, k.one, k.many) + suffix, ids })
-    keys.push(k.key)
-    fileLevel.push(k.key === '3D detail' && suffix !== '')
+    kept.push({ text: counted(ids.length, k.one, k.many) + suffix, ids })
+    keptKeys.push(k.key)
+    keptFileLevel.push(k.key === '3D detail' && suffix !== '')
   }
-  if (changed.length > 0 && facts.bestEffort !== true) throw new ReportError(`elements were listed under ${changedKeys.join(', ')} outside a best-effort export`)
   return {
     direction: 'export',
     input: baseName(names.input),
@@ -195,10 +186,7 @@ export function exportReport (facts: ExportFacts, names: { input: string, output
     opening: [],
     sections: [
       { title: EXPORT_SECTIONS[0], lines: lost, keys: lostKeys, fileLevel: lost.map(() => false) },
-      { title: EXPORT_SECTIONS[1], lines: kept, keys: keptKeys, fileLevel: keptFileLevel },
-      // Only when something is in it, so that on a file the default path converts,
-      // best effort writes the default path's report.
-      ...(changed.length > 0 ? [{ title: BEST_EFFORT_SECTION, lines: changed, keys: changedKeys, fileLevel: changedFileLevel }] : [])
+      { title: EXPORT_SECTIONS[1], lines: kept, keys: keptKeys, fileLevel: keptFileLevel }
     ]
   }
 }

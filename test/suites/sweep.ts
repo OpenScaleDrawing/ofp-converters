@@ -1,28 +1,26 @@
-// Checks through the partial export (DESIGN-NOTES.md, "What no rule takes"): the
-// per-kind sweep over every sample, which asserts that every residue entry of every
-// converted element is declared, and element-level assertions on samples.
+// The per-kind sweep over every sample, which asserts that every element is converted or
+// kept whole and that every residue entry is declared, and element-level assertions on
+// samples.
 
 import fs from 'node:fs'
 import path from 'node:path'
 import { check, fail, type Case, type SuiteContext } from '../lib/case.ts'
-import { samplePaths } from '../lib/convert.ts'
-import { partialExport } from '../../src/simpledraw/partial.ts'
+import { exporting, samplePaths } from '../lib/convert.ts'
+import { forward } from '../../src/simpledraw/forward.ts'
 import { SIMPLEDRAW_KINDS, simpledrawKinds } from '../../src/simpledraw/kinds.ts'
 import { loadSimpleDraw } from '../../src/simpledraw/load.ts'
 import { wallJoins, type Connection } from '../../src/simpledraw/sections/joins.ts'
 import { residue as residueOf } from '../lib/residues.ts'
-import { clone, type Json, type JsonObject } from '../../src/util/json.ts'
+import { clone, type JsonObject } from '../../src/util/json.ts'
+import type { ExportResult } from '../../src/simpledraw/export.ts'
 import { parsePointer } from '../../src/util/pointer.ts'
 
 const show = (v: unknown): string => JSON.stringify(v)
 
-// The elements of a sample the export takes: every element with a kind of its own, all
-// of whose kinds it converts.
-function expectedConverted (file: Json): string[] {
-  return simpledrawKinds(file)
-    .filter(el => el.kinds.length > 0 && el.kinds.every(k => SIMPLEDRAW_KINDS.has(k)))
-    .map(el => el.id ?? `${el.list}[${el.index}]`)
-}
+const CATCH_ALL_LINE = 'other SimpleDraw-only detail'
+
+// The elements an export lists as holding something no declaration covers.
+const undeclared = (r: ExportResult): string[] => r.report.sections[1].lines.filter(l => l.text.includes(CATCH_ALL_LINE)).flatMap(l => l.ids ?? [])
 
 // Every connection of a file's walls, as `<wall>:<end>` → what it meets there.
 function connectionsOf (file: JsonObject): Map<string, Connection> {
@@ -52,17 +50,49 @@ export default function suite (s: SuiteContext): Case[] {
       id: `sweep/${n}`,
       run (c) {
         const file = c.parseJson(c.readText(rel), rel) as JsonObject
-        const want = expectedConverted(file)
-        const r = partialExport(file)
-        check(show([...r.converted].sort()) === show([...want].sort()), `sample ${n}: converted ${show(r.converted)}, but its elements of kinds that convert are ${show(want)}`)
-        check(r.skipped.length === 0, `sample ${n}: skipped ${show(r.skipped)}`)
-        check(r.catchAll.size === 0, `sample ${n}: ${show([...r.catchAll])} have residue entries no row declares`)
-        c.count(r.converted.length)
+        // Every element with a kind of its own is converted or kept whole, once: a point a
+        // line or curve uses has none, and goes with it.
+        const own = simpledrawKinds(file).filter(el => el.kinds.length > 0)
+        const ids = new Set(own.map(el => el.id))
+        const fw = forward(loadSimpleDraw(file))
+        const got = [...fw.converted.flatMap(x => x.sdIds), ...fw.held.map(el => el.id as string)].filter(x => ids.has(x))
+        check(own.every(el => el.kinds.every(k => SIMPLEDRAW_KINDS.has(k))), `sample ${n}: ${show(own.map(el => el.kinds))} hold a kind the converter does not list`)
+        check(show([...got].sort()) === show(own.map(el => el.id).sort()), `sample ${n}: took ${show(got)}, of ${show(own.map(el => el.id))}`)
+        const other = undeclared(exporting(file, `sample ${n}`))
+        check(other.length === 0, `sample ${n}: ${show(other)} have residue entries no row declares`)
+        c.count(got.length)
       }
     })
   }
 
   cases.push(
+    {
+      // Each wall states every join SimpleDraw makes, whatever order the file lists the
+      // walls in.
+      id: 'joins/stated-in-any-order',
+      run (c) {
+        const moved = sample(c, '23')
+        const lines = (moved.data as JsonObject).lines as JsonObject[]
+        lines.push(lines.shift()!)
+        const inputs: [string, JsonObject][] = [...[...samples.keys()].map((n): [string, JsonObject] => [`sample ${n}`, sample(c, n)]), ['sample 23, its first line last', moved]]
+        const problems: string[] = []
+        let laterHosts = 0
+        for (const [what, file] of inputs) {
+          const { view } = loadSimpleDraw(file)
+          const { connections } = wallJoins(view)
+          const order = (((view.data as JsonObject).lines ?? []) as JsonObject[]).map(l => l.id as string)
+          for (const w of (exporting(file, what).ofp.walls ?? []) as JsonObject[]) {
+            const id = w.id as string
+            const want = connections.get(id) ?? []
+            if (show(want) !== show(w.connections ?? [])) problems.push(`${what}: ${id} states ${show(w.connections)}, not ${show(want)}`)
+            laterHosts += want.filter(x => x.toEnd === undefined && order.indexOf(x.to) > order.indexOf(id)).length
+          }
+          c.count(1)
+        }
+        check(laterHosts > 0, 'no input has a T whose host comes later in the file, so the order the walls convert in was not tested')
+        if (problems.length > 0) fail(problems.join(' | '))
+      }
+    },
     {
       // An undocumented key on a converted element of each kind
       // must reach the catch-all, so an empty catch-all in the sweep means something.
@@ -70,13 +100,13 @@ export default function suite (s: SuiteContext): Case[] {
       run (c) {
         const plant = (n: string, list: string, id: string): void => {
           const file = sample(c, n)
-          check(partialExport(file).catchAll.size === 0, `sample ${n} has a catch-all entry before anything is planted`)
+          check(undeclared(exporting(file, `sample ${n}`)).length === 0, `sample ${n} has a catch-all entry before anything is planted`)
           const f = clone(file)
           const el = ((f.data as JsonObject)[list] as JsonObject[]).find(e => e.id === id)
           if (el === undefined) fail(`sample ${n} has no ${id}`)
           el.sparkle = true
-          const r = partialExport(f)
-          check(r.catchAll.has(id), `sparkle on ${id} did not reach the catch-all: ${show([...r.catchAll])}`)
+          const other = undeclared(exporting(f, `sample ${n}, sparkle on ${id}`))
+          check(other.includes(id), `sparkle on ${id} did not reach the catch-all: ${show(other)}`)
           c.count(1)
         }
         plant('03', 'lines', 'l-PzabAUt0y-')
@@ -116,7 +146,7 @@ export default function suite (s: SuiteContext): Case[] {
         const drawn = [...wallJoins(loadSimpleDraw(file).view).corners]
         check(show(drawn) === show(['l--TPOOenk7V']), `sample 29's wall corners drawn differently: ${show(drawn)}`)
         // The converted walls carry exactly these connections in their core.
-        const doc = partialExport(file).doc
+        const doc = exporting(file, 'sample 29').ofp
         let n = 0
         for (const w of (doc.walls ?? []) as JsonObject[]) {
           const mine = ((w.connections ?? []) as JsonObject[]).map(x => show(x))
@@ -124,7 +154,7 @@ export default function suite (s: SuiteContext): Case[] {
           check(show(mine.sort()) === show(want.sort()), `${w.id as string}'s core connections ${show(mine)}, not ${show(want)}`)
           n++
         }
-        check(n === 11, `the partial export converted ${n} of sample 29's walls, not all 11`)
+        check(n === 11, `the export converted ${n} of sample 29's walls, not all 11`)
         c.count(n)
       }
     },
@@ -138,12 +168,12 @@ export default function suite (s: SuiteContext): Case[] {
         const at = lines.filter(l => l.end === 'p-nC9nHalF3i' || l.start === 'p-nC9nHalF3i')
         check(at.length === 2 && at.every(l => l.end === 'p-nC9nHalF3i'), `the lines at p-nC9nHalF3i: ${show(at.map(l => [l.id, l.start, l.end]))}`)
         const [a, b] = at.map(l => l.id as string)
-        const doc = partialExport(file).doc
+        const doc = exporting(file, 'sample 31').ofp
         const walls = (doc.walls ?? []) as JsonObject[]
         const stated = walls.flatMap(w => ((w.connections ?? []) as JsonObject[]).map((x): JsonObject => ({ wall: w.id, ...x })))
           .filter(x => (x.wall === a && x.to === b) || (x.wall === b && x.to === a))
         check(stated.length === 1 && stated[0].at === 'end' && stated[0].toEnd === 'end', `the corner between ${a} and ${b}: ${show(stated)}`)
-        const corners = partialExport(file).listed.get('wall corners') ?? new Set()
+        const corners = forward(loadSimpleDraw(file)).listed.get('wall corners') ?? new Set()
         check(corners.has(a) && corners.has(b), `wall corners counts ${show([...corners])}, not both ${a} and ${b}`)
         c.count(1)
       }
@@ -158,7 +188,7 @@ export default function suite (s: SuiteContext): Case[] {
           const file = sample(c, n)
           const texts = new Set(simpledrawKinds(file).filter(el => el.kinds.includes('text')).map(el => el.id))
           if (texts.size === 0) continue
-          const doc = partialExport(file).doc
+          const doc = exporting(file, `sample ${n}`).ofp
           const labels = ((doc.labels ?? []) as JsonObject[]).filter(l => texts.has(l.id as string))
           check(labels.length === texts.size, `sample ${n}: ${labels.length} labels for ${texts.size} texts`)
           for (const l of labels) {

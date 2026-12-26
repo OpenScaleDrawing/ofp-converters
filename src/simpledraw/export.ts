@@ -25,7 +25,6 @@ import { coreHeadAboveWall, openingContext, openingDefault, rebuiltOpeningListed
 import { itemContext, itemDefault } from './sections/items.ts'
 import { MAX_PACKAGE_PICTURES, MAX_PACKAGE_PICTURE_BYTES, MAX_PICTURE_BYTES, MAX_PLAN_BYTES, imageHasCoreForm, imageIdOf, isImage, isStoreId, pictureType, type Picture, type PictureSource } from './sections/images.ts'
 import { heightDrifts, stairDefault } from './sections/stairs.ts'
-import { bestEffortHeld, convertedOnly } from './best-effort.ts'
 import { fingerprint, type ElementKind } from './fingerprint.ts'
 import { forward, type Forward } from './forward.ts'
 import { MAX_ELEMENTS, elementCount, overlargeKey } from './limits.ts'
@@ -109,10 +108,6 @@ export interface ExportOptions {
   // Test only: the stair-pattern tolerance every rebuild uses, so a test can show
   // what the residue absorbs when it is 0.
   stairPattern?: number
-  // Convert the kinds this converter converts and keep every other element whole for
-  // SimpleDraw, rather than refuse a file holding one it cannot convert.
-  // Off by default. See DESIGN-NOTES.md, "Best-effort export".
-  bestEffort?: boolean
   // The pictures of the drawing's images. Each given goes in the package; an image whose
   // picture is not given links to SimpleDraw's store.
   images?: PictureSource
@@ -408,23 +403,18 @@ function picturesOf (view: JsonObject, source: PictureSource): Map<string, Pictu
 export function toOfp (input: string | Json, options: ExportOptions = {}): ExportResult {
   const original = typeof input === 'string' ? parseSimpleDraw(input) : input
   const lv = loadSimpleDraw(original)
-  const bestEffort = options.bestEffort === true
   const unconverted = unconvertedSimpleDrawKinds(lv.view)
-  if (unconverted.length > 0 && !bestEffort) throw new NotConvertedError(unconverted)
+  if (unconverted.length > 0) throw new NotConvertedError(unconverted)
 
-  // Best effort converts only the kinds converted; what it does not convert is held
-  // whole with what the forward rules hold, and counted apart from them.
-  const only = bestEffort ? convertedOnly(lv) : undefined
-  const core: JsonObject = { openfloorplan: READ_AS_VERSION, ...forwardHeader(lv.view, only === undefined ? undefined : it => only.include('items', it)) }
+  const core: JsonObject = { openfloorplan: READ_AS_VERSION, ...forwardHeader(lv.view) }
   const canvas = canvasFromView(core)
   // A canvas whose half width or height is too small to be a number other than 0
   // gives a view with no area.
   if (canvas === undefined) throw new ValueRefusedError([`a canvas ${String(lv.view.width)} by ${String(lv.view.height)} m is too small to write as a view`])
   const { set, unset, guard } = headerEntries(lv.target, core, canvas)
   const pictures = options.images === undefined ? undefined : picturesOf(lv.view, options.images)
-  const fw = only === undefined ? forward(lv, undefined, { pictures }) : forward(lv, only.include, { bestEffort: true, pictures })
-  const held = only === undefined ? undefined : bestEffortHeld(lv, fw, only)
-  const elements: Json[] = (held?.elements ?? fw.held).map(p => clone(p))
+  const fw = forward(lv, pictures)
+  const elements: Json[] = fw.held.map(p => clone(p))
   // The file can hold more elements than the drawing does, since every length shown is one of
   // its own in OFP, and so more than the import that checks it reads. Counted as the import
   // counts: the file's own lists, and not what the extension holds whole.
@@ -465,7 +455,6 @@ export function toOfp (input: string | Json, options: ExportOptions = {}): Expor
 
   const listed: Listed = new Map()
   for (const [k, ids] of fw.listed) listed.set(k, new Set(ids))
-  for (const [k, ids] of held?.listed ?? []) listed.set(k, new Set([...(listed.get(k) ?? []), ...ids]))
   for (const k of headerListed(lv.view)) listed.set(k, new Set([...(listed.get(k) ?? []), HEADER_ID]))
   const entries = [
     ...fileLevelEntries({
@@ -473,14 +462,13 @@ export function toOfp (input: string | Json, options: ExportOptions = {}): Expor
       loaded: lv.view,
       rebuiltHeader: rebuildHeader(core, canvas, 'residue'),
       header: { set, unset },
-      // What best effort holds is counted by kind, never by its residue entries.
       elements: fw.held.map(p => clone(p)),
       listOf: el => (typeof el.type === 'string' ? ARRAY_OF_TYPE[el.type] : undefined)
     }),
     ...withResidues.entries
   ]
   const report = exportReport(
-    { original: original as JsonObject, removed: lv.removed, attachmentsRemoved: lv.attachmentsRemoved, listed, entries, headerColours: headerColours(lv.view), bestEffort },
+    { original: original as JsonObject, removed: lv.removed, attachmentsRemoved: lv.attachmentsRemoved, listed, entries, headerColours: headerColours(lv.view) },
     { input: names.input, output: used.size > 0 ? names.packageOutput ?? names.output : names.output },
     options.declarations
   )

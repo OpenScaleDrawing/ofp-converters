@@ -492,9 +492,9 @@ export default function suite (): Case[] {
           check(ids.length > 0 ? line?.text === `1 ${noun} with a corner sharper than about 11.5°, whose outline SimpleDraw may draw out past that corner` && show(line.ids) === show(ids) : line === undefined, `${what}: ${r.reportText}`)
           c.count(1)
         }
-        // SimpleDraw's own shapes never are, however sharp, with or without best effort:
-        // its file converts and reads back with no such line. The same shape moved by
-        // another tool is another tool's, and is.
+        // SimpleDraw's own shapes never are, however sharp: its file converts and reads
+        // back with no such line. The same shape moved by another tool is another tool's,
+        // and is.
         const look = { lineWidth: 0.01, strokeColor: '#000000', strokeStyle: 'solid', fillColor: '#888888', fillOpacity: 0 }
         const drawn = (width: number, length: number, form: JsonObject): JsonObject => ({ name: 'x', description: '', width: 10, height: 10, units: 'm', mode: 'floorplan', formatVersion: 4, data: { points: [], texts: [], items: [{ id: 'i-SharpTri01', type: 'item', itemType: 'trapezoid', x: 0, y: 0, angle: 0, draft: false, width, length, itemAttributes: { ...form, ...look } }] } })
         const wedge = (w: number, l: number, symmetric: boolean): JsonObject => drawn(w, l, { form: 'triangle', topWidth: 0, topOffset: symmetric ? 0 : w / 2, symmetric })
@@ -513,19 +513,17 @@ export default function suite (): Case[] {
           }
         }
         for (const [name, doc] of own) {
-          for (const bestEffort of [false, true]) {
-            const what = `SimpleDraw's ${name}${bestEffort ? ', best effort' : ''}`
-            let bytes: Uint8Array
-            try {
-              bytes = simpledraw.toOfp(JSON.stringify(doc), { bestEffort }).bytes
-            } catch (e) {
-              fail(`${what}: the export refused it: ${e instanceof Error ? e.message : String(e)}`)
-            }
-            const back = simpledraw.fromOfp(bytes)
-            if (!back.ok) fail(`${what}, read back: ${back.reportText}`)
-            check(!back.reportText.includes('sharper than'), `${what}, read back: ${back.reportText}`)
-            c.count(1)
+          const what = `SimpleDraw's ${name}`
+          let bytes: Uint8Array
+          try {
+            bytes = simpledraw.toOfp(JSON.stringify(doc)).bytes
+          } catch (e) {
+            fail(`${what}: the export refused it: ${e instanceof Error ? e.message : String(e)}`)
           }
+          const back = simpledraw.fromOfp(bytes)
+          if (!back.ok) fail(`${what}, read back: ${back.reportText}`)
+          check(!back.reportText.includes('sharper than'), `${what}, read back: ${back.reportText}`)
+          c.count(1)
         }
         // One with no sharp corner, whose rebuild is exact, carries no extension.
         const blunt = (simpledraw.toOfp(JSON.stringify(leaning(2, 2, 'parallelogram', 1))).ofp.shapes as JsonObject[])[0]

@@ -1584,9 +1584,8 @@ or not (`types/browser` does the same in the slow suite).
 `browser/runs-without-node` bundles `src/index.ts` for the browser with esbuild, so a
 Node import fails the build, and runs the bundle in a `node:vm` context holding nothing
 but the language and `TextEncoder`, `TextDecoder`, `console` and `structuredClone`. Its
-outputs must equal the same conversions run in Node, byte for byte, for two drawings the
-default path converts, one under best effort, and an import from text, from bytes, and
-from bytes made outside the context.
+outputs must equal the same conversions run in Node, byte for byte, for three drawings
+and an import from text, from bytes, and from bytes made outside the context.
 
 **Repeatable output, per engine.** A conversion reads no clock and no random number, and
 writes keys in a fixed order, so the same input gives the same bytes on every run in one
@@ -1596,21 +1595,6 @@ not promise the same bytes from two engines: ECMAScript does not require `Math.s
 `Math.cos` and the like to round alike, so a computed coordinate can differ in its last
 place. Bytes meant to be compared, such as the expected files and anything published
 from a pinned build, are made in Node, never in a visitor's browser.
-
-## Best-effort export
-
-`bestEffort` (an option of the export, off by default) keeps whole, in the file residue's
-`elements`, each element of a kind `kinds.ts` does not list as converted, with what
-depends on it (a door or window on a line kept whole, a text attached to, or filled in
-from, an item kept whole) and the points only those use, rather than refusing the
-drawing (`src/simpledraw/best-effort.ts`, which shares its choice with the partial
-export). In this version it writes the same file as the default path: the only elements of
-a kind `kinds.ts` does not list that SimpleDraw's load keeps are lines, doors and windows
-of a type the converter does not know, which the default path keeps whole too. The option
-then changes only the report's wording, counting such an element by its kind
-(`report/kinds-best-effort.ts`) rather than as other SimpleDraw-only detail.
-`best-effort/landed-unchanged` requires the same bytes, with and without the option, for
-every sample.
 
 ## What no rule takes
 
@@ -1634,12 +1618,8 @@ that reaches it fails. One that does shows a rule or a repair missing. A wall a 
 offset moves so far that its ends round together is not one: it converts, as a line of no
 length, and is listed.
 
-**The partial export** (`src/simpledraw/partial.ts`, for tests only; best effort
-shares its choice of what converts) converts the elements of the kinds converted and
-skips the rest, reading the whole file so that joins count every line. It gives the
-core and residues of what it converted, and nothing else. The per-kind sweep runs
-every sample through it and requires every residue entry of every converted element
-to be declared.
+The per-kind sweep (`sweep/<n>`) exports every sample, and requires each of its elements to
+be converted or kept whole, once, and every residue entry to be declared.
 
 ## Stage 2 comparison
 

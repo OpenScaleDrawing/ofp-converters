@@ -13,7 +13,6 @@ import { residue as residueOf } from '../lib/residues.ts'
 import { importOfp } from '../../src/simpledraw/import/index.ts'
 import { crossCheck } from '../../src/simpledraw/report/build.ts'
 import type { EntryFacts } from '../../src/simpledraw/report/declarations.ts'
-import { partialExport } from '../../src/simpledraw/partial.ts'
 import type { ExportResult } from '../../src/simpledraw/export.ts'
 import { canonicalJson } from '../../src/util/jcs.ts'
 import { firstDifference } from '../../src/util/diff.ts'
@@ -226,14 +225,13 @@ export default function suite (s: SuiteContext): Case[] {
       }
     },
     {
-      // Sample 29's two worktops, from the partial export: the six units of the L,
+      // Sample 29's two worktops: the six units of the L,
       // named by i-1UVTBatkkT, first of them in items, and the lone drawer unit; both
       // at the metric counter height (OFP's default top, so none written), in
       // slategrey.
       id: 'partial/29/worktops',
       run (c) {
-        const p = partialExport(sample(c, s.root, '29'))
-        const ws = (Array.isArray(p.doc.worktops) ? p.doc.worktops : []) as JsonObject[]
+        const ws = list(exporting(sample(c, s.root, '29'), 'sample 29'), 'worktops')
         check(show(ws.map(w => w.id)) === show(['i-1UVTBatkkT.worktop', 'i-ChW7vHl6Nu.worktop']), `sample 29's worktops: ${show(ws.map(w => w.id))}`)
         for (const w of ws) {
           check((w.elevation ?? 0.9) === 0.9 && w.thickness === undefined, `${w.id as string}: elevation ${show(w.elevation)}, thickness ${show(w.thickness)}`)

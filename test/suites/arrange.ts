@@ -1,13 +1,11 @@
 // The import's arrangement, whole: each import fixture's SimpleDraw file and report
-// compared with its oracle (and, where frozen, its expected file and report); the
+// compared with its oracle, its expected file and its expected report; the
 // placing of what SimpleDraw cannot attach; moving a wall corner as an editor does
 // and as a slip; the centring move leaving relative values alone; a migration on
 // load changing nothing the import wrote; and SimpleDraw's own head-to-head corner
 // read back. Expected values are the oracles' or worked here from the mapping,
 // never taken from the converter.
 
-import fs from 'node:fs'
-import path from 'node:path'
 import { check, fail, type Case, type CaseContext, type SuiteContext } from '../lib/case.ts'
 import { exporting, importing } from '../lib/convert.ts'
 import { IMPORT_FIXTURES } from '../lib/fixture-ids.ts'

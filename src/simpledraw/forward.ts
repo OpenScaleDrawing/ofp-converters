@@ -4,18 +4,16 @@
 // file residue; and the elements each kind of the loss report counts. Joins are worked out
 // over the whole file, every line counting, whichever lines are converted.
 
-import { distance, type Vec } from '../util/geometry.ts'
 import { isJsonObject, type Json, type JsonObject } from '../util/json.ts'
-import { LENGTH_EPSILON } from './constants.ts'
 import { ELEMENT_ARRAYS, KNOT_REPAIR, type LoadView } from './load.ts'
 import { lineTracks, simpledrawKinds } from './kinds.ts'
 import { lengthless, wallJoins, type Joins, type Line } from './sections/joins.ts'
 import { freePoints } from './sections/points.ts'
 import { coreAttachment, forwardText } from './sections/text.ts'
-import { referenced, tokenContext } from './sections/tokens.ts'
+import { tokenContext } from './sections/tokens.ts'
 import { arrowsOff, atNegativePosition, belowLeastHeight, forwardOpening, hasCoreForm, headAboveWall, hostOf, isOpening, leafClamped, openingContext, overhangs } from './sections/openings.ts'
 import { colourStopsDrawing, coordsOf, forwardWall, isPlainLine, isWallLine, lineIsZeroLength, pointsById } from './sections/walls.ts'
-import { lineChains, outlineOf, strokeListed } from './sections/lines.ts'
+import { lineChains, strokeListed } from './sections/lines.ts'
 import { forwardCurve, isPointCurve, knotsAt, widthsDiffer } from './sections/curves.ts'
 import { compassesDisagree, forwardCompass, forwardScaleBar, hasOwnLabel, hasOwnProportion } from './sections/annotations.ts'
 import { forwardImage, imageHasCoreForm, imageIdOf, isCropped, isFaded, type Picture } from './sections/images.ts'
@@ -27,7 +25,6 @@ import { forwardDimensions, forwardLineDimensions, gapTargets, itemFiguresShown,
 import { joinedWalls } from './sections/faces.ts'
 import { corrections, disagreeing, drawnOf, outlinesOverFills, overlappingPairs, placesOf, type DrawnSource } from './stacking.ts'
 import { CATCH_ALL, LOST_KNOTS, LOST_UNDRAWN } from './report/kinds-export.ts'
-import { BEST_EFFORT_JOIN, BEST_EFFORT_JOIN_DIMENSION } from './report/kinds-best-effort.ts'
 
 // Whether how SimpleDraw joins an end to this line is not known: it has no core form, and is
 // not of no length, against which SimpleDraw cuts the end square.
@@ -61,14 +58,6 @@ export interface Converted {
   picture?: Picture
 }
 
-// The SimpleDraw elements a converted element stands for, besides the points it uses:
-// every part of a staircase, every line of a chain.
-export function standsFor (c: Converted): string[] {
-  if (c.list === 'stairs') return c.sdIds
-  const isChain = c.list === 'shapes' && c.names !== undefined && c.core.kind !== 'curve'
-  return c.sdIds.slice(0, isChain ? outlineOf(c.core, c.names).lines : 1)
-}
-
 export interface Forward {
   converted: Converted[]
   // SimpleDraw elements with no core form, whole, as the file holds them, in the
@@ -78,9 +67,6 @@ export interface Forward {
   listed: Map<string, Set<string>>
   // The kitchen units converted with no worktop written over them.
   noWorktop: Set<string>
-  // Texts not converted because an element they need is not: the element an
-  // attachment moves with, or the one a reference fills tokens from, by text id.
-  needs: Map<string, string>
 }
 
 const isUnit = (it: JsonObject): boolean => typeof it.itemType === 'string' && UNIT_TYPES.has(it.itemType)
@@ -107,13 +93,8 @@ function cornersByEnd (joins: Joins): Map<string, { other: string, at: string }[
   return out
 }
 
-// `include` says whether an element (by its array and the element as loaded) is
-// one to convert; the whole-file export converts every element, the partial and the
-// best-effort exports only those of converted kinds. Under `bestEffort` a wall's joins
-// to walls not converted are not written, and where that changes how its end is
-// drawn, or a face it measures, the wall or the dimension is listed. `pictures` are the
-// pictures that go in the package, by their ids.
-export function forward (lv: LoadView, include: (list: string, el: JsonObject) => boolean = () => true, options: { bestEffort?: boolean, pictures?: ReadonlyMap<string, Picture> } = {}): Forward {
+// `pictures` are the pictures that go in the package, by their ids.
+export function forward (lv: LoadView, pictures?: ReadonlyMap<string, Picture>): Forward {
   const view = lv.view
   const points = pointsById(view)
   const joins = wallJoins(view)
@@ -132,8 +113,8 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
   const usedElsewhere = new Set<string>()
   for (const l of arr(view, 'lines')) {
     const known = isWallLine(l) || isPlainLine(l)
-    if (!known && include('lines', l)) unknownType.add(l.id as string)
-    else if (known && lineIsZeroLength(l, points) && include('lines', l)) zeroLength.add(l.id as string)
+    if (!known) unknownType.add(l.id as string)
+    else if (lineIsZeroLength(l, points)) zeroLength.add(l.id as string)
     else for (const k of ['start', 'end']) if (typeof l[k] === 'string') usedElsewhere.add(l[k] as string)
   }
   const keptWhole = (id: Json | undefined): boolean => typeof id === 'string' && (zeroLength.has(id) || unknownType.has(id))
@@ -142,7 +123,7 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
   for (const r of lv.repairs) if (r.what === KNOT_REPAIR) count(LOST_KNOTS.key, r.id)
   for (const c of arr(view, 'curves')) {
     const knots = knotsAt(c, id => coordsOf(points.get(id)))
-    if (knots !== undefined && isPointCurve(knots) && include('curves', c)) pointCurves.set(c.id as string, knots.ids)
+    if (knots !== undefined && isPointCurve(knots)) pointCurves.set(c.id as string, knots.ids)
     else for (const k of Array.isArray(c.points) ? c.points : []) if (typeof k === 'string') usedElsewhere.add(k)
   }
   const inPointCurves = new Set([...pointCurves.values()].flat())
@@ -152,32 +133,21 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
     for (const el of arr(view, list)) if (colourStopsDrawing(el)) count('line colours', el.id as string)
   }
 
-  // The walls that convert, known before any is converted: a T is stated on the
-  // wall that ends there, and its host can come later in the file.
-  const converting = new Set(arr(view, 'lines').filter(l => isWallLine(l) && !zeroLength.has(l.id as string) && include('lines', l)).map(l => l.id as string))
   const wallsConverted = new Map<string, JsonObject>()
   for (const l of arr(view, 'lines')) {
     const id = l.id as string
-    if (!converting.has(id)) continue
+    if (!isWallLine(l) || zeroLength.has(id)) continue
     wallsConverted.set(id, l)
     const start = coordsOf(points.get(l.start as string))!
     const end = coordsOf(points.get(l.end as string))!
     const core = forwardWall(l, start, end)
-    const all = joins.connections.get(id) ?? []
-    const connections = options.bestEffort === true ? all.filter(c => converting.has(c.to)) : all
+    const connections = joins.connections.get(id) ?? []
     if (connections.length > 0) core.connections = connections.map(c => ({ ...c }))
     const names = [l.start as string, l.end as string]
     converted.push({ list: 'walls', core, sdIds: [id, ...names], names })
     if (joins.corners.has(id)) count('wall corners', id)
   }
   const joined = joinedWalls(converted.filter(c => c.list === 'walls').map(c => c.core))
-  // Under best effort, the walls a join to a wall kept whole changes.
-  const moved = options.bestEffort === true ? endsMovedAtHeld(converted, converting, joins, joined) : new Map<string, { outline: boolean, faces: Set<string> }>()
-  for (const [id, m] of moved) {
-    if (!m.outline) continue
-    count(BEST_EFFORT_JOIN.key, id)
-    listed.get('wall corners')?.delete(id)
-  }
   // The dimensions of the walls converted: one for each track that shows its length. Each
   // carries its track's length fields, which its wall then does not.
   const mctx = measurementContext(view)
@@ -213,8 +183,7 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
       const body = joins.body(id, { apart: true })
       const evidence = body !== undefined && measuredLength(edge, body) <= mctx.minDisplay
       converted.push({ list: 'dimensions', core: d.core, sdIds: [], evidence, carries: tokens => tokens[0] === id && tokens.length > 1 && mine.has(tokens[1]) })
-      if (moved.get(id)?.faces.has(edge) === true) count(BEST_EFFORT_JOIN_DIMENSION.key, d.core.id as string)
-      else if (d.listed) count('dimensions', d.core.id as string)
+      if (d.listed) count('dimensions', d.core.id as string)
     }
   }
 
@@ -222,7 +191,7 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
   // whose length fields go with them as a wall's do.
   const plain = new Set<string>()
   const metEnds = new Set(joins.met.map(m => `${m.line.id}:${m.end}`))
-  const chains = lineChains(joins.table, linesById, l => include('lines', linesById.get(l.id)!))
+  const chains = lineChains(joins.table, linesById)
   for (const chain of chains.chains) {
     const names = [...chain.members.map(m => m.line.id), ...chain.pointIds]
     const crowded = chain.closed ? [] : [...new Set(chain.members.flatMap(m => (['start', 'end'] as const).filter(e => joins.table.crowded(m.line, e)).map(e => m.line.pointId[e])))]
@@ -251,7 +220,7 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
   for (const curve of arr(view, 'curves')) {
     const id = curve.id as string
     const knots = knotsAt(curve, p => coordsOf(points.get(p)))
-    if (knots === undefined || pointCurves.has(id) || !include('curves', curve)) continue
+    if (knots === undefined || pointCurves.has(id)) continue
     converted.push({ list: 'shapes', core: forwardCurve(curve, knots), sdIds: [id, ...knots.ids], names: knots.ids })
     for (const k of strokeListed(curve)) count(k, id)
     if (widthsDiffer(curve)) count('centred curves', id)
@@ -265,7 +234,7 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
   for (const li of arr(view, 'lineItems')) {
     const id = li.id as string
     const line = typeof li.line === 'string' ? wallsConverted.get(li.line) : undefined
-    if (line === undefined || !isOpening(li) || !include('lineItems', li)) continue
+    if (line === undefined || !isOpening(li)) continue
     if (!hasCoreForm(li, ctx)) {
       noForm.add(id)
       continue
@@ -284,7 +253,7 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
   const itemsOf = (...wanted: string[]): { it: JsonObject, id: string, index: number, kinds: readonly string[] }[] =>
     arr(view, 'items')
       .map((it, index) => ({ it, id: it.id as string, index, kinds: itemKinds.get(index) ?? [] }))
-      .filter(x => wanted.some(k => x.kinds.includes(k)) && include('items', x.it))
+      .filter(x => wanted.some(k => x.kinds.includes(k)))
   // An item with no core form is kept whole, and listed where the app draws it otherwise
   // than an item.
   const noItemForm = new Set<string>()
@@ -296,11 +265,8 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
   // A text whose `fontSize` is 0 or less has no core form (OFP's label size is
   // above 0): it is kept whole. A text attached to an item converted with a core
   // form is a label attached to it; one attached to anything else is placed where
-  // it is drawn, its attachment left to the residue. A text is not converted when
-  // an element it needs is not: the item it moves with, or the item whose sizes fill
-  // its tokens.
+  // it is drawn, its attachment left to the residue.
   const noSize = new Set<string>()
-  const needs = new Map<string, string>()
   const tctx = tokenContext(view)
   const withCore = new Map<string, JsonObject>()
   const shapes = new Map<string, ShapeForm>()
@@ -311,19 +277,11 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
     if (kinds.includes('shape') ? shape !== undefined : !kinds.includes('image') || imageHasCoreForm(it)) withCore.set(id, it)
   }
   const textKinds = new Map(classified.filter(k => k.list === 'texts').map(k => [k.index, k.kinds]))
-  const listOf = (el: JsonObject): string | undefined => ELEMENT_ARRAYS.find(list => arr(view, list).includes(el))
-  const notIncluded = (el: JsonObject | undefined): boolean => {
-    const list = el === undefined ? undefined : listOf(el)
-    return el !== undefined && list !== undefined && !include(list, el)
-  }
   arr(view, 'texts').forEach((t, i) => {
     const k = textKinds.get(i) ?? []
-    if (!['text', 'text-attached', 'text-reference'].some(x => k.includes(x)) || !include('texts', t)) return
+    if (!['text', 'text-attached', 'text-reference'].some(x => k.includes(x))) return
     const id = t.id as string
     const target = isJsonObject(t.attachment) && typeof t.attachment.target === 'string' ? tctx.elements.get(t.attachment.target) : undefined
-    const ref = referenced(t, tctx)
-    if (notIncluded(target)) { needs.set(id, target!.id as string); return }
-    if (ref?.type === 'item' && notIncluded(ref)) { needs.set(id, ref.id as string); return }
     if ((t.fontSize as number) <= 0) {
       noSize.add(id)
       count('texts of no size', id)
@@ -398,7 +356,7 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
       keepItemWhole(it)
       continue
     }
-    const picture = options.pictures?.get(imageIdOf(it)!)
+    const picture = pictures?.get(imageIdOf(it)!)
     const core = forwardImage(it, picture)
     converted.push({ list: 'images', core, sdIds: [id], ...(picture !== undefined ? { picture, evidence: true } : {}) })
     if (picture === undefined) count('linked images', id)
@@ -435,24 +393,23 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
   const freeIds = new Set(freePoints(lv.target).map(p => p.id))
   const linesKept = arr(view, 'lines').filter(l => keptWhole(l.id))
   const onLinesKept = new Set(linesKept.flatMap(l => [l.start, l.end]))
-  const onPlain = new Set(arr(view, 'lineItems').filter(li => typeof li.line === 'string' && plain.has(li.line) && include('lineItems', li)).map(li => li.id as string))
+  const onPlain = new Set(arr(view, 'lineItems').filter(li => typeof li.line === 'string' && plain.has(li.line)).map(li => li.id as string))
   const isKept = (list: string, el: JsonObject): boolean => {
     const id = el.id as string
     switch (list) {
       // Points nothing uses, and those only a line or curve kept whole does.
       case 'points':
-        return (freeIds.has(id) && include('points', el)) ||
-          (!usedElsewhere.has(id) && ((inPointCurves.has(id) && include('points', el)) || onLinesKept.has(id)))
+        return freeIds.has(id) || (!usedElsewhere.has(id) && (inPointCurves.has(id) || onLinesKept.has(id)))
       case 'lines': return keptWhole(id)
       case 'curves': return pointCurves.has(id)
       // Those on a line kept whole or on a plain line (an OFP opening is in a wall), those
       // with no core form, and those that are neither door nor window.
       case 'lineItems':
-        return keptWhole(el.line) || onPlain.has(id) || noForm.has(id) || (!isOpening(el) && include('lineItems', el))
+        return keptWhole(el.line) || onPlain.has(id) || noForm.has(id) || !isOpening(el)
       case 'texts': return noSize.has(id)
       case 'items': return noItemForm.has(id)
       // The app stores a legacy ellipse and does not draw it.
-      case 'ellipses': return include('ellipses', el)
+      case 'ellipses': return true
       default: return false
     }
   }
@@ -466,43 +423,7 @@ export function forward (lv: LoadView, include: (list: string, el: JsonObject) =
       if (list === 'lineItems') count(!isOpening(el) ? CATCH_ALL : atNegativePosition(el) ? LOST_UNDRAWN.key : 'openings', id)
     }
   }
-  return { converted, held, listed, noWorktop, needs }
-}
-
-// The converted walls joined to a wall that does not convert (a corner or a T,
-// stated on either wall) at an end where SimpleDraw's outline of the whole file as
-// the converter models it (`joins.body`, `apart`) and OFP's of the walls converted differ by
-// more than LENGTH_EPSILON. By wall id: whether the outline's corners there differ, and
-// which faces ('left', 'right') a dimension measures to a different end. The centre line
-// never moves.
-function endsMovedAtHeld (converted: readonly Converted[], converting: ReadonlySet<string>, joins: Joins, joined: ReturnType<typeof joinedWalls>): Map<string, { outline: boolean, faces: Set<string> }> {
-  const out = new Map<string, { outline: boolean, faces: Set<string> }>()
-  const heldAt = new Set<string>()
-  for (const [id, list] of joins.connections) {
-    for (const c of list) {
-      if (converting.has(id) && !converting.has(c.to)) heldAt.add(`${id}:${c.at}`)
-      if (!converting.has(id) && converting.has(c.to) && c.toEnd !== undefined) heldAt.add(`${c.to}:${c.toEnd}`)
-    }
-  }
-  const differs = (a: Vec, b: Vec): boolean => distance(a, b) > LENGTH_EPSILON
-  for (const c of converted) {
-    if (c.list !== 'walls') continue
-    const id = c.core.id as string
-    const sd = joins.body(id, { apart: true })
-    const ofp = joined.get(id)
-    if (sd === undefined || ofp === undefined) continue
-    let outline = false
-    const faces = new Set<string>()
-    // The body's corners run start left, end left, end right, start right.
-    for (const [e, i, left, right] of [['start', 0, 0, 3], ['end', 1, 1, 2]] as const) {
-      if (!heldAt.has(`${id}:${e}`)) continue
-      if (differs(sd.corners[left], ofp.body[left]) || differs(sd.corners[right], ofp.body[right])) outline = true
-      if (differs(sd.corners[left], ofp.left[i])) faces.add('left')
-      if (differs(sd.corners[right], ofp.right[i])) faces.add('right')
-    }
-    if (outline || faces.size > 0) out.set(id, { outline, faces })
-  }
-  return out
+  return { converted, held, listed, noWorktop }
 }
 
 // Writes the drawing order SimpleDraw draws, as `stacking`, on every element of a group of

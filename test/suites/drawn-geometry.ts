@@ -24,25 +24,12 @@ import { outlineDifferences, outlineTolerance, NotDrawn as OutlineNotDrawn, type
 import { drawSdOutline } from '../oracles/drawn-sd-outline.ts'
 import { drawOfpOutline } from '../oracles/drawn-ofp-outline.ts'
 import { drawOfpLabel } from '../oracles/drawn-ofp.ts'
+import { drawSdText } from '../oracles/drawn-sd.ts'
 import { DECLARATIONS, type Declaration, type EntryFacts } from '../../src/simpledraw/report/declarations.ts'
 import { plan } from '../../tools/write-outputs.ts'
 import { isJsonObject as isObj, type Json, type JsonObject as Obj } from '../../src/util/json.ts'
 
 const show = (v: unknown): string => JSON.stringify(v)
-
-type DrawSd = (file: unknown, id: string) => DrawnText
-
-async function loadDrawSd (): Promise<DrawSd> {
-  let mod: { drawSdText?: unknown }
-  try {
-    // By URL, so that the suite typechecks and loads while the file is not yet written.
-    mod = await import(new URL('../oracles/drawn-sd.ts', import.meta.url).href) as { drawSdText?: unknown }
-  } catch (e) {
-    throw new DidNotRun(`test/oracles/drawn-sd.ts could not be loaded: ${(e as Error).message}`)
-  }
-  if (typeof mod.drawSdText !== 'function') throw new DidNotRun('test/oracles/drawn-sd.ts exports no drawSdText')
-  return mod.drawSdText as DrawSd
-}
 
 // The texts that show an area or a perimeter nobody has said how SimpleDraw works out,
 // which the oracle does not draw, by fixture and id: exactly these, each listed by the
@@ -76,7 +63,6 @@ function sameEncoding (): Case {
   return {
     id: 'oracle/drawn-geometry/same-encoding',
     async run (c: CaseContext) {
-      const drawSd = await loadDrawSd()
       const planned = plan(c.root, path.join(c.root, 'out'))
       check(planned.length > 0, 'no sample or forward round trip is registered')
       const oracle = c.readJson('test/expected/drawn-geometry/texts.json') as { sameEncoding?: unknown }
@@ -98,7 +84,7 @@ function sameEncoding (): Case {
           let sd: DrawnText
           let od: DrawnText
           try {
-            sd = drawSd(structuredClone(input), id)
+            sd = drawSdText(structuredClone(input), id)
             od = drawOfpLabel(ofp, id)
           } catch (e) {
             // A figure whose way of being worked out nobody has said: the report lists it.

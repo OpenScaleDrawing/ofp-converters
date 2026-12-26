@@ -71,11 +71,6 @@ of a kind the converter does not know; no drawing SimpleDraw loads is known to h
 version's limits refuse), `value` (a value the converter cannot carry), or
 `converter-bug`, `report` or `unsettled` (bugs in the converter).
 
-**`bestEffort: true`** (SimpleDraw to OFP; off by default) keeps an element the converter
-does not convert whole for SimpleDraw, rather than refuse the drawing. Today it writes the
-same file as without it, since lines, doors and windows of an unknown type are kept whole
-either way; only the report words them differently.
-
 **Images.** A SimpleDraw drawing names its pictures by id and does not hold them. Give
 `toOfp` an `images` function, from an id to the picture's bytes, and the pictures come back
 in `assets`, each `{ name, data }`. They go in an OFP package, a zip with the file itself as
@@ -84,9 +79,8 @@ takes an `assets` function, from a name in the package to its bytes, to tell whe
 picture was replaced. Neither function reads or writes the zip.
 
 **Keys.** Each section of a report has `keys`, one for each line, in order, naming the
-line's kind: an export's from `src/simpledraw/report/kinds-export.ts` and
-`kinds-best-effort.ts`, an import's from `kinds-import.ts`, and a refusal's
-`refused/<kind>`. A program can tell lines apart by them without reading the wording.
+line's kind: an export's from `src/simpledraw/report/kinds-export.ts`, an import's from
+`kinds-import.ts`, and a refusal's `refused/<kind>`. A program can tell lines apart by them without reading the wording.
 An export section also has `fileLevel`, one for each line: true where the line counts
 the drawing's header as well as the items it lists ("… and the floor colour").
 
