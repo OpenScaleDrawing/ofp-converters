@@ -1,6 +1,4 @@
-// Every fixture this build registers, by id, with the step each forward fixture
-// comes into scope. The registry must hold exactly these; a fixture found to be
-// needed later is added as a new check, never by renaming or dropping one here.
+// Every fixture and sample the registry must hold checks for, by id.
 
 const stage2 = (...ns: string[]): string[] => ns.map(n => `stage2-${n}`)
 
@@ -50,81 +48,27 @@ export const IMPORT_FIXTURES: Record<string, string[]> = {
   ]
 }
 
-// The step at which each later import fixture comes into scope, repairs and whole
-// file together, because its kinds are converted there; every other one's repairs
-// are compared from IMPORT_REPAIRS_STEP and its whole file from IMPORT_COMPARE_STEP.
-export const LATER_IMPORT_FIXTURES: Record<number, string[]> = {
-  16: ['free-dimensions-and-polylines', 'wall-endings-edited', ...stage2('05', '23', '28')],
-  17: ['curves-foreign', ...stage2('20')],
-  18: ['shapes-foreign', 'areas-foreign', ...stage2('11', '14', '18', '19', '21', '22', '26')],
-  19: ['ofp-example-04', 'annotations-foreign', ...stage2('25', '27', '31', '33')],
-  20: ['images-foreign', ...stage2('24', '30', '37')],
-  21: ['stairs-foreign', 'separator-dimension']
-}
-export const IMPORT_REPAIRS_STEP = 12
-export const IMPORT_COMPARE_STEP = 13
-
-// Import fixtures whose compare check is in scope before every kind they hold is
-// converted, with the step at which they are whole. Until then the check compares
-// what is converted, and there is no whole file to freeze.
-export const WHOLE_FROM: Readonly<Record<string, number>> = {
-  'llm-own-sketch-2': 16,
-  'llm-cc0-30by35-home-plan': 16,
-  'llm-cc0-gosschalk-house-sketch': 16,
-  'llm-cc-tva-rum-och-kok-1970': 18,
-  'llm-pd-sample-floorplan': 19
-}
-
 export const IMPORT_FIXTURE_COUNT = 148
 export const REJECTION_FIXTURES = ['conformance-reject-missing-version', 'reject-not-json', 'reject-json-array', 'reject-no-version']
 
-export const FORWARD_FIXTURES: Record<number, string[]> = {
-  5: ['free-point'],
-  6: [
-    'head-to-head-corner', 'zero-length-wall-fresh-points-door', 'zero-length-wall-shared-end', 'order-injection-points',
-    'p20-internal-015', 'p20-external-016', 'mitre-fallback-both-square', 'mitre-fallback-one-square'
-  ],
-  7: [
-    'window-right-face-thin-wall', 'window-right-face-reversed-external', 'imperial-door-window-no-height',
-    'arch-wider-than-tall', 'arch-at-2-4', 'window-head-2-6', 'overhanging-door-undocumented-key'
-  ],
-  8: ['sofa-sparkle', 'worktop-run-0004', 'worktop-run-001'],
-  9: ['texts', 'attachment-dropped-on-load'],
-  10: [
-    'sample-12-without-oblong', 'one-riser-part', 'stair-no-treads', 'stair-pattern-00005', 'stair-pattern-005',
-    'chaining-0005', 'chaining-002', 'riser-equality-1e-6', 'text-on-stair'
-  ],
-  11: ['overlap-touching', 'overlap-1mm'],
-  15: ['wall-folded-inside-neighbour'],
-  16: [
-    'door-on-plain-line', 'bow-tie-chain', 'two-line-loop', 'plain-lines-head-to-head', 'chain-breaks',
-    'chain-uneven-sides', 'plain-line-zero-length', 'plain-line-dimensions', 'wall-endings'
-  ],
-  17: ['curve-knots', 'curve-uneven-sides'],
-  18: [
-    'v1-circle-no-outline-position', 'outline-collapses', 'texts-on-shapes', 'arc-whole-turns', 'shape-tokens',
-    'shape-tokens-imperial', 'order-shapes', 'grid-no-inner-lines'
-  ],
-  19: ['annotation-defaults', 'scale-bar-units'],
-  20: ['image-no-image-id', 'image-fits', 'image-odd-id', 'legacy-ellipses'],
-  21: ['older-measurement-fields', 'item-gaps', 'unknown-kinds']
-}
+export const FORWARD_FIXTURES: string[] = [
+  'free-point', 'head-to-head-corner', 'zero-length-wall-fresh-points-door', 'zero-length-wall-shared-end',
+  'order-injection-points', 'p20-internal-015', 'p20-external-016', 'mitre-fallback-both-square',
+  'mitre-fallback-one-square', 'window-right-face-thin-wall', 'window-right-face-reversed-external',
+  'imperial-door-window-no-height', 'arch-wider-than-tall', 'arch-at-2-4', 'window-head-2-6',
+  'overhanging-door-undocumented-key', 'sofa-sparkle', 'worktop-run-0004', 'worktop-run-001', 'texts',
+  'attachment-dropped-on-load', 'sample-12-without-oblong', 'one-riser-part', 'stair-no-treads',
+  'stair-pattern-00005', 'stair-pattern-005', 'chaining-0005', 'chaining-002', 'riser-equality-1e-6',
+  'text-on-stair', 'overlap-touching', 'overlap-1mm', 'wall-folded-inside-neighbour', 'door-on-plain-line',
+  'bow-tie-chain', 'two-line-loop', 'plain-lines-head-to-head', 'chain-breaks', 'chain-uneven-sides',
+  'plain-line-zero-length', 'plain-line-dimensions', 'wall-endings', 'curve-knots', 'curve-uneven-sides',
+  'v1-circle-no-outline-position', 'outline-collapses', 'texts-on-shapes', 'arc-whole-turns', 'shape-tokens',
+  'shape-tokens-imperial', 'order-shapes', 'grid-no-inner-lines', 'annotation-defaults', 'scale-bar-units',
+  'image-no-image-id', 'image-fits', 'image-odd-id', 'legacy-ellipses', 'older-measurement-fields',
+  'item-gaps', 'unknown-kinds'
+]
 
 export const FORWARD_FIXTURE_COUNT = 61
 
-// Every sample, with the step at which the build converts it whole (before
-// per-check floors).
-export const SAMPLE_STEPS: Record<string, number> = {
-  '01': 6, '02': 6, '03': 6, '04': 6,
-  '06': 7, '07': 7, '08': 7, '09': 7, '10': 7,
-  13: 8, 15: 8, 17: 8,
-  32: 10, 38: 10,
-  29: 11, 36: 11,
-  34: 4, 35: 4,
-  '05': 16, 19: 16, 28: 16,
-  20: 17,
-  11: 18, 12: 18, 14: 18, 18: 18, 21: 18, 22: 18, 26: 18,
-  16: 19, 25: 19, 27: 19, 31: 19, 33: 19,
-  24: 20, 30: 20, 37: 20,
-  23: 21
-}
+// Every sample, by its two-digit number.
+export const SAMPLE_NUMBERS: string[] = Array.from({ length: 38 }, (_, i) => String(i + 1).padStart(2, '0'))

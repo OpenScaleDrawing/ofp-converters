@@ -8,7 +8,8 @@ import crypto from 'node:crypto'
 import { check, fail, type Case } from '../lib/case.ts'
 import { exporting, importing } from '../lib/convert.ts'
 import { residue as residueOf } from '../lib/residues.ts'
-import { partialExport } from '../../src/simpledraw/partial.ts'
+import { forward } from '../../src/simpledraw/forward.ts'
+import { loadSimpleDraw } from '../../src/simpledraw/load.ts'
 import type { ExportResult } from '../../src/simpledraw/export.ts'
 import { importOfp } from '../../src/simpledraw/import/index.ts'
 import { wallJoins } from '../../src/simpledraw/sections/joins.ts'
@@ -469,7 +470,7 @@ export default function suite (): Case[] {
       // (A plain line with width is listed as raised in 3D, which is not about the end.)
       id: 'joins/ending-on-a-body',
       run (c) {
-        const listed = (f: JsonObject): Record<string, string[]> => Object.fromEntries([...partialExport(f).listed].filter(([k]) => k !== 'thick lines in 3D').map(([k, ids]) => [k, [...ids]]))
+        const listed = (f: JsonObject): Record<string, string[]> => Object.fromEntries([...forward(loadSimpleDraw(f)).listed].filter(([k]) => k !== 'thick lines in 3D').map(([k, ids]) => [k, [...ids]]))
         const onBody = (host: JsonObject, ending: string): JsonObject => drawing({
           points: [point('p-EbHostS001', 0, -3), point('p-EbHostN001', 0, 3), point('p-EbFar00001', -4, 0), point('p-EbEnd00001', 0, 0)],
           lines: [{ id: 'l-EbHost0001', type: 'line', start: 'p-EbHostS001', end: 'p-EbHostN001', draft: false, ...host },
@@ -520,7 +521,7 @@ export default function suite (): Case[] {
       }
     },
     {
-      // Which lines "wall corners" lists, as the partial export counts them: a wall
+      // Which lines "wall corners" lists: a wall
       // meeting a plain line is reported where SimpleDraw's cut is not square. A
       // perpendicular plain line with width moves the wall's faces (one trimmed,
       // one extended), so it is reported, as a perpendicular hairline is not; a
@@ -536,7 +537,7 @@ export default function suite (): Case[] {
           points: [point('p-PlStart001', -length, 0), point('p-PlCorner01', 0, 0), point('p-PlLineEnd1', x, y)],
           lines: [externalWall('l-PlWall0001', 'p-PlStart001', 'p-PlCorner01'), { id: 'l-PlLine0001', type: 'line', start: 'p-PlCorner01', end: 'p-PlLineEnd1', draft: false, lineType: 'line', ...extra }]
         })
-        const listed = (f: JsonObject): string[] => [...(partialExport(f).listed.get('wall corners') ?? [])]
+        const listed = (f: JsonObject): string[] => [...(forward(loadSimpleDraw(f)).listed.get('wall corners') ?? [])]
         const cases: [string, JsonObject, string[]][] = [
           ['a perpendicular plain line 0.1 m wide', withLine(0, 3, { outsideWidth: 0.1 }), ['l-PlWall0001', 'l-PlLine0001']],
           ['a perpendicular plain line 0.1 m wide each side', withLine(0, 3, { outsideWidth: 0.1, insideWidth: 0.1 }), ['l-PlWall0001', 'l-PlLine0001']],
@@ -819,11 +820,6 @@ export default function suite (): Case[] {
           // Listed there, a converted line is not other detail as well; one held whole is.
           if (stops && !what.includes('does not know') && !what.includes('no length')) check(!other.includes(id(kind, i)), `${what}: also listed as other SimpleDraw-only detail`)
         })
-        // A best-effort export lists the same, though it holds whole, without converting, a
-        // line of a type this converter does not convert.
-        const best = exporting(drawing({ points, lines, curves }), 'the same, best effort', { bestEffort: true })
-        const bestListed = best.report.sections.flatMap(s => s.lines).filter(l => l.text.includes('with a colour that is not text')).flatMap(l => l.ids ?? [])
-        check(show([...bestListed].sort()) === show([...listed].sort()), `best effort lists ${show(bestListed)}, the whole-file export ${show(listed)}`)
         for (const [what, el] of [
           ['one hairline', { id: 'l-LsOne00001', type: 'line', start: 'p-LsOneS0001', end: 'p-LsOneE0001', draft: false, lineType: 'line', color: true }],
           ['one curve', { id: 'c-LsOne00001', type: 'curve', points: ['p-LsOneS0001', 'p-LsOneE0001'], draft: false, color: 3 }]
@@ -831,7 +827,7 @@ export default function suite (): Case[] {
           const one = exporting(drawing({ points: [point('p-LsOneS0001', 0, 0), point('p-LsOneE0001', 3, 0)], ...(el.type === 'curve' ? { curves: [el] } : { lines: [el] }) }), what)
           check(one.report.sections[1].lines.some(l => l.text === `1 ${STOPS_ONE}` && show(l.ids) === show([el.id])), `${what}: the line: ${show(one.report.sections[1].lines)}`)
         }
-        c.count(forms.length + 3)
+        c.count(forms.length + 2)
       }
     },
     {

@@ -38,7 +38,6 @@ import { parseOfp } from '../src/simpledraw/import/read.ts'
 import { isJsonObject as isObj, type Json, type JsonObject } from '../src/util/json.ts'
 import { samplePaths } from '../test/lib/convert.ts'
 import { makeCaseContext } from '../test/lib/case.ts'
-import { loadBuildStep } from '../test/lib/registry.ts'
 import { repoInputs, silentElements } from '../test/suites/nothing-silent.ts'
 
 export type Way = 'export' | 'import'
@@ -353,7 +352,7 @@ function buildSeedFiles (root: string, way: Way): { name: string, text: string }
   const add = (name: string, text: string): void => { out.push({ name, text }) }
   for (const s of samples) add(`${s.name}'s export`, new TextDecoder().decode(simpledraw.toOfp(s.text).bytes))
   const c = makeCaseContext(root)
-  for (const i of repoInputs(c, { root, buildStep: loadBuildStep(root) })) {
+  for (const i of repoInputs(c, { root })) {
     if (i.refused) continue
     const text = i.document ?? (typeof i.bytes === 'string' ? i.bytes : new TextDecoder().decode(i.bytes))
     try { JSON.parse(text) } catch { continue }

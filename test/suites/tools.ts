@@ -70,32 +70,30 @@ const throws = (f: () => unknown): string | undefined => {
 export default function suite (s: SuiteContext): Case[] {
   return [
     {
-      // The freeze tool's exit codes, as its header gives them: with fixtures named,
-      // 0 only when each could be frozen, 1 when one disagrees or is skipped; with
-      // none named, 0 whatever it found; 2 when a fixture could not be judged. And
-      // from the command line, a refused fixture named is skipped: exit 1.
+      // The freeze tool's exit codes, as its header gives them: 0 only when each
+      // fixture named could be frozen, 1 when one disagrees or is skipped, 2 when one
+      // could not be judged. And from the command line, a refused fixture is skipped:
+      // exit 1.
       id: 'tools/freeze/exit-codes',
       run (c) {
         const verdicts: Record<string, Verdict> = {
           good: { id: 'good', outcome: 'freeze', file: '{}\n', report: '' },
-          skipped: { id: 'skipped', outcome: 'skip', reason: 'not in scope' },
+          skipped: { id: 'skipped', outcome: 'skip', reason: 'not registered' },
           wrong: { id: 'wrong', outcome: 'disagrees', reason: 'a value differs' }
         }
         const judge = (_root: string, id: string): Verdict => {
           if (id === 'broken') throw new Error('cannot read its oracle')
           return verdicts[id]
         }
-        const cases: [string, string[], boolean, number][] = [
-          ['named, each could be frozen', ['good'], true, 0],
-          ['named, one skipped', ['good', 'skipped'], true, 1],
-          ['named, one disagrees', ['wrong', 'good'], true, 1],
-          ['named, one cannot be judged', ['wrong', 'broken'], true, 2],
-          ['none named, one skipped and one disagrees', ['good', 'skipped', 'wrong'], false, 0],
-          ['none named, one cannot be judged', ['good', 'broken'], false, 2]
+        const cases: [string, string[], number][] = [
+          ['each could be frozen', ['good'], 0],
+          ['one skipped', ['good', 'skipped'], 1],
+          ['one disagrees', ['wrong', 'good'], 1],
+          ['one cannot be judged', ['wrong', 'broken'], 2]
         ]
-        for (const [what, ids, named, want] of cases) {
+        for (const [what, ids, want] of cases) {
           const lines: string[] = []
-          const code = freeze({ root: s.root, ids, named, write: false, force: false, log: l => lines.push(l), judge })
+          const code = freeze({ root: s.root, ids, write: false, force: false, log: l => lines.push(l), judge })
           check(code === want, `${what}: exit ${code}, not ${want}; ${show(lines)}`)
         }
         const r = spawnSync(process.execPath, [path.join(s.root, 'tools/freeze.ts'), 'reject-not-json'], { cwd: s.root, encoding: 'utf8', timeout: 60_000 })
@@ -127,8 +125,7 @@ export default function suite (s: SuiteContext): Case[] {
           check(jsonEqual(fixtureDocument(ctx, root, id), doc), 'its document is not plan.json')
 
           // The freeze tool, with an importer that reads the package.
-          put('test/build-step.json', '{ "step": 20 }')
-          put('test/scope.json', show({ [`import/${id}/compare`]: { from: 20 } }))
+          put('test/scope.json', show({ [`import/${id}/compare`]: {} }))
           const unzipped = importOfp(plan)
           let given: string | undefined
           const judged = (): Verdict => judge(root, id, (input, options) => {

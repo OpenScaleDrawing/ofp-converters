@@ -1,5 +1,5 @@
 // Walls, their points and joins, and plain texts: what the forward fixtures and
-// samples whole at this step show beyond a round trip. The corner, the walls of no
+// samples show beyond a round trip. The corner, the walls of no
 // length and the mitre fallback written as the mapping says; P20's threshold both
 // ways; the write-time check made to fail by dropping an element's residue entry,
 // a shared point's entries, and `order`; and an edit another tool makes winning
@@ -9,7 +9,8 @@ import crypto from 'node:crypto'
 import { check, fail, type Case, type SuiteContext } from '../lib/case.ts'
 import { exporting, importing, notesProblems, samplePaths } from '../lib/convert.ts'
 import { residue as residueOf } from '../lib/residues.ts'
-import { partialExport } from '../../src/simpledraw/partial.ts'
+import { forward } from '../../src/simpledraw/forward.ts'
+import { loadSimpleDraw } from '../../src/simpledraw/load.ts'
 import { toOfp, WriteCheckError } from '../../src/simpledraw/export.ts'
 import { importOfp } from '../../src/simpledraw/import/index.ts'
 import { firstDifference } from '../../src/util/diff.ts'
@@ -83,8 +84,7 @@ export default function suite (s: SuiteContext): Case[] {
       // to tail, when both are reported exactly as two ends sharing a point are) and at
       // 60 degrees (a corner, both reported); three unshared ends at one place (the first
       // two in the file each other's first, a corner; the third mitred with the first,
-      // which OFP cannot state, so reported); and, through the partial export, since
-      // plain lines are converted later, a wall meeting a plain line (reported only where
+      // which OFP cannot state, so reported); and a wall meeting a plain line (reported only where
       // the cut is not square at the point) and a wall's end on a plain line with width
       // at a right angle (square at its point in both, so not reported).
       id: 'joins/rules',
@@ -128,7 +128,7 @@ export default function suite (s: SuiteContext): Case[] {
           points: [point('p-WlStart001', -4, 0), point('p-WlCorner01', 0, 0), point('p-WlLineEnd1', x, y), point('p-WlLineSt01', -1, 2)],
           lines: [externalWall('l-WlWall0001', 'p-WlStart001', 'p-WlCorner01'), { id: 'l-WlLine0001', type: 'line', start: at, end: 'p-WlLineEnd1', draft: false, lineType: 'line', ...extra }]
         })
-        const corners = (f: JsonObject): string[] => [...(partialExport(f).listed.get('wall corners') ?? [])]
+        const corners = (f: JsonObject): string[] => [...(forward(loadSimpleDraw(f)).listed.get('wall corners') ?? [])]
         check(corners(withLine(0, 3)).length === 0, `a square plain line: ${show(corners(withLine(0, 3)))}`)
         check(show(corners(withLine(2, 3))) === show(['l-WlWall0001']), `a skew plain line: ${show(corners(withLine(2, 3)))}`)
         // The wall's end 0.05 m short of a plain line 0.1 m wide on that side.
@@ -136,9 +136,9 @@ export default function suite (s: SuiteContext): Case[] {
           points: [point('p-WtStart001', -4, 0), point('p-WtEnd00001', -0.05, 0), point('p-WtLineA001', 0, -2), point('p-WtLineB001', 0, 2)],
           lines: [externalWall('l-WtWall0001', 'p-WtStart001', 'p-WtEnd00001'), { id: 'l-WtLine0001', type: 'line', start: 'p-WtLineA001', end: 'p-WtLineB001', draft: false, lineType: 'line', outsideWidth: 0.1 }]
         })
-        const tr = partialExport(t)
-        check(show(corners(t)) === show([]) && ((tr.doc.walls ?? []) as JsonObject[]).every(w => connections(w).length === 0),
-          `a T on a plain line with width: corners ${show(corners(t))}, ${show(tr.doc.walls)}`)
+        const tw = walls(exporting(t, 'a T on a plain line with width').ofp)
+        check(show(corners(t)) === show([]) && tw.every(w => connections(w).length === 0),
+          `a T on a plain line with width: corners ${show(corners(t))}, ${show(tw)}`)
         c.count(7)
       }
     },

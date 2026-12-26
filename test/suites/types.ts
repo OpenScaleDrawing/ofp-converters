@@ -51,7 +51,7 @@ export default function suite (_s: SuiteContext): Case[] {
     },
     {
       // The library's source compiles with the browser's types alone, so nothing it
-      // reaches uses Node. `npm run typecheck` does the same; the gate runs only checks.
+      // reaches uses Node. `npm run typecheck` does the same.
       id: 'types/browser',
       run (c) {
         const tsc = fileURLToPath(import.meta.resolve('typescript/lib/tsc.js'))

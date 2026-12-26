@@ -11,7 +11,6 @@ import { samplePaths } from '../lib/convert.ts'
 import { variants } from '../lib/ofp-variants.ts'
 import { importInput } from './import-repairs.ts'
 import { repoInputs, type Input } from './nothing-silent.ts'
-import { loadKindSteps } from '../../tools/scope-from-kinds.ts'
 import { OFP_KINDS, SIMPLEDRAW_KINDS, unconvertedSimpleDrawKinds } from '../../src/simpledraw/kinds.ts'
 import { loadSimpleDraw } from '../../src/simpledraw/load.ts'
 import { unconvertedOfpElements } from '../../src/simpledraw/import/unconverted.ts'
@@ -24,14 +23,6 @@ export default function suite (s: SuiteContext): Case[] {
     {
       id: 'kinds/all-converted',
       run (c) {
-        // The kinds converted are the step table's, every one built by now.
-        const steps = loadKindSteps(s.root)
-        for (const [side, table, converted] of [['simpledraw', steps.simpledraw, SIMPLEDRAW_KINDS], ['ofp', steps.ofp, OFP_KINDS]] as const) {
-          const listed = Object.keys(table).sort()
-          check(show(listed) === show([...converted].sort()), `${side}: test/kind-steps.json lists ${show(listed)}, kinds.ts converts ${show([...converted].sort())}`)
-          const later = listed.filter(k => !(table[k] <= s.buildStep))
-          check(later.length === 0, `${side}: ${show(later)} are not built by step ${s.buildStep}`)
-        }
         // The guards can find something: a kind no rule takes, and an opening on no wall.
         const held = unconvertedOfpElements({ openfloorplan: '0.0.1', shapes: [{ id: 'hex', kind: 'hexagon' }], openings: [{ id: 'o', wall: 'none', kind: 'door', position: 1, width: 0.8 }] })
         check(show(held.map(r => r.id).sort()) === show(['hex', 'o']), `the import's guard on two elements no rule takes: ${show(held)}`)

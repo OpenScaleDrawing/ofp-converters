@@ -13,7 +13,6 @@ import { residue as residueOf } from '../lib/residues.ts'
 import { checkOfp, isClean } from '../../src/ofp/checks.ts'
 import type { ExportResult } from '../../src/simpledraw/export.ts'
 import { importOfp } from '../../src/simpledraw/import/index.ts'
-import { partialExport } from '../../src/simpledraw/partial.ts'
 import { DECLARATIONS, type Declaration, type EntryFacts, type Verdict } from '../../src/simpledraw/report/declarations.ts'
 import { firstDifference } from '../../src/util/diff.ts'
 import { canonicalJson } from '../../src/util/jcs.ts'
@@ -381,11 +380,10 @@ function attachedDerivedPosition (): Case {
       sameJson('items drawn differently', r.report.sections[1].lines.filter(l => l.text === '1 item drawn differently').flatMap(l => l.ids ?? []), ['i-AtFlat0001'])
       // The stale copy is not read by the app, so it is not listed.
       check(!other.includes('t-AtStale001'), 'the stale position is listed')
-      // An item that shows its measurements converts, so the partial export skips no text
-      // attached to one.
+      // An item that shows its measurements converts, and with it a text attached to it.
       const measured = { ...bed('i-AtMeasure1', 5, 5), measurements: {} }
-      const partial = partialExport(drawing({ items: [measured], texts: [text('t-AtOnMeasur', 5, 6, 'Bed', { attachment: attach('i-AtMeasure1', 0, 1) })] }))
-      sameJson('the text on an item that shows its measurements, in the partial export', partial.skipped, [])
+      const onMeasured = exporting(drawing({ items: [measured], texts: [text('t-AtOnMeasur', 5, 6, 'Bed', { attachment: attach('i-AtMeasure1', 0, 1) })] }), 'a text on an item that shows its measurements')
+      sameJson('the text on an item that shows its measurements', labelOf(onMeasured, 't-AtOnMeasur').attachment, { element: 'i-AtMeasure1', offset: [0, 1] })
       // Its reference comes back through the residue.
       check(residueOf(labelOf(r, 't-AtLabel001'))?.set?.['/t-AtLabel001/reference'] === 'i-AtBed00001', `t-AtLabel001's residue does not hold its reference: ${show(residueOf(labelOf(r, 't-AtLabel001')))}`)
 

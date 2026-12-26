@@ -33,9 +33,6 @@ const names = (sourceName: string | undefined, output: string): { input: string,
 export interface ConvertOptions {
   sourceName?: string
   outputName?: string
-  // SimpleDraw → OFP only: keep an element the converter does not convert whole for
-  // SimpleDraw, rather than refuse the file. Off by default.
-  bestEffort?: boolean
   // SimpleDraw → OFP only: gives the picture with an id of SimpleDraw's image store, for
   // each image of the drawing. Those it gives come back as `assets`, to go in an OFP package
   // with the file; an image it has no picture for links to the store.
@@ -54,7 +51,6 @@ export const simpledraw = {
   toOfp (input: string | Json, options: ConvertOptions = {}): { ofp: JsonObject, bytes: Uint8Array, assets: Asset[], report: Report, reportText: string, checkedSha256: string } {
     const r = toOfpWithReport(input, {
       names: { ...names(options.sourceName, options.outputName ?? exportOutputName(options.sourceName)), packageOutput: baseName(options.packageName ?? packageOutputName(options.sourceName)) },
-      bestEffort: options.bestEffort === true,
       images: options.images
     })
     return { ofp: r.ofp, bytes: r.bytes, assets: r.pictures.map(p => ({ name: `assets/${p.name}`, data: p.data })), report: r.report, reportText: r.reportText, checkedSha256: r.checkedSha256 }

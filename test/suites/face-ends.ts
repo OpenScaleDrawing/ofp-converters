@@ -3,7 +3,7 @@
 // as joined (`derived.from` and `derived.to`, OFP §9); plan-geometry computes the
 // same ends from the walls and their connections alone (OFP §14.5), sharing no
 // code with the converter. The two must agree within 0.0001 m, for every sample
-// and forward fixture whose round trip is in scope. A dimension measuring the
+// and forward fixture whose round trip is registered. A dimension measuring the
 // reference line stores the line's own ends, which joins do not move.
 //
 // A difference is a disagreement about how OFP §9 and §14.5 place a joined face's
@@ -120,7 +120,7 @@ function crossCheck (id: string, input: (text: string) => string | Json): Case {
     id,
     run (c: CaseContext) {
       const planned = plan(c.root, path.join(c.root, 'out'))
-      check(planned.length > 0, 'no sample or forward round trip is in scope')
+      check(planned.length > 0, 'no sample or forward round trip is registered')
       const differences: string[] = []
       let count = 0
       for (const p of planned) {

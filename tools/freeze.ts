@@ -3,24 +3,21 @@
 // import agrees with every value, the move, the canvas and the report its
 // `oracle.json` states, OFP's checks find nothing left to repair, and SimpleDraw's
 // load would accept the file. The candidate is the converter's; what makes it
-// trustworthy is the oracle it agrees with, which a person reviews, and the load in
-// SimpleDraw at a sitting, which covers every field the oracle does not state.
+// trustworthy is the oracle it agrees with, which a person reviews; loading the file
+// in SimpleDraw covers every field the oracle does not state.
 //
-//   node tools/freeze.ts [<fixture id> …] [--write] [--force]   (npm run freeze)
+//   node tools/freeze.ts <fixture id> … [--write] [--force]   (npm run freeze -- <fixture id> …)
 //
-// With no ids, every import fixture that has no `expected.json` yet. Without
-// `--write` it only says what it would freeze and why not; with it, it writes.
+// Without `--write` it only says what it would freeze and why not; with it, it writes.
 // An existing expected file is replaced only with `--force`. Refused fixtures
 // (the oracle says the input is refused) have nothing to freeze, and a fixture whose
-// compare check is not in scope is skipped.
+// compare check is not registered is skipped.
 //
 // Writing changes the import manifest, so run `npm run manifest -- import`
-// afterwards; both the new files and the manifest then need their review records.
+// afterwards, and read both the new files and the manifest before committing them.
 //
-// Exit codes: 0 every fixture named could be frozen (or, without ids, the run
-// finished, whatever it found: it lists what it would freeze, and why not the
-// rest); 1 a fixture named disagrees with its oracle, or was skipped, so was not
-// frozen; 2 did not run.
+// Exit codes: 0 every fixture named could be frozen; 1 one disagrees with its
+// oracle, or was skipped, so was not frozen; 2 did not run.
 
 import fs from 'node:fs'
 import path from 'node:path'
@@ -29,7 +26,7 @@ import { fileURLToPath } from 'node:url'
 import { makeCaseContext } from '../test/lib/case.ts'
 import { IMPORT_FIXTURES } from '../test/lib/fixture-ids.ts'
 import { NO_VALUES } from '../test/lib/oracle-form.ts'
-import { loadBuildStep, loadRegistry } from '../test/lib/registry.ts'
+import { loadRegistry } from '../test/lib/registry.ts'
 import { againstOracle, reportBody, type Oracle } from '../test/suites/arrange.ts'
 import { fixtureInput, fixtureNames, importInput } from '../test/suites/import-repairs.ts'
 import { loadCheckProblems } from '../src/simpledraw/import/loadcheck.ts'
@@ -43,10 +40,8 @@ export type Verdict =
 // `importer` is the converter's import; a test gives another.
 export function judge (root: string, id: string, importer: typeof importInput = importInput): Verdict {
   const c = makeCaseContext(root)
-  const s = { root, buildStep: loadBuildStep(root) }
   const oracle = c.readJson(`${DIR}/${id}/oracle.json`) as Oracle
-  const compare = loadRegistry(root)[`import/${id}/compare`]
-  if (compare === undefined || compare.from > s.buildStep) return { id, outcome: 'skip', reason: `its compare check is not in scope at build step ${s.buildStep}` }
+  if (loadRegistry(root)[`import/${id}/compare`] === undefined) return { id, outcome: 'skip', reason: 'its compare check is not registered' }
   if (oracle.refused !== undefined) return { id, outcome: 'skip', reason: 'its oracle says the input is refused, so there is no file to freeze' }
   const r = importer(fixtureInput(c, root, id), { names: fixtureNames(root, id) })
   const problems = againstOracle(oracle, r, Object.hasOwn(NO_VALUES, id))
@@ -62,9 +57,6 @@ export function judge (root: string, id: string, importer: typeof importInput = 
 export interface FreezeRun {
   root: string
   ids: readonly string[]
-  // Whether the ids were named on the command line, rather than taken as every
-  // fixture not yet frozen.
-  named: boolean
   write: boolean
   force: boolean
   log: (line: string) => void
@@ -88,7 +80,7 @@ export function freeze (run: FreezeRun): 0 | 1 | 2 {
     }
     if (v.outcome !== 'freeze') {
       run.log(`${v.outcome === 'skip' ? 'SKIP ' : 'DISAGREES'}  ${id}: ${v.reason}`)
-      if (run.named && code === 0) code = 1
+      if (code === 0) code = 1
       continue
     }
     const exp = path.join(run.root, DIR, id, 'expected.json')
@@ -108,7 +100,6 @@ const isMain = process.argv[1] !== undefined && path.resolve(process.argv[1]) ==
 if (isMain) {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
   let ids: string[]
-  let named = false
   let write = false
   let force = false
   try {
@@ -119,11 +110,11 @@ if (isMain) {
     const known = new Set<string>(all)
     const unknown = positionals.filter(p => !known.has(p))
     if (unknown.length > 0) throw new Error(`no import fixture ${unknown.join(', ')}`)
-    named = positionals.length > 0
-    ids = named ? positionals : all.filter(id => !fs.existsSync(path.join(root, DIR, id, 'expected.json')))
+    if (positionals.length === 0) throw new Error('no fixture named')
+    ids = positionals
   } catch (e) {
-    console.log(`DID NOT RUN  ${(e as Error).message}; usage: node tools/freeze.ts [<fixture id> …] [--write] [--force]`)
+    console.log(`DID NOT RUN  ${(e as Error).message}; usage: node tools/freeze.ts <fixture id> … [--write] [--force]`)
     process.exit(2)
   }
-  process.exitCode = freeze({ root, ids, named, write, force, log: line => console.log(line) })
+  process.exitCode = freeze({ root, ids, write, force, log: line => console.log(line) })
 }

@@ -12,7 +12,6 @@ import { check, fail, type Case, type CaseContext, type SuiteContext } from '../
 import { IMPORT_FIXTURES } from '../lib/fixture-ids.ts'
 import { ofpPackageRoot } from '../lib/ofp-package.ts'
 import { uncovered, variants } from '../lib/ofp-variants.ts'
-import { loadRegistry } from '../lib/registry.ts'
 import { fixtureDocument, fixtureInput, fixtureNames, importInput, stripped } from './import-repairs.ts'
 import { STAGE2_DIR } from '../../tools/scope-from-kinds.ts'
 import { importOfp } from '../../src/simpledraw/import/index.ts'
@@ -105,15 +104,10 @@ export interface Input { name: string, bytes: string | Uint8Array, document?: st
 // Every import input in the repo.
 export function repoInputs (c: CaseContext, s: SuiteContext): Input[] {
   const { root } = s
-  const registry = loadRegistry(root)
   const out: Input[] = []
   for (const id of Object.values(IMPORT_FIXTURES).flat()) {
     const oracle = `test/fixtures/import/${id}/oracle.json`
-    if (!fs.existsSync(path.join(root, oracle))) {
-      // A fixture of a later step may not be written yet; one of a step reached must be.
-      check(registry[`import/${id}/compare`].from > s.buildStep, `${id} is in scope and has no oracle, so its input would be passed over`)
-      continue
-    }
+    check(fs.existsSync(path.join(root, oracle)), `${id} has no oracle, so its input would be passed over`)
     const zipped = fixtureNames(root, id).input.endsWith('.zip')
     out.push({ name: id, bytes: fixtureInput(c, root, id), ...(zipped ? { document: JSON.stringify(fixtureDocument(c, root, id)) } : {}), refused: (c.readJson(oracle) as JsonObject).refused !== undefined })
   }
