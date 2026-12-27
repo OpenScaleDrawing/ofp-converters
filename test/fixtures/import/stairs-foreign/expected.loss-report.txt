@@ -13,6 +13,10 @@ Lost
   The sheet view's id
 
 Changed to fit SimpleDraw
+  3 staircases whose landings are drawn one riser thick
+      winder
+      landing-45
+      one-riser
   5 staircases whose top riser SimpleDraw's 3D view does not draw
       winder
       landing-45

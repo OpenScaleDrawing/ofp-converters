@@ -13,7 +13,7 @@ Lost
       f
 
 Changed to fit SimpleDraw
-  Drawing moved by (-5, -1.9) to centre it on SimpleDraw's canvas
+  Drawing moved by (-5, -1.9) to center it on SimpleDraw's canvas
   2 levels placed side by side, because their offsets would draw them on top of each other
       g
       f

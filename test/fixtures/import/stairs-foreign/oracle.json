@@ -105,12 +105,9 @@
         "approx": 1,
         "tol": 5e-05
       },
-      "/itemAttributes/height": 0,
+      "/itemAttributes/height": 0.2,
       "/itemAttributes/treads": 1,
-      "/itemAttributes/base": {
-        "approx": 1.2,
-        "tol": 1e-09
-      },
+      "/itemAttributes/base": 1,
       "/name": {
         "absent": true
       },
@@ -224,12 +221,9 @@
         "approx": 0.7071067812,
         "tol": 5e-05
       },
-      "/itemAttributes/height": 0,
+      "/itemAttributes/height": 0.2,
       "/itemAttributes/treads": 1,
-      "/itemAttributes/base": {
-        "approx": 0.8,
-        "tol": 1e-09
-      },
+      "/itemAttributes/base": 0.6,
       "/name": {
         "absent": true
       },
@@ -304,12 +298,8 @@
         "approx": 1,
         "tol": 5e-05
       },
-      "/itemAttributes/height": 0,
+      "/itemAttributes/height": 0.2,
       "/itemAttributes/treads": 1,
-      "/itemAttributes/base": {
-        "approx": 0.2,
-        "tol": 1e-09
-      },
       "/name": {
         "absent": true
       },
@@ -458,5 +448,5 @@
     24,
     14
   ],
-  "report": "Canvas taken from the file's sheet view\n\nRepaired\n  Nothing.\n\nLost\n  1 staircase with a flight of one riser, which SimpleDraw cannot draw\n      one-riser\n  3 staircases starting on another's landing: the link between them\n      from-winder\n      from-45\n      from-one\n  The sheet view's id\n\nChanged to fit SimpleDraw\n  5 staircases whose top riser SimpleDraw's 3D view does not draw\n      winder\n      landing-45\n      from-winder\n      from-45\n      from-one\n  1 staircase with a landing that turns by other than 90°, drawn as a flat part\n      landing-45\n  1 staircase with winders, written as straight parts\n      winder\n"
+  "report": "Canvas taken from the file's sheet view\n\nRepaired\n  Nothing.\n\nLost\n  1 staircase with a flight of one riser, which SimpleDraw cannot draw\n      one-riser\n  3 staircases starting on another's landing: the link between them\n      from-winder\n      from-45\n      from-one\n  The sheet view's id\n\nChanged to fit SimpleDraw\n  3 staircases whose landings are drawn one riser thick\n      winder\n      landing-45\n      one-riser\n  5 staircases whose top riser SimpleDraw's 3D view does not draw\n      winder\n      landing-45\n      from-winder\n      from-45\n      from-one\n  1 staircase with a landing that turns by other than 90°, drawn as a flat part\n      landing-45\n  1 staircase with winders, written as straight parts\n      winder\n"
 }

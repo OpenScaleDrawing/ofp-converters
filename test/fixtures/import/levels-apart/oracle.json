@@ -151,5 +151,5 @@
     13,
     7
   ],
-  "report": "\nRepaired\n  Nothing.\n\nLost\n  2 levels: names, elevations and heights\n      L0\n      L1\n\nChanged to fit SimpleDraw\n  Drawing moved by (-5, -1.9) to centre it on SimpleDraw's canvas\n  2 level names added as text\n      L0\n      L1\n"
+  "report": "\nRepaired\n  Nothing.\n\nLost\n  2 levels: names, elevations and heights\n      L0\n      L1\n\nChanged to fit SimpleDraw\n  Drawing moved by (-5, -1.9) to center it on SimpleDraw's canvas\n  2 level names added as text\n      L0\n      L1\n"
 }

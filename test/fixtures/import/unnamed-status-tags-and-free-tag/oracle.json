@@ -73,5 +73,5 @@
     7,
     6
   ],
-  "report": "\nRepaired\n  1 element with two tags in one reserved namespace, those tags ignored\n      w1\n\nLost\n  1 element with tags\n      w1\n\nChanged to fit SimpleDraw\n  Drawing moved by (-2, -1.5) to centre it on SimpleDraw's canvas\n"
+  "report": "\nRepaired\n  1 element with two tags in one reserved namespace, those tags ignored\n      w1\n\nLost\n  1 element with tags\n      w1\n\nChanged to fit SimpleDraw\n  Drawing moved by (-2, -1.5) to center it on SimpleDraw's canvas\n"
 }

@@ -1248,7 +1248,7 @@
         "length": 0.9,
         "name": "BIR",
         "itemAttributes": {
-          "doors": 2,
+          "doors": 6,
           "doorType": "hinged"
         }
       },

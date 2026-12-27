@@ -51,5 +51,5 @@
     7,
     6
   ],
-  "report": "\nRepaired\n  Nothing.\n\nLost\n  Nothing.\n\nChanged to fit SimpleDraw\n  Drawing moved by (-2.1, -1.2) to centre it on SimpleDraw's canvas\n  1 wall corner too far apart to join\n      wall-a\n"
+  "report": "\nRepaired\n  Nothing.\n\nLost\n  Nothing.\n\nChanged to fit SimpleDraw\n  Drawing moved by (-2.1, -1.2) to center it on SimpleDraw's canvas\n  1 wall corner too far apart to join\n      wall-a\n"
 }

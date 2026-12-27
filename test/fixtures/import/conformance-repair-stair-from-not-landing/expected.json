@@ -50,9 +50,9 @@
         "width": 1.2,
         "length": 1.2,
         "itemAttributes": {
-          "height": 0,
+          "height": 0.3,
           "treads": 1,
-          "base": 2.4
+          "base": 2.1
         }
       }
     ],

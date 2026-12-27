@@ -8,6 +8,8 @@ Lost
   The file's metadata other than its name and description (generator)
 
 Changed to fit SimpleDraw
+  1 staircase whose landings are drawn one riser thick
+      i-y1qQaccQCn
   4 staircases whose top riser SimpleDraw's 3D view does not draw
       i-Tfm4WfeDV0
       i-ZCs9aQKZiu

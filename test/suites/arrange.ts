@@ -74,7 +74,7 @@ function imported (c: CaseContext, s: SuiteContext, id: string): ImportResult {
   return importInput(fixtureInput(c, s.root, id), { names: fixtureNames(s.root, id) })
 }
 
-const MOVE_LINE = /^  Drawing moved by \(.*\) to centre it on SimpleDraw's canvas$/
+const MOVE_LINE = /^  Drawing moved by \(.*\) to center it on SimpleDraw's canvas$/
 
 // An import against its oracle: refused with its report; or every value it states,
 // the move, the canvas and the report.
@@ -1184,7 +1184,7 @@ function others (): Case[] {
         const [mx, my] = r.notes.canvas.move
         const p = [...elementsOf(r.simpledraw).values()].find(e => e.type === 'point')!
         const oracleAt = (dx: number): Oracle => {
-          const report = reportBody(r.reportText).split('\n').map(l => (MOVE_LINE.test(l) ? `  Drawing moved by (${mx - dx}, ${my - dx}) to centre it on SimpleDraw's canvas` : l)).join('\n')
+          const report = reportBody(r.reportText).split('\n').map(l => (MOVE_LINE.test(l) ? `  Drawing moved by (${mx - dx}, ${my - dx}) to center it on SimpleDraw's canvas` : l)).join('\n')
           const typed = Object.fromEntries([...elementsOf(r.simpledraw).values()].map(e => [e.id as string, { '/type': e.type as string }]))
           return { move: [mx - dx, my - dx], values: { ...typed, [p.id as string]: { '/x': (p.x as number) - dx, '/y': (p.y as number) - dx } }, report }
         }

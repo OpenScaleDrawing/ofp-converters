@@ -17,7 +17,7 @@ Lost
   The file's metadata other than its name and description (generator)
 
 Changed to fit SimpleDraw
-  Drawing moved by (-5.3, -4.6) to centre it on SimpleDraw's canvas
+  Drawing moved by (-5.3, -4.6) to center it on SimpleDraw's canvas
   5 wall corners joined, where two wall ends meet and the file states no connection
       w-parking-s
       w-r3-n

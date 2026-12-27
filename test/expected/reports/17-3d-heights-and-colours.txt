@@ -3,5 +3,5 @@ Lost
   Nothing.
 
 Kept in the file, but other tools won't show
-  3 items with 3D detail (part colours, drawer and shelf counts) and the floor colour
+  3 items with 3D detail (part colors, drawer and shelf counts) and the floor color
       i-QMGoyCBgNh i-gSgWVcfp8T i-ZtMp3HimXH

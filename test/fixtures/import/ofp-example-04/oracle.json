@@ -695,5 +695,5 @@
     11,
     10
   ],
-  "report": "\nRepaired\n  Nothing.\n\nLost\n  1 curve whose handles SimpleDraw does not keep: it draws its own curve through the points\n      lawn-edge\n  1 scale bar with its own divisions\n      scale-1\n  2 confidence values\n      tree\n      dim-to-tree\n  The file's metadata other than its name and description (generator)\n\nChanged to fit SimpleDraw\n  Drawing moved by (-3.4, 0.6) to centre it on SimpleDraw's canvas\n  3 dimensions written as lines with their length shown\n      dim-width\n      dim-depth\n      dim-to-tree\n"
+  "report": "\nRepaired\n  Nothing.\n\nLost\n  1 curve whose handles SimpleDraw does not keep: it draws its own curve through the points\n      lawn-edge\n  1 scale bar with its own divisions\n      scale-1\n  2 confidence values\n      tree\n      dim-to-tree\n  The file's metadata other than its name and description (generator)\n\nChanged to fit SimpleDraw\n  Drawing moved by (-3.4, 0.6) to center it on SimpleDraw's canvas\n  3 dimensions written as lines with their length shown\n      dim-width\n      dim-depth\n      dim-to-tree\n"
 }

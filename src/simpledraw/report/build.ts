@@ -95,12 +95,12 @@ export interface ExportFacts {
 // What the report calls each of the drawing's 3D style colours it lists.
 const HEADER_COLOUR_WORDS: Readonly<Record<string, string>> = { floorColor: 'floor', carcassColor: 'unit carcass', handleColor: 'unit handle' }
 
-// "floor colour", "floor and unit handle colours", "floor, unit carcass and unit
-// handle colours".
+// "floor color", "floor and unit handle colors", "floor, unit carcass and unit
+// handle colors".
 function headerColourPhrase (keys: readonly string[]): string {
   const words = keys.map(k => HEADER_COLOUR_WORDS[k] ?? k)
-  if (words.length <= 1) return `${words[0] ?? 'floor'} colour`
-  return `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]} colours`
+  if (words.length <= 1) return `${words[0] ?? 'floor'} color`
+  return `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]} colors`
 }
 
 // The ids the cross-check puts under the catch-all. A row that holds for an entry
@@ -412,7 +412,9 @@ function found (notes: RebuildNotes, asRead: JsonObject): Found[] {
   for (const r of notes.repairs) add({ key: r.key, ids: r.refs.map(x => ofpRef(x.list, x.index, x.id)), ...(r.list !== undefined ? { list: r.list } : {}), ...(r.detail !== undefined ? { detail: r.detail } : {}) })
   for (const p of notes.problems) add({ key: 'converter-problem', ids: [], detail: p })
   for (const l of notes.lines) add({ key: l.key, ids: [ofpRef(l.list, l.index, l.id)], ...(Object.hasOwn(NOUN_LINES, l.key) ? { list: l.list } : {}), ...(l.detail !== undefined ? { detail: l.detail } : {}), ...(l.count !== undefined ? { count: l.count } : {}) })
-  for (const n of notes.notConverted) add({ key: 'not-converted', ids: [ofpRef(n.list, n.index, n.id)] })
+  // One line, naming the kinds of element it counts.
+  const notConvertedKinds = [...new Set(notes.notConverted.map(n => n.list))].sort((a, b) => OFP_LIST_ORDER.indexOf(a) - OFP_LIST_ORDER.indexOf(b)).map(l => NOUNS[l]?.[1] ?? l).join(', ')
+  for (const n of notes.notConverted) add({ key: 'not-converted', ids: [ofpRef(n.list, n.index, n.id)], detail: notConvertedKinds })
   for (const n of notes.rotationsTooLarge) add({ key: 'rotation-too-large', ids: [ofpRef(n.list, n.index, n.id)], list: n.list })
   for (const n of notes.treadsClamped) add({ key: 'stair-treads-clamped', ids: [ofpRef(n.list, n.index, n.id)] })
   for (const n of notes.order) add({ key: 'order', ids: [ofpRef(n.list, n.index, n.id)] })

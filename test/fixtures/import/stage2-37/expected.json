@@ -877,7 +877,7 @@
         "length": 0.6,
         "itemAttributes": {
           "unitType": "hinged door",
-          "doors": 1
+          "doors": 7
         }
       },
       {
@@ -907,7 +907,7 @@
         "length": 0.5,
         "itemAttributes": {
           "unitType": "hinged door",
-          "doors": 1
+          "doors": 6
         }
       },
       {
@@ -958,7 +958,7 @@
         "length": 0.8,
         "itemAttributes": {
           "unitType": "hinged door",
-          "doors": 1
+          "doors": 3
         }
       },
       {

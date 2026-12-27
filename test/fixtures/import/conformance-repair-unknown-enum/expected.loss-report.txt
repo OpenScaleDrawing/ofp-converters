@@ -9,6 +9,6 @@ Lost
   Nothing.
 
 Changed to fit SimpleDraw
-  Drawing moved by (-2, -1.1) to centre it on SimpleDraw's canvas
-  1 item with no SimpleDraw type, drawn as a labelled outline
+  Drawing moved by (-2, -1.1) to center it on SimpleDraw's canvas
+  1 item of type hotTub, which SimpleDraw has no type for, drawn as a labeled outline
       item-1

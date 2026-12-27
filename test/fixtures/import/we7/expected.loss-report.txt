@@ -11,8 +11,8 @@ Lost
       r1
 
 Changed to fit SimpleDraw
-  Drawing moved by (-2.5, -2) to centre it on SimpleDraw's canvas
-  1 item with no SimpleDraw type, drawn as a labelled outline
+  Drawing moved by (-2.5, -2) to center it on SimpleDraw's canvas
+  1 item of type beanBag, which SimpleDraw has no type for, drawn as a labeled outline
       bag-1
   1 staircase with no stated rise, given the level height (2.4 m)
       s1

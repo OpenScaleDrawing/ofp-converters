@@ -116,6 +116,31 @@ export const CURVE_SAMPLES = 24
 // precision for angles), so reducing a label's rotation to one turn keeps its
 // meaning. A rotation larger than this is read as 0, and reported.
 export const MAX_ROTATION = 1e12
+// A kitchen unit, wall cabinet or wardrobe from another tool is drawn with one door for
+// about each this much of its width (m): OFP does not say how a unit's front is divided.
+export const DOOR_WIDTH = 0.6
+// An appliance or sink stands in a kitchen unit when its footprint lies within the
+// unit's to this (m); a unit's front faces another unit when that unit's footprint
+// touches the whole of the front edge to within this.
+export const FITTED_TOLERANCE = 0.005
+// A part of a kitchen unit beside or above an appliance standing in it is drawn only
+// when it is at least this wide or tall (m).
+export const UNIT_PIECE_MIN = 0.05
+// An oven in a cabinet taller than it is drawn in front of the cabinet, this much narrower
+// on each side (m) and with its front this much forward of the cabinet's (m).
+export const OVEN_INSET = 0.01
+// A kitchen cabinet taller than this (m, without its worktop) is a tall unit, which an oven
+// in it is drawn in front of rather than splitting it.
+export const TALL_UNIT = 1.2
+// A kitchen sink whose top lies within a worktop's thickness over it, to this (m), is set
+// into it.
+export const SINK_IN_WORKTOP = 0.001
+export const OVEN_PROUD = 0.005
+// A dining chair is at a table's edge when the middle of its front edge is no further
+// than this (m) out from that edge, and its front faces the edge to within
+// CHAIR_FACING degrees.
+export const CHAIR_REACH = 0.3
+export const CHAIR_FACING = 10
 
 // ---- Joins and text -------------------------------------------------------------
 

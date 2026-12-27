@@ -28,6 +28,6 @@ Lost
   The file's metadata other than its name and description (author, created, generator, revision)
 
 Changed to fit SimpleDraw
-  Drawing moved by (-2, -1.5) to centre it on SimpleDraw's canvas
+  Drawing moved by (-2, -1.5) to center it on SimpleDraw's canvas
   1 room written as a text
       room-1
