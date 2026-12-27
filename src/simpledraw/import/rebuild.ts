@@ -54,7 +54,7 @@ import { ofpRef } from '../report/build.ts'
 import { NOUNS } from '../report/kinds-import.ts'
 import { repairOfp, wallHeight, type DroppedElement, type RepairFound, type RepairOptions } from './repair.ts'
 import { dividedOtherwise, lossesOf } from './losses.ts'
-import { doorsOf, fitItems, standOnFloor } from './fitted.ts'
+import { doorsOf, fitItems, setIntoWorktop, standOnFloor } from './fitted.ts'
 import { arrange, beyond, contentCanvas, neighbours, ownWallIds, wallEndLookups, type Arranged } from './arrange.ts'
 
 export type { IgnoredEntry }
@@ -1062,6 +1062,7 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
   const fitted = (s: Source): boolean => foreign(s) && s.el.vendor !== 'simpledraw'
   const fitting = fitItems(itemSources.map((s, index) => ({ index, el: s.el, sdType: sdTypeOf(s.el)?.itemType, foreign: fitted(s), attached: isString(s.el.id) && labelled.has(s.el.id) })), ictx,
     (o, itemType) => rebuildItem(o, '', { itemType, extra: sdTypeOf(o)?.extra ?? {} }, ictx))
+  const worktopEls = sources.filter(s => s.list === 'worktops').map(s => s.el)
   const unitEls = itemSources.filter(s => UNIT_TYPES.has(sdTypeOf(s.el)?.itemType ?? '')).map(s => s.el)
 
   // A wall end takes the point its residue names, if no earlier end has claimed that name
@@ -1392,7 +1393,8 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
     const flush = fitting.flush.get(at)
     const placed = flush === undefined ? s.el : { ...s.el, ...flush }
     if (flush !== undefined) note(fitting.inFront.has(at) ? 'oven-in-front' : 'item-flush', s)
-    const o = fitting.toFloor.has(at) ? standOnFloor(placed, type.itemType, ictx) : placed
+    const inWorktop = type.itemType === 'kitchenSink' && fitted(s) ? setIntoWorktop(placed, worktopEls) : undefined
+    const o = inWorktop ?? (fitting.toFloor.has(at) ? standOnFloor(placed, type.itemType, ictx) : placed)
     if (fitting.toFloor.has(at)) note('item-on-floor', s)
     const el = rebuildItem(o, itemId, type, ictx)
     fitDoors(el, o, type.itemType, s)
@@ -1683,7 +1685,7 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
       continue
     }
     const replaced = (key: string): boolean => (key === 'wall-open' && railings.has(s)) ||
-      ((key === 'unit-on-floor' || key === 'sink-raised' || key === 'unit-raised') && s.list === 'items' && (fitting.toFloor.has(fitIndex.get(s)!) || fitting.pieces.has(fitIndex.get(s)!)))
+      ((key === 'unit-on-floor' || key === 'sink-raised' || key === 'unit-raised') && s.list === 'items' && fitting.toFloor.has(fitIndex.get(s)!))
     const lost = lossesOf(s.list, s.el, read.doc, itemIds.has(s.by), header.units).filter(key => !replaced(key)).map(key => ({ key, ...placeOf(s) }))
     lines.push(...lost)
     if (s.partOf !== undefined) discarded.get(s.id)!.lines.push(...lost)

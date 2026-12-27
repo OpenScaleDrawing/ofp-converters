@@ -846,8 +846,9 @@ depth swap and its rotation is a quarter turn less.
   and is drawn at least 0.332 m tall.
 - `hinge: "right"` on a unit with doors is `mirror: true`, and back.
 - **Back.** The rebuild writes what the app's tool places (a wardrobe's two hinged
-  doors, an oven's "O"; a table with no chairs; in an imperial drawing, the imperial door width of a cupboard, sideboard or
-  fridge-freezer), plus each 3D value that is not the drawing's: a height or a height
+  doors, an oven's "O"; a table with no chairs, unless another tool's dining chairs stand
+  at it, below; in an imperial drawing, the imperial door width of a cupboard, sideboard
+  or fridge-freezer), plus each 3D value that is not the drawing's: a height or a height
   off the floor more than 0.0001 m from the default (1e-9 m more for floating-point
   error), a primary colour other than the default. An OFP type SimpleDraw lacks a
   counterpart for is drawn as the nearest it has (a desk as a table, a fridge as a
@@ -880,20 +881,30 @@ depth swap and its rotation is a quarter turn less.
   - **An appliance or sink standing in a kitchen cabinet** (its footprint within the
     cabinet's, to 5 mm) splits the cabinet along its width: a cabinet in each gap of at
     least 0.05 m, and above each appliance a wall cabinet from its top to the cabinet's,
-    when that is at least 0.05 m. A cabinet the appliances cover whole, with nothing
-    above, is left whole.
+    when that is at least 0.05 m, both tops as SimpleDraw draws them (the cabinet on the
+    floor, its worktop slab included). A cabinet the appliances cover whole, with nothing
+    above, is left whole. A raised cabinet so split still stands on the floor, and is
+    reported so.
     In a cabinet so split, each appliance is made as deep as the cabinet and moved in line
     with its back and front, keeping its place along the run, so the row is flush; the wall
     cabinet above is the cabinet's depth too.
-    An oven in a cabinet taller than it (a housing) does not split it: the cabinet stays
-    whole at its full height, with doors from its width, and the oven stands on the floor
-    in front of it up to its top (ovens ignore `base`), 1 cm narrower each side and its
-    front 5 mm forward of the cabinet's.
-  - **Raised items SimpleDraw stands on the floor** (a basin, a kitchen sink, and an
-    appliance standing in a cabinet) are drawn from the floor up to their top, with no
+    An oven in a tall unit (a cabinet over 1.2 m without its worktop, the threshold the
+    OpenCalque converter uses for tall units) does not split it: the cabinet stays whole at
+    its full height, with doors from its width, and the oven stands on the floor in front of
+    it up to its top, 1 cm narrower each side and its front 5 mm forward of the cabinet's.
+    An oven in a base run splits it like a dishwasher.
+  - **Raised items SimpleDraw stands on the floor** (a basin, a kitchen sink, an oven, and
+    an appliance standing in a cabinet) are drawn from the floor up to their top, with no
     `base`: the format reference states a `base` default only for the types that read one,
-    the kitchen cabinet and sink are confirmed not to, and an appliance written so is drawn
-    alike whether or not it reads `base`.
+    the kitchen cabinet and sink are confirmed not to, and SimpleDraw's maker found on
+    2026-12-27 that an oven with `base: 0.8` draws the same as one with none. An appliance
+    written so is drawn alike whether or not it reads `base`. A kitchen sink's height is its
+    OFP top, without the worktop slab, which the rebuild adds back, unless it is set into a
+    worktop: its top lies within the thickness of a worktop on its level whose outline
+    holds its centre, from the underside (undermounted) to the top, to 1 mm. That sink is
+    the bowl, and is drawn as the sink unit under the worktop, its top the worktop's top.
+    OFP 0.0.1 leaves what a kitchen sink's height measures undefined, and its examples
+    model the bowl; spec feedback asks 0.0.2 for one convention.
   - **Doors**: a kitchen cabinet, wall cabinet or wardrobe has one door for about each
     0.6 m of its width, at least one; a kitchen cabinet whose front edge another unit's
     footprint covers whole, touching it, has none.

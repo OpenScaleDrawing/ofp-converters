@@ -129,6 +129,12 @@ export const UNIT_PIECE_MIN = 0.05
 // An oven in a cabinet taller than it is drawn in front of the cabinet, this much narrower
 // on each side (m) and with its front this much forward of the cabinet's (m).
 export const OVEN_INSET = 0.01
+// A kitchen cabinet taller than this (m, without its worktop) is a tall unit, which an oven
+// in it is drawn in front of rather than splitting it.
+export const TALL_UNIT = 1.2
+// A kitchen sink whose top lies within a worktop's thickness over it, to this (m), is set
+// into it.
+export const SINK_IN_WORKTOP = 0.001
 export const OVEN_PROUD = 0.005
 // A dining chair is at a table's edge when the middle of its front edge is no further
 // than this (m) out from that edge, and its front faces the edge to within

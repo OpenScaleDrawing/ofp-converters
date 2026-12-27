@@ -5,13 +5,16 @@
 // floor up to its top; and units and wardrobes get doors from their width, or none where
 // their front faces another unit. See DESIGN-NOTES.md, "Items".
 
-import type { Json, JsonObject } from '../../util/json.ts'
+import { isJsonObject, type Json, type JsonObject } from '../../util/json.ts'
 import { cosDeg, mod360, roundLength, sinDeg } from '../../util/round.ts'
-import { CHAIR_FACING, CHAIR_REACH, DOOR_WIDTH, FITTED_TOLERANCE, LENGTH_EPSILON, OVEN_INSET, OVEN_PROUD, UNIT_PIECE_MIN, WORKTOP_FRAME, WORKTOP_SLAB } from '../constants.ts'
+import { CHAIR_FACING, CHAIR_REACH, DOOR_WIDTH, FITTED_TOLERANCE, LENGTH_EPSILON, OVEN_INSET, OVEN_PROUD, SINK_IN_WORKTOP, TALL_UNIT, UNIT_PIECE_MIN, WORKTOP_FRAME, WORKTOP_SLAB } from '../constants.ts'
 import { UNIT_TYPES, defaultHeight, resolvedBase, resolvedHeight, type ItemContext } from '../sections/items.ts'
 import { rotationTooLarge } from '../sections/text.ts'
 
 type Vec = [number, number]
+// OFP's default worktop top and thickness (m).
+const WORKTOP_TOP = 0.9
+const WORKTOP_THICKNESS = 0.03
 const isNumber = (v: Json | undefined): v is number => typeof v === 'number' && Number.isFinite(v)
 const isPoint = (v: Json | undefined): v is Vec => Array.isArray(v) && v.length === 2 && v.every(isNumber)
 
@@ -41,8 +44,8 @@ export interface Fitting {
 // The SimpleDraw types that stand in a run of kitchen units in place of a unit.
 const STANDS_IN_UNIT = new Set(['oven', 'dishwasher', 'washingMachine', 'tumbleDryer', 'fridgeFreezer', 'kitchenSink'])
 // The SimpleDraw types that read no height off the floor, so stand on it (`sink` is the
-// bathroom basin).
-const ON_FLOOR = new Set(['sink', 'kitchenSink'])
+// bathroom basin; an oven draws the same with `base` as without).
+const ON_FLOOR = new Set(['sink', 'kitchenSink', 'oven'])
 
 // ---- Frames ------------------------------------------------------------------------------
 
@@ -94,13 +97,44 @@ function topOf (o: JsonObject, sdType: string, ctx: ItemContext): number | undef
   return d === undefined ? undefined : elevation + d - (UNIT_TYPES.has(sdType) ? WORKTOP_SLAB : 0)
 }
 
-// The item drawn from the floor up to its top: no elevation, and a height to its top (a
-// unit's less its worktop slab, which SimpleDraw puts back). Unchanged where its top is
-// not known.
+// The item drawn from the floor up to its top: no elevation, and a height to its top in
+// OFP's terms (a unit's without its worktop slab, which the rebuild puts back). Unchanged
+// where its top is not known.
 export function standOnFloor (o: JsonObject, sdType: string, ctx: ItemContext): JsonObject {
   const top = topOf(o, sdType, ctx)
   if (top === undefined) return o
-  const out: JsonObject = { ...o, height: roundLength(top - (UNIT_TYPES.has(sdType) ? WORKTOP_SLAB : 0)) }
+  const out: JsonObject = { ...o, height: roundLength(top) }
+  delete out.elevation
+  return out
+}
+
+// A kitchen sink set into a worktop: its top (elevation and height) lies within the
+// thickness of a worktop on its level whose outline holds its centre, from the worktop's
+// underside (an undermounted sink) to its top, to SINK_IN_WORKTOP. OFP 0.0.1 does not say
+// what a kitchen sink's height measures; such a sink is a bowl in the worktop, so it is
+// drawn as a sink unit standing on the floor under that worktop: its top, slab included,
+// is the worktop's top. Undefined for any other item.
+export function setIntoWorktop (o: JsonObject, worktops: readonly JsonObject[]): JsonObject | undefined {
+  if (!isPoint(o.position) || !isNumber(o.height)) return undefined
+  const top = (isNumber(o.elevation) ? o.elevation : 0) + o.height
+  const [x, y] = o.position
+  const holds = (w: JsonObject): boolean => {
+    const ring = isJsonObject(w.polygon) && Array.isArray(w.polygon.outer) ? w.polygon.outer.filter(isPoint) : []
+    let inside = false
+    ring.forEach((a, i) => {
+      const b = ring[(i + 1) % ring.length]
+      if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside
+    })
+    return inside
+  }
+  const tol = SINK_IN_WORKTOP + LENGTH_EPSILON
+  const w = worktops.find(w => {
+    const wTop = isNumber(w.elevation) ? w.elevation : WORKTOP_TOP
+    const thickness = isNumber(w.thickness) ? w.thickness : WORKTOP_THICKNESS
+    return w.level === o.level && top >= wTop - thickness - tol && top <= wTop + tol && holds(w)
+  })
+  if (w === undefined) return undefined
+  const out: JsonObject = { ...o, height: roundLength((isNumber(w.elevation) ? w.elevation : WORKTOP_TOP) - WORKTOP_SLAB) }
   delete out.elevation
   return out
 }
@@ -133,13 +167,16 @@ export function fitItems (items: readonly FitItem[], ctx: ItemContext, rebuilt: 
     const all = standing.get(h.index)
     if (all === undefined) continue
     const f = h.f!
-    // An oven in a cabinet taller than it is a housing: the cabinet stays whole, and the oven
+    // The unit's top as SimpleDraw draws it: standing on the floor, its worktop slab on top.
+    // What stands in it is measured the same way (drawnTop).
+    const unitHeight = topOf({ ...h.el, elevation: 0 }, 'kitchenCabinet', ctx)
+    const hostTop = unitHeight === undefined ? undefined : unitHeight + WORKTOP_SLAB
+    // An oven in a tall unit (over TALL_UNIT) is a housing: the unit stays whole, and the oven
     // stands in front of it, OVEN_INSET narrower each side and OVEN_PROUD forward of its front.
-    const hostTop = topOf(h.el, 'kitchenCabinet', ctx)
     const housed = (a: typeof all[number]): boolean => {
-      if (a.sdType !== 'oven' || hostTop === undefined) return false
+      if (a.sdType !== 'oven' || unitHeight === undefined || unitHeight <= TALL_UNIT + LENGTH_EPSILON) return false
       const top = drawnTop(a, ctx, rebuilt, out.toFloor)
-      return top !== undefined && hostTop > top + LENGTH_EPSILON
+      return top !== undefined && hostTop! > top + LENGTH_EPSILON
     }
     for (const a of all.filter(housed)) {
       const [x0, x1, y0, y1] = boxIn(f, a.f!)
