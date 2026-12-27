@@ -126,6 +126,10 @@ export const FITTED_TOLERANCE = 0.005
 // A part of a kitchen unit beside or above an appliance standing in it is drawn only
 // when it is at least this wide or tall (m).
 export const UNIT_PIECE_MIN = 0.05
+// An oven in a cabinet taller than it is drawn in front of the cabinet, this much narrower
+// on each side (m) and with its front this much forward of the cabinet's (m).
+export const OVEN_INSET = 0.01
+export const OVEN_PROUD = 0.005
 // A dining chair is at a table's edge when the middle of its front edge is no further
 // than this (m) out from that edge, and its front faces the edge to within
 // CHAIR_FACING degrees.

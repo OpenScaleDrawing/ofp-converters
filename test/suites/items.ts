@@ -1056,9 +1056,10 @@ export default function suite (s: SuiteContext): Case[] {
       // up to 0.3 m out and turned up to 10° (cases just inside and just outside each), but
       // not when the two ends differ; a dishwasher in a 3 m run splits it into two units of
       // two doors, the dishwasher, 0.5 m deep, drawn as deep as the run and in line with it;
-      // an oven raised in a tall unit, within 5 mm of it, is drawn from the floor up to its
-      // top, in line with the unit, with a wall cabinet above it, and 6 mm out it is not; a unit whose
-      // front an L's other leg covers has no doors; a 2.6 m wardrobe has four; a raised
+      // an oven raised in a unit taller than it, within 5 mm of it, leaves the unit whole and
+      // stands in front of it on the floor, up to its top, 1 cm narrower each side and its
+      // front 5 mm forward of the unit's, and 6 mm out it is not; a unit whose front an L's
+      // other leg covers has no doors; a 2.6 m wardrobe has four; a raised
       // basin stands on the floor up to its top.
       id: 'items/fitted',
       run (c) {
@@ -1104,9 +1105,12 @@ export default function suite (s: SuiteContext): Case[] {
         check(outlines === 5, `the chairs left as outlines: ${outlines}, expected 5`)
         sameJson('the run, left of the dishwasher', at(dx - 0.9, dy + 10, 'kitchenCabinet'), { unitType: 'hinged door', doors: 2 })
         sameJson('the run, right of the dishwasher', at(dx + 0.9, dy + 10, 'kitchenCabinet'), { unitType: 'hinged door', doors: 2 })
-        sameJson('the tall unit beside the oven', at(dx + 9.7, dy + 10, 'kitchenCabinet'), { unitType: 'hinged door', doors: 1, height: 2.23 })
-        sameJson('the wall cabinet over the oven', at(dx + 10.3, dy + 10, 'wallCabinet'), { doors: 1, doorType: 'hinged', height: 0.8, base: 1.4 })
-        sameJson('the oven in the tall unit', at(dx + 10.3, dy + 10, 'oven'), { applianceId: 'text', text: 'O', height: 1.4 })
+        sameJson('the tall unit the oven is in', at(dx + 10, dy + 10, 'kitchenCabinet'), { unitType: 'hinged door', doors: 2, height: 2.23 })
+        check(!items.some(it => it.itemType === 'wallCabinet'), `a wall cabinet: ${show(items.filter(it => it.itemType === 'wallCabinet'))}`)
+        // The unit's front is at y 9.7; the oven's, 5 mm forward, at 9.695, so its centre is at 9.995.
+        sameJson('the oven in the tall unit', at(dx + 10.3, dy + 9.995, 'oven'), { applianceId: 'text', text: 'O', height: 1.4 })
+        const oven = items.find(it => it.itemType === 'oven' && Math.abs((it.y as number) - (dy + 9.995)) < 1e-6)!
+        check(oven.width === 0.58 && oven.length === 0.6, `the oven's size: ${show(oven)}`)
         sameJson('the tall unit the oven is not in', at(dx + 20, dy + 10, 'kitchenCabinet'), { unitType: 'hinged door', doors: 2, height: 2.23 })
         sameJson('the oven not in it', at(dx + 20.3, dy + 10.006, 'oven'), { applianceId: 'text', text: 'O', height: 0.6, base: 0.8 })
         // What stands in a unit that is split is as deep as the unit and in line with it.
@@ -1118,13 +1122,13 @@ export default function suite (s: SuiteContext): Case[] {
         sameJson('the basin', at(dx, dy + 30, 'sink'), { height: 0.85 })
         const keys = (key: string): string[] => r.notes.lines.filter(l => l.key === key).map(l => l.id ?? '')
         check(show(keys('chair-at-table')) === show(['c-1', 'c-2', 'c-3', 'c-4', 'c-5', 'c-6', 'c-9', 'c-10']), `chairs at tables: ${show(keys('chair-at-table'))}`)
-        check(show(keys('unit-split')) === show(['run', 'tall-in']), `units split: ${show(keys('unit-split'))}`)
+        check(show(keys('unit-split')) === show(['run']), `units split: ${show(keys('unit-split'))}`)
         check(show(keys('item-on-floor')) === show(['oven-in', 'basin']), `on the floor: ${show(keys('item-on-floor'))}`)
-        check(show(keys('item-flush')) === show(['dishwasher', 'oven-in']), `flush: ${show(keys('item-flush'))}`)
+        check(show(keys('item-flush')) === show(['dishwasher']) && show(keys('oven-in-front')) === show(['oven-in']), `flush: ${show(keys('item-flush'))}`)
         check(show(keys('unit-no-doors')) === show(['corner']), `no doors: ${show(keys('unit-no-doors'))}`)
-        check(show(keys('unit-doors')) === show(['run', 'tall-out', 'leg', 'wardrobe']), `doors from the width: ${show(keys('unit-doors'))}`)
+        check(show(keys('unit-doors')) === show(['run', 'tall-in', 'tall-out', 'leg', 'wardrobe']), `doors from the width: ${show(keys('unit-doors'))}`)
         check(r.reportText.includes('5 items of type diningChair, which SimpleDraw has no type for, drawn as labeled outlines'), `the outlines' line names their type: ${r.reportText}`)
-        c.count(16)
+        c.count(17)
       }
     },
     {

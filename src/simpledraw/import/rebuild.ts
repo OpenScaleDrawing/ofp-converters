@@ -1391,7 +1391,7 @@ export function rebuildElements (read: ReadOfp, header: JsonObject, names?: Name
     }
     const flush = fitting.flush.get(at)
     const placed = flush === undefined ? s.el : { ...s.el, ...flush }
-    if (flush !== undefined) note('item-flush', s)
+    if (flush !== undefined) note(fitting.inFront.has(at) ? 'oven-in-front' : 'item-flush', s)
     const o = fitting.toFloor.has(at) ? standOnFloor(placed, type.itemType, ictx) : placed
     if (fitting.toFloor.has(at)) note('item-on-floor', s)
     const el = rebuildItem(o, itemId, type, ictx)

@@ -7,7 +7,7 @@
 
 import type { Json, JsonObject } from '../../util/json.ts'
 import { cosDeg, mod360, roundLength, sinDeg } from '../../util/round.ts'
-import { CHAIR_FACING, CHAIR_REACH, DOOR_WIDTH, FITTED_TOLERANCE, LENGTH_EPSILON, UNIT_PIECE_MIN, WORKTOP_FRAME, WORKTOP_SLAB } from '../constants.ts'
+import { CHAIR_FACING, CHAIR_REACH, DOOR_WIDTH, FITTED_TOLERANCE, LENGTH_EPSILON, OVEN_INSET, OVEN_PROUD, UNIT_PIECE_MIN, WORKTOP_FRAME, WORKTOP_SLAB } from '../constants.ts'
 import { UNIT_TYPES, defaultHeight, resolvedBase, resolvedHeight, type ItemContext } from '../sections/items.ts'
 import { rotationTooLarge } from '../sections/text.ts'
 
@@ -33,6 +33,9 @@ export interface Fitting {
   // Each appliance or sink standing in a unit that is split round it, moved and sized to be
   // as deep as the unit and in line with its back and front: its new position and size.
   flush: Map<number, JsonObject>
+  // Each oven in a cabinet taller than it (a housing), drawn in front of the cabinet, which
+  // is left whole.
+  inFront: Set<number>
 }
 
 // The SimpleDraw types that stand in a run of kitchen units in place of a unit.
@@ -110,7 +113,7 @@ const raised = (o: JsonObject): boolean => isNumber(o.elevation) && o.elevation 
 // What the fitting decides for the items of a file. `rebuilt` gives the SimpleDraw item an
 // OFP item is drawn as, for the heights SimpleDraw draws it at.
 export function fitItems (items: readonly FitItem[], ctx: ItemContext, rebuilt: (o: JsonObject, sdType: string) => JsonObject): Fitting {
-  const out: Fitting = { chairAt: new Map(), tableChairs: new Map(), pieces: new Map(), toFloor: new Set(), flush: new Map() }
+  const out: Fitting = { chairAt: new Map(), tableChairs: new Map(), pieces: new Map(), toFloor: new Set(), flush: new Map(), inFront: new Set() }
   const framed = items.map(it => ({ ...it, f: frameOf(it.el) }))
   const mine = framed.filter(it => it.foreign && it.f !== undefined)
 
@@ -127,9 +130,26 @@ export function fitItems (items: readonly FitItem[], ctx: ItemContext, rebuilt: 
   for (const it of mine) if (it.sdType !== undefined && ON_FLOOR.has(it.sdType) && raised(it.el)) out.toFloor.add(it.index)
 
   for (const h of hosts) {
-    const inIt = standing.get(h.index)
-    if (inIt === undefined) continue
+    const all = standing.get(h.index)
+    if (all === undefined) continue
     const f = h.f!
+    // An oven in a cabinet taller than it is a housing: the cabinet stays whole, and the oven
+    // stands in front of it, OVEN_INSET narrower each side and OVEN_PROUD forward of its front.
+    const hostTop = topOf(h.el, 'kitchenCabinet', ctx)
+    const housed = (a: typeof all[number]): boolean => {
+      if (a.sdType !== 'oven' || hostTop === undefined) return false
+      const top = drawnTop(a, ctx, rebuilt, out.toFloor)
+      return top !== undefined && hostTop > top + LENGTH_EPSILON
+    }
+    for (const a of all.filter(housed)) {
+      const [x0, x1, y0, y1] = boxIn(f, a.f!)
+      const at = world(f, (x0 + x1) / 2, -f.d / 2 - OVEN_PROUD + (y1 - y0) / 2)
+      const turned = aligned(f, a.f!) && Math.abs(dot(a.f!.u, f.u)) < 0.5
+      out.flush.set(a.index, { position: [roundLength(at[0]), roundLength(at[1])], [turned ? 'depth' : 'width']: roundLength(x1 - x0 - 2 * OVEN_INSET) })
+      out.inFront.add(a.index)
+    }
+    const inIt = all.filter(a => !out.inFront.has(a.index))
+    if (inIt.length === 0) continue
     // The spans along the unit's width that what stands in it takes, merged where they meet.
     const spans = inIt.map(a => {
       const [x0, x1] = boxIn(f, a.f!)
@@ -143,7 +163,6 @@ export function fitItems (items: readonly FitItem[], ctx: ItemContext, rebuilt: 
         last.top = last.top === undefined || s.top === undefined ? undefined : Math.max(last.top, s.top)
       } else merged.push({ ...s })
     }
-    const hostTop = topOf(h.el, 'kitchenCabinet', ctx)
     const beside: JsonObject[] = []
     const above: JsonObject[] = []
     const piece = (x0: number, x1: number, extra: JsonObject): JsonObject => {

@@ -885,6 +885,10 @@ depth swap and its rotation is a quarter turn less.
     In a cabinet so split, each appliance is made as deep as the cabinet and moved in line
     with its back and front, keeping its place along the run, so the row is flush; the wall
     cabinet above is the cabinet's depth too.
+    An oven in a cabinet taller than it (a housing) does not split it: the cabinet stays
+    whole at its full height, with doors from its width, and the oven stands on the floor
+    in front of it up to its top (ovens ignore `base`), 1 cm narrower each side and its
+    front 5 mm forward of the cabinet's.
   - **Raised items SimpleDraw stands on the floor** (a basin, a kitchen sink, and an
     appliance standing in a cabinet) are drawn from the floor up to their top, with no
     `base`: the format reference states a `base` default only for the types that read one,
